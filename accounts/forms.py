@@ -178,8 +178,6 @@ class UserProfileForm(forms.ModelForm):
                      'phone', ),
             Fieldset('Other Info',
 
-                     'is_doctor',
-                     'doctor_registration_no',
 
                      'registered_under_gst',
                      'gst_no',
@@ -327,17 +325,17 @@ class UserProfileForm(forms.ModelForm):
     #         return email
     #     raise forms.ValidationError('duplicate email')
 
-    def clean_doctor_registration_no(self):
-        is_doctor = self.cleaned_data['is_doctor']
-        doctor_registration_no = self.cleaned_data['doctor_registration_no']
-        if is_doctor == True and not doctor_registration_no:
-            # and doctor_registration_no.strip() == '':
-            raise forms.ValidationError('This is a required field !')
+    # def clean_doctor_registration_no(self):
+    #     is_doctor = self.cleaned_data['is_doctor']
+    #     doctor_registration_no = self.cleaned_data['doctor_registration_no']
+    #     if is_doctor == True and not doctor_registration_no:
+    #         # and doctor_registration_no.strip() == '':
+    #         raise forms.ValidationError('This is a required field !')
 
-        if is_doctor == True and doctor_registration_no.strip() == '':
-            raise forms.ValidationError('This is a required field !')
+    #     if is_doctor == True and doctor_registration_no.strip() == '':
+    #         raise forms.ValidationError('This is a required field !')
 
-        return self.cleaned_data['doctor_registration_no']
+    #     return self.cleaned_data['doctor_registration_no']
 
     def clean_gst_no(self):
         registered_under_gst = self.cleaned_data.get('registered_under_gst', None)

@@ -56,12 +56,7 @@
                     <span>New to example-store? Sign up</span>
                   </span>
                 </a>
-                <div class="form-input-div">
-                  <label class="form-ol-chk" for="id_old_login">
-                    <input type="checkbox" id="id_old_login" name="old_login">
-                    <u>Old Username login</u>
-                  </label>
-                </div>
+               
               </form>
             </div>
           </div>
@@ -73,7 +68,6 @@
   var elUserName = $('#id_username');
   var formField = $('.form-input-fld');
   var elPassword = $('#id_password');
-  var elOldLogin = $('#id_old_login');
   var elBody = $('body');
   var login_form = $('#login_form');
   var re_email = new RegExp(/^(("[\w-\s]+")|([\w-]+(?:\.[\w-]+)*)|("[\w-\s]+")([\w-]+(?:\.[\w-]+)*))(@((?:[\w-]+\.)*\w[\w-]{0,66})\.([a-z]{2,6}(?:\.[a-z]{2})?)$)|(@\[?((25[0-5]\.|2[0-4][0-9]\.|1[0-9]{2}\.|[0-9]{1,2}\.))((25[0-5]|2[0-4][0-9]|1[0-9]{2}|[0-9]{1,2})\.){2}(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[0-9]{1,2})\]?$)/i);
@@ -108,19 +102,6 @@
       }
     }
   });
-  elOldLogin.on('change', function() {
-    if (elOldLogin.is(':checked')) {
-      elUserName.siblings('.fld-lbl-placehold').remove();
-      elUserName.parent('.form-input-div').append("<label class='fld-lbl-placehold'><span>Enter Username</span></label>")
-    } else {
-      elUserName.siblings('.fld-lbl-placehold').remove();
-      elUserName.parent('.form-input-div').append("<label class='fld-lbl-placehold'><span>Enter Mobile No. / Email</span></label>")
-    }
-    elUserName.focus().css({
-      'border-bottom': '1px solid #474747',
-      'box-shadow': '0px 1px 0px #e0e0e0'
-    }).siblings('.fld-lbl-placehold').addClass('fld-lbl-response');
-  });
   formField.on('change focusin', function() {
     $(this).siblings('.fld-lbl-placehold').addClass('fld-lbl-response');
     $(this).css({
@@ -146,19 +127,9 @@
         divFirst.append("<span class='msg-error'><span>Please enter valid Details</span></span>");
         elUserName.addClass('form-fld-error');
       }
-    } else if (!(re_email.test(elUserName.val()) || re_phone.test(elUserName.val())) && !elOldLogin.is(':checked')) {
-      removeError();
-      if (!divFirst.find('span').hasClass('msg-error')) {
-        elUserName.addClass('form-fld-error');
-        divFirst.append("<span class='msg-error'><span>Invalid Phone Number / Email</span></span>");
-      }
-    } else if (elOldLogin.is(':checked') && $.trim(elUserName.val()).length < 3) {
-      removeError();
-      if (!divFirst.find('span').hasClass('msg-error')) {
-        elUserName.addClass('form-fld-error');
-        divFirst.append("<span class='msg-error'><span>Invalid Username</span></span>");
-      }
-    } else if ($.trim(elPassword.val()) < 1) {
+    } 
+   
+    else if ($.trim(elPassword.val()) < 1) {
       if (!divNotFirst.find('span').hasClass('msg-error')) {
         elPassword.addClass('form-fld-error');
         divNotFirst.append("<span class='msg-error'><span>Please enter Password</span></span>");

@@ -1607,8 +1607,11 @@ def ajax_login(request, template_name='accounts/login.html'):
             username = form.cleaned_data['username']
             password = form.cleaned_data['password']
             user = authenticate(username=username, password=password)
+            print(user,'---')
             if user.is_active:
+                print(request.POST,'acti user---')
                 login(request, user)
+                print(request.POST.get('next'),'next')
                 if request.POST.get('next'):
                     return HttpResponse(request.POST.get('next', '/'))
                 else:
@@ -2190,8 +2193,7 @@ def your_orders(request, template_name="accounts/your_orders.html"):
     for year in reversed(range(request.user.date_joined.year, (datetime.datetime.now().year + 1))):
         time_periods.append({"value": "year-" + str(year), "text": str(year)})
 
-    order_filters = [{"filter": "months-6", "text": "Orders"},
-                     {"filter": "open", "text": "Open Orders"}]
+    order_filters = [{"filter": "months-6", "text": "Orders"},]
 
     submitted = Order.SUBMITTED
     processed = Order.PROCESSED
@@ -3438,8 +3440,7 @@ def your_orders_cencel(request, template_name="accounts/your_orders_cencel.html"
     for year in reversed(range(request.user.date_joined.year, (datetime.datetime.now().year + 1))):
         time_periods.append({"value": "year-" + str(year), "text": str(year)})
 
-    order_filters = [{"filter": "months-6", "text": "Orders"},
-                     {"filter": "open", "text": "Open Orders"}]
+    order_filters = [{"filter": "months-6", "text": "Orders"},]
 
     submitted = Order.SUBMITTED
     processed = Order.PROCESSED

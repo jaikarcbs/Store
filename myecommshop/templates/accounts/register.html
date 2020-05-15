@@ -108,18 +108,7 @@
                             <span class="empty-span"></span>
                             <label class="fld-lbl-placehold"><span>Enter Email</span></label>
                         </div>
-                        <div class="form-input-div">
-                            <input id="id_doctor_registration_no" name="doctor_registration_no"
-                                   type="text"
-                                   value="" autocomplete="off" class="form-input-fld"
-                                   style="padding-right: 60px">
-                            <span class="empty-span"></span>
-                            <label class="fld-lbl-placehold"><span>Enter Doctor ID/Reg. no</span></label>
-                            <label class="form-chk-btn" for="id_is_doctor">
-                                <input type="checkbox" id="id_is_doctor" name="is_doctor1" checked>
-                                <u>Is Doctor</u>
-                            </label>
-                        </div>
+                        
                         <input type="hidden" name="next" value="{{ next }}"/>
                         <div class="form-btn-space-top">
                             <button class="form-btn-default form-button form-btn-next" type="button">
@@ -191,24 +180,7 @@
                 });
             }
         });
-        var elIdIsDoctor = $('#id_is_doctor');
-        elIdIsDoctor.on('change', function () {
-            var element = $('#id_doctor_registration_no');
-            element.attr('disabled', !this.checked);
-            element.focus();
-            if (element.hasClass('form-fld-error')) {
-                element.removeClass('form-fld-error');
-                element.siblings('.msg-error').remove();
-            }
-        });
-
-        function checkIsDoctor() {
-            if (elIdIsDoctor.is(':checked'))
-                return 2;
-            else
-                return 3;
-        }
-
+      
         var sign_form = $('#signup-form');
         sign_form.find('.form-btn-next').on('click', function () {
             var parent_fieldset = $(this).parents('fieldset');

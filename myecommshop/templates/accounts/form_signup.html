@@ -74,15 +74,7 @@
                     <span class="empty-span"></span>
                     <label class="fld-lbl-placehold"><span>Enter Email</span></label>
                   </div>
-                  <div class="form-input-div">
-                    <input id="id_doctor_registration_no" name="doctor_registration_no" type="text" value="" autocomplete="off" class="form-input-fld" style="padding-right: 60px">
-                    <span class="empty-span"></span>
-                    <label class="fld-lbl-placehold"><span>Enter Doctor ID/Reg. no</span></label>
-                    <label class="form-chk-btn" for="id_is_doctor">
-                      <input type="checkbox" id="id_is_doctor" name="is_doctor1" checked>
-                      <u>Is Doctor</u>
-                    </label>
-                  </div>
+                 
                   <input type="hidden" name="next" value="{{ next }}" />
                   <div class="form-btn-space-top">
                     <button class="form-btn-default form-button form-btn-next" type="button">
@@ -149,23 +141,7 @@
       });
     }
   });
-  var elIdIsDoctor = $('#id_is_doctor');
-  elIdIsDoctor.on('change', function() {
-    var element = $('#id_doctor_registration_no');
-    element.attr('disabled', !this.checked);
-    element.focus();
-    if (element.hasClass('form-fld-error')) {
-      element.removeClass('form-fld-error');
-      element.siblings('.msg-error').remove();
-    }
-  });
-
-  function checkIsDoctor() {
-    if (elIdIsDoctor.is(':checked'))
-      return 2;
-    else
-      return 3;
-  }
+  
 
   var sign_form = $('#signup-form');
   sign_form.find('.form-btn-next').on('click', function() {
@@ -179,7 +155,6 @@
     var elEmail = $('#id_email');
     var elPhone = $('#id_phone');
     var elOTP = $('#id_otp');
-    var elDoctorId = $('#id_doctor_registration_no');
     var elPass1 = $('.fldSet0 #id_password');
 
     if (index === 1) {
@@ -227,7 +202,7 @@
         $.ajax({
           type: "POST",
           url: "{% url 'ajax_mobile_validate' %}",
-          data: sign_form.serialize() + '&is_doctor=' + checkIsDoctor() + '&req_type=' + reqtype,
+          data: sign_form.serialize() + '&req_type=' + reqtype,
           success: function(responseText) {
             var resp = JSON.parse(responseText);
 
@@ -297,16 +272,11 @@
           elEmail.addClass('form-fld-error');
           elEmail.parents('.form-input-div').append("<span class='msg-error'><span>Please enter valid Email ID</span></span>");
         }
-      } else if ($('#id_is_doctor').is(':checked') && $.trim(elDoctorId.val()) === "") {
-        if (!elDoctorId.parents('.form-input-div').find('span').hasClass('msg-error')) {
-          elDoctorId.addClass('form-fld-error');
-          elDoctorId.parents('.form-input-div').append("<span class='msg-error'><span>Please enter valid Doctor ID/Registration number</span></span>");
-        }
       } else {
         $.ajax({
           type: "POST",
           url: "{% url 'user_profile_validate' %}",
-          data: sign_form.serialize() + '&is_doctor=' + checkIsDoctor() + '&phone=' + elPhone.val(),
+          data: sign_form.serialize() + '&phone=' + elPhone.val(),
           success: function(responseText) {
             var parsed = $('<div></div>').append(responseText);
             formSubmit();
@@ -339,7 +309,7 @@
     $.ajax({
       type: "POST",
       url: sign_form.attr('action'),
-      data: sign_form.serialize() + '&is_doctor=' + checkIsDoctor(),
+      data: sign_form.serialize(),
       success: function(responseText) {
         sign_form[0].reset();
         $('.fldSet1').hide();
@@ -394,7 +364,7 @@
       $.ajax({
         type: "POST",
         url: "{% url 'ajax_mobile_validate' %}",
-        data: sign_form.serialize() + '&is_doctor=' + checkIsDoctor() + '&req_type=' + reqtype +
+        data: sign_form.serialize() + '&req_type=' + reqtype +
           '&retrytype=' + retrytype,
         success: function(responseText) {
           var resp = JSON.parse(responseText);
