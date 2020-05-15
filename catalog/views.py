@@ -310,6 +310,7 @@ def browse_site_brand_land(request, category_slug=None, brand_slug=None, templat
 
 # ************************************************************************
 def index3(request, category_slug=None, brand_slug=None, template_name="landing_page3.html"):
+    print(request.user,'request.user')
     if request.user.username:
         CartItem.objects.filter(user=request.user,is_buy_now=True).delete()
         cart_item_qs=CartItem.objects.filter(user=request.user,is_buy_now=False).order_by('-created')

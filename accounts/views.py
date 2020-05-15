@@ -1609,9 +1609,7 @@ def ajax_login(request, template_name='accounts/login.html'):
             user = authenticate(username=username, password=password)
             print(user,'---')
             if user.is_active:
-                print(request.POST,'acti user---')
                 login(request, user)
-                print(request.POST.get('next'),'next')
                 if request.POST.get('next'):
                     return HttpResponse(request.POST.get('next', '/'))
                 else:

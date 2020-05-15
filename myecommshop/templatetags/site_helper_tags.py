@@ -1,14 +1,12 @@
 import datetime
 import math
-import uuid
-
 import os
+import uuid
 
 from dateutil.relativedelta import relativedelta
 from django import template
 from django.contrib.auth.models import User
 from django.template.defaultfilters import stringfilter
-
 from myecommshop import settings
 
 register = template.Library()
@@ -104,12 +102,12 @@ def get_user_fname_lname(user, default):
         if name is None and default:
             name = default
         if name is None:
-            name = "Dentist"
+            name = "User"
         return name
     elif default:
         return default
     else:
-        return "Dentist"
+        return "User"
 
 
 @stringfilter
