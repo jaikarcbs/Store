@@ -1607,7 +1607,6 @@ def ajax_login(request, template_name='accounts/login.html'):
             username = form.cleaned_data['username']
             password = form.cleaned_data['password']
             user = authenticate(username=username, password=password)
-            logger.warning(user,'---')
             if user.is_active:
                 login(request, user)
                 if request.POST.get('next'):
