@@ -473,10 +473,12 @@ REST_SESSION_LOGIN = False
 
 
 # securing solr *****************
-SOLR_USER = 'store_user'
-SOLR_PASS = 'asdfasdf11'
-SOLR_ADMIN = "store_adm"
-SOLR_ADMIN_PASS = "asdfasdf11"
+SOLR_ADMIN = "admuser"
+SOLR_ADMIN_PASS = "Z0yB6WmcbksNrv7jbsg2JFqiQ9jB4Rkf"
+
+SOLR_USER = "admuser"
+SOLR_PASS = "Z0yB6WmcbksNrv7jbsg2JFqiQ9jB4Rkf"
+
 
 # solr ***********
 HAYSTACK_CONNECTIONS = {

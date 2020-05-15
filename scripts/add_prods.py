@@ -161,8 +161,8 @@ def setup_policies():
     OrderReturnPolicy.objects.create(return_window=7, policy_details="Products need be returned only within 7 day of delivery!")
 
     # shipping charges policy
-    vsg=VendorShippingChargesGroup.create(charges_apply_type='weight', is_active=True)
-    ShippingChargesSlab.create(shipping_charge_type = 'weight',vendor_shipping_charges_group =vsg, from_grams = 0, to_grams = 10000 , from_price = 0, to_price= 0, amount = 10 )
+    vsg=VendorShippingChargesGroup.objects.create(charges_apply_type='weight', is_active=True)
+    ShippingChargesSlab.objects.create(shipping_charge_type = 'weight',vendor_shipping_charges_group =vsg, from_grams = 0, to_grams = 10000 , from_price = 0, to_price= 0, amount = 10 )
 
     # cod charges policy
 
