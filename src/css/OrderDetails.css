@@ -1,0 +1,128 @@
+body {
+    margin: 0 !important;
+}
+
+body .order-box {
+    max-width: 800px;
+    margin: auto;
+    padding: 30px;
+    font-size: 10pt;
+    font-family: 'Helvetica Neue', 'Helvetica', Helvetica, Arial, sans-serif !important;
+    color: #555;
+}
+
+.order-details-main {
+    text-align: center;
+    text-align: -moz-center;
+    text-align: -webkit-center;
+}
+
+table {
+    *border-collapse: collapse; /* IE7 and lower */
+    border-collapse: collapse;
+    border-spacing: 0;
+    margin: 10px 10px 20px 10px;
+}
+
+table tr, table td, table th {
+    padding: 5px !important;
+}
+
+a {
+    text-decoration: none;
+    color: #555;
+    cursor: pointer;
+}
+
+.order-box table {
+    width: 100%;
+    line-height: inherit;
+    text-align: left;
+}
+
+.order-box table td {
+    padding: 2px;
+    vertical-align: top;
+    word-wrap: break-word;
+}
+
+.order-box table td h1, .order-box table td h2, .order-box table td h3,
+.order-box table td h4, .order-box table td h5, .order-box table td h6,
+.order-box table td p {
+    margin-top: 5px !important;
+    margin-bottom: 5px !important;
+}
+
+.order-box table td p.company-name {
+    font-size: 9px;
+}
+
+.divider {
+    border-top: 0.5px solid #555;
+    border-collapse: collapse;
+}
+
+.round-border td:first-child {
+    border-radius: 6px 0 0 0;
+}
+
+.round-border td:last-child {
+    border-radius: 0 6px 0 0;
+}
+
+.round-border td:only-child {
+    border-radius: 6px 6px 0 0;
+}
+
+.round-border, .order-details-head-row {
+    border: 1px solid #555;
+    border-radius: 4px !important;
+    -moz-border-radius: 4px;
+    -webkit-border-radius: 4px;
+    border-collapse: collapse;
+}
+
+.order-box table tr.top table td {
+    padding-bottom: 20px;
+}
+
+.order-box table tr.top table td.title {
+    font-size: 45px;
+    line-height: 45px;
+    color: #333;
+}
+
+.order-box table tr.information table td {
+    padding-bottom: 40px;
+}
+
+.order-box table tr.heading td {
+    background: #eee;
+    border-bottom: 1px solid #ddd;
+    font-weight: bold;
+}
+
+.order-box table tr.details td {
+    padding-bottom: 20px;
+}
+
+.order-box table tr.item td {
+    border-bottom: 1px solid #eee;
+}
+
+.order-box table tr.item.last td {
+    border-bottom: none;
+}
+
+.order-box table tr.total td:nth-child(2) {
+    border-top: 2px solid #eee;
+    font-weight: bold;
+}
+
+@media only screen and (max-width: 600px) {
+    .order-box table tr.top table td {
+        width: 100%;
+        display: block;
+        text-align: center;
+    }
+}

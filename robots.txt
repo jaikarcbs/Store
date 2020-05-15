@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+Disallow: /vendor_partial_products/
+Disallow: /site_partial_products/

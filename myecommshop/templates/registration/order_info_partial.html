@@ -1,0 +1,199 @@
+{% load checkout_tags %} 
+{% load crispy_forms_tags %} 
+{% load catalog_tags %} 
+ {% comment %}
+<div class="container">
+    <div class="row">
+        <div class="col-md-6 col-lg-6">
+            <h4>Edit Order Information</h4> {{ response }} {% if error_message %}
+            <ul class="errorlist">
+                <li>{{ error_message }}</li>
+            </ul>
+            {% endif %}
+            <form action="." method="post" role="form" class="">
+                {% csrf_token %} {% crispy form %}
+            </form>
+        </div>
+    </div>
+</div>
+{% endcomment %}
+
+
+        <div class="row">
+            
+            <!-- sidebar end -->
+            <!-- content start -->
+
+                <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 wishlist-heading-col heading-col">
+                    <h4>Account Settings</h4>
+                </div>
+                {{ form.non_field_errors }}
+                <form action="{% url 'order_info_partial' %}" method="post" role="form" class="" id="user_profile_form">
+                    {% csrf_token %}
+                    <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 contact-other-info">
+                        <div class="col-lg-6 col-md-6 col-sm-6 col-xs-12 no-left-padding tab-content-col">
+                            <div class="head">
+                                <h4>Contact Info</h4>
+                            </div>
+                            <div>
+                                {{form.city|as_crispy_field}}
+                            </div>
+                            <div>
+                                {{form.email|as_crispy_field}}
+                            </div>
+                            <div>
+                                {{form.phone|as_crispy_field}}
+                            </div>
+                        </div>
+                        <div class="col-lg-6 col-md-6 col-sm-6 col-xs-12 no-left-padding tab-content-col">
+                            <div class="head">
+                                <h4>Other Info</h4>
+                            </div>
+                            <div>
+                                {{form.is_doctor|as_crispy_field}}
+                            </div>
+                            <div>
+                                {{form.doctor_registration_no|as_crispy_field}}
+                            </div>
+                            <div>
+                                {{form.registered_under_gst|as_crispy_field}}
+                            </div>
+                            <div>
+                                {{form.gst_no|as_crispy_field}}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 shipping-billing-info">
+                        <div class="col-lg-6 col-md-6 col-sm-6 col-xs-12 no-left-padding tab-content-col">
+                            <div class="head">
+                                <h4>Shipping Info</h4>
+                            </div>
+                            <div>
+                                {{form.shipping_name|as_crispy_field}}
+                            </div>
+                            <div>
+                                {{form.shipping_address_1|as_crispy_field}}
+                            </div>
+                            <div>
+                                {{form.shipping_address_2|as_crispy_field}}
+                            </div>
+                            <div>
+                                {{form.shipping_city2|as_crispy_field}}
+                            </div>
+                            <div>
+                                {{form.shipping_state|as_crispy_field}}
+                            </div>
+                            <div>
+                                {{form.shipping_country|as_crispy_field}}
+                            </div>
+                            <div>
+                                {{form.shipping_zip|as_crispy_field}}
+                            </div>
+                        </div>
+                        <div class="col-lg-6 col-md-6 col-sm-6 col-xs-12 no-left-padding tab-content-col">
+                            <div class="head">
+                                <h4>Billing Info</h4>
+                            </div>
+                            <div>
+                                {{form.billing_name|as_crispy_field}}
+                            </div>
+                            <div>
+                                {{form.billing_address_1|as_crispy_field}}
+                            </div>
+                            <div>
+                                {{form.billing_address_2|as_crispy_field}}
+                            </div>
+                            <div>
+                                {{form.billing_city2|as_crispy_field}}
+                            </div>
+                            <div>
+                                {{form.billing_state|as_crispy_field}}
+                            </div>
+                            <div>
+                                {{form.billing_country|as_crispy_field}}
+                            </div>
+                            <div>
+                                {{form.billing_zip|as_crispy_field}}
+                            </div>
+                            <div>
+
+                                <button type="submit" class="btn red-btn ">Save</button>
+                                <button type="button" class="btn btn-default" data-dismiss="modal" style="margin-left: 5px;">Cancel</button>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+
+        </div>
+    
+
+
+<script type="text/javascript">
+
+$(function() {
+        function block_form() {
+        $("#loading").show();
+        $('textarea').attr('disabled', 'disabled');
+        $('input').attr('disabled', 'disabled');
+        $('button').attr('disabled', 'disabled');
+        // $('input').attr('disabled', 'disabled');
+
+    }
+
+    function unblock_form() {
+        $('#loading').hide();
+        $('textarea').removeAttr('disabled');
+        $('input').removeAttr('disabled');
+        $('button').removeAttr('disabled');
+        $('.errorlist').remove();
+    }
+
+
+    // $('#shp_charges_submit').on('click', function(){
+
+
+        // prepare Options Object 
+        var options = { 
+
+            beforeSubmit: function(arr, $form, options) { 
+                $( ".user_profile_error" ).remove();
+                block_form();
+            },          
+            success:    function(responseText) { 
+                unblock_form();
+                // $('#query_form').clearForm();
+                $('#myModal2').modal('hide')
+
+                // $('#payment_method_div').html(responseText);
+
+            } ,
+
+            error: function(resp) {
+                unblock_form();
+                $("#form_ajax_error").show();
+                // render errors in form fields
+                var errors = JSON.parse(resp.responseText);
+                for (error in errors) {
+
+                        if ( $('#div_id_' + error ).hasClass('has-error') ) {
+                            //
+                        } else {
+                            $("#form_ajax_error").show();
+
+                        var id = '#id_' + error;
+                        $(id).parent('div').append("<p class='user_profile_error' style='color:red'>" + errors[error] + "</p>");
+                        }
+                }
+                setTimeout(function() {
+                    $("#form_ajax_error").hide();
+                }, 5000);
+            },
+        }; 
+        
+        $('#user_profile_form').ajaxForm(options); 
+
+    });
+
+// });
+
+</script>

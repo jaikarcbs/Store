@@ -1,0 +1,1818 @@
+# API Documentation
+
+
+
+## /api/token/
+
+http methods allowed:   POST OPTIONS
+
+get token using login credentials
+
+post login credentials in form data.
+
+username={username}
+password={pwd}
+
+####  request:
+
+
+    POST /api/token/ HTTP/1.1
+    Host: 127.0.0.1:8000
+    Cache-Control: no-cache
+    Postman-Token: 5650c863-ca04-4074-3f17-c7214aa040a6
+    Content-Type: multipart/form-data; boundary=----WebKitFormBoundary7MA4YWxkTrZu0gW
+
+    ------WebKitFormBoundary7MA4YWxkTrZu0gW
+    Content-Disposition: form-data; name="username"
+
+    u1
+    ------WebKitFormBoundary7MA4YWxkTrZu0gW
+    Content-Disposition: form-data; name="password"
+
+    asdf
+    ------WebKitFormBoundary7MA4YWxkTrZu0gW--
+
+
+####  response:
+
+    {
+      "token": "ac24c576c7ed06eff5e04699928ea4520b5cda2c"
+    }
+
+####  Fields:
+
+    username: CharField R
+    password: CharField R
+
+####  business rules:
+
++username is required
++password is required
+
+
+## /api/userprofile/address/
+
+http methods allowed:   POST OPTIONS GET
+
+update user's billing and shipping info.
+
+####  request:
+
+
+####  response:
+
+
+
+####  business rules:
+
+
+
+## /api/userprofile/myaccount/
+
+http methods allowed:   OPTIONS GET
+
+get myaccount info
+
+####  request:
+
+####  response:
+
+
+####  business rules:
+
+
+
+## /api/userprofile/register/
+
+http methods allowed:   POST OPTIONS
+
+register user
+
+
+####  request:
+
+    POST /api/userprofile/ HTTP/1.1
+    Host: 127.0.0.1:8000
+    Content-Type: application/json
+    Cache-Control: no-cache
+    Postman-Token: 35b5b0b0-921a-5f2d-48e2-f88d0fe3426d
+    {
+          "user": {
+            "username": "iqita524cen1ci",
+            "password": "asdfasdf",
+            "email": "iqita524cen1ci@my10minutemail.com"
+          },
+          "email": "iqita524cen1ci@my10minutemail.com",
+          "phone": "1234567890",
+          "city": "http://104.238.74.215:8000/api/city/35/",
+          "city_soundex_code": "",
+          "registered_year_code": "",
+          "is_doctor": "",
+          "doctor_registration_no": "",
+          "shipping_name": "",
+          "shipping_address_1": "",
+          "shipping_address_2": "",
+          "shipping_state": "",
+          "shipping_city": "",
+          "shipping_city2": "",
+          "shipping_country": "",
+          "shipping_zip": "",
+          "billing_name": "",
+          "billing_address_1": "",
+          "billing_address_2": "",
+          "billing_state": "",
+          "billing_city": "",
+          "billing_city2": "",
+          "billing_country": "",
+          "billing_zip": "",
+          "nth_customer_in_city": "0",
+          "preferred_vendors": [
+            {
+              "vendor": "http://104.238.74.215:8000/api/vendor/1/"
+            }
+          ]
+        }
+
+####  response:
+
+####  business rules:
+
+
+
+## /api/userprofile/
+
+http methods allowed:   GET OPTIONS
+
+retrieve user profile
+
+
+####  request:
+
+####  response:
+
+####  business rules:
+
+
+
+## /api/city/{pk}/vendor/
+
+http methods allowed:   OPTIONS GET
+
+get list of vendors by city. if no vendors in city, get list of vendors for default fallback city - Bengaluru
+
+####  request:
+
+
+####  response:
+
+####  business rules:
+
+
+
+## /api/city/
+
+http methods allowed:   GET OPTIONS
+
+Get city list
+
+####  request:
+
+####  response:
+
+
+####  Fields:
+
+    url: HyperlinkedIdentityField
+    id: IntegerField
+    name: CharField R
+    state: SlugRelatedField
+    is_capital: BooleanField
+    soundex_code: CharField
+
+####  business rules:
+
+
+
+## /api/landing_page/
+
+http methods allowed:   OPTIONS GET
+
+get landing page data
+
++ user preferred vendors
++ other vendors
++ category range
++ brand range
++ banners
+
+
+####  request:
+
+####  response:
+
+####  business rules:
+
+
+
+
+## /api/vendor/{pk}/shop_by_cat/
+
+http methods allowed:   OPTIONS GET
+
+list of categories for this vendor.  category tree is limited to 2 levels
+
+Need to Consider “All“ sub item click option click     -- have to provide this
+
+####  request:
+
+####  response:
+
+
+####  business rules:
+
+
+
+## /api/vendor/{pk}/shop_by_brand/
+
+http methods allowed:   OPTIONS GET
+
+list of brands sold by this vendor. each brand has list of categories of products that it sells. here again category tree is limited to 2 levels.
+
+Need to Consider “All“ sub item click option click     -- have to provide this
+
+####  request:
+
+####  response:
+
+####  business rules:
+
+
+
+
+## /api/vendor/{pk}/profile/
+
+http methods allowed:   OPTIONS GET
+
+get vendor profile
+
++ vendor
++ product range
++ category range
++ brand range
++ banners
+
+
+####  request:
+
+
+####  response:
+
+####  business rules:
+
+
+
+
+## /api/orderreturn/{pk}/
+
+http methods allowed:   GET OPTIONS
+
+get user profile detail
+
+
+####  request:
+
+
+####  response:
+
+
+
+####  Fields:
+
+    url: HyperlinkedIdentityField
+    id: IntegerField
+    vendor: HyperlinkedRelatedField R
+    order: HyperlinkedRelatedField R
+    comments: CharField
+    status: ChoiceField
+    created: DateTimeField
+    modified: DateTimeField
+    returned_items: ListSerializer R
+
+
+####  business rules:
+
+
+## /api/vendorproduct/{pk}/add_review/
+
+http methods allowed:   POST OPTIONS
+
+add a vendor product review
+
+####  request:
+
+    POST /api/vendorproduct/6/add_review/ HTTP/1.1
+    Host: 127.0.0.1:8000
+    Authorization: Token ac24c576c7ed06eff5e04699928ea4520b5cda2c
+    Content-Type: application/json
+    Cache-Control: no-cache
+    Postman-Token: e434f3e4-b431-74c3-2f47-69786e44253d
+
+    {
+    "title": "testing ",
+    "content": "testing asdf" ,
+    "rating" :  5
+    }
+
+
+####  response:
+
+    {
+     "title": "testing",
+     "rating": 5,
+     "content": "testing asdf"
+    }
+
+
+####  business rules:
+
+
+
+## /api/vendorproduct/{pk}/
+
+http methods allowed:   GET OPTIONS
+
+get vendor product detail
+
++ is_a_product_varant = False, is_base_product=False -- normal product
++ is_a_product_varant = true, is_base_product=False -- variant product
++ is_a_product_varant = False, is_base_product=true -- base product having variants
+
+####  request:
+
+    GET /api/vendorproduct/4/ HTTP/1.1
+    Host: 127.0.0.1:8000
+    Authorization: Token ac24c576c7ed06eff5e04699928ea4520b5cda2c
+    Cache-Control: no-cache
+    Postman-Token: bf3b7f5d-1768-a482-4250-7980e9ae6e1e
+
+####  response:
+
+    {
+      "url": "http://127.0.0.1:8000/api/vendorproduct/4/",
+      "vendor": "http://127.0.0.1:8000/api/vendor/1/",
+      "vendor_title": "Confident Sales India Pvt.Ltd",
+      "product": {
+        "title": "product 5",
+        "detail_description": "Advantages\r\n1. Reduces mucous compression in the phase of insertion in the oral cavity\r\n2. Excellent hardness after setting\r\n3. In the two-stage technnique, it acts perfectly as a special tray \r\n4. In double mixing, it adapts to the consistency of low viscosity fluid\r\n5. Variable working and setting times according to catalyst quantity (Indurent gel)\r\n6. Safe disinfection with Zeta 7 Solution and Zeta 7 Spray\r\n\r\nCharacteristics\r\n1. High initial flowability \r\n2. Green colour\r\n3. Spearmint flavour",
+        "image": "http://127.0.0.1:8000/media/product/images/21304798919_10402dfbb2_z_sUzjHuN.jpg",
+        "image2": null,
+        "image3": null,
+        "image4": null,
+        "image_thumbnail": "http://127.0.0.1:8000/media/product/thumbnails/21304798919_10402dfbb2_z_sUzjHuN_thumbnail_HTUvq9g.jpg",
+        "image_thumbnail2": null,
+        "image_thumbnail3": null,
+        "image_thumbnail4": null,
+        "image_caption": "",
+        "technical_sheet_filepath": "",
+        "brochure_url": "https://www.dropbox.com/s/4v0lv6x15lepn1n/Zetaplus_Brochure_EN.pdf?dl=0",
+        "directions_for_use_url": "https://www.dropbox.com/s/ona8m5uqvjfnqff/C-Silicones_Instructions_EN.pdf?dl=0",
+        "is_base_product": true,
+        "is_a_product_variant": false,
+        "base_product": null,
+        "attributes": [
+          {
+            "attribute_title": "flavor",
+            "value": "Spearmint"
+          },
+          {
+            "attribute_title": "type",
+            "value": "Clinical materials"
+          },
+          {
+            "attribute_title": "material",
+            "value": "Polymer"
+          },
+          {
+            "attribute_title": "color",
+            "value": "Green"
+          },
+          {
+            "attribute_title": "packaging",
+            "value": "Carton"
+          },
+          {
+            "attribute_title": "size",
+            "value": "1 tub, 900 ml (1.53 kg)"
+          }
+        ],
+        "product_categories": [
+          {
+            "url": "http://127.0.0.1:8000/api/category/8/",
+            "id": 8,
+            "name": "Cat 4",
+            "image": "http://127.0.0.1:8000/media/category/images/Logo-Samples2-92-min.jpg"
+          },
+          {
+            "url": "http://127.0.0.1:8000/api/category/4/",
+            "id": 4,
+            "name": "subcat2",
+            "image": null
+          }
+        ]
+      },
+      "price_excl_tax": "400.00",
+      "discount_percent": "10.00",
+      "sku": "104",
+      "is_product_in_stock": true,
+      "review_summary": [],
+      "product_reviews": [],
+      "variants": [
+        {
+          "url": "http://127.0.0.1:8000/api/vendorproduct/5/",
+          "vendor": "http://127.0.0.1:8000/api/vendor/1/",
+          "vendor_title": "Confident Sales India Pvt.Ltd",
+          "product": {
+            "title": "product 6",
+            "detail_description": "Advantages\r\n1. Precision impressions with fixed orthodontic appliances\r\n2. Extremely easy and fast mixing with gel catalyst (indurent gel)\r\n3. Good dimensional stability and possibility to develop the model even after 48 hours\r\n4. Possibility of obtaining multiple models with the same impression\r\n5. Safe disinfection with Zeta 7 Solution and Zeta 7 Spray\r\n\r\nCharacteristics\r\n1. Fast setting\r\n2. Very high elasticity\r\n3. High tear strength\r\n4. Yellow colour\r\n5. Pleasant flavour with emetic reflex reduction\r\n6. Bubblegum flavour",
+            "image": "http://127.0.0.1:8000/media/product/images/21326509370_28abf8e80e_z_hAwEqtk.jpg",
+            "image2": null,
+            "image3": null,
+            "image4": null,
+            "image_thumbnail": "http://127.0.0.1:8000/media/product/thumbnails/21326509370_28abf8e80e_z_hAwEqtk_thumbnail_nXbSNLr.jpg",
+            "image_thumbnail2": null,
+            "image_thumbnail3": null,
+            "image_thumbnail4": null,
+            "image_caption": "",
+            "technical_sheet_filepath": "",
+            "brochure_url": "https://www.dropbox.com/s/i9qr6cs8i46jk05/Orthogum_Instructions_EN.pdf?dl=0",
+            "directions_for_use_url": "https://www.dropbox.com/s/i9qr6cs8i46jk05/Orthogum_Instructions_EN.pdf?dl=0",
+            "is_base_product": false,
+            "is_a_product_variant": true,
+            "base_product": "http://127.0.0.1:8000/api/product/4/",
+            "attributes": [
+              {
+                "attribute_title": "flavor",
+                "value": "Bubblegum flovor"
+              },
+              {
+                "attribute_title": "type",
+                "value": "Clinical materials"
+              },
+              {
+                "attribute_title": "color",
+                "value": "Yellow"
+              },
+              {
+                "attribute_title": "packaging",
+                "value": "Carton"
+              },
+              {
+                "attribute_title": "size",
+                "value": "1 tub, 1500 ml"
+              }
+            ],
+            "product_categories": [
+              {
+                "url": "http://127.0.0.1:8000/api/category/8/",
+                "id": 8,
+                "name": "Cat 4",
+                "image": "http://127.0.0.1:8000/media/category/images/Logo-Samples2-92-min.jpg"
+              },
+              {
+                "url": "http://127.0.0.1:8000/api/category/4/",
+                "id": 4,
+                "name": "subcat2",
+                "image": null
+              }
+            ]
+          },
+          "price_excl_tax": "400.00",
+          "discount_percent": "20.00",
+          "sku": "105",
+          "is_product_in_stock": true,
+          "review_summary": [],
+          "product_reviews": [],
+          "variants": []
+        },
+        {
+          "url": "http://127.0.0.1:8000/api/vendorproduct/6/",
+          "vendor": "http://127.0.0.1:8000/api/vendor/1/",
+          "vendor_title": "Confident Sales India Pvt.Ltd",
+          "product": {
+            "title": "product 8",
+            "detail_description": "Stainless stell impression tray - Pack of ten",
+            "image": "http://127.0.0.1:8000/media/product/images/21392048340_8c65057bf3_z.jpg",
+            "image2": null,
+            "image3": null,
+            "image4": null,
+            "image_thumbnail": "http://127.0.0.1:8000/media/product/thumbnails/21392048340_8c65057bf3_z_thumbnail_LndSczm.jpg",
+            "image_thumbnail2": null,
+            "image_thumbnail3": null,
+            "image_thumbnail4": null,
+            "image_caption": "",
+            "technical_sheet_filepath": "",
+            "brochure_url": "",
+            "directions_for_use_url": "",
+            "is_base_product": false,
+            "is_a_product_variant": true,
+            "base_product": "http://127.0.0.1:8000/api/product/4/",
+            "attributes": [
+              {
+                "attribute_title": "material",
+                "value": "Stainless Steel"
+              },
+              {
+                "attribute_title": "set",
+                "value": "Pack of ten"
+              },
+              {
+                "attribute_title": "color",
+                "value": "Silver"
+              },
+              {
+                "attribute_title": "packaging",
+                "value": "Carton"
+              }
+            ],
+            "product_categories": [
+              {
+                "url": "http://127.0.0.1:8000/api/category/8/",
+                "id": 8,
+                "name": "Cat 4",
+                "image": "http://127.0.0.1:8000/media/category/images/Logo-Samples2-92-min.jpg"
+              },
+              {
+                "url": "http://127.0.0.1:8000/api/category/4/",
+                "id": 4,
+                "name": "subcat2",
+                "image": null
+              }
+            ]
+          },
+          "price_excl_tax": "400.00",
+          "discount_percent": "30.00",
+          "sku": "106",
+          "is_product_in_stock": true,
+          "review_summary": [
+            {
+              "rating": "5.00",
+              "number_of_users": 1
+            }
+          ],
+          "product_reviews": [
+            {
+              "title": "zxvc",
+              "created": "2017-03-15T11:05:39.028993Z",
+              "rating": 5,
+              "is_approved": true,
+              "content": "zxzxvczxcv"
+            }
+          ],
+          "variants": []
+        }
+      ]
+    }
+
+vendorproduct having reviews:
+
+    {
+      "url": "http://127.0.0.1:8000/api/vendorproduct/3/",
+      "vendor": "http://127.0.0.1:8000/api/vendor/1/",
+      "vendor_title": "Confident Sales India Pvt.Ltd",
+      "product": {
+        "title": "product 3",
+        "detail_description": "* Practice-oriented system combinations for all surgery options\r\n* Optional for individual completion of instruments for specific surgical operations\r\n* Each individual Swiss Instrument Surgery in CombiTorque®\r\n* Each complete in the Steribox made of stainless steel\r\n* Including handpiece holder for system sterilization",
+        "image": "http://127.0.0.1:8000/media/product/images/20958971543_cc09fb09e2_z.jpg",
+        "image2": null,
+        "image3": null,
+        "image4": null,
+        "image_thumbnail": "http://127.0.0.1:8000/media/product/thumbnails/20958971543_cc09fb09e2_z_thumbnail_K8UsmkZ.jpg",
+        "image_thumbnail2": null,
+        "image_thumbnail3": null,
+        "image_thumbnail4": null,
+        "image_caption": "",
+        "technical_sheet_filepath": "",
+        "brochure_url": "https://www.dropbox.com/s/rbhhl8f1r5udjff/Tropicalgin_Brochure_EN.pdf?dl=0",
+        "directions_for_use_url": "https://www.dropbox.com/s/e80z1hzux9b7400/Instructions.pdf?dl=0",
+        "is_base_product": false,
+        "is_a_product_variant": true,
+        "base_product": "http://127.0.0.1:8000/api/product/1/",
+        "attributes": [
+          {
+            "attribute_title": "flavor",
+            "value": "Mango"
+          },
+          {
+            "attribute_title": "type",
+            "value": "Clinical materials"
+          },
+          {
+            "attribute_title": "color",
+            "value": "Red phase: mixing timeLight orange phase: working timeYellow phase: time in mouth"
+          },
+          {
+            "attribute_title": "packaging",
+            "value": "Carton"
+          },
+          {
+            "attribute_title": "size",
+            "value": "1 x 453g bag"
+          },
+          {
+            "attribute_title": "product_brand",
+            "value": "b1-2"
+          },
+          {
+            "attribute_title": "product_manufacturer",
+            "value": "xyz"
+          }
+        ],
+        "product_categories": [
+          {
+            "url": "http://127.0.0.1:8000/api/category/8/",
+            "id": 8,
+            "name": "Cat 4",
+            "image": "http://127.0.0.1:8000/media/category/images/Logo-Samples2-92-min.jpg"
+          }
+        ]
+      },
+      "price_excl_tax": "400.00",
+      "discount_percent": "5.00",
+      "sku": "103",
+      "is_product_in_stock": false,
+      "review_summary": [
+        {
+          "rating": "5.00",
+          "number_of_users": 1
+        }
+      ],
+      "product_reviews": [
+        {
+          "title": "zxvc",
+          "created": "2016-07-09T07:01:31.523046Z",
+          "rating": 5,
+          "is_approved": true,
+          "content": "zxzxvczxcv"
+        }
+      ],
+      "variants": []
+    }
+
+####  Fields:
+
+    url: HyperlinkedIdentityField
+    vendor: HyperlinkedRelatedField R
+    vendor_title: SerializerMethodField
+    product: ProductSerializer R
+    price_excl_tax: DecimalField
+    discount_percent: DecimalField
+    sku: CharField
+    is_product_in_stock: SerializerMethodField
+    review_summary: ListSerializer R
+    product_reviews: SerializerMethodField
+    variants: SerializerMethodField
+
+
+####  business rules:
+
+
+
+## /api/state/
+
+http methods allowed:   GET OPTIONS
+
+Get State list
+
+####  request:
+
+####  response:
+
+
+
+####  Fields:
+
+    url: HyperlinkedIdentityField
+    iso_code: CharField R
+    name: CharField R
+
+
+####  business rules:
+
+
+
+
+## /api/cart/{cart_id}/apply_coupon/{coupon_code}/
+
+http methods allowed:   POST OPTIONS
+
+apply coupon to cart to know the discounted totals.
+
+_cart_id and coupon_code should be url encoded_
+
+####  request:
+
+    POST /api/cart/agb^HmuVZJk%%uzaUCtyUkZF!kQ5&558mwcNZlr@1*tBvXyMsd/apply_coupon/TY30D0/ HTTP/1.1
+    Host: 127.0.0.1:8000
+    Authorization: Token ac24c576c7ed06eff5e04699928ea4520b5cda2c
+    Content-Type: application/json
+    Cache-Control: no-cache
+    Postman-Token: 9f4ca542-ecfc-068e-a6cd-d2ec159b8936
+
+####  response:
+
+    {
+     "cart_total": "₹488.12",
+     "coupon_discount": "₹5.88"
+    }
+
+
+####  business rules:
+
+
+
+
+
+## /api/cart/{cart_id}/update/
+
+http methods allowed:   POST OPTIONS
+
+replace cart
+
+_cart_id and coupon_code should be url encoded_
+
+####  request:
+
+    POST /api/cart/kxgZz%26v9D8x%26mCzxHgrT9e6%23JlSvbjK%25qGd5e3%25nHe3zCKL0%24R/update/ HTTP/1.1
+    Host: 127.0.0.1:8000
+    Authorization: Token ac24c576c7ed06eff5e04699928ea4520b5cda2c
+    Content-Type: application/json
+    Cache-Control: no-cache
+    Postman-Token: 999b95c4-5c21-d0b0-0c70-be45f5f9c169
+
+    {
+      "coupon_code" : "<coupon_code>" ,   #optional ****
+
+        "items": [
+            {
+              "quantity": 1,
+              "vendor_product": 203
+
+            },
+
+             {
+              "quantity": 1,
+              "vendor_product": 198
+
+            }
+          ]
+    }
+
+####  response:
+
+    {
+      "shipping_charges": "₹300.00",
+      "coupon_discount": "₹0.00",
+      "cart_items": [
+        {
+          "cart_id": "kxgZz&v9D8x&mCzxHgrT9e6#JlSvbjK%qGd5e3%nHe3zCKL0$R",
+          "quantity": 1,
+          "vendor_product": 203,
+          "user": 4
+        },
+        {
+          "cart_id": "kxgZz&v9D8x&mCzxHgrT9e6#JlSvbjK%qGd5e3%nHe3zCKL0$R",
+          "quantity": 1,
+          "vendor_product": 198,
+          "user": 4
+        }
+      ],
+      "cart_total": "₹1,010.00",
+      "subtotal": "₹710.00",
+      "cart_id": "kxgZz&v9D8x&mCzxHgrT9e6#JlSvbjK%qGd5e3%nHe3zCKL0$R"
+    }
+
+####  business rules:
+
+
+
+
+
+## /api/cart/{cart_id}/
+
+http methods allowed:   OPTIONS POST
+
+get cart
+
+_cart_id and coupon_code should be url encoded_
+
+
+####  request:
+
+    POST /api/cart/kxgZz%26v9D8x%26mCzxHgrT9e6%23JlSvbjK%25qGd5e3%25nHe3zCKL0%24R/ HTTP/1.1
+    Host: 127.0.0.1:8000
+    Authorization: Token ac24c576c7ed06eff5e04699928ea4520b5cda2c
+    Content-Type: application/json
+    Cache-Control: no-cache
+    Postman-Token: 90d507c3-0b71-e459-6986-40c430c36038
+
+    {
+      "coupon_code" : "asdf"   # optional
+    }
+
+####  response:
+
+    {
+      "shipping_charges": "₹600.00",
+      "coupon_discount": "₹0.00",
+      "cart_items": [
+        {
+          "cart_id": "kxgZz&v9D8x&mCzxHgrT9e6#JlSvbjK%qGd5e3%nHe3zCKL0$R",
+          "quantity": 10,
+          "vendor_product": "http://127.0.0.1:8000/api/vendorproduct/203/"
+        },
+        {
+          "cart_id": "kxgZz&v9D8x&mCzxHgrT9e6#JlSvbjK%qGd5e3%nHe3zCKL0$R",
+          "quantity": 1,
+          "vendor_product": "http://127.0.0.1:8000/api/vendorproduct/198/"
+        }
+      ],
+      "cart_total": "₹4,190.00",
+      "subtotal": "₹3,590.00",
+      "cart_id": "kxgZz&v9D8x&mCzxHgrT9e6#JlSvbjK%qGd5e3%nHe3zCKL0$R"
+    }
+
+
+####  business rules:
+
+
+
+
+
+## /api/cart/
+
+http methods allowed:   POST OPTIONS
+
+create cart
+
+####  request:
+
+POST /api/cart/ HTTP/1.1
+Host: 127.0.0.1:8000
+Authorization: Token ac24c576c7ed06eff5e04699928ea4520b5cda2c
+Content-Type: application/json
+Cache-Control: no-cache
+Postman-Token: c89994f5-2682-ca65-185b-257b476754b5
+
+    {
+        "items": [
+            {
+              "quantity": 1,
+              "vendor_product": 203
+
+            },
+
+             {
+              "quantity": 1,
+              "vendor_product": 198
+
+            }
+          ]
+    }
+####  response:
+
+    {
+      "shipping_charges": "₹300.00",
+      "coupon_discount": "₹0.00",
+      "cart_items": [
+        {
+          "cart_id": "9K^VSk7PtvLx)C1Ao!QxPv5mRpKFLKZdIdhWWsKcs27arSXLhN",
+          "quantity": 1,
+          "vendor_product": 203,
+          "user": 4
+        },
+        {
+          "cart_id": "9K^VSk7PtvLx)C1Ao!QxPv5mRpKFLKZdIdhWWsKcs27arSXLhN",
+          "quantity": 1,
+          "vendor_product": 198,
+          "user": 4
+        }
+      ],
+      "cart_total": "₹1,010.00",
+      "subtotal": "₹710.00",
+      "cart_id": "9K^VSk7PtvLx)C1Ao!QxPv5mRpKFLKZdIdhWWsKcs27arSXLhN"
+    }
+
+
+
+####  business rules:
+
+
+
+
+
+## /api/order/{pk}/
+
+http methods allowed:   OPTIONS GET
+
+get order details for given orderid
+
+
+####  request:
+
+
+####  response:
+
+
+####  business rules:
+
+
+
+
+
+## /api/order/
+
+http methods allowed:   POST OPTIONS
+
+final place order api call. creates a order from cart.
+
+
+
+####  request:
+
+    POST /api/order/ HTTP/1.1
+    Host: 127.0.0.1:8000
+    Authorization: Token ac24c576c7ed06eff5e04699928ea4520b5cda2c
+    Content-Type: application/json
+    Cache-Control: no-cache
+    Postman-Token: dbe754be-7282-e3a2-2479-ab09e1db3580
+        {
+          "email": "hemanthkumarc@gmail.com",
+          "phone": "1234567890",
+          "shipping_name": "k",
+          "shipping_address_1": "#8,2nd main,1st cross",
+          "shipping_address_2": "balajinagar, s.g.palya,",
+          "shipping_city_name": "bangalore",
+          "shipping_state": "KA",
+          "shipping_country": "India",
+          "shipping_zip": "560029",
+          "billing_name": "k",
+          "billing_address_1": "#8,2nd main,1st cross",
+          "billing_address_2": "balajinagar, s.g.palya,",
+          "billing_city_name": "bangalore",
+          "billing_state": "KA",
+          "billing_country": "India",
+          "billing_zip": "560029",
+          "delivery_instructions": "",
+          "delivery_option": -1,
+          "shipping_charges": 0,
+          "balance_payable_by_payment_method": 0,
+          "payment_method": "cod",
+          "availed_credit_amount": 0,
+          "cash_on_delivery_charges": 0,
+          "order_total": 0,
+          "avail_credit": false,
+          "coupon_code": "",
+          "cart_id": "LO)@RJx@szI)SBfRokyNV4dlbKgLItL^NXPu38s3PT$!XLE(T)"
+        }
+
+####  response:
+
+    {
+      "orders": [
+        {
+          "order": {
+            "id": 145,
+            "created": "2017-02-18T07:39:32.420817Z",
+            "modified": "2017-02-18T07:39:32.420930Z",
+            "email": "hemanthkumarc@gmail.com",
+            "phone": "1234567890",
+            "shipping_name": "k",
+            "shipping_address_1": "#8,2nd main,1st cross",
+            "shipping_address_2": "balajinagar, s.g.palya,",
+            "shipping_city": null,
+            "shipping_city_name": "bangalore",
+            "shipping_state_name": "Karnataka",
+            "shipping_state": "http://127.0.0.1:8000/api/state/KA/",
+            "shipping_country": "India",
+            "shipping_zip": "560029",
+            "billing_name": "k",
+            "billing_address_1": "#8,2nd main,1st cross",
+            "billing_address_2": "balajinagar, s.g.palya,",
+            "billing_city": null,
+            "billing_city_name": "bangalore",
+            "billing_state_name": "Karnataka",
+            "billing_state": "http://127.0.0.1:8000/api/state/KA/",
+            "billing_country": "India",
+            "billing_zip": "560029",
+            "order_date": "2017-02-18T07:39:32.421198Z",
+            "status": 1,
+            "ip_address": "127.0.0.1",
+            "user": 4,
+            "transaction_id": "63352b74-f5ad-11e6-b816-645a047a3e6b",
+            "vendor": "http://127.0.0.1:8000/api/vendor/2/",
+            "vendor_title": "v2",
+            "vendor_state_id": "http://127.0.0.1:8000/api/state/KA/",
+            "payment_method": "cod",
+            "delivery_instructions": "",
+            "cash_on_delivery_percent": "5.00",
+            "cash_on_delivery_charges": "50.00",
+            "shipping_charges_slab_from_gms": 101,
+            "shipping_charges_slab_to_gms": 1000,
+            "shipping_charges": "200.00",
+            "delivery_option": null,
+            "delivery_option_title": null,
+            "delivery_option_percent": "0.00",
+            "delivery_option_charges": "0.00",
+            "avail_credit": false,
+            "availed_credit_amount": "0.00",
+            "entry_tax": null,
+            "entry_tax_title": null,
+            "entry_tax_percent": "0.00",
+            "entry_tax_amount": "0.00",
+            "balance_payable_by_payment_method": "570.00",
+            "order_total": "570.00",
+            "comments": null,
+            "airway_bill_no": null,
+            "is_payment_done": false,
+            "mihpayid": null,
+            "payment_gateway_mode": null,
+            "payment_gateway_status": null,
+            "payment_gateway_type": null,
+            "bank_ref_num": null,
+            "payu_money_id": null,
+            "error_code": null,
+            "error_message": null,
+            "coupon_code": null,
+            "coupon": null,
+            "coupon_discount_percent": "0.00",
+            "coupon_discount_amount": "0.00",
+            "coupon_discount_type": null,
+            "coupon_applicable_total": "0.00",
+            "order_items": [
+              {
+                "id": 147,
+                "created": "2017-02-18T07:39:32.486626Z",
+                "modified": "2017-02-18T07:39:32.486890Z",
+                "title": "product 6",
+                "vendor_product": "http://127.0.0.1:8000/api/vendorproduct/203/",
+                "quantity": 1,
+                "price_excl_tax": "400.00",
+                "discount_percent": "20.00",
+                "discounted_price": "320.00",
+                "order": "http://127.0.0.1:8000/api/order/145/",
+                "tax_class": null,
+                "tax_class_title": null,
+                "tax_class_percent": "0.00",
+                "weight_in_grams": 200,
+                "tax_amount": "0.00",
+                "item_total": "320.00",
+                "universal_product_sku": "",
+                "vendor_sku": null
+              }
+            ]
+          }
+        }
+      ]
+    }
+
+
+
+####  business rules:
+
+
+
+
+
+
+## checkout api's
+
+this is how i am visualizing calling of apis -
+
+checkout process - step by step
+
++ step 1 -validate billing / shipping info          -- will provide a api to validate shipping /billing info
++ step 2 - calculate shipping charges        -- will provide a api  to calculate shipping charges
++ step 3 - based on payment method , calculate the final total       -- will provide a api to calculate final total  based on payment method --(in case of COD,  cod charges will apply )
+finally, place the order - post /api/order/   -- this is were you will provide all info for the final order. till this step nothing is saved. only vaiildations occur
+
+API : Update the payment status for cart    --   have to provide a api to update payment status of order
+
+
+##  /api/checkout/validate_shipping_billing_info/
+http methods allowed:   POST OPTIONS
+
+validate billing / shipping info
+
+
+####  request:
+
+    POST /api/checkout/validate_shipping_billing_info/ HTTP/1.1
+    Host: 127.0.0.1:8000
+    Authorization: Token ac24c576c7ed06eff5e04699928ea4520b5cda2c
+    Content-Type: application/json
+    Cache-Control: no-cache
+    Postman-Token: aed5f069-8e7c-f3a3-339b-4f411b3ed4b9
+
+        {
+
+            "email": "hemanthkumarc@gmail.com",
+            "phone": "1234567890",
+
+            "shipping_name": "k",
+            "shipping_address_1": "#8, 2nd main, 1st cross,balaji nagar, s.g.palya",
+            "shipping_address_2": "",
+            "shipping_city_name": "bangalore",
+            "shipping_state": "KA",
+            "shipping_country": "India",
+            "shipping_zip": "560029",
+
+            "billing_name": "k",
+            "billing_address_1": "asdf",
+            "billing_address_2": "",
+            "billing_city_name": "asdf",
+            "billing_state": "KA",
+            "billing_country": "India",
+            "billing_zip": "560029",
+
+        "billing_info_same_as_shipping_info" : false
+        }
+
+
+####  response:
+
+    {
+      "email": "hemanthkumarc@gmail.com",
+      "phone": "1234567890",
+      "shipping_name": "k",
+      "shipping_address_1": "#8, 2nd main, 1st cross,balaji nagar, s.g.palya",
+      "shipping_address_2": "",
+      "shipping_city_name": "bangalore",
+      "shipping_state": "KA",
+      "shipping_country": "India",
+      "shipping_zip": "560029",
+      "billing_name": "k",
+      "billing_address_1": "asdf",
+      "billing_address_2": "",
+      "billing_city_name": "asdf",
+      "billing_state": "KA",
+      "billing_country": "India",
+      "billing_zip": "560029",
+      "billing_info_same_as_shipping_info": false
+    }
+
+####  business rules:
+
+##  /api/checkout/get_shipping_charges/<cart_id>/
+http methods allowed:   POST OPTIONS
+
+calculate shipping charges
+
+
+####  request:
+
+    POST /api/checkout/get_shipping_charges/kxgZz%26v9D8x%26mCzxHgrT9e6%23JlSvbjK%25qGd5e3%25nHe3zCKL0%24R/ HTTP/1.1
+    Host: 127.0.0.1:8000
+    Authorization: Token ac24c576c7ed06eff5e04699928ea4520b5cda2c
+    Content-Type: application/json
+    Cache-Control: no-cache
+    Postman-Token: 669c2159-9cff-8007-cfa5-e4a3c6e2cd6e
+
+    {
+      "delivery_option" : 1 ,
+      "shipping_state" : "ka"
+
+    }
+
+####  response:
+
+    {
+      "shipping_charges": "630.00"
+    }
+
+####  business rules:
+
+##  /api/checkout/get_order_total/<cart_id>/
+http methods allowed:   POST OPTIONS
+
+get cart total
+
+
+####  request:
+
+    POST /api/checkout/get_order_total/kxgZz%26v9D8x%26mCzxHgrT9e6%23JlSvbjK%25qGd5e3%25nHe3zCKL0%24R/ HTTP/1.1
+    Host: 127.0.0.1:8000
+    Authorization: Token ac24c576c7ed06eff5e04699928ea4520b5cda2c
+    Content-Type: application/json
+    Cache-Control: no-cache
+    Postman-Token: c21502b7-2e2a-5b09-cd97-4794f29c1b6b
+
+    {
+      "coupon_code" : "<coupon_code>" ,  #optional *****
+      "delivery_option" : 1 ,
+      "shipping_state" : "ka" ,
+
+      "payment_method" : "cod"
+
+    }
+
+####  response:
+
+    {
+      "cash_on_delivery_charges": "100.00",
+      "total": "1110.00",
+      "shipping_charges": "300.00",
+      "coupon_discount_amount": "0.00",
+      "balance_payable_by_payment_method": "1110.00"
+    }
+
+####  business rules:
+
+##  /api/checkout/update_order_payment_status/<order_id>/
+http methods allowed:   POST OPTIONS
+
+update order payment details and status
+
+
+####  request:
+
+    POST /api/checkout/update_order_payment_status/1/ HTTP/1.1
+    Host: 127.0.0.1:8000
+    Authorization: Token ac24c576c7ed06eff5e04699928ea4520b5cda2c
+    Content-Type: application/json
+    Cache-Control: no-cache
+    Postman-Token: 4011d64d-3e9b-01f6-b0ed-e72b88ebd44a
+    {
+        "order_id" : 1,
+        "txnid" : "ec9bc364-6387-11e5-babd-b82a72b441fe" ,
+        "mode" : "",
+        "pg_type" : "",
+        "bank_ref_num" : "",
+        "status" : "success",
+        "payumoneyid" : "",
+        "mihpayid" : "",
+        "error" : "",
+        "error_message" : ""
+
+    }
+
+
+
+####  response:
+
+    {
+      "message": "Order# 1 Updated"
+    }
+
+####  business rules:
+
+
+
+##  /api/deliveryoption/
+http methods allowed:   OPTIONS GET
+
+get delivery options
+
+
+####  request:
+
+    GET /api/deliveryoption/ HTTP/1.1
+    Host: 127.0.0.1:8000
+    Authorization: Token ac24c576c7ed06eff5e04699928ea4520b5cda2c
+    Content-Type: application/json
+    Cache-Control: no-cache
+    Postman-Token: ecf9b29c-fb32-157a-4e25-e7426bd5a765
+
+####  response:
+
+    [
+      {
+        "id": -1,
+        "title": "Standard Delivery"
+      },
+      {
+        "id": 1,
+        "title": "next day delivery"
+      }
+    ]
+
+####  business rules:
+
+## /api/paymentmethod/
+
+http methods allowed:   GET OPTIONS
+
+get payment methods
+
+####  request:
+
+
+    GET /api/paymentmethod/ HTTP/1.1
+    Host: 127.0.0.1:8000
+    Authorization: Token ac24c576c7ed06eff5e04699928ea4520b5cda2c
+    Content-Type: application/json
+    Cache-Control: no-cache
+    Postman-Token: b78a214f-3d18-91d6-90a8-06d6ffed2529
+
+####  response:
+
+    [
+      {
+        "id": "net_banking",
+        "title": "Net Banking"
+      },
+      {
+        "id": "credit_or_debit_card",
+        "title": "Credit / Debit Card"
+      },
+      {
+        "id": "cod",
+        "title": "Cash on Delivery"
+      }
+    ]
+
+
+####  business rules:
+
+
+## /api/deliveryoption/{pk}/
+
+http methods allowed:   GET OPTIONS
+
+get DeliveryOption detail
+
+
+####  Fields:
+
+    url: HyperlinkedIdentityField
+    id: IntegerField
+    title: CharField R
+    description: CharField
+    percent: DecimalField R
+
+
+
+
+## /api/catalog/
+
+http methods allowed:   POST OPTIONS GET
+
+single api to get product catalog and do faceted navigation(apply filters ) along with paging.
+
+product catalog can come from the following paths:
+
++ user is in a vendor store and  searches for a product
++ user is in a vendor store and  selects a brand from shop by brand menu
++ user is in a vendor store and  selects a category from shop by brand menu
++ user is in a vendor store and  selects a category from shop by category menu
++ user is in main landing page and searches for a product in his preferred vendors catalogs
+
+from one of above senarios, a get call to /api/catalog/ needs to be made to retrieve the initial catalog and filters.
+
+and all subsequent calls will be post calls to /api/catalog/ for either paging thru catalog or applying filters. there are several filter sections.
+each filter has a "selected" flag which is false by default.  when user turns on  filters, this flag needs to be true and these filters
+need to be posted back to obtain new catalog.
+
+There are 2 types of filters
+
++ category_fitlers --- these have similar structure
++ rest of fitlers are attribute fitlers -- these have similar structure
+
+
+###  get /api/catalog/
+
+
+
+####  query string params
+
+    catalog_request_type  -  vendor_catalog_search, vendor_brand_catalog, vendor_brand_category_catalog, vendor_category_catalog, landingpage_catalog_search
+    vendor_id  -
+    brand_id -
+    category_id -
+    q - search term
+    sort_order - latest_modified_products_first, price_low_to_high , discount_high_to_low
+
+#### request
+    GET /api/catalog/?catalog_request_type=vendor_category_catalog&amp;category_id=8&amp;vendor_id=1 HTTP/1.1
+    Host: 127.0.0.1:8000
+    Authorization: Token ac24c576c7ed06eff5e04699928ea4520b5cda2c
+    Cache-Control: no-cache
+    Postman-Token: 7f7ed55f-7b3d-6e6c-79ad-7d80b42856ac
+
+#### response
+    {
+      "count": 198,
+      "next": "http://127.0.0.1:8000/api/catalog/?catalog_request_type=vendor_category_catalog&category_id=8&page=2&vendor_id=1",
+      "previous": null,
+      "results": {
+        "catalog": [
+          {
+            "url": "http://127.0.0.1:8000/api/vendorproduct/1/",
+            "vendor": "http://127.0.0.1:8000/api/vendor/1/",
+            "product": {
+              "title": "Pana-Max Non-Optic Standard Head Handpiece (PAX-SU M4)",
+              "manufacturer": "M/S.ZHERMACK S.P.A",
+              "brand": "ZHERMACK",
+              "sku": "",
+              "is_active": true,
+              "image_thumbnail": "http://127.0.0.1:8000/media/product/thumbnails/20813656734_cb4245abc8_z_thumbnail_TDt1S2R.jpg",
+              "image_thumbnail2": "http://127.0.0.1:8000/media/product/thumbnails/20815355533_8f115f10b7_z_thumbnail2_Mb8Vb6S.jpg",
+              "image_thumbnail3": "http://127.0.0.1:8000/media/product/thumbnails/21304798919_10402dfbb2_z_thumbnail3_byUqQbY.jpg",
+              "image_thumbnail4": "http://127.0.0.1:8000/media/product/thumbnails/21326509370_28abf8e80e_z_thumbnail4_HNMRBut.jpg",
+              "image_caption": "",
+              "is_base_product": true,
+              "is_a_product_variant": false
+            },
+            "price_excl_tax": "400.00",
+            "discount_percent": "2.00",
+            "sku": "101"
+          }
+
+        ],
+        "filters": {
+          "color": [
+            {
+              "attribute_title": "color",
+              "attribute_slug": "color",
+              "attribute_value": "Silver",
+              "attribute_value_slug": "silver",
+              "id": "color",
+              "product_count": 0,
+              "vendor": 0,
+              "selected": false
+            },
+            {
+              "attribute_title": "color",
+              "attribute_slug": "color",
+              "attribute_value": "Orange",
+              "attribute_value_slug": "orange",
+              "id": "color",
+              "product_count": 0,
+              "vendor": 0,
+              "selected": false
+            }
+
+          ],
+          "material": [
+            {
+              "attribute_title": "material",
+              "attribute_slug": "material",
+              "attribute_value": "Stainless Steel",
+              "attribute_value_slug": "stainless-steel",
+              "id": "material",
+              "product_count": 0,
+              "vendor": 0,
+              "selected": false
+            },
+            {
+              "attribute_title": "material",
+              "attribute_slug": "material",
+              "attribute_value": "Polymer",
+              "attribute_value_slug": "polymer",
+              "id": "material",
+              "product_count": 0,
+              "vendor": 0,
+              "selected": false
+            }
+          ],
+          "category_filters": [
+            {
+              "name": "cat-4",
+              "slug": "cat-4",
+              "id": "cat-4",
+              "product_count": 0,
+              "vendor": 0,
+              "selected": false
+            },
+            {
+              "name": "subcat2",
+              "slug": "subcat2",
+              "id": "subcat2",
+              "product_count": 0,
+              "vendor": 0,
+              "selected": false
+            },
+            {
+              "name": "subsubcat1",
+              "slug": "subsubcat1",
+              "id": "subsubcat1",
+              "product_count": 0,
+              "vendor": 0,
+              "selected": false
+            }
+          ],
+          "product_manufacturer": [
+            {
+              "attribute_title": "product_manufacturer",
+              "attribute_slug": "product_manufacturer",
+              "attribute_value": "xyz",
+              "attribute_value_slug": "xyz",
+              "id": "product_manufacturer",
+              "product_count": 0,
+              "vendor": 0,
+              "selected": false
+            },
+            {
+              "attribute_title": "product_manufacturer",
+              "attribute_slug": "product_manufacturer",
+              "attribute_value": "abc",
+              "attribute_value_slug": "abc",
+              "id": "product_manufacturer",
+              "product_count": 0,
+              "vendor": 0,
+              "selected": false
+            }
+          ]
+
+        }
+      }
+    }
+
+#### business rules:
+
+
+
+
+###  post /api/catalog/
+
+#### query string params
+
+    catalog_request_type  -  vendor_catalog_search, vendor_brand_catalog, vendor_brand_category_catalog, vendor_category_catalog, landingpage_catalog_search
+    vendor_id  -
+    brand_id -
+    category_id -
+    q - search term
+
+
+#### request
+
+    POST /api/catalog/?catalog_request_type=vendor_category_catalog&amp;category_id=8&amp;vendor_id=1 HTTP/1.1
+    Host: 127.0.0.1:8000
+    Authorization: Token ac24c576c7ed06eff5e04699928ea4520b5cda2c
+    Content-Type: application/json
+    Cache-Control: no-cache
+    Postman-Token: e8d1f034-018c-984f-f59a-eed4cd46765a
+
+    {
+        "filters": {
+          "color": [
+            {
+              "attribute_title": "color",
+              "attribute_slug": "color",
+              "attribute_value": "Silver",
+              "attribute_value_slug": "silver",
+              "id": "color",
+              "product_count": 0,
+              "vendor": 0,
+              "selected": false
+            },
+            {
+              "attribute_title": "color",
+              "attribute_slug": "color",
+              "attribute_value": "Orange",
+              "attribute_value_slug": "orange",
+              "id": "color",
+              "product_count": 0,
+              "vendor": 0,
+              "selected": false
+            },
+            {
+              "attribute_title": "color",
+              "attribute_slug": "color",
+              "attribute_value": "Red phase: mixing timeLight orange phase: working timeYellow phase: time in mouth",
+              "attribute_value_slug": "red-phase-mixing-timelight-orange-phase-working-timeyellow-phase-time-in-mouth",
+              "id": "color",
+              "product_count": 0,
+              "vendor": 0,
+              "selected": false
+            },
+            {
+              "attribute_title": "color",
+              "attribute_slug": "color",
+              "attribute_value": "Green",
+              "attribute_value_slug": "green",
+              "id": "color",
+              "product_count": 0,
+              "vendor": 0,
+              "selected": false
+            },
+            {
+              "attribute_title": "color",
+              "attribute_slug": "color",
+              "attribute_value": "Yellow",
+              "attribute_value_slug": "yellow",
+              "id": "color",
+              "product_count": 0,
+              "vendor": 0,
+              "selected": true
+            },
+            {
+              "attribute_title": "color",
+              "attribute_slug": "color",
+              "attribute_value": "Light Blue",
+              "attribute_value_slug": "light-blue",
+              "id": "color",
+              "product_count": 0,
+              "vendor": 0,
+              "selected": false
+            }
+          ],
+          "material": [
+            {
+              "attribute_title": "material",
+              "attribute_slug": "material",
+              "attribute_value": "Stainless Steel",
+              "attribute_value_slug": "stainless-steel",
+              "id": "material",
+              "product_count": 0,
+              "vendor": 0,
+              "selected": false
+            },
+            {
+              "attribute_title": "material",
+              "attribute_slug": "material",
+              "attribute_value": "Polymer",
+              "attribute_value_slug": "polymer",
+              "id": "material",
+              "product_count": 0,
+              "vendor": 0,
+              "selected": false
+            }
+          ],
+          "packaging": [
+            {
+              "attribute_title": "packaging",
+              "attribute_slug": "packaging",
+              "attribute_value": "Carton",
+              "attribute_value_slug": "carton",
+              "id": "packaging",
+              "product_count": 0,
+              "vendor": 0,
+              "selected": false
+            }
+          ],
+          "product_brand": [
+            {
+              "attribute_title": "product_brand",
+              "attribute_slug": "product_brand",
+              "attribute_value": "b1",
+              "attribute_value_slug": "b1",
+              "id": "product_brand",
+              "product_count": 0,
+              "vendor": 0,
+              "selected": false
+            },
+            {
+              "attribute_title": "product_brand",
+              "attribute_slug": "product_brand",
+              "attribute_value": "b1-2",
+              "attribute_value_slug": "b1-2",
+              "id": "product_brand",
+              "product_count": 0,
+              "vendor": 0,
+              "selected": false
+            }
+          ],
+          "category_filters": [
+            {
+              "name": "cat-4",
+              "slug": "cat-4",
+              "id": "cat-4",
+              "product_count": 0,
+              "vendor": 0,
+              "selected": false
+            },
+            {
+              "name": "subcat2",
+              "slug": "subcat2",
+              "id": "subcat2",
+              "product_count": 0,
+              "vendor": 0,
+              "selected": false
+            },
+            {
+              "name": "subsubcat1",
+              "slug": "subsubcat1",
+              "id": "subsubcat1",
+              "product_count": 0,
+              "vendor": 0,
+              "selected": false
+            }
+          ],
+          "product_manufacturer": [
+            {
+              "attribute_title": "product_manufacturer",
+              "attribute_slug": "product_manufacturer",
+              "attribute_value": "xyz",
+              "attribute_value_slug": "xyz",
+              "id": "product_manufacturer",
+              "product_count": 0,
+              "vendor": 0,
+              "selected": false
+            },
+            {
+              "attribute_title": "product_manufacturer",
+              "attribute_slug": "product_manufacturer",
+              "attribute_value": "abc",
+              "attribute_value_slug": "abc",
+              "id": "product_manufacturer",
+              "product_count": 0,
+              "vendor": 0,
+              "selected": false
+            }
+          ],
+          "type": [
+            {
+              "attribute_title": "type",
+              "attribute_slug": "type",
+              "attribute_value": "Clinical materials",
+              "attribute_value_slug": "clinical-materials",
+              "id": "type",
+              "product_count": 0,
+              "vendor": 0,
+              "selected": false
+            }
+          ],
+          "size": [
+            {
+              "attribute_title": "size",
+              "attribute_slug": "size",
+              "attribute_value": "1 x 500g bag",
+              "attribute_value_slug": "1-x-500g-bag",
+              "id": "size",
+              "product_count": 0,
+              "vendor": 0,
+              "selected": false
+            },
+            {
+              "attribute_title": "size",
+              "attribute_slug": "size",
+              "attribute_value": "1 tub, 1500 ml",
+              "attribute_value_slug": "1-tub-1500-ml",
+              "id": "size",
+              "product_count": 0,
+              "vendor": 0,
+              "selected": false
+            },
+            {
+              "attribute_title": "size",
+              "attribute_slug": "size",
+              "attribute_value": "1 tub, 900 ml (1.53 kg)",
+              "attribute_value_slug": "1-tub-900-ml-153-kg",
+              "id": "size",
+              "product_count": 0,
+              "vendor": 0,
+              "selected": false
+            },
+            {
+              "attribute_title": "size",
+              "attribute_slug": "size",
+              "attribute_value": "1 x 453g bag",
+              "attribute_value_slug": "1-x-453g-bag",
+              "id": "size",
+              "product_count": 0,
+              "vendor": 0,
+              "selected": false
+            }
+          ]
+        }
+
+    }
+
+#### response
+
+
+    {
+      "count": 1,
+      "next": null,
+      "previous": null,
+      "results": {
+        "catalog": [
+          {
+            "url": "http://127.0.0.1:8000/api/vendorproduct/5/",
+            "vendor": "http://127.0.0.1:8000/api/vendor/1/",
+            "product": {
+              "title": "product 6",
+              "manufacturer": "M/S.ZHERMACK S.P.A",
+              "brand": "ZHERMACK",
+              "sku": "",
+              "is_active": true,
+              "image_thumbnail": "http://127.0.0.1:8000/media/product/thumbnails/21326509370_28abf8e80e_z_hAwEqtk_thumbnail_nXbSNLr.jpg",
+              "image_thumbnail2": null,
+              "image_thumbnail3": null,
+              "image_thumbnail4": null,
+              "image_caption": "",
+              "is_base_product": false,
+              "is_a_product_variant": true
+            },
+            "price_excl_tax": "400.00",
+            "discount_percent": "20.00",
+            "sku": "105"
+          }
+        ]
+      }
+    }
+
+
+#### business rules:
+
+

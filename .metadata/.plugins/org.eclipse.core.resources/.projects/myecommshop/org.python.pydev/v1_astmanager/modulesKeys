@@ -1,0 +1,12 @@
+MODULES_MANAGER_V2
+SSLMiddleware|/home/hemanth/myecommshop/myecommshop/SSLMiddleware.py
+__init__|/home/hemanth/myecommshop/myecommshop/__init__.py
+manage|/home/hemanth/myecommshop/myecommshop/manage.py
+myecommshop.__init__|/home/hemanth/myecommshop/myecommshop/myecommshop/__init__.py
+myecommshop.settings|/home/hemanth/myecommshop/myecommshop/myecommshop/settings.py
+myecommshop.urls|/home/hemanth/myecommshop/myecommshop/myecommshop/urls.py
+myecommshop.wsgi|/home/hemanth/myecommshop/myecommshop/myecommshop/wsgi.py
+settings|/home/hemanth/myecommshop/myecommshop/settings.py
+urls|/home/hemanth/myecommshop/myecommshop/urls.py
+views|/home/hemanth/myecommshop/myecommshop/views.py
+wsgi|/home/hemanth/myecommshop/myecommshop/wsgi.py

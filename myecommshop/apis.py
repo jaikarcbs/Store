@@ -1,0 +1,151 @@
+from django.conf.urls import include, url
+from django.contrib import admin
+
+from myutils.viewsets import request_otp, request_resend_otp, request_verify_otp
+
+admin.autodiscover()
+from accounts.viewsets import user_profile_register, \
+    RetrieveUserProfileView, my_account, RetrieveOrderReturnView, \
+    get_userprofile_address, order_cancel, order_return, get_user_address, Edit_delete_user_address
+
+from rest_framework.authtoken.views import obtain_auth_token
+
+from catalog.viewsets import buy_now, CityList, auto_complete, StateProvinceList, RetrieveCityView, \
+    RetrieveStateProvinceView, vendor_catalog, vendor_list_by_city, RetrieveVendorView, \
+    RetrieveProductView, RetrieveCategoryView, RetrieveTaxclassView, \
+    vendor_menu, vendor_profile, RetrieveBrandView, landing_page, landing_page_menu, \
+    landing_page_catalog, landing_page_search, vendor_catalog_search, get_homepage, orderthankingyou, shopbybrand, \
+    landing_page_category_catalog, landing_page_brand_catalog, vendor_menu_shop_by_cat, \
+    vendor_menu_shop_by_brand, landing_page_category_rows, landing_page_vendor_rows, \
+    landing_page_brand_rows, add_review, landing_page_vendor_catalog, product_detail_page, get_catalog, get_zipcode_info, wish_list, get_all_catalog, help_center, category_list, brand_list
+
+
+from facetednav.viewsets import get_facetednav, search_products_facet, get_facetednav_by_vendor, search_products, get_facetednav_by_brand, get_facetednav_by_category
+
+from cart.viewsets import create_cart, apply_coupon_to_cart, update_cart, get_cart_List, delete_cartitem, reset_password_request_token
+from checkout.viewsets import create_order, get_order, RetrieveCouponView, \
+    RetrieveDeliveryOptionView, RetrieveEntryTaxView, validate_shipping_billing_info, get_checkout_info, \
+    get_order_total, update_order_payment_status, get_delivery_options, get_payment_methods
+
+urlpatterns = [
+    url(r'^password_reset/$', reset_password_request_token.as_view(), name="reset-password-request"),
+    # *******
+    url(r'^token/$', obtain_auth_token, name='api-token'),
+    # url(r'^userprofile/(?P<pk>.*)/vendor/$' , vendor_list_by_profile , name='userprofile-vendor-list'),
+    url(r'^userprofile/address/$', get_userprofile_address, name='api-userprofile-address'),
+    url(r'^userprofile/myaccount/$', my_account, name='api-myaccount'),
+    url(r'^userprofile/register/$', user_profile_register, name='api-register'),
+    url(r'^userprofile/$', RetrieveUserProfileView.as_view(), name='userprofile-detail'),
+
+    # url(r'^userprofile/(?P<pk>.*)/$' , RetrieveUserProfileView.as_view() , name='userprofile-detail'),
+    url(r'^city/(?P<pk>.*)/vendor/$', vendor_list_by_city, name='city-vendor-list'),
+    url(r'^helpcenter/$', help_center, name='help-center'),
+    url(r'^category_list/$', category_list, name='category_list'),
+    url(r'^city/(?P<pk>.*)/$', RetrieveCityView.as_view(), name='city-detail'),
+    url(r'^city/$', CityList.as_view(), name='api-city-list'),
+
+    url(r'^landing_page/menu/$', landing_page_menu, name='landing-page-menu'),
+    url(r'^landing_page/catalog/search/$', landing_page_search, name='landing-page-search'),
+    url(r'^landing_page/catalog/$', landing_page_catalog, name='landing-page-catalog'),
+    url(r'^landing_page/$', landing_page, name='landing-page'),
+
+    url(r'^vendor/(?P<pk>.*)/facetednav/$', get_facetednav_by_vendor, name='api-faceted-nav-vendor'),
+    url(r'^brand/(?P<pk>.*)/facetednav/$', get_facetednav_by_brand, name='api-faceted-nav-brand'),
+    url(r'^category/(?P<pk>.*)/facetednav/$', get_facetednav_by_category, name='api-faceted-nav-category'),
+
+    url(r'^search_facet/$', search_products_facet, name='api-search-products'),
+    url(r'^search/$', search_products, name='api-search-products'),
+
+    url(r'^category/(?P<pk>.*)/catalog/$', landing_page_category_catalog, name='landing-page-category-catalog'),
+    url(r'^vendor/(?P<pk>.*)/catalog/$', landing_page_vendor_catalog, name='landing-page-vendor-catalog'),
+    url(r'^brand/(?P<pk>.*)/catalog/$', landing_page_brand_catalog, name='landing-page-brand-catalog'),
+
+    url(r'^category/(?P<pk>.*)/rows/$', landing_page_category_rows, name='landing-page-category-rows'),
+    url(r'^vendor/(?P<pk>.*)/rows/$', landing_page_vendor_rows, name='landing-page-vendor-rows'),
+    url(r'^brand/(?P<pk>.*)/rows/$', landing_page_brand_rows, name='landing-page-brand-rows'),
+
+
+    url(r'^brand_list/$', brand_list, name='brand_list'),
+    url(r'^wishlist/(?P<pk>.*)/$', wish_list, name='wish_list'),
+
+    # url(r'^landing_page/category/(?P<cat_id>.*)/catalog/$' , landing_page_category_catalog , name='landing-page-category-catalog'),
+    url(r'^vendor/(?P<pk>.*)/facetednav/$', get_facetednav_by_vendor, name='api-faceted-nav-vendor'),
+    url(r'^vendor/(?P<pk>.*)/catalog/search/$', vendor_catalog_search, name='vendor-catalog-search'),
+    url(r'^vendor/(?P<pk>.*)/catalog/$', vendor_catalog, name='vendor-catalog'),
+    url(r'^vendor/(?P<pk>.*)/menu/$', vendor_menu, name='vendor-menu'),
+    url(r'^vendor/(?P<pk>.*)/shop_by_cat/$', vendor_menu_shop_by_cat, name='vendor-menu-shop-by-cat'),
+    url(r'^vendor/(?P<pk>.*)/shop_by_brand/$', vendor_menu_shop_by_brand, name='vendor-menu-shop-by-brand'),
+    url(r'^vendor/(?P<pk>.*)/profile/$', vendor_profile, name='vendor-profile'),
+    url(r'^vendor/(?P<pk>.*)/$', RetrieveVendorView.as_view(), name='vendor-detail'),
+
+    url(r'^brand/(?P<pk>.*)/$', RetrieveBrandView.as_view(), name='brand-detail'),
+
+    url(r'^orderreturn/(?P<pk>.*)/$', RetrieveOrderReturnView.as_view(), name='orderreturn-detail'),
+    url(r'^taxclass/(?P<pk>.*)/$', RetrieveTaxclassView.as_view(), name='taxclass-detail'),
+
+    url(r'^category/(?P<pk>.*)/$', RetrieveCategoryView.as_view(), name='category-detail'),
+    url(r'^product/(?P<pk>.*)/$', RetrieveProductView.as_view(), name='product-detail'),
+    url(r'^vendorproduct/(?P<pk>.*)/add_review/$', add_review, name='api-add-review'),
+    # url(r'^vendorproduct/(?P<pk>.*)/$', RetrieveVendorProductView.as_view(), name='vendorproduct-detail'),)
+
+    url(r'^state/$', StateProvinceList.as_view(), name='api-state-list'),
+    url(r'^state/(?P<pk>.*)/$', RetrieveStateProvinceView.as_view(), name='stateprovince-detail'),
+
+    # url(r'^user_preferred_vendor/' , UserPreferredVendorList.as_view() , name='api-userpref-vendor-list'),
+    # url(r'^vendor_catalog/(?P<vendor_slug>.*)/$' , as_view() , name='api-vendor-catalog'),
+
+    # url(r'^', include(router.urls)),
+
+    url(r'^cart/(?P<cart_id>.*)/apply_coupon/$', apply_coupon_to_cart,
+        name='api-user-cart-apply-coupon'),
+    url(r'^cart/(?P<cart_id>.*)/update/$', update_cart, name='api-user-cart-update'),
+    url(r'^cart_list/$', get_cart_List, name='api-user-cart'),
+
+    url(r'^cart/$', create_cart, name='api-create-user-cart'),
+    url(r'^buy_now/$', buy_now, name='api-create-user-buy-now'),
+    url(r'^cart/(?P<pk>.*)/$', delete_cartitem, name='api-cart-list'),
+
+    url(r'^order/(?P<pk>.*)/$', get_order, name='order-detail'),
+
+    url(r'^checkout/validate_shipping_billing_info/$', validate_shipping_billing_info,
+        name='api-validate-shipping-billing-info'),
+    url(r'^checkout/get_checkout_info/(?P<cart_id>.*)/$', get_checkout_info, name='api-get-checkout-info'),
+    url(r'^checkout/get_order_total/(?P<cart_id>.*)/$', get_order_total, name='api-get-order-total'),
+    url(r'^order/$', create_order, name='api-create-user-order'),
+    url(r'^checkout/update_order_payment_status/(?P<order_id>.*)/$', update_order_payment_status,
+        name='api-update-order-payment-status'),
+
+    url(r'^deliveryoption/(?P<pk>.*)/$', RetrieveDeliveryOptionView.as_view(), name='deliveryoption-detail'),
+    url(r'^entrytax/(?P<pk>.*)/$', RetrieveEntryTaxView.as_view(), name='entrytax-detail'),
+    url(r'^Coupon/(?P<pk>.*)/$', RetrieveCouponView.as_view(), name='coupon-detail'),
+
+    url(r'^facetednav/$', get_facetednav, name='api-faceted-nav'),
+    url(r'^catalog/', get_catalog, name='api-catalog'),
+    url(r'^landingpage/catalog/', get_all_catalog, name='api-landingpage-catalog'),
+
+    # msg91 otp request api's
+    url(r'^signup/request/otp/$', request_otp, name='api-signup-request-otp'),
+    url(r'^signup/retry/otp/$', request_resend_otp, name='api-signup-retry-otp'),
+    url(r'^signup/verify/otp/$', request_verify_otp, name='api-signup-verify-otp'),
+
+    url(r'^deliveryoption/$', get_delivery_options, name='api-deliveryoption-list'),
+    url(r'^paymentmethod/$', get_payment_methods, name='api-paymentmethod-list'),
+
+    url(r'^zipcode/(?P<zipcode>.*)/$', get_zipcode_info, name='api-zipcode-details'),
+
+    # url(r'^dental_lab/', include('dental_labs.apis')),
+    url(r'^dashboard/', include('dashboard.apis')),
+    url(r'^admin/dashboard/', include('admin_dashboard.admin_apis')),
+    url(r'^executive/', include('executive.apis')),
+
+    url(r'^homepage/', get_homepage, name='api-homepage'),
+    url(r'^order_return/(?P<order_id>.*)/$', order_return, name='order_return'),
+    url(r'^order_cancel/(?P<order_id>.*)/$', order_cancel, name='api-order_cancel'),
+    url(r'^orderthankingyou/', orderthankingyou, name='api-orderthankingyou'),
+    url(r'^shopbybrand/', shopbybrand, name='api-shopbybrand'),
+    url(r'^autocomplete/$', auto_complete, {}, 'search_autocomplete'),
+    url(r'^vendorproduct/(?P<pk>.*)/$', product_detail_page, name='vendorproduct-detail'),
+    url(r'^user/address/(?P<address_type>[-\w]+)/$', get_user_address, name='api-user-address'),
+    url(r'^user/address/(?P<pk>.*)/update/$', Edit_delete_user_address, name='api-edit-delete-user-address'),
+
+]

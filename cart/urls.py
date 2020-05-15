@@ -1,0 +1,12 @@
+from django.conf.urls import include, url
+from .views import get_cart
+from . import views
+
+
+# urlpatterns = patterns('cart.views',
+urlpatterns = [
+    url(r'^$', views.show_cart, {'template_name': 'cart/cart.html'}, 'show_cart'),
+    # url(r'^(?P<cart_id>.*)/$', views.show_cart_custom, {'template_name': 'cart/cart_custom.html'}, 'show_cart_custom'),
+    url(r'^get/$', views.get_cart),
+    url(r'^validate_coupon_code/$', views.validate_coupon_code, {}, 'validate_coupon_code'),
+]

@@ -1,0 +1,15 @@
+{% with cart_item_count as cart_count %}
+
+
+<a href="{% url 'show_cart' %}"><i class="fa fa-cart-arrow-down"></i>
+
+<br />
+{{ cart_count }} Item{{ cart_count|pluralize }}
+</a>
+
+
+
+
+         
+        
+{% endwith %}

@@ -1,0 +1,88 @@
+{% extends "landing_page_base2.html" %}
+{% load crispy_forms_tags %}
+{% load i18n %}
+{% block head %}
+  {{ wizard.form.media }}
+{% endblock %}
+{% block content_body %}
+  <p>Step {{ wizard.steps.step1 }} of {{ wizard.steps.count }}</p>
+  <div class="container">
+    <div class="row bs-wizard" style="border-bottom:0;">
+      
+      <div class="col-xs-3 bs-wizard-step complete">
+        <div class="text-center bs-wizard-stepnum">Step 1</div>
+        <div class="progress"><div class="progress-bar"></div></div>
+        <a href="#" class="bs-wizard-dot"></a>
+        <div class="bs-wizard-info text-center">User Profile</div>
+      </div>
+      
+      <div class="col-xs-3 bs-wizard-step complete"><!-- complete -->
+      <div class="text-center bs-wizard-stepnum">Step 2</div>
+      <div class="progress"><div class="progress-bar"></div></div>
+      <a href="#" class="bs-wizard-dot"></a>
+      <div class="bs-wizard-info text-center">Preferred Vendors</div>
+    </div>
+    
+    <div class="col-xs-3 bs-wizard-step active"><!-- complete -->
+    <div class="text-center bs-wizard-stepnum">Step 3</div>
+    <div class="progress"><div class="progress-bar"></div></div>
+    <a href="#" class="bs-wizard-dot"></a>
+    <div class="bs-wizard-info text-center">User Authentication Details</div>
+  </div>
+  
+  
+</div>
+
+</div>
+</div>
+{% if form.errors %}
+<!-- Error messaging -->
+<div id="errors">
+<div class="inner">
+  <p>There were some errors in the information you entered. Please correct the following:</p>
+  {{ form.non_field_errors }}
+  <ul>
+    {% for field in form %}
+      {% if field.errors %}<li>{{ field.label }}: {{ field.errors|striptags }}</li>{% endif %}
+    {% endfor %}
+  </ul>
+</div>
+</div>
+<!-- /Error messaging -->
+{% endif %}
+<div class="container">
+<div class="row">
+<div class="col-md-6 col-lg-6">
+  
+  
+  <form action="" method="post" class="" role="form" >{% csrf_token %}
+    <div class="table-responsive">
+      <table>
+        {{ wizard.management_form }}
+        {% if wizard.form.forms %}
+          {{ wizard.form.management_form }}
+          {% for form in wizard.form.forms %}
+            {% crispy form %}
+          {% endfor %}
+        {% else %}
+          
+        {% endif %}
+      </table>
+    </div>
+    {% crispy wizard.form %}
+    
+    {% if wizard.steps.prev %}
+      
+      <button name="wizard_goto_step" type="submit" value="{{ wizard.steps.first }}">{% trans "first step" %}</button>
+      
+      <button name="wizard_goto_step" type="submit" value="{{ wizard.steps.prev }}">{% trans "prev step" %}</button>
+      
+    {% endif %}
+    
+  </form>
+</div>
+</div>
+</div>
+{% endblock %}
+{% block jsscript %}
+{% endblock jsscript %}

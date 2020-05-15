@@ -1,0 +1,4853 @@
+from django.core.mail import mail_managers
+import unicodecsv as csv
+from django.db import connection
+from .forms import OrderFilterForm
+from django.db.models import Count, Sum, Min, Max
+import collections
+from dateutil.rrule import *
+from dateutil.parser import *
+from datetime import *
+# from checkout.models import FinancialYear
+import attr
+import decimal
+from django import forms
+from datetime import datetime
+from datetime import *
+from dateutil.relativedelta import *
+import calendar
+from django.contrib import messages
+from django.http import Http404
+# from jsonview.decorators import json_view
+from crispy_forms.utils import render_crispy_form
+# from django.core.context_processors import csrf
+from catalog.views import get_product_reward_points
+from django.db import transaction
+from django.contrib import messages
+from django.shortcuts import render, get_object_or_404, render, redirect
+from django.template import RequestContext
+from django.http import HttpResponseRedirect, HttpResponse
+from datetime import timedelta
+import datetime
+from checkout.models import Order, ProductStockSummary , OrderItem, \
+    Invoice, InvoiceLineItem, InvoiceSetupException, OrderItemTax
+from django.db.models import Sum
+from catalog.models import VendorAdminUser, VendorProduct, Category, Product, Brand, ProductCategories, StateProvince
+# import calendarr
+from django.utils import timezone
+from support.models import Query, Conversation
+from checkout.models import OrderReturn, OrderReturnItem
+from .forms import PendingOrderForm, OrderStatusUpdateForm, AirwayBillNoUpdateForm, ShipDocUploadForm, StockRangeForm, ProductStockFormset, FinanceFromToThruForm, ReconciliationsFormSet, InvoiceDocUploadForm, OrderCancelStatusUpdateForm, OrderCourierPartnerUpdateForm, InvoiceForm
+from catalog.models import Product, VendorAdminUser, ProductCategories, IntraStateTax, InterStateTax
+
+from django.forms import modelformset_factory
+import django.utils.timezone
+from django.shortcuts import redirect
+from facetednav.models import CategorySummary
+import collections
+from django.urls import reverse
+from wkhtmltopdf.views import PDFTemplateView
+from checkout.models import OrderConversation, ShippingChargeReconciliation, OrderPickupRequest, OrderEdit, OrderEditDetail, OrderCancel, Refund
+from catalog.models import Vendor
+from accounts.models import UserProfile, CustomerCategoryPricing,CustomerCategoryRewardPoint,CustomerCategoryRewardPointPercentage,RewardPointPercentage
+from myecommshop.settings import SITE_URL
+from cart import cart2
+from .forms import SuperAdminDaywiseFilterForm, SuperAdminMonthwiseFilterForm, VendorAdminDaywiseFilterForm,RRefundAdminForm, RefundAdminForm,CancelAdminForm, VendorAdminMonthwiseFilterForm, CustomerSearchForm
+from .models import SuperAdminDashboardPref, VendorAdminDashboardPref
+from catalog.models import PayableToVendor, PayableToVendorDetail
+# import the logging library
+import logging
+from django.http import JsonResponse
+from customercredit.models import CustomerCredit
+from myutils.decimal_utils import round_decimal
+# Get an instance of a logger
+logger = logging.getLogger(__name__)
+from emailtemplate.models import EmailTemplate
+from myecommshop.settings import EMAIL_SUPERADMIN_USER, SITE_URL
+from myutils.mail_utils import send_mail_util
+
+# Create your views here.
+from .forms import PaidToVendorForm, OrderPickupRequestForm, OrderConversationForm, ConversationForm, QueryForm,ShippingChargeReconUpdateForm, OrderReturnUpdateForm, DownloadOrdersForm,OrderValueForm, OrderForm, OrderItemFormset
+
+# from . import order_edit
+# from .order_edit import make_initial_order_edit_obj, make_updated_order_edit_object
+
+
+class Vector(tuple):
+
+    def __add__(self, other):
+        return type(self)(l + r for l, r in zip(self, other))
+
+    def __sub__(self, other):
+        return type(self)(l - r for l, r in zip(self, other))
+
+    def __radd__(self, other):
+        return type(self)(l + r for l, r in zip(self, other))
+
+    def __lsub__(self, other):
+        return type(self)(r - l for l, r in zip(self, other))
+
+
+def allow_admin_users_only(request):
+    if not (request.user.is_authenticated and (request.user.is_staff == True or request.user.is_superuser == True)):
+        raise Http404("")
+        # return render(request, '404.html')
+
+
+def get_vendor_slug_and_title(request, vendor_slug):
+
+    vendor_title = None
+    vendor_admin = None
+
+    if request.user.is_superuser:
+        assert vendor_slug
+
+        vendor = Vendor.objects.get(status='approved', slug=vendor_slug)
+        vendor_title = vendor.title
+
+    elif request.user.is_staff:
+        vendor_admin = None
+        vendor_title = None
+        try:
+
+            vendor_admin = VendorAdminUser.objects.select_related('vendor').get(
+                user=request.user, vendor__slug=vendor_slug, vendor__status='approved')
+            vendor_slug = vendor_admin.vendor.slug
+            vendor_title = vendor_admin.vendor.title
+        except VendorAdminUser.DoesNotExist:
+            raise Http404("")
+            # return render(request, '404.html')
+    else:
+        raise Http404("")
+
+    return vendor_slug, vendor_title, vendor_admin
+
+
+def get_order_and_order_items(request, order_id):
+    vendor_slug = None
+    vendor_admin = None
+
+    order = None
+    order_items = None
+
+    if request.user.is_staff == True and request.user.is_superuser == False:
+
+        vendor_admin = get_object_or_404(
+            VendorAdminUser.objects.select_related(), user=request.user)
+        vendor_slug = vendor_admin.vendor.slug
+
+        # if no such order exist, throw 404exception
+
+        order = get_object_or_404(
+            Order.objects.select_related(), id=order_id, vendor__slug=vendor_slug)
+        order_items = OrderItem.objects.filter(order_id=order_id)
+
+    elif request.user.is_superuser == True:
+        order = get_object_or_404(Order.objects.select_related(), id=order_id)
+        order_items = OrderItem.objects.filter(order_id=order_id)
+
+    return (order, order_items,)
+
+
+def pending_orders(request, template_name='pending_orders.html'):
+
+    # permission check *********
+    if not (request.user.is_authenticated and request.user.is_staff == True):
+        return render(request, '404.html')
+
+    vendor_slug = None
+    vendor_admin = None
+    if vendor_slug:
+        try:
+            vendor_admin = VendorAdminUser.objects.get(
+                vendor__slug=vendor_slug, user=request.user)
+        except VendorAdminUser.DoesNotExist:
+            return render(request, '404.html')
+    else:
+        try:
+
+            vendor_admin = VendorAdminUser.objects.select_related(
+                'vendor').get(user=request.user)
+            vendor_slug = vendor_admin.vendor.slug
+        except VendorAdminUser.DoesNotExist:
+            return render(request, '404.html')
+
+    total_pending_orders = Order.objects.filter(
+        status__in=[Order.SUBMITTED, Order.PROCESSED], vendor__slug=vendor_slug)
+    PendingOrderFormSet = modelformset_factory(
+        Order, form=PendingOrderForm, extra=0)
+
+    # AuthorFormSet = modelformset_factory(Author, fields=('name', 'title'))
+    if request.method == "POST":
+        formset = PendingOrderFormSet(request.POST, request.FILES,
+                                      queryset=total_pending_orders)
+        if formset.is_valid():
+            formset.save()
+            # Do something.
+
+            return redirect('pending_orders')
+        # else:
+        #   print formset.errors
+        #   print "formset invalid"
+    else:
+        formset = PendingOrderFormSet(queryset=total_pending_orders)
+
+    # return render(request, 'manage_authors.html', {'formset': formset})
+    return render(request, template_name, locals())
+
+
+def pending_orders2(request, template_name='pending_orders.html'):
+    # permission check *********
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+
+    total_pending_orders = Order.objects.filter(
+        status__in=[Order.SUBMITTED, Order.PROCESSED])
+    PendingOrderFormSet = modelformset_factory(
+        Order, form=PendingOrderForm, extra=0)
+
+    # AuthorFormSet = modelformset_factory(Author, fields=('name', 'title'))
+    if request.method == "POST":
+        formset = PendingOrderFormSet(request.POST, request.FILES,
+                                      queryset=total_pending_orders)
+        if formset.is_valid():
+            formset.save()
+            # Do something.
+
+            return redirect('pending_orders2')
+        # else:
+        #   print formset.errors
+        #   print "formset invalid"
+    else:
+        formset = PendingOrderFormSet(queryset=total_pending_orders)
+
+    # return render(request, 'manage_authors.html', {'formset': formset})
+    return render(request, template_name, locals())
+
+
+def pending_order_list(request, vendor_slug=None, template_name='dashboard/pending_order_list.html'):
+
+    allow_admin_users_only(request)
+
+    # vendor_slug = None
+    vendor_admin = None
+    pending_orders = None
+
+    order_status = None
+
+    # if this is a POST request we need to process the form data
+    if request.method == 'POST':
+        # create a form instance and populate it with data from the request:
+        form = OrderFilterForm(request.POST)
+        # check whether it's valid:
+        if form.is_valid():
+            # process the data in form.cleaned_data as required
+            # ...
+            # redirect to a new URL:
+            # return HttpResponseRedirect('/thanks/')
+            order_status = form.cleaned_data.get(
+                'order_status', Order.SUBMITTED)
+
+    # if a GET (or any other method) we'll create a blank form
+    else:
+        initial = {'order_status': Order.SUBMITTED, }
+        order_status = Order.SUBMITTED
+        form = OrderFilterForm(initial=initial)
+
+    # return render(request, 'name.html', {'form': form})
+
+# delivery_option
+# entry_tax
+
+# ship_doc_upload_by
+# inv_doc_upload_by
+# courier_partner
+# cancel_reason
+    orders = Order.objects.filter(status__in=[order_status]).select_related('vendor').select_related('vendor_city').select_related('coupon')
+
+    for ords in orders:
+        if request.user.is_staff == True and request.user.is_superuser == False and ords.visible_to_vendor==True:
+
+            vendor_admin = get_object_or_404(
+                VendorAdminUser.objects.select_related(), user=request.user)
+            vendor_slug = vendor_admin.vendor.slug
+
+            pending_orders = Order.objects.filter(
+                status__in=[order_status], vendor__slug=vendor_slug,visible_to_vendor=True).select_related('vendor')
+            # pending_orders = Order.objects.filter( status__in=[Order.SUBMITTED, Order.PROCESSED, Order.SHIPPED, Order.CANCELLED], vendor__slug=vendor_slug)
+
+        if request.user.is_superuser == True:
+            if vendor_slug :
+                pending_orders = Order.objects.filter(
+                    status__in=[order_status], vendor__slug=vendor_slug).select_related('vendor')
+            else:
+                pending_orders = Order.objects.filter(
+                    status__in=[order_status]).select_related('vendor')
+
+        # pending_orders = Order.objects.filter( status__in=[Order.SUBMITTED, Order.PROCESSED, Order.SHIPPED, Order.CANCELLED])
+
+    return render(request, template_name, locals())
+
+
+def send_mail_to_vendor(request,order_id):
+    email_list = []
+    order = Order.objects.get(id=order_id)
+    vendor_admin = VendorAdminUser.objects.select_related().filter(vendor_id=order.vendor_id).first()
+    user_name = order.user.first_name
+
+    if vendor_admin :
+        email_list.append(vendor_admin.user.email)
+    else:
+        pass
+    try:
+        logger.error("order notification to admin")
+        send_mail_util('mailers_inline_css/order-notification.html', "Order Notification", email_list,
+                       request, {'order_id': order_id, 'username': user_name, 'SITE_URL': SITE_URL})
+    except Exception as e:
+        # log errors to log file
+        logger.exception("error while sending order notification email to admins.")
+
+
+def visile_to_vendor(request,order_id):
+
+    if order_id :
+        pending_orders = Order.objects.filter(id=order_id,visible_to_vendor=False).update(id=order_id,visible_to_vendor=True)
+        send_mail_to_vendor(request,order_id)
+    else:
+        pass
+
+    success_url = reverse('pending_order_list_all')
+    return HttpResponseRedirect(success_url)
+
+def visile_to_vendor_slug(request,order_id,vendor_slug=None):
+
+    if order_id and vendor_slug:
+        pending_orders = Order.objects.filter(id=order_id, visible_to_vendor=False).update(id=order_id,visible_to_vendor=True)
+        send_mail_to_vendor(request,order_id)
+
+    else:
+        pass
+
+    success_url = reverse('pending_order_list', kwargs={'vendor_slug':vendor_slug})
+    return HttpResponseRedirect(success_url)
+
+
+
+class MyPDF(PDFTemplateView):
+    # filename = 'invoice.pdf'
+    template_name = 'invoice.html'
+    cmd_options = {
+        'margin-top': 3,
+    }
+
+    def get_filename(self):
+        order_id = self.kwargs.get('order_id', None)
+        return "invoice_for_order_no_%s.pdf" % str(order_id)
+
+    def get_context_data(self, **kwargs):
+        context = super(MyPDF, self).get_context_data(**kwargs)
+        invoice = Invoice.objects.get(order_id=kwargs['order_id'])
+        line_items = InvoiceLineItem.objects.filter(invoice=invoice)
+
+        context['invoice'] = invoice
+        context['line_items'] = line_items
+        context['site_url'] = SITE_URL
+
+        return context
+        # return render(template_name, context)
+
+
+class MyOrderPDF(PDFTemplateView):
+    template_name = 'order_details_pdf.html'
+    cmd_options = {
+        'margin-top': 3,
+    }
+
+    def get_filename(self):
+        order_id = self.kwargs.get('order_id', None)
+        return "order_details_for_order_no_%s.pdf" % str(order_id)
+
+    def get_context_data(self, **kwargs):
+        context = super(MyOrderPDF, self).get_context_data(**kwargs)
+        order = Order.objects.get(id=kwargs['order_id'])
+        order_items = OrderItem.objects.filter(order=order)
+
+        context['order'] = order
+        context['order_items'] = order_items
+        context['site_url'] = SITE_URL
+
+        return context
+
+
+def update_airway_bill_no(request, vendor_slug, order_id, template_name='dashboard/update_airway_bill_no.html'):
+
+    allow_admin_users_only(request)
+
+    order, order_items = get_order_and_order_items(request, order_id)
+
+    airway_bill_no_form = None
+
+    if request.user.is_superuser:
+
+        if request.method == "POST":
+            airway_bill_no_form = AirwayBillNoUpdateForm(
+                request.POST, request.FILES, instance=order)
+            if airway_bill_no_form.is_valid():
+                order = airway_bill_no_form.save()
+
+                airway_bill_no_form = AirwayBillNoUpdateForm(instance=order)
+
+                messages.add_message(
+                    request, messages.SUCCESS, 'Information updated !')
+        else:
+            airway_bill_no_form = AirwayBillNoUpdateForm(instance=order)
+
+    return render(request, template_name, locals())
+
+
+def upload_ship_dispatch_doc(request, vendor_slug, order_id, template_name='dashboard/upload_ship_dispatch_doc.html'):
+
+    allow_admin_users_only(request)
+
+    order, order_items = get_order_and_order_items(request, order_id)
+
+    if request.method == "POST":
+        ship_doc_upload_form = ShipDocUploadForm(
+            request.POST, request.FILES, instance=order)
+
+        if ship_doc_upload_form.is_valid():
+            order = ship_doc_upload_form.save()
+            ship_doc_upload_form = ShipDocUploadForm(instance=order)
+
+            messages.add_message(request, messages.SUCCESS,
+                                 'Information updated !')
+    else:
+        ship_doc_upload_form = ShipDocUploadForm(instance=order)
+
+    return render(request, template_name, locals())
+
+
+def upload_invoice_doc(request, vendor_slug, order_id, template_name='dashboard/upload_invoice_doc.html'):
+
+    allow_admin_users_only(request)
+
+    order, order_items = get_order_and_order_items(request, order_id)
+
+    if request.method == "POST":
+        invoice_doc_upload_form = InvoiceDocUploadForm(
+            request.POST, request.FILES, instance=order)
+
+        if invoice_doc_upload_form.is_valid():
+            order = invoice_doc_upload_form.save()
+            invoice_doc_upload_form = InvoiceDocUploadForm(instance=order)
+
+            messages.add_message(request, messages.SUCCESS,
+                                 'Information updated !')
+    else:
+        invoice_doc_upload_form = InvoiceDocUploadForm(instance=order)
+
+    return render(request, template_name, locals())
+def update_courier_partner(request, vendor_slug, order_id, template_name='dashboard/update_courier_partner.html'):
+
+    allow_admin_users_only(request)
+
+    order, order_items = get_order_and_order_items(request, order_id)
+
+    if request.method == "POST":
+        update_order_courier_partner_form = OrderCourierPartnerUpdateForm(
+            request.POST, instance=order)
+
+        if update_order_courier_partner_form.is_valid():
+            order = update_order_courier_partner_form.save(commit=False)
+            try:
+                with transaction.atomic():
+                    order.save()
+                    messages.add_message(
+                        request, messages.SUCCESS, 'Courier Partner updated successfully !')
+            except Exception as e:
+                # need to log here ************
+                logger.exception(e)
+                messages.add_message(request, messages.ERROR, 'Update Error !')
+
+    else:
+        update_order_courier_partner_form = OrderCourierPartnerUpdateForm(instance=order)
+
+    context = {
+        'update_order_courier_partner_form':update_order_courier_partner_form,
+        'vendor_slug':vendor_slug,
+        'order_id':order_id,
+        'order':order,
+    }
+
+    return render(request, template_name, context)
+
+
+
+def update_order_status(request, vendor_slug, order_id, template_name='dashboard/update_order_status.html'):
+
+    allow_admin_users_only(request)
+
+    order, order_items = get_order_and_order_items(request, order_id)
+
+    invoice = None
+    if request.method == "POST":
+        update_order_status_form = OrderStatusUpdateForm(
+            request.POST, instance=order)
+
+        if update_order_status_form.is_valid():
+            order = update_order_status_form.save(commit=False)
+            try:
+                with transaction.atomic():
+
+                    order.save()
+                    update_order_status_form = OrderStatusUpdateForm(
+                        instance=order)
+                    # create invoice if status is "completed"
+                    if order.status == Order.COMPLETED:
+                        # update_stock_records(order)
+                        if not order.user.is_superuser:
+                            update_reward_points(order)
+                        # invoice = Invoice.create_from_order(
+                        #     order, request.user)
+                        # messages.add_message(
+                        #     request, messages.SUCCESS, 'Invoice -%s generated successfully !' % invoice.invoice_number)
+                        # messages.add_message(request, messages.SUCCESS, 'Status updated successfully !')
+                # print invoice
+            # except InvoiceSetupException:
+            #     messages.add_message(request, messages.ERROR, 'Update Error. InvoiceSetup needs to be done !')
+            except Exception as e:
+                # need to log here ************
+                # raise
+                logger.exception(e)
+                messages.add_message(request, messages.ERROR,'Update Error !')
+            else:
+                messages.add_message(
+                    request, messages.SUCCESS, 'Status updated successfully !')
+            finally:
+                pass
+
+    else:
+        update_order_status_form = OrderStatusUpdateForm(instance=order)
+
+    return render(request, template_name, locals())
+
+
+def order_pickup_request_success(request, vendor_slug, order_id, template_name='dashboard/order_pickup_request_success.html'):
+    return render(request, template_name, locals())
+
+
+def send_mail_to_admin(subject, body):
+    try:
+        mail_managers(subject, body)
+
+        # send_mail_util('mailers_inline_css/account-confirmation.html', "Account confirmation",  [EMAIL_SUPERADMIN_USER], self.request, context)
+    except Exception as e:
+        logger.exception(
+            "error while sending account confirmation mail to customer")
+
+
+def order_pickup_request(request, vendor_slug, order_id, template_name='dashboard/order_pickup_request.html'):
+    allow_admin_users_only(request)
+    # order, order_items = get_order_and_order_items(request, order_id)
+
+    pickup_request = None
+
+    pickup_request_qs = OrderPickupRequest.objects.filter(
+        order_id=order_id).order_by('-created')
+
+    if request.method == "POST":
+        pickup_request_form = OrderPickupRequestForm(request.POST)
+
+        if pickup_request_form.is_valid():
+            pickup_request = pickup_request_form.save(commit=False)
+            pickup_request.order_id = order_id
+            pickup_request.vendor_admin = request.user
+            pickup_request.save()
+
+            # ********************************************************
+            subject = 'Pickup request for order# %s' % (str(order_id))
+
+            body = """
+                hi Admin,
+
+                Pickup request has been raised for order# {order_id}  by  admin user- {admin}
+
+                vendor - {vendor_slug}
+
+                Pickup request comment - {comment}
+                """.format(order_id=order_id, admin=request.user, vendor_slug=vendor_slug, comment=pickup_request.comment)
+
+            send_mail_to_admin(subject, body)
+            # ***********************************************************
+
+            messages.add_message(request, messages.SUCCESS,
+                                 'Information updated !')
+
+            return redirect('admin_order_pickup_request_success', order_id=order_id, vendor_slug=vendor_slug)
+
+    else:
+        pickup_request_form = OrderPickupRequestForm()
+
+    return render(request, template_name, locals())
+
+
+def order_query_success(request, vendor_slug, order_id, template_name='dashboard/order_query_success.html'):
+    return render(request, template_name, locals())
+
+
+def order_queries(request, vendor_slug, order_id, template_name='dashboard/order_queries.html'):
+
+    allow_admin_users_only(request)
+
+    # order, order_items = get_order_and_order_items(request, order_id)
+
+    conversations = OrderConversation.objects.filter(
+        order_id=order_id).order_by('created')
+
+    if request.method == "POST":
+        conversation_form = OrderConversationForm(request.POST)
+
+        if conversation_form.is_valid():
+            conversation = conversation_form.save(commit=False)
+            conversation.order_id = order_id
+            if request.user.is_superuser:
+                conversation.super_user = request.user
+            else:
+                conversation.vendor_admin = request.user
+            conversation.save()
+
+            # ********************************************************
+            subject = 'Query by Vendor for order# %s' % (str(order_id))
+
+            body = """
+                hi Admin,
+
+                A Query has been raised for order# {order_id}  by  admin user- {admin}
+
+                vendor - {vendor_slug}
+
+                message - {message}
+                """.format(order_id=order_id, admin=request.user, vendor_slug=vendor_slug, message=conversation.message)
+
+            send_mail_to_admin(subject, body)
+            # ***********************************************************
+
+            messages.add_message(request, messages.SUCCESS,
+                                 'Information updated !')
+
+            return redirect('admin_order_query_success', order_id=order_id, vendor_slug=vendor_slug)
+
+    else:
+        conversation_form = OrderConversationForm()
+
+    return render(request, template_name, locals())
+
+
+def download_invoice(request, vendor_slug, order_id, template_name='dashboard/download_invoice.html'):
+    allow_admin_users_only(request)
+    order, order_items = get_order_and_order_items(request, order_id)
+    try:
+        order_completed=Order.objects.filter(id=order_id,status=Order.COMPLETED)
+    except Order.DoesNotExist:
+        # Order does not yet exist
+        # raise e
+        pass
+    invoice = None
+    try:
+        invoice = Invoice.objects.get(order_id=order_id)
+
+
+    except Invoice.DoesNotExist:
+        # invoice does not yet exist for this order_id
+        # raise e
+        pass
+    if request.method == "POST":
+        form = InvoiceForm(request.POST)
+
+        if form.is_valid():
+            invoice_number = form.cleaned_data.get('invoice_number')
+            invoice = form.save(commit=False)
+            invoice = Invoice.create_from_order(order, request.user,invoice_number)
+            messages.add_message(request, messages.SUCCESS, 'Invoice -%s generated successfully !' % invoice.invoice_number)
+
+    else:
+        form =InvoiceForm()
+        print(form.errors)
+
+
+    return render(request, template_name, locals())
+
+
+def order_detail(request, vendor_slug, order_id, template_name='dashboard/order_detail.html'):
+
+    allow_admin_users_only(request)
+
+    order, order_items = get_order_and_order_items(request, order_id)
+
+    return render(request, template_name, locals())
+
+
+def order_detail_print(request, vendor_slug, order_id, template_name='dashboard/order_detail_print.html'):
+
+    allow_admin_users_only(request)
+
+    order, order_items = get_order_and_order_items(request, order_id)
+
+    return render(request, template_name, locals())
+
+
+def get_order_summary(vendor_slug, from_date, thru_date=None):
+    assert(from_date)
+    # print from_date
+    # print vendor_slug
+
+    if thru_date:
+        qs = Order.objects.filter(order_date__gte=from_date + relativedelta(hour=0, minute=0), order_date__lte=thru_date + relativedelta(
+            hour=23, minute=59), vendor__slug=vendor_slug, status__in=[Order.SUBMITTED, Order.PROCESSED, Order.SHIPPED, Order.COMPLETED])
+    else:
+        qs = Order.objects.filter(order_date__gte=from_date + relativedelta(hour=0, minute=0),  order_date__lte=from_date + relativedelta(
+            hour=23, minute=59), vendor__slug=vendor_slug, status__in=[Order.SUBMITTED, Order.PROCESSED, Order.SHIPPED, Order.COMPLETED],)
+    # if thru_date:
+    #     qs = Order.objects.filter(order_date__date__range=(from_date, thru_date), vendor__slug=vendor_slug, status__in=[Order.SUBMITTED, Order.PROCESSED, Order.SHIPPED, Order.COMPLETED])
+    # else:
+    #     qs = Order.objects.filter(order_date__date=from_date, vendor__slug=vendor_slug, status__in=[Order.SUBMITTED, Order.PROCESSED, Order.SHIPPED, Order.COMPLETED],)
+
+    result = qs.values('vendor_id').annotate(
+        order_count=Count('vendor_id'), order_value=Sum('order_total'))
+
+    # print result
+
+    order_count = 0
+    order_value = decimal.Decimal(0)
+
+    if result:
+        order_count = result[0].get('order_count', 0)
+        order_value = result[0].get('order_value', decimal.Decimal(0))
+
+        if not order_value:
+            order_value = decimal.Decimal(0)
+        else:
+            order_value = decimal.Decimal(order_value)
+
+    return (order_count, order_value)
+
+
+def get_order_summary_for_today(vendor_slug):
+
+    TODAY = timezone.now()
+    summ = get_order_summary(vendor_slug, from_date=TODAY)
+    return summ
+
+
+def get_order_summary_for_yesterday(vendor_slug):
+
+    TODAY = timezone.now()
+    yesterday = TODAY + relativedelta(days=-1)
+    summ = get_order_summary(vendor_slug, from_date=yesterday)
+    return summ
+
+
+def get_order_summary_for_this_week(vendor_slug):
+
+    TODAY = timezone.now()
+    seven_days_back = TODAY + relativedelta(days=-7)
+    summ = get_order_summary(
+        vendor_slug, from_date=seven_days_back, thru_date=TODAY)
+    return summ
+
+
+def get_order_summary_for_this_month(vendor_slug):
+
+    TODAY = timezone.now()
+    this_month_start = TODAY + relativedelta(day=1)
+    summ = get_order_summary(
+        vendor_slug, from_date=this_month_start, thru_date=TODAY)
+    return summ
+
+
+def get_order_summary_for_last_month(vendor_slug):
+
+    TODAY = timezone.now()
+    last_month_start = TODAY + relativedelta(day=1, months=-1)
+    last_month_end = TODAY + relativedelta(day=31, months=-1)
+    summ = get_order_summary(
+        vendor_slug, from_date=last_month_start, thru_date=last_month_end)
+
+    # print summ
+    return summ
+
+
+def get_order_summary_till_date(vendor_slug):
+
+    result = Order.objects.filter(vendor__slug=vendor_slug, status__in=[Order.SUBMITTED, Order.PROCESSED, Order.SHIPPED, Order.COMPLETED]).values(
+        'vendor_id').annotate(order_count=Count('vendor_id'), order_value=Sum('order_total'))
+
+    # print result
+
+    order_count = 0
+    order_value = decimal.Decimal(0)
+
+    if result:
+        order_count = result[0].get('order_count', 0)
+        order_value = result[0].get('order_value', decimal.Decimal(0))
+
+        if not order_value:
+            order_value = decimal.Decimal(0)
+        else:
+            order_value = decimal.Decimal(order_value)
+
+    # print (order_count, order_value)
+    return (order_count, order_value)
+
+
+def get_order_summary_quarterwise(vendor_slug):
+
+    # TODAY = django.utils.timezone.now().date()
+    # fin_year=FinancialYear.objects.filter(from_date__lte = TODAY , thru_date__gte = TODAY).first()
+
+    order_date_dict = Order.objects.filter(vendor__status='approved', vendor__slug=vendor_slug, status__in=[
+                                           Order.SUBMITTED, Order.PROCESSED, Order.SHIPPED, Order.COMPLETED]).aggregate(Min('order_date'), Max('order_date'))
+
+    min_date = order_date_dict.get(
+        'order_date__min', timezone.now() + relativedelta(hour=0, minute=0))
+    max_date = order_date_dict.get(
+        'order_date__max', timezone.now() + relativedelta(hour=23, minute=59))
+
+    if not min_date:
+        min_date = timezone.now() + relativedelta(hour=0, minute=0)
+    if not max_date:
+        max_date = timezone.now() + relativedelta(hour=23, minute=59)
+
+    truncate_month = connection.ops.date_trunc_sql('month', 'order_date')
+    result = Order.objects.filter(vendor__status='approved', vendor__slug=vendor_slug, status__in=[Order.SUBMITTED, Order.PROCESSED, Order.SHIPPED, Order.COMPLETED]).extra(
+        {'month': truncate_month}).values('vendor_id',  'month',).annotate(order_count=Count('vendor_id'), order_value=Sum('order_total')).order_by('vendor_id',  'month')
+
+    # Order.objects.filter().extra({'month':"Extract(month from created)"}).values_list('month').annotate(Count('id'))
+
+    start = min_date + relativedelta(day=1)
+    end = max_date
+
+    # determine start and end of quarter
+    q_dates = []
+    while start <= max_date:
+
+        # first time *******
+        if start == min_date:
+
+            if start.month in [1, 2, 3]:
+                end = start + \
+                    relativedelta(month=3, day=31, hour=23, minute=59)
+            elif start.month in [4, 5, 6]:
+                end = start + \
+                    relativedelta(month=6, day=31, hour=23, minute=59)
+            elif start.month in [7, 8, 9]:
+                end = start + \
+                    relativedelta(month=9, day=31, hour=23, minute=59)
+            elif start.month in [10, 11, 12]:
+                end = start + \
+                    relativedelta(month=12, day=31, hour=23, minute=59)
+        else:
+            pass
+
+        q_dates.append((start.date(), end.date()))
+
+        # determine dates of next quarter
+
+        if start.month in [1, 2, 3]:
+            start = start + relativedelta(month=4, day=1, hour=0, minute=0)
+            end = start + relativedelta(months=+ 2, day=31, hour=23, minute=59)
+        elif start.month in [4, 5, 6]:
+            start = start + relativedelta(month=7, day=1, hour=0, minute=0)
+            end = start + relativedelta(months=+ 2, day=31, hour=23, minute=59)
+        elif start.month in [7, 8, 9]:
+            start = start + relativedelta(month=10, day=1, hour=0, minute=0)
+            end = start + relativedelta(months=+ 2, day=31, hour=23, minute=59)
+        elif start.month in [10, 11, 12]:
+            start = start + \
+                relativedelta(month=1, day=1, years=+ 1, hour=0, minute=0)
+            end = start + relativedelta(months=+ 2, day=31, hour=23, minute=59)
+
+    # determine order count and value ****
+    qq_summ = []
+
+    for s, e in q_dates:
+        summ = decimal.Decimal(0)
+        count = decimal.Decimal(0)
+        for r in result:
+            if isinstance(r.get('month'), unicode):
+                month_date = parse(r.get('month')).date()
+            else:
+                month_date = r.get('month')
+            # if month_date.date() >= s and month_date.date() <= e:
+            if month_date >= s and month_date <= e:
+                summ += decimal.Decimal(r.get('order_value'))
+                count += decimal.Decimal(r.get('order_count'))
+
+        qq_summ.append((s, e, count, summ))
+
+    # quarter_start_date_list = list(rrule(MONTHLY, interval=3, dtstart=fin_year.from_date, until =fin_year.thru_date))
+    # q_summ=[]
+    # for start in quarter_start_date_list:
+    #     end = start+relativedelta(months=+3 , days=-1)
+
+    #     if start.date() > TODAY:
+    #         break
+
+    #     c,v = get_order_summary(vendor_slug, from_date=start, thru_date=end)
+    #     q_summ.append( (start, end, c,v))
+    # return q_summ
+
+    return qq_summ
+
+# from admin_dashboard.views import update_reward_points
+
+def get_order_summary_day_and_month_wise(vendor_slug, daywise_from_date, daywise_thru_date, monthwise_from_date, monthwise_thru_date):
+
+    # daywise_summ_list=Order.objects.filter(vendor__status='approved' ,vendor__slug=vendor_slug, status__in=[Order.SUBMITTED, Order.PROCESSED, Order.SHIPPED, Order.COMPLETED], order_date__date__range=(daywise_from_date, daywise_thru_date)).values('order_date').annotate(order_count=Count('id'), order_value=Sum('order_total'))
+
+    # daywise_summ_list_for_month=Order.objects.filter(vendor__status='approved' ,vendor__slug=vendor_slug, status__in=[Order.SUBMITTED, Order.PROCESSED, Order.SHIPPED, Order.COMPLETED], order_date__date__range=(monthwise_from_date, monthwise_thru_date)).values('order_date').annotate(order_count=Count('id'), order_value=Sum('order_total'))
+    daywise_summ_list = Order.objects.extra({'ordered_on': "date(order_date)"}).filter(vendor__status='approved', vendor__slug=vendor_slug, status__in=[
+        Order.SUBMITTED, Order.PROCESSED, Order.SHIPPED, Order.COMPLETED], order_date__gte=daywise_from_date, order_date__lte=daywise_thru_date).values('ordered_on').annotate(order_count=Count('id'), order_value=Sum('order_total'))
+
+    daywise_summ_list_for_month = Order.objects.extra({'ordered_on': "date(order_date)"}).filter(vendor__status='approved', vendor__slug=vendor_slug, status__in=[
+        Order.SUBMITTED, Order.PROCESSED, Order.SHIPPED, Order.COMPLETED], order_date__gte=monthwise_from_date, order_date__lte=monthwise_thru_date).values('ordered_on').annotate(order_count=Count('id'), order_value=Sum('order_total'))
+
+    # min and max order dates *******
+    order_date_dict = Order.objects.filter(vendor__status='approved', vendor__slug=vendor_slug, status__in=[
+                                           Order.SUBMITTED, Order.PROCESSED, Order.SHIPPED, Order.COMPLETED], order_date__gte=monthwise_from_date, order_date__lte=monthwise_thru_date).aggregate(Min('order_date'), Max('order_date'))
+    # order_date_dict=Order.objects.filter(vendor__status='approved', vendor__slug=vendor_slug, status__in=[Order.SUBMITTED, Order.PROCESSED, Order.SHIPPED, Order.COMPLETED],order_date__date__range=(monthwise_from_date, monthwise_thru_date)).aggregate(Min('order_date'), Max('order_date'))
+
+    min_date = order_date_dict.get(
+        'order_date__min', timezone.now() + relativedelta(hour=0, minute=0))
+    max_date = order_date_dict.get(
+        'order_date__max', timezone.now() + relativedelta(hour=23, minute=59))
+
+    if not min_date:
+        min_date = timezone.now() + relativedelta(hour=0, minute=0)
+    if not max_date:
+        max_date = timezone.now() + relativedelta(hour=23, minute=59)
+
+    # arrive at monthly summ from daywise summ...
+    monthly_summ_dict = collections.defaultdict(
+        lambda: Vector((0, decimal.Decimal(0.0))))
+    for day in daywise_summ_list_for_month:
+
+        # print type(day.get('ordered_on'))
+        if isinstance(day.get('ordered_on'), unicode):
+            ordered_on = parse(day.get('ordered_on'))
+        else:
+            ordered_on = day.get('ordered_on')
+
+        order_count = day.get('order_count')
+        order_value = decimal.Decimal(day.get('order_value'))
+        # print ordered_on
+
+        key = str(ordered_on + relativedelta(day=1))
+
+        monthly_summ_dict[key] += (order_count,  order_value)
+
+    # ordered in proper way *********
+    start_date = min_date.date() + relativedelta(day=1)
+    end_date = max_date.date()
+    monthly_start_date_list = list(
+        rrule(MONTHLY, dtstart=start_date, until=end_date, bymonthday=1))
+    monthly_summ = []
+    for st in monthly_start_date_list:
+        end = st + relativedelta(day=31)
+        c, v = monthly_summ_dict.get(str(st.date()), (0, decimal.Decimal(0)))
+        monthly_summ.append((st, end, c, v))
+
+    return daywise_summ_list, monthly_summ
+
+
+def get_pending_orders(vendor_slug):
+
+    status_lst = Order.objects.filter(status__in=[Order.SUBMITTED, Order.PROCESSED, Order.SHIPPED, Order.CANCELLED], vendor__slug=vendor_slug)\
+        .values('status').annotate(order_count=Count('id'))
+
+    return status_lst
+
+
+def download_orders(request, vendor_slug, from_date, thru_date):
+    # print vendor_slug
+
+    assert from_date
+    assert thru_date
+
+    # permission check *********
+    if not (request.user.is_authenticated and (request.user.is_staff == True or request.user.is_superuser == True)):
+        raise Http404("")
+
+    if not vendor_slug:
+        raise Http404("")
+
+    vendor_slug, vendor_title, vendor_admin = get_vendor_slug_and_title(
+        request, vendor_slug)
+
+    # Create the HttpResponse object with the appropriate CSV header.
+    filename = "%s_orders_%s.csv" % (vendor_slug, str(datetime.datetime.now()))
+    response = HttpResponse(content_type='text/csv')
+    response['Content-Disposition'] = 'attachment; filename="%s"' % (filename)
+
+    writer = csv.writer(response, encoding='utf-8')
+
+    # orders_qs=Order.objects.filter(vendor__slug=vendor_slug)
+
+    o_items = OrderItem.objects.filter(order__vendor__slug=vendor_slug, order__order_date__gte=from_date, order__order_date__lte=thru_date).select_related(
+        'order').select_related('order__vendor').select_related('vendor_product').select_related('vendor_product__product').select_related('order__user')
+
+    writer.writerow([
+
+        'Order Id',
+
+        'Order Date',
+        'Status',
+        'Ip Address',
+        'User',
+        'Transaction Id',
+        'Vendor Title',
+        'Vendor Business Name',
+        'Vendor State Id',
+        'Payment Method',
+        'Delivery Instructions',
+        'Cash On Delivery Percent',
+        'Cash On Delivery Charges',
+        'Shipping Charges Slab From Gms',
+        'Shipping Charges Slab To Gms',
+        'Delivery Option Title',
+        'Delivery Option Percent',
+        'Delivery Option Charges',
+        'Avail Credit',
+        'Availed Credit Amount',
+        'Entry Tax Percent',
+        'Entry Tax Title',
+        'Entry Tax Amount',
+        'Balance Payable By Payment Method',
+        'Order Total',
+        'Comments',
+        'Airway Bill No',
+        'Is Payment Done',
+        'Mihpayid',
+        'Payment Gateway Mode',
+        'Payment Gateway Status',
+        'Payment Gateway Type',
+        'Bank Ref Num',
+        'Payu Money Id',
+        'Error Code',
+        'Error Message',
+        'Coupon Code',
+        'Coupon Discount Percent',
+        'Coupon Discount Amount',
+        'Coupon Discount Type',
+        'Coupon Applicable Total',
+        'Airway Bill No Document',
+        'Airway Bill No Doc Upload By',
+        'Shipment Dispatch Document',
+        'Ship Doc Upload By',
+        'Invoice Document',
+        'Inv Doc Upload By',
+        'Super User Comments',
+
+        'Product',
+        'Quantity',
+        'Price Excl Tax',
+        'Discount Percent',
+        'Discounted Price',
+        'Tax Class Title',
+        'Tax Class Percent',
+        'Price',
+        'Weight In Grams',
+        'Total Weight In Grams',
+        'Tax Amount',
+        'Item Total',
+        'Universal Product Sku',
+        'Vendor Sku',
+    ])
+
+    for item in o_items:
+
+        writer.writerow([
+            item.order_id,
+
+            item.order.order_date,
+            item.order.get_status_display(),
+            item.order.ip_address,
+            item.order.user,
+            item.order.transaction_id,
+            item.order.vendor_title,
+            item.order.vendor_exact_business_name,
+            item.order.vendor_state_id,
+            item.order.payment_method,
+            item.order.delivery_instructions,
+            item.order.cash_on_delivery_percent,
+            item.order.cash_on_delivery_charges,
+            item.order.shipping_charges_slab_from_gms,
+            item.order.shipping_charges_slab_to_gms,
+            item.order.delivery_option_title,
+            item.order.delivery_option_percent,
+            item.order.delivery_option_charges,
+            item.order.avail_credit,
+            item.order.availed_credit_amount,
+            item.order.entry_tax_percent,
+            item.order.entry_tax_title,
+            item.order.entry_tax_amount,
+            item.order.balance_payable_by_payment_method,
+            item.order.order_total,
+            item.order.comments,
+            item.order.airway_bill_no,
+            item.order.is_payment_done,
+            item.order.mihpayid,
+            item.order.payment_gateway_mode,
+            item.order.payment_gateway_status,
+            item.order.payment_gateway_type,
+            item.order.bank_ref_num,
+            item.order.payu_money_id,
+            item.order.error_code,
+            item.order.error_message,
+            item.order.coupon_code,
+            item.order.coupon_discount_percent,
+            item.order.coupon_discount_amount,
+            item.order.coupon_discount_type,
+            item.order.coupon_applicable_total,
+            item.order.airway_bill_no_document,
+            item.order.airway_bill_no_doc_upload_by,
+            item.order.shipment_dispatch_document,
+            item.order.ship_doc_upload_by,
+            item.order.invoice_document,
+            item.order.inv_doc_upload_by,
+            item.order.super_user_comments,
+
+            item.title,
+            item.quantity,
+            item.price_excl_tax,
+            item.discount_percent,
+            item.discounted_price,
+            item.tax_class_title,
+            item.tax_class_percent,
+            item.price,
+            item.weight_in_grams,
+            item.total_weight_in_grams,
+            item.tax_amount,
+            item.item_total,
+            item.universal_product_sku,
+            item.vendor_sku,
+        ])
+
+    return response
+
+
+def vendor_dashboard_order(request, vendor_slug=None, template_name='dashboard/vendor_dashboard_order.html'):
+
+    assert vendor_slug
+
+    get_object_or_404(Vendor, slug=vendor_slug)
+
+    # validate vendor*****
+
+    # permission check *********
+    # if not (request.user.is_authenticated and request.user.is_staff == True):
+    #     return render(request, '404.html')
+
+    allow_admin_users_only(request)
+
+    vendor_slug, vendor_title, vendor_admin = get_vendor_slug_and_title(
+        request, vendor_slug)
+
+    today_c, today_v = get_order_summary_for_today(vendor_slug)
+    yest_c, yest_v = get_order_summary_for_yesterday(vendor_slug)
+    this_week_c, this_week_v = get_order_summary_for_this_week(vendor_slug)
+    this_month_c, this_month_v = get_order_summary_for_this_month(vendor_slug)
+    last_month_c, last_month_v = get_order_summary_for_last_month(vendor_slug)
+    # fin_year_c, fin_year_v =get_order_summary_for_this_financial_year(vendor_slug)
+    till_date_c, till_date_v = get_order_summary_till_date(vendor_slug)
+
+    #  daywise - [{'ordered_on' :  , 'order_count' : , 'order_value': ,}]
+    # monthwise - [ (st,end,c,v) , (),]
+
+    # update user dashboard pref *********************************************
+
+    daywise_from_date = None
+    daywise_thru_date = None
+
+    monthwise_from_date = None
+    monthwise_thru_date = None
+
+    user_pref = None
+    user_pref_qs = None
+
+    if request.user.is_superuser:
+        user_pref_qs = VendorAdminDashboardPref.objects.filter(
+            vendor_admin__vendor__slug=vendor_slug)
+    else:
+        user_pref_qs = VendorAdminDashboardPref.objects.filter(
+            vendor_admin=vendor_admin)
+
+    if user_pref_qs:
+        user_pref = user_pref_qs.first()
+
+        if daywise_from_date:
+            daywise_from_date = user_pref.daywise_from_date + \
+                relativedelta(hour=0, minute=0)
+
+        if daywise_thru_date:
+            daywise_thru_date = user_pref.daywise_thru_date + \
+                relativedelta(hour=23, minute=59)
+
+        if monthwise_from_date:
+            monthwise_from_date = user_pref.monthwise_from_date + \
+                relativedelta(hour=0, minute=0)
+
+        if monthwise_thru_date:
+            monthwise_thru_date = user_pref.monthwise_thru_date + \
+                relativedelta(hour=23, minute=59)
+
+    if not daywise_from_date:
+        daywise_thru_date = timezone.now() + relativedelta(hour=0, minute=0)
+        daywise_from_date = daywise_thru_date + \
+            relativedelta(days=- 365, hour=23, minute=59)
+
+    if not monthwise_from_date:
+
+        monthwise_thru_date = timezone.now() + relativedelta(hour=0, minute=0)
+        monthwise_from_date = monthwise_thru_date + \
+            relativedelta(days=- 365, hour=23, minute=59)
+
+    # if this is a POST request we need to process the form data
+    if request.method == 'POST' and request.POST.get('filter_type') == "daywise":
+
+        # create a form instance and populate it with data from the request:
+        daywise_form = VendorAdminDaywiseFilterForm(
+            request.POST, instance=user_pref)
+        # check whether it's valid:
+        if daywise_form.is_valid():
+            # process the data in daywise_form.cleaned_data as required
+            # ...
+            f_date = daywise_form.cleaned_data.get('daywise_from_date')
+            t_date = daywise_form.cleaned_data.get('daywise_thru_date')
+
+            if not request.user.is_superuser:
+                user_pref = daywise_form.save(commit=False)
+                user_pref.vendor_admin = vendor_admin
+                user_pref.save()
+
+            daywise_from_date = f_date + relativedelta(hour=0, minute=0)
+            daywise_thru_date = t_date + relativedelta(hour=23, minute=59)
+            # daywise_summ, month_summ =get_all_order_summary_day_and_month_wise(user_pref.from_date, user_pref.thru_date)
+
+            # redirect to a new URL:
+            # return HttpResponseRedirect('/thanks/')
+        else:
+            # print daywise_form.errors
+            pass
+            # return render(request, template_name, locals() )
+
+    # if a GET (or any other method) we'll create a blank daywise_form
+    else:
+        daywise_form = VendorAdminDaywiseFilterForm(initial={'daywise_from_date': daywise_from_date.date(
+        ), 'daywise_thru_date': daywise_thru_date.date()}, instance=user_pref)
+
+    if request.method == 'POST' and request.POST.get('filter_type') == "download":
+
+        # create a form instance and populate it with data from the request:
+        download_form = DownloadOrdersForm(request.POST)
+        # check whether it's valid:
+        if download_form.is_valid():
+            # process the data in download_form.cleaned_data as required
+            # ...
+            f_date = download_form.cleaned_data.get('from_date')
+            t_date = download_form.cleaned_data.get('thru_date')
+
+            d_from_date = f_date + relativedelta(hour=0, minute=0)
+            d_thru_date = t_date + relativedelta(hour=23, minute=59)
+
+            return download_orders(request, vendor_slug, d_from_date, d_thru_date)
+
+            # redirect to a new URL:
+            # return HttpResponseRedirect('/thanks/')
+        else:
+            # print daywise_form.errors
+            pass
+            # return render(request, template_name, locals() )
+
+    # if a GET (or any other method) we'll create a blank daywise_form
+    else:
+        d_thru_date = timezone.now()
+        d_from_date = timezone.now() + relativedelta(years=-1)
+        download_form = DownloadOrdersForm(
+            initial={'thru_date':  d_thru_date.date(), 'from_date':  d_from_date.date()})
+
+    # monthwise filter *********************************
+
+    if request.method == 'POST' and request.POST.get('filter_type') == "monthwise":
+
+        # create a form instance and populate it with data from the request:
+        monthwise_form = VendorAdminMonthwiseFilterForm(
+            request.POST, instance=user_pref)
+        # check whether it's valid:
+        if monthwise_form.is_valid():
+            # process the data in monthwise_form.cleaned_data as required
+            # ...
+
+            f_date = monthwise_form.cleaned_data.get('monthwise_from_date')
+            t_date = monthwise_form.cleaned_data.get('monthwise_thru_date')
+            if not request.user.is_superuser:
+                user_pref = monthwise_form.save(commit=False)
+                user_pref.vendor_admin = vendor_admin
+                user_pref.save()
+
+            monthwise_from_date = f_date + relativedelta(hour=0, minute=0)
+            monthwise_thru_date = t_date + relativedelta(hour=23, minute=59)
+
+        else:
+            # print monthwise_form.errors
+            pass
+            # return render(request, template_name, locals() )
+
+    # if a GET (or any other method) we'll create a blank monthwise_form
+    else:
+        monthwise_form = VendorAdminMonthwiseFilterForm(initial={'monthwise_from_date': monthwise_from_date.date(
+        ), 'monthwise_thru_date': monthwise_thru_date.date()}, instance=user_pref)
+
+    daywise_summ, month_summ = get_order_summary_day_and_month_wise(
+        vendor_slug, daywise_from_date, daywise_thru_date, monthwise_from_date, monthwise_thru_date)
+
+    # monthwise - [ (st,end,c,v) , (),]
+    quarterwise_summ = get_order_summary_quarterwise(vendor_slug)
+
+    # [{'status': , 'order_count' : ,}]
+    status_summ = get_pending_orders(vendor_slug)
+
+    # find out total pending order count
+    pending_order_count = 0
+    for summ in status_summ:
+        pending_order_count += summ.get('order_count')
+
+    # update status name
+    for summ in status_summ:
+        status = summ.get('status')
+        if status == Order.SUBMITTED:
+            summ['status_name'] = 'Submitted'
+        if status == Order.PROCESSED:
+            summ['status_name'] = 'Processed'
+        if status == Order.SHIPPED:
+            summ['status_name'] = 'Shipped'
+        if status == Order.CANCELLED:
+            summ['status_name'] = 'Cancelled'
+
+    return render(request, template_name, locals())
+
+
+def vendor_dashboard_customer(request, vendor_slug=None, template_name='dashboard/vendor_dashboard_customer2.html'):
+
+    if not (request.user.is_authenticated and request.user.is_staff == True):
+        return render(request, '404.html')
+
+    context = {'vendor_slug':vendor_slug,}
+
+    if request.method == 'POST':
+        form = CustomerSearchForm(request.POST)
+
+        if form.is_valid():
+
+            customer_id = form.cleaned_data['customer_id']
+
+            customer_order_qs = Order.objects.filter(user__userprofile__id=int(customer_id))
+
+            context.update({'order_list':customer_order_qs, 'form':form})
+
+            return render(request, template_name, context)
+
+    else:
+        form = CustomerSearchForm(request.POST)
+        context.update({'form':form})
+        return render(request, template_name, context)
+
+
+
+
+    '''
+    code goes here, customer autocomplete and his order details
+    # vendor_slug, vendor_title, _ = get_vendor_slug_and_title(
+    #     request, vendor_slug)
+
+    # customer_order_summ = Order.objects.filter(vendor__slug=vendor_slug, status__in=[Order.SUBMITTED, Order.PROCESSED, Order.SHIPPED, Order.COMPLETED]).values(
+    #     'user__username').annotate(order_count=Count('id'), order_value=Sum('order_total'))
+
+    # orders_by_city_summ = Order.objects.filter(vendor__slug=vendor_slug, status__in=[Order.SUBMITTED, Order.PROCESSED, Order.SHIPPED, Order.COMPLETED]).values(
+    #     'shipping_city_name').annotate(order_count=Count('id'), order_value=Sum('order_total'))
+
+    # customers_by_city = Order.objects.filter(vendor__slug=vendor_slug, status__in=[Order.SUBMITTED, Order.PROCESSED, Order.SHIPPED, Order.COMPLETED]).values(
+    #     'user__username',  'shipping_city_name').annotate(order_count=Count('id'), order_value=Sum('order_total'))
+
+    return render(request, template_name, locals())
+
+    '''
+    return render(request, template_name, context)
+
+def customer_autocomplete(request):
+    if request.is_ajax():
+        result_list = []
+        q = request.GET.get('search')
+        # print(request.GET.get('search'))
+        queryset = UserProfile.objects.filter(user__username__icontains=q)
+        customer_qs = list(queryset[:100])
+        for customer in customer_qs:
+            result_list.append({"label": customer.user.username, "id": customer.id})
+        data = {
+            'result_list': result_list,
+        }
+        return JsonResponse(data)
+
+@attr.s
+class VpBrand(object):
+    brand = attr.ib()
+    prod_count = attr.ib()
+    product_list = attr.ib(default=attr.Factory(list))
+
+
+def vendor_dashboard_catalog(request, vendor_slug=None, template_name='dashboard/vendor_dashboard_catalog.html'):
+
+    if not (request.user.is_authenticated and request.user.is_staff == True):
+        return render(request, '404.html')
+
+    vendor_slug, vendor_title, _ = get_vendor_slug_and_title(
+        request, vendor_slug)
+
+    from_range = 0
+    to_range = 0
+    vp_brand_dict = collections.defaultdict(list)
+    vendor_product_brand_qs = VendorProduct.objects.filter(vendor__slug=vendor_slug).select_related(
+        'product').select_related('product__brand_info')
+
+    for vp in vendor_product_brand_qs:
+        if vp.product.brand_info:
+            vp_brand_dict[vp.product.brand_info.title].append(vp.product.title)
+
+
+    prod_brand_list = []
+    for brand, products in vp_brand_dict.items():
+        prod_count= len(products)
+        vpbrand = VpBrand(
+            brand = brand,
+            prod_count = prod_count,
+            product_list = products,
+                        )
+        prod_brand_list.append(vpbrand)
+
+    context = {
+    'vendor_slug':vendor_slug,
+    'vendor_title':vendor_title,
+    'prod_brand_list':prod_brand_list,
+    }
+
+    if request.method == 'POST':
+
+        stock_range_form = StockRangeForm(request.POST)
+        productstock_formset = ProductStockFormset(request.POST,prefix="p_stock")
+
+        if 'search' in request.POST:
+            if stock_range_form.is_valid():
+                from_range = stock_range_form.cleaned_data['from_range']
+                to_range = stock_range_form.cleaned_data['to_range']
+                low_stock_products = make_init_data(vendor_slug, from_range, to_range)
+
+                productstock_formset = ProductStockFormset(initial=low_stock_products, prefix="p_stock")
+                context.update({'stock_range_form':stock_range_form,'productstock_formset':productstock_formset,})
+            else:
+                print(stock_range_form.errors)
+        elif 'update' in request.POST:
+            if productstock_formset.is_valid():
+                productstock_form_cleaned_data_list = []
+                for productstock_form in productstock_formset:
+                    productstock_form_cleaned_data_dict = productstock_form.cleaned_data
+                    productstock_form_cleaned_data_list.append(productstock_form_cleaned_data_dict)
+                update_stock_records(productstock_form_cleaned_data_list)
+                if stock_range_form.is_valid():
+                    from_range = stock_range_form.cleaned_data['from_range']
+                    to_range = stock_range_form.cleaned_data['to_range']
+
+                low_stock_products = make_init_data(vendor_slug, from_range, to_range)
+                productstock_formset = ProductStockFormset(initial=low_stock_products, prefix="p_stock")
+
+                context.update({'stock_range_form':stock_range_form,'productstock_formset':productstock_formset,})
+            else:
+                print(productstock_formset.errors)
+        else:
+            if stock_range_form.is_valid():
+                    from_range = stock_range_form.cleaned_data['from_range']
+                    to_range = stock_range_form.cleaned_data['to_range']
+
+            low_stock_products = make_init_data(vendor_slug, from_range, to_range)
+            productstock_formset = ProductStockFormset(initial=low_stock_products, prefix="p_stock")
+
+            context.update({'stock_range_form':stock_range_form,'productstock_formset':productstock_formset,})
+
+    else:
+        low_stock_products = make_init_data(vendor_slug, from_range, to_range)
+
+        stock_range_form = StockRangeForm(initial={'from_range':from_range, 'to_range':to_range})
+
+        productstock_formset = ProductStockFormset(initial=low_stock_products, prefix="p_stock")
+        context.update({'stock_range_form':stock_range_form,'productstock_formset':productstock_formset,})
+
+    return render(request, template_name, context)
+
+
+
+def make_init_data(vendor_slug, from_range,to_range):
+    low_stock_products_qs = ProductStockSummary.objects\
+        .select_related('vendor_product')\
+        .select_related('vendor_product__product')\
+        .select_related('vendor_product__vendor')\
+        .filter(vendor_product__vendor__slug=vendor_slug, quantity__range=[from_range,to_range])
+
+    low_stock_products  = []
+    for low_stock_product in low_stock_products_qs[:50]:
+        init_dict={
+        'vendor_product_id' : low_stock_product.vendor_product.id,
+        'product_name':low_stock_product.vendor_product.product.title,
+        'old_stock':low_stock_product.quantity,
+        'new_stock':0,
+        }
+        low_stock_products.append(init_dict)
+    return low_stock_products
+
+
+@attr.s
+class NewStockRecord(object):
+    vp_id = attr.ib()
+    new_stock = attr.ib()
+
+
+def update_stock_records(productstock_form_cleaned_data_list):
+    newstockrecord_list = []
+    for productstock_form_cleaned_data in productstock_form_cleaned_data_list:
+        new_stock = productstock_form_cleaned_data.get('new_stock')
+        vp_id = productstock_form_cleaned_data.get('vendor_product_id')
+        if int(new_stock) > 0:
+            newstockrecord = NewStockRecord(
+                vp_id = int(vp_id),
+                new_stock = int(new_stock)
+                )
+            newstockrecord_list.append(newstockrecord)
+    with transaction.atomic():
+        for newstockrecord in newstockrecord_list:
+            try:
+                pss = ProductStockSummary.objects.get(vendor_product__id=newstockrecord.vp_id)
+                pss.quantity = newstockrecord.new_stock
+                pss.save()
+            except ProductStockSummary.DoesNotExist as e:
+                raise e
+
+def vendor_dashboard_queries(request, vendor_slug=None, template_name='dashboard/vendor_dashboard_queries.html'):
+
+    if not (request.user.is_authenticated and request.user.is_staff == True):
+        return render(request, '404.html')
+
+    vendor_slug, vendor_title, _ = get_vendor_slug_and_title(
+        request, vendor_slug)
+
+    query_summ = Query.objects.filter(order__vendor__slug=vendor_slug).values(
+        'status').annotate(status_count=Count('id'))
+
+    for summ in query_summ:
+
+        if summ.get('status', None) == Query.OPEN:
+            summ['status_name'] = 'OPEN'
+        if summ.get('status', None) == Query.CLOSED:
+            summ['status_name'] = 'CLOSED'
+        if summ.get('status', None) == Query.CANCELLED:
+            summ['status_name'] = 'CANCELLED'
+
+    all_queries = Query.objects.filter(order__vendor__slug=vendor_slug ).select_related('customer')\
+        .values(
+        'id',
+        'customer__username',
+        'order_id',
+        'subject',
+        'created',
+        'modified',
+        'status',
+    )
+
+    queries_dict = collections.defaultdict(list)
+    for q in all_queries:
+        queries_dict[str(q.get('status'))].append(q)
+
+    open_queries = queries_dict.get(str(Query.OPEN), [])
+    closed_queries = queries_dict.get(str(Query.CLOSED), [])
+    cancelled_queries = queries_dict.get(str(Query.CANCELLED), [])
+
+    return render(request, template_name, locals())
+
+
+def vendor_dashboard_returns(request, vendor_slug=None, template_name='dashboard/vendor_dashboard_returns.html'):
+
+    if not (request.user.is_authenticated and request.user.is_staff == True):
+        return render(request, '404.html')
+
+    vendor_slug, vendor_title, _ = get_vendor_slug_and_title(
+        request, vendor_slug)
+
+    return_summary = OrderReturn.objects.filter(vendor__slug=vendor_slug).values(
+        'status').annotate(order_count=Count('id'))
+
+    for summ in return_summary:
+        if summ.get('status') == OrderReturn.SUBMITTED:
+            summ['status_name'] = 'SUBMITTED'
+
+        if summ.get('status') == OrderReturn.APPROVED:
+            summ['status_name'] = 'APPROVED'
+
+        if summ.get('status') == OrderReturn.DECLINED:
+            summ['status_name'] = 'DECLINED'
+
+    returns = OrderReturn.objects.filter(vendor__slug=vendor_slug).select_related('user').values(
+        'id', 'customer__username', 'order_id', 'status', 'comments', 'created', 'modified',)
+
+    return render(request, template_name, locals())
+
+# *****************************************
+# I. Order Details:
+
+# Please change the sequence of tabs similar to below + some changes in
+# Airway bill no.
+
+# 1. Order Details.
+# 2. Pickup Request.
+# 3. Airway Bill No.
+#     - Shipping document including Upload & AWB  -- restrict edit to super admin
+#     - Download Option for Vendor
+# 4. Upload Shipment Dispatch Document
+# 5. Update Order Status.
+# 6. Upload Invoice Document
+#     - Upload Vendor Invoice
+# 7. Download Invoice
+# 8. Queries - Support
+
+# II. Vendor Dashboard
+
+# 1. Option to Select Date Range -- last n days or date range
+# 2. Catalog (What come under Catalog)
+
+# {% comment %}
+
+# Superadmin:
+#  - category presence of vendors  -- in a matrix form
+# -  low stock report  -- not req
+
+# - Total cumulative sales by day/month/data range  -- by location
+# - Total orders pending/shipped/completed   --by location
+
+# - Total open queries   -- by location
+
+# - Total return requests  -- by location
+
+# - Download vendor summary - products, orders, etc,
+# - Changes/new product additions from vendors
+# - Any change from vendors must be visible for superadmin as alerts
+# - whether vendor present online/offline
+# - citywise vendor list
+
+# - Customer list : option to filter by vendor/date
+# **************************************************
+# {% endcomment %}
+
+
+def superadmin_dashboard_vendors(request, template_name='dashboard/superadmin_dashboard_vendors.html'):
+
+    # Superadmin: *************************************
+    # - Customer list : option to filter by vendor/date
+    # -  low stock report  -- not req
+
+    # - Total cumulative sales by day/month/data range  -- by location
+    # - Total orders pending/shipped/completed   --by location
+
+    # - Total open queries   -- by location
+
+    # - Total return requests  -- by location
+
+    #  - category presence of vendors  -- in a matrix form
+    # - Download vendor summary - products, orders, etc,
+
+    # - Changes/new product additions from vendors
+    # - Any change from vendors must be visible for superadmin as alerts
+    # - whether vendor present online/offline
+    # - citywise vendor list
+    # **************************************************
+
+    # permission check *********
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+
+    vendors = Vendor.objects.filter(
+        status='approved').values('slug', 'id', 'title')
+    vendors_by_location = Vendor.objects.filter(status='approved').values('slug', 'id', 'title', 'locations__name', 'addressline1', 'addressline2', 'state', 'city', 'zipcode',
+                                                                          'phone_number', 'fax', 'email', 'contact_person', 'contact_person_email', 'contact_person_phone', 'exact_business_name', ).order_by('locations__name', 'title')
+
+    vendors_by_location_dict = collections.defaultdict(list)
+
+    for v in vendors_by_location:
+        vendors_by_location_dict[v.get('locations__name')].append(v)
+
+    vendors_by_location_list = vendors_by_location_dict.items()
+
+    return render(request, template_name, locals())
+
+
+class OrderStatusSummary(object):
+    """docstring for OrderStatusSummary"""
+
+    def __init__(self, shipping_city_name):
+        super(OrderStatusSummary, self).__init__()
+        self.shipping_city_name = shipping_city_name
+
+        self.submitted_orders = 0
+        self.processed_orders = 0
+        self.shipped_orders = 0
+
+        self.total_pending_orders = 0
+
+
+def get_all_pending_orders():
+    status_summ = Order.objects.filter(status__in=[Order.SUBMITTED, Order.PROCESSED, Order.SHIPPED] )\
+        .values('status', 'shipping_city_name').annotate(order_count=Count('id'))
+
+    # find out total pending order count
+    pending_order_count = 0
+    for summ in status_summ:
+        pending_order_count += summ.get('order_count')
+
+    # update status name
+    for summ in status_summ:
+        status = summ.get('status')
+
+        if status == Order.SUBMITTED:
+            summ['status_name'] = 'Submitted'
+        if status == Order.PROCESSED:
+            summ['status_name'] = 'Processed'
+        if status == Order.SHIPPED:
+            summ['status_name'] = 'Shipped'
+
+    status_summ_dict = collections.OrderedDict()
+
+    for s in status_summ:
+        k = s.get('shipping_city_name')
+        status = s.get('status')
+        order_count = s.get('order_count')
+
+        if k in status_summ_dict:
+
+            obj = status_summ_dict.get(k, None)
+            obj.total_pending_orders += order_count
+            if status == Order.SUBMITTED:
+                obj.submitted_orders = order_count
+            if status == Order.PROCESSED:
+                obj.processed_orders = order_count
+            if status == Order.SHIPPED:
+                obj.shipped_orders = order_count
+
+        else:
+            obj = OrderStatusSummary(k)
+            obj.total_pending_orders += order_count
+
+            if status == Order.SUBMITTED:
+                obj.submitted_orders = order_count
+            if status == Order.PROCESSED:
+                obj.processed_orders = order_count
+            if status == Order.SHIPPED:
+                obj.shipped_orders = order_count
+
+            status_summ_dict[k] = obj
+
+    status_summ_list = status_summ_dict.items()
+
+    return pending_order_count, status_summ_list, status_summ_dict.keys()
+
+
+def get_all_order_summary_day_and_month_wise(from_date, thru_date, monthwise_from_date, monthwise_thru_date):
+
+    assert from_date
+    assert thru_date
+    assert from_date < thru_date
+
+    assert monthwise_from_date
+    assert monthwise_thru_date
+    assert monthwise_from_date < monthwise_thru_date
+
+    monthly_summ = []
+
+    daywise_summ_list = Order.objects.extra({'ordered_on': "date(order_date)"}).filter(vendor__status='approved', status__in=[
+        Order.SUBMITTED, Order.PROCESSED, Order.SHIPPED, Order.COMPLETED], order_date__gte=from_date, order_date__lte=thru_date).values('ordered_on').annotate(order_count=Count('id'), order_value=Sum('order_total'))
+
+    daywise_summ_list_for_month = Order.objects.extra({'ordered_on': "date(order_date)"}).filter(vendor__status='approved', status__in=[
+        Order.SUBMITTED, Order.PROCESSED, Order.SHIPPED, Order.COMPLETED], order_date__gte=monthwise_from_date, order_date__lte=monthwise_thru_date).values('ordered_on').annotate(order_count=Count('id'), order_value=Sum('order_total'))
+
+    # print daywise_summ_list_for_month
+
+    # daywise_summ_list=Order.objects.extra({'ordered_on' : "date(order_date)"}).filter(vendor__status='approved', status__in=[Order.SUBMITTED, Order.PROCESSED, Order.SHIPPED, Order.COMPLETED], order_date__date__range=(from_date, thru_date)).values('ordered_on').annotate(order_count=Count('id'), order_value=Sum('order_total'))
+
+    # daywise_summ_list_for_month=Order.objects.extra({'ordered_on' : "date(order_date)"}).filter(vendor__status='approved', status__in=[Order.SUBMITTED, Order.PROCESSED, Order.SHIPPED, Order.COMPLETED], order_date__date__range=(monthwise_from_date,monthwise_thru_date)).values('ordered_on').annotate(order_count=Count('id'), order_value=Sum('order_total'))
+
+    if daywise_summ_list_for_month:
+        # min and max order dates *******
+        order_date_dict = Order.objects.filter(vendor__status='approved', status__in=[
+                                               Order.SUBMITTED, Order.PROCESSED, Order.SHIPPED, Order.COMPLETED],  order_date__gte=monthwise_from_date, order_date__lte=monthwise_thru_date).aggregate(Min('order_date'), Max('order_date'))
+        # order_date_dict=Order.objects.filter(vendor__status='approved', status__in=[Order.SUBMITTED, Order.PROCESSED, Order.SHIPPED, Order.COMPLETED], order_date__date__range = (monthwise_from_date, monthwise_thru_date)).aggregate(Min('order_date'), Max('order_date'))
+        min_date = order_date_dict.get('order_date__min')
+        max_date = order_date_dict.get('order_date__max')
+
+        if not min_date:
+            min_date = timezone.now() + relativedelta(hour=0, minute=0)
+        if not max_date:
+            max_date = timezone.now() + relativedelta(hour=23, minute=59)
+
+        # print daywise_summ_list_for_month
+        # print order_date_dict
+
+        # arrive at monthly summ from daywise summ...
+        monthly_summ_dict = collections.defaultdict(
+            lambda: Vector((0, decimal.Decimal(0.0))))
+        for day in daywise_summ_list_for_month:
+
+            ordered_on = day.get('ordered_on')
+            ordered_on = datetime.datetime.strptime(
+                str(ordered_on), "%Y-%m-%d")
+            # ordered_on= parse( day.get('ordered_on') )
+            order_count = day.get('order_count')
+            order_value = decimal.Decimal(day.get('order_value'))
+            # print ordered_on
+
+            key = str(ordered_on + relativedelta(day=1))
+
+            monthly_summ_dict[key] += (order_count,  order_value)
+
+        # ordered in proper way *********
+        start_date = min_date.date() + relativedelta(day=1)
+        end_date = max_date.date()
+        monthly_start_date_list = list(
+            rrule(MONTHLY, dtstart=start_date, until=end_date, bymonthday=1))
+        monthly_summ = []
+        for st in monthly_start_date_list:
+            end = st + relativedelta(day=31)
+            c, v = monthly_summ_dict.get(
+                str(st.date()), (0, decimal.Decimal(0)))
+            monthly_summ.append((st, end, c, v))
+
+    return daywise_summ_list, monthly_summ
+
+from django.db.models import Count
+def superadmin_dashboard_order(request, template_name='dashboard/superadmin_dashboard_order.html'):
+    # permission check *********
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+
+    pending_order_count, status_summ_list, keys = get_all_pending_orders()
+
+    # update user dashboard pref *********************************************
+    vendors_list = Vendor.objects.filter(
+        status='approved').values('slug', 'id', 'title')
+    states_list = StateProvince.objects.all()
+    daywise_from_date = None
+    daywise_thru_date = None
+
+    monthwise_from_date = None
+    monthwise_thru_date = None
+
+    user_pref = None
+    user_pref_qs = SuperAdminDashboardPref.objects.all()
+    if user_pref_qs:
+        user_pref = user_pref_qs.first()
+
+        if daywise_from_date:
+
+            daywise_from_date = user_pref.daywise_from_date + \
+                relativedelta(hour=0, minute=0)
+
+        if daywise_thru_date:
+            daywise_thru_date = user_pref.daywise_thru_date + \
+                relativedelta(hour=23, minute=59)
+
+        if monthwise_from_date:
+
+            monthwise_from_date = user_pref.monthwise_from_date + \
+                relativedelta(hour=0, minute=0)
+
+        if monthwise_thru_date:
+            monthwise_thru_date = user_pref.monthwise_thru_date + \
+                relativedelta(hour=23, minute=59)
+
+    if not daywise_from_date:
+        daywise_thru_date = timezone.now() + relativedelta(hour=23, minute=59)
+        daywise_from_date = daywise_thru_date + \
+            relativedelta(days=- 365, hour=0, minute=0)
+
+    if not monthwise_from_date:
+
+        monthwise_thru_date = timezone.now() + relativedelta(hour=23, minute=59)
+        monthwise_from_date = monthwise_thru_date + \
+            relativedelta(days=- 365, hour=0, minute=0)
+
+    if request.method == 'POST' and request.POST.get('filter_type') == "datewise":
+
+        # create a form instance and populate it with data from the request:
+        # daywise_form = SuperAdminDaywiseFilterForm(
+        #     request.POST, instance=user_pref)
+        order_value_form = OrderValueForm(request.POST)
+        # check whether it's valid:
+        if order_value_form.is_valid():
+            # process the data in download_form.cleaned_data as required
+            f_date = order_value_form.cleaned_data.get('from_datewise')
+            t_date = order_value_form.cleaned_data.get('thru_datewise')
+            order_status = order_value_form.cleaned_data.get('order_status')
+            d_from_date = f_date + relativedelta(hour=0, minute=0)
+            d_thru_date = t_date + relativedelta(hour=23, minute=59)
+            if order_status == 'all':
+                order_qs = Order.objects.filter(order_date__gte=d_from_date, order_date__lte=d_thru_date)
+            else:
+                order_qs = Order.objects.filter(order_date__gte=d_from_date, order_date__lte=d_thru_date,status=order_status)
+            total_value = decimal.Decimal(0)
+            total_orders = 0
+            cod_total_value = decimal.Decimal(0)
+            net_banking_total_value = decimal.Decimal(0)
+            total_coupon_value = decimal.Decimal(0)
+            credit_or_debit_card_total_value = decimal.Decimal(0)
+            redeemed_reward_points_total_value = decimal.Decimal(0)
+            for ordr in order_qs:
+                total_value+=ordr.order_total
+                total_orders += 1
+                if ordr.coupon:
+                    total_coupon_value+=ordr.coupon_discount_amount
+                if ordr.payment_method == 'cod':
+                    cod_total_value+=ordr.order_total
+                if ordr.payment_method == 'net_banking':
+                    net_banking_total_value+=ordr.order_total
+                if ordr.payment_method == 'credit_or_debit_card':
+                    credit_or_debit_card_total_value+=ordr.order_total
+                if ordr.redeemed_reward_points:
+                    redeemed_reward_points_total_value+=ordr.redeemed_reward_points
+        else:
+            # print daywise_form.errors
+            pass
+            # return render(request, template_name, locals() )
+
+    # if a GET (or any other method) we'll create a blank daywise_form
+    else:
+        # daywise_form = SuperAdminDaywiseFilterForm(initial={'daywise_from_date': daywise_from_date.date(
+        # ), 'daywise_thru_date': daywise_thru_date.date()}, instance=user_pref)
+        order_value_form = OrderValueForm()
+
+    # download by from date to thru date
+    if request.method == 'POST' and request.POST.get('filter_type') == "orders_download":
+
+        # create a form instance and populate it with data from the request:
+        download_form = DownloadOrdersForm(request.POST)
+        # order_value_form = OrderValueForm(request.POST)
+        # check whether it's valid:
+        if download_form.is_valid():
+            # process the data in download_form.cleaned_data as required
+            list_of_states = request.POST.getlist('states')
+            vendors_list = request.POST.getlist('vendors')
+            f_date = download_form.cleaned_data.get('from_date')
+            t_date = download_form.cleaned_data.get('thru_date')
+
+            # d_from_date = f_date + relativedelta(hour=0, minute=0)
+            # d_thru_date = t_date + relativedelta(hour=23, minute=59)
+
+            return download_all_vendor_orders(request, f_date, t_date, vendors_list, list_of_states)
+        else:
+            # print daywise_form.errors
+            pass
+            # return render(request, template_name, locals() )
+    # if a GET (or any other method) we'll create a blank daywise_form
+    else:
+        d_thru_date = timezone.now()
+        d_from_date = timezone.now() + relativedelta(years=-1)
+        download_form = DownloadOrdersForm()
+        # order_value_form = OrderValueForm()
+
+
+    # if this is a POST request we need to process the form data
+
+
+    # monthwise filter *********************************
+
+    # if request.method == 'POST' and request.POST.get('filter_type') == "monthwise":
+
+    #     # create a form instance and populate it with data from the request:
+    #     monthwise_form = SuperAdminMonthwiseFilterForm(
+    #         request.POST, instance=user_pref)
+    #     # check whether it's valid:
+    #     if monthwise_form.is_valid():
+    #         # process the data in monthwise_form.cleaned_data as required
+    #         # ...
+    #         user_pref = monthwise_form.save()
+
+    #         monthwise_from_date = user_pref.monthwise_from_date + \
+    #             relativedelta(hour=0, minute=0)
+    #         monthwise_thru_date = user_pref.monthwise_thru_date + \
+    #             relativedelta(hour=23, minute=59)
+
+    #     else:
+    #         # print monthwise_form.errors
+    #         pass
+    #         # return render(request, template_name, locals() )
+
+    # # if a GET (or any other method) we'll create a blank monthwise_form
+    # else:
+    #     monthwise_form = SuperAdminMonthwiseFilterForm(initial={'monthwise_from_date': monthwise_from_date.date(
+    #     ), 'monthwise_thru_date': monthwise_thru_date.date()}, instance=user_pref)
+
+    # ************************************************************
+    # daywise_summ, month_summ = get_all_order_summary_day_and_month_wise(
+    #     daywise_from_date, daywise_thru_date, monthwise_from_date, monthwise_thru_date)
+
+    return render(request, template_name, locals())
+
+
+def get_all_customers_by_vendor():
+
+    customer_order_summ = Order.objects.filter(status__in=[Order.SUBMITTED, Order.PROCESSED, Order.SHIPPED, Order.COMPLETED]).values(
+        'vendor__title', 'user__username').annotate(first_order_date=Min('order_date'), order_count=Count('id'), order_value=Sum('order_total')).order_by('vendor__title')
+
+    order_summ_dict = collections.defaultdict(list)
+    for summ in customer_order_summ:
+        order_summ_dict[summ.get('vendor__title')].append(summ)
+
+    order_summ_by_vendors = order_summ_dict.items()
+
+    return order_summ_by_vendors
+
+
+def superadmin_dashboard_customer(request, template_name='dashboard/superadmin_dashboard_customer.html'):
+    # permission check *********
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+
+    # - Customer list : option to filter by vendor/date
+    order_summ_by_vendors = get_all_customers_by_vendor()
+
+    return render(request, template_name, locals())
+
+
+def get_all_queries_by_location():
+    query_summ = Query.objects.all().values('status' , 'order__shipping_city_name').annotate(status_count=Count('id'))\
+        .order_by('order__shipping_city_name', 'status')
+
+    for summ in query_summ:
+        if summ.get('status', None) == Query.OPEN:
+            summ['status_name'] = 'OPEN'
+        if summ.get('status', None) == Query.CLOSED:
+            summ['status_name'] = 'CLOSED'
+        if summ.get('status', None) == Query.CANCELLED:
+            summ['status_name'] = 'CANCELLED'
+
+    query_summ_dict = collections.defaultdict(list)
+
+    for q in query_summ:
+        query_summ_dict[q.get('order__shipping_city_name')].append(q)
+
+    query_summ_list = query_summ_dict.items()
+
+    return query_summ_list
+
+
+def get_all_open_queries():
+    open_queries = Query.objects.filter( status=Query.OPEN).select_related('customer')\
+        .values(
+        'customer__username',
+        'order__shipping_city_name',
+        'order__vendor__title',
+        'order_id',
+        'subject',
+        'created',
+        'modified',
+    ).order_by('order__shipping_city_name', 'order__vendor__title')
+
+    open_queries_dict = collections.defaultdict(list)
+    for q in open_queries:
+        open_queries_dict[q.get('order__shipping_city_name')].append(q)
+
+    open_queries_list = open_queries_dict.items()
+
+    return open_queries_list
+
+
+def superadmin_dashboard_queries(request, template_name='dashboard/superadmin_dashboard_queries.html'):
+    # permission check *********
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+
+    # - Total open queries   -- by location
+    query_summ_list = get_all_queries_by_location()
+    open_queries_list = get_all_open_queries()
+
+    return render(request, template_name, locals())
+
+
+def get_all_returns_summary():
+    return_summary = OrderReturn.objects.filter(vendor__status='approved').values(
+        'status', 'order__shipping_city_name').annotate(order_count=Count('id')).order_by('order__shipping_city_name')
+
+    for summ in return_summary:
+        if summ.get('status') == OrderReturn.SUBMITTED:
+            summ['status_name'] = 'SUBMITTED'
+
+        if summ.get('status') == OrderReturn.APPROVED:
+            summ['status_name'] = 'APPROVED'
+
+        if summ.get('status') == OrderReturn.DECLINED:
+            summ['status_name'] = 'DECLINED'
+
+    return_summ_dict = collections.defaultdict(list)
+
+    for q in return_summary:
+        return_summ_dict[q.get('order__shipping_city_name')].append(q)
+
+    return_summ_list = return_summ_dict.items()
+
+    return return_summ_list
+
+
+def get_all_returns():
+    returns = OrderReturn.objects.filter(vendor__status='approved').select_related('user').values('customer__username', 'order_id', 'status', 'comments',
+                                                                                                  'created', 'modified', 'order__shipping_city_name', 'order__vendor__title').order_by('order__shipping_city_name', 'order__vendor__title')
+
+    for r in returns:
+        if r.get('status') == OrderReturn.SUBMITTED:
+            r['status_name'] = 'SUBMITTED'
+
+        if r.get('status') == OrderReturn.APPROVED:
+            r['status_name'] = 'APPROVED'
+
+        if r.get('status') == OrderReturn.DECLINED:
+            r['status_name'] = 'DECLINED'
+
+    returns_dict = collections.defaultdict(list)
+    for q in returns:
+        returns_dict[q.get('order__shipping_city_name')].append(q)
+
+    returns_list = returns_dict.items()
+
+    return returns_list
+
+
+def superadmin_dashboard_returns(request, template_name='dashboard/superadmin_dashboard_returns.html'):
+
+    # permission check *********
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+
+    # - Total return requests  -- by location
+
+    return_summ_list = get_all_returns_summary()
+    returns_list = get_all_returns()
+
+    return render(request, template_name, locals())
+
+
+def get_vendor_category_matrix():
+    vendors = Vendor.objects.filter(
+        status='approved').values('slug', 'id', 'title')
+
+    vendor_category_summ = VendorProduct.objects.filter(vendor__status='approved').values(
+        'vendor__id', 'vendor__title', 'product__categories__name', 'product__categories__slug').order_by('vendor__title')
+
+    vendor_category_summ_dict = dict(
+        [("%s-%s" % (s.get('vendor__id'), s.get('product__categories__slug')), s) for s in vendor_category_summ])
+
+    category_summ = VendorProduct.objects.filter(vendor__status='approved').values(
+        'product__categories__name', 'product__categories__slug').annotate(Count('id')).order_by('product__categories__slug')
+
+    vendor_category_matrix = []
+
+    for c in category_summ:
+        vendor_tuple = []
+        for v in vendors:
+            k = "%s-%s" % (v.get('id'), c.get('product__categories__slug'))
+            summ = vendor_category_summ_dict.get(k, None)
+            if summ:
+                vendor_tuple.append(True)
+            else:
+                vendor_tuple.append(False)
+        vendor_category_matrix.append(
+            (c.get('product__categories__name'), vendor_tuple))
+
+    return vendors, category_summ, vendor_category_matrix
+
+
+def superadmin_dashboard_catalog(request, template_name='dashboard/superadmin_dashboard_catalog.html'):
+
+    # permission check *********
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+
+    #  - category presence of vendors  -- in a matrix form
+    # - Download vendor summary - products, orders, etc,
+    vendors, category_summ, vendor_category_matrix = get_vendor_category_matrix()
+
+    return render(request, template_name, locals())
+
+# I. Order Details:   -- pending
+
+# Please change the sequence of tabs similar to below + some changes in
+# Airway bill no.
+
+# 1. Order Details.
+# 2. Pickup Request.
+# 3. Airway Bill No.
+#     - Shipping document including Upload & AWB
+#     - Download Option for Vendor
+# 4. Upload Shipment Dispatch Document
+# 5. Update Order Status.
+# 6. Upload Invoice Document
+#     - Upload Vendor Invoice
+# 7. Download Invoice
+# 8. Queries - Support
+
+
+def vendor_dashboard_redirect(request):
+    if not (request.user.is_authenticated and request.user.is_superuser == False and request.user.is_staff == True):
+        return render(request, '404.html')
+
+    try:
+
+        vendor_admin = VendorAdminUser.objects.select_related(
+            'vendor').get(user=request.user,  vendor__status='approved')
+        vendor_slug = vendor_admin.vendor.slug
+
+        return HttpResponseRedirect(reverse('vendor_dashboard_order', args=[vendor_slug, ]))
+
+    except VendorAdminUser.DoesNotExist:
+        raise Http404("")
+
+
+def add_query(request, vendor_slug, query_id, template_name='dashboard/query_form.html'):
+
+    # check for permission
+    allow_admin_users_only(request)
+    vendor_slug, vendor_title, vendor_admin = get_vendor_slug_and_title(
+        request, vendor_slug)
+
+    query = Query.objects.get(pk=query_id, order__vendor__slug=vendor_slug)
+
+    conversations = Conversation.objects.filter(
+        query=query).order_by('created')
+
+    OPEN_STATUS = Query.OPEN
+
+    # if this is a POST request we need to process the form data
+    if request.method == 'POST':
+
+        if request.POST.get('action_type') == 'change-query-status':
+
+            q_form = QueryForm(request.POST, instance=query)
+            if q_form.is_valid():
+                query = q_form.save()
+
+                q_form = QueryForm(instance=query)
+                form = ConversationForm()
+                conversations = Conversation.objects.filter(
+                    query=query).order_by('created')
+
+                messages.add_message(
+                    request, messages.SUCCESS, 'Query status has been changed successfully.')
+        else:
+
+            # create a form instance and populate it with data from the
+            # request:
+            form = ConversationForm(request.POST)
+            # check whether it's valid:
+            if form.is_valid():
+                # process the data in form.cleaned_data as required
+                # ...
+                # redirect to a new URL:
+                # return HttpResponseRedirect('/thanks/')
+                conv = form.save(commit=False)
+                conv.query = query
+                conv.vendoradmin = request.user
+                conv.save()
+
+                messages.add_message(
+                    request, messages.SUCCESS, 'Message has been added successfully.')
+
+                q_form = QueryForm(instance=query)
+                form = ConversationForm()
+                conversations = Conversation.objects.filter(
+                    query=query).order_by('created')
+
+    # if a GET (or any other method) we'll create a blank form
+    else:
+        q_form = QueryForm(instance=query)
+        form = ConversationForm()
+
+    return render(request, template_name, locals())
+
+
+def edit_order_return(request, vendor_slug, return_id, template_name='dashboard/return_form.html'):
+
+    allow_admin_users_only(request)
+    SUBMITTED_STATUS = OrderReturn.SUBMITTED
+    APPROVED=OrderReturn.APPROVED
+    order_return = OrderReturn.objects.select_related(
+        'customer').get(pk=return_id, vendor__slug=vendor_slug)
+
+    order_return_items = OrderReturnItem.objects.filter(order_return=order_return).select_related(
+        'vendor_product').select_related('vendor_product__product')
+
+    order = Order.objects.get(pk=order_return.order_id)
+    order_items = OrderItem.objects.filter(order=order).select_related(
+        'vendor_product').select_related('vendor_product__product')
+
+    item_sum=0
+    for item in order_items:
+        item_sum+=item.discounted_price
+    refund = Refund.objects.filter(order_return__order__vendor__slug=vendor_slug,order_return__id=order_return.id)
+
+    # if this is a POST request we need to process the form data
+    if request.method == 'POST':
+        # create a form instance and populate it with data from the request:
+        form = OrderReturnUpdateForm(request.POST, instance=order_return)
+        # check whether it's valid:
+        if form.is_valid():
+            order_ret = form.save()
+            form_status = form.cleaned_data.get("status")
+            if form_status == APPROVED:
+                for r in order_return_items:
+                    if r.return_opt == 'return':
+                        refund_admin_form=RRefundAdminForm(request.POST)
+                        if refund_admin_form.is_valid():
+                            # comment=refund_admin_form.cleaned_data.get("comment")
+                            # return_title=refund_admin_form.cleaned_data.get("cancel_title")
+                            # order_return.return_comments=comment
+                            # order_return.return_title=return_title
+                            # order_return.save()
+                            # temp_dict={
+                            # "refund_date":refund_admin_form.cleaned_data.get("refund_date"),
+                            # "payment_txnid":refund_admin_form.cleaned_data.get("payment_txnid"),
+                            # "refund_amt":refund_admin_form.cleaned_data.get("refund_amt"),
+                            # }
+                            # temp_dict.update(order_return=order_ret)
+                            try:
+                                refund_c = Refund.objects.get(order_return=order_ret)
+                                messages.add_message(request, messages.SUCCESS,
+                                         'Transfered To Bank Account.')
+
+                            except Exception as e:
+                                pass
+                                # refund_c = Refund.objects.create(order_return=order_ret)
+
+                            refund_c.refund_date= refund_admin_form.cleaned_data.get("refund_date")
+                            refund_c.payment_txnid= refund_admin_form.cleaned_data.get("payment_txnid")
+                            refund_c.refund_amt= refund_admin_form.cleaned_data.get("refund_amt")
+                            refund_c.save()
+                    else:
+                        pass
+
+
+                    # if order_return.refund_opt == 'cust_credit':
+                    #     vendor=Vendor.objects.filter(slug=vendor_slug)
+                    #     cust=CustomerCredit.objects.create(status='2',customer=order.user,amount=item_sum,given_by_user=request.user)
+                    #     cust.vendors=vendor
+                    #     cust.save()
+                    #     messages.add_message(request, messages.SUCCESS,
+                    #                  'Credited To Customer Account.')
+
+
+                messages.add_message(request, messages.SUCCESS,
+                                     'Data Updated Successfully.')
+
+
+    # if a GET (or any other method) we'll create a blank form
+    else:
+        form = OrderReturnUpdateForm(instance=order_return)
+        refund_admin_form = RRefundAdminForm()
+
+    return render(request, template_name, locals())
+
+def edit_shipping_charges_reconciliation(request, shipping_id, template_name='dashboard/edit_shipping_charges_reconciliation.html'):
+
+    allow_admin_users_only(request)
+    SUBMITTED_STATUS = ShippingChargeReconciliation.SUBMITTED
+    COMPLETED=ShippingChargeReconciliation.COMPLETED
+    shipping_charge_recon = ShippingChargeReconciliation.objects.select_related(
+        'courierpartner').get(pk=shipping_id)
+
+    if request.method == 'POST':
+        form = ShippingChargeReconUpdateForm(request.POST, instance=shipping_charge_recon)
+        # check whether it's valid:
+        if form.is_valid():
+            form_status = form.cleaned_data.get("status")
+            if form_status == COMPLETED:
+                form.save()
+
+                messages.add_message(request, messages.SUCCESS,
+                                     'Data Updated Successfully.')
+            else:
+                messages.add_message(request, messages.ERROR,
+                                     'Changes Payment Status To Complete.')
+    else:
+        form = ShippingChargeReconUpdateForm(instance=shipping_charge_recon)
+
+    return render(request, template_name, locals())
+
+
+def superadmin_dashboard_catalog_download(request, template_name='dashboard/superadmin_dashboard_catalog_download.html'):
+        # permission check *********
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+
+    #  - category presence of vendors  -- in a matrix form
+    # - Download vendor summary - products, orders, etc,
+
+    vendor_prod_summ = VendorProduct.objects.all().count()
+    vendors_list = Vendor.objects.filter(
+        status='approved').values('slug', 'id', 'title')
+
+    vendors, category_summ, vendor_category_matrix = get_vendor_category_matrix()
+    if request.method == 'POST':
+
+        radio_button = request.POST.getlist('radio')
+        list_of_vendors = request.POST.getlist('vendors')
+        return download_all_filtered_catalog(request,radio_button, list_of_vendors)
+    context = {
+        'vendor_prod_summ':vendor_prod_summ,
+        'vendors_list':vendors_list,
+        'vendors':vendors,
+        'category_summ':category_summ,
+        'vendor_category_matrix':vendor_category_matrix,
+    }
+    return render(request, template_name, context)
+
+# ---------------finance paybale to vendor start----------------------------------------------
+def payable_detail(request, v_paid_id, template_name='dashboard/payable_details.html'):
+    # def courier_order_detail(request, courier_id, template_name='dashboard/courier_order_detail.html'):
+
+    allow_admin_users_only(request)
+    payable_details = PayableToVendorDetail.objects.filter(payable_to_vendor__id=v_paid_id).select_related('payable_to_vendor').select_related('payable_to_vendor__vendor').select_related('item_line')
+    vendor = payable_details[0].payable_to_vendor.vendor
+    context={
+        'vendor':vendor,
+        'payable_details':payable_details,
+    }
+    return render(request, template_name, context)
+
+def update_venodr_paid_data(request, v_paid_id, template_name='dashboard/update_venodr_paid_data.html'):
+
+    allow_admin_users_only(request)
+    SUBMITTED = PayableToVendor.SUBMITTED
+    COMPLETED=PayableToVendor.COMPLETED
+    paid_vendor_instance = PayableToVendor.objects.select_related(
+        'vendor').get(pk=v_paid_id)
+    context = {
+    'SUBMITTED':SUBMITTED,
+    'COMPLETED':COMPLETED,
+    'paid_vendor_instance':paid_vendor_instance,
+    }
+    if request.method == 'POST':
+        form = PaidToVendorForm(request.POST, instance=paid_vendor_instance)
+        # check whether it's valid:
+        if form.is_valid():
+            form_status = form.cleaned_data.get("status")
+            if form_status == COMPLETED:
+                form.save()
+
+                messages.add_message(request, messages.SUCCESS,
+                                     'Data Updated Successfully.')
+            else:
+                messages.add_message(request, messages.ERROR,
+                                     'Changes Payment Status To Complete.')
+            context.update({'form':form,})
+    else:
+        form = PaidToVendorForm(instance=paid_vendor_instance)
+        context.update({'form':form,})
+
+    return render(request, template_name, context)
+
+
+@attr.s
+class VendorPayableData(object):
+    vendor = attr.ib()
+    all_order_total = attr.ib(default=decimal.Decimal(0))
+    commission = attr.ib(default=decimal.Decimal(0))
+    tax_amount = attr.ib(default=decimal.Decimal(0))
+    no_of_orders = attr.ib(default=decimal.Decimal(0))
+    payable_amount = attr.ib(default=decimal.Decimal(0))
+    order_item_line_list = attr.ib(default=decimal.Decimal(0))
+
+@attr.s
+class OrderItemLine(object):
+    item_line = attr.ib()
+    item_line_total = attr.ib(default=decimal.Decimal(0))
+    amount_incl_tax = attr.ib(default=decimal.Decimal(0))
+    tax_amount = attr.ib(default=decimal.Decimal(0))
+    commission = attr.ib(default=decimal.Decimal(0))
+    payable_amt = attr.ib(default=decimal.Decimal(0))
+
+def calculate_total_payable_amount(all_order_items):
+    order_item_line_list =[]
+    for o_item in all_order_items:
+        vp = o_item.vendor_product
+        cmsn_amt_per_piece = 0
+        # brand_id = vp.product.brand_info.id
+        # vendor_id = vp.vendor.id
+        # cat_id = vp.product.get_first_category().id
+        cmsn_amt_per_piece = vp.get_commission_amount()
+        cmsn_amt_for_ord_item = 0
+        if cmsn_amt_per_piece:
+            cmsn_amt_for_ord_item = o_item.quantity * cmsn_amt_per_piece
+
+        amount_incl_tax = o_item.price_excl_tax
+        tax_amount = o_item.tax_amount
+        item_line_total = o_item.item_total
+        payable_amount = item_line_total - tax_amount - cmsn_amt_for_ord_item
+        order_item_line = OrderItemLine(
+                item_line = o_item,
+                item_line_total = item_line_total,
+                amount_incl_tax = amount_incl_tax,
+                tax_amount = tax_amount,
+                commission = cmsn_amt_for_ord_item,
+                payable_amt = payable_amount,
+            )
+        order_item_line_list.append(order_item_line)
+    return order_item_line_list
+
+
+def get_item_payable_data(order_vendor_dict, from_date, thru_date, paid_orders_list):
+
+    item_payable_list = []
+    vendor_payable_data_list= []
+    for vendor, order_list in order_vendor_dict.items():
+        all_order_items = []
+        order_item_line_list = []
+        ordr_count = 0
+        for order in order_list :
+            if int(order.id) not in paid_orders_list:
+                ordr_count += 1
+                order_items = order.order_items.all().select_related('vendor_product').select_related('vendor_product__vendor').select_related('vendor_product__product').select_related('vendor_product__product__brand_info').prefetch_related('vendor_product__product__categories')#.select_related('vendor_product__product__categories')
+                for ord_item in order_items:
+                    all_order_items.append(ord_item)
+
+        order_item_line_list = calculate_total_payable_amount(all_order_items)
+        all_order_total = 0
+        commission = 0
+        payable_amt = 0
+        tax_amount = 0
+        for order_item_data in order_item_line_list:
+            all_order_total +=  order_item_data.item_line_total
+            tax_amount  += order_item_data.tax_amount
+            commission  += order_item_data.commission
+            payable_amt += order_item_data.payable_amt
+
+        vendor_payable_data = VendorPayableData(
+            vendor = vendor,
+            no_of_orders = ordr_count,
+            all_order_total = all_order_total,
+            commission = commission,
+            tax_amount = tax_amount,
+            payable_amount = payable_amt,
+            order_item_line_list = order_item_line_list,
+            )
+        vendor_payable_data_list.append(vendor_payable_data)
+
+    return vendor_payable_data_list
+
+
+def create_detail_records(ptv, order_item_line_list):
+     for order_item in order_item_line_list:
+        try:
+            PayableToVendorDetail.objects.get(payable_to_vendor = ptv, item_line = order_item.item_line)
+        except PayableToVendorDetail.DoesNotExist:
+            PayableToVendorDetail.objects.create(
+                payable_to_vendor = ptv,
+                item_line = order_item.item_line,
+                item_line_total = order_item.item_line_total,
+                amount_incl_tax = order_item.amount_incl_tax,
+                tax_amount = order_item.tax_amount,
+                commission = order_item.commission,
+                payable_amt = order_item.payable_amt
+                )
+
+def superadmin_dashboard_finance(request, template_name='dashboard/superadmin_dashboard_finance.html'):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+
+    payable_to_vendors=PayableToVendor.objects.all().order_by('-created').select_related('vendor')
+    paid_orders_list = []
+    for paid_order in payable_to_vendors:
+        paid_details= paid_order.payable_details.all().select_related('item_line').select_related('item_line__order')
+        for paid_detail in paid_details:
+            paid_orders_list.append(paid_detail.item_line.order.id)
+    paid_orders_list = list(set(paid_orders_list))
+
+
+    payable_list = []
+
+    if request.method == 'POST' and request.POST.get('filter_type') == "datewise":
+        finance_form = FinanceFromToThruForm(request.POST)
+
+        if finance_form.is_valid():
+            f_date = finance_form.cleaned_data.get('from_datewise')
+            t_date = finance_form.cleaned_data.get('thru_datewise')
+            dt_from_date = f_date + relativedelta(hour=0, minute=0)
+            dt_thru_date = t_date + relativedelta(hour=23, minute=59)
+            order_qs = Order.objects.filter(order_date__gte=dt_from_date, order_date__lte=dt_thru_date,status__in=[Order.COMPLETED,Order.SHIPPED]).select_related('vendor')
+            order_vendor_dict = collections.defaultdict(list)
+            for ordr in order_qs:
+                # if ordr.vendor:
+                order_vendor_dict[ordr.vendor].append(ordr)
+            payable_list = get_item_payable_data(order_vendor_dict,dt_from_date, dt_thru_date, paid_orders_list)
+
+            from_date=str(f_date)
+            thru_date=str(t_date)
+            context = {
+                'form':finance_form,
+                'd_from_date':from_date,
+                'd_thru_date':thru_date,
+                'just_paid_vendor_id':None,
+                'payable_to_vendors':payable_to_vendors,
+                'payable_list':payable_list,
+            }
+        else:
+             context = {
+                'form':finance_form,
+                'just_paid_vendor_id':None,
+                'payable_to_vendors':payable_to_vendors,
+                'payable_list':payable_list,
+            }
+        return render(request, template_name, context)
+    elif request.method == 'POST' and request.POST.get('filter_type') == "vendor":
+        from_date = request.POST.get('d_from_date')
+        thru_date = request.POST.get('d_thru_date')
+        vendor_id = request.POST.get('vendor_name')
+        commission = request.POST.get('commission')
+        vendor_total = request.POST.get('vendor_total')
+        initial={'from_datewise':from_date,'thru_datewise':thru_date}
+        d_from_date = datetime.strptime(from_date,'%Y-%m-%d') + relativedelta(hour=0, minute=0)
+        d_thru_date = datetime.strptime(thru_date,'%Y-%m-%d') + relativedelta(hour=23, minute=59)
+        order_qs = Order.objects.filter(order_date__gte=d_from_date, order_date__lte=d_thru_date, status__in=[Order.COMPLETED,Order.SHIPPED])
+        order_vendor_dict = collections.defaultdict(list)
+        vendor_id_dict = {}
+        vendor_qs = Vendor.objects.all()
+        for vndr in vendor_qs:
+            vendor_id_dict[vndr.id]=vndr
+        vendor=vendor_id_dict[int(vendor_id)]
+        ptv = PayableToVendor.objects.create(from_date=d_from_date.date(), thru_date=d_thru_date.date(), status=PayableToVendor.SUBMITTED, commission=commission, vendor=vendor, payable_amt=vendor_total)
+        for ordr in order_qs:
+            order_vendor_dict[ordr.vendor].append(ordr)
+
+        just_paid_vendor_id = ptv.vendor.id
+        payable_list = get_item_payable_data(order_vendor_dict,d_from_date, d_thru_date, paid_orders_list)
+
+        payable_dict = {}
+
+        for payable in payable_list:
+            payable_dict[payable.vendor.id] = payable.order_item_line_list
+
+        order_item_line_list = payable_dict.get(int(vendor_id))
+        create_detail_records(ptv, order_item_line_list)
+
+        finance_form = FinanceFromToThruForm(initial=initial)
+        payable_to_vendor_list = list(payable_to_vendors)
+        payable_to_vendor_list.append(ptv)
+        context = {
+            'form':finance_form,
+            'd_from_date':from_date,
+            'd_thru_date':thru_date,
+            'just_paid_vendor_id':just_paid_vendor_id,
+            'payable_to_vendors':payable_to_vendor_list,
+            'payable_list':payable_list,
+        }
+        return render(request, template_name, context)
+    else:
+        finance_form = FinanceFromToThruForm()
+        context = {
+            'form':finance_form,
+            'just_paid_vendor_id':None,
+            'payable_to_vendors':payable_to_vendors,
+        }
+    return render(request, template_name, context)
+
+
+# ---------------finance paybale to vendor end----------------------------------------------
+
+def courier_order_detail(request, courier_id, template_name='dashboard/courier_order_detail.html'):
+
+    allow_admin_users_only(request)
+    from_date = request.GET.get("from_date")
+    thru_date = request.GET.get("thru_date")
+    order_list = Order.objects.filter(order_date__gte=from_date, order_date__lte=thru_date,status=Order.COMPLETED,courier_partner__id=courier_id)
+    context={
+        'order_list':order_list,
+    }
+    return render(request, template_name, context)
+
+@attr.s
+class OrderShippingChargeTotal(object):
+    courier = attr.ib()
+    shipping_charges_total = attr.ib()
+    action = attr.ib()
+    no_orders = attr.ib(default=attr.Factory(list))
+
+def shipping_charges(order_qs,criteria):
+    courier_list=[]
+    sh_ch = ShippingChargeReconciliation.objects.filter(criteria)
+    for cr in sh_ch:
+        courier_list.append(cr.courierpartner)
+    shipping_charges_list=[]
+    order_courier_partner_dict = collections.defaultdict(list)
+    for ordr in order_qs:
+        if ordr.courier_partner:
+            order_courier_partner_dict[ordr.courier_partner].append(ordr)
+    for courier, ordr in order_courier_partner_dict.items():
+        shipping_charges_total=0
+        for ordrn in ordr:
+            shipping_charges_total+=ordrn.shipping_charges
+        if courier in courier_list:
+            ordershippingchargetotal=OrderShippingChargeTotal(
+                courier = courier,
+                shipping_charges_total = shipping_charges_total,
+                no_orders = len(ordr),
+                action = False,
+                )
+            shipping_charges_list.append(ordershippingchargetotal)
+        else:
+            ordershippingchargetotal=OrderShippingChargeTotal(
+                courier = courier,
+                shipping_charges_total = shipping_charges_total,
+                no_orders = len(ordr),
+                action = True,
+                )
+            shipping_charges_list.append(ordershippingchargetotal)
+    return shipping_charges_list
+
+from datetime import datetime
+from django.db.models import Q
+def shipping_charges_reconciliation(request, template_name='dashboard/shipping_charges_reconciliation.html'):
+        # permission check *********
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+    shippingchargereconciliation=ShippingChargeReconciliation.objects.all().order_by('-created')
+    shipping_charges_list = []
+    if request.method == 'POST' and request.POST.get('filter_type') == "datewise":
+        shipping_form = FinanceFromToThruForm(request.POST)
+        if shipping_form.is_valid():
+            f_date = shipping_form.cleaned_data.get('from_datewise')
+            t_date = shipping_form.cleaned_data.get('thru_datewise')
+            dt_from_date = f_date + relativedelta(hour=0, minute=0)
+            dt_thru_date = t_date + relativedelta(hour=23, minute=59)
+            order_qs = Order.objects.filter(order_date__gte=dt_from_date, order_date__lte=dt_thru_date,status=Order.COMPLETED)
+            f = dt_from_date
+            t = dt_thru_date
+            criteria = (Q(from_date__lte=f) & Q(thru_date__gte=f))
+            criteria = criteria | (Q(from_date__lte=t) & Q(thru_date__gte=t))
+            criteria = criteria | (Q(from_date__gte=f) & Q(thru_date__lte=t))
+            criteria = criteria | (Q(from_date__lte=f) & Q(thru_date__gte=t))
+            shipping_charges_list = shipping_charges(order_qs,criteria)
+            from_date=str(f_date)
+            thru_date=str(t_date)
+            context = {
+                'form':shipping_form,
+                'd_from_date':from_date,
+                'd_thru_date':thru_date,
+                'shippingchargereconciliation':shippingchargereconciliation,
+                'shipping_charges_list':shipping_charges_list,
+            }
+        else:
+             context = {
+                'form':shipping_form,
+                'shippingchargereconciliation':shippingchargereconciliation,
+                'shipping_charges_list':shipping_charges_list,
+            }
+        return render(request, template_name, context)
+    elif request.method == 'POST' and request.POST.get('filter_type') == "courier_partner":
+        from_date = request.POST.get('d_from_date')
+        thru_date = request.POST.get('d_thru_date')
+        courier_name = request.POST.get('courier_name')
+        courier_total = request.POST.get('courier_total')
+        initial={'from_datewise':from_date,'thru_datewise':thru_date}
+        d_from_date = datetime.strptime(from_date,'%Y-%m-%d') + relativedelta(hour=0, minute=0)
+        d_thru_date = datetime.strptime(thru_date,'%Y-%m-%d') + relativedelta(hour=23, minute=59)
+        order_qs = Order.objects.filter(order_date__gte=d_from_date, order_date__lte=d_thru_date,status=Order.COMPLETED)
+        f = d_from_date
+        t = d_thru_date
+        criteria = (Q(from_date__lte=f) & Q(thru_date__gte=f))
+        criteria = criteria | (Q(from_date__lte=t) & Q(thru_date__gte=t))
+        criteria = criteria | (Q(from_date__gte=f) & Q(thru_date__lte=t))
+        criteria = criteria | (Q(from_date__lte=f) & Q(thru_date__gte=t))
+        ShippingChargeReconciliation.objects.create(from_date=d_from_date, thru_date=d_thru_date, status=ShippingChargeReconciliation.SUBMITTED, courierpartner_id=courier_name, amount=courier_total)
+        shipping_charges_list = shipping_charges(order_qs,criteria)
+        shipping_form = FinanceFromToThruForm(initial=initial)
+        context = {
+            'form':shipping_form,
+            'd_from_date':from_date,
+            'd_thru_date':thru_date,
+            'shippingchargereconciliation':shippingchargereconciliation,
+            'shipping_charges_list':shipping_charges_list,
+        }
+        return render(request, template_name, context)
+    else:
+        shipping_form = FinanceFromToThruForm()
+        context = {
+            'form':shipping_form,
+            'shippingchargereconciliation':shippingchargereconciliation,
+        }
+    return render(request, template_name, context)
+
+def download_all_filtered_catalog(request, radio_button, list_of_vendors):
+    cust_category=None
+    if not (request.user.is_authenticated and (request.user.is_staff == True or request.user.is_superuser == True)):
+        cust=UserProfile.objects.select_related('customer_cat').get(user=request.user)
+        cust_category=cust.customer_cat
+
+
+    # Create the HttpResponse object with the appropriate CSV header.
+    filename = "products%s.csv" % (str(datetime.now()))
+    response = HttpResponse(content_type='text/csv')
+    response['Content-Disposition'] = 'attachment; filename="%s"' % (filename)
+
+    writer = csv.writer(response, encoding='utf-8')
+    vp_qs_dict = collections.defaultdict(list)
+    vp_qs=[]
+
+    if 'unique_vendor_product' in radio_button:
+        vp_qs1 = VendorProduct.objects.filter(vendor__slug__in=list_of_vendors)\
+            .select_related('vendor')\
+            .select_related('product')\
+            .select_related('product__hsn_code')
+        for vp in vp_qs1:
+            vp_qs_dict[vp.product].append(vp)
+        for product,vps in vp_qs_dict.items():
+            if len(vps)==1:
+                vp_qs.append(vps[0])
+
+    if 'multiple_vendor_product' in radio_button:
+        vp_qs1 = VendorProduct.objects.filter(vendor__slug__in=list_of_vendors)\
+            .select_related('vendor')\
+            .select_related('product')\
+            .select_related('product__hsn_code')
+        for vp in vp_qs1:
+            vp_qs_dict[vp.product].append(vp)
+        for product,vps in vp_qs_dict.items():
+            if len(vps)==2:
+                vp_qs.extend(vps)
+    if "vendors_all" in radio_button:
+        vp_qs = VendorProduct.objects.all()\
+            .select_related('vendor')\
+            .select_related('product')\
+            .select_related('product__hsn_code')
+    if not radio_button:
+        vp_qs = VendorProduct.objects.filter(vendor__slug__in=list_of_vendors)\
+                .select_related('vendor')\
+                .select_related('product')\
+                .select_related('product__hsn_code')
+
+
+    stock_qs = ProductStockSummary.objects.select_related('vendor_product__product').select_related('vendor_product__vendor').filter(quantity__gt=0)
+    stock_dict = dict([(stock.vendor_product_id, stock.quantity) for stock in stock_qs])
+    stock_vp_list =list([int(stock.vendor_product_id) for stock in stock_qs])
+    vp_qs_best_price =[]
+    if 'best_prices' in radio_button:
+        vp_qs1 = VendorProduct.objects.filter(vendor__slug__in=list_of_vendors,product__is_base_product=False)\
+            .select_related('vendor')\
+            .select_related('product')\
+            .select_related('product__hsn_code')
+        for vp in vp_qs1:
+            vp_qs_dict[vp.product].append(vp)
+        for product,vps in vp_qs_dict.items():
+            vp_price_dict = collections.defaultdict(list)
+            for vp in vps:
+                if int(vp.id) in stock_vp_list:
+                    vp_price_dict[vp.get_price()].append(vp)
+            if vp_price_dict:
+                price_min = min(vp_price_dict.keys())
+                vp_qs_best_price.extend(vp_price_dict[price_min])
+            # vp_qs.append(list(vp_price_dict.keys())[list(vp_price_dict.values()).index(price_min)])
+
+    prod_cats_qs = ProductCategories.objects.select_related('category').all()
+    prod_cat_dict = collections.defaultdict(list)
+    for prod_cat in prod_cats_qs:
+        prod_cat_dict[prod_cat.product_id].append(prod_cat.category.name)
+
+    intra_state_taxes = IntraStateTax.objects.prefetch_related('tax_class').all()
+    intra_state_tax_dict = collections.defaultdict(list)
+    intra_state_tax_obj_dict = collections.defaultdict(list)
+    for tax in intra_state_taxes:
+        intra_state_tax_dict[tax.product_id].append(tax.tax_class.title)
+        intra_state_tax_obj_dict[tax.product_id].append(tax.tax_class)
+
+    inter_state_taxes = InterStateTax.objects.prefetch_related('tax_class').all()
+    inter_state_tax_dict = collections.defaultdict(list)
+    for tax in inter_state_taxes:
+        inter_state_tax_dict[tax.product_id].append(tax.tax_class.title)
+
+    prod_tax_dict = collections.defaultdict(list)
+    if vp_qs:
+        for vp in vp_qs:
+            vp.set_tax_classes(intra_state_tax_obj_dict.get(vp.product_id, []))
+
+        vp_ids=[vp.id for vp in vp_qs]
+
+        # update cust category *****
+        if cust_category:
+            cust_cat_pricing_qs=CustomerCategoryPricing.objects.filter(vendor_product_id__in=vp_ids, customer_cat=cust_category)
+            cust_cat_pricing_dict={}
+
+            for pricing in cust_cat_pricing_qs:
+                cust_cat_pricing_dict[pricing.vendor_product_id]=pricing.discount_percent
+
+            for vp in vp_qs:
+                vp.set_customer_category( cust_cat_pricing_dict.get(vp.id,None) )
+    if vp_qs_best_price:
+        for vp in vp_qs_best_price:
+            vp.set_tax_classes(intra_state_tax_obj_dict.get(vp.product_id, []))
+
+        vp_ids=[vp.id for vp in vp_qs_best_price]
+
+        # update cust category *****
+        if cust_category:
+            cust_cat_pricing_qs=CustomerCategoryPricing.objects.filter(vendor_product_id__in=vp_ids, customer_cat=cust_category)
+            cust_cat_pricing_dict={}
+
+            for pricing in cust_cat_pricing_qs:
+                cust_cat_pricing_dict[pricing.vendor_product_id]=pricing.discount_percent
+
+            for vp in vp_qs_best_price:
+                vp.set_customer_category( cust_cat_pricing_dict.get(vp.id,None) )
+
+    writer.writerow([
+        u'id',
+        'product_id',
+        'created',
+        'modified',
+        'Vendors',
+        'title',
+        'is_base_product',
+        'is_a_product_variant',
+        'base_product',
+        'slug',
+        'manufacturer',
+        'brand',
+        'brand_info',
+        'sku',
+        'hsn_code',
+        'categories',
+        'inter_state_taxes',
+        'intra_state_taxes',
+        'is_active',
+        'is_bestseller',
+        'is_featured',
+        'quantity',
+        'meta_keywords',
+        'meta_description',
+        'image',
+        'image2',
+        'image3',
+        'image4',
+        'image_thumbnail',
+        'image_thumbnail2',
+        'image_thumbnail3',
+        'image_thumbnail4',
+        'image_caption',
+        'weight_in_grams',
+        'tax_class',
+        'technical_sheet_filepath',
+        'brochure_url',
+        'directions_for_use_url',
+        'stock_alert_threshold_qty',
+        # 'vendor',
+        'price_excl_tax',
+        'price_incl_tax',
+        'discounted_price',
+        'discounted_price_incl_tax',
+        'discount_percent',
+        'vendor_sku',
+        'inventory',
+        'url',
+        'ranking',
+        'vendor_page_rank',
+        'cat_page_rank',
+        'brand_page_rank',
+        'home_cat_page_rank',
+        'home_brand_page_rank',
+        'visible_to_custom_cat',
+    ])
+    if vp_qs_best_price:
+        quantity = 0
+        for vp in vp_qs_best_price:
+            quantity = stock_dict.get(vp.id,0)
+            if quantity:
+                hsn_code = ""
+                if vp.product.hsn_code:
+                    hsn_code = vp.product.hsn_code.title
+
+                cats = ' ,'.join(prod_cat_dict.get(vp.product.id, []))
+                inter_state_tax = ' ,'.join(inter_state_tax_dict.get(vp.product.id, []))
+                intra_state_tax = ' ,'.join(intra_state_tax_dict.get(vp.product.id, []))
+
+                writer.writerow([
+                    vp.id,
+                    vp.product.id,
+                    vp.product.created,
+                    vp.product.modified,
+                    vp.vendor.title,
+                    vp.product.title,
+                    vp.product.is_base_product,
+                    vp.product.is_a_product_variant,
+                    vp.product.base_product,
+                    vp.product.slug,
+                    vp.product.manufacturer,
+                    vp.product.brand,
+                    vp.product.brand_info_id,
+                    vp.product.sku,
+                    hsn_code,  # vp.product.hsn_code.title,
+                    cats,
+                    inter_state_tax,
+                    intra_state_tax,
+                    vp.product.is_active,
+                    vp.product.is_bestseller,
+                    vp.product.is_featured,
+                    vp.product.quantity,
+                    vp.product.meta_keywords,
+                    vp.product.meta_description,
+                    vp.get_full_image_url(),
+                    vp.get_full_image2_url(),
+                    vp.get_full_image3_url(),
+                    vp.get_full_image4_url(),
+                    vp.get_full_image_thumbnail_url(),
+                    vp.get_full_image_thumbnail2_url(),
+                    vp.get_full_image_thumbnail3_url(),
+                    vp.get_full_image_thumbnail4_url(),
+                    vp.product.image_caption,
+                    vp.product.weight_in_grams,
+                    vp.product.tax_class,
+                    vp.product.technical_sheet_filepath,
+                    vp.product.brochure_url,
+                    vp.product.directions_for_use_url,
+                    vp.product.stock_alert_threshold_qty,
+                    #vp.vendor.title,
+                    vp.price_excl_tax,
+                    vp.price_incl_tax,
+                    vp.get_discounted_price_excl_tax(),
+                    vp.get_discounted_price_incl_tax(),
+                    vp.get_discount_percent(),
+                    vp.sku,
+                    quantity,
+                    vp.get_full_absolute_url(),
+                    vp.ranking,
+                    vp.vendor_page_rank,
+                    vp.cat_page_rank,
+                    vp.brand_page_rank,
+                    vp.home_cat_page_rank,
+                    vp.home_brand_page_rank,
+                    vp.visible_to_custom_cat,
+                ])
+        else:
+            print("out off stock")
+    if vp_qs:
+        quantity = 0
+        for vp in vp_qs:
+            quantity = stock_dict.get(vp.id,0)
+            hsn_code = ""
+            if vp.product.hsn_code:
+                hsn_code = vp.product.hsn_code.title
+
+            cats = ' ,'.join(prod_cat_dict.get(vp.product.id, []))
+            inter_state_tax = ' ,'.join(inter_state_tax_dict.get(vp.product.id, []))
+            intra_state_tax = ' ,'.join(intra_state_tax_dict.get(vp.product.id, []))
+
+            writer.writerow([
+                vp.id,
+                vp.product.id,
+                vp.product.created,
+                vp.product.modified,
+                vp.vendor.title,
+                vp.product.title,
+                vp.product.is_base_product,
+                vp.product.is_a_product_variant,
+                vp.product.base_product,
+                vp.product.slug,
+                vp.product.manufacturer,
+                vp.product.brand,
+                vp.product.brand_info_id,
+                vp.product.sku,
+                hsn_code,  # vp.product.hsn_code.title,
+                cats,
+                inter_state_tax,
+                intra_state_tax,
+                vp.product.is_active,
+                vp.product.is_bestseller,
+                vp.product.is_featured,
+                vp.product.quantity,
+                vp.product.meta_keywords,
+                vp.product.meta_description,
+                vp.get_full_image_url(),
+                vp.get_full_image2_url(),
+                vp.get_full_image3_url(),
+                vp.get_full_image4_url(),
+                vp.get_full_image_thumbnail_url(),
+                vp.get_full_image_thumbnail2_url(),
+                vp.get_full_image_thumbnail3_url(),
+                vp.get_full_image_thumbnail4_url(),
+                vp.product.image_caption,
+                vp.product.weight_in_grams,
+                vp.product.tax_class,
+                vp.product.technical_sheet_filepath,
+                vp.product.brochure_url,
+                vp.product.directions_for_use_url,
+                vp.product.stock_alert_threshold_qty,
+                #vp.vendor.title,
+                vp.price_excl_tax,
+                vp.price_incl_tax,
+                vp.get_discounted_price_excl_tax(),
+                vp.get_discounted_price_incl_tax(),
+                vp.get_discount_percent(),
+                vp.sku,
+                quantity,
+                vp.get_full_absolute_url(),
+                vp.ranking,
+                vp.vendor_page_rank,
+                vp.cat_page_rank,
+                vp.brand_page_rank,
+                vp.home_cat_page_rank,
+                vp.home_brand_page_rank,
+                vp.visible_to_custom_cat,
+            ])
+
+    return response
+
+def download_all_vendor_orders(request, from_date, thru_date, vendors_list, list_of_states):
+    # print vendor_slug
+
+    # assert from_date
+    # assert thru_date
+    # permission check *********
+    if not (request.user.is_authenticated and (request.user.is_staff == True or request.user.is_superuser == True)):
+        raise Http404("")
+
+    # if not vendor_slug:
+    #     raise Http404("")
+
+    # vendor_slug, vendor_title, vendor_admin = get_vendor_slug_and_title(request, vendor_slug)
+
+    # Create the HttpResponse object with the appropriate CSV header.
+    filename = "Orders_%s.csv" % (
+         str(datetime.now()))
+    response = HttpResponse(content_type='text/csv')
+    response['Content-Disposition'] = 'attachment; filename="%s"' % (filename)
+
+    writer = csv.writer(response, encoding='utf-8')
+    # orders_qs=Order.objects.filter(vendor__slug=vendor_slug)
+    if from_date and thru_date:
+        d_from_date = from_date + relativedelta(hour=0, minute=0)
+        d_thru_date = thru_date + relativedelta(hour=23, minute=59)
+        if vendors_list and not list_of_states :
+            o_items = OrderItem.objects.filter(order__order_date__gte=d_from_date, order__order_date__lte=d_thru_date,order__vendor__slug__in=vendors_list).select_related('order').select_related(
+            'order__vendor').select_related('vendor_product').select_related('vendor_product__product').select_related('order__user')
+        if list_of_states and not vendors_list:
+            o_items = OrderItem.objects.filter(order__order_date__gte=d_from_date, order__order_date__lte=d_thru_date,order__shipping_state__iso_code__in=list_of_states).select_related('order').select_related(
+            'order__vendor').select_related('vendor_product').select_related('vendor_product__product').select_related('order__user')
+        if vendors_list and list_of_states:
+            o_items = OrderItem.objects.filter(order__order_date__gte=d_from_date, order__order_date__lte=d_thru_date,order__shipping_state__iso_code__in=list_of_states,order__vendor__slug__in=vendors_list).select_related('order').select_related(
+            'order__vendor').select_related('vendor_product').select_related('vendor_product__product').select_related('order__user')
+        if not vendors_list and not list_of_states:
+            o_items = OrderItem.objects.filter(order__order_date__gte=d_from_date, order__order_date__lte=d_thru_date).select_related('order').select_related(
+            'order__vendor').select_related('vendor_product').select_related('vendor_product__product').select_related('order__user')
+
+    if not from_date and not thru_date:
+        if vendors_list and list_of_states:
+            o_items = OrderItem.objects.filter(order__vendor__slug__in=vendors_list,order__shipping_state__iso_code__in=list_of_states).select_related('order').select_related(
+                'order__vendor').select_related('vendor_product').select_related('vendor_product__product').select_related('order__user')
+        if vendors_list:
+             o_items = OrderItem.objects.filter(order__vendor__slug__in=vendors_list).select_related('order').select_related(
+                'order__vendor').select_related('vendor_product').select_related('vendor_product__product').select_related('order__user')
+        if list_of_states:
+            o_items = OrderItem.objects.filter(order__shipping_state__iso_code__in=list_of_states).select_related('order').select_related(
+                'order__vendor').select_related('vendor_product').select_related('vendor_product__product').select_related('order__user')
+    if not from_date and not thru_date and not vendors_list and not list_of_states:
+        o_items = OrderItem.objects.all().select_related('order').select_related(
+            'order__vendor').select_related('vendor_product').select_related('vendor_product__product').select_related('order__user')
+
+
+    writer.writerow([
+
+        'Order Id',
+
+        'Order Date',
+        'Status',
+        'Ip Address',
+        'User',
+        'Transaction Id',
+        'Vendor Title',
+        'Vendor State Id',
+        'Payment Method',
+        'Delivery Instructions',
+        'Cash On Delivery Percent',
+        'Cash On Delivery Charges',
+        'Shipping Charges Slab From Gms',
+        'Shipping Charges Slab To Gms',
+        'Delivery Option Title',
+        'Delivery Option Percent',
+        'Delivery Option Charges',
+        'Avail Credit',
+        'Availed Credit Amount',
+        'Entry Tax Percent',
+        'Entry Tax Title',
+        'Entry Tax Amount',
+        'Balance Payable By Payment Method',
+        'Order Total',
+        'Comments',
+        'Airway Bill No',
+        'Is Payment Done',
+        'Mihpayid',
+        'Payment Gateway Mode',
+        'Payment Gateway Status',
+        'Payment Gateway Type',
+        'Bank Ref Num',
+        'Payu Money Id',
+        'Error Code',
+        'Error Message',
+        'Coupon Code',
+        'Coupon Discount Percent',
+        'Coupon Discount Amount',
+        'Coupon Discount Type',
+        'Coupon Applicable Total',
+        'Airway Bill No Document',
+        'Airway Bill No Doc Upload By',
+        'Shipment Dispatch Document',
+        'Ship Doc Upload By',
+        'Invoice Document',
+        'Inv Doc Upload By',
+        'Super User Comments',
+
+        'Product',
+        'Quantity',
+        'Price Excl Tax',
+        'Discount Percent',
+        'Discounted Price',
+        'Tax Class Title',
+        'Tax Class Percent',
+        'Price',
+        'Weight In Grams',
+        'Total Weight In Grams',
+        'Tax Amount',
+        'Item Total',
+        'Universal Product Sku',
+        'Vendor Sku',
+    ])
+
+    for item in o_items:
+
+        writer.writerow([
+            item.order_id,
+
+            item.order.order_date,
+            item.order.get_status_display(),
+            item.order.ip_address,
+            item.order.user,
+            item.order.transaction_id,
+            item.order.vendor_title,
+            item.order.vendor_state_id,
+            item.order.payment_method,
+            item.order.delivery_instructions,
+            item.order.cash_on_delivery_percent,
+            item.order.cash_on_delivery_charges,
+            item.order.shipping_charges_slab_from_gms,
+            item.order.shipping_charges_slab_to_gms,
+            item.order.delivery_option_title,
+            item.order.delivery_option_percent,
+            item.order.delivery_option_charges,
+            item.order.avail_credit,
+            item.order.availed_credit_amount,
+            item.order.entry_tax_percent,
+            item.order.entry_tax_title,
+            item.order.entry_tax_amount,
+            item.order.balance_payable_by_payment_method,
+            item.order.order_total,
+            item.order.comments,
+            item.order.airway_bill_no,
+            item.order.is_payment_done,
+            item.order.mihpayid,
+            item.order.payment_gateway_mode,
+            item.order.payment_gateway_status,
+            item.order.payment_gateway_type,
+            item.order.bank_ref_num,
+            item.order.payu_money_id,
+            item.order.error_code,
+            item.order.error_message,
+            item.order.coupon_code,
+            item.order.coupon_discount_percent,
+            item.order.coupon_discount_amount,
+            item.order.coupon_discount_type,
+            item.order.coupon_applicable_total,
+            item.order.airway_bill_no_document,
+            item.order.airway_bill_no_doc_upload_by,
+            item.order.shipment_dispatch_document,
+            item.order.ship_doc_upload_by,
+            item.order.invoice_document,
+            item.order.inv_doc_upload_by,
+            item.order.super_user_comments,
+
+            item.title,
+            item.quantity,
+            item.price_excl_tax,
+            item.discount_percent,
+            item.discounted_price,
+            item.tax_class_title,
+            item.tax_class_percent,
+            item.price,
+            item.weight_in_grams,
+            item.total_weight_in_grams,
+            item.tax_amount,
+            item.item_total,
+            item.universal_product_sku,
+            item.vendor_sku,
+        ])
+
+    return response
+
+# @attr.s
+# class DeliveryOption(object):
+#     delivery_option = attr.ib(default=None)
+#     title = attr.ib(default=None)
+#     percent = attr.ib(default=0.0)
+#     charges = attr.ib(default=0.0)
+# def make_order_object(formset):
+#     order_list = []
+#     order_detail = collections.defaultdict(list)
+#     order_items_list = []
+#     for f in formset:
+#         data_dict = f.cleaned_data
+#         print(data_dict.get('vendor_product_id'), data_dict.get('vendor_product_name'))
+#         if not data_dict.get('delete_item'):
+#             order_detail[data_dict.get('vendor_name')].append(
+#                 {
+#                  'vendor_product_name' : data_dict.get('vendor_product_name'),
+#                  'vendor_product_id' : data_dict.get('vendor_product_id'),
+#                  'quantity' : data_dict.get('quantity'),
+#                  'delete_item' : data_dict.get('delete_item'),
+#                 })
+
+#     # for vendor_name, order_item in order_detail.items():
+#     #     for item in order_item:
+#     #         if item:
+#     #             if item.get('delete_item') == True:
+#     #                 order_item.remove(item)
+
+#     return order_list
+
+# @attr.s
+# class OrderEdit(object):
+#     original_order_id=attr.ib()
+#     original_order_value = attr.ib(default=0.0)
+#     grand_total_amount = attr.ib(default=0.0)
+#     new_order_value = attr.ib(default=0.0)
+#     diff_amount = attr.ib(default=0.0)
+
+# # OrderItem
+# @attr.s
+# class OrderItemPOPO(object):
+#     vendor_product_name = attr.ib()
+#     vendor_product_id = attr.ib()
+#     product_item = attr.ib()
+#     amount = attr.ib()
+#     quantity = attr.ib()
+#     price = attr.ib()
+#     dicount_percent = attr.ib()
+#     discount_price = attr.ib()
+#     total_tax_amount = attr.ib()
+#     total_price = attr.ib()
+#     delete_item = attr.ib(default=False)
+#     vendor_name = attr.ib(default=None)
+#     vendor_id = attr.ib(default=None)
+#     tax_class_list = attr.ib(default=attr.Factory(list))
+
+# # Order
+# @attr.s
+# class OrderPOPO(object):
+#     order_id = attr.ib()
+#     vendor_id = attr.ib()
+#     vendor_name = attr.ib()
+#     shipping_charges = attr.ib(default=0.0)
+#     coupon_discount_amount = attr.ib(default=0.0)
+#     entry_tax_amount = attr.ib(default=0.0)
+#     cash_on_delivery_charges = attr.ib(default=0.0)
+#     availed_credit_amount = attr.ib(default=0.0)
+#     balance_payable_by_payment_method = attr.ib(default=0.0)
+#     order_total = attr.ib(default=0.0)
+#     order_edit = attr.ib(default=None)#refers OrderEdit class
+#     order_items = attr.ib(default=attr.Factory(list))#refers OrderItem class
+
+# #TaxClass
+
+# @attr.s
+# class TaxClass(object):
+#     # tax_percent = attr.ib()
+#     tax_class_title = attr.ib()
+#     tax_amount = attr.ib()
+
+# @attr.s
+# class DeliveryOption(object):
+#     delivery_option = attr.ib(default=None)
+#     title = attr.ib(default=None)
+#     percent = attr.ib(default=0.0)
+#     charges = attr.ib(default=0.0)
+
+# # order_edit.py
+# def edit_order(request, order_id, template_name='vendor_order_edit.html'):
+#     if not (request.user.is_authenticated and request.user.is_superuser == True):
+#         return render(request, '404.html')
+
+#     order = get_object_or_404(Order.objects.select_related(), pk=order_id)
+
+#     original_order_value = order.order_total
+
+#     delivery_option_data = None
+#     if order.delivery_option:
+#         delivery_option_data  = DeliveryOption(
+#             delivery_option = order.delivery_option,
+#             title = order.delivery_option_title,
+#             percent = order.delivery_option_percent,
+#             charges = order.delivery_option_charges,
+#             )
+
+#     if request.method == 'POST':
+
+#         # if request.method == 'POST' and request.is_ajax:
+
+#         #     print("asdf", "y ajax",request.is_ajax)
+
+#         # else:
+#         #     print("just post")
+
+
+# # order_edit.py
+# def edit_order(request, order_id, template_name='vendor_order_edit.html'):
+#     if not (request.user.is_authenticated and request.user.is_superuser == True):
+#         return render(request, '404.html')
+
+#     order = get_object_or_404(Order.objects.select_related(), pk=order_id)
+
+#     original_order_value = order.order_total
+
+#     order_items_qs = OrderItem.objects.filter(order= order)
+
+#     delivery_option_data = None
+#     if order.delivery_option:
+#         delivery_option_data  = DeliveryOption(
+#             delivery_option = order.delivery_option,
+#             title = order.delivery_option_title,
+#             percent = order.delivery_option_percent,
+#             charges = order.delivery_option_charges,
+#             )
+
+
+#     if request.method == 'POST':
+
+#         # if request.method == 'POST' and request.is_ajax:
+
+#         #     print("asdf", "y ajax",request.is_ajax)
+
+
+#         # else:
+#         #     print("just post")
+
+#         print("request.is_ajax()",request.is_ajax())
+
+#         if request.is_ajax():
+#             print("cvbn")
+#             try:
+#                 form = OrderForm(request.POST)
+#                 formset = OrderItemFormset(request.POST)
+#                 order_detail = collections.defaultdict(list)
+#                 order_items_list = []
+#                 # check whether it's valid:
+
+#                 if form.is_valid() and formset.is_valid():
+#                     initial_order = {
+#                         'email' : form.cleaned_data.get('email'),
+#                         'phone' : form.cleaned_data.get('phone'),
+#                         'shipping_name' : form.cleaned_data.get('shipping_name'),
+#                         'shipping_address_1' : form.cleaned_data.get('shipping_address_1'),
+#                         'shipping_address_2' : form.cleaned_data.get('shipping_address_2'),
+#                         'shipping_city_name' : form.cleaned_data.get('shipping_city_name'),
+#                         'shipping_state' : form.cleaned_data.get('shipping_state'),
+#                         'shipping_country' : form.cleaned_data.get('shipping_country'),
+#                         'shipping_zip' : form.cleaned_data.get('shipping_zip'),
+#                         'billing_name' : form.cleaned_data.get('billing_name'),
+#                         'billing_address_1' : form.cleaned_data.get('billing_address_1'),
+#                         'billing_address_2' : form.cleaned_data.get('billing_address_2'),
+#                         'billing_city_name' : form.cleaned_data.get('billing_city_name'),
+#                         'billing_state' : form.cleaned_data.get('billing_state'),
+#                         'billing_country' : form.cleaned_data.get('billing_country'),
+#                         'billing_zip' : form.cleaned_data.get('billing_zip'),
+#                         'billing_address_same_as_shipping_address' : form.cleaned_data.get('billing_address_same_as_shipping_address') ,
+#                         }
+
+#                     for f in formset:
+#                         data_dict = f.cleaned_data
+#                         if not data_dict.get('delete_item'):
+#                             vendor_product_id =  data_dict.get('vendor_product_id')
+#                             if vendor_product_id :
+#                                 vendor_product  = VendorProduct.objects.get(id=vendor_product_id, )
+#                                 order_detail[vendor_product.vendor.title].append(
+#                                     {
+#                                      'vendor_product_name' : data_dict.get('vendor_product_name'),
+#                                      'vendor_product_id' : data_dict.get('vendor_product_id'),
+#                                      'quantity' : data_dict.get('quantity'),
+#                                      'delete_item' : data_dict.get('delete_item'),
+#                                     })
+
+#                     initial_order_items = []
+
+#                     for vendor_name, order_item in order_detail.items():
+
+#                         for item in order_item:
+#                             o_id = item.get('vendor_product_id')
+
+#                             vendor_product = VendorProduct.objects.get(id=o_id)
+
+#                             tmp_dict = {'vendor_product_name' : item.get('vendor_product_name'),
+#                             'vendor_product_id' :vendor_product.id,
+#                             'quantity' : item.get('quantity'),
+#                             'delete_iteme' : item.get('delete_item'),
+
+#                             }
+#                             initial_order_items.append(tmp_dict)
+
+#                     order_edit = make_updated_order_edit_object(order_detail, order, delivery_option_data)
+
+
+#                     form = OrderForm(initial=initial_order)
+#                     formset = OrderItemFormset(initial=initial_order_items ,)
+#                     formset.extra = 1
+#                     context = {'form': form, 'formset': formset, 'order':order, 'order_edit_data':order_edit, }
+#                     tmpl_name = 'dashboard/order_edit_partial_form.html'
+#                     return render(request, tmpl_name, context)
+#                 else:
+#                     print(form.errors)
+#                     print(formset.non_form_errors())
+#                     print(formset.errors)
+#                     context = {'form': form, 'formset': formset, 'order':order, 'order_edit_data':None, }
+#                     tmpl_name = 'dashboard/order_edit_partial_form.html'
+#                     return render(request, tmpl_name, context)
+#             except Exception as e:
+#                 import traceback; traceback.print_exc();
+#                 print(e)
+#         else:
+#             order_detail = collections.defaultdict(list)
+
+#             form = OrderForm(request.POST)
+
+
+#             formset = OrderItemFormset(request.POST)
+
+#             if form.is_valid() and formset.is_valid():
+#                 address_data={
+#                 'email':  form.cleaned_data.get('email'),
+#                 'phone':  form.cleaned_data.get('phone'),
+#                 'shipping_name':  form.cleaned_data.get('shipping_name'),
+#                 'shipping_address_1':  form.cleaned_data.get('shipping_address_1'),
+#                 'shipping_address_2':  form.cleaned_data.get('shipping_address_2'),
+#                 'shipping_city_name':  form.cleaned_data.get('shipping_city_name'),
+#                 'shipping_state':  form.cleaned_data.get('shipping_state'),
+#                 'shipping_country':  form.cleaned_data.get('shipping_country'),
+#                 'shipping_zip':  form.cleaned_data.get('shipping_zip'),
+#                 'billing_name':  form.cleaned_data.get('billing_name'),
+#                 'billing_address_1':  form.cleaned_data.get('billing_address_1'),
+#                 'billing_address_2':  form.cleaned_data.get('billing_address_2'),
+#                 'billing_city_name':  form.cleaned_data.get('billing_city_name'),
+#                 'billing_state':  form.cleaned_data.get('billing_state'),
+#                 'billing_country':  form.cleaned_data.get('billing_country'),
+#                 'billing_zip':  form.cleaned_data.get('billing_zip'),
+#                 'billing_address_same_as_shipping_address':  form.cleaned_data.get('billing_address_same_as_shipping_address'),
+#                 }
+#                 coupon_code = form.cleaned_data.get('coupon_code')
+#                 comments  = form.cleaned_data.get('comments')
+
+#                 comments_data= {
+#                 'comments' : comments if comments else None,
+#                 'coupon_code' : coupon_code if coupon_code else None,
+#                 }
+#                 for f in formset:
+#                     data_dict = f.cleaned_data
+#                     # if not data_dict.get('delete_item'):
+#                     vendor_product_id =  data_dict.get('vendor_product_id')
+#                     if vendor_product_id:
+#                         vendor_product = VendorProduct.objects.get(id=vendor_product_id)
+#                         order_detail[vendor_product.vendor.title].append(
+#                             {
+#                              'vendor_product_name' : data_dict.get('vendor_product_name'),
+#                              'vendor_product_id' : data_dict.get('vendor_product_id'),
+#                              'quantity' : data_dict.get('quantity'),
+#                              'delete_item' : data_dict.get('delete_item'),
+#                             })
+#                 order_edit_data = make_updated_order_edit_object(order_detail, order, delivery_option_data)
+
+#                 persist_data(request, order_edit_data, order, address_data, comments_data)
+
+#                 # form.save()
+#                 # print("Not Ajax")
+#                 success_url = reverse('admin_order_detail', kwargs={'vendor_slug': order.vendor.slug, 'order_id' : order.id})
+
+#                 return HttpResponseRedirect(success_url)
+
+#     #if GET or other methods
+#     else:
+
+#         initial_order_items = []
+#         for oi in  order_items_qs:
+#             sgst_title = None
+#             tmp_dict = {'vendor_product_name' : oi.vendor_product.get_title(),
+#                         'vendor_product_id' : oi.vendor_product.id,
+#                         'quantity' : oi.quantity,
+#                         }
+#             initial_order_items.append(tmp_dict)
+
+#         initial_order = {
+#         'email' : order.email,
+#         'phone' : order.phone,
+#         'shipping_name' : order.shipping_name,
+#         'shipping_address_1' : order.shipping_address_1,
+#         'shipping_address_2' : order.shipping_address_2,
+#         'shipping_city_name' : order.shipping_city_name,
+#         'shipping_state' : order.shipping_state,
+#         'shipping_country' : order.shipping_country,
+#         'shipping_zip' : order.shipping_zip,
+#         'billing_name' : order.billing_name,
+#         'billing_address_1' : order.billing_address_1,
+#         'billing_address_2' : order.billing_address_2,
+#         'billing_city_name' : order.billing_city_name,
+#         'billing_state' : order.billing_state,
+#         'billing_country' : order.billing_country,
+#         'billing_zip' : order.billing_zip,
+#         'billing_address_same_as_shipping_address' : True if order.shipping_name==order.billing_name else False,
+#         }
+
+#         form = OrderForm(initial=initial_order)
+#         formset = OrderItemFormset(initial=initial_order_items, )
+#         formset.extra = 1
+
+#         order_edit_data = make_initial_order_edit_obj(order, order_items_qs)
+#         context ={'form': form, 'formset': formset, 'order':order, 'order_edit_data':order_edit_data, }
+#         return render(request, template_name, context)
+
+#     form = OrderForm()
+#     formset = OrderItemFormset()
+#     context= {'form': form, 'formset': formset, 'order':order, }
+#     return render(request, template_name, context)
+
+
+# def autocomplete(request):
+#     if request.is_ajax():
+#         q=request.GET.get('search')
+#         # print(request.GET.get('search'))
+#         queryset = VendorProduct.objects.filter(vendor__status='approved',product__title__icontains=q).select_related('product').select_related('vendor')
+#         vps = list(queryset[:100])
+#         vp_ids=[]
+#         for vp in vps:
+#             vp_ids.append(vp.id)
+#         stock_qs=ProductStockSummary.objects.filter(vendor_product_id__in=vp_ids, quantity__gt=0)
+#         stock_dict={}
+#         for st in stock_qs:
+#             stock_dict[st.vendor_product_id]=True
+#         result_list = []
+#         for vp in vps:
+#             if stock_dict.get(vp.id,None):
+#                 result_list.append({"label":vp.get_title(), "id":vp.id})
+#         data = {
+#             'result_list': result_list,
+#         }
+#         # print("data is",data)
+#         return JsonResponse(data)
+
+# def persist_data(request, order_edit_data, order, address_data, comments_data):
+#     original_order = order
+#     # order = None
+#     order_list = []
+#     order_items =[]
+#     # for ordr in order_edit_data.orders:
+#     #     print(ordr.vendor.id)
+#     #     for ordit in  ordr.order_items:
+#     #         print(ordit.vendor_product.product.title)
+
+#     # print()
+#     with transaction.atomic():
+
+#         for ordr in order_edit_data.orders:
+#             # print(ordr.vendor.id, original_order.vendor.id)
+#             if ordr.vendor.id == original_order.vendor.id:
+#                 original_order.email = address_data.get('email')
+#                 original_order.phone = address_data.get('phone')
+#                 original_order.shipping_name = address_data.get('shipping_name')
+#                 original_order.shipping_address_1 = address_data.get('shipping_address_1')
+#                 original_order.shipping_address_2 = address_data.get('shipping_address_2')
+#                 original_order.shipping_city = address_data.get('shipping_city')
+#                 original_order.shipping_city_name = address_data.get('shipping_city_name')
+#                 # original_order.shipping_state_name = address_data.get('shipping_state_name')
+#                 shipping_state = StateProvince.objects.get(iso_code=address_data.get('shipping_state'))
+
+#                 original_order.shipping_state = shipping_state
+
+#                 original_order.shipping_state_name = address_data.get('shipping_state')
+#                 original_order.shipping_country = address_data.get('shipping_country')
+#                 original_order.shipping_zip = address_data.get('shipping_zip')
+#                 original_order.billing_name = address_data.get('billing_name')
+#                 original_order.billing_address_1 = address_data.get('billing_address_1')
+#                 original_order.billing_address_2 = address_data.get('billing_address_2')
+#                 original_order.billing_city = address_data.get('billing_city')
+#                 original_order.billing_city_name = address_data.get('billing_city_name')
+#                 billing_state = StateProvince.objects.get(iso_code=address_data.get('billing_state'))
+#                 address_data.get('billing_state')
+#                 original_order.billing_state = billing_state
+
+
+#                 original_order.billing_state_name = address_data.get('billing_state')
+#                 original_order.billing_country = address_data.get('billing_country')
+#                 original_order.billing_zip = address_data.get('billing_zip')
+#                 # order.order_date
+
+#                 original_order.shipping_charges = ordr.shipping_charges
+#                 # order.shipping_charges = cart.shipping_charges
+#                 original_order.shipping_charges_slab_to_gms = ordr.shipping_charge.to_grams
+#                 original_order.shipping_charges_slab_from_gms = ordr.shipping_charge.from_grams
+#                 original_order.shipping_charges_slab_from_price = ordr.shipping_charge.from_price
+#                 original_order.shipping_charges_slab_to_price = ordr.shipping_charge.to_price
+#                 original_order.shipping_charge_type = ordr.shipping_charge.shipping_charge_type
+
+
+#                 # balance amt if any paid by one for the payment methods
+#                 original_order.balance_payable_by_payment_method = ordr.balance_payable_by_payment_method
+
+#                 # final total
+#                 original_order.order_total = ordr.order_total
+
+#                 # update cash on delivery details , if payment method  chosen is cash_on_delivery
+#                 if original_order.order_total < ordr.order_total:
+#                     original_order.payment_method = Order.CASH_ON_DELIVERY
+
+#                 if original_order.payment_method == Order.CASH_ON_DELIVERY and ordr.balance_payable_by_payment_method > 0:
+#                     # order.cash_on_delivery_percent = ordr.cash_on_delivery_percent
+#                     original_order.cash_on_delivery_charges = ordr.cash_on_delivery_charges
+#                 else:
+#                     original_order.cash_on_delivery_charges = decimal.Decimal(0)
+#                     original_order.cash_on_delivery_percent = decimal.Decimal(0)
+
+#                 # attach order to vendor
+#                 # update vendor info*******************
+#                 original_order.vendor_id = ordr.vendor_id
+#                 original_order.vendor_title = ordr.vendor.title
+#                 original_order.vendor_state_id = ordr.vendor.state_id
+
+#                 original_order.vendor_addressline1 = ordr.vendor.addressline1
+#                 original_order.vendor_addressline2 = ordr.vendor.addressline2
+#                 original_order.vendor_city = ordr.vendor.city
+#                 original_order.vendor_zipcode = ordr.vendor.zipcode
+#                 original_order.vendor_tin = ordr.vendor.tin
+#                 original_order.vendor_tan = ordr.vendor.tan
+#                 original_order.vendor_cst = ordr.vendor.cst
+#                 original_order.vendor_gst_registration_no = ordr.vendor.gst_registration_no
+#                 # *****************************************
+
+#                 # update delivery option
+#                 # delivery_option = form_dict.get('delivery_option', None)
+#                 if original_order.delivery_option:
+#                     original_order.delivery_option = original_order.delivery_option
+
+#                 else:
+#                     original_order.delivery_option = None
+
+#                 # update coupon details ****
+#                 if ordr.coupon:
+#                     original_order.coupon_code = ordr.coupon.coupon_code
+#                     original_order.coupon = ordr.coupon
+#                     original_order.coupon_discount_percent = ordr.coupon.discount_percent
+#                     original_order.coupon_discount_amount = ordr.coupon_discount_amount
+#                     original_order.coupon_discount_type = ordr.coupon.discount_type
+#                     original_order.coupon_applicable_total = ordr.coupon_applicable_total
+
+#                 # original_order.transaction_id = transaction_id
+#                 # order.ip_address = request.META.get('REMOTE_ADDR')
+#                 original_order.user = None
+#                 if request.user.is_authenticated:
+#                     original_order.user = request.user
+
+#                 original_order.status = original_order.SUBMITTED
+
+#                 original_order.save()
+#                 order_list.append(original_order)
+
+#                 if ordr.coupon:
+#                     CouponUser.objects.create(coupon=ordr.coupon,
+# user=request.user, redeemed_on=timezone.now(),
+# order_id=original_order.id)
+
+
+#                 if original_order.pk:
+
+#                     oi_list_qs = OrderItem.objects.filter(order=original_order)
+#                     oi_list = list(oi_list_qs)
+#                     oi_prod_list = [oi.vendor_product for oi in ordr.order_items]
+
+#                     for ovp in oi_list:
+#                         if ovp.vendor_product not in oi_prod_list:
+#                             ovp.delete()
+
+
+#                     for ord_it in ordr.order_items:
+
+#                         try:
+#                             oi = OrderItem.objects.get(order=original_order, vendor_product=ord_it.vendor_product)
+#                             if ord_it.delete_item:
+#                                 oi.delete()
+#                             else:
+#                                 oi.title =ord_it.vendor_product.product.title
+#                                 oi.vendor_product =ord_it.vendor_product
+#                                 oi.quantity =ord_it.quantity
+#                                 oi.price_excl_tax =ord_it.vendor_product.get_price_incl_tax()
+#                                 oi.discount_percent =ord_it.discount_percent
+#                                 oi.discounted_price =ord_it.discount_price
+#                                 # oi.order = original_order
+#                                 # for tx in ord_it.tax_class_list:
+#                                 #     oi.tax_class = None
+#                                 #     oi.tax_class_title = None
+#                                 #     oi.tax_class_percent = decimal.Decimal(0)
+
+#                                 oi.price =ord_it.price
+
+#                                 oi.tax_amount =ord_it.total_tax_amount
+#                                 oi.item_total =ord_it.total_price
+
+#                                 # print( oi.title)
+#                                 oi.save()
+
+#                         except OrderItem.DoesNotExist:
+#                             oi = OrderItem()
+#                             oi.title =ord_it.vendor_product.product.title
+#                             oi.vendor_product =ord_it.vendor_product
+#                             oi.quantity =ord_it.quantity
+#                             oi.price_excl_tax =ord_it.vendor_product.get_price_incl_tax()
+#                             oi.discount_percent =ord_it.discount_percent
+#                             oi.discounted_price =ord_it.discount_price
+#                             oi.order = original_order
+
+#                             oi.tax_class = None
+#                             oi.tax_class_title = None
+#                             oi.tax_class_percent = decimal.Decimal(0)
+
+#                             oi.price =ord_it.price
+#                             oi.tax_amount =ord_it.total_tax_amount
+#                             oi.item_total =ord_it.total_price
+#                             oi.save()
+
+#                         order_item_taxes = oi.order_item_taxes.all()
+
+
+#                         for oit in order_item_taxes:
+#                             # if oit.tax_class not in eoit:
+#                             oit.delete()
+#                         if not ord_it.delete_item:
+#                             for tx in  ord_it.tax_class_list:
+#                                 OrderItemTax.objects.create(order_item=oi, tax_class=tx.tax_class, tax_amount=tx.tax_amount,
+#                                                                       tax_class_title=tx.tax_class.get_tax_class_title(),
+#                                                           tax_class_percent=tx.tax_class.get_tax_percent())
+
+
+#             else:
+#             # import pdb; pdb.set_trace()
+#             # create a order instance and update from cart
+#                 order = Order()
+
+#                 order.email = address_data.get('email')
+#                 order.phone = address_data.get('phone')
+#                 order.shipping_name = address_data.get('shipping_name')
+#                 order.shipping_address_1 = address_data.get('shipping_address_1')
+#                 order.shipping_address_2 = address_data.get('shipping_address_2')
+#                 order.shipping_city = address_data.get('shipping_city')
+#                 order.shipping_city_name = address_data.get('shipping_city_name')
+#                 # order.shipping_state_name = address_data.get('shipping_state_name')
+#                 shipping_state = StateProvince.objects.get(iso_code=address_data.get('shipping_state'))
+
+#                 order.shipping_state = shipping_state
+
+#                 order.shipping_state_name = address_data.get('shipping_state')
+#                 order.shipping_country = address_data.get('shipping_country')
+#                 order.shipping_zip = address_data.get('shipping_zip')
+#                 order.billing_name = address_data.get('billing_name')
+#                 order.billing_address_1 = address_data.get('billing_address_1')
+#                 order.billing_address_2 = address_data.get('billing_address_2')
+#                 order.billing_city = address_data.get('billing_city')
+#                 order.billing_city_name = address_data.get('billing_city_name')
+#                 billing_state = StateProvince.objects.get(iso_code=address_data.get('billing_state'))
+#                 order.billing_state = billing_state
+
+#                 order.billing_state_name = address_data.get('billing_state')
+#                 order.billing_country = address_data.get('billing_country')
+#                 order.billing_zip = address_data.get('billing_zip')
+
+#                 # print form_dict
+
+#                 # checkout_form = CheckoutForm(form_dict, instance=order)
+
+#                 # if not checkout_form.is_valid():
+#                     # logger.error(checkout_form.errors)
+#                     # raise Exception("error")
+#                 # order = checkout_form.save(commit=False)
+
+#                 # update shipping charges
+#                 order.shipping_charges = ordr.shipping_charges
+#                 order.shipping_charges_slab_to_gms = ordr.shipping_charge.to_grams
+#                 order.shipping_charges_slab_from_gms = ordr.shipping_charge.from_grams
+#                 order.shipping_charges_slab_from_price = ordr.shipping_charge.from_price
+#                 order.shipping_charges_slab_to_price = ordr.shipping_charge.to_price
+#                 order.shipping_charge_type = ordr.shipping_charge.shipping_charge_type
+
+
+#                 # balance amt if any paid by one for the payment methods
+#                 order.balance_payable_by_payment_method = ordr.balance_payable_by_payment_method
+
+#                 # final total
+#                 order.order_total = ordr.order_total
+
+#                 # update cash on delivery details , if payment method  chosen is cash_on_delivery
+#                 order.payment_method = Order.CASH_ON_DELIVERY
+#                 if original_order.payment_method == Order.CASH_ON_DELIVERY and ordr.balance_payable_by_payment_method > 0:
+#                     # order.cash_on_delivery_percent = ordr.cash_on_delivery_percent
+#                     order.cash_on_delivery_charges = ordr.cash_on_delivery_charges
+#                 else:
+#                     order.cash_on_delivery_charges = decimal.Decimal(0)
+#                     order.cash_on_delivery_percent = decimal.Decimal(0)
+
+#                 # attach order to vendor
+#                 # update vendor info*******************
+#                 order.vendor_id = ordr.vendor_id
+#                 order.vendor_title = ordr.vendor.title
+#                 order.vendor_state_id = ordr.vendor.state_id
+
+#                 order.vendor_addressline1 = ordr.vendor.addressline1
+#                 order.vendor_addressline2 = ordr.vendor.addressline2
+#                 order.vendor_city = ordr.vendor.city
+#                 order.vendor_zipcode = ordr.vendor.zipcode
+#                 order.vendor_tin = ordr.vendor.tin
+#                 order.vendor_tan = ordr.vendor.tan
+#                 order.vendor_cst = ordr.vendor.cst
+#                 order.vendor_gst_registration_no = ordr.vendor.gst_registration_no
+#                 # *****************************************
+
+#                 # update delivery option
+#                 # delivery_option = form_dict.get('delivery_option', None)
+#                 if original_order.delivery_option:
+#                     order.delivery_option = original_order.delivery_option
+#                     # order.delivery_option_percent = original_order.delivery_option.percent
+#                     # order.delivery_option_title = original_order.delivery_option.title
+#                     # order.delivery_option_charges = decimal.Decimal(0)
+#                 else:
+#                     # elif delivery_option == '-1':
+#                     order.delivery_option = None
+#                     order.delivery_option_percent = decimal.Decimal(0)
+#                     order.delivery_option_title = None
+#                     order.delivery_option_charges = decimal.Decimal(0)
+
+
+#                 # update coupon details ****
+#                 if ordr.coupon:
+#                     order.coupon_code = ordr.coupon.coupon_code
+#                     order.coupon = ordr.coupon
+#                     order.coupon_discount_percent = ordr.coupon.discount_percent
+#                     order.coupon_discount_amount = ordr.coupon_discount_amount
+#                     order.coupon_discount_type = ordr.coupon.discount_type
+#                     order.coupon_applicable_total = ordr.coupon_applicable_total
+
+#                 # order.transaction_id = transaction_id
+#                 order.ip_address = request.META.get('REMOTE_ADDR')
+#                 order.user = None
+#                 if request.user.is_authenticated:
+#                     order.user = request.user
+
+#                 order.status = Order.SUBMITTED
+
+
+#                 # # attach order to vendor
+#                 order.vendor_id = ordr.vendor_id
+#                 order.save()
+#                 order_list.append(order)
+
+#                 if ordr.coupon:
+#                     CouponUser.objects.create(coupon=ordr.coupon,
+# user=request.user, redeemed_on=timezone.now(), order_id=order.id)
+
+#                 # order item fields ************
+#                 # =============
+#                 # u'id',
+#                 # 'created',
+#                 # 'modified',
+#                 # 'title',
+#                 # 'vendor_product',
+#                 # 'quantity',
+#                 # 'price_excl_tax',
+#                 # 'discount_percent',
+#                 # 'discounted_price',
+#                 # 'order',
+#                 # 'tax_class',
+#                 # 'tax_class_title',
+#                 # 'tax_class_percent',
+#                 # 'weight_in_grams',
+#                 # 'tax_amount',
+#                 # 'item_total',
+
+#                 # if the order save succeeded
+#                 if order.pk:
+
+#                     for ord_it in ordr.order_items:
+#                         if not ord_it.delete_item:
+
+#                             # create order item for each cart item
+#                             oi = OrderItem()
+#                             oi.title = ord_it.vendor_product.product.title
+#                             oi.vendor_product = ord_it.vendor_product
+#                             oi.quantity = ord_it.quantity
+#                             oi.price_excl_tax = ord_it.vendor_product.get_price_incl_tax()
+#                             oi.discount_percent = ord_it.discount_percent
+#                             oi.discounted_price = ord_it.discount_price
+#                             oi.order = order
+
+#                             oi.tax_class = None
+#                             oi.tax_class_title = None
+#                             oi.tax_class_percent = decimal.Decimal(0)
+#                             # oi.tax_class = ord_it.get_tax_class()
+#                             # oi.tax_class_title = ord_it.get_tax_class_title()
+#                             # oi.tax_class_percent = ord_it.get_tax_percent()
+#                             oi.price = ord_it.price
+
+#                             oi.tax_amount = ord_it.total_tax_amount
+#                             oi.item_total = ord_it.total_price
+
+
+#                             # oi.weight_in_grams = ord_it.get_weight_in_grams()
+#                             # oi.total_weight_in_grams = ord_it.get_total_weight_in_grams()
+
+#                             # oi.universal_product_sku = ord_it.get_universal_product_sku()
+#                             # oi.vendor_sku = ord_it.get_vendor_sku()
+
+#                             # oi.hsn_code = ord_it.get_hsn_code()
+#                             # oi.hsn_code_title = ord_it.get_hsn_code_title()
+
+#                             oi.save()
+
+
+#                             for tx in  ord_it.tax_class_list:
+#                                 OrderItemTax.objects.create(order_item=oi, tax_class=tx.tax_class, tax_amount=tx.tax_amount,
+#                                                                       tax_class_title=tx.tax_class.get_tax_class_title(),
+#                                                               tax_class_percent=tx.tax_class.get_tax_percent())
+
+#         order_edit_insta  = OrderEdit.objects.create(order=original_order,
+#                                 comments=comments_data.get('comments'),
+#                                 coupon_code=comments_data.get('coupon_code'),
+#                                 original_order_value=order_edit_data.order_edit.original_order_value,
+#                                 new_order_value = order_edit_data.order_edit.new_order_value,
+#                                 diff_amount = order_edit_data.order_edit.diff_amount,
+#                                 )
+
+#         for order in order_list:
+#             OrderEditDetail.objects.create(order_edit=order_edit_insta,
+#                                 order=order,
+#                                 order_value =order.order_total )
+
+# def updated_order_list(request, vendor_slug,
+# template_name='updated_order_list.html'):
+
+#     object_list = None
+#     object_list = OrderEdit.objects.filter(order__vendor__slug=vendor_slug).select_related('order').order_by('modified')
+#     context = {
+#         'vendor_slug': vendor_slug,
+#         'object_list': object_list,
+#         'object_name': 'Order',
+#     }
+#     return render(request, template_name, context)
+
+# def updated_order_detail(request, order_edit_id, template_name='updated_order_detail.html'):
+#     object_list = None
+#     object_list = OrderEditDetail.objects.filter(order_edit__id=order_edit_id).select_related('order')
+#     context = {
+#         'order_edit_id': order_edit_id,
+#         'object_list': object_list,
+#         'object_name': 'Order Details',
+#     }
+#     return render(request, template_name, context)
+
+#         if request.is_ajax():
+#             print("cvbn")
+#             try:
+#                 form = OrderForm(request.POST)
+#                 formset = OrderItemFormset(request.POST)
+#                 order_detail = collections.defaultdict(list)
+#                 order_items_list = []
+#                 # check whether it's valid:
+
+#                 if form.is_valid() and formset.is_valid():
+#                     initial_order = {
+#                         'email' : form.cleaned_data.get('email'),
+#                         'phone' : form.cleaned_data.get('phone'),
+#                         'shipping_name' : form.cleaned_data.get('shipping_name'),
+#                         'shipping_address_1' : form.cleaned_data.get('shipping_address_1'),
+#                         'shipping_address_2' : form.cleaned_data.get('shipping_address_2'),
+#                         'shipping_city_name' : form.cleaned_data.get('shipping_city_name'),
+#                         'shipping_state' : form.cleaned_data.get('shipping_state'),
+#                         'shipping_country' : form.cleaned_data.get('shipping_country'),
+#                         'shipping_zip' : form.cleaned_data.get('shipping_zip'),
+#                         'billing_name' : form.cleaned_data.get('billing_name'),
+#                         'billing_address_1' : form.cleaned_data.get('billing_address_1'),
+#                         'billing_address_2' : form.cleaned_data.get('billing_address_2'),
+#                         'billing_city_name' : form.cleaned_data.get('billing_city_name'),
+#                         'billing_state' : form.cleaned_data.get('billing_state'),
+#                         'billing_country' : form.cleaned_data.get('billing_country'),
+#                         'billing_zip' : form.cleaned_data.get('billing_zip'),
+#                         'billing_address_same_as_shipping_address' : form.cleaned_data.get('billing_address_same_as_shipping_address') ,
+#                         }
+
+#                     for f in formset:
+#                         data_dict = f.cleaned_data
+#                         if not data_dict.get('delete_item'):
+#                             vendor_product_id =  data_dict.get('vendor_product_id')
+#                             if vendor_product_id :
+#                                 vendor_product  = VendorProduct.objects.get(id=vendor_product_id, )
+#                                 order_detail[vendor_product.vendor.title].append(
+#                                     {
+#                                      'vendor_product_name' : data_dict.get('vendor_product_name'),
+#                                      'vendor_product_id' : data_dict.get('vendor_product_id'),
+#                                      'quantity' : data_dict.get('quantity'),
+#                                      'delete_item' : data_dict.get('delete_item'),
+#                                     })
+
+#                     initial_order_items = []
+
+#                     for vendor_name, order_item in order_detail.items():
+
+#                         for item in order_item:
+#                             o_id = item.get('vendor_product_id')
+
+#                             vendor_product = VendorProduct.objects.get(id=o_id)
+
+#                             tmp_dict = {'vendor_product_name' : item.get('vendor_product_name'),
+#                             'vendor_product_id' :vendor_product.id,
+#                             'quantity' : item.get('quantity'),
+#                             'delete_iteme' : item.get('delete_item'),
+
+#                             }
+#                             initial_order_items.append(tmp_dict)
+
+#                     order_edit = make_updated_order_edit_object(order_detail, order, delivery_option_data)
+
+#                     form = OrderForm(initial=initial_order)
+#                     formset = OrderItemFormset(initial=initial_order_items ,)
+#                     formset.extra = 1
+#                     context = {'form': form, 'formset': formset, 'order':order, 'order_edit_data':order_edit, }
+#                     tmpl_name = 'dashboard/order_edit_partial_form.html'
+#                     return render(request, tmpl_name, context)
+#                 else:
+#                     print(form.errors)
+#                     print(formset.non_form_errors())
+#                     print(formset.errors)
+#                     context = {'form': form, 'formset': formset, 'order':order, 'order_edit_data':None, }
+#                     tmpl_name = 'dashboard/order_edit_partial_form.html'
+#                     return render(request, tmpl_name, context)
+#             except Exception as e:
+#                 import traceback; traceback.print_exc();
+#                 print(e)
+#         else:
+#             order_detail = collections.defaultdict(list)
+
+#             form = OrderForm(request.POST)
+
+#             formset = OrderItemFormset(request.POST)
+
+#             if form.is_valid() and formset.is_valid():
+#                 address_data={
+#                 'email':  form.cleaned_data.get('email'),
+#                 'phone':  form.cleaned_data.get('phone'),
+#                 'shipping_name':  form.cleaned_data.get('shipping_name'),
+#                 'shipping_address_1':  form.cleaned_data.get('shipping_address_1'),
+#                 'shipping_address_2':  form.cleaned_data.get('shipping_address_2'),
+#                 'shipping_city_name':  form.cleaned_data.get('shipping_city_name'),
+#                 'shipping_state':  form.cleaned_data.get('shipping_state'),
+#                 'shipping_country':  form.cleaned_data.get('shipping_country'),
+#                 'shipping_zip':  form.cleaned_data.get('shipping_zip'),
+#                 'billing_name':  form.cleaned_data.get('billing_name'),
+#                 'billing_address_1':  form.cleaned_data.get('billing_address_1'),
+#                 'billing_address_2':  form.cleaned_data.get('billing_address_2'),
+#                 'billing_city_name':  form.cleaned_data.get('billing_city_name'),
+#                 'billing_state':  form.cleaned_data.get('billing_state'),
+#                 'billing_country':  form.cleaned_data.get('billing_country'),
+#                 'billing_zip':  form.cleaned_data.get('billing_zip'),
+#                 'billing_address_same_as_shipping_address':  form.cleaned_data.get('billing_address_same_as_shipping_address'),
+#                 }
+#                 coupon_code = form.cleaned_data.get('coupon_code')
+#                 comments  = form.cleaned_data.get('comments')
+
+#                 comments_data= {
+#                 'comments' : comments if comments else None,
+#                 'coupon_code' : coupon_code if coupon_code else None,
+#                 }
+#                 for f in formset:
+#                     data_dict = f.cleaned_data
+#                     # if not data_dict.get('delete_item'):
+#                     vendor_product_id =  data_dict.get('vendor_product_id')
+#                     if vendor_product_id:
+#                         vendor_product = VendorProduct.objects.get(id=vendor_product_id)
+#                         order_detail[vendor_product.vendor.title].append(
+#                             {
+#                              'vendor_product_name' : data_dict.get('vendor_product_name'),
+#                              'vendor_product_id' : data_dict.get('vendor_product_id'),
+#                              'quantity' : data_dict.get('quantity'),
+#                              'delete_item' : data_dict.get('delete_item'),
+#                             })
+#                 order_edit_data = make_updated_order_edit_object(order_detail, order, delivery_option_data)
+
+#                 ord_edt_instance=persist_data(request, order_edit_data, order, address_data, comments_data)
+
+#                 # form.save()
+#                 # print("Not Ajax")
+#                 # success_url = reverse('admin_order_detail', kwargs={'vendor_slug': order.vendor.slug, 'order_id' : order.id})
+#                 success_url = reverse('updated_order_detail', kwargs={ 'order_edit_id' : ord_edt_instance.id})
+
+#                 return HttpResponseRedirect(success_url)
+
+#     #if GET or other methods
+#     else:
+
+#         initial_order_items = []
+#         for oi in  order_items_qs:
+#             sgst_title = None
+#             tmp_dict = {'vendor_product_name' : oi.vendor_product.get_title(),
+#                         'vendor_product_id' : oi.vendor_product.id,
+#                         'quantity' : oi.quantity,
+#                         }
+#             initial_order_items.append(tmp_dict)
+
+#         initial_order = {
+#         'email' : order.email,
+#         'phone' : order.phone,
+#         'shipping_name' : order.shipping_name,
+#         'shipping_address_1' : order.shipping_address_1,
+#         'shipping_address_2' : order.shipping_address_2,
+#         'shipping_city_name' : order.shipping_city_name,
+#         'shipping_state' : order.shipping_state,
+#         'shipping_country' : order.shipping_country,
+#         'shipping_zip' : order.shipping_zip,
+#         'billing_name' : order.billing_name,
+#         'billing_address_1' : order.billing_address_1,
+#         'billing_address_2' : order.billing_address_2,
+#         'billing_city_name' : order.billing_city_name,
+#         'billing_state' : order.billing_state,
+#         'billing_country' : order.billing_country,
+#         'billing_zip' : order.billing_zip,
+#         'billing_address_same_as_shipping_address' : True if order.shipping_name==order.billing_name else False,
+#         }
+
+#         form = OrderForm(initial=initial_order)
+#         formset = OrderItemFormset(initial=initial_order_items, )
+#         formset.extra = 1
+
+#         order_edit_data = make_initial_order_edit_obj(order, order_items_qs)
+#         context ={'form': form, 'formset': formset, 'order':order, 'order_edit_data':order_edit_data, }
+#         return render(request, template_name, context)
+
+#     form = OrderForm()
+#     formset = OrderItemFormset()
+#     context= {'form': form, 'formset': formset, 'order':order, }
+#     return render(request, template_name, context)
+
+# def autocomplete(request):
+#     if request.is_ajax():
+#         q=request.GET.get('search')
+#         # print(request.GET.get('search'))
+#         queryset = VendorProduct.objects.filter(vendor__status='approved',product__title__icontains=q, price_incl_tax__gt=0).select_related('product').select_related('vendor')
+#         vps = list(queryset[:100])
+#         vp_ids=[]
+#         for vp in vps:
+#             vp_ids.append(vp.id)
+#         stock_qs=ProductStockSummary.objects.filter(vendor_product_id__in=vp_ids, quantity__gt=0)
+#         stock_dict={}
+#         for st in stock_qs:
+#             stock_dict[st.vendor_product_id]=True
+#         result_list = []
+#         for vp in vps:
+#             if stock_dict.get(vp.id,None):
+#                 result_list.append({"label":vp.get_title(), "id":vp.id})
+#         data = {
+#             'result_list': result_list,
+#         }
+#         # print("data is",data)
+#         return JsonResponse(data)
+
+# def persist_data(request, order_edit_data, order, address_data, comments_data):
+#     original_order = order
+#     # order = None
+#     order_list = []
+#     order_items =[]
+#     # for ordr in order_edit_data.orders:
+#     #     print(ordr.vendor.id)
+#     #     for ordit in  ordr.order_items:
+#     #         print(ordit.vendor_product.product.title)
+
+#     # print()
+#     with transaction.atomic():
+
+#         for ordr in order_edit_data.orders:
+#             # print(ordr.vendor.id, original_order.vendor.id)
+#             if ordr.vendor.id == original_order.vendor.id:
+#                 original_order.email = address_data.get('email')
+#                 original_order.phone = address_data.get('phone')
+#                 original_order.shipping_name = address_data.get('shipping_name')
+#                 original_order.shipping_address_1 = address_data.get('shipping_address_1')
+#                 original_order.shipping_address_2 = address_data.get('shipping_address_2')
+#                 original_order.shipping_city = address_data.get('shipping_city')
+#                 original_order.shipping_city_name = address_data.get('shipping_city_name')
+#                 # original_order.shipping_state_name = address_data.get('shipping_state_name')
+#                 shipping_state = StateProvince.objects.get(iso_code=address_data.get('shipping_state'))
+
+#                 original_order.shipping_state = shipping_state
+
+#                 original_order.shipping_state_name = address_data.get('shipping_state')
+#                 original_order.shipping_country = address_data.get('shipping_country')
+#                 original_order.shipping_zip = address_data.get('shipping_zip')
+#                 original_order.billing_name = address_data.get('billing_name')
+#                 original_order.billing_address_1 = address_data.get('billing_address_1')
+#                 original_order.billing_address_2 = address_data.get('billing_address_2')
+#                 original_order.billing_city = address_data.get('billing_city')
+#                 original_order.billing_city_name = address_data.get('billing_city_name')
+#                 billing_state = StateProvince.objects.get(iso_code=address_data.get('billing_state'))
+#                 address_data.get('billing_state')
+#                 original_order.billing_state = billing_state
+
+#                 original_order.billing_state_name = address_data.get('billing_state')
+#                 original_order.billing_country = address_data.get('billing_country')
+#                 original_order.billing_zip = address_data.get('billing_zip')
+#                 # order.order_date
+
+#                 original_order.shipping_charges = ordr.shipping_charges
+#                 # order.shipping_charges = cart.shipping_charges
+#                 original_order.shipping_charges_slab_to_gms = ordr.shipping_charge.to_grams
+#                 original_order.shipping_charges_slab_from_gms = ordr.shipping_charge.from_grams
+#                 original_order.shipping_charges_slab_from_price = ordr.shipping_charge.from_price
+#                 original_order.shipping_charges_slab_to_price = ordr.shipping_charge.to_price
+#                 original_order.shipping_charge_type = ordr.shipping_charge.shipping_charge_type
+
+#                 # balance amt if any paid by one for the payment methods
+#                 original_order.balance_payable_by_payment_method = ordr.balance_payable_by_payment_method
+
+#                 # final total
+#                 original_order.order_total = ordr.order_total
+
+#                 # update cash on delivery details , if payment method  chosen is cash_on_delivery
+#                 if original_order.order_total < ordr.order_total:
+#                     original_order.payment_method = Order.CASH_ON_DELIVERY
+
+#                 if original_order.payment_method == Order.CASH_ON_DELIVERY and ordr.balance_payable_by_payment_method > 0:
+#                     # order.cash_on_delivery_percent = ordr.cash_on_delivery_percent
+#                     original_order.cash_on_delivery_charges = ordr.cash_on_delivery_charges
+#                 else:
+#                     original_order.cash_on_delivery_charges = decimal.Decimal(0)
+#                     original_order.cash_on_delivery_percent = decimal.Decimal(0)
+
+#                 # attach order to vendor
+#                 # update vendor info*******************
+#                 original_order.vendor_id = ordr.vendor_id
+#                 original_order.vendor_title = ordr.vendor.title
+#                 original_order.vendor_state_id = ordr.vendor.state_id
+
+#                 original_order.vendor_addressline1 = ordr.vendor.addressline1
+#                 original_order.vendor_addressline2 = ordr.vendor.addressline2
+#                 original_order.vendor_city = ordr.vendor.city
+#                 original_order.vendor_zipcode = ordr.vendor.zipcode
+#                 original_order.vendor_tin = ordr.vendor.tin
+#                 original_order.vendor_tan = ordr.vendor.tan
+#                 original_order.vendor_cst = ordr.vendor.cst
+#                 original_order.vendor_gst_registration_no = ordr.vendor.gst_registration_no
+#                 # *****************************************
+
+#                 # update delivery option
+#                 # delivery_option = form_dict.get('delivery_option', None)
+#                 if original_order.delivery_option:
+#                     original_order.delivery_option = original_order.delivery_option
+
+#                 else:
+#                     original_order.delivery_option = None
+
+#                 # update coupon details ****
+#                 if ordr.coupon:
+#                     original_order.coupon_code = ordr.coupon.coupon_code
+#                     original_order.coupon = ordr.coupon
+#                     original_order.coupon_discount_percent = ordr.coupon.discount_percent
+#                     original_order.coupon_discount_amount = ordr.coupon_discount_amount
+#                     original_order.coupon_discount_type = ordr.coupon.discount_type
+#                     original_order.coupon_applicable_total = ordr.coupon_applicable_total
+
+#                 # original_order.transaction_id = transaction_id
+#                 # order.ip_address = request.META.get('REMOTE_ADDR')
+#                 original_order.user = None
+#                 if request.user.is_authenticated:
+#                     original_order.user = request.user
+
+#                 original_order.status = original_order.SUBMITTED
+
+#                 original_order.save()
+#                 order_list.append(original_order)
+
+#                 if ordr.coupon:
+#                     CouponUser.objects.create(coupon=ordr.coupon,
+# user=request.user, redeemed_on=timezone.now(),
+# order_id=original_order.id)
+
+#                 if original_order.pk:
+
+#                     oi_list_qs = OrderItem.objects.filter(order=original_order)
+#                     oi_list = list(oi_list_qs)
+#                     oi_prod_list = [oi.vendor_product for oi in ordr.order_items]
+
+#                     for ovp in oi_list:
+#                         if ovp.vendor_product not in oi_prod_list:
+#                             ovp.delete()
+
+#                     for ord_it in ordr.order_items:
+
+#                         try:
+#                             oi = OrderItem.objects.get(order=original_order, vendor_product=ord_it.vendor_product)
+#                             if ord_it.delete_item:
+#                                 oi.delete()
+#                             else:
+#                                 oi.title =ord_it.vendor_product.product.title
+#                                 oi.vendor_product =ord_it.vendor_product
+#                                 oi.quantity =ord_it.quantity
+#                                 oi.price_excl_tax =ord_it.vendor_product.get_price_incl_tax()
+#                                 oi.discount_percent =ord_it.discount_percent
+#                                 oi.discounted_price =ord_it.discount_price
+#                                 # oi.order = original_order
+#                                 # for tx in ord_it.tax_class_list:
+#                                 #     oi.tax_class = None
+#                                 #     oi.tax_class_title = None
+#                                 #     oi.tax_class_percent = decimal.Decimal(0)
+
+#                                 oi.price =ord_it.price
+
+#                                 oi.tax_amount =ord_it.total_tax_amount
+#                                 oi.item_total =ord_it.total_price
+
+#                                 # print( oi.title)
+#                                 oi.save()
+
+#                         except OrderItem.DoesNotExist:
+#                             oi = OrderItem()
+#                             oi.title =ord_it.vendor_product.product.title
+#                             oi.vendor_product =ord_it.vendor_product
+#                             oi.quantity =ord_it.quantity
+#                             oi.price_excl_tax =ord_it.vendor_product.get_price_incl_tax()
+#                             oi.discount_percent =ord_it.discount_percent
+#                             oi.discounted_price =ord_it.discount_price
+#                             oi.order = original_order
+
+#                             oi.tax_class = None
+#                             oi.tax_class_title = None
+#                             oi.tax_class_percent = decimal.Decimal(0)
+
+#                             oi.price =ord_it.price
+#                             oi.tax_amount =ord_it.total_tax_amount
+#                             oi.item_total =ord_it.total_price
+#                             oi.save()
+
+#                         order_item_taxes = oi.order_item_taxes.all()
+
+#                         for oit in order_item_taxes:
+#                             # if oit.tax_class not in eoit:
+#                             oit.delete()
+#                         if not ord_it.delete_item:
+#                             for tx in  ord_it.tax_class_list:
+#                                 OrderItemTax.objects.create(order_item=oi, tax_class=tx.tax_class, tax_amount=tx.tax_amount,
+#                                                                       tax_class_title=tx.tax_class.get_tax_class_title(),
+#                                                           tax_class_percent=tx.tax_class.get_tax_percent())
+
+#             else:
+#             # import pdb; pdb.set_trace()
+#             # create a order instance and update from cart
+#                 order = Order()
+
+#                 order.email = address_data.get('email')
+#                 order.phone = address_data.get('phone')
+#                 order.shipping_name = address_data.get('shipping_name')
+#                 order.shipping_address_1 = address_data.get('shipping_address_1')
+#                 order.shipping_address_2 = address_data.get('shipping_address_2')
+#                 order.shipping_city = address_data.get('shipping_city')
+#                 order.shipping_city_name = address_data.get('shipping_city_name')
+#                 # order.shipping_state_name = address_data.get('shipping_state_name')
+#                 shipping_state = StateProvince.objects.get(iso_code=address_data.get('shipping_state'))
+
+#                 order.shipping_state = shipping_state
+
+#                 order.shipping_state_name = address_data.get('shipping_state')
+#                 order.shipping_country = address_data.get('shipping_country')
+#                 order.shipping_zip = address_data.get('shipping_zip')
+#                 order.billing_name = address_data.get('billing_name')
+#                 order.billing_address_1 = address_data.get('billing_address_1')
+#                 order.billing_address_2 = address_data.get('billing_address_2')
+#                 order.billing_city = address_data.get('billing_city')
+#                 order.billing_city_name = address_data.get('billing_city_name')
+#                 billing_state = StateProvince.objects.get(iso_code=address_data.get('billing_state'))
+#                 order.billing_state = billing_state
+
+#                 order.billing_state_name = address_data.get('billing_state')
+#                 order.billing_country = address_data.get('billing_country')
+#                 order.billing_zip = address_data.get('billing_zip')
+
+#                 # print form_dict
+
+#                 # checkout_form = CheckoutForm(form_dict, instance=order)
+
+#                 # if not checkout_form.is_valid():
+#                     # logger.error(checkout_form.errors)
+#                     # raise Exception("error")
+#                 # order = checkout_form.save(commit=False)
+
+#                 # update shipping charges
+#                 order.shipping_charges = ordr.shipping_charges
+#                 order.shipping_charges_slab_to_gms = ordr.shipping_charge.to_grams
+#                 order.shipping_charges_slab_from_gms = ordr.shipping_charge.from_grams
+#                 order.shipping_charges_slab_from_price = ordr.shipping_charge.from_price
+#                 order.shipping_charges_slab_to_price = ordr.shipping_charge.to_price
+#                 order.shipping_charge_type = ordr.shipping_charge.shipping_charge_type
+
+#                 # balance amt if any paid by one for the payment methods
+#                 order.balance_payable_by_payment_method = ordr.balance_payable_by_payment_method
+
+#                 # final total
+#                 order.order_total = ordr.order_total
+
+#                 # update cash on delivery details , if payment method  chosen is cash_on_delivery
+#                 order.payment_method = Order.CASH_ON_DELIVERY
+#                 if original_order.payment_method == Order.CASH_ON_DELIVERY and ordr.balance_payable_by_payment_method > 0:
+#                     # order.cash_on_delivery_percent = ordr.cash_on_delivery_percent
+#                     order.cash_on_delivery_charges = ordr.cash_on_delivery_charges
+#                 else:
+#                     order.cash_on_delivery_charges = decimal.Decimal(0)
+#                     order.cash_on_delivery_percent = decimal.Decimal(0)
+
+#                 # attach order to vendor
+#                 # update vendor info*******************
+#                 order.vendor_id = ordr.vendor_id
+#                 order.vendor_title = ordr.vendor.title
+#                 order.vendor_state_id = ordr.vendor.state_id
+
+#                 order.vendor_addressline1 = ordr.vendor.addressline1
+#                 order.vendor_addressline2 = ordr.vendor.addressline2
+#                 order.vendor_city = ordr.vendor.city
+#                 order.vendor_zipcode = ordr.vendor.zipcode
+#                 order.vendor_tin = ordr.vendor.tin
+#                 order.vendor_tan = ordr.vendor.tan
+#                 order.vendor_cst = ordr.vendor.cst
+#                 order.vendor_gst_registration_no = ordr.vendor.gst_registration_no
+#                 # *****************************************
+
+#                 # update delivery option
+#                 # delivery_option = form_dict.get('delivery_option', None)
+#                 if original_order.delivery_option:
+#                     order.delivery_option = original_order.delivery_option
+#                     # order.delivery_option_percent = original_order.delivery_option.percent
+#                     # order.delivery_option_title = original_order.delivery_option.title
+#                     # order.delivery_option_charges = decimal.Decimal(0)
+#                 else:
+#                     # elif delivery_option == '-1':
+#                     order.delivery_option = None
+#                     order.delivery_option_percent = decimal.Decimal(0)
+#                     order.delivery_option_title = None
+#                     order.delivery_option_charges = decimal.Decimal(0)
+
+#                 # update coupon details ****
+#                 if ordr.coupon:
+#                     order.coupon_code = ordr.coupon.coupon_code
+#                     order.coupon = ordr.coupon
+#                     order.coupon_discount_percent = ordr.coupon.discount_percent
+#                     order.coupon_discount_amount = ordr.coupon_discount_amount
+#                     order.coupon_discount_type = ordr.coupon.discount_type
+#                     order.coupon_applicable_total = ordr.coupon_applicable_total
+
+#                 # order.transaction_id = transaction_id
+#                 order.ip_address = request.META.get('REMOTE_ADDR')
+#                 order.user = None
+#                 if request.user.is_authenticated:
+#                     order.user = request.user
+
+#                 order.status = Order.SUBMITTED
+
+#                 # # attach order to vendor
+#                 order.vendor_id = ordr.vendor_id
+#                 order.save()
+#                 order_list.append(order)
+
+#                 if ordr.coupon:
+#                     CouponUser.objects.create(coupon=ordr.coupon,
+# user=request.user, redeemed_on=timezone.now(), order_id=order.id)
+
+#                 # order item fields ************
+#                 # =============
+#                 # u'id',
+#                 # 'created',
+#                 # 'modified',
+#                 # 'title',
+#                 # 'vendor_product',
+#                 # 'quantity',
+#                 # 'price_excl_tax',
+#                 # 'discount_percent',
+#                 # 'discounted_price',
+#                 # 'order',
+#                 # 'tax_class',
+#                 # 'tax_class_title',
+#                 # 'tax_class_percent',
+#                 # 'weight_in_grams',
+#                 # 'tax_amount',
+#                 # 'item_total',
+
+#                 # if the order save succeeded
+#                 if order.pk:
+
+#                     for ord_it in ordr.order_items:
+#                         if not ord_it.delete_item:
+
+#                             # create order item for each cart item
+#                             oi = OrderItem()
+#                             oi.title = ord_it.vendor_product.product.title
+#                             oi.vendor_product = ord_it.vendor_product
+#                             oi.quantity = ord_it.quantity
+#                             oi.price_excl_tax = ord_it.vendor_product.get_price_incl_tax()
+#                             oi.discount_percent = ord_it.discount_percent
+#                             oi.discounted_price = ord_it.discount_price
+#                             oi.order = order
+
+#                             oi.tax_class = None
+#                             oi.tax_class_title = None
+#                             oi.tax_class_percent = decimal.Decimal(0)
+#                             # oi.tax_class = ord_it.get_tax_class()
+#                             # oi.tax_class_title = ord_it.get_tax_class_title()
+#                             # oi.tax_class_percent = ord_it.get_tax_percent()
+#                             oi.price = ord_it.price
+
+#                             oi.tax_amount = ord_it.total_tax_amount
+#                             oi.item_total = ord_it.total_price
+
+#                             # oi.weight_in_grams = ord_it.get_weight_in_grams()
+#                             # oi.total_weight_in_grams = ord_it.get_total_weight_in_grams()
+
+#                             # oi.universal_product_sku = ord_it.get_universal_product_sku()
+#                             # oi.vendor_sku = ord_it.get_vendor_sku()
+
+#                             # oi.hsn_code = ord_it.get_hsn_code()
+#                             # oi.hsn_code_title = ord_it.get_hsn_code_title()
+
+#                             oi.save()
+
+#                             for tx in  ord_it.tax_class_list:
+#                                 OrderItemTax.objects.create(order_item=oi, tax_class=tx.tax_class, tax_amount=tx.tax_amount,
+#                                                                       tax_class_title=tx.tax_class.get_tax_class_title(),
+#                                                               tax_class_percent=tx.tax_class.get_tax_percent())
+
+#         order_edit_insta  = OrderEdit.objects.create(order=original_order,
+#                                 comments=comments_data.get('comments'),
+#                                 coupon_code=comments_data.get('coupon_code'),
+#                                 original_order_value=order_edit_data.order_edit.original_order_value,
+#                                 new_order_value = order_edit_data.order_edit.new_order_value,
+#                                 diff_amount = order_edit_data.order_edit.diff_amount,
+#                                 )
+
+#         for order in order_list:
+#             OrderEditDetail.objects.create(order_edit=order_edit_insta,
+#                                 order=order,
+#                                 order_value =order.order_total )
+
+#         return order_edit_insta
+
+# def updated_order_list(request, vendor_slug,
+# template_name='updated_order_list.html'):
+
+#     object_list = None
+#     object_list = OrderEdit.objects.filter(order__vendor__slug=vendor_slug).select_related('order').order_by('modified')
+#     context = {
+#         'vendor_slug': vendor_slug,
+#         'object_list': object_list,
+#         'object_name': 'Order',
+#     }
+#     return render(request, template_name, context)
+
+# def updated_order_detail(request, order_edit_id, template_name='updated_order_detail.html'):
+#     object_list = None
+#     object_list = OrderEditDetail.objects.filter(order_edit__id=order_edit_id).select_related('order')
+#     context = {
+#         'order_edit_id': order_edit_id,
+#         'object_list': object_list,
+#         'object_name': 'Order Details',
+#     }
+#     return render(request, template_name, context)
+
+def vendor_dashboard_order_cancel(request, vendor_slug=None, template_name='dashboard/vendor_dashboard_order_cancel.html'):
+
+    if not (request.user.is_authenticated and request.user.is_staff == True):
+        return render(request, '404.html')
+
+    vendor_slug, vendor_title, _ = get_vendor_slug_and_title(
+        request, vendor_slug)
+
+    cancel_summary_dict=collections.defaultdict(list)
+    cancel_qs = OrderCancel.objects.filter(order__vendor__slug=vendor_slug)
+    for st in cancel_qs:
+        cancel_summary_dict[st.cancel_status].append(st)
+    cancel_summary={}
+    for st,i in cancel_summary_dict.items():
+        cancel_summary[st]=len(i)
+    cancels = OrderCancel.objects.filter(order__vendor__slug=vendor_slug)
+
+    return render(request, template_name, locals())
+
+
+
+from django.forms.models import model_to_dict
+def edit_order_cancel(request, vendor_slug, cancel_id, action, template_name='dashboard/cancel_form.html'):
+
+    allow_admin_users_only(request)
+    # SUBMITTED_STATUS = OrderReturn.SUBMITTED
+    order, order_items = get_order_and_order_items(request, cancel_id)
+    # cancel = OrderCancel.objects.get(order=order)
+    # action = request.GET.get('action')
+    order_cancel = OrderCancel.objects.select_related(
+        'order').get(order=cancel_id, order__vendor__slug=vendor_slug)
+    item_sum=0
+    for item in order_items:
+        item_sum+=item.discounted_price
+    refund = Refund.objects.filter(order_cancel__order__vendor__slug=vendor_slug,order_cancel__order=cancel_id)
+    if order_cancel.comment:
+        if request.method == 'POST':
+            cancel_admin_form=CancelAdminForm(request.POST)
+            if cancel_admin_form.is_valid():
+                order_cancel.comment= cancel_admin_form.cleaned_data.get("comment")
+                order_cancel.cancel_title= cancel_admin_form.cleaned_data.get("cancel_title")
+                order_cancel.save()
+                order.cancel_title=cancel_admin_form.cleaned_data.get("cancel_title")
+                order.save()
+        else:
+            cancel_admin_form=CancelAdminForm(initial={'comment':order_cancel.comment,'cancel_title':order_cancel.cancel_title})
+
+    # if this is a POST request we need to process the form data
+    if request.method == 'POST':
+        # create a form instance and populate it with data from the request:
+        form = OrderCancelStatusUpdateForm(request.POST, instance=order_cancel)
+        # check whether it's valid:
+        if form.is_valid():
+            # process the data in form.cleaned_data as required
+            # ...
+            # redirect to a new URL:
+            # return HttpResponseRedirect('/thanks/')
+            order_can=form.save()
+            cancel_status = form.cleaned_data.get('cancel_status')
+            if cancel_status == 'processed' and order_cancel.refund_opt == 'bank_transfer':
+                refund_admin_form=RefundAdminForm()
+                show_form=True
+            if cancel_status == 'processed' and not order_cancel.refund_opt == 'bank_transfer':
+                refund_admin_form=CancelAdminForm()
+                show_form=True
+
+            if cancel_status == 'cancelled' and order_cancel.refund_opt == 'bank_transfer':
+                refund_admin_form=RefundAdminForm(request.POST)
+                show_form=False
+                if refund_admin_form.is_valid():
+                    comment = refund_admin_form.cleaned_data.get("comment")
+                    payment_txnid = refund_admin_form.cleaned_data.get("payment_txnid")
+                    cancel_title = refund_admin_form.cleaned_data.get("cancel_title")
+                    order.cancel_payment_txnid=payment_txnid
+                    order.cancel_title=cancel_title
+                    order.save()
+                    order_cancel.comment=comment
+                    order_cancel.cancel_title=cancel_title
+                    order_cancel.save()
+                    try:
+                        refund_c = Refund.objects.get(order_cancel=order_can)
+                        messages.add_message(request, messages.SUCCESS,
+                                 'Transfered To Bank Account.')
+
+                    except Exception as e:
+                        pass
+
+                    refund_c.refund_date= refund_admin_form.cleaned_data.get("refund_date")
+                    refund_c.payment_txnid= refund_admin_form.cleaned_data.get("payment_txnid")
+                    refund_c.refund_amt= refund_admin_form.cleaned_data.get("refund_amt")
+                    refund_c.save()
+
+                # if order_cancel.refund_opt == 'cust_credit':
+                #     vendor=Vendor.objects.filter(slug=vendor_slug)
+                #     cust=CustomerCredit.objects.create(status='2',customer=order.user,amount=item_sum,given_by_user=request.user)
+                #     cust.vendors=vendor
+                #     cust.save()
+                #     messages.add_message(request, messages.SUCCESS,
+                #                  'Credited To Customer Account.')
+
+            if cancel_status == 'cancelled' and not order_cancel.refund_opt == 'bank_transfer':
+                cancel_admin_form=CancelAdminForm(request.POST)
+                show_form=False
+                if cancel_admin_form.is_valid():
+                    order_cancel.comment= cancel_admin_form.cleaned_data.get("comment")
+                    order_cancel.cancel_title= cancel_admin_form.cleaned_data.get("cancel_title")
+                    order_cancel.save()
+                    cancel_title= cancel_admin_form.cleaned_data.get("cancel_title")
+                    order.cancel_title=cancel_title
+                    order.save()
+
+            messages.add_message(request, messages.SUCCESS,
+                             'Data Updated Successfully.')
+
+    # if a GET (or any other method) we'll create a blank form
+    else:
+        form = OrderCancelStatusUpdateForm(instance=order_cancel)
+
+
+    return render(request, template_name, locals())
+
+def superadmin_dashboard_order_cancel(request, template_name='dashboard/superadmin_dashboard_order_cancel.html'):
+    if not (request.user.is_authenticated and request.user.is_staff == True):
+        return render(request, '404.html')
+
+    cancel_summary_dict=collections.defaultdict(list)
+    cancel_qs = OrderCancel.objects.all()
+    for st in cancel_qs:
+        cancel_summary_dict[st.cancel_status].append(st)
+    cancel_summary={}
+    for st,i in cancel_summary_dict.items():
+        cancel_summary[st]=len(i)
+    context = {
+        'cancel_summary':cancel_summary,
+        'cancel_qs':cancel_qs,
+    }
+    return render(request, template_name, context)
+
+def update_reward_points(order):
+    user_category = None
+    order_items = order.order_items.all().select_related('vendor_product')
+    try:
+        print(order.user)
+        prof=UserProfile.objects.get(user=order.user)
+    except Exception as e:
+        raise AssertionError("user does not found")
+
+    user_category=prof.customer_cat
+    products_in_cust_cat_reward_dict = {}
+    total_reward_points = 0
+    if user_category:
+        products_in_cust_cat = CustomerCategoryRewardPoint.objects.filter(customer_category=user_category).select_related('vendor_product')
+        for prd in products_in_cust_cat:
+            products_in_cust_cat_reward_dict[prd.vendor_product.id]=prd.reward_points
+    with transaction.atomic():
+        for order_item in order_items:
+            vp_id = int(order_item.vendor_product.id)
+            p_reward_point = get_product_reward_points(order.user, order_item.vendor_product)
+            # p_reward_point = order_item.vendor_product.get_product_reward_point()
+            # # print("-----------",p_reward_point)
+            if vp_id in products_in_cust_cat_reward_dict.keys():
+                p_reward_point = products_in_cust_cat_reward_dict[vp_id]
+
+            earned_reward_points = p_reward_point * order_item.quantity
+            order_item.reward_points = earned_reward_points
+            order_item.save()
+

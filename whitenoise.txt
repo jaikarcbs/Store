@@ -1,0 +1,36 @@
+Whitenoise
+
+Heroku recommends this method at: https://devcenter.heroku.com/articles/django-assets commenting:
+
+Your application will now serve static assets directly from Gunicorn in production. This will be perfectly adequate for most applications, but top-tier applications may want to explore using a CDN with Django-Storages.
+pip install whitenoise
+pip freeze > requirements.txt
+wsgi.py:
+
+import os
+from django.core.wsgi import get_wsgi_application
+from whitenoise.django import DjangoWhiteNoise
+
+os.environ.setdefault("DJANGO_SETTINGS_MODULE", "free_books.settings")
+application = get_wsgi_application()
+application = DjangoWhiteNoise(application)
+
+
+
+
+
+
+When in development mode and when you are using some other server for local development add this to your url.py
+
+from django.contrib.staticfiles.urls import staticfiles_urlpatterns
+
+# ... the rest of your URLconf goes here ...
+
+urlpatterns += staticfiles_urlpatterns()
+More info here
+
+When in production you never, ever put gunicorn in front. Instead you use a server like nginx which dispatches requests to a pool of gunicorn workers and also serves the static files.
+
+See here
+
+

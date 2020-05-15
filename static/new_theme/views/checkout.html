@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta charset="utf-8">
+	<meta name="description" content="">
+	<meta name="viewport" content="width=device-width">
+	<!-- fonts -->
+	<link href='https://fonts.googleapis.com/css?family=Open+Sans:300,400,600,700,800' rel='stylesheet' type='text/css'>
+	<!-- font awesome -->
+	<link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/font-awesome/4.6.1/css/font-awesome.min.css">
+	<!-- bootstrap css -->
+	<link rel="stylesheet" type="text/css" href="../bower_components/bootstrap.min.css">
+	<!-- custom css -->
+	<!-- <link rel="stylesheet" type="text/css" href="../css/style/styles.css"> -->
+	<link rel="stylesheet" href="../css/style.css">
+	<!-- jquery js -->
+	<script src="../bower_components/jquery.js"></script>
+	<!-- bootstrap js -->
+	<script src="../bower_components/bootstrap.min.js"></script>
+
+	<title>Store</title>
+</head>
+<body>
+	<!-- header start -->
+	<header>
+		<nav class="navbar no-margin main-header">
+			<div class="container">
+				<!-- Brand and toggle get grouped for better mobile display -->
+				<div class="navbar-header">
+					<button type="button" class="navbar-toggle collapsed" data-toggle="collapse" data-target="#bs-example-navbar-collapse-1" aria-expanded="false">
+						<span class="sr-only">Toggle navigation</span>
+						<span class="icon-bar"></span>
+						<span class="icon-bar"></span>
+						<span class="icon-bar"></span>
+					</button>
+					<a class="navbar-brand" href="../index.html">
+						<img src="../images/logo.png">
+					</a>
+				</div>
+
+				<!-- Collect the nav links, forms, and other content for toggling -->
+				<div class="collapse navbar-collapse" id="bs-example-navbar-collapse-1">
+					<ul class="nav navbar-nav">
+						<li class="dropdown">
+							<a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false">Bengaluru <span class="caret city-caret"></span></a>
+							<ul class="dropdown-menu">
+								<li><a href="#">Nagpur</a></li>
+								<li><a href="#">Pune</a></li>
+								<li><a href="#">Akola</a></li>
+							</ul>
+						</li>
+					</ul>
+					<ul class="nav navbar-nav navbar-right">
+						<li><a href="#"><i class="fa fa-phone" aria-hidden="true"></i> +999 999 9999</a></li>
+						<li>
+							<a href="views/cart.html">
+								<i class="fa fa-shopping-cart" aria-hidden="true"></i>
+								<span class="visible-xs inline-block-xs">&nbsp Cart</span>
+								<div class="cart-count">
+									5
+								</div>
+							</a>
+						</li>
+						<li class="dropdown">
+							<a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false" style="padding-left: 26px;"><i class="fa fa-user" aria-hidden="true"></i>&nbsp My Acoount <span class="caret"></span></a>
+							<ul class="dropdown-menu">
+								<li><a href="order-history.html">My Profile</a></li>
+								<li><a href="#">Logout</a></li>
+							</ul>
+						</li>
+					</ul>
+				</div><!-- /.navbar-collapse -->
+			</div><!-- /.container-fluid -->
+		</nav>
+	</header>
+	<!-- header end -->
+	<!-- breadcrumb start -->
+	<section class="breadcrumb-section breadcrumb-section-xs">
+		<div class="container breadcrumb-container">
+			<div class="row">
+				<div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 breadcrumb-col">
+					<a href="../index.html">Home </a> <i class="fa fa-chevron-right"></i> <a href="../cart.html">Cart </a> <i class="fa fa-chevron-right"></i> <span>Checkout</span>
+				</div>
+			</div>
+		</div>
+	</section>
+	<!-- breadcrumb end -->
+	<!-- content start -->
+	<!-- <section>
+		<div class="container">
+			<div class="row">
+				<div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 progress-bar-col col-padding-small">
+					<ul class="progress-indicator">
+						<li class="active">
+							<span class="bubble"></span>
+							<span class="active-bubble"></span>
+							<p><a ui-sref="main.checkoutAddress">1. Delivery</a></p>
+						</li>
+						<li class="">
+							<span class="bubble"></span>
+							<span class="active-bubble"></span>
+							<p><a ui-sref="main.payment">2. Payment</a></p>
+						</li>
+						<li class="">
+							<span class="bubble"></span>
+							<span class="active-bubble"></span>
+							<p >3. Complete</p>
+						</li>
+					</ul>
+				</div>
+			</div>
+		</div>
+	</section> -->
+	<section class="signup-section">
+		<div class="container">
+			<div class="row">
+				<div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 signup-col">
+					<div class="panel-group" id="accordion" role="tablist" aria-multiselectable="true">
+						<div class="panel panel-default">
+							<div class="panel-heading" role="tab" id="headingTwo">
+								<a role="button" data-toggle="collapse" data-parent="#accordion" href="#collapseTwo" aria-expanded="true" aria-controls="collapseTwo">
+								<h4 class="panel-title">
+									Billing and Shipping Address
+								</h4>
+								</a>
+							</div>
+							<div id="collapseTwo" class="panel-collapse collapse in" role="tabpanel" aria-labelledby="headingTwo">
+									<div class="panel-body user-profile-col">
+										<div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 no-padding">
+											<div class="col-lg-6 col-md-6 col-sm-6 col-xs-12 no-left-padding no-padding-xs tab-content-col">
+												<div class="head">
+													<h4>Shipping Info</h4>
+												</div>
+												<div>
+													<label>Shipping Name</label>
+													<input type="text" placeholder="Shipping Name" class="form-control">
+												</div>
+												<div>
+													<label>Shipping Address 1</label>
+													<input type="text" placeholder="Shipping Address 1" class="form-control">
+												</div>
+												<div>
+													<label>Shipping Address 2</label>
+													<input type="text" placeholder="Shipping Address 2" class="form-control">
+												</div>
+												<div>
+													<label>Shipping City</label>
+													<input type="text" placeholder="Shipping City" class="form-control">
+												</div>
+												<div>
+													<label>Shipping State</label>
+													<input type="text" placeholder="Shipping State" class="form-control">
+												</div>
+												<div>
+													<label>Shipping Country</label>
+													<input type="text" placeholder="Shipping Country" class="form-control">
+												</div>
+												<div>
+													<label>Shipping Zip</label>
+													<input type="text" placeholder="Shipping Zip" class="form-control">
+												</div>
+											</div>
+											<div class="col-lg-6 col-md-6 col-sm-6 col-xs-12 no-left-padding no-padding-xs tab-content-col">
+												<div class="head">
+													<h4>Billing Info</h4>
+												</div>
+												<div>
+													<label>Billing Name</label>
+													<input type="text" placeholder="Billing Name" class="form-control">
+												</div>
+												<div>
+													<label>Billing Address 1</label>
+													<input type="text" placeholder="Billing Address 1" class="form-control">
+												</div>
+												<div>
+													<label>Billing Address 2</label>
+													<input type="text" placeholder="Billing Address 2" class="form-control">
+												</div>
+												<div>
+													<label>Billing City</label>
+													<input type="text" placeholder="Billing City" class="form-control">
+												</div>
+												<div>
+													<label>Billing State</label>
+													<input type="text" placeholder="Billing State" class="form-control">
+												</div>
+												<div>
+													<label>Billing Country</label>
+													<input type="text" placeholder="Billing Country" class="form-control">
+												</div>
+												<div>
+													<label>Billing Zip</label>
+													<input type="text" placeholder="Billing Zip" class="form-control">
+												</div>
+												<div class="checkout-btn-col text-right">
+													<button data-toggle="collapse" data-parent="#accordion" href="#collapseThree" aria-expanded="false" aria-controls="collapseThree"><a href="" class="button">Save & Continue</a></button>
+											</div>
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+						<div class="panel panel-default">
+							<div class="panel-heading" role="tab" id="headingThree">
+								<a class="collapsed" role="button" data-toggle="collapse" data-parent="#accordion" href="#collapseThree" aria-expanded="false" aria-controls="collapseThree">
+									<h4 class="panel-title">
+										Shipping Charges
+									</h4>
+									</a>
+							</div>
+							<div id="collapseThree" class="panel-collapse collapse" role="tabpanel" aria-labelledby="headingThree">
+								<div class="panel-body preferred-vendor-body">
+									<div class="col-lg-2 col-md-2 col-sm-3 col-xs-12">
+										<input type="radio" name="delivery"> Standard Delivery
+									</div>
+									<div class="col-lg-2 col-md-2 col-sm-3 col-xs-12">
+										<input type="radio" name="delivery"> Normal
+									</div>
+									<div class="col-lg-8 col-md-8 col-sm-6 col-xs-12">
+										<input type="radio" name="delivery"> Priority (within 24 hours)
+									</div>
+									<div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 no-padding">
+										<div class="col-lg-6 col-md-6 col-sm-6 col-xs-12 shipping-charges-col">
+											<label>Shipping Charges:</label>
+											<input type="text" placeholder="100.00" class="form-control">
+										</div>
+									</div>
+									<div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 no-padding">
+										<div class="col-lg-6 col-md-6 col-sm-6 col-xs-12 delivery-instr-col">
+											<label>Delivery Instructions:</label>
+											<textarea class="form-control"></textarea>
+										</div>
+									</div>
+									<div class="col-lg-12	col-md-12 col-sm-12 col-xs-12 checkout-btn-col text-right">
+										<button data-toggle="collapse" data-parent="#accordion" href="#collapseFour" aria-expanded="false" aria-controls="collapseFour"><a href="" class="button">Save & Continue</a></button>
+									</div>
+								</div>
+							</div>
+						</div>
+						<div class="panel panel-default">
+							<div class="panel-heading" role="tab" id="headingFour">
+								<a class="collapsed" role="button" data-toggle="collapse" data-parent="#accordion" href="#collapseFour" aria-expanded="false" aria-controls="collapseFour">
+									<h4 class="panel-title">
+										Payment
+									</h4>
+								 </a>
+							</div>
+							<div id="collapseFour" class="panel-collapse collapse" role="tabpanel" aria-labelledby="headingFour">
+								<div class="panel-body user-profile-col">
+									<div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 preferred-vendor-body no-padding">
+										<div class="col-lg-2 col-md-2 col-sm-3 col-xs-12">
+											<input type="radio" name="payment"> Net Banking
+										</div>
+										<div class="col-lg-2 col-md-2 col-sm-3 col-xs-12">
+											<input type="radio" name="payment"> Credit / Debit Card
+										</div>
+										<div class="col-lg-8 col-md-8 col-sm-6 col-xs-12">
+											<input type="radio" name="payment"> Cash On Delivery
+										</div>
+									</div>
+									<div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 no-padding checkout-btn-col text-right">
+										<button data-toggle="collapse" data-parent="#accordion" href="#collapseFive" aria-expanded="false" aria-controls="collapseFive"><a href="" class="button">Save & Continue</a></button>
+									</div>
+								</div>
+							</div>
+						</div>
+						<div class="panel panel-default place-order-panel">
+							<div class="panel-heading" role="tab" id="headingFive">
+								<a class="collapsed" role="button" data-toggle="collapse" data-parent="#accordion" href="#collapseFive" aria-expanded="false" aria-controls="collapseFive">
+									<h4 class="panel-title">
+										Confirmation
+									</h4>
+								 </a>
+							</div>
+							<div id="collapseFive" class="panel-collapse collapse" role="tabpanel" aria-labelledby="headingFive">
+								<div class="panel-body user-profile-col place-order-body">
+									<div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 summary-col">
+										<div class="col-lg-4 col-md-4 col-sm-4 col-xs-12 checkout-summary-col">
+											<h6>Shipping Address</h6>
+											<p>Hiren Kesariya <br>
+												Pune Pune Pune <br>
+												Bengaluru, Karnataka 444001 <br>
+												India
+											</p>
+										</div>
+										<div class="col-lg-4 col-md-4 col-sm-4 col-xs-12 checkout-summary-col">
+											<h6>Billing Address</h6>
+											<p>Hiren Kesariya <br>
+												Pune Pune Pune <br>
+												Bengaluru, Karnataka 444001 <br>
+												India
+											</p>
+										</div>
+										<div class="col-lg-4 col-md-4 col-sm-4 col-xs-12">
+											<h6>Payment Method</h6>
+											<p>Cash on Delivery</p>
+										</div>
+									</div>
+									<div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 order-detail-col">
+										<div class="col-lg-6 col-md-6 col-sm-7 col-xs-12 left-col">
+											<div class="pull-left img-div">
+												<img src="../images/product.png">
+											</div>
+											<div class="desc-div">
+												<h4><a href="product-detail.html">138 FG MICI- - 007</a></h4>
+												<p>by <span> Confident Sales India Pvt.Ltd </span></p>
+												<label>Quantity: <span> 1</span></label>
+												<p class="">Price: <i class="fa fa-inr"></i> 72.00</p>
+											</div>
+										</div>
+										<div class="col-lg-6 col-md-6 col-sm-5 col-xs-12 left-col right-col">
+											<div class="col-lg-8 col-md-8 col-sm-12 col-xs-12 col-lg-offset-4 col-md-offset-4 no-right-padding desc-div">
+												<p>Discount Percent: <span class="pull-right"><i class="fa fa-inr"></i> 0.00</span></p>
+												<p>Discount Price: <span class="pull-right"><i class="fa fa-inr"></i> 0.00</span></p>
+												<p class="total-price">Total Price: <span class="pull-right"> <i class="fa fa-inr"></i> 72.00</span></p>
+											</div>
+										</div>
+									</div>
+									<div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 order-detail-col">
+										<div class="col-lg-6 col-md-6 col-sm-7 col-xs-12 left-col">
+											<div class="pull-left img-div">
+												<img src="../images/product.png">
+											</div>
+											<div class="desc-div">
+												<h4><a href="product-detail.html">138 FG MICI- - 007</a></h4>
+												<p>by <span> Confident Sales India Pvt.Ltd </span></p>
+												<label>Quantity: <span> 1</span></label>
+												<p class="">Price: <i class="fa fa-inr"></i> 72.00</p>
+											</div>
+										</div>
+										<div class="col-lg-6 col-md-6 col-sm-5 col-xs-12 left-col right-col">
+											<div class="col-lg-8 col-md-8 col-sm-12 col-xs-12 col-lg-offset-4 col-md-offset-4 no-right-padding desc-div">
+												<p>Discount Percent: <span class="pull-right"><i class="fa fa-inr"></i> 0.00</span></p>
+												<p>Discount Price: <span class="pull-right"><i class="fa fa-inr"></i> 0.00</span></p>
+												<p class="total-price">Total Price: <span class="pull-right"> <i class="fa fa-inr"></i> 72.00</span></p>
+											</div>
+										</div>
+									</div>
+									<div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 order-detail-col">
+										<div class="col-lg-6 col-md-6 col-sm-7 col-xs-12 left-col">
+											<div class="pull-left img-div">
+												<img src="../images/product.png">
+											</div>
+											<div class="desc-div">
+												<h4><a href="product-detail.html">138 FG MICI- - 007</a></h4>
+												<p>by <span> Confident Sales India Pvt.Ltd </span></p>
+												<label>Quantity: <span> 1</span></label>
+												<p class="">Price: <i class="fa fa-inr"></i> 72.00</p>
+											</div>
+										</div>
+										<div class="col-lg-6 col-md-6 col-sm-5 col-xs-12 left-col right-col">
+											<div class="col-lg-8 col-md-8 col-sm-12 col-xs-12 col-lg-offset-4 col-md-offset-4 no-right-padding desc-div">
+												<p>Discount Percent: <span class="pull-right"><i class="fa fa-inr"></i> 0.00</span></p>
+												<p>Discount Price: <span class="pull-right"><i class="fa fa-inr"></i> 0.00</span></p>
+												<p class="total-price">Total Price: <span class="pull-right"> <i class="fa fa-inr"></i> 72.00</span></p>
+											</div>
+										</div>
+									</div>
+									<div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 summary-col" style="margin-top: 20px; margin-bottom: 20px;">
+										<div class="col-lg-4 col-md-4 col-sm-5 col-xs-12 col-lg-offset-8 col-md-offset-8 col-sm-offset-7">
+											<h6>Total</h6>
+											<ul>
+												<li>Item(s) Subtotal: <span><i class="fa fa-inr"></i> 449.00</span></li>
+												<li>Shipping Charges: <span><i class="fa fa-inr"></i> 100.00</span></li>
+												<li>Cash on Delivery: <span><i class="fa fa-inr"></i> 5.76</span></li>
+												<li>Grand Total: <span><i class="fa fa-inr"></i> 449.00</span></li>
+											</ul>
+										</div>
+									</div>
+									<div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 no-padding checkout-btn-col text-right">
+										<button data-toggle="collapse" data-parent="#accordion" href="#collapseFive" aria-expanded="false" aria-controls="collapseFive"><a href="" class="button">Place Order</a></button>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</section>
+	<!-- content end -->
+	<!-- footer start -->
+	<footer>
+		<section class="footer-section">
+			<div class="container">
+				<div class="row">
+					<div class="col-lg-5 col-md-5 col-sm-6 col-xs-12 footer-col ftr-about-col">
+						<h4 class="bold-font">About Us</h4>
+						<p class="font-13">Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod
+						tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam,
+						quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo</p>
+					</div>
+					<div class="col-lg-2 col-md-2 col-sm-6 col-xs-12 footer-col ftr-company-col">
+						<h4 class="bold-font">Company</h4>
+						<a href="about.html"><p class="font-13" style="margin-bottom: 5px;">About</p></a>
+						<a href="login.html"><p class="font-13" style="margin-bottom: 5px;">Login</p></a>
+						<a href="signup.html"><p class="font-13" style="margin-bottom: 5px;">Signup</p></a>
+						<a href="become-vendor.html"><p class="font-13" style="margin-bottom: 5px;">Become a Vendor</p></a>
+						<a href="contact-us.html"><p class="font-13" style="margin-bottom: 5px;">Contact Us</p></a>
+						<a href="faq.html"><p class="font-13" style="margin-bottom: 5px;">FAQ's</p></a>
+						<a href="privacy-policy.html"><p class="font-13" style="margin-bottom: 5px;">Privacy Policy</p></a>
+						<a href="terms-n-condition.html"><p class="font-13" style="margin-bottom: 5px;">Terms & Conditions</p></a>
+						<a href="404.html"><p class="font-13" style="margin-bottom: 5px;">404</p></a>
+					</div>
+					<div class="col-lg-3 col-md-3 col-sm-6 col-xs-12 footer-col ftr-contact-col">
+						<h4 class="bold-font">Contact</h4>
+						<p class="font-13" style="margin-bottom: 5px;">+999 999 9999</p>
+						<p class="font-13" style="margin-bottom: 5px;">+999 999 9999</p>
+						<p class="font-13" style="margin-bottom: 5px;">+999 999 9999</p>
+					</div>
+					<div class="col-lg-2 col-md-2 col-sm-6 col-xs-12 footer-col ftr-location-col">
+						<h4 class="bold-font">Location</h4>
+						<p class="font-13" style="margin-bottom: 5px;">Address Line 1</p>
+						<p class="font-13" style="margin-bottom: 5px;">Address Line 2</p>
+						<p class="font-13" style="margin-bottom: 5px;">City State</p>
+						<a href=""><p class="font-13" style="margin-bottom: 5px;">Get Direction</p></a>
+					</div>
+				</div>
+			</div>
+		</section>
+		<section class="main-footer-section">
+			<div class="container">
+				<div class="row">
+					<div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
+						<span class="no-margin copy-right">© 2020 All rights reserved.</span>
+						<a href="">
+							<i class="fa fa-twitter pull-right"></i>
+						</a>
+						<a href="">
+							<i class="fa fa-linkedin pull-right"></i>
+						</a>
+						<a href="">
+							<i class="fa fa-facebook pull-right"></i>
+						</a>
+					</div>
+				</div>
+			</div>
+		</section>
+	</footer>
+	<!-- footer end -->
+</body>
+</html>

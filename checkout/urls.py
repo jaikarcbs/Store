@@ -1,0 +1,49 @@
+from django.conf.urls import url
+
+from checkout.views import paytm_payment_gateway_response
+
+# from .forms import CheckoutAddressForm,  CheckoutShippingChargesForm, \
+#     CheckoutPaymentForm, CheckoutConfirmationForm
+# from .views import CheckoutWizard, FORMS, show_checkout_wizard , get_shipping_charges, \
+#     get_cash_on_delivery_charges
+
+# from .views import payment_gateway_complete, payment_gateway_failure, payment_gateway_cancel
+
+
+from . import views
+
+# urlpatterns = patterns('checkout.views',
+urlpatterns = [
+
+    url(r'^$', views.show_onepage_checkout, {}, 'checkout'),
+
+    url(r'^address_info_validate/$', views.address_info_validate, {}, 'address_info_validate'),
+    # url(r'^shipping_charges_validate/$', views.shipping_charges_validate, {}, 'shipping_charges_validate'),
+    url(r'^payment_method_validate/$', views.payment_method_validate, {}, 'payment_method_validate'),
+    url(r'^coupon_info_validate/$', views.coupon_info_validate, {}, 'coupon_info_validate'),
+    url(r'^shipping_billing/new/$', views.shipping_billing_addr_new, {}, 'shipping_billing_addr_new'),
+    url(r'^shipping_billing/change/$', views.shipping_billing_addr_change, {}, 'shipping_billing_addr_change'),
+
+    url(r'^2/$', views.show_checkout_wizard, {}, 'checkout2'),
+    url(r'^get_shipping_charges/$', views.get_shipping_charges, {},
+        'get_shipping_charges'),
+    # url(r'^get_customer_credit/$', views.get_customer_credit, { }, \
+    # 	'get_customer_credit'),
+    url(r'^get_cash_on_delivery_charges/$', views.get_cash_on_delivery_charges, {},
+        'get_cash_on_delivery_charges'),
+    # url(r'^$', CheckoutWizard.as_view(FORMS), {
+    #     }, 'checkout'),
+    # url(r'^$', 'show_checkout', {
+    #     'template_name': 'checkout/checkout.html', 	 }, 'checkout'),
+    url(r'^receipt/$', views.receipt, {
+        'template_name': 'checkout/receipt.html', }, 'checkout_receipt'),
+    
+    url(r'^payment_gateway/complete$', views.payment_gateway_complete, {
+        'template_name': 'checkout/payment_gateway_complete.html', }, 'payment_gateway_complete'),
+    url(r'^payment_gateway/failure$', views.payment_gateway_failure, {
+        'template_name': 'checkout/payment_gateway_failure.html', }, 'payment_gateway_failure'),
+    url(r'^payment_gateway/cancel$', views.payment_gateway_cancel, {
+        'template_name': 'checkout/payment_gateway_cancel.html', }, 'payment_gateway_cancel'),
+
+    url(r'^paytm_payment_gateway/response/$', paytm_payment_gateway_response, name='paytm_payment_gateway_response'),
+]

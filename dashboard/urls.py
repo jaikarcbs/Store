@@ -1,0 +1,89 @@
+from django.conf.urls import include, url
+
+from . import views, order_edit_views
+
+from myutils.views import export_products,export_products_vendor
+
+urlpatterns = [
+    url(r'^(?P<vendor_slug>[\w-]+)/pending_order_list/$', views.pending_order_list, {'template_name': 'dashboard/pending_order_list.html'}, 'pending_order_list'),
+    url(r'^pending_order_list/$', views.pending_order_list, {'template_name': 'dashboard/pending_order_list.html'}, 'pending_order_list_all'),
+    url(r'^visible_to_vendor/(?P<order_id>[\d]+)/$', views.visile_to_vendor, {},  'visile_to_vendor'),
+    url(r'^visible_to_vendor_slug/(?P<order_id>[\d]+)/(?P<vendor_slug>[\w-]+)/$', views.visile_to_vendor_slug, {},  'visile_to_vendor_slug'),
+
+
+    url(r'^invoice/pdf/(?P<order_id>[\d]+)$', views.MyPDF.as_view(), {}, 'invoice_pdf'),
+
+    url(r'^order/pdf/(?P<order_id>[\d]+)$', views.MyOrderPDF.as_view(), {}, 'order_pdf'),
+
+
+    url(r'^(?P<vendor_slug>[\w-]+)/order/(?P<order_id>[\d]+)/order_detail/print/$', views.order_detail_print, {'template_name': 'dashboard/order_detail_print.html'}, 'admin_order_detail_print'),
+    url(r'^(?P<vendor_slug>[\w-]+)/order/(?P<order_id>[\d]+)/order_detail/$', views.order_detail, {'template_name': 'dashboard/order_detail.html'}, 'admin_order_detail'),
+    url(r'^(?P<vendor_slug>[\w-]+)/order/(?P<order_id>[\d]+)/update_courier_partner/$', views.update_courier_partner, {'template_name': 'dashboard/update_courier_partner.html'}, 'admin_update_courier_partner'),
+    
+    # url(r'^(?P<vendor_slug>[\w-]+)/order/(?P<order_id>[\d]+)/order_cancel_detail/$', views.order_cancel_detail, {'template_name': 'dashboard/order_cancel_detail.html'}, 'admin_order_cancel_detail'),
+    
+    url(r'^(?P<vendor_slug>[\w-]+)/order/(?P<order_id>[\d]+)/update_airway_bill_no/$', views.update_airway_bill_no, {'template_name': 'dashboard/update_airway_bill_no.html'}, 'admin_update_airway_bill_no'),
+    url(r'^(?P<vendor_slug>[\w-]+)/order/(?P<order_id>[\d]+)/upload_ship_dispatch_doc/$', views.upload_ship_dispatch_doc, {'template_name': 'dashboard/upload_ship_dispatch_doc.html'}, 'admin_upload_ship_dispatch_doc'),
+    url(r'^(?P<vendor_slug>[\w-]+)/order/(?P<order_id>[\d]+)/upload_invoice_doc/$', views.upload_invoice_doc, {'template_name': 'dashboard/upload_invoice_doc.html'}, 'admin_upload_invoice_doc'),
+    
+    url(r'^(?P<vendor_slug>[\w-]+)/order/(?P<order_id>[\d]+)/update_order_status/$', views.update_order_status, {'template_name': 'dashboard/update_order_status.html'}, 'admin_update_order_status'),
+
+    # url(r'^(?P<vendor_slug>[\w-]+)/order/(?P<order_id>[\d]+)/update_order_cancel_status/$', views.update_order_cancel_status, {'template_name': 'dashboard/update_order_cancel_status.html'}, 'admin_update_order_cancel_status'),
+    # url(r'^(?P<vendor_slug>[\w-]+)/order/(?P<order_id>[\d]+)/order_cancel_bank_details/$', views.order_cancel_bank_details, {'template_name': 'dashboard/order_cancel_bank_details.html'}, 'admin_order_cancel_bank_details'),
+    url(r'^(?P<vendor_slug>[\w-]+)/order/(?P<order_id>[\d]+)/download_invoice/$', views.download_invoice, {'template_name': 'dashboard/download_invoice.html'}, 'admin_download_invoice'),
+    url(r'^(?P<vendor_slug>[\w-]+)/order/(?P<order_id>[\d]+)/order_queries/$', views.order_queries, {'template_name': 'dashboard/order_queries.html'}, 'admin_order_queries'),
+    url(r'^(?P<vendor_slug>[\w-]+)/order/(?P<order_id>[\d]+)/order_pickup_request/$', views.order_pickup_request, {'template_name': 'dashboard/order_pickup_request.html'}, 'admin_order_pickup_request'),
+
+    url(r'^(?P<vendor_slug>[\w-]+)/order/(?P<order_id>[\d]+)/order_pickup_request_success/$', views.order_pickup_request_success, {'template_name': 'dashboard/order_pickup_request_success.html'}, 'admin_order_pickup_request_success'),
+
+    url(r'^(?P<vendor_slug>[\w-]+)/order/(?P<order_id>[\d]+)/order_query_success/$', views.order_query_success, {'template_name': 'dashboard/order_query_success.html'}, 'admin_order_query_success'),
+
+    url(r'^(?P<vendor_slug>[\w-]+)/query/(?P<query_id>[\d]+)/$', views.add_query, {}, 'admin_order_query_add'),
+    url(r'^(?P<vendor_slug>[\w-]+)/return/(?P<return_id>[\d]+)/$', views.edit_order_return, {}, 'admin_order_return_edit'),
+    url(r'^(?P<vendor_slug>[\w-]+)/cancel/(?P<cancel_id>[\d]+)/(?P<action>[\w-]+)/$', views.edit_order_cancel, {}, 'admin_order_cancel_edit'),
+
+
+    url(r'^(?P<vendor_slug>[\w-]+)/vendor_dashboard_order/$', views.vendor_dashboard_order, {}, 'vendor_dashboard_order'),
+    url(r'^(?P<vendor_slug>[\w-]+)/vendor_dashboard_catalog/$', views.vendor_dashboard_catalog, {}, 'vendor_dashboard_catalog'),
+    url(r'^(?P<vendor_slug>[\w-]+)/vendor_dashboard_customer/$', views.vendor_dashboard_customer, {}, 'vendor_dashboard_customer'),
+    url(r'^(?P<vendor_slug>[\w-]+)/vendor_dashboard_returns/$', views.vendor_dashboard_returns, {}, 'vendor_dashboard_returns'),
+    url(r'^(?P<vendor_slug>[\w-]+)/vendor_dashboard_queries/$', views.vendor_dashboard_queries, {}, 'vendor_dashboard_queries'),
+    url(r'^(?P<vendor_slug>[\w-]+)/vendor_dashboard_order_cancel/$', views.vendor_dashboard_order_cancel, {}, 'vendor_dashboard_order_cancel'),
+
+
+    url(r'^vendor_dashboard_redirect/$', views.vendor_dashboard_redirect, {}, 'vendor_dashboard_redirect'),
+
+    url(r'^superadmin_dashboard_vendors/$', views.superadmin_dashboard_vendors, {}, 'superadmin_dashboard_vendors'),
+    url(r'^superadmin_dashboard_order/$', views.superadmin_dashboard_order, {}, 'superadmin_dashboard_order'),
+    url(r'^superadmin_dashboard_customer/$', views.superadmin_dashboard_customer, {}, 'superadmin_dashboard_customer'),
+    url(r'^superadmin_dashboard_queries/$', views.superadmin_dashboard_queries, {}, 'superadmin_dashboard_queries'),
+    url(r'^superadmin_dashboard_returns/$', views.superadmin_dashboard_returns, {}, 'superadmin_dashboard_returns'),
+    url(r'^superadmin_dashboard_catalog/$', views.superadmin_dashboard_catalog, {}, 'superadmin_dashboard_catalog'),
+    url(r'^superadmin_dashboard_catalog_download/$', views.superadmin_dashboard_catalog_download, {}, 'superadmin_dashboard_catalog_download'),
+    url(r'^superadmin_dashboard_order_cancel/$', views.superadmin_dashboard_order_cancel, {}, 'superadmin_dashboard_order_cancel'),
+    url(r'^superadmin_dashboard_finance/$', views.superadmin_dashboard_finance, {}, 'superadmin_dashboard_finance'),
+    url(r'^superadmin_dashboard_finance/(?P<v_paid_id>[\d]+)/edit/$', views.update_venodr_paid_data, {}, 'update_venodr_paid_data'),
+    url(r'^superadmin_dashboard_finance/(?P<v_paid_id>[\d-]+)/detail/$', views.payable_detail, {}, 'payable_detail'),
+    url(r'^shipping_charges_reconciliation/$', views.shipping_charges_reconciliation, {}, 'shipping_charges_reconciliation'),
+    url(r'^shipping_charges_reconciliation/(?P<shipping_id>[\d]+)/edit/$', views.edit_shipping_charges_reconciliation, {}, 'edit_shipping_charges_reconciliation'),
+    url(r'^courier_order_detail/(?P<courier_id>[\w-]+)/details/$', views.courier_order_detail, {}, 'courier_order_detail'),
+
+# 
+    # url(r'^export_products/', export_products, {} , name='export_catalog'),
+    url(r'^export_products_vendor/(?P<vendor_slug>.*)/$', export_products_vendor, {}, name='export_catalog'),
+
+    url(r'^order/(?P<order_id>[\d]+)/edit_order/$', order_edit_views.order_edit, {'template_name': 'dashboard/vendor_order_edit.html'}, 'admin_order_edit'),
+    # url(r'^order/(?P<order_id>[\d]+)/edit_order/$', views.edit_order, {'template_name': 'dashboard/vendor_order_edit.html'}, 'admin_order_edit'),
+    url(r'^ajax/autocomplete/$', order_edit_views.autocomplete, name='ajax_autocomplete'),
+    url(r'^ajax/customer_autocomplete/$', views.customer_autocomplete, name='customer_autocomplete'),
+    # url(r'^ajax/product_data/$', views.get_vendor_product_related_data, name='ajax_product_data'),
+    # url(r'^order_edit_confirm/$', views.order_edit_confirm, {'order', 'vendor_order_list'}, name='order_edit_confirm'),
+    url(r'^(?P<vendor_slug>[\w-]+)/updated_orders/$', order_edit_views.updated_order_list, {'template_name': 'dashboard/updated_order_list.html'}, 'updated_order_list'),
+    url(r'^(?P<vendor_slug>[\w-]+)/updated_orders/(?P<order_edit_id>[\d-]+)/updated_order_detail/$', order_edit_views.updated_order_detail, {'template_name': 'dashboard/updated_order_detail.html'}, 'updated_order_detail'),
+    url(r'^(?P<vendor_slug>[\w-]+)/updated_orders/(?P<order_edit_id>[\d-]+)/(?P<order_id>[\d-]+)/send_mail_updated_order_detail/$', order_edit_views.send_mail_updated_order_detail, {'template_name': 'dashboard/updated_order_detail_mail.html'}, 'send_mail_updated_order_detail'),
+
+
+]
+
+  
+

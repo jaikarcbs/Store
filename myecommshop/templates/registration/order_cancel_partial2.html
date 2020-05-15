@@ -1,0 +1,147 @@
+{% load crispy_forms_tags %}
+{% load catalog_filters %}
+
+<div id="test_div" style="padding: 15px;">
+
+    <div class="row">
+        <div class="col-md-12">
+
+                    <h4>Cancel Form for Order# {{ order.id }} </h4>
+
+        </div>
+
+        <div class="col-md-3">
+            <p>Ordered on : {{order.order_date}} </p>
+
+        </div>
+
+        {% if order.avail_credit %}
+        <div class="col-md-3">
+            <p>Availed Credit Amount  : {{order.availed_credit_amount|currency}} </p>
+        </div>
+        {% endif %}
+
+            {% if order.balance_payable_by_payment_method > 0 %}
+            <div class="col-md-3">
+
+            <p>Payment Method :  {{order.get_payment_method_display}} </p>
+            </div>
+            {% endif %}
+
+        <div class="col-md-3">
+            <p>Order Status :  {{order.get_status_display}} </p>
+
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-4">
+  Sold by:<h5>  {{order.vendor.title}} </h5>
+                        <div >
+                             {{order.vendor.addressline1}}
+                            <br/> {{order.vendor.addressline2}}
+                            <br/> {{order.vendor.city}} - {{order.vendor.zipcode}}
+                            <br/> {{order.vendor.state}}
+                            <br/> {{order.vendor.country}}
+                            <br/>
+                            TIN:  {{order.vendor.tin}} <br>
+                            TAN:  {{order.vendor.tan}} <br>
+
+                        </div>
+        </div>
+
+        <div class="col-md-4">
+             <h5>Shipping Address</h5>
+                        <p>
+                            {{order.shipping_name}}
+                            <br/> {{order.shipping_address_1}}
+                            <br/> {{order.shipping_address_2}}
+                            <br/> {{order.shipping_city_name}}
+                            <br/> {{order.shipping_state}}
+                            <br/> {{order.shipping_country}}
+                            <br/> {{order.shipping_zip}}
+                            <br/>
+                            <strong>Email: </strong>{{order.email}}
+                            <br/>
+                            <strong>Ph: </strong> {{order.phone}}<br/>
+                            {% if order.user.userprofile.gst_no %}
+                            <strong>GSTIN: </strong> {{order.user.userprofile.gst_no}}
+                            {% endif %}
+                        </p>
+        </div>
+
+        <div class="col-md-4">
+
+              <h5>Billing Address</h5>
+                            <p> {{order.billing_name}}
+                                <br/> {{order.billing_address_1}}
+                                <br/> {{order.billing_address_2}}
+                                <br/> {{order.billing_city_name}}
+                                <br/> {{order.billing_state}}
+                                <br/> {{order.billing_country}}
+                                <br/> {{order.billing_zip}}
+                                <br/>
+                            </p>
+
+        </div>
+    </div>
+
+    <form method="post" action="." id="toggle-form">
+    {% csrf_token %}
+        <div>
+
+            {% if order.payment_method == 'cod'  %}
+
+            <div class="col-md-12">
+                    {{order_cancel_form.reason|as_crispy_field}}
+                    {{  order_cancel_form.order.as_hidden }}
+            </div>{% comment %}
+                
+                <div class="row">
+                    <div class="col-md-12">{{  order_cancel_form.reason|as_crispy_field }}</div>
+                    <div class="col-md-12">{{  order_cancel_form.order.as_hidden }}</div>
+                </div>
+            {% endcomment %}
+            {% else %}
+            <div class="col-md-4">{{order_cancel_form.refund_opt|as_crispy_field}}</div>
+            <div class="col-md-8">{{order_cancel_form.reason|as_crispy_field}}</div>
+            <div class="col-md-8">{{  order_cancel_form.order.as_hidden }}</div>
+            {% comment %}
+                
+            <div class="col-md-3">
+                <div style="font-weight:bold;border-bottom: 1px solid #dddddd;">Payment Option</div>
+            
+            <input type="checkbox" id="1" onclick="selectOnlyThis(this.id)" name="paymet_option" value="bank_transfer"class="roomselect" />Bank Transfer  <br>                     
+            <input type="checkbox" id="2" onclick="selectOnlyThis(this.id)" name="paymet_option" value="customer_credit" class="roomselect" />Customer Credit
+
+            </div>
+            <div class="col-md-9">
+                <div class="row">
+                    <div class="col-md-12">{{  order_cancel_form.reason|as_crispy_field  }}</div>
+                    <div class="col-md-12">{{  order_cancel_form.order.as_hidden }}</div>
+                </div>
+            </div>
+            {% endcomment %}  
+            
+            {% endif %}
+                <div class="row"id="bank">
+                    <div class="col-md-12"style="border-bottom: 1px solid #dddddd;"><strong>Bank Details</strong></div>
+                    <div class="col-md-3">{{  refund_form.account_no|as_crispy_field }}</div>
+                    <div class="col-md-3">{{  refund_form.bank|as_crispy_field }}</div>
+                    <div class="col-md-3">{{  refund_form.branch_name|as_crispy_field }}</div>
+                    <div class="col-md-3">{{  refund_form.ifsc_code|as_crispy_field }}</div>
+                </div>
+           
+            <div class="col-md-12"style="padding-top:5px;">
+    <input type="submit" value="Submit" class="btn btn-primary"></div>
+    </form>
+
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.11.1/jquery.min.js"></script>
+<script type="text/javascript">
+    $(function() {
+    $('input[name=refund_opt]').on('click init-post-format', function() {
+        $('#bank').toggle($('#id_refund_opt_1').prop('checked'));
+    }).trigger('init-post-format');
+});
+</script>
+</div>

@@ -1,0 +1,394 @@
+<!--<dataConfig>
+
+    <dataSource type="JdbcDataSource"
+                driver="com.mysql.jdbc.Driver"
+                url="jdbc:mysql://127.0.0.1:3306/dmp_db"
+                user="root"
+                password="password"/>
+    <document>
+        <entity name="item" query="select * from item"
+                deltaQuery="select id from item where last_modified > '${dataimporter.last_index_time}'">
+            <field column="NAME" name="name"/>
+
+            <entity name="feature"
+                    query="select DESCRIPTION from FEATURE where ITEM_ID='${item.ID}'"
+                    deltaQuery="select ITEM_ID from FEATURE where last_modified > '${dataimporter.last_index_time}'"
+                    parentDeltaQuery="select ID from item where ID=${feature.ITEM_ID}">
+                <field name="features" column="DESCRIPTION"/>
+            </entity>
+
+            <entity name="item_category"
+                    query="select CATEGORY_ID from item_category where ITEM_ID='${item.ID}'"
+                    deltaQuery="select ITEM_ID, CATEGORY_ID from item_category where last_modified > '${dataimporter.last_index_time}'"
+                    parentDeltaQuery="select ID from item where ID=${item_category.ITEM_ID}">
+                <entity name="category"
+                        query="select DESCRIPTION from category where ID = '${item_category.CATEGORY_ID}'"
+                        deltaQuery="select ID from category where last_modified > '${dataimporter.last_index_time}'"
+                        parentDeltaQuery="select ITEM_ID, CATEGORY_ID from item_category where CATEGORY_ID=${category.ID}">
+                    <field column="description" name="cat"/>
+                </entity>
+            </entity>
+        </entity>
+    </document>
+</dataConfig>-->
+
+<dataConfig>
+
+    <dataSource type="JdbcDataSource"
+                driver="com.mysql.jdbc.Driver"
+                url="jdbc:mysql://127.0.0.1:3306/dmp_live"
+                user="root"
+                password="example-store$99"/>
+
+    <!-- Custom transformer for handling data,
+    usage of javascript function transformer="script:catchColumns" in entity
+    <script><![CDATA[
+    function catchColumns(row) {
+        var descriptions = new java.util.ArrayList();
+        for (var i=0; i<row.length; i++) {
+            var value = row[i];
+            if (value.equals(String))
+            {
+                descriptions.add(row[i]);
+            }
+        }
+        row.put("description",descriptions);
+        return row;
+    }
+    ]]></script>
+
+    and custom function
+    example, <entity query="select * from table where name='${dih.functions.toLowerCase(dih.request.user)'">
+    the function is writen in java and it is save in "sorl*\contrib\dataimporthandler\src\main\java\org\apache\solr\handler\dataimport\Evaluator.java"
+
+    list of fields in solr doc
+    ____________________________
+
+    solr_fields = [
+            "id",
+            "django_ct",
+            "django_id",
+            "product_id",
+            "vendor_product_id",
+            "text",
+            "product_title",
+            "product_title_auto",
+            "product_slug",
+            "product_created",
+            "product_modified",
+            "vp_product_created",
+            "vp_product_modified",
+            "vendor_id",
+            "vendor",
+            "vendor_exact",
+            "vendor_slug",
+            "product_description",
+            "product_detail_description",
+            "product_meta_keywords",
+            "product_meta_description",
+            "instock",
+            "weight_in_grams",
+            "product_sku",
+            "sku",
+            "product_hsn_code",
+            "price",
+            "price_exact",
+            "price_incl_tax",
+            "price_excl_tax",
+            "discount_percent",
+            "discount_percent_exact",
+            "product_is_active",
+            "vp_is_active",
+            "product_is_base_product",
+            "product_is_a_product_variant",
+            "ranking",
+            "popularity",
+            "vp_rating",
+            "vp_number_of_users",
+            "product_brand_id",
+            "product_brand",
+            "product_brand_exact",
+            "product_manufacturer",
+            "product_categories_ids",
+            "product_categories",
+            "product_categories_exact",
+            "product_attributes",
+            "product_attributes_exact",
+            "home_cat_page_rank",
+            "home_brand_page_rank",
+            "brand_page_rank",
+            "cat_page_rank",
+            "vendor_page_rank",
+            "is_bestseller",
+            "is_featured",
+            "cod_not_applicable",
+            "visible_to_custom_cat",
+            "url",
+            "image",
+            "image2",
+            "image3",
+            "image4",
+            "image_thumbnail",
+            "image_thumbnail2",
+            "image_thumbnail3",
+            "image_thumbnail4",
+            "image_caption",
+            "product_technical_sheet_filepath",
+            "product_brochure_url",
+            "product_directions_for_use_url"
+    ]
+
+    example for field declaration
+    ______________________________
+    <field column="sql_name" name="solr_name"/>
+
+     -->
+
+    <!--javascript method not using due to performance issue so i have written in java -->
+    <script>
+        <![CDATA[
+        function handleVendorProductRowDataToYourPreferred(row) {
+            //for (var namesIter = fieldNames.iterator(); namesIter.hasNext();) {
+            //    var fieldName = namesIter.next();
+            //    jDoc[fieldName] = []
+            //    var fieldValues = doc.getFieldValues(fieldName)
+            //    for (var valIter = fieldValues.iterator(); valIter.hasNext();) {
+            //        fieldValue = valIter.next();
+            //        jDoc[fieldName].push(String(fieldValue.toString()))
+            //    }
+            //}
+
+            if (row.get("id") != null && row.get("id") != "") {
+                row.put("id", "catalog.vendorproduct." + row.get("id"));
+                row.put("django_ct", "catalog.vendorproduct");
+            }
+
+            if (row.get("product_slug") != null) {
+                row.put("url", "/product/" + row.get("product_slug") + "/?vendor_slug=" + row.get("vendor_slug"));
+            }
+
+            text = row.get("title") + "\n" +row.get("vendor") + "\n" + row.get("manufacturer") + "\n" +
+            row.get("description") + "\n" + row.get("detail_description") + "\n" + row.get("meta_keywords") + "\n" +
+            row.get("meta_description") + "\n" + row.get("sku") + "\n" + row.get("product_sku") + "\n" +
+            row.get("product_categories") + "\n" +  row.get("product_attributes") + "\n" + row.get("product_hsn_code")
+
+            row.put("text", text)
+            row.put("popularity", 0.0)
+
+            return row;
+        }
+
+    ]]>
+    </script>
+
+    <!--
+    java code is performance wise is best
+    transformer="com.manjunath.solr.CustomTransformer.FieldTransformer"
+
+    javascript less performance
+    transformer="script:handleVendorProductRowDataToYourPreferred"
+     -->
+
+    <document>
+        <!--<entity name="vendor_product"
+                query="SELECT * FROM catalog_vendorproduct"
+                transformer="script:handleVendorProductRowDataToYourPreferred"
+                deltaQuery="SELECT * FROM catalog_vendorproduct WHERE modified > '${dataimporter.last_index_time}'"
+                parentDeltaQuery="SELECT * FROM catalog_vendorproduct WHERE id='${dataimporter.delta.vendor_product_id}'">-->
+        <entity name="vendor_product"
+                transformer="script:handleVendorProductRowDataToYourPreferred"
+                query="SELECT p.id AS product_id, p.created AS p_created, p.modified AS p_modified, p.title,
+                    p.description, p.slug AS product_slug, p.manufacturer, p.brand_info_id, p.sku AS product_sku,
+                    p.is_active AS product_is_active, p.is_bestseller, p.is_featured, p.detail_description,
+                    p.meta_keywords, p.meta_description, p.weight_in_grams, p.is_base_product, p.cod_not_applicable,
+                    p.is_a_product_variant, p.hsn_code_id, p.image, p.image2, p.image3, p.image4, p.image_thumbnail,
+                    p.image_thumbnail2, p.image_thumbnail3, p.image_thumbnail4, p.image_caption,
+                    p.technical_sheet_filepath, p.brochure_url, p.directions_for_use_url,
+                    vp.id, vp.id AS vp_id, vp.created AS vp_created, vp.modified AS vp_modified,
+                    vp.is_active AS vp_is_active, vp.price_excl_tax, vp.price_incl_tax, vp.discount_percent, vp.sku,
+                    vp.ranking, vp.vendor_page_rank, vp.cat_page_rank, vp.brand_page_rank, vp.home_cat_page_rank,
+                    vp.home_brand_page_rank, vp.visible_to_custom_cat,
+                    v.id AS vendor_id, v.title AS vendor, v.slug AS vendor_slug, v.status AS vendor_status
+                    FROM catalog_vendorproduct AS vp, products AS p, catalog_vendor AS v
+                    WHERE vp.product_id=p.id AND vp.vendor_id=v.id AND v.status='approved'"
+                deltaQuery="SELECT vp.id
+                FROM catalog_vendorproduct AS vp, products AS p, catalog_vendor AS v
+                WHERE vp.modified > '${dataimporter.last_index_time}' OR p.modified > '${dataimporter.last_index_time}'
+                OR v.modified > '${dataimporter.last_index_time}'"
+                parentDeltaQuery="SELECT p.id AS product_id, p.created AS p_created, p.modified AS p_modified, p.title,
+                    p.description, p.slug AS product_slug, p.manufacturer, p.brand_info_id, p.sku AS product_sku,
+                    p.is_active AS product_is_active, p.is_bestseller, p.is_featured, p.detail_description,
+                    p.meta_keywords, p.meta_description, p.weight_in_grams, p.is_base_product, p.cod_not_applicable,
+                    p.is_a_product_variant, p.hsn_code_id, p.image, p.image2, p.image3, p.image4, p.image_thumbnail,
+                    p.image_thumbnail2, p.image_thumbnail3, p.image_thumbnail4, p.image_caption,
+                    p.technical_sheet_filepath, p.brochure_url, p.directions_for_use_url,
+                    vp.id, vp.id AS vp_id, vp.created AS vp_created, vp.modified AS vp_modified,
+                    vp.is_active AS vp_is_active, vp.price_excl_tax, vp.price_incl_tax, vp.discount_percent, vp.sku,
+                    vp.ranking, vp.vendor_page_rank, vp.cat_page_rank, vp.brand_page_rank, vp.home_cat_page_rank,
+                    vp.home_brand_page_rank, vp.visible_to_custom_cat,
+                    v.id AS vendor_id, v.title AS vendor, v.slug AS vendor_slug
+                    FROM catalog_vendorproduct AS vp, products AS p, catalog_vendor AS v
+                    WHERE vp.product_id=p.id AND vp.vendor_id=v.id AND vp.id='${dataimporter.delta.vendor_product_id}'">
+            <field column="id" name="id"/>
+            <field column="django_ct" name="django_ct"/>
+            <field column="vp_id" name="django_id"/>
+            <field column="vp_id" name="vendor_product_id"/>
+            <field column="vp_created" name="vp_product_created"/>
+            <field column="vp_modified" name="vp_product_modified"/>
+
+            <field column="vendor_id" name="vendor_id"/>
+
+            <!--<entity name="vendor"
+                    query="SELECT * FROM catalog_vendor WHERE id='${vendor_product.vendor_id}'"
+                    deltaQuery="SELECT id FROM catalog_vendor WHERE modified > '${dataimporter.last_index_time}'"
+                    parentDeltaQuery="SELECT * FROM catalog_vendor WHERE id='${vendor.id}'">-->
+            <field column="vendor" name="vendor"/>
+            <field column="vendor" name="vendor_exact"/>
+            <field column="vendor_slug" name="vendor_slug"/>
+            <field column="vendor_status" name="vendor_status"/>
+            <!--</entity>-->
+
+            <field column="sku" name="sku"/>
+            <field column="price_incl_tax" name="price"/>
+            <field column="price_incl_tax" name="price_exact"/>
+            <field column="price_incl_tax" name="price_incl_tax"/>
+            <field column="price_excl_tax" name="price_excl_tax"/>
+            <field column="discount_percent" name="discount_percent"/>
+            <field column="discount_percent" name="discount_percent_exact"/>
+            <field column="ranking" name="ranking"/>
+            <field column="popularity" name="popularity"/>
+            <field column="vp_is_active" name="vp_is_active"/>
+            <field column="home_cat_page_rank" name="home_cat_page_rank"/>
+            <field column="home_brand_page_rank" name="home_brand_page_rank"/>
+            <field column="brand_page_rank" name="brand_page_rank"/>
+            <field column="cat_page_rank" name="cat_page_rank"/>
+            <field column="vendor_page_rank" name="vendor_page_rank"/>
+            <field column="cod_not_applicable" name="cod_not_applicable"/>
+            <field column="visible_to_custom_cat" name="visible_to_custom_cat"/>
+
+            <field column="product_id" name="product_id"/>
+
+            <!--<entity name="product"
+                    query="SELECT * FROM products WHERE id='${vendor_product.product_id}'"
+                    deltaQuery="SELECT id FROM products WHERE modified > '${dataimporter.last_index_time}'"
+                    parentDeltaQuery="SELECT * FROM products WHERE id='${product.id}'">-->
+
+            <field column="title" name="product_title"/>
+            <field column="title" name="product_title_auto"/>
+            <field column="product_slug" name="product_slug"/>
+            <field column="p_created" name="product_created"/>
+            <field column="p_modified" name="product_modified"/>
+            <field column="is_bestseller" name="is_bestseller"/>
+            <field column="is_featured" name="is_featured"/>
+            <field column="description" name="product_description"/>
+            <field column="detail_description" name="product_detail_description"/>
+            <field column="meta_keywords" name="product_meta_keywords"/>
+            <field column="meta_description" name="product_meta_description"/>
+            <field column="weight_in_grams" name="weight_in_grams"/>
+            <field column="product_sku" name="product_sku"/>
+
+            <entity name="hsncode"
+                    query="SELECT id AS hsncode_id, title AS product_hsn_code
+                        FROM catalog_hsncode WHERE id='${vendor_product.hsn_code_id}'"
+                    deltaQuery="SELECT id FROM catalog_hsncode WHERE modified > '${dataimporter.last_index_time}'"
+                    parentDeltaQuery="SELECT id AS hsncode_id, title AS product_hsn_code
+                        FROM catalog_hsncode WHERE id='${hsncode.hsncode_id}'">
+
+                <field column="product_hsn_code" name="product_hsn_code"/>
+
+            </entity>
+
+            <field column="is_active" name="product_is_active"/>
+            <field column="is_base_product" name="product_is_base_product"/>
+            <field column="is_a_product_variant" name="product_is_a_product_variant"/>
+            <field column="manufacturer" name="product_manufacturer"/>
+
+            <entity name="brand"
+                    query="SELECT id AS product_brand_id, title AS product_brand
+                        FROM catalog_brand WHERE id='${vendor_product.brand_info_id}'"
+                    deltaQuery="SELECT id FROM catalog_brand WHERE modified > '${dataimporter.last_index_time}'"
+                    parentDeltaQuery="SELECT id AS product_brand_id, title AS product_brand
+                        FROM catalog_brand WHERE id='${brand.product_brand_id}'">
+
+                <field column="product_brand_id" name="product_brand_id"/>
+                <field column="product_brand" name="product_brand"/>
+                <field column="product_brand" name="product_brand_exact"/>
+
+            </entity>
+
+            <entity name="category"
+                    query="SELECT categories.id AS cat_id, categories.name AS cat_name
+                        FROM products_categories, categories
+                        WHERE categories.id=products_categories.category_id
+                        AND products_categories.product_id='${vendor_product.product_id}'"
+                    deltaQuery="SELECT categories.id AS cat_id FROM products_categories, categories
+                         WHERE categories.id=products_categories.category_id
+                         AND modified > '${dataimporter.last_index_time}'"
+                    parentDeltaQuery="SELECT categories.id AS cat_id, categories.name AS cat_name
+                        FROM products_categories, categories
+                        WHERE categories.id=products_categories.category_id AND categories.id='${category.cat_id}'">
+
+                <field column="cat_id" name="product_categories_ids"/>
+                <field column="cat_name" name="product_categories"/>
+                <field column="cat_name" name="product_categories_exact"/>
+
+            </entity>
+
+            <entity name="attr"
+                    query="SELECT id AS attr_id, value AS attr_value
+                        FROM catalog_productattribute WHERE product_id='${vendor_product.product_id}'"
+                    deltaQuery="SELECT id AS attr_id FROM catalog_productattribute
+                        WHERE modified > '${dataimporter.last_index_time}'"
+                    parentDeltaQuery="SELECT value AS attr_value FROM catalog_productattribute WHERE id='${attr.attr_id}'">
+
+                <field column="attr_value" name="product_attributes"/>
+                <field column="attr_value" name="product_attributes_exact"/>
+
+            </entity>
+
+            <field column="url" name="url"/>
+            <field column="image" name="image"/>
+            <field column="image2" name="image2"/>
+            <field column="image3" name="image3"/>
+            <field column="image4" name="image4"/>
+            <field column="image_thumbnail" name="image_thumbnail"/>
+            <field column="image_thumbnail2" name="image_thumbnail2"/>
+            <field column="image_thumbnail3" name="image_thumbnail3"/>
+            <field column="image_thumbnail4" name="image_thumbnail4"/>
+            <field column="image_caption" name="image_caption"/>
+            <field column="technical_sheet_filepath" name="product_technical_sheet_filepath"/>
+            <field column="brochure_url" name="product_brochure_url"/>
+            <field column="directions_for_use_url" name="product_directions_for_use_url"/>
+
+            <!--</entity>-->
+
+            <entity name="stocksummary"
+                    query="SELECT id AS stock_id, IF (quantity > 0, '1', '0') AS instock
+                        FROM catalog_productstocksummary WHERE vendor_product_id='${vendor_product.vp_id}' LIMIT 1"
+                    deltaQuery="SELECT id AS stock_id FROM catalog_productstocksummary
+                        WHERE modified > '${dataimporter.last_index_time}'"
+                    parentDeltaQuery="SELECT IF (quantity > 0, '1', '0') AS instock
+                        FROM catalog_productstocksummary WHERE id='${stocksummary.stock_id}' LIMIT 1">
+
+                <field column="instock" name="instock"/>
+
+            </entity>
+
+            <entity name="reviewsummary"
+                    query="SELECT id AS review_id, rating, number_of_users FROM catalog_productreviewsummary
+                        WHERE vendor_product_id='${vendor_product.vp_id}' LIMIT 1"
+                    deltaQuery="SELECT id AS review_id FROM catalog_productreviewsummary
+                        WHERE modified > '${dataimporter.last_index_time}'"
+                    parentDeltaQuery="SELECT rating, number_of_users FROM catalog_productreviewsummary
+                        WHERE id='${reviewsummary.review_id}' LIMIT 1">
+
+                <field column="rating" name="vp_rating"/>
+                <field column="number_of_users" name="vp_number_of_users"/>
+
+            </entity>
+
+            <field column="text" name="text"/>
+
+        </entity>
+    </document>
+</dataConfig>

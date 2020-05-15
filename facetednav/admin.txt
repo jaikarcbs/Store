@@ -1,0 +1,40 @@
+# -*- coding: utf-8 -*-
+from django.contrib import admin
+
+from .models import CategorySummary, ProductAttributeSummary, SyncSummary
+
+
+@admin.register(CategorySummary)
+class CategorySummaryAdmin(admin.ModelAdmin):
+    list_display = (
+        u'created',
+        u'modified',
+        u'key',
+        u'category_slug',
+        u'product_count',
+        u'vendor',
+        u'product_ids',
+    )
+    list_filter = (u'created', u'modified', 'vendor')
+
+
+@admin.register(ProductAttributeSummary)
+class ProductAttributeSummaryAdmin(admin.ModelAdmin):
+    list_display = (
+        u'created',
+        u'modified',
+        u'key',
+        u'attribute_slug',
+        u'attribute_value',
+        u'attribute_value_slug',
+        u'vendor',
+        u'product_count',
+        u'product_ids',
+    )
+    list_filter = (u'created', u'modified')
+
+
+@admin.register(SyncSummary)
+class SyncSummaryAdmin(admin.ModelAdmin):
+    list_display = (u'id', u'created', u'modified', u'message', u'status')
+    list_filter = (u'created', u'modified')

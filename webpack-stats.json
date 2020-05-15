@@ -1,0 +1,1 @@
+{"status":"error","publicPath":"./static/dist/bundles/","error":"EntryModuleNotFoundError","message":"Entry module not found: Error: Can't resolve './static/src/admin_dashboard/index' in 'E:\\Git Repos\\dmp'"}

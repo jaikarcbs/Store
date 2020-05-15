@@ -1,0 +1,325 @@
+<html>
+<head>
+	<title>Order Confirmation</title>
+	<link href='https://fonts.googleapis.com/css?family=Open+Sans:300,400,600,700,800' rel='stylesheet' type='text/css'>
+	<link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/font-awesome/4.5.0/css/font-awesome.min.css">
+	<meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+	<!-- Tell the browser to be responsive to screen width -->
+  <meta content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" name="viewport">
+</head>
+<style type="text/css">
+	body {
+		margin: 0;
+		font-family: Open Sans;
+		font-weight: 400;
+		color: #666666;
+	}
+	/*generic css start*/
+	.top-margin30 {
+		margin-top: 30px
+	}
+	.bottom-margin30 {
+		margin-bottom: 30px;
+	}
+	.no-margin {
+		margin: 0;
+	}
+	.pull-right {
+		float: right;
+	}
+	.pull-left {
+		float: left;
+	}
+	.pull-center {
+		text-align: center !important;
+	}
+	.full-width {
+		width: 100%;
+	}
+	.font-14 {
+		font-size: 14px;
+	}
+	.font-18 {
+		font-size: 18px;
+	}
+	.text-right {
+		text-align: right;
+	}
+	.show-mobile {
+		display: none;
+	}
+	.bold-font {
+		font-weight: 700;
+	}
+	/*generic css end*/
+	.container {
+		max-width: 700px;
+		margin: 0 auto;
+		border: 1px solid #dddddd;
+		margin-top: 30px;
+	}
+	header {
+		background-color: #474747;
+		padding: 10px;
+	}
+	header div img {
+		width: 100px;
+	}
+	.confirmation-section {
+		background-color: #f5f5f5;
+		padding: 30px 15px;
+	}
+	.confirmation-section h5 {
+		font-size: 14px;
+	}
+	.confirmation-section p {
+		margin-top: 20px;
+		font-size: 14px;
+	}
+	.address-section {
+		padding: 30px 15px 5px;
+		border-bottom: 1px solid #eeeeee;
+	}
+	.address-section .billing-addr {
+		display: inline-block;
+		width: 49%;
+	}
+	.address-section .billing-addr h4 {
+		font-weight: 400;
+	}
+	.address-section .billing-addr p {
+		font-size: 14px;
+    line-height: 23px;
+    margin-top: 0;
+	}
+	.address-section .billing-addr p span {
+		color: #333333;
+		font-weight: 700;
+		line-height: 40px;
+		font-size: 15px;
+	}
+	.seller-info-section {
+		padding: 20px 15px 5px;
+		border-bottom: 1px solid #eeeeee;
+	}
+	.seller-info-section .seller-addr h4 {
+		font-weight: 400;
+	}
+	.seller-info-section .seller-addr p {
+		font-size: 14px;
+    line-height: 23px;
+    margin-top: 0;
+	}
+	.seller-info-section .seller-addr p span {
+		color: #333333;
+		font-weight: 700;
+		line-height: 40px;
+		font-size: 15px;
+	}
+	.seller-info-section .payment-method {
+		display: inline-block;
+		width: 49%;
+	}
+	.seller-info-section .payment-method h4 {
+		font-weight: 400;
+	}
+	.seller-info-section .payment-method p {
+		font-size: 14px;
+    line-height: 23px;
+    margin-top: 0;
+	}
+	.seller-info-section .payment-method p span {
+		color: #333333;
+		font-weight: 700;
+		line-height: 40px;
+		font-size: 15px;
+	}
+	.order-detail-section {
+		padding: 10px;
+		border-bottom: 1px solid #eeeeee
+	}
+	.order-detail-section .table {
+		width: 100%;
+		border: 1px solid #dddddd;
+		border-collapse: collapse;
+	}
+	.order-detail-section .table thead tr {
+		background-color: #474747;
+	}
+	.order-detail-section .table thead tr th {
+		text-align: center;
+		font-size: 13px;
+		border-right: 1px solid #eeeeee;
+		color: #ffffff;
+		padding: 8px;
+		border-bottom: 1px solid #eeeeee;
+	}
+	.order-detail-section .table tbody tr td {
+		text-align: center;
+		font-size: 13px;
+		border-bottom: 1px solid #eeeeee;
+		border-right: 1px solid #eeeeee;
+		padding: 8px;
+	}
+	.order-detail-section .table tbody .total-tr td {
+		border: none;
+		text-align: left;
+	}
+	.order-detail-section .table tbody .total-tr td ul {
+		padding: 0;
+		margin: 0;
+		list-style-type: none;
+	}
+	.order-detail-section .table tbody .total-tr td ul li {
+		margin-bottom: 8px;
+	}
+	.footer {
+		text-align: center;
+    font-size: 13px;
+    font-weight: 700;
+	}
+	.footer a {
+		text-decoration: none;
+		color: #010101;
+	}
+	.visible-xs {
+		display: none;
+	}
+	@media screen and (max-width: 480px) {
+		.hidden-xs {
+			display: none;
+		}
+		.visible-xs {
+			display: block;
+			padding: 0 32px 0 20px;
+		}
+		.visible-xs p {
+			font-size: 13px;
+		}
+		.visible-xs p label {
+			font-weight: 700;
+		}
+	}
+</style>
+<body>
+	<div class="container">
+		<header>
+			<div>
+				<img src="../images/logo.png">
+			</div>
+		</header>
+		<section class="confirmation-section">
+			<div>
+				<h5 class="no-margin">Hi Customer,</h5>
+				<p>Thank you for your order.</p>
+			</div>
+		</section>
+		<section class="address-section">
+			<div class="billing-addr">
+				<h4 class="no-margin">Billing Address:</h4>
+				<p>
+					<span>Lorem Ipsum</span> <br>
+					#8,2nd main,1st cross <br>
+					balajinagar, s.g.palya, <br>
+					Bengaluru - 560029	<br>
+					Karnataka, <br>
+					India
+				</p>
+			</div>
+			<div class="billing-addr">
+				<h4 class="no-margin">Shipping Address:</h4>
+				<p>
+					<span>Lorem Ipsum </span><br>
+					#8,2nd main,1st cross <br>
+					balajinagar, s.g.palya, <br>
+					Bengaluru - 560029	<br>
+					Karnataka, <br>
+					India
+				</p>
+			</div>
+		</section>
+		<section class="seller-info-section">
+			<div class="seller-addr">
+				<h4 class="no-margin">Sold By:</h4>
+				<p>
+					<span>Confident Sales India Pvt.Ltd </span><br>
+					#8,2nd main,1st cross, balajinagar, s.g.palya, Bengaluru - 560029 <br>
+					Bengaluru	Karnataka, <br>
+					India
+				</p>
+			</div>
+		</section>
+		<section class="order-detail-section">
+			<div>
+				<table class="table">
+					<thead>
+						<tr>
+							<th>Name</th>
+							<th>Item Price</th>
+							<th>Qty</th>
+							<th>Subtotal</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr>
+							<td>Product 2</td>
+							<td><i class="fa fa-inr"></i> 72.00</td>
+							<td>1</td>
+							<td><i class="fa fa-inr"></i> 72.00</td>
+						</tr>
+						<tr class="total-tr hidden-xs">
+							<td></td>
+							<td></td>
+							<td>
+								<ul>
+									<li class="bold-font">Shipping Charges</li>
+									<li class="bold-font">Cash on Delivery Charges</li>
+									<li class="bold-font">Discounted Price</li>
+									<li class="bold-font">Order Total</li>
+								</ul>
+							</td>
+							<td class="pull-center">
+								<ul>
+									<li><i class="fa fa-inr"></i> 0.00</li>
+									<li><i class="fa fa-inr"></i> 0.00</li>
+									<li><i class="fa fa-inr"></i> 50.00</li>
+									<li class="bold-font"><i class="fa fa-inr"></i> 50.00</li>
+								</ul>
+							</td>
+						</tr>
+					</tbody>
+				</table>
+				<div class="visible-xs">
+					<p><label>Shipping Charges: </label> <span class="pull-right"><i class="fa fa-inr"></i> 0.00</span></p>
+					<p><label>Cash on Delivery Charges: </label> <span class="pull-right"><i class="fa fa-inr"></i> 0.00</span></p>
+					<p><label>Discounted Price: </label> <span class="pull-right"><i class="fa fa-inr"></i> 50.00</span></p>
+					<p><label>Order Total: </label> <span class="pull-right bold-font"><i class="fa fa-inr"></i> 50.00</span></p>
+				</div>
+			</div>
+		</section>
+		<section class="footer">
+			<div>
+				<p>For more info on orders or returns, please visit <a href="http://www.example-store.com" target="_blank">http://www.example-store.com</a></p>
+				<p>Purchased on <a href="http://www.example-store.com">example-store.com</a></p>
+			</div>
+		</section>
+			<!-- <div class="payment-method">
+				<h4 class="no-margin">Payment Information</h4>
+				<p>
+					<span>Payment Method:</span> <br>
+					Cash on Delivery
+				</p>
+				<h4 class="no-margin">Other Info</h4>
+				<p>
+					<span>Order Date:</span> <br>
+					May 12, 2016, 2:24 PM
+				</p>
+				<p>
+					<span>Order Status:</span> <br>
+					Submitted
+				</p>
+			</div> -->
+	</div>
+</body>
+</html>

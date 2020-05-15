@@ -1,0 +1,260 @@
+{% load flatpages %}
+{% load search_tags %}
+{% load catalog_tags %}
+{% load catalog_filters %}
+{% load flatpages %}
+{% load crispy_forms_tags %}
+
+
+	<!-- products start -->
+	<!-- filter start -->
+
+ <form method="POST" action="." id="facetednav_form">
+ {% csrf_token %}
+		<div class="container-fluid">
+			<div class="row">
+                <button type="button" class="btn filter_button hidden visible-xs"><i class="fa fa-filter fa-2x"></i></button>
+
+				<div class="col-lg-3 col-md-3 col-sm-4 col-xs-12 filter_menu_aria hidden-xs">
+					<div class="panel filter-heading bold-font no-border" style="font-size: 16px; background-color: #f1f1f1">
+						<i class="fa fa-filter"></i>&nbsp;
+						Filter Result
+						<a id="facetednav_clear_filter" href="" class="pull-right clear-filter" style="display:none;"><i class="fa fa-refresh"></i>Clear Filter</a>
+{#								<button type="submit" class="btn red-btn button_apply">Apply</button>#}
+					</div>
+					<div class="devider" style="margin-bottom: 10px;"></div>
+					<div class="clear-filter-div" id="selected_filters_div" style="display:none;">
+					{% comment %}
+
+						<span><i class="fa fa-times pointer-cursor"></i>&nbsp; Samsung</span>
+						<span><i class="fa fa-times pointer-cursor"></i>&nbsp; Apple</span>
+						<span><i class="fa fa-times pointer-cursor"></i>&nbsp; Samsung</span>
+						<span><i class="fa fa-times pointer-cursor"></i>&nbsp; Apple</span>
+					{% endcomment %}
+					</div>
+					{% comment %}
+
+					<div  id="selected_filters_div" style="display:none;">
+						<span style="font-size: 16px;">Selected Filters : </span> <span id="selected_filters_span"></span>
+					</div>
+					{% endcomment %}
+					<div class="panel-group" id="accordion" role="tablist" aria-multiselectable="true">
+						<div class="panel filter-panel" style="border-radius: 2px">
+							<div class="panel-heading bold-font" role="tab" id="headingOne" style="background-color: #f1f1f1">
+								<h4 class="panel-title pointer-cursor" data-toggle="collapse" data-parent="#accordion" href="#category_filter" aria-expanded="true" aria-controls="category_filter">
+									<a class="collapsed" role="button" data-toggle="collapse" data-parent="#accordion" href="#category_filter" aria-expanded="true" aria-controls="category_filter">
+										Category
+										<i class="fa fa-plus pull-right" aria-hidden="true"></i>
+										<!-- <i class="fa fa-minus pull-right" aria-hidden="true"></i> -->
+									</a>
+								</h4>
+							</div>
+							<div id="category_filter" class="panel-collapse collapse in" role="tabpanel" aria-labelledby="headingOne">
+								<div class="panel-body filter-body">
+									<!-- <div class="clear-all"><i class="fa fa-times"></i> Clear All</div> -->
+									<div class="fieldWrapper">
+										{{ form.all_category_field |as_crispy_field}}
+									</div>
+
+									{% for f in form.category_fields %}
+
+										{{f|as_crispy_field}}
+									{% endfor %}
+
+									{% if form.category_fields_rest %}
+									<div class="form-group no-padding show-more">
+										<p class="no-margin" data-toggle="collapse" data-target="#demo">Show More</p>
+										<div class="more-div collapse" id="demo">
+											<div class="show-more-div">
+												<div class="heading-div">
+													<div class="heading">Category</div>
+													<input type="text" placeholder="Search Category">
+													<div class="close" data-toggle="collapse" data-target="#demo">✕</div>
+
+												</div>
+												<div class="content-div" id="cat_content_div">
+
+													{% for f in form.category_fields_rest %}
+
+
+														<div class="GEQwJk">
+															<div class="_4IiNRh">
+																<div class="_2wQvxh _1WV8jE">
+																	<div class="_2kFyHg">
+																		<label>
+																		{% comment %}
+
+																		<input type="checkbox" class="_3uUUD5" readonly="">
+																		{% endcomment %}
+
+																			<div class="_1GEhLw">{{f|as_crispy_field}}</div>
+																		</label>
+																	</div>
+																</div>
+															</div>
+														</div>
+													{% endfor %}
+												</div>
+
+
+											</div>
+										</div>
+									</div>
+
+									{% endif %}
+								</div>
+							</div>
+						</div>
+
+					{% for k,v in form.attribute_fieldset_dict.items %}
+						<div class="panel filter-panel">
+							<div class="panel-heading bold-font" role="tab" id="headingTwo" style="background-color: #f1f1f1">
+								<h4 class="panel-title pointer-cursor" data-toggle="collapse" data-parent="#accordion" href="#{{k}}" aria-expanded="true" aria-controls="{{k}}">
+									<a class="collapsed" role="button" data-toggle="collapse" data-parent="#accordion" href="#{{k}}" aria-expanded="true" aria-controls="{{k}}">
+										{{v.0|title|replace_underscore_with_space}}
+										<i class="fa fa-plus pull-right" aria-hidden="true"></i>
+										<!-- <i class="fa fa-minus pull-right" aria-hidden="true"></i> -->
+									</a>
+								</h4>
+							</div>
+							<div id="{{k}}" class="panel-collapse collapse in" role="tabpanel" aria-labelledby="headingTwo">
+								<div class="panel-body filter-body">
+									<!-- <div class="clear-all"><i class="fa fa-times"></i> Clear All</div> -->
+									<ul class="list-unstyled">
+										<li>
+										 {{v.1|as_crispy_field}}
+										</li>
+
+										{% for f in v.2 %}
+
+											<li>{{f|as_crispy_field}}</li>
+										{% endfor %}
+							    </ul>
+
+
+								</div>
+							</div>
+						</div>
+
+					{% endfor %}
+
+
+						</div>
+
+						{% comment %}
+
+						<div class="col-xs-12 panel-body filter-body animated_menu_aria hidden">
+
+							<div class="col-xs-12 filter-products">
+								{{form.all_rightnav_field|as_crispy_field}}
+							</div>
+							{% for f in form.rightnav_fields %}
+								<div class="col-xs-12 filter-products">
+								{{f|as_crispy_field}}
+								</div>
+							{% endfor %}
+
+							<div class="col-xs-12 filter-products">
+							</div>
+
+						</div>
+						{% endcomment %}
+
+                        <div class="hidden visible-xs">
+                            <button type="reset" class="btn red-btn col-xs-6 pull-left button_cancel" style="float: left; border-radius: 4px; width: 45%"><i class="fa fa-remove"></i>Cancel</button>
+                            <button type="submit" class="btn red-btn col-xs-6 pull-right button_apply" style="float: left; border-radius: 4px; width: 45%"><i class="fa fa-check"></i>Apply</button>
+
+                        </div>
+					</div>
+
+
+				<div class="col-lg-9 col-md-9 col-sm-8 col-xs-12 no-padding" >
+					<div class="col-lg-10 col-md-9 col-sm-8 col-xs-6">
+						<div class="filter-heading bold-font no-border" style="font-size: 16px;">
+							<i class="fa fa-tags"></i>&nbsp;
+							Products
+						</div>
+					</div>
+					<div class="col-lg-2 col-md-3 col-sm-4 col-xs-6">
+						<ul class="list-unstyled">
+				    <li> {{form.sort_order |as_crispy_field}}    </li>
+				    </ul>
+				    {% comment %}
+
+						<select class="filter-heading full-width">
+							<option>Sort By</option>
+							<option>abc</option>
+							<option>def</option>
+						</select>
+				    {% endcomment %}
+					</div>
+					<div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 devider"></div>
+					{% comment %}
+
+					<div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 animated hidden-xs" id="filter-div">
+						<div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 filter-col">
+
+							<div class="col-lg-3 col-md-3 col-sm-12 col-xs-12 filter-products">
+								{{form.all_rightnav_field|as_crispy_field}}
+							</div>
+							{% for f in form.rightnav_fields %}
+								<div class="col-lg-3 col-md-3 col-sm-12 col-xs-12 filter-products">
+								{{f|as_crispy_field}}
+								</div>
+							{% endfor %}
+
+							<div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 filter-products">
+							</div>
+
+						</div>
+					</div>
+					{% endcomment %}
+
+					<div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 " id="facetednav_products">
+
+						{% if q %}
+
+							<div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 products-col">
+								<h4>Search Results for: '{{ q }}'</h4>
+							</div>
+						{% endif %}
+
+						{% for p, stock, rating, number_of_users in vps %}
+					        {% include 'tags/product_thumbnail.html' %}
+						{% empty %}
+							<div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 products-col">
+							  <h4>No products were found matching those search terms</h4>
+							</div>
+						{% endfor %}
+
+						{% if page_obj.has_other_pages %}
+								 <p class="text-center">
+							{% if page_obj.has_next %}
+								<a class="btn red-btn" onclick="fetchpage({{ page_obj.next_page_number }}, this)" href="javascript:void(0);">
+									More...
+								</a>
+							{% endif %}
+								 </p>
+						{% endif %}
+					</div>
+
+				</div>
+			</div>
+		</div>
+
+	<!-- filter end -->
+	<!-- products end -->
+
+
+
+<!--
+
+	    # hidden fields for curr cat, search keyword..
+-->
+
+ {{form.current_category_slug}}
+ {{form.search_key_word}}
+
+
+</form>
+

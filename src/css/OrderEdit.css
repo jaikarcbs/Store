@@ -1,0 +1,14 @@
+/*fieldset div {*/
+    /*padding: 5px;*/
+/*}*/
+fieldset div div button {
+    margin-top: 20px;
+}
+fieldset div.font-small button {
+    /*font-size: 12px;*/
+    font-weight: 500;
+}
+
+.upper-input {
+    text-transform: uppercase;
+}

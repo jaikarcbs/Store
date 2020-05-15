@@ -1,0 +1,1143 @@
+from django import forms
+from crispy_forms.helper import FormHelper
+from crispy_forms.layout import Layout, Fieldset, ButtonHolder, Submit, Div, Field
+import decimal
+from support.models import Query, Conversation
+import re
+
+from checkout.models import Order, OrderConversation, OrderPickupRequest,ShippingChargeReconciliation, OrderReturn,Refund, OrderReturnItem, OrderEdit, OrderCancel, Invoice
+from .models import SuperAdminDashboardPref, VendorAdminDashboardPref
+from catalog.models import Vendor, ProductStockSummary, StateProvince, Country, District, Product, City, PayableToVendor
+from accounts.models import UserProfile
+
+class DownloadOrdersForm(forms.Form):
+
+    from_date = forms.DateField(widget=forms.TextInput(attrs={'type': 'date'}), required=False)
+    thru_date = forms.DateField(widget=forms.TextInput(attrs={'type': 'date'}), required=False)
+
+    def clean(self):
+        cleaned_data = super(DownloadOrdersForm, self).clean()
+
+        from_date = cleaned_data.get('from_date')
+        thru_date = cleaned_data.get('thru_date')
+
+        if from_date and thru_date:
+
+            if thru_date <= from_date:
+                raise forms.ValidationError("From date should be less than Thru date !")
+
+        return self.cleaned_data
+
+class OrderValueForm(forms.Form):
+    ORDER_STATUSES = (('all', 'All'),
+                    ('1', 'Submitted'),
+                    ('2', 'Processed'),
+                    ('3', 'Shipped'),
+                    ('4', 'Cancelled'),
+                    ('5', 'Completed'),
+                    )
+    from_datewise = forms.DateField(widget=forms.TextInput(attrs={'type': 'date'}), required=True)
+    thru_datewise = forms.DateField(widget=forms.TextInput(attrs={'type': 'date'}), required=True)
+    order_status = forms.ChoiceField(choices=ORDER_STATUSES)
+
+    def clean(self):
+        cleaned_data = super(OrderValueForm, self).clean()
+
+        from_date = cleaned_data.get('from_datewise')
+        thru_date = cleaned_data.get('thru_datewise')
+
+        if from_date and thru_date:
+
+            if thru_date <= from_date:
+                raise forms.ValidationError("From date should be less than Thru date !")
+
+        return self.cleaned_data
+
+class FinanceFromToThruForm(forms.Form):
+
+    from_datewise = forms.DateField(widget=forms.TextInput(attrs={'type': 'date'}), required=True)
+    thru_datewise = forms.DateField(widget=forms.TextInput(attrs={'type': 'date'}), required=True)
+
+    def clean(self):
+        cleaned_data = super(FinanceFromToThruForm, self).clean()
+
+        from_date = cleaned_data.get('from_datewise')
+        thru_date = cleaned_data.get('thru_datewise')
+
+        if from_date and thru_date:
+
+            if thru_date <= from_date:
+                raise forms.ValidationError("From date should be less than Thru date !")
+
+        return self.cleaned_data
+
+class ShippingChargeReconciliationsForm(forms.Form):
+
+    from_date = forms.CharField(required=False)
+    thru_date = forms.CharField(required=False)
+    courier_partner = forms.CharField(max_length=255, required=False)
+    amount = forms.CharField(max_length=255, required=False)
+
+    def __init__(self, *args, **kwargs):
+        super(ShippingChargeReconciliationsForm, self).__init__(*args, **kwargs)
+        self.helper = FormHelper()
+        self.helper.form_tag = False
+
+ReconciliationsFormSet = forms.formset_factory(ShippingChargeReconciliationsForm, extra=0)
+
+    # def clean(self):
+    #     cleaned_data = super(ShippingChargeReconciliationsForm, self).clean()
+
+    #     from_date = cleaned_data.get('from_datewise')
+    #     thru_date = cleaned_data.get('thru_datewise')
+
+    #     if not from_date:
+    #         raise forms.ValidationError("From date is not entered !")
+    #     if not thru_date:
+    #         raise forms.ValidationError("Thru date is not entered !")
+
+    #     if from_date and thru_date:
+
+    #         if thru_date <= from_date:
+    #             raise forms.ValidationError("From date should be less than Thru date !")
+
+    #     return self.cleaned_data
+
+
+class VendorAdminDaywiseFilterForm(forms.ModelForm):
+    # def clean_from_date(self):
+    #   print "jhere"
+    #   from_date = self.cleaned_data.get('from_date', None)
+
+    #   if not from_date:
+    #       raise forms.ValidationError("From date should be a date !")
+
+    daywise_from_date = forms.DateField(widget=forms.TextInput(attrs={'type': 'date'}), required=True)
+    daywise_thru_date = forms.DateField(widget=forms.TextInput(attrs={'type': 'date'}), required=True)
+
+    def clean(self):
+        cleaned_data = super(VendorAdminDaywiseFilterForm, self).clean()
+
+        from_date = cleaned_data.get('daywise_from_date')
+        thru_date = cleaned_data.get('daywise_thru_date')
+
+        if from_date and thru_date:
+
+            if thru_date <= from_date:
+                raise forms.ValidationError("From date should be less than Thru date !")
+
+        return self.cleaned_data
+
+    class Meta:
+        model = VendorAdminDashboardPref
+        fields = ('daywise_from_date', 'daywise_thru_date',)
+
+
+class VendorAdminMonthwiseFilterForm(forms.ModelForm):
+    # def clean_from_date(self):
+    #   print "jhere"
+    #   from_date = self.cleaned_data.get('from_date', None)
+
+    #   if not from_date:
+    #       raise forms.ValidationError("From date should be a date !")
+
+    monthwise_from_date = forms.DateField(widget=forms.TextInput(attrs={'type': 'date'}), required=True)
+    monthwise_thru_date = forms.DateField(widget=forms.TextInput(attrs={'type': 'date'}), required=True)
+
+    def clean(self):
+        cleaned_data = super(VendorAdminMonthwiseFilterForm, self).clean()
+
+        from_date = cleaned_data.get('monthwise_from_date')
+        thru_date = cleaned_data.get('monthwise_thru_date')
+
+        if from_date and thru_date:
+            if thru_date <= from_date:
+                raise forms.ValidationError("From date should be less than Thru date !")
+
+        return self.cleaned_data
+
+    class Meta:
+        model = VendorAdminDashboardPref
+        fields = ('monthwise_from_date', 'monthwise_thru_date',)
+
+
+class SuperAdminDaywiseFilterForm(forms.ModelForm):
+    # def clean_from_date(self):
+    #   print "jhere"
+    #   from_date = self.cleaned_data.get('from_date', None)
+
+    #   if not from_date:
+    #       raise forms.ValidationError("From date should be a date !")
+
+    daywise_from_date = forms.DateField(widget=forms.TextInput(attrs={'type': 'date'}), required=True)
+    daywise_thru_date = forms.DateField(widget=forms.TextInput(attrs={'type': 'date'}), required=True)
+
+    def clean(self):
+        cleaned_data = super(SuperAdminDaywiseFilterForm, self).clean()
+
+        from_date = cleaned_data.get('daywise_from_date')
+        thru_date = cleaned_data.get('daywise_thru_date')
+
+        if from_date and thru_date:
+            if thru_date <= from_date:
+                raise forms.ValidationError("From date should be less than Thru date !")
+
+        return self.cleaned_data
+
+    class Meta:
+        model = SuperAdminDashboardPref
+        fields = ('daywise_from_date', 'daywise_thru_date',)
+
+
+class SuperAdminMonthwiseFilterForm(forms.ModelForm):
+    # def clean_from_date(self):
+    #   print "jhere"
+    #   from_date = self.cleaned_data.get('from_date', None)
+
+    #   if not from_date:
+    #       raise forms.ValidationError("From date should be a date !")
+
+    monthwise_from_date = forms.DateField(widget=forms.TextInput(attrs={'type': 'date'}), required=True)
+    monthwise_thru_date = forms.DateField(widget=forms.TextInput(attrs={'type': 'date'}), required=True)
+
+    def clean(self):
+        cleaned_data = super(SuperAdminMonthwiseFilterForm, self).clean()
+
+        from_date = cleaned_data.get('monthwise_from_date')
+        thru_date = cleaned_data.get('monthwise_thru_date')
+
+        if from_date and thru_date:
+            if thru_date <= from_date:
+                raise forms.ValidationError("From date should be less than Thru date !")
+
+        return self.cleaned_data
+
+    class Meta:
+        model = SuperAdminDashboardPref
+        fields = ('monthwise_from_date', 'monthwise_thru_date',)
+
+
+# class DateRangeForm(forms.Form):
+#     # TODO: Define form fields here
+#     from_date = forms.DateField()
+#     thru_date = forms.DateField()
+
+#     def clean(self):
+#       cleaned_data = super(DateRangeForm , self).clean()
+
+#       from_date  = cleaned_data.get('from_date')
+#       thru_date  = cleaned_data.get('thru_date')
+
+#       if thru_date <= from_date:
+#           raise forms.ValidationError("From date should be less than Thru date !")
+
+#       return self.cleaned_data
+class OrderCourierPartnerUpdateForm(forms.ModelForm):
+    class Meta:
+        model = Order
+        fields = (
+            u'id',
+            'courier_partner',
+        )
+
+        widgets = {
+            'id': forms.HiddenInput(),
+            'courier_partner': forms.Select(),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super(OrderCourierPartnerUpdateForm, self).__init__(*args, **kwargs)
+
+        self.helper = FormHelper()
+        self.helper.form_tag = False
+        self.helper.layout = Layout(
+            Div('courier_partner', css_class='col-md-4'),
+
+        )
+
+
+class OrderStatusUpdateForm(forms.ModelForm):
+    class Meta:
+        model = Order
+        fields = (
+            u'id',
+            'status',
+
+            'cancel_comments',
+            'cancel_title',
+            'cancel_reason',
+            'cancel_payment_txnid',
+        )
+
+        widgets = {
+            'id': forms.HiddenInput(),
+            'status': forms.RadioSelect(),
+
+            'cancel_comments': forms.Textarea(),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super(OrderStatusUpdateForm, self).__init__(*args, **kwargs)
+
+        self.helper = FormHelper()
+        self.helper.form_tag = False
+        self.helper.layout = Layout(
+            Div('status', css_class='col-md-2'),
+            Div('cancel_title', css_class='col-md-2'),
+            Div('cancel_payment_txnid', css_class='col-md-2'),
+            Div('cancel_reason', css_class='col-md-2'),
+            Div('cancel_comments', css_class='col-md-4'),
+
+
+
+        )
+
+    def clean_status(self):
+
+        status = self.cleaned_data['status']
+        curr_status = self.instance.status
+
+        if status == curr_status:
+            raise forms.ValidationError("No Change in Status !")
+
+        order_status_dict = {}
+        order_status_dict[str(Order.SUBMITTED)] = (Order.PROCESSED, Order.CANCELLED)
+        order_status_dict[str(Order.PROCESSED)] = (Order.SHIPPED, Order.CANCELLED,)
+        order_status_dict[str(Order.SHIPPED)] = (Order.CANCELLED, Order.COMPLETED,)
+        order_status_dict[str(Order.CANCELLED)] = ()
+        order_status_dict[str(Order.COMPLETED)] = ()
+
+        next_states = order_status_dict.get(str(curr_status), None)
+
+        if not next_states:
+            raise forms.ValidationError("Cant Change Order Status, since current status is a Final State !")
+
+        valid_next_state = False
+
+        for state in next_states:
+            if state == status:
+                valid_next_state = True
+
+        if not valid_next_state:
+            raise forms.ValidationError("This is an Invalid State at this point !")
+
+        return status
+
+    def clean(self):
+
+        cleaned_data = super(OrderStatusUpdateForm, self).clean()
+
+        status = self.cleaned_data.get('status', None)
+        cancel_reason = self.cleaned_data.get('cancel_reason', None)
+        cancel_title = self.cleaned_data.get('cancel_title', None)
+
+        if status == Order.CANCELLED:
+            if not cancel_reason:
+                self.add_error('cancel_reason', 'Please select a reason for cancelling the order !')
+            if not cancel_title:
+                self.add_error('cancel_title', 'Please give cancel title !')
+
+        return cleaned_data
+
+
+class ShipDocUploadForm(forms.ModelForm):
+    class Meta:
+        model = Order
+        fields = (
+            u'id',
+
+            'shipment_dispatch_document',
+            # 'ship_doc_upload_by',
+        )
+
+        widgets = {
+            'id': forms.HiddenInput(),
+
+        }
+
+
+class AirwayBillNoUpdateForm(forms.ModelForm):
+    class Meta:
+        model = Order
+        fields = (
+            u'id',
+            'comments',
+            'airway_bill_no',
+            'airway_bill_no_document',
+        )
+
+        widgets = {
+            'id': forms.HiddenInput(),
+
+        }
+
+
+class InvoiceDocUploadForm(forms.ModelForm):
+    class Meta:
+        model = Order
+        fields = (
+            u'id',
+
+            'invoice_document',
+            # 'inv_doc_upload_by',
+        )
+
+        widgets = {
+            'id': forms.HiddenInput(),
+
+        }
+
+class InvoiceForm(forms.ModelForm):
+    class Meta:
+        model = Invoice
+        fields = ('invoice_number',)
+
+    def __init__(self, *args, **kwargs):
+        super(InvoiceForm, self).__init__(*args, **kwargs)
+        self.helper = FormHelper()
+        self.helper.form_tag = False
+        self.fields['invoice_number'].required = True
+        self.helper.layout = Layout(
+            Div('invoice_number', css_class='col-md-4'),
+
+        )
+
+    # def clean_invoice_number(self):
+    #     invoice_number = self.cleaned_data['invoice_number']
+    #     order = Order.objects.filter(order)
+    #     user_profile = UserProfile.objects.all()
+    #     inv_no = ''
+    #     inv_no = "%(invdate)s-%(shipping_state)s-%(city_soundex_code)s-%(registered_year_code)s%(nth_customer_in_city)s-%(vendor_id)s-%(curr_invoice_number)s" % \
+    #             {'invdate': order.order_date.strftime('%Y%m%d'),
+    #             'shipping_state': user_profile.shipping_state_id,
+    #             'city_soundex_code': user_profile.city.soundex_code,
+    #             'registered_year_code': user_profile.created.year,
+    #             'nth_customer_in_city': str(user_profile.nth_customer_in_city).zfill(4),
+    #             'vendor_id': str(order.vendor_id),
+    #             'curr_invoice_number': str(curr_invoice_number).zfill(3),
+    #             }
+
+    #     if invoice_number != inv_no:
+    #         raise forms.ValidationError('Please Enter a Valid Invoice Number')
+
+    #     return self.cleaned_data['invoice_number']
+
+
+class SuperuserCommentUpdateForm(forms.ModelForm):
+    class Meta:
+        model = Order
+        fields = (
+            u'id',
+
+            'super_user_comments',
+        )
+
+        widgets = {
+            'id': forms.HiddenInput(),
+
+        }
+
+
+class OrderConversationForm(forms.ModelForm):
+    class Meta:
+        model = OrderConversation
+        fields = (
+            u'id',
+            'message',
+            # 'vendor_admin',
+            # 'super_user',
+        )
+
+
+class OrderPickupRequestForm(forms.ModelForm):
+    class Meta:
+        model = OrderPickupRequest
+        fields = (u'id', 'comment',)
+
+        # TODO: Define form fields here
+
+
+class PendingOrderForm(forms.ModelForm):
+    class Meta:
+        model = Order
+        fields = (
+            # 'id' ,'status','comments', 'airway_bill_no',
+
+            u'id',
+            # 'created',
+            # 'modified',
+            'email',
+            'phone',
+            'shipping_name',
+            'shipping_address_1',
+            'shipping_address_2',
+            'shipping_city',
+            'shipping_city_name',
+            'shipping_state_name',
+            'shipping_state',
+            'shipping_country',
+            'shipping_zip',
+            'billing_name',
+            'billing_address_1',
+            'billing_address_2',
+            'billing_city',
+            'billing_city_name',
+            'billing_state_name',
+            'billing_state',
+            'billing_country',
+            'billing_zip',
+            # 'order_date',
+            'status',
+            'ip_address',
+            'user',
+            'transaction_id',
+            'vendor',
+            'vendor_title',
+            'vendor_state_id',
+            'payment_method',
+            'delivery_instructions',
+            'cash_on_delivery_percent',
+            'cash_on_delivery_charges',
+            'shipping_charges_slab_from_gms',
+            'shipping_charges_slab_to_gms',
+            'shipping_charges',
+            'delivery_option',
+            'delivery_option_title',
+            'delivery_option_percent',
+            'delivery_option_charges',
+            'avail_credit',
+            'availed_credit_amount',
+            'entry_tax_percent',
+            'entry_tax',
+            'entry_tax_title',
+            'entry_tax_amount',
+            'balance_payable_by_payment_method',
+            'order_total',
+            'comments',
+            'airway_bill_no',
+        )
+
+        widgets = {
+            'id': forms.HiddenInput(),
+            'email': forms.HiddenInput(),
+            'phone': forms.HiddenInput(),
+            'shipping_name': forms.HiddenInput(),
+            'shipping_address_1': forms.HiddenInput(),
+            'shipping_address_2': forms.HiddenInput(),
+            'shipping_city': forms.HiddenInput(),
+            'shipping_city_name': forms.HiddenInput(),
+            'shipping_state_name': forms.HiddenInput(),
+            'shipping_state': forms.HiddenInput(),
+            'shipping_country': forms.HiddenInput(),
+            'shipping_zip': forms.HiddenInput(),
+            'billing_name': forms.HiddenInput(),
+            'billing_address_1': forms.HiddenInput(),
+            'billing_address_2': forms.HiddenInput(),
+            'billing_city': forms.HiddenInput(),
+            'billing_city_name': forms.HiddenInput(),
+            'billing_state_name': forms.HiddenInput(),
+            'billing_state': forms.HiddenInput(),
+            'billing_country': forms.HiddenInput(),
+            'billing_zip': forms.HiddenInput(),
+            # 'order_date': forms.HiddenInput(),
+            # 'status': forms.HiddenInput(),
+            'ip_address': forms.HiddenInput(),
+            'user': forms.HiddenInput(),
+            'transaction_id': forms.HiddenInput(),
+            'vendor': forms.HiddenInput(),
+            'vendor_title': forms.HiddenInput(),
+            'vendor_state_id': forms.HiddenInput(),
+            'payment_method': forms.HiddenInput(),
+            'delivery_instructions': forms.HiddenInput(),
+            'cash_on_delivery_percent': forms.HiddenInput(),
+            'cash_on_delivery_charges': forms.HiddenInput(),
+            'shipping_charges_slab_from_gms': forms.HiddenInput(),
+            'shipping_charges_slab_to_gms': forms.HiddenInput(),
+            'shipping_charges': forms.HiddenInput(),
+            'delivery_option': forms.HiddenInput(),
+            'delivery_option_title': forms.HiddenInput(),
+            'delivery_option_percent': forms.HiddenInput(),
+            'delivery_option_charges': forms.HiddenInput(),
+            'avail_credit': forms.HiddenInput(),
+            'availed_credit_amount': forms.HiddenInput(),
+            'entry_tax_percent': forms.HiddenInput(),
+            'entry_tax': forms.HiddenInput(),
+            'entry_tax_title': forms.HiddenInput(),
+            'entry_tax_amount': forms.HiddenInput(),
+            'balance_payable_by_payment_method': forms.HiddenInput(),
+            'order_total': forms.HiddenInput(),
+            # 'comments': forms.HiddenInput(),
+            # 'airway_bill_no' : forms.HiddenInput() ,
+        }
+        # fields = '__all__'
+
+
+class OrderFilterForm(forms.Form):
+    # TODO: Define form fields here
+    SUBMITTED = 1
+    PROCESSED = 2
+    SHIPPED = 3  # can consider this as complete status or do we need a new status for complete ???
+    CANCELLED = 4
+    COMPLETED = 5
+
+    order_status = forms.ChoiceField(choices=(
+        (SUBMITTED, 'Submitted'),
+        (PROCESSED, 'Processed'),
+        (SHIPPED, 'Shipped'),
+        (CANCELLED, 'Cancelled'),
+        (COMPLETED, 'Completed'), ), widget=forms.RadioSelect)
+
+
+class ConversationForm(forms.ModelForm):
+    class Meta:
+        model = Conversation
+        fields = (
+            # 'query',
+            # 'vendoradmin',
+            # 'customer',
+            'body',
+        )
+
+        widgets = {'body': forms.Textarea(), }
+
+    def __init__(self, *args, **kwargs):
+        super(ConversationForm, self).__init__(*args, **kwargs)
+        self.helper = FormHelper()
+        self.helper.form_tag = False
+
+
+class QueryForm(forms.ModelForm):
+    class Meta:
+        model = Query
+        fields = ('status',)
+
+    def __init__(self, *args, **kwargs):
+        super(QueryForm, self).__init__(*args, **kwargs)
+        self.helper = FormHelper()
+        self.helper.form_tag = False
+
+
+class OrderReturnUpdateForm(forms.ModelForm):
+    class Meta:
+        model = OrderReturn
+        fields = (
+            # 'vendor',
+            # 'customer',
+            # 'order',
+            # 'comments',
+            'return_title',
+            'return_comments',
+            'status',
+        )
+        widgets = {'return_comments': forms.Textarea()}
+
+    def __init__(self, *args, **kwargs):
+        super(OrderReturnUpdateForm, self).__init__(*args, **kwargs)
+        self.helper = FormHelper()
+        self.helper.form_tag = False
+
+        # self.fields['comments'].required = True
+        self.fields['return_title'].required = True
+        self.fields['return_title'].label = "Return/Replace Title"
+        self.fields['return_comments'].required = True
+        self.fields['return_comments'].label = "Return/Replace Comment"
+        self.fields['status'].required = True
+from datetime import datetime
+class ShippingChargeReconUpdateForm(forms.ModelForm):
+    paid_date = forms.DateField(widget=forms.TextInput(attrs={'type': 'date'}), required=True)
+    class Meta:
+        model = ShippingChargeReconciliation
+        fields = (
+            'paid_amt',
+            'paid_date',
+            'payment_txnid',
+            'payment_method',
+            'status',
+        )
+
+    def __init__(self, *args, **kwargs):
+        super(ShippingChargeReconUpdateForm, self).__init__(*args, **kwargs)
+        self.helper = FormHelper()
+        self.helper.form_tag = False
+
+        self.fields['paid_amt'].required = True
+        self.fields['paid_date'].required = True
+        self.fields['payment_txnid'].required = False
+        self.fields['payment_method'].required = True
+        self.fields['status'].required = True
+
+    def clean(self):
+        cleaned_data = super(ShippingChargeReconUpdateForm, self).clean()
+
+        payment_method = cleaned_data.get(
+            'payment_method')
+
+        payment_txnid = cleaned_data.get(
+            'payment_txnid')
+
+        if payment_method == 'credit_or_debit_card' or payment_method == 'net_banking':
+            if not payment_txnid:
+                self.add_error('payment_txnid', 'This field is required.')
+        return cleaned_data
+
+
+
+class OrderForm(forms.Form):
+    """docstring for OrderForm"""
+    # state_choices = [(st.iso_code, st.name) for st in StateProvince.objects.all()]
+    # country_choices = [(st.iso_code, st.name) for st in Country.objects.all()]
+
+    state_choices=[]
+    country_choices=[]
+
+    email = forms.CharField(max_length=255)
+    phone = forms.CharField(max_length=20)
+
+    shipping_name = forms.CharField(max_length=100)
+    shipping_address_1 = forms.CharField(max_length=255)
+    shipping_address_2 = forms.CharField(max_length=255, required=False)
+    shipping_city_name = forms.CharField(max_length=255, required=False)
+    shipping_state = forms.ChoiceField(choices=state_choices)
+    shipping_country = forms.ChoiceField(choices=country_choices)
+    shipping_zip = forms.CharField(max_length=10)
+
+    billing_name = forms.CharField(max_length=100)
+    billing_address_1 = forms.CharField(max_length=255)
+    billing_address_2 = forms.CharField(max_length=255, required=False)
+    billing_city_name = forms.CharField(max_length=255, required=False)
+    billing_state = forms.ChoiceField(choices=state_choices)
+    billing_country = forms.ChoiceField(choices=country_choices)
+    billing_zip = forms.CharField(max_length=10)
+
+    billing_address_same_as_shipping_address = forms.BooleanField()
+
+    comments = forms.CharField(max_length=255, required=False)
+    coupon_code = forms.CharField(max_length=20, required=False)
+
+    def __init__(self, *args, **kwargs):
+        super(OrderForm, self).__init__(*args, **kwargs)
+        self.helper = FormHelper()
+        self.helper.form_tag = False
+        # bring initialization of stte and country queryset here
+
+    # def clean(self):
+    #     cleaned_data = super(OrderForm, self).clean()
+
+    #     billing_address_same_as_shipping_address = cleaned_data.get(
+    #         'billing_address_same_as_shipping_address')
+
+    #     shipping_name = cleaned_data.get('shipping_name')
+    #     shipping_address_1 = cleaned_data.get('shipping_address_1')
+    #     shipping_address_2 = cleaned_data.get('shipping_address_2')
+    #     shipping_city_name = cleaned_data.get('shipping_city_name')
+    #     shipping_state = cleaned_data.get('shipping_state')
+    #     shipping_country = cleaned_data.get('shipping_country')
+    #     shipping_zip = cleaned_data.get('shipping_zip')
+
+    #     # ensure city belongs to selected stateprovince
+    #     # if shipping_city and shipping_state:
+    #     #     if shipping_city.state_id != shipping_state.iso_code:
+    #     #         self.add_error('shipping_city', 'The city\'s state does not match the state chosen. please select the correct city !')
+
+    #     billing_name = cleaned_data.get('billing_name')
+    #     billing_address_1 = cleaned_data.get('billing_address_1')
+    #     billing_address_2 = cleaned_data.get('billing_address_2')
+    #     billing_city_name = cleaned_data.get('billing_city_name')
+    #     billing_state = cleaned_data.get('billing_state')
+    #     billing_country = cleaned_data.get('billing_country')
+    #     billing_zip = cleaned_data.get('billing_zip')
+
+    #     # ensure city belongs to selected stateprovince
+    #     # if billing_city and billing_state:
+    #     #     if billing_city.state_id != billing_state.iso_code:
+    #     #         self.add_error('billing_city', 'The city''s state does not match the state chosen. please select the correct city !')
+
+    #     if not billing_address_same_as_shipping_address:
+
+    #         if not billing_name:
+    #             self.add_error('billing_name', 'This field is required.')
+    #         if not billing_address_1:
+    #             self.add_error('billing_address_1', 'This field is required.')
+    #         if not billing_city_name:
+    #             self.add_error('billing_city_name', 'This field is required.')
+    #         if not billing_state:
+    #             self.add_error('billing_state', 'This field is required.')
+    #         if not billing_country:
+    #             self.add_error('billing_country', 'This field is required.')
+    #         if not billing_zip:
+    #             self.add_error('billing_zip', 'This field is required.')
+    #     else:
+    #         billing_name = shipping_name
+    #         billing_address_1 = shipping_address_1
+    #         billing_address_2 = shipping_address_2
+    #         billing_city_name = shipping_city_name
+    #         billing_state = shipping_state
+    #         billing_country = shipping_country
+    #         billing_zip = shipping_zip
+
+    #         cleaned_data['billing_name'] = shipping_name
+    #         cleaned_data['billing_address_1'] = shipping_address_1
+    #         cleaned_data['billing_address_2'] = shipping_address_2
+    #         cleaned_data['billing_city_name'] = shipping_city_name
+    #         cleaned_data['billing_state'] = shipping_state
+    #         cleaned_data['billing_country'] = shipping_country
+    #         cleaned_data['billing_zip'] = shipping_zip
+
+    #         if not billing_name:
+    #             self.add_error('billing_name', 'This field is required.')
+    #         if not billing_address_1:
+    #             self.add_error('billing_address_1', 'This field is required.')
+    #         if not billing_city_name:
+    #             self.add_error('billing_city_name', 'This field is required.')
+    #         if not billing_state:
+    #             self.add_error('billing_state', 'This field is required.')
+    #         if not billing_country:
+    #             self.add_error('billing_country', 'This field is required.')
+    #         if not billing_zip:
+    #             self.add_error('billing_zip', 'This field is required.')
+    #     return cleaned_data
+
+    # def clean_phone(self):
+    #     phone = self.cleaned_data['phone']
+    #     stripped_phone = strip_non_numbers(phone)
+    #     if len(stripped_phone) < 10:
+    #         raise forms.ValidationError(
+    #             'Enter a valid phone number with area code.(e.g 555-555-5555)')
+    #     return self.cleaned_data['phone']
+
+
+class OrderItemForm(forms.Form):
+    """docstring for OrderItems"""
+
+    vendor_product_name = forms.CharField(max_length=255, required=False)
+    vendor_product_id = forms.CharField(max_length=5, required=False)
+    quantity = forms.CharField(max_length=2, initial=1, required=False)
+    delete_item = forms.BooleanField(initial=False, required=False)
+
+    def __init__(self, *args, **kwargs):
+        super(OrderItemForm, self).__init__(*args, **kwargs)
+        self.helper = FormHelper()
+        self.helper.form_tag = False
+        order = None
+
+
+OrderItemFormset = forms.formset_factory(OrderItemForm, extra=0)
+
+
+def strip_non_numbers(data):
+    """ gets rid of all non-number characters """
+    non_numbers = re.compile('\D')
+    return non_numbers.sub('', data)
+
+
+# copy these to forms.py***************************
+class OrderDataForm(forms.Form):
+    # country_qs = Country.objects.all()
+    # city_qs = City.objects.all().select_related('state')
+
+    order_id = forms.CharField(max_length=20, required=False)
+    email = forms.CharField(max_length=255)
+    phone = forms.CharField(max_length=20)
+    shipping_name = forms.CharField(max_length=255)
+    shipping_address_1 = forms.CharField(max_length=255)
+    shipping_state = forms.ModelChoiceField(queryset = None)
+    shipping_country = forms.CharField(max_length=50)
+    shipping_zip = forms.CharField(max_length=20)
+    shipping_address_2 = forms.CharField(max_length=255, required=False)
+
+    # shipping_city = forms.ModelChoiceField(queryset=city_qs, required=False)
+    shipping_city_name = forms.CharField(max_length=255, required=False)
+    # shipping_state_name = forms.CharField(max_length=255, required=False)
+    billing_name = forms.CharField(max_length=255, required=False)
+    billing_address_1 = forms.CharField(max_length=255, required=False)
+    billing_state = forms.ModelChoiceField(queryset = None, required=False)
+    billing_country = forms.CharField(max_length=50, required=False)
+    billing_zip = forms.CharField(max_length=255, required=False)
+    billing_address_2 = forms.CharField(max_length=255, required=False)
+    # billing_city = forms.ModelChoiceField(queryset=city_qs, required=False)
+    billing_city_name = forms.CharField(max_length=255, required=False)
+    # billing_state_name = forms.CharField(max_length=255, required=False)
+    # comments = forms.CharField(widget=forms.Textarea(attrs={'rows':2}), max_length=255, required=False)
+    billing_address_same_as_shipping_address = forms.BooleanField(required=False)
+
+    def __init__(self, *args, **kwargs):
+        super(OrderDataForm, self).__init__(*args, **kwargs)
+        state_qs = StateProvince.objects.all()
+        self.fields['order_id'].widget.attrs['readonly'] = True
+        self.fields['shipping_state'].queryset = state_qs
+        self.fields['billing_state'].queryset = state_qs
+
+        # review: init queryset in init method
+
+
+class OrderItemDataForm(forms.Form):
+    vendor_product_name = forms.CharField(max_length=255, required=False)
+    vendor_product_id = forms.CharField(max_length=20, required=False)
+    quantity = forms.CharField(max_length=20, initial=1)
+    product_title = forms.CharField(max_length=255, required=False)
+    vendor_title = forms.CharField(max_length=255, required=False)
+    price = forms.CharField(max_length=20, initial=0, required=False)
+    weight_in_grams = forms.CharField(max_length=20, initial=0, required=False)
+    total_weight_in_grams = forms.CharField(max_length=255, initial=0, required=False)
+    disp_quantity = forms.CharField(max_length=20, initial=0, required=False)
+    item_total = forms.CharField(max_length=20, initial=0, required=False)  # quantity*price
+    discount_percent = forms.CharField(max_length=20, initial=0, required=False)
+    discounted_price = forms.CharField(max_length=20, initial=0, required=False)
+    tax_amount = forms.CharField(max_length=255, initial=decimal.Decimal(0.0), required=False)
+    delete_item = forms.BooleanField(initial=False, required=False)
+
+    def __init__(self, *args, **kwargs):
+        super(OrderItemDataForm, self).__init__(*args, **kwargs)
+        self.fields['product_title'].widget.attrs['readonly'] = True
+        self.fields['vendor_title'].widget.attrs['readonly'] = True
+        self.fields['price'].widget.attrs['readonly'] = True
+        self.fields['disp_quantity'].widget.attrs['readonly'] = True
+        self.fields['weight_in_grams'].widget.attrs['readonly'] = True
+        self.fields['total_weight_in_grams'].widget.attrs['readonly'] = True
+        self.fields['item_total'].widget.attrs['readonly'] = True
+        self.fields['discount_percent'].widget.attrs['readonly'] = True
+        self.fields['discounted_price'].widget.attrs['readonly'] = True
+        self.fields['tax_amount'].widget.attrs['readonly'] = True
+
+
+OrderItemDataFormset = forms.formset_factory(OrderItemDataForm, extra=0)
+
+
+class OrderFinalSummaryForm(forms.Form):
+    payment_methods = Order.PAYMENT_METHODS
+    vendor_name = forms.CharField(max_length=255, required=False)
+    vendor_id = forms.CharField(max_length=20, required=False)
+    payment_method = forms.ChoiceField(choices=payment_methods, required=False)
+    delivery_option = forms.CharField(max_length=255, required=False)
+    shipping_charges = forms.CharField(max_length=20, required=False)
+    cash_on_delivery_charges = forms.CharField(max_length=20, required=False)
+    availed_credit_amount = forms.CharField(max_length=20, required=False)
+    balance_payable_by_payment_method = forms.CharField(max_length=20, required=False)
+    coupon_code = forms.CharField(max_length=255, required=False, )
+    coupon_discount_amount = forms.CharField(max_length=20, required=False)
+    order_total = forms.CharField(max_length=20, required=False)
+    comments = forms.CharField(widget=forms.Textarea(attrs={'rows': 4, 'cols': 20}), max_length=255, required=False)
+    # comments = forms.CharField(max_length=255, required=False)
+
+    def __init__(self, *args, **kwargs):
+        super(OrderFinalSummaryForm, self).__init__(*args, **kwargs)
+        self.fields['vendor_name'].widget.attrs['readonly'] = True
+        self.fields['vendor_id'].widget.attrs['readonly'] = True
+        # self.fields['payment_method'].widget.attrs['readonly']  = True
+        self.fields['delivery_option'].widget.attrs['readonly'] = True
+        self.fields['shipping_charges'].widget.attrs['readonly'] = True
+        self.fields['cash_on_delivery_charges'].widget.attrs['readonly'] = True
+        self.fields['availed_credit_amount'].widget.attrs['readonly'] = True
+        self.fields['balance_payable_by_payment_method'].widget.attrs['readonly'] = True
+        self.fields['coupon_discount_amount'].widget.attrs['readonly'] = True
+        self.fields['order_total'].widget.attrs['readonly'] = True
+
+
+OrderFinalSummaryFormset = forms.formset_factory(OrderFinalSummaryForm, extra=0)
+
+
+class OrderCancelStatusUpdateForm(forms.ModelForm):
+    class Meta:
+        model = OrderCancel
+        fields = (
+            u'id',
+            'cancel_status',
+        )
+
+        widgets = {
+            'id': forms.HiddenInput(),
+            'cancel_status': forms.RadioSelect(),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super(OrderCancelStatusUpdateForm, self).__init__(*args, **kwargs)
+        self.helper = FormHelper()
+
+        self.helper = FormHelper()
+        self.helper.form_tag = False
+        self.helper.layout = Layout(
+            Div('cancel_status', css_class='col-md-4'),
+
+        )
+
+    def clean_status(self):
+
+        status = self.cleaned_data['cancel_status']
+        curr_status = self.instance.status
+
+        if status == curr_status:
+            raise forms.ValidationError("No Change in Status !")
+
+        order_status_dict = {}
+        order_status_dict[str(OrderCancel.cancel_request)] = (OrderCancel.cancel_request)
+        order_status_dict[str(OrderCancel.approved)] = (OrderCancel.approved)
+
+
+        next_states = order_status_dict.get(str(curr_status), None)
+
+        if not next_states:
+            raise forms.ValidationError("Cant Change Order Status, since current status is a Final State !")
+
+        valid_next_state = False
+
+        for state in next_states:
+            if state == status:
+                valid_next_state = True
+
+        if not valid_next_state:
+            raise forms.ValidationError("This is an Invalid State at this point !")
+
+        return status
+
+    # def clean(self):
+
+    #     cleaned_data = super(OrderStatusUpdateForm, self).clean()
+
+    #     status = self.cleaned_data.get('status', None)
+    #     cancel_reason = self.cleaned_data.get('cancel_reason', None)
+
+    #     if status == Order.CANCELLED:
+    #         if not cancel_reason:
+    #             self.add_error('cancel_reason', 'Please select a reason for cancelling the order !')
+
+    #     return cleaned_data
+
+class RefundAdminForm(forms.ModelForm):
+    comment = forms.CharField(widget=forms.Textarea(attrs={'rows': 4, 'cols': 20}), max_length=255, required=False)
+    cancel_title = forms.CharField(max_length=255, required=False)
+    def __init__(self, *args, **kwargs):
+        super(RefundAdminForm, self).__init__(*args, **kwargs)
+        # self.fields['refund'].required = True
+        self.helper = FormHelper()
+        self.fields['refund_date'].required = True
+        self.fields['payment_txnid'].required = True
+        self.fields['refund_amt'].required = True
+        self.fields['comment'].required = True
+        self.fields['cancel_title'].required = True
+        # self.fields['ifsc_code'].required = True
+        if self.initial and 'order' in self.initial:
+            self.fields['order'].required = self.initial.get('order')
+
+
+    class Meta:
+        model = Refund
+        fields = (
+            'refund_date',
+            'payment_txnid',
+            'refund_amt',
+        )
+
+class RRefundAdminForm(forms.ModelForm):
+    def __init__(self, *args, **kwargs):
+        super(RRefundAdminForm, self).__init__(*args, **kwargs)
+        # self.fields['refund'].required = True
+        self.helper = FormHelper()
+        self.fields['refund_date'].required = True
+        self.fields['payment_txnid'].required = True
+        self.fields['refund_amt'].required = True
+        # self.fields['ifsc_code'].required = True
+        if self.initial and 'order' in self.initial:
+            self.fields['order'].required = self.initial.get('order')
+
+    class Meta:
+        model = Refund
+        fields = (
+            'refund_date',
+            'payment_txnid',
+            'refund_amt',
+        )
+
+class CancelAdminForm(forms.ModelForm):
+    def __init__(self, *args, **kwargs):
+        super(CancelAdminForm, self).__init__(*args, **kwargs)
+        # self.fields['refund'].required = True
+        self.helper = FormHelper()
+        self.fields['comment'].required = True
+        self.fields['cancel_title'].required = True
+        # self.fields['ifsc_code'].required = True
+        if self.initial and 'order' in self.initial:
+            self.fields['order'].required = self.initial.get('order')
+
+
+    class Meta:
+        model = OrderCancel
+        fields = (
+            'comment',
+            'cancel_title',
+        )
+
+class CustomerSearchForm(forms.Form):
+    customer_name = forms.CharField(required=False)
+    customer_id = forms.CharField(required=False)
+    def __init__(self, *args, **kwargs):
+        super(CustomerSearchForm, self).__init__(*args, **kwargs)
+        self.fields['customer_name'].widget.attrs['placeholder'] = 'Enter Customer Name'
+        self.fields['customer_name'].label = ''
+        self.fields['customer_id'].widget= forms.HiddenInput()
+
+
+class StockRangeForm(forms.Form):
+    from_range = forms.IntegerField(required=False, initial=0)
+    to_range = forms.IntegerField(required=False, initial=0)
+    def __init__(self, *args, **kwargs):
+        super(StockRangeForm, self).__init__(*args, **kwargs)
+        self.fields['from_range'].label = 'From Stock'
+        self.fields['to_range'].label = 'To Stcok'
+        if self.initial and 'from_range' in self.initial:
+            self.fields['from_range'].initial= self.initial.get('from_range')
+            self.fields['to_range'].initial= self.initial.get('to_range')
+
+
+class ProductStockForm(forms.Form):
+    vendor_product_id = forms.CharField(required=False)
+    product_name = forms.CharField(required=False)
+    old_stock = forms.IntegerField(required=False, initial=0)
+    new_stock = forms.IntegerField(required=False, initial=0)
+    def __init__(self, *args, **kwargs):
+        super(ProductStockForm, self).__init__(*args, **kwargs)
+        self.fields['vendor_product_id'].widget= forms.HiddenInput()
+
+ProductStockFormset = forms.formset_factory(ProductStockForm, extra=0)
+
+
+class PaidToVendorForm(forms.ModelForm):
+    paid_date = forms.DateField(widget=forms.TextInput(attrs={'type': 'date'}), required=True)
+    class Meta:
+        model = PayableToVendor
+        fields = (
+            'paid_amt',
+            'paid_date',
+            'payment_txnid',
+            'payment_method',
+            'status',
+        )
+
+    def __init__(self, *args, **kwargs):
+        super(PaidToVendorForm, self).__init__(*args, **kwargs)
+        self.helper = FormHelper()
+        self.helper.form_tag = False
+
+        self.fields['paid_amt'].required = True
+        self.fields['paid_date'].required = True
+        self.fields['payment_txnid'].required = False
+        self.fields['payment_method'].required = True
+        self.fields['status'].required = True
+        self.fields['paid_amt'].label='Paid Amount'
+        self.fields['paid_date'].label='Paid Date'
+        self.fields['payment_txnid'].label='Payment Txn ID'
+        self.fields['payment_method'].label='Payment Method'
+        self.fields['status'].label='Status'
+
+    def clean(self):
+        cleaned_data = super(PaidToVendorForm, self).clean()
+
+        payment_method = cleaned_data.get(
+            'payment_method')
+
+        payment_txnid = cleaned_data.get(
+            'payment_txnid')
+
+        if payment_method == 'credit_or_debit_card' or payment_method == 'net_banking':
+            if not payment_txnid:
+                self.add_error('payment_txnid', 'This field is required.')
+        return cleaned_data

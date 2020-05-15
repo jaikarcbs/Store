@@ -1,0 +1,670 @@
+def index(request, category_slug=None, brand_slug=None, template_name="landing_page.html"):
+    site_name = SITE_NAME
+    no_image_placeholder_path = NO_IMAGE_PLACEHOLDER_NAME_150x150
+
+    user_pref_city = None
+    user_city_by_ipaddress = None
+
+    if 'user_pref_city' in request.session:
+        user_pref_city = request.session['user_pref_city']
+    elif 'user_city_by_ipaddress' in request.session:
+        user_city_by_ipaddress = request.session['user_city_by_ipaddress']
+
+    if request.method == 'POST':
+        postdata = request.POST.copy()
+        # #print postdata['submit']
+        if "submit" in postdata and postdata['submit'] == 'Go':
+            user_pref_city = postdata.get('user_pref_city', None)
+            # #print user_pref_city
+
+    else:
+        pass
+
+    cities = None
+    preferred_vendors = None
+
+    if request.user.is_authenticated() and not request.user.is_staff:
+        preferred_vendors_qs = UserPreferredVendor.objects.filter(
+            user_profile__user=request.user, vendor__status='approved').select_related('vendor')
+
+        if preferred_vendors_qs:
+            preferred_vendors = [
+                pref_vendor.vendor for pref_vendor in preferred_vendors_qs]
+            preferred_vendor_ids = [
+                pref_vendor.vendor_id for pref_vendor in preferred_vendors_qs]
+
+            # figure out any of preferred vendors city. 
+            # use this city to fetch other vendors in same city.
+            # else figure out user's city and use it to fetch other vendors
+            # if preferred_vendors:
+            any_first_vendor=preferred_vendors[0]
+            other_vendors = Vendor.objects.filter(
+                Q(status='approved'), ~Q(id__in=preferred_vendor_ids), Q(city=any_first_vendor.city))
+                # print other_vendors.query
+        else:
+
+            user_profile= get_object_or_404( UserProfile,  user=request.user )
+            other_vendors = Vendor.objects.filter(
+                Q(status='approved'),  Q(city=user_profile.city))
+                # print other_vendors.query
+    else:
+        # figure out the geographic city of the anony user and
+        # display the vendors in that location
+        cities = City.objects.all()
+
+        if user_pref_city:
+            request.session['user_pref_city'] = user_pref_city
+            preferred_vendors = Vendor.objects.filter(
+                city__name__iexact=user_pref_city, status='approved')
+
+        elif user_city_by_ipaddress:
+            preferred_vendors = Vendor.objects.filter(
+                city__name__iexact=user_city_by_ipaddress, status='approved')
+        else:
+            ip = get_ip(request)
+            if ip is not None:
+                print "we have an IP address for user"
+            else:
+                print "we don't have an IP address for user"
+
+            # for testing in local
+            if settings.DEBUG:
+                ip = "59.90.238.78"
+
+            g = GeoIP()
+            geo_city = g.city(ip)
+            # #print geo_city
+
+            if geo_city:
+                user_city_by_ipaddress = geo_city['city']
+                user_city_by_ipaddress = normalize_city(user_city_by_ipaddress)
+                request.session[
+                    'user_city_by_ipaddress'] = user_city_by_ipaddress
+                preferred_vendors = Vendor.objects.filter(
+                    city__name__iexact=user_city_by_ipaddress, status='approved')
+
+    # ***************************************************
+
+    banner_items = None
+    banners = None
+    banners = Banner.timeframed.all()
+    banner_item_dict = {}
+    if banners:
+        banner_items = BannerItem.objects.filter(banner__in=banners)
+
+        items = []
+        for item in banner_items:
+            if item.banner_id in banner_item_dict:
+                items = banner_item_dict[item.banner_id]
+                items.append(item)
+            else:
+                items = []
+                items.append(item)
+                banner_item_dict[item.banner_id] = items
+
+    # ***********************************************************************************************
+
+    quotes = None
+    images = None
+    company_profile = CompanyProfile.objects.first()
+    if company_profile:
+        quotes = Quote.objects.filter(companyprofile_id=company_profile.id)
+        images = JumbotronImage.objects.filter(
+            companyprofile_id=company_profile.id)
+
+    # fetch range produccts **************************************
+    ranges = Range.timeframed.all()
+    rangeitems = RangeItem.objects.filter(range__in=ranges)
+
+    # fetch vendor products
+    vps = [item.vendor_product_id for item in rangeitems]
+    range_vps = [(item.vendor_product_id, item.range_id)
+                 for item in rangeitems]
+    vendor_products = VendorProduct.objects.select_related().filter(id__in=vps)
+    vendor_product_dict = dict([(vp.id, vp) for vp in vendor_products])
+
+    # product rating ******************
+    prod_review_summaries_dict = {}
+    prod_review_summaries = ProductReviewSummary.objects.filter(
+        vendor_product__in=vendor_products)
+    for prod_review in prod_review_summaries:
+        if prod_review.vendor_product_id in prod_review_summaries_dict:
+            pass
+        else:
+            # rating starts from 0-9
+            # minus 1 is for correcting this
+            product_rating = int(prod_review.rating * 2) - 1
+            prod_review_summaries_dict[
+                prod_review.vendor_product_id] = product_rating
+
+    # #print prod_review_summaries_dict
+    range_vendor_product_review_dict = {}
+    key = None
+    for vp in range_vps:
+        key = "%s-range-%s" % (vp[0], vp[1])
+        if vp[0] in prod_review_summaries_dict:
+            range_vendor_product_review_dict[
+                key] = prod_review_summaries_dict[vp[0]]
+        else:
+            range_vendor_product_review_dict[key] = None
+    # ***********************************
+
+    range_product_dict = {}
+    for item in rangeitems:
+        if item.vendor_product_id in vendor_product_dict:
+            range_product_dict.setdefault(item.range_id, []).append(
+                vendor_product_dict[item.vendor_product_id])
+
+    rangeDisplays = []
+    for range in ranges:
+        if range.id in range_product_dict:
+            rangeDisplays.append(
+                RangeDisplay(range, range_product_dict[range.id]))
+    # fetch range produccts **************************************
+
+    # facetednav ******************************************
+
+    vps = None
+    vps_qs = None
+    page = None
+
+    # build facetednav summary **************
+    # this dict needs to be passed to FacetedNavForm
+    # override this for search results, since it varies based on search results
+    #
+
+    # show_products = False
+
+    show_products =( request.method =="GET" and category_slug ) \
+        or (request.method=="POST" and "current_category_slug" in request.POST and request.POST["current_category_slug"])\
+        or (request.method=="POST" and "new_search_request" in request.POST \
+                and request.POST.get("new_search_request") == "yes") \
+        or (request.method =="POST" and  "search_key_word" in request.POST and request.POST.get("search_key_word"))
+
+    # preferred_vendors
+    if ( request.method =="GET" and category_slug ) \
+        or (request.method=="POST" and "current_category_slug" in request.POST and request.POST["current_category_slug"])\
+        or (request.method=="POST" and "new_search_request" in request.POST \
+                and request.POST.get("new_search_request") == "yes") \
+        or (request.method =="POST" and  "search_key_word" in request.POST and request.POST.get("search_key_word")):
+
+        attr_slugs=[]
+        attrs_qs = AttributeOption.objects.filter(show_in_filter=True)
+        if attrs_qs:
+            attr_slugs=[attr.slug for attr in attrs_qs]
+        cat_summs_qs = CategorySummary.objects.filter(vendor__in=preferred_vendors)
+        prod_attrs_qs = ProductAttributeSummary.objects.filter(
+            vendor__in=preferred_vendors, attribute_slug__in=attr_slugs).order_by('attribute_slug',)
+
+        search_cat_summary_dict = collections.OrderedDict()
+
+        cat_set = set()
+        for summ in cat_summs_qs:
+            product_ids = []
+            tmp_product_ids = []
+            tmp_product_ids.extend(summ.product_ids.split(","))
+            product_ids = [prod_id for prod_id in tmp_product_ids if prod_id]
+
+            cat_set = set(product_ids)
+            search_cat_summary_dict[summ.category_slug] = (
+                cat_set, len(cat_set), summ.category_slug, )
+
+        # group prod ids by attributes
+
+        search_prod_attr_summary_dict = collections.OrderedDict()
+        attr_set = set()
+        for summ in prod_attrs_qs:
+            product_ids = []
+            tmp_product_ids = []
+            tmp_product_ids.extend(summ.product_ids.split(","))
+            product_ids = [prod_id for prod_id in tmp_product_ids if prod_id]
+
+            attr_set = set(product_ids)
+            search_prod_attr_summary_dict[ "%s-%s" % (summ.attribute_slug, summ.attribute_value_slug )] \
+                = (attr_set, len(attr_set), summ.attribute_slug, summ.attribute_value_slug, summ.attribute_value, )
+        # ****************************
+
+        vendor_slug = None
+        if request.method == 'GET':
+
+            # category navigation *******************
+            if category_slug:
+                # #print "curr cat slug",request.POST.get("current_category_slug")
+                # category_slug= request.POST.get("category_slug")
+                cat_slugs = []
+                cat_slugs.append(category_slug)
+
+                attrs = AttributeOption.objects.filter(show_in_filter=True)
+                all_filters_dict = {}
+                attribute_slugs = []
+                attr_value_slugs = []
+
+                if brand_slug:
+                    all_filters_dict["product_brand:%s" % brand_slug] = True
+                    all_filters_dict["product_brand:all_values"] = False
+                    attribute_slugs.append("product_brand")
+                    attr_value_slugs.append(brand_slug)
+
+                for attr in attrs:
+                    key = "%s:all_values" % attr.slug
+                    if key in all_filters_dict:
+                        pass
+                    else:
+                        all_filters_dict[key] = True
+
+                # select the  current category
+                all_filters_dict["cat:%s" % (category_slug)] = True
+
+                # clear search
+                all_filters_dict["search_key_word"] = ''
+
+                form = FacetedNavForm(all_filters_dict, vendor_slug=vendor_slug,
+                                      category_dict=search_cat_summary_dict, attribute_dict=search_prod_attr_summary_dict,
+                                      search_key_word=None)
+
+                # cat_summs=CategorySummary.objects.filter(vendor__in= preferred_vendors, category_slug__in = cat_slugs)
+                # cat_summs=CategorySummary.objects.filter(vendor__slug= vendor_slug, category_slug__in = cat_slugs)
+
+                # import pdb; pdb.set_trace()
+                # tmp_product_ids=[]
+                # for summ in cat_summs:
+                #     tmp_product_ids.extend( summ.product_ids.split(",") )
+                # product_ids=[ prod_id for prod_id in tmp_product_ids if prod_id]
+
+                # *************************
+                attribute_slug_dict = {}
+
+                if len(cat_slugs) > 0:
+                    tmp_cat_set = set()
+                    for slug in cat_slugs:
+                        if slug in search_cat_summary_dict:
+                            prod_id_set, product_count, category_slug = search_cat_summary_dict[
+                                slug]
+                            tmp_cat_set = tmp_cat_set | prod_id_set
+
+                    attribute_slug_dict["cat"] = tmp_cat_set
+
+                for slug in attribute_slugs:
+                    if slug in attribute_slug_dict:
+                        pass
+                    else:
+                        attribute_slug_dict[slug] = set()
+
+                tmp_attr_set = set()
+                for attr_slug in attribute_slugs:
+                    for attr_value_slug in attr_value_slugs:
+                        key = "%s-%s" % (attr_slug, attr_value_slug)
+                        if key in search_prod_attr_summary_dict:
+                            tmp_attr_set = attribute_slug_dict[attr_slug]
+                            prod_id_set, product_count, attribute_slug, \
+                                attribute_value_slug, attribute_value = search_prod_attr_summary_dict[
+                                    key]
+                            tmp_attr_set = tmp_attr_set | prod_id_set
+                            attribute_slug_dict[attr_slug] = tmp_attr_set
+
+                intersection_set = None
+
+                for key, attr_set in attribute_slug_dict.items():
+                    # print key,attr_set
+                    if intersection_set == None:
+                        intersection_set = attr_set
+                    else:
+                        intersection_set = intersection_set & attr_set
+
+                # print "interscetion set",intersection_set
+                product_ids = list(intersection_set)
+                # ****************************************
+
+                vps_qs = VendorProduct.objects.prefetch_related('vendor').\
+                    select_related('product').filter(vendor__in=preferred_vendors)
+                # vps_qs=VendorProduct.objects.prefetch_related('vendor').select_related('product').filter(vendor__slug= vendor_slug)
+                vps_qs = vps_qs.filter(product_id__in=product_ids)
+
+            else:
+                # pass
+                # default criteria is to display all products for this vendor  ****
+                vps_qs = VendorProduct.objects.prefetch_related('vendor').\
+                    select_related('product').filter(vendor__in=preferred_vendors)
+                # vps_qs=VendorProduct.objects.prefetch_related('vendor').select_related('product').filter(vendor__slug= vendor_slug)
+
+                attrs = AttributeOption.objects.filter(show_in_filter=True)
+                all_filters_dict = {'cat:all_values': True, }
+                for attr in attrs:
+                    key = "%s:all_values" % attr.slug
+                    if key in all_filters_dict:
+                        pass
+                    else:
+                        all_filters_dict[key] = True
+                # clear search
+                all_filters_dict["search_key_word"] = ''
+                form = FacetedNavForm(all_filters_dict, vendor_slug=vendor_slug,
+                                      category_dict=search_cat_summary_dict, attribute_dict=search_prod_attr_summary_dict,
+                                      search_key_word=None)
+
+        elif request.method == 'POST':
+
+            current_category_slug = None
+
+            # category navigation *******************
+            if "current_category_slug" in request.POST and request.POST["current_category_slug"]:
+                # #print "curr cat slug",request.POST.get("current_category_slug")
+                current_category_slug = request.POST.get("current_category_slug")
+
+                attrs = AttributeOption.objects.filter(show_in_filter=True)
+                all_filters_dict = {}
+                for attr in attrs:
+                    key = "%s:all_values" % attr.slug
+                    if key in all_filters_dict:
+                        pass
+                    else:
+                        all_filters_dict[key] = True
+
+                # select the  current category
+                all_filters_dict["cat:%s" % (current_category_slug)] = True
+                # clear search
+                all_filters_dict["search_key_word"] = ''
+
+                form = FacetedNavForm(all_filters_dict, vendor_slug=vendor_slug,
+                                      category_dict=search_cat_summary_dict, attribute_dict=search_prod_attr_summary_dict,
+                                      search_key_word=None)
+
+                cat_slugs = []
+                cat_slugs.append(current_category_slug)
+                cat_summs = CategorySummary.objects.filter(
+                    vendor__in=preferred_vendors, category_slug__in=cat_slugs)
+
+                # import pdb; pdb.set_trace()
+                tmp_product_ids = []
+                for summ in cat_summs:
+                    tmp_product_ids.extend(summ.product_ids.split(","))
+                product_ids = [prod_id for prod_id in tmp_product_ids if prod_id]
+                vps_qs = VendorProduct.objects.prefetch_related('vendor').\
+                    select_related('product').filter(vendor__in=preferred_vendors)
+                vps_qs = vps_qs.filter(product_id__in=product_ids)
+
+            # elif "search_key_word" in request.POST and
+            # request.POST.get("search_key_word") \
+            elif  "new_search_request" in request.POST \
+                    and request.POST.get("new_search_request") == "yes":
+                # # search *******************************************
+                # import pdb; pdb.set_trace()
+                q = request.POST.get("q")
+
+                # retrieve the matching products
+                vps_qs = search2.products2(request, q).get('products')
+
+                # build faceted nav from search results
+                prod_id_values = vps_qs.values('product_id')
+                prod_ids = [dictt['product_id']
+                            for dictt in prod_id_values if dictt['product_id']]
+
+                search_prod_id_set = set(prod_ids)
+
+                # group prod ids by categories
+                search_cat_summary_dict = collections.OrderedDict()
+
+                # print search_prod_id_set
+
+                cat_set = set()
+                tmp_set = set()
+                for summ in cat_summs_qs:
+                    product_ids = []
+                    tmp_product_ids = []
+                    tmp_product_ids.extend(summ.product_ids.split(","))
+                    product_ids = [int(prod_id)
+                                   for prod_id in tmp_product_ids if prod_id]
+
+                    cat_set = set(product_ids)
+                    # print "cat set", cat_set
+
+                    tmp_set = search_prod_id_set & cat_set
+                    # print "temp set", tmp_set
+                    search_cat_summary_dict[summ.category_slug] = (
+                        tmp_set, len(tmp_set), summ.category_slug,)
+
+                # group prod ids by attributes
+
+                search_prod_attr_summary_dict = collections.OrderedDict()
+                attr_set = set()
+                tmp_set = set()
+                for summ in prod_attrs_qs:
+                    product_ids = []
+                    tmp_product_ids = []
+                    tmp_product_ids.extend(summ.product_ids.split(","))
+                    product_ids = [int(prod_id)
+                                   for prod_id in tmp_product_ids if prod_id]
+
+                    attr_set = set(product_ids)
+                    tmp_set = search_prod_id_set & attr_set
+                    search_prod_attr_summary_dict[ "%s-%s" % (summ.attribute_slug, summ.attribute_value_slug )] \
+                        = (tmp_set, len(tmp_set), summ.attribute_slug, summ.attribute_value_slug, summ.attribute_value,)
+
+                #
+                vps_qs = vps_qs.select_related(
+                    'product').prefetch_related('vendor')
+
+                attrs = AttributeOption.objects.filter(show_in_filter=True)
+                all_filters_dict = {'cat:all_values': True, }
+                for attr in attrs:
+                    key = "%s:all_values" % attr.slug
+                    if key in all_filters_dict:
+                        pass
+                    else:
+                        all_filters_dict[key] = True
+
+                all_filters_dict["search_key_word"] = q
+
+                form = FacetedNavForm(all_filters_dict, vendor_slug=vendor_slug,
+                                      category_dict=search_cat_summary_dict, attribute_dict=search_prod_attr_summary_dict,
+                                      search_key_word=q)
+
+                # encoded = simplejson.dumps(data, cls=JSONSetEncoder)
+                # request.session["search_cat_summary_dict"] = simplejson.dumps(search_cat_summary_dict, cls=JSONSetEncoder)
+                # request.session["search_prod_attr_summary_dict"] = simplejson.dumps(search_prod_attr_summary_dict, cls=JSONSetEncoder)
+
+                # store the search keyword
+                search2.store(request, q)
+                # # ***********************************
+
+            else:
+                q = None
+                # search in  progress
+                if "search_key_word" in request.POST and request.POST.get("search_key_word"):
+                    # import pdb; pdb.set_trace()
+                    # if "search_cat_summary_dict" in request.session \
+                    #     and request.session.get("search_cat_summary_dict"):
+                    #     # json.loads(encoded, object_hook=json_as_python_set)
+                    #     search_cat_summary_dict = simplejson.loads(request.session.get("search_cat_summary_dict"), object_hook=json_as_python_set)
+                    # if "search_prod_attr_summary_dict" in request.session \
+                    #     and request.session.get("search_prod_attr_summary_dict"):
+                    #     search_prod_attr_summary_dict = simplejson.loads(request.session.get("search_prod_attr_summary_dict"), object_hook=json_as_python_set)
+
+                    q = request.POST.get("search_key_word")
+                    # retrieve the matching products
+                    vps_qs = search2.products2(request, q).get('products')
+
+                    # build faceted nav from search results ***********************
+                    prod_id_values = vps_qs.values('product_id')
+                    prod_ids = [dictt['product_id']
+                                for dictt in prod_id_values if dictt['product_id']]
+
+                    search_prod_id_set = set(prod_ids)
+
+                    # group prod ids by categories
+                    search_cat_summary_dict = collections.OrderedDict()
+
+                    # print search_prod_id_set
+
+                    cat_set = set()
+                    tmp_set = set()
+                    for summ in cat_summs_qs:
+                        product_ids = []
+                        tmp_product_ids = []
+                        tmp_product_ids.extend(summ.product_ids.split(","))
+                        product_ids = [int(prod_id)
+                                       for prod_id in tmp_product_ids if prod_id]
+
+                        cat_set = set(product_ids)
+                        # print "cat set", cat_set
+
+                        tmp_set = search_prod_id_set & cat_set
+                        # print "temp set", tmp_set
+                        search_cat_summary_dict[summ.category_slug] = (
+                            tmp_set, len(tmp_set), summ.category_slug,)
+
+                    # group prod ids by attributes
+
+                    search_prod_attr_summary_dict = collections.OrderedDict()
+                    attr_set = set()
+                    tmp_set = set()
+                    for summ in prod_attrs_qs:
+                        product_ids = []
+                        tmp_product_ids = []
+                        tmp_product_ids.extend(summ.product_ids.split(","))
+                        product_ids = [int(prod_id)
+                                       for prod_id in tmp_product_ids if prod_id]
+
+                        attr_set = set(product_ids)
+                        tmp_set = search_prod_id_set & attr_set
+                        search_prod_attr_summary_dict[ "%s-%s" % (summ.attribute_slug, summ.attribute_value_slug )] \
+                            = (tmp_set, len(tmp_set), summ.attribute_slug, summ.attribute_value_slug, summ.attribute_value,)
+
+                    vps_qs = vps_qs.select_related(
+                        'product').prefetch_related('vendor')
+
+                else:
+                    # pass
+                    vps_qs = VendorProduct.objects.prefetch_related('vendor').\
+                        select_related('product').filter(
+                            vendor__in=preferred_vendors)
+
+                sort_order = None
+                form = FacetedNavForm(request.POST, vendor_slug=vendor_slug,
+                                      category_dict=search_cat_summary_dict, attribute_dict=search_prod_attr_summary_dict,
+                                      search_key_word=q)
+
+                if form.is_valid():
+                    cat_slugs = []
+                    attr_value_slugs = []
+                    attribute_slugs = []
+                    key_arr = []
+                    # #print form.cleaned_data
+
+                    apply_filter = False
+
+                    for key, value in form.cleaned_data.items():
+                        key_arr = key.split(':', 1)
+                        if key != "sort_order":
+                            if key_arr[0] == "cat" and key_arr[1] == "all_values" and value == False:
+                                apply_filter = True
+                            elif key_arr[0] != "cat" and key_arr[1] == "all_values" and value == False:
+                                apply_filter = True
+
+                        if key == "sort_order":
+                            if value:
+                                sort_order = value
+                        elif value and key_arr[1] != "all_values":
+
+                            # key_arr=key.split(':',1)
+
+                            if key_arr[0] == "cat":
+                                cat_slugs.append(key_arr[1])
+                            else:
+                                attribute_slugs.append(key_arr[0])
+                                attr_value_slugs.append(key_arr[1])
+
+                    if apply_filter:
+
+                        # build category set
+                        attribute_slug_dict = {}
+
+                        if len(cat_slugs) > 0:
+                            tmp_cat_set = set()
+                            for slug in cat_slugs:
+                                if slug in search_cat_summary_dict:
+                                    prod_id_set, product_count, category_slug = search_cat_summary_dict[
+                                        slug]
+                                    tmp_cat_set = tmp_cat_set | prod_id_set
+
+                            attribute_slug_dict["cat"] = tmp_cat_set
+
+                        for slug in attribute_slugs:
+                            if slug in attribute_slug_dict:
+                                pass
+                            else:
+                                attribute_slug_dict[slug] = set()
+
+                        tmp_attr_set = set()
+                        for attr_slug in attribute_slugs:
+                            for attr_value_slug in attr_value_slugs:
+                                key = "%s-%s" % (attr_slug, attr_value_slug)
+                                if key in search_prod_attr_summary_dict:
+                                    tmp_attr_set = attribute_slug_dict[attr_slug]
+                                    prod_id_set, product_count, attribute_slug, \
+                                        attribute_value_slug, attribute_value = search_prod_attr_summary_dict[
+                                            key]
+                                    tmp_attr_set = tmp_attr_set | prod_id_set
+                                    attribute_slug_dict[attr_slug] = tmp_attr_set
+
+                        intersection_set = None
+
+                        for key, attr_set in attribute_slug_dict.items():
+                            # print key,attr_set
+                            if intersection_set == None:
+                                intersection_set = attr_set
+                            else:
+                                intersection_set = intersection_set & attr_set
+
+                        # print "interscetion set",intersection_set
+                        product_ids = list(intersection_set)
+                        # #print "apply filter",apply_filter
+                        # #print "prod ids",product_ids
+                        vps_qs = vps_qs.filter(product_id__in=product_ids)
+
+                    if sort_order and sort_order == "price":
+                        vps_qs = vps_qs.order_by('price_excl_tax')
+                    elif sort_order and sort_order == "discount":
+                        vps_qs = vps_qs.order_by('-discount_percent')
+
+        # paging  ***************
+        try:
+
+            page = int(request.POST.get('page', 1))
+        except ValueError:
+            page = 1
+
+        paginator = Paginator(vps_qs, settings.PRODUCTS_PER_PAGE)
+        try:
+            vps = paginator.page(page).object_list
+        except (InvalidPage, EmptyPage):
+            vps = paginator.page(1).object_list
+        #*********************************
+
+        # product ratings ***************************************
+        prod_review_summaries_dict = {}
+        if vps:
+            prod_review_summaries = ProductReviewSummary.objects.filter(
+                vendor_product__in=vps_qs)
+            if prod_review_summaries:
+                for prod_review in prod_review_summaries:
+                    if prod_review.vendor_product_id in prod_review_summaries_dict:
+                        pass
+                    else:
+                        # rating starts from 0-9
+                        # minus 1 is for correcting this
+                        product_rating = int(prod_review.rating * 2) - 1
+                        prod_review_summaries_dict[
+                            prod_review.vendor_product_id] = product_rating
+                # #print prod_review_summaries_dict
+                # #print vps
+                vendor_product_review_dict = {}
+                for vp in vps:
+                    if vp.id in prod_review_summaries_dict:
+                        vendor_product_review_dict[
+                            vp.id] = prod_review_summaries_dict[vp.id]
+                    else:
+                        vendor_product_review_dict[vp.id] = None
+            # #print vendor_product_review_dict
+            # *************************************************
+
+    return render_to_response(template_name, locals(),	context_instance=RequestContext(request))
