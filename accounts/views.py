@@ -1615,7 +1615,6 @@ def ajax_login(request, template_name='accounts/login.html'):
                     return HttpResponse('/')
             else:
                 # Return a 'disabled account' error message
-
                 return HttpResponseBadRequest(json.dumps("User is Inactive."))
         else:
             # Return an 'invalid login' error message.

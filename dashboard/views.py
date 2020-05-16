@@ -873,7 +873,7 @@ def get_order_summary_quarterwise(vendor_slug):
         summ = decimal.Decimal(0)
         count = decimal.Decimal(0)
         for r in result:
-            if isinstance(r.get('month'), unicode):
+            if isinstance(r.get('month'), str):
                 month_date = parse(r.get('month')).date()
             else:
                 month_date = r.get('month')
