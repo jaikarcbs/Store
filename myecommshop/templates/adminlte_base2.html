@@ -353,7 +353,7 @@
 
             <div class="container-fluid">
                 <div class="row">
-                    <div class="col-lg-2 col-md-2 col-sm-6 col-xs-12 footer-col ftr-help-col">
+                    <div class="col-lg-2 col-md-2 col-sm-6 col-xs-12 footer-col ftr-help-col" >
                         <h4 class="bold-font d-spacing-small d-footer-label-text">Let Us Help You</h4>
                         {% if not request.user.is_staff %}
                             <a href="{% url 'your_account' %}">
@@ -375,7 +375,7 @@
                                                                                      style="margin-bottom: 5px;">About
                             Us</p></a>
                     </div>
-                    <div class="col-lg-1 col-md-1 col-sm-6 col-xs-12 footer-col ftr-offers-col">
+                    <div class="col-lg-2 col-md-2 col-sm-6 col-xs-12 footer-col ftr-offers-col">
                         <h4 class="bold-font d-spacing-small d-footer-label-text">Offers</h4>
                         <a class="d-footer-link-text subscribe" href="">
                             <p class="font-13" style="margin-bottom: 5px;">Subscribe</p>
@@ -384,7 +384,7 @@
                                                                                      style="margin-bottom: 5px;">
                             Shop</p></a>
                     </div>
-                    <div class="col-lg-2 col-md-2 col-sm-6 col-xs-12 footer-col ftr-connect-col">
+                    <div class="col-lg-3 col-md-3 col-sm-6 col-xs-12 footer-col ftr-connect-col">
                         <h4 class="bold-font d-spacing-small d-footer-label-text">Connect with Us</h4>
                         {% comment %}
                             {% if company_profile.twitter_url %}
@@ -424,11 +424,15 @@
                             <p class="font-13" style="margin-bottom: 5px;">Become a Vendor</p>
                         </a>
                     </div>
+                        {% comment %}
+
                     <div class="col-lg-3 col-md-3 col-sm-6 col-xs-12 footer-col ftr-vendors-col">
                         <h6 class="bold-font d-spacing-small d-footer-label-text">Shop from Top Vendors in India</h6>
                         <iframe style="border: 0" src="{% url 'snowflake_vendors' %}" width="265" height="120">
                         </iframe>
                     </div>
+                        {% endcomment %}
+
                 </div>
             </div>
             <div class="container-fluid">
