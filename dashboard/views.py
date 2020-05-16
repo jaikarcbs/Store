@@ -932,7 +932,7 @@ def get_order_summary_day_and_month_wise(vendor_slug, daywise_from_date, daywise
     for day in daywise_summ_list_for_month:
 
         # print type(day.get('ordered_on'))
-        if isinstance(day.get('ordered_on'), unicode):
+        if isinstance(day.get('ordered_on'), str):
             ordered_on = parse(day.get('ordered_on'))
         else:
             ordered_on = day.get('ordered_on')
@@ -1312,6 +1312,7 @@ def vendor_dashboard_order(request, vendor_slug=None, template_name='dashboard/v
 
     # monthwise - [ (st,end,c,v) , (),]
     quarterwise_summ = get_order_summary_quarterwise(vendor_slug)
+    print(quarterwise_summ,'quarterwise_summ')
 
     # [{'status': , 'order_count' : ,}]
     status_summ = get_pending_orders(vendor_slug)
