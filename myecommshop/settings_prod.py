@@ -326,7 +326,7 @@ CRISPY_TEMPLATE_PACK = 'bootstrap3'
 CURRENCY_SYMBOL = u'₹'
 DECIMAL_SEPARATOR = '.'
 THOUSAND_SEPARATOR = ','
-SITE_URL = "http://192.168.96.220:8000"
+SITE_URL = "http://192.168.96.224:8000"
 
 GEOIP_PATH = '/home/ubuntu224/storepy3'
 
@@ -422,20 +422,20 @@ ECOMEXPRESS_KEY = ''
 # Django can by default use any cache backend as session backend and you benefit from that by using django-redis
 # as backend for session storage without installing any additional backends:
 
-SESSION_ENGINE = "django.contrib.sessions.backends.cache"
-SESSION_CACHE_ALIAS = "default"
+# SESSION_ENGINE = "django.contrib.sessions.backends.cache"
+# SESSION_CACHE_ALIAS = "default"
 # If you wish to specify the logger in which the exceptions are output,
 # simply set the global variable DJANGO_REDIS_LOGGER to the string name and/or path of the desired logger.
 # This will default to __name__ if no logger is specified and DJANGO_REDIS_LOG_IGNORED_EXCEPTIONS is True
 # DJANGO_REDIS_LOGGER = 'some.specified.logger'
 # [Region Redis End]
-# CACHES = {
-#     'default': {
-#         'BACKEND': 'django.core.cache.backends.memcached.MemcachedCache',
-#         # 'LOCATION': '127.0.0.1:11211',
-#         'LOCATION': 'unix:/tmp/memcached.sock',
-#     }
-# }
+CACHES = {
+    'default': {
+        'BACKEND': 'django.core.cache.backends.memcached.MemcachedCache',
+        'LOCATION': '127.0.0.1:11211',
+        # 'LOCATION': 'unix:/tmp/memcached.sock',
+    }
+}
 
 
 ZINNIA_AUTO_MODERATE_COMMENTS = True
