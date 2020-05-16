@@ -383,37 +383,37 @@ ECOMEXPRESS_KEY = ''
 
 # we have to either use memcache or redis *****
 
-CACHES = {
-    "default": {
-        "BACKEND": "django_redis.cache.RedisCache",
-        "LOCATION": "redis://127.0.0.1:6379/1",
-        # "LOCATION": "unix:/path/to/socket.sock?db=0",
-        # Different formats
-        # redis://[:password]@localhost:6379/0
-        # rediss://[:password]@localhost:6379/0
-        # unix://[:password]@/path/to/socket.sock?db=0
-        "OPTIONS": {
-            "CLIENT_CLASS": "django_redis.client.DefaultClient",
-            "PASSWORD": "<Redis!$99$/>",
-            # The latest available version of pickle is used by default. If you want set a concrete version,
-            # you can do it, using PICKLE_VERSION option:
-            "PICKLE_VERSION": -1,  # Use the latest protocol version
-            # Socket timeout can be set using SOCKET_TIMEOUT and SOCKET_CONNECT_TIMEOUT options:
-            "SOCKET_CONNECT_TIMEOUT": 5,  # in seconds
-            "SOCKET_TIMEOUT": 5,  # in seconds
-            # django_redis comes with compression support out of the box, but is deactivated by default. You can
-            # activate it setting up a concrete backend:
-            "COMPRESSOR": "django_redis.compressors.zlib.ZlibCompressor",
-            # lzma compression format:
-            # "COMPRESSOR": "django_redis.compressors.lzma.LzmaCompressor",
-            # Lz4 compression support (requires the lz4 library):
-            # "COMPRESSOR": "django_redis.compressors.lz4.Lz4Compressor",
-            # In some situations, when Redis is only used for cache, you do not want exceptions when Redis is down.
-            # This is default behavior in the memcached backend and it can be emulated in django-redis.
-            # "IGNORE_EXCEPTIONS": True,
-        }
-    }
-}
+# CACHES = {
+#     "default": {
+#         "BACKEND": "django_redis.cache.RedisCache",
+#         "LOCATION": "redis://127.0.0.1:6379/1",
+#         # "LOCATION": "unix:/path/to/socket.sock?db=0",
+#         # Different formats
+#         # redis://[:password]@localhost:6379/0
+#         # rediss://[:password]@localhost:6379/0
+#         # unix://[:password]@/path/to/socket.sock?db=0
+#         "OPTIONS": {
+#             "CLIENT_CLASS": "django_redis.client.DefaultClient",
+#             "PASSWORD": "<Redis!$99$/>",
+#             # The latest available version of pickle is used by default. If you want set a concrete version,
+#             # you can do it, using PICKLE_VERSION option:
+#             "PICKLE_VERSION": -1,  # Use the latest protocol version
+#             # Socket timeout can be set using SOCKET_TIMEOUT and SOCKET_CONNECT_TIMEOUT options:
+#             "SOCKET_CONNECT_TIMEOUT": 5,  # in seconds
+#             "SOCKET_TIMEOUT": 5,  # in seconds
+#             # django_redis comes with compression support out of the box, but is deactivated by default. You can
+#             # activate it setting up a concrete backend:
+#             "COMPRESSOR": "django_redis.compressors.zlib.ZlibCompressor",
+#             # lzma compression format:
+#             # "COMPRESSOR": "django_redis.compressors.lzma.LzmaCompressor",
+#             # Lz4 compression support (requires the lz4 library):
+#             # "COMPRESSOR": "django_redis.compressors.lz4.Lz4Compressor",
+#             # In some situations, when Redis is only used for cache, you do not want exceptions when Redis is down.
+#             # This is default behavior in the memcached backend and it can be emulated in django-redis.
+#             # "IGNORE_EXCEPTIONS": True,
+#         }
+#     }
+# }
 # When ignoring exceptions with IGNORE_EXCEPTIONS or DJANGO_REDIS_IGNORE_EXCEPTIONS, you may optionally log exceptions
 # using the global variable DJANGO_REDIS_LOG_IGNORED_EXCEPTIONS in your settings file.
 # DJANGO_REDIS_LOG_IGNORED_EXCEPTIONS = True
@@ -422,20 +422,20 @@ CACHES = {
 # Django can by default use any cache backend as session backend and you benefit from that by using django-redis
 # as backend for session storage without installing any additional backends:
 
-SESSION_ENGINE = "django.contrib.sessions.backends.cache"
-SESSION_CACHE_ALIAS = "default"
+# SESSION_ENGINE = "django.contrib.sessions.backends.cache"
+# SESSION_CACHE_ALIAS = "default"
 # If you wish to specify the logger in which the exceptions are output,
 # simply set the global variable DJANGO_REDIS_LOGGER to the string name and/or path of the desired logger.
 # This will default to __name__ if no logger is specified and DJANGO_REDIS_LOG_IGNORED_EXCEPTIONS is True
 # DJANGO_REDIS_LOGGER = 'some.specified.logger'
 # [Region Redis End]
-# CACHES = {
-#     'default': {
-#         'BACKEND': 'django.core.cache.backends.memcached.MemcachedCache',
-#         # 'LOCATION': '127.0.0.1:11211',
-#         'LOCATION': 'unix:/tmp/memcached.sock',
-#     }
-# }
+CACHES = {
+    'default': {
+        'BACKEND': 'django.core.cache.backends.memcached.MemcachedCache',
+        'LOCATION': '127.0.0.1:11211',
+        # 'LOCATION': 'unix:/tmp/memcached.sock',
+    }
+}
 
 
 ZINNIA_AUTO_MODERATE_COMMENTS = True
