@@ -11,7 +11,7 @@ import json
 import logging
 import operator
 import os
-import profile
+from . import profile
 import random
 import threading
 import urllib
@@ -305,90 +305,92 @@ class VendorAdminRoleDoesNotExistError(Exception):
     def __str__(self):
         return repr(self.value)
 
-def get_preferred_vendors(request):
+#not used 
+# def get_preferred_vendors(request):
 
-    # XXX: not used ?
+#     # XXX: not used ?
 
-    response=None
-    if request.method == 'POST':
-        postdata = request.POST.copy()
-        city_id = postdata.get('city_id', None)
-        # print city_id
-        if city_id:
-            form =UserPreferredVendorForm(None, city_id = city_id)
+#     response=None
+#     if request.method == 'POST':
+#         postdata = request.POST.copy()
+#         city_id = postdata.get('city_id', None)
+#         # print city_id
+#         if city_id:
+#             form =UserPreferredVendorForm(None, city_id = city_id)
 
-            # html = form.as_ul()
-            template_name = "registration/preferred_vendors_partial.html"
-            from django.template.loader import render_to_string
-            html = render_to_string(template_name, locals())
+#             # html = form.as_ul()
+#             template_name = "registration/preferred_vendors_partial.html"
+#             from django.template.loader import render_to_string
+#             html = render_to_string(template_name, locals())
 
-            data = {}
-            data['html'] = html
-            data['success'] = True
-            response = json.dumps(data)
+#             data = {}
+#             data['html'] = html
+#             data['success'] = True
+#             response = json.dumps(data)
 
-    return HttpResponse(response, content_type="application/json; charset=utf-8")
+#     return HttpResponse(response, content_type="application/json; charset=utf-8")
 
-def register(request, template_name="registration/register.html"):
-    # XXX: NOT USED
-    #company_profile = CompanyProfile.objects.first()
-    if request.method == 'POST':
-        postdata = request.POST.copy()
-        user_form = UserCreateForm(postdata)
-        user_profile_form = UserProfileForm(postdata)
+#not used
+# def register(request, template_name="registration/register.html"):
+#     # XXX: NOT USED
+#     #company_profile = CompanyProfile.objects.first()
+#     if request.method == 'POST':
+#         postdata = request.POST.copy()
+#         user_form = UserCreateForm(postdata)
+#         user_profile_form = UserProfileForm(postdata)
 
-        if user_form.is_valid() and user_profile_form.is_valid():
+#         if user_form.is_valid() and user_profile_form.is_valid():
 
-            with transaction.atomic():
-                # create a user
-                user = user_form.save()
-                user_profile = user_profile_form.save(commit=False)
+#             with transaction.atomic():
+#                 # create a user
+#                 user = user_form.save()
+#                 user_profile = user_profile_form.save(commit=False)
 
-                user_profile.user = user
-                user_profile.save()
+#                 user_profile.user = user
+#                 user_profile.save()
 
-                # # create his/her profile and attach him to vendor in current
-                # # context
-                # vendor_id=None
-                # if "vendor_id" in request.session:
-                #     vendor_id = request.session["vendor_id"]
-                # UserProfile.objects.create(user=user, vendor_id=vendor_id)
+#                 # # create his/her profile and attach him to vendor in current
+#                 # # context
+#                 # vendor_id=None
+#                 # if "vendor_id" in request.session:
+#                 #     vendor_id = request.session["vendor_id"]
+#                 # UserProfile.objects.create(user=user, vendor_id=vendor_id)
 
-            # emailTemplates=EmailTemplate.objects.filter(slug__in= ['customer-registration', 'customer-registration-mail-to-superadmin'])
-            # emailTemplates_dict= dict([ (tmpl.slug, tmpl) for tmpl in emailTemplates])
-            # try:
-            #     send_mail_util('customer-registration-mail-to-superadmin', emailTemplates_dict, EMAIL_SUPERADMIN_USER.split(','), {'user': user})
-            # except Exception as e:
-            #     logger.exception("error while  sending  customer-registration-mail-to-superadmin")
-            #     # raise e
+#             # emailTemplates=EmailTemplate.objects.filter(slug__in= ['customer-registration', 'customer-registration-mail-to-superadmin'])
+#             # emailTemplates_dict= dict([ (tmpl.slug, tmpl) for tmpl in emailTemplates])
+#             # try:
+#             #     send_mail_util('customer-registration-mail-to-superadmin', emailTemplates_dict, EMAIL_SUPERADMIN_USER.split(','), {'user': user})
+#             # except Exception as e:
+#             #     logger.exception("error while  sending  customer-registration-mail-to-superadmin")
+#             #     # raise e
 
-            # try:
-            #     send_mail_util('customer-registration', emailTemplates_dict, [user_profile.email], { 'user': user})
-            # except Exception as e:
-            #     logger.exception("error while sending customer registration mail")
-            #     # raise e
+#             # try:
+#             #     send_mail_util('customer-registration', emailTemplates_dict, [user_profile.email], { 'user': user})
+#             # except Exception as e:
+#             #     logger.exception("error while sending customer registration mail")
+#             #     # raise e
 
-            # msg = EmailMessage("Example Store Notifications","Hi " +user.username +",<br> Thanks For registering with Example Store.<br><br>Sincerely,<br>The Example Store team.", EMAIL_HOST_USER, to=[user.email])
-            # msg.content_subtype = "html"
-            # msg.send()
+#             # msg = EmailMessage("Example Store Notifications","Hi " +user.username +",<br> Thanks For registering with Example Store.<br><br>Sincerely,<br>The Example Store team.", EMAIL_HOST_USER, to=[user.email])
+#             # msg.content_subtype = "html"
+#             # msg.send()
 
-            # login the user into the my_account page
-            un = postdata.get('username', '')
-            pw = postdata.get('password1', '')
-            from django.contrib.auth import login, authenticate
-            new_user = authenticate(username=un, password=pw)
-            if new_user and new_user.is_active:
-                login(request, new_user)
-                url = reverse('your_account')
-                return HttpResponseRedirect(url)
-    else:
-        user_form = UserCreateForm()
-        user_profile_form = UserProfileForm()
+#             # login the user into the my_account page
+#             un = postdata.get('username', '')
+#             pw = postdata.get('password1', '')
+#             from django.contrib.auth import login, authenticate
+#             new_user = authenticate(username=un, password=pw)
+#             if new_user and new_user.is_active:
+#                 login(request, new_user)
+#                 url = reverse('your_account')
+#                 return HttpResponseRedirect(url)
+#     else:
+#         user_form = UserCreateForm()
+#         user_profile_form = UserProfileForm()
 
-    page_title = 'User Registration'
+#     page_title = 'User Registration'
 
-    return render(request, template_name, locals())
-    # return render(request, template_name, locals()    )
+#     return render(request, template_name, locals())
+#     # return render(request, template_name, locals()    )
 
 def register_vendor_success(request, template_name="registration/register_vendor_success.html"):
     #company_profile = CompanyProfile.objects.first()
@@ -1508,25 +1510,26 @@ def return_detail(request, order_return_id, template_name="registration/return_d
         order_return=order_return)
     return render(request, template_name, locals()  )
 
-def username_change(request, template_name="registration/username_change.html"):
-    #company_profile = CompanyProfile.objects.first()
-    if request.method == 'POST':
-        form = UsernameChangeForm(request.POST)
-        if form.is_valid():
+#not used
+# def username_change(request, template_name="registration/username_change.html"):
+#     #company_profile = CompanyProfile.objects.first()
+#     if request.method == 'POST':
+#         form = UsernameChangeForm(request.POST)
+#         if form.is_valid():
 
-            new_username = request.POST['new_username']
-            current_username =  request.POST['current_username']
+#             new_username = request.POST['new_username']
+#             current_username =  request.POST['current_username']
 
-            User.objects.filter(username=current_username).update(username=new_username)
-            messages.add_message(request, messages.INFO, 'Username successfully changed.')
-            url = reverse('your_account')
-            return HttpResponseRedirect(url)
-    else:
-        form = UsernameChangeForm(initial={'current_username': request.user.username})
-        # form = UsernameChangeForm()
+#             User.objects.filter(username=current_username).update(username=new_username)
+#             messages.add_message(request, messages.INFO, 'Username successfully changed.')
+#             url = reverse('your_account')
+#             return HttpResponseRedirect(url)
+#     else:
+#         form = UsernameChangeForm(initial={'current_username': request.user.username})
+#         # form = UsernameChangeForm()
 
-    page_title = 'Change Username'
-    return render(request, template_name, locals()  )
+#     page_title = 'Change Username'
+#     return render(request, template_name, locals()  )
 
 def vendor_register_confirm(request, activation_key):
     #company_profile = CompanyProfile.objects.first()

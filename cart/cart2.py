@@ -1401,24 +1401,24 @@ def get_carts_for_checkout(request, shipping_state=None, \
 
     return carts
 
+#not used
+# def build_system_cart(request,vendor, cart_item_summary_dict, vendor_dict):
+#     # vendor_qs = Vendor.objects.filter(status='approved')
+#     # vendor_dict = dict( [ (v.id, v) for v in vendor_qs])
 
-def build_system_cart(request,vendor, cart_item_summary_dict, vendor_dict):
-    # vendor_qs = Vendor.objects.filter(status='approved')
-    # vendor_dict = dict( [ (v.id, v) for v in vendor_qs])
+#     # for product_id, item_tuple in cart_item_summary_dict.items():
 
-    # for product_id, item_tuple in cart_item_summary_dict.items():
+#     #     qty , product, vendor =item_tuple
+#     #     system_add_to_cart(request, product_id,qty, vendor.id, product, vendor)
 
-    #     qty , product, vendor =item_tuple
-    #     system_add_to_cart(request, product_id,qty, vendor.id, product, vendor)
+#     errors = system_add_to_cart( request, vendor,  cart_item_summary_dict)
 
-    errors = system_add_to_cart( request, vendor,  cart_item_summary_dict)
+#     vendor_carts=[]
+#     if len(errors) == 0 :
+#         cart_items = get_system_cart_items(request, vendor.id )
+#         vendor_carts= group_cart_by_vendor(cart_items, vendor_dict)
 
-    vendor_carts=[]
-    if len(errors) == 0 :
-        cart_items = get_system_cart_items(request, vendor.id )
-        vendor_carts= group_cart_by_vendor(cart_items, vendor_dict)
-
-    return (vendor_carts, errors )
+#     return (vendor_carts, errors )
 
 
 def check_cod_applicablity(cart_items):
