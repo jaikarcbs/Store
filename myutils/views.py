@@ -1003,7 +1003,6 @@ def brand_export_as_csv_action(description="Export selected objects as CSV file"
     return export_as_csv
 
 
-
 def check_username_is_phone_or_not(request):
     user = request.user
     username = user.username

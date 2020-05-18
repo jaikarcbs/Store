@@ -127,7 +127,7 @@ def normalize_city(city):
     else:
         return city
 
-
+#used
 def browse_products(request, category_slug=None, brand_slug=None, template_name="catalog/browse.html"):
     # # get preferred vendors **********************************************
     # city = None
@@ -253,7 +253,7 @@ def browse_products(request, category_slug=None, brand_slug=None, template_name=
 
     return render(request, template_name, locals())
 
-
+#used
 def browse_site_category_land(request, category_slug=None, brand_slug=None,
                               template_name="browse_site_category_land.html"):
     site_name = SITE_NAME
@@ -274,7 +274,7 @@ def browse_site_category_land(request, category_slug=None, brand_slug=None,
     # print(cat_page_config)
     return render(request, template_name, locals())
 
-
+#used
 def browse_site_brand_land(request, category_slug=None, brand_slug=None, template_name="browse_site_brand_land.html"):
     site_name = SITE_NAME
 
@@ -308,7 +308,7 @@ def browse_site_brand_land(request, category_slug=None, brand_slug=None, templat
     return render(request, template_name, locals())
 
 
-# ************************************************************************
+# used ************************************************************************
 def index3(request, category_slug=None, brand_slug=None, template_name="landing_page3.html"):
     if request.user.username:
         CartItem.objects.filter(user=request.user,is_buy_now=True).delete()
@@ -730,188 +730,188 @@ def make_homepage_config():
 
     return config
 
+#not used
+# def fetch_site_paged_products(request, category_slug=None, brand_slug=None, page_no=None,
+#                               template_name="catalog/paged_products.html"):
+#     # city = None
 
-def fetch_site_paged_products(request, category_slug=None, brand_slug=None, page_no=None,
-                              template_name="catalog/paged_products.html"):
-    # city = None
+#     # if 'user_pref_city' in request.session:
+#     #     city = request.session['user_pref_city']
+#     # elif 'user_city_by_ipaddress' in request.session:
+#     #     city = request.session['user_city_by_ipaddress']
 
-    # if 'user_pref_city' in request.session:
-    #     city = request.session['user_pref_city']
-    # elif 'user_city_by_ipaddress' in request.session:
-    #     city = request.session['user_city_by_ipaddress']
+#     # if city:
+#     #     city = normalize_city(city)
 
-    # if city:
-    #     city = normalize_city(city)
+#     # preferred_vendors = None
 
-    # preferred_vendors = None
+#     # # if request.user.is_authenticated and request.user.is_staff == False:
+#     # #     # preferred_vendors = get_preferred_vendors(request)
 
-    # # if request.user.is_authenticated and request.user.is_staff == False:
-    # #     # preferred_vendors = get_preferred_vendors(request)
+#     # #     preferred_vendors_qs = UserPreferredVendor.objects.filter(
+#     # #         user_profile__user=request.user, vendor__status='approved').select_related('vendor')
 
-    # #     preferred_vendors_qs = UserPreferredVendor.objects.filter(
-    # #         user_profile__user=request.user, vendor__status='approved').select_related('vendor')
+#     # #     if preferred_vendors_qs:
+#     # #         preferred_vendors = [
+#     # #             pref_vendor.vendor for pref_vendor in preferred_vendors_qs]
 
-    # #     if preferred_vendors_qs:
-    # #         preferred_vendors = [
-    # #             pref_vendor.vendor for pref_vendor in preferred_vendors_qs]
+#     # # else:
 
-    # # else:
+#     # if city:
+#     #     preferred_vendors = Vendor.objects.filter(
+#     #         locations__name__iexact=city, status='approved')
+#     preferred_vendors = get_pref_vendors(request)
 
-    # if city:
-    #     preferred_vendors = Vendor.objects.filter(
-    #         locations__name__iexact=city, status='approved')
-    preferred_vendors = get_pref_vendors(request)
+#     # *********************************************************
 
-    # *********************************************************
+#     search_text = None
+#     action_type = None
+#     post_dict = None
 
-    search_text = None
-    action_type = None
-    post_dict = None
+#     q = None
+#     # catalog_helper.get_vendor_products(vendor_slug, category_slug, brand_slug, search_text, action_type, post_dict)
+#     vendor_slug = None
+#     action_type = None
+#     search_text = None
+#     if request.method == 'GET':
+#         action_type = "init"
 
-    q = None
-    # catalog_helper.get_vendor_products(vendor_slug, category_slug, brand_slug, search_text, action_type, post_dict)
-    vendor_slug = None
-    action_type = None
-    search_text = None
-    if request.method == 'GET':
-        action_type = "init"
+#         if brand_slug:
+#             action_type = "brand_nav"
+#         elif category_slug:
+#             action_type = "category_nav"
 
-        if brand_slug:
-            action_type = "brand_nav"
-        elif category_slug:
-            action_type = "category_nav"
+#         all_filters_dict, search_cat_summary_dict, \
+#         search_prod_attr_summary_dict, right_nav_summary_dict, \
+#         vps, vendor_product_review_dict, page, paginator, page_obj, category_tuple = \
+#             catalog_helper.get_all_vendor_products(request, preferred_vendors, category_slug=category_slug,
+#                                                    brand_slug=brand_slug, search_text=search_text,
+#                                                    action_type=action_type, page_no=page_no)
 
-        all_filters_dict, search_cat_summary_dict, \
-        search_prod_attr_summary_dict, right_nav_summary_dict, \
-        vps, vendor_product_review_dict, page, paginator, page_obj, category_tuple = \
-            catalog_helper.get_all_vendor_products(request, preferred_vendors, category_slug=category_slug,
-                                                   brand_slug=brand_slug, search_text=search_text,
-                                                   action_type=action_type, page_no=page_no)
+#         form = FacetedNavForm(all_filters_dict, vendor_slug=vendor_slug,
+#                               category_dict=search_cat_summary_dict, attribute_dict=search_prod_attr_summary_dict,
+#                               search_key_word=None, right_nav_dict=right_nav_summary_dict)
 
-        form = FacetedNavForm(all_filters_dict, vendor_slug=vendor_slug,
-                              category_dict=search_cat_summary_dict, attribute_dict=search_prod_attr_summary_dict,
-                              search_key_word=None, right_nav_dict=right_nav_summary_dict)
+#     elif request.method == 'POST':
+#         if "new_search_request" in request.POST and request.POST["new_search_request"] == "yes":
+#             action_type = "new_search"
+#             search_text = request.POST["q"]
+#             q = search_text
+#         elif "search_key_word" in request.POST and request.POST.get("search_key_word"):
+#             search_text = request.POST["search_key_word"]
+#             q = search_text
 
-    elif request.method == 'POST':
-        if "new_search_request" in request.POST and request.POST["new_search_request"] == "yes":
-            action_type = "new_search"
-            search_text = request.POST["q"]
-            q = search_text
-        elif "search_key_word" in request.POST and request.POST.get("search_key_word"):
-            search_text = request.POST["search_key_word"]
-            q = search_text
+#         all_filters_dict, search_cat_summary_dict, \
+#         search_prod_attr_summary_dict, right_nav_summary_dict, \
+#         vps, vendor_product_review_dict, page, paginator, page_obj, category_tuple = \
+#             catalog_helper.get_all_vendor_products(request, preferred_vendors, category_slug=category_slug,
+#                                                    brand_slug=brand_slug, search_text=search_text,
+#                                                    action_type=action_type, post_dict=request.POST, page_no=page_no)
 
-        all_filters_dict, search_cat_summary_dict, \
-        search_prod_attr_summary_dict, right_nav_summary_dict, \
-        vps, vendor_product_review_dict, page, paginator, page_obj, category_tuple = \
-            catalog_helper.get_all_vendor_products(request, preferred_vendors, category_slug=category_slug,
-                                                   brand_slug=brand_slug, search_text=search_text,
-                                                   action_type=action_type, post_dict=request.POST, page_no=page_no)
+#         form = FacetedNavForm(all_filters_dict, vendor_slug=vendor_slug,
+#                               category_dict=search_cat_summary_dict, attribute_dict=search_prod_attr_summary_dict,
+#                               search_key_word=search_text, right_nav_dict=right_nav_summary_dict)
 
-        form = FacetedNavForm(all_filters_dict, vendor_slug=vendor_slug,
-                              category_dict=search_cat_summary_dict, attribute_dict=search_prod_attr_summary_dict,
-                              search_key_word=search_text, right_nav_dict=right_nav_summary_dict)
+#     # print all_filters_dict
+#     return render(request, template_name, locals())
 
-    # print all_filters_dict
-    return render(request, template_name, locals())
+#not used
+# def show_site_faceted_nav(request, category_slug=None, brand_slug=None,
+#                           template_name="catalog/faceted_nav_partial.html"):
+#     # get preferred vendors **********************************************
+#     # city = None
 
+#     # # print category_slug, brand_slug
 
-def show_site_faceted_nav(request, category_slug=None, brand_slug=None,
-                          template_name="catalog/faceted_nav_partial.html"):
-    # get preferred vendors **********************************************
-    # city = None
+#     # if 'user_pref_city' in request.session:
+#     #     city = request.session['user_pref_city']
+#     # elif 'user_city_by_ipaddress' in request.session:
+#     #     city = request.session['user_city_by_ipaddress']
 
-    # # print category_slug, brand_slug
+#     # if city:
+#     #     city = normalize_city(city)
 
-    # if 'user_pref_city' in request.session:
-    #     city = request.session['user_pref_city']
-    # elif 'user_city_by_ipaddress' in request.session:
-    #     city = request.session['user_city_by_ipaddress']
+#     # preferred_vendors = None
 
-    # if city:
-    #     city = normalize_city(city)
+#     # # if request.user.is_authenticated and request.user.is_staff == False:
+#     # #     # preferred_vendors = get_preferred_vendors(request)
 
-    # preferred_vendors = None
+#     # #     preferred_vendors_qs = UserPreferredVendor.objects.filter(
+#     # #         user_profile__user=request.user, vendor__status='approved').select_related('vendor')
 
-    # # if request.user.is_authenticated and request.user.is_staff == False:
-    # #     # preferred_vendors = get_preferred_vendors(request)
+#     # #     if preferred_vendors_qs:
+#     # #         preferred_vendors = [
+#     # #             pref_vendor.vendor for pref_vendor in preferred_vendors_qs]
 
-    # #     preferred_vendors_qs = UserPreferredVendor.objects.filter(
-    # #         user_profile__user=request.user, vendor__status='approved').select_related('vendor')
+#     # # else:
 
-    # #     if preferred_vendors_qs:
-    # #         preferred_vendors = [
-    # #             pref_vendor.vendor for pref_vendor in preferred_vendors_qs]
+#     # if city:
+#     #     preferred_vendors = Vendor.objects.filter(
+#     #         locations__name__iexact=city, status='approved')
 
-    # # else:
+#     # # *********************************************************
 
-    # if city:
-    #     preferred_vendors = Vendor.objects.filter(
-    #         locations__name__iexact=city, status='approved')
+#     # if not preferred_vendors:
+#     #     raise Http404("No Preferred Vendors found.")
 
-    # # *********************************************************
+#     preferred_vendors = get_pref_vendors(request)
 
-    # if not preferred_vendors:
-    #     raise Http404("No Preferred Vendors found.")
+#     vendor_slug = None
+#     search_text = None
+#     action_type = None
+#     post_dict = None
+#     q = None
 
-    preferred_vendors = get_pref_vendors(request)
+#     action_type = None
+#     search_text = None
+#     if request.method == 'GET':
+#         action_type = "init"
 
-    vendor_slug = None
-    search_text = None
-    action_type = None
-    post_dict = None
-    q = None
+#         if brand_slug:
+#             action_type = "brand_nav"
+#         elif category_slug:
+#             action_type = "category_nav"
 
-    action_type = None
-    search_text = None
-    if request.method == 'GET':
-        action_type = "init"
+#         all_filters_dict, search_cat_summary_dict, \
+#         search_prod_attr_summary_dict, right_nav_summary_dict, \
+#         vps, vendor_product_review_dict, page, paginator, page_obj, category_tuple = \
+#             catalog_helper.get_all_vendor_products(request, preferred_vendors, category_slug=category_slug,
+#                                                    brand_slug=brand_slug, search_text=search_text,
+#                                                    action_type=action_type)
 
-        if brand_slug:
-            action_type = "brand_nav"
-        elif category_slug:
-            action_type = "category_nav"
+#         form = FacetedNavForm(all_filters_dict, vendor_slug=vendor_slug,
+#                               category_dict=search_cat_summary_dict, attribute_dict=search_prod_attr_summary_dict,
+#                               search_key_word=None, right_nav_dict=right_nav_summary_dict)
 
-        all_filters_dict, search_cat_summary_dict, \
-        search_prod_attr_summary_dict, right_nav_summary_dict, \
-        vps, vendor_product_review_dict, page, paginator, page_obj, category_tuple = \
-            catalog_helper.get_all_vendor_products(request, preferred_vendors, category_slug=category_slug,
-                                                   brand_slug=brand_slug, search_text=search_text,
-                                                   action_type=action_type)
+#     elif request.method == 'POST':
+#         if "new_search_request" in request.POST and request.POST["new_search_request"] == "yes":
+#             action_type = "new_search"
+#             search_text = request.POST["q"]
+#             q = search_text
+#         elif "search_key_word" in request.POST and request.POST.get("search_key_word"):
+#             search_text = request.POST["search_key_word"]
+#             q = search_text
 
-        form = FacetedNavForm(all_filters_dict, vendor_slug=vendor_slug,
-                              category_dict=search_cat_summary_dict, attribute_dict=search_prod_attr_summary_dict,
-                              search_key_word=None, right_nav_dict=right_nav_summary_dict)
+#         all_filters_dict, search_cat_summary_dict, \
+#         search_prod_attr_summary_dict, right_nav_summary_dict, \
+#         vps, vendor_product_review_dict, page, paginator, page_obj, category_tuple = \
+#             catalog_helper.get_all_vendor_products(request, preferred_vendors, category_slug=category_slug,
+#                                                    brand_slug=brand_slug, search_text=search_text,
+#                                                    action_type=action_type, post_dict=request.POST)
 
-    elif request.method == 'POST':
-        if "new_search_request" in request.POST and request.POST["new_search_request"] == "yes":
-            action_type = "new_search"
-            search_text = request.POST["q"]
-            q = search_text
-        elif "search_key_word" in request.POST and request.POST.get("search_key_word"):
-            search_text = request.POST["search_key_word"]
-            q = search_text
+#         form = FacetedNavForm(all_filters_dict, vendor_slug=vendor_slug,
+#                               category_dict=search_cat_summary_dict, attribute_dict=search_prod_attr_summary_dict,
+#                               search_key_word=search_text, right_nav_dict=right_nav_summary_dict)
 
-        all_filters_dict, search_cat_summary_dict, \
-        search_prod_attr_summary_dict, right_nav_summary_dict, \
-        vps, vendor_product_review_dict, page, paginator, page_obj, category_tuple = \
-            catalog_helper.get_all_vendor_products(request, preferred_vendors, category_slug=category_slug,
-                                                   brand_slug=brand_slug, search_text=search_text,
-                                                   action_type=action_type, post_dict=request.POST)
+#     cat_dict_by_id, cat_parent_dict, cat_tree, cat_tree_list, partial_cat_tree_dict = category_tuple
 
-        form = FacetedNavForm(all_filters_dict, vendor_slug=vendor_slug,
-                              category_dict=search_cat_summary_dict, attribute_dict=search_prod_attr_summary_dict,
-                              search_key_word=search_text, right_nav_dict=right_nav_summary_dict)
-
-    cat_dict_by_id, cat_parent_dict, cat_tree, cat_tree_list, partial_cat_tree_dict = category_tuple
-
-    return render(request, template_name, locals())
+#     return render(request, template_name, locals())
 
 
 class VendorNotActivatedError(Exception):
     pass
 
-
+# used
 def fetch_vendor_paged_products(request, vendor_slug, category_slug=None, brand_slug=None, page_no=None,
                                 template_name="catalog/paged_products.html"):
     if vendor_slug is None:
@@ -975,110 +975,110 @@ def fetch_vendor_paged_products(request, vendor_slug, category_slug=None, brand_
 
     return render(request, template_name, locals())
 
+#not used
+# def show_vendor_faceted_nav(request, vendor_slug, category_slug=None, brand_slug=None,
+#                             template_name="catalog/faceted_nav_partial.html"):
+#     if vendor_slug is None:
+#         raise AttributeError("No Vendor specified in url !")
 
-def show_vendor_faceted_nav(request, vendor_slug, category_slug=None, brand_slug=None,
-                            template_name="catalog/faceted_nav_partial.html"):
-    if vendor_slug is None:
-        raise AttributeError("No Vendor specified in url !")
+#     vendor = None
+#     try:
 
-    vendor = None
-    try:
+#         vendor = Vendor.objects.get(
+#             slug=vendor_slug, status=Vendor.VENDOR_STATUSES.approved)
+#     except ObjectDoesNotExist:
+#         raise VendorNotActivatedError(vendor_slug)
 
-        vendor = Vendor.objects.get(
-            slug=vendor_slug, status=Vendor.VENDOR_STATUSES.approved)
-    except ObjectDoesNotExist:
-        raise VendorNotActivatedError(vendor_slug)
+#     search_text = None
+#     action_type = None
+#     post_dict = None
+#     q = None
 
-    search_text = None
-    action_type = None
-    post_dict = None
-    q = None
+#     action_type = None
+#     search_text = None
+#     if request.method == 'GET':
+#         action_type = "init"
 
-    action_type = None
-    search_text = None
-    if request.method == 'GET':
-        action_type = "init"
+#         if brand_slug:
+#             action_type = "brand_nav"
+#         elif category_slug:
+#             action_type = "category_nav"
 
-        if brand_slug:
-            action_type = "brand_nav"
-        elif category_slug:
-            action_type = "category_nav"
+#         all_filters_dict, search_cat_summary_dict, \
+#         search_prod_attr_summary_dict, right_nav_summary_dict, \
+#         vps, vendor_product_review_dict, page, paginator, page_obj, category_tuple = \
+#             catalog_helper.get_vendor_products(request, vendor_slug, category_slug=category_slug, brand_slug=brand_slug,
+#                                                search_text=search_text, action_type=action_type)
 
-        all_filters_dict, search_cat_summary_dict, \
-        search_prod_attr_summary_dict, right_nav_summary_dict, \
-        vps, vendor_product_review_dict, page, paginator, page_obj, category_tuple = \
-            catalog_helper.get_vendor_products(request, vendor_slug, category_slug=category_slug, brand_slug=brand_slug,
-                                               search_text=search_text, action_type=action_type)
+#         form = FacetedNavForm(all_filters_dict, vendor_slug=vendor_slug,
+#                               category_dict=search_cat_summary_dict, attribute_dict=search_prod_attr_summary_dict,
+#                               search_key_word=None, right_nav_dict=right_nav_summary_dict)
 
-        form = FacetedNavForm(all_filters_dict, vendor_slug=vendor_slug,
-                              category_dict=search_cat_summary_dict, attribute_dict=search_prod_attr_summary_dict,
-                              search_key_word=None, right_nav_dict=right_nav_summary_dict)
+#     elif request.method == 'POST':
+#         if "new_search_request" in request.POST and request.POST["new_search_request"] == "yes":
+#             action_type = "new_search"
+#             search_text = request.POST["q"]
+#             q = search_text
+#         elif "search_key_word" in request.POST and request.POST.get("search_key_word"):
+#             search_text = request.POST["search_key_word"]
+#             q = search_text
 
-    elif request.method == 'POST':
-        if "new_search_request" in request.POST and request.POST["new_search_request"] == "yes":
-            action_type = "new_search"
-            search_text = request.POST["q"]
-            q = search_text
-        elif "search_key_word" in request.POST and request.POST.get("search_key_word"):
-            search_text = request.POST["search_key_word"]
-            q = search_text
+#         all_filters_dict, search_cat_summary_dict, \
+#         search_prod_attr_summary_dict, right_nav_summary_dict, \
+#         vps, vendor_product_review_dict, page, paginator, page_obj, category_tuple = \
+#             catalog_helper.get_vendor_products(request, vendor_slug, category_slug=category_slug, brand_slug=brand_slug,
+#                                                search_text=search_text, action_type=action_type, post_dict=request.POST)
 
-        all_filters_dict, search_cat_summary_dict, \
-        search_prod_attr_summary_dict, right_nav_summary_dict, \
-        vps, vendor_product_review_dict, page, paginator, page_obj, category_tuple = \
-            catalog_helper.get_vendor_products(request, vendor_slug, category_slug=category_slug, brand_slug=brand_slug,
-                                               search_text=search_text, action_type=action_type, post_dict=request.POST)
+#         form = FacetedNavForm(all_filters_dict, vendor_slug=vendor_slug,
+#                               category_dict=search_cat_summary_dict, attribute_dict=search_prod_attr_summary_dict,
+#                               search_key_word=search_text, right_nav_dict=right_nav_summary_dict)
 
-        form = FacetedNavForm(all_filters_dict, vendor_slug=vendor_slug,
-                              category_dict=search_cat_summary_dict, attribute_dict=search_prod_attr_summary_dict,
-                              search_key_word=search_text, right_nav_dict=right_nav_summary_dict)
+#     cat_dict_by_id, cat_parent_dict, cat_tree, cat_tree_list, partial_cat_tree_dict = category_tuple
 
-    cat_dict_by_id, cat_parent_dict, cat_tree, cat_tree_list, partial_cat_tree_dict = category_tuple
+#     return render(request, template_name, locals())
 
-    return render(request, template_name, locals())
+#not used
+# def show_vendor_catalog3(request, vendor_slug, category_slug=None, brand_slug=None,
+#                          template_name="catalog/vendor3.html"):
+#     # def get_vendor_products(vendor_slug, category_slug=None, brand_slug=None, search_text=None, action_type=None, post_dict=None):
 
+#     no_image_placeholder_path = NO_IMAGE_PLACEHOLDER_NAME_200x100
 
-def show_vendor_catalog3(request, vendor_slug, category_slug=None, brand_slug=None,
-                         template_name="catalog/vendor3.html"):
-    # def get_vendor_products(vendor_slug, category_slug=None, brand_slug=None, search_text=None, action_type=None, post_dict=None):
+#     template_name = "catalog/vendor3.html"
+#     if vendor_slug is None:
+#         raise AttributeError("No Vendor specified in url !")
 
-    no_image_placeholder_path = NO_IMAGE_PLACEHOLDER_NAME_200x100
+#     vendor = None
+#     try:
 
-    template_name = "catalog/vendor3.html"
-    if vendor_slug is None:
-        raise AttributeError("No Vendor specified in url !")
+#         vendor = Vendor.objects.get(
+#             slug=vendor_slug, status=Vendor.VENDOR_STATUSES.approved)
+#         request.session["vendor"] = vendor_slug
+#         request.session["vendor_id"] = vendor.id
+#     except ObjectDoesNotExist:
+#         raise VendorNotActivatedError(vendor_slug)
 
-    vendor = None
-    try:
+#     # fetch vendor banners ***************************************************
 
-        vendor = Vendor.objects.get(
-            slug=vendor_slug, status=Vendor.VENDOR_STATUSES.approved)
-        request.session["vendor"] = vendor_slug
-        request.session["vendor_id"] = vendor.id
-    except ObjectDoesNotExist:
-        raise VendorNotActivatedError(vendor_slug)
+#     banner_item_dict = catalog_helper.get_vendor_banners(vendor)
+#     # *****************************************************************************
 
-    # fetch vendor banners ***************************************************
+#     # fetch range produccts **************************************
 
-    banner_item_dict = catalog_helper.get_vendor_banners(vendor)
-    # *****************************************************************************
+#     rangeDisplays, range_vendor_product_review_dict = catalog_helper.get_vendor_ranges(vendor)
 
-    # fetch range produccts **************************************
+#     cat_ranges, _ = catalog_helper.get_vendor_category_ranges(vendor)
+#     brand_ranges, _ = catalog_helper.get_vendor_brand_ranges(vendor)
 
-    rangeDisplays, range_vendor_product_review_dict = catalog_helper.get_vendor_ranges(vendor)
+#     page_title = 'Example Store'
 
-    cat_ranges, _ = catalog_helper.get_vendor_category_ranges(vendor)
-    brand_ranges, _ = catalog_helper.get_vendor_brand_ranges(vendor)
+#     vendor_slug = vendor_slug
+#     vendor_page_config = make_page_config('v-home-page', vendor_slug, category_slug, brand_slug)
+#     # print("***************",vendor_page_config)
 
-    page_title = 'Example Store'
+#     return render(request, template_name, locals())
 
-    vendor_slug = vendor_slug
-    vendor_page_config = make_page_config('v-home-page', vendor_slug, category_slug, brand_slug)
-    # print("***************",vendor_page_config)
-
-    return render(request, template_name, locals())
-
-
+# used
 def browse_vendor_catalog_category_land(request, vendor_slug, category_slug=None, brand_slug=None,
                                         template_name="catalog/browse_vendor_catalog_category_land.html"):
     no_image_placeholder_path = NO_IMAGE_PLACEHOLDER_NAME_200x100
@@ -1113,7 +1113,7 @@ def browse_vendor_catalog_category_land(request, vendor_slug, category_slug=None
 
     return render(request, template_name, locals())
 
-
+# used
 def browse_vendor_catalog_brand_land(request, vendor_slug, category_slug=None, brand_slug=None,
                                      template_name="catalog/browse_vendor_catalog_brand_land.html"):
     no_image_placeholder_path = NO_IMAGE_PLACEHOLDER_NAME_200x100
@@ -1147,7 +1147,7 @@ def browse_vendor_catalog_brand_land(request, vendor_slug, category_slug=None, b
     vendor_catalog_brand_config = make_page_config('v-brand-home-page', vendor_slug, category_slug, brand_slug)
     return render(request, template_name, locals())
 
-
+# used
 def browse_vendor_catalog(request, vendor_slug, category_slug=None, brand_slug=None,
                           template_name="catalog/browse_vendor_catalog.html"):
     # def get_vendor_products(vendor_slug, category_slug=None, brand_slug=None, search_text=None, action_type=None, post_dict=None):
@@ -1239,86 +1239,86 @@ def browse_vendor_catalog(request, vendor_slug, category_slug=None, brand_slug=N
 
     return render(request, template_name, locals())
 
+#not used
+# def show_vendor_catalog2(request, vendor_slug, category_slug=None, brand_slug=None,
+#                          template_name="catalog/vendor2.html"):
+#     # def get_vendor_products(vendor_slug, category_slug=None, brand_slug=None, search_text=None, action_type=None, post_dict=None):
 
-def show_vendor_catalog2(request, vendor_slug, category_slug=None, brand_slug=None,
-                         template_name="catalog/vendor2.html"):
-    # def get_vendor_products(vendor_slug, category_slug=None, brand_slug=None, search_text=None, action_type=None, post_dict=None):
+#     if vendor_slug is None:
+#         raise AttributeError("No Vendor specified in url !")
 
-    if vendor_slug is None:
-        raise AttributeError("No Vendor specified in url !")
+#     vendor = None
+#     try:
 
-    vendor = None
-    try:
+#         vendor = Vendor.objects.get(
+#             slug=vendor_slug, status=Vendor.VENDOR_STATUSES.approved)
+#         request.session["vendor"] = vendor_slug
+#         request.session["vendor_id"] = vendor.id
+#     except ObjectDoesNotExist:
+#         raise VendorNotActivatedError(vendor_slug)
 
-        vendor = Vendor.objects.get(
-            slug=vendor_slug, status=Vendor.VENDOR_STATUSES.approved)
-        request.session["vendor"] = vendor_slug
-        request.session["vendor_id"] = vendor.id
-    except ObjectDoesNotExist:
-        raise VendorNotActivatedError(vendor_slug)
+#     # fetch vendor banners ***************************************************
 
-    # fetch vendor banners ***************************************************
+#     banner_item_dict = catalog_helper.get_vendor_banners(vendor)
+#     # *****************************************************************************
 
-    banner_item_dict = catalog_helper.get_vendor_banners(vendor)
-    # *****************************************************************************
+#     # fetch range produccts **************************************
 
-    # fetch range produccts **************************************
+#     rangeDisplays, range_vendor_product_review_dict = catalog_helper.get_vendor_ranges(vendor)
 
-    rangeDisplays, range_vendor_product_review_dict = catalog_helper.get_vendor_ranges(vendor)
+#     search_text = None
+#     action_type = None
+#     post_dict = None
 
-    search_text = None
-    action_type = None
-    post_dict = None
+#     # catalog_helper.get_vendor_products(vendor_slug, category_slug, brand_slug, search_text, action_type, post_dict)
 
-    # catalog_helper.get_vendor_products(vendor_slug, category_slug, brand_slug, search_text, action_type, post_dict)
+#     action_type = None
+#     search_text = None
+#     if request.method == 'GET':
+#         action_type = "init"
 
-    action_type = None
-    search_text = None
-    if request.method == 'GET':
-        action_type = "init"
+#         if brand_slug:
+#             action_type = "brand_nav"
+#         elif category_slug:
+#             action_type = "category_nav"
 
-        if brand_slug:
-            action_type = "brand_nav"
-        elif category_slug:
-            action_type = "category_nav"
+#         all_filters_dict, search_cat_summary_dict, \
+#         search_prod_attr_summary_dict, right_nav_summary_dict, \
+#         vps, vendor_product_review_dict, page, paginator, page_obj, category_tuple = \
+#             catalog_helper.get_vendor_products(request, vendor_slug, category_slug=category_slug, brand_slug=brand_slug,
+#                                                search_text=search_text, action_type=action_type)
 
-        all_filters_dict, search_cat_summary_dict, \
-        search_prod_attr_summary_dict, right_nav_summary_dict, \
-        vps, vendor_product_review_dict, page, paginator, page_obj, category_tuple = \
-            catalog_helper.get_vendor_products(request, vendor_slug, category_slug=category_slug, brand_slug=brand_slug,
-                                               search_text=search_text, action_type=action_type)
+#         form = FacetedNavForm(all_filters_dict, vendor_slug=vendor_slug,
+#                               category_dict=search_cat_summary_dict, attribute_dict=search_prod_attr_summary_dict,
+#                               search_key_word=None, right_nav_dict=right_nav_summary_dict)
 
-        form = FacetedNavForm(all_filters_dict, vendor_slug=vendor_slug,
-                              category_dict=search_cat_summary_dict, attribute_dict=search_prod_attr_summary_dict,
-                              search_key_word=None, right_nav_dict=right_nav_summary_dict)
+#     elif request.method == 'POST':
+#         if "new_search_request" in request.POST and request.POST["new_search_request"] == "yes":
+#             action_type = "new_search"
+#             search_text = request.POST["q"]
+#         elif "search_key_word" in request.POST and request.POST.get("search_key_word"):
+#             search_text = request.POST["search_key_word"]
 
-    elif request.method == 'POST':
-        if "new_search_request" in request.POST and request.POST["new_search_request"] == "yes":
-            action_type = "new_search"
-            search_text = request.POST["q"]
-        elif "search_key_word" in request.POST and request.POST.get("search_key_word"):
-            search_text = request.POST["search_key_word"]
+#         all_filters_dict, search_cat_summary_dict, \
+#         search_prod_attr_summary_dict, right_nav_summary_dict, \
+#         vps, vendor_product_review_dict, page, paginator, page_obj, category_tuple = \
+#             catalog_helper.get_vendor_products(request, vendor_slug, category_slug=category_slug, brand_slug=brand_slug,
+#                                                search_text=search_text, action_type=action_type, post_dict=request.POST)
 
-        all_filters_dict, search_cat_summary_dict, \
-        search_prod_attr_summary_dict, right_nav_summary_dict, \
-        vps, vendor_product_review_dict, page, paginator, page_obj, category_tuple = \
-            catalog_helper.get_vendor_products(request, vendor_slug, category_slug=category_slug, brand_slug=brand_slug,
-                                               search_text=search_text, action_type=action_type, post_dict=request.POST)
+#         form = FacetedNavForm(all_filters_dict, vendor_slug=vendor_slug,
+#                               category_dict=search_cat_summary_dict, attribute_dict=search_prod_attr_summary_dict,
+#                               search_key_word=search_text, right_nav_dict=right_nav_summary_dict)
 
-        form = FacetedNavForm(all_filters_dict, vendor_slug=vendor_slug,
-                              category_dict=search_cat_summary_dict, attribute_dict=search_prod_attr_summary_dict,
-                              search_key_word=search_text, right_nav_dict=right_nav_summary_dict)
+#     page_title = 'Example Store'
 
-    page_title = 'Example Store'
+#     return render(request, template_name, locals())
 
-    return render(request, template_name, locals())
-
-
-def show_vendor_catalog(request, vendor_slug, category_slug=None, brand_slug=None,
-                        template_name="catalog/vendor2.html"):
-    # return show_vendor_catalog2(request,vendor_slug, category_slug,brand_slug,template_name)
-    return show_vendor_catalog3(request, vendor_slug, category_slug, brand_slug, template_name)
-    # return show_vendor_faceted_nav(request,vendor_slug, category_slug,brand_slug,template_name)
+#not used
+# def show_vendor_catalog(request, vendor_slug, category_slug=None, brand_slug=None,
+#                         template_name="catalog/vendor2.html"):
+#     # return show_vendor_catalog2(request,vendor_slug, category_slug,brand_slug,template_name)
+#     return show_vendor_catalog3(request, vendor_slug, category_slug, brand_slug, template_name)
+#     # return show_vendor_faceted_nav(request,vendor_slug, category_slug,brand_slug,template_name)
 
 
 class VariantProduct(object):
@@ -2119,10 +2119,10 @@ def bia_add_to_cart(request):
     return HttpResponse(response)
 
 
-def snowflake_vendors(request, template_name='catelog/snowflake_vendors.html'):
-    vendors_qs = Vendor.objects.filter(status=Vendor.VENDOR_STATUSES.approved)
-    vendors_list = [vendor.title for vendor in vendors_qs]
-    return render(request, template_name, locals())
+# def snowflake_vendors(request, template_name='catelog/snowflake_vendors.html'):
+#     vendors_qs = Vendor.objects.filter(status=Vendor.VENDOR_STATUSES.approved)
+#     vendors_list = [vendor.title for vendor in vendors_qs]
+#     return render(request, template_name, locals())
 
 
 models_dict = {

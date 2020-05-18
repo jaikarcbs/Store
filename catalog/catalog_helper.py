@@ -29,33 +29,34 @@ from .models import CategoryProductRange, CategoryProductRangeItem, BrandProduct
 
 logger = logging.getLogger(__name__)
 
-def get_site_banners():
-    banner_items = None
-    banners = None
-    banners = Banner.timeframed.filter(show_in_app_only=False)
-    banner_item_dict = {}
-    if banners:
-        banner_items = BannerItem.objects.filter(banner__in=banners)
+#not used
+# def get_site_banners():
+#     banner_items = None
+#     banners = None
+#     banners = Banner.timeframed.filter(show_in_app_only=False)
+#     banner_item_dict = {}
+#     if banners:
+#         banner_items = BannerItem.objects.filter(banner__in=banners)
 
-        items = []
-        for item in banner_items:
-            if item.banner_id in banner_item_dict:
-                items = banner_item_dict[item.banner_id]
-                items.append(item)
-            else:
-                items = []
-                items.append(item)
-                banner_item_dict[item.banner_id] = items
+#         items = []
+#         for item in banner_items:
+#             if item.banner_id in banner_item_dict:
+#                 items = banner_item_dict[item.banner_id]
+#                 items.append(item)
+#             else:
+#                 items = []
+#                 items.append(item)
+#                 banner_item_dict[item.banner_id] = items
 
-    return banner_item_dict
+#     return banner_item_dict
 
+#not used
+# def get_site_ranges():
+#     ranges = Range.timeframed.all()
+#     rangeitems = RangeItem.objects.filter(range__in=ranges).select_related('vendor_product')
 
-def get_site_ranges():
-    ranges = Range.timeframed.all()
-    rangeitems = RangeItem.objects.filter(range__in=ranges).select_related('vendor_product')
-
-    return make_product_range(ranges,rangeitems)
-
+#     return make_product_range(ranges,rangeitems)
+# ----------
     # # fetch vendor products
     # vps = [item.vendor_product_id for item in rangeitems]
     # range_vps = [(item.vendor_product_id, item.range_id)
@@ -119,53 +120,55 @@ def get_site_ranges():
 
     # return (rangeDisplays, None)
 
-def get_site_category_ranges():
-    ranges = CategoryRange.timeframed.all()
-    rangeitems = CategoryRangeItem.objects.filter(category_range__in=ranges).select_related('category')
+#not used
+# def get_site_category_ranges():
+#     ranges = CategoryRange.timeframed.all()
+#     rangeitems = CategoryRangeItem.objects.filter(category_range__in=ranges).select_related('category')
 
-    # fetch vendor products
-    cat_ids = [item.category_id for item in rangeitems]
-    # range_vps = [(item.category_id, item.category_range_id)
-    #              for item in rangeitems]
-    categories = Category.objects.select_related().filter(id__in=cat_ids , is_active=True)
-    category_dict = dict([(cat.id, cat) for cat in categories])
+#     # fetch vendor products
+#     cat_ids = [item.category_id for item in rangeitems]
+#     # range_vps = [(item.category_id, item.category_range_id)
+#     #              for item in rangeitems]
+#     categories = Category.objects.select_related().filter(id__in=cat_ids , is_active=True)
+#     category_dict = dict([(cat.id, cat) for cat in categories])
 
-    range_category_dict = {}
-    for item in rangeitems:
-        if item.category_id in category_dict:
-            range_category_dict.setdefault(item.category_range_id, []).append(
-                category_dict[item.category_id])
+#     range_category_dict = {}
+#     for item in rangeitems:
+#         if item.category_id in category_dict:
+#             range_category_dict.setdefault(item.category_range_id, []).append(
+#                 category_dict[item.category_id])
 
-    cat_ranges = []
-    for range in ranges:
-        if range.id in range_category_dict:
-            cat_ranges.append((range, range_category_dict[range.id]))
+#     cat_ranges = []
+#     for range in ranges:
+#         if range.id in range_category_dict:
+#             cat_ranges.append((range, range_category_dict[range.id]))
 
-    return (cat_ranges, None)
+#     return (cat_ranges, None)
 
-def get_site_brand_ranges():
-    ranges = BrandRange.timeframed.all()
-    rangeitems = BrandRangeItem.objects.filter(brand_range__in=ranges).select_related('brand')
+# not used
+# def get_site_brand_ranges():
+#     ranges = BrandRange.timeframed.all()
+#     rangeitems = BrandRangeItem.objects.filter(brand_range__in=ranges).select_related('brand')
 
-    # fetch vendor products
-    brand_ids = [item.brand_id for item in rangeitems]
-    range_vps = [(item.brand_id, item.brand_range_id)
-                 for item in rangeitems]
-    brands = Brand.objects.select_related().filter(id__in=brand_ids )
-    brand_dict = dict([(brand.id, brand) for brand in brands])
+#     # fetch vendor products
+#     brand_ids = [item.brand_id for item in rangeitems]
+#     range_vps = [(item.brand_id, item.brand_range_id)
+#                  for item in rangeitems]
+#     brands = Brand.objects.select_related().filter(id__in=brand_ids )
+#     brand_dict = dict([(brand.id, brand) for brand in brands])
 
-    range_brand_dict = {}
-    for item in rangeitems:
-        if item.brand_id in brand_dict:
-            range_brand_dict.setdefault(item.brand_range_id, []).append(
-                brand_dict[item.brand_id])
+#     range_brand_dict = {}
+#     for item in rangeitems:
+#         if item.brand_id in brand_dict:
+#             range_brand_dict.setdefault(item.brand_range_id, []).append(
+#                 brand_dict[item.brand_id])
 
-    brand_ranges = []
-    for range in ranges:
-        if range.id in range_brand_dict:
-            brand_ranges.append((range, range_brand_dict[range.id]))
+#     brand_ranges = []
+#     for range in ranges:
+#         if range.id in range_brand_dict:
+#             brand_ranges.append((range, range_brand_dict[range.id]))
 
-    return (brand_ranges, None)
+#     return (brand_ranges, None)
 
 # vendor *************
 def get_vendor_category_ranges(vendor, category_slug=None):
@@ -347,34 +350,35 @@ def get_vendor_ranges(vendor):
 
 
 #site category related *******************************
+# not used
+# def get_site_category_banners( category_slug):
+#     banner_items = None
+#     banners = None
+#     banners = CategoryBanner.timeframed.filter( show_in_app_only=False, category__slug=category_slug)
+#     banner_item_dict = {}
+#     if banners:
+#         banner_items = CategoryBannerItem.objects.filter(banner__in=banners)
 
-def get_site_category_banners( category_slug):
-    banner_items = None
-    banners = None
-    banners = CategoryBanner.timeframed.filter( show_in_app_only=False, category__slug=category_slug)
-    banner_item_dict = {}
-    if banners:
-        banner_items = CategoryBannerItem.objects.filter(banner__in=banners)
+#         items = []
+#         for item in banner_items:
+#             if item.banner_id in banner_item_dict:
+#                 items = banner_item_dict[item.banner_id]
+#                 items.append(item)
+#             else:
+#                 items = []
+#                 items.append(item)
+#                 banner_item_dict[item.banner_id] = items
 
-        items = []
-        for item in banner_items:
-            if item.banner_id in banner_item_dict:
-                items = banner_item_dict[item.banner_id]
-                items.append(item)
-            else:
-                items = []
-                items.append(item)
-                banner_item_dict[item.banner_id] = items
+#     return banner_item_dict
 
-    return banner_item_dict
+#not used
+# def get_site_category_product_ranges( category_slug):
+#     # fetch range produccts **************************************
+#     ranges = CategoryProductRange.timeframed.filter( category__slug= category_slug)
+#     rangeitems = CategoryProductRangeItem.objects.filter(range__in=ranges).select_related('vendor_product')
 
-
-def get_site_category_product_ranges( category_slug):
-    # fetch range produccts **************************************
-    ranges = CategoryProductRange.timeframed.filter( category__slug= category_slug)
-    rangeitems = CategoryProductRangeItem.objects.filter(range__in=ranges).select_related('vendor_product')
-
-    return make_product_range(ranges,rangeitems)
+#     return make_product_range(ranges,rangeitems)
+# --------
 
     # # fetch vendor products
     # range_vps = [item.vendor_product_id for item in rangeitems]
@@ -431,32 +435,32 @@ def get_site_category_product_ranges( category_slug):
 
     # return (rangeDisplays, None,)
 
+# not used
+# def get_site_category_brand_ranges( category_slug):
+#     ranges = CategoryBrandRange.timeframed.filter( category__slug=category_slug)
+#     rangeitems = CategoryBrandRangeItem.objects.filter(range__in=ranges).select_related('brand')
 
-def get_site_category_brand_ranges( category_slug):
-    ranges = CategoryBrandRange.timeframed.filter( category__slug=category_slug)
-    rangeitems = CategoryBrandRangeItem.objects.filter(range__in=ranges).select_related('brand')
+#     brand_ranges = []
+#     if rangeitems:
 
-    brand_ranges = []
-    if rangeitems:
+#         # fetch vendor products
+#         brand_ids = [item.brand_id for item in rangeitems]
+#         range_vps = [(item.brand_id, item.range_id)
+#                      for item in rangeitems]
+#         brands = Brand.objects.select_related().filter(id__in=brand_ids )
+#         brand_dict = dict([(brand.id, brand) for brand in brands])
 
-        # fetch vendor products
-        brand_ids = [item.brand_id for item in rangeitems]
-        range_vps = [(item.brand_id, item.range_id)
-                     for item in rangeitems]
-        brands = Brand.objects.select_related().filter(id__in=brand_ids )
-        brand_dict = dict([(brand.id, brand) for brand in brands])
+#         range_brand_dict = {}
+#         for item in rangeitems:
+#             if item.brand_id in brand_dict:
+#                 range_brand_dict.setdefault(item.range_id, []).append(
+#                     brand_dict[item.brand_id])
 
-        range_brand_dict = {}
-        for item in rangeitems:
-            if item.brand_id in brand_dict:
-                range_brand_dict.setdefault(item.range_id, []).append(
-                    brand_dict[item.brand_id])
+#         for range in ranges:
+#             if range.id in range_brand_dict:
+#                 brand_ranges.append((range, range_brand_dict[range.id]))
 
-        for range in ranges:
-            if range.id in range_brand_dict:
-                brand_ranges.append((range, range_brand_dict[range.id]))
-
-    return (brand_ranges, None)
+#     return (brand_ranges, None)
 
 
 
@@ -572,33 +576,36 @@ def get_vendor_category_brand_ranges(vendor, category_slug):
     return (brand_ranges, None)
 
 # site brand related **********************
-def get_site_brand_banners( brand_slug):
+# not used
+# def get_site_brand_banners( brand_slug):
 
-    banner_items = None
-    banners = None
-    banners = BrandBanner.timeframed.filter( show_in_app_only=False, brand__slug=brand_slug)
-    banner_item_dict = {}
-    if banners:
-        banner_items = BrandBannerItem.objects.filter(banner__in=banners)
+#     banner_items = None
+#     banners = None
+#     banners = BrandBanner.timeframed.filter( show_in_app_only=False, brand__slug=brand_slug)
+#     banner_item_dict = {}
+#     if banners:
+#         banner_items = BrandBannerItem.objects.filter(banner__in=banners)
 
-        items = []
-        for item in banner_items:
-            if item.banner_id in banner_item_dict:
-                items = banner_item_dict[item.banner_id]
-                items.append(item)
-            else:
-                items = []
-                items.append(item)
-                banner_item_dict[item.banner_id] = items
+#         items = []
+#         for item in banner_items:
+#             if item.banner_id in banner_item_dict:
+#                 items = banner_item_dict[item.banner_id]
+#                 items.append(item)
+#             else:
+#                 items = []
+#                 items.append(item)
+#                 banner_item_dict[item.banner_id] = items
 
-    return banner_item_dict
+#     return banner_item_dict
 
-def get_site_brand_product_ranges( brand_slug):
-    # fetch range produccts **************************************
-    ranges = BrandProductRange.timeframed.filter( brand__slug=brand_slug)
-    rangeitems = BrandProductRangeItem.objects.filter(range__in=ranges).select_related('vendor_product')
+# not used
+# def get_site_brand_product_ranges( brand_slug):
+#     # fetch range produccts **************************************
+#     ranges = BrandProductRange.timeframed.filter( brand__slug=brand_slug)
+#     rangeitems = BrandProductRangeItem.objects.filter(range__in=ranges).select_related('vendor_product')
 
-    return make_product_range(ranges,rangeitems)
+#     return make_product_range(ranges,rangeitems)
+# -----------
 
     # # fetch vendor products
     # range_vps = [item.vendor_product_id for item in rangeitems]
@@ -655,33 +662,33 @@ def get_site_brand_product_ranges( brand_slug):
 
     # return (rangeDisplays, None,)
 
+# not used
+# def get_site_brand_category_ranges( brand_slug):
+#     ranges = BrandCategoryRange.timeframed.filter( brand__slug=brand_slug)
+#     rangeitems = BrandCategoryRangeItem.objects.filter(range__in=ranges).select_related('category')
 
-def get_site_brand_category_ranges( brand_slug):
-    ranges = BrandCategoryRange.timeframed.filter( brand__slug=brand_slug)
-    rangeitems = BrandCategoryRangeItem.objects.filter(range__in=ranges).select_related('category')
+#     cat_ranges = []
+#     if rangeitems:
 
-    cat_ranges = []
-    if rangeitems:
+#         # fetch vendor products
+#         cat_ids = [item.category_id for item in rangeitems]
+#         range_vps = [(item.category_id, item.range_id)
+#                      for item in rangeitems]
+#         categories = Category.objects.select_related().filter(id__in=cat_ids , is_active=True)
+#         category_dict = dict([(cat.id, cat) for cat in categories])
 
-        # fetch vendor products
-        cat_ids = [item.category_id for item in rangeitems]
-        range_vps = [(item.category_id, item.range_id)
-                     for item in rangeitems]
-        categories = Category.objects.select_related().filter(id__in=cat_ids , is_active=True)
-        category_dict = dict([(cat.id, cat) for cat in categories])
+#         range_category_dict = {}
+#         for item in rangeitems:
+#             if item.category_id in category_dict:
+#                 range_category_dict.setdefault(item.range_id, []).append(
+#                     category_dict[item.category_id])
 
-        range_category_dict = {}
-        for item in rangeitems:
-            if item.category_id in category_dict:
-                range_category_dict.setdefault(item.range_id, []).append(
-                    category_dict[item.category_id])
+#         cat_ranges = []
+#         for range in ranges:
+#             if range.id in range_category_dict:
+#                 cat_ranges.append((range, range_category_dict[range.id]))
 
-        cat_ranges = []
-        for range in ranges:
-            if range.id in range_category_dict:
-                cat_ranges.append((range, range_category_dict[range.id]))
-
-    return (cat_ranges, None)
+#     return (cat_ranges, None)
 
 
 

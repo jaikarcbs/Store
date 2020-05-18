@@ -41,59 +41,62 @@ urlpatterns = [
     # url(r'^browse/brand/(?P<brand_slug>[-\w]+)/$', views.browse_products, {
     #     'template_name': 'catalog/browse.html'}, 'seo_browse_site_catalog_brand'),
 
-    url(r'^pref_vendors/$', views.show_site_faceted_nav, {
-        'template_name': 'catalog/site_faceted_nav_partial.html'}, 'partial_catalog'),
-    url(r'^pref_vendors/category/(?P<category_slug>[-\w]+)/$', views.show_site_faceted_nav, {
-        'template_name': 'catalog/site_faceted_nav_partial.html'}, 'partial_category_catalog'),
+    #not used
+    # url(r'^pref_vendors/$', views.show_site_faceted_nav, {
+    #     'template_name': 'catalog/site_faceted_nav_partial.html'}, 'partial_catalog'),
+    # url(r'^pref_vendors/category/(?P<category_slug>[-\w]+)/$', views.show_site_faceted_nav, {
+    #     'template_name': 'catalog/site_faceted_nav_partial.html'}, 'partial_category_catalog'),
 
-    url(r'^pref_vendors/brand/(?P<brand_slug>[-\w]+)/$', views.show_site_faceted_nav, {
-        'template_name': 'catalog/site_faceted_nav_partial.html'}, 'partial_brand_catalog'),
+    # url(r'^pref_vendors/brand/(?P<brand_slug>[-\w]+)/$', views.show_site_faceted_nav, {
+    #     'template_name': 'catalog/site_faceted_nav_partial.html'}, 'partial_brand_catalog'),
 
-    url(r'^pref_vendors/category/(?P<category_slug>[-\w]+)/brand/(?P<brand_slug>[-\w]+)/$', views.show_site_faceted_nav,
-        {'template_name': 'catalog/site_faceted_nav_partial.html'}, 'partial_category_brand_catalog'),
+    # url(r'^pref_vendors/category/(?P<category_slug>[-\w]+)/brand/(?P<brand_slug>[-\w]+)/$', views.show_site_faceted_nav,
+    #     {'template_name': 'catalog/site_faceted_nav_partial.html'}, 'partial_category_brand_catalog'),
 
     # vendor specific browse layer *****************************
     # url(r'^vendor/(?P<vendor_slug>[-\w]+)/$', views.show_vendor_catalog, {}, 'vendor_catalog'),
-    url(r'^vendor/(?P<vendor_slug>[-\w]+)/category/(?P<category_slug>[-\w]+)/$', views.show_vendor_catalog,
-        {}, 'vendor_category_catalog'),
-    url(r'^vendor/(?P<vendor_slug>[-\w]+)/category/(?P<category_slug>[-\w]+)/brand/(?P<brand_slug>[-\w]+)/$',
-        views.show_vendor_catalog,
-        {}, 'vendor_category_brand_catalog'),
-    url(r'^vendor/(?P<vendor_slug>[-\w]+)/brand/(?P<brand_slug>[-\w]+)/$', views.show_vendor_catalog,
-        {}, 'vendor_brand_catalog'),
+   
+    #not used
+    # url(r'^vendor/(?P<vendor_slug>[-\w]+)/category/(?P<category_slug>[-\w]+)/$', views.show_vendor_catalog,
+    #     {}, 'vendor_category_catalog'),
+    # url(r'^vendor/(?P<vendor_slug>[-\w]+)/category/(?P<category_slug>[-\w]+)/brand/(?P<brand_slug>[-\w]+)/$',
+    #     views.show_vendor_catalog,
+    #     {}, 'vendor_category_brand_catalog'),
+    # url(r'^vendor/(?P<vendor_slug>[-\w]+)/brand/(?P<brand_slug>[-\w]+)/$', views.show_vendor_catalog,
+    #     {}, 'vendor_brand_catalog'),
 
     # new urls *********************************
-    url(r'^vendor/(?P<vendor_slug>[-\w]+)/browse/$', views.browse_vendor_catalog,
-        {}, 'browse_vendor_catalog'),
-    url(r'^vendor/(?P<vendor_slug>[-\w]+)/browse/category/(?P<category_slug>[-\w]+)/$',
-        views.browse_vendor_catalog_category_land,
-        {}, 'browse_vendor_category_catalog_land'),
-    url(r'^vendor/(?P<vendor_slug>[-\w]+)/browse/category/(?P<category_slug>[-\w]+)/brand/(?P<brand_slug>[-\w]+)/$',
-        views.browse_vendor_catalog,
-        {}, 'browse_vendor_category_brand_catalog'),
-    url(r'^vendor/(?P<vendor_slug>[-\w]+)/browse/brand/(?P<brand_slug>[-\w]+)/$',
-        views.browse_vendor_catalog_brand_land,
-        {}, 'browse_vendor_brand_catalog_land'),
+    # url(r'^vendor/(?P<vendor_slug>[-\w]+)/browse/$', views.browse_vendor_catalog,
+    #     {}, 'browse_vendor_catalog'),
+    # url(r'^vendor/(?P<vendor_slug>[-\w]+)/browse/category/(?P<category_slug>[-\w]+)/$',
+    #     views.browse_vendor_catalog_category_land,
+    #     {}, 'browse_vendor_category_catalog_land'),
+    # url(r'^vendor/(?P<vendor_slug>[-\w]+)/browse/category/(?P<category_slug>[-\w]+)/brand/(?P<brand_slug>[-\w]+)/$',
+    #     views.browse_vendor_catalog,
+    #     {}, 'browse_vendor_category_brand_catalog'),
+    # url(r'^vendor/(?P<vendor_slug>[-\w]+)/browse/brand/(?P<brand_slug>[-\w]+)/$',
+    #     views.browse_vendor_catalog_brand_land,
+    #     {}, 'browse_vendor_brand_catalog_land'),
 
-    # *******************
+    # # *******************
     url(r'^vendor/(?P<vendor_slug>[-\w]+)/browse/category/(?P<category_slug>[-\w]+)/browse/$',
         views.browse_vendor_catalog,
         {}, 'browse_vendor_category_catalog'),
 
-    url(r'^vendor/(?P<vendor_slug>[-\w]+)/browse/brand/(?P<brand_slug>[-\w]+)/browse/$', views.browse_vendor_catalog,
-        {}, 'browse_vendor_brand_catalog'),
+    # url(r'^vendor/(?P<vendor_slug>[-\w]+)/browse/brand/(?P<brand_slug>[-\w]+)/browse/$', views.browse_vendor_catalog,
+    #     {}, 'browse_vendor_brand_catalog'),
 
     # new urls *********************************
 
-    url(r'^site_partial_products/$', views.fetch_site_paged_products,
-        {'template_name': 'catalog/paged_products.html'}, 'site_partial_products'),
-    url(r'^site_partial_products/category/(?P<category_slug>[-\w]+)/$', views.fetch_site_paged_products,
-        {'template_name': 'catalog/paged_products.html'}, 'site_partial_products_cat'),
-    url(r'^site_partial_products/category/(?P<category_slug>[-\w]+)/brand/(?P<brand_slug>[-\w]+)/$',
-        views.fetch_site_paged_products,
-        {'template_name': 'catalog/paged_products.html'}, 'site_partial_products_cat_brand'),
-    url(r'^site_partial_products/brand/(?P<brand_slug>[-\w]+)/$', views.fetch_site_paged_products,
-        {'template_name': 'catalog/paged_products.html'}, 'site_partial_products_brand'),
+    # url(r'^site_partial_products/$', views.fetch_site_paged_products,
+    #     {'template_name': 'catalog/paged_products.html'}, 'site_partial_products'),
+    # url(r'^site_partial_products/category/(?P<category_slug>[-\w]+)/$', views.fetch_site_paged_products,
+    #     {'template_name': 'catalog/paged_products.html'}, 'site_partial_products_cat'),
+    # url(r'^site_partial_products/category/(?P<category_slug>[-\w]+)/brand/(?P<brand_slug>[-\w]+)/$',
+    #     views.fetch_site_paged_products,
+    #     {'template_name': 'catalog/paged_products.html'}, 'site_partial_products_cat_brand'),
+    # url(r'^site_partial_products/brand/(?P<brand_slug>[-\w]+)/$', views.fetch_site_paged_products,
+    #     {'template_name': 'catalog/paged_products.html'}, 'site_partial_products_brand'),
 
     url(r'^vendor_partial_products/(?P<vendor_slug>[-\w]+)/$', views.fetch_vendor_paged_products,
         {'template_name': 'catalog/paged_products.html'}, 'vendor_partial_products'),
@@ -101,23 +104,21 @@ urlpatterns = [
     url(r'^vendor_partial_products/(?P<vendor_slug>[-\w]+)/category/(?P<category_slug>[-\w]+)/$',
         views.fetch_vendor_paged_products,
         {'template_name': 'catalog/paged_products.html'}, 'vendor_partial_products_cat'),
-    url(
-        r'^vendor_partial_products/(?P<vendor_slug>[-\w]+)/category/(?P<category_slug>[-\w]+)/brand/(?P<brand_slug>[-\w]+)/$',
-        views.fetch_vendor_paged_products,
-        {'template_name': 'catalog/paged_products.html'}, 'vendor_partial_products_cat_brand'),
+    url(r'^vendor_partial_products/(?P<vendor_slug>[-\w]+)/category/(?P<category_slug>[-\w]+)/brand/(?P<brand_slug>[-\w]+)/$',
+        views.fetch_vendor_paged_products,{'template_name': 'catalog/paged_products.html'}, 'vendor_partial_products_cat_brand'),
     url(r'^vendor_partial_products/(?P<vendor_slug>[-\w]+)/brand/(?P<brand_slug>[-\w]+)/$',
         views.fetch_vendor_paged_products,
         {'template_name': 'catalog/paged_products.html'}, 'vendor_partial_products_brand'),
 
-    url(r'^vendor_partial/(?P<vendor_slug>[-\w]+)/$', views.show_vendor_faceted_nav,
-        {'template_name': 'catalog/faceted_nav_partial.html'}, 'vendor_partial_catalog'),
-    url(r'^vendor_partial/(?P<vendor_slug>[-\w]+)/category/(?P<category_slug>[-\w]+)/$', views.show_vendor_faceted_nav,
-        {'template_name': 'catalog/faceted_nav_partial.html'}, 'vendor_partial_category_catalog'),
-    url(r'^vendor_partial/(?P<vendor_slug>[-\w]+)/category/(?P<category_slug>[-\w]+)/brand/(?P<brand_slug>[-\w]+)/$',
-        views.show_vendor_faceted_nav,
-        {'template_name': 'catalog/faceted_nav_partial.html'}, 'vendor_partial_category_brand_catalog'),
-    url(r'^vendor_partial/(?P<vendor_slug>[-\w]+)/brand/(?P<brand_slug>[-\w]+)/$', views.show_vendor_faceted_nav,
-        {'template_name': 'catalog/faceted_nav_partial.html'}, 'vendor_partial_brand_catalog'),
+    # url(r'^vendor_partial/(?P<vendor_slug>[-\w]+)/$', views.show_vendor_faceted_nav,
+    #     {'template_name': 'catalog/faceted_nav_partial.html'}, 'vendor_partial_catalog'),
+    # url(r'^vendor_partial/(?P<vendor_slug>[-\w]+)/category/(?P<category_slug>[-\w]+)/$', views.show_vendor_faceted_nav,
+    #     {'template_name': 'catalog/faceted_nav_partial.html'}, 'vendor_partial_category_catalog'),
+    # url(r'^vendor_partial/(?P<vendor_slug>[-\w]+)/category/(?P<category_slug>[-\w]+)/brand/(?P<brand_slug>[-\w]+)/$',
+    #     views.show_vendor_faceted_nav,
+    #     {'template_name': 'catalog/faceted_nav_partial.html'}, 'vendor_partial_category_brand_catalog'),
+    # url(r'^vendor_partial/(?P<vendor_slug>[-\w]+)/brand/(?P<brand_slug>[-\w]+)/$', views.show_vendor_faceted_nav,
+    #     {'template_name': 'catalog/faceted_nav_partial.html'}, 'vendor_partial_brand_catalog'),
 
     # ?vendor_slug=<vendor_slug>
     url(r'^product/(?P<product_slug>[-\w]+)/$', views.show_product, {'template_name': 'catalog/product2.html'},
@@ -148,13 +149,13 @@ urlpatterns = [
     url(r'^cust-autocomplete/$', UserProfileAutocomplete.as_view(), {}, 'cust-autocomplete'),
     url(r'^customer-autocomplete/$', UserAutocomplete.as_view(), {}, 'customer-autocomplete'),
 
-    url(r'^autocomplete/$', views_extra.autocomplete, {}, 'search_autocomplete'),
+    # url(r'^autocomplete/$', views_extra.autocomplete, {}, 'search_autocomplete'),
     url(r'^buy_now/$', views.buy_product_now,
         {}, 'buy_product_now'),
 
     url(r'^bia/add/product/cart/$', views.bia_add_to_cart, name='bia_add_to_cart'),
-    url(r'^show/vendors/$', views.snowflake_vendors, {'template_name': 'catalog/snowflake_vendors.html'},
-        name='snowflake_vendors'),
+    # url(r'^show/vendors/$', views.snowflake_vendors, {'template_name': 'catalog/snowflake_vendors.html'},
+    #     name='snowflake_vendors'),
 
     url(r'^page-config/$', page_design_views.page_config,
         {'template_name': 'catalog/superadmin_dashboard_page_config.html'}, 'page_config'),
@@ -176,6 +177,7 @@ urlpatterns = [
         page_design_views.page_chunk_detail, {'template_name': 'catalog/page_chunk_detail.html'}, 'detail_page_chunk'),
     url(r'^page-chunk/(?P<page_type_slug>[-\w]+)/(?P<page_id>[-\d]+)/(?P<pk>[-\d]+)/delete/$',
         page_design_views.page_chunk_delete, {'template_name': 'catalog/page_chunk_delete.html'}, 'delete_page_chunk'),
+   
     url(r'^row/(?P<page_type_slug>[-\w]+)/(?P<page_id>[-\d]+)/$', page_design_views.row_list,
         {'template_name': 'catalog/row_list.html'}, 'row_list'),
     url(r'^row/(?P<page_type_slug>[-\w]+)/(?P<page_id>[-\d]+)/create$', page_design_views.create_row,
@@ -189,6 +191,7 @@ urlpatterns = [
         {'template_name': 'catalog/create_row_object_form.html'}, 'update_row'),
     url(r'^row/(?P<page_type_slug>[-\w]+)/(?P<page_id>[-\d]+)/(?P<pk>[-\d]+)/delete/$', page_design_views.row_delete,
         {'template_name': 'catalog/page_chunk_delete.html'}, 'delete_row'),
+    
     url(r'^row/(?P<page_type_slug>[-\w]+)/(?P<page_id>[-\d]+)/(?P<row_id>[-\d]+)/update/(?P<pk>[-\d]+)/$',
         page_design_views.update_row_chunks, {'template_name': 'catalog/add_row_chunk_object_form.html'},
         'update_row_chunks'),
@@ -199,6 +202,7 @@ urlpatterns = [
         {'template_name': 'catalog/landing_page_detail.html'}, 'landing_page_detail'),
     url(r'^row/(?P<page_type_slug>[-\w]+)/(?P<page_id>[-\d]+)/delete/$', page_design_views.landing_page_config_delete,
         {'template_name': 'catalog/page_chunk_delete.html'}, 'landing_page_delete'),
+    
     url(r'^ajax/brand_autocomplete/$', page_design_views.brand_autocomplete, name='ajax_brand_autocomplete'),
     url(r'^ajax/vendor_autocomplete/$', page_design_views.vendor_autocomplete, name='ajax_vendor_autocomplete'),
     url(r'^ajax/categ_autocomplete/$', page_design_views.categ_autocomplete, name='ajax_categ_autocomplete'),

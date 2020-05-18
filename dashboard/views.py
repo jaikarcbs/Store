@@ -147,81 +147,81 @@ def get_order_and_order_items(request, order_id):
 
     return (order, order_items,)
 
+#not used
+# def pending_orders(request, template_name='pending_orders.html'):
 
-def pending_orders(request, template_name='pending_orders.html'):
+#     # permission check *********
+#     if not (request.user.is_authenticated and request.user.is_staff == True):
+#         return render(request, '404.html')
 
-    # permission check *********
-    if not (request.user.is_authenticated and request.user.is_staff == True):
-        return render(request, '404.html')
+#     vendor_slug = None
+#     vendor_admin = None
+#     if vendor_slug:
+#         try:
+#             vendor_admin = VendorAdminUser.objects.get(
+#                 vendor__slug=vendor_slug, user=request.user)
+#         except VendorAdminUser.DoesNotExist:
+#             return render(request, '404.html')
+#     else:
+#         try:
 
-    vendor_slug = None
-    vendor_admin = None
-    if vendor_slug:
-        try:
-            vendor_admin = VendorAdminUser.objects.get(
-                vendor__slug=vendor_slug, user=request.user)
-        except VendorAdminUser.DoesNotExist:
-            return render(request, '404.html')
-    else:
-        try:
+#             vendor_admin = VendorAdminUser.objects.select_related(
+#                 'vendor').get(user=request.user)
+#             vendor_slug = vendor_admin.vendor.slug
+#         except VendorAdminUser.DoesNotExist:
+#             return render(request, '404.html')
 
-            vendor_admin = VendorAdminUser.objects.select_related(
-                'vendor').get(user=request.user)
-            vendor_slug = vendor_admin.vendor.slug
-        except VendorAdminUser.DoesNotExist:
-            return render(request, '404.html')
+#     total_pending_orders = Order.objects.filter(
+#         status__in=[Order.SUBMITTED, Order.PROCESSED], vendor__slug=vendor_slug)
+#     PendingOrderFormSet = modelformset_factory(
+#         Order, form=PendingOrderForm, extra=0)
 
-    total_pending_orders = Order.objects.filter(
-        status__in=[Order.SUBMITTED, Order.PROCESSED], vendor__slug=vendor_slug)
-    PendingOrderFormSet = modelformset_factory(
-        Order, form=PendingOrderForm, extra=0)
+#     # AuthorFormSet = modelformset_factory(Author, fields=('name', 'title'))
+#     if request.method == "POST":
+#         formset = PendingOrderFormSet(request.POST, request.FILES,
+#                                       queryset=total_pending_orders)
+#         if formset.is_valid():
+#             formset.save()
+#             # Do something.
 
-    # AuthorFormSet = modelformset_factory(Author, fields=('name', 'title'))
-    if request.method == "POST":
-        formset = PendingOrderFormSet(request.POST, request.FILES,
-                                      queryset=total_pending_orders)
-        if formset.is_valid():
-            formset.save()
-            # Do something.
+#             return redirect('pending_orders')
+#         # else:
+#         #   print formset.errors
+#         #   print "formset invalid"
+#     else:
+#         formset = PendingOrderFormSet(queryset=total_pending_orders)
 
-            return redirect('pending_orders')
-        # else:
-        #   print formset.errors
-        #   print "formset invalid"
-    else:
-        formset = PendingOrderFormSet(queryset=total_pending_orders)
+#     # return render(request, 'manage_authors.html', {'formset': formset})
+#     return render(request, template_name, locals())
 
-    # return render(request, 'manage_authors.html', {'formset': formset})
-    return render(request, template_name, locals())
+#not used
+# def pending_orders2(request, template_name='pending_orders.html'):
+#     # permission check *********
+#     if not (request.user.is_authenticated and request.user.is_superuser == True):
+#         return render(request, '404.html')
 
+#     total_pending_orders = Order.objects.filter(
+#         status__in=[Order.SUBMITTED, Order.PROCESSED])
+#     PendingOrderFormSet = modelformset_factory(
+#         Order, form=PendingOrderForm, extra=0)
 
-def pending_orders2(request, template_name='pending_orders.html'):
-    # permission check *********
-    if not (request.user.is_authenticated and request.user.is_superuser == True):
-        return render(request, '404.html')
+#     # AuthorFormSet = modelformset_factory(Author, fields=('name', 'title'))
+#     if request.method == "POST":
+#         formset = PendingOrderFormSet(request.POST, request.FILES,
+#                                       queryset=total_pending_orders)
+#         if formset.is_valid():
+#             formset.save()
+#             # Do something.
 
-    total_pending_orders = Order.objects.filter(
-        status__in=[Order.SUBMITTED, Order.PROCESSED])
-    PendingOrderFormSet = modelformset_factory(
-        Order, form=PendingOrderForm, extra=0)
+#             return redirect('pending_orders2')
+#         # else:
+#         #   print formset.errors
+#         #   print "formset invalid"
+#     else:
+#         formset = PendingOrderFormSet(queryset=total_pending_orders)
 
-    # AuthorFormSet = modelformset_factory(Author, fields=('name', 'title'))
-    if request.method == "POST":
-        formset = PendingOrderFormSet(request.POST, request.FILES,
-                                      queryset=total_pending_orders)
-        if formset.is_valid():
-            formset.save()
-            # Do something.
-
-            return redirect('pending_orders2')
-        # else:
-        #   print formset.errors
-        #   print "formset invalid"
-    else:
-        formset = PendingOrderFormSet(queryset=total_pending_orders)
-
-    # return render(request, 'manage_authors.html', {'formset': formset})
-    return render(request, template_name, locals())
+#     # return render(request, 'manage_authors.html', {'formset': formset})
+#     return render(request, template_name, locals())
 
 
 def pending_order_list(request, vendor_slug=None, template_name='dashboard/pending_order_list.html'):
