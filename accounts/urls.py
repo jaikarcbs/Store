@@ -12,8 +12,8 @@ from .views import (ajax_login, ajax_logout, ajax_mobile_validate,
 
 # urlpatterns = patterns('accounts.views',
 urlpatterns = [
-    url(r'^vendor/get/$', views.get_preferred_vendors),
-    url(r'^username_change/$', views.username_change, {'template_name': 'registration/username_change.html', }, 'username_change'),
+    # url(r'^vendor/get/$', views.get_preferred_vendors),
+    # url(r'^username_change/$', views.username_change, {'template_name': 'registration/username_change.html', }, 'username_change'),
 
     # old login and register deprecated
     # url(r'^login/$', django.contrib.auth.views.login, {'template_name': 'registration/login.html', }, 'login'),
@@ -97,6 +97,7 @@ urlpatterns = [
     url(r'^custom_cart_opt2/add/$',views.custom_cart_opt2_add, name='custom_cart_opt2_add'),
     url(r'^custom_cart_opt2/(?P<edit_id>[-\w]+)/edit/$',views.custom_cart_opt2_edit, name='custom_cart_opt2_edit'),
     url(r'^custom_cart_opt2/(?P<delete_id>[-\w]+)/delete/$',views.custom_cart_opt2_delete, name='custom_cart_opt2_delete'),
+    
     url(r'order_return_amount/$', views.order_return_amount, {}, 'order_return_amount'),
 
 
