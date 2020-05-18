@@ -1,31 +1,49 @@
+from accounts.viewsets import (Edit_delete_user_address,
+                               RetrieveOrderReturnView,
+                               RetrieveUserProfileView, get_user_address,
+                               get_userprofile_address, my_account,
+                               order_cancel, order_return,
+                               user_profile_register)
+from cart.viewsets import (apply_coupon_to_cart, create_cart, delete_cartitem,
+                           get_cart_List, reset_password_request_token,
+                           update_cart)
+from catalog.viewsets import (CityList, RetrieveBrandView,
+                              RetrieveCategoryView, RetrieveCityView,
+                              RetrieveProductView, RetrieveStateProvinceView,
+                              RetrieveTaxclassView, RetrieveVendorView,
+                              StateProvinceList, add_review, auto_complete,
+                              brand_list, buy_now, category_list,
+                              get_all_catalog, get_catalog, get_homepage,
+                              get_zipcode_info, help_center, landing_page,
+                              landing_page_brand_catalog,
+                              landing_page_brand_rows, landing_page_catalog,
+                              landing_page_category_catalog,
+                              landing_page_category_rows, landing_page_menu,
+                              landing_page_search, landing_page_vendor_catalog,
+                              landing_page_vendor_rows, orderthankingyou,
+                              product_detail_page, shopbybrand, vendor_catalog,
+                              vendor_catalog_search, vendor_list_by_city,
+                              vendor_menu, vendor_menu_shop_by_brand,
+                              vendor_menu_shop_by_cat, vendor_profile,
+                              wish_list)
+from checkout.viewsets import (RetrieveCouponView, RetrieveDeliveryOptionView,
+                               RetrieveEntryTaxView, create_order,
+                               get_checkout_info, get_delivery_options,
+                               get_order, get_order_total, get_payment_methods,
+                               update_order_payment_status,
+                               validate_shipping_billing_info)
 from django.conf.urls import include, url
 from django.contrib import admin
-
-from myutils.viewsets import request_otp, request_resend_otp, request_verify_otp
-
-admin.autodiscover()
-from accounts.viewsets import user_profile_register, \
-    RetrieveUserProfileView, my_account, RetrieveOrderReturnView, \
-    get_userprofile_address, order_cancel, order_return, get_user_address, Edit_delete_user_address
-
+from facetednav.viewsets import (get_facetednav, get_facetednav_by_brand,
+                                 get_facetednav_by_category,
+                                 get_facetednav_by_vendor, search_products,
+                                 search_products_facet)
+from myutils.viewsets import (request_otp, request_resend_otp,
+                              request_verify_otp)
 from rest_framework.authtoken.views import obtain_auth_token
 
-from catalog.viewsets import buy_now, CityList, auto_complete, StateProvinceList, RetrieveCityView, \
-    RetrieveStateProvinceView, vendor_catalog, vendor_list_by_city, RetrieveVendorView, \
-    RetrieveProductView, RetrieveCategoryView, RetrieveTaxclassView, \
-    vendor_menu, vendor_profile, RetrieveBrandView, landing_page, landing_page_menu, \
-    landing_page_catalog, landing_page_search, vendor_catalog_search, get_homepage, orderthankingyou, shopbybrand, \
-    landing_page_category_catalog, landing_page_brand_catalog, vendor_menu_shop_by_cat, \
-    vendor_menu_shop_by_brand, landing_page_category_rows, landing_page_vendor_rows, \
-    landing_page_brand_rows, add_review, landing_page_vendor_catalog, product_detail_page, get_catalog, get_zipcode_info, wish_list, get_all_catalog, help_center, category_list, brand_list
+admin.autodiscover()
 
-
-from facetednav.viewsets import get_facetednav, search_products_facet, get_facetednav_by_vendor, search_products, get_facetednav_by_brand, get_facetednav_by_category
-
-from cart.viewsets import create_cart, apply_coupon_to_cart, update_cart, get_cart_List, delete_cartitem, reset_password_request_token
-from checkout.viewsets import create_order, get_order, RetrieveCouponView, \
-    RetrieveDeliveryOptionView, RetrieveEntryTaxView, validate_shipping_billing_info, get_checkout_info, \
-    get_order_total, update_order_payment_status, get_delivery_options, get_payment_methods
 
 urlpatterns = [
     url(r'^password_reset/$', reset_password_request_token.as_view(), name="reset-password-request"),
@@ -138,6 +156,9 @@ urlpatterns = [
     url(r'^admin/dashboard/', include('admin_dashboard.admin_apis')),
     url(r'^executive/', include('executive.apis')),
 
+    # new apis ----------------------------------
+
+
     url(r'^homepage/', get_homepage, name='api-homepage'),
     url(r'^order_return/(?P<order_id>.*)/$', order_return, name='order_return'),
     url(r'^order_cancel/(?P<order_id>.*)/$', order_cancel, name='api-order_cancel'),
@@ -149,3 +170,53 @@ urlpatterns = [
     url(r'^user/address/(?P<pk>.*)/update/$', Edit_delete_user_address, name='api-edit-delete-user-address'),
 
 ]
+
+
+# url: '/api/admin/dashboard/auth/login/',
+# url: '/api/userprofile/register/',
+# url: '/api/password_reset/',
+# url: '/api/homepage/',
+# url: '/api/userprofile/myaccount/',
+# url:`/dashboard/invoice/pdf/${orderId}`,
+# url: `/api/order/${orderId}/`,
+# url: '/api/state/',
+# url: `/api/state/${iso}/`,
+# url: `/api/vendorproduct/${productId}/`,
+# url: '/api/category_list/',
+# url: `/api/category/${categoryID}/catalog/`,
+# url: '/api/brand_list/',
+# url: '/api/shopbybrand/',
+# url: `/api/brand/${brandID}/catalog/`,
+# url: '/api/user/address/all/',
+# url: `/api/user/address/all/`,
+# url: `/api/user/address/${adrId}/update/`,
+# url: `/api/user/address/${adrId}/update/`,
+# url: `/api/user/address/${adrId}/update/`,
+# url: `/api/user/address/${adrId}/update/`,
+# url: `/api/user/address/${addressType}/`,
+# url: '/api/userprofile/address/',
+# url: '/api/cart_list/',
+# url: '/api/cart_list/',
+# url: `/api/cart/`,
+# url: `/api/cart/${cartId}/update/`,
+# url: `/api/cart/${pk}/`,
+# url: `/api/vendor/${vendorId}/catalog/?page=${page}`,
+# url: `/api/vendor/${vendorId}/catalog/`,
+# url: `/api/vendor/${vendorId}/catalog/?page=${page}`,
+# url: `/api/buy_now/`,
+# url: `/api/checkout/get_checkout_info/${cartId}/`,
+# url: `/api/checkout/get_checkout_info/${cartId}/`,
+# url: `/api/checkout/get_order_total/${cartId}/`,
+# url: `/api/order/`,
+# url: `/api/orderthankingyou/`,
+# url:`/api/vendor/${id}/facetednav/`,
+# url:`/api/brand/${id}/facetednav/`,
+# url:`/api/category/${id}/facetednav/`,
+# url)=>({
+# url:`/api${filter_url}`,
+# url)=>({
+# url:`${filter_url}`,
+# url)=>({
+# url:`/api${search_facet_url}`,
+# url)=>({
+# url:`${search_facet_url}`,

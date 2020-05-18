@@ -12,14 +12,14 @@ from mptt.utils import previous_current_next
 from rest_framework import generics
 from rest_framework import serializers
 from rest_framework import status
-from rest_framework.authentication import TokenAuthentication,BasicAuthentication,SessionAuthentication
+from rest_framework.authentication import TokenAuthentication, BasicAuthentication, SessionAuthentication
 from rest_framework.decorators import api_view, authentication_classes, permission_classes
 from rest_framework.pagination import PageNumberPagination
 from rest_framework.permissions import IsAuthenticated, IsAdminUser
 from rest_framework.response import Response
 import requests
 from django.http import HttpResponse
-from search.search import autosuggest_terms, autosuggest_suggester,solr_query_parms_build,solr_get_request
+from search.search import autosuggest_terms, autosuggest_suggester, solr_query_parms_build, solr_get_request
 from myecommshop.settings import DEFAULT_FALLBACK_CITY, HAYSTACK_CONNECTIONS, SOLR_USER, SOLR_PASS
 from accounts.models import UserPreferredVendor
 from accounts.models import UserProfile
@@ -29,16 +29,16 @@ from myecommshop.settings import DEFAULT_FALLBACK_CITY
 from myutils.rest_utils import DefaultsMixin
 from search import search as search2
 from . import catalog_helper
-from .models import City, StateProvince, Vendor, VendorProduct,Brand, Product, Category, Taxclass \
+from .models import City, StateProvince, Vendor, VendorProduct, Brand, Product, Category, Taxclass \
     , VendorRange, VendorRangeItem, CategoryRange, CategoryRangeItem, BrandRange, BrandRangeItem, \
     VendorCategoryRange, VendorCategoryRangeItem, VendorBrandRange, VendorBrandRangeItem, \
     Range, RangeItem, Brand, AttributeOption, ProductAttribute, ProductReview, \
     ProductReviewSummary, ProductStockSummary, IntraStateTax, ZipCode
 
 from accounts.models import CustomerCategoryPricing
-from support.models import HelpCategory,HelpTopic
+from support.models import HelpCategory, HelpTopic
 import json
-from catalog.views import make_homepage_config,index3
+from catalog.views import make_homepage_config, index3
 from rest_framework import permissions
 from django.core.serializers.json import DjangoJSONEncoder
 
@@ -53,9 +53,9 @@ from myutils.preffered_vendors import get_pref_vendors
 from myecommshop.settings import NO_IMAGE_PLACEHOLDER_NAME_250x250, \
     NO_IMAGE_PLACEHOLDER_NAME_150x150, SITE_NAME, NO_IMAGE_PLACEHOLDER_NAME_200x100, \
     DEFAULT_FALLBACK_CITY
-from catalog.views import make_page_config,replace_url_path,replace_or_delete_query_param,build_discount_percent_facet,build_availability_facet, \
-build_new_arrivals_facet,build_facet,build_products,build_sort_facet,build_cod_facet,build_review_rating_facet, \
-build_price_range_facet,build_filter_reset_urls,check_and_convert_int,catalog_ranking_sort_order
+from catalog.views import make_page_config, replace_url_path, replace_or_delete_query_param, build_discount_percent_facet, build_availability_facet, \
+    build_new_arrivals_facet, build_facet, build_products, build_sort_facet, build_cod_facet, build_review_rating_facet, \
+    build_price_range_facet, build_filter_reset_urls, check_and_convert_int, catalog_ranking_sort_order
 # from myutils.preffered_vendors import get_preferred_vendors
 
 # from catalog.catalog_helper import build_category_structures
@@ -78,7 +78,9 @@ LANDINGPAGE_BRAND_CATALOG = 'landingpage_brand_catalog'
 LANDINGPAGE_BRAND_CATEGORY_CATALOG = 'landingpage_brand_category_catalog'
 LANDINGPAGE_CATEGORY_CATALOG = 'landingpage_category_catalog'
 
+
 class UserSerializer(serializers.ModelSerializer):
+
     class Meta:
         model = User
         fields = ('id', 'username')
@@ -92,7 +94,8 @@ class LoginUserSerializer(serializers.Serializer):
         user = authenticate(**data)
         if user and user.is_active:
             return user
-        raise serializers.ValidationError("Unable to log in with provided credentials.")
+        raise serializers.ValidationError(
+            "Unable to log in with provided credentials.")
 
 
 class LoginAPI(generics.GenericAPIView):
@@ -118,8 +121,8 @@ class UserAPI(generics.RetrieveAPIView):
         return self.request.user
 
 
-
 class CategoryInfoSerializer(serializers.ModelSerializer):
+
     class Meta:
         model = Category
         fields = (
@@ -345,7 +348,8 @@ class VendorSerializer2(serializers.ModelSerializer):
 
     class Meta:
         model = Vendor
-        fields = ('url', 'slug', 'title', 'description', 'punch_line', 'logo', 'brands')
+        fields = ('url', 'slug', 'title', 'description',
+                  'punch_line', 'logo', 'brands')
 
 
 class VendorSerializer3(serializers.HyperlinkedModelSerializer):
@@ -461,17 +465,17 @@ class RetrieveVendorView(generics.ListAPIView):
     serializer_class = VendorSerializer3
     # queryset = Vendor.objects.filter(status='approved')
     model = serializer_class.Meta.model
-    permission_classes = [permissions.IsAuthenticated,permissions.IsAdminUser ]
+    permission_classes = [permissions.IsAuthenticated, permissions.IsAdminUser]
 
     def get_queryset(self):
         pk = self.kwargs['pk']
-        queryset = self.model.objects.filter(pk=pk,status='approved')
+        queryset = self.model.objects.filter(pk=pk, status='approved')
         return queryset
 
 
 @api_view(['GET'])
 @permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication,BasicAuthentication,SessionAuthentication))
+@authentication_classes((TokenAuthentication, BasicAuthentication, SessionAuthentication))
 def vendor_list_by_city(request, pk):
     """
     get list of vendors by city.
@@ -486,19 +490,24 @@ def vendor_list_by_city(request, pk):
             pass
         preferred_vendors = []
         if city:
-            preferred_vendors = Vendor.objects.filter(locations__id=city.id, status='approved')
+            preferred_vendors = Vendor.objects.filter(
+                locations__id=city.id, status='approved')
 
             other_city_name = None
             if preferred_vendors.count() == 0:
-                capital_city_qs = City.objects.filter(state_id=city.state_id, is_capital=True)
+                capital_city_qs = City.objects.filter(
+                    state_id=city.state_id, is_capital=True)
 
                 if capital_city_qs:
-                    preferred_vendors = Vendor.objects.filter(locations__id=capital_city_qs[0].id, status='approved')
+                    preferred_vendors = Vendor.objects.filter(
+                        locations__id=capital_city_qs[0].id, status='approved')
                 else:
 
-                    preferred_vendors = Vendor.objects.filter(locations__name=DEFAULT_FALLBACK_CITY, status='approved')
+                    preferred_vendors = Vendor.objects.filter(
+                        locations__name=DEFAULT_FALLBACK_CITY, status='approved')
 
-        serializer = VendorSerializer2(preferred_vendors, many=True, context={'request': request, })
+        serializer = VendorSerializer2(
+            preferred_vendors, many=True, context={'request': request, })
         return Response(serializer.data)
 
 
@@ -559,8 +568,10 @@ class ProductSerializer(serializers.HyperlinkedModelSerializer):
 
     def get_attributes(self, obj):
 
-        attributes = obj.attributes.filter(attribute__show_in_right_nav=False).select_related('attribute')
-        serializer = ProductAttributeSerializer(attributes, many=True, context=self.context)
+        attributes = obj.attributes.filter(
+            attribute__show_in_right_nav=False).select_related('attribute')
+        serializer = ProductAttributeSerializer(
+            attributes, many=True, context=self.context)
 
         return serializer.data
 
@@ -570,7 +581,8 @@ class ProductSerializer(serializers.HyperlinkedModelSerializer):
 
         cats = [prd_cat.category for prd_cat in prd_cats]
 
-        serializer = CategoryInfoSerializer(cats, many=True, context=self.context)
+        serializer = CategoryInfoSerializer(
+            cats, many=True, context=self.context)
 
         return serializer.data
 
@@ -684,7 +696,6 @@ class SubCategorySerializer(serializers.HyperlinkedModelSerializer):
     # children = CategorySerializer(many=True)
     permission_classes = [permissions.IsAuthenticated, ]
 
-
     class Meta:
         model = Category
         fields = (
@@ -726,7 +737,6 @@ class CategorySerializer(serializers.HyperlinkedModelSerializer):
 
     children = SubCategorySerializer(many=True)
     permission_classes = [permissions.IsAuthenticated, ]
-
 
     class Meta:
         model = Category
@@ -777,7 +787,6 @@ class BrandSerializer(serializers.HyperlinkedModelSerializer):
     # categories = CategorySerializer(many=True)
     permission_classes = [permissions.IsAuthenticated, ]
 
-
     # url = serializers.HyperlinkedIdentityField(read_only=True, view_name='landing_page_brand_catalog')
     class Meta:
         model = Brand
@@ -825,7 +834,6 @@ class VendorProductSerializer(serializers.HyperlinkedModelSerializer):
 
     # vendor = VendorSerializer()
 
-
     is_product_in_stock = serializers.SerializerMethodField()
 
     review_summary = ProductReviewSummarySerializer(many=True)
@@ -853,8 +861,8 @@ class VendorProductSerializer(serializers.HyperlinkedModelSerializer):
         if obj.product.is_base_product:
             variant_products = []
 
-            variants = VendorProduct.objects.select_related('product').prefetch_related( \
-                'vendor').filter(product__base_product=obj.product, \
+            variants = VendorProduct.objects.select_related('product').prefetch_related(
+                'vendor').filter(product__base_product=obj.product,
                                  vendor=obj.vendor, product__is_active=True, is_active=True)
 
             # price incl of tax setup chagnes ***********
@@ -862,7 +870,8 @@ class VendorProductSerializer(serializers.HyperlinkedModelSerializer):
                 prod_tax_dict = collections.defaultdict(list)
                 p_ids = [vp.product_id for vp in variants]
 
-                intra_state_taxes = IntraStateTax.objects.filter(product_id__in=p_ids).select_related('tax_class')
+                intra_state_taxes = IntraStateTax.objects.filter(
+                    product_id__in=p_ids).select_related('tax_class')
                 # inter_state_taxes =InterStateTax.objects.filter(product_id__in=p_ids).select_related('tax_class')
 
                 for t in intra_state_taxes:
@@ -871,7 +880,8 @@ class VendorProductSerializer(serializers.HyperlinkedModelSerializer):
                 for vp in variants:
                     vp.set_tax_classes(prod_tax_dict.get(vp.product_id, []))
 
-            serializer = VendorProductSerializer(variants, many=True, context=self.context)
+            serializer = VendorProductSerializer(
+                variants, many=True, context=self.context)
             return serializer.data
         else:
             variants = []
@@ -958,7 +968,8 @@ class VendorProductSerializer(serializers.HyperlinkedModelSerializer):
         queryset = obj.reviews.filter(is_approved=True)
         # if 'request' in self.context:
         #     queryset = queryset.filter(author=self.context['request'].user)
-        serializer = ProductReviewSerializer(queryset, many=True, context=self.context)
+        serializer = ProductReviewSerializer(
+            queryset, many=True, context=self.context)
         return serializer.data
 
     def get_is_product_in_stock(self, obj):
@@ -971,7 +982,8 @@ class VendorProductSerializer(serializers.HyperlinkedModelSerializer):
     def get_price_excl_tax(self, obj):
 
         # tax setup *****
-        intra_state_taxes = IntraStateTax.objects.filter(product_id=obj.product_id).select_related('tax_class')
+        intra_state_taxes = IntraStateTax.objects.filter(
+            product_id=obj.product_id).select_related('tax_class')
         # inter_state_taxes =InterStateTax.objects.filter(product_id__in=p_ids).select_related('tax_class')
 
         tax_classes = []
@@ -999,8 +1011,8 @@ class VendorProductSerializer(serializers.HyperlinkedModelSerializer):
 
     class Meta:
         model = VendorProduct
-        fields = ('url', 'vendor', 'vendor_title', 'product', \
-                  'price_excl_tax', 'price_incl_tax', 'discount_percent', '','sku', \
+        fields = ('url', 'vendor', 'vendor_title', 'product',
+                  'price_excl_tax', 'price_incl_tax', 'discount_percent', '', 'sku',
                   'is_product_in_stock', 'review_summary', 'product_reviews', 'variants',)
 
 
@@ -1027,7 +1039,8 @@ class VendorProductInfoSerializer(serializers.HyperlinkedModelSerializer):
     def get_price_excl_tax(self, obj):
 
         # tax setup *****
-        intra_state_taxes = IntraStateTax.objects.filter(product_id=obj.product_id).select_related('tax_class')
+        intra_state_taxes = IntraStateTax.objects.filter(
+            product_id=obj.product_id).select_related('tax_class')
         # inter_state_taxes =InterStateTax.objects.filter(product_id__in=p_ids).select_related('tax_class')
 
         tax_classes = []
@@ -1046,7 +1059,7 @@ class VendorProductInfoSerializer(serializers.HyperlinkedModelSerializer):
 
     class Meta:
         model = VendorProduct
-        fields = ('url', 'vendor','product',
+        fields = ('url', 'vendor', 'product',
                   'price_excl_tax', 'discount_percent', 'sku', 'is_product_in_stock', 'price_incl_tax',
                   'discounted_price_incl_tax',)
 
@@ -1111,12 +1124,13 @@ class RetrieveCategoryView(generics.ListAPIView):
     serializer_class = CategorySerializer
     model = serializer_class.Meta.model
     paginate_by = 100
-    permission_classes = [permissions.IsAuthenticated ]
+    permission_classes = [permissions.IsAuthenticated]
 
     def get_queryset(self):
         pk = self.kwargs['pk']
         queryset = self.model.objects.filter(pk=pk)
         return queryset.order_by('created')
+
 
 class RetrieveTaxclassView(DefaultsMixin, generics.RetrieveAPIView):
     """
@@ -1148,10 +1162,9 @@ class RetrieveBrandView(generics.RetrieveAPIView):
 #         return queryset.order_by('created')
 
 
-
 @api_view(['GET'])
 @permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication,BasicAuthentication,SessionAuthentication))
+@authentication_classes((TokenAuthentication, BasicAuthentication, SessionAuthentication))
 def vendor_catalog(request, pk):
     """
     get vendor catalog - paginated
@@ -1260,6 +1273,7 @@ class CategoryInfo2(object):
 
 
 class RecursiveField(serializers.Serializer):
+
     def to_representation(self, value):
         serializer = self.parent.parent.__class__(value, context=self.context)
         return serializer.data
@@ -1325,7 +1339,8 @@ def build_cat_tree(parent_id, cat_qs, cat_dict, cat_summs_qs_dict):
         child_prod_count = 0
         for child in children:
 
-            child_tree, child_prod_count = build_cat_tree(child.id, cat_qs, cat_dict, cat_summs_qs_dict)
+            child_tree, child_prod_count = build_cat_tree(
+                child.id, cat_qs, cat_dict, cat_summs_qs_dict)
             if child.slug in cat_summs_qs_dict:
                 child_prod_count += cat_summs_qs_dict[child.slug]
 
@@ -1347,7 +1362,8 @@ def build_cat_tree_list(cat_tree, cat_tree_list, indent, cat_summs_qs_dict):
             product_count = cat_summs_qs_dict[cat.slug]
 
         cat_tree_list.append((cat, indent, product_count))
-        build_cat_tree_list(children, cat_tree_list, "%s-" % indent, cat_summs_qs_dict)
+        build_cat_tree_list(children, cat_tree_list, "%s-" %
+                            indent, cat_summs_qs_dict)
 
 
 def build_partial_cat_tree(cat_tree_list, partial_cat_tree_dict, indent):
@@ -1426,7 +1442,8 @@ def build_category_structures(cat_qs, cat_summs_qs_dict):
 
     # cat_plain_dict = dict([(cat.id, cat)   for cat in cat_qs  ])
     # print "cat_children_dict", cat_children_dict
-    cat_tree, _ = build_cat_tree("root", cat_qs, cat_children_dict, cat_summs_qs_dict)
+    cat_tree, _ = build_cat_tree(
+        "root", cat_qs, cat_children_dict, cat_summs_qs_dict)
 
     # print cat_tree
 
@@ -1466,7 +1483,8 @@ def build_category_structures(cat_qs, cat_summs_qs_dict):
     # for v in cat_tree_list:
     #   print v
 
-    category_tuple = (cat_dict_by_id, cat_parent_dict, cat_tree, cat_tree_list, partial_cat_tree_dict)
+    category_tuple = (cat_dict_by_id, cat_parent_dict,
+                      cat_tree, cat_tree_list, partial_cat_tree_dict)
     return category_tuple
 
 
@@ -1480,7 +1498,8 @@ def create_children2(children, request, brand_cat_product_count_dict, brand_slug
         k = "%s$$%s" % (brand_slug, cat.slug)
         if k in brand_cat_product_count_dict and brand_cat_product_count_dict.get(k, None):
             cat_info2 = CategoryInfo2(request.build_absolute_uri(reverse('category-detail', args=[cat.id, ])), cat.id,
-                                      create_children(subcats, request, cat_summs_qs_dict), cat.name, cat.slug,
+                                      create_children(
+                                          subcats, request, cat_summs_qs_dict), cat.name, cat.slug,
                                       cat.description, cat.is_active, cat.show_in_main_menu, cat.menu_order,
                                       cat.show_in_faceted_nav, cat.image)
             cs.append(cat_info2)
@@ -1498,7 +1517,8 @@ def create_children(children, request, cat_summs_qs_dict):
         prod_count = cat_summs_qs_dict.get(cat.slug, 0)
         if prod_count > 0:
             cat_info2 = CategoryInfo2(request.build_absolute_uri(reverse('category-detail', args=[cat.id, ])), cat.id,
-                                      create_children(subcats, request, cat_summs_qs_dict), cat.name, cat.slug,
+                                      create_children(
+                                          subcats, request, cat_summs_qs_dict), cat.name, cat.slug,
                                       cat.description, cat.is_active, cat.show_in_main_menu, cat.menu_order,
                                       cat.show_in_faceted_nav, cat.image)
             cs.append(cat_info2)
@@ -1507,6 +1527,7 @@ def create_children(children, request, cat_summs_qs_dict):
 
 
 class Stack:
+
     def __init__(self):
         self.stack = []
 
@@ -1587,7 +1608,7 @@ def build_cat_hier(request, cat_family):
 
 @api_view(['GET'])
 @permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication,BasicAuthentication,SessionAuthentication))
+@authentication_classes((TokenAuthentication, BasicAuthentication, SessionAuthentication))
 def vendor_menu(request, pk):
     """
     get vendor menu
@@ -1600,14 +1621,17 @@ def vendor_menu(request, pk):
         raise AttributeError("No Vendor specified in url !")
 
     vendor = None
-    vendor = get_object_or_404(Vendor, pk=pk, status=Vendor.VENDOR_STATUSES.approved)
+    vendor = get_object_or_404(
+        Vendor, pk=pk, status=Vendor.VENDOR_STATUSES.approved)
 
     # cat prod ids **********************
-    summ_qs = CategorySummary.objects.filter(vendor=vendor, product_count__gt=0)
+    summ_qs = CategorySummary.objects.filter(
+        vendor=vendor, product_count__gt=0)
     cat_product_ids_dict = {}
     prod_ids = []
     for s in summ_qs:
-        prod_ids = [int(prod_id) for prod_id in s.product_ids.split(',') if prod_id]
+        prod_ids = [int(prod_id)
+                    for prod_id in s.product_ids.split(',') if prod_id]
         cat_product_ids_dict[s.category_slug] = set(prod_ids)
 
     # attr prod ids *****************
@@ -1616,7 +1640,8 @@ def vendor_menu(request, pk):
     attr_product_ids_dict = {}
     prod_ids = []
     for s in attr_summ_qs:
-        prod_ids = [int(prod_id) for prod_id in s.product_ids.split(',') if prod_id]
+        prod_ids = [int(prod_id)
+                    for prod_id in s.product_ids.split(',') if prod_id]
         attr_product_ids_dict[s.attribute_value_slug] = set(prod_ids)
 
     category_slugs = [summ.category_slug for summ in summ_qs]
@@ -1632,19 +1657,23 @@ def vendor_menu(request, pk):
 
     cat_hier = build_cat_hier(request, cat_family)
 
-    cat_serializer = CategoryInfo2Serializer(cat_hier, context={'request': request, }, many=True)
+    cat_serializer = CategoryInfo2Serializer(
+        cat_hier, context={'request': request, }, many=True)
 
-    summ_serializer = CategorySummarySerializer(summ_qs, context={'request': request, }, many=True)
+    summ_serializer = CategorySummarySerializer(
+        summ_qs, context={'request': request, }, many=True)
 
     # shop by brand -- brand cat serialzer ****************************
-    attr_summ_list = [s.attribute_value_slug for s in attr_summ_qs if s.attribute_value_slug]
+    attr_summ_list = [
+        s.attribute_value_slug for s in attr_summ_qs if s.attribute_value_slug]
 
     brand_qs = Brand.objects.filter(slug__in=attr_summ_list)
 
     brand_cats = []
     for brand in brand_qs:
 
-        cat_and_desc = Category.objects.get_queryset_descendants(brand.categories.all(), True)
+        cat_and_desc = Category.objects.get_queryset_descendants(
+            brand.categories.all(), True)
 
         cat_brand_match = []
         brand_prod_set = set()
@@ -1662,8 +1691,10 @@ def vendor_menu(request, pk):
 
         slugs = [cat.slug for cat in cat_brand_match]
 
-        cat_and_desc_latest = Category.objects.get_queryset_descendants(Category.objects.filter(slug__in=slugs), True)
-        cat_family = Category.objects.get_queryset_ancestors(cat_and_desc_latest, True)
+        cat_and_desc_latest = Category.objects.get_queryset_descendants(
+            Category.objects.filter(slug__in=slugs), True)
+        cat_family = Category.objects.get_queryset_ancestors(
+            cat_and_desc_latest, True)
         brand_cats.append((brand, cat_family))
 
         # print brand
@@ -1682,7 +1713,8 @@ def vendor_menu(request, pk):
 
             brand_infos.append(brand_info2)
 
-    brand_info2_serializer = BrandInfo2Serializer(brand_infos, context={'request': request, }, many=True)
+    brand_info2_serializer = BrandInfo2Serializer(
+        brand_infos, context={'request': request, }, many=True)
 
     return Response({"shop_by_categories": cat_serializer.data,
                      "shop_by_brand": brand_info2_serializer.data,
@@ -1691,7 +1723,7 @@ def vendor_menu(request, pk):
 
 @api_view(['GET'])
 @permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication,BasicAuthentication,SessionAuthentication))
+@authentication_classes((TokenAuthentication, BasicAuthentication, SessionAuthentication))
 def vendor_menu_shop_by_cat(request, pk):
     """
     get vendor menu
@@ -1735,7 +1767,7 @@ def vendor_menu_shop_by_cat(request, pk):
 
 @api_view(['GET'])
 @permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication,BasicAuthentication,SessionAuthentication))
+@authentication_classes((TokenAuthentication, BasicAuthentication, SessionAuthentication))
 def vendor_menu_shop_by_brand(request, pk):
     """
     get vendor menu
@@ -1779,7 +1811,7 @@ def vendor_menu_shop_by_brand(request, pk):
 
 @api_view(['GET'])
 @permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication,BasicAuthentication,SessionAuthentication))
+@authentication_classes((TokenAuthentication, BasicAuthentication, SessionAuthentication))
 def landing_page_menu(request):
     """
     get landing page menu
@@ -1792,15 +1824,18 @@ def landing_page_menu(request):
     cat_product_ids_dict = {}
     prod_ids = []
     for s in summ_qs:
-        prod_ids = [int(prod_id) for prod_id in s.product_ids.split(',') if prod_id]
+        prod_ids = [int(prod_id)
+                    for prod_id in s.product_ids.split(',') if prod_id]
         cat_product_ids_dict[s.category_slug] = set(prod_ids)
 
     # attr prod ids *****************
-    attr_summ_qs = ProductAttributeSummary.objects.filter(attribute_slug='product_manufacturer', product_count__gt=0)
+    attr_summ_qs = ProductAttributeSummary.objects.filter(
+        attribute_slug='product_manufacturer', product_count__gt=0)
     attr_product_ids_dict = {}
     prod_ids = []
     for s in attr_summ_qs:
-        prod_ids = [int(prod_id) for prod_id in s.product_ids.split(',') if prod_id]
+        prod_ids = [int(prod_id)
+                    for prod_id in s.product_ids.split(',') if prod_id]
         attr_product_ids_dict[s.attribute_value_slug] = set(prod_ids)
 
     category_slugs = [summ.category_slug for summ in summ_qs]
@@ -1816,19 +1851,23 @@ def landing_page_menu(request):
 
     cat_hier = build_cat_hier(request, cat_family)
 
-    cat_serializer = CategoryInfo2Serializer(cat_hier, context={'request': request, }, many=True)
+    cat_serializer = CategoryInfo2Serializer(
+        cat_hier, context={'request': request, }, many=True)
 
-    summ_serializer = CategorySummarySerializer(summ_qs, context={'request': request, }, many=True)
+    summ_serializer = CategorySummarySerializer(
+        summ_qs, context={'request': request, }, many=True)
 
     # shop by brand -- brand cat serialzer ****************************
-    attr_summ_list = [s.attribute_value_slug for s in attr_summ_qs if s.attribute_value_slug]
+    attr_summ_list = [
+        s.attribute_value_slug for s in attr_summ_qs if s.attribute_value_slug]
 
     brand_qs = Brand.objects.filter(slug__in=attr_summ_list)
 
     brand_cats = []
     for brand in brand_qs:
 
-        cat_and_desc = Category.objects.get_queryset_descendants(brand.categories.all(), True)
+        cat_and_desc = Category.objects.get_queryset_descendants(
+            brand.categories.all(), True)
 
         cat_brand_match = []
         brand_prod_set = set()
@@ -1846,8 +1885,10 @@ def landing_page_menu(request):
 
         slugs = [cat.slug for cat in cat_brand_match]
 
-        cat_and_desc_latest = Category.objects.get_queryset_descendants(Category.objects.filter(slug__in=slugs), True)
-        cat_family = Category.objects.get_queryset_ancestors(cat_and_desc_latest, True)
+        cat_and_desc_latest = Category.objects.get_queryset_descendants(
+            Category.objects.filter(slug__in=slugs), True)
+        cat_family = Category.objects.get_queryset_ancestors(
+            cat_and_desc_latest, True)
         brand_cats.append((brand, cat_family))
 
         # print brand
@@ -1866,7 +1907,8 @@ def landing_page_menu(request):
 
             brand_infos.append(brand_info2)
 
-    brand_info2_serializer = BrandInfo2Serializer(brand_infos, context={'request': request, }, many=True)
+    brand_info2_serializer = BrandInfo2Serializer(
+        brand_infos, context={'request': request, }, many=True)
 
     return Response({"shop_by_categories": cat_serializer.data,
                      "shop_by_brand": brand_info2_serializer.data,
@@ -1997,7 +2039,8 @@ class BannerItemSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = BannerItem
-        fields = ('banner', 'image', 'category', 'brand', 'vendor', 'banner_type',)
+        fields = ('banner', 'image', 'category',
+                  'brand', 'vendor', 'banner_type',)
         # fields = ('banner',  'image',  'link', 'api_link' )
 
 
@@ -2093,7 +2136,8 @@ class VendorBannerSerializer(serializers.ModelSerializer):
     class Meta:
         model = VendorBanner
         # fields = ('id', 'title', 'time_interval_in_secs', 'vendor', 'banner_items')
-        fields = ('id', 'title', 'time_interval_in_secs', 'vendor', 'show_in_app_only',)
+        fields = ('id', 'title', 'time_interval_in_secs',
+                  'vendor', 'show_in_app_only',)
 
 
 class VendorBannerItemSerializer(serializers.ModelSerializer):
@@ -2126,12 +2170,13 @@ class VendorBannerItemSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = VendorBannerItem
-        fields = ('banner', 'image', 'category', 'brand', 'vendor', 'banner_type',)
+        fields = ('banner', 'image', 'category',
+                  'brand', 'vendor', 'banner_type',)
 
 
 @api_view(['GET'])
 @permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication,BasicAuthentication,SessionAuthentication))
+@authentication_classes((TokenAuthentication, BasicAuthentication, SessionAuthentication))
 def vendor_profile(request, pk):
     """
     get vendor profile
@@ -2166,7 +2211,8 @@ def vendor_profile(request, pk):
 
     banner_items = None
     banners = None
-    banners = VendorBanner.timeframed.filter(vendor_id=vendor.id, show_in_app_only=True)
+    banners = VendorBanner.timeframed.filter(
+        vendor_id=vendor.id, show_in_app_only=True)
     if banners:
         banner_items = VendorBannerItem.objects.filter(banner__in=banners)
 
@@ -2223,7 +2269,7 @@ def vendor_profile(request, pk):
 
 @api_view(['GET'])
 @permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication,BasicAuthentication,SessionAuthentication))
+@authentication_classes((TokenAuthentication, BasicAuthentication, SessionAuthentication))
 def landing_page(request):
     """
     get landing page data
@@ -2255,7 +2301,6 @@ def landing_page(request):
     # print request.user.is_authenticated
     if request.user.is_authenticated and request.user.is_staff == False:
         # preferred_vendors = get_preferred_vendors(request)
-
 
         preferred_vendors_qs = UserPreferredVendor.objects.filter(
             user_profile__user=request.user, vendor__status='approved').select_related('vendor')
@@ -2306,7 +2351,8 @@ def landing_page(request):
     banners = Banner.timeframed.filter(show_in_app_only=True)
 
     if banners:
-        banner_items = BannerItem.objects.filter(banner__in=banners).select_related('banner')
+        banner_items = BannerItem.objects.filter(
+            banner__in=banners).select_related('banner')
 
     # category_items = None
     # categorys = None
@@ -2364,7 +2410,7 @@ def landing_page(request):
 
 @api_view(['GET'])
 @permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication,BasicAuthentication,SessionAuthentication))
+@authentication_classes((TokenAuthentication, BasicAuthentication, SessionAuthentication))
 def landing_page_catalog(request):
     """
     get landing page catalog - paginated
@@ -2590,7 +2636,7 @@ class SearchForm(forms.Form):
 
 @api_view(['POST'])
 @permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication,BasicAuthentication,SessionAuthentication))
+@authentication_classes((TokenAuthentication, BasicAuthentication, SessionAuthentication))
 def landing_page_search(request):
     """
     landing page catalog search - paginated
@@ -2628,7 +2674,6 @@ def landing_page_search(request):
         user_profile__user=request.user, vendor__status='approved').select_related('vendor')
     # preferred_vendors = get_preferred_vendors(request)
 
-
     vendor_ids = [v.id for v in preferred_vendors_qs]
 
     vps_qs = search2.products3(request, vendor_ids, q).get('products')
@@ -2655,7 +2700,7 @@ def landing_page_search(request):
 
 @api_view(['POST'])
 @permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication,BasicAuthentication,SessionAuthentication))
+@authentication_classes((TokenAuthentication, BasicAuthentication, SessionAuthentication))
 def vendor_catalog_search(request, pk):
     """
     vendor catalog search- paginated;
@@ -2690,7 +2735,8 @@ def vendor_catalog_search(request, pk):
         return Response(form.errors, status=status.HTTP_400_BAD_REQUEST)
 
     # preferred_vendors_qs = UserPreferredVendor.objects.filter(
-    #     user_profile__user=request.user, vendor__status='approved').select_related('vendor')
+    # user_profile__user=request.user,
+    # vendor__status='approved').select_related('vendor')
 
     # vendor_ids = [v.vendor_id for v in preferred_vendors_qs]
 
@@ -2746,7 +2792,7 @@ class AddProductReviewSerializer(serializers.ModelSerializer):
 
 @api_view(['POST'])
 @permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication,BasicAuthentication,SessionAuthentication))
+@authentication_classes((TokenAuthentication, BasicAuthentication, SessionAuthentication))
 def add_review(request, pk):
     vendor_product = get_object_or_404(VendorProduct, pk=pk)
 
@@ -2816,6 +2862,7 @@ def add_review(request, pk):
 
 
 class CategorySummaryInfo(object):
+
     def __init__(self, name, slug, id, product_count, vendor, selected):
         self.name = name
         self.slug = slug
@@ -2826,7 +2873,8 @@ class CategorySummaryInfo(object):
 
 
 class ProductAttributeSummaryInfo(object):
-    def __init__(self, attribute_title, attribute_slug, attribute_value, \
+
+    def __init__(self, attribute_title, attribute_slug, attribute_value,
                  attribute_value_slug, id, product_count, vendor, selected):
         self.attribute_title = attribute_title
         self.attribute_slug = attribute_slug
@@ -2868,13 +2916,14 @@ def get_filters_for_catalog(prod_ids, vendor_ids):
     prod_set = set(prod_ids)
 
     # show_in_right_nav = True ??
-    attr_slugs = AttributeOption.objects.filter(show_in_filter=True).values_list('slug')
+    attr_slugs = AttributeOption.objects.filter(
+        show_in_filter=True).values_list('slug')
 
     assert vendor_ids
     # assert prod_ids
     cat_summ_qs = CategorySummary.objects.filter(product_count__gt=0, vendor__in=vendor_ids) \
         .prefetch_related('vendor').order_by('category_slug', 'vendor')
-    attr_summ_qs = ProductAttributeSummary.objects.filter(product_count__gt=0, vendor__in=vendor_ids, \
+    attr_summ_qs = ProductAttributeSummary.objects.filter(product_count__gt=0, vendor__in=vendor_ids,
                                                           attribute_slug__in=attr_slugs).prefetch_related(
         'vendor').order_by('attribute_slug', 'vendor')
 
@@ -2922,9 +2971,9 @@ def get_filters_for_catalog(prod_ids, vendor_ids):
         cmn_set = prod_set & tmp_set
 
         if cmn_set:
-            prod_attr_summ_info = ProductAttributeSummaryInfo(summ.attribute_slug, summ.attribute_slug, \
+            prod_attr_summ_info = ProductAttributeSummaryInfo(summ.attribute_slug, summ.attribute_slug,
                                                               summ.attribute_value, summ.attribute_value_slug,
-                                                              summ.attribute_slug, 0, 0, \
+                                                              summ.attribute_slug, 0, 0,
                                                               False)
             if attribute_slug in attr_filters_dict:
                 attr_filters_dict[attribute_slug].append(prod_attr_summ_info)
@@ -2967,9 +3016,9 @@ def get_vendors_by_request_type(**kwargs):
     if catalog_request_type == LANDINGPAGE_CATALOG_SEARCH:
         # all vendors in preferred city
         # move this code to its own function
-        pref_vendors = UserPreferredVendor.objects.filter(user_profile__user=request.user)
+        pref_vendors = UserPreferredVendor.objects.filter(
+            user_profile__user=request.user)
         # preferred_vendors = get_preferred_vendors(request)
-
 
         vendor_ids = [pv.id for pv in pref_vendors]
 
@@ -2988,7 +3037,7 @@ class CatalogParamSerializer(serializers.Serializer):
     sort_order = serializers.CharField(required=False)
 
     def validate_catalog_request_type(self, value):
-        if value not in (VENDOR_CATALOG_SEARCH, VENDOR_BRAND_CATALOG, VENDOR_BRAND_CATEGORY_CATALOG, \
+        if value not in (VENDOR_CATALOG_SEARCH, VENDOR_BRAND_CATALOG, VENDOR_BRAND_CATEGORY_CATALOG,
                          VENDOR_CATEGORY_CATALOG, LANDINGPAGE_CATALOG_SEARCH):
             raise serializers.ValidationError("Invalid catalog request type.")
 
@@ -3048,7 +3097,8 @@ class CatalogParamSerializer(serializers.Serializer):
         if value:
             self.check_if_object_of_type_int(key, value)
         if not self.errors_dict or (key not in self.errors_dict):
-            self.check_if_object_exists(key, Vendor, pk=value, status='approved')
+            self.check_if_object_exists(
+                key, Vendor, pk=value, status='approved')
 
     def check_brand_id(self, key, value):
         self.check_if_empty(key, value)
@@ -3175,9 +3225,11 @@ def apply_filter_to_catalog(cat_filter_instances, attr_filter_serializer_dict, p
                     attr_slugs.append(instance.attribute_slug)
 
                 if instance.attribute_slug in attr_value_slug_dict:
-                    attr_value_slug_dict[instance.attribute_slug].append(instance.attribute_value_slug)
+                    attr_value_slug_dict[instance.attribute_slug].append(
+                        instance.attribute_value_slug)
                 else:
-                    attr_value_slug_dict[instance.attribute_slug] = [instance.attribute_value_slug]
+                    attr_value_slug_dict[instance.attribute_slug] = [
+                        instance.attribute_value_slug]
     # print cat_slugs
     # print attr_slugs
     # print attr_value_slug_dict
@@ -3188,7 +3240,7 @@ def apply_filter_to_catalog(cat_filter_instances, attr_filter_serializer_dict, p
         cmn_set = set(prod_ids)
 
         if cat_slugs:
-            summ_qs = CategorySummary.objects.filter(category_slug__in=cat_slugs, \
+            summ_qs = CategorySummary.objects.filter(category_slug__in=cat_slugs,
                                                      vendor__id__in=vendor_ids, product_count__gt=0)
 
             cat_prod_ids = []
@@ -3203,7 +3255,7 @@ def apply_filter_to_catalog(cat_filter_instances, attr_filter_serializer_dict, p
 
         if attr_slugs:
             # print vendor_ids
-            attr_summ_qs = ProductAttributeSummary.objects.filter(attribute_slug__in=attr_slugs, \
+            attr_summ_qs = ProductAttributeSummary.objects.filter(attribute_slug__in=attr_slugs,
                                                                   vendor__id__in=vendor_ids, product_count__gt=0)
 
             attr_prod_ids_dict = {}
@@ -3211,10 +3263,12 @@ def apply_filter_to_catalog(cat_filter_instances, attr_filter_serializer_dict, p
                 if summ.attribute_slug in attr_value_slug_dict:
                     value_slugs = attr_value_slug_dict[summ.attribute_slug]
                     if summ.attribute_value_slug in value_slugs:
-                        tmp_ids = [int(pid) for pid in summ.product_ids.split(',')]
+                        tmp_ids = [int(pid)
+                                   for pid in summ.product_ids.split(',')]
 
                         if summ.attribute_slug in attr_prod_ids_dict:
-                            attr_prod_ids_dict[summ.attribute_slug].extend(tmp_ids)
+                            attr_prod_ids_dict[
+                                summ.attribute_slug].extend(tmp_ids)
                         else:
                             attr_prod_ids_dict[summ.attribute_slug] = tmp_ids
             # print attr_prod_ids_dict
@@ -3230,14 +3284,14 @@ def apply_filter_to_catalog(cat_filter_instances, attr_filter_serializer_dict, p
 
 @api_view(['GET', 'POST'])
 @permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication,BasicAuthentication,SessionAuthentication))
+@authentication_classes((TokenAuthentication, BasicAuthentication, SessionAuthentication))
 def get_catalog(request):
-
 
     cust_category = None
     if request.user.is_authenticated and not request.user.is_staff and not request.user.is_superuser:
-        cust=UserProfile.objects.select_related('customer_cat').get(user=request.user)
-        cust_category=cust.customer_cat
+        cust = UserProfile.objects.select_related(
+            'customer_cat').get(user=request.user)
+        cust_category = cust.customer_cat
 
     catalog_request_type = request.GET.get('catalog_request_type', None)
     paging = request.GET.get('paging', False)
@@ -3284,7 +3338,8 @@ def get_catalog(request):
         # get catalog
         prod_ids, sqs, _ = get_catalog_by_request_type(**kwargs)
         # get filters based on catalog
-        cat_filters, attr_filters_dict = get_filters_for_catalog(prod_ids, vendor_ids)
+        cat_filters, attr_filters_dict = get_filters_for_catalog(
+            prod_ids, vendor_ids)
 
     elif request.method == 'POST':
 
@@ -3352,37 +3407,42 @@ def get_catalog(request):
         prod_ids, sqs, _ = get_catalog_by_request_type(**kwargs)
         # print prod_ids
         # apply filters to catalog
-        prod_ids = apply_filter_to_catalog(cat_filter_instances, attr_filter_serializer_dict, prod_ids, vendor_ids)
+        prod_ids = apply_filter_to_catalog(
+            cat_filter_instances, attr_filter_serializer_dict, prod_ids, vendor_ids)
 
     # serialize filters ****************
-    cat_serializer = CategorySummaryInfoSerializer(cat_filters, context={'request': request, }, many=True)
+    cat_serializer = CategorySummaryInfoSerializer(
+        cat_filters, context={'request': request, }, many=True)
 
     filter_response = {'category_filters': cat_serializer.data}
     for slug, filters in attr_filters_dict.items():
-        attr_serializer = ProductAttributeSummaryInfoSerializer(filters, context={'request': request, }, many=True)
+        attr_serializer = ProductAttributeSummaryInfoSerializer(
+            filters, context={'request': request, }, many=True)
         filter_response[slug] = attr_serializer.data
 
-    vps_no_stock=[]
+    vps_no_stock = []
 
     with connection.cursor() as cursor:
         cursor.execute("select  vp.id from catalog_vendorproduct vp left outer join catalog_productstocksummary ss  on vp.id=ss.vendor_product_id where ss.vendor_product_id is null  ", [])
         for row in cursor.fetchall():
             vps_no_stock.append(row[0])
 
-    stock_summ=ProductStockSummary.objects.filter(vendor_product__product__id__in=prod_ids, quantity=0)
-    no_stock_lst = [ int(s.vendor_product_id) for s in stock_summ]
+    stock_summ = ProductStockSummary.objects.filter(
+        vendor_product__product__id__in=prod_ids, quantity=0)
+    no_stock_lst = [int(s.vendor_product_id) for s in stock_summ]
     no_stock_lst.extend(vps_no_stock)
 
     no_stock_set = set(no_stock_lst)
 
     # serialize catalog ***********************
-    result_page=[]
+    result_page = []
     if sqs:
         # sqs_docs = sqs.docs
         # if sqs_docs:
         vps_tmp = []
         for s in sqs:
-            if s.get('vendor_product_id') and s.get('vendor_product_id') not in no_stock_set:# or s.get('vendor_product_id') not in base_product_vp_list:
+            # or s.get('vendor_product_id') not in base_product_vp_list:
+            if s.get('vendor_product_id') and s.get('vendor_product_id') not in no_stock_set:
                 vps_tmp.append(s.get('vendor_product_id'))
 
         paginator = PageNumberPagination()
@@ -3399,7 +3459,8 @@ def get_catalog(request):
 
         # sorting *****
         if sort_order and sort_order == PRICE_LOW_TO_HIGH:
-            catalog = catalog.order_by('product__is_base_product', 'price_incl_tax', )
+            catalog = catalog.order_by(
+                'product__is_base_product', 'price_incl_tax', )
         elif sort_order and sort_order == DISCOUNT_HIGH_TO_LOW:
             catalog = catalog.order_by('-discount_percent')
         else:
@@ -3419,34 +3480,34 @@ def get_catalog(request):
         paginator.page_size = 10
         result_page = paginator.paginate_queryset(catalog, request)
 
-
     # price calculation **********
     vp_ids = [vp.id for vp in result_page]
     prod_tax_dict = collections.defaultdict(list)
     if result_page:
         p_ids = [vp.product_id for vp in result_page]
-        intra_state_taxes = IntraStateTax.objects.filter(product_id__in=p_ids).select_related('tax_class')
+        intra_state_taxes = IntraStateTax.objects.filter(
+            product_id__in=p_ids).select_related('tax_class')
         # inter_state_taxes =InterStateTax.objects.filter(product_id__in=p_ids).select_related('tax_class')
         for t in intra_state_taxes:
             prod_tax_dict[t.product_id].append(t.tax_class)
         for vp in result_page:
             vp.set_tax_classes(prod_tax_dict.get(vp.product_id, []))
 
-        vp_ids=[vp.id for vp in result_page]
-
+        vp_ids = [vp.id for vp in result_page]
 
         # update cust category *****
         if cust_category:
-            cust_cat_pricing_qs=CustomerCategoryPricing.objects.filter(vendor_product_id__in=vp_ids, customer_cat=cust_category)
-            cust_cat_pricing_dict={}
+            cust_cat_pricing_qs = CustomerCategoryPricing.objects.filter(
+                vendor_product_id__in=vp_ids, customer_cat=cust_category)
+            cust_cat_pricing_dict = {}
 
             for pricing in cust_cat_pricing_qs:
-                cust_cat_pricing_dict[pricing.vendor_product_id]=pricing.discount_percent
+                cust_cat_pricing_dict[
+                    pricing.vendor_product_id] = pricing.discount_percent
 
             for vp in result_page:
-                vp.set_customer_category( cust_cat_pricing_dict.get(vp.id,None) )
-
-
+                vp.set_customer_category(
+                    cust_cat_pricing_dict.get(vp.id, None))
 
     # fetch product stock *****************************
     stocksummaries_dict = {}
@@ -3513,7 +3574,8 @@ def vendor_brand_catalog_handler(**kwargs):
 
     # TODO: need to get all child cats as well ***********
 
-    summ_qs = CategorySummary.objects.filter(vendor_id=vendor_id, category_slug__in=cat_slugs)
+    summ_qs = CategorySummary.objects.filter(
+        vendor_id=vendor_id, category_slug__in=cat_slugs)
 
     prod_ids = []
     for summ in summ_qs:
@@ -3557,7 +3619,8 @@ def vendor_brand_category_catalog_handler(**kwargs):
 
     cat_slugs = [cat.slug for cat in cat_and_desc]
 
-    summ_qs = CategorySummary.objects.filter(vendor=vendor_id, category_slug__in=cat_slugs)
+    summ_qs = CategorySummary.objects.filter(
+        vendor=vendor_id, category_slug__in=cat_slugs)
 
     prod_ids = []
 
@@ -3609,7 +3672,8 @@ def vendor_category_catalog_handler(**kwargs):
 
     cat_slugs = [cat.slug for cat in cat_and_desc]
 
-    summ_qs = CategorySummary.objects.filter(vendor=vendor_id, category_slug__in=cat_slugs)
+    summ_qs = CategorySummary.objects.filter(
+        vendor=vendor_id, category_slug__in=cat_slugs)
 
     prod_ids = []
     for summ in summ_qs:
@@ -3632,7 +3696,6 @@ def landingpage_catalog_search_handler(**kwargs):
     request = kwargs.get('request', None)
 
     # preferred_vendors = get_preferred_vendors(request)
-
 
     preferred_vendors_qs = UserPreferredVendor.objects.filter(
         user_profile__user=request.user, vendor__status='approved').select_related('vendor')
@@ -3659,7 +3722,8 @@ def get_catalog_by_request_type(**kwargs):
 
     }
 
-    catalog_request_handler = catalog_request_handler_dict.get(catalog_request_type, None)
+    catalog_request_handler = catalog_request_handler_dict.get(
+        catalog_request_type, None)
 
     if catalog_request_handler:
         catalog = catalog_request_handler(**kwargs)
@@ -3694,12 +3758,13 @@ class ZipCodeSerializer(serializers.ModelSerializer):
 
 @api_view(["GET"])
 @permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication,BasicAuthentication,SessionAuthentication))
+@authentication_classes((TokenAuthentication, BasicAuthentication, SessionAuthentication))
 def get_zipcode_info(request, zipcode):
     zip_instance = get_object_or_404(ZipCode, zipcode=zipcode)
 
     if zip_instance:
-        serializer = ZipCodeSerializer(zip_instance, context={"request": request})
+        serializer = ZipCodeSerializer(
+            zip_instance, context={"request": request})
 
         return Response(serializer.data, status=status.HTTP_200_OK)
 
@@ -3825,7 +3890,8 @@ def get_all_filters_for_catalog(prod_ids):
     prod_set = set(prod_ids)
 
     # show_in_right_nav = True ??
-    attr_slugs = AttributeOption.objects.filter(show_in_filter=True).values_list('slug')
+    attr_slugs = AttributeOption.objects.filter(
+        show_in_filter=True).values_list('slug')
 
     # assert prod_ids
     cat_summ_qs = CategorySummary.objects.filter(product_count__gt=0).prefetch_related('vendor') \
@@ -4013,7 +4079,8 @@ def get_all_catalog_by_request_type(**kwargs):
         'landingpage_catalog_search': landingpage_all_catalog_search_handler,
     }
 
-    catalog_request_handler = catalog_request_handler_dict.get(catalog_request_type, None)
+    catalog_request_handler = catalog_request_handler_dict.get(
+        catalog_request_type, None)
 
     if catalog_request_handler:
         catalog = catalog_request_handler(**kwargs)
@@ -4039,9 +4106,11 @@ def apply_filter_to_all_catalog(cat_filter_instances, attr_filter_serializer_dic
                     attr_slugs.append(instance.attribute_slug)
 
                 if instance.attribute_slug in attr_value_slug_dict:
-                    attr_value_slug_dict[instance.attribute_slug].append(instance.attribute_value_slug)
+                    attr_value_slug_dict[instance.attribute_slug].append(
+                        instance.attribute_value_slug)
                 else:
-                    attr_value_slug_dict[instance.attribute_slug] = [instance.attribute_value_slug]
+                    attr_value_slug_dict[instance.attribute_slug] = [
+                        instance.attribute_value_slug]
 
     if cat_slugs or attr_slugs:
         # prod_set = set(prod_ids)
@@ -4049,7 +4118,8 @@ def apply_filter_to_all_catalog(cat_filter_instances, attr_filter_serializer_dic
         cmn_set = set(prod_ids)
 
         if cat_slugs:
-            summ_qs = CategorySummary.objects.filter(category_slug__in=cat_slugs, product_count__gt=0)
+            summ_qs = CategorySummary.objects.filter(
+                category_slug__in=cat_slugs, product_count__gt=0)
 
             cat_prod_ids = []
             for summ in summ_qs:
@@ -4063,17 +4133,20 @@ def apply_filter_to_all_catalog(cat_filter_instances, attr_filter_serializer_dic
 
         if attr_slugs:
             # print vendor_ids
-            attr_summ_qs = ProductAttributeSummary.objects.filter(attribute_slug__in=attr_slugs, product_count__gt=0)
+            attr_summ_qs = ProductAttributeSummary.objects.filter(
+                attribute_slug__in=attr_slugs, product_count__gt=0)
 
             attr_prod_ids_dict = {}
             for summ in attr_summ_qs:
                 if summ.attribute_slug in attr_value_slug_dict:
                     value_slugs = attr_value_slug_dict[summ.attribute_slug]
                     if summ.attribute_value_slug in value_slugs:
-                        tmp_ids = [int(pid) for pid in summ.product_ids.split(',')]
+                        tmp_ids = [int(pid)
+                                   for pid in summ.product_ids.split(',')]
 
                         if summ.attribute_slug in attr_prod_ids_dict:
-                            attr_prod_ids_dict[summ.attribute_slug].extend(tmp_ids)
+                            attr_prod_ids_dict[
+                                summ.attribute_slug].extend(tmp_ids)
                         else:
                             attr_prod_ids_dict[summ.attribute_slug] = tmp_ids
             # print attr_prod_ids_dict
@@ -4089,7 +4162,7 @@ def apply_filter_to_all_catalog(cat_filter_instances, attr_filter_serializer_dic
 
 @api_view(['GET', 'POST'])
 @permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication,BasicAuthentication,SessionAuthentication))
+@authentication_classes((TokenAuthentication, BasicAuthentication, SessionAuthentication))
 def get_all_catalog(request):
     catalog_request_type = request.GET.get('catalog_request_type', None)
     paging = request.GET.get('paging', False)
@@ -4159,14 +4232,17 @@ def get_all_catalog(request):
         prod_ids, sqs, _ = get_all_catalog_by_request_type(**kwargs)
         # print prod_ids
         # apply filters to catalog
-        prod_ids = apply_filter_to_all_catalog(cat_filter_instances, attr_filter_serializer_dict, prod_ids)
+        prod_ids = apply_filter_to_all_catalog(
+            cat_filter_instances, attr_filter_serializer_dict, prod_ids)
 
     # serialize filters ****************
-    cat_serializer = CategorySummaryInfoSerializer(cat_filters, context={'request': request, }, many=True)
+    cat_serializer = CategorySummaryInfoSerializer(
+        cat_filters, context={'request': request, }, many=True)
 
     filter_response = {'category_filters': cat_serializer.data}
     for slug, filters in attr_filters_dict.items():
-        attr_serializer = ProductAttributeSummaryInfoSerializer(filters, context={'request': request, }, many=True)
+        attr_serializer = ProductAttributeSummaryInfoSerializer(
+            filters, context={'request': request, }, many=True)
         filter_response[slug] = attr_serializer.data
 
     # serialize catalog ***********************
@@ -4174,7 +4250,7 @@ def get_all_catalog(request):
         # shd be configured in settings.py
         # sqs_docs = sqs.docs
         # if sqs_docs:
-        vps_tmp =[]
+        vps_tmp = []
         for s in sqs:
             if s.get('vendor_product_id'):
                 vps_tmp.append(s.get('vendor_product_id'))
@@ -4193,7 +4269,8 @@ def get_all_catalog(request):
 
         # sorting *****
         if sort_order and sort_order == PRICE_LOW_TO_HIGH:
-            catalog = catalog.order_by('product__is_base_product', 'price_excl_tax', )
+            catalog = catalog.order_by(
+                'product__is_base_product', 'price_excl_tax', )
         elif sort_order and sort_order == DISCOUNT_HIGH_TO_LOW:
             catalog = catalog.order_by('-discount_percent')
 
@@ -4214,7 +4291,8 @@ def get_all_catalog(request):
 
         p_ids = [vp.product_id for vp in result_page]
 
-        intra_state_taxes = IntraStateTax.objects.filter(product_id__in=p_ids).select_related('tax_class')
+        intra_state_taxes = IntraStateTax.objects.filter(
+            product_id__in=p_ids).select_related('tax_class')
         # inter_state_taxes =InterStateTax.objects.filter(product_id__in=p_ids).select_related('tax_class')
 
         for t in intra_state_taxes:
@@ -4246,6 +4324,7 @@ def get_all_catalog(request):
     else:
         return paginator.get_paginated_response({'catalog': serializer.data})
 
+
 def divide_dic(dic):
     dic2 = {}
 
@@ -4253,10 +4332,10 @@ def divide_dic(dic):
     for dic_iter in dic:
 
         # Create a copy of the dictionary list divided by 2.
-        list_values = [ (x / 2) for x in  dic[dic_iter] ]
+        list_values = [(x / 2) for x in dic[dic_iter]]
 
         # Add the dictionary entry to the new dictionary.
-        dic2.update( {dic_iter : list_values} )
+        dic2.update({dic_iter: list_values})
 
     return dic2
 
@@ -4299,6 +4378,8 @@ def divide_dic(dic):
 #     serializer = HomePageSerializer(homepage, many=True,context={'request': request})
 
 #     return Response(serializer.data)
+
+
 def make_pagechunk_json(page_chunk):
     jpage_chunk = ObjDict()
 
@@ -4318,9 +4399,9 @@ def make_pagechunk_json(page_chunk):
     jpage_chunk.limit_to = page_chunk.limit_to
     jpage_chunk.id = page_chunk.id
 
-    jpage_chunk.items     = []
+    jpage_chunk.items = []
 
-    for itm in page_chunk.items :
+    for itm in page_chunk.items:
 
         jitm = ObjDict()
 
@@ -4351,18 +4432,20 @@ def make_pagechunk_json(page_chunk):
 
 from checkout.views import make_order_thank_you
 from catalog.views import make_shop_by_brand
+
+
 @api_view(['GET'])
 @permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication,BasicAuthentication,SessionAuthentication))
+@authentication_classes((TokenAuthentication, BasicAuthentication, SessionAuthentication))
 def orderthankingyou(request):
     order_thank_you_obj = make_order_thank_you()
     data = ObjDict()
-    data.items=[]
+    data.items = []
     if order_thank_you_obj.page_chunk:
 
         itmm = ObjDict()
-        itmm.height =order_thank_you_obj.height
-        itmm.mobile_view_height =order_thank_you_obj.mobile_view_height
+        itmm.height = order_thank_you_obj.height
+        itmm.mobile_view_height = order_thank_you_obj.mobile_view_height
         itmm.page_chunk = make_pagechunk_json(order_thank_you_obj.page_chunk)
         data.items.append(itmm)
 
@@ -4370,18 +4453,19 @@ def orderthankingyou(request):
 
     return Response(json.loads(json_data))
 
+
 @api_view(['GET'])
 @permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication,BasicAuthentication,SessionAuthentication))
+@authentication_classes((TokenAuthentication, BasicAuthentication, SessionAuthentication))
 def shopbybrand(request):
     shop_by_brand = make_shop_by_brand()
     data = ObjDict()
-    data.items=[]
+    data.items = []
     if shop_by_brand.page_chunk:
 
         itmm = ObjDict()
-        itmm.height =shop_by_brand.height
-        itmm.mobile_view_height =shop_by_brand.mobile_view_height
+        itmm.height = shop_by_brand.height
+        itmm.mobile_view_height = shop_by_brand.mobile_view_height
         itmm.page_chunk = make_pagechunk_json(shop_by_brand.page_chunk)
         data.items.append(itmm)
 
@@ -4392,23 +4476,23 @@ def shopbybrand(request):
 
 @api_view(['GET'])
 @permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication,BasicAuthentication,SessionAuthentication))
+@authentication_classes((TokenAuthentication, BasicAuthentication, SessionAuthentication))
 def get_homepage(request):
-    home_page= make_homepage_config()
+    home_page = make_homepage_config()
     from objdict import ObjDict
 
     data = ObjDict()
     data.homebanner = []
-    homebanner= ObjDict()
-    homebanner.items=[]
-    homebanner.height= home_page.height
-    homebanner.mobile_view_height= home_page.mobile_view_height
-    homebanner.sub_banner1_height= home_page.sub_banner1_height
-    homebanner.mobile_view_sub_banner1_height= home_page.mobile_view_sub_banner1_height
-    homebanner.sub_banner2_height= home_page.sub_banner2_height
-    homebanner.mobile_view_sub_banner2_height= home_page.mobile_view_sub_banner2_height
-    homebanner.main_banner_cols= home_page.main_banner_cols
-    homebanner.sub_banner_cols= home_page.sub_banner_cols
+    homebanner = ObjDict()
+    homebanner.items = []
+    homebanner.height = home_page.height
+    homebanner.mobile_view_height = home_page.mobile_view_height
+    homebanner.sub_banner1_height = home_page.sub_banner1_height
+    homebanner.mobile_view_sub_banner1_height = home_page.mobile_view_sub_banner1_height
+    homebanner.sub_banner2_height = home_page.sub_banner2_height
+    homebanner.mobile_view_sub_banner2_height = home_page.mobile_view_sub_banner2_height
+    homebanner.main_banner_cols = home_page.main_banner_cols
+    homebanner.sub_banner_cols = home_page.sub_banner_cols
     data.homebanner.append(homebanner)
     if home_page.main_banner:
         homebanner.main_banner = make_pagechunk_json(home_page.main_banner)
@@ -4423,27 +4507,27 @@ def get_homepage(request):
 
     data.rows = []
 
-    for rw in  home_page.rows:
+    for rw in home_page.rows:
 
-        rww= ObjDict()
+        rww = ObjDict()
 
-        rww.seq_no= rw.seq_no
+        rww.seq_no = rw.seq_no
 
-        rww.items=[]
+        rww.items = []
 
         for itm in rw.items:
 
             itmm = ObjDict()
 
-            itmm.row_id=itm.row_id
-            itmm.row__seq_no=itm.row__seq_no
+            itmm.row_id = itm.row_id
+            itmm.row__seq_no = itm.row__seq_no
             # itmm.page_chunk=itm.page_chunk
-            itmm.page_chunk_id=itm.page_chunk_id
-            itmm.seq_no=itm.seq_no
-            itmm.cols=itm.cols
-            itmm.height=itm.height
-            itmm.mobile_view_height=itm.mobile_view_height
-            itmm.align=itm.align
+            itmm.page_chunk_id = itm.page_chunk_id
+            itmm.seq_no = itm.seq_no
+            itmm.cols = itm.cols
+            itmm.height = itm.height
+            itmm.mobile_view_height = itm.mobile_view_height
+            itmm.align = itm.align
 
             itmm.page_chunk = make_pagechunk_json(itm.page_chunk)
 
@@ -4457,6 +4541,7 @@ def get_homepage(request):
 
     return Response(json.loads(json_data))
 
+
 class HelpTopicsSerializer2(serializers.ModelSerializer):
     """
     serialier for Brand
@@ -4464,7 +4549,8 @@ class HelpTopicsSerializer2(serializers.ModelSerializer):
 
     class Meta:
         model = HelpTopic
-        fields = ('category', 'view_or_read', 'popular_topic', 'question','answer')
+        fields = ('category', 'view_or_read',
+                  'popular_topic', 'question', 'answer')
 
 
 class HelpSerializer2(serializers.ModelSerializer):
@@ -4475,9 +4561,11 @@ class HelpSerializer2(serializers.ModelSerializer):
 
     class Meta:
         model = HelpCategory
-        fields = ('category','tracks')
+        fields = ('category', 'tracks')
 
 from company.models import CompanyProfile
+
+
 class CompanyProfileSerializer(serializers.ModelSerializer):
     """
     serialier for vendor
@@ -4486,38 +4574,43 @@ class CompanyProfileSerializer(serializers.ModelSerializer):
         model = CompanyProfile
         fields = '__all__'
 
+
 @api_view(['GET'])
 def help_center(request):
 
-    help_cat=HelpCategory.objects.all()
-    company=CompanyProfile.objects.all()
+    help_cat = HelpCategory.objects.all()
+    company = CompanyProfile.objects.all()
     serializer = HelpSerializer2(help_cat, many=True)
 
     serializer1 = CompanyProfileSerializer(company, many=True)
 
-    response={
-      'help_center':serializer.data,
-      'company_prof':serializer1.data
+    response = {
+        'help_center': serializer.data,
+        'company_prof': serializer1.data
     }
     return Response(response)
 
+
 @api_view(['GET'])
 @permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication,BasicAuthentication,SessionAuthentication))
+@authentication_classes((TokenAuthentication, BasicAuthentication, SessionAuthentication))
 def category_list(request):
-    category=Category.objects.filter(is_active=True)
-    cats_list=[]
+    category = Category.objects.filter(is_active=True)
+    cats_list = []
     for i in category:
-      if not i.parent:
-        cats_list.append(i)
-    serializer = CategorySerializer(cats_list, many=True,context={'request': request})
+        if not i.parent:
+            cats_list.append(i)
+    serializer = CategorySerializer(
+        cats_list, many=True, context={'request': request})
 
     return Response(serializer.data)
 
 import pickle
+
+
 @api_view(['GET'])
 @permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication,BasicAuthentication,SessionAuthentication))
+@authentication_classes((TokenAuthentication, BasicAuthentication, SessionAuthentication))
 def brand_list(request):
     brand_qs = Brand.objects.all().order_by('title')
     brand_letters_dict = collections.defaultdict(list)
@@ -4530,16 +4623,16 @@ def brand_list(request):
     # url = http://142.93.213.44:3232/media
     # url = 'http://142.93.213.44:3232'
     for start_letter, brands in sorted(brand_letters_dict.items()):
-        rww= ObjDict()
-        rww.letter= start_letter
-        rww.brands=[]
+        rww = ObjDict()
+        rww.letter = start_letter
+        rww.brands = []
         for b in brands:
             itmm = ObjDict()
-            itmm.img_url= str(b.image)
-            itmm.brand_title=b.title
-            itmm.brand_slug=b.slug
-            itmm.id=b.id
-            itmm.brand_url= 'browse/brand/'+ b.slug + '/'
+            itmm.img_url = str(b.image)
+            itmm.brand_title = b.title
+            itmm.brand_slug = b.slug
+            itmm.id = b.id
+            itmm.brand_url = 'browse/brand/' + b.slug + '/'
 
             rww.brands.append(itmm)
             # pbrand = PBrand
@@ -4550,36 +4643,38 @@ def brand_list(request):
 
     return Response(json.loads(json_data))
 
-from wishlist.models import WishlistItem,Wishlist
+from wishlist.models import WishlistItem, Wishlist
+
+
 @api_view(['GET'])
-def wish_list(request,pk):
+def wish_list(request, pk):
     wishlist = None
     try:
-      wishlist=Wishlist.objects.get(customer__id=pk)
+        wishlist = Wishlist.objects.get(customer__id=pk)
     except Exception as e:
-      pass
+        pass
 
-    wishlist=WishlistItem.objects.filter(wishlist=wishlist)
+    wishlist = WishlistItem.objects.filter(wishlist=wishlist)
     data = ObjDict()
     data.rows = []
     for i in wishlist:
-      itmm = ObjDict()
-      itmm.id=i.id
-      itmm.vendor_product_id=i.vendor_product.id
-      vp=VendorProduct.objects.get(id=i.vendor_product.id)
-      itmm.product = vp.product.title
-      itmm.vendor = vp.vendor.title
-      itmm.brand = vp.product.brand
-      itmm.vp_image = "%s" %(vp.product.image)
-      itmm.vp_price = str(vp.price_incl_tax)
-      if vp.discount_percent>0:
-        itmm.vp_discounted_price = str(vp.get_price())
-        itmm.vp_discount_percent = str(vp.get_discount_percent())
-      else:
-        itmm.vp_discounted_price=None
-        itmm.vp_discount_percent=None
+        itmm = ObjDict()
+        itmm.id = i.id
+        itmm.vendor_product_id = i.vendor_product.id
+        vp = VendorProduct.objects.get(id=i.vendor_product.id)
+        itmm.product = vp.product.title
+        itmm.vendor = vp.vendor.title
+        itmm.brand = vp.product.brand
+        itmm.vp_image = "%s" % (vp.product.image)
+        itmm.vp_price = str(vp.price_incl_tax)
+        if vp.discount_percent > 0:
+            itmm.vp_discounted_price = str(vp.get_price())
+            itmm.vp_discount_percent = str(vp.get_discount_percent())
+        else:
+            itmm.vp_discounted_price = None
+            itmm.vp_discount_percent = None
 
-      data.rows.append(itmm)
+        data.rows.append(itmm)
 
     json_data = json.dumps(data)
     return Response(json.loads(json_data))
@@ -4628,11 +4723,10 @@ class ProductDetailSerializer(serializers.HyperlinkedModelSerializer):
 
         cats = [prd_cat.category for prd_cat in prd_cats]
 
-        serializer = CategoryInfoSerializer(cats, many=True, context=self.context)
+        serializer = CategoryInfoSerializer(
+            cats, many=True, context=self.context)
 
         return serializer.data
-
-
 
     # variants = RecursiveField(many=True , required=False, allow_null=True)
     class Meta:
@@ -4675,18 +4769,17 @@ class ProductDetailSerializer(serializers.HyperlinkedModelSerializer):
         )
 
 
-
 from cart.viewsets import CartItemSerializer, AddCartItemSerializer
-from cart.cart2 import get_cart_items_by_cartid,_generate_cart_id
+from cart.cart2 import get_cart_items_by_cartid, _generate_cart_id
 from cart import cart2
 from cart.models import CartItem
+
 
 class ProductDetailPageSerializer(serializers.HyperlinkedModelSerializer):
     """
     serializer for product detail page
     """
     product = ProductDetailSerializer()
-
 
     # vendor_title = serializers.RelatedField(source='vendor' ,read_only=True)
     vendor_title = serializers.SerializerMethodField()
@@ -4697,7 +4790,6 @@ class ProductDetailPageSerializer(serializers.HyperlinkedModelSerializer):
 
     # vendor = VendorSerializer()
     discounted_price_incl_tax = serializers.SerializerMethodField()
-
 
     is_product_in_stock = serializers.SerializerMethodField()
 
@@ -4719,8 +4811,8 @@ class ProductDetailPageSerializer(serializers.HyperlinkedModelSerializer):
         if obj.product.is_base_product:
             variant_products = []
 
-            variants = VendorProduct.objects.select_related('product').prefetch_related( \
-                'vendor').filter(product__base_product=obj.product, \
+            variants = VendorProduct.objects.select_related('product').prefetch_related(
+                'vendor').filter(product__base_product=obj.product,
                                  vendor=obj.vendor, product__is_active=True, is_active=True)
 
             # price incl of tax setup chagnes ***********
@@ -4728,7 +4820,8 @@ class ProductDetailPageSerializer(serializers.HyperlinkedModelSerializer):
                 prod_tax_dict = collections.defaultdict(list)
                 p_ids = [vp.product_id for vp in variants]
 
-                intra_state_taxes = IntraStateTax.objects.filter(product_id__in=p_ids).select_related('tax_class')
+                intra_state_taxes = IntraStateTax.objects.filter(
+                    product_id__in=p_ids).select_related('tax_class')
                 # inter_state_taxes =InterStateTax.objects.filter(product_id__in=p_ids).select_related('tax_class')
 
                 for t in intra_state_taxes:
@@ -4737,7 +4830,8 @@ class ProductDetailPageSerializer(serializers.HyperlinkedModelSerializer):
                 for vp in variants:
                     vp.set_tax_classes(prod_tax_dict.get(vp.product_id, []))
 
-            serializer = VendorProductSerializer(variants, many=True, context=self.context)
+            serializer = VendorProductSerializer(
+                variants, many=True, context=self.context)
             return serializer.data
         else:
             variants = []
@@ -4748,7 +4842,8 @@ class ProductDetailPageSerializer(serializers.HyperlinkedModelSerializer):
         queryset = obj.reviews.filter(is_approved=True)
         # if 'request' in self.context:
         #     queryset = queryset.filter(author=self.context['request'].user)
-        serializer = ProductReviewSerializer(queryset, many=True, context=self.context)
+        serializer = ProductReviewSerializer(
+            queryset, many=True, context=self.context)
         return serializer.data
 
     def get_is_product_in_stock(self, obj):
@@ -4758,12 +4853,11 @@ class ProductDetailPageSerializer(serializers.HyperlinkedModelSerializer):
 
         return False
 
-
-
     def get_price_excl_tax(self, obj):
 
         # tax setup *****
-        intra_state_taxes = IntraStateTax.objects.filter(product_id=obj.product_id).select_related('tax_class')
+        intra_state_taxes = IntraStateTax.objects.filter(
+            product_id=obj.product_id).select_related('tax_class')
         # inter_state_taxes =InterStateTax.objects.filter(product_id__in=p_ids).select_related('tax_class')
 
         tax_classes = []
@@ -4778,7 +4872,7 @@ class ProductDetailPageSerializer(serializers.HyperlinkedModelSerializer):
         qs = obj.review_summary.all()
         if qs:
 
-            return "This Product has an average rating of %s "   %  ()
+            return "This Product has an average rating of %s " % ()
 
         return "Product not yet rated."
 
@@ -4806,28 +4900,26 @@ class ProductDetailPageSerializer(serializers.HyperlinkedModelSerializer):
 
     class Meta:
         model = VendorProduct
-        fields = ('id','url', 'vendor','vendor_id','vendor_logo','vendor_punch_line','vendor_description', 'vendor_title', 'product', \
-                  'price_excl_tax', 'price_incl_tax', 'discount_percent', 'sku', \
-                  'is_product_in_stock','discounted_price_incl_tax', 'review_summary', 'product_reviews', 'variants',)
-
-
+        fields = ('id', 'url', 'vendor', 'vendor_id', 'vendor_logo', 'vendor_punch_line', 'vendor_description', 'vendor_title', 'product',
+                  'price_excl_tax', 'price_incl_tax', 'discount_percent', 'sku',
+                  'is_product_in_stock', 'discounted_price_incl_tax', 'review_summary', 'product_reviews', 'variants',)
 
 
 @api_view(['GET'])
 @permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication,BasicAuthentication,SessionAuthentication))
-def product_detail_page(request,pk):
+@authentication_classes((TokenAuthentication, BasicAuthentication, SessionAuthentication))
+def product_detail_page(request, pk):
 
     cust_category = None
     if request.user.is_authenticated and not request.user.is_staff and not request.user.is_superuser:
-        cust = UserProfile.objects.select_related('customer_cat').get(user=request.user)
+        cust = UserProfile.objects.select_related(
+            'customer_cat').get(user=request.user)
         cust_category = cust.customer_cat
 
     if request.method == 'GET':
         v_products = VendorProduct.objects.filter(id=pk)
-        p_slug=[]
-        v_slug=[]
-
+        p_slug = []
+        v_slug = []
 
         vendor_product = []
         for i in v_products:
@@ -4838,12 +4930,11 @@ def product_detail_page(request,pk):
         product_slug = ''.join(p_slug)
         vendor_slug = ''.join(v_slug)
 
-
         v_stocks = ProductStockSummary.objects.filter(vendor_product__product__slug=product_slug, quantity__gt=0,
-                                                  vendor_product__vendor__status='approved').select_related(
+                                                      vendor_product__vendor__status='approved').select_related(
             'vendor_product__vendor').select_related('vendor_product')
 
-        other_vps =[]
+        other_vps = []
         if v_stocks:
             # other_vps = [s.vendor_product for s in v_stocks if not vendor_slug == s.vendor_product.vendor.slug]
             for oth in v_stocks:
@@ -4853,8 +4944,8 @@ def product_detail_page(request,pk):
             prod_tax_dict = collections.defaultdict(list)
             if other_vps:
 
-
-                taxes = IntraStateTax.objects.filter(product__slug=product_slug).select_related('tax_class')
+                taxes = IntraStateTax.objects.filter(
+                    product__slug=product_slug).select_related('tax_class')
                 for vp in other_vps:
                     vp.set_tax_classes([t.tax_class for t in taxes])
 
@@ -4867,11 +4958,12 @@ def product_detail_page(request,pk):
                     cust_cat_pricing_dict = {}
 
                     for pricing in cust_cat_pricing_qs:
-                        cust_cat_pricing_dict[pricing.vendor_product_id] = pricing.discount_percent
+                        cust_cat_pricing_dict[
+                            pricing.vendor_product_id] = pricing.discount_percent
 
                     for vp in other_vps:
-                        vp.set_customer_category(cust_cat_pricing_dict.get(vp.id, None))
-
+                        vp.set_customer_category(
+                            cust_cat_pricing_dict.get(vp.id, None))
 
         else:
             v_stocks = ProductStockSummary.objects.filter(vendor_product__product__slug=product_slug,
@@ -4883,7 +4975,7 @@ def product_detail_page(request,pk):
                 pass
 
         # print(other_vps,'ooooooo')
-        company=CompanyProfile.objects.all()
+        company = CompanyProfile.objects.all()
         company_list = []
         for i in company:
             company_list.append(i)
@@ -4895,23 +4987,25 @@ def product_detail_page(request,pk):
 
         cart_items = []
         for c in cart:
-            cart_items.append(c )
+            cart_items.append(c)
 
-
-
-        serializer = ProductDetailPageSerializer(vendor_product, many=True,context={'request': request})
+        serializer = ProductDetailPageSerializer(
+            vendor_product, many=True, context={'request': request})
         # serializer1 = AddCartItemSerializer(cart_items, many=True,context={'request': request})
-        serializer2 = CompanyProfileSerializer(company_list, many=True,context={'request': request})
-        serializer3 = ProductDetailPageSerializer(other_vps, many=True,context={'request': request})
+        serializer2 = CompanyProfileSerializer(
+            company_list, many=True, context={'request': request})
+        serializer3 = ProductDetailPageSerializer(
+            other_vps, many=True, context={'request': request})
 
-        response={
-          # 'cart_list':serializer1.data,
-          'vendor_product':serializer.data,
-          'company':serializer2.data,
-          'other_vps':serializer3.data
+        response = {
+            # 'cart_list':serializer1.data,
+            'vendor_product': serializer.data,
+            'company': serializer2.data,
+            'other_vps': serializer3.data
         }
         return Response(response)
     # return Response(serializer.data)
+
 
 def auto_complete(request):
     url_dict = HAYSTACK_CONNECTIONS.get('default')
@@ -4925,14 +5019,16 @@ def auto_complete(request):
         'fl': 'product_title,vendor_product_id',
         "rows": "100000",
     }
-    response = requests.get(full_url, params=params, headers=headers, auth=(SOLR_USER, SOLR_PASS))
+    response = requests.get(full_url, params=params,
+                            headers=headers, auth=(SOLR_USER, SOLR_PASS))
     data = json.loads(response.content)
     suggest = data.get('response', None)
     suggest1 = suggest.get('docs', None)
     suggest2 = []
     for i in suggest1:
-      for j in i.get('product_title', None):
-        suggest2.append({'product':j,'vendor_product_id':i.get('vendor_product_id')[0]})
+        for j in i.get('product_title', None):
+            suggest2.append(
+                {'product': j, 'vendor_product_id': i.get('vendor_product_id')[0]})
 
     the_data = json.dumps({
         'suggestions': suggest2
@@ -4941,9 +5037,11 @@ def auto_complete(request):
     return HttpResponse(the_data, content_type='application/json')
 
 # landing pages catalog****************************************
+
+
 @api_view(['GET'])
 @permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication,BasicAuthentication,SessionAuthentication))
+@authentication_classes((TokenAuthentication, BasicAuthentication, SessionAuthentication))
 def landing_page_brand_catalog(request, pk):
     page = 1
     no_of_products = settings.PRODUCTS_PER_PAGE
@@ -4962,7 +5060,8 @@ def landing_page_brand_catalog(request, pk):
     kwargs = {}
 
     if request.user.is_authenticated and not request.user.is_staff and not request.user.is_superuser:
-        cust = UserProfile.objects.select_related('customer_cat').get(user=request.user)
+        cust = UserProfile.objects.select_related(
+            'customer_cat').get(user=request.user)
         cust_category = cust.customer_cat
 
     availability_facet = build_availability_facet()
@@ -4979,7 +5078,7 @@ def landing_page_brand_catalog(request, pk):
         "sort": sorting_list,
         "min-price": min_price,
         "max-price": max_price,
-        "for_api":'all_products',
+        "for_api": 'all_products',
     })
     data = search.get_products_solr("*:*", **kwargs)
     products = build_products(request, cust_category, data)
@@ -4990,9 +5089,10 @@ def landing_page_brand_catalog(request, pk):
 
     return paginator.get_paginated_response(result_page)
 
+
 @api_view(['GET'])
 @permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication,BasicAuthentication,SessionAuthentication))
+@authentication_classes((TokenAuthentication, BasicAuthentication, SessionAuthentication))
 def landing_page_category_catalog(request, pk):
     page = 1
     no_of_products = settings.PRODUCTS_PER_PAGE
@@ -5013,7 +5113,6 @@ def landing_page_category_catalog(request, pk):
     cat_children_ids.append(u'%s' % category.id)
     cat_children_slugs.append(category.slug)
 
-
     sort_order = "popularrank"
     instock = "default"
     min_price = "1"
@@ -5022,7 +5121,8 @@ def landing_page_category_catalog(request, pk):
 
     # Customer category related discount
     if request.user.is_authenticated and not request.user.is_staff and not request.user.is_superuser:
-        cust = UserProfile.objects.select_related('customer_cat').get(user=request.user)
+        cust = UserProfile.objects.select_related(
+            'customer_cat').get(user=request.user)
         cust_category = cust.customer_cat
 
     availability_facet = build_availability_facet()
@@ -5039,7 +5139,7 @@ def landing_page_category_catalog(request, pk):
         "sort": sorting_list,
         "min-price": min_price,
         "max-price": max_price,
-        "for_api":'all_products',
+        "for_api": 'all_products',
     })
 
     data = search.get_products_solr("*:*", **kwargs)
@@ -5057,9 +5157,10 @@ def landing_page_category_catalog(request, pk):
 
     return paginator.get_paginated_response(result_page)
 
+
 @api_view(['GET'])
 @permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication,BasicAuthentication,SessionAuthentication))
+@authentication_classes((TokenAuthentication, BasicAuthentication, SessionAuthentication))
 def landing_page_vendor_catalog(request, pk):
     no_of_products = settings.PRODUCTS_PER_PAGE
     cust_category = None
@@ -5082,7 +5183,8 @@ def landing_page_vendor_catalog(request, pk):
 
     # Customer category related discount
     if request.user.is_authenticated and not request.user.is_staff and not request.user.is_superuser:
-        cust = UserProfile.objects.select_related('customer_cat').get(user=request.user)
+        cust = UserProfile.objects.select_related(
+            'customer_cat').get(user=request.user)
         cust_category = cust.customer_cat
 
     availability_facet = build_availability_facet()
@@ -5099,7 +5201,7 @@ def landing_page_vendor_catalog(request, pk):
         "sort": sorting_list,
         "min-price": min_price,
         "max-price": max_price,
-        "for_api":'all_products',
+        "for_api": 'all_products',
     })
 
     data = search.get_products_solr("*:*", **kwargs)
@@ -5115,43 +5217,46 @@ def landing_page_vendor_catalog(request, pk):
     return paginator.get_paginated_response(result_page)
 
 # landing pages configarations****************************************
+
+
 @api_view(['GET'])
 @permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication,BasicAuthentication,SessionAuthentication))
+@authentication_classes((TokenAuthentication, BasicAuthentication, SessionAuthentication))
 def landing_page_category_rows(request, pk):
     category = Category.objects.get(id=pk)
-    category_page_config = make_page_config('cat-home-page', None, category.slug, None)
+    category_page_config = make_page_config(
+        'cat-home-page', None, category.slug, None)
     data = ObjDict()
 
     data.rows = []
     if category_page_config:
-      for rw in  category_page_config.rows:
+        for rw in category_page_config.rows:
 
-          rww= ObjDict()
+            rww = ObjDict()
 
-          rww.seq_no= rw.seq_no
+            rww.seq_no = rw.seq_no
 
-          rww.items=[]
+            rww.items = []
 
-          for itm in rw.items:
+            for itm in rw.items:
 
-              itmm = ObjDict()
+                itmm = ObjDict()
 
-              itmm.row_id=itm.row_id
-              itmm.row__seq_no=itm.row__seq_no
-              # itmm.page_chunk=itm.page_chunk
-              itmm.page_chunk_id=itm.page_chunk_id
-              itmm.seq_no=itm.seq_no
-              itmm.cols=itm.cols
-              itmm.height=itm.height
-              itmm.mobile_view_height=itm.mobile_view_height
-              itmm.align=itm.align
+                itmm.row_id = itm.row_id
+                itmm.row__seq_no = itm.row__seq_no
+                # itmm.page_chunk=itm.page_chunk
+                itmm.page_chunk_id = itm.page_chunk_id
+                itmm.seq_no = itm.seq_no
+                itmm.cols = itm.cols
+                itmm.height = itm.height
+                itmm.mobile_view_height = itm.mobile_view_height
+                itmm.align = itm.align
 
-              itmm.page_chunk = make_pagechunk_json(itm.page_chunk)
+                itmm.page_chunk = make_pagechunk_json(itm.page_chunk)
 
-              rww.items.append(itmm)
+                rww.items.append(itmm)
 
-          data.rows.append(rww)
+            data.rows.append(rww)
 
     json_data = data.dumps()
 
@@ -5160,40 +5265,41 @@ def landing_page_category_rows(request, pk):
 
 @api_view(['GET'])
 @permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication,BasicAuthentication,SessionAuthentication))
+@authentication_classes((TokenAuthentication, BasicAuthentication, SessionAuthentication))
 def landing_page_brand_rows(request, pk):
     brand = Brand.objects.get(id=pk)
-    brand_page_config = make_page_config('brand-home-page', None, None, brand.slug)
+    brand_page_config = make_page_config(
+        'brand-home-page', None, None, brand.slug)
     data = ObjDict()
     data.rows = []
     if brand_page_config:
-      for rw in  brand_page_config.rows:
+        for rw in brand_page_config.rows:
 
-          rww= ObjDict()
+            rww = ObjDict()
 
-          rww.seq_no= rw.seq_no
+            rww.seq_no = rw.seq_no
 
-          rww.items=[]
+            rww.items = []
 
-          for itm in rw.items:
+            for itm in rw.items:
 
-              itmm = ObjDict()
+                itmm = ObjDict()
 
-              itmm.row_id=itm.row_id
-              itmm.row__seq_no=itm.row__seq_no
-              # itmm.page_chunk=itm.page_chunk
-              itmm.page_chunk_id=itm.page_chunk_id
-              itmm.seq_no=itm.seq_no
-              itmm.cols=itm.cols
-              itmm.height=itm.height
-              itmm.mobile_view_height=itm.mobile_view_height
-              itmm.align=itm.align
+                itmm.row_id = itm.row_id
+                itmm.row__seq_no = itm.row__seq_no
+                # itmm.page_chunk=itm.page_chunk
+                itmm.page_chunk_id = itm.page_chunk_id
+                itmm.seq_no = itm.seq_no
+                itmm.cols = itm.cols
+                itmm.height = itm.height
+                itmm.mobile_view_height = itm.mobile_view_height
+                itmm.align = itm.align
 
-              itmm.page_chunk = make_pagechunk_json(itm.page_chunk)
+                itmm.page_chunk = make_pagechunk_json(itm.page_chunk)
 
-              rww.items.append(itmm)
+                rww.items.append(itmm)
 
-          data.rows.append(rww)
+            data.rows.append(rww)
 
     json_data = data.dumps()
 
@@ -5202,40 +5308,42 @@ def landing_page_brand_rows(request, pk):
 
 @api_view(['GET'])
 @permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication,BasicAuthentication,SessionAuthentication))
+@authentication_classes((TokenAuthentication, BasicAuthentication, SessionAuthentication))
 def landing_page_vendor_rows(request, pk):
     vendor = Vendor.objects.get(id=pk)
-    vendor_page_config = make_page_config('v-home-page', vendor.slug, None, None)
+    vendor_page_config = make_page_config(
+        'v-home-page', vendor.slug, None, None)
     data = ObjDict()
     data.rows = []
     if vendor_page_config:
-      for rw in  vendor_page_config.rows:
 
-          rww= ObjDict()
+        for rw in vendor_page_config.rows:
 
-          rww.seq_no= rw.seq_no
+            rww = ObjDict()
 
-          rww.items=[]
+            rww.seq_no = rw.seq_no
 
-          for itm in rw.items:
+            rww.items = []
 
-              itmm = ObjDict()
+            for itm in rw.items:
 
-              itmm.row_id=itm.row_id
-              itmm.row__seq_no=itm.row__seq_no
-              # itmm.page_chunk=itm.page_chunk
-              itmm.page_chunk_id=itm.page_chunk_id
-              itmm.seq_no=itm.seq_no
-              itmm.cols=itm.cols
-              itmm.height=itm.height
-              itmm.mobile_view_height=itm.mobile_view_height
-              itmm.align=itm.align
+                itmm = ObjDict()
 
-              itmm.page_chunk = make_pagechunk_json(itm.page_chunk)
+                itmm.row_id = itm.row_id
+                itmm.row__seq_no = itm.row__seq_no
+                # itmm.page_chunk=itm.page_chunk
+                itmm.page_chunk_id = itm.page_chunk_id
+                itmm.seq_no = itm.seq_no
+                itmm.cols = itm.cols
+                itmm.height = itm.height
+                itmm.mobile_view_height = itm.mobile_view_height
+                itmm.align = itm.align
 
-              rww.items.append(itmm)
+                itmm.page_chunk = make_pagechunk_json(itm.page_chunk)
 
-          data.rows.append(rww)
+                rww.items.append(itmm)
+
+            data.rows.append(rww)
 
     json_data = data.dumps()
 
@@ -5243,9 +5351,11 @@ def landing_page_vendor_rows(request, pk):
 
 from cart.cart2 import _generate_cart_id
 from cart.viewsets import AddCartItemSerializer
+
+
 @api_view(['POST'])
 @permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication,BasicAuthentication,SessionAuthentication))
+@authentication_classes((TokenAuthentication, BasicAuthentication, SessionAuthentication))
 def buy_now(request):
     """
     create buy now cart
@@ -5264,7 +5374,7 @@ def buy_now(request):
         serializer = AddCartItemSerializer(data=cartitems, many=True)
 
         if serializer.is_valid():
-            serializer.save(cart_id=cart_id, is_buy_now = True, user=request.user)
+            serializer.save(cart_id=cart_id, is_buy_now=True,
+                            user=request.user)
             return Response(serializer.data, status=status.HTTP_201_CREATED)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
-
