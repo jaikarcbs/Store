@@ -2311,7 +2311,7 @@ def shop_by_brand(request):
 
 def city_autocomplete(request):
     if request.is_ajax():
-        print("brand suggestive search")
+        # print("brand suggestive search")
         q = request.GET.get('search')
 
         # queryset = Brand.objects.filter(title__icontains=q)
@@ -3526,7 +3526,7 @@ def browse_vendor_landing(request, vendor_slug=None, template_name="catalog/vend
 
     response = data.get('response')
 
-    print("v response",response)
+    # print("v response",response)
     products_found = response.get('numFound')
 
     if products_found > no_of_products:
