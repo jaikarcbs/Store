@@ -174,7 +174,7 @@ urlpatterns = [
 # url: '/api/password_reset/',
 # url: '/api/homepage/',----done
 # url: '/api/userprofile/myaccount/',
-# url:`/dashboard/invoice/pdf/${orderId}`,
+# url:`/dashboard/invoice/pdf/${orderId}`,-----done
 # url: `/api/order/${orderId}/`,
 # url: '/api/state/',
 # url: `/api/state/${iso}/`,
@@ -184,12 +184,13 @@ urlpatterns = [
 # url: '/api/brand_list/',
 # url: '/api/shopbybrand/',------done
 # url: `/api/brand/${brandID}/catalog/`,
+# url: `/api/brand/${brandID}/catalog/`,------done
 # url: '/api/user/address/all/',
-# url: `/api/user/address/all/`,
+# url: `/api/user/address/all/`,------repeted
 # url: `/api/user/address/${adrId}/update/`,
-# url: `/api/user/address/${adrId}/update/`,
-# url: `/api/user/address/${adrId}/update/`,
-# url: `/api/user/address/${adrId}/update/`,
+# url: `/api/user/address/${adrId}/update/`,------repeted
+# url: `/api/user/address/${adrId}/update/`,------repeted
+# url: `/api/user/address/${adrId}/update/`,------repeted
 # url: `/api/user/address/${addressType}/`,
 # url: '/api/userprofile/address/',
 # url: '/api/cart_list/',
@@ -197,15 +198,15 @@ urlpatterns = [
 # url: `/api/cart/`,
 # url: `/api/cart/${cartId}/update/`,
 # url: `/api/cart/${pk}/`,
-# url: `/api/vendor/${vendorId}/catalog/?page=${page}`,
-# url: `/api/vendor/${vendorId}/catalog/`,
-# url: `/api/vendor/${vendorId}/catalog/?page=${page}`,
+# url: `/api/vendor/${vendorId}/catalog/?page=${page}`,------done
+# url: `/api/vendor/${vendorId}/catalog/`,------error
+# url: `/api/vendor/${vendorId}/catalog/?page=${page}`,------repeted
 # url: `/api/buy_now/`,
 # url: `/api/checkout/get_checkout_info/${cartId}/`,
 # url: `/api/checkout/get_checkout_info/${cartId}/`,
 # url: `/api/checkout/get_order_total/${cartId}/`,
 # url: `/api/order/`,
-# url: `/api/orderthankingyou/`,
+# url: `/api/orderthankingyou/`,------error
 # url:`/api/vendor/${id}/facetednav/`,
 # url:`/api/brand/${id}/facetednav/`,
 # url:`/api/category/${id}/facetednav/`,
