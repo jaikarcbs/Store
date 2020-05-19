@@ -55,7 +55,6 @@ urlpatterns = [
     url(r'^userprofile/$', RetrieveUserProfileView.as_view(), name='userprofile-detail'),
 
     # url(r'^userprofile/(?P<pk>.*)/$' , RetrieveUserProfileView.as_view() , name='userprofile-detail'),
-    url(r'^city/(?P<pk>.*)/vendor/$', vendor_list_by_city, name='city-vendor-list'),
     url(r'^city/(?P<pk>.*)/$', RetrieveCityView.as_view(), name='city-detail'),
     url(r'^city/$', CityList.as_view(), name='api-city-list'),
 
@@ -66,23 +65,23 @@ urlpatterns = [
 
    
     # url(r'^landing_page/category/(?P<cat_id>.*)/catalog/$' , landing_page_category_catalog , name='landing-page-category-catalog'),
-    url(r'^vendor/(?P<pk>.*)/facetednav/$', get_facetednav_by_vendor, name='api-faceted-nav-vendor'),
-    url(r'^vendor/(?P<pk>.*)/catalog/search/$', vendor_catalog_search, name='vendor-catalog-search'),
-    url(r'^vendor/(?P<pk>.*)/catalog/$', vendor_catalog, name='vendor-catalog'),
-    url(r'^vendor/(?P<pk>.*)/menu/$', vendor_menu, name='vendor-menu'),
-    url(r'^vendor/(?P<pk>.*)/shop_by_cat/$', vendor_menu_shop_by_cat, name='vendor-menu-shop-by-cat'),
-    url(r'^vendor/(?P<pk>.*)/shop_by_brand/$', vendor_menu_shop_by_brand, name='vendor-menu-shop-by-brand'),
-    url(r'^vendor/(?P<pk>.*)/profile/$', vendor_profile, name='vendor-profile'),
-    url(r'^vendor/(?P<pk>.*)/$', RetrieveVendorView.as_view(), name='vendor-detail'),
+    # url(r'^vendor/(?P<pk>.*)/facetednav/$', get_facetednav_by_vendor, name='api-faceted-nav-vendor'),
+    # url(r'^vendor/(?P<pk>.*)/catalog/search/$', vendor_catalog_search, name='vendor-catalog-search'),
+    # url(r'^vendor/(?P<pk>.*)/catalog/$', vendor_catalog, name='vendor-catalog'),
+    # url(r'^vendor/(?P<pk>.*)/menu/$', vendor_menu, name='vendor-menu'),
+    # url(r'^vendor/(?P<pk>.*)/shop_by_cat/$', vendor_menu_shop_by_cat, name='vendor-menu-shop-by-cat'),
+    # url(r'^vendor/(?P<pk>.*)/shop_by_brand/$', vendor_menu_shop_by_brand, name='vendor-menu-shop-by-brand'),
+    # url(r'^vendor/(?P<pk>.*)/profile/$', vendor_profile, name='vendor-profile'),
+    # url(r'^vendor/(?P<pk>.*)/$', RetrieveVendorView.as_view(), name='vendor-detail'),
 
-    url(r'^brand/(?P<pk>.*)/$', RetrieveBrandView.as_view(), name='brand-detail'),
+    # url(r'^brand/(?P<pk>.*)/$', RetrieveBrandView.as_view(), name='brand-detail'),
 
-    url(r'^orderreturn/(?P<pk>.*)/$', RetrieveOrderReturnView.as_view(), name='orderreturn-detail'),
-    url(r'^taxclass/(?P<pk>.*)/$', RetrieveTaxclassView.as_view(), name='taxclass-detail'),
+    # url(r'^orderreturn/(?P<pk>.*)/$', RetrieveOrderReturnView.as_view(), name='orderreturn-detail'),
+    # url(r'^taxclass/(?P<pk>.*)/$', RetrieveTaxclassView.as_view(), name='taxclass-detail'),
 
     url(r'^category/(?P<pk>.*)/$', RetrieveCategoryView.as_view(), name='category-detail'),
-    url(r'^product/(?P<pk>.*)/$', RetrieveProductView.as_view(), name='product-detail'),
-    url(r'^vendorproduct/(?P<pk>.*)/add_review/$', add_review, name='api-add-review'),
+    # url(r'^product/(?P<pk>.*)/$', RetrieveProductView.as_view(), name='product-detail'),
+    # url(r'^vendorproduct/(?P<pk>.*)/add_review/$', add_review, name='api-add-review'),
     # url(r'^vendorproduct/(?P<pk>.*)/$', RetrieveVendorProductView.as_view(), name='vendorproduct-detail'),)
 
     url(r'^state/$', StateProvinceList.as_view(), name='api-state-list'),
@@ -128,6 +127,7 @@ urlpatterns = [
     url(r'^shopbybrand/', shopbybrand, name='api-shopbybrand'),
     url(r'^autocomplete/$', auto_complete, {}, 'search_autocomplete'),
     url(r'^vendorproduct/(?P<pk>.*)/$', product_detail_page, name='vendorproduct-detail'),
+    url(r'^city/(?P<pk>.*)/vendor/$', vendor_list_by_city, name='city-vendor-list'),
     url(r'^user/address/(?P<address_type>[-\w]+)/$', get_user_address, name='api-user-address'),
     url(r'^user/address/(?P<pk>.*)/update/$', Edit_delete_user_address, name='api-edit-delete-user-address'),
     url(r'^brand_list/$', brand_list, name='brand_list'),
@@ -149,11 +149,11 @@ urlpatterns = [
     url(r'^order/$', create_order, name='api-create-user-order'),
     url(r'^checkout/update_order_payment_status/(?P<order_id>.*)/$', update_order_payment_status,
         name='api-update-order-payment-status'),
-    url(r'^category/(?P<pk>.*)/catalog/$', landing_page_category_catalog, name='landing-page-category-catalog'),
+    url(r'^category_list/(?P<pk>.*)/catalog/$', landing_page_category_catalog, name='landing-page-category-catalog'),
     url(r'^vendor/(?P<pk>.*)/catalog/$', landing_page_vendor_catalog, name='landing-page-vendor-catalog'),
     url(r'^brand/(?P<pk>.*)/catalog/$', landing_page_brand_catalog, name='landing-page-brand-catalog'),
 
-    url(r'^category/(?P<pk>.*)/rows/$', landing_page_category_rows, name='landing-page-category-rows'),
+    url(r'^category_list/(?P<pk>.*)/rows/$', landing_page_category_rows, name='landing-page-category-rows'),
     url(r'^vendor/(?P<pk>.*)/rows/$', landing_page_vendor_rows, name='landing-page-vendor-rows'),
     url(r'^brand/(?P<pk>.*)/rows/$', landing_page_brand_rows, name='landing-page-brand-rows'),
 
@@ -172,7 +172,7 @@ urlpatterns = [
 # url: '/api/admin/dashboard/auth/login/',
 # url: '/api/userprofile/register/',
 # url: '/api/password_reset/',
-# url: '/api/homepage/',----error
+# url: '/api/homepage/',----done
 # url: '/api/userprofile/myaccount/',
 # url:`/dashboard/invoice/pdf/${orderId}`,
 # url: `/api/order/${orderId}/`,
@@ -180,9 +180,9 @@ urlpatterns = [
 # url: `/api/state/${iso}/`,
 # url: `/api/vendorproduct/${productId}/`,
 # url: '/api/category_list/',
-# url: `/api/category/${categoryID}/catalog/`,-----error
+# url: `/api/category/${categoryID}/catalog/`,-----done
 # url: '/api/brand_list/',
-# url: '/api/shopbybrand/',------error
+# url: '/api/shopbybrand/',------done
 # url: `/api/brand/${brandID}/catalog/`,
 # url: '/api/user/address/all/',
 # url: `/api/user/address/all/`,
