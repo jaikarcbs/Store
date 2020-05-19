@@ -1,5 +1,0 @@
-1. For single product order [ edit order and change fields log in one field ]
-2. For multiple product order [ cancel option and create new order]
-3. For create new order take old order ref no. and pull order products
-4. For new order include coupon option and two payment options[cod and example-store credit]
-5.

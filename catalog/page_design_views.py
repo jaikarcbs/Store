@@ -385,57 +385,57 @@ def save_page_chunk(page_record, page_chunk_object, instance_id, chunk_items_dic
                     raise AssertionError(" Row Chunk instance does not exists.")
     return pagechunk_instance
 
-def validate_date_range(pagechunk_form_cleaned_data, pk, fk_model_name ):
-    start = pagechunk_form_cleaned_data.get('start')
-    end = pagechunk_form_cleaned_data.get('end')
-    f = start
-    t = end
-    chunk_type = pagechunk_form_cleaned_data.get('chunk_type')
-    vendor_id = pagechunk_form_cleaned_data.get('vendor_id')
-    category_id = pagechunk_form_cleaned_data.get('category_id')
-    brand_id = pagechunk_form_cleaned_data.get('brand_id')
-    print(fk_model_name)
-    page_chunks_qs = None
-    if fk_model_name:
-        criteria = (Q(page_chunk__start__lte=f) &  Q(page_chunk__end__gte=f) )
-        criteria = criteria | (Q(page_chunk__start__lte=t) &  Q(page_chunk__end__gte=t) )
-        criteria = criteria | (Q(page_chunk__start__gte=f) &  Q(page_chunk__end__lte=t) )
-        criteria = criteria | (Q(page_chunk__start__lte=f) &  Q(page_chunk__end__gte=t) )
+# def validate_date_range(pagechunk_form_cleaned_data, pk, fk_model_name ):
+#     start = pagechunk_form_cleaned_data.get('start')
+#     end = pagechunk_form_cleaned_data.get('end')
+#     f = start
+#     t = end
+#     chunk_type = pagechunk_form_cleaned_data.get('chunk_type')
+#     vendor_id = pagechunk_form_cleaned_data.get('vendor_id')
+#     category_id = pagechunk_form_cleaned_data.get('category_id')
+#     brand_id = pagechunk_form_cleaned_data.get('brand_id')
+#     print(fk_model_name)
+#     page_chunks_qs = None
+#     if fk_model_name:
+#         criteria = (Q(page_chunk__start__lte=f) &  Q(page_chunk__end__gte=f) )
+#         criteria = criteria | (Q(page_chunk__start__lte=t) &  Q(page_chunk__end__gte=t) )
+#         criteria = criteria | (Q(page_chunk__start__gte=f) &  Q(page_chunk__end__lte=t) )
+#         criteria = criteria | (Q(page_chunk__start__lte=f) &  Q(page_chunk__end__gte=t) )
 
-        criteria = criteria & Q(page_chunk__chunk_type=chunk_type)
-        if vendor_id:
-            criteria = criteria & Q(page_chunk__vendor__id=vendor_id)
-        if brand_id:
-            criteria = criteria & Q(page_chunk__brand__id=brand_id)
-        if category_id:
-            criteria = criteria & Q(page_chunk__category__id=category_id)
-        page_chunks_qs = fk_model_name.objects.filter(criteria).select_related('page_chunk__vendor').select_related('page_chunk__brand').select_related('page_chunk__category')
-    # page_chunks_qs = PageChunk.objects.filter(criteria).select_related('vendor').select_related('brand').select_related('category')
-        if pk:
-            page_chunks_qs = page_chunks_qs.exclude(page_chunk__id=pk)
-    else:
-        criteria = (Q(start__lte=f) &  Q(end__gte=f) )
-        criteria = criteria | (Q(start__lte=t) &  Q(end__gte=t) )
-        criteria = criteria | (Q(start__gte=f) &  Q(end__lte=t) )
-        criteria = criteria | (Q(start__lte=f) &  Q(end__gte=t) )
+#         criteria = criteria & Q(page_chunk__chunk_type=chunk_type)
+#         if vendor_id:
+#             criteria = criteria & Q(page_chunk__vendor__id=vendor_id)
+#         if brand_id:
+#             criteria = criteria & Q(page_chunk__brand__id=brand_id)
+#         if category_id:
+#             criteria = criteria & Q(page_chunk__category__id=category_id)
+#         page_chunks_qs = fk_model_name.objects.filter(criteria).select_related('page_chunk__vendor').select_related('page_chunk__brand').select_related('page_chunk__category')
+#     # page_chunks_qs = PageChunk.objects.filter(criteria).select_related('vendor').select_related('brand').select_related('category')
+#         if pk:
+#             page_chunks_qs = page_chunks_qs.exclude(page_chunk__id=pk)
+#     else:
+#         criteria = (Q(start__lte=f) &  Q(end__gte=f) )
+#         criteria = criteria | (Q(start__lte=t) &  Q(end__gte=t) )
+#         criteria = criteria | (Q(start__gte=f) &  Q(end__lte=t) )
+#         criteria = criteria | (Q(start__lte=f) &  Q(end__gte=t) )
 
-        criteria = criteria & Q(chunk_type=chunk_type)
-        if vendor_id:
-            criteria = criteria & Q(vendor__id=vendor_id)
-        if brand_id:
-            criteria = criteria & Q(brand__id=brand_id)
-        if category_id:
-            criteria = criteria & Q(category__id=category_id)
-        # page_chunks_qs = fk_model_name.objects.filter(criteria).select_related('vendor').select_related('brand').select_related('category')
-        page_chunks_qs = PageChunk.objects.filter(criteria).select_related('vendor').select_related('brand').select_related('category')
-        if pk:
-            page_chunks_qs = page_chunks_qs.exclude(id=pk)
+#         criteria = criteria & Q(chunk_type=chunk_type)
+#         if vendor_id:
+#             criteria = criteria & Q(vendor__id=vendor_id)
+#         if brand_id:
+#             criteria = criteria & Q(brand__id=brand_id)
+#         if category_id:
+#             criteria = criteria & Q(category__id=category_id)
+#         # page_chunks_qs = fk_model_name.objects.filter(criteria).select_related('vendor').select_related('brand').select_related('category')
+#         page_chunks_qs = PageChunk.objects.filter(criteria).select_related('vendor').select_related('brand').select_related('category')
+#         if pk:
+#             page_chunks_qs = page_chunks_qs.exclude(id=pk)
 
 
-    if page_chunks_qs:
-        return False
-    else:
-        return True
+#     if page_chunks_qs:
+#         return False
+#     else:
+#         return True
 
 
 
