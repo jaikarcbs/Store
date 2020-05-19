@@ -4483,58 +4483,59 @@ def get_homepage(request):
 	from objdict import ObjDict
 
 	data = ObjDict()
-	data.banner = []
+	data.homebanner = []
 	banner = ObjDict()
 	banner.ban = []
-	banner.height = home_page.height
-	banner.mobile_view_height = home_page.mobile_view_height
-	banner.sub_banner1_height = home_page.sub_banner1_height
-	banner.mobile_view_sub_banner1_height = home_page.mobile_view_sub_banner1_height
-	banner.sub_banner2_height = home_page.sub_banner2_height
-	banner.mobile_view_sub_banner2_height = home_page.mobile_view_sub_banner2_height
-	banner.main_banner_cols = home_page.main_banner_cols
-	banner.sub_banner_cols = home_page.sub_banner_cols
-	if home_page.main_banner:
-		banner.main_banner = make_pagechunk_json(home_page.main_banner)
-	data.banner.append(banner)
+	if home_page:
+		banner.height = home_page.height
+		banner.mobile_view_height = home_page.mobile_view_height
+		banner.sub_banner1_height = home_page.sub_banner1_height
+		banner.mobile_view_sub_banner1_height = home_page.mobile_view_sub_banner1_height
+		banner.sub_banner2_height = home_page.sub_banner2_height
+		banner.mobile_view_sub_banner2_height = home_page.mobile_view_sub_banner2_height
+		banner.main_banner_cols = home_page.main_banner_cols
+		banner.sub_banner_cols = home_page.sub_banner_cols
+		data.homebanner.append(banner)
+		if home_page.main_banner:
+			data.main_banner = make_pagechunk_json(home_page.main_banner)
 
-	if home_page.side_banner1:
+		if home_page.side_banner1:
 
-		data.side_banner1 = make_pagechunk_json(home_page.side_banner1)
+			data.side_banner1 = make_pagechunk_json(home_page.side_banner1)
 
-	if home_page.side_banner2:
+		if home_page.side_banner2:
 
-		data.side_banner2 = make_pagechunk_json(home_page.side_banner2)
+			data.side_banner2 = make_pagechunk_json(home_page.side_banner2)
 
-	data.rows = []
+		data.rows = []
 
-	for rw in home_page.rows:
+		for rw in home_page.rows:
 
-		rww = ObjDict()
+			rww = ObjDict()
 
-		rww.seq_no = rw.seq_no
+			rww.seq_no = rw.seq_no
 
-		rww.row_data = []
+			rww.row_data = []
 
-		for itm in rw.items:
+			for itm in rw.items:
 
-			itmm = ObjDict()
+				itmm = ObjDict()
 
-			itmm.row_id = itm.row_id
-			itmm.row__seq_no = itm.row__seq_no
-			# itmm.page_chunk=itm.page_chunk
-			itmm.page_chunk_id = itm.page_chunk_id
-			itmm.seq_no = itm.seq_no
-			itmm.cols = itm.cols
-			itmm.height = itm.height
-			itmm.mobile_view_height = itm.mobile_view_height
-			itmm.align = itm.align
+				itmm.row_id = itm.row_id
+				itmm.row__seq_no = itm.row__seq_no
+				# itmm.page_chunk=itm.page_chunk
+				itmm.page_chunk_id = itm.page_chunk_id
+				itmm.seq_no = itm.seq_no
+				itmm.cols = itm.cols
+				itmm.height = itm.height
+				itmm.mobile_view_height = itm.mobile_view_height
+				itmm.align = itm.align
 
-			itmm.page_chunk = make_pagechunk_json(itm.page_chunk)
+				itmm.page_chunk = make_pagechunk_json(itm.page_chunk)
 
-			rww.row_data.append(itmm)
+				rww.row_data.append(itmm)
 
-		data.rows.append(rww)
+			data.rows.append(rww)
 
 	json_data = data.dumps()
 
