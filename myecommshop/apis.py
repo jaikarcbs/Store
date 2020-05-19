@@ -172,7 +172,7 @@ urlpatterns = [
 # url: '/api/admin/dashboard/auth/login/',
 # url: '/api/userprofile/register/',
 # url: '/api/password_reset/',
-# url: '/api/homepage/',
+# url: '/api/homepage/',----error
 # url: '/api/userprofile/myaccount/',
 # url:`/dashboard/invoice/pdf/${orderId}`,
 # url: `/api/order/${orderId}/`,
@@ -180,9 +180,9 @@ urlpatterns = [
 # url: `/api/state/${iso}/`,
 # url: `/api/vendorproduct/${productId}/`,
 # url: '/api/category_list/',
-# url: `/api/category/${categoryID}/catalog/`,
+# url: `/api/category/${categoryID}/catalog/`,-----error
 # url: '/api/brand_list/',
-# url: '/api/shopbybrand/',
+# url: '/api/shopbybrand/',------error
 # url: `/api/brand/${brandID}/catalog/`,
 # url: '/api/user/address/all/',
 # url: `/api/user/address/all/`,
