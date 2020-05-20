@@ -1,0 +1,142 @@
+{% extends "landing_page_base2.html" %}
+
+{% block content_body %}
+
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-12">
+            <h3>Vendor Dashboard - {{vendor_title}}</h3>
+            <hr>
+
+            <ul class="nav nav-tabs">
+              <li role="presentation" ><a href="{% url 'vendor_dashboard_order' vendor_slug=vendor_slug %}">Order Summary</a></li>
+              <li role="presentation"><a href="{% url 'vendor_dashboard_customer' vendor_slug=vendor_slug %}">Customer</a></li>
+              <li role="presentation" class="active"><a href="{% url 'vendor_dashboard_queries' vendor_slug=vendor_slug %}">Queries</a></li>
+              <li role="presentation"><a href="{% url 'vendor_dashboard_returns' vendor_slug=vendor_slug %}">Returns</a></li>
+              <li role="presentation"><a href="{% url 'vendor_dashboard_catalog' vendor_slug=vendor_slug %}">Catalog</a></li>
+              <li role="presentation"><a href="{% url 'vendor_dashboard_order_cancel' vendor_slug=vendor_slug %}">Order Cancel</a></li>
+
+            </ul>
+        </div>
+    </div>
+
+
+    <div class="row">
+
+
+
+      {% for summ in query_summ %}
+        <div class="col-md-4">
+
+        <div class="panel panel-info">
+            <div class="panel-heading">
+              <h3 class="panel-title text-center">{{summ.status_name}} Queries</h3>
+            </div>
+            <div class="panel-body text-center">
+            {{summ.status_count}}
+            </div>
+          </div>
+
+        </div>
+
+      {% endfor %}
+
+    </div>
+
+    <div class="row">
+      <div class="col-md-12">
+
+
+
+        <table class="table">
+        <caption><h4 class="text-center">Open Queries</h4></caption>
+          <thead>
+            <tr>
+                  <th>Customer</th>
+                  <th>Order #</th>
+                  <th>Subject</th>
+                  <th>Created</th>
+                  <th>Modified</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+
+            {% for q in open_queries %}
+            <tr>
+                  <td>{{q.customer__username}}</td>
+                  <td>order# {{q.order_id}}</td>
+                  <td><a href="{% url 'admin_order_query_add' vendor_slug=vendor_slug query_id=q.id %}">{{q.subject}}</a></td>
+                  <td>{{q.created}}</td>
+                  <td>{{q.modified}}</td>
+            </tr>
+            {% endfor %}
+            </tr>
+          </tbody>
+        </table>
+
+        <table class="table">
+        <caption><h4 class="text-center">Closed Queries</h4></caption>
+          <thead>
+            <tr>
+                  <th>Customer</th>
+                  <th>Order #</th>
+                  <th>Subject</th>
+                  <th>Created</th>
+                  <th>Modified</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+
+            {% for q in closed_queries %}
+            <tr>
+                  <td>{{q.customer__username}}</td>
+                  <td>order# {{q.order_id}}</td>
+                  <td><a href="{% url 'admin_order_query_add' vendor_slug=vendor_slug query_id=q.id %}">{{q.subject}}</a></td>
+                  <td>{{q.created}}</td>
+                  <td>{{q.modified}}</td>
+            </tr>
+            {% endfor %}
+            </tr>
+          </tbody>
+        </table>
+
+        <table class="table">
+        <caption><h4 class="text-center">Cancelled Queries</h4></caption>
+          <thead>
+            <tr>
+                  <th>Customer</th>
+                  <th>Order #</th>
+                  <th>Subject</th>
+                  <th>Created</th>
+                  <th>Modified</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+
+            {% for q in cancelled_queries %}
+            <tr>
+                  <td>{{q.customer__username}}</td>
+                  <td>order# {{q.order_id}}</td>
+                  <td><a href="{% url 'admin_order_query_add' vendor_slug=vendor_slug query_id=q.id %}">{{q.subject}}</a></td>
+                  <td>{{q.created}}</td>
+                  <td>{{q.modified}}</td>
+            </tr>
+            {% endfor %}
+            </tr>
+          </tbody>
+        </table>
+
+
+
+      </div>
+    </div>
+
+</div>
+
+{% endblock content_body %}
+
+

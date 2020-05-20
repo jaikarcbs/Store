@@ -1,0 +1,36 @@
+{% load crispy_forms_tags %}
+{{ajax_error}}
+<form action="." method="post" class="" role="form" id="edit_form">{% csrf_token %}
+  <section class="signup-section">
+    <div class="container-fluid">
+      <div class="row">
+      	{{ formset.management_form }}
+        {% for ff in formset %}
+          <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 no-padding" >
+            	<table>
+            		<tr>
+            			<th>Vendor Product</th>
+            			<td>{{ ff.vendor_product_name}}</td>
+            		</tr>
+					<tr>
+						<th>Quantity</th>
+            			<td>{{ff.quantity}} </td>
+					</tr>
+            	</table>
+        </div>
+        <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 no-padding">
+            <hr>
+		</div>
+        {% endfor %}
+        <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 no-padding" >
+            <div class="col-lg-4 col-md-6 col-sm-6 col-xs-12 no-left-padding no-padding-xs tab-content-col" >
+            	<input type="submit" value="Create Cart" class="btn btn-info" />
+              
+            </div>
+        </div>
+
+      </div>
+
+  </div>
+</section>
+</form>
