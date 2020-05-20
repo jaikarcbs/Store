@@ -1,0 +1,98 @@
+ {% load crispy_forms_tags %}
+
+    <div class="col-lg-6 col-md-6 col-sm-6 col-xs-12 ">
+
+{{form.delivery_option|as_crispy_field}} 
+{{form.shipping_charges|as_crispy_field}} 
+{{form.delivery_instructions|as_crispy_field}}
+    </div>
+
+<script type="text/javascript">
+	
+    // $('input[name="delivery_option"]:radio').change( function() {
+
+    //     jQuery.post("/checkout/get_shipping_charges/", {'delivery_option': $(this).val()}, function(response) {
+
+    //         $('#id_shipping_charges').val(response.shipping_charges)
+    //     });
+
+    // });
+	
+
+$(function () {
+	// body...
+
+
+    function block_form() {
+        $.loader({
+            className:"blue-with-image",
+            content:'processing...'
+        });
+        // $("#loading").show();
+        // $('textarea').attr('disabled', 'disabled');
+        // $('input').attr('disabled', 'disabled');
+    }
+
+    function unblock_form() {
+        $.loader('close');
+        // $('#loading').hide();
+        // $('textarea').removeAttr('disabled');
+        // $('input').removeAttr('disabled');
+        // $('.errorlist').remove();
+    }
+
+
+
+$('input[name="delivery_option"]:radio').change( function() {
+    // debugger;
+    // $('#shp_charges_submit').on('click', function() {
+        block_form();
+        // $(".shp_charges_error").remove();
+        // prepare Options Object 
+        var options = {
+            url: "/checkout/get_shipping_charges/",
+            success: function(resp) {
+                unblock_form();
+
+                var response = JSON.parse(resp);
+                // $('#payment_method_div').html(responseText);
+
+                // $('#collapseThree').collapse('hide');
+                // $('#collapseFour').collapse('show');
+
+$('#id_shipping_charges').val(response.shipping_charges);
+
+                // $('#id_total').val(response.total)
+                // $('#id_total_cash_on_delivery_charges').val(response.cash_on_delivery_charges)
+                // $('#id_availed_credit_amount').val(response.availed_credit_amount);
+                // $('#id_balance_payable_by_payment_method').val(response.balance_payable_by_payment_method);
+            },
+
+            error: function(resp) {
+                unblock_form();
+                // $("#shp_form_ajax_error").show();
+                // // render errors in form fields
+                // var errors = JSON.parse(resp.responseText);
+                // for (error in errors) {
+
+                //     if ($('#div_id_' + error).hasClass('has-error')) {
+                //         //
+                //     } else {
+
+                //         var id = '#id_' + error;
+                //         $(id).parent('div').append("<p class='shp_charges_error' style='color:red'>" + errors[error] + "</p>");
+                //     }
+                // }
+                // setTimeout(function() {
+                //     $("#shp_form_ajax_error").hide();
+                // }, 5000);
+            },
+        };
+        $('#checkout_form').ajaxSubmit(options);
+
+    });	
+
+});
+</script>
+
+

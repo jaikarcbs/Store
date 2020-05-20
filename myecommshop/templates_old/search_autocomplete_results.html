@@ -1,0 +1,66 @@
+{%if vps_list %}
+    <div class="ac-result--wrapper">
+        <input type="hidden" id="text_q" value="{{q}}" name="ret_q" />
+        <div class="row">
+            <div class="col-md-9 ac-result--product-wrapper">
+                <div class="row">
+                    {% for vp in vps_list %}
+                    <div class="col-md-6 ">
+                        <div class='media '>
+                            <div class="media-left media-middle">
+                                {% if vp.product_image %}
+                                <img class="media-object ac-result--img" src="{{vp.product_image}}"   />
+                                {% else %}
+                                <img class="media-object ac-result--img" src="/static/dist/images/250x250&text=No Image Uploaded.gif" />
+                                {% endif %}
+                            </div>
+                            <div class="media-body">
+                                <p>
+                                    <a  href="{{vp.product_url}}" >
+
+                                        <span  class="ac-result--product-detail" >
+                                            <strong class="media-heading">{{vp.product_name}}</strong></br>
+                                            <font >by {{vp.product_brand}}</font></br>
+                                            <font >Seller {{vp.product_vendor}}</font></br>
+                                    {%if vp.product_price !=  vp.product_disc_price %}
+                                        <text>
+                                            <font >Rs.{{vp.product_disc_price}}</font>  &nbsp
+                                            <font ><s>Rs. {{vp.product_price}}</s></font>
+                                        </text>
+
+                                    {%else%}
+                                        <text>
+                                            <font>Rs.{{vp.product_disc_price}}</font>
+                                        </text>
+                                    {%endif%}
+                                        </span>
+                                    </a>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                    <div class="col-md-12 text-center">
+                        {% if show_all_link %}
+                        <a class="" href="#"><span class="ac-result--show-all" id="id_show_all">Show All</span></a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 ac-result--product-detail"><strong style="padding-left:10px;"><u>Categories</u></strong>
+                <div class="row">
+                    {% for cat in cats %}
+                    <div class="col-md-12 ac-result--cat-wrapper">
+                        <a class="" href="{% url 'browse_site_category_catalog_land' category_slug=cat.slug %}"><span class="ac-result--product-detail" >{{ cat.name }}</span></a>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+{%else%}
+    <div class="ac-result--wrapper"style="height:50px;">
+        <p class="ac-result--product-detail">No results found</p>
+        <input type="hidden" id="text_q" value="{{q}}" name="ret_q" />
+    </div>
+{%endif%}

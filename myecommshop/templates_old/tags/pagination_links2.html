@@ -1,0 +1,60 @@
+
+{% if p.has_other_pages %}
+	
+	{% if p.has_previous %}
+{% comment %}
+	
+		<a href="{{ request.path }}?{{ params }}&page={{ p.previous_page_number }}">
+{% endcomment %}
+
+		<a onclick="fetchpage({{ p.previous_page_number }})" href="javascript:void(0);">			
+			&laquo; Previous
+		</a>
+
+	{% else %}
+
+		&laquo; Previous
+
+	{% endif %}
+	
+		| Page {{ p.number }} of {{ paginator.num_pages }} |
+	
+	{% if p.has_next %}
+	{% comment %}
+		
+		<a href="{{ request.path }}?{{ params }}&page={{ p.next_page_number }}">
+	{% endcomment %}
+
+		<a onclick="fetchpage({{ p.next_page_number }})" href="javascript:void(0);">
+			Next &raquo;
+		</a>
+	{% else %}
+	
+		Next &raquo;
+	
+	{% endif %}
+
+{% endif %}
+
+<script type="text/javascript">
+	function fetchpage(page) {
+		form = document.getElementById('facetednav_form');
+
+		var hiddenField = document.createElement("input");
+        hiddenField.setAttribute("type", "hidden");
+        hiddenField.setAttribute("name", "page");
+        hiddenField.setAttribute("value", page);
+
+        form.appendChild(hiddenField);
+        
+		hiddenField = document.createElement("input");
+        hiddenField.setAttribute("type", "hidden");
+        hiddenField.setAttribute("name", "is_paging_request");
+        hiddenField.setAttribute("value", 1);
+
+        form.appendChild(hiddenField);
+
+		form.submit();		
+	}
+
+</script>

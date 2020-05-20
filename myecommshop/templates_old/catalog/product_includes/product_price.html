@@ -1,0 +1,28 @@
+{% load markdown_deux_tags %}
+{% load checkout_tags %}
+{% load catalog_filters %}
+{% load crispy_forms_tags %}
+{% load markdown_filter %}
+{% load flatpages %}
+{% load search_tags %}
+{% load catalog_tags %}
+{% load cache %}
+{% load toastmessage %}
+{% load site_helper_tags %}
+<h4 class="price-h4">
+    <p>
+        <small>Price inclusive of taxes</small>
+    </p>
+    {% if vendor_product.get_discount_percent > 0 %}
+    MRP <s>{{ vendor_product.get_price_incl_tax|currency }}</s>
+    {{ vendor_product.get_discounted_price_incl_tax|currency }}
+    {% else %}
+    MRP {{ vendor_product.get_price_incl_tax|currency }}
+    {% endif %}
+    {% if vendor_product.product.is_a_product_variant %}
+    {% if vendor_product.product.base_product %}
+    <br />(<a class="varients-link" href="{% url 'catalog_product' product_slug=vendor_product.product.base_product.slug %}?vendor_slug={{ vendor_product.vendor.slug }} ">See
+        Available Choices</a>)
+    {% endif %}
+    {% endif %}
+</h4>

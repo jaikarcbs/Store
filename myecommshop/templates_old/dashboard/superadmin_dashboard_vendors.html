@@ -1,0 +1,116 @@
+{% extends "landing_page_base2.html" %}
+
+
+
+{% block content_body %}
+
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-12">
+            <h3>Super admin Dashboard  - Vendor Summary</h3>
+            <hr>
+
+            <ul class="nav nav-tabs">
+
+              <li role="presentation" class="active"><a href="{% url 'superadmin_dashboard_vendors' %}">Vendor Summary</a></li>
+              <li role="presentation" ><a href="{% url 'superadmin_dashboard_order' %}">Order Summary</a></li>
+              <li role="presentation"><a href="{% url 'superadmin_dashboard_customer' %}">Customer</a></li>
+              <li role="presentation"><a href="{% url 'superadmin_dashboard_queries' %}">Queries</a></li>
+              <li role="presentation"><a href="{% url 'superadmin_dashboard_returns' %}">Returns</a></li>
+              <li role="presentation"><a href="{% url 'superadmin_dashboard_catalog' %}">Catalog</a></li>
+              <li role="presentation"><a href="{% url 'superadmin_dashboard_order_cancel' %}">Order Cancel</a></li>
+              <li role="presentation"><a href="{% url 'custom_cart_view' %}">Custom Cart</a></li>
+
+              <li role="presentation"><a href="{% url 'superadmin_dashboard_catalog_download' %}">Catalog Download</a></li>
+              <li role="presentation"><a href="{% url 'page_config' %}">Page Configs</a></li>
+              <li role="presentation"><a href="{% url 'superadmin_dashboard_finance' %}">Finance</a></li> 
+              <li role="presentation"><a href="{% url 'superadmin_gmc_product_list' %}">Google Merchant Center</a></li>
+            </ul>
+        </div>
+
+    </div>
+
+    <div class="row">
+
+      <div class="col-md-12">
+        <div class="panel panel-info">
+              <div class="panel-heading">
+                <h3 class="panel-title text-center">Vendor Dashboards</h3>
+              </div>
+              <div class="panel-body">
+
+                {% for v in vendors %}
+
+                <div class="col-md-3" style="padding: 15px;">
+                  <a href="{% url 'vendor_dashboard_order' vendor_slug=v.slug %}">{{v.title}}</a>
+                </div>
+
+                {% endfor %}
+              </div>
+            </div>
+          </div>
+
+    </div>
+
+
+    <div class="row">
+      <div class="col-md-12">
+        <div class="panel panel-info">
+          <div class="panel-heading">
+            <h3 class="panel-title text-center">Vendors by Location</h3>
+          </div>
+          <div class="panel-body">
+              <div class="col-md-2"><strong>Location</strong></div>
+              <div class="col-md-10 text-center"><strong>Vendors</strong></div>
+              {% for locations__name, v_list in vendors_by_location_list %}
+                <div class="col-md-2"> {{locations__name}} </div>
+                <div class="col-md-10">
+                <table class="table">
+                  <thead>
+                    <tr>
+                    <th class="col-md-2">Title</th>
+                    <th class="col-md-2">Business Name</th>
+                    <th class="col-md-6">Address</th>
+                    <th class="col-md-2">Contact Person</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                  {% for v in v_list %}
+
+                    <tr>
+
+
+                      <td>{{v.title}}</td>
+                      <td>{{v.exact_business_name}}</td>
+                      <td>{{v.addressline1}}
+                                            {{v.addressline2}}
+                                            {{v.state}}
+                                            {{v.city}}
+                                            {{v.zipcode}} <br>
+                                            Ph: {{v.phone_number}} <br>
+                                            Fax: {{v.fax}} <br>
+                                            Email: {{v.email}} <br></td>
+                      <td>{{v.contact_person}} <br>
+                                            Ph: {{v.contact_person_phone}} <br>
+                                            Email: {{v.contact_person_email}} <br>
+                                            </td>
+
+                    </tr>
+
+                  {% endfor %}
+                  </tbody>
+                </table>
+
+                </div>
+              {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+
+
+
+</div>
+{% endblock content_body %}
+

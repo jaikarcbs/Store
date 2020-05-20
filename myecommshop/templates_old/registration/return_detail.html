@@ -1,0 +1,54 @@
+{% extends "landing_page_base2.html" %}
+{% load catalog_tags %}
+{% load cache %}
+{% block menu %}
+{% comment %}
+	
+	{% cache 86400 site_wide_menu %}
+
+
+	{% endcache %}
+
+{% endcomment %}
+	{% category_list3 request   %}
+{% endblock menu %}
+
+{% block content_body %}
+
+	<h4 class="text-center">Details for Order Return #{{order_return.id}}</h4>
+	<hr>
+
+	<dl class="dl-horizontal"><dt>Order #</dt><dd> {{ order_return.order_id }} </dd></dl>
+	<dl class="dl-horizontal"><dt>Customer </dt><dd> {{ order_return.customer }} </dd></dl>
+	<dl class="dl-horizontal"><dt>Vendor </dt><dd> {{ order_return.vendor }} </dd></dl>
+
+
+	<dl class="dl-horizontal"><dt>Created </dt><dd> {{ order_return.created }} </dd></dl>
+	<dl class="dl-horizontal"><dt>Modified </dt><dd>{{ order_return.modified }} </dd></dl>
+	<dl class="dl-horizontal"><dt>Comments </dt><dd> {{ order_return.comments }} </dd></dl>
+	<dl class="dl-horizontal"><dt>Status</dt><dd> {{ order_return.get_status_display }} </dd></dl>
+
+	<div class="table-responsive">
+	<table class="table table-striped">
+		<tr>
+			<th>id</th>
+			<th>created</th>
+			<th>modified</th>
+			<th>product</th>
+			<th>quantity</th>
+		</tr>
+
+		{% for item in order_return_items %}
+			<tr>
+				<td> {{item.id}} </td>
+				<td> {{item.created}} </td>
+				<td> {{item.modified}} </td>
+				<td> {{item.vendor_product}} </td>
+				<td> {{item.quantity}} </td>
+			</tr>
+
+		{% endfor %}
+
+	</table>
+</div>
+{% endblock content_body %}

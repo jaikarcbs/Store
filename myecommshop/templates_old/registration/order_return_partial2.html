@@ -1,0 +1,207 @@
+{% load crispy_forms_tags %}
+{% load catalog_filters %}
+
+<div id="test_div" style="padding-left: 15px;">
+
+    <div class="row">
+        <div class="col-md-12">
+
+                    <h4>Return Form for Order# {{ order.id }} </h4>
+
+        </div>
+
+        <div class="col-md-3">
+            <p><strong>Ordered on : </strong>{{order.order_date}} </p>
+
+        </div>
+
+        {% if order.avail_credit %}
+        <div class="col-md-3">
+            <p><strong>Availed Credit Amount  :</strong> {{order.availed_credit_amount|currency}} </p>
+        </div>
+        {% endif %}
+
+            {% if order.balance_payable_by_payment_method > 0 %}
+            <div class="col-md-3">
+
+            <p><strong>Payment Method : </strong> {{order.get_payment_method_display}} </p>
+            </div>
+            {% endif %}
+
+        <div class="col-md-3">
+            <p><strong>Order Status : </strong> {{order.get_status_display}} </p>
+
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-4">
+        <p><strong>Sold by:</strong> {{order.vendor.title}}</p>
+        </div>
+
+        <div class="col-md-4">
+            <p><strong>Order Value :</strong> {{order.order_total}} </p>
+            <p><strong>Shipping Charge : </strong>{{order.shipping_charges}} </p>
+            <p><strong>Cash On Delivery Charge : </strong>{{order.cash_on_delivery_charges}} </p>
+        </div>
+        <div class="col-md-4">
+        </div>
+    </div>
+
+<div id="form_wrapper">
+    {% include "registration/order_return_partial3.html" %}
+</div>
+
+
+<script>  
+$(document).ready(function(){
+    for(var i=0;i<10;i++)
+    {
+        $('#id_form-'+i+'-refund_opt').on('change', function() {
+          if ( this.value == 'bank_transfer')
+          {
+            $(".refund_detail").show();
+            $(".tot_refunt_amount").show();
+          }
+          else
+          {
+            $(".refund_detail").hide();
+          }
+        });
+    }
+});
+</script>
+<script>  
+$(document).ready(function(){
+    for(var i=0;i<10;i++)
+    {
+        $('#id_form-'+i+'-return_opt').on('change', function() {
+          if ( this.value == 'replace')
+          {
+            // alert(this.value)
+            $(".return_opt").hide();
+            $(".refund_detail").hide();
+            $(".tot_refunt_amount").hide();
+          }
+          else
+          {
+            $(".return_opt").show();
+            $(".tot_refunt_amount").show();
+            
+          }
+        });
+    }
+});
+</script>
+  <script type="text/javascript">
+    $(function() {
+        function block_form() {
+            $("#loading").show();
+            $('textarea').attr('disabled', 'disabled');
+            $('input').attr('disabled', 'disabled');
+            $('button').attr('disabled', 'disabled');
+
+        }
+
+        function unblock_form() {
+            $('#loading').hide();
+            $('textarea').removeAttr('disabled');
+            $('input').removeAttr('disabled');
+            $('button').removeAttr('disabled');
+            $('.errorlist').remove();
+        }
+
+
+        // prepare Options Object
+        var options = {
+
+            beforeSubmit: function(arr, $form, options) {
+                // alert("asdf");
+                //    $( ".pwd_change_error" ).remove();
+                block_form();
+            },
+            success: function(responseText) {
+                unblock_form();
+                $('#test_div').html(responseText);
+
+            },
+
+            error: function(resp) {
+                unblock_form();
+            },
+        };
+        $('#order_return_form').ajaxForm(options);
+
+    });
+
+    </script>
+
+<script type="text/javascript">
+
+
+$('#form_wrapper').on('change', "select[id$='-return_opt']",  function(){
+    var selectedCountry = $(this).children("option:selected").val();
+    var id_parts = this.id.split("-");
+    var form_id = id_parts[1];
+    var order_item_ids = "id_form-"+form_id+"-order_item_id"
+    var order_item_id = $('#'+order_item_ids).val();
+    if (selectedCountry == 'return')
+    {
+
+        var qnt1 = "id_form-"+form_id+"-quantity_to_return"
+        var quantity_to_return = $("#"+qnt1).val()
+        $.ajax({
+            url: "{% url 'order_return_amount' %}",
+            data: {
+              'quantity_to_return': quantity_to_return ,
+              'order_item_id': order_item_id ,
+            },
+            dataType: 'json',
+            success: function (data) {
+                refund_amount = data.refund_amount;
+                var refund_am = "id_form-"+form_id+"-refund_amount"
+                $('#'+refund_am).val(refund_amount); // save selected id to hidden input
+                
+            }
+        });
+    }
+    else
+    {
+        var quantity_to_return = 0
+        $.ajax({
+            url: "{% url 'order_return_amount' %}",
+            data: {
+              'quantity_to_return': quantity_to_return ,
+              'order_item_id': order_item_id ,
+            },
+            dataType: 'json',
+            success: function (data) {
+                refund_amount = data.refund_amount;
+                var refund_am = "id_form-"+form_id+"-refund_amount"
+                $('#'+refund_am).val(refund_amount); // save selected id to hidden input
+                
+            }
+        });
+    }
+});
+
+
+</script>
+<script type="text/javascript">
+$('#form_wrapper').on('click', "select[id$='-refund_opt']",  function(){
+    var selectedCountry = $(this).children("option:selected").val();
+    if (selectedCountry)
+    {
+        var sum = 0;
+        $('.refund_amount').each(function(){
+            sum += parseFloat(this.value);
+            });
+        $('#id_return_amount_total').val(sum); 
+    }
+
+});
+
+
+</script>
+
+</div>

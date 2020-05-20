@@ -1,0 +1,48 @@
+<div class="d-span12">
+    <ul class="messages list-unstyled" id="messages">
+        {% for message in messages %}
+            {% if message.tags == "info" or message.tags == "debug" %}
+                <div class="d-box d-alert d-alert-info d-spacing-small">
+                    <div class="d-box-inner d-alert-container">
+                        <h4 class="d-alert-heading">{{ message }}</h4>
+                        <i class="d-icon d-icon-alert fa fa-info-circle"
+                           style="font-size: 22px; line-height: 1.1;"></i>
+                        <div class="d-alert-content"></div>
+                    </div>
+                </div>
+            {% endif %}
+            {% if message.tags == "error" %}
+                <div class="d-box d-alert d-alert-error d-spacing-small">
+                    <div class="d-box-inner d-alert-container">
+                        <h4 class="d-alert-heading">{{ message }}</h4>
+                        <i class="d-icon d-icon-alert fa fa-warning"
+                           style="font-size: 22px; line-height: 1.1; color: red"></i>
+                        <div class="d-alert-content"></div>
+                    </div>
+                </div>
+            {% endif %}
+            {% if message.tags == "warning" %}
+                <div class="d-box d-alert d-alert-warning d-spacing-small">
+                    <div class="d-box-inner d-alert-container">
+                        <h4 class="d-alert-heading">{{ message }}</h4>
+                        <i class="d-icon d-icon-alert fa fa-warning"
+                           style="font-size: 22px; line-height: 1.1"></i>
+                        <div class="d-alert-content"></div>
+                    </div>
+                </div>
+            {% endif %}
+            {% if message.tags == "success" %}
+                <div class="d-box d-alert d-alert-success d-spacing-small">
+                    <div class="d-box-inner d-alert-container">
+                        <h4 class="d-alert-heading">{{ message }}</h4>
+                        <i class="d-icon d-icon-alert fa fa-check"
+                           style="font-size: 22px; line-height: 1.1"></i>
+                        <div class="d-alert-content"></div>
+                    </div>
+                </div>
+            {% endif %}
+        {% endfor %}
+    </ul>
+    <div id="message">
+    </div>
+</div>

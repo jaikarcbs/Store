@@ -1,0 +1,124 @@
+{% extends "admin_dashboard/admin_base.html" %}
+{% load i18n static %}
+{% load crispy_forms_tags %}
+
+{% block body_content %}
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-md-12">
+                <h3>Admin Dashboard Shipment</h3>
+                <hr>
+                <ul class="nav nav-tabs">
+                    <li role="presentation" class="active"><a>Forward Shipment</a></li>
+                    <li role="presentation"><a href="{% url 'shipment_reverse' %}">Reverse Shipment</a></li>
+                    <li role="presentation"><a href="{% url 'shipment_cancel' %}">Cancel Shipment</a></li>
+                    <li role="presentation"><a href="{% url 'shipments_details' %}">Shipments Details</a></li>
+                    <li role="presentation"><a href="{% url 'other_services' %}">Other Services</a></li>
+                </ul>
+            </div>
+        </div>
+        <form action="." method="post">
+            {% if shipment_create_form %}
+                <div class="row" style="margin-top: 10px">
+                    {% if messages %}
+                        <div class="col-xs-12 col-sm-12 col-md-12 col-lg-12">
+                            <ul class="messages list-unstyled" id="messages">
+                                {% for message in messages %}
+                                    {% if message.tags == "info" or message.tags == "debug" %}
+                                        <li>
+                                            <div class="alert-dismissible alert alert-info"
+                                                 role="alert">
+                                                <button type="button" class="close"
+                                                        data-dismiss="alert" aria-label="Close">
+                                                    <span aria-hidden="true">&times;</span>
+                                                </button>
+                                                {{ message }}
+                                            </div>
+                                        </li>
+                                    {% endif %}
+                                    {% if message.tags == "error" %}
+                                        <li>
+                                            <div class="alert-dismissible alert alert-danger"
+                                                 role="alert">
+                                                <button type="button" class="close"
+                                                        data-dismiss="alert" aria-label="Close">
+                                                    <span aria-hidden="true">&times;</span>
+                                                </button>
+                                                {{ message }}
+                                            </div>
+                                        </li>
+                                    {% endif %}
+                                    {% if message.tags == "warning" %}
+                                        <li>
+                                            <div class="alert-dismissible alert alert-warning"
+                                                 role="alert">
+                                                <button type="button" class="close"
+                                                        data-dismiss="alert" aria-label="Close">
+                                                    <span aria-hidden="true">&times;</span>
+                                                </button>
+                                                {{ message }}
+                                            </div>
+                                        </li>
+                                    {% endif %}
+                                    {% if message.tags == "success" %}
+                                        <li>
+                                            <div class="alert-dismissible alert alert-success"
+                                                 role="alert">
+                                                <button type="button" class="close"
+                                                        data-dismiss="alert" aria-label="Close">
+                                                    <span aria-hidden="true">&times;</span>
+                                                </button>
+                                                {{ message }}
+                                            </div>
+                                        </li>
+                                    {% endif %}
+                                {% endfor %}
+                            </ul>
+                            <div id="message">
+                            </div>
+                        </div>
+                    {% endif %}
+                    <div class="col-md-12">
+                        <div class="panel panel-info">
+                            <div class="panel-heading">
+                                <h3 class="panel-title text-center">Create Forward Shipment</h3>
+                            </div>
+                            <div class="panel-body">
+                                {% crispy shipment_create_form %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+            {% if shipment_forms|length > 0 %}
+                <div class="row" style="margin-top: 10px">
+                    <div class="col-md-12">
+                        <div class="panel panel-info">
+                            <div class="panel-heading">
+                                <h3 class="panel-title text-center">Validate Forward Shipment(s)</h3>
+                            </div>
+                            <div class="panel-body">
+                                {% for form, child_forms in shipment_forms %}
+                                    {% crispy form %}<br/>
+                                    {% for child_form in child_forms %}
+                                        {% crispy child_form %}
+                                    {% endfor %}
+                                    <br/>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+            <div class="row" style="margin-top: 10px">
+                <div class="col-md-12">
+                    <div class="panel panel-info">
+                        <div class="panel-body">
+                            <input class="btn btn-primary form-submit-btn pull-right" type="submit" value="Submit">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+{% endblock body_content %}
