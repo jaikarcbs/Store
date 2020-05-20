@@ -1467,8 +1467,8 @@ def solr_query_parms_build(q, **kwargs):
         params.update({'sort': sort_q})
 
     params.update({'fq': filter_query})
-    if page > 1:
-        params.update({'start': products_per_page * (page - 1)})
+    if int(page) > 1:
+        params.update({'start': products_per_page * (int(page) - 1)})
 # print("params",params)
 
     return params
