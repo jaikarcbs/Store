@@ -1,0 +1,13 @@
+{% extends "landing_page_base2.html" %}
+{% load crispy_forms_tags %}
+{% block content_body %}
+<div class="container">
+<h5>Confirm Delete ?</h5>
+<p>Are you sure, you want to delete the <strong>{{object.title}}</strong>
+    ?</p>
+<form action="" method="post">{% csrf_token %}
+    <input class="btn btn-primary" type="submit" value="Yes!" />
+    <input class="btn btn-secondary" type="button" value="No..." onclick="window.history.go(-1);" />
+</form>
+</div>
+{% endblock %}

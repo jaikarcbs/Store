@@ -1,0 +1,788 @@
+{% extends "vendor_base.html" %}
+
+{% load flatpages %}
+{% load search_tags %}
+{% load catalog_tags %}
+{% load catalog_filters %}
+{% load crispy_forms_tags %}
+{% load markdown_deux_tags %}
+{% load markdown_filter %}
+{% load cache %}
+
+{% block head_title %} {% endblock %}
+
+
+
+
+{% block menu %}
+    {% cache 86400 vendor_specific_menu vendor_slug %}
+
+{#    {% category_list4 request vendor_slug %}#}
+
+    {% endcache %}
+    {% category_list3 request %}
+
+{% endblock menu %}
+
+{% block content_header %}
+{% endblock content_header %}
+
+{% block content_body %}
+
+{% if messages %}
+<section class="">
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-xs-6 col-sm-6 col-md-6 col-lg-6">
+
+                <ul class="messages list-unstyled" id="messages">
+                    {% if messages %}
+                        {% for message in messages %}
+                            <li{% if message.tags %} class="{{ message.tags }}" {% endif %}>{{ message }}</li>
+                        {% endfor %}
+                    {% endif %}
+                </ul>
+            </div>
+
+        </div>
+    </div>
+</section>
+{% endif %}
+
+
+<div class="container-fluid">
+    <div class="row homepage-redesign">
+        <section>
+            <div class="row">
+                <div class="col-md-12">
+                    <div style="padding:10px 10px 0 0;">
+                    <h4 class="text-center"><a href="{% url 'vendor_catalog' vendor.slug %}">{{vendor.title}} Store</a>
+                <a class="btn btn-primary pull-right" href="{% url 'browse_vendor_category_catalog' vendor_slug=vendor_slug category_slug=category_slug %}">Browse Products</a>
+                    </h4></div>
+                </div>
+            </div>
+        </section>
+        <!-- vendor detail start -->
+        <section class="vendor-detail-section">
+            <div class="row">
+                <div class="col-lg-4 col-md-4 col-sm-6 col-xs-12 image-col">
+                    <div>
+
+                         {% if category.image %}
+                        <img class="img-responsive" src="{{ category.image.url }}"   />
+                        {% else %}
+                        <img class="img-responsive" src="/static/dist/images/{{ no_image_placeholder_path }}"   />
+                        {% endif %}
+
+                    </div>
+                </div>
+                <div class="col-lg-8 col-md-8 col-sm-6 col-xs-12 detail-col">
+                    <h4>{{category.name}} </h4>
+                    {{category.description|markdown:"STYLE" }}{# convert `myvar` to HTML using the "STYLE" style #}
+                </div>
+            </div>
+        </section>
+    </div>
+</div>
+    <!-- vendor detail end -->
+{% if vendor_catalog_category_config %}  
+<div class="container-fluid">
+    {% for conf in vendor_catalog_category_config.rows %}
+        {% if conf.seq_no %}
+            <div class="row homepage-redesign">
+                {% for rcon in conf.items %}
+                    {% if rcon.page_chunk.chunk_type == 'vendor-cat-banner' or rcon.page_chunk.chunk_type == 'custom-banner'%}
+                        <div class="hidden-xs">
+                                {% if rcon.cols == '1-col' %}   
+                                  <div class="col-md-3 autoplay-1">       
+                                {% elif rcon.cols == '2-col'%}
+                                  <div class="col-md-6 autoplay-1">
+                                {% elif rcon.cols == '3-col'%}
+                                  <div class="col-md-9 autoplay-1">
+                                {% else %}
+                                  <div class="col-md-12 autoplay-1">
+                                {% endif %}
+                                    {% include "catalog/includes/extra_banners.html" %}
+                                </div>
+                            </div>
+                            <div class="visible-xs">
+                                {% if rcon.cols == '1-col' %}   
+                                  <div class="col-md-3 autoplay-1">       
+                                {% elif rcon.cols == '2-col'%}
+                                  <div class="col-md-6 autoplay-1">
+                                {% elif rcon.cols == '3-col'%}
+                                  <div class="col-md-9 autoplay-1">
+                                {% else %}
+                                  <div class="col-md-12 autoplay-1">
+                                {% endif %}
+                                    {% include "catalog/includes/extra_banners_mobile_view.html" %}
+                                </div>
+                            </div>
+                    {% elif rcon.page_chunk.chunk_type == 'vendor-cat-prod-range' %}
+                        {% if rcon.align == 'horizontal' %}
+                            {% if rcon.cols == '1-col' %}   
+                              <div class="col-md-3" style="height:{{rcon.height}}px;">       
+                            {% elif rcon.cols == '2-col'%}
+                              <div class="col-md-6" style="height:{{rcon.height}}px;">
+                            {% elif rcon.cols == '3-col'%}
+                              <div class="col-md-9" style="height:{{rcon.height}}px;">
+                            {% else %}
+                              <div class="col-md-12" style="height:{{rcon.height}}px;">
+                            {% endif %}
+                             <section class="categories-section">
+                                <div class="container-fluid">
+                                    <div class="row">
+                                        <div class="col-md-12 categories-head-col pull-center">
+                                        <h3>{{ rcon.page_chunk.title|title }}</h3>
+                                            <div class="line"></div>
+                                        </div>
+                                        <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 slider">
+                                            
+                                        {% for i in rcon.page_chunk.items %}
+                                        
+                                         {% include 'catalog/includes/product_horizontal.html'%}
+                                        
+                                        {%endfor%}
+                                        </div>
+                                    </div>
+                                </div>
+                            </section>    
+                            </div>
+                        {% else %}
+                            {% if rcon.cols == '1-col' %}   
+                              <div class="col-md-3 homepage-col"style="height:{{rcon.height}}px;">       
+                            {% elif rcon.cols == '2-col'%}
+                              <div class="col-md-6 homepage-col"style="height:{{rcon.height}}px;">
+                            {% elif rcon.cols == '3-col'%}
+                              <div class="col-md-9 homepage-col"style="height:{{rcon.height}}px;">
+                            {% else %}
+                              <div class="col-md-12 homepage-col"style="height:{{rcon.height}}px;">
+                            {% endif %}
+                                <div class="row">
+                                    <div class="col-md-12 pull-center">
+                                        <h3>{{ rcon.page_chunk.title|title }}</h3>
+                                            <div class="line"></div>
+                                    </div>
+                                    <div class="col-md-12">
+                                    {% for i in rcon.page_chunk.items %}
+                                            {% include 'catalog/includes/product_thumbnail_vertical.html'%}
+                                    {%endfor%}
+                                    </div>
+                                </div>
+                            </div>
+                        {% endif %}
+                    {% else %}
+                        {% if rcon.cols == '1-col' %}   
+                          <div class="col-md-3"style="height:{{rcon.height}}px;">       
+                        {% elif rcon.cols == '2-col'%}
+                          <div class="col-md-6"style="height:{{rcon.height}}px;">
+                        {% elif rcon.cols == '3-col'%}
+                          <div class="col-md-9"style="height:{{rcon.height}}px;">
+                        {% else %}
+                          <div class="col-md-12"style="height:{{rcon.height}}px;">
+                        {% endif %}
+                            {% include "catalog/includes/brand_range.html" %} 
+                        </div>
+                    {% endif %}
+                {%endfor%}
+            </div>
+        {%endif%}  
+    {% endfor %}
+</div>
+{% endif %}
+{% comment %}
+    <div class="container-fluid ">
+    <!-- banners -->
+        {% if banner_item_dict %}
+
+            {% for banner_id, banner_items in banner_item_dict.items  %}
+
+            <div class="row banners-area">
+                {% for item in banner_items  %}
+
+                    {% if forloop.first %}
+                    <div class="col-xs-12 col-sm-12 col-md-12 col-lg-12">
+                       <a id="banner_link_{{banner_id}}" class="banner-link" href="{{item.link}}"> <img id="banner_img_{{banner_id}}" src="{{item.image.url}}" > </a>
+                    </div>
+
+                    {% endif %}
+                {% endfor %}
+            </div>
+            {% endfor %}
+        {% endif %}
+    </div>
+
+
+
+
+    <!-- product ranges -->
+    {% if rangeDisplays %}
+
+
+      {% for rangeDisplay in rangeDisplays %}
+
+    <section class="categories-section">
+        <div class="container-fluid">
+            <div class="row">
+                <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 categories-head-col pull-center">
+                    <h3>{{rangeDisplay.range.title}}</h3>
+                    <div class="line"></div>
+                </div>
+                <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 slider">
+
+
+                    {% for vendor_product,stock in rangeDisplay.vendor_products %}
+
+                        {% include 'tags/product_thumbnail.html' with p=vendor_product  with_range_id=rangeDisplay.range.id  %}
+
+                   {% endfor %}
+
+
+                </div>
+            </div>
+        </div>
+    </section>
+
+    {% endfor %}
+
+    {% endif %}
+
+
+<!-- category ranges -->
+    {% if cat_ranges %}
+
+
+      {% for range, rangeitems in cat_ranges %}
+
+    <section class="categories-section">
+        <div class="container-fluid">
+            <div class="row">
+                <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 categories-head-col pull-center">
+                    <h3>{{range.title}}</h3>
+                    <div class="line"></div>
+                </div>
+                <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 slider">
+
+
+                    {% for item in rangeitems %}
+
+
+                        <div class="col-lg-2 col-md-2 category-col ">
+                            <a tabindex="-1" href="{% url 'browse_vendor_category_catalog' category_slug=item.slug  vendor_slug=vendor_slug %}">
+
+                            {% if item.image %}
+                                <img class="img-responsive" src="{{ item.image.url }}"  />
+                            {% else %}
+                                <img class="img-responsive" src="/static/dist/images/{{ no_image_placeholder_path }}"   />
+                            {% endif %}
+
+                           <h4>  {{ item.name }} </h4>
+                          </a>
+
+                        </div>
+
+                   {% endfor %}
+
+
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    {% endfor %}
+
+    {% endif %}
+
+
+
+
+<!--brand ranges -->
+    {% if brand_ranges %}
+
+
+      {% for range, rangeitems in brand_ranges %}
+
+    <section class="categories-section">
+        <div class="container-fluid">
+            <div class="row">
+                <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 categories-head-col pull-center">
+                    <h3>{{range.title}}</h3>
+                    <div class="line"></div>
+                </div>
+                <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 slider">
+
+
+                    {% for item in rangeitems %}
+
+                        <div class="col-lg-2 col-md-2 category-col ">
+
+
+
+                          <a tabindex="-1" href="{% url 'browse_vendor_brand_catalog' vendor_slug=vendor_slug brand_slug=item.slug   %}">
+
+                            {% if item.image %}
+                                <img class="img-responsive" src="{{ item.image.url }}"  />
+                            {% else %}
+                                <img class="img-responsive" src="/static/dist/images/{{ no_image_placeholder_path }}"   />
+                            {% endif %}
+                              <h4>  {{ item.title }} </h4>
+                          </a>
+
+                        </div>
+
+                   {% endfor %}
+
+
+                </div>
+            </div>
+        </div>
+    </section>
+
+    {% endfor %}
+
+    {% endif %}
+    <!-- offers end -->
+
+
+{% comment %}
+
+        <!-- faceted nav -->
+    <section style="margin-top: 10px;" id="facetednav_whole">
+        {% include "catalog/faceted_nav_partial.html" %}
+    </section>
+
+{% endcomment %}
+
+
+{% endblock content_body %}
+
+
+{% block scripts %}
+
+    {{ block.super }}
+
+
+    <script type="text/javascript">
+
+        $(function(){
+
+            var makeBannerRotator= function(quotes, banner_id){
+
+                //var quotes = [];
+                var this_qt_index = 0;
+                var this_qt= null;
+
+                function rotate() {
+                    if (quotes.length > 0) {
+                        this_qt_index += 1;
+                        if (this_qt_index >= quotes.length) {
+                            this_qt_index = 0;
+                        }
+                        this_qt = quotes[this_qt_index];
+
+
+                        $('#banner_link_' + banner_id).attr("href",this_qt.banner_link);
+                        $('#banner_img_' + banner_id ).attr("src", this_qt.banner_img_url);
+
+                     }
+                }
+
+                //schedule rotate every 5 secs
+                setInterval(rotate,5000);
+            };
+
+            var quotes=null;
+            var qt=null;
+             {% if banner_item_dict %}
+
+                {% for banner_id, banner_items in banner_item_dict.items  %}
+                    quotes=[]
+                    {% for item in banner_items  %}
+
+                        qt={banner_link: "{{item.link}}",
+                            banner_img_url: "{{item.image.url}}" ,
+                            };
+                        quotes.push(qt);
+                    {% endfor %}
+
+                    makeBannerRotator(quotes, {{banner_id}});
+                {% endfor %}
+
+
+            {% endif %}
+
+        });
+
+{% comment %}
+
+        $(function() {
+
+            {% for key, rating in range_vendor_product_review_dict.items %}
+                {% if rating %}
+                    $('#rateit-vp-{{key}}').rateit({ max: 5, step: 0.5, value : {{rating}}, readonly:true });
+
+                {% else %}
+                    $('#rateit-vp-{{key}}').rateit({ max: 5, step: 0.5, value : 0, readonly:true });
+
+                {% endif %}
+
+            {% endfor %}
+        });
+
+
+
+
+    $(function() {
+        $.loader({
+                className:"blue-with-image",
+                content:''
+            });
+        var faceted_nav_url ;
+
+        {% if vendor_slug != None and category_slug == None and brand_slug == None %}
+
+            faceted_nav_url= "{% url 'vendor_partial_catalog' vendor_slug=vendor_slug %}";
+        {% endif %}
+
+        {% if vendor_slug != None and category_slug != None and brand_slug == None %}
+
+            faceted_nav_url= "{% url 'vendor_partial_category_catalog' vendor_slug=vendor_slug category_slug=category_slug  %}";
+        {% endif %}
+
+        {% if vendor_slug != None and category_slug != None and brand_slug != None %}
+            faceted_nav_url= "{% url 'vendor_partial_category_brand_catalog' vendor_slug=vendor_slug category_slug=category_slug brand_slug=brand_slug %}";
+
+        {% endif %}
+        {% if vendor_slug != None and category_slug == None and brand_slug != None %}
+            faceted_nav_url= "{% url 'vendor_partial_brand_catalog' vendor_slug=vendor_slug  brand_slug=brand_slug %}";
+
+        {% endif %}
+
+        var data = {};
+        var type = "GET";
+
+        {% if q != None and q != '' %}
+            data = { 'q' : '{{q}}' ,  'new_search_request':'{{new_search_request}}', }
+            type = "POST" ;
+        {% endif %}
+
+        var jqxhr = $.ajax({ url: faceted_nav_url, data : data , type : type , })
+            .done(function(data) {
+
+                $("#facetednav_whole").html(data);
+
+            })
+            .fail(function() {
+                // alert("error");
+                console.log("error");
+            })
+            .always(function() {
+                $.loader('close');
+                // alert( "complete" );
+            });
+        }
+    );
+{% endcomment %}
+
+    </script>
+
+
+
+<script type="text/javascript">
+
+$('#id_sort_order').change(function (e) {
+        $('#facetednav_form').submit();
+    });
+
+var cat_parent_dict = {};
+
+{% for k,v in cat_parent_dict.items %}
+    cat_parent_dict["{{v.0.slug}}"] = "{{v.1.slug}}";
+{% endfor %}
+
+$( "input[type=checkbox]" ).change(  function(  ) {
+
+    // console.log(this.id);
+
+    // console.log(this.checked);
+
+    var id_parts=this.id.split(":");
+    var parent_cat_slug = "";
+    // alert(id_parts);
+    // // alert($("#" + $(this).id).prop('checked'));
+    if (id_parts[1] !== "all_values") {
+
+        if (this.checked) {
+            // console.log("#" + id_parts[0] + ":" + "all_values");
+            // console.log($("#" + id_parts[0] + "\\:" + "all_values" ));
+            $("#" + id_parts[0] + "\\:" + "all_values" ).attr('checked', false);
+
+            console.log(id_parts);
+
+            if (id_parts[0] === "id_cat") {
+
+                if ( cat_parent_dict[ id_parts[1]] ) {
+
+                    parent_cat_slug =cat_parent_dict[ id_parts[1]];
+
+                    if ( parent_cat_slug) {
+
+                        $("#" + id_parts[0] + "\\:" + parent_cat_slug ).attr('checked', false);
+                    }
+
+
+                }
+            }
+        }
+
+    }
+    $('#facetednav_form').submit();
+
+});
+
+
+</script>
+
+
+<script type="text/javascript">
+
+{% comment %}
+
+    //init ratings
+    $(function() {
+
+        {% for vendor_product_id, rating in vendor_product_review_dict.items %}
+            {% if rating %}
+                $('#rateit-vp-{{vendor_product_id}}').rateit({ max: 5, step: 0.5, value : {{rating}}, readonly:true });
+
+            {% else %}
+                $('#rateit-vp-{{vendor_product_id}}').rateit({ max: 5, step: 0.5, value : 0, readonly:true });
+
+
+            {% endif %}
+        {% endfor %}
+
+    });
+
+{% endcomment %}
+
+
+    function fetchpage(page, more_link) {
+        $.loader({
+                className:"blue-with-image",
+                content:''
+            });
+        var faceted_nav_url = "{% url 'vendor_partial_products' vendor_slug=vendor_slug  %}";
+
+        var queryString = $('#facetednav_form').formSerialize();
+
+        queryString = queryString + '&page=' + page;
+
+        var jqxhr = $.ajax( { url: faceted_nav_url, data : queryString, type : "POST" ,} )
+            .done(function(data) {
+
+                $(more_link).hide();
+
+                $("#facetednav_products").append(data);
+            })
+            .fail(function() {
+                // alert("error");
+                console.log("error");
+            })
+            .always(function() {
+                // alert( "complete" );
+                $.loader('close')
+            });
+
+        }
+
+    // prepare the form when the DOM is ready
+    $(document).ready(function() {
+
+        var faceted_nav_url ;
+        var browse_url;
+        {% if vendor_slug and category_slug == None and brand_slug == None %}
+
+            faceted_nav_url = "{% url 'vendor_partial_products' vendor_slug=vendor_slug  %}";
+            browse_url = "{% url 'vendor_catalog' vendor_slug=vendor_slug  %}";
+
+        {% endif %}
+        {% if vendor_slug and category_slug  and brand_slug == None %}
+
+            faceted_nav_url = "{% url 'vendor_partial_products_cat' vendor_slug=vendor_slug category_slug=category_slug  %}";
+            browse_url = "{% url 'vendor_category_catalog' vendor_slug=vendor_slug category_slug=category_slug %}";
+        {% endif %}
+        {% if vendor_slug and category_slug and brand_slug %}
+
+            faceted_nav_url = "{% url 'vendor_partial_products_cat_brand' vendor_slug=vendor_slug category_slug=category_slug brand_slug=brand_slug %}";
+
+            browse_url = "{% url 'vendor_category_brand_catalog' vendor_slug=vendor_slug category_slug=category_slug brand_slug=brand_slug %}";
+        {% endif %}
+
+        {% if vendor_slug and category_slug == None and brand_slug %}
+
+            faceted_nav_url = "{% url 'vendor_partial_products_brand' vendor_slug=vendor_slug  brand_slug=brand_slug %}";
+            browse_url = "{% url 'vendor_brand_catalog' vendor_slug=vendor_slug brand_slug=brand_slug %}";
+        {% endif %}
+
+
+        var options = {
+            // target:        '#output1',   // target element(s) to be updated with server response
+            beforeSubmit:  function(formData, jqForm, options) {
+                $.loader({
+                        className:"blue-with-image",
+                        content:''
+                    });
+                var show_filter = false;
+                //clear existing filters****
+                $('#selected_filters_div').html('');
+                var filtername= '';
+                var filtervalue='';
+                var filterparts='';
+                for (var i = formData.length - 1; i >= 0; i--) {
+                    filtername=formData[i]["name"];
+                    filtervalue = formData[i]['value'];
+                    // console.log(filtername + ' ' + filtervalue);
+                    if(filtername === "csrfmiddlewaretoken" ) {
+
+                        // ignore this form data
+                    } else {
+                        if (filtervalue) {
+
+                            if (filtername.indexOf(':') > 0) {
+                                filterparts= filtername.split(':');
+                                if (filterparts[1] === "all_values") {
+                                    // ignore all_values
+                                } else {
+
+                                    if (filterparts[1] == '1') {
+                                        $('#selected_filters_div').append('<span><i class=" pointer-cursor"></i>&nbsp;' + titleCase(filterparts[0]) + ' : On '  + ' </span>');
+                                    } else {
+
+                                        $('#selected_filters_div').append('<span><i class=" pointer-cursor"></i>&nbsp;' + titleCase(filterparts[0]) + ' : ' + titleCase(filterparts[1]) + ' </span>');
+                                    }
+
+                                    // $('#selected_filters_span').append(  filterparts[0] + " : " + filterparts[1] + " , ");
+
+                                    show_filter=true;
+                                }
+
+                            } else {
+
+                                $('#selected_filters_div').append('<span><i class=" pointer-cursor"></i>&nbsp;' + filtervalue + ' </span>');
+                                // $('#selected_filters_div').append('<span><i class="fa fa-times pointer-cursor"></i>&nbsp;' + filtervalue + ' </span>');
+                                // $('#selected_filters_span').append(  filtername + " : " + filtervalue + " , ");
+                                show_filter=true;
+                            }
+                        }
+                    }
+                }
+
+                $('#facetednav_clear_filter').hide();
+
+                // $('#selected_filters_div').append('<a id="facetednav_clear_filter" class="btn btn-primary no-radius" href="' + browse_url + '">Clear Filter</a>');
+                if (show_filter) {
+                    $('#facetednav_clear_filter').show();
+                    $('#selected_filters_div').show();
+                }
+
+                // showRequest(formData, jqForm, options);
+
+            },  // pre-submit callback
+            error: function(){
+                $.loader('close');
+                            },
+            success:       function(responseText, statusText, xhr, $form) {
+                    // showResponse(responseText, statusText, xhr, $form);
+
+
+                    $("#facetednav_products").html(responseText);
+                    $.loader('close');
+                } , // post-submit callback
+
+            // other available options:
+            url:       faceted_nav_url   ,      // override for form's 'action' attribute
+            //type:      type        // 'get' or 'post', override for form's 'method' attribute
+            //dataType:  null        // 'xml', 'script', or 'json' (expected server response type)
+            //clearForm: true        // clear all form fields after successful submit
+            //resetForm: true        // reset the form after successful submit
+
+            // $.ajax options can be used here too, for example:
+            //timeout:   3000
+        };
+
+        // bind form using 'ajaxForm'
+        $('#facetednav_form').ajaxForm(options);
+    });
+
+    // pre-submit callback
+    function showRequest(formData, jqForm, options) {
+        // formData is an array; here we use $.param to convert it to a string to display it
+        // but the form plugin does this for you automatically when it submits the data
+        var queryString = $.param(formData);
+
+        // jqForm is a jQuery object encapsulating the form element.  To access the
+        // DOM element for the form do this:
+        // var formElement = jqForm[0];
+
+        // alert('About to submit: \n\n' + queryString);
+
+        // here we could return false to prevent the form from being submitted;
+        // returning anything other than false will allow the form submit to continue
+        return true;
+    }
+
+    // post-submit callback
+    function showResponse(responseText, statusText, xhr, $form)  {
+        // for normal html responses, the first argument to the success callback
+        // is the XMLHttpRequest object's responseText property
+
+        // if the ajaxForm method was passed an Options Object with the dataType
+        // property set to 'xml' then the first argument to the success callback
+        // is the XMLHttpRequest object's responseXML property
+
+        // if the ajaxForm method was passed an Options Object with the dataType
+        // property set to 'json' then the first argument to the success callback
+        // is the json data object returned by the server
+
+        // alert('status: ' + statusText + '\n\nresponseText: \n' + responseText +
+        //     '\n\nThe output div should have already been updated with the responseText.');
+    }
+
+
+</script>
+<script>
+    $(window).scroll(function() {
+    if(window.pageYOffset >= 500) {
+        $("#filter-div").addClass("fadeInDown fixed-filter container-fluid");
+    } else {
+        $("#filter-div").removeClass("fadeInDown fixed-filter container-fluid");
+    }
+    });
+ </script>
+
+
+
+
+<!-- Google Code for Remarketing Tag -->
+<!--
+Remarketing tags may not be associated with personally identifiable information or placed on pages related to sensitive categories. See more information and instructions on how to setup the tag on: http://google.com/ads/remarketingsetup
+-->
+<script type="text/javascript">
+/* <![CDATA[ */
+var google_conversion_id = 938226361;
+var google_custom_params = window.google_tag_params;
+var google_remarketing_only = true;
+/* ]]> */
+</script>
+<script type="text/javascript" src="//www.googleadservices.com/pagead/conversion.js">
+</script>
+<noscript>
+<div style="display:inline;">
+<img height="1" width="1" style="border-style:none;" alt="" src="//googleads.g.doubleclick.net/pagead/viewthroughconversion/938226361/?guid=ON&amp;script=0"/>
+</div>
+</noscript>
+
+{% endblock scripts %}
+s

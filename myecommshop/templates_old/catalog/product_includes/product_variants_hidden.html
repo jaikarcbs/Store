@@ -1,0 +1,83 @@
+{% load markdown_deux_tags %}
+{% load checkout_tags %}
+{% load catalog_filters %}
+{% load crispy_forms_tags %}
+{% load markdown_filter %}
+{% load flatpages %}
+{% load search_tags %}
+{% load catalog_tags %}
+{% load cache %}
+{% load toastmessage %}
+{% load site_helper_tags %}
+<div class="col-lg-6 col-md-6 col-sm-6 col-xs-12 prod-var-head">
+    <h4>Product Variants</h4>
+</div>
+<div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 content-col prod-var-content">
+    <div class="table-responsive">
+        <div style="padding: 10px 10px 0 10px;">
+            <ul class="messages list-unstyled" id="messages">
+                {% if messages %}
+                {% for message in messages %}
+                <li {% if message.tags %} class="{{ message.tags }}" {% endif %}>{{ message }}</li>
+                {% endfor %}
+                {% endif %}
+            </ul>
+        </div>
+        <table class="table " id="prod_variants_table">
+            <thead>
+                <tr>
+                    <th>Title</th>
+                    {% for k,v in product_variation_attributes_dict.items %}
+                    <th class="hidden-xs hidden-xs"> {{ k }} </th>
+                    {% endfor %}
+                    <th>Availability</th>
+                    <th>Price</th>
+                    <th>Quantity</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for variant in variant_products %}
+                <tr>
+                    <td>
+                        <a href="{% url 'catalog_product' product_slug=variant.vendor_product.product.slug %}?vendor_slug={{ variant.vendor_product.vendor.slug }}">{{ variant.vendor_product.product.title }}</a>
+                    </td>
+                    {% for attr_title,attr in variant.attributes %}
+                    <td class="hidden-xs hidden-sm">{{ attr.value }}</td>
+                    {% empty %}
+                    {% endfor %}
+                    <td class="hidden-xs hidden-sm">
+                        {% if variant.stocksummary and variant.stocksummary.quantity > 0 %}
+                        <span class="text-success ">In Stock</span>
+                        {% else %}
+                        <span class="text-danger ">Out of Stock</span>
+                        {% endif %}</td>
+                    <td>
+                        {% if variant.vendor_product.get_discount_percent > 0 %}
+                        <s>
+                            {{ variant.vendor_product.get_price_incl_tax|currency }}</s>
+                        {{ variant.vendor_product.get_discounted_price_incl_tax|currency }}
+                        {% else %} {{ variant.vendor_product.get_price_incl_tax|currency }}
+                        {% endif %} </td>
+                    {% if variant.stocksummary and variant.stocksummary.quantity > 0 %}
+                    <form method="post" action="." class="form-inline add-prod-to-cart ">
+                        <td style="width: 10%;">
+                            {% csrf_token %} {{ variant.form.product_slug }} {{ variant.form.vendor_id }}
+                            <div class="form-group">
+                                {{ variant.form.quantity|add_class:"form-control" }}
+                            </div>
+                        </td>
+                        <td class="text-right" style="width: 10%;">
+                            <button type="submit" class="btn red-btn"> Add to Cart</button>
+                        </td>
+                    </form>
+                    {% else %}
+                    <td style="width: 10%;"></td>
+                    <td class="text-right" style="width: 10%;"></td>
+                    {% endif %}
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>

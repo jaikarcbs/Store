@@ -1,0 +1,19 @@
+{% extends "landing_page_base2.html" %}
+
+{% load checkout_tags %}
+{% load crispy_forms_tags %}
+
+{% block content_body %}
+
+<div class="row">
+	
+	<div class="col-md-6 col-lg-6">
+		
+	<form action="." method="post" role="form" class="" >
+			{% crispy form %}
+			
+	</form>
+	</div>
+</div>
+
+{% endblock %}

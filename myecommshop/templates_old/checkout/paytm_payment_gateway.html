@@ -1,0 +1,24 @@
+<html>
+<head>
+    <title>Payment Gateway</title>
+    <script type="text/javascript">
+        function load() {
+            document.paytm_gateway_payment.submit();
+            return;
+        }
+    </script>
+</head>
+
+<body onload="load()">
+
+<form method="post" action="{{ paytm_payment_gateway_url }}" name="paytm_gateway_payment">
+    <table border="1">
+        <tbody>
+        {% for key,value in paytmdict.items %}
+            <input type="hidden" name="{{ key }}" value="{{ value }}">
+        {% endfor %}
+        </tbody>
+    </table>
+</form>
+</body>
+</html>
