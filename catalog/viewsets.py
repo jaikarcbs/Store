@@ -4911,9 +4911,11 @@ class ProductDetailPageSerializer(serializers.ModelSerializer):
 
 
 @api_view(['GET'])
-# @permission_classes((IsAuthenticated,))
-# @authentication_classes((TokenAuthentication, BasicAuthentication, SessionAuthentication))
+@permission_classes((IsAuthenticated,))
+@authentication_classes((TokenAuthentication, BasicAuthentication, SessionAuthentication))
 def product_detail_page(request, pk):
+
+
 
     cust_category = None
     if request.user.is_authenticated and not request.user.is_staff and not request.user.is_superuser:
@@ -5002,6 +5004,9 @@ def product_detail_page(request, pk):
             'company': serializer2.data,
             'other_vps': serializer3.data
         }
+
+
+        raise Exception("asdf")
         return Response(response)
     # return Response(serializer.data)
 
