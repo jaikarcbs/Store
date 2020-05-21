@@ -350,7 +350,7 @@ class UserProfileSerializer(serializers.HyperlinkedModelSerializer):
 
 @api_view(['POST'])
 # @permission_classes((IsAuthenticated,))
-# @authentication_classes((TokenAuthentication,BasicAuthentication,SessionAuthentication))
+# @authentication_classes((TokenAuthentication))
 def user_profile_register(request):
     """
     register user
@@ -611,7 +611,7 @@ class VendorSerializer2(serializers.ModelSerializer):
 
 @api_view(['GET'])
 @permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication,BasicAuthentication,SessionAuthentication))
+@authentication_classes((TokenAuthentication))
 def vendor_list_by_profile(request, pk):
     """
     user preferred vendor list
@@ -953,7 +953,7 @@ class OrderInfoSerializer(serializers.ModelSerializer):
 
 @api_view(['GET'])
 @permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication,BasicAuthentication,SessionAuthentication))
+@authentication_classes((TokenAuthentication))
 def my_account(request):
 
     # my orders ************************
@@ -1055,7 +1055,7 @@ class UserProfileAddressSerializer(serializers.HyperlinkedModelSerializer):
 
 @api_view(['GET', 'POST'])
 @permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication,BasicAuthentication,SessionAuthentication))
+@authentication_classes((TokenAuthentication))
 def get_userprofile_address(request):
     """
     List all code snippets, or create a new snippet.
@@ -1181,7 +1181,7 @@ def get_userprofile_address(request):
 
 @api_view(['GET', 'POST'])
 @permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication,BasicAuthentication,SessionAuthentication))
+@authentication_classes((TokenAuthentication))
 def get_user_address(request, address_type):
     """
     List all code snippets, or create a new snippet.
@@ -1208,7 +1208,7 @@ def get_user_address(request, address_type):
 
 @api_view(['GET','DELETE','PUT'])
 @permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication,BasicAuthentication,SessionAuthentication))
+@authentication_classes((TokenAuthentication))
 def Edit_delete_user_address(request,pk):
     # for setting default
     # {
@@ -1289,7 +1289,7 @@ class OrdercancelSerializer(serializers.Serializer):
         return validated_data
 @api_view(['POST'])
 @permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication,BasicAuthentication,SessionAuthentication))
+@authentication_classes((TokenAuthentication))
 def order_cancel(request,order_id):
     # {"reason":"sdfdsfsd",
     # "refund_opt":"bank_transfer",
@@ -1316,7 +1316,7 @@ def order_cancel(request,order_id):
 
 @api_view(['POST'])
 @permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication,BasicAuthentication,SessionAuthentication))
+@authentication_classes((TokenAuthentication))
 def order_return(request,order_id):
     # {"reason":"sdfdsfsd",
     # "refund_opt":"bank_transfer",
