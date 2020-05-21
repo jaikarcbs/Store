@@ -129,7 +129,7 @@ class ProductAttributeSummaryInfoSerializer(serializers.Serializer):
 
 @api_view(['GET', 'POST'])
 @permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication,BasicAuthentication,SessionAuthentication))
+@authentication_classes((TokenAuthentication))
 def get_facetednav(request):
 
     if request.method == 'GET':
@@ -298,7 +298,7 @@ def get_facetednav(request):
 
 # @api_view(['GET', 'POST'])
 # @permission_classes((IsAuthenticated,))
-# @authentication_classes((TokenAuthentication,BasicAuthentication,SessionAuthentication))
+# @authentication_classes((TokenAuthentication))
 # def get_facetednav_by_vendor(request, pk):
 
 #     vendor = None
@@ -575,7 +575,7 @@ def facetednav(categories_list, brand_list, vendor_list, discount_percent_facet,
 
 @api_view(['GET', 'POST'])
 @permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication,BasicAuthentication,SessionAuthentication))
+@authentication_classes((TokenAuthentication))
 def get_facetednav_by_vendor(request, pk):
     page = 1
     no_of_products = settings.PRODUCTS_PER_PAGE
@@ -662,7 +662,7 @@ def get_facetednav_by_vendor(request, pk):
 
 @api_view(['GET', 'POST'])
 @permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication,BasicAuthentication,SessionAuthentication))
+@authentication_classes((TokenAuthentication))
 def get_facetednav_by_brand(request, pk):
     page = 1
     no_of_products = settings.PRODUCTS_PER_PAGE
@@ -753,7 +753,7 @@ def get_facetednav_by_brand(request, pk):
 
 @api_view(['GET', 'POST'])
 @permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication,BasicAuthentication,SessionAuthentication))
+@authentication_classes((TokenAuthentication))
 def get_facetednav_by_category(request, pk):
     page = 1
     no_of_products = settings.PRODUCTS_PER_PAGE
@@ -851,7 +851,7 @@ def get_facetednav_by_category(request, pk):
 
 @api_view(['GET', 'POST'])
 @permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication,BasicAuthentication,SessionAuthentication))
+@authentication_classes((TokenAuthentication))
 def search_products(request):
     q = None
     page = 1
@@ -1068,7 +1068,7 @@ def search_products(request):
 
 @api_view(['GET', 'POST'])
 @permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication,BasicAuthentication,SessionAuthentication))
+@authentication_classes((TokenAuthentication))
 def search_products_facet(request):
     q = None
     page = 1
