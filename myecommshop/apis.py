@@ -63,7 +63,7 @@ urlpatterns = [
     url(r'^landing_page/catalog/$', landing_page_catalog, name='landing-page-catalog'),
     url(r'^landing_page/$', landing_page, name='landing-page'),
 
-   
+
     # url(r'^landing_page/category/(?P<cat_id>.*)/catalog/$' , landing_page_category_catalog , name='landing-page-category-catalog'),
     # url(r'^vendor/(?P<pk>.*)/facetednav/$', get_facetednav_by_vendor, name='api-faceted-nav-vendor'),
     # url(r'^vendor/(?P<pk>.*)/catalog/search/$', vendor_catalog_search, name='vendor-catalog-search'),
@@ -135,7 +135,7 @@ urlpatterns = [
     url(r'^wishlist/(?P<pk>.*)/$', wish_list, name='wish_list'),
     url(r'^cart_list/$', get_cart_List, name='api-user-cart'),
     url(r'^cart/$', create_cart, name='api-create-user-cart'),
-    url(r'^cart/(?P<cart_id>.*)/apply_coupon/$', apply_coupon_to_cart,name='api-user-cart-apply-coupon'),
+    url(r'^cart/(?P<cart_id>.*)/apply_coupon/$', apply_coupon_to_cart, name='api-user-cart-apply-coupon'),
     url(r'^cart/(?P<cart_id>.*)/update/$', update_cart, name='api-user-cart-update'),
     url(r'^cart/(?P<pk>.*)/$', delete_cartitem, name='api-cart-list'),
     url(r'^buy_now/$', buy_now, name='api-create-user-buy-now'),

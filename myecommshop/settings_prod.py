@@ -446,6 +446,7 @@ REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': [
         'rest_framework.authentication.TokenAuthentication',
     ],
+    'EXCEPTION_HANDLER': 'myecommshop.drf_utils.custom_exception_handler'
 }
 DEFAULT_FALLBACK_CITY = 'Bengaluru'
 
