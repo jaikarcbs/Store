@@ -694,7 +694,7 @@ class ProductInfoSerializer(serializers.HyperlinkedModelSerializer):
         )
 
 
-class SubCategorySerializer(serializers.HyperlinkedModelSerializer):
+class SubCategorySerializer(serializers.ModelSerializer):
     """
     serializer for category
     """
@@ -736,7 +736,7 @@ class SubCategorySerializer(serializers.HyperlinkedModelSerializer):
         )
 
 
-class CategorySerializer(serializers.HyperlinkedModelSerializer):
+class CategorySerializer(serializers.ModelSerializer):
     """
     serializer for category
     """
@@ -754,7 +754,6 @@ class CategorySerializer(serializers.HyperlinkedModelSerializer):
         model = Category
         fields = (
 
-            'url',
             'id',
             'children',
             # 'created',
@@ -4419,7 +4418,9 @@ def make_pagechunk_json(page_chunk):
 
         jitm.banner_type = itm.banner_type
         jitm.url = itm.image
-        jitm.vendor_product = itm.vendor_product.product.title
+        jitm.vendor_product =None
+        if itm.vendor_product:
+          jitm.vendor_product = itm.vendor_product.product.title
         jitm.category = itm.category
         jitm.brand = itm.brand
         jitm.vendor = itm.vendor
@@ -4431,8 +4432,12 @@ def make_pagechunk_json(page_chunk):
         jitm.custom_url = itm.custom_url
         jitm.id = itm.id
         jitm.pcb_image = str(itm.pcb_image)
-        jitm.product = itm.product.title
-        jitm.product_vendor = itm.product_vendor.title
+        jitm.product = None
+        if itm.product:
+          jitm.product = itm.product.title
+        jitm.product_vendor = None
+        if itm.product_vendor:
+          jitm.product_vendor = itm.product_vendor.title
         jitm.vp_price = str(itm.vp_price)
         jitm.vp_discounted_price =str( itm.vp_discounted_price)
         jitm.vp_discount_percent = str(itm.vp_discount_percent)
@@ -5037,7 +5042,7 @@ def auto_complete(request):
 @permission_classes((IsAuthenticated,))
 @authentication_classes((TokenAuthentication, BasicAuthentication, SessionAuthentication))
 def landing_page_brand_catalog(request, pk):
-    page = 1
+    page = request.GET.get("page", 1)
     no_of_products = settings.PRODUCTS_PER_PAGE
     cust_category = None
     brands = []
@@ -5073,6 +5078,7 @@ def landing_page_brand_catalog(request, pk):
         "min-price": min_price,
         "max-price": max_price,
         "for_api": 'all_products',
+        "page":page,
     })
     data = search.get_products_solr("*:*", **kwargs)
     products = build_products(request, cust_category, data)
@@ -5088,7 +5094,7 @@ def landing_page_brand_catalog(request, pk):
 @permission_classes((IsAuthenticated,))
 @authentication_classes((TokenAuthentication, BasicAuthentication, SessionAuthentication))
 def landing_page_category_catalog(request, pk):
-    page = 1
+    page = request.GET.get("page", 1)
     no_of_products = settings.PRODUCTS_PER_PAGE
     products_found = 0
     cust_category = None
@@ -5134,6 +5140,7 @@ def landing_page_category_catalog(request, pk):
         "min-price": min_price,
         "max-price": max_price,
         "for_api": 'all_products',
+        "page":page,
     })
 
     data = search.get_products_solr("*:*", **kwargs)
@@ -5234,7 +5241,7 @@ def landing_page_category_rows(request, pk):
 
             rww.seq_no = rw.seq_no
 
-            rww.items = []
+            rww.row_items = []
 
             for itm in rw.items:
 
@@ -5252,7 +5259,7 @@ def landing_page_category_rows(request, pk):
 
                 itmm.page_chunk = make_pagechunk_json(itm.page_chunk)
 
-                rww.items.append(itmm)
+                rww.row_items.append(itmm)
 
             data.rows.append(rww)
 
@@ -5277,7 +5284,7 @@ def landing_page_brand_rows(request, pk):
 
             rww.seq_no = rw.seq_no
 
-            rww.items = []
+            rww.row_items = []
 
             for itm in rw.items:
 
@@ -5295,7 +5302,7 @@ def landing_page_brand_rows(request, pk):
 
                 itmm.page_chunk = make_pagechunk_json(itm.page_chunk)
 
-                rww.items.append(itmm)
+                rww.row_items.append(itmm)
 
             data.rows.append(rww)
 
@@ -5321,7 +5328,7 @@ def landing_page_vendor_rows(request, pk):
 
             rww.seq_no = rw.seq_no
 
-            rww.items = []
+            rww.row_items = []
 
             for itm in rw.items:
 
@@ -5339,7 +5346,7 @@ def landing_page_vendor_rows(request, pk):
 
                 itmm.page_chunk = make_pagechunk_json(itm.page_chunk)
 
-                rww.items.append(itmm)
+                rww.row_items.append(itmm)
 
             data.rows.append(rww)
 

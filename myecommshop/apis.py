@@ -79,7 +79,7 @@ urlpatterns = [
     # url(r'^orderreturn/(?P<pk>.*)/$', RetrieveOrderReturnView.as_view(), name='orderreturn-detail'),
     # url(r'^taxclass/(?P<pk>.*)/$', RetrieveTaxclassView.as_view(), name='taxclass-detail'),
 
-    url(r'^category/(?P<pk>.*)/$', RetrieveCategoryView.as_view(), name='category-detail'),
+    # url(r'^category/(?P<pk>.*)/$', RetrieveCategoryView.as_view(), name='category-detail'),
     # url(r'^product/(?P<pk>.*)/$', RetrieveProductView.as_view(), name='product-detail'),
     # url(r'^vendorproduct/(?P<pk>.*)/add_review/$', add_review, name='api-add-review'),
     # url(r'^vendorproduct/(?P<pk>.*)/$', RetrieveVendorProductView.as_view(), name='vendorproduct-detail'),)
@@ -130,6 +130,7 @@ urlpatterns = [
     url(r'^city/(?P<pk>.*)/vendor/$', vendor_list_by_city, name='city-vendor-list'),
     url(r'^user/address/(?P<address_type>[-\w]+)/$', get_user_address, name='api-user-address'),
     url(r'^user/address/(?P<pk>.*)/update/$', Edit_delete_user_address, name='api-edit-delete-user-address'),
+    url(r'^category_list/$', category_list, name='category_list'),
     url(r'^brand_list/$', brand_list, name='brand_list'),
     url(r'^wishlist/(?P<pk>.*)/$', wish_list, name='wish_list'),
     url(r'^cart_list/$', get_cart_List, name='api-user-cart'),
@@ -139,7 +140,6 @@ urlpatterns = [
     url(r'^cart/(?P<pk>.*)/$', delete_cartitem, name='api-cart-list'),
     url(r'^buy_now/$', buy_now, name='api-create-user-buy-now'),
     url(r'^helpcenter/$', help_center, name='help-center'),
-    url(r'^category_list/$', category_list, name='category_list'),
     url(r'^order/(?P<pk>.*)/$', get_order, name='order-detail'),
 
     url(r'^checkout/validate_shipping_billing_info/$', validate_shipping_billing_info,
@@ -149,11 +149,11 @@ urlpatterns = [
     url(r'^order/$', create_order, name='api-create-user-order'),
     url(r'^checkout/update_order_payment_status/(?P<order_id>.*)/$', update_order_payment_status,
         name='api-update-order-payment-status'),
-    url(r'^category_list/(?P<pk>.*)/catalog/$', landing_page_category_catalog, name='landing-page-category-catalog'),
+    url(r'^category/(?P<pk>.*)/catalog/$', landing_page_category_catalog, name='landing-page-category-catalog'),
     url(r'^vendor/(?P<pk>.*)/catalog/$', landing_page_vendor_catalog, name='landing-page-vendor-catalog'),
     url(r'^brand/(?P<pk>.*)/catalog/$', landing_page_brand_catalog, name='landing-page-brand-catalog'),
 
-    url(r'^category_list/(?P<pk>.*)/rows/$', landing_page_category_rows, name='landing-page-category-rows'),
+    url(r'^category/(?P<pk>.*)/rows/$', landing_page_category_rows, name='landing-page-category-rows'),
     url(r'^vendor/(?P<pk>.*)/rows/$', landing_page_vendor_rows, name='landing-page-vendor-rows'),
     url(r'^brand/(?P<pk>.*)/rows/$', landing_page_brand_rows, name='landing-page-brand-rows'),
 
