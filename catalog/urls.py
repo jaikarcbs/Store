@@ -88,15 +88,15 @@ urlpatterns = [
 
     # new urls *********************************
 
-    # url(r'^site_partial_products/$', views.fetch_site_paged_products,
-    #     {'template_name': 'catalog/paged_products.html'}, 'site_partial_products'),
-    # url(r'^site_partial_products/category/(?P<category_slug>[-\w]+)/$', views.fetch_site_paged_products,
-    #     {'template_name': 'catalog/paged_products.html'}, 'site_partial_products_cat'),
-    # url(r'^site_partial_products/category/(?P<category_slug>[-\w]+)/brand/(?P<brand_slug>[-\w]+)/$',
-    #     views.fetch_site_paged_products,
-    #     {'template_name': 'catalog/paged_products.html'}, 'site_partial_products_cat_brand'),
-    # url(r'^site_partial_products/brand/(?P<brand_slug>[-\w]+)/$', views.fetch_site_paged_products,
-    #     {'template_name': 'catalog/paged_products.html'}, 'site_partial_products_brand'),
+    url(r'^site_partial_products/$', views.fetch_site_paged_products,
+        {'template_name': 'catalog/paged_products.html'}, 'site_partial_products'),
+    url(r'^site_partial_products/category/(?P<category_slug>[-\w]+)/$', views.fetch_site_paged_products,
+        {'template_name': 'catalog/paged_products.html'}, 'site_partial_products_cat'),
+    url(r'^site_partial_products/category/(?P<category_slug>[-\w]+)/brand/(?P<brand_slug>[-\w]+)/$',
+        views.fetch_site_paged_products,
+        {'template_name': 'catalog/paged_products.html'}, 'site_partial_products_cat_brand'),
+    url(r'^site_partial_products/brand/(?P<brand_slug>[-\w]+)/$', views.fetch_site_paged_products,
+        {'template_name': 'catalog/paged_products.html'}, 'site_partial_products_brand'),
 
     url(r'^vendor_partial_products/(?P<vendor_slug>[-\w]+)/$', views.fetch_vendor_paged_products,
         {'template_name': 'catalog/paged_products.html'}, 'vendor_partial_products'),

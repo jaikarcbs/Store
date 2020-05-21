@@ -1,61 +1,73 @@
 import collections
-import logging
-from django.db import connection
-from django import forms
-from django.core.exceptions import ObjectDoesNotExist
-from django.db.models import Q
-from django.db.models import Sum
-from django.http import Http404
-from django.shortcuts import get_object_or_404
-from django.shortcuts import reverse
-from mptt.utils import previous_current_next
-from rest_framework import generics
-from rest_framework import serializers
-from rest_framework import status
-from rest_framework.authentication import TokenAuthentication, BasicAuthentication, SessionAuthentication
-from rest_framework.decorators import api_view, authentication_classes, permission_classes
-from rest_framework.pagination import PageNumberPagination
-from rest_framework.permissions import IsAuthenticated, IsAdminUser
-from rest_framework.response import Response
-import requests
-from django.http import HttpResponse
-from search.search import autosuggest_terms, autosuggest_suggester, solr_query_parms_build, solr_get_request
-from myecommshop.settings import DEFAULT_FALLBACK_CITY, HAYSTACK_CONNECTIONS, SOLR_USER, SOLR_PASS
-from accounts.models import UserPreferredVendor
-from accounts.models import UserProfile
-from banner.models import Banner, BannerItem, VendorBanner, VendorBannerItem
-from facetednav.models import CategorySummary, ProductAttributeSummary
-from myecommshop.settings import DEFAULT_FALLBACK_CITY
-from myutils.rest_utils import DefaultsMixin
-from search import search as search2
-from . import catalog_helper
-from .models import City, StateProvince, Vendor, VendorProduct, Brand, Product, Category, Taxclass \
-    , VendorRange, VendorRangeItem, CategoryRange, CategoryRangeItem, BrandRange, BrandRangeItem, \
-    VendorCategoryRange, VendorCategoryRangeItem, VendorBrandRange, VendorBrandRangeItem, \
-    Range, RangeItem, Brand, AttributeOption, ProductAttribute, ProductReview, \
-    ProductReviewSummary, ProductStockSummary, IntraStateTax, ZipCode
-
-from accounts.models import CustomerCategoryPricing
-from support.models import HelpCategory, HelpTopic
 import json
-from catalog.views import make_homepage_config, index3
-from rest_framework import permissions
-from django.core.serializers.json import DjangoJSONEncoder
+import logging
+import pickle
 
+import requests
+from accounts.models import (CustomerCategoryPricing, UserPreferredVendor,
+                             UserProfile)
+from banner.models import Banner, BannerItem, VendorBanner, VendorBannerItem
+from cart import cart2
+from cart.cart2 import _generate_cart_id, get_cart_items_by_cartid
+from cart.models import CartItem
+from cart.viewsets import AddCartItemSerializer, CartItemSerializer
+from catalog.views import (build_availability_facet, build_cod_facet,
+                           build_discount_percent_facet, build_facet,
+                           build_filter_reset_urls, build_new_arrivals_facet,
+                           build_price_range_facet, build_products,
+                           build_review_rating_facet, build_sort_facet,
+                           catalog_ranking_sort_order, check_and_convert_int,
+                           index3, make_homepage_config, make_page_config,
+                           make_shop_by_brand, replace_or_delete_query_param,
+                           replace_url_path)
+from checkout.views import make_order_thank_you
+from company.models import CompanyProfile
+from django import forms
 from django.contrib.auth import authenticate, login
 from django.contrib.auth.models import User
-from rest_framework import generics, viewsets, permissions
-from rest_framework.authtoken.models import Token
-from objdict import ObjDict
-from search import search
+from django.core.exceptions import ObjectDoesNotExist
+from django.core.serializers.json import DjangoJSONEncoder
+from django.db import connection
+from django.db.models import Q, Sum
+from django.http import Http404, HttpResponse
+from django.shortcuts import get_object_or_404, reverse
+from facetednav.models import CategorySummary, ProductAttributeSummary
+from mptt.utils import previous_current_next
 from myecommshop import settings
+from myecommshop.settings import (DEFAULT_FALLBACK_CITY, HAYSTACK_CONNECTIONS,
+                                  SITE_NAME, SOLR_PASS, SOLR_USER,
+                                  NO_IMAGE_PLACEHOLDER_NAME_150x150,
+                                  NO_IMAGE_PLACEHOLDER_NAME_200x100,
+                                  NO_IMAGE_PLACEHOLDER_NAME_250x250)
 from myutils.preffered_vendors import get_pref_vendors
-from myecommshop.settings import NO_IMAGE_PLACEHOLDER_NAME_250x250, \
-    NO_IMAGE_PLACEHOLDER_NAME_150x150, SITE_NAME, NO_IMAGE_PLACEHOLDER_NAME_200x100, \
-    DEFAULT_FALLBACK_CITY
-from catalog.views import make_page_config, replace_url_path, replace_or_delete_query_param, build_discount_percent_facet, build_availability_facet, \
-    build_new_arrivals_facet, build_facet, build_products, build_sort_facet, build_cod_facet, build_review_rating_facet, \
-    build_price_range_facet, build_filter_reset_urls, check_and_convert_int, catalog_ranking_sort_order
+from myutils.rest_utils import DefaultsMixin
+from objdict import ObjDict
+from rest_framework import generics, permissions, serializers, status, viewsets
+from rest_framework.authentication import (BasicAuthentication,
+                                           SessionAuthentication,
+                                           TokenAuthentication)
+from rest_framework.authtoken.models import Token
+from rest_framework.decorators import (api_view, authentication_classes,
+                                       permission_classes)
+from rest_framework.pagination import PageNumberPagination
+from rest_framework.permissions import IsAdminUser, IsAuthenticated
+from rest_framework.response import Response
+from search import search as search2
+from search.search import (autosuggest_suggester, autosuggest_terms,
+                           solr_get_request, solr_query_parms_build)
+from support.models import HelpCategory, HelpTopic
+from wishlist.models import Wishlist, WishlistItem
+
+from . import catalog_helper
+from .models import (AttributeOption, Brand, BrandRange, BrandRangeItem,
+                     Category, CategoryRange, CategoryRangeItem, City,
+                     IntraStateTax, Product, ProductAttribute, ProductReview,
+                     ProductReviewSummary, ProductStockSummary, Range,
+                     RangeItem, StateProvince, Taxclass, Vendor,
+                     VendorBrandRange, VendorBrandRangeItem,
+                     VendorCategoryRange, VendorCategoryRangeItem,
+                     VendorProduct, VendorRange, VendorRangeItem, ZipCode)
+
 # from myutils.preffered_vendors import get_preferred_vendors
 
 # from catalog.catalog_helper import build_category_structures
@@ -682,7 +694,7 @@ class ProductInfoSerializer(serializers.HyperlinkedModelSerializer):
         )
 
 
-class SubCategorySerializer(serializers.HyperlinkedModelSerializer):
+class SubCategorySerializer(serializers.ModelSerializer):
     """
     serializer for category
     """
@@ -724,7 +736,7 @@ class SubCategorySerializer(serializers.HyperlinkedModelSerializer):
         )
 
 
-class CategorySerializer(serializers.HyperlinkedModelSerializer):
+class CategorySerializer(serializers.ModelSerializer):
     """
     serializer for category
     """
@@ -742,7 +754,6 @@ class CategorySerializer(serializers.HyperlinkedModelSerializer):
         model = Category
         fields = (
 
-            'url',
             'id',
             'children',
             # 'created',
@@ -4407,7 +4418,9 @@ def make_pagechunk_json(page_chunk):
 
         jitm.banner_type = itm.banner_type
         jitm.url = itm.image
-        jitm.vendor_product = itm.vendor_product.product.title
+        jitm.vendor_product =None
+        if itm.vendor_product:
+          jitm.vendor_product = itm.vendor_product.product.title
         jitm.category = itm.category
         jitm.brand = itm.brand
         jitm.vendor = itm.vendor
@@ -4419,8 +4432,12 @@ def make_pagechunk_json(page_chunk):
         jitm.custom_url = itm.custom_url
         jitm.id = itm.id
         jitm.pcb_image = str(itm.pcb_image)
-        jitm.product = itm.product.title
-        jitm.product_vendor = itm.product_vendor.title
+        jitm.product = None
+        if itm.product:
+          jitm.product = itm.product.title
+        jitm.product_vendor = None
+        if itm.product_vendor:
+          jitm.product_vendor = itm.product_vendor.title
         jitm.vp_price = str(itm.vp_price)
         jitm.vp_discounted_price =str( itm.vp_discounted_price)
         jitm.vp_discount_percent = str(itm.vp_discount_percent)
@@ -4431,8 +4448,6 @@ def make_pagechunk_json(page_chunk):
     return jpage_chunk
 
 
-from checkout.views import make_order_thank_you
-from catalog.views import make_shop_by_brand
 
 
 @api_view(['GET'])
@@ -4565,7 +4580,6 @@ class HelpSerializer2(serializers.ModelSerializer):
         model = HelpCategory
         fields = ('category', 'tracks')
 
-from company.models import CompanyProfile
 
 
 class CompanyProfileSerializer(serializers.ModelSerializer):
@@ -4607,7 +4621,6 @@ def category_list(request):
 
     return Response(serializer.data)
 
-import pickle
 
 
 @api_view(['GET'])
@@ -4645,7 +4658,6 @@ def brand_list(request):
 
     return Response(json.loads(json_data))
 
-from wishlist.models import WishlistItem, Wishlist
 
 
 @api_view(['GET'])
@@ -4711,7 +4723,7 @@ def wish_list(request, pk):
 
 #     return Response(json.loads(json_data))
 
-class ProductDetailSerializer(serializers.HyperlinkedModelSerializer):
+class ProductDetailSerializer(serializers.ModelSerializer):
     """
     serializer for product
     """
@@ -4725,8 +4737,7 @@ class ProductDetailSerializer(serializers.HyperlinkedModelSerializer):
 
         cats = [prd_cat.category for prd_cat in prd_cats]
 
-        serializer = CategoryInfoSerializer(
-            cats, many=True, context=self.context)
+        serializer = CategoryInfoSerializer(cats, many=True, context=self.context)
 
         return serializer.data
 
@@ -4762,7 +4773,6 @@ class ProductDetailSerializer(serializers.HyperlinkedModelSerializer):
             'technical_sheet_filepath',
             'brochure_url',
             'directions_for_use_url',
-            # 'stock_alert_threshold_qty',
             'is_base_product',
             'is_a_product_variant',
             'base_product',
@@ -4771,13 +4781,9 @@ class ProductDetailSerializer(serializers.HyperlinkedModelSerializer):
         )
 
 
-from cart.viewsets import CartItemSerializer, AddCartItemSerializer
-from cart.cart2 import get_cart_items_by_cartid, _generate_cart_id
-from cart import cart2
-from cart.models import CartItem
 
 
-class ProductDetailPageSerializer(serializers.HyperlinkedModelSerializer):
+class ProductDetailPageSerializer(serializers.ModelSerializer):
     """
     serializer for product detail page
     """
@@ -4822,8 +4828,7 @@ class ProductDetailPageSerializer(serializers.HyperlinkedModelSerializer):
                 prod_tax_dict = collections.defaultdict(list)
                 p_ids = [vp.product_id for vp in variants]
 
-                intra_state_taxes = IntraStateTax.objects.filter(
-                    product_id__in=p_ids).select_related('tax_class')
+                intra_state_taxes = IntraStateTax.objects.filter(product_id__in=p_ids).select_related('tax_class')
                 # inter_state_taxes =InterStateTax.objects.filter(product_id__in=p_ids).select_related('tax_class')
 
                 for t in intra_state_taxes:
@@ -4902,20 +4907,17 @@ class ProductDetailPageSerializer(serializers.HyperlinkedModelSerializer):
 
     class Meta:
         model = VendorProduct
-        fields = ('id', 'url', 'vendor', 'vendor_id', 'vendor_logo', 'vendor_punch_line', 'vendor_description', 'vendor_title', 'product',
-                  'price_excl_tax', 'price_incl_tax', 'discount_percent', 'sku',
-                  'is_product_in_stock', 'discounted_price_incl_tax', 'review_summary', 'product_reviews', 'variants',)
+        fields = ('id', 'url', 'vendor', 'vendor_id', 'vendor_logo', 'vendor_punch_line', 'vendor_description', 'vendor_title', 'product', 'price_excl_tax', 'price_incl_tax', 'discount_percent', 'sku', 'is_product_in_stock', 'discounted_price_incl_tax', 'review_summary', 'product_reviews', 'variants',)
 
 
 @api_view(['GET'])
-@permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication, BasicAuthentication, SessionAuthentication))
+# @permission_classes((IsAuthenticated,))
+# @authentication_classes((TokenAuthentication, BasicAuthentication, SessionAuthentication))
 def product_detail_page(request, pk):
 
     cust_category = None
     if request.user.is_authenticated and not request.user.is_staff and not request.user.is_superuser:
-        cust = UserProfile.objects.select_related(
-            'customer_cat').get(user=request.user)
+        cust = UserProfile.objects.select_related('customer_cat').get(user=request.user)
         cust_category = cust.customer_cat
 
     if request.method == 'GET':
@@ -4932,8 +4934,7 @@ def product_detail_page(request, pk):
         product_slug = ''.join(p_slug)
         vendor_slug = ''.join(v_slug)
 
-        v_stocks = ProductStockSummary.objects.filter(vendor_product__product__slug=product_slug, quantity__gt=0,
-                                                      vendor_product__vendor__status='approved').select_related(
+        v_stocks = ProductStockSummary.objects.filter(vendor_product__product__slug=product_slug, quantity__gt=0, vendor_product__vendor__status='approved').select_related(
             'vendor_product__vendor').select_related('vendor_product')
 
         other_vps = []
@@ -4946,8 +4947,7 @@ def product_detail_page(request, pk):
             prod_tax_dict = collections.defaultdict(list)
             if other_vps:
 
-                taxes = IntraStateTax.objects.filter(
-                    product__slug=product_slug).select_related('tax_class')
+                taxes = IntraStateTax.objects.filter(product__slug=product_slug).select_related('tax_class')
                 for vp in other_vps:
                     vp.set_tax_classes([t.tax_class for t in taxes])
 
@@ -4955,8 +4955,7 @@ def product_detail_page(request, pk):
 
                 # update cust category *****
                 if cust_category:
-                    cust_cat_pricing_qs = CustomerCategoryPricing.objects.filter(vendor_product_id__in=vp_ids,
-                                                                                 customer_cat=cust_category)
+                    cust_cat_pricing_qs = CustomerCategoryPricing.objects.filter(vendor_product_id__in=vp_ids, customer_cat=cust_category)
                     cust_cat_pricing_dict = {}
 
                     for pricing in cust_cat_pricing_qs:
@@ -4968,9 +4967,7 @@ def product_detail_page(request, pk):
                             cust_cat_pricing_dict.get(vp.id, None))
 
         else:
-            v_stocks = ProductStockSummary.objects.filter(vendor_product__product__slug=product_slug,
-                                                          vendor_product__vendor__status='approved').select_related(
-                'vendor_product__vendor')
+            v_stocks = ProductStockSummary.objects.filter(vendor_product__product__slug=product_slug, vendor_product__vendor__status='approved').select_related('vendor_product__vendor')
             if v_stocks and not vendor_slug:
                 vendor_slug = v_stocks.first().vendor_product.vendor.slug
             else:
@@ -5045,7 +5042,7 @@ def auto_complete(request):
 @permission_classes((IsAuthenticated,))
 @authentication_classes((TokenAuthentication, BasicAuthentication, SessionAuthentication))
 def landing_page_brand_catalog(request, pk):
-    page = 1
+    page = request.GET.get("page", 1)
     no_of_products = settings.PRODUCTS_PER_PAGE
     cust_category = None
     brands = []
@@ -5081,6 +5078,7 @@ def landing_page_brand_catalog(request, pk):
         "min-price": min_price,
         "max-price": max_price,
         "for_api": 'all_products',
+        "page":page,
     })
     data = search.get_products_solr("*:*", **kwargs)
     products = build_products(request, cust_category, data)
@@ -5096,7 +5094,7 @@ def landing_page_brand_catalog(request, pk):
 @permission_classes((IsAuthenticated,))
 @authentication_classes((TokenAuthentication, BasicAuthentication, SessionAuthentication))
 def landing_page_category_catalog(request, pk):
-    page = 1
+    page = request.GET.get("page", 1)
     no_of_products = settings.PRODUCTS_PER_PAGE
     products_found = 0
     cust_category = None
@@ -5142,6 +5140,7 @@ def landing_page_category_catalog(request, pk):
         "min-price": min_price,
         "max-price": max_price,
         "for_api": 'all_products',
+        "page":page,
     })
 
     data = search.get_products_solr("*:*", **kwargs)
@@ -5242,7 +5241,7 @@ def landing_page_category_rows(request, pk):
 
             rww.seq_no = rw.seq_no
 
-            rww.items = []
+            rww.row_items = []
 
             for itm in rw.items:
 
@@ -5260,7 +5259,7 @@ def landing_page_category_rows(request, pk):
 
                 itmm.page_chunk = make_pagechunk_json(itm.page_chunk)
 
-                rww.items.append(itmm)
+                rww.row_items.append(itmm)
 
             data.rows.append(rww)
 
@@ -5285,7 +5284,7 @@ def landing_page_brand_rows(request, pk):
 
             rww.seq_no = rw.seq_no
 
-            rww.items = []
+            rww.row_items = []
 
             for itm in rw.items:
 
@@ -5303,7 +5302,7 @@ def landing_page_brand_rows(request, pk):
 
                 itmm.page_chunk = make_pagechunk_json(itm.page_chunk)
 
-                rww.items.append(itmm)
+                rww.row_items.append(itmm)
 
             data.rows.append(rww)
 
@@ -5329,7 +5328,7 @@ def landing_page_vendor_rows(request, pk):
 
             rww.seq_no = rw.seq_no
 
-            rww.items = []
+            rww.row_items = []
 
             for itm in rw.items:
 
@@ -5347,7 +5346,7 @@ def landing_page_vendor_rows(request, pk):
 
                 itmm.page_chunk = make_pagechunk_json(itm.page_chunk)
 
-                rww.items.append(itmm)
+                rww.row_items.append(itmm)
 
             data.rows.append(rww)
 
@@ -5355,8 +5354,6 @@ def landing_page_vendor_rows(request, pk):
 
     return Response(json.loads(json_data))
 
-from cart.cart2 import _generate_cart_id
-from cart.viewsets import AddCartItemSerializer
 
 
 @api_view(['POST'])
