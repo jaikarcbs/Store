@@ -53,7 +53,6 @@ from rest_framework.pagination import PageNumberPagination
 from rest_framework.permissions import IsAdminUser, IsAuthenticated
 from rest_framework.response import Response
 from search import search as search2
-from search import search
 from search.search import (autosuggest_suggester, autosuggest_terms,
                            solr_get_request, solr_query_parms_build)
 from support.models import HelpCategory, HelpTopic
@@ -91,13 +90,11 @@ LANDINGPAGE_BRAND_CATALOG = 'landingpage_brand_catalog'
 LANDINGPAGE_BRAND_CATEGORY_CATALOG = 'landingpage_brand_category_catalog'
 LANDINGPAGE_CATEGORY_CATALOG = 'landingpage_category_catalog'
 
-
 class UserSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = User
         fields = ('id', 'username')
-
 
 class LoginUserSerializer(serializers.Serializer):
     username = serializers.CharField()
@@ -109,7 +106,6 @@ class LoginUserSerializer(serializers.Serializer):
             return user
         raise serializers.ValidationError(
             "Unable to log in with provided credentials.")
-
 
 class LoginAPI(generics.GenericAPIView):
     serializer_class = LoginUserSerializer
@@ -125,14 +121,12 @@ class LoginAPI(generics.GenericAPIView):
             "token": token.key
         })
 
-
 class UserAPI(generics.RetrieveAPIView):
     permission_classes = [permissions.IsAuthenticated, ]
     serializer_class = UserSerializer
 
     def get_object(self):
         return self.request.user
-
 
 class CategoryInfoSerializer(serializers.ModelSerializer):
 
@@ -163,7 +157,6 @@ class CategoryInfoSerializer(serializers.ModelSerializer):
             # 'parent',
         )
 
-
 class StateProvinceSerializer(serializers.HyperlinkedModelSerializer):
     """
     serializer for stateprovince
@@ -173,7 +166,6 @@ class StateProvinceSerializer(serializers.HyperlinkedModelSerializer):
     class Meta:
         model = StateProvince
         fields = ('url', 'iso_code', 'name',)
-
 
 # Serializers define the API representation.
 class CitySerializer(serializers.HyperlinkedModelSerializer):
@@ -187,7 +179,6 @@ class CitySerializer(serializers.HyperlinkedModelSerializer):
         model = City
         fields = ('url', 'id', 'name', 'state', 'is_capital', 'soundex_code',)
 
-
 class RetrieveCityView(generics.RetrieveAPIView):
     """
     get city detail
@@ -196,7 +187,6 @@ class RetrieveCityView(generics.RetrieveAPIView):
     queryset = City.objects.all()
     serializer_class = CitySerializer
 
-
 class RetrieveStateProvinceView(generics.RetrieveAPIView):
     """
     get state detail
@@ -204,18 +194,15 @@ class RetrieveStateProvinceView(generics.RetrieveAPIView):
     queryset = StateProvince.objects.all()
     serializer_class = StateProvinceSerializer
 
-
 # # ViewSets define the view behavior.
 # class CityViewSet(DefaultsMixin, viewsets.ModelViewSet):
 #     queryset = City.objects.all()
 #     serializer_class = CitySerializer
 
-
 # # ViewSets define the view behavior.
 # class StateProvinceViewSet(DefaultsMixin, viewsets.ModelViewSet):
 #     queryset = StateProvince.objects.all()
 #     serializer_class = StateProvinceSerializer
-
 
 class CityList(generics.ListAPIView):
     """
@@ -230,7 +217,6 @@ class CityList(generics.ListAPIView):
         """
         return City.objects.all()
 
-
 class StateProvinceList(generics.ListAPIView):
     """
     Get State list
@@ -243,7 +229,6 @@ class StateProvinceList(generics.ListAPIView):
         """
         return StateProvince.objects.all()
 
-
 # api/vendor
 # -- get
 # -- vendor list can be cached
@@ -255,7 +240,6 @@ class StateProvinceList(generics.ListAPIView):
 # api/state
 # -- get
 # -- can be cached
-
 
 # class ProductSerializer(serializers.HyperlinkedModelSerializer):
 #   class Meta:
@@ -295,13 +279,11 @@ class StateProvinceList(generics.ListAPIView):
 #       # 'base_product',
 #       )
 
-
 # class VendorSerializer(serializers.HyperlinkedModelSerializer):
 
 #   class Meta:
 #       model = Vendor
 #       fields = ('title' , 'slug',)
-
 
 # class VendorProductSerializer(serializers.HyperlinkedModelSerializer):
 
@@ -331,7 +313,6 @@ class StateProvinceList(generics.ListAPIView):
 #           'vendor').select_related('product').filter(vendor__slug=vendor_slug, \
 #           product__is_active=True, is_active=True)
 
-
 # @api_view(['GET'])
 # def user_city_by_lat_long(request):
 #     """
@@ -341,7 +322,6 @@ class StateProvinceList(generics.ListAPIView):
 #         serializer = SnippetSerializer(snippets, many=True)
 #         return Response(serializer.data)
 
-
 class BrandSerializer2(serializers.ModelSerializer):
     """
     serialier for Brand
@@ -350,7 +330,6 @@ class BrandSerializer2(serializers.ModelSerializer):
     class Meta:
         model = Brand
         fields = ('url', 'title', 'description', 'image',)
-
 
 class VendorSerializer2(serializers.ModelSerializer):
     """
@@ -363,7 +342,6 @@ class VendorSerializer2(serializers.ModelSerializer):
         model = Vendor
         fields = ('url', 'slug', 'title', 'description',
                   'punch_line', 'logo', 'brands')
-
 
 class VendorSerializer3(serializers.HyperlinkedModelSerializer):
     """
@@ -415,7 +393,6 @@ class VendorSerializer3(serializers.HyperlinkedModelSerializer):
         # fields = '__all__'
         # fields = ('id', 'title', 'code', 'linenos', 'language', 'style')
 
-
 class VendorInfoSerializer(serializers.HyperlinkedModelSerializer):
     """
     serializer for vendor detail
@@ -466,7 +443,6 @@ class VendorInfoSerializer(serializers.HyperlinkedModelSerializer):
         # fields = '__all__'
         # fields = ('id', 'title', 'code', 'linenos', 'language', 'style')
 
-
 # class RetrieveVendorView(DefaultsMixin, generics.RetrieveAPIView):
 #     """
 #     get vendor detail
@@ -484,7 +460,6 @@ class RetrieveVendorView(generics.ListAPIView):
         pk = self.kwargs['pk']
         queryset = self.model.objects.filter(pk=pk, status='approved')
         return queryset
-
 
 @api_view(['GET'])
 @permission_classes((IsAuthenticated,))
@@ -523,7 +498,6 @@ def vendor_list_by_city(request, pk):
             preferred_vendors, many=True, context={'request': request, })
         return Response(serializer.data)
 
-
 class AttributeOptionSerializer(serializers.ModelSerializer):
     """
     serializer for AttributeOption
@@ -532,7 +506,6 @@ class AttributeOptionSerializer(serializers.ModelSerializer):
     class Meta:
         model = AttributeOption
         fields = ('title', 'description')
-
 
 class ProductAttributeSerializer(serializers.ModelSerializer):
     """
@@ -550,7 +523,6 @@ class ProductAttributeSerializer(serializers.ModelSerializer):
         model = ProductAttribute
         fields = ('attribute_title', 'value')
 
-
 class TaxclassSerializer(serializers.HyperlinkedModelSerializer):
     """
     serializer for taxclass
@@ -559,7 +531,6 @@ class TaxclassSerializer(serializers.HyperlinkedModelSerializer):
     class Meta:
         model = Taxclass
         fields = ('url', 'title', 'tax_percent',)
-
 
 class ProductSerializer(serializers.HyperlinkedModelSerializer):
     """
@@ -652,7 +623,6 @@ class ProductSerializer(serializers.HyperlinkedModelSerializer):
             'product_categories',
         )
 
-
 class ProductInfoSerializer(serializers.HyperlinkedModelSerializer):
     """
     serializer for product
@@ -693,7 +663,6 @@ class ProductInfoSerializer(serializers.HyperlinkedModelSerializer):
             'is_a_product_variant',
             # 'base_product',
         )
-
 
 class SubCategorySerializer(serializers.ModelSerializer):
     """
@@ -736,7 +705,6 @@ class SubCategorySerializer(serializers.ModelSerializer):
             # 'parent',
         )
 
-
 class CategorySerializer(serializers.ModelSerializer):
     """
     serializer for category
@@ -777,7 +745,6 @@ class CategorySerializer(serializers.ModelSerializer):
             # 'parent',
         )
 
-
 class CategorySummarySerializer(serializers.ModelSerializer):
     """
     serializer for category summary
@@ -791,7 +758,6 @@ class CategorySummarySerializer(serializers.ModelSerializer):
         model = CategorySummary
         fields = ('category_slug', 'product_count',)
 
-
 class BrandSerializer(serializers.HyperlinkedModelSerializer):
     """
     serializer for brand
@@ -804,7 +770,6 @@ class BrandSerializer(serializers.HyperlinkedModelSerializer):
         model = Brand
         exclude = ('categories',)
 
-
 class ProductReviewSummarySerializer(serializers.ModelSerializer):
     """
     serializer for ProductReviewSummary
@@ -816,7 +781,6 @@ class ProductReviewSummarySerializer(serializers.ModelSerializer):
             'rating',
             'number_of_users',
         )
-
 
 class ProductReviewSerializer(serializers.ModelSerializer):
     """
@@ -833,7 +797,6 @@ class ProductReviewSerializer(serializers.ModelSerializer):
             'is_approved',
             'content',
         )
-
 
 class VendorProductSerializer(serializers.HyperlinkedModelSerializer):
     """
@@ -1027,7 +990,6 @@ class VendorProductSerializer(serializers.HyperlinkedModelSerializer):
                   'price_excl_tax', 'price_incl_tax', 'discount_percent', '', 'sku',
                   'is_product_in_stock', 'review_summary', 'product_reviews', 'variants',)
 
-
 class VendorProductInfoSerializer(serializers.HyperlinkedModelSerializer):
     """
     serializer for vendor product
@@ -1075,7 +1037,6 @@ class VendorProductInfoSerializer(serializers.HyperlinkedModelSerializer):
                   'price_excl_tax', 'discount_percent', 'sku', 'is_product_in_stock', 'price_incl_tax',
                   'discounted_price_incl_tax',)
 
-
 # class RetrieveVendorProductView(DefaultsMixin, generics.RetrieveAPIView):
 #     """
 #     get vendor product detail
@@ -1096,7 +1057,6 @@ class VendorProductInfoSerializer(serializers.HyperlinkedModelSerializer):
 #         return queryset
 
 # def get_vendor_product(request, pk):
-
 
 #     product_review_summary = None
 #     product_rating = None
@@ -1123,7 +1083,6 @@ class RetrieveProductView(DefaultsMixin, generics.RetrieveAPIView):
     serializer_class = ProductSerializer
     permission_classes = [permissions.IsAuthenticated, ]
 
-
 # class RetrieveCategoryView(DefaultsMixin, generics.RetrieveAPIView):
 #     """
 #     get category detail
@@ -1143,7 +1102,6 @@ class RetrieveCategoryView(generics.ListAPIView):
         queryset = self.model.objects.filter(pk=pk)
         return queryset.order_by('created')
 
-
 class RetrieveTaxclassView(DefaultsMixin, generics.RetrieveAPIView):
     """
     get taxclass detail
@@ -1151,7 +1109,6 @@ class RetrieveTaxclassView(DefaultsMixin, generics.RetrieveAPIView):
     queryset = Taxclass.objects.all()
     serializer_class = TaxclassSerializer
     permission_classes = [permissions.IsAuthenticated, ]
-
 
 class RetrieveBrandView(generics.RetrieveAPIView):
     """
@@ -1172,7 +1129,6 @@ class RetrieveBrandView(generics.RetrieveAPIView):
 #         pk = self.kwargs['pk']
 #         queryset = self.model.objects.filter(pk=pk)
 #         return queryset.order_by('created')
-
 
 @api_view(['GET'])
 @permission_classes((IsAuthenticated,))
@@ -1214,7 +1170,6 @@ def vendor_catalog(request, pk):
     return paginator.get_paginated_response(serializer.data)
 
     # return Response(serializer.data)
-
 
 #   search_text=None
 #   action_type=None
@@ -1264,7 +1219,6 @@ def vendor_catalog(request, pk):
 
 # return Response(response_dict)
 
-
 class CategoryInfo2(object):
     """docstring for CategoryInfo2"""
 
@@ -1283,13 +1237,11 @@ class CategoryInfo2(object):
         self.show_in_faceted_nav = show_in_faceted_nav
         self.image = image
 
-
 class RecursiveField(serializers.Serializer):
 
     def to_representation(self, value):
         serializer = self.parent.parent.__class__(value, context=self.context)
         return serializer.data
-
 
 class CategoryInfo2Serializer(serializers.Serializer):
     """docstring for CategoryInfo2Serializer"""
@@ -1305,7 +1257,6 @@ class CategoryInfo2Serializer(serializers.Serializer):
     show_in_faceted_nav = serializers.BooleanField()
     image = serializers.CharField()
 
-
 class BrandInfo2(object):
     """docstring for BrandInfo2"""
 
@@ -1319,7 +1270,6 @@ class BrandInfo2(object):
         self.slug = slug
         self.image = image
         self.categories = categories
-
 
 class BrandInfo2Serializer(serializers.Serializer):
     """
@@ -1335,7 +1285,6 @@ class BrandInfo2Serializer(serializers.Serializer):
     slug = serializers.CharField()
     image = serializers.CharField()
     categories = CategoryInfo2Serializer(many=True)
-
 
 def build_cat_tree(parent_id, cat_qs, cat_dict, cat_summs_qs_dict):
     cat_tree = []
@@ -1365,7 +1314,6 @@ def build_cat_tree(parent_id, cat_qs, cat_dict, cat_summs_qs_dict):
     # print "product_count", cat_tree, product_count
     return (cat_tree, product_count)
 
-
 def build_cat_tree_list(cat_tree, cat_tree_list, indent, cat_summs_qs_dict):
     product_count = 0
     for cat, children in cat_tree:
@@ -1376,7 +1324,6 @@ def build_cat_tree_list(cat_tree, cat_tree_list, indent, cat_summs_qs_dict):
         cat_tree_list.append((cat, indent, product_count))
         build_cat_tree_list(children, cat_tree_list, "%s-" %
                             indent, cat_summs_qs_dict)
-
 
 def build_partial_cat_tree(cat_tree_list, partial_cat_tree_dict, indent):
     max_tree_depth = 0
@@ -1413,7 +1360,6 @@ def build_partial_cat_tree(cat_tree_list, partial_cat_tree_dict, indent):
     #       part_cat_list=[]
     #       partial_cat_tree_dict[cat[0].slug] = part_cat_list
     #   part_cat_list.append( cat )
-
 
 def build_category_structures(cat_qs, cat_summs_qs_dict):
     # build category  dict by id********
@@ -1499,7 +1445,6 @@ def build_category_structures(cat_qs, cat_summs_qs_dict):
                       cat_tree, cat_tree_list, partial_cat_tree_dict)
     return category_tuple
 
-
 def create_children2(children, request, brand_cat_product_count_dict, brand_slug, cat_summs_qs_dict):
     if not children:
         return []
@@ -1518,7 +1463,6 @@ def create_children2(children, request, brand_cat_product_count_dict, brand_slug
 
     return cs
 
-
 def create_children(children, request, cat_summs_qs_dict):
     if not children:
         return []
@@ -1536,7 +1480,6 @@ def create_children(children, request, cat_summs_qs_dict):
             cs.append(cat_info2)
 
     return cs
-
 
 class Stack:
 
@@ -1563,7 +1506,6 @@ class Stack:
 
     def is_empty(self):
         return self.size() == 0
-
 
 def build_cat_hier_internal(request, cats):
     s = Stack()
@@ -1593,7 +1535,6 @@ def build_cat_hier_internal(request, cats):
 
     return root_obj
 
-
 def build_cat_hier(request, cat_family):
     cat_hier = []
     cats = []
@@ -1616,7 +1557,6 @@ def build_cat_hier(request, cat_family):
         cat_hier.append(build_cat_hier_internal(request, cats))
 
     return cat_hier
-
 
 @api_view(['GET'])
 @permission_classes((IsAuthenticated,))
@@ -1732,7 +1672,6 @@ def vendor_menu(request, pk):
                      "shop_by_brand": brand_info2_serializer.data,
                      "category_summary": summ_serializer.data})
 
-
 @api_view(['GET'])
 @permission_classes((IsAuthenticated,))
 @authentication_classes((TokenAuthentication,))
@@ -1776,7 +1715,6 @@ def vendor_menu_shop_by_cat(request, pk):
                      # "shop_by_brand": brand_serializer.data,
                      "category_summary": summ_serializer.data})
 
-
 @api_view(['GET'])
 @permission_classes((IsAuthenticated,))
 @authentication_classes((TokenAuthentication,))
@@ -1819,7 +1757,6 @@ def vendor_menu_shop_by_brand(request, pk):
     return Response({  # "shop_by_categories":  category_serializer.data,
         "shop_by_brand": brand_serializer.data,
         "category_summary": summ_serializer.data})
-
 
 @api_view(['GET'])
 @permission_classes((IsAuthenticated,))
@@ -1926,7 +1863,6 @@ def landing_page_menu(request):
                      "shop_by_brand": brand_info2_serializer.data,
                      "category_summary": summ_serializer.data})
 
-
 class RangeItemSerializer(serializers.ModelSerializer):
     """
     serializer for range item
@@ -1936,7 +1872,6 @@ class RangeItemSerializer(serializers.ModelSerializer):
     class Meta:
         model = RangeItem
         fields = ('range', 'vendor_product',)
-
 
 class RangeSerializer(serializers.ModelSerializer):
     """
@@ -1948,7 +1883,6 @@ class RangeSerializer(serializers.ModelSerializer):
     class Meta:
         model = Range
         fields = ('id', 'title', 'description', 'products')
-
 
 class CategoryRangeItemSerializer(serializers.ModelSerializer):
     """
@@ -1963,7 +1897,6 @@ class CategoryRangeItemSerializer(serializers.ModelSerializer):
         model = CategoryRangeItem
         fields = ('category_range', 'category',)
 
-
 class CategoryRangeSerializer(serializers.ModelSerializer):
     """
     serializer for category range
@@ -1973,7 +1906,6 @@ class CategoryRangeSerializer(serializers.ModelSerializer):
     class Meta:
         model = CategoryRange
         fields = ('id', 'title', 'description', 'categories')
-
 
 class BrandInfoSerializer(serializers.ModelSerializer):
     """
@@ -1986,7 +1918,6 @@ class BrandInfoSerializer(serializers.ModelSerializer):
     class Meta:
         model = Brand
         fields = ('title', 'description', 'image')
-
 
 class BrandRangeItemSerializer(serializers.ModelSerializer):
     """
@@ -2001,7 +1932,6 @@ class BrandRangeItemSerializer(serializers.ModelSerializer):
         model = BrandRangeItem
         fields = ('brand_range', 'brand',)
 
-
 class BrandRangeSerializer(serializers.ModelSerializer):
     """
     serializer for brand range
@@ -2013,7 +1943,6 @@ class BrandRangeSerializer(serializers.ModelSerializer):
         model = BrandRange
         fields = ('id', 'title', 'description', 'brands')
 
-
 class BannerSerializer(serializers.ModelSerializer):
     """
     serializer for banner
@@ -2023,7 +1952,6 @@ class BannerSerializer(serializers.ModelSerializer):
     class Meta:
         model = Banner
         fields = ('id', 'title', 'time_interval_in_secs', 'show_in_app_only',)
-
 
 class BannerItemSerializer(serializers.ModelSerializer):
     """
@@ -2055,9 +1983,7 @@ class BannerItemSerializer(serializers.ModelSerializer):
                   'brand', 'vendor', 'banner_type',)
         # fields = ('banner',  'image',  'link', 'api_link' )
 
-
 # vendor related ********************************************
-
 
 class VendorCategoryRangeItemSerializer(serializers.ModelSerializer):
     """
@@ -2069,7 +1995,6 @@ class VendorCategoryRangeItemSerializer(serializers.ModelSerializer):
     class Meta:
         model = VendorCategoryRangeItem
         fields = ('category_range', 'category',)
-
 
 class VendorCategoryRangeSerializer(serializers.ModelSerializer):
     """
@@ -2084,7 +2009,6 @@ class VendorCategoryRangeSerializer(serializers.ModelSerializer):
         model = VendorCategoryRange
         fields = ('id', 'title', 'description', 'vendor', 'categories')
 
-
 class VendorBrandRangeItemSerializer(serializers.ModelSerializer):
     """
     serializer for vendor brand range item
@@ -2095,7 +2019,6 @@ class VendorBrandRangeItemSerializer(serializers.ModelSerializer):
     class Meta:
         model = VendorBrandRangeItem
         fields = ('brand_range', 'brand',)
-
 
 class VendorBrandRangeSerializer(serializers.ModelSerializer):
     """
@@ -2110,7 +2033,6 @@ class VendorBrandRangeSerializer(serializers.ModelSerializer):
         model = VendorBrandRange
         fields = ('id', 'title', 'description', 'vendor', 'brands')
 
-
 class VendorRangeItemSerializer(serializers.ModelSerializer):
     """
     serializer for vendor range item
@@ -2120,7 +2042,6 @@ class VendorRangeItemSerializer(serializers.ModelSerializer):
     class Meta:
         model = VendorRangeItem
         fields = ('range', 'vendor_product',)
-
 
 class VendorRangeSerializer(serializers.ModelSerializer):
     """
@@ -2134,7 +2055,6 @@ class VendorRangeSerializer(serializers.ModelSerializer):
     class Meta:
         model = VendorRange
         fields = ('id', 'vendor', 'title', 'description', 'products')
-
 
 class VendorBannerSerializer(serializers.ModelSerializer):
     """
@@ -2150,7 +2070,6 @@ class VendorBannerSerializer(serializers.ModelSerializer):
         # fields = ('id', 'title', 'time_interval_in_secs', 'vendor', 'banner_items')
         fields = ('id', 'title', 'time_interval_in_secs',
                   'vendor', 'show_in_app_only',)
-
 
 class VendorBannerItemSerializer(serializers.ModelSerializer):
     """
@@ -2184,7 +2103,6 @@ class VendorBannerItemSerializer(serializers.ModelSerializer):
         model = VendorBannerItem
         fields = ('banner', 'image', 'category',
                   'brand', 'vendor', 'banner_type',)
-
 
 @api_view(['GET'])
 @permission_classes((IsAuthenticated,))
@@ -2277,7 +2195,6 @@ def vendor_profile(request, pk):
                      "banner_items": banner_item_serializer.data,
 
                      })
-
 
 @api_view(['GET'])
 @permission_classes((IsAuthenticated,))
@@ -2419,7 +2336,6 @@ def landing_page(request):
 
     })
 
-
 @api_view(['GET'])
 @permission_classes((IsAuthenticated,))
 @authentication_classes((TokenAuthentication,))
@@ -2464,7 +2380,6 @@ def landing_page_catalog(request):
 
     return paginator.get_paginated_response(serializer.data)
 
-
 # @api_view(['GET'])
 # @permission_classes((IsAuthenticated,))
 # @authentication_classes((TokenAuthentication,BasicAuthentication,SessionAuthentication))
@@ -2494,7 +2409,6 @@ def landing_page_catalog(request):
 #     # print cat_tree_list
 #     # print partial_cat_tree_dict
 #     # preferred_vendors = get_preferred_vendors(request)
-
 
 #     preferred_vendors_qs = UserPreferredVendor.objects.filter(
 #         user_profile__user=request.user, vendor__status='approved').select_related('vendor')
@@ -2535,7 +2449,6 @@ def landing_page_catalog(request):
 #         result_page, context={'request': request, }, many=True)
 
 #     return paginator.get_paginated_response(serializer.data)
-
 
 # @api_view(['GET'])
 # @permission_classes((IsAuthenticated,))
@@ -2632,7 +2545,6 @@ def landing_page_catalog(request):
 
 #     return paginator.get_paginated_response(serializer.data)
 
-
 class SearchForm(forms.Form):
     """
     form for  validating search params
@@ -2644,7 +2556,6 @@ class SearchForm(forms.Form):
     # def __init__(self, arg):
     #     super(SearchForm, self).__init__()
     #     self.arg = arg
-
 
 @api_view(['POST'])
 @permission_classes((IsAuthenticated,))
@@ -2709,7 +2620,6 @@ def landing_page_search(request):
 
     return paginator.get_paginated_response(serializer.data)
 
-
 @api_view(['POST'])
 @permission_classes((IsAuthenticated,))
 @authentication_classes((TokenAuthentication,))
@@ -2773,7 +2683,6 @@ def vendor_catalog_search(request, pk):
 
     return paginator.get_paginated_response(serializer.data)
 
-
 class AddProductReviewSerializer(serializers.ModelSerializer):
     """
     serializer for ProductReview
@@ -2800,7 +2709,6 @@ class AddProductReviewSerializer(serializers.ModelSerializer):
             # 'is_approved',
             'content',
         )
-
 
 @api_view(['POST'])
 @permission_classes((IsAuthenticated,))
@@ -2872,7 +2780,6 @@ def add_review(request, pk):
 
     #     return HttpResponseBadRequest(simplejson.dumps(errors_dict))
 
-
 class CategorySummaryInfo(object):
 
     def __init__(self, name, slug, id, product_count, vendor, selected):
@@ -2882,7 +2789,6 @@ class CategorySummaryInfo(object):
         self.product_count = product_count
         self.vendor = vendor
         self.selected = selected
-
 
 class ProductAttributeSummaryInfo(object):
 
@@ -2897,7 +2803,6 @@ class ProductAttributeSummaryInfo(object):
         self.vendor = vendor
         self.selected = selected
 
-
 class CategorySummaryInfoSerializer(serializers.Serializer):
     name = serializers.CharField()
     slug = serializers.CharField()
@@ -2908,7 +2813,6 @@ class CategorySummaryInfoSerializer(serializers.Serializer):
 
     def create(self, validated_data):
         return CategorySummaryInfo(**validated_data)
-
 
 class ProductAttributeSummaryInfoSerializer(serializers.Serializer):
     attribute_title = serializers.CharField()
@@ -2922,7 +2826,6 @@ class ProductAttributeSummaryInfoSerializer(serializers.Serializer):
 
     def create(self, validated_data):
         return ProductAttributeSummaryInfo(**validated_data)
-
 
 def get_filters_for_catalog(prod_ids, vendor_ids):
     prod_set = set(prod_ids)
@@ -2995,7 +2898,6 @@ def get_filters_for_catalog(prod_ids, vendor_ids):
 
     return cat_filters, attr_filters_dict
 
-
 def get_vendors_by_request_type(**kwargs):
     catalog_request_type = kwargs.get('catalog_request_type', None)
     paging = kwargs.get('paging', False)
@@ -3035,7 +2937,6 @@ def get_vendors_by_request_type(**kwargs):
         vendor_ids = [pv.id for pv in pref_vendors]
 
     return vendor_ids
-
 
 class CatalogParamSerializer(serializers.Serializer):
     """docstring for CatalogParamSerializer"""
@@ -3169,7 +3070,6 @@ class CatalogParamSerializer(serializers.Serializer):
 
         return data
 
-
 class CategoryFilterInfo(object):
     """docstring for CategoryFilterInfo"""
 
@@ -3179,7 +3079,6 @@ class CategoryFilterInfo(object):
         self.slug = slug
         self.id = id
         self.selected = selected
-
 
 class CategoryFilterSerializer(serializers.Serializer):
     name = serializers.CharField()
@@ -3193,7 +3092,6 @@ class CategoryFilterSerializer(serializers.Serializer):
     def create(self, validated_data):
         return CategoryFilterInfo(**validated_data)
 
-
 class ProductAttributeFilterInfo(object):
     """docstring for ProductAttributeFilterInfo"""
 
@@ -3205,7 +3103,6 @@ class ProductAttributeFilterInfo(object):
         self.attribute_value_slug = attribute_value_slug
         self.id = id
         self.selected = selected
-
 
 class ProductAttributeFilterSerializer(serializers.Serializer):
     attribute_title = serializers.CharField()
@@ -3220,7 +3117,6 @@ class ProductAttributeFilterSerializer(serializers.Serializer):
 
     def create(self, validated_data):
         return ProductAttributeFilterInfo(**validated_data)
-
 
 def apply_filter_to_catalog(cat_filter_instances, attr_filter_serializer_dict, prod_ids, vendor_ids):
     cat_slugs = []
@@ -3292,7 +3188,6 @@ def apply_filter_to_catalog(cat_filter_instances, attr_filter_serializer_dict, p
         return list(cmn_set)
     else:
         return prod_ids
-
 
 @api_view(['GET', 'POST'])
 @permission_classes((IsAuthenticated,))
@@ -3543,7 +3438,6 @@ def get_catalog(request):
     else:
         return paginator.get_paginated_response({'catalog': serializer.data})
 
-
 def vendor_catalog_search_handler(**kwargs):
     catalog_request_type = kwargs.get('catalog_request_type', None)
     paging = kwargs.get('paging', False)
@@ -3562,7 +3456,6 @@ def vendor_catalog_search_handler(**kwargs):
     # prod_ids = [vp.product_id for vp in vps_qs]
 
     return prod_ids, sqs, vp_ids
-
 
 def vendor_brand_catalog_handler(**kwargs):
     catalog_request_type = kwargs.get('catalog_request_type', None)
@@ -3606,7 +3499,6 @@ def vendor_brand_catalog_handler(**kwargs):
     attr_set = set(int_attr_prod_ids)
 
     return list(cat_set & attr_set), None, None
-
 
 def vendor_brand_category_catalog_handler(**kwargs):
     catalog_request_type = kwargs.get('catalog_request_type', None)
@@ -3657,7 +3549,6 @@ def vendor_brand_category_catalog_handler(**kwargs):
 
     return list(cat_set & attr_set), None, None
 
-
 def vendor_category_catalog_handler(**kwargs):
     catalog_request_type = kwargs.get('catalog_request_type', None)
     paging = kwargs.get('paging', False)
@@ -3696,7 +3587,6 @@ def vendor_category_catalog_handler(**kwargs):
 
     return int_prod_ids, None, None
 
-
 def landingpage_catalog_search_handler(**kwargs):
     catalog_request_type = kwargs.get('catalog_request_type', None)
     paging = kwargs.get('paging', False)
@@ -3719,7 +3609,6 @@ def landingpage_catalog_search_handler(**kwargs):
     # prod_ids =[vp.product_id for vp in vps_qs]
 
     return prod_ids, sqs, vp_ids
-
 
 def get_catalog_by_request_type(**kwargs):
     catalog_request_type = kwargs.get('catalog_request_type', None)
@@ -3745,7 +3634,6 @@ def get_catalog_by_request_type(**kwargs):
 
     return catalog
 
-
 class ZipCodeSerializer(serializers.ModelSerializer):
     city_name = serializers.CharField(source="city.name", read_only=True)
     state_name = serializers.CharField(source="state.name", read_only=True)
@@ -3767,7 +3655,6 @@ class ZipCodeSerializer(serializers.ModelSerializer):
             'country'
         )
 
-
 @api_view(["GET"])
 @permission_classes((IsAuthenticated,))
 @authentication_classes((TokenAuthentication,))
@@ -3781,7 +3668,6 @@ def get_zipcode_info(request, zipcode):
         return Response(serializer.data, status=status.HTTP_200_OK)
 
     return Response({"zipcode": "Invalid pincode"}, status=status.HTTP_404_NOT_FOUND)
-
 
 class AllCatalogParamSerializer(serializers.Serializer):
     """docstring for AllCatalogParamSerializer"""
@@ -3897,7 +3783,6 @@ class AllCatalogParamSerializer(serializers.Serializer):
 
         return data
 
-
 def get_all_filters_for_catalog(prod_ids):
     prod_set = set(prod_ids)
 
@@ -3966,7 +3851,6 @@ def get_all_filters_for_catalog(prod_ids):
 
     return cat_filters, attr_filters_dict
 
-
 def landingpage_brand_catalog_handler(**kwargs):
     brand_id = kwargs.get('brand_id', None)
 
@@ -4001,7 +3885,6 @@ def landingpage_brand_catalog_handler(**kwargs):
     attr_set = set(int_attr_prod_ids)
 
     return list(cat_set & attr_set), None, None
-
 
 def landingpage_brand_category_catalog_handler(**kwargs):
     brand_id = kwargs.get('brand_id', None)
@@ -4045,7 +3928,6 @@ def landingpage_brand_category_catalog_handler(**kwargs):
 
     return list(cat_set & attr_set), None, None
 
-
 def landingpage_category_catalog_handler(**kwargs):
     category_id = kwargs.get('category_id', None)
 
@@ -4067,7 +3949,6 @@ def landingpage_category_catalog_handler(**kwargs):
 
     return int_prod_ids, None, None
 
-
 def landingpage_all_catalog_search_handler(**kwargs):
     q = kwargs.get('q', None)
     request = kwargs.get('request', None)
@@ -4079,7 +3960,6 @@ def landingpage_all_catalog_search_handler(**kwargs):
     sqs, prod_ids, vp_ids = search2.products3_solr(request, vendor_ids, q)
 
     return prod_ids, sqs, vp_ids
-
 
 def get_all_catalog_by_request_type(**kwargs):
     catalog_request_type = kwargs.get('catalog_request_type', None)
@@ -4101,7 +3981,6 @@ def get_all_catalog_by_request_type(**kwargs):
         raise Http404
 
     return catalog
-
 
 def apply_filter_to_all_catalog(cat_filter_instances, attr_filter_serializer_dict, prod_ids):
     cat_slugs = []
@@ -4170,7 +4049,6 @@ def apply_filter_to_all_catalog(cat_filter_instances, attr_filter_serializer_dic
         return list(cmn_set)
     else:
         return prod_ids
-
 
 @api_view(['GET', 'POST'])
 @permission_classes((IsAuthenticated,))
@@ -4336,7 +4214,6 @@ def get_all_catalog(request):
     else:
         return paginator.get_paginated_response({'catalog': serializer.data})
 
-
 def divide_dic(dic):
     dic2 = {}
 
@@ -4390,7 +4267,6 @@ def divide_dic(dic):
 #     serializer = HomePageSerializer(homepage, many=True,context={'request': request})
 
 #     return Response(serializer.data)
-
 
 def make_pagechunk_json(page_chunk):
     jpage_chunk = ObjDict()
@@ -4448,9 +4324,6 @@ def make_pagechunk_json(page_chunk):
 
     return jpage_chunk
 
-
-
-
 @api_view(['GET'])
 @permission_classes((IsAuthenticated,))
 @authentication_classes((TokenAuthentication,))
@@ -4470,7 +4343,6 @@ def orderthankingyou(request):
 
     return Response(json.loads(json_data))
 
-
 @api_view(['GET'])
 @permission_classes((IsAuthenticated,))
 @authentication_classes((TokenAuthentication,))
@@ -4489,7 +4361,6 @@ def shopbybrand(request):
     json_data = data.dumps()
 
     return Response(json.loads(json_data))
-
 
 @api_view(['GET'])
 @permission_classes((IsAuthenticated,))
@@ -4559,7 +4430,6 @@ def get_homepage(request):
 
     return Response(json.loads(json_data))
 
-
 class HelpTopicsSerializer2(serializers.ModelSerializer):
     """
     serialier for Brand
@@ -4569,7 +4439,6 @@ class HelpTopicsSerializer2(serializers.ModelSerializer):
         model = HelpTopic
         fields = ('category', 'view_or_read',
                   'popular_topic', 'question', 'answer')
-
 
 class HelpSerializer2(serializers.ModelSerializer):
     """
@@ -4581,8 +4450,6 @@ class HelpSerializer2(serializers.ModelSerializer):
         model = HelpCategory
         fields = ('category', 'tracks')
 
-
-
 class CompanyProfileSerializer(serializers.ModelSerializer):
     """
     serialier for vendor
@@ -4590,7 +4457,6 @@ class CompanyProfileSerializer(serializers.ModelSerializer):
     class Meta:
         model = CompanyProfile
         fields = '__all__'
-
 
 @api_view(['GET'])
 def help_center(request):
@@ -4607,7 +4473,6 @@ def help_center(request):
     }
     return Response(response)
 
-
 @api_view(['GET'])
 @permission_classes((IsAuthenticated,))
 @authentication_classes((TokenAuthentication,))
@@ -4621,8 +4486,6 @@ def category_list(request):
         cats_list, many=True, context={'request': request})
 
     return Response(serializer.data)
-
-
 
 @api_view(['GET'])
 @permission_classes((IsAuthenticated,))
@@ -4658,8 +4521,6 @@ def brand_list(request):
     permission_classes = [permissions.IsAuthenticated, permissions.IsAdminUser]
 
     return Response(json.loads(json_data))
-
-
 
 @api_view(['GET'])
 def wish_list(request, pk):
@@ -4716,7 +4577,6 @@ def wish_list(request, pk):
 #     products = Product.objects.get(id=pk)
 
 #     data.vendor_product.append(itmm)
-
 
 #     print(data,'______________________')
 #     json_data = json.dumps(data)
@@ -4780,9 +4640,6 @@ class ProductDetailSerializer(serializers.ModelSerializer):
             'product_categories',
 
         )
-
-
-
 
 class ProductDetailPageSerializer(serializers.ModelSerializer):
     """
@@ -4916,26 +4773,24 @@ class ProductDetailPageSerializer(serializers.ModelSerializer):
 @authentication_classes((TokenAuthentication, BasicAuthentication, SessionAuthentication))
 def product_detail_page(request, pk):
 
-
-
     cust_category = None
     if request.user.is_authenticated and not request.user.is_staff and not request.user.is_superuser:
         cust = UserProfile.objects.select_related('customer_cat').get(user=request.user)
         cust_category = cust.customer_cat
 
-    if request.method == 'GET':
-        v_products = VendorProduct.objects.filter(id=pk)
-        p_slug = []
-        v_slug = []
+    try:
+        vendor_product = VendorProduct.objects.select_related('product').select_related('vendor').get(id=pk)
+        # p_slug = []
+        # v_slug = []
 
-        vendor_product = []
-        for i in v_products:
-            p_slug.append(i.product.slug)
-            v_slug.append(i.vendor.slug)
-            vendor_product.append(i)
+        # vendor_product = []
+        # for i in v_products:
+        #     p_slug.append(i.product.slug)
+        #     v_slug.append(i.vendor.slug)
+        #     vendor_product.append(i)
 
-        product_slug = ''.join(p_slug)
-        vendor_slug = ''.join(v_slug)
+        product_slug = vendor_product.product.slug
+        vendor_slug = vendor_product.vendor.slug
 
         v_stocks = ProductStockSummary.objects.filter(vendor_product__product__slug=product_slug, quantity__gt=0, vendor_product__vendor__status='approved').select_related(
             'vendor_product__vendor').select_related('vendor_product')
@@ -4977,40 +4832,41 @@ def product_detail_page(request, pk):
                 pass
 
         # print(other_vps,'ooooooo')
-        company = CompanyProfile.objects.all()
-        company_list = []
-        for i in company:
-            company_list.append(i)
+        # company = CompanyProfile.objects.all()
+        # company_list = []
+        # for i in company:
+        #     company_list.append(i)
 
-        try:
-            cart = CartItem.objects.filter(user__username=request.user)
-        except Exception as e:
-            pass
+        # try:
+        #     cart = CartItem.objects.filter(user__username=request.user)
+        # except Exception as e:
+        #     pass
 
-        cart_items = []
-        for c in cart:
-            cart_items.append(c)
+        # cart_items = []
+        # for c in cart:
+        #     cart_items.append(c)
 
         serializer = ProductDetailPageSerializer(
-            vendor_product, many=True, context={'request': request})
+            vendor_product,  context={'request': request})
         # serializer1 = AddCartItemSerializer(cart_items, many=True,context={'request': request})
-        serializer2 = CompanyProfileSerializer(
-            company_list, many=True, context={'request': request})
+        # serializer2 = CompanyProfileSerializer(
+        #     company_list, many=True, context={'request': request})
         serializer3 = ProductDetailPageSerializer(
             other_vps, many=True, context={'request': request})
 
         response = {
             # 'cart_list':serializer1.data,
             'vendor_product': serializer.data,
-            'company': serializer2.data,
+            # 'company': serializer2.data,
             'other_vps': serializer3.data
         }
 
-
-        raise Exception("asdf")
         return Response(response)
     # return Response(serializer.data)
-
+    except Exception as e:
+        import traceback; traceback.print_exc();
+        logger.exception("unexpected error!")
+        raise e
 
 def auto_complete(request):
     url_dict = HAYSTACK_CONNECTIONS.get('default')
@@ -5042,7 +4898,6 @@ def auto_complete(request):
     return HttpResponse(the_data, content_type='application/json')
 
 # landing pages catalog****************************************
-
 
 @api_view(['GET'])
 @permission_classes((IsAuthenticated,))
@@ -5094,7 +4949,6 @@ def landing_page_brand_catalog(request, pk):
     result_page = paginator.paginate_queryset(products, request)
 
     return paginator.get_paginated_response(result_page)
-
 
 @api_view(['GET'])
 @permission_classes((IsAuthenticated,))
@@ -5164,7 +5018,6 @@ def landing_page_category_catalog(request, pk):
 
     return paginator.get_paginated_response(result_page)
 
-
 @api_view(['GET'])
 @permission_classes((IsAuthenticated,))
 @authentication_classes((TokenAuthentication,))
@@ -5229,7 +5082,6 @@ def landing_page_vendor_catalog(request, pk):
 
 # landing pages configarations****************************************
 
-
 @api_view(['GET'])
 @permission_classes((IsAuthenticated,))
 @authentication_classes((TokenAuthentication,))
@@ -5273,7 +5125,6 @@ def landing_page_category_rows(request, pk):
 
     return Response(json.loads(json_data))
 
-
 @api_view(['GET'])
 @permission_classes((IsAuthenticated,))
 @authentication_classes((TokenAuthentication,))
@@ -5315,7 +5166,6 @@ def landing_page_brand_rows(request, pk):
     json_data = data.dumps()
 
     return Response(json.loads(json_data))
-
 
 @api_view(['GET'])
 @permission_classes((IsAuthenticated,))
@@ -5359,8 +5209,6 @@ def landing_page_vendor_rows(request, pk):
     json_data = data.dumps()
 
     return Response(json.loads(json_data))
-
-
 
 @api_view(['POST'])
 @permission_classes((IsAuthenticated,))
