@@ -53,6 +53,7 @@ from rest_framework.pagination import PageNumberPagination
 from rest_framework.permissions import IsAdminUser, IsAuthenticated
 from rest_framework.response import Response
 from search import search as search2
+from search import search
 from search.search import (autosuggest_suggester, autosuggest_terms,
                            solr_get_request, solr_query_parms_build)
 from support.models import HelpCategory, HelpTopic
@@ -487,7 +488,7 @@ class RetrieveVendorView(generics.ListAPIView):
 
 @api_view(['GET'])
 @permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication, BasicAuthentication, SessionAuthentication))
+@authentication_classes((TokenAuthentication,))
 def vendor_list_by_city(request, pk):
     """
     get list of vendors by city.
@@ -1175,7 +1176,7 @@ class RetrieveBrandView(generics.RetrieveAPIView):
 
 @api_view(['GET'])
 @permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication, BasicAuthentication, SessionAuthentication))
+@authentication_classes((TokenAuthentication,))
 def vendor_catalog(request, pk):
     """
     get vendor catalog - paginated
@@ -1619,7 +1620,7 @@ def build_cat_hier(request, cat_family):
 
 @api_view(['GET'])
 @permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication, BasicAuthentication, SessionAuthentication))
+@authentication_classes((TokenAuthentication,))
 def vendor_menu(request, pk):
     """
     get vendor menu
@@ -1734,7 +1735,7 @@ def vendor_menu(request, pk):
 
 @api_view(['GET'])
 @permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication, BasicAuthentication, SessionAuthentication))
+@authentication_classes((TokenAuthentication,))
 def vendor_menu_shop_by_cat(request, pk):
     """
     get vendor menu
@@ -1778,7 +1779,7 @@ def vendor_menu_shop_by_cat(request, pk):
 
 @api_view(['GET'])
 @permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication, BasicAuthentication, SessionAuthentication))
+@authentication_classes((TokenAuthentication,))
 def vendor_menu_shop_by_brand(request, pk):
     """
     get vendor menu
@@ -1822,7 +1823,7 @@ def vendor_menu_shop_by_brand(request, pk):
 
 @api_view(['GET'])
 @permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication, BasicAuthentication, SessionAuthentication))
+@authentication_classes((TokenAuthentication,))
 def landing_page_menu(request):
     """
     get landing page menu
@@ -2187,7 +2188,7 @@ class VendorBannerItemSerializer(serializers.ModelSerializer):
 
 @api_view(['GET'])
 @permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication, BasicAuthentication, SessionAuthentication))
+@authentication_classes((TokenAuthentication,))
 def vendor_profile(request, pk):
     """
     get vendor profile
@@ -2280,7 +2281,7 @@ def vendor_profile(request, pk):
 
 @api_view(['GET'])
 @permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication, BasicAuthentication, SessionAuthentication))
+@authentication_classes((TokenAuthentication,))
 def landing_page(request):
     """
     get landing page data
@@ -2421,7 +2422,7 @@ def landing_page(request):
 
 @api_view(['GET'])
 @permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication, BasicAuthentication, SessionAuthentication))
+@authentication_classes((TokenAuthentication,))
 def landing_page_catalog(request):
     """
     get landing page catalog - paginated
@@ -2647,7 +2648,7 @@ class SearchForm(forms.Form):
 
 @api_view(['POST'])
 @permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication, BasicAuthentication, SessionAuthentication))
+@authentication_classes((TokenAuthentication,))
 def landing_page_search(request):
     """
     landing page catalog search - paginated
@@ -2711,7 +2712,7 @@ def landing_page_search(request):
 
 @api_view(['POST'])
 @permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication, BasicAuthentication, SessionAuthentication))
+@authentication_classes((TokenAuthentication,))
 def vendor_catalog_search(request, pk):
     """
     vendor catalog search- paginated;
@@ -2803,7 +2804,7 @@ class AddProductReviewSerializer(serializers.ModelSerializer):
 
 @api_view(['POST'])
 @permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication, BasicAuthentication, SessionAuthentication))
+@authentication_classes((TokenAuthentication,))
 def add_review(request, pk):
     vendor_product = get_object_or_404(VendorProduct, pk=pk)
 
@@ -3295,7 +3296,7 @@ def apply_filter_to_catalog(cat_filter_instances, attr_filter_serializer_dict, p
 
 @api_view(['GET', 'POST'])
 @permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication, BasicAuthentication, SessionAuthentication))
+@authentication_classes((TokenAuthentication,))
 def get_catalog(request):
 
     cust_category = None
@@ -3769,7 +3770,7 @@ class ZipCodeSerializer(serializers.ModelSerializer):
 
 @api_view(["GET"])
 @permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication, BasicAuthentication, SessionAuthentication))
+@authentication_classes((TokenAuthentication,))
 def get_zipcode_info(request, zipcode):
     zip_instance = get_object_or_404(ZipCode, zipcode=zipcode)
 
@@ -4173,7 +4174,7 @@ def apply_filter_to_all_catalog(cat_filter_instances, attr_filter_serializer_dic
 
 @api_view(['GET', 'POST'])
 @permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication, BasicAuthentication, SessionAuthentication))
+@authentication_classes((TokenAuthentication,))
 def get_all_catalog(request):
     catalog_request_type = request.GET.get('catalog_request_type', None)
     paging = request.GET.get('paging', False)
@@ -4452,7 +4453,7 @@ def make_pagechunk_json(page_chunk):
 
 @api_view(['GET'])
 @permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication, BasicAuthentication, SessionAuthentication))
+@authentication_classes((TokenAuthentication,))
 def orderthankingyou(request):
     order_thank_you_obj = make_order_thank_you()
     data = ObjDict()
@@ -4472,7 +4473,7 @@ def orderthankingyou(request):
 
 @api_view(['GET'])
 @permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication, BasicAuthentication, SessionAuthentication))
+@authentication_classes((TokenAuthentication,))
 def shopbybrand(request):
     shop_by_brand = make_shop_by_brand()
     data = ObjDict()
@@ -4492,7 +4493,7 @@ def shopbybrand(request):
 
 @api_view(['GET'])
 @permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication, BasicAuthentication, SessionAuthentication))
+@authentication_classes((TokenAuthentication,))
 def get_homepage(request):
     home_page = make_homepage_config()
     from objdict import ObjDict
@@ -4609,7 +4610,7 @@ def help_center(request):
 
 @api_view(['GET'])
 @permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication, BasicAuthentication, SessionAuthentication))
+@authentication_classes((TokenAuthentication,))
 def category_list(request):
     category = Category.objects.filter(is_active=True)
     cats_list = []
@@ -4625,7 +4626,7 @@ def category_list(request):
 
 @api_view(['GET'])
 @permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication, BasicAuthentication, SessionAuthentication))
+@authentication_classes((TokenAuthentication,))
 def brand_list(request):
     brand_qs = Brand.objects.all().order_by('title')
     brand_letters_dict = collections.defaultdict(list)
@@ -5045,7 +5046,7 @@ def auto_complete(request):
 
 @api_view(['GET'])
 @permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication, BasicAuthentication, SessionAuthentication))
+@authentication_classes((TokenAuthentication,))
 def landing_page_brand_catalog(request, pk):
     page = request.GET.get("page", 1)
     no_of_products = settings.PRODUCTS_PER_PAGE
@@ -5097,7 +5098,7 @@ def landing_page_brand_catalog(request, pk):
 
 @api_view(['GET'])
 @permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication, BasicAuthentication, SessionAuthentication))
+@authentication_classes((TokenAuthentication,))
 def landing_page_category_catalog(request, pk):
     page = request.GET.get("page", 1)
     no_of_products = settings.PRODUCTS_PER_PAGE
@@ -5166,7 +5167,7 @@ def landing_page_category_catalog(request, pk):
 
 @api_view(['GET'])
 @permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication, BasicAuthentication, SessionAuthentication))
+@authentication_classes((TokenAuthentication,))
 def landing_page_vendor_catalog(request, pk):
 
     page = request.GET.get("page", 1)
@@ -5231,7 +5232,7 @@ def landing_page_vendor_catalog(request, pk):
 
 @api_view(['GET'])
 @permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication, BasicAuthentication, SessionAuthentication))
+@authentication_classes((TokenAuthentication,))
 def landing_page_category_rows(request, pk):
     category = Category.objects.get(id=pk)
     category_page_config = make_page_config(
@@ -5275,7 +5276,7 @@ def landing_page_category_rows(request, pk):
 
 @api_view(['GET'])
 @permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication, BasicAuthentication, SessionAuthentication))
+@authentication_classes((TokenAuthentication,))
 def landing_page_brand_rows(request, pk):
     brand = Brand.objects.get(id=pk)
     brand_page_config = make_page_config(
@@ -5318,7 +5319,7 @@ def landing_page_brand_rows(request, pk):
 
 @api_view(['GET'])
 @permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication, BasicAuthentication, SessionAuthentication))
+@authentication_classes((TokenAuthentication,))
 def landing_page_vendor_rows(request, pk):
     vendor = Vendor.objects.get(id=pk)
     vendor_page_config = make_page_config(
@@ -5363,7 +5364,7 @@ def landing_page_vendor_rows(request, pk):
 
 @api_view(['POST'])
 @permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication, BasicAuthentication, SessionAuthentication))
+@authentication_classes((TokenAuthentication,))
 def buy_now(request):
     """
     create buy now cart

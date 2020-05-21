@@ -74,15 +74,15 @@ urlpatterns = [
     # url(r'^vendor/(?P<pk>.*)/profile/$', vendor_profile, name='vendor-profile'),
     # url(r'^vendor/(?P<pk>.*)/$', RetrieveVendorView.as_view(), name='vendor-detail'),
 
-    # url(r'^brand/(?P<pk>.*)/$', RetrieveBrandView.as_view(), name='brand-detail'),
+    url(r'^brand/(?P<pk>.*)/$', RetrieveBrandView.as_view(), name='brand-detail'),
 
     # url(r'^orderreturn/(?P<pk>.*)/$', RetrieveOrderReturnView.as_view(), name='orderreturn-detail'),
     # url(r'^taxclass/(?P<pk>.*)/$', RetrieveTaxclassView.as_view(), name='taxclass-detail'),
 
-    # url(r'^category/(?P<pk>.*)/$', RetrieveCategoryView.as_view(), name='category-detail'),
-    # url(r'^product/(?P<pk>.*)/$', RetrieveProductView.as_view(), name='product-detail'),
-    # url(r'^vendorproduct/(?P<pk>.*)/add_review/$', add_review, name='api-add-review'),
-    # url(r'^vendorproduct/(?P<pk>.*)/$', RetrieveVendorProductView.as_view(), name='vendorproduct-detail'),)
+    url(r'^category_detail/(?P<pk>.*)/$', RetrieveCategoryView.as_view(), name='category-detail'),
+    url(r'^product/(?P<pk>.*)/$', RetrieveProductView.as_view(), name='product-detail'),
+    url(r'^vendorproduct/(?P<pk>.*)/add_review/$', add_review, name='api-add-review'),
+    # url(r'^vendorproduct/(?P<pk>.*)/$', RetrieveVendorProductView.as_view(), name='vendorproduct-detail'),))
 
     url(r'^state/$', StateProvinceList.as_view(), name='api-state-list'),
     url(r'^state/(?P<pk>.*)/$', RetrieveStateProvinceView.as_view(), name='stateprovince-detail'),
