@@ -2,7 +2,7 @@ import collections
 import json
 import logging
 import pickle
-
+from search import search
 import requests
 from accounts.models import (CustomerCategoryPricing, UserPreferredVendor,
                              UserProfile)
