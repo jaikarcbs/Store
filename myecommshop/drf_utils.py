@@ -14,6 +14,5 @@ def custom_exception_handler(exc, context):
     if not response:
         return Response({"status_code": 500, "error": "error occurred!"})
 
-    # print(response)
 
     return response

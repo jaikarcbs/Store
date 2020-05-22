@@ -856,7 +856,7 @@ class CreateOrderSerializer(serializers.Serializer):
 
 @api_view(['POST'])
 @permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication,BasicAuthentication,SessionAuthentication))
+@authentication_classes((TokenAuthentication,))
 def create_order(request):
     """
     create order
@@ -1015,7 +1015,7 @@ response-
 
     instance = None
     # print serializer.instance
-    if serializer.is_valid():
+    if serializer.is_valid(raise_exception=True):
         with transaction.atomic():
             instance = serializer.save()
             print(instance,"sdjhfhhdgshgfhgsd")
@@ -1044,15 +1044,17 @@ response-
 
 
 @api_view(['GET'])
-# @permission_classes((IsAuthenticated,))
-# @authentication_classes(( TokenAuthentication,))
+@permission_classes((IsAuthenticated,))
+@authentication_classes(( TokenAuthentication,))
 def get_order(request, pk):
-
-    order = get_object_or_404(Order, pk=pk)
-
-    serializer = OrderSerializer(order, context={'request': request, })
-
-    return Response(serializer.data)
+    try:
+        order = get_object_or_404(Order, pk=pk)
+        serializer = OrderSerializer(order, context={'request': request, })
+        return Response(serializer.data)
+    except Exception as e:
+        import traceback; traceback.print_exc();
+        logger.exception("unexpected error!")
+        raise e
 
 
 class ValidateShippingBillingInfoSerializer(serializers.ModelSerializer):
@@ -1311,14 +1313,14 @@ class ValidateShippingBillingInfoSerializer(serializers.ModelSerializer):
 
 @api_view(['POST'])
 @permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication,BasicAuthentication,SessionAuthentication))
+@authentication_classes((TokenAuthentication,))
 def validate_shipping_billing_info(request):
     """
     /api/checkout/validate_shipping_billing_info/
     """
 
     serializer = ValidateShippingBillingInfoSerializer(data=request.data, context={'request': request, })
-    if serializer.is_valid():
+    if serializer.is_valid(raise_exception=True):
         # serializer.save()
         return Response(serializer.data, status=status.HTTP_201_CREATED)
     return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
@@ -1657,88 +1659,93 @@ class UserAddressSerializer(serializers.ModelSerializer):
 
 @api_view(['GET','POST'])
 @permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication,BasicAuthentication,SessionAuthentication))
+@authentication_classes((TokenAuthentication,))
 def get_checkout_info(request, cart_id):
 
     coupon_code = request.data.get('coupon_code')
 
     # validate cart_id *****
     # cart_id = None
-    vendor_qs = Vendor.objects.filter(status='approved')
-    vendor_dict = dict([(str(v.id), v) for v in vendor_qs])
+    try:
+        vendor_qs = Vendor.objects.filter(status='approved')
+        vendor_dict = dict([(str(v.id), v) for v in vendor_qs])
 
-    cart_items = cart2.get_cart_items_by_cartid(cart_id)
+        cart_items = cart2.get_cart_items_by_cartid(cart_id)
 
-    serializer = CartItemSerializer(cart_items, many=True, context={'request': request, })
+        serializer = CartItemSerializer(cart_items, many=True, context={'request': request, })
 
-    vendor_carts = cart2.group_cart_by_vendor(cart_items, vendor_dict)
-    # cart_total = cart2.get_vendor_carts_total(vendor_carts)
+        vendor_carts = cart2.group_cart_by_vendor(cart_items, vendor_dict)
+        # cart_total = cart2.get_vendor_carts_total(vendor_carts)
 
-    user_addressess = UserAddress.objects.filter(user_name__user__username=request.user,set_default_address=True).order_by('-address_type')
+        user_addressess = UserAddress.objects.filter(user_name__user__username=request.user,set_default_address=True).order_by('-address_type')
 
-    serializer_addr = UserAddressSerializer(user_addressess, many=True, context={'request': request, })
+        serializer_addr = UserAddressSerializer(user_addressess, many=True, context={'request': request, })
 
-    if coupon_code:
+        if coupon_code:
 
-        coupon_serializer = CouponSerializer(data={'coupon_code': coupon_code, }, user=request.user, request=request, vendor_carts=vendor_carts)
+            coupon_serializer = CouponSerializer(data={'coupon_code': coupon_code, }, user=request.user, request=request, vendor_carts=vendor_carts)
 
-        if coupon_serializer.is_valid():
+            if coupon_serializer.is_valid(raise_exception=True):
 
-            try:
-                coupon = Coupon.objects.get(coupon_code=coupon_code)
-                vendor_carts = cart2.group_cart_by_vendor(cart_items, vendor_dict, coupon)
+                try:
+                    coupon = Coupon.objects.get(coupon_code=coupon_code)
+                    vendor_carts = cart2.group_cart_by_vendor(cart_items, vendor_dict, coupon)
 
-            except Coupon.DoesNotExist:
-                # print "coupon_code does not exist-%s" % coupon_code
-                pass
-                # raise
+                except Coupon.DoesNotExist:
+                    # print "coupon_code does not exist-%s" % coupon_code
+                    pass
+                    # raise
+                else:
+                    pass
+                finally:
+                    pass
+
             else:
-                pass
-            finally:
-                pass
 
-        else:
+                return Response(coupon_serializer.errors, status=status.HTTP_400_BAD_REQUEST)\
 
-            return Response(coupon_serializer.errors, status=status.HTTP_400_BAD_REQUEST)\
+        avail_credit = False
 
-    avail_credit = False
+        carts = cart2.get_carts_for_checkout(request, delivery_option_id=None, \
+            cart_id=cart_id, coupon_code =coupon_code , shipping_state = None, payment_method = None, \
+            avail_credit = avail_credit)
 
-    carts = cart2.get_carts_for_checkout(request, delivery_option_id=None, \
-        cart_id=cart_id, coupon_code =coupon_code , shipping_state = None, payment_method = None, \
-        avail_credit = avail_credit)
+        tax_amount = decimal.Decimal(0)
+        for cart in carts.vendor_carts:
+            for cart_item in cart.cart_items:
+                tax_amount += cart_item.get_tax_amount()
 
-    tax_amount = decimal.Decimal(0)
-    for cart in carts.vendor_carts:
-        for cart_item in cart.cart_items:
-            tax_amount += cart_item.get_tax_amount()
+        cart_info = {}
 
-    cart_info = {}
+        cart_total = decimal.Decimal(0)
+        coupon_discount = decimal.Decimal(0)
+        shipping_charges = decimal.Decimal(0)
+        subtotal = decimal.Decimal(0)
 
-    cart_total = decimal.Decimal(0)
-    coupon_discount = decimal.Decimal(0)
-    shipping_charges = decimal.Decimal(0)
-    subtotal = decimal.Decimal(0)
+        for v_cart in vendor_carts:
+            subtotal += v_cart.subtotal
+            cart_total += v_cart.total
+            coupon_discount += v_cart.coupon_discount_amount
+            shipping_charges += v_cart.shipping_charges
 
-    for v_cart in vendor_carts:
-        subtotal += v_cart.subtotal
-        cart_total += v_cart.total
-        coupon_discount += v_cart.coupon_discount_amount
-        shipping_charges += v_cart.shipping_charges
+        cart_info['subtotal'] = catalog_filters.currency(subtotal)
+        cart_info['cart_total'] = catalog_filters.currency(cart_total)
+        cart_info['coupon_discount'] = catalog_filters.currency(coupon_discount)
+        cart_info['shipping_charges'] = catalog_filters.currency(shipping_charges)
+        cart_info["cart_items"] = serializer.data
+        cart_info["address"] = serializer_addr.data
+        cart_info["total_tax"] = tax_amount
+        cart_info["cart_id"] = cart_id
 
-    cart_info['subtotal'] = catalog_filters.currency(subtotal)
-    cart_info['cart_total'] = catalog_filters.currency(cart_total)
-    cart_info['coupon_discount'] = catalog_filters.currency(coupon_discount)
-    cart_info['shipping_charges'] = catalog_filters.currency(shipping_charges)
-    cart_info["cart_items"] = serializer.data
-    cart_info["address"] = serializer_addr.data
-    cart_info["total_tax"] = tax_amount
-    cart_info["cart_id"] = cart_id
-
-    return Response(cart_info)
+        return Response(cart_info)
+    except Exception as e:
+        import traceback; traceback.print_exc();
+        logger.exception("unexpected error!")
+        raise e
 
 @api_view(['POST'])
 @permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication,BasicAuthentication,SessionAuthentication))
+@authentication_classes((TokenAuthentication,))
 def get_order_total(request, cart_id):
     """
     /api/checkout/get_order_total/<cart_id>/
@@ -1793,11 +1800,11 @@ def get_order_total(request, cart_id):
 
         serializer = CouponSerializer( data={'coupon_code' : coupon_code,}, user=request.user, request=request, vendor_carts=vendor_carts)
 
-        if not serializer.is_valid():
+        if not serializer.is_valid(raise_exception=True):
             return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
     serializer = ValidateOrderInfoSerializer(data= data_dict, context={'request': request, })
-    if serializer.is_valid():
+    if serializer.is_valid(raise_exception=True):
         data =serializer.save()
         return Response(data , status=status.HTTP_201_CREATED)
     return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
@@ -1985,7 +1992,7 @@ def update_order_payment_status(request, order_id):
 
 
     serializer = UpdateOrderPaymentStatusSerializer(data= request.data, context={'request': request, })
-    if serializer.is_valid():
+    if serializer.is_valid(raise_exception=True):
         data =serializer.save()
         return Response(data , status=status.HTTP_201_CREATED)
 
@@ -2014,14 +2021,19 @@ class DeliveryOptionInfo(object):
 @permission_classes((IsAuthenticated,))
 @authentication_classes(( TokenAuthentication,))
 def get_delivery_options(request):
-    options =DeliveryOption.objects.all()
+    try:
+        options =DeliveryOption.objects.all()
 
-    choices =[ DeliveryOptionInfo( id = -1, title = "Standard Delivery")]
-    for opt in options:
-        choices.append( DeliveryOptionInfo(id=opt.id, title= opt.title ))
+        choices =[ DeliveryOptionInfo( id = -1, title = "Standard Delivery")]
+        for opt in options:
+            choices.append( DeliveryOptionInfo(id=opt.id, title= opt.title ))
 
-    serializer =DeliveryOptionInfoSerializer(choices , many=True)
-    return Response(serializer.data)
+        serializer =DeliveryOptionInfoSerializer(choices , many=True)
+        return Response(serializer.data)
+    except Exception as e:
+        import traceback; traceback.print_exc();
+        logger.exception("unexpected error!")
+        raise e
 
 class PaymentMethodInfoSerializer(serializers.Serializer):
     id = serializers.CharField()
@@ -2039,10 +2051,14 @@ class PaymentMethodInfo(object):
 @permission_classes((IsAuthenticated,))
 @authentication_classes(( TokenAuthentication,))
 def get_payment_methods(request):
+    try:
+        methods = []
+        for id,title in Order.PAYMENT_METHODS:
+            methods.append(PaymentMethodInfo(id,title))
 
-    methods = []
-    for id,title in Order.PAYMENT_METHODS:
-        methods.append(PaymentMethodInfo(id,title))
-
-    serializer =PaymentMethodInfoSerializer(methods, many=True)
-    return Response(serializer.data)
+        serializer =PaymentMethodInfoSerializer(methods, many=True)
+        return Response(serializer.data)
+    except Exception as e:
+        import traceback; traceback.print_exc();
+        logger.exception("unexpected error!")
+        raise e

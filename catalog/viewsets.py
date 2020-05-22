@@ -469,12 +469,9 @@ def vendor_list_by_city(request, pk):
 	if no vendors in city, get list of vendors for default fallback city - Bengaluru
 	"""
 
-	if request.method == 'GET':
-		city = None
-		try:
-			city = City.objects.get(id=pk)
-		except City.DoesNotExist:
-			pass
+	try:
+		city = City.objects.get(id=pk)
+		
 		preferred_vendors = []
 		if city:
 			preferred_vendors = Vendor.objects.filter(
@@ -496,6 +493,10 @@ def vendor_list_by_city(request, pk):
 		serializer = VendorSerializer2(
 			preferred_vendors, many=True, context={'request': request, })
 		return Response(serializer.data)
+	except Exception as e:
+		import traceback; traceback.print_exc();
+		logger.exception("unexpected error!")
+		raise e
 
 class AttributeOptionSerializer(serializers.ModelSerializer):
 	"""
@@ -2381,7 +2382,7 @@ def landing_page_catalog(request):
 
 # @api_view(['GET'])
 # @permission_classes((IsAuthenticated,))
-# @authentication_classes((TokenAuthentication,BasicAuthentication,SessionAuthentication))
+# @authentication_classes((TokenAuthentication,))
 # def landing_page_category_catalog(request, pk):
 #     """
 #     get landing page category catalog - paginated
@@ -2451,7 +2452,7 @@ def landing_page_catalog(request):
 
 # @api_view(['GET'])
 # @permission_classes((IsAuthenticated,))
-# @authentication_classes((TokenAuthentication,BasicAuthentication,SessionAuthentication))
+# @authentication_classes((TokenAuthentication,))
 # def landing_page_brand_catalog(request, pk):
 #     """
 #     get landing page category catalog - paginated
@@ -4829,34 +4830,43 @@ def product_detail_page(request, pk):
 		logger.exception("unexpected error!")
 		raise e
 
+
+@api_view(['GET'])
+@permission_classes((IsAuthenticated,))
+@authentication_classes((TokenAuthentication,))
 def auto_complete(request):
-	url_dict = HAYSTACK_CONNECTIONS.get('default')
-	url = url_dict.get('URL')
-	path_url = '/select'
-	full_url = url + path_url
-	headers = {'content-type': "application/json"}
-	q = '*:*'
-	params = {
-		"q": '*:*',
-		'fl': 'product_title,vendor_product_id',
-		"rows": "100000",
-	}
-	response = requests.get(full_url, params=params,
-							headers=headers, auth=(SOLR_USER, SOLR_PASS))
-	data = json.loads(response.content)
-	suggest = data.get('response', None)
-	suggest1 = suggest.get('docs', None)
-	suggest2 = []
-	for i in suggest1:
-		for j in i.get('product_title', None):
-			suggest2.append(
-				{'product': j, 'vendor_product_id': i.get('vendor_product_id')[0]})
+	try:
+		url_dict = HAYSTACK_CONNECTIONS.get('default')
+		url = url_dict.get('URL')
+		path_url = '/select'
+		full_url = url + path_url
+		headers = {'content-type': "application/json"}
+		q = '*:*'
+		params = {
+			"q": '*:*',
+			'fl': 'product_title,vendor_product_id',
+			"rows": "100000",
+		}
+		response = requests.get(full_url, params=params,
+								headers=headers, auth=(SOLR_USER, SOLR_PASS))
+		data = json.loads(response.content)
+		suggest = data.get('response', None)
+		suggest1 = suggest.get('docs', None)
+		suggest2 = []
+		for i in suggest1:
+			for j in i.get('product_title', None):
+				suggest2.append(
+					{'product': j, 'vendor_product_id': i.get('vendor_product_id')[0]})
 
-	the_data = json.dumps({
-		'suggestions': suggest2
-	})
+		the_data = json.dumps({
+			'suggestions': suggest2
+		})
 
-	return HttpResponse(the_data, content_type='application/json')
+		return HttpResponse(the_data, content_type='application/json')
+	except Exception as e:
+		import traceback; traceback.print_exc();
+		logger.exception("unexpected error!")
+		raise e
 
 # landing pages catalog****************************************
 
@@ -5220,7 +5230,7 @@ def buy_now(request):
 		cartitems = request.data.get("items", None)
 		serializer = AddCartItemSerializer(data=cartitems, many=True)
 
-		if serializer.is_valid():
+		if serializer.is_valid(raise_exception=True):
 			serializer.save(cart_id=cart_id, is_buy_now=True,
 							user=request.user)
 			return Response(serializer.data, status=status.HTTP_201_CREATED)

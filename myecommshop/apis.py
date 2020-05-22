@@ -55,7 +55,7 @@ urlpatterns = [
     url(r'^userprofile/$', RetrieveUserProfileView.as_view(), name='userprofile-detail'),
 
     # url(r'^userprofile/(?P<pk>.*)/$' , RetrieveUserProfileView.as_view() , name='userprofile-detail'),
-    url(r'^city/(?P<pk>.*)/$', RetrieveCityView.as_view(), name='city-detail'),
+    url(r'^city_detail/(?P<pk>.*)/$', RetrieveCityView.as_view(), name='city-detail'),
     url(r'^city/$', CityList.as_view(), name='api-city-list'),
 
     url(r'^landing_page/menu/$', landing_page_menu, name='landing-page-menu'),
