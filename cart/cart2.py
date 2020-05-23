@@ -588,7 +588,10 @@ def get_free_shp_opt(cart_total):
         cart_total {[type]} -- [description]
     """
     qs = FreeShippingOrderValue.objects.all()
-    assert qs , "free shipping order value needs to be setup !"
+    if not qs:
+        return 'no'
+
+    # assert qs , "free shipping order value needs to be setup !"
     free_shipping = qs.first()
     return 'free' if free_shipping and (cart_total >= free_shipping.free_shipping_ordervalue) else  'no'
 
@@ -654,7 +657,7 @@ def calc_shp_chargs(vendor,tot_amt,tot_wt_gms):
 
     return shp_chrgs, shp_chrgs_slab_from_gms, shp_chrgs_slab_to_gms, shp_chrgs_slab_from_price, shp_chrgs_slab_to_price, shp_chrgs_type
 
-def make_vendor_cart(vend_id,c_items,coupon,vendor):
+def make_vendor_cart(vend_id,c_items,coupon,vendor, is_coupon_applied):
 
     # vendor cart subtotal
     #
@@ -706,14 +709,17 @@ def group_cart_by_vendor(cart_items, vendor_dict, coupon=None):
 
     # grp items by vendor dict
     #
-    cart_items_by_vendor = collections.defautdict(list)
+    cart_items_by_vendor = collections.defaultdict(list)
+
+
     for item in cart_items:
+        print(item.__dict__)
         cart_items_by_vendor[str(item.vendor_product.vendor_id)].append(item)
 
     vendor_carts = []
     is_coupon_applied = False
     for vend_id, c_items in cart_items_by_vendor.items():
-        vendor_cart, is_coupon_applied= make_vendor_cart(vend_id,c_items,coupon, vendor_dict.get(vend_id))
+        vendor_cart, is_coupon_applied= make_vendor_cart(vend_id,c_items,coupon, vendor_dict.get(vend_id), is_coupon_applied)
         vendor_carts.append(vendor_cart)
 
     return vendor_carts

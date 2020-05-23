@@ -1,18 +1,3 @@
-from rest_framework import status
-from django.contrib.auth.models import User
-from rest_framework import routers, serializers, viewsets
-from myutils.rest_utils import DefaultsMixin
-from .models import CartItem
-from rest_framework import generics
-from . import cart2
-# from catalog.viewsets import VendorProductSerializer
-from rest_framework.decorators import api_view, authentication_classes, permission_classes
-from rest_framework.response import Response
-
-from rest_framework.authentication import TokenAuthentication
-from rest_framework.permissions import IsAuthenticated
-
-from django.db import transaction
 import decimal
 
 from catalog.models import (IntraStateTax, Product, ProductStockSummary,
@@ -31,6 +16,7 @@ from rest_framework.authentication import (BasicAuthentication,
                                            SessionAuthentication,
                                            TokenAuthentication)
 from rest_framework.authtoken.models import Token
+# from catalog.viewsets import VendorProductSerializer
 # from catalog.viewsets import VendorProductSerializer
 from rest_framework.decorators import (api_view, authentication_classes,
                                        permission_classes)
@@ -56,7 +42,7 @@ class UserSerializer(serializers.ModelSerializer):
         model = User
         fields = ('id', 'username')
 
-class ProductSerializer(serializers.HyperlinkedModelSerializer):
+class ProductSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Product
@@ -67,7 +53,8 @@ class ProductSerializer(serializers.HyperlinkedModelSerializer):
             'image2',
         )
 
-class VendorProductSerializer(serializers.HyperlinkedModelSerializer):
+
+class VendorProductSerializer(serializers.ModelSerializer):
     """
     serializer for vendor product
     """
@@ -80,7 +67,6 @@ class VendorProductSerializer(serializers.HyperlinkedModelSerializer):
 
     # vendor = VendorSerializer()
     discounted_price_incl_tax = serializers.SerializerMethodField()
-
 
     is_product_in_stock = serializers.SerializerMethodField()
 
@@ -95,18 +81,15 @@ class VendorProductSerializer(serializers.HyperlinkedModelSerializer):
     from_days = serializers.SerializerMethodField()
     to_days = serializers.SerializerMethodField()
 
-
-
-
-
     def get_is_product_in_stock(self, obj):
         qs = obj.stock_summary.all()
         if qs:
             return qs[0].quantity > 0
 
         return False
+
     def get_from_days(self, obj):
-        from_days=None
+        from_days = None
         try:
             usualshippingtime = UsualShippingTime.objects.get(vendor_product_id=obj.id)
             from_days = usualshippingtime.from_days
@@ -115,7 +98,7 @@ class VendorProductSerializer(serializers.HyperlinkedModelSerializer):
         return from_days
 
     def get_to_days(self, obj):
-        to_days=None
+        to_days = None
         try:
             usualshippingtime = UsualShippingTime.objects.get(vendor_product_id=obj.id)
             to_days = usualshippingtime.to_days
@@ -144,16 +127,17 @@ class VendorProductSerializer(serializers.HyperlinkedModelSerializer):
         return obj.vendor.title
 
     def get_vendor_city(self, obj):
-        return '%s-%s' %(obj.vendor.city.name,obj.vendor.city.state.name)
+        return '%s-%s' % (obj.vendor.city.name, obj.vendor.city.state.name)
 
     def get_vendor_pincode(self, obj):
         return obj.vendor.zipcode
 
     class Meta:
         model = VendorProduct
-        fields = ('id','url', 'vendor', 'vendor_title', 'vendor_city', 'vendor_pincode','from_days','to_days', 'product', \
-                  'price_excl_tax', 'price_incl_tax', 'discount_percent', 'discounted_price_incl_tax','sku', \
+        fields = ('id', 'url', 'vendor', 'vendor_title', 'vendor_city', 'vendor_pincode', 'from_days', 'to_days', 'product',
+                  'price_excl_tax', 'price_incl_tax', 'discount_percent', 'discounted_price_incl_tax', 'sku',
                   'is_product_in_stock',)
+
 
 class LoginUserSerializer(serializers.Serializer):
     username = serializers.CharField()
@@ -424,18 +408,18 @@ class AddCartItemSerializer(serializers.ModelSerializer):
 # api/cart
 # -- get
 
-@api_view(['POST','GET'])
+@api_view(['POST', 'GET'])
 @permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication))
+@authentication_classes((TokenAuthentication,))
 def get_cart_List(request):
 
     coupon_code = request.data.get('coupon_code')
 
     # validate cart_id *****
     cart_id = None
-    cart_item_qs = CartItem.objects.filter(user__username=request.user,is_buy_now=False).order_by('-created')
+    cart_item_qs = CartItem.objects.filter(user__username=request.user, is_buy_now=False).order_by('-created')
     for i in cart_item_qs[:1]:
-        cart_id=i.cart_id
+        cart_id = i.cart_id
 
     vendor_qs = Vendor.objects.filter(status='approved')
     vendor_dict = dict([(str(v.id), v) for v in vendor_qs])
@@ -495,7 +479,7 @@ def get_cart_List(request):
 
 @api_view(['POST'])
 @permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication))
+@authentication_classes((TokenAuthentication,))
 def create_cart(request):
     """
     create cart
@@ -524,7 +508,7 @@ def create_cart(request):
     """
     if request.method == 'POST':
         # get cartid
-        cart = CartItem.objects.filter(user__username=request.user,is_buy_now=False)
+        cart = CartItem.objects.filter(user__username=request.user, is_buy_now=False)
         cart_id = None
         if cart:
             cart_id = cart.first().cart_id
@@ -541,7 +525,7 @@ def create_cart(request):
             for cart in cartitems:
                 vp_id = cart.get('vendor_product')
                 try:
-                    cart_item = CartItem.objects.get(user=request.user,is_buy_now=False,vendor_product_id=vp_id)
+                    cart_item = CartItem.objects.get(user=request.user, is_buy_now=False, vendor_product_id=vp_id)
                     cart_item.quantity += cart.get('quantity')
                     cart_item.save()
                 except CartItem.DoesNotExist:
@@ -551,7 +535,7 @@ def create_cart(request):
             vendor_qs = Vendor.objects.filter(status='approved')
             vendor_dict = {str(v.id): v for v in vendor_qs}
 
-            cart_items= CartItem.objects.select_related('vendor_product__vendor').select_related('vendor_product__product').filter(cart_id= cart_id)
+            cart_items = CartItem.objects.select_related('vendor_product').select_related('vendor_product__vendor').select_related('vendor_product__product').filter(cart_id=cart_id)
 
             cartitem_serializer = CartItemSerializer(cart_items, many=True, context={'request': request, })
 
@@ -631,7 +615,7 @@ def create_cart(request):
 
 @api_view(['POST'])
 @permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication))
+@authentication_classes((TokenAuthentication,))
 def apply_coupon_to_cart(request, cart_id):
     coupon_code = request.data.get("coupon_code", None)
 
@@ -690,13 +674,10 @@ def apply_coupon_to_cart(request, cart_id):
     # return Response()
 
 
-
-
 @api_view(['POST'])
 @permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication))
+@authentication_classes((TokenAuthentication,))
 def update_cart(request, cart_id):
-
     """
     /api/cart/<cart_id>/update/
 
@@ -741,12 +722,11 @@ def update_cart(request, cart_id):
     cartitems = request.data.get("items", None)
     for cart in cartitems:
         try:
-            cart_item = CartItem.objects.get(user=request.user,is_buy_now=False,vendor_product_id=cart.get('vendor_product'))
+            cart_item = CartItem.objects.get(user=request.user, is_buy_now=False, vendor_product_id=cart.get('vendor_product'))
             cart_item.quantity = cart.get('quantity')
             cart_item.save()
         except CartItem.DoesNotExist:
             pass
-
 
     # serializer = AddCartItemSerializer(data=cartitems, many=True)
 
@@ -841,8 +821,6 @@ def update_cart(request, cart_id):
     return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
 
-
-
 class CartItemlistSerializer(serializers.ModelSerializer):
 
     # vendor_product = VendorProductSerializer()
@@ -860,15 +838,14 @@ class CartItemlistSerializer(serializers.ModelSerializer):
         read_only_fields = ('cart_id', 'user',)
 
 
-
-@api_view(['GET','DELETE'])
+@api_view(['GET', 'DELETE'])
 @permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication))
-def delete_cartitem(request,pk):
+@authentication_classes((TokenAuthentication,))
+def delete_cartitem(request, pk):
 
     cart_items = None
     try:
-        cart_items = CartItem.objects.get(user__username=request.user,pk=pk)
+        cart_items = CartItem.objects.get(user__username=request.user, pk=pk)
     except CartItem.DoesNotExist:
         raise Http404
 
@@ -880,6 +857,7 @@ def delete_cartitem(request,pk):
         cart_item = CartItem.objects.get(pk=pk, user=request.user)
         cart_item.delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
+
 
 class EmailSerializer(serializers.Serializer):
     email = serializers.EmailField()
@@ -900,4 +878,4 @@ class reset_password_request_token(GenericAPIView):
                 form.save(email_template_name='registration/password_reset_email.html')
             return Response({'status': 'Ok'})
         except User.DoesNotExist:
-            return Response({'email':'This email does not exist'},status=status.HTTP_400_BAD_REQUEST)
+            return Response({'email': 'This email does not exist'}, status=status.HTTP_400_BAD_REQUEST)
