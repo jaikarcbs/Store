@@ -9,22 +9,37 @@ from . import cart2
 from rest_framework.decorators import api_view, authentication_classes, permission_classes
 from rest_framework.response import Response
 
-from rest_framework.authentication import TokenAuthentication,BasicAuthentication,SessionAuthentication
+from rest_framework.authentication import TokenAuthentication
 from rest_framework.permissions import IsAuthenticated
 
 from django.db import transaction
-
-from catalog.models import Vendor, VendorProduct,UsualShippingTime, ProductStockSummary,Product,IntraStateTax
-from coupon.models import Coupon, CouponUser
-from catalog.templatetags import catalog_filters
 import decimal
+
+from catalog.models import (IntraStateTax, Product, ProductStockSummary,
+                            UsualShippingTime, Vendor, VendorProduct)
+from catalog.templatetags import catalog_filters
+from coupon.models import Coupon, CouponUser
 from django.contrib.auth import authenticate, login
-from django.contrib.auth.models import User
-from rest_framework import generics, viewsets, permissions
-from rest_framework.authtoken.models import Token
-from objdict import ObjDict
-from rest_framework.generics import GenericAPIView
 from django.contrib.auth.forms import PasswordResetForm
+from django.contrib.auth.models import User
+from django.db import transaction
+from myutils.rest_utils import DefaultsMixin
+from objdict import ObjDict
+from rest_framework import (generics, permissions, routers, serializers,
+                            status, viewsets)
+from rest_framework.authentication import (BasicAuthentication,
+                                           SessionAuthentication,
+                                           TokenAuthentication)
+from rest_framework.authtoken.models import Token
+# from catalog.viewsets import VendorProductSerializer
+from rest_framework.decorators import (api_view, authentication_classes,
+                                       permission_classes)
+from rest_framework.generics import GenericAPIView
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.response import Response
+
+from . import cart2
+from .models import CartItem
 
 # from myutils.preffered_vendors import get_preferred_vendors
 
@@ -411,7 +426,7 @@ class AddCartItemSerializer(serializers.ModelSerializer):
 
 @api_view(['POST','GET'])
 @permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication,BasicAuthentication,SessionAuthentication))
+@authentication_classes((TokenAuthentication))
 def get_cart_List(request):
 
     coupon_code = request.data.get('coupon_code')
@@ -480,7 +495,7 @@ def get_cart_List(request):
 
 @api_view(['POST'])
 @permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication,BasicAuthentication,SessionAuthentication))
+@authentication_classes((TokenAuthentication))
 def create_cart(request):
     """
     create cart
@@ -520,21 +535,21 @@ def create_cart(request):
         ]
     """
     if request.method == 'POST':
+        # get cartid
         cart = CartItem.objects.filter(user__username=request.user,is_buy_now=False)
         cart_id = None
-        for i in cart[:1]:
-            cart_id = i.cart_id
+        if cart:
+            cart_id = cart.first().cart_id
 
-        if cart_id:
-            cart_id = cart_id
         else:
             cart_id = cart2._generate_cart_id()
-        cartitems = request.data.get("items", None)
 
+        # post data
+        cartitems = request.data.get("items", None)
         serializer = AddCartItemSerializer(data=cartitems, many=True)
 
         # print serializer.instance
-        if serializer.is_valid():
+        if serializer.is_valid(raise_exception=True):
             for cart in cartitems:
                 vp_id = cart.get('vendor_product')
                 try:
@@ -558,7 +573,7 @@ def create_cart(request):
 
                 coupon_serializer = CouponSerializer(data={'coupon_code': coupon_code, }, user=request.user, request=request, vendor_carts=vendor_carts)
 
-                if coupon_serializer.is_valid():
+                if coupon_serializer.is_valid(raise_exception=True):
 
                     # coupon_code=form.cleaned_data.get('coupon_code', None)
                     # if coupon_code:
@@ -627,7 +642,7 @@ def create_cart(request):
 
 @api_view(['POST'])
 @permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication,BasicAuthentication,SessionAuthentication))
+@authentication_classes((TokenAuthentication))
 def apply_coupon_to_cart(request, cart_id):
     coupon_code = request.data.get("coupon_code", None)
 
@@ -641,7 +656,7 @@ def apply_coupon_to_cart(request, cart_id):
 
     serializer = CouponSerializer(data={'coupon_code': coupon_code, }, user=request.user, request=request, vendor_carts=vendor_carts)
 
-    if serializer.is_valid():
+    if serializer.is_valid(raise_exception=True):
 
         cart_info = {}
 
@@ -690,7 +705,7 @@ def apply_coupon_to_cart(request, cart_id):
 
 @api_view(['POST'])
 @permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication,BasicAuthentication,SessionAuthentication))
+@authentication_classes((TokenAuthentication))
 def update_cart(request, cart_id):
 
     """
@@ -787,7 +802,7 @@ def update_cart(request, cart_id):
 
             coupon_serializer = CouponSerializer(data={'coupon_code': coupon_code, }, user=request.user, request=request, vendor_carts=vendor_carts)
 
-            if coupon_serializer.is_valid():
+            if coupon_serializer.is_valid(raise_exception=True):
 
                 # coupon_code=form.cleaned_data.get('coupon_code', None)
                 # if coupon_code:
@@ -859,7 +874,7 @@ class CartItemlistSerializer(serializers.ModelSerializer):
 
 @api_view(['GET','DELETE'])
 @permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication,BasicAuthentication,SessionAuthentication))
+@authentication_classes((TokenAuthentication))
 def delete_cartitem(request,pk):
 
     cart_items = None
