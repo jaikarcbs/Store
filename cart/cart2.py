@@ -658,6 +658,7 @@ def make_vendor_cart(vend_id,c_items,coupon,vendor):
 
     # vendor cart subtotal
     #
+    is_coupon_applied=False
     cart_total = decimal.Decimal('0.00')
     for cart_item in c_items:
         cart_total += cart_item.get_item_total()
