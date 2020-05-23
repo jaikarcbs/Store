@@ -74,7 +74,7 @@ urlpatterns = [
     # url(r'^vendor/(?P<pk>.*)/profile/$', vendor_profile, name='vendor-profile'),
     # url(r'^vendor/(?P<pk>.*)/$', RetrieveVendorView.as_view(), name='vendor-detail'),
 
-    url(r'^brand/(?P<pk>.*)/$', RetrieveBrandView.as_view(), name='brand-detail'),
+    url(r'^brand_detail/(?P<pk>.*)/$', RetrieveBrandView.as_view(), name='brand-detail'),
 
     # url(r'^orderreturn/(?P<pk>.*)/$', RetrieveOrderReturnView.as_view(), name='orderreturn-detail'),
     # url(r'^taxclass/(?P<pk>.*)/$', RetrieveTaxclassView.as_view(), name='taxclass-detail'),
