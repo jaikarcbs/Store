@@ -1838,7 +1838,7 @@ def add_to_cart(request):
             pass
 
     else:
-        # print form.errors
+        print (form.errors)
         # html = form.errors.as_ul()
         # response = json.dumps({'success': 'False', 'html': html})
         errors_dict = {}
@@ -4611,61 +4611,61 @@ def add_to_cart_thumbnail(request):
         logger.error("Add to cart : product_slug is empty")
         raise RuntimeError("Add to cart : product_slug is required !")
 
-    form = ProductAddToCartForm(request.POST,
-                                label_suffix=':', prefix="%s-%s" % (vendor_id, product_slug))
+    # form = ProductAddToCartForm(request.POST,
+    #                             label_suffix=':', prefix="%s-%s" % (vendor_id, product_slug))
 
-    # check if posted data is valid
-    if form.is_valid():
+    # # check if posted data is valid
+    # if form.is_valid():
 
-        try:
-            cart.cart2.add_to_cart(request, product_slug, vendor_id, quantity)
+    try:
+        cart.cart2.add_to_cart(request, product_slug, vendor_id, quantity)
 
-        except NotEnoughProductStockWithVendorError as e2:
-            logger.exception("Unable to add product to cart.")
-            errors_dict = {}
-            errors_dict["%s-%s-%s" % (vendor_id, product_slug, 'quantity')] = str(e2)
-
-            return HttpResponseBadRequest(json.dumps(errors_dict))
-        except Exception as e:
-            logger.exception("Unable to add product to cart.")
-            errors_dict = {}
-            errors_dict["%s-%s-%s" % (vendor_id, product_slug, 'quantity')] = \
-                str("Some error occurred. Unable to add product to cart.")
-
-            return HttpResponseBadRequest(json.dumps(errors_dict))
-
-        else:
-            html = ''
-            messages.add_message(request, messages.INFO, "product added to cart.")
-
-            django_messages = []
-            for message in messages.get_messages(request):
-                django_messages.append({
-                    "level": message.level,
-                    "message": message.message,
-                    "extra_tags": message.tags,
-                })
-
-            data = {}
-            data['html'] = html
-            data['success'] = True
-            data['messages'] = django_messages
-            response = json.dumps(data)
-            return HttpResponse(response)
-        finally:
-            pass
-
-    else:
-        print(form.errors)
-        # html = form.errors.as_ul()
-        # response = json.dumps({'success': 'False', 'html': html})
+    except NotEnoughProductStockWithVendorError as e2:
+        logger.exception("Unable to add product to cart.")
         errors_dict = {}
-        if form.errors:
-            for error in form.errors:
-                e = form.errors[error]
-                errors_dict["%s-%s-%s" % (vendor_id, product_slug, error)] = str(striptags(e))
+        errors_dict["%s-%s-%s" % (vendor_id, product_slug, 'quantity')] = str(e2)
 
         return HttpResponseBadRequest(json.dumps(errors_dict))
+    except Exception as e:
+        logger.exception("Unable to add product to cart.")
+        errors_dict = {}
+        errors_dict["%s-%s-%s" % (vendor_id, product_slug, 'quantity')] = \
+            str("Some error occurred. Unable to add product to cart.")
+
+        return HttpResponseBadRequest(json.dumps(errors_dict))
+
+    else:
+        html = ''
+        messages.add_message(request, messages.INFO, "product added to cart.")
+
+        django_messages = []
+        for message in messages.get_messages(request):
+            django_messages.append({
+                "level": message.level,
+                "message": message.message,
+                "extra_tags": message.tags,
+            })
+
+        data = {}
+        data['html'] = html
+        data['success'] = True
+        data['messages'] = django_messages
+        response = json.dumps(data)
+        return HttpResponse(response)
+    finally:
+        pass
+
+    # else:
+    #     print(form.errors)
+    #     # html = form.errors.as_ul()
+    #     # response = json.dumps({'success': 'False', 'html': html})
+    #     errors_dict = {}
+    #     if form.errors:
+    #         for error in form.errors:
+    #             e = form.errors[error]
+    #             errors_dict["%s-%s-%s" % (vendor_id, product_slug, error)] = str(striptags(e))
+
+    #     return HttpResponseBadRequest(json.dumps(errors_dict))
 
 
     # cart.cart2.add_to_cart(request, product_slug, int(vendor_id), quantity)
