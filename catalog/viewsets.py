@@ -29,7 +29,7 @@ from django.core.exceptions import ObjectDoesNotExist
 from django.core.serializers.json import DjangoJSONEncoder
 from django.db import connection
 from django.db.models import Q, Sum
-from django.http import Http404, HttpResponse
+from django.http import Http404, HttpResponse,JsonResponse
 from django.shortcuts import get_object_or_404, reverse
 from facetednav.models import CategorySummary, ProductAttributeSummary
 from mptt.utils import previous_current_next
@@ -4496,61 +4496,50 @@ def help_center(request):
 
 @api_view(['GET'])
 @permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication,))
+@authentication_classes((TokenAuthentication))
 def category_list(request):
-	try:
-		category = Category.objects.filter(is_active=True)
-		cats_list = []
-		for i in category:
-			if not i.parent:
-				cats_list.append(i)
-		serializer = CategorySerializer(
-			cats_list, many=True, context={'request': request})
+    category=Category.objects.filter(is_active=True)
+    cats_list=[]
+    for i in category:
+      if not i.parent:
+        cats_list.append(i)
+    serializer = CategorySerializer(cats_list, many=True,context={'request': request})
 
-		return Response(serializer.data)
-	except Exception as e:
-		import traceback; traceback.print_exc();
-		logger.exception("unexpected error!")
-		raise e
-
+    return Response(serializer.data)
 
 @api_view(['GET'])
 @permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication,))
+@authentication_classes((TokenAuthentication))
 def brand_list(request):
-	try:
-		brand_qs = Brand.objects.all().order_by('title')
-		brand_letters_dict = collections.defaultdict(list)
-		data = ObjDict()
+    brand_qs = Brand.objects.all().order_by('title')
+    brand_letters_dict = collections.defaultdict(list)
+    data = ObjDict()
 
-		for b in brand_qs:
-			brand_letters_dict[b.title.title()[0]].append(b)
+    for b in brand_qs:
+        brand_letters_dict[b.title.title()[0]].append(b)
 
-		data.rows = []
-		# url = http://142.93.213.44:3232/media
-		# url = 'http://142.93.213.44:3232'
-		for start_letter, brands in sorted(brand_letters_dict.items()):
-			rww = ObjDict()
-			rww.letter = start_letter
-			rww.brands = []
-			for b in brands:
-				itmm = ObjDict()
-				itmm.id = b.id
-				itmm.img_url = str(b.image)
-				itmm.brand_title = b.title
-				itmm.brand_slug = b.slug
-				itmm.brand_url = 'browse/brand/' + b.slug + '/'
+    data.rows = []
+    # url = http://142.93.213.44:3232/media
+    # url = 'http://142.93.213.44:3232'
+    for start_letter, brands in sorted(brand_letters_dict.items()):
+        rww= ObjDict()
+        rww.letter= start_letter
+        rww.brands=[]
+        for b in brands:
+            itmm = ObjDict()
+            itmm.img_url= str(b.image)
+            itmm.brand_title=b.title
+            itmm.brand_slug=b.slug
+            itmm.id=b.id
+            itmm.brand_url= 'browse/brand/'+ b.slug + '/'
 
-				rww.brands.append(itmm)
-			data.rows.append(rww)
-		json_data = json.dumps(data)
+            rww.brands.append(itmm)
+            # pbrand = PBrand
+        data.rows.append(rww)
 
-		return Response(json.loads(json_data))
-	except Exception as e:
-		import traceback; traceback.print_exc();
-		logger.exception("unexpected error!")
-		raise e
+    json_data = json.dumps(data)
 
+    return Response(json.loads(json_data))
 
 @api_view(['GET'])
 def wish_list(request, pk):

@@ -152,6 +152,8 @@ urlpatterns = [
     # url(r'^autocomplete/$', views_extra.autocomplete, {}, 'search_autocomplete'),
     url(r'^buy_now/$', views.buy_product_now,
         {}, 'buy_product_now'),
+    url(r'^add_to_cart_thumbnail/$', views.add_to_cart_thumbnail,{}, name='add_to_cart_thumbnail'),
+
 
     url(r'^bia/add/product/cart/$', views.bia_add_to_cart, name='bia_add_to_cart'),
     # url(r'^show/vendors/$', views.snowflake_vendors, {'template_name': 'catalog/snowflake_vendors.html'},
