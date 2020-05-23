@@ -9,6 +9,7 @@
 {% load markdown_deux_tags %}
 {% load markdown_filter %}
 {% load cache %}
+{% load toastmessage %}
 
 
 {% block head_title_base %}
@@ -26,6 +27,7 @@
 
 {% block styles %}
     {{ block.super }}
+    <link rel="stylesheet" href="/static/toastr/css/jquery.toastmessage.css">
     <link type="text/css" rel="stylesheet" href="/static/dist/dPagination.css"/>
 {% endblock %}
 
@@ -290,6 +292,122 @@
     <script type="text/javascript" src="/static/dist/jquery.dPagination.js"></script>
 
     <script type="text/javascript">
+    function block_form() {
+                $.loader({
+                    className: "blue-with-image",
+                    content: ''
+                });
+            }
+
+            function unblock_form() {
+                $.loader('close');
+            }
+    // console.log('----==')
+
+        $('.add-prod-to-cart').on('submit', function (e) {
+                e.preventDefault();
+                $(".add_to_cart_error").remove();
+                block_form();
+
+                // prepare Options Object
+                // console.log('----==-cartttttttttttttt')
+                var product_slug = $('#cart_product_slug').val();
+                var vendor_id = $('#cart_vendor_id').val();
+                var quantity = 1;
+                // 2-variant-prod-10-quantity
+                product = vendor_id+"-"+product_slug
+                console.log(product,product_slug,vendor_id,  quantity)
+                var frmdata= {}
+                frmdata[product + '-product_slug'] = product_slug
+                frmdata[product + '-vendor_id'] = vendor_id
+                frmdata[product + '-quantity'] = quantity
+                console.log(frmdata,'====')
+                       
+                var options = {
+                    url: "{% url 'add_to_cart_thumbnail' %}",
+                   
+                    success: function (responseText, statusText, xhr, myform) {
+                        alert(responseText.messages);
+                        resp = $.parseJSON(responseText);
+                        jQuery.post("/cart/get/", {}, function (response) {
+                            $("a #cartCount").html(response.cart_item_count);
+                        });
+                        unblock_form();
+
+                        $.each(resp.messages, function (i, item) {
+                            //addMessage(item.message, item.extra_tags + " alert alert-success alert-dismissible ", true);
+                            console.log(item.extra_tags)
+                            if (item.extra_tags == 'info') {
+                                $().toastmessage('showSuccessToast', item.message);
+                            } else if (item.extra_tags == 'error') {
+                                $().toastmessage('showErrorToast', item.message);
+                            } else {
+                                $().toastmessage('showWarningToast', item.message);
+                            }
+
+                        });
+                    },
+
+                    error: function (resp) {
+                        unblock_form();
+
+                        console.log(resp,'-9999999999');
+                        // alert(resp.responseText);
+                        // render errors in form fields
+                        var errors = JSON.parse(resp.responseText);
+                        for (error in errors) {
+                            if ($('#div_id_' + error).hasClass('has-error')) {
+                            } else {
+                                $("#form_ajax_error").show();
+
+                                var id = '#id_' + error;
+                                $(id).parent('div').append("<p class='add_to_cart_error' style='color:red'>" + errors[error] + "</p>");
+                            }
+                        }
+                        setTimeout(function () {
+                            $("#form_ajax_error").hide();
+                        }, 5000);
+                    }
+                };
+                $(this).ajaxSubmit(options);
+            });
+
+          // $('.add-prod-to-cart').on('submit', function (e) {
+          //       console.log($(this))
+          //       e.preventDefault();
+          //       $(".add_to_cart_error").remove();
+          //       block_form();
+
+          //       var product_slug = $('#cart_product_slug').val();
+          //       var vendor_id = $('#cart_vendor_id').val();
+          //       var quantity = 1;
+          //       console.log(product_slug,vendor_id,  quantity)
+          //       var next_url = "{{request.get_full_path|urlencode}}";
+          //       // console.log(next_url)
+
+          //       $.ajax({
+          //           url: "{% url 'add_to_cart_thumbnail' %}",
+          //           data: {
+          //               'product_slug': product_slug,
+          //               'vendor_id': vendor_id,
+          //               'quantity': quantity,
+          //               'next_url': next_url,
+          //           },
+          //           dataType: 'json',
+          //           success: function (data) {
+          //               console.log(data,'skkkkkkkk')
+          //               window.location.href = data.success_url;
+          //           },
+          //           error: function () {
+          //               // href="{% url 'login' %}?next={{request.get_full_path|urlencode}}"
+          //               // window.location.href = href;
+          //               // $.loader('close')
+          //               alert("some error occured")
+
+          //           }
+          //       });
+          //   });
+
 
         $(document).ready(function () {
             {% if show_paginator == True %}
@@ -395,6 +513,8 @@
                     $('#vp-{{key}} :radio.star').rating('readOnly', true);
                 {% endif %}
             {% endfor %}
+
+
         });
 
     </script>

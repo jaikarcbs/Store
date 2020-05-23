@@ -11,6 +11,9 @@ def custom_exception_handler(exc, context):
     if response is not None:
         response.data['status_code'] = response.status_code
 
+    if not response:
+        return Response({"status_code": 500, "error": "error occurred!"})
+
     # if not response:
     #     return Response({"status_code": 500, "error": "error occurred!"})
 

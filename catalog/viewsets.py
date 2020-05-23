@@ -2,7 +2,7 @@ import collections
 import json
 import logging
 import pickle
-from search import search
+
 import requests
 from accounts.models import (CustomerCategoryPricing, UserPreferredVendor,
 							 UserProfile)
@@ -29,7 +29,7 @@ from django.core.exceptions import ObjectDoesNotExist
 from django.core.serializers.json import DjangoJSONEncoder
 from django.db import connection
 from django.db.models import Q, Sum
-from django.http import Http404, HttpResponse
+from django.http import Http404, HttpResponse,JsonResponse
 from django.shortcuts import get_object_or_404, reverse
 from facetednav.models import CategorySummary, ProductAttributeSummary
 from mptt.utils import previous_current_next
@@ -469,12 +469,9 @@ def vendor_list_by_city(request, pk):
 	if no vendors in city, get list of vendors for default fallback city - Bengaluru
 	"""
 
-	if request.method == 'GET':
-		city = None
-		try:
-			city = City.objects.get(id=pk)
-		except City.DoesNotExist:
-			pass
+	try:
+		city = City.objects.get(id=pk)
+		
 		preferred_vendors = []
 		if city:
 			preferred_vendors = Vendor.objects.filter(
@@ -496,6 +493,10 @@ def vendor_list_by_city(request, pk):
 		serializer = VendorSerializer2(
 			preferred_vendors, many=True, context={'request': request, })
 		return Response(serializer.data)
+	except Exception as e:
+		import traceback; traceback.print_exc();
+		logger.exception("unexpected error!")
+		raise e
 
 class AttributeOptionSerializer(serializers.ModelSerializer):
 	"""
@@ -2381,7 +2382,7 @@ def landing_page_catalog(request):
 
 # @api_view(['GET'])
 # @permission_classes((IsAuthenticated,))
-# @authentication_classes((TokenAuthentication,BasicAuthentication,SessionAuthentication))
+# @authentication_classes((TokenAuthentication,))
 # def landing_page_category_catalog(request, pk):
 #     """
 #     get landing page category catalog - paginated
@@ -2451,7 +2452,7 @@ def landing_page_catalog(request):
 
 # @api_view(['GET'])
 # @permission_classes((IsAuthenticated,))
-# @authentication_classes((TokenAuthentication,BasicAuthentication,SessionAuthentication))
+# @authentication_classes((TokenAuthentication,))
 # def landing_page_brand_catalog(request, pk):
 #     """
 #     get landing page category catalog - paginated
@@ -4493,20 +4494,63 @@ def help_center(request):
 		raise e
 
 
+
+def get_shopby_list_data(request):
+	page = request.GET.get("page", 1)
+	no_of_products = settings.PRODUCTS_PER_PAGE
+	products_found = 0
+	cust_category = None
+	show_extra_filters = True
+	categories = []
+	brands = []
+	vendors = []
+
+	search_url_full_path = request.get_full_path()
+	search_url_full_path = replace_or_delete_query_param(search_url_full_path, {'page': ''}, replace=False, delete=True)
+	# append if any other parameters required in url
+	search_url = reverse('search_products')
+	show_extra_filters_url = "&exf"
+	search_url_full_path = replace_or_delete_query_param(search_url_full_path, {'exf': ''}, replace=True, delete=False)
+
+	sort_order = "popularrank"
+	instock = "default"
+	min_price = "1"
+	max_price = "*"
+	kwargs = {}
+
+	availability_facet = build_availability_facet()
+	sort_facet = build_sort_facet()
+
+	catalog_rank_sort_order = catalog_ranking_sort_order()
+	sorting_list = sort_facet.get(sort_order).get('sort')
+	sorting_list.insert(0, catalog_rank_sort_order.get('cat'))
+
+	kwargs.update({
+		"products_per_page": no_of_products,
+		"instock": availability_facet.get(instock).get('instock'),
+		"sort": sorting_list,
+		"min-price": min_price,
+		"max-price": max_price,
+		"for_api": 'all_products',
+		"page":page,
+	})
+
+	data = search2.get_products_solr("*:*", **kwargs)
+
+	vendor_list, categories_list, brand_list, price, discount_percent = build_facet(
+	request, search_url_full_path, data, show_extra_filters, categories, brands, vendors)
+
+	return vendor_list,categories_list,brand_list
+
+
+
 @api_view(['GET'])
 @permission_classes((IsAuthenticated,))
 @authentication_classes((TokenAuthentication,))
 def category_list(request):
 	try:
-		category = Category.objects.filter(is_active=True)
-		cats_list = []
-		for i in category:
-			if not i.parent:
-				cats_list.append(i)
-		serializer = CategorySerializer(
-			cats_list, many=True, context={'request': request})
-
-		return Response(serializer.data)
+		vendor_list,categories_list,brand_list=get_shopby_list_data(request)
+		return JsonResponse(categories_list,safe=False)
 	except Exception as e:
 		import traceback; traceback.print_exc();
 		logger.exception("unexpected error!")
@@ -4518,33 +4562,25 @@ def category_list(request):
 @authentication_classes((TokenAuthentication,))
 def brand_list(request):
 	try:
-		brand_qs = Brand.objects.all().order_by('title')
-		brand_letters_dict = collections.defaultdict(list)
-		data = ObjDict()
 
-		for b in brand_qs:
-			brand_letters_dict[b.title.title()[0]].append(b)
+		vendor_list,categories_list,brand_list=get_shopby_list_data(request)
+		return JsonResponse(brand_list,safe=False)
 
-		data.rows = []
-		# url = http://142.93.213.44:3232/media
-		# url = 'http://142.93.213.44:3232'
-		for start_letter, brands in sorted(brand_letters_dict.items()):
-			rww = ObjDict()
-			rww.letter = start_letter
-			rww.brands = []
-			for b in brands:
-				itmm = ObjDict()
-				itmm.id = b.id
-				itmm.img_url = str(b.image)
-				itmm.brand_title = b.title
-				itmm.brand_slug = b.slug
-				itmm.brand_url = 'browse/brand/' + b.slug + '/'
+	except Exception as e:
+		import traceback; traceback.print_exc();
+		logger.exception("unexpected error!")
+		raise e
 
-				rww.brands.append(itmm)
-			data.rows.append(rww)
-		json_data = json.dumps(data)
 
-		return Response(json.loads(json_data))
+@api_view(['GET'])
+@permission_classes((IsAuthenticated,))
+@authentication_classes((TokenAuthentication,))
+def vendor_list(request):
+	try:
+
+		vendor_list,categories_list,brand_list=get_shopby_list_data(request)
+		return JsonResponse(vendor_list,safe=False)
+		
 	except Exception as e:
 		import traceback; traceback.print_exc();
 		logger.exception("unexpected error!")
@@ -4829,34 +4865,43 @@ def product_detail_page(request, pk):
 		logger.exception("unexpected error!")
 		raise e
 
+
+@api_view(['GET'])
+@permission_classes((IsAuthenticated,))
+@authentication_classes((TokenAuthentication,))
 def auto_complete(request):
-	url_dict = HAYSTACK_CONNECTIONS.get('default')
-	url = url_dict.get('URL')
-	path_url = '/select'
-	full_url = url + path_url
-	headers = {'content-type': "application/json"}
-	q = '*:*'
-	params = {
-		"q": '*:*',
-		'fl': 'product_title,vendor_product_id',
-		"rows": "100000",
-	}
-	response = requests.get(full_url, params=params,
-							headers=headers, auth=(SOLR_USER, SOLR_PASS))
-	data = json.loads(response.content)
-	suggest = data.get('response', None)
-	suggest1 = suggest.get('docs', None)
-	suggest2 = []
-	for i in suggest1:
-		for j in i.get('product_title', None):
-			suggest2.append(
-				{'product': j, 'vendor_product_id': i.get('vendor_product_id')[0]})
+	try:
+		url_dict = HAYSTACK_CONNECTIONS.get('default')
+		url = url_dict.get('URL')
+		path_url = '/select'
+		full_url = url + path_url
+		headers = {'content-type': "application/json"}
+		q = '*:*'
+		params = {
+			"q": '*:*',
+			'fl': 'product_title,vendor_product_id',
+			"rows": "100000",
+		}
+		response = requests.get(full_url, params=params,
+								headers=headers, auth=(SOLR_USER, SOLR_PASS))
+		data = json.loads(response.content)
+		suggest = data.get('response', None)
+		suggest1 = suggest.get('docs', None)
+		suggest2 = []
+		for i in suggest1:
+			for j in i.get('product_title', None):
+				suggest2.append(
+					{'product': j, 'vendor_product_id': i.get('vendor_product_id')[0]})
 
-	the_data = json.dumps({
-		'suggestions': suggest2
-	})
+		the_data = json.dumps({
+			'suggestions': suggest2
+		})
 
-	return HttpResponse(the_data, content_type='application/json')
+		return HttpResponse(the_data, content_type='application/json')
+	except Exception as e:
+		import traceback; traceback.print_exc();
+		logger.exception("unexpected error!")
+		raise e
 
 # landing pages catalog****************************************
 
@@ -5220,7 +5265,7 @@ def buy_now(request):
 		cartitems = request.data.get("items", None)
 		serializer = AddCartItemSerializer(data=cartitems, many=True)
 
-		if serializer.is_valid():
+		if serializer.is_valid(raise_exception=True):
 			serializer.save(cart_id=cart_id, is_buy_now=True,
 							user=request.user)
 			return Response(serializer.data, status=status.HTTP_201_CREATED)

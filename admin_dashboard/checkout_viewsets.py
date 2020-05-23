@@ -7,7 +7,7 @@ from django.contrib.auth import authenticate, login
 from django.contrib.auth.models import User
 from rest_framework import generics, viewsets, permissions
 from rest_framework import serializers
-from rest_framework.authentication import TokenAuthentication, BasicAuthentication, SessionAuthentication
+from rest_framework.authentication import TokenAuthentication
 from rest_framework.authtoken.models import Token
 from rest_framework.decorators import api_view, permission_classes, authentication_classes
 from rest_framework.generics import get_object_or_404
@@ -379,7 +379,7 @@ class OrderSerializer(serializers.ModelSerializer):
 
 @api_view(['GET'])
 @permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication, BasicAuthentication, SessionAuthentication))
+@authentication_classes((TokenAuthentication,))
 def get_order(request, pk):
     order = get_object_or_404(Order, pk=pk)
 
@@ -592,7 +592,7 @@ class VendorProductSerializer(serializers.ModelSerializer):
 
 @api_view(['GET'])
 @permission_classes((IsAuthenticated, IsAdminUser))
-@authentication_classes((TokenAuthentication, BasicAuthentication, SessionAuthentication))
+@authentication_classes((TokenAuthentication,))
 def product_vendors(request, pk):
     vendor_product = get_object_or_404(VendorProduct, pk=pk)
 
@@ -616,7 +616,7 @@ def product_vendors(request, pk):
 
 @api_view(['POST'])
 @permission_classes((IsAuthenticated, IsAdminUser))
-@authentication_classes((TokenAuthentication, BasicAuthentication, SessionAuthentication))
+@authentication_classes((TokenAuthentication,))
 def order_edit_or_update(request, pk):
     post_order = request.data.get('order', None)
     order_update = request.data.get('order_update', False)
@@ -776,7 +776,7 @@ class CouponSerializer(serializers.Serializer):
 
 @api_view(['POST'])
 @permission_classes((IsAuthenticated, IsAdminUser))
-@authentication_classes((TokenAuthentication, BasicAuthentication, SessionAuthentication))
+@authentication_classes((TokenAuthentication,))
 def admin_dashboard_validate_coupon_code(request):
     post_order = request.data.get('order', None)
 

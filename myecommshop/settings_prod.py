@@ -443,6 +443,7 @@ ZINNIA_AUTO_MODERATE_COMMENTS = True
 WKHTMLTOPDF_CMD = '/usr/local/bin/wkhtmltopdf'
 
 REST_FRAMEWORK = {
+    'COERCE_DECIMAL_TO_STRING': False,
     'DEFAULT_AUTHENTICATION_CLASSES': [
         'rest_framework.authentication.TokenAuthentication',
     ],

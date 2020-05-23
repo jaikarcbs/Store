@@ -1181,7 +1181,7 @@ def get_userprofile_address(request):
 
 @api_view(['GET', 'POST'])
 @permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication))
+@authentication_classes((TokenAuthentication,BasicAuthentication,SessionAuthentication))
 def get_user_address(request, address_type):
     """
     List all code snippets, or create a new snippet.
@@ -1198,8 +1198,8 @@ def get_user_address(request, address_type):
         return Response(serializer.data)
 
     elif request.method == 'POST':
-        serializer = UserAddressSerializer(data=request.data, many=True,  context={'request': request, })
-        if serializer.is_valid():
+        serializer = UserAddressSerializer(data=request.data,  context={'request': request, })
+        if serializer.is_valid(raise_exception=True):
             serializer.save()
             return Response(serializer.data, status=201)
         return Response(serializer.errors, status=400)
@@ -1253,7 +1253,7 @@ def Edit_delete_user_address(request,pk):
 
     elif request.method == 'PUT':
         serializer = UserAddressSerializer(user_addressess,data=request.data)
-        if serializer.is_valid():
+        if serializer.is_valid(raise_exception=True):
             serializer.save()
             return Response(serializer.data, status=201)
         return Response(serializer.errors, status=400)
@@ -1287,6 +1287,7 @@ class OrdercancelSerializer(serializers.Serializer):
                     "ifsc_code":validated_data.get("ifsc_code")}
             Refund.objects.create(**refund)
         return validated_data
+        
 @api_view(['POST'])
 @permission_classes((IsAuthenticated,))
 @authentication_classes((TokenAuthentication))
@@ -1305,7 +1306,7 @@ def order_cancel(request,order_id):
         data_dict.update({'order': order_id,"cancel_date":formatedDate})
         reason = request.data.get("reason")
         serializer = OrdercancelSerializer(data=[data_dict], many=True,  context={'request': request, })
-        if serializer.is_valid():
+        if serializer.is_valid(raise_exception=True):
             with transaction.atomic():
                 order.status = 4
                 order.save()
@@ -1332,7 +1333,7 @@ def order_return(request,order_id):
         data_dict.update({'order': order_id,"cancel_date":formatedDate})
         reason = request.data.get("reason")
         serializer = OrdercancelSerializer(data=[data_dict], many=True,  context={'request': request, })
-        if serializer.is_valid():
+        if serializer.is_valid(raise_exception=True):
             with transaction.atomic():
                 order.status = 4
                 order.save()

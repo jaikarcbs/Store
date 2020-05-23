@@ -1776,6 +1776,7 @@ def add_to_cart(request):
     vendor_id = None
     product_slug = None
     quantity = None
+    print(request.POST,'request.POST')
     for k, v in request.POST.items():
         if k.endswith('vendor_id'):
             vendor_id = v
@@ -1837,7 +1838,7 @@ def add_to_cart(request):
             pass
 
     else:
-        # print form.errors
+        print (form.errors)
         # html = form.errors.as_ul()
         # response = json.dumps({'success': 'False', 'html': html})
         errors_dict = {}
@@ -3465,6 +3466,7 @@ def browse_vendor_landing(request, vendor_slug=None, template_name="catalog/vend
 
     vendor = get_object_or_404(Vendor, slug=vendor_slug)
     vendors.append(u'%s' % vendor.id)
+    vendor_id=vendor.id
 
     search_url_full_path = replace_url_path(request.get_full_path(), reverse('search_products'))
     search_url_full_path = replace_or_delete_query_param(
@@ -3490,6 +3492,31 @@ def browse_vendor_landing(request, vendor_slug=None, template_name="catalog/vend
 
     price_min = 0
     # price_max = ceil_max(float(price.get('max')))
+    # if request.method == 'POST':
+    #     # add to cart...create the bound form
+    #     postdata = request.POST.copy()
+    #     form = ProductAddToCartForm(request, postdata)
+    #     # check if posted data is valid
+    #     if form.is_valid():
+
+    #         # add to cart and redirect to cart page
+    #         cart.cart2.add_to_cart(request)
+    #         # if test cookie worked, get rid of it
+    #         if request.session.test_cookie_worked():
+    #             request.session.delete_test_cookie()
+
+    #         url = reverse('show_cart')
+    #         return HttpResponseRedirect(url)
+
+    #     else:
+    #         print(form.errors)
+    # else:
+
+    #     form = ProductAddToCartForm()
+    #         label_suffix=':', prefix="%s-%s" % (vendor_id, product_slug))
+
+    # form.fields['product_slug'].widget.attrs['value'] = product_slug
+    # form.fields['vendor_id'].widget.attrs['value'] = vendor_id
 
     discount_percent_facet = build_discount_percent_facet()
     availability_facet = build_availability_facet()
@@ -4555,3 +4582,94 @@ def superadmin_gmc_product_apply_cust_labels(request, template_name='catalog/sup
         form = GmcCustomlabelForm()
         context = {'gmc_qs':gmc_qs,'form':form,}
         return render(request, template_name,context )
+
+
+def add_to_cart_thumbnail(request):
+    print(request.POST,'ddddd')
+    product_slug = request.POST.get('product', None)
+    vendor_id = request.POST.get('vendor', None)
+    quantity = request.POST.get('quantity',1)
+
+    # quantity = 1
+    # vendor_id = None
+    # product_slug = None
+    # quantity = None
+    # print(request.POST,'request.POST')
+    # for k, v in request.POST.items():
+    #     if k.endswith('vendor_id'):
+    #         vendor_id = v
+    #     if k.endswith('product_slug'):
+    #         product_slug = v
+    #     if k.endswith('quantity'):
+    #         quantity = v
+
+    if vendor_id == None:
+        logger.error("Add to cart : vendor_id is empty")
+        raise RuntimeError("Add to cart : vendor_id is required !")
+
+    if product_slug == None:
+        logger.error("Add to cart : product_slug is empty")
+        raise RuntimeError("Add to cart : product_slug is required !")
+
+    # form = ProductAddToCartForm(request.POST,
+    #                             label_suffix=':', prefix="%s-%s" % (vendor_id, product_slug))
+
+    # # check if posted data is valid
+    # if form.is_valid():
+
+    try:
+        cart.cart2.add_to_cart(request, product_slug, vendor_id, quantity)
+
+    except NotEnoughProductStockWithVendorError as e2:
+        logger.exception("Unable to add product to cart.")
+        errors_dict = {}
+        errors_dict["%s-%s-%s" % (vendor_id, product_slug, 'quantity')] = str(e2)
+
+        return HttpResponseBadRequest(json.dumps(errors_dict))
+    except Exception as e:
+        logger.exception("Unable to add product to cart.")
+        errors_dict = {}
+        errors_dict["%s-%s-%s" % (vendor_id, product_slug, 'quantity')] = \
+            str("Some error occurred. Unable to add product to cart.")
+
+        return HttpResponseBadRequest(json.dumps(errors_dict))
+
+    else:
+        html = ''
+        messages.add_message(request, messages.INFO, "product added to cart.")
+
+        django_messages = []
+        for message in messages.get_messages(request):
+            django_messages.append({
+                "level": message.level,
+                "message": message.message,
+                "extra_tags": message.tags,
+            })
+
+        data = {}
+        data['html'] = html
+        data['success'] = True
+        data['messages'] = django_messages
+        response = json.dumps(data)
+        return HttpResponse(response)
+    finally:
+        pass
+
+    # else:
+    #     print(form.errors)
+    #     # html = form.errors.as_ul()
+    #     # response = json.dumps({'success': 'False', 'html': html})
+    #     errors_dict = {}
+    #     if form.errors:
+    #         for error in form.errors:
+    #             e = form.errors[error]
+    #             errors_dict["%s-%s-%s" % (vendor_id, product_slug, error)] = str(striptags(e))
+
+    #     return HttpResponseBadRequest(json.dumps(errors_dict))
+
+
+    # cart.cart2.add_to_cart(request, product_slug, int(vendor_id), quantity)
+    # vendor = get_object_or_404(Vendor,pk=int(vendor_id))
+    # url = reverse('vendor_catalog',kwargs={'vendor_slug':vendor.slug})
+    # return HttpResponseRedirect(url)
+
