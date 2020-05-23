@@ -426,7 +426,7 @@ class AddCartItemSerializer(serializers.ModelSerializer):
 
 @api_view(['POST','GET'])
 @permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication))
+@authentication_classes((TokenAuthentication,))
 def get_cart_List(request):
 
     coupon_code = request.data.get('coupon_code')
@@ -495,7 +495,7 @@ def get_cart_List(request):
 
 @api_view(['POST'])
 @permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication))
+@authentication_classes((TokenAuthentication,))
 def create_cart(request):
     """
     create cart
@@ -631,7 +631,7 @@ def create_cart(request):
 
 @api_view(['POST'])
 @permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication))
+@authentication_classes((TokenAuthentication,))
 def apply_coupon_to_cart(request, cart_id):
     coupon_code = request.data.get("coupon_code", None)
 
@@ -694,7 +694,7 @@ def apply_coupon_to_cart(request, cart_id):
 
 @api_view(['POST'])
 @permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication))
+@authentication_classes((TokenAuthentication,))
 def update_cart(request, cart_id):
 
     """
@@ -863,7 +863,7 @@ class CartItemlistSerializer(serializers.ModelSerializer):
 
 @api_view(['GET','DELETE'])
 @permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication))
+@authentication_classes((TokenAuthentication,))
 def delete_cartitem(request,pk):
 
     cart_items = None
