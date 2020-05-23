@@ -487,21 +487,9 @@ def create_cart(request):
 
     input json-
         {
-        "items": [
-            {
-              "quantity": 1,
-              "vendor_product": 203
-
-            },
-
-             {
-              "quantity": 1,
-              "vendor_product": 198
-
-            }
-          ]
+        "items": [ { "quantity": 1, "vendor_product": 203 },
+                     { "quantity": 1, "vendor_product": 198 } ]
         }
-
 
     output json:
         [
@@ -529,7 +517,7 @@ def create_cart(request):
         else:
             cart_id = cart2._generate_cart_id()
 
-        # post data
+        # add item to cart ***
         cartitems = request.data.get("items", None)
         serializer = AddCartItemSerializer(data=cartitems, many=True)
 
@@ -546,9 +534,10 @@ def create_cart(request):
 
             coupon_code = request.data.get('coupon_code', None)
             vendor_qs = Vendor.objects.filter(status='approved')
-            vendor_dict = dict([(str(v.id), v) for v in vendor_qs])
+            vendor_dict = {str(v.id): v for v in vendor_qs}
 
-            cart_items = cart2.get_cart_items_by_cartid(cart_id)
+            cart_items= CartItem.objects.select_related('vendor_product__vendor').select_related('vendor_product__product').filter(cart_id= cart_id)
+
             cartitem_serializer = CartItemSerializer(cart_items, many=True, context={'request': request, })
 
             vendor_carts = cart2.group_cart_by_vendor(cart_items, vendor_dict)

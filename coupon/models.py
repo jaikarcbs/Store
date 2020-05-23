@@ -77,10 +77,14 @@ class Coupon(TimeFramedModel):
             return True
 
         if applicable_products:
-            for cart_item in vendor_cart_items:
-                for product in applicable_products:
-                    if cart_item.get_product().id == product.id:
-                        return True
+
+            if any([cart_item.get_product().id == product.id for cart_item in vendor_cart_items for product in applicable_products]):
+                return True
+
+            # for cart_item in vendor_cart_items:
+            #     for product in applicable_products:
+            #         if cart_item.get_product().id == product.id:
+            #             return True
 
         categories = None
 
