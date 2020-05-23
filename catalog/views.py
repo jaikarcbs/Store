@@ -4585,7 +4585,6 @@ def superadmin_gmc_product_apply_cust_labels(request, template_name='catalog/sup
 
 
 def add_to_cart_thumbnail(request):
-    print(request.POST,'ddddd')
     product_slug = request.POST.get('product', None)
     vendor_id = request.POST.get('vendor', None)
     quantity = request.POST.get('quantity',1)
@@ -4667,9 +4666,4 @@ def add_to_cart_thumbnail(request):
 
     #     return HttpResponseBadRequest(json.dumps(errors_dict))
 
-
-    # cart.cart2.add_to_cart(request, product_slug, int(vendor_id), quantity)
-    # vendor = get_object_or_404(Vendor,pk=int(vendor_id))
-    # url = reverse('vendor_catalog',kwargs={'vendor_slug':vendor.slug})
-    # return HttpResponseRedirect(url)
 

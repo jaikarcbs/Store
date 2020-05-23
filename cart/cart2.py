@@ -661,6 +661,7 @@ def make_vendor_cart(vend_id,c_items,coupon,vendor, is_coupon_applied):
 
     # vendor cart subtotal
     #
+    is_coupon_applied=False
     cart_total = decimal.Decimal('0.00')
     for cart_item in c_items:
         cart_total += cart_item.get_item_total()
@@ -710,8 +711,6 @@ def group_cart_by_vendor(cart_items, vendor_dict, coupon=None):
     # grp items by vendor dict
     #
     cart_items_by_vendor = collections.defaultdict(list)
-
-
     for item in cart_items:
         print(item.__dict__)
         cart_items_by_vendor[str(item.vendor_product.vendor_id)].append(item)

@@ -111,10 +111,10 @@
                         {# {{ form.quantity.as_hidden }}#}
                         <input type="hidden" id="cart_product_slug" name="product" value="{{p.product_slug}}">
                         <input type="hidden" id="cart_vendor_id" name="vendor" value="{{p.vendor_id}}">
-                        <input type="hidden" id="cart_quantity" name="quantity" value="1">
-                        
-                        <div style="color: #878787;padding-right: 20px;">Qty.</div>
-                        <div class="qty-input">{{ form.quantity|add_class:"form-control" }}</div>
+                        <div class="row">
+                      <div class="col-xs-2" for="cart_quantity" style="color: #878787;padding-right: 20px;margin-top: 7px;">Qty.</div>
+                        <div class="col-xs-3 qty-input"> <input type="number" class="form-control" id="cart_quantity" name="quantity" value="1"  min="1" max="10" style="width:60px;"></div>
+                        </div>
                         <span class="d-button d-button-primary d-spacing-top-base productFormButton">
                             <span class="d-button-inner">
                                 {# <i class="d-icon d-icon-cart"></i>#}
