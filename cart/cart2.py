@@ -22,7 +22,6 @@ from wishlist.models import Wishlist, WishlistItem
 CART_ID_SESSION_KEY = 'cart_id'
 # get the current user's cart id, sets new one if blank
 
-
 def _set_cart_id(request, cart_id):
     request.session[CART_ID_SESSION_KEY] = cart_id
     # if request.session.get(CART_ID_SESSION_KEY, '') == '':
@@ -46,7 +45,6 @@ def _system_cart_id(request, vendor_id):
 
     return request.session[SYSTEM_CART_ID_SESSION_KEY]
 
-
 def _generate_cart_id():
     cart_id = ''
     characters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz1234567890!@$^&*()'
@@ -61,7 +59,6 @@ def get_cart_items(request,cart_id=None):
         cart_items= CartItem.objects.prefetch_related('vendor_product__vendor').select_related('vendor_product__product').filter(cart_id=cart_id)
     else:
         cart_items= CartItem.objects.prefetch_related('vendor_product__vendor').select_related('vendor_product__product').filter(cart_id=_cart_id(request))
-
 
     # update cust category *****
     if request.user.is_authenticated and not (request.user.is_superuser) and not (request.user.is_staff):
@@ -83,7 +80,6 @@ def get_cart_items_by_cartid(cart_id):
 
     return cart_items
 
-
 def update_cart_with_user(request, cart_id):
     if not request.user.is_authenticated:
         raise Exception("you need to be logged in to checkout !")
@@ -92,12 +88,10 @@ def update_cart_with_user(request, cart_id):
     else:
         cart_items= CartItem.objects.filter(cart_id=_cart_id(request)).update(user=request.user)
 
-
 def get_system_cart_items(request, vendor_id):
     cart_items= CartItem.objects.prefetch_related('vendor_product__vendor').select_related('vendor_product__product').filter(cart_id=_system_cart_id(request, vendor_id))
 
     return cart_items
-
 
 class ProductNotSoldByVendorError(Exception):
 
@@ -144,7 +138,6 @@ def add_to_cart(request, product_slug, vendor_id, quantity):
     except Exception as e:
         raise e
 
-
     # get products in cart **************
     cart_products = get_cart_items(request)
 
@@ -153,7 +146,6 @@ def add_to_cart(request, product_slug, vendor_id, quantity):
     for cart_item in cart_products:
         if cart_item.vendor_product_id == vendor_product.id :
             qty_to_add += cart_item.quantity
-
 
     stock_qs=ProductStockSummary.objects.filter(vendor_product = vendor_product)
     if stock_qs:
@@ -180,14 +172,9 @@ def add_to_cart(request, product_slug, vendor_id, quantity):
 
         ci.save()
 
-
-
-
-
 # add an item to the cart*
 # def system_add_to_cart(request, product_id, quantity, vendor_id, product, vendor):
 def system_add_to_cart(request,  vendor, cart_item_summary_dict):
-
 
     # check weather all products in cart are present with this vendor***
     # for product_id, item_tuple in cart_item_summary_dict.items():
@@ -228,7 +215,6 @@ def system_add_to_cart(request,  vendor, cart_item_summary_dict):
         if product_stock_qs:
             product_stock_present_dict = dict([(ps.vendor_product.product_id, ps.quantity) for ps in product_stock_qs])
 
-
         for product_id, item_tuple in cart_item_summary_dict.items():
             qty, product = item_tuple
 
@@ -239,7 +225,6 @@ def system_add_to_cart(request,  vendor, cart_item_summary_dict):
                     errors.append("This vendor -%s does not have enough stock of this product -%s" % (vendor.title, product.title))
             else:
                 errors.append("This vendor -%s does not have enough stock of this product -%s" % (vendor.title, product.title))
-
 
     if len(errors) == 0:
 
@@ -256,7 +241,6 @@ def system_add_to_cart(request,  vendor, cart_item_summary_dict):
                 ci_qs=CartItem.objects.filter( cart_id= system_cart_id, vendor_product = cart_item.vendor_product )
                 if ci_qs:
                     ci_qs.delete()
-
 
         for product_id, item_tuple in cart_item_summary_dict.items():
             qty, product = item_tuple
@@ -290,7 +274,6 @@ def system_add_to_cart(request,  vendor, cart_item_summary_dict):
     #print "errors", errors
     return errors
 
-
 def remove_from_cart2(request):
     postdata = request.POST.copy()
 
@@ -314,10 +297,8 @@ def remove_from_cart2(request):
 
     CartItem.objects.filter(cart_id=_cart_id(request), vendor_product = vendor_product).delete()
 
-
 def cart_distinct_item_count(cart_items):
     return cart_items.count()
-
 
 def get_single_item(request, item_id, cust_cart_id=None):
     item=None
@@ -337,7 +318,6 @@ def get_single_item(request, item_id, cust_cart_id=None):
                 select_related('vendor_product__vendor').get(id = item_id, cart_id= cust_cart_id)
         except CartItem.DoesNotExist:
             pass
-
 
     return item
 
@@ -394,7 +374,6 @@ def update_cart(request, cust_cart_id=None):
         else:
             remove_from_cart(request)
 
-
 # remove a single item from cart
 def remove_from_cart(request, cart_id=None):
     postdata = request.POST.copy()
@@ -418,6 +397,7 @@ def remove_from_cart(request, cart_id=None):
 
     if cart_item:
         cart_item.delete()
+
 def move_to_wishlist(request, cart_id=None):
     postdata = request.POST.copy()
     cart_item=None
@@ -489,15 +469,12 @@ def cart_subtotal(request):
         cart_total += cart_item.price() * cart_item.quantity
     return round_decimal(cart_total)
 
-
 def is_empty(request):
     return cart_distinct_item_count(request) == 0
-
 
 def empty_cart(request):
     user_cart = get_cart_items(request)
     user_cart.delete()
-
 
 def get_total_weight_in_grams(request):
     total_weight_in_grams = decimal.Decimal('0.00')
@@ -506,7 +483,6 @@ def get_total_weight_in_grams(request):
         total_weight_in_grams += cart_item.total_weight_in_grams()
 
     return total_weight_in_grams
-
 
 class VendorCart(object):
 
@@ -537,10 +513,8 @@ class VendorCart(object):
             self.shipping_charges = shipping_charges
             self.total = self.subtotal + self.shipping_charges
 
-
         if self.coupon_discount_amount > 0.0:
             self.total = self.total - self.coupon_discount_amount
-
 
 class Carts(object):
 
@@ -552,184 +526,207 @@ class Carts(object):
         self.items = items
         self.total = total
 
+def calc_coupon_disc(coupon, is_coupon_applied,vend_id,c_items, cart_total):
+    """calculate coupon discount
+
+    [description]
+
+    Arguments:
+        coupon {[type]} -- [description]
+        is_coupon_applied {bool} -- [description]
+        vend_id {[type]} -- [description]
+        c_items {[type]} -- [description]
+        cart_total {[type]} -- [description]
+
+    Returns:
+        [type] -- [description]
+    """
+    # coupon discount ***********
+    disc_amt = decimal.Decimal(0)
+    if coupon and is_coupon_applied == False and coupon.applicable_to_vendor(vend_id) \
+        and coupon.applicable_to_categories_products(c_items):
+
+        is_coupon_applied = True
+
+        disc_type = None
+        appl_tot_amt = decimal.Decimal(0)
+        appl_prods = coupon.products.all()
+        appl_cats = coupon.categories.all()
+        if appl_prods or appl_cats:
+            for cart_item in c_items:
+                # product applicable
+                is_product_applicable  = False
+                for prod in appl_prods:
+                    if cart_item.get_product().id == prod.id:
+                        appl_tot_amt += cart_item.get_item_total()
+                        is_product_applicable =True
+                        break
+                # category is applicable
+                if is_product_applicable == False:
+                    for cat in appl_cats:
+                        prod_cats = cart_item.get_product_categories()
+                        for prod_cat in prod_cats:
+                            if cat.id == prod_cat.id:
+                                appl_tot_amt += cart_item.get_item_total()
+                                break
+        else:
+            appl_tot_amt = cart_total
+        disc_type = coupon.discount_type
+        if coupon.discount_type == "percentage":
+            disc_amt = (appl_tot_amt * coupon.discount_percent/ decimal.Decimal(100))
+        elif coupon.discount_type == "amount":
+            disc_amt = coupon.discount_amount
+
+    return disc_amt, is_coupon_applied
+
+def get_free_shp_opt(cart_total):
+    """ free shp option
+
+    [description]
+
+    Arguments:
+        cart_total {[type]} -- [description]
+    """
+    qs = FreeShippingOrderValue.objects.all()
+    assert qs , "free shipping order value needs to be setup !"
+    free_shipping = qs.first()
+    return 'free' if free_shipping and (cart_total >= free_shipping.free_shipping_ordervalue) else  'no'
+
+def calc_shp_chargs(vendor,tot_amt,tot_wt_gms):
+    """calculate shp charges
+
+    [description]
+
+    Arguments:
+        vendor {[type]} -- [description]
+        tot_amt {[type]} -- [description]
+        tot_wt_gms {[type]} -- [description]
+
+    Returns:
+        [type] -- [description]
+    """
+    shp_chrgs = decimal.Decimal('0.00')
+    shp_chrgs_slab_from_gms = 0
+    shp_chrgs_slab_to_gms = 0
+    shp_chrgs_slab_from_price = 0
+    shp_chrgs_slab_to_price = 0
+    shp_chrgs_type = None
+    shp_chrgs = 0
+
+    # get vendor specific shp grp
+    vendor_ship_charge_groups = VendorShippingChargesGroup.objects.filter(vendor=vendor, is_active=True)
+    # if not --get shp grp across all vendors
+    if not vendor_ship_charge_groups:
+        vendor_ship_charge_groups = VendorShippingChargesGroup.objects.filter(
+            vendor__isnull=True, is_active=True)
+    assert vendor_ship_charge_groups, "shipping charges need to be setup !"
+    vendor_ship_charge_group = vendor_ship_charge_groups.first()
+    # calculate shp charges
+    shipping_charges_slabs = ShippingChargesSlab.objects.filter(
+        vendor_shipping_charges_group=vendor_ship_charge_group)
+    if vendor_ship_charge_group.charges_apply_type == VendorShippingChargesGroup.PRICE:
+        for slab in shipping_charges_slabs:
+            if slab.from_price <= tot_amt <= slab.to_price:
+                shp_chrgs_slab_from_price = slab.from_price
+                shp_chrgs_slab_to_price = slab.to_price
+                shp_chrgs_type = slab.shipping_charge_type
+                shp_chrgs = slab.amount
+                break
+    if vendor_ship_charge_group.charges_apply_type == VendorShippingChargesGroup.WEIGHT:
+        for slab in shipping_charges_slabs:
+            if slab.from_grams <= tot_wt_gms <= slab.to_grams:
+                shp_chrgs_slab_from_gms = slab.from_grams
+                shp_chrgs_slab_to_gms = slab.to_grams
+                shp_chrgs_type = slab.shipping_charge_type
+                shp_chrgs = slab.amount
+                break
+    if vendor_ship_charge_group.charges_apply_type == VendorShippingChargesGroup.PRICE_WEIGHT:
+        for slab in shipping_charges_slabs:
+            if slab.from_grams <= tot_wt_gms <= slab.to_grams \
+                    and slab.from_price <= tot_amt <= slab.to_price:
+                shp_chrgs_slab_from_gms = slab.from_grams
+                shp_chrgs_slab_to_gms = slab.to_grams
+                shp_chrgs_slab_from_price = slab.from_price
+                shp_chrgs_slab_to_price = slab.to_price
+                shp_chrgs_type = slab.shipping_charge_type
+                shp_chrgs = slab.amount
+                break
+
+    return shp_chrgs, shp_chrgs_slab_from_gms, shp_chrgs_slab_to_gms, shp_chrgs_slab_from_price, shp_chrgs_slab_to_price, shp_chrgs_type
+
+def make_vendor_cart(vend_id,c_items,coupon,vendor):
+
+    # vendor cart subtotal
+    #
+    cart_total = decimal.Decimal('0.00')
+    for cart_item in c_items:
+        cart_total += cart_item.get_item_total()
+    cart_total = round_decimal(cart_total)
+
+    # shp charges ************************
+    # weight
+    total_weight_in_grams = decimal.Decimal('0.00')
+    total_product_price = decimal.Decimal('0.00')
+    for cart_item in c_items:
+        total_weight_in_grams += cart_item.get_total_weight_in_grams()
+        total_product_price += cart_item.get_item_total()
+
+    # free shp opt
+    #
+    shipping_option = get_free_shp_opt(cart_total)
+
+    # calculate shipping charges
+    #
+    tup=calc_shp_chargs(vendor, total_product_price, total_weight_in_grams)
+    shp_chrgs, shp_chrgs_slab_from_gms, shp_chrgs_slab_to_gms, shp_chrgs_slab_from_price, shp_chrgs_slab_to_price, shp_chrgs_type = tup
+
+    # coupon discount ***********
+    #
+    coupon_discount_amount, is_coupon_applied = calc_coupon_disc(coupon, is_coupon_applied,vend_id,c_items, cart_total)
+
+    vendor_cart = VendorCart(shipping_option,vendor, vend_id, c_items, cart_total, shp_chrgs, shp_chrgs_slab_from_gms, shp_chrgs_slab_to_gms, shp_chrgs_slab_from_price, shp_chrgs_slab_to_price, shp_chrgs_type, coupon_discount_amount)
+
+    return vendor_cart, is_coupon_applied
 
 def group_cart_by_vendor(cart_items, vendor_dict, coupon=None):
+    """[summary]
 
-    cart_items_by_vendor = {}
+    [description]
+
+    Arguments:
+        cart_items {[type]} -- [description]
+        vendor_dict {[type]} -- [description]
+
+    Keyword Arguments:
+        coupon {[type]} -- [description] (default: {None})
+
+    Returns:
+        [type] -- [description]
+    """
+
+    # grp items by vendor dict
+    #
+    cart_items_by_vendor = collections.defautdict(list)
     for item in cart_items:
-        if str(item.vendor_product.vendor_id) in cart_items_by_vendor:
-            cart_items_by_vendor[str(item.vendor_product.vendor_id)].append(item)
-        else:
-            item_list = []
-            item_list.append(item)
-            cart_items_by_vendor[str(item.vendor_product.vendor_id)] = item_list
+        cart_items_by_vendor[str(item.vendor_product.vendor_id)].append(item)
 
     vendor_carts = []
-
-    # k-vendor_id
-    coupon2= None
     is_coupon_applied = False
-    for k, v in cart_items_by_vendor.items():
-
-        # print vendor_dict
-        # print type(k)
-        vendor=None
-        # print k in vendor_dict
-        if k in vendor_dict:
-            vendor = vendor_dict[k]
-
-        coupon2=None
-        if coupon and is_coupon_applied == False and coupon.applicable_to_vendor(k) \
-            and coupon.applicable_to_categories_products(v):
-
-            coupon2 = coupon
-            is_coupon_applied = True
-
-        # vendor cart subtotal
-        cart_total = decimal.Decimal('0.00')
-        for cart_item in v:
-            cart_total += cart_item.get_item_total()
-
-        cart_total = round_decimal(cart_total)
-        shipping_option = None
-        free_shipping = FreeShippingOrderValue.objects.first()
-        if free_shipping and (cart_total >= free_shipping.free_shipping_ordervalue):
-            shipping_option = 'free'
-        else:
-            shipping_option = 'no'
-        # vendor cart shipping charges
-        shipping_charges = decimal.Decimal('0.00')
-
-        total_weight_in_grams = decimal.Decimal('0.00')
-
-        total_product_price = decimal.Decimal('0.00')
-
-        for cart_item in v:
-            total_weight_in_grams += cart_item.get_total_weight_in_grams()
-            total_product_price += cart_item.get_item_total()
-
-        # need to move to helper method - say shipping_charges.py
-        shipping_charges_slab_from_gms = 0
-        shipping_charges_slab_to_gms = 0
-        shipping_charges_slab_from_price = 0
-        shipping_charges_slab_to_price = 0
-        shipping_charge_type = None
-        shipping_charges = 0
-
-        try:
-            vendor_ship_charge_groups = VendorShippingChargesGroup.objects.filter(vendor=vendor, is_active=True)
-            if vendor_ship_charge_groups.count() > 0:
-                pass
-            else:
-                vendor_ship_charge_groups = VendorShippingChargesGroup.objects.filter(
-                    vendor__isnull=True, is_active=True)
-
-            assert vendor_ship_charge_groups, "shipping charges need to be setup !"
-
-            vendor_ship_charge_group = vendor_ship_charge_groups.first()
-            # if vendor_ship_charge_groups.count() > 0:
-            #     for vsg in vendor_ship_charge_groups:
-            #         vendor_ship_charge_group = vsg
-            #         break
-
-            shipping_charges_slabs = ShippingChargesSlab.objects.filter(
-                vendor_shipping_charges_group=vendor_ship_charge_group)
-
-
-            if vendor_ship_charge_group.charges_apply_type == VendorShippingChargesGroup.PRICE:
-                for slab in shipping_charges_slabs:
-                    if slab.from_price <= total_product_price <= slab.to_price:
-                        shipping_charges_slab_from_price = slab.from_price
-                        shipping_charges_slab_to_price = slab.to_price
-                        shipping_charge_type = slab.shipping_charge_type
-                        shipping_charges = slab.amount
-                        break
-            if vendor_ship_charge_group.charges_apply_type == VendorShippingChargesGroup.WEIGHT:
-                for slab in shipping_charges_slabs:
-                    if slab.from_grams <= total_weight_in_grams <= slab.to_grams:
-                        shipping_charges_slab_from_gms = slab.from_grams
-                        shipping_charges_slab_to_gms = slab.to_grams
-                        shipping_charge_type = slab.shipping_charge_type
-                        shipping_charges = slab.amount
-                        break
-            if vendor_ship_charge_group.charges_apply_type == VendorShippingChargesGroup.PRICE_WEIGHT:
-                for slab in shipping_charges_slabs:
-                    if slab.from_grams <= total_weight_in_grams <= slab.to_grams \
-                            and slab.from_price <= total_product_price <= slab.to_price:
-                        shipping_charges_slab_from_gms = slab.from_grams
-                        shipping_charges_slab_to_gms = slab.to_grams
-                        shipping_charges_slab_from_price = slab.from_price
-                        shipping_charges_slab_to_price = slab.to_price
-                        shipping_charge_type = slab.shipping_charge_type
-                        shipping_charges = slab.amount
-                        break
-
-        except Exception as e:
-            raise e
-
-        coupon_discount_amount = decimal.Decimal(0)
-        coupon_discount_type = None
-        # print "before coupon discout", self.subtotal
-
-        # print self.coupon
-        coupon_applicable_total = decimal.Decimal(0)
-        if coupon2:
-            coupon_applicable_total = decimal.Decimal(0)
-            applicable_products = coupon.products.all()
-            applicable_cats = coupon.categories.all()
-
-            if applicable_products or applicable_cats:
-                for cart_item in v:
-                    # product applicable
-                    is_product_applicable  = False
-                    for prod in applicable_products:
-                        if cart_item.get_product().id == prod.id:
-                            coupon_applicable_total += cart_item.get_item_total()
-                            is_product_applicable =True
-                            break
-
-                    # category is applicable
-                    if is_product_applicable == False:
-                        for cat in applicable_cats:
-
-                            prod_cats = cart_item.get_product_categories()
-
-                            for prod_cat in prod_cats:
-                                if cat.id == prod_cat.id:
-                                    coupon_applicable_total += cart_item.get_item_total()
-                                    break
-            else:
-                coupon_applicable_total = cart_total
-
-
-            coupon_discount_type = coupon2.discount_type
-
-            if coupon2.discount_type == "percentage":
-                coupon_discount_amount = (coupon_applicable_total * coupon2.discount_percent/ decimal.Decimal(100))
-                # subtotal = round_decimal( subtotal -  coupon_discount_amount )
-            elif coupon2.discount_type == "amount":
-                coupon_discount_amount = coupon.discount_amount
-                # subtotal = round_decimal( subtotal -  coupon_discount_amount )
-
-        vendor_cart = VendorCart(shipping_option,vendor, k, v, cart_total, shipping_charges,
-                                 shipping_charges_slab_from_gms, shipping_charges_slab_to_gms,
-                                 shipping_charges_slab_from_price, shipping_charges_slab_to_price,
-                                 shipping_charge_type, coupon_discount_amount)
+    for vend_id, c_items in cart_items_by_vendor.items():
+        vendor_cart, is_coupon_applied= make_vendor_cart(vend_id,c_items,coupon, vendor_dict.get(vend_id))
         vendor_carts.append(vendor_cart)
 
     return vendor_carts
 
-
 def get_vendor_carts_total(vendor_carts):
-
-    total = decimal.Decimal('0.00')
-    if vendor_carts and len(vendor_carts) > 0:
-        for cart in vendor_carts:
-            total += cart.total
-        return total
-    else:
-        return decimal.Decimal('0.00')
-
+    # total = decimal.Decimal('0.00')
+    # if vendor_carts and len(vendor_carts) > 0:
+    #     for cart in vendor_carts:
+    #         total += cart.total
+    #     return total
+    # else:
+    #     return decimal.Decimal('0.00')
+    return sum(map(lambda c: c.total, vendor_carts) , decimal.Decimal(0))
 
 class VendorCartForCheckout(object):
 
@@ -814,7 +811,6 @@ class VendorCartForCheckout(object):
 
         # cart_item.set_customer_category(customer_cat)
 
-
             # if shipping_state in entry_tax_dict:
             #     self.entry_tax =  entry_tax_dict[self.shipping_state]
             #     self.entry_tax_percent = self.entry_tax.tax_percent
@@ -849,7 +845,6 @@ class VendorCartForCheckout(object):
         self.coupon_discount_amount = decimal.Decimal(0)
         self.coupon_discount_type = None
         # print "before coupon discout", self.subtotal
-
 
         self.coupon_applicable_total= decimal.Decimal(0)
         # print self.coupon
@@ -898,7 +893,6 @@ class VendorCartForCheckout(object):
             self.entry_tax_amount = round_decimal( self.entry_tax_percent * self.subtotal /decimal.Decimal(100))
 
         self.subtotal = round_decimal(self.subtotal + self.entry_tax_amount)
-
 
         # total weight ***********
         total_weight_in_grams = decimal.Decimal('0.00')
@@ -1036,7 +1030,6 @@ class VendorCartForCheckout(object):
         #         credit_summary.status == CreditReconciliationSummary.APPROVED:
         if (avail_credit and avilable_wallet_amout >0) or (redeem_reward_points and available_reward_points >0):
 
-
             if self.payment_method == "cod" and self.balance_payable_by_payment_method > 0:
                 # self.cash_on_delivery_percent= decimal.Decimal(0)
 
@@ -1052,7 +1045,6 @@ class VendorCartForCheckout(object):
                     self.balance_payable_by_payment_method = round_decimal( self.balance_payable_by_payment_method \
                         + self.cash_on_delivery_charges)
                     self.grand_total = round_decimal( self.grand_total + self.cash_on_delivery_charges)
-
 
                     # print self.cash_on_delivery_percent
                     # print self.cash_on_delivery_charges
@@ -1080,7 +1072,6 @@ class VendorCartForCheckout(object):
         # print self.cash_on_delivery_charges
         # print self.balance_payable_by_payment_method
         # print self.grand_total
-
 
     def get_total(self):
         return self.grand_total
@@ -1174,7 +1165,6 @@ class CartsForCheckout(object):
 
         return can_avail_credit
 
-
     @property
     def total_redeemed_reward_points(self):
 
@@ -1196,8 +1186,6 @@ class CartsForCheckout(object):
 
         return can_redeem_reward_points
 
-
-
     def __init__(self, shipping_option, cart_items, cash_on_delivery_percent,
                  credit_summaries, vendorwise_wallet_balance_dict, entry_tax_dict, delivery_option=None , shipping_state=None,
                  payment_method=None, avail_credit=None , coupon = None , tax_class_dict=None, customer_cat=None,
@@ -1218,7 +1206,6 @@ class CartsForCheckout(object):
 
         # if available_reward_points > 0 :
         #     redeem_reward_points = True
-
 
         # group cart items by vendor ******************************************
         cart_items_by_vendor = {}
@@ -1272,13 +1259,11 @@ class CartsForCheckout(object):
             # else:
             #    credit_summary = general_vendor_credit
 
-
             avilable_wallet_amout = 0
             # print(vendor_id, vendorwise_wallet_balance_dict.keys(), ">>>>>>>>>>>>>>>>>>>")
             if int(vendor_id) in vendorwise_wallet_balance_dict.keys():
                 avilable_wallet_amout = vendorwise_wallet_balance_dict[int(vendor_id)]
             # print('avilable_wallet_amout', avilable_wallet_amout)
-
 
             vendor_stateprovince_id= vendor_cart_items[0].vendor_product.vendor.state_id
             vendor = vendor_cart_items[0].vendor_product.vendor
@@ -1314,7 +1299,6 @@ class CartsForCheckout(object):
 
             self.vendor_carts.append(vendor_cart)
         #******************************************
-
 
 def get_carts_for_checkout(request, shipping_state=None, \
     delivery_option_id=None, payment_method=None, avail_credit=None, coupon_code=None, cart_id=None, redeem_reward_points=None):
@@ -1373,11 +1357,6 @@ def get_carts_for_checkout(request, shipping_state=None, \
         except Coupon.DoesNotExist:
             #print "coupon_code does not exist-%s" % coupon_code
             pass
-            # raise
-        else:
-            pass
-        finally:
-            pass
 
     customer_cat=None
 
@@ -1420,13 +1399,11 @@ def get_carts_for_checkout(request, shipping_state=None, \
 
 #     return (vendor_carts, errors )
 
-
 def check_cod_applicablity(cart_items):
     for cart_item in cart_items:
         if not cart_item.is_item_cod_applicable():
             return False
     return True
-
 
 def get_customer_available_reward_point(user):
     earned_reward_points = 0
@@ -1441,7 +1418,6 @@ def get_customer_available_reward_point(user):
         for reward_point in reward_points_qs:
             id_order_dict[reward_point.order.id]= reward_point.order
             order_reward_dict[reward_point.order.id].append(reward_point)
-
 
     reward_list = []
     for order_id, item_rewards in order_reward_dict.items():
