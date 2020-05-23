@@ -1,30 +1,30 @@
-from rest_framework import status
+import decimal
+
+from catalog.models import (IntraStateTax, Product, ProductStockSummary,
+                            UsualShippingTime, Vendor, VendorProduct)
+from catalog.templatetags import catalog_filters
+from coupon.models import Coupon, CouponUser
+from django.contrib.auth import authenticate, login
+from django.contrib.auth.forms import PasswordResetForm
 from django.contrib.auth.models import User
-from rest_framework import routers, serializers, viewsets
+from django.db import transaction
 from myutils.rest_utils import DefaultsMixin
-from .models import CartItem
-from rest_framework import generics
-from . import cart2
+from objdict import ObjDict
+from rest_framework import (generics, permissions, routers, serializers,
+                            status, viewsets)
+from rest_framework.authentication import (BasicAuthentication,
+                                           SessionAuthentication,
+                                           TokenAuthentication)
+from rest_framework.authtoken.models import Token
 # from catalog.viewsets import VendorProductSerializer
-from rest_framework.decorators import api_view, authentication_classes, permission_classes
+from rest_framework.decorators import (api_view, authentication_classes,
+                                       permission_classes)
+from rest_framework.generics import GenericAPIView
+from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
-from rest_framework.authentication import TokenAuthentication,BasicAuthentication,SessionAuthentication
-from rest_framework.permissions import IsAuthenticated
-
-from django.db import transaction
-
-from catalog.models import Vendor, VendorProduct,UsualShippingTime, ProductStockSummary,Product,IntraStateTax
-from coupon.models import Coupon, CouponUser
-from catalog.templatetags import catalog_filters
-import decimal
-from django.contrib.auth import authenticate, login
-from django.contrib.auth.models import User
-from rest_framework import generics, viewsets, permissions
-from rest_framework.authtoken.models import Token
-from objdict import ObjDict
-from rest_framework.generics import GenericAPIView
-from django.contrib.auth.forms import PasswordResetForm
+from . import cart2
+from .models import CartItem
 
 # from myutils.preffered_vendors import get_preferred_vendors
 
@@ -520,17 +520,17 @@ def create_cart(request):
         ]
     """
     if request.method == 'POST':
+        # get cartid
         cart = CartItem.objects.filter(user__username=request.user,is_buy_now=False)
         cart_id = None
-        for i in cart[:1]:
-            cart_id = i.cart_id
+        if cart:
+            cart_id = cart.first().cart_id
 
-        if cart_id:
-            cart_id = cart_id
         else:
             cart_id = cart2._generate_cart_id()
-        cartitems = request.data.get("items", None)
 
+        # post data
+        cartitems = request.data.get("items", None)
         serializer = AddCartItemSerializer(data=cartitems, many=True)
 
         # print serializer.instance
