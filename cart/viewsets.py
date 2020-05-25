@@ -1,7 +1,7 @@
 import decimal
 
 from catalog.models import (IntraStateTax, Product, ProductStockSummary,
-                            UsualShippingTime, Vendor, VendorProduct)
+                            UsualShippingTime, Vendor, VendorProduct,Brand)
 from catalog.templatetags import catalog_filters
 from coupon.models import Coupon, CouponUser
 from django.contrib.auth import authenticate, login
@@ -42,42 +42,45 @@ class UserSerializer(serializers.ModelSerializer):
         model = User
         fields = ('id', 'username')
 
+
+class BrandInfoSerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = Brand
+        fields = ('id','title',)
+
 class ProductSerializer(serializers.ModelSerializer):
+    brand_info = BrandInfoSerializer()
 
     class Meta:
         model = Product
         fields = (
+            'id',
             'title',
-            'brand',
+            'brand_info',
             'image',
             'image2',
         )
 
+class VendorInfoSerializer(serializers.ModelSerializer):
+    city = serializers.SerializerMethodField()
 
-class VendorProductSerializer(serializers.ModelSerializer):
+    def get_city(self, obj):
+        return obj.city.name
+
+    class Meta:
+        model = Vendor
+        fields = ('id','title','city','zipcode',)
+
+class CartItemVendorProductSerializer(serializers.ModelSerializer):
     """
     serializer for vendor product
     """
     product = ProductSerializer()
-
-    # vendor_title = serializers.RelatedField(source='vendor' ,read_only=True)
-    vendor_title = serializers.SerializerMethodField()
-    vendor_city = serializers.SerializerMethodField()
-    vendor_pincode = serializers.SerializerMethodField()
-
-    # vendor = VendorSerializer()
+    vendor = VendorInfoSerializer()
     discounted_price_incl_tax = serializers.SerializerMethodField()
-
     is_product_in_stock = serializers.SerializerMethodField()
-
-    # review_summary = ProductReviewSummarySerializer(many=True)
-    # reviews = ProductReviewSerializer(many=True)
-
-    # product_reviews = serializers.SerializerMethodField()
-
-    # variants = serializers.SerializerMethodField()
     price_excl_tax = serializers.SerializerMethodField()
-
     from_days = serializers.SerializerMethodField()
     to_days = serializers.SerializerMethodField()
 
@@ -123,18 +126,10 @@ class VendorProductSerializer(serializers.ModelSerializer):
     def get_discounted_price_incl_tax(self, obj):
         return obj.get_discounted_price_incl_tax()
 
-    def get_vendor_title(self, obj):
-        return obj.vendor.title
-
-    def get_vendor_city(self, obj):
-        return '%s-%s' % (obj.vendor.city.name, obj.vendor.city.state.name)
-
-    def get_vendor_pincode(self, obj):
-        return obj.vendor.zipcode
 
     class Meta:
         model = VendorProduct
-        fields = ('id', 'url', 'vendor', 'vendor_title', 'vendor_city', 'vendor_pincode', 'from_days', 'to_days', 'product',
+        fields = ('id', 'url', 'vendor', 'from_days', 'to_days', 'product',
                   'price_excl_tax', 'price_incl_tax', 'discount_percent', 'discounted_price_incl_tax', 'sku',
                   'is_product_in_stock',)
 
@@ -271,16 +266,16 @@ class CouponSerializer(serializers.Serializer):
 
 class CartItemSerializer(serializers.ModelSerializer):
 
-    vendor_product = VendorProductSerializer()
+    vendor_product = CartItemVendorProductSerializer()
 
     class Meta:
         model = CartItem
         fields = (
             'id',
+            'user',
             'cart_id',
             'quantity',
             'vendor_product',
-            'user',
 
         )
 
