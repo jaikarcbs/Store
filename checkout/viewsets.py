@@ -1637,7 +1637,7 @@ def get_checkout_info(request, cart_id):
         vendor_carts = cart2.group_cart_by_vendor(cart_items, vendor_dict)
         # cart_total = cart2.get_vendor_carts_total(vendor_carts)
 
-        user_addressess = UserAddress.objects.filter(user_name__user__username=request.user,set_default_address=True).order_by('-address_type')
+        user_addressess = UserAddress.objects.filter(user_name__user__username=request.user).order_by('-address_type')
 
         serializer_addr = UserAddressSerializer(user_addressess, many=True, context={'request': request, })
 
@@ -1686,14 +1686,14 @@ def get_checkout_info(request, cart_id):
             coupon_discount += v_cart.coupon_discount_amount
             shipping_charges += v_cart.shipping_charges
 
-        cart_info['subtotal'] = catalog_filters.currency(subtotal)
-        cart_info['cart_total'] = catalog_filters.currency(cart_total)
-        cart_info['coupon_discount'] = catalog_filters.currency(coupon_discount)
-        cart_info['shipping_charges'] = catalog_filters.currency(shipping_charges)
-        cart_info["cart_items"] = serializer.data
-        cart_info["address"] = serializer_addr.data
-        cart_info["total_tax"] = tax_amount
         cart_info["cart_id"] = cart_id
+        cart_info["total_tax"] = tax_amount
+        cart_info['subtotal'] = subtotal
+        cart_info['coupon_discount'] = coupon_discount
+        cart_info['shipping_charges'] = shipping_charges
+        cart_info['cart_total'] = cart_total
+        cart_info["address"] = serializer_addr.data
+        cart_info["cart_items"] = serializer.data
 
         return Response(cart_info)
     except Exception as e:

@@ -712,7 +712,7 @@ def group_cart_by_vendor(cart_items, vendor_dict, coupon=None):
     #
     cart_items_by_vendor = collections.defaultdict(list)
     for item in cart_items:
-        print(item.__dict__)
+        # print(item.__dict__)
         cart_items_by_vendor[str(item.vendor_product.vendor_id)].append(item)
 
     vendor_carts = []
@@ -1322,12 +1322,15 @@ def get_carts_for_checkout(request, shipping_state=None, delivery_option_id=None
     credit_summaries = None
 
     # fetch customer's cart
+    cart_items = None
     if not cart_id:
         cart_id =request.GET.get('cart_id',None)
         if cart_id:
             cart_items = get_cart_items_by_cartid(cart_id)
         else:
             cart_items = get_cart_items(request)
+    else:
+        cart_items = get_cart_items_by_cartid(cart_id)
 
     # ashwin updates
     vendorwise_wallet_balance_dict  = get_available_credit_for_order(request.user)
