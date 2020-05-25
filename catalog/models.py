@@ -30,7 +30,7 @@ from mptt.fields import TreeForeignKey, TreeManyToManyField
 from mptt.models import MPTTModel
 from myecommshop.settings import SITE_URL
 from myutils.decimal_utils import round_decimal
-
+from io import StringIO
 
 def get_picture_upload_path(instance, filename):
     return "product/images/pictures/%s" % (filename)
@@ -586,7 +586,7 @@ class Product(TimeStampedModel, TitleDescriptionModel):
             return None
 
         from PIL import Image
-        from cStringIO import StringIO
+        from io import BytesIO
         from django.core.files.uploadedfile import SimpleUploadedFile
         import os
 
@@ -597,7 +597,7 @@ class Product(TimeStampedModel, TitleDescriptionModel):
 
         # Open original photo which we want to thumbnail using PIL's Image
         # image = Image.open(StringIO(uploaded_image.read()))
-        image = Image.open(uploaded_image)
+        image = Image.open(uploaded_image).convert('RGB')
 
         # We use our PIL Image object to create the thumbnail, which already
         # has a thumbnail() convenience method that contrains proportions.
@@ -606,7 +606,7 @@ class Product(TimeStampedModel, TitleDescriptionModel):
         image.thumbnail(THUMBNAIL_SIZE, Image.ANTIALIAS)
 
         # Save the thumbnail
-        temp_handle = StringIO()
+        temp_handle = BytesIO()
         image.save(temp_handle, "jpeg")
         temp_handle.seek(0)
 
