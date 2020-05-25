@@ -1702,13 +1702,11 @@ def get_checkout_info(request, cart_id):
 
             else:
 
-                return Response(coupon_serializer.errors, status=status.HTTP_400_BAD_REQUEST)\
+                return Response(coupon_serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
         avail_credit = False
 
-        carts = cart2.get_carts_for_checkout(request, delivery_option_id=None, \
-            cart_id=cart_id, coupon_code =coupon_code , shipping_state = None, payment_method = None, \
-            avail_credit = avail_credit)
+        carts = cart2.get_carts_for_checkout(request, delivery_option_id=None, cart_id=cart_id, coupon_code =coupon_code , shipping_state = None, payment_method = None, avail_credit = avail_credit)
 
         tax_amount = decimal.Decimal(0)
         for cart in carts.vendor_carts:

@@ -5100,6 +5100,72 @@ def landing_page_vendor_catalog(request, pk):
         logger.exception("unexpected error!")
         raise e
 
+@api_view(['GET'])
+@permission_classes((IsAuthenticated,))
+@authentication_classes((TokenAuthentication,))
+def landing_page_catalog_new(request):
+    try:
+
+        page = request.GET.get("page", 1)
+        no_of_products = settings.PRODUCTS_PER_PAGE
+        cust_category = None
+        vendors = []
+
+        site_name = SITE_NAME
+        no_image_placeholder_path = NO_IMAGE_PLACEHOLDER_NAME_200x100
+
+        search_categories_tree = None
+
+        # vendor = get_object_or_404(Vendor, id=pk)
+        # vendors.append(u'%s' % vendor.id)
+        show_extra_filters_url = "&exf"
+
+        sort_order = "popularrank"
+        instock = "default"
+        min_price = "1"
+        max_price = "*"
+        kwargs = {}
+
+        # Customer category related discount
+        if request.user.is_authenticated and not request.user.is_staff and not request.user.is_superuser:
+            cust = UserProfile.objects.select_related(
+                'customer_cat').get(user=request.user)
+            cust_category = cust.customer_cat
+
+        availability_facet = build_availability_facet()
+        sort_facet = build_sort_facet()
+
+        catalog_rank_sort_order = catalog_ranking_sort_order()
+        sorting_list = sort_facet.get(sort_order).get('sort')
+        sorting_list.insert(0, catalog_rank_sort_order.get('vendor'))
+
+        kwargs.update({
+            "vendors": vendors,
+            "products_per_page": no_of_products,
+            "instock": availability_facet.get(instock).get('instock'),
+            "sort": sorting_list,
+            "min-price": min_price,
+            "max-price": max_price,
+            "for_api": 'all_products',
+            "page" : page ,
+        })
+
+        data = search2.get_products_solr("*:*", **kwargs)
+        response = data.get('response')
+        products = build_products(request, cust_category, data)
+
+        paginator = PageNumberPagination()
+
+        paginator.page_size = 10
+
+        result_page = paginator.paginate_queryset(products, request)
+
+        return paginator.get_paginated_response(result_page)
+    except Exception as e:
+        import traceback; traceback.print_exc();
+        logger.exception("unexpected error!")
+        raise e
+
 # landing pages configarations****************************************
 
 @api_view(['GET'])

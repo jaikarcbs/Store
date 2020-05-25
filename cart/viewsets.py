@@ -686,17 +686,8 @@ def update_cart(request, cart_id):
     input json-
         {
         "items": [
-            {
-              "quantity": 1,
-              "vendor_product": 203
-
-            },
-
-             {
-              "quantity": 1,
-              "vendor_product": 198
-
-            }
+            { "quantity": 1, "vendor_product": 203 },
+             { "quantity": 1, "vendor_product": 198 }
           ]
         }
 
