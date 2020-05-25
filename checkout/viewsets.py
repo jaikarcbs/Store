@@ -37,14 +37,11 @@ logger = logging.getLogger(__name__)
 
 # create order
 
-
-
 class OrderItemTaxSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = OrderItemTax
         fields = ('tax_class_title' , 'tax_class_percent' , 'tax_amount' , )
-
 
 class OrderItemSerializer(serializers.ModelSerializer):
 
@@ -105,11 +102,9 @@ class OrderItemSerializer(serializers.ModelSerializer):
 
         )
 
-
 # class OrderItemSerializer2(serializers.ModelSerializer):
 
 #     # vendor_product = VendorProductSerializer()
-
 
 #     # vendor_product = serializers.HyperlinkedRelatedField(view_name='vendorproduct-detail' , read_only=True)
 #     # order = serializers.HyperlinkedRelatedField(view_name='order-detail' , read_only=True)
@@ -160,7 +155,6 @@ class OrderItemSerializer(serializers.ModelSerializer):
 
 #             )
 
-
 class DeliveryOptionSerializer(serializers.HyperlinkedModelSerializer):
 
     """
@@ -170,7 +164,6 @@ class DeliveryOptionSerializer(serializers.HyperlinkedModelSerializer):
         model = DeliveryOption
         fields = ('url', 'id', 'title', 'description', 'percent', )
 
-
 class RetrieveDeliveryOptionView(generics.RetrieveAPIView):
 
     """
@@ -178,7 +171,6 @@ class RetrieveDeliveryOptionView(generics.RetrieveAPIView):
     """
     queryset = DeliveryOption.objects.all()
     serializer_class = DeliveryOptionSerializer
-
 
 class EntryTaxSerializer(serializers.HyperlinkedModelSerializer):
 
@@ -190,7 +182,6 @@ class EntryTaxSerializer(serializers.HyperlinkedModelSerializer):
         fields = ('url', 'id', 'title', 'slug', 'description',
                   'tax_percent', 'state_province', )
 
-
 class RetrieveEntryTaxView(generics.RetrieveAPIView):
 
     """
@@ -198,7 +189,6 @@ class RetrieveEntryTaxView(generics.RetrieveAPIView):
     """
     queryset = EntryTax.objects.all()
     serializer_class = EntryTaxSerializer
-
 
 class CouponDetailSerializer(serializers.HyperlinkedModelSerializer):
 
@@ -223,7 +213,6 @@ class CouponDetailSerializer(serializers.HyperlinkedModelSerializer):
                   'products',
                   )
 
-
 class RetrieveCouponView(generics.RetrieveAPIView):
 
     """
@@ -231,7 +220,6 @@ class RetrieveCouponView(generics.RetrieveAPIView):
     """
     queryset = Coupon.objects.all()
     serializer_class = CouponDetailSerializer
-
 
 class OrderSerializer(serializers.ModelSerializer):
 
@@ -436,12 +424,10 @@ class OrderSerializer(serializers.ModelSerializer):
 
         )
 
-
 def strip_non_numbers(data):
     """ gets rid of all non-number characters """
     non_numbers = re.compile('\D')
     return non_numbers.sub('', data)
-
 
 def get_delivery_options():
     # options = DeliveryOption.objects.all()
@@ -451,7 +437,6 @@ def get_delivery_options():
     for opt in options:
         choices.append((opt.id, opt.title))
     return choices
-
 
 class OrderResponse(object):
 
@@ -465,7 +450,6 @@ class OrderResponse(object):
 
     def get_response(self):
         return self.response
-
 
 class CreateOrderSerializer(serializers.Serializer):
 
@@ -544,8 +528,6 @@ class CreateOrderSerializer(serializers.Serializer):
 
     def __init__(self, *args, **kwargs):
         super(CreateOrderSerializer, self).__init__(*args, **kwargs)
-
-
 
     def validate_phone(self, value):
         """
@@ -853,7 +835,6 @@ class CreateOrderSerializer(serializers.Serializer):
 
       #     )
 
-
 @api_view(['POST'])
 @permission_classes((IsAuthenticated,))
 @authentication_classes((TokenAuthentication,))
@@ -902,10 +883,7 @@ Postman-Token: dbe754be-7282-e3a2-2479-ab09e1db3580
 
 "cart_id": "LO)@RJx@szI)SBfRokyNV4dlbKgLItL^NXPu38s3PT$!XLE(T)"
 
-
 }
-
-
 
 response-
 {
@@ -1041,8 +1019,6 @@ response-
 
     return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
-
-
 @api_view(['GET'])
 @permission_classes((IsAuthenticated,))
 @authentication_classes(( TokenAuthentication,))
@@ -1056,11 +1032,9 @@ def get_order(request, pk):
         logger.exception("unexpected error!")
         raise e
 
-
 class ValidateShippingBillingInfoSerializer(serializers.ModelSerializer):
 
     """docstring for ValidateShippingBillingInfoSerializer
-
 
     {
 
@@ -1086,7 +1060,6 @@ class ValidateShippingBillingInfoSerializer(serializers.ModelSerializer):
         "billing_info_same_as_shipping_info" : false
 
     }
-
 
     """
 
@@ -1133,7 +1106,6 @@ class ValidateShippingBillingInfoSerializer(serializers.ModelSerializer):
         self.fields['shipping_zip'].required = True
 
         self.fields['shipping_country'].allow_blank = True
-
 
         # print self.fields['billing_info_same_as_shipping_info']
 
@@ -1310,7 +1282,6 @@ class ValidateShippingBillingInfoSerializer(serializers.ModelSerializer):
 
         return value
 
-
 @api_view(['POST'])
 @permission_classes((IsAuthenticated,))
 @authentication_classes((TokenAuthentication,))
@@ -1325,7 +1296,6 @@ def validate_shipping_billing_info(request):
         return Response(serializer.data, status=status.HTTP_201_CREATED)
     return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
-
 class RetrieveShippingChargesSerializer(serializers.Serializer):
     """docstring for RetrieveShippingChargesSerializer"""
 
@@ -1336,7 +1306,6 @@ class RetrieveShippingChargesSerializer(serializers.Serializer):
     shipping_state = serializers.CharField(required=True)
 
     # coupon_code=serializers.CharField(required=False)
-
 
     # def __init__(self, arg):
     #     super(RetrieveShippingChargesSerializer, self).__init__()
@@ -1361,8 +1330,6 @@ class RetrieveShippingChargesSerializer(serializers.Serializer):
             if value == -1:
                 return value
 
-
-
             try:
                 get_object_or_404(DeliveryOption, pk = value)
             except DeliveryOption.DoesNotExist:
@@ -1371,7 +1338,6 @@ class RetrieveShippingChargesSerializer(serializers.Serializer):
                 pass
             finally:
                 pass
-
 
         return value
 
@@ -1402,7 +1368,6 @@ class RetrieveShippingChargesSerializer(serializers.Serializer):
     #         finally:
     #             pass
 
-
     def create(self, validated_data):
 
         shipping_charges = decimal.Decimal(0)
@@ -1423,7 +1388,6 @@ class RetrieveShippingChargesSerializer(serializers.Serializer):
         data['shipping_charges'] = str(carts.total_shipping_charges)
 
         return data
-
 
 class ValidateOrderInfoSerializer(serializers.Serializer):
     """docstring for ValidateOrderInfoSerializer"""
@@ -1462,7 +1426,6 @@ class ValidateOrderInfoSerializer(serializers.Serializer):
             if value == -1:
                 return value
 
-
             try:
                 get_object_or_404(DeliveryOption, pk = value)
             except DeliveryOption.DoesNotExist:
@@ -1471,7 +1434,6 @@ class ValidateOrderInfoSerializer(serializers.Serializer):
                 pass
             finally:
                 pass
-
 
         return value
 
@@ -1538,7 +1500,6 @@ class ValidateOrderInfoSerializer(serializers.Serializer):
             for cart_item in cart.cart_items:
                 tax_amount += cart_item.get_tax_amount()
 
-
         data['tax_amount'] = str(tax_amount)
 
         # tax_amount_splits = cart_item.get_tax_amount_split()
@@ -1547,7 +1508,6 @@ class ValidateOrderInfoSerializer(serializers.Serializer):
         # for tax_class, tax_amount in tax_amount_splits:
         #     tmp.append( {'tax_class_title' : tax_class.title , 'tax_percent' : str(tax_class.tax_percent) , 'tax_amount': str(tax_amount)})
         # data['tax_amount_split'] = tmp
-
 
         # total(self):
         # total_cash_on_delivery_charges(self):
@@ -1807,8 +1767,6 @@ def get_order_total(request, cart_id):
         return Response(data , status=status.HTTP_201_CREATED)
     return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
-
-
 class UpdateOrderPaymentStatusSerializer(serializers.Serializer):
     """docstring for UpdateOrderPaymentStatusSerializer"""
     # def __init__(self, arg):
@@ -1837,7 +1795,6 @@ class UpdateOrderPaymentStatusSerializer(serializers.Serializer):
     # PG_TYPE    | Payment Gateway type used in the transaction. | String value. Limit 10 characters.
     # bank_ref_num    | Reference number for the payment gateway | String value. Limit 20 characters.
     # payumoneyId    | Unique payment ID. To be used as the reference number and for mapping with the transaction id at your end. | String value. Incremental value. Generally 8-9 characters
-
 
     def validate_order_id(self, value):
 
@@ -1871,8 +1828,6 @@ class UpdateOrderPaymentStatusSerializer(serializers.Serializer):
 
         return value
 
-
-
     def create(self, validated_data):
         request = self.context.get('request')
 
@@ -1903,7 +1858,6 @@ class UpdateOrderPaymentStatusSerializer(serializers.Serializer):
         error_message=validated_data.get("error_message", None)
 
         order_id=validated_data.get("order_id", None)
-
 
         # update order *********
         checkout_order_list=[]
@@ -1961,14 +1915,12 @@ class UpdateOrderPaymentStatusSerializer(serializers.Serializer):
 
         return {'message' : 'Order# %s Updated' % order_id}
 
-
 @api_view(['POST'])
 @permission_classes((IsAuthenticated,))
 @authentication_classes(( TokenAuthentication,))
 def update_order_payment_status(request, order_id):
     """
     """
-
 
     # payumoney related fields update **********
 
@@ -1988,15 +1940,12 @@ def update_order_payment_status(request, order_id):
 
     # "status" = 1
 
-
     serializer = UpdateOrderPaymentStatusSerializer(data= request.data, context={'request': request, })
     if serializer.is_valid(raise_exception=True):
         data =serializer.save()
         return Response(data , status=status.HTTP_201_CREATED)
 
     return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
-
-
 
 class DeliveryOptionInfoSerializer(serializers.Serializer):
 
@@ -2006,14 +1955,12 @@ class DeliveryOptionInfoSerializer(serializers.Serializer):
     id=serializers.IntegerField()
     title=serializers.CharField()
 
-
 class DeliveryOptionInfo(object):
     """docstring for DeliveryOptionInfo"""
     def __init__(self, id , title):
         super(DeliveryOptionInfo, self).__init__()
         self.id = id
         self.title = title
-
 
 @api_view(['GET'])
 @permission_classes((IsAuthenticated,))
@@ -2043,7 +1990,6 @@ class PaymentMethodInfo(object):
         super(PaymentMethodInfo, self).__init__()
         self.id = id
         self.title = title
-
 
 @api_view(['GET'])
 @permission_classes((IsAuthenticated,))
