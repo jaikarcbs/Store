@@ -588,7 +588,10 @@ def get_free_shp_opt(cart_total):
         cart_total {[type]} -- [description]
     """
     qs = FreeShippingOrderValue.objects.all()
-    assert qs , "free shipping order value needs to be setup !"
+    if not qs:
+        return 'no'
+
+    # assert qs , "free shipping order value needs to be setup !"
     free_shipping = qs.first()
     return 'free' if free_shipping and (cart_total >= free_shipping.free_shipping_ordervalue) else  'no'
 
@@ -654,7 +657,7 @@ def calc_shp_chargs(vendor,tot_amt,tot_wt_gms):
 
     return shp_chrgs, shp_chrgs_slab_from_gms, shp_chrgs_slab_to_gms, shp_chrgs_slab_from_price, shp_chrgs_slab_to_price, shp_chrgs_type
 
-def make_vendor_cart(vend_id,c_items,coupon,vendor):
+def make_vendor_cart(vend_id,c_items,coupon,vendor, is_coupon_applied):
 
     # vendor cart subtotal
     #
@@ -709,12 +712,13 @@ def group_cart_by_vendor(cart_items, vendor_dict, coupon=None):
     #
     cart_items_by_vendor = collections.defaultdict(list)
     for item in cart_items:
+        print(item.__dict__)
         cart_items_by_vendor[str(item.vendor_product.vendor_id)].append(item)
 
     vendor_carts = []
     is_coupon_applied = False
     for vend_id, c_items in cart_items_by_vendor.items():
-        vendor_cart, is_coupon_applied= make_vendor_cart(vend_id,c_items,coupon, vendor_dict.get(vend_id))
+        vendor_cart, is_coupon_applied= make_vendor_cart(vend_id,c_items,coupon, vendor_dict.get(vend_id), is_coupon_applied)
         vendor_carts.append(vendor_cart)
 
     return vendor_carts
@@ -733,11 +737,7 @@ class VendorCartForCheckout(object):
 
     """VendorCart for checkout"""
 
-    def __init__(self, shipping_option, vendor_id,  vendor, vendor_stateprovince_id, vendor_cart_items, \
-        shipping_charges_slabs, vendor_ship_charge_group, cash_on_delivery_percent, credit_summary, avilable_wallet_amout,\
-        entry_tax_dict, delivery_option=None, shipping_state=None, payment_method=None, avail_credit=None, \
-        coupon=None, tax_class_dict=None, customer_cat=None, available_reward_points=None, redeem_reward_points=None, cod_applicable=None):
-
+    def __init__(self, shipping_option, vendor_id,  vendor, vendor_stateprovince_id, vendor_cart_items, shipping_charges_slabs, vendor_ship_charge_group, cash_on_delivery_percent, credit_summary, avilable_wallet_amout, entry_tax_dict, delivery_option=None, shipping_state=None, payment_method=None, avail_credit=None, coupon=None, tax_class_dict=None, customer_cat=None, available_reward_points=None, redeem_reward_points=None, cod_applicable=None):
         super(VendorCartForCheckout, self).__init__()
 
         self.vendor_id = vendor_id
@@ -1187,10 +1187,7 @@ class CartsForCheckout(object):
 
         return can_redeem_reward_points
 
-    def __init__(self, shipping_option, cart_items, cash_on_delivery_percent,
-                 credit_summaries, vendorwise_wallet_balance_dict, entry_tax_dict, delivery_option=None , shipping_state=None,
-                 payment_method=None, avail_credit=None , coupon = None , tax_class_dict=None, customer_cat=None,
-                available_reward_points=None, redeem_reward_points=None, cod_applicable=None):
+    def __init__(self, shipping_option, cart_items, cash_on_delivery_percent, credit_summaries, vendorwise_wallet_balance_dict, entry_tax_dict, delivery_option=None , shipping_state=None, payment_method=None, avail_credit=None , coupon = None , tax_class_dict=None, customer_cat=None, available_reward_points=None, redeem_reward_points=None, cod_applicable=None):
 
         super(CartsForCheckout, self).__init__()
 
@@ -1289,30 +1286,21 @@ class CartsForCheckout(object):
             except Exception as e:
                 raise e
 
-            vendor_cart = VendorCartForCheckout(shipping_option,vendor_id, vendor, vendor_stateprovince_id, vendor_cart_items,
-                                                shipping_charges_slabs, vendor_ship_charge_group,
-                                                cash_on_delivery_percent, credit_summary,avilable_wallet_amout, entry_tax_dict,
-                                                delivery_option=delivery_option, shipping_state=shipping_state,
-                                                payment_method=payment_method, avail_credit=avail_credit,
-                                                coupon = coupon2, tax_class_dict=tax_class_dict, customer_cat=customer_cat,
-                                                available_reward_points=available_reward_points, redeem_reward_points=redeem_reward_points,
-                                                cod_applicable=cod_applicable)
+            vendor_cart = VendorCartForCheckout(shipping_option,vendor_id, vendor, vendor_stateprovince_id, vendor_cart_items, shipping_charges_slabs, vendor_ship_charge_group, cash_on_delivery_percent, credit_summary,avilable_wallet_amout, entry_tax_dict, delivery_option=delivery_option, shipping_state=shipping_state, payment_method=payment_method, avail_credit=avail_credit, coupon = coupon2, tax_class_dict=tax_class_dict, customer_cat=customer_cat, available_reward_points=available_reward_points, redeem_reward_points=redeem_reward_points, cod_applicable=cod_applicable)
 
             self.vendor_carts.append(vendor_cart)
         #******************************************
 
-def get_carts_for_checkout(request, shipping_state=None, \
-    delivery_option_id=None, payment_method=None, avail_credit=None, coupon_code=None, cart_id=None, redeem_reward_points=None):
-    cust=UserProfile.objects.select_related('customer_cat').get(user=request.user)
+def get_carts_for_checkout(request, shipping_state=None, delivery_option_id=None, payment_method=None, avail_credit=None, coupon_code=None, cart_id=None, redeem_reward_points=None):
 
+    # cust cat ***
+    cust=UserProfile.objects.select_related('customer_cat').get(user=request.user)
     customer_cat=cust.customer_cat
-    # fetch data *******************
 
     # fetch delivery option
     delivery_option=None
     if delivery_option_id and delivery_option_id !='-1':
         delivery_option = DeliveryOption.objects.get(pk=delivery_option_id)
-    # print delivery_option
 
     tax_classes=Taxclass.objects.all()
     tax_class_dict = dict([ (t.id , t) for t in tax_classes])
@@ -1320,26 +1308,24 @@ def get_carts_for_checkout(request, shipping_state=None, \
     # fetch entry taxes
     entry_taxes=EntryTax.objects.all()
     entry_tax_dict=dict([ (tax.state_province_id, tax) for tax in entry_taxes])
-    # entry_tax_dict ={}
 
-    # fetch cod charges
-    cash_on_delivery_charges = Cash_On_Delivery_Charges.objects.first()
-    cash_on_delivery_percent = decimal.Decimal('0.00')
-    if cash_on_delivery_charges:
-        cash_on_delivery_percent = cash_on_delivery_charges.charge_percent
+
+    # cod charges
+    cash_on_delivery_charges= decimal.Decimal(0)
+    cash_on_delivery_percent = decimal.Decimal(0)
+    try:
+        cash_on_delivery_percent = Cash_On_Delivery_Charges.objects.first().charge_percent
+    except Exception as e:
+        raise Exception("COD charges not setup !")
 
     # fetch customer credits
-
     credit_summaries = None
-    # credit_summaries = CreditReconciliationSummary.objects.filter(
-    #     customer=request.user, status=CreditReconciliationSummary.APPROVED)
-    # print(credit_summaries)
+
     # fetch customer's cart
-    if cart_id:
-        cart_items = get_cart_items_by_cartid(cart_id)
-    else:
-        if request.GET.get('cart_id'):
-            cart_items = get_cart_items_by_cartid(request.GET.get('cart_id'))
+    if not cart_id:
+        cart_id =request.GET.get('cart_id',None)
+        if cart_id:
+            cart_items = get_cart_items_by_cartid(cart_id)
         else:
             cart_items = get_cart_items(request)
 
@@ -1373,11 +1359,7 @@ def get_carts_for_checkout(request, shipping_state=None, \
         shipping_option = 'free'
     else:
         shipping_option = 'no'
-    carts = CartsForCheckout(shipping_option,cart_items, cash_on_delivery_percent, \
-        credit_summaries,vendorwise_wallet_balance_dict, entry_tax_dict, delivery_option= delivery_option, \
-        shipping_state=shipping_state, payment_method=payment_method, avail_credit=avail_credit, \
-        coupon = coupon, tax_class_dict=tax_class_dict, customer_cat=customer_cat, \
-        available_reward_points=available_reward_points, redeem_reward_points=redeem_reward_points, cod_applicable=cod_applicable)
+    carts = CartsForCheckout(shipping_option,cart_items, cash_on_delivery_percent, credit_summaries,vendorwise_wallet_balance_dict, entry_tax_dict, delivery_option= delivery_option, shipping_state=shipping_state, payment_method=payment_method, avail_credit=avail_credit, coupon = coupon, tax_class_dict=tax_class_dict, customer_cat=customer_cat, available_reward_points=available_reward_points, redeem_reward_points=redeem_reward_points, cod_applicable=cod_applicable)
 
     return carts
 
