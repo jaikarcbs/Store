@@ -1683,80 +1683,96 @@ class UserAddressSerializer(serializers.ModelSerializer):
 
 @api_view(['GET', 'POST'])
 @permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication,))
-def get_checkout_info(request, cart_id):
+@authentication_classes((TokenAuthentication,BasicAuthentication,SessionAuthentication))
+def get_checkout_info(request):
+    """input ---if coupon
+    
+    {
+    "shipping_state":"KA",
+    "payment_method":"cod",
+    "coupon_code":"YLKF0Q"
+     }
 
-    coupon_code = request.data.get('coupon_code')
+    if not coupon code---
+    
+    {
+    "shipping_state":"KA",
+    "payment_method":"cod"
+     }
 
-    # validate cart_id *****
-    # cart_id = None
+     """
     try:
+        user = request.user
+        cart=CartItem.objects.filter(user=user)
+        cart_id = None
+        if cart:
+            cart_id = cart.first().cart_id
+       
         vendor_qs = Vendor.objects.filter(status='approved')
         vendor_dict = {str(v.id): v for v in vendor_qs}
-
-        # cart_items = cart2.get_cart_items_by_cartid(cart_id)
-
-        cart_items= CartItem.objects.prefetch_related('vendor_product__vendor').select_related('vendor_product__product').filter(cart_id= cart_id)
-
-        serializer = CartItemSerializer(
-            cart_items, many=True, context={'request': request, })
-
+        cart_items = cart2.get_cart_items_by_cartid(cart_id)
+        # cart_items= CartItem.objects.prefetch_related('vendor_product__vendor').select_related('vendor_product__product').filter(cart_id= cart_id)
+        serializer = CartItemSerializer(cart_items, many=True, context={'request': request, })
         vendor_carts = cart2.group_cart_by_vendor(cart_items, vendor_dict)
-        # cart_total = cart2.get_vendor_carts_total(vendor_carts)
+        
+        if request.method == "GET":
+            user_addressess = UserAddress.objects.filter(user_name__user=user).order_by('-address_type')
+            serializer_addr = UserAddressSerializer(user_addressess, many=True, context={'request': request, })
+            # no credit *******
+            avail_credit = False
+            carts = cart2.get_carts_for_checkout(request, delivery_option_id=None, cart_id=cart_id, coupon_code=None, shipping_state=None, payment_method=None, avail_credit=avail_credit)
 
-        user_addressess = UserAddress.objects.filter(user_name__user__username=request.user).order_by('-address_type')
+            tax_amount = decimal.Decimal(0)
+            for cart in carts.vendor_carts:
+                for cart_item in cart.cart_items:
+                    tax_amount += cart_item.get_tax_amount()
 
-        serializer_addr = UserAddressSerializer(
-            user_addressess, many=True, context={'request': request, })
+            cart_info = {}
 
-        if coupon_code:
-            coupon_serializer = CouponSerializer(
-                data={'coupon_code': coupon_code, }, user=request.user, request=request, vendor_carts=vendor_carts)
-            if coupon_serializer.is_valid(raise_exception=True):
-                try:
-                    coupon = Coupon.objects.get(coupon_code=coupon_code)
-                    vendor_carts = cart2.group_cart_by_vendor(
-                        cart_items, vendor_dict, coupon)
-                except Coupon.DoesNotExist:
-                    # print "coupon_code does not exist-%s" % coupon_code
-                    pass
-            else:
-                return Response(coupon_serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+            cart_total = decimal.Decimal(0)
+            coupon_discount = decimal.Decimal(0)
+            shipping_charges = decimal.Decimal(0)
+            subtotal = decimal.Decimal(0)
 
-        # no credit *******
-        avail_credit = False
+            for v_cart in vendor_carts:
+                subtotal += v_cart.subtotal
+                cart_total += v_cart.total
+                coupon_discount += v_cart.coupon_discount_amount
+                shipping_charges += v_cart.shipping_charges
 
-        carts = cart2.get_carts_for_checkout(request, delivery_option_id=None, cart_id=cart_id, coupon_code=coupon_code, shipping_state=None, payment_method=None, avail_credit=avail_credit)
+            cart_info["cart_id"] = cart_id
+            cart_info["total_tax"] = tax_amount
+            cart_info['subtotal'] = subtotal
+            cart_info['coupon_discount'] = coupon_discount
+            cart_info['shipping_charges'] = shipping_charges
+            cart_info['cart_total'] = cart_total
+            cart_info["address"] = serializer_addr.data
+            cart_info["cart_items"] = serializer.data
 
-        tax_amount = decimal.Decimal(0)
-        for cart in carts.vendor_carts:
-            for cart_item in cart.cart_items:
-                tax_amount += cart_item.get_tax_amount()
+            return Response(cart_info)
 
-        cart_info = {}
+        if request.method =="POST":
+            data_dict = request.data.copy()
+            data_dict.update({'cart_id': cart_id})
+            coupon_code = request.data.get('coupon_code',None)
+            if coupon_code:
+                coupon_serializer = CouponSerializer(
+                    data={'coupon_code': coupon_code, }, user=user, request=request, vendor_carts=vendor_carts)
+                if coupon_serializer.is_valid(raise_exception=True):
+                    try:
+                        coupon = Coupon.objects.get(coupon_code=coupon_code)
+                        vendor_carts = cart2.group_cart_by_vendor(cart_items, vendor_dict, coupon)
+                    except Coupon.DoesNotExist:
+                        # print "coupon_code does not exist-%s" % coupon_code
+                        pass
+                else:
+                    return Response(coupon_serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
-        cart_total = decimal.Decimal(0)
-        coupon_discount = decimal.Decimal(0)
-        shipping_charges = decimal.Decimal(0)
-        subtotal = decimal.Decimal(0)
-
-        for v_cart in vendor_carts:
-            subtotal += v_cart.subtotal
-            cart_total += v_cart.total
-            coupon_discount += v_cart.coupon_discount_amount
-            shipping_charges += v_cart.shipping_charges
-
-
-        cart_info["cart_id"] = cart_id
-        cart_info["total_tax"] = tax_amount
-        cart_info['subtotal'] = subtotal
-        cart_info['coupon_discount'] = coupon_discount
-        cart_info['shipping_charges'] = shipping_charges
-        cart_info['cart_total'] = cart_total
-        cart_info["address"] = serializer_addr.data
-        cart_info["cart_items"] = serializer.data
-
-        return Response(cart_info)
+            serializer = ValidateOrderInfoSerializer(data=data_dict, context={'request': request, })
+            if serializer.is_valid(raise_exception=True):
+                data = serializer.save()
+                return Response(data, status=status.HTTP_201_CREATED)
+            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
     except Exception as e:
         import traceback
         traceback.print_exc()
@@ -1764,73 +1780,78 @@ def get_checkout_info(request, cart_id):
         raise e
 
 
-@api_view(['POST'])
-@permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication,))
-def get_order_total(request, cart_id):
-    """
-    /api/checkout/get_order_total/<cart_id>/
-    """
-    # {
-    # "shipping_state":"KA",
-    # "payment_method":"cod",
-    # "coupon_code":"6X7H6E"
-    #  }
-    # def get_cash_on_delivery_charges(request):
+# @api_view(['POST'])
+# @permission_classes((IsAuthenticated,))
+# @authentication_classes((TokenAuthentication,))
+# def get_order_total(request):
+#     """
+#     /api/checkout/get_order_total/<cart_id>/
+#     """
+#     # {
+#     # "shipping_state":"KA",
+#     # "payment_method":"cod",
+#     # "coupon_code":"6X7H6E"
+#     #  }
+#     # def get_cash_on_delivery_charges(request):
 
-    #     postdata = request.POST.copy()
-    #     delivery_option= postdata.get('delivery_option', None)
-    #     shipping_state= postdata.get('shipping_state', None)
-    #     payment_method= postdata.get('payment_method', None)
-    #     avail_credit= postdata.get('avail_credit', None)
-    #     coupon_code= postdata.get('coupon_code', None)
+#     #     postdata = request.POST.copy()
+#     #     delivery_option= postdata.get('delivery_option', None)
+#     #     shipping_state= postdata.get('shipping_state', None)
+#     #     payment_method= postdata.get('payment_method', None)
+#     #     avail_credit= postdata.get('avail_credit', None)
+#     #     coupon_code= postdata.get('coupon_code', None)
 
-    #     if avail_credit and avail_credit == "on" :
-    #         avail_credit = True
-    #     else:
-    #         avail_credit =False
+#     #     if avail_credit and avail_credit == "on" :
+#     #         avail_credit = True
+#     #     else:
+#     #         avail_credit =False
 
-    #     # print delivery_option
-    #     carts = cart2.get_carts_for_checkout(request, shipping_state=shipping_state, \
-    #         delivery_option_id=delivery_option, avail_credit =avail_credit, payment_method=payment_method, \
-    #         coupon_code = coupon_code)
+#     #     # print delivery_option
+#     #     carts = cart2.get_carts_for_checkout(request, shipping_state=shipping_state, \
+#     #         delivery_option_id=delivery_option, avail_credit =avail_credit, payment_method=payment_method, \
+#     #         coupon_code = coupon_code)
 
-    #     data = {}
-    #     # data['shipping_charges'] = str(carts.total_shipping_charges)
-    #     data['availed_credit_amount'] = str(carts.total_availed_credit_amount)
-    #     data['balance_payable_by_payment_method'] = str(carts.total_balance_payable)
-    #     data['cash_on_delivery_charges'] = str(carts.total_cash_on_delivery_charges)
+#     #     data = {}
+#     #     # data['shipping_charges'] = str(carts.total_shipping_charges)
+#     #     data['availed_credit_amount'] = str(carts.total_availed_credit_amount)
+#     #     data['balance_payable_by_payment_method'] = str(carts.total_balance_payable)
+#     #     data['cash_on_delivery_charges'] = str(carts.total_cash_on_delivery_charges)
 
-    #     data['total'] = str(carts.total)
-    #     data['success'] = True
-    #     response = simplejson.dumps(data)
+#     #     data['total'] = str(carts.total)
+#     #     data['success'] = True
+#     #     response = simplejson.dumps(data)
 
-    #     return HttpResponse(response)
+#     #     return HttpResponse(response)
 
-    data_dict = request.data.copy()
-    data_dict.update({'cart_id': cart_id})
+#     user = request.user
+#     cart=CartItem.objects.filter(user=user)
+#     cart_id = None
+#     if cart:
+#         cart_id = cart.first().cart_id
+#     data_dict = request.data.copy()
+#     data_dict.update({'cart_id': cart_id})
 
-    coupon_code = request.data.get('coupon_code', None)
-    if coupon_code:
-        vendor_qs = Vendor.objects.filter(status='approved')
-        vendor_dict = dict([(str(v.id), v) for v in vendor_qs])
+#     coupon_code = request.data.get('coupon_code', None)
+#     if coupon_code:
+#         vendor_qs = Vendor.objects.filter(status='approved')
+#         vendor_dict = dict([(str(v.id), v) for v in vendor_qs])
 
-        cart_items = cart2.get_cart_items_by_cartid(cart_id)
-        vendor_carts = cart2.group_cart_by_vendor(cart_items, vendor_dict)
-        # cart_total = cart2.get_vendor_carts_total(vendor_carts)
+#         cart_items = cart2.get_cart_items_by_cartid(cart_id)
+#         vendor_carts = cart2.group_cart_by_vendor(cart_items, vendor_dict)
+#         # cart_total = cart2.get_vendor_carts_total(vendor_carts)
 
-        serializer = CouponSerializer(
-            data={'coupon_code': coupon_code, }, user=request.user, request=request, vendor_carts=vendor_carts)
+#         serializer = CouponSerializer(
+#             data={'coupon_code': coupon_code, }, user=request.user, request=request, vendor_carts=vendor_carts)
 
-        if not serializer.is_valid(raise_exception=True):
-            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+#         if not serializer.is_valid(raise_exception=True):
+#             return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
-    serializer = ValidateOrderInfoSerializer(
-        data=data_dict, context={'request': request, })
-    if serializer.is_valid(raise_exception=True):
-        data = serializer.save()
-        return Response(data, status=status.HTTP_201_CREATED)
-    return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+#     serializer = ValidateOrderInfoSerializer(
+#         data=data_dict, context={'request': request, })
+#     if serializer.is_valid(raise_exception=True):
+#         data = serializer.save()
+#         return Response(data, status=status.HTTP_201_CREATED)
+#     return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
 
 class UpdateOrderPaymentStatusSerializer(serializers.Serializer):

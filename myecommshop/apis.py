@@ -30,9 +30,8 @@ from catalog.viewsets import (CityList, RetrieveBrandView,
 from checkout.viewsets import (RetrieveCouponView, RetrieveDeliveryOptionView,
                                RetrieveEntryTaxView, create_order,
                                get_checkout_info, get_delivery_options,
-                               get_order, get_order_total, get_payment_methods,
-                               update_order_payment_status,
-                               validate_shipping_billing_info)
+                               get_order, get_payment_methods,
+                               update_order_payment_status)
 from django.conf.urls import include, url
 from django.contrib import admin
 from facetednav.viewsets import (get_facetednav, get_facetednav_by_brand,
@@ -145,10 +144,9 @@ urlpatterns = [
     url(r'^helpcenter/$', help_center, name='help-center'),
     url(r'^order/(?P<pk>.*)/$', get_order, name='order-detail'),
 
-    url(r'^checkout/validate_shipping_billing_info/$', validate_shipping_billing_info,
-        name='api-validate-shipping-billing-info'),
-    url(r'^checkout/get_checkout_info/(?P<cart_id>.*)/$', get_checkout_info, name='api-get-checkout-info'),
-    url(r'^checkout/get_order_total/(?P<cart_id>.*)/$', get_order_total, name='api-get-order-total'),
+    url(r'^checkout/$', get_checkout_info, name='api-get-checkout-info'),
+    # url(r',name='api-validate-shipping-billing-info'),
+    # url(r'^checkout/total/$', name='api-get-order-total'),
     url(r'^order/$', create_order, name='api-create-user-order'),
     url(r'^checkout/update_order_payment_status/(?P<order_id>.*)/$', update_order_payment_status,
         name='api-update-order-payment-status'),
@@ -208,7 +206,7 @@ urlpatterns = [
 # url: `/api/buy_now/`,
 # url: `/api/checkout/get_checkout_info/${cartId}/`,
 # url: `/api/checkout/get_checkout_info/${cartId}/`,
-# url: `/api/checkout/get_order_total/${cartId}/`,
+# url: `/api/checkout${cartId}/`,
 # url: `/api/order/`,
 # url: `/api/orderthankingyou/`,------error
 # url:`/api/vendor/${id}/facetednav/`,
