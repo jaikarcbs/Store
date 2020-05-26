@@ -5,7 +5,7 @@ from accounts.viewsets import (Edit_delete_user_address,
                                order_cancel, order_return,
                                user_profile_register)
 from cart.viewsets import (create_cart,
-                            reset_password_request_token)
+                           reset_password_request_token)
 from catalog.viewsets import (CityList, RetrieveBrandView,
                               RetrieveCategoryView, RetrieveCityView,
                               RetrieveProductView, RetrieveStateProvinceView,
@@ -16,6 +16,7 @@ from catalog.viewsets import (CityList, RetrieveBrandView,
                               get_zipcode_info, help_center, landing_page,
                               landing_page_brand_catalog,
                               landing_page_brand_rows, landing_page_catalog,
+                              landing_page_catalog_new,
                               landing_page_category_catalog,
                               landing_page_category_rows, landing_page_menu,
                               landing_page_search, landing_page_vendor_catalog,
@@ -25,13 +26,12 @@ from catalog.viewsets import (CityList, RetrieveBrandView,
                               vendor_list_by_city, vendor_menu,
                               vendor_menu_shop_by_brand,
                               vendor_menu_shop_by_cat, vendor_profile,
-                              wish_list, landing_page_catalog_new)
+                              wish_list)
 from checkout.viewsets import (RetrieveCouponView, RetrieveDeliveryOptionView,
                                RetrieveEntryTaxView, create_order,
                                get_checkout_info, get_delivery_options,
-                               get_order, get_order_total, get_payment_methods,
-                               update_order_payment_status,
-                               validate_shipping_billing_info)
+                               get_order, get_payment_methods,
+                               update_order_payment_status)
 from django.conf.urls import include, url
 from django.contrib import admin
 from facetednav.viewsets import (get_facetednav, get_facetednav_by_brand,
@@ -134,6 +134,7 @@ urlpatterns = [
     url(r'^brand_list/$', brand_list, name='brand_list'),
     url(r'^vendor_list/$', vendor_list, name='vendor_list'),
     url(r'^wishlist/(?P<pk>.*)/$', wish_list, name='wish_list'),
+
     url(r'^cart/$', create_cart, name='api-create-user-cart'),
     # url(r'^cart_list/$', get_cart_List, name='api-user-cart'),
     # url(r'^cart/(?P<cart_id>.*)/apply_coupon/$', apply_coupon_to_cart, name='api-user-cart-apply-coupon'),
@@ -143,27 +144,26 @@ urlpatterns = [
     url(r'^helpcenter/$', help_center, name='help-center'),
     url(r'^order/(?P<pk>.*)/$', get_order, name='order-detail'),
 
-    url(r'^checkout/validate_shipping_billing_info/$', validate_shipping_billing_info,
-        name='api-validate-shipping-billing-info'),
-    url(r'^checkout/get_checkout_info/(?P<cart_id>.*)/$', get_checkout_info, name='api-get-checkout-info'),
-    url(r'^checkout/get_order_total/(?P<cart_id>.*)/$', get_order_total, name='api-get-order-total'),
+    url(r'^checkout/$', get_checkout_info, name='api-get-checkout-info'),
+    # url(r'^checkout/validate_shipping_billing_info/$', validate_shipping_billing_info,name='api-validate-shipping-billing-info'),
+    # url(r'^checkout/total/$', get_order_total, name='api-get-order-total'),
     url(r'^order/$', create_order, name='api-create-user-order'),
     url(r'^checkout/update_order_payment_status/(?P<order_id>.*)/$', update_order_payment_status,
         name='api-update-order-payment-status'),
-    url(r'^category/(?P<pk>.*)/catalog/$', landing_page_category_catalog, name='landing-page-category-catalog'),
-    url(r'^vendor/(?P<pk>.*)/catalog/$', landing_page_vendor_catalog, name='landing-page-vendor-catalog'),
-    url(r'^brand/(?P<pk>.*)/catalog/$', landing_page_brand_catalog, name='landing-page-brand-catalog'),
+    url(r'^category/catalog/$', landing_page_category_catalog, name='landing-page-category-catalog'),
+    url(r'^vendor/catalog/$', landing_page_vendor_catalog, name='landing-page-vendor-catalog'),
+    url(r'^brand/catalog/$', landing_page_brand_catalog, name='landing-page-brand-catalog'),
     url(r'^catalog_new/$', landing_page_catalog_new, name='landing-page-catalog-new'),
 
     url(r'^category/(?P<pk>.*)/rows/$', landing_page_category_rows, name='landing-page-category-rows'),
     url(r'^vendor/(?P<pk>.*)/rows/$', landing_page_vendor_rows, name='landing-page-vendor-rows'),
     url(r'^brand/(?P<pk>.*)/rows/$', landing_page_brand_rows, name='landing-page-brand-rows'),
 
-    url(r'^search_facet/$', search_products_facet, name='api-search-products'),
     url(r'^search/$', search_products, name='api-search-products'),
-    url(r'^vendor/(?P<pk>.*)/facetednav/$', get_facetednav_by_vendor, name='api-faceted-nav-vendor'),
-    url(r'^brand/(?P<pk>.*)/facetednav/$', get_facetednav_by_brand, name='api-faceted-nav-brand'),
-    url(r'^category/(?P<pk>.*)/facetednav/$', get_facetednav_by_category, name='api-faceted-nav-category'),
+    # url(r'^search_facet/$', search_products_facet, name='api-search-products'),
+    # url(r'^vendor/(?P<pk>.*)/facetednav/$', get_facetednav_by_vendor, name='api-faceted-nav-vendor'),
+    # url(r'^brand/(?P<pk>.*)/facetednav/$', get_facetednav_by_brand, name='api-faceted-nav-brand'),
+    # url(r'^category/(?P<pk>.*)/facetednav/$', get_facetednav_by_category, name='api-faceted-nav-category'),
 
 
 

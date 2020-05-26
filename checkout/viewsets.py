@@ -38,21 +38,23 @@ logger = logging.getLogger(__name__)
 # create order
 
 
-
 class OrderItemTaxSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = OrderItemTax
-        fields = ('tax_class_title' , 'tax_class_percent' , 'tax_amount' , )
+        fields = ('tax_class_title', 'tax_class_percent', 'tax_amount', )
 
 
 class OrderItemSerializer(serializers.ModelSerializer):
 
     # vendor_product = VendorProductSerializer()
 
-    vendor_product = serializers.HyperlinkedRelatedField(view_name='vendorproduct-detail', read_only=True)
-    order = serializers.HyperlinkedRelatedField(view_name='order-detail', read_only=True)
-    tax_class = serializers.HyperlinkedRelatedField(view_name='taxclass-detail', read_only=True)
+    vendor_product = serializers.HyperlinkedRelatedField(
+        view_name='vendorproduct-detail', read_only=True)
+    order = serializers.HyperlinkedRelatedField(
+        view_name='order-detail', read_only=True)
+    tax_class = serializers.HyperlinkedRelatedField(
+        view_name='taxclass-detail', read_only=True)
 
     order_item_taxes = OrderItemTaxSerializer(many=True)
 
@@ -105,11 +107,9 @@ class OrderItemSerializer(serializers.ModelSerializer):
 
         )
 
-
 # class OrderItemSerializer2(serializers.ModelSerializer):
 
 #     # vendor_product = VendorProductSerializer()
-
 
 #     # vendor_product = serializers.HyperlinkedRelatedField(view_name='vendorproduct-detail' , read_only=True)
 #     # order = serializers.HyperlinkedRelatedField(view_name='order-detail' , read_only=True)
@@ -237,19 +237,29 @@ class OrderSerializer(serializers.ModelSerializer):
 
     # vendor_product = VendorProductSerializer()
 
-    shipping_city = serializers.HyperlinkedRelatedField(view_name='city-detail', read_only=True)
-    billing_city = serializers.HyperlinkedRelatedField(view_name='city-detail', read_only=True)
-    shipping_state = serializers.HyperlinkedRelatedField(view_name='stateprovince-detail', read_only=True)
-    billing_state = serializers.HyperlinkedRelatedField(view_name='stateprovince-detail', read_only=True)
+    shipping_city = serializers.HyperlinkedRelatedField(
+        view_name='city-detail', read_only=True)
+    billing_city = serializers.HyperlinkedRelatedField(
+        view_name='city-detail', read_only=True)
+    shipping_state = serializers.HyperlinkedRelatedField(
+        view_name='stateprovince-detail', read_only=True)
+    billing_state = serializers.HyperlinkedRelatedField(
+        view_name='stateprovince-detail', read_only=True)
 
-    vendor = serializers.HyperlinkedRelatedField(view_name='vendor-detail', read_only=True)
-    vendor_state_id = serializers.HyperlinkedRelatedField(view_name='stateprovince-detail', read_only=True)
+    vendor = serializers.HyperlinkedRelatedField(
+        view_name='vendor-detail', read_only=True)
+    vendor_state_id = serializers.HyperlinkedRelatedField(
+        view_name='stateprovince-detail', read_only=True)
 
-    delivery_option = serializers.HyperlinkedRelatedField(view_name='deliveryoption-detail', read_only=True)
-    entry_tax = serializers.HyperlinkedRelatedField(view_name='entrytax-detail', read_only=True)
-    coupon = serializers.HyperlinkedRelatedField(view_name='coupon-detail', read_only=True)
+    delivery_option = serializers.HyperlinkedRelatedField(
+        view_name='deliveryoption-detail', read_only=True)
+    entry_tax = serializers.HyperlinkedRelatedField(
+        view_name='entrytax-detail', read_only=True)
+    coupon = serializers.HyperlinkedRelatedField(
+        view_name='coupon-detail', read_only=True)
 
-    vendor_city = serializers.HyperlinkedRelatedField(view_name='city-detail', read_only=True)
+    vendor_city = serializers.HyperlinkedRelatedField(
+        view_name='city-detail', read_only=True)
 
     order_items = OrderItemSerializer(many=True)
 
@@ -302,14 +312,14 @@ class OrderSerializer(serializers.ModelSerializer):
             'vendor_title',
             'vendor_state_id',
 
-            'vendor_addressline1' ,
-            'vendor_addressline2' ,
-            'vendor_city' ,
-            'vendor_zipcode' ,
-            'vendor_tin' ,
-            'vendor_tan' ,
-            'vendor_cst' ,
-            'vendor_gst_registration_no' ,
+            'vendor_addressline1',
+            'vendor_addressline2',
+            'vendor_city',
+            'vendor_zipcode',
+            'vendor_tin',
+            'vendor_tan',
+            'vendor_cst',
+            'vendor_gst_registration_no',
 
             'payment_method',
             'delivery_instructions',
@@ -386,14 +396,14 @@ class OrderSerializer(serializers.ModelSerializer):
             'vendor_title',
             'vendor_state_id',
 
-            'vendor_addressline1' ,
-            'vendor_addressline2' ,
-            'vendor_city' ,
-            'vendor_zipcode' ,
-            'vendor_tin' ,
-            'vendor_tan' ,
-            'vendor_cst' ,
-            'vendor_gst_registration_no' ,
+            'vendor_addressline1',
+            'vendor_addressline2',
+            'vendor_city',
+            'vendor_zipcode',
+            'vendor_tin',
+            'vendor_tan',
+            'vendor_cst',
+            'vendor_gst_registration_no',
 
             # 'payment_method',
             # 'delivery_instructions',
@@ -445,7 +455,7 @@ def strip_non_numbers(data):
 
 def get_delivery_options():
     # options = DeliveryOption.objects.all()
-    options=[]
+    options = []
 
     choices = [(-1, 'Standard Delivery'), ]
     for opt in options:
@@ -457,7 +467,7 @@ class OrderResponse(object):
 
     """docstring for OrderResponse"""
 
-    def __init__(self, response , errors , order_placed):
+    def __init__(self, response, errors, order_placed):
         super(OrderResponse, self).__init__()
         self.response = response
         self.errors = errors
@@ -495,7 +505,8 @@ class CreateOrderSerializer(serializers.Serializer):
     shipping_state = serializers.PrimaryKeyRelatedField(
         required=True, queryset=StateProvince.objects.all())
 
-    shipping_country = serializers.CharField(max_length=50, required=True , allow_blank=True)
+    shipping_country = serializers.CharField(
+        max_length=50, required=True, allow_blank=True)
     shipping_zip = serializers.CharField(max_length=10, required=True)
 
     # billing information
@@ -508,7 +519,8 @@ class CreateOrderSerializer(serializers.Serializer):
     billing_state = serializers.PrimaryKeyRelatedField(queryset=StateProvince.objects.all(),
                                                        required=True)
 
-    billing_country = serializers.CharField(max_length=50, required=True, allow_blank=True)
+    billing_country = serializers.CharField(
+        max_length=50, required=True, allow_blank=True)
     billing_zip = serializers.CharField(max_length=10, required=True)
 
     shipping_charges = serializers.DecimalField(
@@ -544,8 +556,6 @@ class CreateOrderSerializer(serializers.Serializer):
 
     def __init__(self, *args, **kwargs):
         super(CreateOrderSerializer, self).__init__(*args, **kwargs)
-
-
 
     def validate_phone(self, value):
         """
@@ -585,7 +595,7 @@ class CreateOrderSerializer(serializers.Serializer):
         coupon_code = data.get('coupon_code', '')
         if coupon_code:
 
-            coupon_form = CouponForm({'coupon_code' : coupon_code,} , user=request.user,
+            coupon_form = CouponForm({'coupon_code': coupon_code, }, user=request.user,
                                      request=request, vendor_carts=self.vendor_carts)
             if coupon_form.is_valid():
                 pass
@@ -627,7 +637,7 @@ class CreateOrderSerializer(serializers.Serializer):
         checkout_errors = []
         form_dict = {}
         form_dict.update(validated_data)
-#print form_dict
+# print form_dict
 
         # ***************************************************************
         # update delivery option to None if standard delivery*****
@@ -636,7 +646,7 @@ class CreateOrderSerializer(serializers.Serializer):
             opt = form_dict.get('delivery_option', None)
             if opt and str(opt) == '-1':
                 form_dict['delivery_option'] = None
-#print "delivery_option", form_dict.get('delivery_option')
+# print "delivery_option", form_dict.get('delivery_option')
         # ***************************************
 
         # back up state and city and put stateisocode and cityid in its place *
@@ -650,14 +660,14 @@ class CreateOrderSerializer(serializers.Serializer):
             if isinstance(state_province, StateProvince):
                 form_dict["shipping_state"] = state_province.iso_code
                 form_dict["shipping_state_back"] = state_province
-#print "form_dict", form_dict
+# print "form_dict", form_dict
 
         order_placed = False
 
         try:
             response = checkout2.process_order_api(request, form_dict)
             order_placed = True
-#print response
+# print response
         except checkout2.NotEnoughCreditError as e1:
             logger.exception("error while processing order.")
             checkout_errors.append(
@@ -672,13 +682,14 @@ class CreateOrderSerializer(serializers.Serializer):
 
         except Exception as e3:
             logger.exception("error while processing order.")
-            checkout_errors.append("Unexpected Error Occured. Unable to place order. ")
+            checkout_errors.append(
+                "Unexpected Error Occured. Unable to place order. ")
             # return render(request, 'checkout/error.html', locals())
         else:
             pass
         finally:
             pass
-#print "response", response
+# print "response", response
 
         # checkout_errors.append("testing")
 
@@ -686,7 +697,7 @@ class CreateOrderSerializer(serializers.Serializer):
 
         cart_id = form_dict.get("cart_id")
         CartItem.objects.filter(cart_id=cart_id).delete()
-        return OrderResponse(response=response , order_placed= order_placed, errors=checkout_errors)
+        return OrderResponse(response=response, order_placed=order_placed, errors=checkout_errors)
 
         # order_items = validated_data.pop('order_items')
         # order =Order(**validated_data)
@@ -902,10 +913,7 @@ Postman-Token: dbe754be-7282-e3a2-2479-ab09e1db3580
 
 "cart_id": "LO)@RJx@szI)SBfRokyNV4dlbKgLItL^NXPu38s3PT$!XLE(T)"
 
-
 }
-
-
 
 response-
 {
@@ -1018,8 +1026,8 @@ response-
     if serializer.is_valid(raise_exception=True):
         with transaction.atomic():
             instance = serializer.save()
-            print(instance,"sdjhfhhdgshgfhgsd")
-#print "instance", instance.get_response()
+            print(instance, "sdjhfhhdgshgfhgsd")
+# print "instance", instance.get_response()
 
         # raise Exception("testing")
 
@@ -1034,7 +1042,7 @@ response-
 
             orders.append({'order': serializer.data, })
 
-        return Response({'orders': orders , 'errors' : instance.errors , 'order_placed' : instance.order_placed }, status=status.HTTP_201_CREATED)
+        return Response({'orders': orders, 'errors': instance.errors, 'order_placed': instance.order_placed}, status=status.HTTP_201_CREATED)
     else:
         pass
         # print serializer.errors
@@ -1042,17 +1050,17 @@ response-
     return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
 
-
 @api_view(['GET'])
 @permission_classes((IsAuthenticated,))
-@authentication_classes(( TokenAuthentication,))
+@authentication_classes((TokenAuthentication,))
 def get_order(request, pk):
     try:
         order = get_object_or_404(Order, pk=pk)
         serializer = OrderSerializer(order, context={'request': request, })
         return Response(serializer.data)
     except Exception as e:
-        import traceback; traceback.print_exc();
+        import traceback
+        traceback.print_exc()
         logger.exception("unexpected error!")
         raise e
 
@@ -1060,7 +1068,6 @@ def get_order(request, pk):
 class ValidateShippingBillingInfoSerializer(serializers.ModelSerializer):
 
     """docstring for ValidateShippingBillingInfoSerializer
-
 
     {
 
@@ -1087,10 +1094,10 @@ class ValidateShippingBillingInfoSerializer(serializers.ModelSerializer):
 
     }
 
-
     """
 
-    billing_info_same_as_shipping_info = serializers.BooleanField(default=False)
+    billing_info_same_as_shipping_info = serializers.BooleanField(
+        default=False)
 
     class Meta:
         model = Order
@@ -1134,7 +1141,6 @@ class ValidateShippingBillingInfoSerializer(serializers.ModelSerializer):
 
         self.fields['shipping_country'].allow_blank = True
 
-
         # print self.fields['billing_info_same_as_shipping_info']
 
         context = kwargs.get('context', None)
@@ -1166,7 +1172,8 @@ class ValidateShippingBillingInfoSerializer(serializers.ModelSerializer):
 
             self.fields['billing_country'].allow_blank = True
 
-        super(ValidateShippingBillingInfoSerializer, self).__init__(*args, **kwargs)
+        super(ValidateShippingBillingInfoSerializer,
+              self).__init__(*args, **kwargs)
 
     def validate_email(self, value):
         # print self.__dict__
@@ -1192,7 +1199,8 @@ class ValidateShippingBillingInfoSerializer(serializers.ModelSerializer):
 
         stripped_phone = strip_non_numbers(value)
         if len(stripped_phone) < 10:
-            raise serializers.ValidationError('Enter a valid phone number with area code.(e.g 555-555-5555)')
+            raise serializers.ValidationError(
+                'Enter a valid phone number with area code.(e.g 555-555-5555)')
 
         return value
 
@@ -1254,11 +1262,13 @@ class ValidateShippingBillingInfoSerializer(serializers.ModelSerializer):
 
     def validate_billing_address_1(self, value):
 
-        billing_info_same_as_shipping_info = self.initial_data.get('billing_info_same_as_shipping_info')
+        billing_info_same_as_shipping_info = self.initial_data.get(
+            'billing_info_same_as_shipping_info')
         if not billing_info_same_as_shipping_info:
 
             if not value:
-                raise serializers.ValidationError('This field may not be blank.')
+                raise serializers.ValidationError(
+                    'This field may not be blank.')
 
         return value
 
@@ -1270,23 +1280,27 @@ class ValidateShippingBillingInfoSerializer(serializers.ModelSerializer):
     #     return value
 
     def validate_billing_city_name(self, value):
-        billing_info_same_as_shipping_info = self.initial_data.get('billing_info_same_as_shipping_info')
+        billing_info_same_as_shipping_info = self.initial_data.get(
+            'billing_info_same_as_shipping_info')
 
         if not billing_info_same_as_shipping_info:
 
             if not value:
-                raise serializers.ValidationError('This field may not be blank.')
+                raise serializers.ValidationError(
+                    'This field may not be blank.')
 
         return value
 
     def validate_billing_state(self, value):
 
-        billing_info_same_as_shipping_info = self.initial_data.get('billing_info_same_as_shipping_info')
+        billing_info_same_as_shipping_info = self.initial_data.get(
+            'billing_info_same_as_shipping_info')
 
         if not billing_info_same_as_shipping_info:
 
             if not value:
-                raise serializers.ValidationError('This field may not be blank.')
+                raise serializers.ValidationError(
+                    'This field may not be blank.')
 
         return value
 
@@ -1301,12 +1315,14 @@ class ValidateShippingBillingInfoSerializer(serializers.ModelSerializer):
     #     return value
 
     def validate_billing_zip(self, value):
-        billing_info_same_as_shipping_info = self.initial_data.get('billing_info_same_as_shipping_info')
+        billing_info_same_as_shipping_info = self.initial_data.get(
+            'billing_info_same_as_shipping_info')
 
         if not billing_info_same_as_shipping_info:
 
             if not value:
-                raise serializers.ValidationError('This field may not be blank.')
+                raise serializers.ValidationError(
+                    'This field may not be blank.')
 
         return value
 
@@ -1319,7 +1335,8 @@ def validate_shipping_billing_info(request):
     /api/checkout/validate_shipping_billing_info/
     """
 
-    serializer = ValidateShippingBillingInfoSerializer(data=request.data, context={'request': request, })
+    serializer = ValidateShippingBillingInfoSerializer(
+        data=request.data, context={'request': request, })
     if serializer.is_valid(raise_exception=True):
         # serializer.save()
         return Response(serializer.data, status=status.HTTP_201_CREATED)
@@ -1331,12 +1348,11 @@ class RetrieveShippingChargesSerializer(serializers.Serializer):
 
     cart_id = serializers.CharField(required=True)
 
-    delivery_option =serializers.IntegerField(required=False)
+    delivery_option = serializers.IntegerField(required=False)
 
     shipping_state = serializers.CharField(required=True)
 
     # coupon_code=serializers.CharField(required=False)
-
 
     # def __init__(self, arg):
     #     super(RetrieveShippingChargesSerializer, self).__init__()
@@ -1348,30 +1364,28 @@ class RetrieveShippingChargesSerializer(serializers.Serializer):
         if not value:
             raise serializers.ValidationError('This field may not be blank.')
 
-        qs=CartItem.objects.filter(cart_id = value)
+        qs = CartItem.objects.filter(cart_id=value)
         if not qs:
             raise serializers.ValidationError('This cart_id is invalid.')
 
         return value
 
-    def validate_delivery_option(self,value):
+    def validate_delivery_option(self, value):
 
         if value:
             # standard delivery ***
             if value == -1:
                 return value
 
-
-
             try:
-                get_object_or_404(DeliveryOption, pk = value)
+                get_object_or_404(DeliveryOption, pk=value)
             except DeliveryOption.DoesNotExist:
-                raise serializers.ValidationError('This delivery option does not exist.')
+                raise serializers.ValidationError(
+                    'This delivery option does not exist.')
             else:
                 pass
             finally:
                 pass
-
 
         return value
 
@@ -1381,9 +1395,10 @@ class RetrieveShippingChargesSerializer(serializers.Serializer):
             raise serializers.ValidationError('This field may not be blank.')
 
         try:
-            get_object_or_404(StateProvince, iso_code = value.upper())
+            get_object_or_404(StateProvince, iso_code=value.upper())
         except StateProvince.DoesNotExist:
-            raise serializers.ValidationError('This stateprovince does not exist.')
+            raise serializers.ValidationError(
+                'This stateprovince does not exist.')
         else:
             pass
         finally:
@@ -1402,7 +1417,6 @@ class RetrieveShippingChargesSerializer(serializers.Serializer):
     #         finally:
     #             pass
 
-
     def create(self, validated_data):
 
         shipping_charges = decimal.Decimal(0)
@@ -1416,8 +1430,8 @@ class RetrieveShippingChargesSerializer(serializers.Serializer):
         coupon_code = validated_data.get('coupon_code',  None)
         shipping_state = validated_data.get('shipping_state',  None)
 
-        carts = cart2.get_carts_for_checkout(self.context.get('request', None), delivery_option_id=delivery_option, \
-            cart_id=cart_id, coupon_code =coupon_code , shipping_state = shipping_state)
+        carts = cart2.get_carts_for_checkout(self.context.get('request', None), delivery_option_id=delivery_option,
+                                             cart_id=cart_id, coupon_code=coupon_code, shipping_state=shipping_state)
 
         data = {}
         data['shipping_charges'] = str(carts.total_shipping_charges)
@@ -1430,13 +1444,13 @@ class ValidateOrderInfoSerializer(serializers.Serializer):
 
     cart_id = serializers.CharField(required=True)
 
-    delivery_option =serializers.IntegerField(required=False)
+    delivery_option = serializers.IntegerField(required=False)
 
     shipping_state = serializers.CharField(required=True)
 
-    coupon_code=serializers.CharField(required=False)
+    coupon_code = serializers.CharField(required=False)
 
-    payment_method=serializers.CharField(required=True)
+    payment_method = serializers.CharField(required=True)
 
     # def __init__(self, arg):
     #     super(RetrieveShippingChargesSerializer, self).__init__()
@@ -1448,13 +1462,13 @@ class ValidateOrderInfoSerializer(serializers.Serializer):
         if not value:
             raise serializers.ValidationError('This field may not be blank.')
 
-        qs=CartItem.objects.filter(cart_id = value)
+        qs = CartItem.objects.filter(cart_id=value)
         if not qs:
             raise serializers.ValidationError('This cart_id is invalid.')
 
         return value
 
-    def validate_delivery_option(self,value):
+    def validate_delivery_option(self, value):
 
         if value:
 
@@ -1462,16 +1476,15 @@ class ValidateOrderInfoSerializer(serializers.Serializer):
             if value == -1:
                 return value
 
-
             try:
-                get_object_or_404(DeliveryOption, pk = value)
+                get_object_or_404(DeliveryOption, pk=value)
             except DeliveryOption.DoesNotExist:
-                raise serializers.ValidationError('This delivery option does not exist.')
+                raise serializers.ValidationError(
+                    'This delivery option does not exist.')
             else:
                 pass
             finally:
                 pass
-
 
         return value
 
@@ -1481,9 +1494,10 @@ class ValidateOrderInfoSerializer(serializers.Serializer):
             raise serializers.ValidationError('This field may not be blank.')
 
         try:
-            get_object_or_404(StateProvince, iso_code = value.upper())
+            get_object_or_404(StateProvince, iso_code=value.upper())
         except StateProvince.DoesNotExist:
-            raise serializers.ValidationError('This stateprovince does not exist.')
+            raise serializers.ValidationError(
+                'This stateprovince does not exist.')
         else:
             pass
         finally:
@@ -1520,24 +1534,26 @@ class ValidateOrderInfoSerializer(serializers.Serializer):
         # credit functionality is not supported in mobile app **********
         avail_credit = False
 
-        carts = cart2.get_carts_for_checkout(self.context.get('request', None), delivery_option_id=delivery_option, \
-            cart_id=cart_id, coupon_code =coupon_code , shipping_state = shipping_state, payment_method = payment_method, \
-            avail_credit = avail_credit)
+        carts = cart2.get_carts_for_checkout(self.context.get('request', None), delivery_option_id=delivery_option,
+                                             cart_id=cart_id, coupon_code=coupon_code, shipping_state=shipping_state, payment_method=payment_method,
+                                             avail_credit=avail_credit)
 
         data = {}
         data['shipping_charges'] = str(carts.total_shipping_charges)
         # data['availed_credit_amount'] = str(carts.total_availed_credit_amount)
-        data['cash_on_delivery_charges'] = str(carts.total_cash_on_delivery_charges)
-        data['coupon_discount_amount'] = str(carts.total_coupon_discount_amount)
+        data['cash_on_delivery_charges'] = str(
+            carts.total_cash_on_delivery_charges)
+        data['coupon_discount_amount'] = str(
+            carts.total_coupon_discount_amount)
 
-        data['balance_payable_by_payment_method'] = str(carts.total_balance_payable)
+        data['balance_payable_by_payment_method'] = str(
+            carts.total_balance_payable)
         data['total'] = str(carts.total)
 
         tax_amount = decimal.Decimal(0)
         for cart in carts.vendor_carts:
             for cart_item in cart.cart_items:
                 tax_amount += cart_item.get_tax_amount()
-
 
         data['tax_amount'] = str(tax_amount)
 
@@ -1548,7 +1564,6 @@ class ValidateOrderInfoSerializer(serializers.Serializer):
         #     tmp.append( {'tax_class_title' : tax_class.title , 'tax_percent' : str(tax_class.tax_percent) , 'tax_amount': str(tax_amount)})
         # data['tax_amount_split'] = tmp
 
-
         # total(self):
         # total_cash_on_delivery_charges(self):
         # total_shipping_charges(self):
@@ -1558,6 +1573,7 @@ class ValidateOrderInfoSerializer(serializers.Serializer):
         # can_avail_credit(self):
 
         return data
+
 
 class UserAddressSerializer(serializers.ModelSerializer):
 
@@ -1584,24 +1600,28 @@ class UserAddressSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError('This field may not be blank.')
 
         return value
+
     def validate_state(self, value):
 
         if not value:
             raise serializers.ValidationError('This field may not be blank.')
 
         return value
+
     def validate_city(self, value):
 
         if not value:
             raise serializers.ValidationError('This field may not be blank.')
 
         return value
+
     def validate_country(self, value):
 
         if not value:
             raise serializers.ValidationError('This field may not be blank.')
 
         return value
+
     def validate_pincode(self, value):
 
         if not value:
@@ -1623,9 +1643,11 @@ class UserAddressSerializer(serializers.ModelSerializer):
 
         stripped_phone = strip_non_numbers(value)
         if len(stripped_phone) < 10:
-            raise serializers.ValidationError('Enter a valid phone number with area code.(e.g 555-555-5555)')
+            raise serializers.ValidationError(
+                'Enter a valid phone number with area code.(e.g 555-555-5555)')
         if len(stripped_phone) > 10:
-            raise serializers.ValidationError('Enter a valid phone number with area code.(e.g 555-555-5555)')
+            raise serializers.ValidationError(
+                'Enter a valid phone number with area code.(e.g 555-555-5555)')
 
         return value
 
@@ -1646,167 +1668,201 @@ class UserAddressSerializer(serializers.ModelSerializer):
         address_type = validated_data.get('address_type')
         if set_default_address:
             try:
-                user_address_ins = UserAddress.objects.get(user_name=user_name,set_default_address=True,address_type=address_type)
-                user_address_ins.set_default_address=False
+                user_address_ins = UserAddress.objects.get(
+                    user_name=user_name, set_default_address=True, address_type=address_type)
+                user_address_ins.set_default_address = False
                 user_address_ins.save()
             except Exception as e:
                 pass
-            validated_data['set_default_address']=set_default_address
+            validated_data['set_default_address'] = set_default_address
             UserAddress.objects.filter(id=instance.id).update(**validated_data)
         else:
             UserAddress.objects.filter(id=instance.id).update(**validated_data)
         return validated_data
 
-@api_view(['GET','POST'])
+from objdict import ObjDict
+
+@api_view(['GET', 'POST'])
 @permission_classes((IsAuthenticated,))
 @authentication_classes((TokenAuthentication,))
-def get_checkout_info(request, cart_id):
+def get_checkout_info(request):
+    """input ---if coupon
+    
+    {
+    "shipping_state":"KA",
+    "payment_method":"cod",
+    "coupon_code":"YLKF0Q"
+     }
 
-    coupon_code = request.data.get('coupon_code')
+    if not coupon code---
+    
+    {
+    "shipping_state":"KA",
+    "payment_method":"cod"
+     }
 
-    # validate cart_id *****
-    # cart_id = None
+     """
     try:
+        user = request.user
+        cart=CartItem.objects.filter(user=user)
+        payment_methods = Order.PAYMENT_METHODS
+        cart_id = None
+        if cart:
+            cart_id = cart.first().cart_id
+
+        payment_list = []
+        for payment in payment_methods:
+            data = ObjDict()
+            data.name = payment[1]
+            data.value = payment[0]
+            payment_list.append(data)
+
+
         vendor_qs = Vendor.objects.filter(status='approved')
-        vendor_dict = dict([(str(v.id), v) for v in vendor_qs])
-
+        vendor_dict = {str(v.id): v for v in vendor_qs}
         cart_items = cart2.get_cart_items_by_cartid(cart_id)
-
+        # cart_items= CartItem.objects.prefetch_related('vendor_product__vendor').select_related('vendor_product__product').filter(cart_id= cart_id)
         serializer = CartItemSerializer(cart_items, many=True, context={'request': request, })
-
         vendor_carts = cart2.group_cart_by_vendor(cart_items, vendor_dict)
-        # cart_total = cart2.get_vendor_carts_total(vendor_carts)
+        
+        if request.method == "GET":
+            user_addressess = UserAddress.objects.filter(user_name__user=user).order_by('-address_type')
+            serializer_addr = UserAddressSerializer(user_addressess, many=True, context={'request': request, })
+            # no credit *******
+            avail_credit = False
+            carts = cart2.get_carts_for_checkout(request, delivery_option_id=None, cart_id=cart_id, coupon_code=None, shipping_state=None, payment_method=None, avail_credit=avail_credit)
 
-        user_addressess = UserAddress.objects.filter(user_name__user__username=request.user).order_by('-address_type')
+            tax_amount = decimal.Decimal(0)
+            for cart in carts.vendor_carts:
+                for cart_item in cart.cart_items:
+                    tax_amount += cart_item.get_tax_amount()
 
-        serializer_addr = UserAddressSerializer(user_addressess, many=True, context={'request': request, })
+            cart_info = {}
 
-        if coupon_code:
+            cart_total = decimal.Decimal(0)
+            coupon_discount = decimal.Decimal(0)
+            shipping_charges = decimal.Decimal(0)
+            subtotal = decimal.Decimal(0)
 
-            coupon_serializer = CouponSerializer(data={'coupon_code': coupon_code, }, user=request.user, request=request, vendor_carts=vendor_carts)
+            for v_cart in vendor_carts:
+                subtotal += v_cart.subtotal
+                cart_total += v_cart.total
+                coupon_discount += v_cart.coupon_discount_amount
+                shipping_charges += v_cart.shipping_charges
 
-            if coupon_serializer.is_valid(raise_exception=True):
+            cart_info["cart_id"] = cart_id
+            cart_info["total_tax"] = tax_amount
+            cart_info['subtotal'] = subtotal
+            cart_info['coupon_discount'] = coupon_discount
+            cart_info['shipping_charges'] = shipping_charges
+            cart_info['cart_total'] = cart_total
+            cart_info["address"] = serializer_addr.data
+            cart_info["cart_items"] = serializer.data
+            cart_info["payment_methods"] = payment_list
 
-                try:
-                    coupon = Coupon.objects.get(coupon_code=coupon_code)
-                    vendor_carts = cart2.group_cart_by_vendor(cart_items, vendor_dict, coupon)
+            return Response(cart_info)
 
-                except Coupon.DoesNotExist:
-                    # print "coupon_code does not exist-%s" % coupon_code
-                    pass
-                    # raise
+        if request.method =="POST":
+            data_dict = request.data.copy()
+            data_dict.update({'cart_id': cart_id})
+            coupon_code = request.data.get('coupon_code',None)
+            if coupon_code:
+                coupon_serializer = CouponSerializer(
+                    data={'coupon_code': coupon_code, }, user=user, request=request, vendor_carts=vendor_carts)
+                if coupon_serializer.is_valid(raise_exception=True):
+                    try:
+                        coupon = Coupon.objects.get(coupon_code=coupon_code)
+                        vendor_carts = cart2.group_cart_by_vendor(cart_items, vendor_dict, coupon)
+                    except Coupon.DoesNotExist:
+                        # print "coupon_code does not exist-%s" % coupon_code
+                        pass
                 else:
-                    pass
-                finally:
-                    pass
+                    return Response(coupon_serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
-            else:
-
-                return Response(coupon_serializer.errors, status=status.HTTP_400_BAD_REQUEST)
-
-        avail_credit = False
-
-        carts = cart2.get_carts_for_checkout(request, delivery_option_id=None, cart_id=cart_id, coupon_code =coupon_code , shipping_state = None, payment_method = None, avail_credit = avail_credit)
-
-        tax_amount = decimal.Decimal(0)
-        for cart in carts.vendor_carts:
-            for cart_item in cart.cart_items:
-                tax_amount += cart_item.get_tax_amount()
-
-        cart_info = {}
-
-        cart_total = decimal.Decimal(0)
-        coupon_discount = decimal.Decimal(0)
-        shipping_charges = decimal.Decimal(0)
-        subtotal = decimal.Decimal(0)
-
-        for v_cart in vendor_carts:
-            subtotal += v_cart.subtotal
-            cart_total += v_cart.total
-            coupon_discount += v_cart.coupon_discount_amount
-            shipping_charges += v_cart.shipping_charges
-
-        cart_info["cart_id"] = cart_id
-        cart_info["total_tax"] = tax_amount
-        cart_info['subtotal'] = subtotal
-        cart_info['coupon_discount'] = coupon_discount
-        cart_info['shipping_charges'] = shipping_charges
-        cart_info['cart_total'] = cart_total
-        cart_info["address"] = serializer_addr.data
-        cart_info["cart_items"] = serializer.data
-
-        return Response(cart_info)
+            serializer = ValidateOrderInfoSerializer(data=data_dict, context={'request': request, })
+            if serializer.is_valid(raise_exception=True):
+                data = serializer.save()
+                return Response(data, status=status.HTTP_201_CREATED)
+            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
     except Exception as e:
-        import traceback; traceback.print_exc();
+        import traceback
+        traceback.print_exc()
         logger.exception("unexpected error!")
         raise e
 
-@api_view(['POST'])
-@permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication,))
-def get_order_total(request, cart_id):
-    """
-    /api/checkout/get_order_total/<cart_id>/
-    """
-    # {
-    # "shipping_state":"KA",
-    # "payment_method":"cod",
-    # "coupon_code":"6X7H6E"
-    #  }
-    # def get_cash_on_delivery_charges(request):
 
-    #     postdata = request.POST.copy()
-    #     delivery_option= postdata.get('delivery_option', None)
-    #     shipping_state= postdata.get('shipping_state', None)
-    #     payment_method= postdata.get('payment_method', None)
-    #     avail_credit= postdata.get('avail_credit', None)
-    #     coupon_code= postdata.get('coupon_code', None)
+# @api_view(['POST'])
+# @permission_classes((IsAuthenticated,))
+# @authentication_classes((TokenAuthentication,))
+# def get_order_total(request):
+#     """
+#     /api/checkout/get_order_total/<cart_id>/
+#     """
+#     # {
+#     # "shipping_state":"KA",
+#     # "payment_method":"cod",
+#     # "coupon_code":"6X7H6E"
+#     #  }
+#     # def get_cash_on_delivery_charges(request):
 
-    #     if avail_credit and avail_credit == "on" :
-    #         avail_credit = True
-    #     else:
-    #         avail_credit =False
+#     #     postdata = request.POST.copy()
+#     #     delivery_option= postdata.get('delivery_option', None)
+#     #     shipping_state= postdata.get('shipping_state', None)
+#     #     payment_method= postdata.get('payment_method', None)
+#     #     avail_credit= postdata.get('avail_credit', None)
+#     #     coupon_code= postdata.get('coupon_code', None)
 
-    #     # print delivery_option
-    #     carts = cart2.get_carts_for_checkout(request, shipping_state=shipping_state, \
-    #         delivery_option_id=delivery_option, avail_credit =avail_credit, payment_method=payment_method, \
-    #         coupon_code = coupon_code)
+#     #     if avail_credit and avail_credit == "on" :
+#     #         avail_credit = True
+#     #     else:
+#     #         avail_credit =False
 
-    #     data = {}
-    #     # data['shipping_charges'] = str(carts.total_shipping_charges)
-    #     data['availed_credit_amount'] = str(carts.total_availed_credit_amount)
-    #     data['balance_payable_by_payment_method'] = str(carts.total_balance_payable)
-    #     data['cash_on_delivery_charges'] = str(carts.total_cash_on_delivery_charges)
+#     #     # print delivery_option
+#     #     carts = cart2.get_carts_for_checkout(request, shipping_state=shipping_state, \
+#     #         delivery_option_id=delivery_option, avail_credit =avail_credit, payment_method=payment_method, \
+#     #         coupon_code = coupon_code)
 
-    #     data['total'] = str(carts.total)
-    #     data['success'] = True
-    #     response = simplejson.dumps(data)
+#     #     data = {}
+#     #     # data['shipping_charges'] = str(carts.total_shipping_charges)
+#     #     data['availed_credit_amount'] = str(carts.total_availed_credit_amount)
+#     #     data['balance_payable_by_payment_method'] = str(carts.total_balance_payable)
+#     #     data['cash_on_delivery_charges'] = str(carts.total_cash_on_delivery_charges)
 
-    #     return HttpResponse(response)
+#     #     data['total'] = str(carts.total)
+#     #     data['success'] = True
+#     #     response = simplejson.dumps(data)
 
-    data_dict = request.data.copy()
-    data_dict.update({'cart_id': cart_id})
+#     #     return HttpResponse(response)
 
-    coupon_code = request.data.get('coupon_code' , None)
-    if coupon_code:
-        vendor_qs = Vendor.objects.filter(status='approved')
-        vendor_dict = dict( [ (str(v.id), v) for v in vendor_qs])
+#     user = request.user
+#     cart=CartItem.objects.filter(user=user)
+#     cart_id = None
+#     if cart:
+#         cart_id = cart.first().cart_id
+#     data_dict = request.data.copy()
+#     data_dict.update({'cart_id': cart_id})
 
-        cart_items = cart2.get_cart_items_by_cartid(cart_id)
-        vendor_carts = cart2.group_cart_by_vendor(cart_items,vendor_dict)
-        # cart_total = cart2.get_vendor_carts_total(vendor_carts)
+#     coupon_code = request.data.get('coupon_code', None)
+#     if coupon_code:
+#         vendor_qs = Vendor.objects.filter(status='approved')
+#         vendor_dict = dict([(str(v.id), v) for v in vendor_qs])
 
-        serializer = CouponSerializer( data={'coupon_code' : coupon_code,}, user=request.user, request=request, vendor_carts=vendor_carts)
+#         cart_items = cart2.get_cart_items_by_cartid(cart_id)
+#         vendor_carts = cart2.group_cart_by_vendor(cart_items, vendor_dict)
+#         # cart_total = cart2.get_vendor_carts_total(vendor_carts)
 
-        if not serializer.is_valid(raise_exception=True):
-            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+#         serializer = CouponSerializer(
+#             data={'coupon_code': coupon_code, }, user=request.user, request=request, vendor_carts=vendor_carts)
 
-    serializer = ValidateOrderInfoSerializer(data= data_dict, context={'request': request, })
-    if serializer.is_valid(raise_exception=True):
-        data =serializer.save()
-        return Response(data , status=status.HTTP_201_CREATED)
-    return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+#         if not serializer.is_valid(raise_exception=True):
+#             return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
+#     serializer = ValidateOrderInfoSerializer(
+#         data=data_dict, context={'request': request, })
+#     if serializer.is_valid(raise_exception=True):
+#         data = serializer.save()
+#         return Response(data, status=status.HTTP_201_CREATED)
+#     return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
 
 class UpdateOrderPaymentStatusSerializer(serializers.Serializer):
@@ -1817,16 +1873,16 @@ class UpdateOrderPaymentStatusSerializer(serializers.Serializer):
 
     order_id = serializers.IntegerField(required=True)
 
-    mode= serializers.CharField(required=True, allow_blank=True)
-    pg_type= serializers.CharField(required=True, allow_blank=True)
-    bank_ref_num= serializers.CharField(required=True, allow_blank=True)
-    status= serializers.CharField(required=True)
-    payumoneyid= serializers.CharField(required=True, allow_blank=True)
-    mihpayid= serializers.CharField(required=True, allow_blank=True)
-    error= serializers.CharField(required=True, allow_blank=True)
-    error_message= serializers.CharField(required=True, allow_blank=True)
+    mode = serializers.CharField(required=True, allow_blank=True)
+    pg_type = serializers.CharField(required=True, allow_blank=True)
+    bank_ref_num = serializers.CharField(required=True, allow_blank=True)
+    status = serializers.CharField(required=True)
+    payumoneyid = serializers.CharField(required=True, allow_blank=True)
+    mihpayid = serializers.CharField(required=True, allow_blank=True)
+    error = serializers.CharField(required=True, allow_blank=True)
+    error_message = serializers.CharField(required=True, allow_blank=True)
 
-    txnid= serializers.CharField(required=True)
+    txnid = serializers.CharField(required=True)
 
     # Variable    | Description
     # mode        | 'CC' for credit-card / ‘DC’ for Debit Card / 'NB' for net-banking     | String value. Limit 2 characters.
@@ -1836,13 +1892,14 @@ class UpdateOrderPaymentStatusSerializer(serializers.Serializer):
     # error    | If transaction failed, then reason of failure | String value. Limit 4 characters
     # PG_TYPE    | Payment Gateway type used in the transaction. | String value. Limit 10 characters.
     # bank_ref_num    | Reference number for the payment gateway | String value. Limit 20 characters.
-    # payumoneyId    | Unique payment ID. To be used as the reference number and for mapping with the transaction id at your end. | String value. Incremental value. Generally 8-9 characters
-
+    # payumoneyId    | Unique payment ID. To be used as the reference number
+    # and for mapping with the transaction id at your end. | String value.
+    # Incremental value. Generally 8-9 characters
 
     def validate_order_id(self, value):
 
         try:
-            get_object_or_404(Order, pk = value)
+            get_object_or_404(Order, pk=value)
         except Exception as e:
             raise serializers.ValidationError("This order_id is invalid.")
 
@@ -1850,7 +1907,7 @@ class UpdateOrderPaymentStatusSerializer(serializers.Serializer):
 
     def validate_txnid(self, value):
 
-        qs=Order.objects.filter( transaction_id = value)
+        qs = Order.objects.filter(transaction_id=value)
         if not qs:
             raise serializers.ValidationError("This txnid is invalid.")
 
@@ -1858,7 +1915,7 @@ class UpdateOrderPaymentStatusSerializer(serializers.Serializer):
 
     def validate_status(self, value):
 
-        if value not in ['success' , 'failure']:
+        if value not in ['success', 'failure']:
             raise serializers.ValidationError("This status is invalid.")
 
         return value
@@ -1866,12 +1923,10 @@ class UpdateOrderPaymentStatusSerializer(serializers.Serializer):
     def validate_mode(self, value):
 
         if value:
-            if value not in ['CC' , 'DC' , 'NB']:
+            if value not in ['CC', 'DC', 'NB']:
                 raise serializers.ValidationError("This mode is invalid.")
 
         return value
-
-
 
     def create(self, validated_data):
         request = self.context.get('request')
@@ -1893,20 +1948,19 @@ class UpdateOrderPaymentStatusSerializer(serializers.Serializer):
         # get validated data ***********
         transaction_id = validated_data.get("txnid", None)
 
-        mode=validated_data.get("mode", None)
-        pg_type=validated_data.get("pg_type", None)
-        bank_ref_num=validated_data.get("bank_ref_num", None)
-        status=validated_data.get("status", None)
-        payu_money_id=validated_data.get("payumoneyid", None)
-        mihpayid=validated_data.get("mihpayid", None)
-        error=validated_data.get("error", None)
-        error_message=validated_data.get("error_message", None)
+        mode = validated_data.get("mode", None)
+        pg_type = validated_data.get("pg_type", None)
+        bank_ref_num = validated_data.get("bank_ref_num", None)
+        status = validated_data.get("status", None)
+        payu_money_id = validated_data.get("payumoneyid", None)
+        mihpayid = validated_data.get("mihpayid", None)
+        error = validated_data.get("error", None)
+        error_message = validated_data.get("error_message", None)
 
-        order_id=validated_data.get("order_id", None)
-
+        order_id = validated_data.get("order_id", None)
 
         # update order *********
-        checkout_order_list=[]
+        checkout_order_list = []
 
         order = get_object_or_404(Order, pk=order_id)
 
@@ -1922,26 +1976,21 @@ class UpdateOrderPaymentStatusSerializer(serializers.Serializer):
         # create record of payment history
         if transaction_id:
             try:
-                payu_instance = PayuMoneyPaymentHistory.objects.get(transaction_id=transaction_id)
+                payu_instance = PayuMoneyPaymentHistory.objects.get(
+                    transaction_id=transaction_id)
                 if payu_instance:
                     payu_instance.orders.add(order)
                     payu_instance.save()
             except PayuMoneyPaymentHistory.DoesNotExist:
                 # fields : bankcode, unmapped_status
-                payu_instance = PayuMoneyPaymentHistory.objects.create(user=request.user, status=status,
-                                                                       transaction_id=transaction_id, pg_type=pg_type,
-                                                                       amount=order.balance_payable_by_payment_method,
-                                                                       error=error, mode=mode,  mihpayid=mihpayid,
-                                                                       payu_money_id=payu_money_id,
-                                                                       error_message=error_message,
-                                                                       bank_ref_num=bank_ref_num)
+                payu_instance = PayuMoneyPaymentHistory.objects.create(user=request.user, status=status, transaction_id=transaction_id, pg_type=pg_type, amount=order.balance_payable_by_payment_method, error=error, mode=mode,  mihpayid=mihpayid, payu_money_id=payu_money_id, error_message=error_message, bank_ref_num=bank_ref_num)
                 payu_instance.orders.add(order)
                 payu_instance.save()
 
         orders = [order]
 
         if status == "success" and error.lower() == "e000":
-            order.is_payment_done =True
+            order.is_payment_done = True
 
             # send out order notification ***********
             checkout_order_list.append({'order_number': order.id, })
@@ -1959,16 +2008,15 @@ class UpdateOrderPaymentStatusSerializer(serializers.Serializer):
 
         order.save()
 
-        return {'message' : 'Order# %s Updated' % order_id}
+        return {'message': 'Order# %s Updated' % order_id}
 
 
 @api_view(['POST'])
 @permission_classes((IsAuthenticated,))
-@authentication_classes(( TokenAuthentication,))
+@authentication_classes((TokenAuthentication,))
 def update_order_payment_status(request, order_id):
     """
     """
-
 
     # payumoney related fields update **********
 
@@ -1988,14 +2036,13 @@ def update_order_payment_status(request, order_id):
 
     # "status" = 1
 
-
-    serializer = UpdateOrderPaymentStatusSerializer(data= request.data, context={'request': request, })
+    serializer = UpdateOrderPaymentStatusSerializer(
+        data=request.data, context={'request': request, })
     if serializer.is_valid(raise_exception=True):
-        data =serializer.save()
-        return Response(data , status=status.HTTP_201_CREATED)
+        data = serializer.save()
+        return Response(data, status=status.HTTP_201_CREATED)
 
     return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
-
 
 
 class DeliveryOptionInfoSerializer(serializers.Serializer):
@@ -2003,13 +2050,14 @@ class DeliveryOptionInfoSerializer(serializers.Serializer):
     """
     serializer for DeliveryOption
     """
-    id=serializers.IntegerField()
-    title=serializers.CharField()
+    id = serializers.IntegerField()
+    title = serializers.CharField()
 
 
 class DeliveryOptionInfo(object):
     """docstring for DeliveryOptionInfo"""
-    def __init__(self, id , title):
+
+    def __init__(self, id, title):
         super(DeliveryOptionInfo, self).__init__()
         self.id = id
         self.title = title
@@ -2017,28 +2065,32 @@ class DeliveryOptionInfo(object):
 
 @api_view(['GET'])
 @permission_classes((IsAuthenticated,))
-@authentication_classes(( TokenAuthentication,))
+@authentication_classes((TokenAuthentication,))
 def get_delivery_options(request):
     try:
-        options =DeliveryOption.objects.all()
+        options = DeliveryOption.objects.all()
 
-        choices =[ DeliveryOptionInfo( id = -1, title = "Standard Delivery")]
+        choices = [DeliveryOptionInfo(id=-1, title="Standard Delivery")]
         for opt in options:
-            choices.append( DeliveryOptionInfo(id=opt.id, title= opt.title ))
+            choices.append(DeliveryOptionInfo(id=opt.id, title=opt.title))
 
-        serializer =DeliveryOptionInfoSerializer(choices , many=True)
+        serializer = DeliveryOptionInfoSerializer(choices, many=True)
         return Response(serializer.data)
     except Exception as e:
-        import traceback; traceback.print_exc();
+        import traceback
+        traceback.print_exc()
         logger.exception("unexpected error!")
         raise e
+
 
 class PaymentMethodInfoSerializer(serializers.Serializer):
     id = serializers.CharField()
     title = serializers.CharField()
 
+
 class PaymentMethodInfo(object):
     """docstring for PaymentMethodInfo"""
+
     def __init__(self, id, title):
         super(PaymentMethodInfo, self).__init__()
         self.id = id
@@ -2047,16 +2099,17 @@ class PaymentMethodInfo(object):
 
 @api_view(['GET'])
 @permission_classes((IsAuthenticated,))
-@authentication_classes(( TokenAuthentication,))
+@authentication_classes((TokenAuthentication,))
 def get_payment_methods(request):
     try:
         methods = []
-        for id,title in Order.PAYMENT_METHODS:
-            methods.append(PaymentMethodInfo(id,title))
+        for id, title in Order.PAYMENT_METHODS:
+            methods.append(PaymentMethodInfo(id, title))
 
-        serializer =PaymentMethodInfoSerializer(methods, many=True)
+        serializer = PaymentMethodInfoSerializer(methods, many=True)
         return Response(serializer.data)
     except Exception as e:
-        import traceback; traceback.print_exc();
+        import traceback
+        traceback.print_exc()
         logger.exception("unexpected error!")
         raise e

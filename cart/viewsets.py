@@ -1,4 +1,5 @@
 import decimal
+from django.shortcuts import get_object_or_404, redirect, render
 
 from catalog.models import (IntraStateTax, Product, ProductStockSummary,
                             UsualShippingTime, Vendor, VendorProduct,Brand)
@@ -26,6 +27,8 @@ from rest_framework.response import Response
 
 from . import cart2
 from .models import CartItem
+import logging
+logger = logging.getLogger(__name__)
 
 # from myutils.preffered_vendors import get_preferred_vendors
 
@@ -37,11 +40,45 @@ from .models import CartItem
 # sort order related constants********
 
 
+
 class UserSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
         fields = ('id', 'username')
 
+
+class LoginUserSerializer(serializers.Serializer):
+    username = serializers.CharField()
+    password = serializers.CharField()
+
+    def validate(self, data):
+        user = authenticate(**data)
+        if user and user.is_active:
+            return user
+        raise serializers.ValidationError("Unable to log in with provided credentials.")
+
+
+class LoginAPI(generics.GenericAPIView):
+    serializer_class = LoginUserSerializer
+
+    def post(self, request, *args, **kwargs):
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        user = serializer.validated_data
+        token, created = Token.objects.get_or_create(user=user)
+        login(request, user)
+        return Response({
+            "user": UserSerializer(user, context={'request': request}).data,
+            "token": token.key
+        })
+
+
+class UserAPI(generics.RetrieveAPIView):
+    permission_classes = [permissions.IsAuthenticated, ]
+    serializer_class = UserSerializer
+
+    def get_object(self):
+        return self.request.user
 
 class BrandInfoSerializer(serializers.ModelSerializer):
 
@@ -134,38 +171,6 @@ class CartItemVendorProductSerializer(serializers.ModelSerializer):
                   'is_product_in_stock',)
 
 
-class LoginUserSerializer(serializers.Serializer):
-    username = serializers.CharField()
-    password = serializers.CharField()
-
-    def validate(self, data):
-        user = authenticate(**data)
-        if user and user.is_active:
-            return user
-        raise serializers.ValidationError("Unable to log in with provided credentials.")
-
-
-class LoginAPI(generics.GenericAPIView):
-    serializer_class = LoginUserSerializer
-
-    def post(self, request, *args, **kwargs):
-        serializer = self.get_serializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
-        user = serializer.validated_data
-        token, created = Token.objects.get_or_create(user=user)
-        login(request, user)
-        return Response({
-            "user": UserSerializer(user, context={'request': request}).data,
-            "token": token.key
-        })
-
-
-class UserAPI(generics.RetrieveAPIView):
-    permission_classes = [permissions.IsAuthenticated, ]
-    serializer_class = UserSerializer
-
-    def get_object(self):
-        return self.request.user
 
 
 # Serializers define the API representation.
@@ -273,8 +278,6 @@ class CartItemSerializer(serializers.ModelSerializer):
 
 class AddCartItemSerializer(serializers.ModelSerializer):
 
-    # vendor_product = VendorProductSerializer()
-
     class Meta:
         model = CartItem
         fields = (
@@ -291,28 +294,8 @@ class AddCartItemSerializer(serializers.ModelSerializer):
         """
         validate if we have enought stock
         """
-
         vendor_product = data.get('vendor_product', None)
         quantity = data.get('quantity', 0)
-
-        # item_id = postdata['item_id']
-        # quantity = postdata['quantity']
-
-        # # handle system cart as well ******************
-        # cart_type=None
-        # vendor_id=None
-        # if 'cart_type' in postdata:
-        #     cart_type = postdata['cart_type']
-        #     vendor_id = postdata['vendor_id']
-
-        # cart_item=None
-        # if cart_type and cart_type=="system":
-        #     cart_item = get_single_item_from_system_cart(request, item_id, vendor_id)
-        # else:
-        #     cart_item = get_single_item(request, item_id)
-        # # *****************************
-
-        # if cart_item:
 
         if int(quantity) > 0:
             qty_to_add = int(quantity)
@@ -323,42 +306,9 @@ class AddCartItemSerializer(serializers.ModelSerializer):
                     #     cart_item.vendor_product.product, cart_item.vendor_product.vendor))
                     raise serializers.ValidationError("Not Enough Stock for vendor_product - %s" % vendor_product)
 
-        #     cart_item.quantity = int(quantity)
-        #     cart_item.save()
-        # else:
-        #     remove_from_cart(request)
-
-        # if data['start'] > data['finish']:
-        #     raise serializers.ValidationError("finish must occur after start")
         return data
 
-    # def validate_quantity(self, value):
-    #     # quantity shd be > 0
-
-    #     if int(value) <= 0:
-    #         raise serializers.ValidationError("quantity Should be >= 1.")
-
-    #     return value
-
-    # def validate_vendor_product(self, value):
-    #     # validate if we this vendor product exists ??
-
-    #     # get_object_or_404(VendorProduct , pk = value)
-    #     # print value
-
-    #     # if int(value) <= 0:
-    #     #     raise serializers.ValidationError("vendor_product is a whole number !")
-
-    #     try:
-    #         VendorProduct.objects.get(pk = value)
-    #     except VendorProduct.DoesNotExist:
-    #         raise serializers.ValidationError("This vendor_product - %s does not exist !"  % value)
-    #     else:
-    #         pass
-    #     finally:
-    #         pass
-
-    #     return value
+   
 
     def create(self, validated_data):
         quantity = validated_data.get('quantity', 0)
@@ -392,20 +342,7 @@ class AddCartItemSerializer(serializers.ModelSerializer):
 
         return cart
 
-# class UserCart(generics.ListAPIView):
-#     serializer_class = CartItemSerializer
 
-#     def get_queryset(self):
-#         """
-#         This view should return a list of all the Citys
-#         """
-#         user = self.request.user
-
-#         return CartItem.objects.all()
-
-
-# api/cart
-# -- get
 
 # @api_view(['POST', 'GET'])
 # @permission_classes((IsAuthenticated,))
@@ -475,6 +412,98 @@ class AddCartItemSerializer(serializers.ModelSerializer):
 
 #     return Response(cart_info)
 
+
+# @api_view(['GET','POST'])
+# @permission_classes((IsAuthenticated,))
+# @authentication_classes((TokenAuthentication,BasicAuthentication,SessionAuthentication))
+# def create_cart2(request):
+#     """
+#     create cart
+
+#     input json-
+#         {
+#         "coupon_code":"YLKF0Q",
+#         "items": [ { "quantity": 1, "vendor_product": 203 },
+#                      { "quantity": 1, "vendor_product": 198 } ]
+#         }
+#     """
+#     cart_id = None
+#     cart = CartItem.objects.filter(user__username=request.user, is_buy_now=False).order_by('-created')
+#     if cart:
+#         cart_id = cart.first().cart_id
+
+#     if request.method == 'GET':
+#         vendor_qs = Vendor.objects.filter(status='approved')
+#         vendor_dict = dict([(str(v.id), v) for v in vendor_qs])
+#         cart_items = cart2.get_cart_items_by_cartid(cart_id)
+#         serializer = CartItemSerializer(cart_items, many=True, context={'request': request, })
+#         vendor_carts = cart2.group_cart_by_vendor(cart_items, vendor_dict)
+
+#         cart_info = get_cart_info(cart_id,vendor_carts)
+#         cart_info["cart_items"] = serializer.data
+#         return Response(cart_info)
+
+#     if request.method == 'POST':
+#         # get cartid
+#         # cart = CartItem.objects.filter(user__username=request.user, is_buy_now=False)
+#         # cart_id = None
+#         if not cart_id:
+#         #     cart_id = cart.first().cart_id
+#             cart_id = cart2._generate_cart_id()
+
+#         # add item to cart ***
+#         cartitems = request.data.get("items", None)
+#         coupon_code = request.data.get('coupon_code', None)
+
+#         serializer = AddCartItemSerializer(data=cartitems, many=True)
+#         # print serializer.instance
+#         if serializer.is_valid(raise_exception=True):
+#             for cart in cartitems:
+#                 vp_id = cart.get('vendor_product')
+#                 quantity = cart.get('quantity')
+#                 cart_item = None
+#                 try:
+#                     cart_item = CartItem.objects.get(user=request.user, is_buy_now=False, vendor_product_id=vp_id)
+#                 except CartItem.DoesNotExist:
+#                     pass
+                    
+#                 if cart_item:
+#                     if vp_id and int(quantity)>0: 
+#                         cart_item.quantity=quantity
+#                         cart_item.save()
+#                     elif vp_id and int(quantity) == 0:
+#                         cart_item.delete()
+#                 else:
+#                     serializer.save(cart_id=cart_id, user=request.user)
+
+#             vendor_qs = Vendor.objects.filter(status='approved')
+#             vendor_dict = {str(v.id): v for v in vendor_qs}
+#             cart_items = CartItem.objects.select_related('vendor_product').select_related('vendor_product__vendor').select_related('vendor_product__product').filter(cart_id=cart_id)
+#             cartitem_serializer = CartItemSerializer(cart_items, many=True, context={'request': request, })
+#             vendor_carts = cart2.group_cart_by_vendor(cart_items, vendor_dict)
+#             # cart_total = cart2.get_vendor_carts_total(vendor_carts)
+#             if coupon_code:
+#                 coupon_serializer = CouponSerializer(data={'coupon_code': coupon_code, }, user=request.user, request=request, vendor_carts=vendor_carts)
+#                 if coupon_serializer.is_valid():
+#                     try:
+#                         coupon = Coupon.objects.get(coupon_code=coupon_code)
+#                         vendor_carts = cart2.group_cart_by_vendor(cart_items, vendor_dict, coupon)
+
+#                     except Coupon.DoesNotExist:
+#                         msg = "coupon_code does not exist-%s" % coupon_code
+#                         raise serializers.ValidationError(msg)
+#                         # raise
+#                 else:
+#                     return Response(coupon_serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+#             cart_info = get_cart_info(cart_id,vendor_carts)
+#             cart_info["cart_items"] = cartitem_serializer.data
+#             return Response(cart_info, status=status.HTTP_201_CREATED)
+
+#         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+
+
 def get_cart_info(cart_id,vendor_carts):
     cart_info = {}
 
@@ -497,78 +526,88 @@ def get_cart_info(cart_id,vendor_carts):
     return cart_info
 
 
+
+
 @api_view(['GET','POST'])
 @permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication,BasicAuthentication,SessionAuthentication))
+@authentication_classes((TokenAuthentication,))
 def create_cart(request):
-    """
-    create cart
-
+    """create_cart --- api
     input json-
-        {
-        "coupon_code":"YLKF0Q",
-        "items": [ { "quantity": 1, "vendor_product": 203 },
-                     { "quantity": 1, "vendor_product": 198 } ]
-        }
-    """
-    cart_id = None
-    cart = CartItem.objects.filter(user__username=request.user, is_buy_now=False).order_by('-created')
-    if cart:
-        cart_id = cart.first().cart_id
 
-    if request.method == 'GET':
+    {
+    "cart":  {
+    "coupon_code" :null,
+    "items": [ { "quantity": 1, "vendor_product": 203 },
+                 { "quantity": 1, "vendor_product": 198 } ]
+    }
+    }
+    """
+    try:
+        user = request.user
+        exist_items=CartItem.objects.filter(user=user)
+        exist_item_dict = {exist_item.vendor_product.id: exist_item  for exist_item in exist_items}
+        cart_id = None
+        cart_status =status.HTTP_200_OK
+        if exist_items:
+            cart_id = exist_items.first().cart_id
+
         vendor_qs = Vendor.objects.filter(status='approved')
         vendor_dict = dict([(str(v.id), v) for v in vendor_qs])
         cart_items = cart2.get_cart_items_by_cartid(cart_id)
-        serializer = CartItemSerializer(cart_items, many=True, context={'request': request, })
         vendor_carts = cart2.group_cart_by_vendor(cart_items, vendor_dict)
 
-        cart_info = get_cart_info(cart_id,vendor_carts)
-        cart_info["cart_items"] = serializer.data
-        return Response(cart_info, status=status.HTTP_201_CREATED)
+        cart = request.data.get('cart', None)
+        if cart:
+            coupon_code = cart.get('coupon_code', None)
+            items = cart.get("items", None)
+            item_dict = {item.get('vendor_product'):item  for item in items}
+            vp_ids= [item.get('vendor_product') for item in items]
+            new_cart_set = set(vp_ids)
 
-    if request.method == 'POST':
-        # get cartid
-        # cart = CartItem.objects.filter(user__username=request.user, is_buy_now=False)
-        # cart_id = None
-        if not cart_id:
-        #     cart_id = cart.first().cart_id
-            cart_id = cart2._generate_cart_id()
+            if exist_items:
+                cart_id = exist_items.first().cart_id
+            else:
+                cart_id = cart2._generate_cart_id()
 
-        # add item to cart ***
-        cartitems = request.data.get("items", None)
-        coupon_code = request.data.get('coupon_code', None)
+            exist_cart_set = set( [item.vendor_product.id for item in exist_items])
 
-        serializer = AddCartItemSerializer(data=cartitems, many=True)
-        # print serializer.instance
-        if serializer.is_valid(raise_exception=True):
-            for cart in cartitems:
-                vp_id = cart.get('vendor_product')
-                quantity = cart.get('quantity')
-                cart_item = None
-                try:
-                    cart_item = CartItem.objects.get(user=request.user, is_buy_now=False, vendor_product_id=vp_id)
-                except CartItem.DoesNotExist:
-                    pass
-                    
-                if cart_item:
-                    if vp_id and int(quantity)>0: 
-                        cart_item.quantity=quantity
-                        cart_item.save()
-                    elif vp_id and int(quantity) == 0:
-                        cart_item.delete()
-                else:
-                    serializer.save(cart_id=cart_id, user=request.user)
+            items_to_add = new_cart_set - exist_cart_set
+            items_to_remove = exist_cart_set - new_cart_set
+            items_to_upd = new_cart_set - items_to_add.union(items_to_remove)
 
-            vendor_qs = Vendor.objects.filter(status='approved')
-            vendor_dict = {str(v.id): v for v in vendor_qs}
-            cart_items = CartItem.objects.select_related('vendor_product').select_related('vendor_product__vendor').select_related('vendor_product__product').filter(cart_id=cart_id)
-            cartitem_serializer = CartItemSerializer(cart_items, many=True, context={'request': request, })
+            # add items to cart
+            if items_to_add:
+                for vp_id in list(items_to_add):
+                    item =item_dict.get(vp_id)
+                    quantity = item.get('quantity')
+                    vp = get_object_or_404(VendorProduct, id=vp_id)
+                    CartItem.objects.create(user=user, cart_id=cart_id, vendor_product=vp,quantity=quantity)
+                    cart_status =status.HTTP_201_CREATED
+
+            # remove items from cart
+            if items_to_remove:
+                CartItem.objects.filter(vendor_product_id__in=list(items_to_remove))
+
+            # upd items
+            if items_to_upd:
+                for vp_id in list(items_to_upd):
+                    new_item =item_dict.get(vp_id)
+                    vendor_product = new_item.get('vendor_product')
+                    quantity = new_item.get('quantity')
+                    exist_item = exist_item_dict.get(vp_id)
+                    exist_item.quantity = quantity
+                    exist_item.save()
+                    cart_status =status.HTTP_201_CREATED
+
+            # remove items having quantity <= 0
+            CartItem.objects.filter(quantity__lte=0, cart_id = cart_id).delete()
+            # cart_items =CartItem.objects.filter(cart_id = cart_id)
+            cart_items = cart2.get_cart_items_by_cartid(cart_id)
             vendor_carts = cart2.group_cart_by_vendor(cart_items, vendor_dict)
-            # cart_total = cart2.get_vendor_carts_total(vendor_carts)
             if coupon_code:
-                coupon_serializer = CouponSerializer(data={'coupon_code': coupon_code, }, user=request.user, request=request, vendor_carts=vendor_carts)
-                if coupon_serializer.is_valid():
+                coupon_serializer = CouponSerializer(data={'coupon_code': coupon_code, }, user=user, request=request, vendor_carts=vendor_carts)
+                if coupon_serializer.is_valid(raise_exception=True):
                     try:
                         coupon = Coupon.objects.get(coupon_code=coupon_code)
                         vendor_carts = cart2.group_cart_by_vendor(cart_items, vendor_dict, coupon)
@@ -580,11 +619,14 @@ def create_cart(request):
                 else:
                     return Response(coupon_serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
-            cart_info = get_cart_info(cart_id,vendor_carts)
-            cart_info["cart_items"] = cartitem_serializer.data
-            return Response(cart_info, status=status.HTTP_201_CREATED)
-
-        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+        serializer = CartItemSerializer(cart_items, many=True, context={'request': request, })
+        cart_info = get_cart_info(cart_id,vendor_carts)
+        cart_info["cart_items"] = serializer.data
+        return Response(cart_info,status=cart_status)
+    except Exception as e:
+        import traceback; traceback.print_exc();
+        logger.exception("unexpected error!")
+        raise e
 
 
 

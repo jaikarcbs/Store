@@ -7,7 +7,7 @@ from catalog.models import (AttributeOption, Brand, Category, City,
                             ProductCategories, ProductStockRecord,
                             ProductStockSummary, StateProvince, Taxclass,
                             Vendor, VendorProduct, VendorZipCode, ZipCode)
-from checkout.models import OrderReturnPolicy
+from checkout.models import OrderReturnPolicy,Cash_On_Delivery_Charges
 from company.models import CompanyProfile
 from django.contrib.auth.models import Group
 from django.db import transaction
@@ -165,6 +165,7 @@ def setup_policies():
     ShippingChargesSlab.objects.create(shipping_charge_type = 'weight',vendor_shipping_charges_group =vsg, from_grams = 0, to_grams = 10000 , from_price = 0, to_price= 0, amount = 10 )
 
     # cod charges policy
+    Cash_On_Delivery_Charges.objects.create(charge_percent=3)
 
 
 

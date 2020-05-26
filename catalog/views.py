@@ -1776,7 +1776,7 @@ def add_to_cart(request):
     vendor_id = None
     product_slug = None
     quantity = None
-    print(request.POST,'request.POST')
+    # print(request.POST,'request.POST')
     for k, v in request.POST.items():
         if k.endswith('vendor_id'):
             vendor_id = v

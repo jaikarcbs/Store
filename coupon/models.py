@@ -13,10 +13,6 @@ from catalog.models import Category, Product
 DISCOUNT_TYPES = (
     ('percentage', 'Percentage',),
     ('amount', 'Amount',),
-    # ('','',),
-    # ('','',),
-    # ('','',),
-    # ('','',),
 )
 
 
