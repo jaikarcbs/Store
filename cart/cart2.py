@@ -713,7 +713,8 @@ def group_cart_by_vendor(cart_items, vendor_dict, coupon=None):
     cart_items_by_vendor = collections.defaultdict(list)
     for item in cart_items:
         # print(item.__dict__)
-        cart_items_by_vendor[str(item.vendor_product.vendor_id)].append(item)
+        if item.vendor_product:
+            cart_items_by_vendor[str(item.vendor_product.vendor_id)].append(item)
 
     vendor_carts = []
     is_coupon_applied = False
