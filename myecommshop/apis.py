@@ -145,8 +145,8 @@ urlpatterns = [
     url(r'^order/(?P<pk>.*)/$', get_order, name='order-detail'),
 
     url(r'^checkout/$', get_checkout_info, name='api-get-checkout-info'),
-    # url(r',name='api-validate-shipping-billing-info'),
-    # url(r'^checkout/total/$', name='api-get-order-total'),
+    # url(r'^checkout/validate_shipping_billing_info/$', validate_shipping_billing_info,name='api-validate-shipping-billing-info'),
+    # url(r'^checkout/total/$', get_order_total, name='api-get-order-total'),
     url(r'^order/$', create_order, name='api-create-user-order'),
     url(r'^checkout/update_order_payment_status/(?P<order_id>.*)/$', update_order_payment_status,
         name='api-update-order-payment-status'),
@@ -206,7 +206,7 @@ urlpatterns = [
 # url: `/api/buy_now/`,
 # url: `/api/checkout/get_checkout_info/${cartId}/`,
 # url: `/api/checkout/get_checkout_info/${cartId}/`,
-# url: `/api/checkout${cartId}/`,
+# url: `/api/checkout/get_order_total/${cartId}/`,
 # url: `/api/order/`,
 # url: `/api/orderthankingyou/`,------error
 # url:`/api/vendor/${id}/facetednav/`,

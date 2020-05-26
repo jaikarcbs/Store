@@ -1680,6 +1680,7 @@ class UserAddressSerializer(serializers.ModelSerializer):
             UserAddress.objects.filter(id=instance.id).update(**validated_data)
         return validated_data
 
+from objdict import ObjDict
 
 @api_view(['GET', 'POST'])
 @permission_classes((IsAuthenticated,))
@@ -1704,10 +1705,19 @@ def get_checkout_info(request):
     try:
         user = request.user
         cart=CartItem.objects.filter(user=user)
+        payment_methods = Order.PAYMENT_METHODS
         cart_id = None
         if cart:
             cart_id = cart.first().cart_id
-       
+
+        payment_list = []
+        for payment in payment_methods:
+            data = ObjDict()
+            data.name = payment[1]
+            data.value = payment[0]
+            payment_list.append(data)
+
+
         vendor_qs = Vendor.objects.filter(status='approved')
         vendor_dict = {str(v.id): v for v in vendor_qs}
         cart_items = cart2.get_cart_items_by_cartid(cart_id)
@@ -1748,6 +1758,7 @@ def get_checkout_info(request):
             cart_info['cart_total'] = cart_total
             cart_info["address"] = serializer_addr.data
             cart_info["cart_items"] = serializer.data
+            cart_info["payment_methods"] = payment_list
 
             return Response(cart_info)
 
