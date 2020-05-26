@@ -152,20 +152,20 @@ urlpatterns = [
     url(r'^order/$', create_order, name='api-create-user-order'),
     url(r'^checkout/update_order_payment_status/(?P<order_id>.*)/$', update_order_payment_status,
         name='api-update-order-payment-status'),
-    url(r'^category/(?P<pk>.*)/catalog/$', landing_page_category_catalog, name='landing-page-category-catalog'),
-    url(r'^vendor/(?P<pk>.*)/catalog/$', landing_page_vendor_catalog, name='landing-page-vendor-catalog'),
-    url(r'^brand/(?P<pk>.*)/catalog/$', landing_page_brand_catalog, name='landing-page-brand-catalog'),
+    url(r'^category/catalog/$', landing_page_category_catalog, name='landing-page-category-catalog'),
+    url(r'^vendor/catalog/$', landing_page_vendor_catalog, name='landing-page-vendor-catalog'),
+    url(r'^brand/catalog/$', landing_page_brand_catalog, name='landing-page-brand-catalog'),
     url(r'^catalog_new/$', landing_page_catalog_new, name='landing-page-catalog-new'),
 
     url(r'^category/(?P<pk>.*)/rows/$', landing_page_category_rows, name='landing-page-category-rows'),
     url(r'^vendor/(?P<pk>.*)/rows/$', landing_page_vendor_rows, name='landing-page-vendor-rows'),
     url(r'^brand/(?P<pk>.*)/rows/$', landing_page_brand_rows, name='landing-page-brand-rows'),
 
-    url(r'^search_facet/$', search_products_facet, name='api-search-products'),
     url(r'^search/$', search_products, name='api-search-products'),
-    url(r'^vendor/(?P<pk>.*)/facetednav/$', get_facetednav_by_vendor, name='api-faceted-nav-vendor'),
-    url(r'^brand/(?P<pk>.*)/facetednav/$', get_facetednav_by_brand, name='api-faceted-nav-brand'),
-    url(r'^category/(?P<pk>.*)/facetednav/$', get_facetednav_by_category, name='api-faceted-nav-category'),
+    # url(r'^search_facet/$', search_products_facet, name='api-search-products'),
+    # url(r'^vendor/(?P<pk>.*)/facetednav/$', get_facetednav_by_vendor, name='api-faceted-nav-vendor'),
+    # url(r'^brand/(?P<pk>.*)/facetednav/$', get_facetednav_by_brand, name='api-faceted-nav-brand'),
+    # url(r'^category/(?P<pk>.*)/facetednav/$', get_facetednav_by_category, name='api-faceted-nav-category'),
 
 
 

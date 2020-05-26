@@ -20,6 +20,9 @@ from catalog.views import (build_availability_facet, build_cod_facet,
                            index3, make_homepage_config, make_page_config,
                            make_shop_by_brand, replace_or_delete_query_param,
                            replace_url_path)
+from catalog.views import set_filter_reset_url,get_sort_list,category_tree_left_facet,replace_url_path,replace_or_delete_query_param,build_discount_percent_facet_api,build_availability_facet, \
+build_new_arrivals_facet_api,build_facet,build_products,build_sort_facet,build_cod_facet,build_review_rating_facet_api, \
+build_price_range_facet,build_filter_reset_urls,check_and_convert_int,catalog_ranking_sort_order
 from checkout.views import make_order_thank_you
 from company.models import CompanyProfile
 from django import forms
@@ -4904,11 +4907,38 @@ def auto_complete(request):
         raise e
 
 # landing pages catalog****************************************
+from facetednav.viewsets import facetednav
+
+def get_landing_page_facetednav(request,data,min_price,max_price):
+    show_extra_filters = True
+    search_url_full_path = request.get_full_path()
+    search_url_full_path = replace_or_delete_query_param(search_url_full_path, {'page': ''}, replace=False, delete=True)
+    # append if any other parameters required in url
+    search_url = reverse('search_products')
+    show_extra_filters_url = "&exf"
+    search_url_full_path = replace_or_delete_query_param(search_url_full_path, {'exf': ''}, replace=True, delete=False)
+
+    availability_facet = build_availability_facet()
+    sort_facet = build_sort_facet()
+    discount_percent_facet = build_discount_percent_facet_api()
+    new_arrivals_facet = build_new_arrivals_facet_api()
+    cod_facet = build_cod_facet()
+    review_rating_facet = build_review_rating_facet_api()
+    price_range_facet = build_price_range_facet(min_price, max_price)
+
+    reset_urls_dict = build_filter_reset_urls(search_url_full_path)
+
+    vendor_list, categories_list, brand_list, price, discount_percent = build_facet(
+        request, search_url_full_path, data, show_extra_filters, [], [], [])
+
+    # search_categories_tree = category_tree_left_facet([cat.get('id') for cat in categories_list])
+    facet_data= facetednav(categories_list, brand_list, vendor_list, discount_percent_facet, availability_facet, new_arrivals_facet,review_rating_facet,price_range_facet)
+    return facet_data
 
 @api_view(['GET'])
 @permission_classes((IsAuthenticated,))
 @authentication_classes((TokenAuthentication,))
-def landing_page_brand_catalog(request, pk):
+def landing_page_brand_catalog(request):
     try:
         page = request.GET.get("page", 1)
         no_of_products = settings.PRODUCTS_PER_PAGE
@@ -4917,8 +4947,8 @@ def landing_page_brand_catalog(request, pk):
         site_name = SITE_NAME
         no_image_placeholder_path = NO_IMAGE_PLACEHOLDER_NAME_200x100
 
-        brand = get_object_or_404(Brand, id=pk)
-        brands.append(u'%s' % brand.title)
+        # brand = get_object_or_404(Brand, id=pk)
+        # brands.append(u'%s' % brand.title)
 
         sort_order = "popularrank"
         instock = "default"
@@ -4954,8 +4984,14 @@ def landing_page_brand_catalog(request, pk):
 
         paginator.page_size = 10
         result_page = paginator.paginate_queryset(products, request)
+        facetednav_data = get_landing_page_facetednav(request,data,min_price,max_price)
+        result = {
+        "products":result_page,
+        "facetednav":facetednav_data
+        }
 
-        return paginator.get_paginated_response(result_page)
+        return paginator.get_paginated_response(result)
+
     except Exception as e:
         import traceback; traceback.print_exc();
         logger.exception("unexpected error!")
@@ -4964,27 +5000,15 @@ def landing_page_brand_catalog(request, pk):
 @api_view(['GET'])
 @permission_classes((IsAuthenticated,))
 @authentication_classes((TokenAuthentication,))
-def landing_page_category_catalog(request, pk):
+def landing_page_category_catalog(request):
     try:
         page = request.GET.get("page", 1)
         no_of_products = settings.PRODUCTS_PER_PAGE
         products_found = 0
         cust_category = None
         categories = []
-
         no_image_placeholder_path = NO_IMAGE_PLACEHOLDER_NAME_200x100
-
-        category = get_object_or_404(Category, id=pk)
         cat_children_ids = []
-        cat_children_slugs = []
-        ancestors_ids = [c.id for c in category.get_ancestors_qs()]
-        for c in category.get_family():
-            if c.id not in ancestors_ids:
-                cat_children_ids.append(u'%s' % c.id)
-                cat_children_slugs.append(c.slug)
-        cat_children_ids.append(u'%s' % category.id)
-        cat_children_slugs.append(category.slug)
-
         sort_order = "popularrank"
         instock = "default"
         min_price = "1"
@@ -5027,83 +5051,25 @@ def landing_page_category_catalog(request, pk):
 
         paginator.page_size = 10
         result_page = paginator.paginate_queryset(products, request)
+        facetednav_data = get_landing_page_facetednav(request,data,min_price,max_price)
+        result = {
+        "products":result_page,
+        "facetednav":facetednav_data
+        }
 
-        return paginator.get_paginated_response(result_page)
+        return paginator.get_paginated_response(result)
+
     except Exception as e:
         import traceback; traceback.print_exc();
         logger.exception("unexpected error!")
         raise e
 
-@api_view(['GET'])
-@permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication,))
-def landing_page_vendor_catalog(request, pk):
-    try:
 
-        page = request.GET.get("page", 1)
-        no_of_products = settings.PRODUCTS_PER_PAGE
-        cust_category = None
-        vendors = []
-
-        site_name = SITE_NAME
-        no_image_placeholder_path = NO_IMAGE_PLACEHOLDER_NAME_200x100
-
-        search_categories_tree = None
-
-        vendor = get_object_or_404(Vendor, id=pk)
-        vendors.append(u'%s' % vendor.id)
-        show_extra_filters_url = "&exf"
-
-        sort_order = "popularrank"
-        instock = "default"
-        min_price = "1"
-        max_price = "*"
-        kwargs = {}
-
-        # Customer category related discount
-        if request.user.is_authenticated and not request.user.is_staff and not request.user.is_superuser:
-            cust = UserProfile.objects.select_related(
-                'customer_cat').get(user=request.user)
-            cust_category = cust.customer_cat
-
-        availability_facet = build_availability_facet()
-        sort_facet = build_sort_facet()
-
-        catalog_rank_sort_order = catalog_ranking_sort_order()
-        sorting_list = sort_facet.get(sort_order).get('sort')
-        sorting_list.insert(0, catalog_rank_sort_order.get('vendor'))
-
-        kwargs.update({
-            "vendors": vendors,
-            "products_per_page": no_of_products,
-            "instock": availability_facet.get(instock).get('instock'),
-            "sort": sorting_list,
-            "min-price": min_price,
-            "max-price": max_price,
-            "for_api": 'all_products',
-            "page" : page ,
-        })
-
-        data = search2.get_products_solr("*:*", **kwargs)
-        response = data.get('response')
-        products = build_products(request, cust_category, data)
-
-        paginator = PageNumberPagination()
-
-        paginator.page_size = 10
-
-        result_page = paginator.paginate_queryset(products, request)
-
-        return paginator.get_paginated_response(result_page)
-    except Exception as e:
-        import traceback; traceback.print_exc();
-        logger.exception("unexpected error!")
-        raise e
 
 @api_view(['GET'])
 @permission_classes((IsAuthenticated,))
 @authentication_classes((TokenAuthentication,))
-def landing_page_catalog_new(request):
+def landing_page_vendor_catalog(request):
     try:
 
         page = request.GET.get("page", 1)
@@ -5160,7 +5126,86 @@ def landing_page_catalog_new(request):
 
         result_page = paginator.paginate_queryset(products, request)
 
-        return paginator.get_paginated_response(result_page)
+        facetednav_data = get_landing_page_facetednav(request,data,min_price,max_price)
+        result = {
+        "products":result_page,
+        "facetednav":facetednav_data
+        }
+
+        return paginator.get_paginated_response(result)
+
+    except Exception as e:
+        import traceback; traceback.print_exc();
+        logger.exception("unexpected error!")
+        raise e
+
+@api_view(['GET'])
+@permission_classes((IsAuthenticated,))
+@authentication_classes((TokenAuthentication,))
+def landing_page_catalog_new(request):
+    try:
+
+        page = request.GET.get("page", 1)
+        no_of_products = settings.PRODUCTS_PER_PAGE
+        cust_category = None
+        show_extra_filters = True
+        vendors = []
+        categories = []
+
+        site_name = SITE_NAME
+        no_image_placeholder_path = NO_IMAGE_PLACEHOLDER_NAME_200x100
+
+        search_categories_tree = None
+        show_extra_filters_url = "&exf"
+
+        sort_order = "popularrank"
+        instock = "default"
+        min_price = "1"
+        max_price = "*"
+        kwargs = {}
+
+        # Customer category related discount
+        if request.user.is_authenticated and not request.user.is_staff and not request.user.is_superuser:
+            cust = UserProfile.objects.select_related(
+                'customer_cat').get(user=request.user)
+            cust_category = cust.customer_cat
+
+        availability_facet = build_availability_facet()
+        sort_facet = build_sort_facet()
+       
+
+        catalog_rank_sort_order = catalog_ranking_sort_order()
+        sorting_list = sort_facet.get(sort_order).get('sort')
+        sorting_list.insert(0, catalog_rank_sort_order.get('vendor'))
+
+        kwargs.update({
+            "vendors": vendors,
+            "products_per_page": no_of_products,
+            "instock": availability_facet.get(instock).get('instock'),
+            "sort": sorting_list,
+            "min-price": min_price,
+            "max-price": max_price,
+            "for_api": 'all_products',
+            "page" : page ,
+        })
+
+        data = search2.get_products_solr("*:*", **kwargs)
+        response = data.get('response')
+        products = build_products(request, cust_category, data)
+
+        paginator = PageNumberPagination()
+
+        paginator.page_size = 10
+        result_page = paginator.paginate_queryset(products, request)
+
+        facetednav_data = get_landing_page_facetednav(request,data,min_price,max_price)
+        result = {
+        "products":result_page,
+        "facetednav":facetednav_data
+        }
+
+        return paginator.get_paginated_response(result)
+
     except Exception as e:
         import traceback; traceback.print_exc();
         logger.exception("unexpected error!")

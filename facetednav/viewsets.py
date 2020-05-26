@@ -28,6 +28,7 @@ from django.shortcuts import reverse
 from accounts.models import UserProfile
 import json
 from catalog.models import Brand
+
 from myutils.preffered_vendors import get_pref_vendors
 from myecommshop.settings import NO_IMAGE_PLACEHOLDER_NAME_250x250, \
     NO_IMAGE_PLACEHOLDER_NAME_150x150, SITE_NAME, NO_IMAGE_PLACEHOLDER_NAME_200x100, \
@@ -35,6 +36,8 @@ from myecommshop.settings import NO_IMAGE_PLACEHOLDER_NAME_250x250, \
 from catalog.views import set_filter_reset_url,get_sort_list,category_tree_left_facet,replace_url_path,replace_or_delete_query_param,build_discount_percent_facet_api,build_availability_facet, \
 build_new_arrivals_facet_api,build_facet,build_products,build_sort_facet,build_cod_facet,build_review_rating_facet_api, \
 build_price_range_facet,build_filter_reset_urls,check_and_convert_int,catalog_ranking_sort_order
+import logging
+logger = logging.getLogger(__name__)
 class UserSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
@@ -849,6 +852,33 @@ def get_facetednav_by_category(request, pk):
 
     return Response(json.loads(json_data))
 
+
+def get_landing_page_facetednav(request,data,min_price,max_price):
+    show_extra_filters = True
+    search_url_full_path = request.get_full_path()
+    search_url_full_path = replace_or_delete_query_param(search_url_full_path, {'page': ''}, replace=False, delete=True)
+    # append if any other parameters required in url
+    search_url = reverse('search_products')
+    show_extra_filters_url = "&exf"
+    search_url_full_path = replace_or_delete_query_param(search_url_full_path, {'exf': ''}, replace=True, delete=False)
+
+    availability_facet = build_availability_facet()
+    sort_facet = build_sort_facet()
+    discount_percent_facet = build_discount_percent_facet_api()
+    new_arrivals_facet = build_new_arrivals_facet_api()
+    cod_facet = build_cod_facet()
+    review_rating_facet = build_review_rating_facet_api()
+    price_range_facet = build_price_range_facet(min_price, max_price)
+
+    reset_urls_dict = build_filter_reset_urls(search_url_full_path)
+
+    vendor_list, categories_list, brand_list, price, discount_percent = build_facet(
+        request, search_url_full_path, data, show_extra_filters, [], [], [])
+
+    # search_categories_tree = category_tree_left_facet([cat.get('id') for cat in categories_list])
+    facet_data= facetednav(categories_list, brand_list, vendor_list, discount_percent_facet, availability_facet, new_arrivals_facet,review_rating_facet,price_range_facet)
+    return facet_data
+
 @api_view(['GET', 'POST'])
 @permission_classes((IsAuthenticated,))
 @authentication_classes((TokenAuthentication,))
@@ -1051,11 +1081,11 @@ def search_products(request):
         if products_found > no_of_products:
             show_paginator = True
 
-        vendor_list, categories_list, brand_list, price, discount_percent = build_facet(
-            request, search_url_full_path, data, show_extra_filters, categories, brands, vendors)
+        # vendor_list, categories_list, brand_list, price, discount_percent = build_facet(
+        #     request, search_url_full_path, data, show_extra_filters, categories, brands, vendors)
 
-        if not category:
-            search_categories_tree = category_tree_left_facet([cat.get('id') for cat in categories_list])
+        # if not category:
+        #     search_categories_tree = category_tree_left_facet([cat.get('id') for cat in categories_list])
 
         products = build_products(request, cust_category, data)
 
@@ -1063,8 +1093,13 @@ def search_products(request):
 
         paginator.page_size = 10
         result_page = paginator.paginate_queryset(products, request)
+        facetednav_data = get_landing_page_facetednav(request,data,min_price,max_price)
+        result = {
+        "products":result_page,
+        "facetednav":facetednav_data
+        }
 
-        return paginator.get_paginated_response(result_page)
+        return paginator.get_paginated_response(result)
 
     except Exception as e:
         import traceback; traceback.print_exc();
