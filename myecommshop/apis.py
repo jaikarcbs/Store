@@ -5,7 +5,7 @@ from accounts.viewsets import (Edit_delete_user_address,
                                order_cancel, order_return,
                                user_profile_register)
 from cart.viewsets import (create_cart,
-                            reset_password_request_token)
+                           reset_password_request_token)
 from catalog.viewsets import (CityList, RetrieveBrandView,
                               RetrieveCategoryView, RetrieveCityView,
                               RetrieveProductView, RetrieveStateProvinceView,
@@ -16,6 +16,7 @@ from catalog.viewsets import (CityList, RetrieveBrandView,
                               get_zipcode_info, help_center, landing_page,
                               landing_page_brand_catalog,
                               landing_page_brand_rows, landing_page_catalog,
+                              landing_page_catalog_new,
                               landing_page_category_catalog,
                               landing_page_category_rows, landing_page_menu,
                               landing_page_search, landing_page_vendor_catalog,
@@ -25,7 +26,7 @@ from catalog.viewsets import (CityList, RetrieveBrandView,
                               vendor_list_by_city, vendor_menu,
                               vendor_menu_shop_by_brand,
                               vendor_menu_shop_by_cat, vendor_profile,
-                              wish_list, landing_page_catalog_new)
+                              wish_list)
 from checkout.viewsets import (RetrieveCouponView, RetrieveDeliveryOptionView,
                                RetrieveEntryTaxView, create_order,
                                get_checkout_info, get_delivery_options,
@@ -134,6 +135,7 @@ urlpatterns = [
     url(r'^brand_list/$', brand_list, name='brand_list'),
     url(r'^vendor_list/$', vendor_list, name='vendor_list'),
     url(r'^wishlist/(?P<pk>.*)/$', wish_list, name='wish_list'),
+
     url(r'^cart/$', create_cart, name='api-create-user-cart'),
     # url(r'^cart_list/$', get_cart_List, name='api-user-cart'),
     # url(r'^cart/(?P<cart_id>.*)/apply_coupon/$', apply_coupon_to_cart, name='api-user-cart-apply-coupon'),

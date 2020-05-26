@@ -1,0 +1,71 @@
+create_cart --- api
+    input json-
+
+    {
+
+    "cart":  {
+    "coupon_code" : "asdf" / null,
+        "items": [ { "quantity": 1, "vendor_product": 203 },
+                     { "quantity": 1, "vendor_product": 198 } ]
+        }
+    }
+
+
+# algorithm for updating cart *************
+#
+
+user = get user from token
+coupon_code = get coupon code from posted json data
+
+# updating data model ********
+items = get items from posted json data
+item_dict = {item.vendor_product: item  for item in items}
+vp_ids= [item.vendor_product for item in items]
+
+new_cart_set = set(vp_ids)
+
+exist_items=cartitem.objects.filter(user = user)
+exist_item_dict = {exist_item.vendor_product: exist_item  for exist_item in exist_items}
+if exist_items:
+    cart_id = exist_items.first().cart_id
+else:
+    cart_id = generate cart_id
+
+exist_cart_set = set( [item.vendor_product_id for item in exist_items])
+
+items_to_add = new_cart_set - exist_cart_set
+items_to_remove = exist_cart_set - new_cart_set
+items_to_upd = new_cart_set - items_to_add.union(items_to_remove)
+
+# add items to cart
+if items_to_add:
+    for vp_id in list(items_to_add):
+        item =item_dict.get(vp_id)
+        cartitem.objects.create(user=user, cart_id=cart_id, vendor_product=item.vendor_product,quantity=item.quantity)
+
+
+# remove items from cart
+if items_to_remove:
+    cartitem.objects.filter(vendor_product_id__in=list(items_to_remove))
+
+# upd items
+#
+if items_to_upd:
+    for vp_id in list(items_to_upd):
+
+        new_item = item_dict.get(item.vendor_product)
+        exist_item = exist_item_dict.get(vp_id)
+        exist_item.quantity = new_item.quantity
+        exist_item.save()
+
+# remove items having quantity <= 0
+#
+cartitem.objects.filter(quantity__lte=0, cart_id = cart_id).delete()
+# **********************************************************************
+# refresh cart items
+#
+cart_items =cartitem.objects.filter(cart_id = cart_id)
+
+# other stuff here to calc totals ,shp charges, coupon discount if there is a coupon_code
+group_cart_by_vendor(cart_items)
+

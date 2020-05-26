@@ -527,9 +527,10 @@ def get_cart_info(cart_id,vendor_carts):
 
 
 
+
 @api_view(['GET','POST'])
 @permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication,BasicAuthentication,SessionAuthentication))
+@authentication_classes((TokenAuthentication,))
 def create_cart(request):
     """create_cart --- api
     input json-
