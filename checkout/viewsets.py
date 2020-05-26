@@ -1684,7 +1684,7 @@ from objdict import ObjDict
 
 @api_view(['GET', 'POST'])
 @permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication,BasicAuthentication,SessionAuthentication))
+@authentication_classes((TokenAuthentication,))
 def get_checkout_info(request):
     """input ---if coupon
     
