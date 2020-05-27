@@ -4938,7 +4938,7 @@ def get_landing_page_facetednav(request,data,min_price,max_price):
 @api_view(['GET'])
 @permission_classes((IsAuthenticated,))
 @authentication_classes((TokenAuthentication,))
-def landing_page_brand_catalog(request):
+def landing_page_brand_catalog(request,pk):
     try:
         page = request.GET.get("page", 1)
         no_of_products = settings.PRODUCTS_PER_PAGE
@@ -4947,8 +4947,8 @@ def landing_page_brand_catalog(request):
         site_name = SITE_NAME
         no_image_placeholder_path = NO_IMAGE_PLACEHOLDER_NAME_200x100
 
-        # brand = get_object_or_404(Brand, id=pk)
-        # brands.append(u'%s' % brand.title)
+        brand = get_object_or_404(Brand, id=pk)
+        brands.append(u'%s' % brand.title)
 
         sort_order = "popularrank"
         instock = "default"
@@ -5000,7 +5000,7 @@ def landing_page_brand_catalog(request):
 @api_view(['GET'])
 @permission_classes((IsAuthenticated,))
 @authentication_classes((TokenAuthentication,))
-def landing_page_category_catalog(request):
+def landing_page_category_catalog(request,pk):
     try:
         page = request.GET.get("page", 1)
         no_of_products = settings.PRODUCTS_PER_PAGE
@@ -5008,6 +5008,17 @@ def landing_page_category_catalog(request):
         cust_category = None
         categories = []
         no_image_placeholder_path = NO_IMAGE_PLACEHOLDER_NAME_200x100
+        category = get_object_or_404(Category, id=pk)
+        cat_children_ids = []
+        cat_children_slugs = []
+        ancestors_ids = [c.id for c in category.get_ancestors_qs()]
+        for c in category.get_family():
+            if c.id not in ancestors_ids:
+                cat_children_ids.append(u'%s' % c.id)
+                cat_children_slugs.append(c.slug)
+        cat_children_ids.append(u'%s' % category.id)
+        cat_children_slugs.append(category.slug)
+
         cat_children_ids = []
         sort_order = "popularrank"
         instock = "default"
@@ -5069,7 +5080,7 @@ def landing_page_category_catalog(request):
 @api_view(['GET'])
 @permission_classes((IsAuthenticated,))
 @authentication_classes((TokenAuthentication,))
-def landing_page_vendor_catalog(request):
+def landing_page_vendor_catalog(request,pk):
     try:
 
         page = request.GET.get("page", 1)
@@ -5082,8 +5093,8 @@ def landing_page_vendor_catalog(request):
 
         search_categories_tree = None
 
-        # vendor = get_object_or_404(Vendor, id=pk)
-        # vendors.append(u'%s' % vendor.id)
+        vendor = get_object_or_404(Vendor, id=pk)
+        vendors.append(u'%s' % vendor.id)
         show_extra_filters_url = "&exf"
 
         sort_order = "popularrank"
