@@ -6,7 +6,7 @@ import logging
 import random
 
 import django.contrib.auth.password_validation as validators
-from catalog.models import City, Product, Vendor, VendorProduct
+from catalog.models import City, Product, Vendor, VendorProduct,StateProvince
 from catalog.viewsets import CitySerializer, StateProvinceSerializer
 from checkout.models import (Order, OrderCancel, OrderItem, OrderReturn,
                              OrderReturnItem, OrderReturnPolicy, Refund,
@@ -1181,7 +1181,7 @@ def get_userprofile_address(request):
 
 @api_view(['GET', 'POST'])
 @permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication,BasicAuthentication,SessionAuthentication))
+@authentication_classes((TokenAuthentication,))
 def get_user_address(request, address_type):
     """
     List all code snippets, or create a new snippet.
@@ -1192,10 +1192,15 @@ def get_user_address(request, address_type):
         user_addressess = UserAddress.objects.filter(user_name__user__username=request.user,address_type=address_type).order_by('-set_default_address')
 
     if request.method == 'GET':
+        state_qs = StateProvince.objects.all()
+        state_list = [{"iso_code":state.iso_code,"name":state.name} for state in state_qs]
 
         serializer = UserAddressSerializer(user_addressess, many=True, context={'request': request, })
-
-        return Response(serializer.data)
+        response = {
+            "address":serializer.data,
+            "state_qs":state_list
+        }
+        return Response(response)
 
     elif request.method == 'POST':
         serializer = UserAddressSerializer(data=request.data,  context={'request': request, })
