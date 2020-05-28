@@ -404,7 +404,7 @@ def index3(request, category_slug=None, brand_slug=None, template_name="landing_
         'quotes': quotes,
         'images': images,
     }
-    print(context)
+    # print(context)
     return render(request, template_name, context)
 
 def make_pagechunks(chunk_types, kwargs):
