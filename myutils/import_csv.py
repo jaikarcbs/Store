@@ -1527,7 +1527,9 @@ def import_vendor_product_rank(file):
                         vp_rank_rec.save()
                         objects_added_modified += 1
                     else:
-                        pass
+                        VendorProduct.objects.create(vendor=vendor,product=product)
+                        objects_added_modified += 1
+                        # pass
                 except Exception as e:
                     # raise e
                     # record_error +=  "error -%s while importing record-%s" % (e,  json.dumps(row))
