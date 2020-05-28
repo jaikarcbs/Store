@@ -1203,6 +1203,8 @@ def get_user_address(request, address_type):
         return Response(response)
 
     elif request.method == 'POST':
+        user_profile = UserProfile.objects.get(user=request.user)
+        request.data['user_name'] = user_profile.pk
         serializer = UserAddressSerializer(data=request.data,  context={'request': request, })
         if serializer.is_valid(raise_exception=True):
             serializer.save()
@@ -1213,12 +1215,11 @@ def get_user_address(request, address_type):
 
 @api_view(['GET','DELETE','PUT'])
 @permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication))
+@authentication_classes((TokenAuthentication,))
 def Edit_delete_user_address(request,pk):
     # for setting default
     # {
     #     "id": 11,
-    #     "user_name": 14,
     #     "address_type": "shipping_information",
     #     "phone_no": "9916177378",
     #     "state": "KA",
@@ -1228,7 +1229,6 @@ def Edit_delete_user_address(request,pk):
     # for edit user address
     # {
     #     "id": 11,
-    #     "user_name": 14,
     #     "address_type": "shipping_information",
     #     "name": "venkyd",
     #     "phone_no": "9916177378",
@@ -1257,6 +1257,8 @@ def Edit_delete_user_address(request,pk):
         return Response(status=status.HTTP_204_NO_CONTENT)
 
     elif request.method == 'PUT':
+        # user_profile = UserProfile.objects.get(user=request.user)
+        # request.data['user_name'] = user_profile.pk
         serializer = UserAddressSerializer(user_addressess,data=request.data)
         if serializer.is_valid(raise_exception=True):
             serializer.save()
