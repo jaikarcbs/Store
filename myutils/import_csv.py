@@ -33,6 +33,7 @@ from myutils.decimal_utils import round_decimal
 
 logger = logging.getLogger(__name__)
 
+import io
 
 # TODO: filter out invalid unicode characters**************
 
@@ -82,7 +83,9 @@ def import_CustomerCategoryRewardPoint(file, vendor):
     message = None
     # ******************
 
-    reader = csv.reader(file)
+    # reader = csv.reader(file)
+    csvfile = file.read().decode('utf-8')
+    reader = csv.reader(io.StringIO(csvfile), delimiter=',')
 
     vendor_prod_qs = VendorProduct.objects.select_related('product').filter(vendor=vendor)
     vendor_prod_dict = dict([(vendor_prod.product.slug, vendor_prod) for vendor_prod in vendor_prod_qs])
@@ -186,19 +189,28 @@ def import_CustomerCategoryRewardPoint(file, vendor):
     message = "%s records added." % objects_added_modified
     return (errors, message)
 
+
 def import_categories(file):
     # this tuple will be returned
     errors = []
     objects_added_modified = 0
     message = None
     # ******************
-
-    reader = csv.reader(file)
+    csvfile = file.read().decode('utf-8')
+    readcsv = csv.reader(io.StringIO(csvfile), delimiter=',')
+ 
+    # icsvfile  = open(file, "r")
+    # readcsv = csv.reader(icsvfile)
+    
+    # reader = csv.reader(file)
     mydict = {}
 
     my_category_cache = {}
+    rows=[]
+    # for row in readcsv:
+    #     rows.append(row)
 
-    for row in reader:
+    for row in readcsv:
         index = 0
 
         if row[0] == "header_row":
@@ -312,7 +324,7 @@ def import_products(file):
     attr_opt_qs = AttributeOption.objects.all()
     attr_cache = dict([(attr_opt.slug, attr_opt) for attr_opt in attr_opt_qs])
 
-    reader = csv.reader(file)
+    # reader = csv.reader(file)
     mydict = {}
     vendor = None
     columnDict = {}
@@ -325,6 +337,9 @@ def import_products(file):
     # tax_class_cache={}
     # print file
     # print reader
+    csvfile = file.read().decode('utf-8')
+    reader = csv.reader(io.StringIO(csvfile), delimiter=',')
+ 
 
     for row in reader:
         # print row
@@ -1019,7 +1034,9 @@ def import_inventory(file, vendor):
     objects_added_modified = 0
     # ******************
 
-    reader = csv.reader(file)
+    # reader = csv.reader(file)
+    csvfile = file.read().decode('utf-8')
+    reader = csv.reader(io.StringIO(csvfile), delimiter=',')
 
     # build a dictionary of products by slug
     prod_qs = Product.objects.all()
@@ -1207,7 +1224,9 @@ def import_vendor_price(file, vendor):
     for p in cust_cat_pricing_qs:
         cust_cat_pricing_dict_ex[p.vendor_product.id] = p
 
-    reader = csv.reader(file)
+    # reader = csv.reader(file)
+    csvfile = file.read().decode('utf-8')
+    reader = csv.reader(io.StringIO(csvfile), delimiter=',')
 
     mydict = {}
     columnDict = {}
@@ -1392,7 +1411,9 @@ def import_vendor_product_rank(file):
         [("%s-%s" % (vendor_prod.product.slug, vendor_prod.vendor.slug), vendor_prod) for vendor_prod in
          vendor_prod_qs])
 
-    reader = csv.reader(file)
+    # reader = csv.reader(file)
+    csvfile = file.read().decode('utf-8')
+    reader = csv.reader(io.StringIO(csvfile), delimiter=',')
 
     mydict = {}
     columnDict = {}
@@ -1506,7 +1527,9 @@ def import_vendor_product_rank(file):
                         vp_rank_rec.save()
                         objects_added_modified += 1
                     else:
-                        pass
+                        VendorProduct.objects.create(vendor=vendor,product=product)
+                        objects_added_modified += 1
+                        # pass
                 except Exception as e:
                     # raise e
                     # record_error +=  "error -%s while importing record-%s" % (e,  json.dumps(row))
@@ -1542,7 +1565,9 @@ def import_hsn_codes(file):
     message = None
 
     # ******************
-    reader = csv.DictReader(file)
+    # reader = csv.DictReader(file)
+    csvfile = file.read().decode('utf-8')
+    reader = csv.reader(io.StringIO(csvfile), delimiter=',')
 
     errors_present = False
 
@@ -1839,7 +1864,9 @@ def import_zipcodes(file):
     objects_error = 0
     message = None
 
-    reader = csv.reader(file)
+    # reader = csv.reader(file)
+    csvfile = file.read().decode('utf-8')
+    reader = csv.reader(io.StringIO(csvfile), delimiter=',')
     columnDict = {}
 
     for row in reader:
@@ -2048,7 +2075,9 @@ def import_vendor_zipcodes(file, vendor):
     objects_added_modified = 0
     message = None
 
-    reader = csv.reader(file)
+    # reader = csv.reader(file)
+    csvfile = file.read().decode('utf-8')
+    reader = csv.reader(io.StringIO(csvfile), delimiter=',')
     columnDict = {}
 
     for row in reader:
@@ -2152,7 +2181,9 @@ def import_districts(csv_file):
     objects_error = 0
     message = None
 
-    reader = csv.reader(csv_file)
+    # reader = csv.reader(csv_file)
+    csvfile = file.read().decode('utf-8')
+    reader = csv.reader(io.StringIO(csvfile), delimiter=',')
     columnDict = {}
 
     for row in reader:
@@ -2260,7 +2291,9 @@ def import_citys(file):
     objects_error = 0
     message = None
 
-    reader = csv.reader(file)
+    # reader = csv.reader(file)
+    csvfile = file.read().decode('utf-8')
+    reader = csv.reader(io.StringIO(csvfile), delimiter=',')
     columnDict = {}
 
     for row in reader:
@@ -2399,7 +2432,9 @@ def import_vendor_product_policy(file):
     objects_modified = 0
     objects_error = 0
 
-    reader = csv.reader(file)
+    # reader = csv.reader(file)
+    csvfile = file.read().decode('utf-8')
+    reader = csv.reader(io.StringIO(csvfile), delimiter=',')
     column_dict = {}
 
     for row in reader:

@@ -6,7 +6,7 @@ import logging
 import random
 
 import django.contrib.auth.password_validation as validators
-from catalog.models import City, Product, Vendor, VendorProduct
+from catalog.models import City, Product, Vendor, VendorProduct,StateProvince
 from catalog.viewsets import CitySerializer, StateProvinceSerializer
 from checkout.models import (Order, OrderCancel, OrderItem, OrderReturn,
                              OrderReturnItem, OrderReturnPolicy, Refund,
@@ -1181,7 +1181,7 @@ def get_userprofile_address(request):
 
 @api_view(['GET', 'POST'])
 @permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication,BasicAuthentication,SessionAuthentication))
+@authentication_classes((TokenAuthentication,))
 def get_user_address(request, address_type):
     """
     List all code snippets, or create a new snippet.
@@ -1192,12 +1192,19 @@ def get_user_address(request, address_type):
         user_addressess = UserAddress.objects.filter(user_name__user__username=request.user,address_type=address_type).order_by('-set_default_address')
 
     if request.method == 'GET':
+        state_qs = StateProvince.objects.all()
+        state_list = [{"iso_code":state.iso_code,"name":state.name} for state in state_qs]
 
         serializer = UserAddressSerializer(user_addressess, many=True, context={'request': request, })
-
-        return Response(serializer.data)
+        response = {
+            "address":serializer.data,
+            "state_qs":state_list
+        }
+        return Response(response)
 
     elif request.method == 'POST':
+        user_profile = UserProfile.objects.get(user=request.user)
+        request.data['user_name'] = user_profile.pk
         serializer = UserAddressSerializer(data=request.data,  context={'request': request, })
         if serializer.is_valid(raise_exception=True):
             serializer.save()
@@ -1208,12 +1215,11 @@ def get_user_address(request, address_type):
 
 @api_view(['GET','DELETE','PUT'])
 @permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication))
+@authentication_classes((TokenAuthentication,))
 def Edit_delete_user_address(request,pk):
     # for setting default
     # {
     #     "id": 11,
-    #     "user_name": 14,
     #     "address_type": "shipping_information",
     #     "phone_no": "9916177378",
     #     "state": "KA",
@@ -1223,7 +1229,6 @@ def Edit_delete_user_address(request,pk):
     # for edit user address
     # {
     #     "id": 11,
-    #     "user_name": 14,
     #     "address_type": "shipping_information",
     #     "name": "venkyd",
     #     "phone_no": "9916177378",
@@ -1252,6 +1257,8 @@ def Edit_delete_user_address(request,pk):
         return Response(status=status.HTTP_204_NO_CONTENT)
 
     elif request.method == 'PUT':
+        # user_profile = UserProfile.objects.get(user=request.user)
+        # request.data['user_name'] = user_profile.pk
         serializer = UserAddressSerializer(user_addressess,data=request.data)
         if serializer.is_valid(raise_exception=True):
             serializer.save()
