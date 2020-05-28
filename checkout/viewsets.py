@@ -1739,8 +1739,8 @@ def get_checkout_info(request):
                     tax_amount += cart_item.get_tax_amount()
             options = DeliveryOption.objects.all()
 
-            # choices = [DeliveryOptionInfo(id=-1, title="Standard Delivery")]
-            choices = []
+            choices = [DeliveryOptionInfo(id=-1, title="Standard Delivery")]
+            # choices = []
             for opt in options:
                 choices.append(DeliveryOptionInfo(id=opt.id, title=opt.title))
             delivery_serializer = DeliveryOptionInfoSerializer(choices, many=True)

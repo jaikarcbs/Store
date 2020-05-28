@@ -68,15 +68,15 @@ urlpatterns = [
     # new urls *********************************
     # url(r'^vendor/(?P<vendor_slug>[-\w]+)/browse/$', views.browse_vendor_catalog,
     #     {}, 'browse_vendor_catalog'),
-    # url(r'^vendor/(?P<vendor_slug>[-\w]+)/browse/category/(?P<category_slug>[-\w]+)/$',
-    #     views.browse_vendor_catalog_category_land,
-    #     {}, 'browse_vendor_category_catalog_land'),
+    url(r'^vendor/(?P<vendor_slug>[-\w]+)/browse/category/(?P<category_slug>[-\w]+)/$',
+        views.browse_vendor_catalog_category_land,
+        {}, 'browse_vendor_category_catalog_land'),
     # url(r'^vendor/(?P<vendor_slug>[-\w]+)/browse/category/(?P<category_slug>[-\w]+)/brand/(?P<brand_slug>[-\w]+)/$',
     #     views.browse_vendor_catalog,
     #     {}, 'browse_vendor_category_brand_catalog'),
-    # url(r'^vendor/(?P<vendor_slug>[-\w]+)/browse/brand/(?P<brand_slug>[-\w]+)/$',
-    #     views.browse_vendor_catalog_brand_land,
-    #     {}, 'browse_vendor_brand_catalog_land'),
+    url(r'^vendor/(?P<vendor_slug>[-\w]+)/browse/brand/(?P<brand_slug>[-\w]+)/$',
+        views.browse_vendor_catalog_brand_land,
+        {}, 'browse_vendor_brand_catalog_land'),
 
     # # *******************
     url(r'^vendor/(?P<vendor_slug>[-\w]+)/browse/category/(?P<category_slug>[-\w]+)/browse/$',
