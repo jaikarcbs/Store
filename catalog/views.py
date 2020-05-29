@@ -1626,14 +1626,12 @@ def show_product(request, product_slug, template_name="catalog/product2.html"):
 
     stocksummary = None
     try:
-
         stocksummary = ProductStockSummary.objects.get(vendor_product=vendor_product)
     except ProductStockSummary.DoesNotExist:
         logger.exception(
             "stock has not been entered for vendor product-%s" % vendor_product)
 
     # attr_opts=AttributeOption.objects.filter(show_in_right_nav=False)
-
     attributes = p.attributes.filter(attribute__show_in_right_nav=False)
     # attributes = p.productattribute_set.filter(
     #     attribute__show_in_right_nav=False)
@@ -3178,7 +3176,8 @@ def load_carousel_products(request, template_name='catalog/widgets/row_featured_
 
         data = search.get_more_like_this_products_solr(q, **extra_kwargs)
 
-        if data:
+        response = data.get('response')
+        if response:
             products = build_products(request, cust_category, data)
 
     return render(request, template_name, locals())
