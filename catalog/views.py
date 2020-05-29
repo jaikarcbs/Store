@@ -3176,7 +3176,8 @@ def load_carousel_products(request, template_name='catalog/widgets/row_featured_
 
         data = search.get_more_like_this_products_solr(q, **extra_kwargs)
 
-        if data:
+        response = data.get('response')
+        if response:
             products = build_products(request, cust_category, data)
 
     return render(request, template_name, locals())
