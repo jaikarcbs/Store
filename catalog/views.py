@@ -1626,14 +1626,12 @@ def show_product(request, product_slug, template_name="catalog/product2.html"):
 
     stocksummary = None
     try:
-
         stocksummary = ProductStockSummary.objects.get(vendor_product=vendor_product)
     except ProductStockSummary.DoesNotExist:
         logger.exception(
             "stock has not been entered for vendor product-%s" % vendor_product)
 
     # attr_opts=AttributeOption.objects.filter(show_in_right_nav=False)
-
     attributes = p.attributes.filter(attribute__show_in_right_nav=False)
     # attributes = p.productattribute_set.filter(
     #     attribute__show_in_right_nav=False)

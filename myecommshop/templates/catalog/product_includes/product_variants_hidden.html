@@ -28,7 +28,7 @@
                 <tr>
                     <th>Title</th>
                     {% for k,v in product_variation_attributes_dict.items %}
-                    <th class="hidden-xs hidden-xs"> {{ k }} </th>
+                    <th> {{ k }} </th>
                     {% endfor %}
                     <th>Availability</th>
                     <th>Price</th>
@@ -43,7 +43,7 @@
                         <a href="{% url 'catalog_product' product_slug=variant.vendor_product.product.slug %}?vendor_slug={{ variant.vendor_product.vendor.slug }}">{{ variant.vendor_product.product.title }}</a>
                     </td>
                     {% for attr_title,attr in variant.attributes %}
-                    <td class="hidden-xs hidden-sm">{{ attr.value }}</td>
+                    <td>{{ attr.value }}</td>
                     {% empty %}
                     {% endfor %}
                     <td class="hidden-xs hidden-sm">
