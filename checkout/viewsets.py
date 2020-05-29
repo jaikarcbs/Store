@@ -1660,7 +1660,7 @@ class UserAddressSerializer(serializers.ModelSerializer):
 
     def create(self, validated_data):
         useraddress = UserAddress.objects.create(**validated_data)
-        return validated_data
+        return useraddress
 
     def update(self, instance, validated_data):
         set_default_address = validated_data.get('set_default_address')
@@ -1675,10 +1675,11 @@ class UserAddressSerializer(serializers.ModelSerializer):
             except Exception as e:
                 pass
             validated_data['set_default_address'] = set_default_address
-            UserAddress.objects.filter(id=instance.id).update(**validated_data)
+            address = UserAddress.objects.filter(id=instance.id).update(**validated_data)
         else:
-            UserAddress.objects.filter(id=instance.id).update(**validated_data)
-        return validated_data
+            address = UserAddress.objects.filter(id=instance.id).update(**validated_data)
+
+        return instance
 
 from objdict import ObjDict
 
@@ -1736,6 +1737,15 @@ def get_checkout_info(request):
             for cart in carts.vendor_carts:
                 for cart_item in cart.cart_items:
                     tax_amount += cart_item.get_tax_amount()
+            options = DeliveryOption.objects.all()
+
+            choices = [DeliveryOptionInfo(id=-1, title="Standard Delivery")]
+            # choices = []
+            for opt in options:
+                choices.append(DeliveryOptionInfo(id=opt.id, title=opt.title))
+            delivery_serializer = DeliveryOptionInfoSerializer(choices, many=True)
+            state_qs = StateProvince.objects.all()
+            state_list = [{"iso_code":state.iso_code,"name":state.name} for state in state_qs]
 
             cart_info = {}
 
@@ -1758,7 +1768,9 @@ def get_checkout_info(request):
             cart_info['cart_total'] = cart_total
             cart_info["address"] = serializer_addr.data
             cart_info["cart_items"] = serializer.data
+            cart_info["state_qs"] = state_list
             cart_info["payment_methods"] = payment_list
+            cart_info["delivery_options"] = delivery_serializer.data
 
             return Response(cart_info)
 

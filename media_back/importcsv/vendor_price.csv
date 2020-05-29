@@ -1,0 +1,43 @@
+header_row,product,price_incl_tax,discount_percent
+,Akash Basmati Rice,100,2
+,Laila Basmati Rice,100,3
+,Kohinoor Basmati Rice,110,5
+,Dawaat Basmati Rice,150,10
+,Tilda Basmati Rice,350,20
+,TRS Sona Masoori Rice,150,30
+,Heera Sona Masoori Rice,300,0
+,Natco Sona Masoori Rice,300,0
+,Niru Sona Masoori Rice,350,0
+,Shankar Brown Sona Masoori Rice,350,0
+,Shankar Andhra Sona Masoori Rice,350,0
+,Shankar Idli Rice,350,0
+,Heera Idli Rice,350,0
+,Samayal Idli Rice,300,0
+,Natco Idli Rice,130,0
+,Shankar Thanjavour Ponni Raw Rice,200,0
+,Heera Ponni Raw Rice,150,0
+,TRS Ponni Boiled Rice,150,0
+,Heera Ponni Boiled Rice ,80,0
+,Shankar Palakadan Matta Rice,100,2
+,Double Horse Matta Rice,100,3
+,Shankar Palakadan Matta Rice,110,5
+,TRS Matta Rice,150,10
+,Heera Rose Matta Rice ,350,20
+,Shankar Keeri Samba Rice,150,30
+,Shankar Jeeraga Samba Rice,300,0
+,TRS Moong Dal,300,0
+,Natco Moong Dal,350,0
+,Fudco Moong Dal,350,0
+,Heera Moong Dal,350,0
+,TRS Chana Dal,350,0
+,Fudco Chana Dal,100,0
+,Heera Chana Dal,100,0
+,Natco Chana Dal,110,0
+,TRS Urid Gotta Dal,150,0
+,TRS Urid Black Dal,350,0
+,Heera Urid Gotta Dal,150,0
+,Natco Urid Dal White,300,0
+,Natco Plain Toor Dal,300,2
+,TRS Plain Toor Dal,350,3
+,Natco Oily Toor Dal,350,5
+,TRS Oily Toor Dal,350,10

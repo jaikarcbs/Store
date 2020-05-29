@@ -120,7 +120,7 @@ urlpatterns = [
 
     url(r'^password_reset/$', reset_password_request_token.as_view(), name="reset-password-request"),
 
-    url(r'^homepage/', get_homepage, name='api-homepage'),
+    url(r'^offers/', get_homepage, name='api-homepage'),
     url(r'^order_return/(?P<order_id>.*)/$', order_return, name='order_return'),
     url(r'^order_cancel/(?P<order_id>.*)/$', order_cancel, name='api-order_cancel'),
     url(r'^orderthankingyou/', orderthankingyou, name='api-orderthankingyou'),
@@ -157,9 +157,9 @@ urlpatterns = [
     
     url(r'^catalog_new/$', landing_page_catalog_new, name='landing-page-catalog-new'),
 
-    url(r'^category/(?P<pk>.*)/rows/$', landing_page_category_rows, name='landing-page-category-rows'),
-    url(r'^vendor/(?P<pk>.*)/rows/$', landing_page_vendor_rows, name='landing-page-vendor-rows'),
-    url(r'^brand/(?P<pk>.*)/rows/$', landing_page_brand_rows, name='landing-page-brand-rows'),
+    url(r'^category/(?P<pk>.*)/offers/$', landing_page_category_rows, name='landing-page-category-rows'),
+    url(r'^vendor/(?P<pk>.*)/offers/$', landing_page_vendor_rows, name='landing-page-vendor-rows'),
+    url(r'^brand/(?P<pk>.*)/offers/$', landing_page_brand_rows, name='landing-page-brand-rows'),
 
     url(r'^search/$', search_products, name='api-search-products'),
     # url(r'^search_facet/$', search_products_facet, name='api-search-products'),
