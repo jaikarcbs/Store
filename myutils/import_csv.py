@@ -310,7 +310,7 @@ def import_products(file):
     prod_dict = dict([(prod.slug, prod) for prod in prod_qs])
 
     brand_qs = Brand.objects.all()
-    brand_cache = dict([(int(brand.id), brand) for brand in brand_qs])
+    brand_dict = dict([(brand.slug, brand) for brand in brand_qs])
 
     cat_qs = Category.objects.all()
     my_category_cache = dict([(str(cat.slug), cat) for cat in cat_qs])
@@ -461,9 +461,10 @@ def import_products(file):
 
                 # read brand_info
                 elif field == "brand_info":
-                    value = int(value)
-                    if value in brand_cache:
-                        brand_info = brand_cache[value]
+                    value = slugify(force_text(value))
+                    print(value,brand_dict,'llllllllllll')
+                    if value in brand_dict:
+                        brand_info = brand_dict[value]
                     else:
                         error_in_row = True
                         record_error += "Brand key -%s does not exist ! ;" % value
