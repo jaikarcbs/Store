@@ -12,7 +12,6 @@ urlpatterns = [
     # main landing page *************
     url(r'^$', views.index3, {
         'template_name': 'landing_page3.html'}, 'new_home'),
-
     # new urls ********************************
     # url(r'^browse/category/(?P<category_slug>[-\w]+)/$', views.browse_site_category_land, {
     #     'template_name': 'catalog/browse_site_category_land.html'}, 'browse_site_category_catalog_land'),
