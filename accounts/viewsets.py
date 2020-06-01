@@ -245,7 +245,7 @@ class UserProfileSerializer(serializers.HyperlinkedModelSerializer):
             # 'shipping_city',
             # 'shipping_city2',
             # 'shipping_country',
-            # 'shipping_zip',
+            'shipping_zip',
             # 'billing_name',
             # 'billing_address_1',
             # 'billing_address_2',
@@ -353,59 +353,23 @@ class UserProfileSerializer(serializers.HyperlinkedModelSerializer):
 # @authentication_classes((TokenAuthentication))
 def user_profile_register(request):
     """
-    register user
-
-    POST /api/userprofile/ HTTP/1.1
-    Host: 127.0.0.1:8000
-    Content-Type: application/json
-    Cache-Control: no-cache
-    Postman-Token: 35b5b0b0-921a-5f2d-48e2-f88d0fe3426d
-
     {
-        "user" : {
-        "username" : "iqita524cen1ci"  ,
-        "password" : "asdfasdf" ,
-
-          "email": "iqita524cen1ci@my10minutemail.com"
-
+    "user" : {
+        "email": "abc@gmail.com",
+        "password" : "asdfasdf11" 
         },
-          "email": "iqita524cen1ci@my10minutemail.com",
-          "phone": "1234567890",
-          "city":  "http://104.238.74.215:8000/api/city/35/",
-          "city_soundex_code": "",
-          "registered_year_code": "",
-          "is_doctor": "",
-          "doctor_registration_no": "",
-          "shipping_name": "",
-          "shipping_address_1": "",
-          "shipping_address_2": "",
-          "shipping_state": "",
-          "shipping_city": "",
-          "shipping_city2": "",
-          "shipping_country": "",
-          "shipping_zip": "",
-          "billing_name": "",
-          "billing_address_1": "",
-          "billing_address_2": "",
-          "billing_state": "",
-          "billing_city": "",
-          "billing_city2": "",
-          "billing_country": "",
-          "billing_zip": "",
-          "nth_customer_in_city": "0",
-          "preferred_vendors": [{"vendor": "http://104.238.74.215:8000/api/vendor/1/"}]
+          "email": "abc@gmail.com",
+          "phone": "9797979797",
+          "shipping_zip": ""
     }
 
     """
-
-    # import pdb; pdb.set_trace()
 
     # if this is a POST request we need to process the form data
 
     # create a form instance and populate it with data from the request:
 
     data = request.data.copy()
-
     data['user']['username'] = data.get('phone')
 
     user_pref_form = UserProfileSerializer(
@@ -420,30 +384,13 @@ def user_profile_register(request):
     # create_user_valid = create_user_form.is_valid()
 
     if user_profile_valid:
-        # print user_pref_form.validated_data
-        # print create_user_form.validated_data
-
-        # city = user_pref_form.validated_data['city_id']
-
-        # pref_vendors_form = UserPreferredVendorForm(request.POST, city= city)
-
-        # check whether it's valid:
-        # if user_pref_form.is_valid() and create_user_form.is_valid() :
-        # and pref_vendors_form.is_valid() \
-
         user_profile = None
-
         username = None
         email = None
-
         activation_key = None
         key_expires = None
-        # form_dict = request.data
-
         with transaction.atomic():
-            # username = form_dict['username']
-            # email = user_pref_form.validated_data['email']
-
+            email = request.data.get('email',None)
             # save user ************
             # user_form=UserCreateForm(form_dict)
             # user=user_form.save(commit=False)
@@ -452,21 +399,11 @@ def user_profile_register(request):
             # user=create_user_form.save(is_active=False )
 
             salt = hashlib.sha1(str(random.random()).encode('utf-8')).hexdigest()[:5]
-            activation_key = hashlib.sha1(salt).hexdigest()
+            activation_key = hashlib.sha1(str(salt + email).encode('utf-8')).hexdigest()
             key_expires = datetime.datetime.today() + datetime.timedelta(2)
 
             # save user profile ***********************
 
-            # user_profile_form=UserProfileForm(form_dict)
-            # # if not user_profile_form.is_valid():
-            # #     print user_profile_form.errors
-            # user_profile= user_profile_form.save(commit=False)
-
-            # # tag to user
-            # user_profile.user = user
-            # # update activation key and key expiration
-            # user_profile.activation_key = activation_key
-            # user_profile.key_expires = key_expires
             user_profile = user_pref_form.save(
                 activation_key=activation_key, key_expires=key_expires)
 
