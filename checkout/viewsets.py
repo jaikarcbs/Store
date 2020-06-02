@@ -1770,6 +1770,7 @@ def get_checkout_info(request):
 
             cart_info["phone"] = user_profile['phone']
             cart_info["email"] = user_profile['email']
+            cart_info['gst_no'] = user_profile['gst_no']
             cart_info["cart_id"] = cart_id
             cart_info["total_tax"] = tax_amount
             cart_info['subtotal'] = subtotal
