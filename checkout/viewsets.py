@@ -1692,6 +1692,7 @@ def get_checkout_info(request):
     {
     "shipping_state":"KA",
     "payment_method":"cod",
+    "delivery_option":1,
     "coupon_code":"YLKF0Q"
      }
 
@@ -1699,7 +1700,8 @@ def get_checkout_info(request):
     
     {
     "shipping_state":"KA",
-    "payment_method":"cod"
+    "payment_method":"cod",
+    "delivery_option":1
      }
 
      """
