@@ -3,7 +3,7 @@ import decimal
 import logging
 import re
 
-from accounts.models import UserAddress
+from accounts.models import UserAddress,UserProfile
 from cart import cart2
 from cart.models import CartItem
 from cart.viewsets import CartItemSerializer, CouponSerializer
@@ -253,8 +253,8 @@ class OrderSerializer(serializers.ModelSerializer):
 
     delivery_option = serializers.HyperlinkedRelatedField(
         view_name='deliveryoption-detail', read_only=True)
-    entry_tax = serializers.HyperlinkedRelatedField(
-        view_name='entrytax-detail', read_only=True)
+    # entry_tax = serializers.HyperlinkedRelatedField(
+    #     view_name='entrytax-detail', read_only=True)
     coupon = serializers.HyperlinkedRelatedField(
         view_name='coupon-detail', read_only=True)
 
@@ -334,10 +334,10 @@ class OrderSerializer(serializers.ModelSerializer):
             'delivery_option_charges',
             'avail_credit',
             'availed_credit_amount',
-            'entry_tax',
-            'entry_tax_title',
-            'entry_tax_percent',
-            'entry_tax_amount',
+            # 'entry_tax',
+            # 'entry_tax_title',
+            # 'entry_tax_percent',
+            # 'entry_tax_amount',
             'balance_payable_by_payment_method',
             'order_total',
             'comments',
@@ -419,9 +419,9 @@ class OrderSerializer(serializers.ModelSerializer):
             # 'avail_credit',
             # 'availed_credit_amount',
             # 'entry_tax',
-            'entry_tax_title',
-            'entry_tax_percent',
-            'entry_tax_amount',
+            # 'entry_tax_title',
+            # 'entry_tax_percent',
+            # 'entry_tax_amount',
             'balance_payable_by_payment_method',
             'order_total',
             # 'comments',
@@ -499,7 +499,7 @@ class CreateOrderSerializer(serializers.Serializer):
     # shipping information
     shipping_name = serializers.CharField(max_length=50, required=True)
     shipping_address_1 = serializers.CharField(max_length=50, required=True)
-    shipping_address_2 = serializers.CharField(max_length=50, required=False)
+    shipping_address_2 = serializers.CharField(max_length=50,allow_blank=True,allow_null=True, required=False)
 
     shipping_city_name = serializers.CharField(max_length=255, required=True)
     shipping_state = serializers.PrimaryKeyRelatedField(
@@ -512,7 +512,7 @@ class CreateOrderSerializer(serializers.Serializer):
     # billing information
     billing_name = serializers.CharField(max_length=50, required=True)
     billing_address_1 = serializers.CharField(max_length=50, required=True)
-    billing_address_2 = serializers.CharField(max_length=50, required=False)
+    billing_address_2 = serializers.CharField(max_length=50,allow_blank=True,allow_null=True, required=False)
 
     billing_city_name = serializers.CharField(max_length=255, required=True)
 
@@ -1026,7 +1026,7 @@ response-
     if serializer.is_valid(raise_exception=True):
         with transaction.atomic():
             instance = serializer.save()
-            print(instance, "sdjhfhhdgshgfhgsd")
+            # print(instance, "sdjhfhhdgshgfhgsd")
 # print "instance", instance.get_response()
 
         # raise Exception("testing")
@@ -1682,6 +1682,8 @@ class UserAddressSerializer(serializers.ModelSerializer):
         return instance
 
 from objdict import ObjDict
+from accounts import profile
+from django.forms.models import model_to_dict
 
 @api_view(['GET', 'POST'])
 @permission_classes((IsAuthenticated,))
@@ -1708,6 +1710,7 @@ def get_checkout_info(request):
     try:
         user = request.user
         cart=CartItem.objects.filter(user=user)
+        # user_profile = UserProfile.objects.get(user=user)
         payment_methods = Order.PAYMENT_METHODS
         cart_id = None
         if cart:
@@ -1761,7 +1764,13 @@ def get_checkout_info(request):
                 cart_total += v_cart.total
                 coupon_discount += v_cart.coupon_discount_amount
                 shipping_charges += v_cart.shipping_charges
+            
+            user_profile = profile.retrieve(request)
+            user_profile = model_to_dict(user_profile)
 
+            cart_info["phone"] = user_profile['phone']
+            cart_info["email"] = user_profile['email']
+            cart_info['gst_no'] = user_profile['gst_no']
             cart_info["cart_id"] = cart_id
             cart_info["total_tax"] = tax_amount
             cart_info['subtotal'] = subtotal

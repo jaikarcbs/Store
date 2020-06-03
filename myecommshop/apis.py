@@ -72,7 +72,7 @@ urlpatterns = [
     # url(r'^vendor/(?P<pk>.*)/shop_by_cat/$', vendor_menu_shop_by_cat, name='vendor-menu-shop-by-cat'),
     # url(r'^vendor/(?P<pk>.*)/shop_by_brand/$', vendor_menu_shop_by_brand, name='vendor-menu-shop-by-brand'),
     # url(r'^vendor/(?P<pk>.*)/profile/$', vendor_profile, name='vendor-profile'),
-    # url(r'^vendor/(?P<pk>.*)/$', RetrieveVendorView.as_view(), name='vendor-detail'),
+    url(r'^vendor_detail/(?P<pk>.*)/$', RetrieveVendorView.as_view(), name='vendor-detail'),
 
     url(r'^brand_detail/(?P<pk>.*)/$', RetrieveBrandView.as_view(), name='brand-detail'),
 
