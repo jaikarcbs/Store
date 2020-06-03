@@ -2720,7 +2720,7 @@ def add_review(request, pk):
     vendor_product = get_object_or_404(VendorProduct, pk=pk)
 
     serializer = AddProductReviewSerializer(data=request.data)
-    if serializer.is_valid():
+    if serializer.is_valid(raise_exception=True):
         serializer.save(user=request.user, vendor_product=vendor_product)
 
         return Response(serializer.data, status=status.HTTP_201_CREATED)
