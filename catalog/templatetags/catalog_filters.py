@@ -90,7 +90,7 @@ def add_decimal(value, second_num):
 @register.filter()
 def replace_hypen_with_space(value):
 
-    return mark_safe(string.replace(value, "-", "&#160;"))
+    return mark_safe(str.replace(value, "-", "&#160;"))
 
 
 @register.filter
