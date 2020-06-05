@@ -1576,6 +1576,7 @@ class ValidateOrderInfoSerializer(serializers.Serializer):
 
 
 class UserAddressSerializer(serializers.ModelSerializer):
+    state_title = serializers.SerializerMethodField()
 
     class Meta:
         model = UserAddress
@@ -1588,11 +1589,15 @@ class UserAddressSerializer(serializers.ModelSerializer):
             'address_1',
             'address_2',
             'state',
+            'state_title',
             'city',
             'country',
             'pincode',
             'set_default_address',
         )
+
+    def get_state_title(self, obj):
+        return obj.state.name
 
     def validate_address_type(self, value):
 

@@ -49,6 +49,7 @@ urlpatterns = [
     # *******
     url(r'^token/$', obtain_auth_token, name='api-token'),
     # url(r'^userprofile/(?P<pk>.*)/vendor/$' , vendor_list_by_profile , name='userprofile-vendor-list'),
+    url(r'^userprofile/address/$', get_userprofile_address, name='api-userprofile-address'),
     url(r'^userprofile/$', RetrieveUserProfileView.as_view(), name='userprofile-detail'),
 
     # url(r'^userprofile/(?P<pk>.*)/$' , RetrieveUserProfileView.as_view() , name='userprofile-detail'),
@@ -114,7 +115,6 @@ urlpatterns = [
     url(r'^executive/', include('executive.apis')),
 
     # new apis ------------------------------------------
-    url(r'^userprofile/address/$', get_userprofile_address, name='api-userprofile-address'),
     url(r'^userprofile/myaccount/$', my_account, name='api-myaccount'),
     url(r'^userprofile/register/$', user_profile_register, name='api-register'),
 
