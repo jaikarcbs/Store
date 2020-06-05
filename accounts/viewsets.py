@@ -890,61 +890,65 @@ class OrderInfoSerializer(serializers.ModelSerializer):
 
 @api_view(['GET'])
 @permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication))
+@authentication_classes((TokenAuthentication,))
 def my_account(request):
+    try:
+        # my orders ************************
+        orders_qs = None
+        orders_qs = Order.objects.prefetch_related('vendor').select_related()\
+            .filter(user=request.user).order_by('-order_date')
+        vp_id=[]
+        for i in orders_qs:
+            for j in i.order_items.all():
+                vp_id.append(j.vendor_product.id)
+        vp_orderreturnpolicy_qs = VendorProductOrderReturnPolicy.objects.filter(vendor_product__id__in=vp_id).select_related('vendor_product')
+        vp_orderreturnpolicyserializer = VpOrderreturnpolicyInfoSerializer(vp_orderreturnpolicy_qs, many=True, context={'request': request, })
 
-    # my orders ************************
-    orders_qs = None
-    orders_qs = Order.objects.prefetch_related('vendor').select_related()\
-        .filter(user=request.user).order_by('-order_date')
-    vp_id=[]
-    for i in orders_qs:
-        for j in i.order_items.all():
-            vp_id.append(j.vendor_product.id)
-    vp_orderreturnpolicy_qs = VendorProductOrderReturnPolicy.objects.filter(vendor_product__id__in=vp_id).select_related('vendor_product')
-    vp_orderreturnpolicyserializer = VpOrderreturnpolicyInfoSerializer(vp_orderreturnpolicy_qs, many=True, context={'request': request, })
+        order_returnpolicy_qs = OrderReturnPolicy.objects.all()
+        orderreturnpolicyserializer = OrderreturnpolicyInfoSerializer(order_returnpolicy_qs, many=True, context={'request': request, })
 
-    order_returnpolicy_qs = OrderReturnPolicy.objects.all()
-    orderreturnpolicyserializer = OrderreturnpolicyInfoSerializer(order_returnpolicy_qs, many=True, context={'request': request, })
+        order_serializer = OrderInfoSerializer(orders_qs, many=True, context={'request': request, })
 
-    order_serializer = OrderInfoSerializer(orders_qs, many=True, context={'request': request, })
+        # my returns **************
+        # order_returns_qs = OrderReturn.objects.filter(customer=request.user)
 
-    # my returns **************
-    # order_returns_qs = OrderReturn.objects.filter(customer=request.user)
+        # returns_serializer = OrderReturnInfoSerializer(order_returns_qs, many=True, context={'request': request, })
+        # # my queries *********
+        # queries = Query.objects.filter(customer=request.user)
 
-    # returns_serializer = OrderReturnInfoSerializer(order_returns_qs, many=True, context={'request': request, })
-    # # my queries *********
-    # queries = Query.objects.filter(customer=request.user)
+        # # my wishlist *************************
+        # wishlist = Wishlist.objects.filter(customer=request.user)
+        # wishlist_items = None
+        # if wishlist:
+        #     wishlist_items = WishlistItem.objects.select_related().filter(wishlist=wishlist)
 
-    # # my wishlist *************************
-    # wishlist = Wishlist.objects.filter(customer=request.user)
-    # wishlist_items = None
-    # if wishlist:
-    #     wishlist_items = WishlistItem.objects.select_related().filter(wishlist=wishlist)
+        # customer credit************************
+        credit_summaries = CreditReconciliationSummary.objects.filter(
+            customer=request.user, status=CreditReconciliationSummary.APPROVED)
+        customer_credits = CustomerCredit.objects.filter(customer=request.user, status=CreditReconciliationSummary.APPROVED)
 
-    # customer credit************************
-    credit_summaries = CreditReconciliationSummary.objects.filter(
-        customer=request.user, status=CreditReconciliationSummary.APPROVED)
-    customer_credits = CustomerCredit.objects.filter(customer=request.user, status=CreditReconciliationSummary.APPROVED)
+        total_credit = decimal.Decimal(0)
+        for credit in customer_credits:
+            total_credit += credit.amount
 
-    total_credit = decimal.Decimal(0)
-    for credit in customer_credits:
-        total_credit += credit.amount
+        credit_available = decimal.Decimal(0)
+        for summ in credit_summaries:
+            credit_available += summ.amount
 
-    credit_available = decimal.Decimal(0)
-    for summ in credit_summaries:
-        credit_available += summ.amount
+        credit_used = total_credit - credit_available
 
-    credit_used = total_credit - credit_available
+        customer_credit_dict = {'total_credit': total_credit, 'credit_available': credit_available,
+                                'credit_used': credit_used, }
 
-    customer_credit_dict = {'total_credit': total_credit, 'credit_available': credit_available,
-                            'credit_used': credit_used, }
+        # my name **************
+        # name = request.user.username
 
-    # my name **************
-    # name = request.user.username
-
-    return Response({'my_orders': order_serializer.data,'vp_order_returnpolicy':vp_orderreturnpolicyserializer.data,'order_returnpolicy':orderreturnpolicyserializer.data,
-                     'my_credit': customer_credit_dict})
+        return Response({'my_orders': order_serializer.data,'vp_order_returnpolicy':vp_orderreturnpolicyserializer.data,'order_returnpolicy':orderreturnpolicyserializer.data,
+                         'my_credit': customer_credit_dict})
+    except Exception as e:
+        import traceback; traceback.print_exc();
+        logger.exception("unexpected error!")
+        raise e
 
 
 class UserProfileAddressSerializer(serializers.HyperlinkedModelSerializer):
