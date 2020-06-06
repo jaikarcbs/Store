@@ -581,6 +581,7 @@ def category_list3(request):
                 break
         if show_in_main_menu:
             other_cat_list.append((cat_hier_list[0][0], cat_hier_list))
+  
     return {
         'other_cats': other_cat_list,
         'cat_columns': cat_columns,

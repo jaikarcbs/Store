@@ -50,8 +50,6 @@ urlpatterns = [
     url(r'^token/$', obtain_auth_token, name='api-token'),
     # url(r'^userprofile/(?P<pk>.*)/vendor/$' , vendor_list_by_profile , name='userprofile-vendor-list'),
     url(r'^userprofile/address/$', get_userprofile_address, name='api-userprofile-address'),
-    url(r'^userprofile/myaccount/$', my_account, name='api-myaccount'),
-    url(r'^userprofile/register/$', user_profile_register, name='api-register'),
     url(r'^userprofile/$', RetrieveUserProfileView.as_view(), name='userprofile-detail'),
 
     # url(r'^userprofile/(?P<pk>.*)/$' , RetrieveUserProfileView.as_view() , name='userprofile-detail'),
@@ -72,7 +70,7 @@ urlpatterns = [
     # url(r'^vendor/(?P<pk>.*)/shop_by_cat/$', vendor_menu_shop_by_cat, name='vendor-menu-shop-by-cat'),
     # url(r'^vendor/(?P<pk>.*)/shop_by_brand/$', vendor_menu_shop_by_brand, name='vendor-menu-shop-by-brand'),
     # url(r'^vendor/(?P<pk>.*)/profile/$', vendor_profile, name='vendor-profile'),
-    # url(r'^vendor/(?P<pk>.*)/$', RetrieveVendorView.as_view(), name='vendor-detail'),
+    url(r'^vendor_detail/(?P<pk>.*)/$', RetrieveVendorView.as_view(), name='vendor-detail'),
 
     url(r'^brand_detail/(?P<pk>.*)/$', RetrieveBrandView.as_view(), name='brand-detail'),
 
@@ -117,6 +115,8 @@ urlpatterns = [
     url(r'^executive/', include('executive.apis')),
 
     # new apis ------------------------------------------
+    url(r'^userprofile/myaccount/$', my_account, name='api-myaccount'),
+    url(r'^userprofile/register/$', user_profile_register, name='api-register'),
 
     url(r'^password_reset/$', reset_password_request_token.as_view(), name="reset-password-request"),
 

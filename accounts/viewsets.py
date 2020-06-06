@@ -245,7 +245,7 @@ class UserProfileSerializer(serializers.HyperlinkedModelSerializer):
             # 'shipping_city',
             # 'shipping_city2',
             # 'shipping_country',
-            # 'shipping_zip',
+            'shipping_zip',
             # 'billing_name',
             # 'billing_address_1',
             # 'billing_address_2',
@@ -353,59 +353,23 @@ class UserProfileSerializer(serializers.HyperlinkedModelSerializer):
 # @authentication_classes((TokenAuthentication))
 def user_profile_register(request):
     """
-    register user
-
-    POST /api/userprofile/ HTTP/1.1
-    Host: 127.0.0.1:8000
-    Content-Type: application/json
-    Cache-Control: no-cache
-    Postman-Token: 35b5b0b0-921a-5f2d-48e2-f88d0fe3426d
-
     {
-        "user" : {
-        "username" : "iqita524cen1ci"  ,
-        "password" : "asdfasdf" ,
-
-          "email": "iqita524cen1ci@my10minutemail.com"
-
+    "user" : {
+        "email": "abc@gmail.com",
+        "password" : "asdfasdf11" 
         },
-          "email": "iqita524cen1ci@my10minutemail.com",
-          "phone": "1234567890",
-          "city":  "http://104.238.74.215:8000/api/city/35/",
-          "city_soundex_code": "",
-          "registered_year_code": "",
-          "is_doctor": "",
-          "doctor_registration_no": "",
-          "shipping_name": "",
-          "shipping_address_1": "",
-          "shipping_address_2": "",
-          "shipping_state": "",
-          "shipping_city": "",
-          "shipping_city2": "",
-          "shipping_country": "",
-          "shipping_zip": "",
-          "billing_name": "",
-          "billing_address_1": "",
-          "billing_address_2": "",
-          "billing_state": "",
-          "billing_city": "",
-          "billing_city2": "",
-          "billing_country": "",
-          "billing_zip": "",
-          "nth_customer_in_city": "0",
-          "preferred_vendors": [{"vendor": "http://104.238.74.215:8000/api/vendor/1/"}]
+          "email": "abc@gmail.com",
+          "phone": "9797979797",
+          "shipping_zip": ""
     }
 
     """
-
-    # import pdb; pdb.set_trace()
 
     # if this is a POST request we need to process the form data
 
     # create a form instance and populate it with data from the request:
 
     data = request.data.copy()
-
     data['user']['username'] = data.get('phone')
 
     user_pref_form = UserProfileSerializer(
@@ -420,30 +384,13 @@ def user_profile_register(request):
     # create_user_valid = create_user_form.is_valid()
 
     if user_profile_valid:
-        # print user_pref_form.validated_data
-        # print create_user_form.validated_data
-
-        # city = user_pref_form.validated_data['city_id']
-
-        # pref_vendors_form = UserPreferredVendorForm(request.POST, city= city)
-
-        # check whether it's valid:
-        # if user_pref_form.is_valid() and create_user_form.is_valid() :
-        # and pref_vendors_form.is_valid() \
-
         user_profile = None
-
         username = None
         email = None
-
         activation_key = None
         key_expires = None
-        # form_dict = request.data
-
         with transaction.atomic():
-            # username = form_dict['username']
-            # email = user_pref_form.validated_data['email']
-
+            email = request.data.get('email',None)
             # save user ************
             # user_form=UserCreateForm(form_dict)
             # user=user_form.save(commit=False)
@@ -452,21 +399,11 @@ def user_profile_register(request):
             # user=create_user_form.save(is_active=False )
 
             salt = hashlib.sha1(str(random.random()).encode('utf-8')).hexdigest()[:5]
-            activation_key = hashlib.sha1(salt).hexdigest()
+            activation_key = hashlib.sha1(str(salt + email).encode('utf-8')).hexdigest()
             key_expires = datetime.datetime.today() + datetime.timedelta(2)
 
             # save user profile ***********************
 
-            # user_profile_form=UserProfileForm(form_dict)
-            # # if not user_profile_form.is_valid():
-            # #     print user_profile_form.errors
-            # user_profile= user_profile_form.save(commit=False)
-
-            # # tag to user
-            # user_profile.user = user
-            # # update activation key and key expiration
-            # user_profile.activation_key = activation_key
-            # user_profile.key_expires = key_expires
             user_profile = user_pref_form.save(
                 activation_key=activation_key, key_expires=key_expires)
 
@@ -953,61 +890,65 @@ class OrderInfoSerializer(serializers.ModelSerializer):
 
 @api_view(['GET'])
 @permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication))
+@authentication_classes((TokenAuthentication,))
 def my_account(request):
+    try:
+        # my orders ************************
+        orders_qs = None
+        orders_qs = Order.objects.prefetch_related('vendor').select_related()\
+            .filter(user=request.user).order_by('-order_date')
+        vp_id=[]
+        for i in orders_qs:
+            for j in i.order_items.all():
+                vp_id.append(j.vendor_product.id)
+        vp_orderreturnpolicy_qs = VendorProductOrderReturnPolicy.objects.filter(vendor_product__id__in=vp_id).select_related('vendor_product')
+        vp_orderreturnpolicyserializer = VpOrderreturnpolicyInfoSerializer(vp_orderreturnpolicy_qs, many=True, context={'request': request, })
 
-    # my orders ************************
-    orders_qs = None
-    orders_qs = Order.objects.prefetch_related('vendor').select_related()\
-        .filter(user=request.user).order_by('-order_date')
-    vp_id=[]
-    for i in orders_qs:
-        for j in i.order_items.all():
-            vp_id.append(j.vendor_product.id)
-    vp_orderreturnpolicy_qs = VendorProductOrderReturnPolicy.objects.filter(vendor_product__id__in=vp_id).select_related('vendor_product')
-    vp_orderreturnpolicyserializer = VpOrderreturnpolicyInfoSerializer(vp_orderreturnpolicy_qs, many=True, context={'request': request, })
+        order_returnpolicy_qs = OrderReturnPolicy.objects.all()
+        orderreturnpolicyserializer = OrderreturnpolicyInfoSerializer(order_returnpolicy_qs, many=True, context={'request': request, })
 
-    order_returnpolicy_qs = OrderReturnPolicy.objects.all()
-    orderreturnpolicyserializer = OrderreturnpolicyInfoSerializer(order_returnpolicy_qs, many=True, context={'request': request, })
+        order_serializer = OrderInfoSerializer(orders_qs, many=True, context={'request': request, })
 
-    order_serializer = OrderInfoSerializer(orders_qs, many=True, context={'request': request, })
+        # my returns **************
+        # order_returns_qs = OrderReturn.objects.filter(customer=request.user)
 
-    # my returns **************
-    # order_returns_qs = OrderReturn.objects.filter(customer=request.user)
+        # returns_serializer = OrderReturnInfoSerializer(order_returns_qs, many=True, context={'request': request, })
+        # # my queries *********
+        # queries = Query.objects.filter(customer=request.user)
 
-    # returns_serializer = OrderReturnInfoSerializer(order_returns_qs, many=True, context={'request': request, })
-    # # my queries *********
-    # queries = Query.objects.filter(customer=request.user)
+        # # my wishlist *************************
+        # wishlist = Wishlist.objects.filter(customer=request.user)
+        # wishlist_items = None
+        # if wishlist:
+        #     wishlist_items = WishlistItem.objects.select_related().filter(wishlist=wishlist)
 
-    # # my wishlist *************************
-    # wishlist = Wishlist.objects.filter(customer=request.user)
-    # wishlist_items = None
-    # if wishlist:
-    #     wishlist_items = WishlistItem.objects.select_related().filter(wishlist=wishlist)
+        # customer credit************************
+        credit_summaries = CreditReconciliationSummary.objects.filter(
+            customer=request.user, status=CreditReconciliationSummary.APPROVED)
+        customer_credits = CustomerCredit.objects.filter(customer=request.user, status=CreditReconciliationSummary.APPROVED)
 
-    # customer credit************************
-    credit_summaries = CreditReconciliationSummary.objects.filter(
-        customer=request.user, status=CreditReconciliationSummary.APPROVED)
-    customer_credits = CustomerCredit.objects.filter(customer=request.user, status=CreditReconciliationSummary.APPROVED)
+        total_credit = decimal.Decimal(0)
+        for credit in customer_credits:
+            total_credit += credit.amount
 
-    total_credit = decimal.Decimal(0)
-    for credit in customer_credits:
-        total_credit += credit.amount
+        credit_available = decimal.Decimal(0)
+        for summ in credit_summaries:
+            credit_available += summ.amount
 
-    credit_available = decimal.Decimal(0)
-    for summ in credit_summaries:
-        credit_available += summ.amount
+        credit_used = total_credit - credit_available
 
-    credit_used = total_credit - credit_available
+        customer_credit_dict = {'total_credit': total_credit, 'credit_available': credit_available,
+                                'credit_used': credit_used, }
 
-    customer_credit_dict = {'total_credit': total_credit, 'credit_available': credit_available,
-                            'credit_used': credit_used, }
+        # my name **************
+        # name = request.user.username
 
-    # my name **************
-    # name = request.user.username
-
-    return Response({'my_orders': order_serializer.data,'vp_order_returnpolicy':vp_orderreturnpolicyserializer.data,'order_returnpolicy':orderreturnpolicyserializer.data,
-                     'my_credit': customer_credit_dict})
+        return Response({'my_orders': order_serializer.data,'vp_order_returnpolicy':vp_orderreturnpolicyserializer.data,'order_returnpolicy':orderreturnpolicyserializer.data,
+                         'my_credit': customer_credit_dict})
+    except Exception as e:
+        import traceback; traceback.print_exc();
+        logger.exception("unexpected error!")
+        raise e
 
 
 class UserProfileAddressSerializer(serializers.HyperlinkedModelSerializer):

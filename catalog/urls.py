@@ -10,9 +10,11 @@ from . import views, views_extra, page_design_views
 urlpatterns = [
 
     # main landing page *************
-    url(r'^$', views.index3, {
-        'template_name': 'landing_page3.html'}, 'new_home'),
-
+    url(r'^$', views.index3, {'template_name': 'landing_page3.html'}, 'new_home'),
+   
+    #for cloud_360 
+    # url(r'^home/$', views.cloud_homepage, {}, 'home'),
+   
     # new urls ********************************
     # url(r'^browse/category/(?P<category_slug>[-\w]+)/$', views.browse_site_category_land, {
     #     'template_name': 'catalog/browse_site_category_land.html'}, 'browse_site_category_catalog_land'),
