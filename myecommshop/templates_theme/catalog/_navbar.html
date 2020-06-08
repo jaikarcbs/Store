@@ -1,0 +1,83 @@
+{% load static %}
+<!-- TOP NAVBAR PORTAL VIEW -->
+<nav class="navbar navbar-expand-md m-0" >
+  <a class="navbar-brand" href="#">
+    <img src="{% static '/images/Infotribo-logo-2.jpg'  %}" class="company_logo" alt="logo">
+  </a>
+  <ul class="navbar-nav">
+
+    <li class="nav-item active">
+    {% block search %}
+      <form id="search" action="{% url 'search_products' %}" method="GET">
+      <div class="input-group">
+        <input type="text"  name="q" id="id_q" class="form-control" placeholder="Search for products" value="{{ q|default_if_none:"" }}">
+        <div class="input-group-append">
+          <button class="input-group-text search_bar_btn" type="submit">
+              <i class="fa fa-search"></i>
+          </button>
+        </div>
+      </div>
+      </form>
+      {% endblock search %}
+
+    </li>
+    <li class="nav-item ml-3">
+      <img src="{% static '/images/iconfinder_location_216284.svg' %}" alt="location_pin"><span
+        class="color_lightgray font_size_12"> Your
+      Location </span>
+      <div class="color_pink">560004, Bangalore</div>
+    </li>
+    <li class="nav-item ml-3 mt-auto">
+      <img src="{% static '/images/phone.svg' %}">1240 000 0000
+    </li>
+    <!-- <li class="nav-item ml-auto"> -->
+    <!-- </li> -->
+  </ul>
+  <div class="ml-auto">
+    <img src="{% static '/images/profile.svg' %}">MY ACCOUNT
+    <div class="text-right"><a>Login</a>|<a>SignUp</a></div>
+  </div>
+  <div class="ml-2 bg_dark text-white pt-2 pb-2 pl-2 pr-2">
+    <span>
+      <img src="{% static '/images/shopping_cart_24px.svg' %}">MY CART
+      <div>(0)Items</div>
+    </span>
+  </div>
+</nav>
+<!-- BOTTOM NAVBAR PORTAL AND MOBILE VIEW -->
+<nav class="navbar navbar-expand-md navbar-light">
+  <!-- Toggler/collapsibe Button -->
+  <button class="navbar-toggler" type="button" data-toggle="collapse"
+  data-target="#collapsibleNavbar2">
+  <span class="navbar-toggler-icon"></span>
+  </button>
+  <!-- Navbar links -->
+  <div class="collapse navbar-collapse" id="collapsibleNavbar2">
+    <ul class="navbar-nav bottom_nav">
+      <li class="nav-item">
+        <a class="nav-link active" href="#">SHOP NOW</a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link" href="#">OFFERS</a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link" href="#">DEAL OF THE DAY</a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link" href="#">DAILY ESSENTIALS</a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link" href="#">FRUITS AND VEGITABLES</a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link" href="#">BEST SELLERS</a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link" href="#">ESSENTIAL DRINKS</a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link" href="#">GIFT AND ACCESSORIES</a>
+      </li>
+    </ul>
+  </div>
+</nav>

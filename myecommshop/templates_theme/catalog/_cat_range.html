@@ -1,0 +1,23 @@
+{% load static %}
+<h4 class="text-center mb-0"><span class="pink_underline">{{ rcon.page_chunk.title|title }}</span></h4>
+<hr class="custom_hr">
+<div class="row mb-3">
+  {% for i in rcon.page_chunk.items %}
+    <div class="col-md-2 col-lg-2">
+      <div class="card no_border">
+        <div class="card-body text-center bg_lightgray">
+          <a href="#">
+            {% if i.category.image %}
+              <img class="img-fluid" src="{{ i.category.image.url }}" />
+            {% else %}
+              <img class="img-fluid" src="{% static '/images/wine.svg' %}" />
+            {% endif %}
+            <h4> {{ i.category.name }} </h4>
+          </a>
+        </div>
+      </div>
+    </div>
+    {%endfor%}
+</div>
+
+
