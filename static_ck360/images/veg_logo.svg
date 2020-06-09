@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 27 26" width="27" height="26">
+	<defs>
+		<clipPath clipPathUnits="userSpaceOnUse" id="cp1">
+			<path d="M-721 -1459L958 -1459L958 1774L-721 1774Z" />
+		</clipPath>
+	</defs>
+	<style>
+		tspan { white-space:pre }
+		.shp0 { fill: #ffffff;stroke: #14903a } 
+		.shp1 { fill: #14903a } 
+	</style>
+	<g id="Web 1920 – 2" clip-path="url(#cp1)">
+		<g id="Group 47">
+			<g id="Group 40">
+				<path id="Rectangle 569" class="shp0" d="M0 0L26 0L26 26L0 26L0 0Z" />
+				<path id="Ellipse 14" class="shp1" d="M13.5 20C9.35 20 6 16.65 6 12.5C6 8.35 9.35 5 13.5 5C17.65 5 21 8.35 21 12.5C21 16.65 17.65 20 13.5 20Z" />
+			</g>
+		</g>
+	</g>
+</svg>

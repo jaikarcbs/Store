@@ -4729,7 +4729,7 @@ def cloud_make_homepage_config():
 from .templatetags.catalog_tags import category_list3
 from .models import AttributeOption,ProductAttribute
 from facetednav.models import ProductAttributeSummary
-def cloud_homepage(request):
+def cloud_homepage(request,template_name="landing_page3.html"):
     homepage_config = cloud_make_homepage_config()
     # page = request.GET.get("page", 1)
     page = 1
@@ -4819,18 +4819,20 @@ def cloud_homepage(request):
     # ****************************
     base_product = Product.objects.filter(is_active=True,is_base_product=True)
     cat  = category_list3(request)
+    cats_tree = cat.get('cats_tree')
     size = ProductAttribute.objects.all()
-    size_list = set()
+    pack_size = set()
     for i in size:
-        size_list.add(i.value)
+        pack_size.add(i.value)
+    products = products[:4]
 
     context = {
     "homepage_config":homepage_config,
-    "products":products,
+    "products":products[:4],
     "base_product":base_product,
     "vendor_list":vendor_list,
     "categories_list":categories_list,
-    'cats_tree':cat.get('cats_tree'),
+    'cats_tree':cats_tree,
     "brand_list":brand_list,
     "products_found":products_found,
     "no_of_products":no_of_products,
@@ -4840,9 +4842,9 @@ def cloud_homepage(request):
     "new_arrivals_facet":new_arrivals_facet,
     "review_rating_facet":review_rating_facet,
     "price_range_facet":price_range_facet,
-    "pack_size":size_list,
+    "pack_size":pack_size,
     }
     print(context)
 
-    # return render(request,template_name,locals())
-    return HttpResponse(context)
+    return render(request,template_name,locals())
+    # return HttpResponse(context)
