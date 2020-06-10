@@ -16,7 +16,7 @@ SECRET_KEY = '182#7+xr7xo9-@dgj9jaxy%tj&^4)e1pmdqf*$_oag1rc^rrj-'
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = False
 # TEMPLATE_DEBUG =False
-ALLOWED_HOSTS = ['127.0.0.1', '192.168.96.224', '106.51.135.0']
+ALLOWED_HOSTS = ['127.0.0.1', '172.16.60.24', '49.206.30.73']
 ADMINS = (('hemanth', 'hemanthkumarc@gmail.com'), )
 MANAGERS = (('hemanth', 'hemanthkumarc@gmail.com'), )
 EMAIL_SUBJECT_PREFIX = "[myecommstore.com] "
@@ -123,7 +123,7 @@ DATABASES = {
         'NAME': 'myecommstore',
         'USER': 'myecommstore',
         'PASSWORD': 'asdfasdf11',
-        'HOST': '192.168.96.112',
+        'HOST': '172.16.60.12',
         'PORT': '',
         'OPTIONS': {
             'sql_mode': 'TRADITIONAL',
