@@ -1,5 +1,12 @@
-{% extends "base.html" %}
+{% extends "adminlte_base2.html" %}
 {% load static %}
+{% load flatpages %}
+{% load search_tags %}
+{% load catalog_tags %}
+{% load catalog_filters %}
+{% load toastmessage %}
+{% load crispy_forms_tags %}
+{% load site_helper_tags %}
 {% block header %}
 
 {% comment %}
@@ -11,12 +18,14 @@
   <div class="container-fluid ">
     {% include "catalog/_carousel.html" %}
     
-    {% include "catalog/index.html" %}
-
-
+<div class="container-fluid">
+  {% cloud_homepage request %}
+  
   </div>
   <div class="container-fluid p-0 m-0">
 
     {% include "catalog/footer.html" %}
   </div>
 {% endblock header %}
+
+

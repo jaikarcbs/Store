@@ -1,0 +1,387 @@
+{% load mptt_tags %}
+{% load catalog_filters %}
+
+
+<!-- submenu start -->
+<section class="submenu-section hidden-xs ">
+    
+    <div class="container">
+        <ul class="nav navbar-nav nav-shopbycat-btn">
+            <li class="">
+                <a class="white-color" role="button">Shop By Category <span class="caret"></span></a>
+            </li>
+        </ul>
+        <ul class="nav navbar-nav submenu-dropdown panel-group" id="accordion-parent">
+            <li class="dropdown mega-dropdown">
+                <a href="#Brands" class="dropdown-toggle white-color" data-toggle="dropdown"
+                   data-parent="#accordion-parent" data-toggle="collapse" role="button" aria-expanded="false">Shop By
+                    Brand <span class="caret"></span></a>
+                <ul class="dropdown-menu mega-dropdown-menu">
+                    <li class="">
+                        <ul>
+                            {% for sublist in display_columns %}
+                                {% for brand, brand_cats , has_products in sublist %}
+                                    {% if brand.image %}
+                                        <li class="branding-items">
+                                            <a href="{% url 'browse_vendor_brand_catalog_land' brand_slug=brand.slug vendor_slug=vendor_slug %}">
+                                                <img class="branding_image" src="{{ brand.image.url }}"
+                                                     alt="{{ brand.title }}"
+                                                     onError="this.onerror=null;this.src='/static/dist/images/{{ no_image_placeholder_path }}';">
+                                                <span class="branding-title"
+                                                      style="display: none"><span>{{ brand.title }}</span></span>
+                                            </a>
+                                        </li>
+                                    {% else %}
+                                        <li class="branding-items">
+                                            <a href="{% url 'browse_vendor_brand_catalog_land' brand_slug=brand.slug vendor_slug=vendor_slug %}">
+                                                <img class="branding_image"
+                                                     src="/static/dist/images/{{ no_image_placeholder_path }}"
+                                                     alt="{{ brand.title }}"
+                                                     onError="this.onerror=null;this.src='/static/dist/images/{{ no_image_placeholder_path }}';">
+                                                <span class="branding-title"
+                                                      style="display: none"><span>{{ brand.title }}</span></span>
+                                            </a>
+                                        </li>
+                                    {% endif %}
+                                {% endfor %}
+                            {% endfor %}
+                        </ul>
+                    </li>
+                </ul>
+            </li>
+        </ul>
+        {% for cat, cat_list in other_cats %}
+            <ul class="nav navbar-nav submenu-dropdown">
+                {% if cat_list.0.2 %}
+
+                    {% if cat_list|length > 1 %}
+                        <li class="dropdown first">
+                            <a href="#" class="dropdown-toggle white-color" data-toggle="dropdown" role="button"
+                               aria-haspopup="true" aria-expanded="false">{{ cat.name }} <span class="caret"></span></a>
+                            <ul class="dropdown-menu">
+                                {% for subcat,indent,product_count  in cat_list %}
+                                    {% if product_count %}
+
+                                        {% if forloop.first %}
+                                        {% else %}
+                                            <li>
+                                                <a href="{% url 'browse_vendor_category_catalog_land'  category_slug=subcat.slug vendor_slug=vendor_slug %}"
+                                                   class="dropdown-toggle " data-toggle="dropdown ">
+                                                    {{ indent|replace_hypen_with_space }}{{ subcat.name }}</a>
+                                            </li>
+                                        {% endif %}
+                                    {% endif %}
+                                {% endfor %}
+                            </ul>
+                        </li>
+                    {% else %}
+                        <li class=" first">
+                            <a href="{% url 'browse_vendor_category_catalog_land'  category_slug=cat.slug vendor_slug=vendor_slug %}"
+                               class=" white-color" data-toggle="" role="button" aria-haspopup="true"
+                               aria-expanded="false">{{ cat.name }} </a>
+                        </li>
+                    {% endif %}
+
+                {% endif %}
+            </ul>
+        {% endfor %}
+    </div>
+</section>
+<div class="container hidden-xs">
+    <div id="nav-flyout-shopAll" class="nav-catFlyout nav-flyout"
+         style="display: none; position: absolute; z-index: 9; top: 135px; left: auto;">
+        <div class="nav-arrow" style="position: absolute; left: 126px;">
+            <div class="nav-arrow-inner"></div>
+        </div>
+        <div class="nav-template nav-flyout-content nav-tpl-itemList">
+            {% comment %}
+            {% for sublist in cat_columns %}
+                {% for slug, cat_list in sublist %}
+                    {% if cat_list %}
+                        {% if cat_list.0.1 == "-" %}
+                            {% if cat_list.0.2 %}
+                                {% for cat, indent, product_count in cat_list %}
+                                    {% if product_count %}
+                                        {% if forloop.first %}
+                                        <span class="nav-hasPanel nav-item" role="navigation" aria-label="{{ cat.name }}">
+                                            <span class="nav-text">{{ cat.name }}</span>
+                                            <span class="nav-subtext"></span>
+                                        </span>
+                                        {% endif %}
+                                    {% endif %}
+                                {% endfor %}
+                            {% endif %}
+                        {% endif %}
+                    {% endif %}
+                {% endfor %}
+            {% endfor %}
+{% endcomment %}
+            {% for root, sublist, count in category_tree %}
+                <span class="nav-hasPanel nav-item" role="navigation" aria-label="{{ root.name }}">
+{#                    {% if sublist %}#}
+                        <span class="nav-text">{{ root.name }}</span>
+                        <span class="nav-subtext"></span>
+{#                    {% else %}#}
+{#                        <a href="{% url 'browse_vendor_category_catalog_land' category_slug=root.slug vendor_slug=vendor_slug %}" class="nav-link">#}
+{#                            <span class="nav-text">{{ root.name }}</span>#}
+{#                            <span class="nav-subtext">Discover more products</span>#}
+{#                        </a>#}
+{#                    {% endif %}#}
+                </span>
+            {% endfor %}
+
+        </div>
+
+        <div class="nav-subcats" style="display: none; overflow: hidden; width: auto;">
+            {% comment %}
+            {% for sublist in cat_columns %}
+                {% for slug, cat_list in sublist %}
+                    {% if cat_list %}
+                        {% if cat_list.0.1 == "-" %}
+                            {% if cat_list.0.2 %}
+                                <div class="nav-template nav-subcat nav-tpl-itemList nav-colcount-2" style="display: none;">
+                                    <div class="nav-column nav-column-first">
+                                        {% for cat, indent, product_count in cat_list %}
+                                        {% if product_count %}
+                                        {% if forloop.first %}
+                                            <span class="nav-title nav-item">
+                                                <span class="nav-text">{{ cat.name }}</span>
+                                            </span>
+                                        <div class="nav-panel">
+                                            <a href="{% url 'browse_vendor_category_catalog_land' category_slug=cat.slug vendor_slug=vendor_slug %}" class="nav-link nav-item">
+                                                <span class="nav-text">All {{ cat.name }}</span>
+                                            </a>
+                                        {% else %}
+                                            <a href="{% url 'browse_vendor_category_catalog_land' category_slug=cat.slug vendor_slug=vendor_slug %}" class="nav-link nav-item">
+                                                <span class="nav-text">{{ cat.name }}</span>
+                                            </a>
+                                        {% endif %}
+                                        {% endif %}
+                                        {% endfor %}
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endif %}
+                        {% endif %}
+                    {% endif %}
+                {% endfor %}
+            {% endfor %}
+        {% endcomment %}
+
+            {% for root, sublist, count in category_tree %}
+                <div class="nav-template nav-subcat nav-tpl-itemList"
+                     style="display: none; min-width: 299px; max-width: 999px">
+                    <ul style="white-space: nowrap; column-count: 4; height: 444px">
+                        {% if sublist %}
+                            {% for cat, list, prd_cnt in sublist %}
+                                {% if not list and prd_cnt %}
+                                    <li class="nav-panel" style="margin-right: 10px; float: left; list-style: none">
+                                        <a href="{% url 'browse_vendor_category_catalog_land' category_slug=cat.slug vendor_slug=vendor_slug %}"
+                                           class="nav-link nav-item">
+                                            <span class="nav-text" style="font-weight: 700">{{ cat.name }}</span>
+                                        </a>
+                                    </li>
+                                {% endif %}
+                            {% endfor %}
+                            {% for cat, list, prd_cnt in sublist %}
+                                {% if list %}
+                                    <li class="nav-column nav-column-first">
+                                    <span class="nav-title nav-item">
+                                        <span class="nav-text">{{ cat.name }}</span>
+                                    </span>
+                                        <div class="nav-panel" style="margin-right: 10px">
+                                            <a href="{% url 'browse_vendor_category_catalog_land' category_slug=cat.slug vendor_slug=vendor_slug %}"
+                                               class="nav-link nav-item">
+                                                <span class="nav-text"> All {{ cat.name }}</span>
+                                            </a>
+                                            {% for cat1, list1, prd_cnt1 in list %}
+                                                <a href="{% url 'browse_vendor_category_catalog_land' category_slug=cat1.slug vendor_slug=vendor_slug %}"
+                                                   class="nav-link nav-item">
+                                                    <span class="nav-text"> {{ cat1.name }}</span>
+                                                </a>
+                                            {% endfor %}
+                                        </div>
+                                    </li>
+                                {% endif %}
+                            {% endfor %}
+                        {% elif count %}
+                            <div class="nav-column nav-column-first">
+                            <span class="nav-title nav-item">
+                                <span class="nav-text">{{ root.name }}</span>
+                            </span>
+                                <div class="nav-panel">
+                                    <a href="{% url 'browse_vendor_category_catalog_land' category_slug=root.slug vendor_slug=vendor_slug %}"
+                                       class="nav-link nav-item">
+                                        <span class="nav-text"> All {{ root.name }}</span>
+                                    </a>
+                                </div>
+                            </div>
+                        {% endif %}
+                    </ul>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% comment %}
+<div class="container">
+    <div id="nav-flyout-shopAll" class="nav-catFlyout nav-flyout" style="display: none; position: absolute; z-index: 10; top: 135px; left: auto;">
+        <div class="nav-arrow" style="position: absolute; left: 126px;"><div class="nav-arrow-inner"></div></div>
+        <div class="nav-template nav-flyout-content nav-tpl-itemList">
+
+            {% for sublist in cat_columns %}
+                {% for slug, cat_list in sublist %}
+                    {% if cat_list %}
+                        {% if cat_list.0.1 == "-" %}
+                            {% if cat_list.0.2 %}
+                                {% for cat, indent, product_count in cat_list %}
+                                    {% if product_count %}
+                                        {% if forloop.first %}
+                                        <span class="nav-hasPanel nav-item" role="navigation" aria-label="{{ cat.name }}">
+                                            <span class="nav-text">{{ cat.name }}</span>
+                                            <span class="nav-subtext"></span>
+                                        </span>
+                                        {% endif %}
+                                    {% endif %}
+                                {% endfor %}
+                            {% endif %}
+                        {% endif %}
+                    {% endif %}
+                {% endfor %}
+            {% endfor %}
+        </div>
+
+        <div class="nav-subcats" style="display: none; overflow: hidden; height: auto; width: auto;">
+        {% for sublist in cat_columns %}
+            {% for slug, cat_list in sublist %}
+                {% if cat_list %}
+                    {% if cat_list.0.1 == "-" %}
+                        {% if cat_list.0.2 %}
+                            <div class="nav-template nav-subcat nav-tpl-itemList nav-colcount-2" style="display: none;">
+                                <div class="nav-column nav-column-first">
+                                    {% for cat, indent, product_count in cat_list %}
+                                    {% if product_count %}
+                                    {% if forloop.first %}
+                                        <span class="nav-title nav-item">
+                                            <span class="nav-text">{{ cat.name }}</span>
+                                        </span>
+                                    <div class="nav-panel">
+                                        <a href="{% url 'browse_vendor_category_catalog_land' category_slug=cat.slug vendor_slug=vendor_slug %}" class="nav-link nav-item">
+                                            <span class="nav-text">All {{ cat.name }}</span>
+                                        </a>
+                                    {% else %}
+                                        <a href="{% url 'browse_vendor_category_catalog_land' category_slug=cat.slug vendor_slug=vendor_slug %}" class="nav-link nav-item">
+                                            <span class="nav-text">{{ cat.name }}</span>
+                                        </a>
+                                    {% endif %}
+                                    {% endif %}
+                                    {% endfor %}
+                                    </div>
+                                </div>
+                            </div>
+                        {% endif %}
+                    {% endif %}
+                {% endif %}
+            {% endfor %}
+        {% endfor %}
+        </div>
+    </div>
+</div>
+{% endcomment %}
+
+<div class="nav submenu_container visible-xs" style="padding-top: 80px; background-color: #474747">
+    <div class="sidebar">
+        <div class="mini-submenu">
+            <span class="submenu-icon">Shop By <span class="fa fa-chevron-circle-right"
+                                                     role="dropdown-toggle"></span></span>
+        </div>
+        <div class="list-group">
+            <ul class="nav navbar-nav submenu-dropdown panel-group" id="accordion-parent">
+
+                <li data-toggle="collapse" data-target="#brands" class="collapsed brands_dropdown active">
+                    <strong style="padding-left: 10px"> Brands <span class="arrow"></span></strong>
+                </li>
+                <ul class="sub-menu collapse" id="brands">
+                    {% for sublist in display_columns %}
+                        {% for brand, brand_cats , has_products in sublist %}
+                            {% if has_products %}
+                                <li><a href="{% url 'browse_site_brand_catalog_land' brand_slug=brand.slug %}"
+                                       style="color: #111111">{{ brand.title }}</a></li>
+
+                                {% for cat, indent, product_count in brand_cats %}
+                                    {% if has_products %}
+
+                                        {% if forloop.first %}
+                                        {% endif %}
+                                    {% endif %}
+
+                                    {% if product_count %}
+                                    {% endif %}
+                                {% endfor %}
+                            {% endif %}
+                        {% endfor %}
+                    {% endfor %}
+                </ul>
+
+                <li data-toggle="collapse" data-target="#category" class="collapsed category_dropdown active">
+                    <strong style="padding-left: 10px"> Category <span class="arrow"></span></strong>
+                </li>
+                <ul class="sub-menu collapse" id="category">
+                    {% for sublist in cat_columns %}
+
+                        {% for slug, cat_list in sublist %}
+                            {% if cat_list %}
+
+                                {% if cat_list.0.1 == "-" %}
+                                    {% if cat_list.0.2 %}
+                                        {% for cat, indent, product_count in cat_list %}
+                                            {% if product_count %}
+
+                                                {% if forloop.first %}
+                                                    <li>
+                                                        <a href="{% url 'browse_vendor_category_catalog_land' category_slug=cat.slug vendor_slug=vendor_slug %}"
+                                                           style="color: #111111">{{ indent|replace_hypen_with_space }} {{ cat.name }}</a>
+                                                    </li>
+                                                {% else %}
+                                                {% endif %}
+                                            {% endif %}
+                                        {% endfor %}
+                                    {% endif %}
+                                {% endif %}
+                            {% endif %}
+                        {% endfor %}
+                    {% endfor %}
+                </ul>
+                {% for cat, cat_list in other_cats %}
+                    {% if cat_list.0.2 %}
+                        {% if cat_list|length > 1 %}
+                            <li data-toggle="collapse" data-target="#offers" class="collapsed offers_dropdown active">
+                                <strong style="padding-left: 10px"> {{ cat.name }} <span class="arrow"></span></strong>
+                            </li>
+                            <ul class="sub-menu collapse" id="offers">
+                            {% for subcat,indent,product_count  in cat_list %}
+                                {% if product_count %}
+                                    {% if forloop.first %}
+
+                                    {% else %}
+                                        <li>
+                                            <a href="{% url 'browse_vendor_brand_catalog_land'  category_slug=subcat.slug vendor_slug=vendor_slug %}"
+                                               style="color: #111111">
+                                                {{ indent|replace_hypen_with_space }}{{ subcat.name }}</a></li>
+
+                                    {% endif %}
+                                {% endif %}
+                            {% endfor %}
+                        {% else %}
+                            <li>
+                                <a href="{% url 'browse_vendor_brand_catalog_land'  category_slug=cat.slug vendor_slug=vendor_slug %}"
+                                   style="color: #111111">{{ cat.name }} </a></li>
+
+                        {% endif %}
+                    {% endif %}
+                {% endfor %}
+                </ul>
+            </ul>
+        </div>
+    </div>
+</div>

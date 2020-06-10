@@ -1,0 +1,51 @@
+{% extends "landing_page_base2.html" %}
+{% load search_tags %}
+{% load crispy_forms_tags %}
+{% load catalog_tags %}
+{% load catalog_filters %}
+{% load static %}
+{% load cache %}
+{% block menu %}
+{% comment %}
+
+    {% cache 86400 site_wide_menu %}
+    {% endcache %}
+{% endcomment %}
+        {% category_list3 request %}
+{% endblock menu %}
+
+{% block inline_css_style %}
+    .appContainer {
+    margin-right: 30px;
+    display: inline-block;
+    }
+    .appImage {
+    height: 50px;
+    }
+    .appContainer a {
+    display: block;
+    }
+{% endblock inline_css_style %}
+
+{% block content_body %}
+
+    <div class="container" style="margin-top: 50px; margin-bottom: 250px">
+        <div class="row text-center">
+
+            <div class="appContainer">
+                <a href="https://play.google.com/store/apps/details?id=com.example-store&hl=en_IN" target="_blank"
+                   rel="noopener noreferrer">
+                    <img src="/static/dist/images/application/play_store.png" class="appImage">
+                </a>
+            </div>
+        </div>
+    </div>
+
+{% endblock content_body %}
+
+{% block support %}
+{% endblock support %}
+
+{% block scripts %}
+    {{ block.super }}
+{% endblock scripts %}

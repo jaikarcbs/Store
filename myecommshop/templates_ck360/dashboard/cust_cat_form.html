@@ -1,0 +1,31 @@
+{% extends "landing_page_base2.html" %}
+{% load crispy_forms_tags %}
+{% load i18n %}
+{% load catalog_tags %}
+{% load cache %}
+{% block menu %}
+
+    {% category_list3 request   %}
+{% endblock menu %}
+{% block content_body %}
+	<!-- breadcrumb start -->
+	<section class="breadcrumb-section breadcrumb-section-xs">
+		<div class="container-fluid breadcrumb-container">
+			<div class="row">
+				<div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 breadcrumb-col">
+					<a href="{% url 'new_home' %}">Home  </a> <i class="fa fa-chevron-right"></i> <span>Create Cart </span>
+				</div>
+			</div>
+		</div>
+	</section>
+<div id="form_wrapper">
+    {% include "dashboard/cust_cat_partial_form.html" %}
+</div>
+{% endblock content_body%}
+
+{% block scripts %}
+	{{block.super}}
+<script type="text/javascript">
+</script>
+{% endblock scripts %}
+

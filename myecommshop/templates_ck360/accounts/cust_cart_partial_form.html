@@ -1,0 +1,76 @@
+{% load crispy_forms_tags %}
+
+{{ajax_error}}
+<form action="." method="post" class="" role="form" id="edit_form">{% csrf_token %}
+    <section class="signup-section">
+        <div class="container-fluid">
+            <div class="row">
+                <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 no-padding">
+                    <div class="col-lg-4 col-md-6 col-sm-6 col-xs-12 no-left-padding no-padding-xs tab-content-col">
+                        <Strong>User : {{cart_req_data.cart_user_name}}</Strong>
+                        
+                    </div>
+                    {% if cart_req_data.cart_item_text%}
+                    <div class="col-lg-4 col-md-6 col-sm-6 col-xs-12 no-left-padding no-padding-xs tab-content-col panel panel-primary">
+                        {{cart_req_data.cart_item_text}}
+                    </div>
+                    {% endif %}
+                    {% if cart_req_data.cart_item_list%}
+                    <div class="col-lg-4 col-md-6 col-sm-6 col-xs-12 no-left-padding no-padding-xs tab-content-col">
+                        <table class="table panel panel-primary">
+                            <thead>
+                                <th>Product</th>
+                                <th>Quantity</th>
+                            </thead>
+                            <tbody>
+                                {% for ct_dt in cart_req_data.cart_item_list%}
+                                <tr>
+                                    <td>{{ct_dt.cart_item}}</td>
+                                    <td>{{ct_dt.cart_quantity}}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {%endif%}
+                </div>
+                <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 no-padding">
+                        {% if error %}
+                            <div class="btn btn-danger">{{error}}</div> 
+                        {% endif %}
+                    {% if cart_req_data %}
+                    {{ formset.management_form }}
+                    {% for ff in formset %}
+                    <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 no-padding">
+                        <div class="col-lg-4 col-md-6 col-sm-6 col-xs-12 no-left-padding no-padding-xs tab-content-col">
+                            {{ ff.vendor_product_name|as_crispy_field }} {{ ff.vendor_product_id.as_hidden }}
+                           
+                            <div class="row">
+                                <div class="col-md-6"> {{ff.quantity|as_crispy_field}}</div>
+                                <div class="col-md-6">{{ff.price|as_crispy_field}}</div>
+                                <div class="col-md-6">{{ff.cart_item_id.as_hidden}}</div>
+                            </div>
+                        </div>
+                        <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 no-padding">
+                            <hr>
+                        
+                        </div>{% if formset|length > 1 %}
+
+                                <input type="button"id="delete"value="Delete">
+                                {% else %}
+                                <div></div>
+                                {% endif %}
+                    </div>
+                    {% endfor %}
+                    {%endif%}
+                </div>
+                <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 no-padding">
+                    <div class="col-lg-4 col-md-6 col-sm-6 col-xs-12 no-left-padding no-padding-xs tab-content-col">
+                        <input type="submit" value="Create Cart" class="btn btn-info" />
+                        <a href="{% url 'custom_cart_view' %}" class="btn btn-default">Cancel</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</form>

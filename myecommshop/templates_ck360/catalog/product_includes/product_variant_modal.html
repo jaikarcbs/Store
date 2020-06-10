@@ -1,0 +1,83 @@
+{% load markdown_deux_tags %}
+{% load checkout_tags %}
+{% load catalog_filters %}
+{% load crispy_forms_tags %}
+{% load markdown_filter %}
+{% load flatpages %}
+{% load search_tags %}
+{% load catalog_tags %}
+{% load cache %}
+{% load toastmessage %}
+{% load site_helper_tags %}
+<div class="modal-dialog" role="document">
+    <div class="modal-content">
+        <div class="modal-header">
+            <div class="col-lg-6 col-md-6 col-sm-6 col-xs-12">
+                <h4 class="modal-title" id="myModalLabel">Product Variants</h4>
+            </div>
+            <div class="col-lg-6 col-md-6 col-sm-6 col-xs-12 filter-col">
+                <a type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></a>
+                <i class="fa fa-search pull-right" data-toggle="collapse" data-target="#search" style="top: 20px; right: 0;"></i>
+                <input type="text" placeholder="Product Name" id="search" class="collapse search-collapse form-control variant-search">
+            </div>
+        </div>
+        {% if variant_products %}
+        <div class="modal-body col-lg-12 col-md-12 col-sm-12 col-xs-12 order-return-modal">
+            {% for variant in variant_products %}
+            <div class="col-lg-6 col-md-6 col-sm-12 col-xs-12 products-col">
+                <div class="product-div text-left product-variant-div">
+                    <div class="image pull-center">
+                        {% if variant.vendor_product.product.image %}
+                        <img class="img-responsive" src="{{ variant.vendor_product.product.image.url }}" alt="{{ variant.vendor_product.product.title }}" />
+                        {% else %}
+                        <img class="img-responsive" src="/static/dist/images/{{ no_image_placeholder_path }}" alt="{{ variant.vendor_product.product.title }}" />
+                        {% endif %}
+                    </div>
+                    <p class="name pull-center">
+                        <a href="{% url 'catalog_product' product_slug=variant.vendor_product.product.slug %}?vendor_slug={{ variant.vendor_product.vendor.slug }}">{{ variant.vendor_product.product.title }}</a>
+                    </p>
+                    {% for attr in variant.attributes %}
+                    <div class="product-attr-div">
+                        <label>{{ attr.attribute.title }} : </label>
+                        <span>{{ attr.value }}</span>
+                    </div>
+                    {% empty %}
+                    {% endfor %}
+                    <div class="product-attr-div">
+                        <label class="">Availability: </label>
+                        {% if variant.stocksummary and variant.stocksummary.quantity > 0 %}
+                        <span class="text-success ">In Stock</span>
+                        {% else %}
+                        <span class="text-danger ">Out of Stock</span>
+                        {% endif %}
+                    </div>
+                    <div class="product-attr-div">
+                        <span class="price ">
+                            {% if variant.vendor_product.get_discount_percent > 0 %}
+                            <s>
+                                {{ variant.vendor_product.get_price_incl_tax|currency }}</s>
+                            {{ variant.vendor_product.get_discounted_price_incl_tax|currency }}
+                            {% else %}
+                            {{ variant.vendor_product.get_price_incl_tax|currency }}
+                            {% endif %}
+                        </span>
+                    </div>
+                    {% if variant.stocksummary and variant.stocksummary.quantity > 0 %}
+                    <form method="post" action="." class="form-inline">
+                        {% csrf_token %} {{ variant.form.product_slug }} {{ variant.form.vendor_id }}
+                        <div class="form-group">
+                            {{ variant.form.quantity|add_class:"form-control" }}
+                        </div>
+                        <a href="#" class="add-to-cart full-width addtocart2 " data-productslug="{{ variant.vendor_product.product.slug }}" data-vendorid="{{ variant.vendor_product.vendor_id }}">ADD TO CART</a>
+                    </form>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+            {% endif %}
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn secondary-btn" data-dismiss="modal">Close</button>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,227 @@
+{% load mptt_tags %}
+
+<header >
+
+
+  <nav class="navbar navbar-default " style="margin-bottom: 0">
+    <div class="container">
+
+    <div class="navbar-header">
+      
+      <button type="button" class="navbar-toggle collapsed" data-toggle="collapse" data-target="#navbar-collapse2">
+        <i class="fa fa-bars"></i>
+      </button>
+    </div>
+    
+
+    <!-- Collect the nav links, forms, and other content for toggling -->
+    <div class="collapse navbar-collapse" id="navbar-collapse2">
+      <ul class="nav navbar-nav">
+{% recursetree active_categories %} 
+
+            {% if node.level == 0 %}
+                
+                {% if not node.is_leaf_node %}
+                    <li >
+
+                    <a href="#" class="dropdown-toggle" data-toggle="dropdown">{{ node.name}} <b class="caret"></b></a>
+                {% else %}
+                    <li >
+                    <a class="show_category " data-categoryslug="{{node.slug}}" data-vendorslug="{{vendor_slug}}" tabindex="-1" >
+                        {{ node.name }}
+                    </a>
+                    {% comment %}
+                        
+                    <a tabindex="-1" href="{% url 'catalog_category' vendor_slug=vendor_slug category_slug=node.slug %}">
+                        {{ node.name }}
+                    </a>
+                    {% endcomment %}
+                {% endif %}
+            
+    
+                {% if not node.is_leaf_node %}
+                <ul class="dropdown-menu multi-level">
+                    {{ children }}
+                </ul>
+                {% endif %}
+                </li>
+
+
+            {% else %}
+                {% if not node.is_leaf_node %}
+                    <li class="dropdown-submenu">
+                {% else %}
+                    <li >
+                {% endif %}
+
+            {% comment %}
+                
+                <a tabindex="-1" href="{% url 'catalog_category' vendor_slug=vendor_slug category_slug=node.slug %}">
+                    {{ node.name }}
+                </a>
+            {% endcomment %}            
+                <a class="show_category " data-categoryslug="{{node.slug}}" data-vendorslug="{{vendor_slug}}" tabindex="-1" >
+                    {{ node.name }}
+                </a>
+    
+                {% if not node.is_leaf_node %}
+                <ul class="dropdown-menu">
+                    {{ children }}
+                </ul>
+                {% endif %}
+                </li>
+
+
+
+            {% endif %}
+
+
+
+
+        {% endrecursetree %}
+         </ul>
+     
+    </div><!-- /.navbar-collapse -->
+    </div><!-- /.container-fluid -->
+  </nav>
+</header>
+
+{% comment %}
+    
+
+<div class="navbar navbar-default " role="navigation">
+    <div class="container">
+        <div class="navbar-header">
+            <button type="button" class="navbar-toggle" data-toggle="collapse" data-target=".navbar-collapse">
+                <span class="sr-only">Toggle navigation</span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+            </button>
+            
+        </div>
+        <div class="collapse navbar-collapse">
+            
+            <ul class="nav navbar-nav sub-header">
+    
+        {% recursetree active_categories %} 
+
+            {% if node.level == 0 %}
+                
+                {% if not node.is_leaf_node %}
+                    <li >
+
+                    <a href="#" class="dropdown-toggle" data-toggle="dropdown">{{ node.name}} <b class="caret"></b></a>
+                {% else %}
+                    <li >
+                    <a tabindex="-1" href="{% url 'catalog_category' vendor_slug=vendor_slug category_slug=node.slug %}">
+                        {{ node.name }}
+                    </a>
+                {% endif %}
+            
+    
+                {% if not node.is_leaf_node %}
+                <ul class="dropdown-menu multi-level">
+                    {{ children }}
+                </ul>
+                {% endif %}
+                </li>
+
+
+            {% else %}
+                {% if not node.is_leaf_node %}
+                    <li class="dropdown-submenu">
+                {% else %}
+                    <li >
+                {% endif %}
+            
+                <a tabindex="-1" href="{% url 'catalog_category' vendor_slug=vendor_slug category_slug=node.slug %}">
+                    {{ node.name }}
+                </a>
+    
+                {% if not node.is_leaf_node %}
+                <ul class="dropdown-menu">
+                    {{ children }}
+                </ul>
+                {% endif %}
+                </li>
+
+
+
+            {% endif %}
+
+
+
+
+        {% endrecursetree %}
+
+               
+            </ul>
+        </div><!--/.nav-collapse -->
+    </div>
+</div>
+{% endcomment %}
+
+{% comment %}
+    
+{% for node in rootnodes  %}
+    {{node}} <br>
+{% endfor %}
+{% endcomment %}
+
+{% comment %}
+    
+
+<ul>
+
+    {% recursetree active_categories %} 
+
+        <li>        
+        {% if node.level == 0 %}
+
+        {% endif %}
+    
+        {{ node.name }}
+
+        {% if not node.is_leaf_node %}
+        <ul >
+            {{ children }}
+        </ul>
+        {% endif %}
+        </li>
+    {% endrecursetree %}
+
+</ul>
+
+ 
+{% with active_categories as cats %}
+<div class="dropdown active open">
+    <button class="btn btn-default dropdown-toggle" type="button" id="dropdownMenu1" data-toggle="dropdown" aria-expanded="true">
+        Browse Store
+        <span class="caret"></span>
+    </button>
+    <ul class="dropdown-menu multi-level" role="menu" aria-labelledby="dropdownMenu1">
+        <li>Shop by Categories</li>
+        <li class="divider"></li>
+        {% recursetree cats %} 
+            {% if not node.is_leaf_node %}
+                <li class="dropdown-submenu">
+            {% else %}
+                <li >
+            {% endif %}
+        
+            <a tabindex="-1" href="{% url 'catalog_category' vendor_slug=vendor_slug category_slug=node.slug %}">
+                {{ node.name }}
+            </a>
+
+            {% if not node.is_leaf_node %}
+            <ul class="dropdown-menu">
+                {{ children }}
+            </ul>
+            {% endif %}
+            </li>
+        {% endrecursetree %}
+    </ul>
+</div>
+{% endwith %}
+{% endcomment %}

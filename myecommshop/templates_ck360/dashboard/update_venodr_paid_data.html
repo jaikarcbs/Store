@@ -1,0 +1,85 @@
+{% extends "landing_page_base2.html" %}
+
+{% load crispy_forms_tags %}
+{% load catalog_tags %}
+
+{% block content_body %}
+
+
+
+<style>
+    .title-d {
+        padding-top: 5px;
+    }
+</style>
+<div class="container-fluid">
+<div class="row">
+    <div class="col-md-12">
+        <h4><font size="5px">Payment for Vendor- {{paid_vendor_instance.vendor}} </font> 
+        <span class="pull-right"> <a href="{% url 'superadmin_dashboard_finance' %}"><font color="blue">Back</font></a> </span> </h4>
+        <hr>
+    </div>
+</div>
+
+
+<div class="row">
+    <div class="col-md-12">
+        {% include "messages.html" %}
+    </div>
+</div>
+<table class="table table-bordered">
+    <tr>
+        <th colspan="4"class="pull-center"style="background-color:#C7C7C7;">Vendor Account Details</th>
+    </tr>
+    <tr>
+        <th>Account No</th>
+        <th>Bank Name</th>
+        <th>Branch Name</th>
+        <th>IFSC Code</th>
+    </tr>
+    <tr>
+
+
+        <td>{{paid_vendor_instance.vendor.bank_account_no}}</td>
+        <td>{{paid_vendor_instance.vendor.bank}}</td>
+        <td>{{paid_vendor_instance.vendor.bank_account_name}}</td>
+        <td>{{paid_vendor_instance.vendor.bank_ifsc_code}}</td>
+    </tr>
+</table>
+<div class="row">
+    <div class="col-md-6">
+        <table class="table table-bordered">
+            <tr>
+                <th colspan="4"class="pull-center"style="background-color:#C7C7C7;">Payable To Vendor</th>
+            </tr>
+            <tr>
+                <th>From date</th>
+                <th>Thru date</th>
+                <th>Payable Amount</th>
+            </tr>
+            <tr>
+                <td>{{paid_vendor_instance.from_date}}</td>
+                <td>{{paid_vendor_instance.thru_date}}</td>
+                <td>{{paid_vendor_instance.payable_amt}}</td>
+            </tr>
+        </table>
+    </div>
+    <div class="col-md-6">
+        <form action="." method="post">
+            {% csrf_token %}
+            <div class="row">
+                <div class="col-md-12">{% crispy form %}</div>
+                    {% if order_return.status == SUBMITTED and refund  %}           
+                        <div class="col-md-6">{% crispy refund_admin_form %}</div>
+                    {% endif %}
+                               
+                    <div class="col-md-12 text-center"style="padding-top:10px;"><input type="submit" value="Update" class="btn btn-primary">
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+
+</div>
+{% endblock content_body %}
