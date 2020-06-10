@@ -40,6 +40,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 from support.models import Query
 from wishlist.models import Wishlist
+from objdict import ObjDict
 
 from .models import UserAddress, UserPreferredVendor, UserProfile
 from .views import send_order_cancel_notification
@@ -1137,9 +1138,18 @@ def get_user_address(request, address_type):
         state_list = [{"iso_code":state.iso_code,"name":state.name} for state in state_qs]
 
         serializer = UserAddressSerializer(user_addressess, many=True, context={'request': request, })
+        address_types = UserAddress.ADDRESS_TYPES
+        address_type_list = [{"name":address_type[1],"value":address_type[0]} for address_type in address_types]
+        # for address_type in address_types:
+        #     data = ObjDict()
+        #     data.name = address_type[1]
+        #     data.value = address_type[0]
+        #     address_type_list.append(data)
+
         response = {
             "address":serializer.data,
-            "state_qs":state_list
+            "state_qs":state_list,
+            "address_types":address_type_list
         }
         return Response(response)
 
@@ -1190,7 +1200,16 @@ def Edit_delete_user_address(request,pk):
 
     if request.method == 'GET':
         serializer = UserAddressSerializer(user_addressess, context={'request': request, })
-        return Response(serializer.data, status=201)
+        state_qs = StateProvince.objects.all()
+        state_list = [{"iso_code":state.iso_code,"name":state.name} for state in state_qs]
+        address_types = UserAddress.ADDRESS_TYPES
+        address_type_list = [{"name":address_type[1],"value":address_type[0]} for address_type in address_types]
+        response = {
+            "address":serializer.data,
+            "state_qs":state_list,
+            "address_types":address_type_list
+        }
+        return Response(response)
 
     elif request.method == 'DELETE':
         user_addressess = UserAddress.objects.get(user_name__user__username=request.user,pk=pk)

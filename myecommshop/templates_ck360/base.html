@@ -1,0 +1,97 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="{{ LANGUAGE_CODE }}">
+  <head>
+    <link rel="icon" href="/static/favicon.jpg">
+    <link rel='stylesheet' href='https://use.fontawesome.com/releases/v5.7.0/css/all.css'
+      integrity='sha384-lZN37f5QGtY3VHgisS14W3ExzMWZxybE1SJSEsQp9S+oqd12jhcu+A56Ebc1zFSJ' crossorigin='anonymous'>
+      <meta charset="utf-8" />
+      <meta http-equiv="X-UA-Compatible" content="IE=edge">
+      {% block meta_seo %}
+      {% endblock meta_seo %}
+      <title>{% block head_title_base %}My Ecommerce Store|
+        {% block head_title %}{% endblock %}{% if site_name %} {{ site_name }}.com{% endif %}{% endblock %}</title>
+        {% block head %}
+        {% endblock head %}
+        {% comment %}
+        <title>{% block head_title_base %}{% if site_name %}{{ site_name }} | {% endif %}{% block head_title %}
+      {% endblock %}{% endblock %}</title>
+    {% endcomment %}
+    {% block viewport %}
+      <!-- Tell the browser to be responsive to screen width -->
+      <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+    {% endblock %}
+    <style type="text/css">
+  {% block inline_css_style %} {% endblock inline_css_style %}
+  </style>
+  {% block styles %}
+    <link rel="stylesheet" type="text/css" href="{% static 'dist/vendor.min.css' %}" />
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+    {% comment %}
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.0/css/bootstrap.min.css">
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+    <link rel="stylesheet" type="text/css" href="/static/dist/style.css" />
+    <link rel="stylesheet" type="text/css" href="/static/dist/easy-autocomplete.css" />
+    <link rel="stylesheet" type="text/css" href="/static/dist/easy-autocomplete.themes.css" />
+    <link rel="stylesheet" href="http://cdn.jsdelivr.net/select2/3.4.1/select2.css">
+  {% endcomment %}
+{% endblock styles%}
+{% block extra_head_base %}
+  {% block extra_head %}{% endblock %}
+{% endblock extra_head_base%}
+</head>
+<body>
+<!-- header start -->
+{% block header %}
+{% endblock header %}
+{% block menu %}
+{% endblock menu %}
+{% block carousel %}
+{% endblock carousel %}
+{% block content_header %}
+{% endblock content_header %}
+{% block content_body %}
+{% endblock content_body %}
+{% block footer %}
+{% endblock footer %}
+{% block scripts %}
+  <script type="text/javascript" src="{% static  'dist/vendor.min.js' %}"></script>
+    <script type="text/javascript" src="{% static  'dist/style.js' %}"></script>
+  {% comment %}
+  <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.16.0/umd/popper.min.js"></script>
+  <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.0/js/bootstrap.min.js"></script>
+  <script src="http://www.w3schools.com/lib/w3data.js"></script>
+{% endcomment %}
+<script>
+  function show_all_brands() {
+    document.getElementById('brandDiv_07').classList.remove('hidden');
+    document.getElementById('brandDiv_08').classList.remove('hidden');
+  }
+
+  function toggle_favourite(active_id, inactive_id) {
+    document.getElementById(active_id).classList.toggle('hidden');
+    document.getElementById(inactive_id).classList.toggle('hidden');
+  }
+
+  function activate_link(this_item) {
+    var other_links = document.getElementsByClassName('category_link');
+
+    for (var i = 0; i < other_links.length; i++) {
+      other_links[i].classList.remove('active');
+    }
+    document.getElementById(this_item.id).classList.add('active');
+  }
+</script>
+
+{% endblock scripts%}
+{% block theme_script %}
+{% endblock theme_script%}
+{% block extra_body_base %}
+{% block extra_body %}{% endblock %}
+{% endblock extra_body_base%}
+{% block city %}
+{% endblock city %}
+</body>
+</html>

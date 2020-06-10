@@ -1,0 +1,31 @@
+{% load static %}
+{% if rcon.align == 'horizontal' %}
+  <div class="
+    {% if rcon.cols == '1-col' %}
+      col-md-3
+    {% elif rcon.cols == '2-col' %}
+      col-md-6
+    {% elif rcon.cols == '3-col' %}
+      col-md-9
+    {% else %}
+      col-md-12
+    {% endif %}"
+    style="min-height:{{rcon.height}}px;">
+    <div class="mt-5">
+      <span class="d-flex">
+        <h4 class="text-center mb-0 mx-auto"><span class="pink_underline">{{ rcon.page_chunk.title|title }}</span></h4>
+        <a href="#" class="color_green font_size_14"><strong>+ Show more</strong></a>
+      </span>
+      <hr class="custom_hr" />
+      <div class="row">
+        {% for i in rcon.page_chunk.items %}
+          <div class="col-md-3">
+            {% include "catalog/_prod.html" %}
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+{% else %}
+  <div></div>
+{% endif %}

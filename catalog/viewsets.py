@@ -4297,7 +4297,9 @@ def make_pagechunk_json(page_chunk):
         jitm = ObjDict()
 
         jitm.banner_type = itm.banner_type
-        jitm.url = itm.image
+        jitm.url = None
+        if itm.image:
+          jitm.url = "/media/" + itm.image
         jitm.vendor_product =None
         if itm.vendor_product:
           jitm.vendor_product = itm.vendor_product.product.title
@@ -4311,16 +4313,18 @@ def make_pagechunk_json(page_chunk):
         jitm.page_chunk_id = itm.page_chunk_id
         jitm.custom_url = itm.custom_url
         jitm.id = itm.id
-        jitm.pcb_image = str(itm.pcb_image)
+        jitm.pcb_image = None
+        if itm.pcb_image:
+          jitm.pcb_image = itm.pcb_image.url
         jitm.product = None
         if itm.product:
           jitm.product = itm.product.title
         jitm.product_vendor = None
         if itm.product_vendor:
           jitm.product_vendor = itm.product_vendor.title
-        jitm.vp_price = str(itm.vp_price)
-        jitm.vp_discounted_price =str( itm.vp_discounted_price)
-        jitm.vp_discount_percent = str(itm.vp_discount_percent)
+        jitm.vp_price = itm.vp_price
+        jitm.vp_discounted_price = itm.vp_discounted_price
+        jitm.vp_discount_percent = itm.vp_discount_percent
         jitm.product_brand = itm.product_brand
 
         jpage_chunk.page_chunks.append(jitm)
@@ -4377,18 +4381,23 @@ def shopbybrand(request):
         raise e
 
 
+from objdict import ObjDict
 @api_view(['GET'])
 @permission_classes((IsAuthenticated,))
 @authentication_classes((TokenAuthentication,))
 def get_homepage(request):
     home_page = make_homepage_config()
-    from objdict import ObjDict
+    preferred_vendors = get_pref_vendors(request)
+    top_brands = Brand.objects.filter(is_top_brand=True).order_by("title")
+
     try:
 
         data = ObjDict()
         data.homebanner = []
+        
         banner = ObjDict()
         banner.ban = []
+
         if home_page:
             banner.height = home_page.height
             banner.mobile_view_height = home_page.mobile_view_height
@@ -4439,6 +4448,28 @@ def get_homepage(request):
                     rww.row_data.append(itmm)
 
                 data.rows.append(rww)
+
+        data.preferred_vendors =[]
+        for ven in preferred_vendors:
+          vendor = ObjDict()
+          vendor.id=ven.id
+          vendor.name=ven.title
+          vendor.slug=ven.slug
+          vendor.logo=None
+          if ven.logo:
+            vendor.logo=ven.logo.url
+          data.preferred_vendors.append(vendor)
+
+        data.top_brands =[]
+        for top_brand in top_brands:
+          brand = ObjDict()
+          brand.id=top_brand.id
+          brand.name=top_brand.title
+          brand.slug=top_brand.slug
+          brand.image=None
+          if top_brand.image:
+            brand.image=top_brand.image.url
+          data.top_brands.append(brand)
 
         json_data = data.dumps()
 

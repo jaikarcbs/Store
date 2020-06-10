@@ -1,0 +1,215 @@
+/* COMMON CSS */
+
+.font_size_12 {
+    font-size: 12px;
+}
+
+.font_size_14 {
+    font-size: 14px;
+}
+
+.font_size_18 {
+    font-size: 18px;
+}
+
+.font_size_20 {
+    font-size: 20px;
+}
+
+.color_pink {
+    color: #ff4f5a;
+}
+
+.color_lightgray {
+    color: #9b9b9b;
+}
+
+.color_dark {
+    color: #313131;
+}
+
+.color_lightblue {
+    color: #709ab5;
+}
+
+.color_green {
+    color: #42b453
+}
+
+.bg_dark {
+    background-color: #001926;
+}
+
+.bg_lightgray {
+    background-color: #f8f8f8;
+}
+
+.no_border {
+    border: 0em;
+}
+
+.no_padding {
+    padding: 0em;
+}
+
+.btn_green {
+    color: #fff;
+    background-color: #42b453;
+    border-color: #42b453;
+}
+
+/* END COMMON CSS */
+
+/* NAVBAR */
+
+.company_logo {
+    height: 3rem;
+}
+
+.search_bar_btn {
+    background-color: #42b453;
+}
+
+.nav_item_padding {
+    padding: 1rem;
+}
+
+.bottom_nav {
+    border-top: 1px solid #c8c8c8;
+    border-bottom: 1px solid #c8c8c8;
+}
+
+.bottom_nav .nav-item .nav-link {
+    color: #313131;
+}
+
+.bottom_nav .nav-item .nav-link.active {
+    border-color: transparent !important;
+    border-top-left-radius: .25rem;
+    border-top-right-radius: .25rem;
+    border-bottom-left-radius: .25rem;
+    border-bottom-right-radius: .25rem;
+    background-color: #42b453;
+    color: #ffffff;
+    font-weight: bold;
+}
+
+.navbar-toggler:focus {
+    outline: none !important;
+    text-decoration: none;
+}
+
+/* END OF NAVBAR */
+
+/* CAUROUSEL */
+
+/* Make the image fully responsive */
+
+.carousel_img {
+    width: 100%;
+    height: 397px;
+}
+
+.carousel_img_mob {
+    width: 100%;
+    height: 165px;
+}
+
+/* END OF CAUROUSEL */
+
+/* BROWSE BY CATEGORY */
+
+.custom_hr {
+    margin-top: 0em;
+}
+
+.pink_underline {
+    border-bottom: 2px solid #ff4f5a;
+}
+
+.category_big_img {
+    width: 100%;
+    height: 280px;
+}
+
+.category_banner {
+    width: 100%;
+    height: 395px;
+}
+
+.category_banner_mob {
+    width: 100%;
+    height: 100%;
+}
+
+/* .category_card {
+    height: 140px;
+} */
+
+/* END BROWSE BY CATEGORY */
+
+/* DEAL OF THE DAY */
+
+.product_card {
+    height: 423px;
+    background-color: white !important;
+}
+
+.product_card_header {
+    height: 253px;
+    padding: 0% !important;
+    background-color: transparent !important;
+    border-bottom: transparent !important;
+}
+
+.offer_flag {
+    position: absolute;
+    color: #FAF8F8;
+    background-color: #385a64;
+    width: 70px;
+    height: 27px;
+    text-align: center;
+    vertical-align: middle;
+    border: 1px solid transparent;
+    font-size: x-small;
+    font-weight: 800;
+}
+
+.deal_of_day_banner {
+    height: 205px;
+}
+
+/* END DEAL OF THE DAY */
+
+/* BRAND SECTION */
+
+.brand_card {
+    height: 140px;
+}
+
+.brand_img {
+    height: -webkit-fill-available;
+    width: 100%;
+}
+
+/* END BRAND SECTION */
+
+/* FOOTER */
+
+.footer_bg_blue {
+    background-color: #253f50;
+}
+
+.list_no_style {
+    list-style-type: none;
+}
+
+.footer_bg_darkblue {
+    background-color: #122337;
+}
+
+/* END FOOTER */
+
+.card1, .card2 {
+    height: 100%;
+}

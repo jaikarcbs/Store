@@ -13,7 +13,7 @@ urlpatterns = [
     url(r'^$', views.index3, {'template_name': 'landing_page3.html'}, 'new_home'),
    
     #for cloud_360 
-    # url(r'^home/$', views.cloud_homepage, {}, 'home'),
+    url(r'^home/$', views.cloud_homepage, {'template_name': 'landing_page3.html'}, 'cloud_home'),
    
     # new urls ********************************
     # url(r'^browse/category/(?P<category_slug>[-\w]+)/$', views.browse_site_category_land, {
@@ -44,19 +44,19 @@ urlpatterns = [
     #     'template_name': 'catalog/browse.html'}, 'seo_browse_site_catalog_brand'),
 
     #not used
-    # url(r'^pref_vendors/$', views.show_site_faceted_nav, {
-    #     'template_name': 'catalog/site_faceted_nav_partial.html'}, 'partial_catalog'),
-    # url(r'^pref_vendors/category/(?P<category_slug>[-\w]+)/$', views.show_site_faceted_nav, {
-    #     'template_name': 'catalog/site_faceted_nav_partial.html'}, 'partial_category_catalog'),
+    url(r'^pref_vendors/$', views.show_site_faceted_nav, {
+        'template_name': 'catalog/site_faceted_nav_partial.html'}, 'partial_catalog'),
+    url(r'^pref_vendors/category/(?P<category_slug>[-\w]+)/$', views.show_site_faceted_nav, {
+        'template_name': 'catalog/site_faceted_nav_partial.html'}, 'partial_category_catalog'),
 
-    # url(r'^pref_vendors/brand/(?P<brand_slug>[-\w]+)/$', views.show_site_faceted_nav, {
-    #     'template_name': 'catalog/site_faceted_nav_partial.html'}, 'partial_brand_catalog'),
+    url(r'^pref_vendors/brand/(?P<brand_slug>[-\w]+)/$', views.show_site_faceted_nav, {
+        'template_name': 'catalog/site_faceted_nav_partial.html'}, 'partial_brand_catalog'),
 
-    # url(r'^pref_vendors/category/(?P<category_slug>[-\w]+)/brand/(?P<brand_slug>[-\w]+)/$', views.show_site_faceted_nav,
-    #     {'template_name': 'catalog/site_faceted_nav_partial.html'}, 'partial_category_brand_catalog'),
+    url(r'^pref_vendors/category/(?P<category_slug>[-\w]+)/brand/(?P<brand_slug>[-\w]+)/$', views.show_site_faceted_nav,
+        {'template_name': 'catalog/site_faceted_nav_partial.html'}, 'partial_category_brand_catalog'),
 
     # vendor specific browse layer *****************************
-    # url(r'^vendor/(?P<vendor_slug>[-\w]+)/$', views.show_vendor_catalog, {}, 'vendor_catalog'),
+    # url(r'^vendor/(?P<vendor_slug>[-\w]+)/$', views.show_vendor_catalog, {}, 'vendor_catalog'),)
    
     #not used
     # url(r'^vendor/(?P<vendor_slug>[-\w]+)/category/(?P<category_slug>[-\w]+)/$', views.show_vendor_catalog,

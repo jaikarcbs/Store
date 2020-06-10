@@ -1,0 +1,12 @@
+{% load static %}
+{% for rcon in conf.items %}
+  {% if rcon.page_chunk.chunk_type == 'banner' or rcon.page_chunk.chunk_type == 'custom-banner' %}
+    {% include "catalog/_banner.html" %}
+  {% elif rcon.page_chunk.chunk_type == 'cat-range' %}
+    {% include "catalog/_cat_range.html" %}
+  {% elif rcon.page_chunk.chunk_type == 'prod-range' %}
+    <div class="row">
+      {% include "catalog/_prod_range.html" %}
+    </div>
+  {% endif %}
+{% endfor %}

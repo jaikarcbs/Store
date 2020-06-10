@@ -1,0 +1,6 @@
+{% load static %}
+{% for conf in homepage_config.rows %}
+  {% if conf.seq_no %}
+    {% include "catalog/_offer_row.html" %}
+  {% endif %}
+{% endfor %}

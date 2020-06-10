@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% load static %}
+{% block header %}
+
+{% comment %}
+{% endcomment %}
+  <div class="container-fluid p-0 m-0">
+    {% include "catalog/_navbar.html" %}
+  </div>
+
+  <div class="container-fluid ">
+    {% include "catalog/_carousel.html" %}
+    {% include "catalog/_offers.html" %}
+
+
+  </div>
+  <div class="container-fluid p-0 m-0">
+
+    {% include "catalog/footer.html" %}
+  </div>
+{% endblock header %}
