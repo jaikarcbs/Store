@@ -810,6 +810,10 @@ class OrderInfoSerializer(serializers.ModelSerializer):
 
     order_items = Order_itemsSerializer(many=True, read_only=True)
     order_return = Order_returnSerializer(many=True, read_only=True)
+    order_date = serializers.SerializerMethodField()
+    def get_order_date(self,obj):
+        return obj.order_date.date()
+
     class Meta:
         model = Order
         fields = ('url',
