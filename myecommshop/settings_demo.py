@@ -167,7 +167,7 @@ TEMPLATES = [
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
         'DIRS': [
             # insert your TEMPLATE_DIRS here
-            os.path.join(CURRENT_PATH, 'templates'),
+            os.path.join(CURRENT_PATH, 'templates_theme'),
         ],
         'OPTIONS': {
             'context_processors': [
@@ -214,10 +214,10 @@ WEBPACK_LOADER = {
 }
 REACT_APP_DIR = os.path.join(BASE_DIR)
 
-STATIC_ROOT = '/home/ubuntu224/www/storepy3/static/'
+STATIC_ROOT = '/home/ubuntu224/www/storepy3_demo/static/'
 STATIC_URL = '/static/'
 STATICFILES_DIRS = [
-    '/home/ubuntu224/storepy3/static',
+    '/home/ubuntu224/storepy3_demo/static_theme',
 ]
 
 BUNDLE_PATH = os.path.join(STATIC_ROOT, 'static/dist/bundles/')
@@ -231,7 +231,7 @@ SITE_ID = 1
 LOGIN_REDIRECT_URL = '/accounts/my_account/'
 AUTH_PROFILE_MODULE = 'accounts.UserProfile'
 # MEDIA_ROOT = os.path.join(CURRENT_PATH, 'static')
-MEDIA_ROOT = '/home/ubuntu224/www/storepy3/media/'
+MEDIA_ROOT = '/home/ubuntu224/www/storepy3_demo/media/'
 MEDIA_URL = '/media/'
 PRODUCTS_PER_PAGE = 16
 PRODUCTS_PER_ROW = 4
@@ -263,7 +263,7 @@ CAPTCHA_DICTIONARY_MIN_LENGTH = 0
 CAPTCHA_DICTIONARY_MAX_LENGTH = 99
 CAPTCHA_OUTPUT_FORMAT = None  # u'%(image)s %(hidden_field)s %(text_field)s'
 
-DOMAIN_PREFIX = "http://192.168.96.224:8000"
+DOMAIN_PREFIX = "http://172.16.60.24:8001"
 
 LOGGING = {
     'version': 1,
@@ -284,7 +284,7 @@ LOGGING = {
         'file': {
             'level': 'DEBUG',
             'class': 'logging.FileHandler',
-            'filename': '/home/ubuntu224/logs/storepy3/app.log',
+            'filename': '/home/ubuntu224/logs/storepy3_demo/app.log',
             'formatter': 'verbose'
         },
         'mail_admins': {
@@ -326,9 +326,9 @@ CRISPY_TEMPLATE_PACK = 'bootstrap3'
 CURRENCY_SYMBOL = u'₹'
 DECIMAL_SEPARATOR = '.'
 THOUSAND_SEPARATOR = ','
-SITE_URL = "http://192.168.96.224:8000"
+SITE_URL = "http://172.16.60.24:8001"
 
-GEOIP_PATH = '/home/ubuntu224/storepy3'
+GEOIP_PATH = '/home/ubuntu224/storepy3_demo'
 
 # payment gateway - payumoney ****
 USE_TEST_PAYMENT_GATEWAY = True
@@ -439,7 +439,7 @@ CACHES = {
 
 
 ZINNIA_AUTO_MODERATE_COMMENTS = True
-# WKHTMLTOPDF_CMD = '/home/ubuntu224/storepy3/wkhtmltox/bin/wkhtmltopdf'
+# WKHTMLTOPDF_CMD = '/home/ubuntu224/storepy3_demo/wkhtmltox/bin/wkhtmltopdf'
 WKHTMLTOPDF_CMD = '/usr/local/bin/wkhtmltopdf'
 
 REST_FRAMEWORK = {
@@ -469,8 +469,8 @@ AUTH_PASSWORD_VALIDATORS = [
     },
 ]
 
-SITEMAP_XML_PATH = '/home/ubuntu224/storepy3/sitemap.xml'
-ROBOTS_TXT_PATH = '/home/ubuntu224/storepy3/robots.txt'
+SITEMAP_XML_PATH = '/home/ubuntu224/storepy3_demo/sitemap.xml'
+ROBOTS_TXT_PATH = '/home/ubuntu224/storepy3_demo/robots.txt'
 REST_SESSION_LOGIN = False
 
 
@@ -505,11 +505,11 @@ HAYSTACK_CONNECTIONS = {
 }
 
 CRONJOBS = [
-    ('*/59 * * * *', 'myecommshop.cron.sync_summary_job', '>> /home/ubuntu224/logs/storepy3/sync_summ.log'),
+    ('*/59 * * * *', 'myecommshop.cron.sync_summary_job', '>> /home/ubuntu224/logs/storepy3_demo/sync_summ.log'),
     ('*/59 * * * *', 'django.core.management.call_command', ['update_index'], {'--verbosity': 2},
-     '>> /home/ubuntu224/logs/storepy3/update_index.log')
-    # ('0 0 * * *', 'myecommshop.cron.sync_summary_job', '>> /home/ubuntu224/storepy3/logs/sync_summ.log'),
-    # ('0 0 * * *', 'django.core.management.call_command', ['update_index'], {'--verbosity' : 2}, '>> /home/ubuntu224/storepy3/logs/update_index.log')
+     '>> /home/ubuntu224/logs/storepy3_demo/update_index.log')
+    # ('0 0 * * *', 'myecommshop.cron.sync_summary_job', '>> /home/ubuntu224/storepy3_demo/logs/sync_summ.log'),
+    # ('0 0 * * *', 'django.core.management.call_command', ['update_index'], {'--verbosity' : 2}, '>> /home/ubuntu224/storepy3_demo/logs/update_index.log')
 ]
 PREPEND_WWW = False
 

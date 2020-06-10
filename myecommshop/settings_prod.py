@@ -263,7 +263,7 @@ CAPTCHA_DICTIONARY_MIN_LENGTH = 0
 CAPTCHA_DICTIONARY_MAX_LENGTH = 99
 CAPTCHA_OUTPUT_FORMAT = None  # u'%(image)s %(hidden_field)s %(text_field)s'
 
-DOMAIN_PREFIX = "http://192.168.96.224:8000"
+DOMAIN_PREFIX = "http://172.16.60.24:8000"
 
 LOGGING = {
     'version': 1,
@@ -326,7 +326,7 @@ CRISPY_TEMPLATE_PACK = 'bootstrap3'
 CURRENCY_SYMBOL = u'₹'
 DECIMAL_SEPARATOR = '.'
 THOUSAND_SEPARATOR = ','
-SITE_URL = "http://192.168.96.224:8000"
+SITE_URL = "http://172.16.60.24:8000"
 
 GEOIP_PATH = '/home/ubuntu224/storepy3'
 
