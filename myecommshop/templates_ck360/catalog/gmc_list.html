@@ -1,0 +1,110 @@
+{% extends "landing_page_base2.html" %}
+{% load crispy_forms_tags %}
+{% block inline_css_style %}
+/* set the CSS */
+.toolTip {
+position: absolute;
+min-width: 80px;
+border: 1px solid grey;
+padding: 14px;
+margin-left:10px;
+text-align: center;
+border-radius:5px;
+color:#474747;
+}
+{% endblock inline_css_style %}
+{% block content_body %}
+
+<div class="container-fluid" >
+    <div class="row">
+        <div class="col-md-12">
+            <h3>Super admin Dashboard -Google Merchant Center </h3>
+            <hr>
+             <ul class="nav nav-tabs">
+
+              <li role="presentation" ><a href="{% url 'superadmin_dashboard_vendors' %}">Vendor Summary</a></li>
+              <li role="presentation" ><a href="{% url 'superadmin_dashboard_order' %}">Order Summary</a></li>
+              <li role="presentation"><a href="{% url 'superadmin_dashboard_customer' %}">Customer</a></li>
+              <li role="presentation"><a href="{% url 'superadmin_dashboard_queries' %}">Queries</a></li>
+              <li role="presentation"><a href="{% url 'superadmin_dashboard_returns' %}">Returns</a></li>
+              <li role="presentation"><a href="{% url 'superadmin_dashboard_catalog' %}">Catalog</a></li>
+              <li role="presentation"><a href="{% url 'superadmin_dashboard_order_cancel' %}">Order Cancel</a></li>
+              <li role="presentation"><a href="{% url 'custom_cart_view' %}">Custom Cart</a></li>
+
+              <li role="presentation"><a href="{% url 'superadmin_dashboard_catalog_download' %}">Catalog Download</a></li>
+              <li role="presentation"><a href="{% url 'page_config' %}">Page Configs</a></li>
+              <li role="presentation"><a href="{% url 'superadmin_dashboard_finance' %}">Finance</a></li>
+              <li role="presentation" class="active"><a href="{% url 'superadmin_gmc_product_list'  %}">Google Merchant Center</a></li>
+            </ul>
+        </div>
+    </div>
+<br>
+
+{% include "messages.html" %}
+<div class="container-fluid">
+      <div class="col-md-12">
+        <div class="panel panel-info">
+          <div class="panel-heading">
+              <h3 class="panel-title text-center">List of Google merchant center products </h3>
+          </div>
+            <div style="padding:10px;">
+              <div class="panel-body">
+                <table class="table table-bordered" id="courier_list" class="display" cellspacing="0" width="100%">
+              
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Product</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for prod in products %}
+                <tr>
+                 
+                   
+                  <td>{{ prod.id}}</td>
+                  <td>{{ prod.title }}</td>
+           
+                </tr>
+                {% endfor %}
+              </tbody>
+
+            </table>
+</div></div></div></div></div></div>
+
+
+
+
+
+
+
+
+{% endblock content_body %}
+
+{% block scripts %}
+
+  {{ block.super }}
+
+<script type="text/javascript" src="https://cdn.datatables.net/1.10.20/js/jquery.dataTables.min.js"></script>
+<script type="text/javascript" src="https://cdn.datatables.net/1.10.20/js/jquery.dataTables.min.js"></script>
+
+<script type="text/javascript">
+$(document).ready(function () { 
+    var oTable = $('#courier_list').dataTable({
+        "lengthMenu": [[10, 25, 50,100,500,1000, -1], [10, 25, 50,100,500,1000, "All"]]
+
+    });
+
+    var allPages = oTable.fnGetNodes();
+
+    $('body').on('click', '#selectAll', function () {
+        if ($(this).hasClass('allChecked')) {
+            $('input[type="checkbox"]', allPages).prop('checked', false);
+        } else {
+            $('input[type="checkbox"]', allPages).prop('checked', true);
+        }
+        $(this).toggleClass('allChecked');
+    })
+});
+</script>
+{% endblock scripts %}

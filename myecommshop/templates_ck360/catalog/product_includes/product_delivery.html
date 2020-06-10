@@ -1,0 +1,71 @@
+<div class="col">
+    <div class="delivery-container-pincode">
+        {% if vendor_product.get_product_cod_applicable %}
+        <div class="pincode-widget">
+            <div class="pincode-container pincode-widget-container">
+                <div class="pincode-background hidden"></div>
+                <div class="pincode-widget">
+                    <div class="pincode-input-container">
+                        <svg width="12" height="12" viewBox="0 0 9 12" class="location-pin" xmlns="http://www.w3.org/2000/svg">
+                            <path fill="#2874f0" class="location-path" d="M4.2 5.7c-.828 0-1.5-.672-1.5-1.5 0-.398.158-.78.44-1.06.28-.282.662-.44 1.06-.44.828 0 1.5.672 1.5 1.5 0 .398-.158.78-.44 1.06-.28.282-.662.44-1.06.44zm0-5.7C1.88 0 0 1.88 0 4.2 0 7.35 4.2 12 4.2 12s4.2-4.65 4.2-7.8C8.4 1.88 6.52 0 4.2 0z" fill-rule="evenodd"></path>
+                        </svg>
+                        <form autocomplete="off" class="pincode-form">{% csrf_token %}
+                            <input class="pincode-input-box" placeholder="Enter Delivery Pincode" value="{% if zipcode %}{{ zipcode.zipcode }}{% endif %}" maxlength="6" name="zipcode" id="zipcode" type="text">
+                        </form>
+                        <div class="loader pincode-loader hidden">
+                            <svg class="circular" viewBox="25 25 50 50">
+                                <circle stroke="#ff0009" class="path" cx="50" cy="50" r="10" fill="none" stroke-width="3" stroke-miterlimit="10"></circle>
+                            </svg>
+                        </div>
+                        <span class="pincode-input-button check-zip">Check</span>
+                        <span class="pincode-input-button change-zip hidden">Change</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {%else%}
+        <div class="delivery-text"><b>Cash on Delivery (COD) Not Available for this Product.</b></div>
+        {%endif%}
+    </div>
+    <div class="delivery-container-messages">
+        <div class="delivery-messages-widget">
+            <ul class="delivery-messages">
+                <div class="delivery-message-div">
+                    {% if zipcode %}
+                    {% if zipcode.serviceable %}
+                    {% if zipcode.cash_on_delivery %}
+                    {% if vendor_product.get_product_cod_applicable %}
+                    <div class="delivery-text">Cash On Delivery Available.</div>
+                    {# <div class="delivery-subtext text-success">Expected#}
+                        {# Delivery {{ zipcode.delivery_within_days|add:-1 }}-{{ zipcode.delivery_within_days }}#}
+                        {# Days#}
+                        {# </div>#}
+                    {# <div class="delivery-subtext text-success">Expected#}
+                        {# Delivery {{ zipcode.delivery_within_days|add:-1 }}-{{ zipcode.delivery_within_days }}#}
+                        {# Days#}
+                        {# </div>#}
+                    {% comment %}
+                    {% else %}
+                    <div class="delivery-text">Cash On Delivery Not Available.
+                    </div>
+                    {% endcomment %}
+                    {% endif %}
+                    {% endif %}
+                    {% else %}
+                    <div class="delivery-text">Currently our delivery partners has
+                        no service in this pincode.
+                    </div>
+                    {% endif %}
+                    {% else %}
+                    <div class="delivery-text">Check Cash on Delivery option.</div>
+                    <div class="delivery-subtext"></div>
+                    {% endif %}
+                    <div class="delivery-subtext err-msg-txt"></div>
+                </div>
+            </ul>
+        </div>
+    </div>
+    {% comment %}
+    {% endif %}
+    {% endcomment %}
+</div>

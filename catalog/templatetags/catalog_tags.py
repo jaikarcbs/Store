@@ -735,3 +735,139 @@ def category_list4(request, vendor_slug):
         'cat_columns': cat_columns,
         'category_tree': category_tree,
     }
+
+
+
+
+#for cloud_360 home page data
+# from .templatetags.catalog_tags import category_list3
+from django.urls import reverse
+from myecommshop import settings
+from myecommshop.settings import (DEFAULT_FALLBACK_CITY, DOMAIN_PREFIX,
+                                  SITE_NAME, SITE_URL,
+                                  NO_IMAGE_PLACEHOLDER_NAME_150x150,
+                                  NO_IMAGE_PLACEHOLDER_NAME_200x100,
+                                  NO_IMAGE_PLACEHOLDER_NAME_250x250)
+from search import search
+from catalog.models import AttributeOption,ProductAttribute
+from catalog.views import replace_or_delete_query_param,build_products,build_facet,catalog_ranking_sort_order,build_availability_facet,build_sort_facet,build_discount_percent_facet_api,build_new_arrivals_facet_api,build_cod_facet,build_review_rating_facet_api,build_price_range_facet,build_filter_reset_urls
+from facetednav.models import ProductAttributeSummary
+@register.inclusion_tag("tags/cloud_data.html")
+def cloud_homepage(request):
+    # homepage_config = cloud_make_homepage_config()
+    # page = request.GET.get("page", 1)
+    page = 1
+    no_of_products = settings.PRODUCTS_PER_PAGE
+    products_found = 0
+    cust_category = None
+    show_paginator = False
+    vendors = []
+    categories = []
+
+    site_name = SITE_NAME
+    no_image_placeholder_path = NO_IMAGE_PLACEHOLDER_NAME_200x100
+
+    search_categories_tree = None
+    show_extra_filters_url = "&exf"
+
+    sort_order = "popularrank"
+    instock = "default"
+    min_price = "1"
+    max_price = "*"
+    kwargs = {}
+    show_extra_filters = True
+    search_url_full_path = request.get_full_path()
+    search_url_full_path = replace_or_delete_query_param(search_url_full_path, {'page': ''}, replace=False, delete=True)
+    # append if any other parameters required in url
+    search_url = reverse('search_products')
+    show_extra_filters_url = "&exf"
+    search_url_full_path = replace_or_delete_query_param(search_url_full_path, {'exf': ''}, replace=True, delete=False)
+
+    availability_facet = build_availability_facet()
+    sort_facet = build_sort_facet()
+    discount_percent_facet = build_discount_percent_facet_api()
+    new_arrivals_facet = build_new_arrivals_facet_api()
+    cod_facet = build_cod_facet()
+    review_rating_facet = build_review_rating_facet_api()
+    price_range_facet = build_price_range_facet(min_price, max_price)
+
+    reset_urls_dict = build_filter_reset_urls(search_url_full_path)
+
+    # Customer category related discount
+    if request.user.is_authenticated and not request.user.is_staff and not request.user.is_superuser:
+        cust = UserProfile.objects.select_related(
+            'customer_cat').get(user=request.user)
+        cust_category = cust.customer_cat
+
+    catalog_rank_sort_order = catalog_ranking_sort_order()
+    sorting_list = sort_facet.get(sort_order).get('sort')
+    sorting_list.insert(0, catalog_rank_sort_order.get('vendor'))
+
+    kwargs.update({
+        "products_per_page": no_of_products,
+        "instock": availability_facet.get(instock).get('instock'),
+        "sort": sorting_list,
+        "min-price": min_price,
+        "max-price": max_price,
+        "for_api": 'all_products',
+        "page" : page ,
+    })
+
+    data = search.get_products_solr("*:*", **kwargs)
+    response = data.get('response')
+    products_found = response.get('numFound')
+    products = build_products(request, cust_category, data)
+
+    if products_found > no_of_products:
+        show_paginator = True
+
+    vendor_list, categories_list, brand_list, price, discount_percent = build_facet(
+        request, search_url_full_path, data, show_extra_filters, categories, [], [])
+   
+    # right_nav_attr_slugs = []
+    # attr_slugs = []
+
+    # prod_attrs_qs = ProductAttributeSummary.objects.all().order_by('attribute_slug', 'attribute_value')
+    # # attrs_qs = AttributeOption.objects.filter(show_in_filter=True)
+    # attrs_qs = AttributeOption.objects.all()
+    # # attribute_title_dict=dict([(attr.slug, attr.title) for attr in attrs_qs])
+
+    # if attrs_qs:
+    #     attr_slugs = [attr.slug for attr in attrs_qs if attr.show_in_filter == True]
+    #     right_nav_attr_slugs = [attr.slug for attr in attrs_qs if attr.show_in_right_nav == True]
+    # browse_prod_set = set()
+
+    # search_prod_attr_summary_dict = catalog_helper.build_product_attribute_summary(prod_attrs_qs, attr_slugs, browse_prod_set,True, None)
+    # # ****************************
+    # right_nav_summary_dict =catalog_helper.build_rightnav_product_attribute_summary(prod_attrs_qs, right_nav_attr_slugs, browse_prod_set,True)
+    # ****************************
+    base_product = Product.objects.filter(is_active=True,is_base_product=True)
+    cat  = category_list3(request)
+    cats_tree = cat.get('cats_tree')
+    size = ProductAttribute.objects.all()
+    pack_size = set()
+    for i in size:
+        pack_size.add(i.value)
+    products = products[:4]
+
+    # return  {
+    # # "homepage_config":homepage_config,
+    # "products":products[:4],
+    # "base_product":base_product,
+    # "vendor_list":vendor_list,
+    # "categories_list":categories_list,
+    # 'cats_tree':cats_tree,
+    # "brand_list":brand_list,
+    # "products_found":products_found,
+    # "no_of_products":no_of_products,
+    # "show_paginator":show_paginator,
+    # "availability_facet":availability_facet,
+    # "discount_percent_facet":discount_percent_facet,
+    # "new_arrivals_facet":new_arrivals_facet,
+    # "review_rating_facet":review_rating_facet,
+    # "price_range_facet":price_range_facet,
+    # "pack_size":pack_size,
+    # }
+    # print(context)
+    return locals()
+    # return render(request,template_name,locals())

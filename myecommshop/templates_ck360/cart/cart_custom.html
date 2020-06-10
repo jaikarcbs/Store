@@ -1,0 +1,778 @@
+{% extends "landing_page_base2.html" %}
+{% load catalog_filters %}
+{% load catalog_tags %}
+{% load cache %}
+{% block menu %}
+{% comment %}
+    
+    {% cache 86400 site_wide_menu %}
+
+    {% endcache %}
+{% endcomment %}
+    {% category_list3 request   %}
+
+
+{% endblock menu %}
+
+{% block content_body %}
+<!-- cart start -->
+<section class="cart-section">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
+                <h4 class="cart-heading">Your Shopping Cart</h4>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-xs-12 col-sm-12 col-md-12 col-lg-12">
+                {% if cart_update_errors %}
+                <p>There were some errors while modifying your cart.</p>
+
+                    {% for error in cart_update_errors %}
+                    <div class="alert alert-danger">{{error}}</div>
+                    {% endfor %}
+                {% endif %}
+            </div>
+        </div>
+        <!-- desktop cart -->
+        <div class="row hidden-sm hidden-xs">
+
+            <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
+                <table class="table cart-table">
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>Quantity</th>
+                            <th>Unit Price</th>
+                            <th>Total Price</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if cart_items %}
+                        {% for cart in vendor_carts %}
+                        <tr>
+                            <td class="seller-td">
+                                <h4 class="seller-heading">{{ cart.vendor.title}}</h4></td>
+                        </tr>
+
+                        {% for item in cart.cart_items %}
+                        <tr>
+                            <td class="product-td">
+                                <div class="img-div">
+                                    {% if item.get_product.image_thumbnail %}
+                                    <img class="img-responsive" src="{{ item.get_product.image_thumbnail.url }}">
+                                    {% else %}
+                                    <img src="">
+                                    {% endif %}
+                                </div>
+                                <span class="product-name">
+
+									{{ item.get_title }}
+
+                                </span>
+                            </td>
+                            <td class="qty-td">
+                                <form method="post" action="." class="form-inline">
+                                    {% csrf_token %}
+                                    <div class="form-group">
+                                        <input type="text" name="quantity" value="{{ item.quantity }}" id="quantity" size="1" class="form-control" maxlength="5" />
+                                    </div>
+                                        <input type="hidden" name="item_id" value="{{ item.id }}" />
+                                    <button type="submit" name="submit_cart" class="btn btn-default" value="Update">
+                                        <span class="glyphicon glyphicon-floppy-disk" aria-hidden="true"></span>
+                                    </button>
+	                                <button type="submit" name="submit_cart" class="btn btn-danger" value="Remove">
+	                                    <span class="glyphicon glyphicon-remove" aria-hidden="true"></span>
+                                    </button>
+                                </form>
+
+                            </td>
+                            <td class="unit-price-td">
+                                {{ item.get_price|currency }}
+                            </td>
+                            <td class="total-price-td">
+                                {{ item.get_item_total|currency }}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                        <tr class="total-est">
+                            <td></td>
+                            <td></td>
+                            <td class="total">Sub Total</td>
+                            <td class="price">
+                                {{ cart.subtotal|currency }}
+                            </td>
+                        </tr>
+                        <tr class="total-est">
+                            <td></td>
+                            <td></td>
+                            <td class="total">Shipping Charges</td>
+                            <td class="price">
+                                {{ cart.shipping_charges|currency }}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                        {% comment %}
+
+
+                        <tr class="total-est">
+                            <td></td>
+                            <td></td>
+                            <td class="total"><a href="#" id="show_coupon" class=" ">Got a Coupon ?</a></td>
+                            <td class="">
+<div id="coupon_div">
+                    <form action="{% url  'validate_coupon_code' %}" class="form-inline" method="post" id="coupon_code_form">{% csrf_token %}
+
+
+                          <div class="form-group " >
+
+                            <input type="text" class="form-control" id="id_coupon_code" name="coupon_code" placeholder="">
+                          </div>
+                          <button type="submit" class="btn btn-primary " id="apply_coupon" >Apply</button>
+
+                          <br><br>
+                    </form>
+                    </div>
+                            </td>
+                        </tr>
+                        {% endcomment %}
+
+
+                        <tr class="total-est">
+                            <td></td>
+                            <td></td>
+                            <td class="total">Total</td>
+                            <td class="price">
+                                {{ cart_total|currency }}
+                            </td>
+                        </tr>
+                         <tr class="total-est" style="display:none;" id="coupon_discount_tr">
+                            <td></td>
+                            <td></td>
+                            <td class="total">Coupon Discount</td>
+                            <td class="price" id="coupon_discount_td">
+
+                            </td>
+                        </tr>
+                         <tr class="total-est" style="display:none;" id="discounted_total_tr">
+                            <td></td>
+                            <td></td>
+                            <td class="total">Discounted Total</td>
+                            <td class="price" id="discounted_total_td">
+
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="4" style="height:30px;">
+                                <h4>Your cart is empty.</h4>
+                            </td>
+                        </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <!-- small cart -->
+        <div class="row visible-sm visible-xs">
+            <div class="col-sm-12 col-xs-12 no-padding">
+                {% if cart_items %}
+                {% for cart in vendor_carts %}
+                {% for item in cart.cart_items %}
+                <div class="col-sm-6 col-xs-12 cart-col">
+                    <div class="cart-div">
+                        <div class="img-div">
+                            {% if item.get_product.image %}
+                            <img src="{{ item.get_product.image.url }}" class="img-responsive">
+                            {% else %}
+                            <img src="">
+                            {% endif %}
+                        </div>
+                        <h4 class="product-name">{{ item.get_title }}</h4>
+                        <div class="qty-div">
+                            <form method="post" action="." class="form-inline">
+                                {% csrf_token %}
+                                <div class="form-group">
+                                    <label for="quantity">Quantity</label>
+                                    <input type="text" name="quantity" value="{{ item.quantity }}" id="quantity" size="2" class="form-control" maxlength="5" />
+                                    <input type="hidden" name="item_id" value="{{ item.id }}" />
+                                </div>
+                                <button type="submit" name="submit_cart" class="btn btn-default" value="Update">
+                                    <span class="glyphicon glyphicon-floppy-disk" aria-hidden="true"></span>
+                                </button>
+                            </form>
+                        </div>
+                        <div class="price-div">
+                            <span>Unit Price</span> {{ item.get_price|currency }}
+                        </div>
+                        <div class="price-div">
+                            <span>Total Price</span> {{ item.get_item_total|currency }}
+                        </div>
+                        <div class="text-right remove-div">
+                            <form method="post" action="." class="cart">
+                                {% csrf_token %}
+                                <input type="hidden" name="item_id" value="{{ item.id }}" /> {% comment %}
+                                <input type="submit" name="submit_cart" value="Remove" class="btn btn-danger" /> {% endcomment %}
+                                <button type="submit" name="submit_cart" class="btn btn-danger" value="Remove">
+                                    <span class="glyphicon glyphicon-remove" aria-hidden="true"></span>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+
+                <div class="col-sm-12 col-xs-12 total-price-col">
+                    <div class="total-price-div">
+                        <span>Total </span> <span align="left">{{ cart.subtotal|currency }}</span>
+                    </div>
+                    <div class="total-price-div" style="display: none;" id="coupon_discount_div">
+                        <span>Coupon Discount </span><span id="coupon_discount_span" align="left"> </span>
+                </div>
+                    <div class="total-price-div" style="display: none;" id="shipping_charges_div">
+                        <span>Shipping Charges </span><span id="shipping_charges_span" align="left">{{ cart.shipping_charges|currency }} </span>
+                    </div>
+                    <div class="total-price-div" style="display: none;" id="discounted_total_div">
+                        <span>Discounted Total ₹</span><span id="discounted_total_span" align="left">{{ cart.total }} </span>
+                    </div>
+                </div>
+                {% endfor %}
+                {% else %}
+                <div class="col-sm-12 col-xs-12 ">
+                    <h4>Your cart is empty.</h4>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        {% if cart_items %}
+            {% if request.user.is_authenticated and request.user.is_staff == False %}
+
+            <div class="row">
+                <div class="col-xs-12 col-sm-12 col-md-12 col-lg-12">
+
+                    <a href="#" id="show_coupon" class="pull-right ">Got a Coupon ?</a>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-9 col-lg-9 hidden-xs hidden-sm ">
+
+                </div>
+                <div class="col-xs-12 col-sm-12 col-md-3 col-lg-3">
+                    <div id="coupon_div">
+                    <form action="{% url  'validate_coupon_code' %}" class="form-inline pull-right" method="post" id="coupon_code_form">{% csrf_token %}
+
+                          <div class="form-group " >
+
+                            <input type="text" class="form-control" id="id_coupon_code" maxlength="6" size="10" name="coupon_code" placeholder="">
+                          </div>
+                          <button type="submit" class="btn btn-default" id="apply_coupon" >Apply</button>
+
+                          <br><br>
+                    </form>
+                    </div>
+
+                    <br><br>
+                </div>
+            </div>
+{% comment %}
+
+            <div class="row">
+                <div class="col-xs-12 col-sm-12 col-md-12 col-lg-12" id="coupon_discount_div">
+                    <table class="table cart-table">
+                        <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>Quantity</th>
+                            <th>Unit Price</th>
+                            <th>Total Price</th>
+                        </tr>
+                    </thead>
+                        <tbody>
+                            <tr>
+
+                                <td class="product-td"></td>
+                                <td class="qty-td"></td>
+                                <td class="unit-price-td"></td>
+                                <td class="total-price-td"></td>
+                            </tr>
+                             <tr class="total-est">
+                                <td></td>
+                                <td></td>
+                                <td class="total">Discounted Total</td>
+                                <td class="price">
+
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+{% endcomment %}
+            {% endif %}
+        {% endif %}
+
+        <div class="row button-row">
+            <div class="col-lg-6 col-md-6 col-sm-6 col-xs-12 continue-btn-col">
+                    <a href="{% url 'new_home' %}" class="btn button"><i class="fa fa-chevron-left"></i>&nbsp; Continue Shopping</a>
+            </div>
+            <div class="col-lg-6 col-md-6 col-sm-6 col-xs-12 checkout-btn-col text-right">
+                {% if cart_items %}
+	                {% if request.user.is_authenticated and request.user.is_staff == False %}
+
+                        <form method="post" action="{% url 'show_cart' %}" id="checkout_form">
+                            {% csrf_token %}
+
+                            <input type="hidden" name="coupon_code" value="" id="checkout_coupon_code" />
+                            <input type="hidden" name="submit_cart" value="Checkout" />
+                        </form>
+                        <button   id="do_checkout"  class="button">
+                            <a href="">Checkout &nbsp; <i class="fa fa-chevron-right"></i></a>
+                        </button>
+
+	                {% else %} You are not signed in.You need to be signed in to checkout.
+	                <br>
+                <ul>
+                    <li class="clk_FormReq inline-block" id="login"><a href="{% url 'login' %}?next={{ request.path }}" class="btn">Login</a></li> or
+                    <li class="clk_FormReq inline-block" id="signup"><a href="{% url 'register' %}?next={{ request.path }}" class="btn">Register</a></li>
+                </ul>
+	                {% endif %}
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+<!-- cart end -->
+{#{% if system_carts %}#}
+{#<section class="cart-section">#}
+{#    <div class="container">#}
+{#        <div class="row">#}
+{#            <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">#}
+{#                <h4 class="cart-heading">Comparing carts from Preferred Vendors with same products as in User cart</h4>#}
+{#            </div>#}
+{#        </div>#}
+{##}
+{#        {% for vendor_carts in system_carts %}#}
+{#            {% for cart in vendor_carts %}#}
+{#        <!-- desktop cart -->#}
+{#        <div class="row hidden-sm hidden-xs">#}
+{#            <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">#}
+{#                <table class="table cart-table">#}
+{#                    <thead>#}
+{#                        <tr>#}
+{#                            <th>Product</th>#}
+{#                            <th>Quantity</th>#}
+{#                            <th>Unit Price</th>#}
+{#                            <th>Total Price</th>#}
+{#                        </tr>#}
+{#                    </thead>#}
+{#                    <tbody>#}
+{##}
+{#                        <tr>#}
+{#                            <td class="seller-td">#}
+{#                                <h4 class="seller-heading">Cart from vendor - {{ cart.vendor.title}}</h4></td>#}
+{#                        </tr>#}
+{##}
+{#                        {% for item in cart.cart_items %}#}
+{#                        <tr>#}
+{#                            <td class="product-td">#}
+{#                                <div class="img-div">#}
+{#                                    {% if item.get_product.image_thumbnail %}#}
+{#                                    <img src="{{ item.get_product.image_thumbnail.url }}" class="img-responsive">#}
+{#                                    {% else %}#}
+{#                                    <img src="">#}
+{#                                    {% endif %}#}
+{#                                </div>#}
+{#                                <span class="product-name">#}
+{##}
+{#									{{ item.get_title }}#}
+{##}
+{#                                </span>#}
+{#                            </td>#}
+{#                            <td class="qty-td">#}
+{#                                 {{item.quantity}}#}
+{#                                 {% comment %}#}
+{##}
+{#                                <form method="post" action="." class="form-inline">#}
+{#                                    {% csrf_token %}#}
+{#                                    <div class="form-group">#}
+{#                                        <input type="text" name="quantity" value="{{ item.quantity }}" id="quantity" size="1" class="form-control" maxlength="5" />#}
+{#                                        <input type="hidden" name="item_id" value="{{ item.id }}" />#}
+{#                                        <input type="hidden" name="cart_type" value="system" />#}
+{#                                        <input type="hidden" name="vendor_id" value="{{ cart.vendor_id }}" />#}
+{#                                    </div>#}
+{#                                    <button type="submit" name="submit_cart" class="btn btn-default" value="Update">#}
+{#                                        <span class="glyphicon glyphicon-floppy-disk" aria-hidden="true"></span>#}
+{#                                    </button>#}
+{#                                    <form method="post" action="." class="cart">#}
+{#                                        {% csrf_token %}#}
+{##}
+{#                                        <input type="hidden" name="item_id" value="{{ item.id }}" />#}
+{#                                        <input type="hidden" name="cart_type" value="system" />#}
+{#                                        <input type="hidden" name="vendor_id" value="{{ cart.vendor_id }}" />#}
+{#                                        <button type="submit" name="submit_cart" class="btn btn-danger" value="Remove">#}
+{#                                            <span class="glyphicon glyphicon-remove" aria-hidden="true"></span>#}
+{#                                </button>#}
+{#                                </form>#}
+{#                                </form>#}
+{#                                 {% endcomment %}#}
+{#                            </td>#}
+{#                            <td class="unit-price-td">#}
+{#                                {{ item.get_price|currency }}#}
+{#                            </td>#}
+{#                            <td class="total-price-td">#}
+{#                                {{ item.get_item_total|currency }}#}
+{#                            </td>#}
+{#                        </tr>#}
+{#                        {% endfor %}#}
+{#                        <tr class="total-est">#}
+{#                            <td></td>#}
+{#                            <td></td>#}
+{#                            <td class="total">Sub Total</td>#}
+{#                            <td class="price">#}
+{#                                {{ cart.subtotal|currency }}#}
+{#                            </td>#}
+{#                        </tr>#}
+{#                        <tr class="total-est">#}
+{#                            <td></td>#}
+{#                            <td></td>#}
+{#                            <td class="total">Shipping Charges</td>#}
+{#                            <td class="price">#}
+{#                                {{ cart.shipping_charges|currency }}#}
+{#                            </td>#}
+{#                        </tr>#}
+{#                        <tr class="total-est">#}
+{#                            <td></td>#}
+{#                            <td></td>#}
+{#                            <td class="total">Total</td>#}
+{#                            <td class="price">#}
+{#                                {{ cart.total|currency }}#}
+{#                            </td>#}
+{#                        </tr>#}
+{#                    </tbody>#}
+{#                </table>#}
+{#            </div>#}
+{#        </div>#}
+{##}
+{#        <div class="row hidden-sm hidden-xs button-row">#}
+{#            <div class="col-lg-6 col-md-6 col-sm-6 col-xs-12 continue-btn-col">#}
+{#            </div>#}
+{#            <div class="col-lg-6 col-md-6 col-sm-6 col-xs-12 checkout-btn-col text-right">#}
+{#                {% if request.user.is_authenticated and request.user.is_staff == False %}#}
+{##}
+{#                <form method="post" action=".">#}
+{#                    {% csrf_token %}#}
+{#                    <input type="hidden" name="cart_type" value="system" />#}
+{#                    <input type="hidden" name="vendor_id" value="{{ cart.vendor_id }}" />#}
+{##}
+{#                    <button type="submit" name="submit_cart" value="Checkout" alt="Checkout" class="button">#}
+{#                        Checkout &nbsp; <i class="fa fa-chevron-right"></i>#}
+{#                    </button>#}
+{#                </form>#}
+{#                {% endif %}#}
+{#            </div>#}
+{#        </div>#}
+{#        {% endfor %}#}
+{##}
+{#        <!-- small cart -->#}
+{#                {% for cart in vendor_carts %}#}
+{#        <div class="row visible-sm visible-xs">#}
+{#            <div class="col-sm-12 col-xs-12 no-padding">#}
+{##}
+{#                {% for item in cart.cart_items %}#}
+{#                <div class="col-sm-6 col-xs-12 cart-col">#}
+{#                    <div class="cart-div">#}
+{#                        <div class="img-div">#}
+{#                            {% if item.get_product.image %}#}
+{#                            <img src="{{ item.get_product.image.url }}" class="img-responsive">#}
+{#                            {% else %}#}
+{#                            <img src="">#}
+{#                            {% endif %}#}
+{#                        </div>#}
+{#                        <h4 class="product-name">{{ item.get_title }}</h4>#}
+{#                        <div class="qty-div">#}
+{#                            {{item.quantity}}#}
+{#                            {% comment %}#}
+{##}
+{#                            <form method="post" action="." class="form-inline">#}
+{#                                {% csrf_token %}#}
+{#                                <div class="form-group">#}
+{#                                    <label for="quantity">Quantity</label>#}
+{#                                    <input type="text" name="quantity" value="{{ item.quantity }}" id="quantity" size="2" class="form-control" maxlength="5" />#}
+{#                                    <input type="hidden" name="item_id" value="{{ item.id }}" />#}
+{#                                    <input type="hidden" name="cart_type" value="system" />#}
+{#                                    <input type="hidden" name="vendor_id" value="{{ cart.vendor_id }}" />#}
+{#                                </div>#}
+{#                                <button type="submit" name="submit_cart" class="btn btn-default" value="Update">#}
+{#                                    <span class="glyphicon glyphicon-floppy-disk" aria-hidden="true"></span>#}
+{#                                </button>#}
+{#                            </form>#}
+{#                            {% endcomment %}#}
+{#                        </div>#}
+{#                        <div class="price-div">#}
+{#                            <span>Unit Price</span> {{ item.get_price|currency }}#}
+{#                        </div>#}
+{#                        <div class="price-div">#}
+{#                            <span>Total Price</span> {{ item.get_item_total|currency }}#}
+{#                        </div>#}
+{##}
+{#                        {% comment %}#}
+{#                        <div class="text-right remove-div">#}
+{#                            <form method="post" action="." class="cart">#}
+{#                                {% csrf_token %}#}
+{#                                <input type="hidden" name="item_id" value="{{ item.id }}" />#}
+{#                                <input type="hidden" name="cart_type" value="system" />#}
+{#                                <input type="hidden" name="vendor_id" value="{{ cart.vendor_id }}" />#}
+{#                                <button type="submit" name="submit_cart" class="btn btn-danger" value="Remove">#}
+{#                                    <span class="glyphicon glyphicon-remove" aria-hidden="true"></span>#}
+{#                                </button>#}
+{#                            </form>#}
+{#                        </div>#}
+{#                        {% endcomment %}#}
+{#                    </div>#}
+{#                </div>#}
+{#                {% endfor %}#}
+{#                {% comment %}#}
+{##}
+{#                <div class="col-sm-12 col-xs-12 total-price-col">#}
+{##}
+{#                    <div class="total-price-div">#}
+{#                        <span>Sub Total</span> {{ cart.subtotal|currency }}#}
+{#                    </div>#}
+{#                </div>#}
+{#                <div class="col-sm-12 col-xs-12 total-price-col">#}
+{#                    <div class="total-price-div">#}
+{#                        <span>Shipping Charges</span> {{ cart.shipping_charges|currency }}#}
+{#                    </div>#}
+{#                </div>#}
+{#                {% endcomment %}#}
+{#                <div class="col-sm-12 col-xs-12 total-price-col">#}
+{#                    <div class="total-price-div">#}
+{#                        <span>Total</span> {{ cart.total|currency }}#}
+{#                    </div>#}
+{#                </div>#}
+{#            </div>#}
+{#            <div class="row button-row">#}
+{#                <div class="col-lg-6 col-md-6 col-sm-6 col-xs-12 continue-btn-col">#}
+{#                </div>#}
+{#                <div class="col-lg-6 col-md-6 col-sm-6 col-xs-12 checkout-btn-col text-right">#}
+{#                    {% if request.user.is_authenticated and request.user.is_staff == False %}#}
+{##}
+{#                    <form method="post" action=".">#}
+{#                        {% csrf_token %}#}
+{#                        <input type="hidden" name="cart_type" value="system" />#}
+{#                        <input type="hidden" name="vendor_id" value="{{ cart.vendor.id }}" />#}
+{##}
+{#                        <button type="submit" name="submit_cart" value="Checkout" alt="Checkout" class="button">#}
+{#                            Checkout &nbsp; <i class="fa fa-chevron-right"></i>#}
+{#                        </button>#}
+{#                    </form>#}
+{#                    {% endif %}#}
+{#                </div>#}
+{#            </div>#}
+{#        </div>#}
+{#        {% endfor %}#}
+{##}
+{##}
+{#        {% endfor %}#}
+{#</section>#}
+{##}
+{#{% endif %}#}
+{##}
+{#{% if system_cart_errors %}#}
+{#<section class="">#}
+{#    <div class="container">#}
+{#        <div class="row">#}
+{#            <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">#}
+{#                <h4 class="cart-heading">Info !</h4>#}
+{#                {% for error in system_cart_errors %}#}
+{#                <div class="alert alert-info">{{error}}</div>#}
+{#                {% endfor %}#}
+{#            </div>#}
+{#        </div>#}
+{#    </div>#}
+{#</section>#}
+{#{% endif %}#}
+
+
+
+{% endblock content_body %}
+
+
+{% block scripts %}
+    {{ block.super }}
+
+    <script type="text/javascript">
+
+
+    $(function () {
+
+        $('#coupon_div').hide();
+
+        // body...
+        $('#show_coupon').on('click', function (event) {
+            event.preventDefault();
+
+            $('#coupon_div').show();
+        });
+
+
+        // pre-submit callback
+        function showRequest(formData, jqForm, options) {
+            // formData is an array; here we use $.param to convert it to a string to display it
+            // but the form plugin does this for you automatically when it submits the data
+            var queryString = $.param(formData);
+
+            // jqForm is a jQuery object encapsulating the form element.  To access the
+            // DOM element for the form do this:
+            // var formElement = jqForm[0];
+
+            // alert('About to submit: \n\n' + queryString);
+
+            // here we could return false to prevent the form from being submitted;
+            // returning anything other than false will allow the form submit to continue
+            return true;
+        }
+
+        // post-submit callback
+        function showResponse(responseText, statusText, xhr, $form) {
+            // for normal html responses, the first argument to the success callback
+            // is the XMLHttpRequest object's responseText property
+
+            // if the ajaxForm method was passed an Options Object with the dataType
+            // property set to 'xml' then the first argument to the success callback
+            // is the XMLHttpRequest object's responseXML property
+
+            // if the ajaxForm method was passed an Options Object with the dataType
+            // property set to 'json' then the first argument to the success callback
+            // is the json data object returned by the server
+
+            // alert('status: ' + statusText + '\n\nresponseText: \n' + responseText +
+            //     '\n\nThe output div should have already been updated with the responseText.');
+            $('#checkout_form').submit();
+        }
+
+        $('#do_checkout').click(function (event) {
+            $.loader({className: "blue-with-image", content: ''});
+            event.preventDefault();
+            $('.coupon_code_error').remove();
+            var options = {
+                beforeSubmit: showRequest,  // pre-submit callback
+                success: showResponse, // post-submit callback
+                error: function (resp) {
+                    $.loader('close');
+                    errors = JSON.parse(resp.responseText);
+
+                    for (var err in errors) {
+                        $('#coupon_div').append('<p style="color:red;" class="coupon_code_error">' + errors[err] + '</p>');
+
+                    }
+
+                }
+
+                // other available options:
+                //url:       url         // override for form's 'action' attribute
+                //type:      type        // 'get' or 'post', override for form's 'method' attribute
+                //dataType:  null        // 'xml', 'script', or 'json' (expected server response type)
+                //clearForm: true        // clear all form fields after successful submit
+                //resetForm: true        // reset the form after successful submit
+
+                // $.ajax options can be used here too, for example:
+                //timeout:   3000
+            };
+
+            var coupon_code = $('#id_coupon_code').val();
+            if (coupon_code) {
+                $('#checkout_coupon_code').val(coupon_code);
+                $('#coupon_code_form').ajaxSubmit(options);
+            } else {
+                $('#checkout_coupon_code').val("");
+                $('#checkout_form').submit();
+
+            }
+
+        });
+
+        // post-submit callback
+        function showDiscount(responseText, statusText, xhr, $form) {
+            $.loader('close');
+
+            // for normal html responses, the first argument to the success callback
+            // is the XMLHttpRequest object's responseText property
+
+            // if the ajaxForm method was passed an Options Object with the dataType
+            // property set to 'xml' then the first argument to the success callback
+            // is the XMLHttpRequest object's responseXML property
+
+            // if the ajaxForm method was passed an Options Object with the dataType
+            // property set to 'json' then the first argument to the success callback
+            // is the json data object returned by the server
+
+            // alert('status: ' + statusText + '\n\nresponseText: \n' + responseText +
+            //     '\n\nThe output div should have already been updated with the responseText.');
+
+            // debugger;
+
+            coupon_dict = JSON.parse(responseText);
+            if (coupon_dict) {
+
+                $('#coupon_discount_tr').show();
+                $('#discounted_total_tr').show();
+                $('#coupon_discount_td').html(coupon_dict['coupon_discount']);
+                $('#discounted_total_td').html(coupon_dict['cart_total']);
+                $('#coupon_discount_div').show();
+                $('#discounted_total_div').show();
+                $('#coupon_discount_span').html(coupon_dict['coupon_discount']);
+                var coupon_discount_total = parseFloat($('#discounted_total_span').text().replace(/[^\d\.]/g, '')) - parseFloat(coupon_dict['coupon_discount'].replace(/[^\d\.]/g, '')) - parseFloat($('#shipping_charges_span').text().replace(/[^\d\.]/g, ''));
+                $('#discounted_total_span').html(coupon_discount_total.toFixed(2));
+            }
+
+        }
+
+        $('#apply_coupon').click(function (e) {
+            e.preventDefault();
+            $('#coupon_discount_td').html('');
+            $('#discounted_total_td').html('');
+            $('#coupon_discount_tr').hide();
+            $('#discounted_total_tr').hide();
+            $('#coupon_discount_span').html('');
+            //$('#discounted_total_span').html( '' );
+            $('#coupon_discount_div').hide();
+            $('#discounted_total_div').hide();
+            $('#shipping_charges_div').hide();
+            $('.coupon_code_error').remove();
+            $.loader({className: "blue-with-image", content: ''});
+            var options = {
+                // beforeSubmit: showRequest,  // pre-submit callback
+                success: showDiscount, // post-submit callback
+                error: function (resp) {
+                    $.loader('close');
+                    errors = JSON.parse(resp.responseText);
+
+                    for (var err in errors) {
+                        $('#coupon_div').append('<p style="color:red;" class="coupon_code_error">' + errors[err] + '</p>');
+
+                    }
+
+                }
+
+                // other available options:
+                //url:       url         // override for form's 'action' attribute
+                //type:      type        // 'get' or 'post', override for form's 'method' attribute
+                //dataType:  null        // 'xml', 'script', or 'json' (expected server response type)
+                //clearForm: true        // clear all form fields after successful submit
+                //resetForm: true        // reset the form after successful submit
+
+                // $.ajax options can be used here too, for example:
+                //timeout:   3000
+            };
+
+            var coupon_code = $('#id_coupon_code').val();
+            $('#coupon_code_form').ajaxSubmit(options);
+
+            // body...
+        })
+        // body...
+    })
+    </script>
+{% endblock scripts %}

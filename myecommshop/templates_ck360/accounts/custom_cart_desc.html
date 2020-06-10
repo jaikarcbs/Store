@@ -1,0 +1,37 @@
+{% extends "landing_page_base2.html" %}
+{% load crispy_forms_tags %}
+{% load catalog_filters %}
+{% load catalog_tags %}
+{% load cache %}
+{% block menu %}
+{% comment %}
+    
+    {% cache 86400 site_wide_menu %}
+{% endcache %}
+{% endcomment %}
+    {% category_list3 request   %}
+{% endblock menu %}
+{% block content_body %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-6">
+            {% include "messages.html" %}
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <h4>My Custom Cart - Option1</h4>
+            <hr>
+            <form action="" method="post">
+                {% csrf_token %}
+                {{ formset.management_form }}
+                {{ form|crispy }}
+                <div style="margin-top:10px;">
+                    <input class="btn btn-primary" type="submit" value="Submit">
+                    <a href="{% url 'custom_cart_opt1' %}" class="btn btn-default">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

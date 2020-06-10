@@ -1,0 +1,790 @@
+{% load catalog_tags %}
+{% load catalog_filters %}
+{% load mathfilters %}
+{% load static %}
+{% load site_helper_tags %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>example-store.com order {{ order.id }}</title>
+    <style>
+        * html body {
+            margin-top: 0px;
+        }
+
+        .serif {
+            font-family: times, serif;
+            font-size: medium;
+        }
+
+        .sans {
+            font-family: verdana, arial, helvetica, sans-serif;
+            font-size: medium;
+        }
+
+        a:link {
+            font-family: verdana, arial, helvetica, sans-serif;
+            color: #004B91;
+        }
+
+        .noLinkDecoration a {
+            text-decoration: none;
+            border-bottom: none;
+        }
+
+        .noLinkDecoration a:hover {
+            text-decoration: underline;
+        }
+
+        div.left_nav h2 {
+            margin: 0 0 0 0;
+            color: #000000;
+            font-weight: bold;
+            line-height: 1.25em;
+            font-size: 100%;
+            font-family: verdana, arial, helvetica, sans-serif;
+            padding: 3px 6px;
+            background-color: #EAF3FE;
+        }
+
+        div.left_nav h3 {
+            font-family: verdana, arial, helvetica, sans-serif;
+            margin: 0.5em 0 0.4em 0.5em;
+            color: #E47911;
+            font-weight: bold;
+            line-height: 1em;
+            font-size: 100%;
+            padding-right: 0.5em;
+        }
+
+        div.left_nav ul {
+            margin: 0;
+            padding: 0;
+        }
+
+        div.left_nav li, div.left_nav p {
+            list-style: none;
+            margin: 0.5em 0.5em 0 1em;
+            line-height: 1.2em;
+        }
+
+        div.left_nav hr {
+            margin: 1em 0.5em;
+            border-top: 0;
+            border-left: 0;
+            border-right: 0;
+            border-bottom: 1px dashed #cccccc;
+        }
+
+        div.left_nav a:link, div.left_nav a:visited {
+            color: #003399;
+            text-decoration: none;
+            font-family: Arial, sans-serif;
+        }
+
+        div.left_nav a:hover {
+            color: #2a70fc;
+            text-decoration: underline;
+        }
+
+        div.left_nav p.seeMore a:link, div.left_nav p.seeMore a:visited {
+            text-decoration: none;
+        }
+
+        div.left_nav p.seeMore a:hover {
+            text-decoration: underline;
+        }
+
+        div.asinItem span {
+            margin: 0.5em 0 0.25em 0;
+        }
+
+        div.asinItem ul {
+            margin: 0;
+            padding: 0 0 0.5em 1.3em;
+            text-indent: -1.3em;
+            font-size: 90%;
+        }
+
+        div.newAndFuture div.asinItem ul {
+            font-size: 100%;
+        }
+
+        div.newAndFuture div.asinItem li {
+            list-style-position: outside;
+            margin: 0 0 0.35em 20px;
+            padding: 0;
+            text-indent: 0;
+        }
+
+        div.newAndFuture h3 {
+            font-size: 100%;
+            margin: 1em 0;
+        }
+
+        div.newAndFuture a:link, div.newAndFuture a:visited {
+            text-decoration: underline;
+        }
+
+        div.newAndFuture a:hover {
+            text-decoration: underline;
+        }
+
+        div.pageBanner h1 {
+            font-family: Arial, Helvetica, sans-serif;
+            font-weight: normal;
+            font-size: 225%;
+            letter-spacing: -0.03em;
+            margin: 0;
+        }
+
+        div.pageBanner p {
+            font-size: 90%;
+            color: #888888;
+            margin: 0;
+        }
+
+        INPUT {
+            font-family: fixed;
+        }
+
+        BODY {
+            background-color: #FFFFFF;
+            font-family: verdana, arial, helvetica, sans-serif;
+            font-size: small;
+        }
+
+        TD {
+            font-family: verdana, arial, helvetica, sans-serif;
+            font-size: small;
+        }
+
+        TH {
+            font-family: verdana, arial, helvetica, sans-serif;
+            font-size: small;
+        }
+
+        .h1 {
+            font-family: verdana, arial, helvetica, sans-serif;
+            font-size: medium;
+        }
+
+        .tiny {
+            font-family: verdana, arial, helvetica, sans-serif;
+            font-size: x-small;
+        }
+
+
+        .displayAddressDiv .displayAddressUL {
+            list-style-type: none;
+            padding: 0%;
+            margin-left: 0%;
+            margin-top: 0%;
+            margin-bottom: 0%;
+            vertical-align: top;
+        }
+
+        .displayAddressDiv .displayAddressLI {
+            width: 100%;
+        }
+
+        .displayAddressDiv {
+            vertical-align: top;
+            padding-bottom: 0.5em;
+        }
+
+        .displayAddressDiv h2 {
+            font-size: 1em;
+            display: inline;
+        }
+
+        #chooseAddressDiv table {
+            width: 100%;
+        }
+
+        #chooseAddressDiv td {
+            vertical-align: top;
+        }
+
+        .enterAddressFieldLabel {
+            text-align: right;
+        }
+
+        .enterAddressFieldICAMLabel {
+            vertical-align: middle;
+            max-width: 200px;
+        }
+
+        .enterAddressFieldICAMLong {
+            width: 386px;
+        }
+
+        .enterAddressFieldICAMShort {
+            width: 200px;
+        }
+
+        .enterAddressFormTable td {
+            padding: 2px;
+        }
+
+        #enterAddressFormDiv input {
+            text-align: left;
+        }
+
+        #enterAddressFormDiv select {
+            text-align: left;
+            overflow: auto;
+        }
+
+        div#enterAddressFormDiv {
+            text-align: left;
+        }
+
+        .enterAddressFieldError {
+            display: block;
+            text-align: left;
+            font-size: .8em;
+            color: red;
+            clear: both;
+        }
+
+        .enterAddressFieldWarning {
+            display: block;
+            text-align: left;
+            font-size: .8em;
+            color: #e77600;
+            clear: both;
+        }
+
+        #enterAddressFormDiv .enterAddressFieldSeparatorDiv {
+            clear: both;
+        }
+
+        .enterAddressFormInputError {
+            border: 1px solid #990000;
+        }
+
+        #chooseAddressDiv .chooseAddressEditThisAddressButton {
+            margin: 0em .5em;
+        }
+
+        #chooseAddressDiv .chooseAddressDeleteThisAddressButton {
+            margin: 0em .5em;
+        }
+
+        #chooseAddressDiv .chooseAddressChooseThisAddressRadioButton {
+            vertical-align: -4em;
+        }
+
+        #chooseAddressDiv .chooseAddressChooseThisAddressRadioButtonDiv {
+            float: left;
+            height: 100%;
+        }
+
+        #chooseAddressDiv td {
+            width: 33%;
+        }
+
+        #chooseAddressDiv .chooseAddressSeparator {
+            margin-top: 1em;
+        }
+
+        #deleteAddressDiv {
+            color: #a00000;
+            padding-left: 3em;
+        }
+
+        .enterDeliveryPrefsLabel {
+            text-align: right;
+            vertical-align: middle;
+        }
+
+        #deliveryPreferences {
+            color: #E47911;
+            text-decoration: none;
+        }
+
+        #learnMoreLink a {
+            color: #004B91;
+            text-decoration: none;
+        }
+
+        #learnMoreLink a:hover, #learnMoreLink a:active, #learnMoreLink a:hover span, #learnMoreLink a:active span {
+            color: #E47911;
+            text-decoration: underline;
+        }
+
+        #whatsThisLink a {
+            color: #004B91;
+            text-decoration: none;
+        }
+
+        #whatsThisLink a:hover, #whatsThisLink a:active, #whatsThisLink a:hover span, #whatsThisLink a:active span {
+            color: #E47911;
+            text-decoration: underline;
+        }
+
+
+    </style>
+</head>
+<body>
+<img src="/static/dist/images/logo_dark.png"
+     width="91" height="26" border="0" align="center" style="display: block; margin-left: auto; margin-right: auto;">
+<br><br>
+<center>
+    <b class="h1">
+        Details for Order #{{ order.id }}
+    </b><br>
+    <a href="#" onclick="javascript:window.print();">Print this page for your records.</a>
+</center>
+<br>
+<table width="90%" cellspacing="0" cellpadding="0" border="0" bgcolor="#ffffff" align="center">
+    <tbody>
+    <tr>
+        <td>
+            <table width="100%" cellspacing="0" cellpadding="0" border="0" align="center">
+                <tbody>
+                <tr>
+                    <td valign="top" align="left">
+                        <b>
+                            Order Placed:
+                        </b>
+                        {{ order.order_date }}
+                    </td>
+                </tr>
+                <tr>
+                    <td valign="top" align="left">
+                        <b>example-store.com order number:</b>
+                        {{ order.id }}
+                    </td>
+                </tr>
+                <tr>
+                    <td valign="top" align="left">
+                        <b>Order Total:
+                            <span style="text-decoration: inherit; white-space: nowrap;">
+                                <span class="currencyINR">&nbsp;&nbsp;</span>
+                                <span class="currencyINRFallback" style="display:none">Rs. </span>
+                                {{ order.order_total }}
+                            </span>
+                        </b>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+            <br>
+            <table width="100%" cellspacing="0" cellpadding="0" border="0" bgcolor="#000000" align="center">
+                <tbody>
+                <tr bgcolor="#000000">
+                    <td>
+                        <table width="100%" cellspacing="3" cellpadding="0" border="0" bgcolor="#000000" align="center">
+                            <tbody>
+                            <tr bgcolor="#ffffff">
+                                <td colspan="2" valign="top">
+                                    <table width="100%" cellspacing="0" cellpadding="5" border="0">
+                                        <tbody>
+                                        <tr bgcolor="#ffffff">
+                                            <td>
+                                                <b class="sans">
+                                                    <center>
+                                                        {{ order_status }}
+                                                    </center>
+                                                </b>
+                                            </td>
+                                        </tr>
+                                        </tbody>
+                                    </table>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td colspan="2" valign="top" bgcolor="#ffffff">
+                                    <table width="100%" cellspacing="0" cellpadding="2" border="0">
+                                        <tbody>
+                                        <tr valign="top">
+                                            <td width="100%">
+                                                <table cellspacing="0" cellpadding="2" border="0" align="right">
+                                                    <tbody>
+                                                    <tr valign="top">
+                                                        <td align="right">
+                                                            &nbsp;
+                                                        </td>
+                                                    </tr>
+                                                    </tbody>
+                                                </table>
+                                                <table width="100%" cellspacing="2" cellpadding="0" border="0">
+                                                    <tbody>
+                                                    <tr valign="top">
+                                                        <td valign="top">
+                                                            <b>Items Ordered</b>
+                                                        </td>
+                                                        <td valign="top" align="right">
+                                                            <b>Price</b>
+                                                        </td>
+                                                    </tr>
+                                                    {% for oi in order_items %}
+                                                        <tr>
+                                                            <input type="hidden" name="rgkjptjmrrnpqw" value="1">
+                                                            <td colspan="1" valign="top">
+                                                                {{ forloop.counter }} of: <i>{{ oi.title }}</i><br>
+                                                                <span class="tiny">
+                                                                    by: {{ order.vendor_exact_business_name|default_if_none:order.vendor_title }} !!! (<a
+                                                                        href="{% url 'vendor_catalog' vendor_slug=order.vendor.slug %}">vendor profile</a>)<br><br><br>
+                                                                    Product SKU: {{ oi.universal_product_sku }}
+                                                                </span>
+                                                            </td>
+                                                            <td colspan="2" valign="top" align="right">
+                                                                <span style="text-decoration: inherit; white-space: nowrap;"><span
+                                                                        class="currencyINR">&nbsp;&nbsp;</span><span
+                                                                        class="currencyINRFallback"
+                                                                        style="display:none">Rs. </span>{{ oi.item_total }}</span><br>
+                                                            </td>
+                                                        </tr>
+                                                    {% endfor %}
+                                                    </tbody>
+                                                </table>
+                                                <br>
+                                            </td>
+                                        </tr>
+                                        </tbody>
+                                    </table>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td colspan="2" valign="top" bgcolor="#ffffff">
+                                    <table width="100%" cellspacing="0" cellpadding="2" border="0">
+                                        <tbody>
+                                        <tr>
+                                            <td>
+                                                <b>
+                                                    Delivery Address:
+                                                </b>
+                                                <br>
+                                                <div class="displayAddressDiv">
+                                                    <ul class="displayAddressUL">
+                                                        <li class="displayAddressLI displayAddressFullName">
+                                                            {{ order.shipping_name }}
+                                                        </li>
+                                                        <li class="displayAddressLI displayAddressAddressLine1">
+                                                            {{ order.shipping_address_1 }}
+                                                        </li>
+                                                        <li class="displayAddressLI displayAddressAddressLine2">
+                                                            {{ order.shipping_address_2 }}
+                                                        </li>
+                                                        <li class="displayAddressLI displayAddressCityStateOrRegionPostalCode">
+                                                            {{ order.shpping_city.name }}, {{ order.shipping_state.name }} {{ order.shipping_zip }}
+                                                        </li>
+                                                        <li class="displayAddressLI displayAddressCountryName">
+                                                            {{ order.shipping_country }}
+                                                        </li>
+                                                    </ul>
+                                                </div>
+                                                <br>
+                                                <b>Delivery Option: </b><br>
+                                                Free Delivery on eligible orders <br>
+                                            </td>
+                                            <td align="right">
+                                                <table cellspacing="1" cellpadding="0" border="0">
+                                                    <tbody>
+                                                    <tr valign="top">
+                                                        <td nowrap="nowrap" align="right">Item(s) Subtotal:</td>
+                                                        <td nowrap="nowrap" align="right">
+                                                            <span style="text-decoration: inherit; white-space: nowrap;">
+                                                                <span class="currencyINR">&nbsp;&nbsp;</span>
+                                                                <span class="currencyINRFallback" style="display:none">Rs. </span>
+                                                                {{ order_items_total }}
+                                                            </span>
+                                                        </td>
+                                                    </tr>
+
+                                                    <tr valign="top">
+                                                        <td nowrap="nowrap" align="right">Shipping:</td>
+                                                        <td nowrap="nowrap" align="right">
+                                                            <span style="text-decoration: inherit; white-space: nowrap;">
+                                                                <span class="currencyINR">&nbsp;&nbsp;</span>
+                                                                <span class="currencyINRFallback" style="display:none">Rs. </span>
+                                                                {{ order.shipping_charges }}
+                                                            </span>
+                                                        </td>
+                                                    </tr>
+                                                    {% if order.payment_method == 'cod' %}
+                                                        <tr valign="top">
+                                                            <td nowrap="nowrap" align="right">Cash on delivery
+                                                                charges:
+                                                            </td>
+                                                            <td nowrap="nowrap" align="right">
+                                                                <span style="text-decoration: inherit; white-space: nowrap;">
+                                                                    <span class="currencyINR">&nbsp;&nbsp;</span>
+                                                                    <span class="currencyINRFallback"
+                                                                          style="display:none">Rs. </span>
+                                                                    {{ order.cash_on_delivery_charges }}
+                                                                </span>
+                                                            </td>
+                                                        </tr>
+                                                    {% endif %}
+
+                                                    <tr valign="top">
+                                                        <td nowrap="nowrap" align="right">&nbsp;</td>
+                                                        <td nowrap="nowrap" align="right">---------</td>
+                                                    </tr>
+
+                                                    <tr valign="top">
+                                                        <td nowrap="nowrap" align="right">Total:</td>
+                                                        <td nowrap="nowrap" align="right">
+                                                            <span style="text-decoration: inherit; white-space: nowrap;">
+                                                                <span class="currencyINR">&nbsp;&nbsp;</span>
+                                                                <span class="currencyINRFallback"
+                                                                      style="display:none">Rs. </span>
+                                                                {{ order.order_total }}
+                                                            </span>
+                                                        </td>
+                                                    </tr>
+
+                                                    {% if order.redeem_reward_points %}
+                                                     <tr valign="top">
+                                                        <td nowrap="nowrap" align="right">&nbsp;</td>
+                                                        <td nowrap="nowrap" align="right">---------</td>
+                                                    </tr>
+                                                    <tr valign="top">
+                                                        <td nowrap="nowrap" align="right">
+                                                            <b>Redeemed Reward Points(example-store Cash):</b>
+                                                        </td>
+                                                        <td nowrap="nowrap" align="right">
+                                                            <b>
+                                                                <span style="text-decoration: inherit; white-space: nowrap;">
+                                                                    <span class="currencyINR">&nbsp;&nbsp;</span>
+                                                                    <span class="currencyINRFallback"
+                                                                          style="display:none">Rs. </span>
+                                                                    {{ order.redeemed_reward_points }}
+                                                                </span>
+                                                            </b>
+                                                        </td>
+                                                    </tr>
+
+                                                    {% endif %}
+                                                    <tr valign="top">
+                                                        <td nowrap="nowrap" align="right">&nbsp;</td>
+                                                        <td nowrap="nowrap" align="right">---------</td>
+                                                    </tr>
+
+                                                    <tr valign="top">
+                                                        <td nowrap="nowrap" align="right">
+                                                            <b>Total for this Delivery:</b>
+                                                        </td>
+                                                        <td nowrap="nowrap" align="right">
+                                                            <b>
+                                                                <span style="text-decoration: inherit; white-space: nowrap;">
+                                                                    <span class="currencyINR">&nbsp;&nbsp;</span>
+                                                                    <span class="currencyINRFallback"
+                                                                          style="display:none">Rs. </span>
+                                                                    {{ order.balance_payable_by_payment_method }}
+                                                                </span>
+                                                            </b>
+                                                        </td>
+                                                    </tr>
+
+                                                    <tr valign="top">
+                                                        <td nowrap="nowrap" align="right">&nbsp;</td>
+                                                        <td nowrap="nowrap" align="right">---------</td>
+                                                    </tr>
+                                                    </tbody>
+                                                </table>
+
+                                            </td>
+                                        </tr>
+                                        </tbody>
+                                    </table>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+            <br>
+            <table width="100%" cellspacing="0" cellpadding="0" border="0" bgcolor="#000000" align="center">
+                <tbody>
+                <tr bgcolor="#000000">
+                    <td>
+                        <table width="100%" cellspacing="3" cellpadding="0" border="0" bgcolor="#000000" align="center">
+                            <tbody>
+                            <tr bgcolor="#ffffff">
+                                <td colspan="2" valign="top">
+                                    <table width="100%" cellspacing="0" cellpadding="5" border="0">
+                                        <tbody>
+                                        <tr bgcolor="#ffffff">
+                                            <td>
+                                                <b class="sans">
+                                                    <center>Payment information</center>
+                                                </b>
+                                            </td>
+                                        </tr>
+                                        </tbody>
+                                    </table>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td colspan="2" valign="top" bgcolor="#ffffff">
+                                    <table width="100%" cellspacing="0" cellpadding="2" border="0">
+                                        <tbody>
+                                        <tr valign="top">
+                                            <td width="100%">
+                                                <table cellspacing="0" cellpadding="2" border="0" align="right">
+                                                    <tbody>
+                                                    <tr valign="top">
+                                                        <td align="right">
+                                                            <table cellspacing="1" cellpadding="0" border="0">
+
+                                                                <tbody>
+                                                                <tr valign="top">
+                                                                    <td nowrap="nowrap" align="right">Item(s)
+                                                                        Subtotal:
+                                                                    </td>
+                                                                    <td nowrap="nowrap" align="right">
+                                                                        <span style="text-decoration: inherit; white-space: nowrap;">
+                                                                            <span class="currencyINR">&nbsp;&nbsp;</span>
+                                                                            <span class="currencyINRFallback"
+                                                                                  style="display:none">Rs. </span>
+                                                                            {{ order_items_total }}
+                                                                        </span>
+                                                                    </td>
+                                                                </tr>
+
+                                                                <tr valign="top">
+                                                                    <td nowrap="nowrap" align="right">Shipping:</td>
+                                                                    <td nowrap="nowrap" align="right">
+                                                                        <span style="text-decoration: inherit; white-space: nowrap;">
+                                                                            <span class="currencyINR">&nbsp;&nbsp;</span>
+                                                                            <span class="currencyINRFallback"
+                                                                                  style="display:none">Rs. </span>
+                                                                            {{ order.shipping_charges }}
+                                                                        </span>
+                                                                    </td>
+                                                                </tr>
+                                                                {% if order.payment_method == 'cod' %}
+                                                                    <tr valign="top">
+                                                                        <td nowrap="nowrap" align="right">Cash on
+                                                                            delivery
+                                                                            charges:
+                                                                        </td>
+                                                                        <td nowrap="nowrap" align="right">
+                                                                            <span style="text-decoration: inherit; white-space: nowrap;">
+                                                                                <span class="currencyINR">&nbsp;&nbsp;</span>
+                                                                                <span class="currencyINRFallback"
+                                                                                      style="display:none">Rs. </span>
+                                                                                {{ order.cash_on_delivery_charges }}
+                                                                            </span>
+                                                                        </td>
+                                                                    </tr>
+                                                                {% endif %}
+
+                                                                <tr valign="top">
+                                                                    <td nowrap="nowrap" align="right">&nbsp;</td>
+                                                                    <td nowrap="nowrap" align="right">---------</td>
+                                                                </tr>
+
+                                                                <tr valign="top">
+                                                                    <td nowrap="nowrap" align="right">Total:</td>
+                                                                    <td nowrap="nowrap" align="right">
+                                                                        <span style="text-decoration: inherit; white-space: nowrap;">
+                                                                            <span class="currencyINR">&nbsp;&nbsp;</span>
+                                                                            <span class="currencyINRFallback"
+                                                                                  style="display:none">Rs. </span>
+                                                                            {{ order.order_total }}
+                                                                        </span>
+                                                                    </td>
+                                                                </tr>
+
+                                                                <tr valign="top">
+                                                                    <td nowrap="nowrap" align="right">&nbsp;</td>
+                                                                    <td nowrap="nowrap" align="right">---------</td>
+                                                                </tr>
+                                                                {% if order.redeem_reward_points %}
+
+                                                                <tr valign="top">
+                                                                    <td nowrap="nowrap" align="right">
+                                                                        <b>Redeemed Reward Points(example-store Cash):</b>
+                                                                    </td>
+                                                                    <td nowrap="nowrap" align="right">
+                                                                        <b>
+                                                                            <span style="text-decoration: inherit; white-space: nowrap;">
+                                                                                <span class="currencyINR">&nbsp;&nbsp;</span>
+                                                                                <span class="currencyINRFallback"
+                                                                                      style="display:none">Rs. </span>
+                                                                                {{ order.redeemed_reward_points }}
+                                                                            </span>
+                                                                        </b>
+                                                                    </td>
+                                                                </tr>
+                                                                <tr valign="top">
+                                                                    <td nowrap="nowrap" align="right">&nbsp;</td>
+                                                                    <td nowrap="nowrap" align="right">---------</td>
+                                                                </tr>
+                                                                {% endif %}
+
+                                                                <tr valign="top">
+                                                                    <td nowrap="nowrap" align="right">
+                                                                        <b>Grand Total:</b>
+                                                                    </td>
+                                                                    <td nowrap="nowrap" align="right">
+                                                                        <b>
+                                                                            <span style="text-decoration: inherit; white-space: nowrap;">
+                                                                                <span class="currencyINR">&nbsp;&nbsp;</span>
+                                                                                <span class="currencyINRFallback"
+                                                                                      style="display:none">Rs. </span>
+                                                                                {{ order.balance_payable_by_payment_method }}
+                                                                            </span>
+                                                                        </b>
+                                                                    </td>
+                                                                </tr>
+                                                                <tr valign="top">
+                                                                    <td nowrap="nowrap" align="right">&nbsp;</td>
+                                                                    <td nowrap="nowrap" align="right">---------</td>
+                                                                </tr>
+
+                                                                </tbody>
+                                                            </table>
+                                                        </td>
+                                                    </tr>
+                                                    </tbody>
+                                                </table>
+                                                <b>Payment Method: </b>
+                                                <br>{{ payment_method }}<br>
+                                            </td>
+                                        </tr>
+                                        </tbody>
+                                    </table>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </td>
+    </tr>
+    </tbody>
+</table>
+<center>
+    <p>To view the status of your order, return to
+        <a href="{% url 'account_order_details' %}?orderId={{ order.id }}">Order Summary</a>.</p>
+    <p><b>Please note:</b> this is not a GST invoice.</p>
+</center>
+<br>
+<table width="100%" align="center">
+    <tbody>
+    <tr align="center">
+        <td colspan="2">
+            <font size="-2">
+                <a href="{% url 'terms_and_conditions' %}">Conditions of use & sale &nbsp;</a>
+                <a href="{% url 'privacy_policy' %}">Policy Notice &nbsp;</a>
+                &nbsp;&nbsp;© 2020-{% now 'Y' %}, example-store.com, Example Store.
+            </font>
+        </td>
+    </tr>
+    </tbody>
+</table>
+</body>
+</html>

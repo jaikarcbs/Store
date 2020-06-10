@@ -1,0 +1,110 @@
+{% extends "landing_page_base2.html" %}
+{% block content_body %}
+<div class="container">
+    <div class="row">
+        <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 breadcrumb-col">
+            <a href="{% url 'new_home' %}">
+                <font color="blue">Home</font>
+            </a> <i class="fa fa-chevron-right"></i> <a href="{% url 'page_config' %}">
+                <font color="blue">Page Configs</font>
+            </a> <i class="fa fa-chevron-right"></i>
+            <a href="{{page_name_url}}">
+                <font color="blue">{{page_name}}</font>
+            </a> <i class="fa fa-chevron-right"></i>
+            {% comment %}
+            {% if not back_url %}
+            {% if not banner_type_slug %}
+            <a href="{{row_list_url}}">
+                <font color="blue">{{page_name}}Row List</font>
+            </a> <i class="fa fa-chevron-right"></i>
+            {% endif %}
+            {% endif %}
+            {% endcomment %}
+            {% if row_id %}
+            <a href="{% url 'detail_row' page_type_slug=page_type_slug page_id=page_id pk=row_id%}">
+                <font color="blue">Row Detail</font>
+            </a> <i class="fa fa-chevron-right"></i>
+            {% elif banner_type_slug %}
+            <a href="{{page_chunk_list_url}}">
+                <font color="blue">Banner Page Chunks</font>
+            </a> <i class="fa fa-chevron-right"></i>
+            {% else %}
+            {% endif %}
+            <span> Detail : {{object.title|default_if_none:""}}</span>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <br>
+            <div class="text-right">
+                {% if not row_id and banner_type_slug %}
+                <input class="btn btn-info" type="button" value="Update Banner Pagechunk" onclick="location.href='{% url 'update_page_chunk' page_type_slug=page_type_slug page_id=page_id pk=object.id%}?banner_type_slug={{banner_type_slug}}'" />
+                {% comment %}
+                <a class="btn btn-primary" href="{% url 'update_page_chunk' page_type_slug=page_type_slug page_id=page_id pk=object.id%}?banner_type_slug={{banner_type_slug}}"><i class="fa fa-edit">&nbsp; Update </i></a>
+                {% endcomment %}
+                {% elif not row_id and not banner_type_slug %}
+                <input class="btn btn-info" type="button" value="Update Banner Pagechunk" onclick="location.href='{% url 'update_page_chunk' page_type_slug=page_type_slug page_id=page_id pk=object.id%}'" />
+
+                {% else %}
+                <input class="btn btn-info" type="button" value="Update Row Pagechunk" onclick="location.href='{% url 'update_page_chunk' page_type_slug=page_type_slug page_id=page_id pk=object.id%}?row_id={{row_id}}&row_chunk_id={{row_chunk_id}}'" />
+                {% comment %}
+                <a class="btn btn-primary" href="{% url 'update_page_chunk' page_type_slug=page_type_slug page_id=page_id pk=object.id%}?row_id={{row_id}}&row_chunk_id={{row_chunk_id}}"><i class="fa fa-edit">&nbsp; Update</i></a>
+                {% endcomment %}
+                {% endif %}
+            </div>
+        </div>
+        <div class="col-md-3"><strong>Title :</strong>
+            {{object.title|default_if_none:""}}</div>
+        <div class="col-md-3"><strong>Description :</strong>
+            {{object.description|default_if_none:""}}</div>
+        <div class="col-md-3"><strong>Start :</strong>
+            {{object.start|default_if_none:""}}</div>
+        <div class="col-md-3"><strong>End :</strong>
+            {{object.end|default_if_none:""}}</div>
+        <div class="col-md-3"><strong>Chunk type :</strong>
+            {{object.chunk_type|default_if_none:""}}</div>
+        <div class="col-md-3"><strong>Time interval in secs :</strong>
+            {{object.time_interval_in_secs|default_if_none:""}}</div>
+        <div class="col-md-3"><strong>Show in app only :</strong>
+            {{object.show_in_app_only|default_if_none:""}}</div>
+        <div class="col-md-3"><strong>Vendor :</strong>
+            {{object.vendor|default_if_none:""}}</div>
+        <div class="col-md-3"><strong>Category :</strong>
+            {{object.category|default_if_none:""}}</div>
+        <div class="col-md-3"><strong>Brand :</strong>
+            {{object.brand|default_if_none:""}}</div>
+        <div class="col-md-3"><strong>Limit to :</strong>
+            {{object.limit_to|default_if_none:""}}</div>
+        <div class="col-md-3"><strong>Created by :</strong>
+            {{object.created_by|default_if_none:""}}</div>
+        <div class="col-md-12">
+            <div class="table-responsive">
+                <table class="table table-bordered">
+                    <thead>
+                        <th>Banner Type</th>
+                        <th>Image</th>
+                        <th>Vendor Product</th>
+                        <th>Vendor</th>
+                        <th>Category</th>
+                        <th>Brand</th>
+                        <th>Custom link</th>
+                    </thead>
+                    <tbody>
+                        {% for chunk_item in chunk_items %}
+                        <tr>
+                            <td>{{chunk_item.banner_type}}</td>
+                            <td>{{chunk_item.image|default_if_none:""}}</td>
+                            <td>{{chunk_item.vendor_product|default_if_none:""}}</td>
+                            <td>{{chunk_item.vendor|default_if_none:""}}</td>
+                            <td>{{chunk_item.category|default_if_none:""}}</td>
+                            <td>{{chunk_item.brand|default_if_none:""}}</td>
+                            <td>{{chunk_item.custom_url|default_if_none:""}}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock content_body %}

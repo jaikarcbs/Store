@@ -1,0 +1,258 @@
+<div class="form-container" style="overflow: hidden">
+    <div class="form-row row1">
+        <div class="form-group-div col">
+            <div>
+                <div class="row">
+                    <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 wishlist-heading-col heading-col">
+                        <h4>Mobile Update</h4>
+                    </div>
+                    {{ form.non_field_errors }}
+                    <form action="{% url 'update_mobile_username' %}" method="post" role="form" class=""
+                          id="update_mobile_username_form">
+                        {% csrf_token %}
+                        <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
+                            <div class="non_field_errorlist"></div>
+                            <div class="msg-success"></div>
+                            <div class="form-input-div">
+                                <input id="id_phone" name="phone" maxlength="10" type="text" value=""
+                                       autocomplete="off" class="form-input-fld">
+                                <span class="empty-span"></span>
+                                <label class="fld-lbl-placehold">
+                                    <span>Mobile Number</span>
+                                </label>
+                            </div>
+                            <div class="form-input-div hidden">
+                                <input id="id_otp" name="otp" type="text" value=""
+                                       autocomplete="off" class="form-input-fld">
+                                <span class="empty-span"></span>
+                                <label class="fld-lbl-placehold"><span>Enter OTP</span></label>
+                                <a class="align-right input-right-link resend" tabindex="-1" data-retry="0">
+                                    <span>
+                                        <span>Resend?</span>
+                                    </span>
+                                </a>
+                            </div>
+                            <input type="hidden" name="next" value="{{ next }}"/>
+                            <div class="form-btn-space-top">
+                                <button class="form-btn-default form-button form-submit-btn" data-valid="0"
+                                        type="submit">
+                                    <span>
+                                        <span class="loader loading-icon d-inline-flex hidden"
+                                              style="position: absolute">
+                                            <svg class="circular" viewBox="25 25 50 50" height="50" width="50">
+                                                <circle stroke="#fff" class="path" cx="50" cy="50" r="10"
+                                                        fill="none" stroke-width="3"
+                                                        stroke-miterlimit="10"></circle>
+                                            </svg>
+                                        </span>
+                                        <span>Continue</span>
+                                    </span>
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script type="text/javascript" id="mobileScript">
+        let elPhone = $('#id_phone');
+        var elements = $('#id_phone, #id_otp');
+        elements.on('keydown', function (e) {
+            -1 !== $.inArray(e.keyCode, [46, 8, 9, 27, 13, 110, 190]) || /65|67|86|88/.test(e.keyCode) && (!0 === e.ctrlKey || !0 === e.metaKey) || 35 <= e.keyCode && 40 >= e.keyCode || (e.shiftKey || 48 > e.keyCode || 57 < e.keyCode) && (96 > e.keyCode || 105 < e.keyCode) && e.preventDefault()
+        });
+        elPhone.focus().css({
+            'border-bottom': "1px solid #474747",
+            'box-shadow': "0px 1px 0px #e0e0e0"
+        }).siblings('.fld-lbl-placehold').addClass('fld-lbl-response');
+        $(document).ready(function () {
+            elPhone.val('{{ user_profile.user.username }}');
+            elPhone.parent().append("<span class='country-code'>+91</span>");
+            elPhone.addClass('input-left-padding');
+        });
+        elements.on('input', function () {
+            if ($(this).hasClass('form-fld-error')) {
+                $(this).removeClass('form-fld-error');
+                $(this).siblings('.msg-error').remove();
+            }
+            if ($(this).is('#id_phone')) {
+                var len = this.value.length;
+                if ((len > 0 && len < 11) && !$(this).siblings('.country-code').length) {
+                    $(this).parent().append("<span class='country-code'>+91</span>");
+                    $(this).addClass('input-left-padding');
+                } else if ((len === 11 || len === 0) && $(this).siblings('.country-code').length) {
+                    $(this).siblings('.country-code').remove();
+                    $(this).removeClass('input-left-padding');
+                }
+            }
+        });
+        elements.on('focusin', function (e) {
+            $(this).siblings('.fld-lbl-placehold').addClass('fld-lbl-response');
+            $(this).css({
+                'border-bottom': "1px solid #474747",
+                'box-shadow': "0px 1px 0px #e0e0e0"
+            });
+        }).on('focusout', function (e) {
+            if ($.trim($(this).val()).length < 1) {
+                $(this).siblings('.fld-lbl-placehold').removeClass('fld-lbl-response');
+                $(this).css({
+                    'border-bottom': "1px solid #e0e0e0",
+                    'box-shadow': 'none'
+                });
+            }
+        });
+
+        var mobile_username_form = $('#update_mobile_username_form');
+        mobile_username_form.on('submit', function (e) {
+            e.preventDefault();
+            var re_phone = /[6789][0-9]{9}/;
+            var elPhone = $('#id_phone');
+            var elOTP = $('#id_otp');
+            var error = false;
+            var elBtn = $('.form-submit-btn');
+            if (!re_phone.test(elPhone.val())) {
+                if (!elPhone.parents('.form-input-div').find('span').hasClass('msg-error')) {
+                    elPhone.addClass('form-fld-error');
+                    elPhone.parents('.form-input-div').append("<span class='msg-error'><span>Please enter valid Mobile Number</span></span>");
+                }
+                error = true;
+            }
+            if (elBtn.attr('data-valid') === '1') {
+                if (!/[0-9]/.test(elOTP.val()) && !(elOTP.val().length > 3 && elOTP.val().length < 10)) {
+                    if (!elOTP.parents('.form-input-div').find('span').hasClass('msg-error')) {
+                        elOTP.addClass('form-fld-error');
+                        elOTP.parents('.form-input-div').append("<span class='msg-error'><span>Please enter valid One-Time password (OTP)</span></span>");
+                    }
+                    error = true;
+                }
+            }
+            if (!error) {
+                let reqtype;
+                if (elBtn.attr('data-valid') === '0') {
+                    reqtype = "otp_req";
+                }
+                if (elBtn.attr('data-valid') === '1') {
+                    reqtype = "otp_verify";
+                }
+                $.ajax({
+                    type: "POST",
+                    url: "{% url 'ajax_mobile_validate' %}",
+                    data: mobile_username_form.serialize() + '&req_type=' + reqtype,
+                    success: function (responseText) {
+                        var resp = JSON.parse(responseText);
+                        if (elBtn.attr('data-valid') === '1' && resp["type"] === "success") {
+                            formSubmit();
+                        }
+                        if (elBtn.attr('data-valid') === '0' && resp["type"] === "success") {
+                            elBtn.attr("data-valid", '1');
+                            elOTP.parents('.form-input-div').removeClass('hidden');
+                        }
+                        $('.loader.loading-icon').addClass('hidden');
+                    },
+                    error: function (resp) {
+                        var errors = JSON.parse(resp.responseText);
+                        for (error in errors) {
+                            var id = '#id_' + error;
+                            if ($(id).hasClass('form-fld-error')) {
+                                //
+                            } else {
+                                $(id).addClass('form-fld-error');
+                                $(id).parents('.form-input-div').append("<span class='msg-error'><span>" + errors[error] + "</span></span>");
+                            }
+                        }
+                        if (errors["type"] === "error") {
+                            $('.non_field_errorlist').append("<span>" + errors["message"] + "</span>")
+                            elBtn.attr("data-valid", '0');
+                            elOTP.parents('.form-input-div').addClass('hidden');
+                        }
+                        $('.loader.loading-icon').addClass('hidden');
+                    },
+                    beforeSend: function () {
+                        $('.loader.loading-icon.hidden').removeClass('hidden');
+                    }
+                });
+            }
+        });
+
+        function formSubmit() {
+            $.ajax({
+                type: "POST",
+                url: mobile_username_form.attr('action'),
+                data: mobile_username_form.serialize(),
+                success: function (responseText) {
+                    $('.loader.loading-icon').addClass('hidden');
+                    mobile_username_form.parent('div').html("<div><h4>Mobile number updated Success.</h4></div>");
+                    setTimeout(function () {
+                        location.reload();
+                        $('#myModal2').modal('hide');
+                        $("#mymodal_body").html("");
+                    }, 3000);
+                },
+                error: function (resp) {
+                    var errors = JSON.parse(resp.responseText);
+                    for (var error in errors) {
+                        if ($('#id_' + error).hasClass('form-fld-error')) {
+                            //
+                        } else {
+                            var id = '#id_' + error;
+                            if (!$(id).parents('.form-input-div').find('span').hasClass('msg-error')) {
+                                $(id).addClass('form-fld-error');
+                                $(id).parents('.form-input-div').append("<span class='msg-error'><span>" + errors[error] + "</span></span>");
+                            }
+                        }
+                    }
+                    $('.loader.loading-icon').addClass('hidden');
+                }
+            });
+        }
+
+        $('a.resend').on('click', function (e) {
+            e.preventDefault();
+            var re_phone = /[6789][0-9]{9}/;
+            var elPhone = $('#id_phone');
+            var elThis = $(this);
+
+            var error = false;
+            if (!re_phone.test(elPhone.val())) {
+                if (!elPhone.parents('.form-input-div').find('span').hasClass('msg-error')) {
+                    elPhone.addClass('form-fld-error');
+                    elPhone.parents('.form-input-div').append("<span class='msg-error'><span>Please enter valid Mobile Number</span></span>");
+                }
+                error = true;
+            }
+            if (!error) {
+                var reqtype = 'otp_resend';
+                var retrytype;
+                if (elThis.attr("data-retry") === '0')
+                    retrytype = "text";
+                else
+                    retrytype = "voice";
+                $.ajax({
+                    type: "POST",
+                    url: "{% url 'ajax_mobile_validate' %}",
+                    data: mobile_username_form.serialize() + '&req_type=' + reqtype
+                        + '&retrytype=' + retrytype,
+                    success: function (responseText) {
+                        var resp = JSON.parse(responseText);
+                        console.log(elThis.attr('data-retry'));
+                        if (elThis.attr('data-retry') === '0' && resp["type"] === "success") {
+                            elThis.attr('data-retry', '1');
+                            elThis.children('span').children('span').text("Voice call")
+                        }
+                        $('.loader.loading-icon').addClass('hidden');
+                    },
+                    error: function (resp) {
+                        var errors = JSON.parse(resp.responseText);
+                        if (errors["type"] === "error") {
+                            $('.non_field_errorlist').append("<span>" + errors["message"] + "</span>")
+                        }
+                        $('.loader.loading-icon').addClass('hidden');
+                    },
+                    beforeSend: function () {
+                        $('.loader.loading-icon.hidden').removeClass('hidden');
+                    }
+                });
+            }
+        });
+    </script>
+</div>

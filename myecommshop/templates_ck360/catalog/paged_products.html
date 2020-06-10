@@ -1,0 +1,17 @@
+
+{% for p, stock, rating, number_of_users in vps %}
+	{% include 'tags/product_thumbnail.html' %}
+{% endfor %}
+
+{% if page_obj.has_other_pages %}
+	<p class="text-center">
+		{% if page_obj.has_next %}
+
+			<a class="btn red-btn" onclick="fetchpage({{ page_obj.next_page_number }}, this)" href="javascript:void(0);">
+			More...
+			</a>
+
+		{% endif %}
+	</p>
+
+{% endif %}

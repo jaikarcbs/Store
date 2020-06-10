@@ -1,4 +1,12 @@
 {% load static %}
+{% load flatpages %}
+{% load search_tags %}
+{% load catalog_tags %}
+{% load catalog_filters %}
+{% load toastmessage %}
+{% load crispy_forms_tags %}
+{% load site_helper_tags %}
+
 <!DOCTYPE html>
 <html lang="{{ LANGUAGE_CODE }}">
   <head>
@@ -25,9 +33,12 @@
   {% block inline_css_style %} {% endblock inline_css_style %}
   </style>
   {% block styles %}
+    <link rel="stylesheet" href="{% static 'dist/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="{% static 'dist/easy-autocomplete.css' %}">
+    <link rel="stylesheet" href="{% static 'dist/easy-autocomplete.themes.css' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
     <link rel="stylesheet" type="text/css" href="{% static 'dist/vendor.min.css' %}" />
     <link rel="stylesheet" href="{% static 'css/styles.css' %}">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
     {% comment %}
     <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.0/css/bootstrap.min.css">
     <link rel="stylesheet" href="{% static 'css/styles.css' %}">
@@ -44,6 +55,7 @@
 <body>
 <!-- header start -->
 {% block header %}
+
 {% endblock header %}
 {% block menu %}
 {% endblock menu %}
@@ -56,6 +68,11 @@
 {% block footer %}
 {% endblock footer %}
 {% block scripts %}
+    <script type="text/javascript" src="{% static  'dist/jquery.min.js' %}"></script>
+    <script type="text/javascript" src="{% static  'dist/bootstrap.min.js' %}"></script>
+    <script type="text/javascript" src="{% static  'dist/popper.min.js' %}"></script>
+    <script type="text/javascript" src="{% static  'dist/jquery.easy-autocomplete.js' %}"></script>
+    <script type="text/javascript" src="{% static  'dist/jquery.easy-autocomplete.min.js' %}"></script>
   <script type="text/javascript" src="{% static  'dist/vendor.min.js' %}"></script>
     <script type="text/javascript" src="{% static  'dist/style.js' %}"></script>
   {% comment %}
