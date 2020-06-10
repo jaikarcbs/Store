@@ -1,0 +1,64 @@
+{% load static %}
+{% load i18n %}
+
+{% load site_helper_tags %}
+
+<div class="container-fluid p-0 m-0">
+  <nav class="navbar navbar-expand-lg navbar-light  ">
+    <!-- Brand -->
+    <a class="navbar-brand" href="{% url 'new_home' %}"><img src="{% static '/images/logo.svg' %}" alt="logo"></a>
+    <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarSupportedContent"
+      aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav cloudkart_navbar font_size_14 mt-2">
+        <li class="nav-item">
+          <a class="nav-link active" href="{% url 'new_home' %}">SHOP ALL</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="{% url 'shop_by_brand'%}">Shop By Brand</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="{% url 'shop_by_vendor'%}">Shop By Vendor</a>
+        </li>
+        <li class="nav-item">
+          <form class="form-inline my-2 my-lg-0" id="search" action="{% url 'search_products' %}" method="GET">
+            <input type="text" class="form-control product_searchbar font_size_14"
+             name="q" placeholder="Search for Products here ..." id="id_q"
+              maxlength="255" autocomplete="off"
+              value="{{ q|default_if_none:"" }}">
+                <i class="fa fa-search product_search"></i>
+          </form>
+        </li>
+      </ul>
+      <ul class="navbar-nav ml-auto font_size_14 d-flex justify-content-between ">
+        <li class="nav-item ml-3"><a href="{% url 'wishlist' %}"><img src="{% static '/images/favourite.svg' %}"></a></li>
+        <li class="nav-item ml-3"><a href="{% url 'show_cart' %}"><img src="{% static '/images/cart.svg' %}"></a></li>
+        <li class="nav-item ml-3">
+  {% if request.user.is_authenticated %}
+    <li class="nav-item ml-3">
+       <a href="{% url 'your_account' %}" class="no_decor">
+            <span class="color_dark"> {{ request.user|get_user_fname_lname:request.user.username|title }}</span>
+            <img src="{% static '/images/avatar.png' %}" class="profile_pic">
+        </a>
+      </li>
+   
+{% else %}
+      <li class="nav-item ml-3 clk_FormReq" id="login"style="padding-top:10px;">
+        <a href="{% url 'login' %}">
+           <span class="color_dark"> <i class="fa fa-sign-in 1x"></i> {% trans "Log in" %}</span>
+        </a>
+    </li>
+    <li class="nav-item ml-4 clk_FormReq" id="signup"style="padding-top:10px;">
+        <a href="{% url 'register' %}">
+          <span class="color_dark">  <i class="fa fa-user-plus 1x"></i>   {% trans "Sign up" %}</span>
+        </a>
+    </li>
+
+{% endif %}
+
+      </ul>
+    </div>
+  </nav>
+</div>
