@@ -12,30 +12,7 @@
 
 
 {% load static %}
-
-<div class="col-md-9 ">
-  {% comment %}
-      <div class="card text-left">
-        <div class="card-body">
-          <div class="d-flex">
-            <span class="col-md-2">
-              <img src="{% static '/images/Group 7.png' %}" class="banner_icon">
-            </span>
-            <span class="col-md-10">
-              <strong>Food Festive</strong>
-              <p class="font_size_14">Buy 1 Get 1 Free, Household Best Offers, Laundry Detergents,
-                Dishwashers,Cleaners,
-                Cleaning.
-              </p>
-            </span>
-          </div>
-        </div>
-      </div>
-  {% endcomment %}
-      
-    <div class="col-md-12 ">
-      <div class="row mt-3">
-        {% for p in products %}
+    
         <div class="col-md-3 mb-2">
           <div class="card no_border product_card">
             <div class="text-center" style="position:relative;">
@@ -75,15 +52,17 @@
             </div>
           </div>
         </div>
-          {% endfor %}
-        </div>
-        </div>
-    <div class="mt-5 text-center">
-        <button class="btn btn_outline_orange btn-sm">Show more</button>
-      </div>
-        </div>
-
+         
         {% comment %}
+        {% if page_obj.has_other_pages %}
+                 <p class="text-center">
+              {% if page_obj.has_next %}
+                <a class="btn red-btn" onclick="fetchpage({{ page_obj.next_page_number }}, this)" href="javascript:void(0);">
+                  More...
+                </a>
+              {% endif %}
+                 </p>
+            {% endif %}
                <div class="d-row d-spacing-top-base">
                     <form method="post" action="." class="form-inline add-prod-to-cart">
                         {% csrf_token %} 

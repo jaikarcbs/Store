@@ -758,6 +758,7 @@ def cloud_homepage(request):
     # page = request.GET.get("page", 1)
     page = 1
     no_of_products = settings.PRODUCTS_PER_PAGE
+    MEDIA_URL = settings.MEDIA_URL
     products_found = 0
     cust_category = None
     show_paginator = False
@@ -823,6 +824,8 @@ def cloud_homepage(request):
 
     vendor_list, categories_list, brand_list, price, discount_percent = build_facet(
         request, search_url_full_path, data, show_extra_filters, categories, [], [])
+
+
    
     # right_nav_attr_slugs = []
     # attr_slugs = []
@@ -848,7 +851,41 @@ def cloud_homepage(request):
     pack_size = set()
     for i in size:
         pack_size.add(i.value)
-    products = products[:4]
+    products = products[:12]
+
+
+    # category_slug = request.GET.get('category_slug',None)
+    # brand_slug = request.GET.get('brand_slug',None)
+
+    # preferred_vendors = get_pref_vendors(request)
+    # q = None
+    # new_search_request = None
+
+    # category_slug = None
+    # brand_slug = None
+    # vendor_slug = None
+    # search_text = None
+    # action_type = None
+    # post_dict = None
+    # # q=None
+
+    # action_type = None
+    # search_text = None
+    # # if request.method == 'GET':
+    # action_type = "init"
+
+    # if brand_slug:
+    #     action_type = "brand_nav"
+    # elif category_slug:
+    #     action_type = "category_nav"
+
+    # all_filters_dict, search_cat_summary_dict, \
+    # search_prod_attr_summary_dict, right_nav_summary_dict, \
+    # vps, vendor_product_review_dict, page, paginator, page_obj, category_tuple = \
+    #     catalog_helper.get_all_vendor_products(request, preferred_vendors, category_slug=category_slug,
+    #                                            brand_slug=brand_slug, search_text=search_text,
+    #                                                action_type=action_type)
+
 
     # return  {
     # # "homepage_config":homepage_config,
@@ -869,5 +906,5 @@ def cloud_homepage(request):
     # "pack_size":pack_size,
     # }
     # print(context)
-    return locals()
     # return render(request,template_name,locals())
+    return locals()
