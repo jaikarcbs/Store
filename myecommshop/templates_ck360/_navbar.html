@@ -1,5 +1,17 @@
 {% load static %}
 {% load i18n %}
+{% load flatpages %}
+{% load search_tags %}
+{% load catalog_tags %}
+{% load catalog_filters %}
+{% load crispy_forms_tags %}
+{% load seo_content_tags %}
+{% load markdown_deux_tags %}
+{% load markdown_filter %}
+{% load static %}
+{% load cache %}
+{% load mathfilters %}
+
 
 {% load site_helper_tags %}
 
@@ -14,14 +26,8 @@
     <div class="collapse navbar-collapse" id="navbarSupportedContent">
       <ul class="navbar-nav cloudkart_navbar font_size_14 mt-2">
         <li class="nav-item nav-shopbycat-btn">
-          <a class="nav-link active" role="button" >SHOP ALL</a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link" href="{% url 'shop_by_brand'%}">Shop By Brand</a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link" href="{% url 'shop_by_vendor'%}">Shop By Vendor</a>
-        </li>
+          {% category_list3 request %}
+       
         <li class="nav-item">
           <form class="form-inline my-2 my-lg-0" id="search" action="{% url 'search_products' %}" method="GET">
             <input type="text" class="form-control product_searchbar font_size_14"

@@ -1,27 +1,21 @@
 {% load mptt_tags %}
 {% load catalog_filters %}
 <!-- submenu start -->
- <section class="submenu-section hidden-xs ">
-    <div class="container-fluid nav-menu-shop">
-        <ul class="nav-menu-shop-list">
-            <li class="nav-shopbycat-btn">
-                <a class="white-color" role="button" ><span class="item-span">Shop By Category <i class="caret"></i></span></a>
+            <li class="nav-item  nav-shopbycat-btn">
+                <a  class="nav-link"  ><span class="item-span">Shop By Category <i class="fa fa-chevron-down"></i></span></a>
 			</li>
-            <li class="">
-                <a href="{% url 'shop_by_brand'%}"class="white-color" role="button" ><span class="item-span">Shop By Brand</span></a>
+            <li class="nav-item ">
+                <a href="{% url 'shop_by_brand'%}" class="nav-link" ><span class="item-span">Shop By Brand</span></a>
             </li>
-            <li class="">
-                <a href="{% url 'shop_by_vendor'%}"class="white-color" role="button" ><span class="item-span">Shop By Vendor</span></a>
+            <li class="nav-item ">
+                <a href="{% url 'shop_by_vendor'%}" class="nav-link" ><span class="item-span">Shop By Vendor</span></a>
             </li>
             {% if show_custom_cart %}
-                <li class="">
-                     <a href="{% url 'custom_cart_opt1'%}"class="white-color" role="button" ><span class="item-span">My Custom Cart</span></a>
+                <li class="nav-item ">
+                     <a href="{% url 'custom_cart_opt1'%}" class="nav-link" role="button" ><span class="item-span">My Custom Cart</span></a>
                 </li>
             {% endif %}
-        </ul>
-    </div>
-</section>
-<div class="container-fluid hidden-xs">
+<div class=" d-none d-sm-block">
     <div id="nav-flyout-shopAll" class="nav-catFlyout nav-flyout" style="display: none; position: absolute; z-index: 9; top: 135px; left: auto;">
         <div class="nav-arrow" style="position: absolute; left: 113px;"><div class="nav-arrow-inner"></div></div>
         <div class="nav-template nav-flyout-content nav-tpl-itemList">
@@ -109,7 +103,7 @@
     </div>
 </div>
 
-<div class="vertical-menu visible-xs">
+<div class="vertical-menu d-block d-sm-none">
     <div class="row">
         <div class="col-sm-12 col-xs-12">
             {% if show_custom_cart %}
