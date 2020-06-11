@@ -17,7 +17,7 @@
 {% endblock %}
 
 {% block menu %}
-    {% category_list3 request %}
+    
 {% endblock menu %}
 
 {% block content_header %}
@@ -69,12 +69,14 @@
     <!-- breadcrumb end -->
     <section style="margin-top: 10px;" id="facetednav_whole">
         <div class="container-fluid">
-            <div class="row">
-                <div>
+             <div class="row">
+
+            <!-- VERTICAL NAVBAR -->
+            <div class="col-md-3 ">
                     {% include 'search/left_facet_filters.html' %}
                 </div>
 
-                <div class="col-lg-10 col-md-10 col-sm-9 col-xs-12 no-padding">
+                <div class="col-lg-9 col-md-9 col-sm-8 col-xs-12 no-padding">
                     {% if page < 2 %}
                         <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
                             <div class="row homepage-redesign">
@@ -166,11 +168,31 @@
                         </div>
                         <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 devider"></div>
                     {% endif %}
-                    <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 " id="facetednav_products">
+                   <div class="col-md-12 " id="facetednav_products">
+              {% comment %}
+                  <div class="card text-left">
+                    <div class="card-body">
+                      <div class="d-flex">
+                        <span class="col-md-2">
+                          <img src="{% static '/images/Group 7.png' %}" class="banner_icon">
+                        </span>
+                        <span class="col-md-10">
+                          <strong>Food Festive</strong>
+                          <p class="font_size_14">Buy 1 Get 1 Free, Household Best Offers, Laundry Detergents,
+                            Dishwashers,Cleaners,
+                            Cleaning.
+                          </p>
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+              {% endcomment %}
+                  <div class="row mt-3">
                         {% for p in products %}
                             {% include 'search/product_thumbnail.html' %}
                             {% empty %}
                         {% endfor %}
+                    </div>
                     </div>
                     <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 devider"></div>
                     <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 ">

@@ -4,7 +4,6 @@
 {% load cache %}
 {% block menu %}
 
-    {% category_list3 request   %}
 
 {% endblock menu %}
 {% block content_body %}
@@ -95,13 +94,13 @@
                                                                 <div class="input-group">
                                                                       <span class="input-group-btn">
                                                                           <button type="button" id="{{ item.id }}" class="btn btn-default btn-number quantity"data-type="minus" data-field="{{ item.id }}">
-                                                                              <span class="glyphicon glyphicon-minus"></span>
+                                                                              <span class="fa fa-minus"></span>
                                                                           </button>
                                                                       </span>
                                                                       <input type="text" name="quantity" date-name="{{ item.id }}" class="form-control input-number" value="{{ item.quantity }}" id="{{ item.id }}-quantity"min="1" max="100">
                                                                       <span class="input-group-btn">
                                                                           <button type="button" class="btn btn-default btn-number quantity" id="{{ item.id }}" data-type="plus" data-field="{{ item.id }}">
-                                                                              <span class="glyphicon glyphicon-plus"></span>
+                                                                              <span class="fa fa-plus"></span>
                                                                           </button>
                                                                       </span>
                                                                 </div>
@@ -116,7 +115,7 @@
 
 
                                                             <button type="submit" name="submit_cart" class="btn btn-default update-save"data-type='save'value="Update" save-field="{{ item.id }}">
-                                                                <span class="glyphicon glyphicon-floppy-disk" aria-hidden="true"></span>
+                                                                <span class="fa fa-save" aria-hidden="true"></span>
                                                             </button>
                                                         </form>
                                                     </div>

@@ -12,17 +12,19 @@
 
 
 {% load static %}
-    
         <div class="col-md-3 mb-2">
           <div class="card no_border product_card">
             <div class="text-center" style="position:relative;">
               <a href="javascript:addToWishlist('{{ p.product_slug }}', '{{ p.vendor_id }}')"
-                       data-productslug="{{ p.product_slug }}" data-vendorid="{{ p.vendor_id }}" id="inactive_fav_01" class="top-right bg_circular"
-                onclick="toggle_favourite('active_fav_01','inactive_fav_01')"><i
+                       data-productslug="{{ p.product_slug }}" data-vendorid="{{ p.vendor_id }}" id="{{ p.product_slug }}" class="top-right bg_circular"
+                onclick="toggle_favourite('{{ p.product_slug }}','{{ p.product_slug }}')"><i
                   class="fa fa-heart-o color_orange"></i></a>
-              <a href="#/" id="active_fav_01" class="top-right bg_circular hidden"
-                onclick="toggle_favourite('active_fav_01','inactive_fav_01')"><i
+              
+              <a href="javascript:addToWishlist('{{ p.product_slug }}', '{{ p.vendor_id }}')" id="{{ p.product_slug }}" class="top-right bg_circular hidden"
+                onclick="toggle_favourite('{{ p.product_slug }}','{{ p.product_slug }}')"><i
                   class="fa fa-heart color_orange"></i></a>
+
+
               <img src="{% static 'images/veg_logo.svg' %}" class="bottom-left">
               <img class="card-img-top product_img  img-fluid" src="{%if p.image_thumbnail %}{{ MEDIA_URL }}{{ p.image_thumbnail }}{% else %}/static/dist/images/{{ no_image_placeholder_path }}{% endif %}"
                 alt="Card image">
@@ -32,10 +34,12 @@
               <p class="card-text color_mattgreen limit_prod_name"><a class="d-prod-title" title="{{ p.product_title }}"
                href="{% url 'catalog_product' product_slug=p.product_slug %}?vendor_slug={{ p.vendor_slug }} "><strong style="color:black;">{{p.product_title}}</strong></a>
               </p>
+              {% comment %}
               <select class="custom-select custom-select-sm mb-3">
                 <option value=""><span class="color_orange">22.49</span> <span class="ml-auto">10kg</span></option>
                 <option value="">10.29 5kg</option>
               </select>
+              {% endcomment %}
               <div class="row">
                 <div class="col-md-6 col-sm-6 col-6">
                   <div class="input-group input-group-sm ck_input_group">

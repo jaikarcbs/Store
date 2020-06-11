@@ -1,32 +1,53 @@
-{% for i in homepage_config.main_banner.items %}
-    {% if i.banner_type == 'link_to_brand_catalog' %}
-        {% if homepage_config.main_banner.vendor__slug  %}
-            <a href="{% url 'browse_vendor_brand_catalog_land' vendor_slug=homepage_config.main_banner.vendor__slug brand_slug=i.brand.slug %}">
+{% load static %}
+<div id="demo" class="carousel slide " data-ride="carousel">
+  <!-- Indicators -->
+  <ul class="carousel-indicators">
+    <li data-target="#demo" data-slide-to="0" class="active"></li>
+    <li data-target="#demo" data-slide-to="1"></li>
+    <li data-target="#demo" data-slide-to="2"></li>
+  </ul>
+  <div class="carousel-inner ">
+    {% for i in homepage_config.main_banner.items %}
+      {% if i.banner_type == 'link_to_brand_catalog' %}
+        {% if homepage_config.main_banner.vendor__slug %}
+          <a href="{% url 'browse_vendor_brand_catalog_land' vendor_slug=homepage_config.main_banner.vendor__slug brand_slug=i.brand.slug %}"></a>
         {% else %}
+          <div class="carousel-item active">
             <a href="{% url 'browse_site_brand_catalog_land' brand_slug=i.brand.slug %}">
-        {% endif %}
-        <div style="background-image: url('{{ MEDIA_URL }}{{ i.image }}');height:{{homepage_config.height}}px;"></div>
-            
-        </a>
-    {% elif i.banner_type == 'link_to_vendor_catalog' %}
-        <a href="{% url  'vendor_catalog' vendor_slug=i.vendor.slug %}">
-               <div style="background-image: url('{{ MEDIA_URL }}{{ i.image }}');height:{{homepage_config.height}}px;">
-               </div> 
-            </a>
-
-    {% elif i.banner_type == 'link_to_product' %}
-        <a href="{% url  'catalog_product' product_slug=i.vendor_product.product.slug %}?vendor_slug={{i.vendor_product.vendor.slug }}">
-           <div style="background-image: url('{{ MEDIA_URL }}{{ i.image }}');height:{{homepage_config.height}}px;"></div> 
-        </a>
-    {% else %}
-        {% if homepage_config.main_banner.vendor__slug  %}
-                <a href="{% url 'browse_vendor_category_catalog_land' vendor_slug=homepage_config.main_banner.vendor__slug category_slug=i.category.slug %}">
+            {% endif %}
+            <img class="img-fluid" src="{% get_media_prefix %}{{ i.image }}" alt="banner_01" width="100%" height="{{homepage_config.height}}px;">
+          </a>
+        </div>
+        {% elif i.banner_type == 'link_to_vendor_catalog' %}
+        <div class="carousel-item active">
+          <a href="{% url  'vendor_catalog' vendor_slug=i.vendor.slug %}">
+            <img class="img-fluid" src="{% get_media_prefix %}{{ i.image }}" alt="banner_01" width="100%" height="{{homepage_config.height}}px;">
+          </a>
+        </div>
+        {% elif i.banner_type == 'link_to_product' %}
+        <div class="carousel-item active">
+          <a href="{% url  'catalog_product' product_slug=i.vendor_product.product.slug %}?vendor_slug={{i.vendor_product.vendor.slug }}">
+            <img class="img-fluid" src="{% get_media_prefix %}{{ i.image }}" alt="banner_01" width="100%" height="{{homepage_config.height}}px;">
+          </a>
+        </div>
+      {% else %}
+        {% if homepage_config.main_banner.vendor__slug %}
+          <a href="{% url 'browse_vendor_category_catalog_land' vendor_slug=homepage_config.main_banner.vendor__slug category_slug=i.category.slug %}"> </a>
         {% else %}
+          <div class="carousel-item active">
             <a href="{% url 'browse_site_category_catalog_land' category_slug=i.category.slug %}">
+              <img class="img-fluid" src="{% get_media_prefix %}{{ i.image }}" alt="banner_01" width="100%" height="{{homepage_config.height}}px;">
+            </a>
+          </div>
         {% endif %}
-            <div style="background-image: url('{{ MEDIA_URL }}{{ i.image }}');height:{{homepage_config.height}}px;"></div>
-        </a>
-    {% endif %}
-{% endfor %}
-
-  
+      {% endif %}
+    {% endfor %}
+    <!-- Left and right controls -->
+    <a class="carousel-control-prev" href="#demo" data-slide="prev">
+      <span class="carousel-control-prev-icon"></span>
+    </a>
+    <a class="carousel-control-next" href="#demo" data-slide="next">
+      <span class="carousel-control-next-icon"></span>
+    </a>
+  </div>
+</div>

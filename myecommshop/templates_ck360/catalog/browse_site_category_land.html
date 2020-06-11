@@ -17,7 +17,6 @@
 {% endblock %}
 
 {% block menu %}
-    {% category_list3 request %}
 {% endblock menu %}
 
 {% block content_header %}
@@ -68,107 +67,43 @@
     </section>
     <!-- breadcrumb end -->
     <section style="margin-top: 10px;" id="facetednav_whole">
-        <div class="container-fluid">
-            <div class="row">
-                <div>
-                    {% include 'search/left_facet_filters.html' %}
-                </div>
+        <div class="row">
 
-                <div class="col-lg-10 col-md-10 col-sm-9 col-xs-12 no-padding">
-                    {% if page < 2 %}
-                        <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
-                            <div class="row homepage-redesign">
-                                <section class="vendor-detail-section">
-                                    <div class="row wrapper_landing_page">
-                                        <div class="col-lg-4 col-md-4 col-sm-6 col-xs-12 image-col">
-                                            {% if category.image %}
-                                                <img class="img-responsive" src="{{ category.image.url }}"
-                                                     alt="{{ category.name }}"/>
-                                            {% else %}
-                                                <img class="img-responsive"
-                                                     src="/static/dist/images/{{ no_image_placeholder_path }}"
-                                                     alt="{{ category.name }}"/>
-                                            {% endif %}
-                                        </div>
-                                        <div class="col-lg-8 col-md-8 col-sm-6 col-xs-12 detail-col">
-                                            <h4>{{ category.name }} </h4>
-                                            {{ category.description|markdown:"STYLE" }}{# convert `myvar` to HTML using the "STYLE" style #}
-                                        </div>
-                                    </div>
-                                </section>
-                            </div>
-                            {% for cat_page_config in cat_page_config_list %}
-                                {% for conf in cat_page_config.rows %}
-                                    {% if conf.seq_no %}
-                                        <div class="row homepage-redesign">
-                                            {% for rcon in conf.items %}
-                                                {% if rcon.page_chunk.chunk_type == 'cat-banner' or rcon.page_chunk.chunk_type == 'custom-banner' %}
-                                                    <div class="hidden-xs">
-                                                        <div class="{{ rcon.cols|get_css_class }} autoplay-1">
-                                                            {% include "catalog/includes/extra_banners.html" %}
-                                                        </div>
-                                                    </div>
-                                                    <div class="visible-xs">
-                                                        <div class="{{ rcon.cols|get_css_class }} autoplay-1">
-                                                            {% include "catalog/includes/extra_banners_mobile_view.html" %}
-                                                        </div>
-                                                    </div>
-                                                {% elif rcon.page_chunk.chunk_type == 'cat-prod-range' %}
-                                                    {% if rcon.align == 'horizontal' %}
-                                                        <div class="{{ rcon.cols|get_css_class }}"
-                                                             style="min-height:{{ rcon.height }}px;">
-                                                            <section class="categories-section">
-                                                                <div class="container-fluid">
-                                                                    <div class="row">
-                                                                        <div class="col-md-{{ rcon.cols }} categories-head-col pull-center">
-                                                                            <h3>{{ rcon.page_chunk.title|title }}</h3>
-                                                                            <div class="line"></div>
-                                                                        </div>
-                                                                        <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 slider">
-                                                                            {% for i in rcon.page_chunk.items %}
-                                                                                {% include 'catalog/includes/product_horizontal.html' %}
-                                                                            {% endfor %}
-                                                                        </div>
-                                                                    </div>
-                                                                </div>
-                                                            </section>
-                                                        </div>
-                                                    {% else %}
-                                                        <div class="{{ rcon.cols|get_css_class }} homepage-col"
-                                                             style="min-height:{{ rcon.height }}px;">
-                                                            <div class="row">
-                                                                <div class="col-md-12 pull-center">
-                                                                    <h3>{{ rcon.page_chunk.title|title }}</h3>
-                                                                    <div class="line"></div>
-                                                                </div>
-                                                                <div class="col-md-12">
-                                                                    {% for i in rcon.page_chunk.items %}
-                                                                        {% include 'catalog/includes/product_thumbnail_vertical.html' %}
-                                                                    {% endfor %}
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                    {% endif %}
-                                                {% else %}
-                                                    <div class="{{ rcon.cols|get_css_class }}"
-                                                         style="min-height:{{ rcon.height }}px;">
-                                                        {% include "catalog/includes/brand_range.html" %}
-                                                    </div>
-                                                {% endif %}
-                                            {% endfor %}
-                                        </div>
-                                    {% endif %}
-                                {% endfor %}
-                            {% endfor %}
-                        </div>
-                        <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 devider"></div>
-                    {% endif %}
-                    <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 " id="facetednav_products">
-                        {% for p in products %}
-                            {% include 'search/product_thumbnail.html' %}
-                            {% empty %}
-                        {% endfor %}
-                    </div>
+    <!-- VERTICAL NAVBAR -->
+    <div class="col-md-3 ">
+       {% include "search/left_facet_filters.html" %}
+     
+    </div>
+    <!-- MAIN PRODUCT SECTION -->
+    <div class="col-md-9 " id="facetednav_products">
+  {% comment %}
+      <div class="card text-left">
+        <div class="card-body">
+          <div class="d-flex">
+            <span class="col-md-2">
+              <img src="{% static '/images/Group 7.png' %}" class="banner_icon">
+            </span>
+            <span class="col-md-10">
+              <strong>Food Festive</strong>
+              <p class="font_size_14">Buy 1 Get 1 Free, Household Best Offers, Laundry Detergents,
+                Dishwashers,Cleaners,
+                Cleaning.
+              </p>
+            </span>
+          </div>
+        </div>
+      </div>
+  {% endcomment %}
+      <div class="col-md-12 ">
+      <div class="row mt-3">
+      {% for p in products %}
+       {% include "search/product_thumbnail.html" %}
+              {% empty %}
+          <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
+            <h4>No products were found matching those search terms</h4>
+          </div>
+       {% endfor %}
+        </div>
                     <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 devider"></div>
                     <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 ">
                         <div class="d-row">
