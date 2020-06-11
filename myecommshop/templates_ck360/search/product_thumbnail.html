@@ -9,8 +9,6 @@
 {% load cache %}
 {% load toastmessage %}
 {% load site_helper_tags %}
-
-
 {% load static %}
         <div class="col-md-3 mb-2">
           <div class="card no_border product_card">
@@ -45,48 +43,46 @@
                   <div class="input-group input-group-sm ck_input_group">
                     <div class="input-group-prepend">
                       <span class="input-group-text ck_input_group_text font_size_12">Qty</span>
-                    </div>
-                    <input type="number" class="form-control ck_form_control">
-                  </div>
-                </div>
-                <div class="col-md-6 col-sm-6 col-6 pl-0">
-                  <a href="#" class="btn btn-small btn_orange btn-block font_size_12"> Add to cart</a>
-                </div>
-              </div>
             </div>
+            <input type="number" class="form-control ck_form_control">
           </div>
         </div>
-         
-        {% comment %}
-        {% if page_obj.has_other_pages %}
-                 <p class="text-center">
-              {% if page_obj.has_next %}
-                <a class="btn red-btn" onclick="fetchpage({{ page_obj.next_page_number }}, this)" href="javascript:void(0);">
-                  More...
-                </a>
-              {% endif %}
-                 </p>
-            {% endif %}
-               <div class="d-row d-spacing-top-base">
-                    <form method="post" action="." class="form-inline add-prod-to-cart">
-                        {% csrf_token %} 
-                        {# {{ form.quantity.as_hidden }}#}
-                        <input type="hidden" id="cart_product_slug" name="product" value="{{p.product_slug}}">
-                        <input type="hidden" id="cart_vendor_id" name="vendor" value="{{p.vendor_id}}">
-                        <div class="row">
-                      <div class="col-xs-2" for="cart_quantity" style="color: #878787;padding-right: 20px;margin-top: 7px;">Qty.</div>
-                        <div class="col-xs-3 qty-input"> <input type="number" class="form-control" id="cart_quantity" name="quantity" value="1"  min="1" max="10" style="width:60px;"></div>
-                        </div>
-                        <span class="d-button d-button-primary d-spacing-top-base productFormButton">
-                            <span class="d-button-inner">
-                                {# <i class="d-icon d-icon-cart"></i>#}
-                                <input class="d-button-input" type="submit">
-                                <span class="d-button-text" aria-hidden="true">
-                                    Add to Cart
-                                </span>
-                            </span>
-                        </span>
-                    </form>
-                </div>
-
-        {% endcomment %}
+        <div class="col-md-6 col-sm-6 col-6 pl-0">
+          <a href="#" class="btn btn-small btn_orange btn-block font_size_12"> Add to cart</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% comment %}
+{% if page_obj.has_other_pages %}
+<p class="text-center">
+  {% if page_obj.has_next %}
+  <a class="btn red-btn" onclick="fetchpage({{ page_obj.next_page_number }}, this)" href="javascript:void(0);">
+    More...
+  </a>
+  {% endif %}
+</p>
+{% endif %}
+<div class="d-row d-spacing-top-base">
+  <form method="post" action="." class="form-inline add-prod-to-cart">
+    {% csrf_token %}
+    {# {{ form.quantity.as_hidden }}#}
+    <input type="hidden" id="cart_product_slug" name="product" value="{{p.product_slug}}">
+    <input type="hidden" id="cart_vendor_id" name="vendor" value="{{p.vendor_id}}">
+    <div class="row">
+      <div class="col-xs-2" for="cart_quantity" style="color: #878787;padding-right: 20px;margin-top: 7px;">Qty.</div>
+      <div class="col-xs-3 qty-input"> <input type="number" class="form-control" id="cart_quantity" name="quantity" value="1" min="1" max="10" style="width:60px;"></div>
+    </div>
+    <span class="d-button d-button-primary d-spacing-top-base productFormButton">
+      <span class="d-button-inner">
+        {# <i class="d-icon d-icon-cart"></i>#}
+        <input class="d-button-input" type="submit">
+        <span class="d-button-text" aria-hidden="true">
+          Add to Cart
+        </span>
+      </span>
+    </span>
+  </form>
+</div>
+{% endcomment %}

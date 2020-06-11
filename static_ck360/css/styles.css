@@ -150,10 +150,10 @@
 }
 
 .product_img {
-    width: auto;
-    height: 281px;
-    /* max-width: 301px;
-    max-height: 281px; */
+    /*width: auto;*/
+    /*height: 281px;*/
+     max-width: 200px;
+    /*max-height: 281px;*/
 }
 
 .product_card {
@@ -221,6 +221,7 @@
 }
 
 /* END FOOTER */
+<<<<<<< HEAD
 /* variables */
 
 body {
@@ -10504,3 +10505,5 @@ hr {
     font-weight: 500;
     display: block;
 }
+=======
+>>>>>>> 41924a1ad415b47c5a26fbbdb2ca542be1956f4b
