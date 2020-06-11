@@ -7,7 +7,7 @@
       <button class="form-btn-default form-btn-close">✕</button>
       <div class="form-container">
         <div class="form-row row1">
-          <div class="form-lbl col form-col-2-5 form-left-col-bgimg hidden-xs">
+          <div class="form-lbl col form-col-2-5 form-left-col-bgimg  d-none d-sm-block">
             <span class="form-lbl-txt">
               <span>
                 <span>Login</span>
@@ -42,7 +42,7 @@
                 <div class="form-btn-space-top">
                   <button class="form-btn-default form-button form-submit-btn" type="submit">
                     <span>
-                      <span class="loader signin-loader hidden">
+                      <span class="loader signin-loader d-none">
                         <svg class="circular" viewBox="25 25 50 50">
                           <circle stroke="#fff" class="path" cx="50" cy="50" r="10" fill="none" stroke-width="3" stroke-miterlimit="10"></circle>
                         </svg>
@@ -151,10 +151,10 @@
             elUserName.addClass('form-fld-error');
             divFirst.append("<span class='msg-error'><span>User Details is not correct</span></span>");
           }
-          $('.loader.signin-loader').addClass('hidden');
+          $('.loader.signin-loader').addClass('d-none');
         },
         beforeSend: function() {
-          $('.loader.signin-loader.hidden').removeClass('hidden');
+          $('.loader.signin-loader.d-none').removeClass('d-none');
         }
       });
     }
