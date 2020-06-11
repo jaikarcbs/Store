@@ -5,7 +5,6 @@
       <ul class="list_no_style">
         <li class="pt-1 pb-1"><a href="#"><img src="{% static '/images/logo_name.svg' %}"></a></li>
         <li class="pt-1 pb-1"><a href="{% url 'privacy_policy' %}" class="no_decor"><span class="color_dark">Privacy Policy</span></a></li>
-        <li class="pt-1 pb-1"><a href="#" class="no_decor"><span class="color_dark">Affiliate</span></a></li>
         <li class="pt-1 pb-1"><a href="{% url 'terms_and_conditions' %}" class="no_decor"><span class="color_dark">Terms and Conditions</span></a></li>
       </ul>
     </div>
@@ -13,21 +12,13 @@
       <ul class="list_no_style">
         <li class="color_orange pt-1 pb-1">Information</li>
         <li class="pt-1 pb-1"> <a href="{% url 'about_us' %}" class="no_decor"><span class="color_dark">About Us</span></a></li>
-        <li class="pt-1 pb-1"> <a href="#" class="no_decor"><span class="color_dark">Contact Us</span></a>
+        <li class="pt-1 pb-1"> <a href="{% url 'help_center' %}" class="no_decor"><span class="color_dark">Contact Us</span></a>
         </li>
-        <li class="pt-1 pb-1"> <a href="#" class="no_decor"><span class="color_dark">In News</span></a></li>
-        <li class="pt-1 pb-1"> <a href="#" class="no_decor"><span class="color_dark">Green
-              CloudKart360</span></a></li>
-        <li class="pt-1 pb-1"> <a href="#" class="no_decor"><span class="color_dark">Careers At
-              CloudKart360</span></a></li>
       </ul>
     </div>
     <div class="col-md-2 col-lg-2">
       <ul class="list_no_style">
         <li class="color_orange pt-1 pb-1">Help</li>
-        <li class="pt-1 pb-1"> <a href="{% url 'help_center' %}" class="no_decor"><span class="color_dark">FAQs</span></a></li>
-        <li class="pt-1 pb-1"> <a href="#" class="no_decor"><span class="color_dark">bb Wallet FAQs</span></a></li>
-        <li class="pt-1 pb-1"> <a href="#" class="no_decor"><span class="color_dark">bb Wallet TACs</span></a></li>
         <li class="pt-1 pb-1"> <a href="{% url 'register_vendor' %}" class="no_decor"><span class="color_dark">Vendor Connect</span></a></li>
       </ul>
     </div>
@@ -43,15 +34,24 @@
     <div class="col-md-2 col-lg-2">
       <ul class="list_no_style">
         <li class="color_orange pt-1 pb-1">Follow Us</li>
-        <li><a href="https://www.facebook.com/" class="no_decor"><span class="color_dark"><i class="fa fa-facebook pt-1 pb-1"></i>&nbsp;
+        {% if company_profile.facebook_url %}
+        <li><a href="{{ company_profile.facebook_url }}" class="no_decor"><span class="color_dark"><i class="fa fa-facebook pt-1 pb-1"></i>&nbsp;
               Facebook</span></a></li>
-        <li><a href="https://twitter.com/"  class="no_decor"><span class="color_dark"><i class=" fa fa-twitter pt-1 pb-1"></i>&nbsp;
+      {% endif %}
+        {% if company_profile.twitter_url %}
+        <li><a href="{{ company_profile.twitter_url }}"  class="no_decor"><span class="color_dark"><i class=" fa fa-twitter pt-1 pb-1"></i>&nbsp;
               Twitter</span></a></li>
-        <li><a href="https://www.instagram.com/" class="no_decor"><span class="color_dark"><i class="fa fa-instagram pt-1 pb-1"></i>&nbsp;
+      {% endif %}
+        {% if company_profile.instagram_url %}
+        <li><a href="{{ company_profile.instagram_url }}" class="no_decor"><span class="color_dark"><i class="fa fa-instagram pt-1 pb-1"></i>&nbsp;
               Instagram</span></a></li>
-        <li><a href="https://in.pinterest.com/" class="no_decor"><span class="color_dark"><i class=" fa fa-pinterest pt-1 pb-1"></i>&nbsp;
+      {% endif %}
+        {% if company_profile.pinterest_url %}
+        <li><a href="{{ company_profile.pinterest_url }}" class="no_decor"><span class="color_dark"><i class=" fa fa-pinterest pt-1 pb-1"></i>&nbsp;
               Pinterest</span></a></li>
+      {% endif %}
       </ul>
     </div>
   </div>
+  <a href="javascript:" id="return-to-top" class="pull-right"><i class="fa fa-chevron-up"></i></a>
 </div>

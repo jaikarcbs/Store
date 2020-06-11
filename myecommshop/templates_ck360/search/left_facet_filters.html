@@ -1,525 +1,77 @@
 {% load catalog_filters %}
 
-
-<button type="button" class="btn filter_button hidden visible-xs"><i class="fa fa-filter fa-2x"></i>
-</button>
-<div class="col-lg-2 col-md-2 col-sm-3 col-xs-12 filter_menu_aria hidden-xs">
-    <style type="text/css">
-        #refinments {
-            border-right: 2px solid #ddd;
-            padding-bottom: 0;
-            padding-right: 12px;
-            line-height: 15px;
-            word-break: break-word;
-        }
-
-        .filter-body ul {
-            margin-left: 0;
-        }
-
-        .filter-body .d-size-base {
-            line-height: 15px !important;
-        }
-
-        .filter-body .s-navigation-checkbox input, .filter-body .s-navigation-item label {
-            cursor: pointer;
-        }
-
-        .filter-body .s-navigation-checkbox .d-checkbox-label,
-        .filter-body .s-navigation-checkbox .d-icon-checkbox {
-            vertical-align: top;
-        }
-
-        .s-ref-price-currency {
-            position: absolute;
-            margin-top: 6.5px;
-            line-height: 30px;
-            font-size: 100%;
-        }
-
-        .s-ref-small-padding-left {
-            padding-left: 12px;
-        }
-
-        .s-ref-price-range {
-            width: 60px;
-        }
-
-        .s-ref-price-padding {
-            padding-left: 22px;
-        }
-
-        .s-small-margin-left {
-            margin-left: 4px;
-        }
-
-        #refinments ul div.show-more p, #refinments .s-ref-text-link {
-            cursor: pointer;
-        }
-
-        #refinments ul li a {
-            display: block;
-        }
-
-        #refinments i.d-icon::before {
-            padding-left: 20px
-        }
-
-        #refinments i.d-icon {
-            font-size: 16px;
-            vertical-align: sub;
-        }
-
-        #refinments .s-ref-indent-neg-micro {
-            margin-left: -2px;
-        }
-
-        #refinments .s-ref-indent-two {
-            margin-left: 20px;
-        }
-    </style>
-    <span>
-        <div id="refinments">
-            <div class="panel-group" id="accordion" role="tablist" aria-multiselectable="true">
-            {% if products|length > 0 %}
-                {% include 'search/left_facet_filter_categories.html' %}
-                {% if review_rating_facet %}
-                    <div id="reviewsRefinements" class="d-section d-spacing-none">
-                        <div id="review_rating_facet" class="d-section d-spacing-small">
-                            <span class="d-size-base d-color-base d-text-bold">Customer Ratings</span>
-                        </div>
-                        <ul aria-labelledby="review_rating_facet"
-                            class="d-unordered-list d-nostyle d-vertical d-spacing-medium">
-                            {% with clear_rt_url=reset_urls_dict|get_item:'rt' %}
-                                {% if clear_rt_url.enabled == True %}
-                                    <li class="d-spacing-micro s-list-item">
-                                        <span class="d-list-item">
-                                            <a class="d-link-normal s-navigation-item s-navigation-clear-link"
-                                               href="{{ clear_rt_url.url }}">
-                                                <span class="inline-block"><i
-                                                        class="fa fa-arrow-left"></i>
-                                                </span>
-                                                <span class="d-size-base d-color-base">Clear</span>
-                                            </a>
-                                        </span>
-                                    </li>
-                                {% endif %}
-                            {% endwith %}
-                            {% for key, value in review_rating_facet.items %}
-                                <li id="{{ key }}">
-                                    <span class="d-list-item">
-                                        <a data-routing="" class="d-link-normal s-navigation-item"
-                                           href="{% url_replace search_url_full_path 'rt' key %}">
-                                            <div class="rating-box">
-                                                <div class="rating" style="width:{{ value.width }}%;">
-                                                    <i class="d-icon d-icon-star-medium d-star-medium-{{ value.value }}">
-                                                        <span class="d-icon-alt">{{ value.text }}</span>
-                                                    </i>
-                                                </div>
-                                            </div>
-                                            <span class="d-size-small d-color-base {% if value.checked == True %}d-text-bold{% endif %}">&amp; Up</span>
-                                        </a>
-                                    </span>
-                                </li>
-                            {% endfor %}
-                        </ul>
-                    </div>
-                {% endif %}
-                {% if brand_list|length > 0 %}
-                    <div id="p_n_operating_system_browse-bin-title" class="d-section d-spacing-small">
-                        <span class="d-size-base d-color-base d-text-bold">Brand</span>
-                    </div>
-                    <ul class="d-unordered-list d-nostyle d-vertical d-spacing-medium">
-                        {% with clear_brd_url=reset_urls_dict|get_item:'ref_rfb' %}
-                            {% if clear_brd_url.enabled == True %}
-                                <li class="d-spacing-micro s-list-item">
-                                    <span class="d-list-item">
-                                        <a class="d-link-normal s-navigation-item s-navigation-clear-link"
-                                           href="{{ clear_brd_url.url }}">
-                                            <span class="inline-block">
-                                                <i class="fa fa-arrow-left"></i>
-                                            </span>
-                                            <span class="d-size-base d-color-base">Clear</span>
-                                        </a>
-                                    </span>
-                                </li>
-                            {% endif %}
-                        {% endwith %}
-
-                        {% for br in brand_list|slice:":5" %}
-                            <li class="d-spacing-micro">
-                                <span class="d-list-item">
-                                    <a data-routing="" class="d-link-normal s-navigation-item"
-                                       rel="nofollow" tabindex="-1"
-                                       href="{% if br.url %}{{ br.url }}{% endif %}">
-                                        <div class="d-checkbox d-checkbox-fancy s-navigation-checkbox d-float-left">
-                                            <label>
-                                                <input type="checkbox" name="" value=""
-                                                       {% if br.checked == True %}checked="checked"{% endif %}>
-                                                <i class="fa {% if br.checked == True %}fa-check-square-o{% else %}fa-square-o{% endif %} d-icon d-icon-checkbox"></i>
-                                                <span class="d-label d-checkbox-label"></span>
-                                            </label>
-                                        </div>
-                                        <span class="d-size-base d-color-base {% if br.checked == True %}d-text-bold{% endif %}">{{ br.title }}</span>
-                                    </a>
-                                </span>
-                            </li>
-                        {% endfor %}
-
-                        {% if brand_list|length > 5 %}
-                            <div class="form-group no-padding show-more">
-                                <p class="no-margin" data-toggle="collapse" data-target="#brand">Show More</p>
-                                <div class="more-div collapse" id="brand">
-                                    <div class="show-more-div">
-                                        <div class="heading-div">
-                                            <!-- <div class="heading">Brand</div> -->
-                                            <input id="brand-filter-area" type="text"
-                                                   placeholder="Search Brand">
-                                            <div class="close" data-toggle="collapse" data-target="#brand">✕
-                                            </div>
-                                        </div>
-                                        <div class="content-div" id="br_content_div">
-                                            <ul>
-                                                {% for br in brand_list|slice:"5:" %}
-                                                    <li class="d-spacing-micro">
-                                                        <span class="d-list-item">
-                                                            <a data-routing="" class="d-link-normal"
-                                                               rel="nofollow"
-                                                               tabindex="-1"
-                                                               href="{% if br.url %}{{ br.url }}{% endif %}">
-                                                                <div class="d-checkbox d-checkbox-fancy s-navigation-checkbox d-float-left">
-                                                                    <label>
-                                                                        <input type="checkbox" name="" value=""
-                                                                               {% if br.checked == True %}checked="checked"{% endif %}>
-                                                                        <i class="fa {% if br.checked == True %}fa-check-square-o{% else %}fa-square-o{% endif %} d-icon d-icon-checkbox"></i>
-                                                                        <span class="d-label d-checkbox-label"></span>
-                                                                    </label>
-                                                                </div>
-                                                                <span class="d-size-base d-color-base {% if br.checked == True %}d-text-bold{% endif %}">{{ br.title }}</span>
-                                                            </a>
-                                                        </span>
-                                                    </li>
-                                                {% endfor %}
-                                            </ul>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        {% endif %}
-                    </ul>
-                {% endif %}
-                {% if price_range_facet and show_extra_filters == True %}
-                    <div class="d-section d-spacing-none">
-                        <div class="d-section d-spacing-small">
-                            <span class="d-size-base d-color-base d-text-bold">Price</span>
-                        </div>
-                        <ul class="d-unordered-list d-nostyle d-vertical d-spacing-medium">
-                            {% with clear_prcrange_url=reset_urls_dict|get_item:'prcrange' %}
-                                {% if clear_prcrange_url.enabled == True %}
-                                    <li class="d-spacing-micro s-list-item">
-                                        <span class="d-list-item">
-                                            <a class="d-link-normal s-navigation-item s-navigation-clear-link"
-                                               href="{{ clear_prcrange_url.url }}">
-                                                <span class="inline-block">
-                                                    <i class="fa fa-arrow-left"></i>
-                                                </span>
-                                                <span class="d-size-base d-color-base">Any price</span>
-                                            </a>
-                                        </span>
-                                    </li>
-                                {% endif %}
-                            {% endwith %}
-                            {% comment %}
-                                <li class="d-spacing-micro">
-                                <span class="d-list-item">
-                                    <a data-routing="" class="d-link-normal s-navigation-item" rel="nofollow"
-                                       href="">
-                                        <span class="d-size-base d-color-base">Under ₹1,000</span>
-                                    </a>
-                                </span>
-                                </li>
-                                <li class="d-spacing-micro">
-                                <span class="d-list-item">
-                                    <a data-routing="" class="d-link-normal s-navigation-item" rel="nofollow"
-                                       href="">
-                                        <span class="d-size-base d-color-base">₹1,000 - ₹5,000</span>
-                                    </a>
-                                </span>
-                                </li>
-                                <li class="d-spacing-micro">
-                                <span class="d-list-item">
-                                    <a data-routing="" class="d-link-normal s-navigation-item" rel="nofollow"
-                                       href="">
-                                        <span class="d-size-base d-color-base">₹5,000 - ₹10,000</span>
-                                    </a>
-                                </span>
-                                </li>
-                                <li class="d-spacing-micro">
-                                <span class="d-list-item">
-                                    <a data-routing="" class="d-link-normal s-navigation-item" rel="nofollow"
-                                       href="">
-                                        <span class="d-size-base d-color-base">₹10,000 - ₹20,000</span>
-                                    </a>
-                                </span>
-                                </li>
-                                <li class="d-spacing-micro">
-                                <span class="d-list-item">
-                                    <a data-routing="" class="d-link-normal s-navigation-item" rel="nofollow"
-                                       href="">
-                                        <span class="d-size-base d-color-base">Over ₹20,000</span>
-                                    </a>
-                                </span>
-                                </li>
-                            {% endcomment %}
-                            <li class="d-spacing-micro">
-                                <span class="d-list-item">
-                                    <form method="get" action="{% url 'search_products' %}">
-                                        {% for key, value in request.GET.items %}
-                                            {% if key == 'min-price' or key == 'max-price' or key == 'page' %}
-                                            {% else %}
-                                                <input type="hidden" name="{{ key }}"
-                                                       {% if value and value != '' %}value="{{ value }}"{% endif %}>
-                                            {% endif %}
-                                        {% endfor %}
-                                        <span class="d-color-base s-ref-small-padding-left s-ref-price-currency">₹</span>
-                                        <input type="text" maxlength="9" id="id_min-price" placeholder="Min"
-                                               name="min-price" {% if price_range_facet.checked == True %}
-                                               value="{{ price_range_facet|get_item:'min-price' }}"
-                                        {% endif %}
-                                               class="d-input-text d-spacing-top-mini s-ref-price-range s-ref-price-padding">
-                                        <span class="d-color-base s-ref-small-padding-left s-ref-price-currency">₹</span>
-                                        <input type="text" maxlength="9" id="id_max-price" placeholder="Max"
-                                               name="max-price" {% if price_range_facet.checked == True %}
-                                               value="{{ price_range_facet|get_item:'max-price' }}"
-                                        {% endif %}
-                                               class="d-input-text d-spacing-top-mini s-ref-price-range s-ref-price-padding">
-                                        <span class="d-button d-spacing-top-mini d-button-base s-small-margin-left"
-                                              style="margin-top: -3px !important;">
-                                            <span class="d-button-inner">
-                                                <input class="d-button-input" type="submit">
-                                                <span class="d-button-text" aria-hidden="true">
-                                                    Go
-                                                </span>
-                                            </span>
-                                        </span>
-                                    </form>
-                                </span>
-                            </li>
-                        </ul>
-                    </div>
-                {% endif %}
-                {% if discount_percent.max and discount_percent_facet and show_extra_filters == True %}
-                    <div class="d-section d-spacing-none">
-                        <div class="d-section d-spacing-small">
-                            <span class="d-size-base d-color-base d-text-bold">Discount</span>
-                        </div>
-                        <ul class="d-unordered-list d-nostyle d-vertical d-spacing-medium">
-                            {% with clear_dcp_url=reset_urls_dict|get_item:'dcp' %}
-                                {% if clear_dcp_url.enabled == True %}
-                                    <li class="d-spacing-micro s-list-item">
-                                        <span class="d-list-item">
-                                            <a class="d-link-normal s-navigation-item s-navigation-clear-link"
-                                               href="{{ clear_dcp_url.url }}">
-                                                <span class="inline-block">
-                                                    <i class="fa fa-arrow-left"></i>
-                                                </span>
-                                                <span class="d-size-base d-color-base">Clear</span>
-                                            </a>
-                                        </span>
-                                    </li>
-                                {% endif %}
-                            {% endwith %}
-                            {% for key, value in discount_percent_facet.items %}
-                                {% if discount_percent.max > value.value %}
-                                    <li id="{{ key }}">
-                                        <span class="d-list-item">
-                                            <a data-routing="" class="d-link-normal s-navigation-item"
-                                               href="{% url_replace search_url_full_path 'dcp' key %}">
-                                                <span class="d-size-base d-color-base {% if value.checked == True %}d-text-bold{% endif %}">{{ value.text }}</span>
-                                            </a>
-                                        </span>
-                                    </li>
-                                {% else %}
-                                    <li id="{{ key }}">
-                                        <span class="d-list-item">
-                                            <span class="d-size-base d-color-tertiary">{{ value.text }}</span>
-                                        </span>
-                                    </li>
-                                {% endif %}
-                            {% endfor %}
-                        </ul>
-                    </div>
-                {% endif %}
-                {% if new_arrivals_facet and show_extra_filters == True %}
-                    <div class="d-section d-spacing-none">
-                        <div class="d-section d-spacing-small">
-                            <span class="d-size-base d-color-base d-text-bold">New Arrivals</span>
-                        </div>
-                        <ul class="d-unordered-list d-nostyle d-vertical d-spacing-medium">
-                            {% with clear_ar_url=reset_urls_dict|get_item:'ar' %}
-                                {% if clear_ar_url.enabled == True %}
-                                    <li class="d-spacing-micro s-list-item">
-                                        <span class="d-list-item">
-                                            <a class="d-link-normal s-navigation-item s-navigation-clear-link"
-                                               href="{{ clear_ar_url.url }}">
-                                                <span class="inline-block">
-                                                    <i class="fa fa-arrow-left"></i>
-                                                </span>
-                                                <span class="d-size-base d-color-base">Clear</span>
-                                            </a>
-                                        </span>
-                                    </li>
-                                {% endif %}
-                            {% endwith %}
-                            {% for key, value in new_arrivals_facet.items %}
-                                <li id="{{ key }}">
-                                    <span class="d-list-item">
-                                        <a data-routing="" class="d-link-normal s-navigation-item"
-                                           href="{% url_replace search_url_full_path 'ar' key %}">
-                                            <span class="d-size-base d-color-base {% if value.checked == True %}d-text-bold{% endif %}">{{ value.text }}</span>
-                                        </a>
-                                    </span>
-                                </li>
-                            {% endfor %}
-                        </ul>
-                    </div>
-                {% endif %}
-                {% if vendor_list|length > 0 and show_extra_filters == True %}
-                    <div id="p_n_operating_system_browse-bin-title" class="d-section d-spacing-small">
-                        <span class="d-size-base d-color-base d-text-bold">Seller</span>
-                    </div>
-                    <ul class="d-unordered-list d-nostyle d-vertical d-spacing-medium">
-                        {% with clear_ven_url=reset_urls_dict|get_item:'ref_rfven' %}
-                            {% if clear_ven_url.enabled == True %}
-                                <li class="d-spacing-micro s-list-item">
-                                    <span class="d-list-item">
-                                        <a class="d-link-normal s-navigation-item s-navigation-clear-link"
-                                           href="{{ clear_ven_url.url }}">
-                                            <span class="inline-block">
-                                                <i class="fa fa-arrow-left"></i>
-                                            </span>
-                                            <span class="d-size-base d-color-base">Clear</span>
-                                        </a>
-                                    </span>
-                                </li>
-                            {% endif %}
-                        {% endwith %}
-                        {% for ven in vendor_list|slice:":5" %}
-                            <li class="d-spacing-micro">
-                                <span class="d-list-item">
-                                    <a data-routing="" class="d-link-normal s-navigation-item"
-                                       rel="nofollow" tabindex="-1"
-                                       href="{% if ven.url %}{{ ven.url }}{% endif %}">
-                                        <div class="d-checkbox d-checkbox-fancy s-navigation-checkbox d-float-left">
-                                            <label>
-                                                <input type="checkbox" name="" value=""
-                                                       {% if ven.checked == True %}checked="checked"{% endif %}>
-                                                <i class="fa {% if ven.checked == True %}fa-check-square-o{% else %}fa-square-o{% endif %} d-icon d-icon-checkbox"></i>
-                                                <span class="d-label d-checkbox-label"></span>
-                                            </label>
-                                        </div>
-                                        <span class="d-size-base d-color-base {% if ven.checked == True %}d-text-bold{% endif %}">{{ ven.title }}</span>
-                                    </a>
-                                </span>
-                            </li>
-                        {% endfor %}
-
-                        {% if vendor_list|length > 5 %}
-                            <div class="form-group no-padding show-more">
-                                <p class="no-margin" data-toggle="collapse" data-target="#seller">Show More</p>
-                                <div class="more-div collapse" id="seller">
-                                    <div class="show-more-div">
-                                        <div class="heading-div">
-                                            <!-- <div class="heading">Seller</div> -->
-                                            <label>
-                                                <input id="ven-filter-area" type="text"
-                                                       placeholder="Search Seller">
-                                            </label>
-                                            <div class="close" data-toggle="collapse" data-target="#seller"> ✕
-                                            </div>
-                                        </div>
-                                        <div class="content-div" id="ven_content_div">
-                                            <ul>
-                                                {% for ven in vendor_list|slice:"5:" %}
-                                                    <li id="ven:{{ ven.slug }}" class="d-spacing-micro">
-                                                        <span class="d-list-item">
-                                                            <a data-routing="" class="d-link-normal"
-                                                               rel="nofollow" tabindex="-1"
-                                                               href="{% if ven.url %}{{ ven.url }}{% endif %}">
-                                                                <div class="d-checkbox d-checkbox-fancy s-navigation-checkbox d-float-left">
-                                                                    <label>
-                                                                        <input type="checkbox" name="" value=""
-                                                                               {% if ven.checked == True %}checked="checked"{% endif %}>
-                                                                        <i class="fa {% if ven.checked == True %}fa-check-square-o{% else %}fa-square-o{% endif %} d-icon d-icon-checkbox"></i>
-                                                                        <span class="d-label d-checkbox-label"></span>
-                                                                    </label>
-                                                                </div>
-                                                                <span class="d-size-base d-color-base {% if ven.checked == True %}d-text-bold{% endif %}">{{ ven.title }}</span>
-                                                            </a>
-                                                        </span>
-                                                    </li>
-                                                {% endfor %}
-                                            </ul>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        {% endif %}
-                    </ul>
-                {% endif %}
-                {% if availability_facet and show_extra_filters == True %}
-                    <div class="d-section d-spacing-none">
-                        <div class="d-section d-spacing-small">
-                            <span class="d-size-base d-color-base d-text-bold">Availability</span>
-                        </div>
-                        <ul class="d-unordered-list d-nostyle d-vertical d-spacing-medium">
-                            {% with clear_instock_url=reset_urls_dict|get_item:'instock' %}
-                                {% if clear_instock_url.enabled == True %}
-                                    <li class="d-spacing-micro s-list-item">
-                                        <span class="d-list-item">
-                                            <a class="d-link-normal s-navigation-item s-navigation-clear-link"
-                                               href="{{ clear_instock_url.url }}">
-                                                <span class="inline-block">
-                                                    <i class="fa fa-arrow-left"></i>
-                                                </span>
-                                                <span class="d-size-base d-color-base">Clear</span>
-                                            </a>
-                                        </span>
-                                    </li>
-                                {% endif %}
-                            {% endwith %}
-                            {% if 'availability' in availability_facet %}
-                                {% with availability=availability_facet|get_item:'availability' %}
-                                    <li class="d-spacing-micro">
-                                        <span class="d-list-item">
-                                            <a data-routing="" class="d-link-normal s-navigation-item"
-                                               rel="nofollow" tabindex="-1"
-                                               href="{% url_delete search_url_full_path 'instock' %}{% if instock == 'default' %}&instock=availability{% endif %}">
-                                                <div class="d-checkbox d-checkbox-fancy s-navigation-checkbox d-float-left">
-                                                    <label>
-                                                        <input type="checkbox" name="" value=""
-                                                               {% if instock == 'availability' %}checked="checked"{% endif %}>
-                                                        <i class="fa {% if instock == 'availability' %}fa-check-square-o{% else %}fa-square-o{% endif %} d-icon d-icon-checkbox"></i>
-                                                        <span class="d-label d-checkbox-label"></span>
-                                                    </label>
-                                                </div>
-                                                <span class="d-size-base d-color-base {% if availability.checked == True %}d-text-bold{% endif %}">{{ availability.text }}</span>
-                                            </a>
-                                        </span>
-                                    </li>
-                                {% endwith %}
-                            {% endif %}
-                        </ul>
-                    </div>
-                {% endif %}
-            {% endif %}
+      <nav class="navbar border">
+        <ul class="navbar-nav vertical_navbar">
+       {% include "search/left_facet_filter_categories.html" %}
+   
+        {% if brand_list|length > 0 %}
+          <li class="nav-item">
+            <a class="nav-link border_bottom" href="#"><strong> Brand </strong></a>
+            <div class="form-group mt-3">
+              <input type="text" class="form-control font_size_14" placeholder="Search for brands">
             </div>
-        </div>
-    </span>
-    <div class="hidden visible-xs">
-        <button type="reset" class="btn btn-xm col-xs-4 pull-right button_cancel"
-                style="float: left; border-radius: 4px; width: 45%">
-            <i class="fa fa-remove"></i>Cancel
-        </button>
-    </div>
-</div>
+          {% for brand in brand_list|slice:":5" %}
+            <div class="custom-control custom-checkbox font_size_14 ml-3">
+              <input type="checkbox" class="custom-control-input" id="brandCheck_01">
+              <label class="custom-control-label" for="brandCheck_01">{{brand.title}}</label>
+            </div>
+            {% endfor %}
+            <a href="#/" class="no_decor font_size_14 ml-3" onclick="show_all_brands()"><span class="color_orange">View
+                all</span></a>
+          </li>
+            {% endif %}
+          
+            {% if base_product %}
+          <li class="nav-item">
+            <a class="nav-link border_bottom" href="#"><strong> Base Product </strong></a>
+            {% for base in base_product %}
+            <div class="custom-control custom-checkbox font_size_14 ml-3 mt-3">
+              <input type="checkbox" class="custom-control-input" id="baseCheck">
+              <label class="custom-control-label" for="baseCheck">{{base.title}}</label>
+            </div>
+          {% endfor %}
+          </li>
+          {% endif %}
+
+          <li class="nav-item">
+            <a class="nav-link border_bottom" href="#"><strong> Price </strong></a>
+            <div class="custom-control custom-checkbox font_size_14 ml-3 mt-3">
+              <input type="checkbox" class="custom-control-input" id="priceCheck_01">
+              <label class="custom-control-label" for="priceCheck_01">Less than 20 (11)</label>
+            </div>
+            <div class="custom-control custom-checkbox font_size_14 ml-3">
+              <input type="checkbox" class="custom-control-input" id="priceCheck_02">
+              <label class="custom-control-label" for="priceCheck_02">Rs 21 to Rs 50 (24)</label>
+            </div>
+          </li>
+           {% if discount_percent.max and discount_percent_facet and show_extra_filters == True %}
+          <li class="nav-item">
+            <a class="nav-link border_bottom" href="#"><strong> Discount </strong></a>
+            {% for key, value in discount_percent_facet.items %}
+            <div class="custom-control custom-checkbox font_size_14 ml-3 mt-3" >
+                <a data-routing="" class="d-link-normal s-navigation-item "
+                                               href="{% url_replace search_url_full_path 'dcp' key %}" style="color:black;">
+              <input type="checkbox" class="custom-control-input" id="discountCheck_01">
+              <label class="custom-control-label" for="discountCheck_01">{{value.text}}</label>
+
+          </a>
+            </div>
+            {% endfor %}
+          
+          </li>
+            {% endif %}
+          {% if pack_size %}
+          <li class="nav-item">
+            <a class="nav-link border_bottom" href="#"><strong> Pack Size </strong></a>
+            {% for size in pack_size %}
+            <div class="custom-control custom-checkbox font_size_14 ml-3 mt-3">
+              <input type="checkbox" class="custom-control-input" id="discountCheck_01">
+              <label class="custom-control-label" for="discountCheck_01">{{size}}</label>
+            </div>
+            {% endfor %}
+           
+            <a href="#/" class="no_decor font_size_14 ml-3"><span class="color_orange">View all</span></a>
+          </li>
+            {% endif%}
+        </ul>
+      </nav>
