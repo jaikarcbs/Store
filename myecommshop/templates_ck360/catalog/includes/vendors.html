@@ -2,22 +2,22 @@
     <div id="vendor-slider-thumbs">
         <div class="col-md-12 vendor-logos-slide">
             {% if preferred_vendors %}
-            <div class="row"> 
-            {% for pv in preferred_vendors %}
-            <div class="col-md-12 col-sm-12 col-xs-12 vendor-col vendor_logo_col">
-                <div class="vendor-logo-thumbnail" id="vendor-selector-{{ forloop.counter0 }}">
-                    {% if pv.logo %}
-                    <img src="{{ pv.logo.url }}" alt="{{ pv.title }}" />
-                    {% else %}
-                    <img src="/static/dist/images/{{ no_image_placeholder_path }}" alt="{{ pv.title }}" />
-                    {% endif %}
-                    <a class="vendor-title" style="display: none" href="{% url 'vendor_catalog' vendor_slug=pv.slug %}">
-                        <span>{{ pv.title }}</span>
-                    </a>
+            <div class="row">
+                {% for pv in preferred_vendors %}
+                <div class="col-md-12 col-sm-12 col-xs-12 vendor-col vendor_logo_col">
+                    <div class="vendor-logo-thumbnail" id="vendor-selector-{{ forloop.counter0 }}">
+                        {% if pv.logo %}
+                        <img src="{{ pv.logo.url }}" alt="{{ pv.title }}" />
+                        {% else %}
+                        <img src="/static/dist/images/{{ no_image_placeholder_path }}" alt="{{ pv.title }}" />
+                        {% endif %}
+                        <a class="vendor-title" style="display: none" href="{% url 'vendor_catalog' vendor_slug=pv.slug %}">
+                            <span>{{ pv.title }}</span>
+                        </a>
+                    </div>
                 </div>
+                {% endfor %}
             </div>
-            {% endfor %}
-        </div>
             {% else %}
             <div class="col-sm-2 vendor-col vendor_logo_col">
                 <div class="vendor-logo-thumbnail" id="carousel-selector-0">
@@ -32,6 +32,3 @@
         </div>
     </div>
 </div>
-
-
-

@@ -39,7 +39,27 @@
 
     </style>
  {% block styles %}
+   <link rel="stylesheet" href="/static/toastr/css/jquery.toastmessage.css">
+    <link type="text/css" rel="stylesheet" href="/static/dist/dPagination.css"/>
     <link rel="stylesheet" href="{% static 'dist/bootstrap.min.css' %}">
+        <link rel="stylesheet" href="/static/dist/ionicons.min.css">
+
+            <link rel="stylesheet" href="/static/dist/jquery-ui.min.css">
+            <link href='/static/dist/rateit.css' type="text/css" rel="stylesheet"/>
+            <link rel="stylesheet" href="/static/dist/jquery.loader.min.css">
+            <link rel="stylesheet" href="/static/dist/dataTables.bootstrap4.min.css">
+            <link rel="stylesheet" href="/static/dist/yamm.css">
+            <link rel="stylesheet" type="text/css" href="/static/dist/slick.css">
+            <link rel="stylesheet" type="text/css" href="/static/dist/slick-theme.css">
+
+        <link rel="stylesheet" type="text/css" href="/static/dist/easy-autocomplete.css"/>
+        <link rel="stylesheet" type="text/css" href="/static/dist/easy-autocomplete.themes.css"/>
+         
+
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+
+    <link rel="stylesheet" href="http://cdn.jsdelivr.net/select2/3.4.1/select2.css">
+    {% comment %}
     <link rel="stylesheet" href="{% static 'dist/slick.css' %}">
     <link rel="stylesheet" href="{% static 'dist/slick-theme.css' %}">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
@@ -47,11 +67,12 @@
     <link rel="stylesheet" href="{% static 'css/styles.css' %}">
     <link rel="stylesheet" href="{% static 'dist/easy-autocomplete.css' %}">
     <link rel="stylesheet" href="{% static 'dist/easy-autocomplete.themes.css' %}">
-    <link rel="stylesheet" href="http://cdn.jsdelivr.net/select2/3.4.1/select2.css">
-    {% comment %}
+
+
+
+
     <link rel="stylesheet" type="text/css" href="{% static 'dist/vendor.min.css' %}" />
     <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.0/css/bootstrap.min.css">
-    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
     <link rel="stylesheet" type="text/css" href="/static/dist/style.css" />
     <link rel="stylesheet" type="text/css" href="/static/dist/easy-autocomplete.css" />
     <link rel="stylesheet" type="text/css" href="/static/dist/easy-autocomplete.themes.css" />
@@ -152,15 +173,42 @@
 
 {% block scripts %}
 
-     <script type="text/javascript" src="{% static  'dist/jquery.min.js' %}"></script>
+  <!-- jquery js -->
+        <script src="/static/dist/jquery.min.js"></script>
+        <!-- bootstrap js -->
+        <script src="/static/dist/popper.min.js"></script>
+        <script src="/static/dist/jquery-ui.min.js"></script>
+          <!-- bootstrap js -->
     <script type="text/javascript" src="{% static  'dist/bootstrap.min.js' %}"></script>
+          <script src="/static/dist/jquery.dataTables.min.js"></script>
+          <script src="/static/dist/dataTables.bootstrap4.min.js"></script>
+          <script src="/static/dist/dataTables.select.min.js"></script>
+
+        <!-- IE10 viewport hack for Surface/desktop Windows 8 bug -->
+        <script src="/static/dist/ie10-viewport-bug-workaround.js"></script>
+
+        <!-- slider js -->
+        <script src="/static/dist/slick.min.js"></script>
+
+
+        <script src='/static/dist/jquery.rateit.min.js' type="text/javascript" language="javascript"></script>
+        <script src='/static/dist/jquery.form.min.js' type="text/javascript" language="javascript"></script>
+        <script src='/static/dist/jquery.loader.min.js' type="text/javascript" language="javascript"></script>
+
+
+
+    <script type="text/javascript" src="/static/dist/scripts.js"></script>
+    <script type="text/javascript" src="/static/dist/jquery.easy-autocomplete.js"></script>
+
+
+    {% comment %}
+     <script type="text/javascript" src="{% static  'dist/jquery.min.js' %}"></script>
     <script type="text/javascript" src="{% static  'dist/popper.min.js' %}"></script>
     <script type="text/javascript" src="{% static  'dist/jquery.loader.min.js' %}"></script>
     <script type="text/javascript" src="{% static  'dist/jquery.form.min.js' %}"></script>
     <script type="text/javascript" src="{% static  'dist/jquery.easy-autocomplete.js' %}"></script>
     <script type="text/javascript" src="{% static  'dist/jquery.easy-autocomplete.min.js' %}"></script>
     <script type="text/javascript" src="{% static  'dist/slick.min.js' %}"></script>
-    {% comment %}
   <script type="text/javascript" src="{% static  'dist/vendor.min.js' %}"></script>
     {% endcomment %}
     <script type="text/javascript" src="{% static  'dist/style.js' %}"></script>
@@ -505,6 +553,7 @@ function mycloseNav() {
             });
         }
 
+
         $(document).ready(function () {
             var elBody = $('body'),
                 nav_flyout_shopAll = $('#nav-flyout-shopAll'),
@@ -520,141 +569,181 @@ function mycloseNav() {
                 htmlBody = $('html,body'),
                 hideTimer;
 
-            // loadDefaultImage();
+                {% block Jq_login_signup %}
+                $('.clk_FormReq').on('click', function (e) {
+                    e.preventDefault();
+                    var ele_id = this.id.toString();
+                    //alert(this.id);
+                    if ((ele_id === "login" && !elBody.children('.loginSignup-login').length) || (ele_id === "signup" && !elBody.children('.loginSignup-signup').length)) {
+                        $.ajax({
+                            type: "GET",
+                            url: ele_id === "login" ? "{% url 'login' %}" : "{% url 'register' %}",
+                            data: {"req_type": ele_id},
+                            success: function (data) {
+                                elBody.hasClass('model-visible') ? elBody.addClass('') : elBody.addClass('model-visible');
+                                if (ele_id === "login") {
+                                    elBody.append($(data));
+                                    switch_form(ele_id);
+                                } else if (ele_id === "signup") {
+                                    elBody.append($(data));
+                                    switch_form(ele_id);
+                                }
+                            }
+                        });
+                    } else {
+                        switch_form(ele_id);
+                    }
+                });
+            {% endblock Jq_login_signup %}
 
-            // $('#slide-submenu').on('click', function () {
-            //     $(this).closest('.list-group').fadeOut('slow', function () {
-            //         //$('.mini-submenu').fadeIn();
-            //     });
-            // });
+            function switch_form(ele_id) {
+                if (ele_id === "login" && elBody.children('.loginSignup-login').length) {
+                    elBody.children('.loginSignup-login').show();
+                    elBody.children('.loginSignup-signup').length ? elBody.children('.loginSignup-signup').hide() : null;
+                }
+                if (ele_id === "signup" && elBody.children('.loginSignup-signup').length) {
+                    elBody.children('.loginSignup-signup').show();
+                    elBody.children('.loginSignup-login').length ? elBody.children('.loginSignup-login').hide() : null;
+                    $('.loginSignup-signup #signup-form .fldSet0').show();
+                }
+            }
 
-            // $('.mini-submenu').on('click', function () {
-            //     $(this).next('.list-group').toggle('slow');
-            //     //$('.mini-submenu').hide();
-            // });
+            loadDefaultImage();
 
-            // filterButton.on('click', function () {
-            //     if (filt.hasClass('hidden-xs')) { //&& anim_filt.hasClass('hidden')) {
-            //         filt.removeClass('hidden-xs');
-            //         filt.addClass('filter_extra_css');
-            //         //anim_filt.removeClass('hidden');
-            //         filterButton.removeClass('visible-xs');
-            //         facetedProducts.addClass('hidden-xs');
-            //         htmlBody.animate({
-            //                 scrollTop: filt.offset().top
-            //             },
-            //             'slow');
-            //         $('footer').addClass('hidden');
-            //     } else {
-            //         filt.addClass('hidden-xs');
-            //         filt.removeClass('filter_extra_css');
-            //         //anim_filt.addClass('hidden');
-            //         facetedProducts.removeClass('hidden-xs');
-            //         filterButton.addClass('visible-xs');
-            //         $('footer').removeClass('hidden');
-            //     }
-            // });
 
-            // $('.button_apply').on('click', function () {
-            //     filt.addClass('hidden-xs');
-            //     filt.removeClass('filter_extra_css');
-            //     //anim_filt.addClass('hidden');
-            //     facetedProducts.removeClass('hidden-xs');
-            //     filterButton.addClass('visible-xs');
-            //     htmlBody.animate({
-            //             scrollTop: facetednavForm.offset().top
-            //         },
-            //         'fast');
-            //     $('footer').removeClass('hidden');
-            // });
+            $('#slide-submenu').on('click', function () {
+                $(this).closest('.list-group').fadeOut('slow', function () {
+                    //$('.mini-submenu').fadeIn();
+                });
+            });
 
-            // $('.button_cancel').on('click', function () {
-            //     filt.addClass('hidden-xs');
-            //     filt.removeClass('filter_extra_css');
-            //     //anim_filt.addClass('hidden');
-            //     facetedProducts.removeClass('hidden-xs');
-            //     filterButton.addClass('visible-xs');
-            //     htmlBody.animate({
-            //             scrollTop: facetednavForm.offset().top
-            //         },
-            //         'fast');
-            //     $('footer').removeClass('hidden');
-            // });
+            $('.mini-submenu').on('click', function () {
+                $(this).next('.list-group').toggle('slow');
+                //$('.mini-submenu').hide();
+            });
 
-            // if ($('#navcity').children().length < 1) {
-            //     $('.search_bar_div').addClass('exp_width');
-            // }
-            // $('.vendor-logos-slide').slick({
-            //     lazyLoad: 'ondemand',
-            //     slidesToShow: 6,
-            //     centerMode: false,
-            //     slidesToScroll: 1
-            // });
-            // $('.brand-logos-slide').slick({
-            //     lazyLoad: 'ondemand',
-            //     slidesToShow: 7,
-            //     centerMode: false,
-            //     slidesToScroll: 1
-            // });
-            // $('.slider').slick({
-            //     infinite: false,
-            //     speed: 600,
-            //     slidesToShow: 5,
-            //     slidesToScroll: 3,
-            //     responsive: [
-            //         {
-            //             breakpoint: 1024,
-            //             settings: {
-            //                 slidesToShow: 4,
-            //                 slidesToScroll: 3,
-            //                 infinite: true,
-            //                 dots: true
-            //             }
-            //         },
-            //         {
-            //             breakpoint: 800,
-            //             settings: {
-            //                 slidesToShow: 3,
-            //                 slidesToScroll: 2
-            //             }
-            //         },
-            //         {
-            //             breakpoint: 680,
-            //             settings: {
-            //                 slidesToShow: 2,
-            //                 slidesToScroll: 1
-            //             }
-            //         },
-            //         {
-            //             breakpoint: 480,
-            //             settings: {
-            //                 slidesToShow: 1,
-            //                 slidesToScroll: 1
-            //             }
-            //         }
-            //         // You can unslick at a given breakpoint now by adding:
-            //         // settings: "unslick"
-            //         // instead of a settings object
-            //     ]
-            // });
+            filterButton.on('click', function () {
+                if (filt.hasClass('hidden-xs')) { //&& anim_filt.hasClass('hidden')) {
+                    filt.removeClass('hidden-xs');
+                    filt.addClass('filter_extra_css');
+                    //anim_filt.removeClass('hidden');
+                    filterButton.removeClass('visible-xs');
+                    facetedProducts.addClass('hidden-xs');
+                    htmlBody.animate({
+                            scrollTop: filt.offset().top
+                        },
+                        'slow');
+                    $('footer').addClass('hidden');
+                } else {
+                    filt.addClass('hidden-xs');
+                    filt.removeClass('filter_extra_css');
+                    //anim_filt.addClass('hidden');
+                    facetedProducts.removeClass('hidden-xs');
+                    filterButton.addClass('visible-xs');
+                    $('footer').removeClass('hidden');
+                }
+            });
 
-            // $('.autoplay-1').slick({
-            //     // dots:true,
+            $('.button_apply').on('click', function () {
+                filt.addClass('hidden-xs');
+                filt.removeClass('filter_extra_css');
+                //anim_filt.addClass('hidden');
+                facetedProducts.removeClass('hidden-xs');
+                filterButton.addClass('visible-xs');
+                htmlBody.animate({
+                        scrollTop: facetednavForm.offset().top
+                    },
+                    'fast');
+                $('footer').removeClass('hidden');
+            });
 
-            //     autoplay: true,
-            //     autoplaySpeed: 5000,
-            // });
-            // $('.autoplay_main_banner').slick({
-            //     dots: true,
-            //     autoplay: true,
-            //     autoplaySpeed: 4000,
-            //     prevArrow: null,
-            //     nextArrow: null
-            // });
-            // $('.autoplay_side_banner').slick({
-            //     autoplay: true,
-            //     autoplaySpeed: 4500,
-            // });
+            $('.button_cancel').on('click', function () {
+                filt.addClass('hidden-xs');
+                filt.removeClass('filter_extra_css');
+                //anim_filt.addClass('hidden');
+                facetedProducts.removeClass('hidden-xs');
+                filterButton.addClass('visible-xs');
+                htmlBody.animate({
+                        scrollTop: facetednavForm.offset().top
+                    },
+                    'fast');
+                $('footer').removeClass('hidden');
+            });
+
+            if ($('#navcity').children().length < 1) {
+                $('.search_bar_div').addClass('exp_width');
+            }
+            $('.vendor-logos-slide').slick({
+                lazyLoad: 'ondemand',
+                slidesToShow: 6,
+                centerMode: false,
+                slidesToScroll: 1
+            });
+            $('.brand-logos-slide').slick({
+                lazyLoad: 'ondemand',
+                slidesToShow: 7,
+                centerMode: false,
+                slidesToScroll: 1
+            });
+            $('.slider').slick({
+                infinite: false,
+                speed: 600,
+                slidesToShow: 5,
+                slidesToScroll: 3,
+                responsive: [
+                    {
+                        breakpoint: 1024,
+                        settings: {
+                            slidesToShow: 4,
+                            slidesToScroll: 3,
+                            infinite: true,
+                            dots: true
+                        }
+                    },
+                    {
+                        breakpoint: 800,
+                        settings: {
+                            slidesToShow: 3,
+                            slidesToScroll: 2
+                        }
+                    },
+                    {
+                        breakpoint: 680,
+                        settings: {
+                            slidesToShow: 2,
+                            slidesToScroll: 1
+                        }
+                    },
+                    {
+                        breakpoint: 480,
+                        settings: {
+                            slidesToShow: 1,
+                            slidesToScroll: 1
+                        }
+                    }
+                    // You can unslick at a given breakpoint now by adding:
+                    // settings: "unslick"
+                    // instead of a settings object
+                ]
+            });
+
+            $('.autoplay-1').slick({
+                // dots:true,
+
+                autoplay: true,
+                autoplaySpeed: 5000,
+            });
+            $('.autoplay_main_banner').slick({
+                dots: true,
+                autoplay: true,
+                autoplaySpeed: 4000,
+                prevArrow: null,
+                nextArrow: null
+            });
+            $('.autoplay_side_banner').slick({
+                autoplay: true,
+                autoplaySpeed: 4500,
+            });
 
             $('.dropdown').hover(function () {
                 $('.dropdown-menu', this).not('.in .dropdown-menu').stop(true, true).delay(333).slideDown('fast');
@@ -665,20 +754,20 @@ function mycloseNav() {
                 $(this).toggleClass('open');
                 nav_flyout_shopAll.hide();
             });
-            // bannerCarousel.carousel({
-            //     interval: 10000
-            // });
-            // var elDetTxt = $('#detail-text');
-            // elDetTxt.html($('#vendor-content-0').html());
-            // $('[id^=vendor-selector-]').click(function () {
-            //     var id = this.id.substr(this.id.lastIndexOf("-") + 1);
-            //     id = parseInt(id);
-            //     bannerCarousel.carousel(id);
-            // });
-            // bannerCarousel.on('slid.bs.carousel', function () {
-            //     var id = bannerCarousel.find('.item.active').index();
-            //     elDetTxt.html($('#vendor-content-' + id).html());
-            // });
+            bannerCarousel.carousel({
+                interval: 10000
+            });
+            var elDetTxt = $('#detail-text');
+            elDetTxt.html($('#vendor-content-0').html());
+            $('[id^=vendor-selector-]').click(function () {
+                var id = this.id.substr(this.id.lastIndexOf("-") + 1);
+                id = parseInt(id);
+                bannerCarousel.carousel(id);
+            });
+            bannerCarousel.on('slid.bs.carousel', function () {
+                var id = bannerCarousel.find('.item.active').index();
+                elDetTxt.html($('#vendor-content-' + id).html());
+            });
             shopLink_catBtn.mouseover(function () {
                 clearTimeout(hideTimer);
                 hideTimer = setTimeout(showShopall(this), 666);
@@ -749,44 +838,7 @@ function mycloseNav() {
                     navSubcats.find('.nav-subcat:eq(' + index + ')').show().css({'display': 'inline-block'});
                 }
             });
-            {% block Jq_login_signup %}
-                $('.clk_FormReq').on('click', function (e) {
-                    e.preventDefault();
-                    var ele_id = this.id.toString();
-                    //alert(this.id);
-                    if ((ele_id === "login" && !elBody.children('.loginSignup-login').length) || (ele_id === "signup" && !elBody.children('.loginSignup-signup').length)) {
-                        $.ajax({
-                            type: "GET",
-                            url: ele_id === "login" ? "{% url 'login' %}" : "{% url 'register' %}",
-                            data: {"req_type": ele_id},
-                            success: function (data) {
-                                elBody.hasClass('model-visible') ? elBody.addClass('') : elBody.addClass('model-visible');
-                                if (ele_id === "login") {
-                                    elBody.append($(data));
-                                    switch_form(ele_id);
-                                } else if (ele_id === "signup") {
-                                    elBody.append($(data));
-                                    switch_form(ele_id);
-                                }
-                            }
-                        });
-                    } else {
-                        switch_form(ele_id);
-                    }
-                });
-            {% endblock Jq_login_signup %}
-
-            function switch_form(ele_id) {
-                if (ele_id === "login" && elBody.children('.loginSignup-login').length) {
-                    elBody.children('.loginSignup-login').show();
-                    elBody.children('.loginSignup-signup').length ? elBody.children('.loginSignup-signup').hide() : null;
-                }
-                if (ele_id === "signup" && elBody.children('.loginSignup-signup').length) {
-                    elBody.children('.loginSignup-signup').show();
-                    elBody.children('.loginSignup-login').length ? elBody.children('.loginSignup-login').hide() : null;
-                    $('.loginSignup-signup #signup-form .fldSet0').show();
-                }
-            }
+            
             {% block nav_menu_shopAll %}
                 $(window).scroll(function () {
                     if (nav_flyout_shopAll.is(':visible')) {
