@@ -150,10 +150,10 @@
 }
 
 .product_img {
-    width: auto;
-    height: 281px;
-    /* max-width: 301px;
-    max-height: 281px; */
+    /*width: auto;*/
+    /*height: 281px;*/
+     max-width: 200px;
+    /*max-height: 281px;*/
 }
 
 .product_card {
