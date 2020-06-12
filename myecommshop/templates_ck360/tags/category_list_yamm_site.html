@@ -2,17 +2,17 @@
 {% load catalog_filters %}
 <!-- submenu start -->
             <li class="nav-item  nav-shopbycat-btn">
-                <a  class="nav-link"  ><span class="item-span">Shop By Category <i class="fa fa-chevron-down"></i></span></a>
+                <a  class="nav-link"  ><span>Shop By Category <i class="fa fa-chevron-down"></i></span></a>
 			</li>
             <li class="nav-item ">
-                <a href="{% url 'shop_by_brand'%}" class="nav-link" ><span class="item-span">Shop By Brand</span></a>
+                <a href="{% url 'shop_by_brand'%}" class="nav-link" ><span>Shop By Brand</span></a>
             </li>
             <li class="nav-item ">
-                <a href="{% url 'shop_by_vendor'%}" class="nav-link" ><span class="item-span">Shop By Vendor</span></a>
+                <a href="{% url 'shop_by_vendor'%}" class="nav-link" ><span>Shop By Vendor</span></a>
             </li>
             {% if show_custom_cart %}
                 <li class="nav-item ">
-                     <a href="{% url 'custom_cart_opt1'%}" class="nav-link" role="button" ><span class="item-span">My Custom Cart</span></a>
+                     <a href="{% url 'custom_cart_opt1'%}" class="nav-link" role="button" ><span>My Custom Cart</span></a>
                 </li>
             {% endif %}
 <div class=" d-none d-sm-block">

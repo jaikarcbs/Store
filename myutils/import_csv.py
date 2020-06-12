@@ -462,7 +462,7 @@ def import_products(file):
                 # read brand_info
                 elif field == "brand_info":
                     value = slugify(force_text(value))
-                    print(value,brand_dict,'llllllllllll')
+                    # print(value,brand_dict,'llllllllllll')
                     if value in brand_dict:
                         brand_info = brand_dict[value]
                     else:

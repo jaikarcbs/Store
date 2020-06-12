@@ -38,19 +38,27 @@
                 <option value="">10.29 5kg</option>
               </select>
               {% endcomment %}
+           <form method="post" action="." class="form-inline add-prod-to-cart">
+                    {% csrf_token %} 
+              {# {{ form.quantity.as_hidden }}#}
+              <input type="hidden" id="cart_product_slug" name="product" value="{{p.product_slug}}">
+              <input type="hidden" id="cart_vendor_id" name="vendor" value="{{p.vendor_id}}">
               <div class="row">
                 <div class="col-md-6 col-sm-6 col-6">
                   <div class="input-group input-group-sm ck_input_group">
                     <div class="input-group-prepend">
                       <span class="input-group-text ck_input_group_text font_size_12">Qty</span>
             </div>
-            <input type="number" class="form-control ck_form_control">
+            <input type="number" class="form-control ck_form_control" id="cart_quantity" name="quantity" value="1"  min="1" max="10">
           </div>
         </div>
         <div class="col-md-6 col-sm-6 col-6 pl-0">
-          <a href="#" class="btn btn-small btn_orange btn-block font_size_12"> Add to cart</a>
+        <input class="btn btn-small btn_orange btn-block font_size_12" type="submit" value="Add to Cart">
         </div>
+      </form>
+
       </div>
+
     </div>
   </div>
 </div>

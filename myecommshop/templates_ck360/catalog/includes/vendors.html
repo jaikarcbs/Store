@@ -2,8 +2,8 @@
     <div id="vendor-slider-thumbs">
         <div class="col-md-12 vendor-logos-slide">
             {% if preferred_vendors %}
-            <div class="row">
                 {% for pv in preferred_vendors %}
+                <div class="row" style="margin:5px;">
                 <div class="col-md-12 col-sm-12 col-xs-12 vendor-col vendor_logo_col">
                     <div class="vendor-logo-thumbnail" id="vendor-selector-{{ forloop.counter0 }}">
                         {% if pv.logo %}
@@ -16,8 +16,8 @@
                         </a>
                     </div>
                 </div>
+                </div>
                 {% endfor %}
-            </div>
             {% else %}
             <div class="col-sm-2 vendor-col vendor_logo_col">
                 <div class="vendor-logo-thumbnail" id="carousel-selector-0">
