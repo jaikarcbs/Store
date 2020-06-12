@@ -1,7 +1,7 @@
 <div class="row homepage-redesign hidden-xs">
     <div class="row">
-        <div class="col-md-12 categories-head-col pull-center">
-            <h3>Top Brands</h3>
+        <div class="col-md-12 categories-head-col pull-center text-center">
+            <h3 >Top Brands</h3>
             <div class="line"></div>
         </div>
     </div>
@@ -19,42 +19,11 @@
         {%endfor%}
     </div>
     <div class="row" style="padding:8px;">
-        <div class="col-md-12">
+        <div class="col-md-12 col pull-right">
             <a tabindex="-1" href="{% url 'shop_by_brand' %}">
                 <h4 class="pull-right">All Brands</h4>
             </a>
         </div>
     </div>
 </div>
-<!--app-->
-<!-- <section class="categories-section vendors-section visible-sm visible-xs">
-    <div class="container">
-        <div class="row">
-            <div class="col-sm-12 col-xs-12 categories-head-col pull-center">
-                <h3>Top Brands</h3>
-                <div class="line"></div>
-            </div>
-            <div class="col-sm-12 col-xs-12 vendor-slider visible-sm visible-xs">
-                {% for item in top_brands|slice:":10" %}
-                <div class="col-lg-2 col-md-2 brand-col ">
-                    <a tabindex="-1" href="{% url 'browse_site_brand_catalog_land' brand_slug=item.slug %}">
-                        <div class="">
-                            {% if item.image %}
-                            <img class="img-responsive" src="{{ item.image.url }}" />
-                            {% else %}
-                            <img class="img-responsive" src="/static/dist/images/brand-no-image-176x63.png" />
-                            {% endif %}
-                        </div>
-                    </a>
-                </div>
-                {%endfor%}
-            </div>
-            <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 pull-right">
-                <a tabindex="-1" href="{% url 'shop_by_brand' %}">
-                    <h4 class="pull-right">All Brands</h4>
-                </a>
-            </div>
-        </div>
-    </div>
-</section> -->
 
