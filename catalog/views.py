@@ -2629,6 +2629,8 @@ def build_facet(request, search_url_full_path, data, show_extra_filters, categor
                 if cid in categories:
                     cat["checked"] = True
 
+                cat["product_count"] = Product.objects.filter(categories__id=cat.get('id')).count()
+
                 url_param = build_list_values_to_url_multi_value_parameter(categories, cat, 'id')
                 if url_param != '':
                     cat['url'] = replace_or_delete_query_param(search_url_full_path,
@@ -2654,6 +2656,8 @@ def build_facet(request, search_url_full_path, data, show_extra_filters, categor
                 bid = u'%s' % br.get("title")
                 if bid in brands:
                     br["checked"] = True
+
+                br["product_count"] = Product.objects.filter(brand_info__id=br.get('id')).count()
 
                 url_param = build_list_values_to_url_multi_value_parameter(brands, br, 'title')
                 if url_param != '':
@@ -3189,6 +3193,7 @@ class PCat(object):
     cat = attr.ib()
     children = attr.ib(default=attr.Factory(list))
     has_stock = attr.ib(default=True)
+    product_count = attr.ib(default=None)
 
 def make_tree(cats, stock_dict):
     # dict of parent and child nodes
@@ -3203,18 +3208,20 @@ def make_tree(cats, stock_dict):
 def build_tree(root_cats, parent_child_dict, stock_dict):
     tree = []
     for root_cat in root_cats:
+        product_count = Product.objects.filter(categories__id=root_cat.id).count()
         if root_cat.id not in parent_child_dict:
             # it is a leaf node
             if stock_dict.get(root_cat.id, None):
                 # print(root_cat.slug, stock_dict.get(root_cat.id, None))
-                tree.append(PCat(root_cat, []))
+                tree.append(PCat(cat=root_cat,children=[],product_count=product_count))
         else:
             # it must have  child node
             children = parent_child_dict.get(root_cat.id, [])
             # has_stock = stock_dict.get(root_cat.id, None)
+
             child_tree = build_tree(children, parent_child_dict, stock_dict)
             if child_tree:
-                tree.append(PCat(root_cat, child_tree))
+                tree.append(PCat(cat=root_cat, children=child_tree,product_count=product_count))
     return tree
 
 def category_tree_left_facet(category_ids):
