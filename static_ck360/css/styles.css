@@ -150,7 +150,7 @@
 }
 
 .product_img {
-    /*width: auto;*/
+    width: auto;
     /*height: 281px;*/
      max-width: 200px;
     /*max-height: 281px;*/
@@ -8616,7 +8616,7 @@ ol.d-horizontal li, ul.d-horizontal li {
 }
 
 .d-ordered-list.d-nostyle, .d-unordered-list.d-nostyle, ol.d-nostyle, ul.d-nostyle {
-    margin-left: 0;
+    margin-left: 14px;
     color: #111;
 }
 

@@ -4668,10 +4668,20 @@ class VendorInfoSerializer(serializers.ModelSerializer):
         model = Vendor
         fields = ('id','title',)
 
+
 class ProductDetailSerializer(serializers.ModelSerializer):
 
     brand_info = BrandInfoSerializer()
     product_categories = serializers.SerializerMethodField()
+    attributes = serializers.SerializerMethodField()
+    def get_attributes(self, obj):
+
+        attributes = obj.attributes.filter(
+            attribute__show_in_right_nav=False).select_related('attribute')
+        serializer = ProductAttributeSerializer(
+            attributes, many=True, context=self.context)
+
+        return serializer.data
 
     def get_product_categories(self, obj):
 
@@ -4717,8 +4727,69 @@ class ProductDetailSerializer(serializers.ModelSerializer):
             'is_a_product_variant',
             'base_product',
             'product_categories',
+            'attributes',
 
         )
+
+
+class VariantProductSerializer(serializers.ModelSerializer):
+
+    brand_info = BrandInfoSerializer()
+    # product_categories = serializers.SerializerMethodField()
+    attributes = serializers.SerializerMethodField()
+    def get_attributes(self, obj):
+
+        attributes = obj.attributes.filter(
+            attribute__show_in_right_nav=False).select_related('attribute')
+        serializer = ProductAttributeSerializer(
+            attributes, many=True, context=self.context)
+
+        return serializer.data
+
+    class Meta:
+        model = Product
+        fields = (
+            'id',
+            'title',
+            'slug',
+            'detail_description',
+            'manufacturer',
+            'brand_info',
+            'sku',
+            'is_active',
+            'is_bestseller',
+            'is_featured',
+            # 'quantity',
+            'cod_not_applicable',
+            'is_base_product',
+            'is_a_product_variant',
+            'base_product',
+            'attributes',
+
+        )
+
+
+class VendorProductVariantsSerializer(serializers.ModelSerializer):
+    product = VariantProductSerializer()
+    vendor = VendorInfoSerializer()
+    discounted_price_incl_tax = serializers.SerializerMethodField()
+    is_product_in_stock = serializers.SerializerMethodField()
+
+    def get_is_product_in_stock(self, obj):
+        qs = obj.stock_summary.all()
+        if qs:
+            return qs[0].quantity > 0
+
+        return False
+
+    def get_discounted_price_incl_tax(self, obj):
+        return obj.get_discounted_price_incl_tax()
+  
+    class Meta:
+        model = VendorProduct
+        fields = ('id', 'vendor', 'product', 'price_excl_tax', 'price_incl_tax', 'discount_percent', 'sku', 'is_product_in_stock', 'discounted_price_incl_tax')
+
+
 
 class VendorProductDetailPageSerializer(serializers.ModelSerializer):
 
@@ -4758,7 +4829,7 @@ class VendorProductDetailPageSerializer(serializers.ModelSerializer):
                 for vp in variants:
                     vp.set_tax_classes(prod_tax_dict.get(vp.product_id, []))
 
-            serializer = VendorProductSerializer(
+            serializer = VendorProductVariantsSerializer(
                 variants, many=True, context=self.context)
             return serializer.data
         else:
