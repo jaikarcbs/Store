@@ -315,9 +315,10 @@ LOGGING = {
 EMAIL_SUPERADMIN_USER = 'hemanthkumarc@gmail.com,'
 
 # smtp setup *******************************
-EMAIL_HOST = 'smtp.gmail.com'
-EMAIL_HOST_USER = 'testchk17777@gmail.com'
-EMAIL_HOST_PASSWORD = 'asdf17777'
+EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+EMAIL_HOST = 'smtp.sendgrid.net'
+EMAIL_HOST_USER = 'hemanthkumarc@gmail.com'
+EMAIL_HOST_PASSWORD = 'cqfjFBdCyv3Y7whX4b955Mimkxw3pXAs'
 EMAIL_PORT = 587
 EMAIL_USE_TLS = True
 

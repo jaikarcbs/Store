@@ -33,17 +33,7 @@
           </li>
           {% endif %}
 
-          <li class="nav-item">
-            <a class="nav-link border_bottom" href="#"><strong> Price </strong></a>
-            <div class="custom-control custom-checkbox font_size_14 ml-3 mt-3">
-              <input type="checkbox" class="custom-control-input" id="priceCheck_01">
-              <label class="custom-control-label" for="priceCheck_01">Less than 20 (11)</label>
-            </div>
-            <div class="custom-control custom-checkbox font_size_14 ml-3">
-              <input type="checkbox" class="custom-control-input" id="priceCheck_02">
-              <label class="custom-control-label" for="priceCheck_02">Rs 21 to Rs 50 (24)</label>
-            </div>
-          </li>
+          
            {% if discount_percent.max and discount_percent_facet and show_extra_filters == True %}
           <li class="nav-item">
             <a class="nav-link border_bottom" href="#"><strong> Discount </strong></a>
@@ -51,8 +41,7 @@
             <div class="custom-control custom-checkbox font_size_14 ml-3 mt-3" >
                 <a data-routing="" class="d-link-normal s-navigation-item "
                                                href="{% url_replace search_url_full_path 'dcp' key %}" style="color:black;">
-              <input type="checkbox" class="custom-control-input" id="discountCheck_01">
-              <label class="custom-control-label" for="discountCheck_01">{{value.text}}</label>
+             {{value.text}}
 
           </a>
             </div>
