@@ -45,4 +45,20 @@
                                        {{ request.get_host }}{{ request.path }}&description={{ vendor_product.product.title }}:
                                        {% if categories %}{% for c in categories %} {{ c.name }}:{% endfor %}{% endif %}{{ site_name|default_if_none:"example-store" }}.com" style="width: 20px; height: 20px; background-size: 20px 20px" data-pin-shape="round"></a>
     {% endif %}
+    <span class="ml-3"> Share It:
+    <a href="#/"><i class="fa fa-facebook-f ml-2"></i></a>
+    <a href="#/"><i class="fa fa-twitter ml-2"></i></a>
+    {% if vendor_product.product.image %}
+
+    <a href="https://www.pinterest.com/pin/create/button/?url=
+                                       {{ request.get_host }}{{ request.path }}&media=
+                                       {{ request.get_host }}{{ vendor_product.product.image.url }}&description={{ vendor_product.product.title }}:
+                                       {% if categories %}{% for c in categories %} {{ c.name }}:{% endfor %}{% endif %}{{ site_name|default_if_none:"example-store" }}.com" ><i class="fa fa-pinterest ml-2"></i></a>
+    {% else %}
+    <a data-pin-do="buttonPin" data-width="20" data-height="20" href="https://www.pinterest.com/pin/create/button/?url=
+                                       {{ request.get_host }}{{ request.path }}&description={{ vendor_product.product.title }}:
+                                       {% if categories %}{% for c in categories %} {{ c.name }}:{% endfor %}{% endif %}{{ site_name|default_if_none:"example-store" }}.com" style="width: 20px; height: 20px; background-size: 20px 20px" data-pin-shape="round"><i class="fa fa-pinterest ml-2"></i></a>
+    {% endif %}
+    <a href="#/"><i class="fa fa-instagram ml-2"></i></a>
+</span>
 </div>
