@@ -233,15 +233,158 @@
 
 /* END FOOTER */
 
-/* variables */
+/* PRODUCT DETAILS PAGE */
 
+.breadcrumb_ck360 {
+    background-color: transparent !important;
+}
+
+.breadcrumb_ck360 .breadcrumb-item {
+    color: #313131;
+}
+
+.breadcrumb_ck360 .breadcrumb-item.active {
+    color: #f47920;
+}
+
+.product_dtls_img {
+    height: 419px;
+}
+
+.dtls_sample_img {
+    cursor: pointer;
+    width: 70px;
+    height: 70px;
+}
+
+.absolute_center {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+
+.nav_product_dtls {
+    border-bottom: 1px solid #c8c8c8 !important;
+}
+
+.nav_product_dtls .nav-link.active {
+    color: #f47920;
+    font-weight: bold;
+    border-radius: 0px;
+    border-top: transparent !important;
+    border-left: transparent !important;
+    border-right: transparent !important;
+    border-bottom: 2px solid #f47920 !important;
+}
+
+.hightlight_border {
+    border: 2px solid #f47920;
+}
+.font_size_30 {
+    font-size: 30px !important;
+}
+.fa-facebook-f {
+    color: #005ce6;
+}
+
+.fa-twitter {
+    color: #1bd7de;
+}
+
+.fa-pinterest {
+    color: #ff0000;
+}
+
+.fa-instagram {
+    color: #000000;
+}
+
+.pack_size_card {
+    cursor: pointer;
+}
+
+.pack_size_card.selected {
+    background-color: #e8f6f8;
+}
+
+/* END PRODUCT DETAILS PAGE */
+
+/* MY BASKET */
+
+.basket_prod_img {
+    height: 146px;
+}
+
+.card_summary {
+    border: none;
+    background-color: #f9f6f4;
+}
+
+/* END MY BASKET */
+
+/* CHECKOUT PAGE */
+
+.delivery_addr_header {
+    border-bottom: none !important;
+    background-color: transparent !important;
+}
+
+.textbox_ecom {
+    border: unset !important;
+    border-radius: unset !important;
+    border-bottom: 1px solid #efe5ef !important;
+    padding-left: unset !important;
+    font-size: 12px !important;
+}
+
+/* END CHECKOUT PAGE */
+
+/* SHOP_BY_BRAND */
+
+.banner_size {
+    width: auto;
+    height: 300px;
+}
+
+.flex_container {
+    display: flex;
+    flex-flow: row wrap;
+    justify-content: flex-start;
+}
+
+.brand_card_body, .vendor_card_admin:hover {
+    box-shadow: gray 0px 2px 5px;
+    /* box-shadow: 1px 2px 3px grey; */
+    height: 5rem;
+    width: 6rem;
+    background-color: #fdfdfe !important;
+}
+
+.brand_card_body:hover {
+    cursor: pointer;
+    box-shadow: none;
+    height: 5rem;
+    width: 6rem;
+    /* box-shadow: orange 0px 2px 5px; */
+    border: 1px solid rgba(0, 0, 0, .125);
+}
+
+.brand_img_size {
+    max-width: 100%;
+    max-height: 100%;
+}
+
+
+/* variables */
+/*
 body {
     font-family: "Roboto", Ropa, sans-serif;
     letter-spacing: 0;
     font-weight: 400;
     font-size: 13px;
 }
-
+*/
 /*generic css*/
 .brand-line-new {
     border-bottom: 4px solid red;
