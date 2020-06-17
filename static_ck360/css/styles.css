@@ -102,6 +102,17 @@
     margin-left: 334px;
 }
 
+.badge_orange {
+    color: white;
+    background-color: #f47920;
+    border-radius: 50% !important;
+    width: 30px;
+    height: 30px;
+    overflow: hidden;
+    padding: 1.0em .4em !important;
+    /* position: absolute; */
+    margin-left: -34%;
+}
 /* END NAVBAR */
 
 /* CAROUSEL */

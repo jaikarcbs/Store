@@ -34,6 +34,7 @@ INSTALLED_APPS = (
     'django_comments',
     'django.contrib.sites',
     'django.forms',
+    'corsheaders',
     'toastmessage',
     'haystack',
     # 'admin_dashboard',
@@ -90,6 +91,7 @@ SESSION_COOKIE_SECURE = False
 CSRF_COOKIE_SECURE = False
 
 MIDDLEWARE = [
+    'corsheaders.middleware.CorsMiddleware',
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
@@ -313,9 +315,10 @@ LOGGING = {
 EMAIL_SUPERADMIN_USER = 'hemanthkumarc@gmail.com,'
 
 # smtp setup *******************************
-EMAIL_HOST = 'smtp.gmail.com'
-EMAIL_HOST_USER = 'testchk17777@gmail.com'
-EMAIL_HOST_PASSWORD = 'asdf17777'
+EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+EMAIL_HOST = 'smtp.sendgrid.net'
+EMAIL_HOST_USER = 'hemanthkumarc@gmail.com'
+EMAIL_HOST_PASSWORD = 'cqfjFBdCyv3Y7whX4b955Mimkxw3pXAs'
 EMAIL_PORT = 587
 EMAIL_USE_TLS = True
 
@@ -524,3 +527,12 @@ GOOGLE_SHOPPING_ACCESS_TOKEN = "https://oauth2.googleapis.com/token",
 GMC_CHANNEL = 'online'  # The products will be sold online.
 GMC_CONTENT_LANGUAGE = 'en'  # The product details are provided in English.
 GMC_TARGET_COUNTRY = 'IN'  # The products are sold in the USA.
+
+
+CORS_ORIGIN_ALLOW_ALL = False
+CORS_ORIGIN_WHITELIST = (
+    'http://localhost:3000',
+    'http://172.16.60.24:3000',
+    'http://49.206.30.73:3000',
+    'http://127.0.0.1:3000',
+)
