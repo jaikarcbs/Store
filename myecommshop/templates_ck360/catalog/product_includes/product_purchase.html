@@ -10,41 +10,36 @@
 {% load toastmessage %}
 {% load site_helper_tags %}
 
+
+
 {% if stocksummary and stocksummary.quantity > 0 %}
-<div class="d-box d-text-center" style="width: 100%">
-    <div class="d-box-inner d-padding-small" style="width: 100%">
+<div >
         <div class="d-row d-spacing-top-base">
             <form method="post" action="." class="form-inline add-prod-to-cart">
                 {% csrf_token %} {{ form.product_slug }} {{ form.vendor_id }}
                 {# {{ form.quantity.as_hidden }}#}
-                <div style="color: #878787;padding-right: 20px;">Qty.</div>
-                <div class="qty-input">{{ form.quantity|add_class:"form-control" }}</div>
-                <span class="d-button d-button-primary d-spacing-top-base productFormButton">
-                    <span class="d-button-inner">
+                <div class="input-group ck_input_group">
+                    <div class="input-group-prepend">
+                        <span class="input-group-text ck_input_group_text font_size_12">Qty</span>
+                    </div>
+                    <input type="number" class="form-control ck_form_control" value="1"  min="1" max="10"  >
+                </div>
+                    <div class="col-md-3">
                         {# <i class="d-icon d-icon-cart"></i>#}
-                        <input class="d-button-input" type="submit">
-                        <span class="d-button-text" aria-hidden="true">
-                            Add to Cart
-                        </span>
-                    </span>
-                </span>
+                        <input class="btn btn_orange btn-block" type="submit" value="Add to Cart">
+                        
+                </div>
             </form>
         </div>
         <div class="d-row d-spacing-top-base">
             <form method="post" action="." class="form-inline buy_now">
                 {% csrf_token %} {{ vendor_product.product.slug.as_hidden }} {{ vendor_product.vendor_id.as_hidden }}
                 {{ form.quantity.as_hidden }}
-                <span class="d-button d-button-oneclick productFormButton">
-                    <span class="d-button-inner">
                         {# <i class="d-icon d-icon-buynow"></i>#}
-                        <input class="d-button-input" id="buy_now_one" type="submit">
-                        <span class="d-button-text" aria-hidden="true">
-                            Buy Now
-                        </span>
-                    </span>
-                </span>
+                    <div class="col-md-3">
+                        <input class="btn btn-outline-secondary btn-block" id="buy_now_one" type="submit" value=" Buy Now">
+                       </div>
             </form>
         </div>
-    </div>
 </div>
 {% endif %}
