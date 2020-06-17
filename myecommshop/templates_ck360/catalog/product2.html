@@ -214,24 +214,24 @@
 
 {% block content_body %}
 <!-- breadcrumb start -->
+      
 <section class="breadcrumb-section breadcrumb-section-xs">
     <div class="container-fluid breadcrumb-container no-bottom-margin">
-        <div class="row"style="padding-left:5px;">
-            <div class="col-lg-6 col-md-6 col-sm-6 col-xs-12 breadcrumb-col">
-                <a href="{% url 'new_home' %}">Home </a>
+   <nav class="breadcrumb breadcrumb_ck360 font_size_12">
+            <div class="col-lg-8 col-md-8 col-sm-8 col-xs-12 breadcrumb-col">
+                <a href="{% url 'new_home' %}" class="breadcrumb-item">Home </a>
                 {% if vendor_product.product.categories.all.first %}
                     {% for c in vendor_product.product.categories.all.first.get_ancestors_qs %}
-                        <i class="fa fa-chevron-right"></i>
-                        <a href="{% url 'browse_site_category_catalog' category_slug=c.slug %}">{{ c.name }}</a>
+                        <a class="breadcrumb-item" href="{% url 'browse_site_category_catalog' category_slug=c.slug %}">{{ c.name }}</a>
                     {% endfor %}
                 {% endif %}
-                <i class="fa fa-chevron-right"></i> <span>{{ vendor_product.product.title }}</span>
+               <span class="breadcrumb-item active">{{ vendor_product.product.title }}</span>
             </div>
-            <div class="col-lg-6 col-md-6 col-sm-6 col-xs-12 breadcrumb-col text-right">
+            <div class="col-lg-4 col-md-4 col-sm-4 breadcrumb-col pull-right">
                 <a href="{% url 'vendor_catalog' vendor_product.vendor.slug %}"><i class="fa fa-chevron-left"></i>
                     Continue Shopping on Seller Page </a>
             </div>
-        </div>
+    </nav>
     </div>
 </section>
 <!-- breadcrumb end -->
@@ -273,6 +273,7 @@
 <section class="product-detail-section">
     <div class="container-fluid">
         <div class="d-spacing-top-base">
+          <div class="row">
             <div class="col-lg-4 col-md-4 col-sm-12 col-xs-12 img-col">
                 <div class="d-fixed-left-grid-inner" style="padding-left:40px">
                     {% if vendor_product.is_product_on_offer == True %}
@@ -439,6 +440,7 @@
             {% include "catalog/product_includes/product_navtabs.html" %}
         </div>
         <!-- tabs end -->
+    </div>
     </div>
 </section>
 <!-- product detail end -->

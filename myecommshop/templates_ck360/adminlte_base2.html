@@ -39,6 +39,7 @@
 
     </style>
  {% block styles %}
+ <link rel="stylesheet" href="{% static 'dist/font-awesome.min.css' %}">
    <link rel="stylesheet" href="/static/toastr/css/jquery.toastmessage.css">
     <link type="text/css" rel="stylesheet" href="/static/dist/dPagination.css"/>
     <link rel="stylesheet" href="{% static 'dist/bootstrap.min.css' %}">
@@ -58,7 +59,7 @@
 
     <link rel="stylesheet" href="{% static 'css/styles.css' %}">
 
-    <link rel="stylesheet" href="http://cdn.jsdelivr.net/select2/3.4.1/select2.css">
+    <link rel="stylesheet" href="{% static 'dist/select2.css' %}">
     {% comment %}
     <link rel="stylesheet" href="{% static 'dist/slick.css' %}">
     <link rel="stylesheet" href="{% static 'dist/slick-theme.css' %}">
