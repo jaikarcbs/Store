@@ -66,6 +66,7 @@ urlpatterns = [
     url(r'^facetednav/', include('facetednav.urls')),
 
     url(r'^dashboard/', include('dashboard.urls')),
+    url(r'^dashboard/', include('mascat.urls')),
 
     url(r'^import_categories/', import_categories),
     url(r'^import_products/', import_products),

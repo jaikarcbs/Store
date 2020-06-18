@@ -36,8 +36,7 @@ from django.conf.urls import include, url
 from django.contrib import admin
 from facetednav.viewsets import (get_facetednav, get_facetednav_by_brand,
                                  get_facetednav_by_category,
-                                 get_facetednav_by_vendor, search_products,
-                                 search_products_facet)
+                                 get_facetednav_by_vendor, search_products)
 from myutils.viewsets import (request_otp, request_resend_otp,
                               request_verify_otp)
 from rest_framework.authtoken.views import obtain_auth_token
@@ -162,7 +161,7 @@ urlpatterns = [
     url(r'^brand/(?P<pk>.*)/offers/$', landing_page_brand_rows, name='landing-page-brand-rows'),
 
     url(r'^search/$', search_products, name='api-search-products'),
-    # url(r'^search_facet/$', search_products_facet, name='api-search-products'),
+    # url(r', name='api-search-products'),
     # url(r'^vendor/(?P<pk>.*)/facetednav/$', get_facetednav_by_vendor, name='api-faceted-nav-vendor'),
     # url(r'^brand/(?P<pk>.*)/facetednav/$', get_facetednav_by_brand, name='api-faceted-nav-brand'),
     # url(r'^category/(?P<pk>.*)/facetednav/$', get_facetednav_by_category, name='api-faceted-nav-category'),
