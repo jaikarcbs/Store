@@ -10660,3 +10660,38 @@ hr {
     display: block;
 }
 
+/* shop by vendor and brand */
+
+.badge_orange_square {
+    font-size: 16px;
+    color: white;
+    background-color: #f47920;
+    /* border-radius: 50% !important; */
+    width: 30px;
+    height: 30px;
+    overflow: hidden;
+    padding: 0.5em .4em !important;
+    /* position: absolute; */
+    margin-left: -25%;
+}
+
+.absolute_center {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+
+.brand_card_body, .vendor_card_admin:hover {
+    box-shadow: gray 0px 2px 5px;
+    /* box-shadow: 1px 2px 3px grey; */
+    height: 5rem;
+    width: 6rem;
+    background-color: #fdfdfe !important;
+}
+
+.flex_container {
+    display: flex;
+    flex-flow: row wrap;
+    justify-content: flex-start;
+}

@@ -21,22 +21,34 @@
             {% for char in shop_by_vendor.groups %}
             <tr>
                 <td class="pull-center" style="width: 50px;">
-                    <div class="shop-by-brand-char">{{char.starting_letter}}</div>
+                    <div class="badge badge_orange_square">{{char.starting_letter}}</div>
                 </td>
                 <td>
                     <div class="flex-container">
                         {% for vendor in char.vendors%}
                         <div>
                             {% if vendor.img_url %}
-                                <a href="{% url 'vendor_catalog' vendor_slug=vendor.vendor_slug %}">
-                                    <img class="img-responsive" src="{{ MEDIA_URL }}{{ vendor.img_url }}" alt="{{ vendor.vendor_title }}" />
-                                    <p class="text-center">{{vendor.vendor_title}}</p>
-                                </a>
+                            <div class="flex_container no_border">
+                                <div class="card no_border mr-2 ml-2 mb-2">
+                                    <div class="brand_card_body absolute_center">
+                                        <a href="{% url 'vendor_catalog' vendor_slug=vendor.vendor_slug %}">
+                                            <img class="img-responsive" src="{{ MEDIA_URL }}{{ vendor.img_url }}" alt="{{ vendor.vendor_title }}" />
+                                            <p class="text-center">{{vendor.vendor_title}}</p>
+                                        </a>
+                                        </div>
+                                    </div>
+                                </div>
                             {%else%}
-                                <a href="{% url 'vendor_catalog' vendor_slug=vendor.vendor_slug %}">
-                                    <img class="" src="/static/dist/images/vendor-no-image-375x179.png" alt="{{ vendor.vendor_title }}" />
-                                    <p class="text-center">{{vendor.vendor_title}}</p>
-                                </a>
+                            <div class="flex_container no_border">
+                                <div class="card no_border mr-2 ml-2 mb-2">
+                                    <div class="brand_card_body absolute_center">
+                                        <a href="{% url 'vendor_catalog' vendor_slug=vendor.vendor_slug %}">
+                                            <img class="" src="/static/dist/images/vendor-no-image-375x179.png" alt="{{ vendor.vendor_title }}" />
+                                            <p class="text-center">{{vendor.vendor_title}}</p>
+                                        </a>
+                                        </div>
+                                    </div>
+                                </div>
                             {% endif %}
                         </div>
                         {% endfor %}
