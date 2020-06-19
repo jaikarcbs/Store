@@ -564,7 +564,8 @@ class ProductAttribute(models.Model):
 
     value = models.CharField(max_length=255, blank=True, null=True)
 
-
+    def __str__(self):
+        return self.attribute.title
 
 class ProductVariationAttribute(models.Model):
     """ attributes on which product is varying
@@ -576,7 +577,7 @@ class ProductVariationAttribute(models.Model):
         verbose_name = "ProductVariationAttribute"
         verbose_name_plural = "ProductVariationAttributes"
 
-    # def __str__(self):
-    #     pass
+    def __str__(self):
+        return self.product.title
 
 

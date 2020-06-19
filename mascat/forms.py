@@ -258,6 +258,24 @@ class HsnCodeForm(forms.ModelForm):
         )
 
 
+class ProductFilterForm(forms.Form):
+
+    def __init__(self, *args, **kwargs):
+        super(ProductFilterForm, self).__init__(*args, **kwargs)
+
+        self.fields['title'].label = 'First Name'
+        
+
+        self.helper = FormHelper()
+        self.helper.form_tag = False
+        self.helper.disable_csrf = False
+        self.helper.layout = Layout(
+            Div(
+                Div('title', css_class="col-md-4"),
+                css_class="row")
+        )
+
+
 class ProductForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):

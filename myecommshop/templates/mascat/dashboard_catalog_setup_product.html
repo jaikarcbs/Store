@@ -73,6 +73,12 @@ table.dataTable tr th.select-checkbox.selected::after {
  
 
 <div class="container-fluid">
+    <form action="" method="get">
+        {% crispy filter.form %}
+        <br>
+        <input type="submit" value="Search" class="btn btn-primary active " />
+      </form>
+
      <div class="text-right">
       <a href="{% url 'dashboard_catalog_setup_add_product' %}" class="btn btn-primary active">Add Product</a>
     </div>
@@ -96,12 +102,12 @@ table.dataTable tr th.select-checkbox.selected::after {
                 </tr>
               </thead>
               <tbody>
-                {% for product in product_qs %}
+                {% for product in filter.qs %}
                 <tr>
                 <td>{{product.title}}</td>
                 <td>{{product.brand_info}}</td>
                 <td>{{product.vendor}}</td>
-                <td><a class="btn btn-primary active" href="" > Edit</a> <a class="btn btn-primary" href=""> Delete</a></td>
+                <td><a class="btn btn-primary active" href="{% url 'dashboard_catalog_setup_edit_product' pk=product.pk %}" > Edit</a> <a class="btn btn-primary" href="{% url 'dashboard_catalog_setup_delete_product' pk=product.pk %}"> Delete</a></td>
                 </tr>
                {% endfor %}
               </tbody>
