@@ -198,6 +198,10 @@ class DeliveryOption(TitleDescriptionModel):
         return data
 
 
+
+
+
+
 class CompanyType(models.Model):
     name = models.CharField(max_length=50)
 
@@ -2868,3 +2872,26 @@ class VendorOrderComm(TimeStampedModel):
 
     def __str__(self):
         return "%s - %s" %(self.vendor, self.commission)
+
+
+
+class VendorDelOpt(TimeStampedModel):
+    vendor = models.ForeignKey(Vendor, related_name='+', on_delete=models.CASCADE)
+    del_opt = models.ForeignKey(DeliveryOption, related_name='+', on_delete=models.PROTECT)
+
+    class Meta:
+        verbose_name = "VendorDelOpt"
+        verbose_name_plural = "VendorDelOpts"
+
+def get_pay_opts():
+
+    return []
+
+class VendorPayOpt(TimeStampedModel):
+
+    vendor = models.ForeignKey(Vendor, related_name='+', on_delete=models.CASCADE)
+    pay_opt = models.CharField(choices=get_pay_opts(), max_length=50)
+
+    class Meta:
+        verbose_name = "VendorPayOpt"
+        verbose_name_plural = "VendorPayOpts"
