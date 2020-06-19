@@ -5013,7 +5013,9 @@ from facetednav.viewsets import facetednav
 
 def get_landing_page_facetednav(request,data,min_price,max_price):
     show_extra_filters = True
-    search_url_full_path = request.get_full_path()
+    full_path= request.get_full_path()
+    path = full_path.replace(request.path,'')
+    search_url_full_path = path
     search_url_full_path = replace_or_delete_query_param(search_url_full_path, {'page': ''}, replace=False, delete=True)
     # append if any other parameters required in url
     search_url = reverse('search_products')
@@ -5022,10 +5024,10 @@ def get_landing_page_facetednav(request,data,min_price,max_price):
 
     availability_facet = build_availability_facet()
     sort_facet = build_sort_facet()
-    discount_percent_facet = build_discount_percent_facet_api()
-    new_arrivals_facet = build_new_arrivals_facet_api()
+    discount_percent_facet = build_discount_percent_facet()
+    new_arrivals_facet = build_new_arrivals_facet()
     cod_facet = build_cod_facet()
-    review_rating_facet = build_review_rating_facet_api()
+    review_rating_facet = build_review_rating_facet()
     price_range_facet = build_price_range_facet(min_price, max_price)
 
     reset_urls_dict = build_filter_reset_urls(search_url_full_path)
@@ -5034,7 +5036,7 @@ def get_landing_page_facetednav(request,data,min_price,max_price):
         request, search_url_full_path, data, show_extra_filters, [], [], [])
 
     # search_categories_tree = category_tree_left_facet([cat.get('id') for cat in categories_list])
-    facet_data= facetednav(categories_list, brand_list, vendor_list, discount_percent_facet, availability_facet, new_arrivals_facet,review_rating_facet,price_range_facet)
+    facet_data= facetednav(search_url_full_path,sort_facet,categories_list, brand_list, vendor_list, discount_percent_facet, availability_facet, new_arrivals_facet,review_rating_facet,price_range_facet)
     return facet_data
 
 @api_view(['GET'])

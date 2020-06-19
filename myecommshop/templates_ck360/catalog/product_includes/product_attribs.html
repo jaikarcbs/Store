@@ -1,3 +1,25 @@
-<h4 class="product-name">{{ vendor_product.product.title }}</h4>
-<p class="model"></p>
-<span class="vendor-name">by &nbsp;<label>{{ vendor_product.vendor.title }}</label></span>
+{% load markdown_deux_tags %}
+{% load checkout_tags %}
+{% load catalog_filters %}
+{% load crispy_forms_tags %}
+{% load markdown_filter %}
+{% load flatpages %}
+{% load search_tags %}
+{% load catalog_tags %}
+{% load cache %}
+{% load toastmessage %}
+{% load site_helper_tags %}
+<h4>{{ vendor_product.product.title }}</h4>
+{% if vendor_product.get_discount_percent > 0 %}
+<strike class="text-muted">
+    <p class="card-text"><strong>{{ vendor_product.get_price_incl_tax|currency }}</strong></p>
+</strike>
+<div class="d-flex">
+    <p class="card-text font_size_30"><strong> {{ vendor_product.get_discounted_price_incl_tax|currency }}</strong></p>
+    <p class="mt-3 ml-3"><strong class="text-danger"> You Save: {{ vendor_product.get_discount_percent}}% </strong></p>
+</div>
+{% else %}
+<div class="d-flex">
+    <h4 class="card-text font_size_30"><strong> {{ vendor_product.get_price_incl_tax|currency }}</strong></h4>
+</div>
+{% endif %}
