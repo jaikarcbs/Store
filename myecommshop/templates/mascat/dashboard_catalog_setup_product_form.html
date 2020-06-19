@@ -29,18 +29,30 @@ color:#474747;
       <hr>
 <form method="post" action="" enctype="multipart/form-data" >
            {% csrf_token %}
+          <div class="container">
            
-{{ formset.management_form }}
-
-{% for form in formset %}
     {{ form.as_p }}
-
-   
-
-{% endfor %}
+    <h2>Product Attributes</h2>
+     {{ attr_formset.management_form }}
+        {% for form in attr_formset %}
+		    {{ form.as_p }}
+		  {% endfor %}
+      <br>
+     <h2>Product Variation Attributes</h2>
+     {{ variation_att_formset.management_form }}
+        {% for form in variation_att_formset %}
+		    {{ form.as_p }}
+		  {% endfor %}
+      <br>
+ <h2>Product Categories</h2>
+     {{ categories_formset.management_form }}
+        {% for form in categories_formset %}
+		    {{ form.as_p }}
+		  {% endfor %}
       <br>
 <input type="submit"value="{{title}}" class="btn btn-primary active" >&nbsp;&nbsp;
-<a href="{% url 'dashboard_catalog_setup_brand'   %}" class="btn btn-primary" style="width: 97px;">Cancel</a>
+<a href="{% url 'dashboard_catalog_setup_product'   %}" class="btn btn-primary" style="width: 97px;">Cancel</a>
+</div>
 
 </form>
 

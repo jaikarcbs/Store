@@ -335,12 +335,18 @@ def dashboard_catalog_setup_product(request, template_name='mascat/dashboard_cat
     product_qs = models.Product.objects.all()
     return render(request, template_name, locals())
 
-from . forms import productFormset
+from . forms import ProductForm
 # IntraStateTax
 # InterStateTax
 # ProductCategories
 # ProductAttribute
 # ProductVariationAttribute
+from django.forms.models import inlineformset_factory
+
+ 
+ProductAttributeFormset= inlineformset_factory(models.Product,models.ProductAttribute,fields='__all__', extra=1)
+ProductVariationAttributeFormset= inlineformset_factory(models.Product,models.ProductVariationAttribute,fields='__all__', extra=1)
+ProductCategoriesFormset = inlineformset_factory(models.Product, models.ProductCategories, fields='__all__', extra=1)
 
 
 def add_product(request,template_name='mascat/dashboard_catalog_setup_product_form.html'):
@@ -350,13 +356,20 @@ def add_product(request,template_name='mascat/dashboard_catalog_setup_product_fo
     product_qs = models.Product.objects.all()
    
     if request.method == 'POST':
-        formset = productFormset(request.POST)
-        if formset.is_valid():
+        form = ProductForm(request.POST)
+        attr_formset =ProductAttributeFormset(request.POST,prefix='attr')
+        variation_att_formset =ProductVariationAttributeFormset(request.POST,prefix='varattr')
+        categories_formset =ProductCategoriesFormset(request.POST,prefix='cat')
+        if form.is_valid() and attr_formset.is_valid() and variation_att_formset.is_valid() and categories_formset.is_valid():
             with transaction.atomic():
-                formset.save()
+                form.save()
+
             return HttpResponseRedirect(success_url)
       
     else:
-        formset = productFormset()
-    context = {'product_qs':product_qs,'formset':formset,'title':"Add Product"}
+        form = ProductForm()
+        attr_formset =ProductAttributeFormset(prefix='attr')
+        variation_att_formset =ProductVariationAttributeFormset(prefix='varattr')
+        categories_formset =ProductCategoriesFormset(prefix='cat')
+    context = {'product_qs':product_qs,'form':form,'attr_formset':attr_formset,'variation_att_formset':variation_att_formset,'categories_formset':categories_formset,'title':"Add Product"}
     return render(request, template_name,context )

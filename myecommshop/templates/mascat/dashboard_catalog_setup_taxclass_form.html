@@ -29,11 +29,13 @@ color:#474747;
       <hr>
 <form method="post" action="" enctype="multipart/form-data" >
            {% csrf_token %}
-           {% crispy form %}
+          <div class="container">
+            {{ form.as_p }}
+
       <br>
 <input type="submit"value="{{title}}" class="btn btn-primary active" >&nbsp;&nbsp;
 <a href="{% url 'dashboard_catalog_setup_taxclass'   %}" class="btn btn-primary" style="width: 97px;">Cancel</a>
-
+</div>
 </form>
 
 

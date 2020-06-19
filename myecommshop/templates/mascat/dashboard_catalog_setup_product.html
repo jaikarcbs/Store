@@ -86,11 +86,11 @@ table.dataTable tr th.select-checkbox.selected::after {
             <div style="padding:10px;">
               <div class="panel-body">
                   
-              <table class="table table-bordered" id="courier_list" class="display" cellspacing="0" width="100%">
+              <table class="table table-bordered" class="display" cellspacing="0" width="100%">
               <thead>
                 <tr>
-                  <th>Title</th>
-                  <th>description</th>
+                  <th>Name</th>
+                  <th>Brand</th>
                   <th>vendor</th>
                   <th>Actions</th>
                 </tr>
@@ -99,7 +99,7 @@ table.dataTable tr th.select-checkbox.selected::after {
                 {% for product in product_qs %}
                 <tr>
                 <td>{{product.title}}</td>
-                <td>{{product.description}}</td>
+                <td>{{product.brand_info}}</td>
                 <td>{{product.vendor}}</td>
                 <td><a class="btn btn-primary active" href="" > Edit</a> <a class="btn btn-primary" href=""> Delete</a></td>
                 </tr>

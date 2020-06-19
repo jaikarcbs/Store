@@ -275,6 +275,8 @@ class ProductForm(forms.ModelForm):
             ), 
             Div(
                 Div('vendor', css_class="col-md-3"),
+                Div('brand_info', css_class="col-md-4"),
+                Div('categories', css_class="col-md-4"),
                 css_class='row'
             ),
         )
@@ -320,6 +322,10 @@ class ProductForm(forms.ModelForm):
     'reward_points',
     )
 from django.forms.models import inlineformset_factory
+# ProductAttribute
+# ProductVariationAttribute
 
-# productFormset = inlineformset_factory(models.Category,models.Product,ProductForm, extra=1)
-productFormset = inlineformset_factory(models.Product, models.ProductCategories, fields='__all__', extra=1)
+ 
+ProductAttributeFormset= inlineformset_factory(models.Product,models.ProductAttribute,fields='__all__', extra=1)
+ProductVariationAttributeFormset= inlineformset_factory(models.Product,models.ProductVariationAttribute,fields='__all__', extra=1)
+ProductCategoriesFormset = inlineformset_factory(models.Product, models.ProductCategories, fields='__all__', extra=1)
