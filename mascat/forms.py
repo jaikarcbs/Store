@@ -263,7 +263,7 @@ class ProductFilterForm(forms.Form):
     def __init__(self, *args, **kwargs):
         super(ProductFilterForm, self).__init__(*args, **kwargs)
 
-        self.fields['title'].label = 'First Name'
+        self.fields['title'].label = 'Product Name'
         
 
         self.helper = FormHelper()
