@@ -88,8 +88,7 @@ class ActiveCategoryManager(models.Manager):
 class Category(MPTTModel, TimeStampedModel):
     """ model class containing information about a category in the product catalog """
     name = models.CharField(max_length=255)
-    slug = models.SlugField(
-        max_length=255, help_text='Unique value for product page URL, created automatically from name.', unique=True)
+    slug = models.SlugField(max_length=255, help_text='Unique value for product page URL, created automatically from name.')
 
     description = models.TextField(blank=True)
     is_active = models.BooleanField(default=True)
@@ -126,7 +125,7 @@ class Category(MPTTModel, TimeStampedModel):
         # db_table = 'categories'
         ordering = ['tree_id', 'lft']
         verbose_name_plural = 'Categories'
-        # unique_together = (("vendor", "slug"),)
+        unique_together = (("vendor", "slug"),)
 
     def get_ancestors_qs(self):
         try:

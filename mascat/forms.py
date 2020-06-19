@@ -1,5 +1,6 @@
 from django import forms
-
+from django.utils.encoding import force_text
+from django.utils.text import slugify
 from crispy_forms.helper import FormHelper
 from crispy_forms.layout import Layout, Fieldset, ButtonHolder, Submit,Button, Div
 from . import models
@@ -41,8 +42,7 @@ class CategoryForm(forms.ModelForm):
             ),
         )
 
-
-
+ 
     class Meta:
         model = models.Category
         fields =('name',
@@ -59,6 +59,72 @@ class CategoryForm(forms.ModelForm):
         'image',)
 
 
+    def clean(self):
+        name =self.cleaned_data.get('name')
+        vendor =self.cleaned_data.get('vendor')
+        slug = slugify(name)
+        
+            # raise forms.ValidationError(' purchase_price fields is required')
+        if vendor:
+            ven_category_qs = models.Category.objects.filter(vendor=vendor)
+            cat_ven_slug_list=[]
+            for cat in ven_category_qs:
+                cat_ven_slug_list.append(cat.slug)
+            if slug in cat_ven_slug_list:
+                raise forms.ValidationError('Category Already Exist')
+        
+        return self.cleaned_data
+
+class CategoryEditForm(forms.ModelForm):
+
+    def __init__(self, *args, **kwargs):
+        super(CategoryEditForm, self).__init__(*args, **kwargs)
+        self.fields['name'].required = True
+        self.helper = FormHelper()
+        self.helper.form_tag = False
+        self.helper.disable_csrf = True
+        self.helper.layout = Layout(
+            Div(
+                Div('name', css_class="col-md-6"),
+                Div('description', css_class="col-md-6"),
+
+                css_class='row'
+            ), 
+            Div(
+                Div('meta_keywords', css_class="col-md-3"),
+                Div('meta_description', css_class="col-md-3"),
+                Div('commission_percent', css_class="col-md-2"),
+                Div('show_in_main_menu', css_class="col-md-2"),
+                Div('is_active', css_class="col-md-2"),
+
+                css_class='row'
+            ),
+             Div(
+                Div('vendor', css_class="col-md-3"),
+                Div('menu_order', css_class="col-md-2"),
+                Div('show_in_faceted_nav', css_class="col-md-2"),
+                Div('parent', css_class="col-md-3"),
+                Div('image', css_class="col-md-2"),
+
+                css_class='row'
+            ),
+        )
+
+ 
+    class Meta:
+        model = models.Category
+        fields =('name',
+        'description',
+        'vendor',
+        'is_active',
+        'meta_keywords',
+        'meta_description',
+        'commission_percent',
+        'show_in_main_menu',
+        'menu_order',
+        'show_in_faceted_nav',
+        'parent',
+        'image',)
 
 
 class TaxclassForm(forms.ModelForm):
@@ -196,31 +262,64 @@ class ProductForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super(ProductForm, self).__init__(*args, **kwargs)
-        self.fields['product'].required = True
+        self.fields['title'].required = True
         self.helper = FormHelper()
         self.helper.form_tag = False
         self.helper.disable_csrf = True
         self.helper.layout = Layout(
             Div(
-                Div('product', css_class="col-md-6"),
-                Div('attribute', css_class="col-md-6"),
+                Div('title', css_class="col-md-6"),
+                Div('description', css_class="col-md-6"),
 
                 css_class='row'
             ), 
             Div(
-                Div('value', css_class="col-md-3"),
+                Div('vendor', css_class="col-md-3"),
                 css_class='row'
             ),
         )
 
     class Meta:
-        model = models.ProductAttribute
-        fields =('product',
-        'attribute',
-        'value',
-       
-        )
-
+        model = models.Product
+        fields =('title',
+        'description',
+    'manufacturer',
+    'vendor',
+    'brand_info',
+    'categories',
+    'sku',
+    'is_active',
+    'is_bestseller',
+    'is_featured',
+    'quantity',
+    'detail_description',
+    'meta_keywords',
+    'meta_description',
+    'image',
+    'image2',
+    'image3',
+    'image4',
+    'image_thumbnail',
+    'image_thumbnail2',
+    'image_thumbnail3',
+    'image_thumbnail4',
+    'image_caption',
+    'weight_in_grams',
+    'tax_class',
+    'intra_state_taxes',
+    'inter_state_taxes',
+    'technical_sheet_filepath',
+    'brochure_url',
+    'directions_for_use_url',
+    'stock_alert_threshold_qty',
+    'is_base_product',
+    'cod_not_applicable',
+    'is_a_product_variant',
+    'base_product',
+    'hsn_code',
+    'reward_points',
+    )
 from django.forms.models import inlineformset_factory
 
-productFormset = inlineformset_factory(models.Product, models.ProductAttribute,ProductForm, extra=1)
+# productFormset = inlineformset_factory(models.Category,models.Product,ProductForm, extra=1)
+productFormset = inlineformset_factory(models.Product, models.ProductCategories, fields='__all__', extra=1)

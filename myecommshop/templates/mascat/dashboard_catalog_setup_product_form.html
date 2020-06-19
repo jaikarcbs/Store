@@ -31,20 +31,11 @@ color:#474747;
            {% csrf_token %}
            
 {{ formset.management_form }}
-{{ formset.non_form_errors }}
 
-{% for child_form in formset.forms %}
-    {{ child_form }}
+{% for form in formset %}
+    {{ form.as_p }}
 
-    {% if child_form.nested %}
-        {{ child_form.nested.management_form }}
-        {{ child_form.nested.non_form_errors }}
-
-        {% for nested_form in child_form.nested.forms %}
-            {{ nested_form }}
-        {% endfor %}
-
-    {% endif %}
+   
 
 {% endfor %}
       <br>

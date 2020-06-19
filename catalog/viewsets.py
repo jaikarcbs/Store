@@ -5013,7 +5013,9 @@ from facetednav.viewsets import facetednav
 
 def get_landing_page_facetednav(request,data,min_price,max_price):
     show_extra_filters = True
-    search_url_full_path = request.get_full_path()
+    full_path= request.get_full_path()
+    path = full_path.replace(request.path,'')
+    search_url_full_path = path
     search_url_full_path = replace_or_delete_query_param(search_url_full_path, {'page': ''}, replace=False, delete=True)
     # append if any other parameters required in url
     search_url = reverse('search_products')

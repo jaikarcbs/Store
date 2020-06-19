@@ -8,7 +8,7 @@ from django.http import HttpResponse, HttpResponseRedirect
 from dashboard.views import allow_admin_users_only,get_vendor_slug_and_title
 from catalog.models import Vendor
 from . import models
-from .forms import CategoryForm,TaxclassForm,AttributeoptionForm,BrandForm,HsnCodeForm
+from .forms import CategoryForm,CategoryEditForm,TaxclassForm,AttributeoptionForm,BrandForm,HsnCodeForm
 # Create your views here.
 
 
@@ -27,21 +27,19 @@ def add_category(request,template_name='mascat/dashboard_catalog_setup_category_
         return render(request, '404.html')
     success_url = reverse('dashboard_catalog_setup')
     category_qs = models.Category.objects.all()
-    # vendor = get_object_or_404(Vendor, slug=vendor_slug)
-    cat_slug_list=[]
-    for cat in category_qs:
-        cat_slug_list.append(cat.slug)
+    # cat_slug_list=[]
+    # for cat in category_qs:
+    #     cat_slug_list.append(cat.slug)
     if request.method == 'POST':
         form = CategoryForm(request.POST)
         if form.is_valid():
             with transaction.atomic():
                 slug = slugify(form.cleaned_data.get('name'))
-                # if slug not in cat_slug_list:
                 obj = form.save(commit=False)
                 obj.slug=slug
                 obj.save()
                 # else:
-                #     print("duplicate slug")
+                #     messages.error(request,"Category Already Exist ")
             return HttpResponseRedirect(success_url)
       
     else:
@@ -58,7 +56,7 @@ def edit_category(request,pk,template_name='mascat/dashboard_catalog_setup_categ
     success_url = reverse('dashboard_catalog_setup')
     instance = models.Category.objects.get(pk=pk)
     if request.method == "POST":
-        form = CategoryForm(request.POST, instance=instance)
+        form = CategoryEditForm(request.POST, instance=instance)
         if form.is_valid():
             with transaction.atomic():
                 slug = slugify(form.cleaned_data.get('name'))
@@ -67,7 +65,7 @@ def edit_category(request,pk,template_name='mascat/dashboard_catalog_setup_categ
                 obj.save()
             return HttpResponseRedirect(success_url)
     else:
-        form = CategoryForm(instance=instance)
+        form = CategoryEditForm(instance=instance)
     context = {'form':form,'title':"Update Category"}
     return render(request, template_name,context )
 
