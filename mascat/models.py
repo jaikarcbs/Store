@@ -108,7 +108,6 @@ class Category(MPTTModel, TimeStampedModel):
     menu_order = models.SmallIntegerField(default=0)
 
     show_in_faceted_nav = models.BooleanField(default=True)
-    vendor = models.ForeignKey(Vendor, on_delete=models.CASCADE,blank=True, null=True)
 
     image = models.ImageField(upload_to="category/images/", max_length=1024, blank=True, null=True)
 
@@ -125,7 +124,7 @@ class Category(MPTTModel, TimeStampedModel):
         # db_table = 'categories'
         ordering = ['tree_id', 'lft']
         verbose_name_plural = 'Categories'
-        unique_together = (("vendor", "slug"),)
+        # unique_together = (("vendor", "slug"),)
 
     def get_ancestors_qs(self):
         try:
@@ -151,7 +150,6 @@ class ActiveProductManager(models.Manager):
 class AttributeOption(TimeStampedModel, TitleSlugDescriptionModel):
     show_in_filter = models.BooleanField(default=True)
     show_in_right_nav = models.BooleanField(default=False)
-    vendor = models.ForeignKey(Vendor, on_delete=models.CASCADE,blank=True, null=True)
 
     sort_order = models.PositiveSmallIntegerField(default=0)
 
@@ -186,7 +184,6 @@ class HsnCode(TimeStampedModel):
 
 class Brand(TitleSlugDescriptionModel, TimeStampedModel):
     categories = TreeManyToManyField(Category)
-    vendor = models.ForeignKey(Vendor, on_delete=models.CASCADE,blank=True, null=True)
 
     # categories = TreeManyToManyField(Category, through='BrandCategory')
     image = models.ImageField(upload_to="brand/images/", max_length=1024, blank=True, null=True)
@@ -227,7 +224,6 @@ class Product(TimeStampedModel, TitleDescriptionModel):
     """
     slug = AutoSlugField(populate_from='title', max_length=255)
     manufacturer = models.CharField(max_length=50, blank=True, null=True)
-    vendor = models.ForeignKey(Vendor, on_delete=models.CASCADE,blank=True, null=True)
     brand_info = models.ForeignKey('Brand', related_name='+', blank=True, null=True, on_delete=models.PROTECT)
     sku = models.CharField(max_length=50, blank=True, null=True)
 
@@ -564,7 +560,8 @@ class ProductAttribute(models.Model):
 
     value = models.CharField(max_length=255, blank=True, null=True)
 
-
+    def __str__(self):
+        return self.attribute.title
 
 class ProductVariationAttribute(models.Model):
     """ attributes on which product is varying
@@ -576,7 +573,7 @@ class ProductVariationAttribute(models.Model):
         verbose_name = "ProductVariationAttribute"
         verbose_name_plural = "ProductVariationAttributes"
 
-    # def __str__(self):
-    #     pass
+    def __str__(self):
+        return self.product.title
 
 

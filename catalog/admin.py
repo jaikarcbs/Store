@@ -491,6 +491,7 @@ class CategoryAdmin(AdminFormWithRequestMixin, AdminFormNonSuperUserSavePermissi
         'modified',
         'name',
         'slug',
+        'vendor',
         'description',
         'is_active',
         'meta_keywords',
