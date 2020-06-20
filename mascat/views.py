@@ -228,6 +228,7 @@ def add_brand(request,template_name='mascat/dashboard_catalog_setup_brand_form.h
         if form.is_valid():
             with transaction.atomic():
                 form.save()
+                # form.save_m2m()
             return HttpResponseRedirect(success_url)
       
     else:
@@ -248,6 +249,7 @@ def edit_brand(request,pk,template_name='mascat/dashboard_catalog_setup_brand_fo
         if form.is_valid():
             with transaction.atomic():
                 form.save()
+                # form.save_m2m()
             return HttpResponseRedirect(success_url)
     else:
         form = BrandForm(instance=instance)
@@ -364,6 +366,8 @@ def dashboard_catalog_setup_product(request, template_name='mascat/dashboard_cat
 ProductAttributeFormset= inlineformset_factory(models.Product,models.ProductAttribute,fields='__all__', extra=1)
 ProductVariationAttributeFormset= inlineformset_factory(models.Product,models.ProductVariationAttribute,fields='__all__', extra=1)
 ProductCategoriesFormset = inlineformset_factory(models.Product, models.ProductCategories, fields='__all__', extra=1)
+IntraStateTaxFormset = inlineformset_factory(models.Product, models.IntraStateTax, fields='__all__', extra=1)
+InterStateTaxFormset = inlineformset_factory(models.Product, models.InterStateTax, fields='__all__', extra=1)
 
 
 def add_product(request,template_name='mascat/dashboard_catalog_setup_product_form.html'):
@@ -377,7 +381,10 @@ def add_product(request,template_name='mascat/dashboard_catalog_setup_product_fo
         attr_formset =ProductAttributeFormset(request.POST,prefix='attr')
         variation_att_formset =ProductVariationAttributeFormset(request.POST,prefix='varattr')
         categories_formset =ProductCategoriesFormset(request.POST,prefix='cat')
-        if form.is_valid() and attr_formset.is_valid() and variation_att_formset.is_valid() and categories_formset.is_valid():
+        intra_formset =IntraStateTaxFormset(request.POST,prefix='intra')
+        inter_formset =InterStateTaxFormset(request.POST,prefix='inter')
+        
+        if form.is_valid() and attr_formset.is_valid() and variation_att_formset.is_valid() and categories_formset.is_valid() and intra_formset.is_valid() and inter_formset.is_valid():
             with transaction.atomic():
                 product = form.save()
                 for attr_form in attr_formset:
@@ -395,12 +402,25 @@ def add_product(request,template_name='mascat/dashboard_catalog_setup_product_fo
                         var_attribute.save()
 
                 for cat_form in categories_formset:
-                    # print(cat_form.cleaned_data,'cat_form.cleaned_data')
                     cat = cat_form.cleaned_data
                     if cat:
                         categories = cat_form.save(commit=False)
                         categories.product = product
                         categories.save()
+
+                for intra_form in intra_formset:
+                    intra = intra_form.cleaned_data
+                    if intra:
+                        intra = intra_form.save(commit=False)
+                        intra.product = product
+                        intra.save()
+
+                for inter_form in inter_formset:
+                    inter = inter_form.cleaned_data
+                    if inter:
+                        inter = inter_form.save(commit=False)
+                        inter.product = product
+                        inter.save()
 
             return HttpResponseRedirect(success_url)
       
@@ -409,7 +429,10 @@ def add_product(request,template_name='mascat/dashboard_catalog_setup_product_fo
         attr_formset =ProductAttributeFormset(prefix='attr')
         variation_att_formset =ProductVariationAttributeFormset(prefix='varattr')
         categories_formset =ProductCategoriesFormset(prefix='cat')
-    context = {'product_qs':product_qs,'form':form,'attr_formset':attr_formset,'variation_att_formset':variation_att_formset,'categories_formset':categories_formset,'title':"Add Product"}
+        intra_formset =IntraStateTaxFormset(prefix='intra')
+        inter_formset =InterStateTaxFormset(prefix='inter')
+        
+    context = {'product_qs':product_qs,'form':form,'attr_formset':attr_formset,'intra_formset':intra_formset,'inter_formset':inter_formset,'variation_att_formset':variation_att_formset,'categories_formset':categories_formset,'title':"Add Product"}
     return render(request, template_name,context )
 
 
@@ -423,34 +446,40 @@ def edit_product(request,pk,template_name='mascat/dashboard_catalog_setup_produc
     att_insance = models.ProductAttribute.objects.filter(product=instance)
     var_instance= models.ProductVariationAttribute.objects.filter(product=instance)
     cat_instance=models.ProductCategories.objects.filter(product=instance)
+    intra_instance=models.IntraStateTax.objects.filter(product=instance)
+    inter_instance=models.InterStateTax.objects.filter(product=instance)
 
     ProductAttributeFormset= inlineformset_factory(models.Product,models.ProductAttribute,fields='__all__',can_delete=True, extra=len(att_insance)+1)
     ProductVariationAttributeFormset= inlineformset_factory(models.Product,models.ProductVariationAttribute,fields='__all__',can_delete=True, extra=len(var_instance)+1)
     ProductCategoriesFormset = inlineformset_factory(models.Product, models.ProductCategories, fields='__all__',can_delete=True, extra=len(cat_instance)+1)
-    
+    IntraStateTaxFormset = inlineformset_factory(models.Product, models.IntraStateTax, fields='__all__', extra=len(intra_instance)+1)
+    InterStateTaxFormset = inlineformset_factory(models.Product, models.InterStateTax, fields='__all__', extra=len(inter_instance)+1)
+
     att_initial = [{"id":att.id,"product":att.product,"attribute":att.attribute,"value":att.value } for att in att_insance]
     var_initial = [{"id":var.id,"product":var.product,"attribute":var.attribute } for var in var_instance]
     cat_initial = [{"id":cat.id,"product":cat.product,"category":cat.category} for cat in cat_instance]
+    intra_initial = [{"id":intra.id,"product":intra.product,"tax_class":intra.tax_class} for intra in intra_instance]
+    inter_initial = [{"id":inter.id,"product":inter.product,"tax_class":inter.tax_class} for inter in inter_instance]
 
     if request.method == 'POST':
         form = ProductForm(request.POST,instance=instance)
         attr_formset =ProductAttributeFormset(request.POST,prefix='attr',initial=att_initial)
         variation_att_formset =ProductVariationAttributeFormset(request.POST,prefix='varattr',initial=var_initial)
         categories_formset =ProductCategoriesFormset(request.POST,prefix='cat',initial=cat_initial)
-       
-        if form.is_valid() and attr_formset.is_valid() and variation_att_formset.is_valid() and categories_formset.is_valid():
+        intra_formset =IntraStateTaxFormset(request.POST,prefix='intra',initial=intra_initial)
+        inter_formset =InterStateTaxFormset(request.POST,prefix='inter',initial=inter_initial)
+        
+        if form.is_valid() and attr_formset.is_valid() and variation_att_formset.is_valid() and categories_formset.is_valid() and intra_formset.is_valid() and inter_formset.is_valid():
             with transaction.atomic():
                 product = form.save()
                 attr_formset.save(commit=False)
-                # print(attr,'skkkk')
+
                 for attr_form in attr_formset:
                     attr = attr_form.cleaned_data
                     if attr:
-                        print(attr,'skkkk')
                         if attr["DELETE"]:
                             att_id = attr['id']
                             att_id.delete()
-                            # models.ProductAttribute.objects.filter(id=att_id).delete()
                         else:
                             attribute = attr_form.save(commit=False)
                             attribute.product = product
@@ -463,7 +492,6 @@ def edit_product(request,pk,template_name='mascat/dashboard_catalog_setup_produc
                         if var["DELETE"]:
                             var_id = var['id']
                             var_id.delete()
-                            # models.ProductVariationAttribute.objects.get(id=var_id).delete()
                         else:
                             var_attribute = var_form.save(commit=False)
                             var_attribute.product = product
@@ -476,11 +504,34 @@ def edit_product(request,pk,template_name='mascat/dashboard_catalog_setup_produc
                         if cat["DELETE"]:
                             cat_id = cat['id']
                             cat_id.delete()
-                            # models.ProductCategories.objects.get(id=cat_id).delete()
                         else:
                             categories = cat_form.save(commit=False)
                             categories.product = product
                             categories.save()
+
+                intra_formset.save(commit=False)
+                for intra_form in intra_formset:
+                    intra = intra_form.cleaned_data
+                    if intra:
+                        if intra["DELETE"]:
+                            intra_id = intra['id']
+                            intra_id.delete()
+                        else:
+                            intra = intra_form.save(commit=False)
+                            intra.product = product
+                            intra.save()
+
+                inter_formset.save(commit=False)
+                for inter_form in inter_formset:
+                    inter = inter_form.cleaned_data
+                    if inter:
+                        if inter["DELETE"]:
+                            inter_id = inter['id']
+                            inter_id.delete()
+                        else:
+                            inter = inter_form.save(commit=False)
+                            inter.product = product
+                            inter.save()
 
             return HttpResponseRedirect(success_url)
         
@@ -489,7 +540,10 @@ def edit_product(request,pk,template_name='mascat/dashboard_catalog_setup_produc
         attr_formset =ProductAttributeFormset(prefix='attr',initial=att_initial)
         variation_att_formset =ProductVariationAttributeFormset(prefix='varattr',initial=var_initial)
         categories_formset =ProductCategoriesFormset(prefix='cat',initial=cat_initial)
-    context = {'instance':instance,'form':form,'attr_formset':attr_formset,'variation_att_formset':variation_att_formset,'categories_formset':categories_formset,'title':"Update Product"}
+        intra_formset =IntraStateTaxFormset(prefix='intra',initial=intra_initial)
+        inter_formset =InterStateTaxFormset(prefix='inter',initial=inter_initial)
+        
+    context = {'instance':instance,'form':form,'attr_formset':attr_formset,'intra_formset':intra_formset,'inter_formset':inter_formset,'variation_att_formset':variation_att_formset,'categories_formset':categories_formset,'title':"Update Product"}
     return render(request, template_name,context )
 
 
