@@ -1,6 +1,7 @@
 import decimal
 import os
 import uuid
+from io import StringIO
 
 import django.utils.timezone
 from django import forms
@@ -30,7 +31,7 @@ from mptt.fields import TreeForeignKey, TreeManyToManyField
 from mptt.models import MPTTModel
 from myecommshop.settings import SITE_URL
 from myutils.decimal_utils import round_decimal
-from io import StringIO
+
 
 def get_picture_upload_path(instance, filename):
     return "product/images/pictures/%s" % (filename)
@@ -195,6 +196,10 @@ class DeliveryOption(TitleDescriptionModel):
         # Always return the cleaned data, whether you have changed it or
         # not.
         return data
+
+
+
+
 
 
 class CompanyType(models.Model):
@@ -2849,3 +2854,44 @@ class GmcOldProduct(models.Model):
 
     def __str__(self):
         return "%s" % (self.old_offer_id)
+
+
+
+# platform commission
+class VendorOrderComm(TimeStampedModel):
+    """
+    Description: Model Description
+    """
+    vendor = models.ForeignKey(Vendor, related_name='+', blank=True, null=True, on_delete=models.CASCADE)
+    commission =  models.DecimalField(
+        max_digits=10, decimal_places=2, default=0.0)
+
+    class Meta:
+        verbose_name = "Vendor Order Commission"
+        verbose_name_plural = "Vendor Order Commission"
+
+    def __str__(self):
+        return "%s - %s" %(self.vendor, self.commission)
+
+
+
+class VendorDelOpt(TimeStampedModel):
+    vendor = models.ForeignKey(Vendor, related_name='+', on_delete=models.CASCADE)
+    del_opt = models.ForeignKey(DeliveryOption, related_name='+', on_delete=models.PROTECT)
+
+    class Meta:
+        verbose_name = "VendorDelOpt"
+        verbose_name_plural = "VendorDelOpts"
+
+def get_pay_opts():
+
+    return []
+
+class VendorPayOpt(TimeStampedModel):
+
+    vendor = models.ForeignKey(Vendor, related_name='+', on_delete=models.CASCADE)
+    pay_opt = models.CharField(choices=get_pay_opts(), max_length=50)
+
+    class Meta:
+        verbose_name = "VendorPayOpt"
+        verbose_name_plural = "VendorPayOpts"
