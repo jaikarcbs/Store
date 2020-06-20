@@ -87,7 +87,7 @@ color:#474747;
         </table>
         </div>
       {% endfor %}
-     <input type="button"  value="Add More" id="add_more_cat">
+     <input type="button"  value="Add More" id="add_more_intra">
 
    <hr>
       <br>
@@ -102,7 +102,7 @@ color:#474747;
         </table>
         </div>
       {% endfor %}
-     <input type="button"  value="Add More" id="add_more_cat">
+     <input type="button"  value="Add More" id="add_more_inter">
 
       <br>
       <br>
@@ -145,13 +145,13 @@ function cloneMore(selector, type) {
         cloneMore('div.attr_formset:last', 'attr');
     });
     $('#add_more_var').click(function() {
-        cloneMore('div.variation_att_formset:last', 'var_att');
+        cloneMore('div.variation_att_formset:last', 'varattr');
     }); 
-     $('#add_more_var').click(function() {
-        cloneMore('div.inter_formset:last', 'inter');
-    }); 
-     $('#add_more_var').click(function() {
+     $('#add_more_intra').click(function() {
         cloneMore('div.intra_formset:last', 'intra');
+    }); 
+     $('#add_more_inter').click(function() {
+        cloneMore('div.inter_formset:last', 'inter');
     }); 
 </script>
 
