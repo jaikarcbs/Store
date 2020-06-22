@@ -5485,7 +5485,7 @@ def clone_catalog_data(request,vendor_slug):
     brands =Brand.objects.filter(vendor=vendor)
     products =Product.objects.filter(vendor=vendor)
 
-    cat_list = [c.slug for c in cat]
+    cat_list = [{c.slug:c} for c in cat]
     brand_list = [b.slug for b in brands]
     attributes_list = [a.slug for a in attributes]
 
@@ -5523,13 +5523,19 @@ def clone_catalog_data(request,vendor_slug):
     #                         title=brand.title,
     #                         slug=brand.slug,
     #                         description=brand.description,
-    #                         categories=brand.categories,
     #                         image=brand.image,
     #                         is_top_brand=brand.is_top_brand,
     #                     )
+    #         brand_rec.save()
+    #         for m_cat in brand.categories.all():
+    #             catgry = cat_list.get(m_cat,None)
+    #             if catgry:
+    #                 brand_rec.categories.add(catgry)
+    #             else:
+    #                 Category.objects.create()
 
 
-    #     brand_recs_to_add.append(brand_rec)
+        # brand_recs_to_add.append(brand_rec)
 
     # Brand.objects.bulk_create(brand_recs_to_add,100)
 

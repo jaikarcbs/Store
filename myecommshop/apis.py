@@ -34,9 +34,7 @@ from checkout.viewsets import (RetrieveCouponView, RetrieveDeliveryOptionView,
                                update_order_payment_status)
 from django.conf.urls import include, url
 from django.contrib import admin
-from facetednav.viewsets import (get_facetednav, get_facetednav_by_brand,
-                                 get_facetednav_by_category,
-                                 get_facetednav_by_vendor, search_products)
+from facetednav.viewsets import (get_facetednav, search_products)
 from myutils.viewsets import (request_otp, request_resend_otp,
                               request_verify_otp)
 from rest_framework.authtoken.views import obtain_auth_token
