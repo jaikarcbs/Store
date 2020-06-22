@@ -5009,7 +5009,7 @@ def auto_complete(request):
         raise e
 
 # landing pages catalog****************************************
-from facetednav.viewsets import facetednav
+from facetednav.viewsets import facetednav,build_facet_api
 
 def get_landing_page_facetednav(request,data,min_price,max_price):
     show_extra_filters = True
@@ -5032,7 +5032,7 @@ def get_landing_page_facetednav(request,data,min_price,max_price):
 
     reset_urls_dict = build_filter_reset_urls(search_url_full_path)
 
-    vendor_list, categories_list, brand_list, price, discount_percent = build_facet(
+    vendor_list, categories_list, brand_list, price, discount_percent = build_facet_api(
         request, search_url_full_path, data, show_extra_filters, [], [], [])
 
     # search_categories_tree = category_tree_left_facet([cat.get('id') for cat in categories_list])
