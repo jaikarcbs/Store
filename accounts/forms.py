@@ -1451,9 +1451,8 @@ class UserProfileShippingAddressForm(forms.ModelForm):
             HTML('<h2 class="d-spacing-none">Edit your shipping address</h2>'),
             Div(
                 Div(
-                    Div(Field('shipping_name', css_class='d-input-text'), css_class='d-row d-spacing-large'),
                     Div(Field('shipping_country', css_class='d-input-text'), css_class='d-row d-spacing-large'),
-                    Div(Field('shipping_state', css_class='d-input-text'), css_class='d-row d-spacing-large'),
+                    Div(Field('shipping_name', css_class='d-input-text'), css_class='d-row d-spacing-large'),
                     Div(Field('shipping_zip', css_class='d-input-text', maxlength='6',
                               placeholder='6 digits [0-9] pincode'), css_class='d-row d-spacing-large'),
                     Div(Field('shipping_address_1', css_class='d-input-text',
@@ -1461,6 +1460,7 @@ class UserProfileShippingAddressForm(forms.ModelForm):
                     Div(Field('shipping_address_2', css_class='d-input-text', placeholder='Colony / Street / Locality'),
                         css_class='d-row d-spacing-large'),
                     Div(Field('shipping_city2', css_class='d-input-text'), css_class='d-row d-spacing-large'),
+                    Div(Field('shipping_state', css_class='d-input-text'), css_class='d-row d-spacing-large'),
                     css_class='d-input-text-group d-spacing-medium d-spacing-top-medium'
                 ),
                 css_class='small d-row'
@@ -1564,9 +1564,8 @@ class UserProfileBillingAddressForm(forms.ModelForm):
             HTML('<h2 class="d-spacing-none">Edit your billing address</h2>'),
             Div(
                 Div(
-                    Div(Field('billing_name', css_class='d-input-text'), css_class='d-row d-spacing-large'),
                     Div(Field('billing_country', css_class='d-input-text'), css_class='d-row d-spacing-large'),
-                    Div(Field('billing_state', css_class='d-input-text'), css_class='d-row d-spacing-large'),
+                    Div(Field('billing_name', css_class='d-input-text'), css_class='d-row d-spacing-large'),
                     Div(Field('billing_zip', css_class='d-input-text', maxlength='6',
                               placeholder='6 digits [0-9] pincode'), css_class='d-row d-spacing-large'),
                     Div(Field('billing_address_1', css_class='d-input-text',
@@ -1574,6 +1573,7 @@ class UserProfileBillingAddressForm(forms.ModelForm):
                     Div(Field('billing_address_2', css_class='d-input-text', placeholder='Colony / Street / Locality'),
                         css_class='d-row d-spacing-large'),
                     Div(Field('billing_city2', css_class='d-input-text'), css_class='d-row d-spacing-large'),
+                    Div(Field('billing_state', css_class='d-input-text'), css_class='d-row d-spacing-large'),
                     css_class='d-input-text-group d-spacing-medium d-spacing-top-medium'
                 ),
                 css_class='small d-row'
@@ -1798,10 +1798,9 @@ class UserProfileAddressForm(forms.ModelForm):
             HTML('<h2 class="d-spacing-none">Add New Address</h2>'),
             Div(
                 Div(
-                    Div(Field('name', css_class='d-input-text'), css_class='d-row d-spacing-large'),
                     Div(Field('country', css_class='d-input-text'), css_class='d-row d-spacing-large'),
-                    Div(Field('state', css_class='d-input-text'), css_class='d-row d-spacing-large'),
                     Div(Field('address_type', css_class='d-input-text'), css_class='d-row d-spacing-large'),
+                    Div(Field('name', css_class='d-input-text'), css_class='d-row d-spacing-large'),
                     Div(Field('phone_no', css_class='d-input-text'), css_class='d-row d-spacing-large'),
                     Div(Field('pincode', css_class='d-input-text', maxlength='6',
                               placeholder='6 digits [0-9] pincode'), css_class='d-row d-spacing-large'),
@@ -1810,6 +1809,7 @@ class UserProfileAddressForm(forms.ModelForm):
                     Div(Field('address_2', css_class='d-input-text', placeholder='Colony / Street / Locality'),
                         css_class='d-row d-spacing-large'),
                     Div(Field('city', css_class='d-input-text'), css_class='d-row d-spacing-large'),
+                    Div(Field('state', css_class='d-input-text'), css_class='d-row d-spacing-large'),
                     css_class='d-input-text-group d-spacing-medium d-spacing-top-medium'
                 ),
                     Div(Field('user_profile')),
