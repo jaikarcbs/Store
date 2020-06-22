@@ -336,7 +336,7 @@ class Category(MPTTModel, TimeStampedModel):
     """ model class containing information about a category in the product catalog """
     name = models.CharField(max_length=255)
     slug = models.SlugField(
-        max_length=255, help_text='Unique value for product page URL, created automatically from name.', unique=True)
+        max_length=255, help_text='Unique value for product page URL, created automatically from name.')
 
     description = models.TextField(blank=True)
     is_active = models.BooleanField(default=True)
@@ -367,7 +367,7 @@ class Category(MPTTModel, TimeStampedModel):
         db_table = 'categories'
         ordering = ['tree_id', 'lft']
         verbose_name_plural = 'Categories'
-        # unique_together = (("vendor", "slug"),)
+        unique_together = (("vendor", "slug"),)
 
     def get_ancestors_qs(self):
         try:
@@ -400,6 +400,9 @@ class AttributeOption(TimeStampedModel, TitleSlugDescriptionModel):
 
     def __str__(self):
         return self.title
+
+    class Meta:
+        unique_together = (("vendor", "slug"),)
 
 
 # GST chnages ***********************************************************************************************
@@ -585,7 +588,7 @@ class Product(TimeStampedModel, TitleDescriptionModel):
     class Meta:
         db_table = 'products'
         ordering = ['-created']
-        # unique_together = (('vendor','slug'),)
+        unique_together = (('vendor','slug'),)
 
     def __str__(self):
         return self.title
@@ -1413,6 +1416,10 @@ class Brand(TitleSlugDescriptionModel, TimeStampedModel):
 
     def __str__(self):
         return self.title
+
+    class Meta:
+        unique_together = (("vendor", "slug"),)
+
 
 
 # class BrandCategory(models.Model):
