@@ -274,9 +274,10 @@
     {% endif %}
 
 {% if new_address_form %}
+
     <div class="container-fluid">
         <div class="d-section"style="padding-top:10px;">
-            <div class="col-xs-12 col-md-6 col-sm-12">
+            <div class="col-xs-12 col-md-6 col-sm-12 d-section d-spacing-medium d-text-left container-fluid">
                 <div class="d-section d-spacing-medium">
                     <div class="d-subheader d-breadcrumb d-spacing-small">
                         <ul class="d-nostyle d-horizontal">
@@ -359,7 +360,7 @@
                           action="{% url 'your_addresses' %}?csrfmiddlewaretoken={{ csrf_token }}&action=NEW_ADDRESS">
                         {% csrf_token %}
                         <input type="hidden" name="action" value="NEW_ADDRESS">
-                        <div class="">
+                        <div class="d-row">
                             {% crispy new_address_form %}
                         </div>
                        <input type="submit"class="btn btn-info" value="Submit">
@@ -369,6 +370,7 @@
             </div>
         </div>
     </div>
+
 {% endif %}
 
 {% endblock content_body %}
