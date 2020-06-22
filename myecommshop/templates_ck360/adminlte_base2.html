@@ -33,6 +33,7 @@
 
     <style type="text/css">
 
+
         {% block inline_css_style %}
 
         {% endblock inline_css_style %}
@@ -55,7 +56,7 @@
 
         <link rel="stylesheet" type="text/css" href="/static/dist/easy-autocomplete.css"/>
         <link rel="stylesheet" type="text/css" href="/static/dist/easy-autocomplete.themes.css"/>
-         
+
 
     <link rel="stylesheet" href="{% static 'css/styles.css' %}">
 
@@ -80,7 +81,7 @@
   {% endcomment %}
 {% endblock styles%}
     {% block html5shim %}
-    
+
     {% endblock %}
 
     {% block extra_head_base %}
@@ -119,7 +120,19 @@
     }
     </script>
 
+
+<style>
+    @font-face { font-family: poppins-regular;
+             src: url('{% static 'dist/fonts/Poppins-Regular.ttf' %}'); }
+
+body{
+    font-family: poppins-regular;
+}
+
+</style>
 </head>
+
+<body>
  <div class="container-fluid p-0 m-0">
     {% include "_navbar.html" %}
   </div>
@@ -839,7 +852,7 @@ function mycloseNav() {
                     navSubcats.find('.nav-subcat:eq(' + index + ')').show().css({'display': 'inline-block'});
                 }
             });
-            
+
             {% block nav_menu_shopAll %}
                 $(window).scroll(function () {
                     if (nav_flyout_shopAll.is(':visible')) {
@@ -899,10 +912,10 @@ function mycloseNav() {
                 block_form();
 
                 // prepare Options Object
-                                       
+
                 var options = {
                     url: "{% url 'add_to_cart_thumbnail' %}",
-                   
+
                     success: function (responseText, statusText, xhr, myform) {
                         // alert(responseText.messages);
                         resp = $.parseJSON(responseText);
