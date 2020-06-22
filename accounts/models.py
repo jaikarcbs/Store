@@ -375,6 +375,7 @@ class UserAddress(TimeStampedModel):
     state = models.ForeignKey(
         StateProvince, related_name='+', max_length=3, to_field="iso_code", blank=True, null=True, on_delete=models.PROTECT)
     city = models.CharField(max_length=255, blank=True, null=True, verbose_name='City')
+    county = models.CharField(max_length=100, blank=True, null=True)
     country = models.CharField(max_length=50, blank=True, null=True)
     pincode = models.CharField(max_length=10, blank=True, null=True)
     set_default_address = models.BooleanField(default=False)
