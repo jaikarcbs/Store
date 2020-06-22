@@ -64,7 +64,7 @@ color:#474747;
 	 <h2 style="background-color: aliceblue;">Product Categories</h2>
      {{ categories_formset.management_form }}
         {% for form in categories_formset %}
-		    <div class='table'>
+		    <div class='categories_formset'>
 		    <table class='no_error'>
 		        {{ form.as_table }}
 		        <hr>
@@ -73,6 +73,36 @@ color:#474747;
 		    </div>
 		  {% endfor %}
 		 <input type="button"  value="Add More" id="add_more_cat">
+
+      <hr>
+      <br>
+   <h2 style="background-color: aliceblue;">IntraStateTaxclass</h2>
+     {{ intra_formset.management_form }}
+        {% for form in intra_formset %}
+        <div class='intra_formset'>
+        <table class='no_error'>
+            {{ form.as_table }}
+            <hr>
+
+        </table>
+        </div>
+      {% endfor %}
+     <input type="button"  value="Add More" id="add_more_intra">
+
+   <hr>
+      <br>
+   <h2 style="background-color: aliceblue;">InterStateTaxclass</h2>
+     {{ inter_formset.management_form }}
+        {% for form in inter_formset %}
+        <div class='inter_formset'>
+        <table class='no_error'>
+            {{ form.as_table }}
+            <hr>
+
+        </table>
+        </div>
+      {% endfor %}
+     <input type="button"  value="Add More" id="add_more_inter">
 
       <br>
       <br>
@@ -109,13 +139,19 @@ function cloneMore(selector, type) {
 
 
     $('#add_more_cat').click(function() {
-        cloneMore('div.table:last', 'cat');
+        cloneMore('div.categories_formset:last', 'cat');
     });
      $('#add_more_attr').click(function() {
         cloneMore('div.attr_formset:last', 'attr');
     });
     $('#add_more_var').click(function() {
-        cloneMore('div.variation_att_formset:last', 'var_att');
+        cloneMore('div.variation_att_formset:last', 'varattr');
+    }); 
+     $('#add_more_intra').click(function() {
+        cloneMore('div.intra_formset:last', 'intra');
+    }); 
+     $('#add_more_inter').click(function() {
+        cloneMore('div.inter_formset:last', 'inter');
     }); 
 </script>
 
