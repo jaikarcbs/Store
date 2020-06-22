@@ -66,6 +66,7 @@ table.dataTable tr th.select-checkbox.selected::after {
  
 
 <div class="container-fluid">
+     <a href="{% url 'vendor_dashboard_clone_catalog_data' vendor_slug=vendor_slug %}" class="btn btn-primary active">Clone Catalog</a>
      <div class="text-right">
       <a href="{% url 'vendor_dashboard_catalog_setup_add_category' vendor_slug=vendor_slug %}" class="btn btn-primary active">Add Category</a>
     </div>

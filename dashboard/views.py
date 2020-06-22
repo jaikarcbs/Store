@@ -5459,3 +5459,86 @@ def delete_product(request, pk,vendor_slug=None):
     product.delete()
     messages.error(request,"Successfully Deleted Product ")
     return HttpResponseRedirect(success_url)
+
+
+from mascat import models as mascat_models
+
+def clone_catalog_data(request,vendor_slug):
+    assert vendor_slug
+
+    allow_admin_users_only(request)
+    vendor = get_object_or_404(Vendor, slug=vendor_slug)
+
+    vendor_slug, vendor_title, vendor_admin = get_vendor_slug_and_title(request, vendor_slug)
+
+    atr_optn = AttributeOption.objects.filter(vendor=vendor)
+    success_url = reverse('vendor_dashboard_catalog_setup_product',kwargs={"vendor_slug":vendor_slug})
+   
+
+    mascat_cat = mascat_models.Category.objects.all()
+    mascat_attributes = mascat_models.AttributeOption.objects.all()
+    mascat_brands = mascat_models.Brand.objects.all()
+    mascat_products = mascat_models.Product.objects.all()
+
+    cat =Category.objects.filter(vendor=vendor)
+    attributes =AttributeOption.objects.filter(vendor=vendor)
+    brands =Brand.objects.filter(vendor=vendor)
+    products =Product.objects.filter(vendor=vendor)
+
+    cat_list = [c.slug for c in cat]
+    brand_list = [b.slug for b in brands]
+    attributes_list = [a.slug for a in attributes]
+
+    # ct = model_to_dict(mascat_cat, exclude="id")
+    # print(ct,'dkkkkkkkkkkkk')
+    # cat =Category.objects.bulk_create(vendor=vendor,**ct)
+
+    # new_objects = [Category(vendor=vendor,**values) for values in mascat_cat]
+    # print(new_objects,'dkkkkkkkkkkkk')
+
+    # Category.objects.bulk_create(new_objects)
+    attr_recs_to_add = []
+    for attr in mascat_attributes:
+        if attr.slug not in attributes_list:
+            attr_rec = AttributeOption(
+                            vendor=vendor,
+                            title=attr.title,
+                            slug=attr.slug,
+                            description=attr.description,
+                            show_in_filter=attr.show_in_filter,
+                            show_in_right_nav=attr.show_in_right_nav,
+                            sort_order=attr.sort_order,
+                        )
+
+
+            attr_recs_to_add.append(attr_rec)
+
+    AttributeOption.objects.bulk_create(attr_recs_to_add,100)
+  
+    # brand_recs_to_add = []
+    # for brand in mascat_brands:
+    #     if brand.slug not in brand_list:
+    #         brand_rec = Brand(
+    #                         vendor=vendor,
+    #                         title=brand.title,
+    #                         slug=brand.slug,
+    #                         description=brand.description,
+    #                         categories=brand.categories,
+    #                         image=brand.image,
+    #                         is_top_brand=brand.is_top_brand,
+    #                     )
+
+
+    #     brand_recs_to_add.append(brand_rec)
+
+    # Brand.objects.bulk_create(brand_recs_to_add,100)
+
+    # attributes =AttributeOption.objects.bulk_create(vendor=vendor,**mascat_attributes)
+    # brands =Brand.objects.bulk_create(vendor=vendor,**mascat_brands)
+    # products =Product.objects.bulk_create(vendor=vendor,**mascat_products)
+
+    
+    messages.success(request,"Successfully Copied All Catalog Data")
+    return HttpResponseRedirect(success_url)
+
+

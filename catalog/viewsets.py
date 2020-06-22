@@ -4992,14 +4992,14 @@ def auto_complete(request):
         data = json.loads(response.content)
         suggest = data.get('response', None)
         suggest1 = suggest.get('docs', None)
-        suggest2 = []
-        for i in suggest1:
-            for j in i.get('product_title', None):
-                suggest2.append(
-                    {'product': j, 'vendor_product_id': i.get('vendor_product_id')[0]})
+        # suggest2 = []
+        # for i in suggest1:
+        #     # for j in i.get('product_title', None):
+        #     suggest2.append(
+        #         {'product': i.get('product_title'), 'vendor_product_id': i.get('vendor_product_id')})
 
         the_data = json.dumps({
-            'suggestions': suggest2
+            'suggestions': suggest1
         })
 
         return HttpResponse(the_data, content_type='application/json')
