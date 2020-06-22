@@ -65,9 +65,7 @@ def process_2(request, form_dict):
 
     coupon_code = form_dict.get('coupon_code', '')
 
-    carts = cart2.get_carts_for_checkout(request, shipping_state=shipping_state,
-                                         delivery_option_id=delivery_option, avail_credit=avail_credit, payment_method=payment_method,
-                                         coupon_code=coupon_code, redeem_reward_points=redeem_reward_points)
+    carts = cart2.get_carts_for_checkout(request, shipping_state=shipping_state, delivery_option_id=delivery_option, avail_credit=avail_credit, payment_method=payment_method, coupon_code=coupon_code, redeem_reward_points=redeem_reward_points)
 
     # carts = cart2.get_carts_for_checkout(request)
     # print "carts:"

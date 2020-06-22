@@ -31,7 +31,7 @@ import datetime
 from checkout.models import Order, ProductStockSummary , OrderItem, \
     Invoice, InvoiceLineItem, InvoiceSetupException, OrderItemTax
 from django.db.models import Sum
-from catalog.models import VendorAdminUser, VendorProduct, Category, Product, Brand, ProductCategories, StateProvince
+from catalog.models import VendorAdminUser, VendorProduct, Category, Product, Brand,HsnCode,AttributeOption,ProductAttribute,ProductVariationAttribute,Taxclass, ProductCategories, StateProvince
 # import calendarr
 from django.utils import timezone
 from support.models import Query, Conversation
@@ -4851,4 +4851,902 @@ def update_reward_points(order):
             earned_reward_points = p_reward_point * order_item.quantity
             order_item.reward_points = earned_reward_points
             order_item.save()
+
+
+
+
+
+#-------------Vendor Catalog Setup --------------
+import django_filters
+from django.utils.encoding import force_text
+from django.utils.text import slugify
+from django.db import transaction
+from django.contrib import messages
+from django.db import models as django_models
+from django.forms.models import inlineformset_factory
+from .forms import CategoryForm,ProductForm,ProductFilterForm,TaxclassForm,AttributeoptionForm,BrandForm,HsnCodeForm
+# Create your views here.
+
+
+
+def vendor_dashboard_catalog_setup(request,vendor_slug, template_name='dashboard/vendor_dashboard_catalog_setup.html'):
+
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+
+    assert vendor_slug
+
+    vendor = get_object_or_404(Vendor, slug=vendor_slug)
+    allow_admin_users_only(request)
+
+    vendor_slug, vendor_title, vendor_admin = get_vendor_slug_and_title(request, vendor_slug)
+    category_qs = Category.objects.filter(vendor=vendor)
+    return render(request, template_name, locals())
+
+
+def add_category(request,vendor_slug,template_name='dashboard/vendor_dashboard_catalog_setup_category_form.html'):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+    success_url = reverse('vendor_dashboard_catalog_setup',kwargs={"vendor_slug":vendor_slug})
+    vendor = get_object_or_404(Vendor, slug=vendor_slug)
+    category_qs = Category.objects.filter(vendor=vendor)
+    # cat_slug_list=[]
+    # for cat in category_qs:
+    #     cat_slug_list.append(cat.slug)
+    if request.method == 'POST':
+        form = CategoryForm(request.POST)
+        if form.is_valid():
+            with transaction.atomic():
+                slug = slugify(form.cleaned_data.get('name'))
+                obj = form.save(commit=False)
+                obj.vendor=vendor
+                obj.slug=slug
+                obj.save()
+                # else:
+                #     messages.error(request,"Category Already Exist ")
+            return HttpResponseRedirect(success_url)
+      
+    else:
+        form = CategoryForm()
+    context = {'category_qs':category_qs,'form':form,'vendor_slug':vendor_slug,'title':"Add Category"}
+    return render(request, template_name,context )
+
+
+
+def edit_category(request,pk,vendor_slug,template_name='dashboard/vendor_dashboard_catalog_setup_category_form.html'):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+
+    success_url = reverse('vendor_dashboard_catalog_setup',kwargs={"vendor_slug":vendor_slug})
+    vendor = get_object_or_404(Vendor, slug=vendor_slug)
+    instance = Category.objects.get(pk=pk)
+    if request.method == "POST":
+        form = CategoryForm(request.POST, instance=instance)
+        if form.is_valid():
+            with transaction.atomic():
+                slug = slugify(form.cleaned_data.get('name'))
+                obj = form.save(commit=False)
+                obj.slug=slug
+                obj.save()
+            return HttpResponseRedirect(success_url)
+    else:
+        form = CategoryForm(instance=instance)
+    context = {'form':form,'vendor_slug':vendor_slug,'title':"Update Category"}
+    return render(request, template_name,context )
+
+
+
+def delete_category(request, pk,vendor_slug=None):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+
+    success_url = reverse('vendor_dashboard_catalog_setup',kwargs={"vendor_slug":vendor_slug})
+    cat = Category.objects.get(pk=pk)
+    cat.delete()
+    messages.error(request,"Successfully Deleted Category ")
+    return HttpResponseRedirect(success_url)
+
+
+def vendor_dashboard_catalog_setup_taxclass(request,vendor_slug, template_name='dashboard/vendor_dashboard_catalog_setup_taxclass.html'):
+
+    assert vendor_slug
+
+    allow_admin_users_only(request)
+    vendor = get_object_or_404(Vendor, slug=vendor_slug)
+
+    vendor_slug, vendor_title, vendor_admin = get_vendor_slug_and_title(request, vendor_slug)
+
+    tax_qs = Taxclass.objects.all()
+    return render(request, template_name, locals())
+
+
+def add_taxclass(request,vendor_slug,template_name='dashboard/vendor_dashboard_catalog_setup_taxclass_form.html'):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+    success_url = reverse('vendor_dashboard_catalog_setup_taxclass',kwargs={"vendor_slug":vendor_slug})
+    tax_qs = Taxclass.objects.all()
+   
+    if request.method == 'POST':
+        form = TaxclassForm(request.POST)
+        if form.is_valid():
+            with transaction.atomic():
+                form.save()
+            return HttpResponseRedirect(success_url)
+      
+    else:
+        form = TaxclassForm()
+    context = {'tax_qs':tax_qs,'form':form,'vendor_slug':vendor_slug,'title':"Add Taxclass"}
+    return render(request, template_name,context )
+
+
+
+def edit_taxclass(request,pk,vendor_slug,template_name='dashboard/vendor_dashboard_catalog_setup_taxclass_form.html'):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+
+    success_url = reverse('vendor_dashboard_catalog_setup_taxclass',kwargs={"vendor_slug":vendor_slug})
+    instance = Taxclass.objects.get(pk=pk)
+    if request.method == "POST":
+        form = TaxclassForm(request.POST, instance=instance)
+        if form.is_valid():
+            with transaction.atomic():
+                form.save()
+            return HttpResponseRedirect(success_url)
+    else:
+        form = TaxclassForm(instance=instance)
+    context = {'form':form,'vendor_slug':vendor_slug,'title':"Update Taxclass"}
+    return render(request, template_name,context )
+
+
+
+def delete_taxclass(request, pk,vendor_slug=None):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+
+    success_url = reverse('vendor_dashboard_catalog_setup_taxclass',kwargs={"vendor_slug":vendor_slug})
+    tax = Taxclass.objects.get(pk=pk)
+    tax.delete()
+    messages.error(request,"Successfully Deleted Taxclass ")
+    return HttpResponseRedirect(success_url)
+
+
+
+
+def vendor_dashboard_catalog_setup_attributeoption(request,vendor_slug, template_name='dashboard/vendor_dashboard_catalog_setup_attributeoption.html'):
+
+    assert vendor_slug
+
+    allow_admin_users_only(request)
+    vendor = get_object_or_404(Vendor, slug=vendor_slug)
+
+    vendor_slug, vendor_title, vendor_admin = get_vendor_slug_and_title(request, vendor_slug)
+    att_opt =AttributeOption.objects.filter(vendor=vendor)
+    return render(request, template_name, locals())
+
+
+def add_attributeoption(request,vendor_slug,template_name='dashboard/vendor_dashboard_catalog_setup_attributeoption_form.html'):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+    success_url = reverse('vendor_dashboard_catalog_setup_attributeoption',kwargs={"vendor_slug":vendor_slug})
+    vendor = get_object_or_404(Vendor, slug=vendor_slug)
+    att_opt =AttributeOption.objects.filter(vendor=vendor)
+   
+    if request.method == 'POST':
+        form = AttributeoptionForm(request.POST)
+        if form.is_valid():
+            with transaction.atomic():
+                slug = slugify(form.cleaned_data.get('title'))
+                obj = form.save(commit=False)
+                obj.vendor=vendor
+                obj.slug=slug
+                obj.save()
+            return HttpResponseRedirect(success_url)
+      
+    else:
+        form = AttributeoptionForm()
+    context = {'att_opt':att_opt,'form':form,'vendor_slug':vendor_slug,'title':"Add AttributeOption"}
+    return render(request, template_name,context )
+
+
+
+def edit_attributeoption(request,pk,vendor_slug,template_name='dashboard/vendor_dashboard_catalog_setup_attributeoption_form.html'):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+
+    success_url = reverse('vendor_dashboard_catalog_setup_attributeoption',kwargs={"vendor_slug":vendor_slug})
+    vendor = get_object_or_404(Vendor, slug=vendor_slug)
+    instance =AttributeOption.objects.get(pk=pk)
+    if request.method == "POST":
+        form = AttributeoptionForm(request.POST, instance=instance)
+        if form.is_valid():
+            with transaction.atomic():
+                slug = slugify(form.cleaned_data.get('title'))
+                obj = form.save(commit=False)
+                obj.slug=slug
+                obj.save()
+            return HttpResponseRedirect(success_url)
+    else:
+        form = AttributeoptionForm(instance=instance)
+    context = {'form':form,'vendor_slug':vendor_slug,'title':"Update AttributeOption"}
+    return render(request, template_name,context )
+
+
+
+def delete_attributeoption(request, pk,vendor_slug=None):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+
+    success_url = reverse('vendor_dashboard_catalog_setup_attributeoption',kwargs={"vendor_slug":vendor_slug})
+    attrop =AttributeOption.objects.get(pk=pk)
+    attrop.delete()
+    messages.error(request,"Successfully Deleted AttributeOption ")
+    return HttpResponseRedirect(success_url)
+
+
+
+
+def vendor_dashboard_catalog_setup_brand(request, vendor_slug,template_name='dashboard/vendor_dashboard_catalog_setup_brand.html'):
+
+    assert vendor_slug
+
+    allow_admin_users_only(request)
+    vendor = get_object_or_404(Vendor, slug=vendor_slug)
+
+    vendor_slug, vendor_title, vendor_admin = get_vendor_slug_and_title(request, vendor_slug)
+
+    brand_qs =Brand.objects.filter(vendor=vendor)
+    return render(request, template_name, locals())
+
+
+def add_brand(request,vendor_slug,template_name='dashboard/vendor_dashboard_catalog_setup_brand_form.html'):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+    success_url = reverse('vendor_dashboard_catalog_setup_brand',kwargs={"vendor_slug":vendor_slug})
+    vendor = get_object_or_404(Vendor, slug=vendor_slug)
+    brand_qs =Brand.objects.filter(vendor=vendor)
+   
+    if request.method == 'POST':
+        form = BrandForm(request.POST)
+        if form.is_valid():
+            with transaction.atomic():
+                slug = slugify(form.cleaned_data.get('title'))
+                obj = form.save(commit=False)
+                obj.vendor=vendor
+                obj.slug=slug
+                obj.save()
+                form.save_m2m()
+            return HttpResponseRedirect(success_url)
+      
+    else:
+        form = BrandForm()
+    context = {'brand_qs':brand_qs,'form':form,'vendor_slug':vendor_slug,'title':"Add Brand"}
+    return render(request, template_name,context )
+
+
+
+def edit_brand(request,pk,vendor_slug,template_name='dashboard/vendor_dashboard_catalog_setup_brand_form.html'):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+
+    success_url = reverse('vendor_dashboard_catalog_setup_brand',kwargs={"vendor_slug":vendor_slug})
+    vendor = get_object_or_404(Vendor, slug=vendor_slug)
+    instance =Brand.objects.get(pk=pk)
+    if request.method == "POST":
+        form = BrandForm(request.POST, instance=instance)
+        if form.is_valid():
+            with transaction.atomic():
+                slug = slugify(form.cleaned_data.get('title'))
+                obj = form.save(commit=False)
+                obj.slug=slug
+                obj.save()
+                form.save_m2m()
+            return HttpResponseRedirect(success_url)
+    else:
+        form = BrandForm(instance=instance)
+    context = {'form':form,'vendor_slug':vendor_slug,'title':"Update Brand"}
+    return render(request, template_name,context )
+
+
+
+def delete_brand(request, pk,vendor_slug=None):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+
+    success_url = reverse('vendor_dashboard_catalog_setup_brand',kwargs={"vendor_slug":vendor_slug})
+    brand =Brand.objects.get(pk=pk)
+    brand.delete()
+    messages.error(request,"Successfully Deleted Brand ")
+    return HttpResponseRedirect(success_url)
+
+
+
+def vendor_dashboard_catalog_setup_hsncode(request,vendor_slug, template_name='dashboard/vendor_dashboard_catalog_setup_hsncode.html'):
+
+    assert vendor_slug
+
+    allow_admin_users_only(request)
+    vendor = get_object_or_404(Vendor, slug=vendor_slug)
+
+    vendor_slug, vendor_title, vendor_admin = get_vendor_slug_and_title(request, vendor_slug)
+
+    hsncode_qs = HsnCode.objects.all()
+    return render(request, template_name, locals())
+
+
+def add_hsncode(request,vendor_slug,template_name='dashboard/vendor_dashboard_catalog_setup_hsncode_form.html'):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+    success_url = reverse('vendor_dashboard_catalog_setup_hsncode',kwargs={"vendor_slug":vendor_slug})
+    vendor = get_object_or_404(Vendor, slug=vendor_slug)
+    hsncode_qs = HsnCode.objects.all()
+   
+    if request.method == 'POST':
+        form = HsnCodeForm(request.POST)
+        if form.is_valid():
+            with transaction.atomic():
+                form.save()
+            return HttpResponseRedirect(success_url)
+      
+    else:
+        form = HsnCodeForm()
+    context = {'hsncode_qs':hsncode_qs,'form':form,'vendor_slug':vendor_slug,'title':"Add Hsncode"}
+    return render(request, template_name,context )
+
+
+
+def edit_hsncode(request,pk,vendor_slug,template_name='dashboard/vendor_dashboard_catalog_setup_hsncode_form.html'):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+
+    success_url = reverse('vendor_dashboard_catalog_setup_hsncode',kwargs={"vendor_slug":vendor_slug})
+    instance = HsnCode.objects.get(pk=pk)
+    if request.method == "POST":
+        form = HsnCodeForm(request.POST, instance=instance)
+        if form.is_valid():
+            with transaction.atomic():
+                form.save()
+            return HttpResponseRedirect(success_url)
+    else:
+        form = HsnCodeForm(instance=instance)
+    context = {'form':form,'vendor_slug':vendor_slug,'title':"Update Hsncode"}
+    return render(request, template_name,context )
+
+
+
+def delete_hsncode(request, pk,vendor_slug=None):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+
+    success_url = reverse('vendor_dashboard_catalog_setup_hsncode',kwargs={"vendor_slug":vendor_slug})
+    hsncode = HsnCode.objects.get(pk=pk)
+    hsncode.delete()
+    messages.error(request,"Successfully Deleted Hsncode ")
+    return HttpResponseRedirect(success_url)
+
+
+class ProductFilter(django_filters.FilterSet):
+
+    class Meta:
+        model = Product
+        fields = ('title',)
+        form = ProductFilterForm
+        filter_overrides = {
+            django_models.CharField: {
+                'filter_class': django_filters.CharFilter,
+                'extra': lambda f: {
+                    'lookup_expr': 'icontains',
+                },
+            },
+            django_models.BooleanField: {
+                'filter_class': django_filters.BooleanFilter,
+                'extra': lambda f: {
+                    'widget': forms.CheckboxInput,
+                },
+            },
+        }
+
+def vendor_dashboard_catalog_setup_product(request,vendor_slug, template_name='dashboard/vendor_dashboard_catalog_setup_product.html'):
+
+    assert vendor_slug
+
+    allow_admin_users_only(request)
+    vendor = get_object_or_404(Vendor, slug=vendor_slug)
+
+    vendor_slug, vendor_title, vendor_admin = get_vendor_slug_and_title(request, vendor_slug)
+
+    product_qs = Product.objects.filter(vendor=vendor)
+    filter_qs = ProductFilter(request.GET, queryset=product_qs)
+    context ={'filter':filter_qs,'vendor_slug':vendor_slug,'vendor_title':vendor_title,}
+    return render(request, template_name, context)
+
+
+
+ 
+ProductAttributeFormset= inlineformset_factory(Product,ProductAttribute,can_delete=True,fields='__all__', extra=1)
+ProductVariationAttributeFormset= inlineformset_factory(Product,ProductVariationAttribute,can_delete=True,fields='__all__', extra=1)
+ProductCategoriesFormset = inlineformset_factory(Product, ProductCategories, fields='__all__', extra=1)
+IntraStateTaxFormset = inlineformset_factory(Product, IntraStateTax,can_delete=True, fields='__all__', extra=1)
+InterStateTaxFormset = inlineformset_factory(Product, InterStateTax,can_delete=True, fields='__all__', extra=1)
+
+def add_product(request,vendor_slug,template_name='dashboard/vendor_dashboard_catalog_setup_product_form.html'):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+    success_url = reverse('vendor_dashboard_catalog_setup_product',kwargs={"vendor_slug":vendor_slug})
+    vendor = get_object_or_404(Vendor, slug=vendor_slug)
+    product_qs = Product.objects.filter(vendor=vendor)
+   
+    if request.method == 'POST':
+        form = ProductForm(request.POST)
+        attr_formset =ProductAttributeFormset(request.POST,prefix='attr')
+        variation_att_formset =ProductVariationAttributeFormset(request.POST,prefix='varattr')
+        categories_formset =ProductCategoriesFormset(request.POST,prefix='cat')
+        intra_formset =IntraStateTaxFormset(request.POST,prefix='intra')
+        inter_formset =InterStateTaxFormset(request.POST,prefix='inter')
+        
+        if form.is_valid() and attr_formset.is_valid() and variation_att_formset.is_valid() and categories_formset.is_valid() and intra_formset.is_valid() and inter_formset.is_valid():
+            with transaction.atomic():
+                product = form.save(commit=False)
+                product.vendor=vendor
+                product.save()
+                for attr_form in attr_formset:
+                    attr = attr_form.cleaned_data
+                    if attr:
+                        attribute = attr_form.save(commit=False)
+                        attribute.product = product
+                        attribute.save()
+
+                for var_form in variation_att_formset:
+                    var = var_form.cleaned_data
+                    if var:
+                        var_attribute = var_form.save(commit=False)
+                        var_attribute.product = product
+                        var_attribute.save()
+
+                for cat_form in categories_formset:
+                    cat = cat_form.cleaned_data
+                    if cat:
+                        categories = cat_form.save(commit=False)
+                        categories.product = product
+                        categories.save()
+
+                for intra_form in intra_formset:
+                    intra = intra_form.cleaned_data
+                    if intra:
+                        intra = intra_form.save(commit=False)
+                        intra.product = product
+                        intra.save()
+
+                for inter_form in inter_formset:
+                    inter = inter_form.cleaned_data
+                    if inter:
+                        inter = inter_form.save(commit=False)
+                        inter.product = product
+                        inter.save()
+
+            return HttpResponseRedirect(success_url)
+      
+    else:
+        form = ProductForm()
+        attr_formset =ProductAttributeFormset(prefix='attr')
+        variation_att_formset =ProductVariationAttributeFormset(prefix='varattr')
+        categories_formset =ProductCategoriesFormset(prefix='cat')
+        intra_formset =IntraStateTaxFormset(prefix='intra')
+        inter_formset =InterStateTaxFormset(prefix='inter')
+    context = {'product_qs':product_qs,'vendor_slug':vendor_slug,'form':form,'attr_formset':attr_formset,'intra_formset':intra_formset,'inter_formset':inter_formset,'variation_att_formset':variation_att_formset,'categories_formset':categories_formset,'title':"Add Product"}
+    return render(request, template_name,context )
+
+
+
+
+def edit_product(request,pk,vendor_slug,template_name='dashboard/vendor_dashboard_catalog_setup_product_form.html'):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+    success_url = reverse('vendor_dashboard_catalog_setup_product',kwargs={"vendor_slug":vendor_slug})
+    instance = Product.objects.get(pk=pk)
+    vendor = get_object_or_404(Vendor, slug=vendor_slug)
+    att_insance = ProductAttribute.objects.filter(product=instance)
+    var_instance= ProductVariationAttribute.objects.filter(product=instance)
+    cat_instance=ProductCategories.objects.filter(product=instance)
+    intra_instance=IntraStateTax.objects.filter(product=instance)
+    inter_instance=InterStateTax.objects.filter(product=instance)
+
+    ProductAttributeFormset= inlineformset_factory(Product,ProductAttribute,fields='__all__',can_delete=True, extra=len(att_insance)+1)
+    ProductVariationAttributeFormset= inlineformset_factory(Product,ProductVariationAttribute,fields='__all__',can_delete=True, extra=len(var_instance)+1)
+    ProductCategoriesFormset = inlineformset_factory(Product, ProductCategories, fields='__all__',can_delete=True, extra=len(cat_instance)+1)
+    IntraStateTaxFormset = inlineformset_factory(Product, IntraStateTax,can_delete=True, fields='__all__', extra=len(intra_instance)+1)
+    InterStateTaxFormset = inlineformset_factory(Product, InterStateTax,can_delete=True, fields='__all__', extra=len(inter_instance)+1)
+
+    att_initial = [{"id":att.id,"product":att.product,"attribute":att.attribute,"value":att.value } for att in att_insance]
+    var_initial = [{"id":var.id,"product":var.product,"attribute":var.attribute } for var in var_instance]
+    cat_initial = [{"id":cat.id,"product":cat.product,"category":cat.category} for cat in cat_instance]
+    intra_initial = [{"id":intra.id,"product":intra.product,"tax_class":intra.tax_class} for intra in intra_instance]
+    inter_initial = [{"id":inter.id,"product":inter.product,"tax_class":inter.tax_class} for inter in inter_instance]
+
+    if request.method == 'POST':
+        form = ProductForm(request.POST,instance=instance)
+        attr_formset =ProductAttributeFormset(request.POST,prefix='attr',initial=att_initial)
+        variation_att_formset =ProductVariationAttributeFormset(request.POST,prefix='varattr',initial=var_initial)
+        categories_formset =ProductCategoriesFormset(request.POST,prefix='cat',initial=cat_initial)
+        intra_formset =IntraStateTaxFormset(request.POST,prefix='intra',initial=intra_initial)
+        inter_formset =InterStateTaxFormset(request.POST,prefix='inter',initial=inter_initial)
+        
+        if form.is_valid() and attr_formset.is_valid() and variation_att_formset.is_valid() and categories_formset.is_valid() and intra_formset.is_valid() and inter_formset.is_valid():
+            with transaction.atomic():
+                product = form.save(commit=False)
+                product.vendor=vendor
+                product.save()
+
+                attr_formset.save(commit=False)
+                for attr_form in attr_formset:
+                    attr = attr_form.cleaned_data
+                    if attr:
+                        if attr["DELETE"]:
+                            att_id = attr['id']
+                            att_id.delete()
+                        else:
+                            attribute = attr_form.save(commit=False)
+                            attribute.product = product
+                            attribute.save()
+
+                variation_att_formset.save(commit=False)
+                for var_form in variation_att_formset:
+                    var = var_form.cleaned_data
+                    if var:
+                        if var["DELETE"]:
+                            var_id = var['id']
+                            var_id.delete()
+                        else:
+                            var_attribute = var_form.save(commit=False)
+                            var_attribute.product = product
+                            var_attribute.save()
+
+                categories_formset.save(commit=False)
+                for cat_form in categories_formset:
+                    cat = cat_form.cleaned_data
+                    if cat:
+                        if cat["DELETE"]:
+                            cat_id = cat['id']
+                            cat_id.delete()
+                        else:
+                            categories = cat_form.save(commit=False)
+                            categories.product = product
+                            categories.save()
+
+                intra_formset.save(commit=False)
+                for intra_form in intra_formset:
+                    intra = intra_form.cleaned_data
+                    if intra:
+                        if intra["DELETE"]:
+                            intra_id = intra['id']
+                            intra_id.delete()
+                        else:
+                            intra = intra_form.save(commit=False)
+                            intra.product = product
+                            intra.save()
+
+                inter_formset.save(commit=False)
+                for inter_form in inter_formset:
+                    inter = inter_form.cleaned_data
+                    if inter:
+                        if inter["DELETE"]:
+                            inter_id = inter['id']
+                            inter_id.delete()
+                        else:
+                            inter = inter_form.save(commit=False)
+                            inter.product = product
+                            inter.save()
+
+            return HttpResponseRedirect(success_url)
+        
+    else:
+        form = ProductForm(instance=instance)
+        attr_formset =ProductAttributeFormset(prefix='attr',initial=att_initial)
+        variation_att_formset =ProductVariationAttributeFormset(prefix='varattr',initial=var_initial)
+        categories_formset =ProductCategoriesFormset(prefix='cat',initial=cat_initial)
+        intra_formset =IntraStateTaxFormset(prefix='intra',initial=intra_initial)
+        inter_formset =InterStateTaxFormset(prefix='inter',initial=inter_initial)
+    context = {'instance':instance,'vendor_slug':vendor_slug,'form':form,'attr_formset':attr_formset,'intra_formset':intra_formset,'inter_formset':inter_formset,'variation_att_formset':variation_att_formset,'categories_formset':categories_formset,'title':"Update Product"}
+    return render(request, template_name,context )
+
+
+
+def delete_product(request, pk,vendor_slug=None):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+
+    success_url = reverse('vendor_dashboard_catalog_setup_product',kwargs={"vendor_slug":vendor_slug})
+    product = Product.objects.get(pk=pk)
+    product.delete()
+    messages.error(request,"Successfully Deleted Product ")
+    return HttpResponseRedirect(success_url)
+
+
+from mascat import models as mascat_models
+
+def clone_catalog_data(request,vendor_slug):
+    assert vendor_slug
+
+    allow_admin_users_only(request)
+    vendor = get_object_or_404(Vendor, slug=vendor_slug)
+
+    vendor_slug, vendor_title, vendor_admin = get_vendor_slug_and_title(request, vendor_slug)
+
+    atr_optn = AttributeOption.objects.filter(vendor=vendor)
+    success_url = reverse('vendor_dashboard_catalog_setup_product',kwargs={"vendor_slug":vendor_slug})
+   
+
+    mascat_cat = mascat_models.Category.objects.all()
+    mascat_attributes = mascat_models.AttributeOption.objects.all()
+    mascat_brands = mascat_models.Brand.objects.all()
+    mascat_products = mascat_models.Product.objects.all()
+    mascat_tax = mascat_models.Taxclass.objects.all()
+    mascat_hsncode = mascat_models.HsnCode.objects.all()
+
+    cat =Category.objects.filter(vendor=vendor)
+    attributes =AttributeOption.objects.filter(vendor=vendor)
+    brands =Brand.objects.filter(vendor=vendor)
+    products =Product.objects.filter(vendor=vendor)
+    tax_qs =Taxclass.objects.all()
+    hsncode_qs =HsnCode.objects.all()
+
+    cat_dict = {}
+    for c in cat:
+        cat_dict.update({c.slug:c})
+    cat_list = [c.slug for c in cat]
+    brand_list = [b.slug for b in brands]
+    attributes_list = [a.slug for a in attributes]
+    tax_list = [a.slug for a in tax_qs]
+    hasncode_list = [a.slug for a in hsncode_qs]
+    product_list = [a.slug for a in products]
+
+    # ct = model_to_dict(mascat_cat, exclude="id")
+    # print(ct,'dkkkkkkkkkkkk')
+    # cat =Category.objects.bulk_create(vendor=vendor,**ct)
+
+    # new_objects = [Category(vendor=vendor,**values) for values in mascat_cat]
+    # print(new_objects,'dkkkkkkkkkkkk')
+
+    # Category.objects.bulk_create(new_objects)
+    attr_recs_to_add = []
+    for attr in mascat_attributes:
+        if attr.slug not in attributes_list:
+            attr_rec = AttributeOption(
+                            vendor=vendor,
+                            title=attr.title,
+                            slug=attr.slug,
+                            description=attr.description,
+                            show_in_filter=attr.show_in_filter,
+                            show_in_right_nav=attr.show_in_right_nav,
+                            sort_order=attr.sort_order,
+                        )
+
+            attr_recs_to_add.append(attr_rec)
+    AttributeOption.objects.bulk_create(attr_recs_to_add,100)
+
+    tax_recs_to_add = []
+    for tax in mascat_tax:
+        if tax.slug not in tax_list:
+            tax_rec = Taxclass(
+                            title=tax.title,
+                            slug=tax.slug,
+                            description=tax.description,
+                            tax_percent=tax.tax_percent,
+                           
+                        )
+            tax_recs_to_add.append(tax_rec)
+    Taxclass.objects.bulk_create(tax_recs_to_add,100)
+    
+    hsn_recs_to_add = []
+    for hsn in mascat_hsncode:
+        if hsn.slug not in hasncode_list:
+            hsn_rec = HsnCode(
+                            title=hsn.title,
+                            slug=hsn.slug,
+                            description=hsn.description,
+                            chapter=hsn.chapter,
+                        )
+            hsn_recs_to_add.append(hsn_rec)
+    HsnCode.objects.bulk_create(hsn_recs_to_add,100)
+    
+    
+    cat_recs_to_add = []
+    for cat in mascat_cat:
+        if cat.slug not in cat_list:
+            parent = None
+            if cat.parent:
+                try:
+                    parent = Category.objects.get(vendor=vendor,slug=cat.parent.slug)
+                except:
+                    chld_cat = Category(
+                        vendor=vendor,
+                        name=cat.parent.name,
+                        slug=cat.parent.slug,
+                        description=cat.parent.description,
+                        is_active=cat.parent.is_active,
+                        meta_keywords=cat.parent.meta_keywords,
+                        meta_description=cat.parent.meta_description,
+                        commission_percent=cat.parent.commission_percent,
+                        show_in_main_menu=cat.parent.show_in_main_menu,
+                        menu_order=cat.parent.menu_order,
+                        show_in_faceted_nav=cat.parent.show_in_faceted_nav,
+                        parent=None,
+                        image=cat.parent.image,
+                        )
+                    parent = chld_cat.save()
+            cat_rec= Category(
+                        vendor=vendor,
+                        name=cat.name,
+                        slug=cat.slug,
+                        description=cat.description,
+                        is_active=cat.is_active,
+                        meta_keywords=cat.meta_keywords,
+                        meta_description=cat.meta_description,
+                        commission_percent=cat.commission_percent,
+                        show_in_main_menu=cat.show_in_main_menu,
+                        menu_order=cat.menu_order,
+                        show_in_faceted_nav=cat.show_in_faceted_nav,
+                        parent=parent,
+                        image=cat.image,
+                        )
+            cat_rec.save()
+            # cat_recs_to_add.append(cat_rec)
+    # Category.objects.bulk_create(cat_recs_to_add,100)
+  
+    brand_recs_to_add = []
+    for brand in mascat_brands:
+        if brand.slug not in brand_list:
+            brand_rec = Brand(
+                            vendor=vendor,
+                            title=brand.title,
+                            slug=brand.slug,
+                            description=brand.description,
+                            image=brand.image,
+                            is_top_brand=brand.is_top_brand,
+                        )
+            brand_rec.save()
+            for m_cat in brand.categories.all():
+                catgry = Category.objects.get(vendor=vendor,slug=m_cat.slug)
+                if catgry:
+                    brand_rec.categories.add(catgry)
+              
+        # brand_recs_to_add.append(brand_rec)
+    # Brand.objects.bulk_create(brand_recs_to_add,100)
+
+    prod_recs_to_add = []
+    for prod in mascat_products:
+        if Product.objects.filter(vendor=vendor,slug=prod.slug).exists():
+            pass
+        else:
+            prod_base_product = None
+            brand = None
+            tax_class = None
+            prod_hsn_code = None
+            if prod.base_product:
+                try:
+                    prod_base_product = Product.objects.get(vendor=vendor,slug=prod.base_product.slug)
+                except:
+                    base_brand = None
+                    base_tax_class = None
+                    base_hsn_code = None
+         
+                    if prod.base_product.brand_info:
+                        try:
+                            base_brand = Brand.objects.get(vendor=vendor,slug=prod.base_product.brand_info.slug)
+                        except:
+                            base_brand = None
+                            
+                    if prod.base_product.tax_class:
+                        base_tax_class = Taxclass.objects.get(slug=prod.base_product.tax_class.slug)
+                    if prod.base_product.hsn_code:
+                        base_hsn_code = Hsncode.objects.get(slug=prod.base_product.hsn_code.slug)
+                   
+                    prod_base_product = Product.objects.create(
+                    vendor=vendor,
+                    title=prod.base_product.title,
+                    slug=prod.base_product.slug,
+                    description=prod.base_product.description,
+                    manufacturer=prod.base_product.manufacturer,
+                    brand_info=base_brand,
+                    sku=prod.base_product.sku,
+                    is_active=prod.base_product.is_active,
+                    is_bestseller=prod.base_product.is_bestseller,
+                    is_featured=prod.base_product.is_featured,
+                    quantity=prod.base_product.quantity,
+                    detail_description=prod.base_product.detail_description,
+                    meta_keywords=prod.base_product.meta_keywords,
+                    meta_description=prod.base_product.meta_description,
+                    image=prod.base_product.image,
+                    image2=prod.base_product.image2,
+                    image3=prod.base_product.image3,
+                    image4=prod.base_product.image4,
+                    image_thumbnail=prod.base_product.image_thumbnail,
+                    image_thumbnail2=prod.base_product.image_thumbnail2,
+                    image_thumbnail3=prod.base_product.image_thumbnail3,
+                    image_thumbnail4=prod.base_product.image_thumbnail4,
+                    image_caption=prod.base_product.image_caption,
+                    weight_in_grams=prod.base_product.weight_in_grams,
+                    tax_class=base_tax_class,
+                    # intra_state_taxes=prod.base_product.intra_state_taxes,
+                    # inter_state_taxes=prod.base_product.inter_state_taxes,
+                    technical_sheet_filepath=prod.base_product.technical_sheet_filepath,
+                    brochure_url=prod.base_product.brochure_url,
+                    directions_for_use_url=prod.base_product.directions_for_use_url,
+                    stock_alert_threshold_qty=prod.base_product.stock_alert_threshold_qty,
+                    is_base_product=prod.base_product.is_base_product,
+                    cod_not_applicable=prod.base_product.cod_not_applicable,
+                    is_a_product_variant=prod.base_product.is_a_product_variant,
+                    base_product=prod.base_product.base_product,
+                    hsn_code=base_hsn_code,
+                    reward_points=prod.base_product.reward_points,
+                    )
+                    # prod_base_product = base_prod.save()
+
+            if prod.brand_info:
+                try:
+                    brand = Brand.objects.get(vendor=vendor,slug=prod.brand_info.slug)
+                except:
+                    pass
+
+            if prod.tax_class:
+                try:
+                    tax_class = Taxclass.objects.get(slug=prod.tax_class.slug)
+                except:
+                    pass
+
+            if prod.hsn_code:
+                try:
+                    prod_hsn_code = Hsncode.objects.get(slug=prod.hsn_code.slug)
+                except:
+                    pass
+            # if prod.base_product:
+            #     prod_base_product = Product.objects.get(vendor=vendor,slug=prod.base_product.slug)
+
+            product_rec = Product(
+                vendor=vendor,
+                title=prod.title,
+                slug=prod.slug,
+                description=prod.description,
+                manufacturer=prod.manufacturer,
+                brand_info=brand,
+                sku=prod.sku,
+                is_active=prod.is_active,
+                is_bestseller=prod.is_bestseller,
+                is_featured=prod.is_featured,
+                quantity=prod.quantity,
+                detail_description=prod.detail_description,
+                meta_keywords=prod.meta_keywords,
+                meta_description=prod.meta_description,
+                image=prod.image,
+                image2=prod.image2,
+                image3=prod.image3,
+                image4=prod.image4,
+                image_thumbnail=prod.image_thumbnail,
+                image_thumbnail2=prod.image_thumbnail2,
+                image_thumbnail3=prod.image_thumbnail3,
+                image_thumbnail4=prod.image_thumbnail4,
+                image_caption=prod.image_caption,
+                weight_in_grams=prod.weight_in_grams,
+                tax_class=tax_class,
+                # intra_state_taxes=prod.intra_state_taxes,
+                # inter_state_taxes=prod.inter_state_taxes,
+                technical_sheet_filepath=prod.technical_sheet_filepath,
+                brochure_url=prod.brochure_url,
+                directions_for_use_url=prod.directions_for_use_url,
+                stock_alert_threshold_qty=prod.stock_alert_threshold_qty,
+                is_base_product=prod.is_base_product,
+                cod_not_applicable=prod.cod_not_applicable,
+                is_a_product_variant=prod.is_a_product_variant,
+                base_product=prod_base_product,
+                hsn_code=prod_hsn_code,
+                reward_points=prod.reward_points,
+                )
+            prod_recs_to_add.append(product_rec)
+
+    Product.objects.bulk_create(prod_recs_to_add,100)
+
+
+    
+    messages.success(request,"Successfully Copied All Catalog Data")
+    return HttpResponseRedirect(success_url)
+
 
