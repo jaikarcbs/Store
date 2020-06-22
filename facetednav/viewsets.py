@@ -29,6 +29,7 @@ from accounts.models import UserProfile
 import json
 from catalog.models import Brand,Product,Vendor,Category
 import math
+from objdict import ObjDict
 from myutils.preffered_vendors import get_pref_vendors
 from myecommshop.settings import NO_IMAGE_PLACEHOLDER_NAME_250x250, \
     NO_IMAGE_PLACEHOLDER_NAME_150x150, SITE_NAME, NO_IMAGE_PLACEHOLDER_NAME_200x100, \
