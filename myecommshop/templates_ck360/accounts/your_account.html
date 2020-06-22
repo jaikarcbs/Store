@@ -60,6 +60,26 @@
     </style>
 {% endblock inline_css_style %}
 {% block content_body %}
+
+
+<div class="row justify-content-center mt-3">
+    <div class="row col-md-2 ml-4 " >
+        <div class="card">
+        <div class="card-body">
+            
+        {% include "your_account_menu.html" %}
+        </div>
+        </div>
+    </div>
+    <div class="row col-md-8 ml-4">
+        <h1> THis is for Profile Info </h1>
+    </div>
+</div>
+
+
+
+{% comment %}
+    
     <section class="d-section application">
         <div class="container-fluid d-spacing-medium d-col-padding" style="margin-top: 18px">
             <div class="d-row">
@@ -301,8 +321,34 @@
             </div>
         </div>
     </section>
-{% endblock %}
+{% endcomment %}
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+{% endblock %}
 {% block support %}
 {% endblock support %}
 

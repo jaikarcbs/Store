@@ -42,6 +42,7 @@ INSTALLED_APPS = (
     'catalog',
     'myutils',
     'cart',
+    'mascat',
     'checkout',
     'accounts',
     'search',
