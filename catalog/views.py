@@ -42,7 +42,7 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.flatpages.models import FlatPage
 from django.core.exceptions import ObjectDoesNotExist
 from django.db import transaction
-from django.db.models import Avg, Case, Count, When
+from django.db.models import Avg, Case, Count, Q, When
 from django.http import (Http404, HttpResponse, HttpResponseBadRequest,
                          HttpResponsePermanentRedirect, HttpResponseRedirect,
                          JsonResponse, QueryDict)
@@ -1383,7 +1383,6 @@ def add_to_cart2(request, product_slug, vendor_id, quantity):
         ci.save()
     return cart_id
 
-from django.db.models import Q
 
 def show_product(request, product_slug, template_name="catalog/product2.html"):
     # company_profile = CompanyProfile.objects.first()
@@ -1518,13 +1517,11 @@ def show_product(request, product_slug, template_name="catalog/product2.html"):
         #     'vendor').filter(product__base_product=vendor_product.product, \
         #                      vendor__slug=vendor_slug, product__is_active=True, is_active=True)
         if vendor_product.product.is_base_product:
-            variants = VendorProduct.visible.get_visible_vps(request.user).select_related('product').prefetch_related( \
-                'vendor').filter(product__base_product=vendor_product.product, \
-                                 vendor__slug=vendor_slug, product__is_active=True, is_active=True)
-        else:  
-            variants = VendorProduct.visible.get_visible_vps(request.user).select_related('product').prefetch_related( \
-                'vendor').filter(product=vendor_product.product,product__is_a_product_variant=True, \
-                                 vendor__slug=vendor_slug, product__is_active=True, is_active=True)
+            variants = VendorProduct.visible.get_visible_vps(request.user).select_related('product').prefetch_related('vendor').filter(product__base_product=vendor_product.product, vendor__slug=vendor_slug, product__is_active=True, is_active=True)
+        else:
+            variants = VendorProduct.visible.get_visible_vps(request.user).select_related('product').prefetch_related('vendor').filter(product__base_product=vendor_product.product.base_product,product__is_a_product_variant=True, vendor__slug=vendor_slug, product__is_active=True, is_active=True)
+
+        print("variants",variants)
         # for calculating price in a performant way ***********
         prod_tax_dict = collections.defaultdict(list)
         if variants:
@@ -1559,8 +1556,16 @@ def show_product(request, product_slug, template_name="catalog/product2.html"):
             product_id__in=variant_prod_ids).order_by('attribute__title')
         variants_stocksummary = ProductStockSummary.objects.filter(
             vendor_product__in=variants)
-        product_variation_attributes = ProductVariationAttribute.objects.select_related(
-            'attribute').filter(product=vendor_product.product).order_by('attribute__title')
+
+
+        if vendor_product.product.is_base_product:
+
+            product_variation_attributes = ProductVariationAttribute.objects.select_related('attribute').filter(product=vendor_product.product).order_by('attribute__title')
+        else:
+
+            product_variation_attributes = ProductVariationAttribute.objects.select_related('attribute').filter(product=vendor_product.product.base_product).order_by('attribute__title')
+
+
 
         product_variation_attributes_dict = collections.OrderedDict(
             [(attr.attribute.title, attr) for attr in product_variation_attributes])
@@ -1615,6 +1620,8 @@ def show_product(request, product_slug, template_name="catalog/product2.html"):
             if variant.product_id in variant_attributes_dict:
                 attrs = variant_attributes_dict[variant.product_id]
 
+                print("attrs",attrs)
+
             stock = None
             if variant.id in variants_stocksummary_dict:
                 stock = variants_stocksummary_dict[variant.id]
@@ -1628,6 +1635,7 @@ def show_product(request, product_slug, template_name="catalog/product2.html"):
                         'value'] = variant.vendor_id
                     variant_products.append(VariantProduct(
                         variant, attrs, stock, prod_variant_form))
+    print(variant_products)
 
     # is this a variant *************
 
@@ -1704,7 +1712,7 @@ def show_product(request, product_slug, template_name="catalog/product2.html"):
 
     product_reward_points = get_product_reward_points(request.user, vendor_product)
     request.session.set_test_cookie()
-    print(variant_products,"ddddddddddd")
+    # print(variant_products,"ddddddddddd")
     return render(request, "catalog/product2.html", locals())
 
 def product_old_url_to_new_url_redirect_301(request, vendor_slug, product_slug):
@@ -3178,23 +3186,18 @@ def load_carousel_products(request, template_name='catalog/widgets/row_featured_
         if products_type == 'similar':
             row_title = 'Products similar to this item'
             q = 'product_categories_ids:%s' % category.id
-            print(q , 'ffffffffffffffffffffffffffffff')
             extra_kwargs['category'] = 'product_categories_ids:%s' % category.id
             extra_kwargs['mlt_field_list'] = 'product_categories,price,score'
 
         elif products_type == 'related':
             row_title = 'Products related to this item'
             q = 'vendor_product_id:%s' % vendor_product.id
-            print(q , 'ffffffffffffffffffffffffffffff')
             extra_kwargs['category'] = '-product_categories_ids:%s' % category.id
             extra_kwargs['mlt_field_list'] = 'product_title,product_categories,price,score'
 
         data = search.get_more_like_this_products_solr(q, **extra_kwargs)
-        print(search.get_more_like_this_products_solr(q, **extra_kwargs),'jjjjjjjjjj')
-        print(data, 'llllllllll')
 
         response = data.get('response')
-        print(response, 'ttttttttttttt')
         if response:
             products = build_products(request, cust_category, data)
 
@@ -4820,7 +4823,7 @@ def add_to_cart_thumbnail(request):
 
 #     vendor_list, categories_list, brand_list, price, discount_percent = build_facet(
 #         request, search_url_full_path, data, show_extra_filters, categories, [], [])
-   
+
 #     # right_nav_attr_slugs = []
 #     # attr_slugs = []
 

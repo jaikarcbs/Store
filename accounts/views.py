@@ -305,7 +305,7 @@ class VendorAdminRoleDoesNotExistError(Exception):
     def __str__(self):
         return repr(self.value)
 
-#not used 
+#not used
 # def get_preferred_vendors(request):
 
 #     # XXX: not used ?
@@ -2965,14 +2965,14 @@ def resent_otp(request):
 
 @login_required
 def wishlist(request, template_name="accounts/wishlist.html"):
-    wishlist = Wishlist.objects.filter(customer=request.user)
-    wishlist_items = None
-    if wishlist:
-        wishlist_items = WishlistItem.objects.filter(wishlist=wishlist)
     # wishlist = Wishlist.objects.filter(customer=request.user)
     # wishlist_items = None
     # if wishlist:
-    # wishlist_items = WishlistItem.objects.filter(wishlist__customer=request.user)
+    #     wishlist_items = WishlistItem.objects.filter(wishlist=wishlist)
+    # wishlist = Wishlist.objects.filter(customer=request.user)
+    # wishlist_items = None
+    # if wishlist:
+    wishlist_items = WishlistItem.objects.filter(wishlist__customer=request.user)
 
     prod_tax_dict = collections.defaultdict(list)
     if wishlist_items:
