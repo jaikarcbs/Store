@@ -110,6 +110,12 @@
 
     .popover {
     width: 100%;
+
+    .dtls_sample_img {
+    cursor: pointer;
+    width: 70px;
+    height: 70px;
+}
     }
 
 {% endblock inline_css_style %}
@@ -218,7 +224,12 @@
 <section class="breadcrumb-section breadcrumb-section-xs">
     <div class="container-fluid breadcrumb-container no-bottom-margin">
    <nav class="breadcrumb breadcrumb_ck360 font_size_12">
-            <div class="col-lg-8 col-md-8 col-sm-8 col-xs-12 breadcrumb-col">
+    </nav>
+    </div>
+</section>
+<!-- breadcrumb end -->
+<div class="container-fluid ">
+    <nav class="breadcrumb breadcrumb_ck360 font_size_12">
                 <a href="{% url 'new_home' %}" class="breadcrumb-item">Home </a>
                 {% if vendor_product.product.categories.all.first %}
                     {% for c in vendor_product.product.categories.all.first.get_ancestors_qs %}
@@ -226,15 +237,12 @@
                     {% endfor %}
                 {% endif %}
                <span class="breadcrumb-item active">{{ vendor_product.product.title }}</span>
-            </div>
+    </nav>
+<!-- 
             <div class="col-lg-4 col-md-4 col-sm-4 breadcrumb-col pull-right">
                 <a href="{% url 'vendor_catalog' vendor_product.vendor.slug %}"><i class="fa fa-chevron-left"></i>
                     Continue Shopping on Seller Page </a>
-            </div>
-    </nav>
-    </div>
-</section>
-<!-- breadcrumb end -->
+            </div> -->
 {% if form.errors %}
     <!-- Error messaging -->
     <div id="errors">
@@ -276,69 +284,11 @@
           <div class="row">
             <div class="col-lg-6 col-md-6 col-sm-12 col-xs-12 img-col">
                 <div class="d-fixed-left-grid-inner" style="padding-left:40px">
-                    {% if vendor_product.is_product_on_offer == True %}
-                        <div class="d-prod-off">ON OFFER</div>
-                    {% endif %}
-                    <object>
-                        <a class="d-prod-fav"
-                           href="javascript:addToWishlist('{{ product_slug }}', '{{ p.vendor.id }}')"
-                           data-productslug="{{ product_slug }}"
-                           data-vendorid="{{ vendor_id }}">
-                            <div class="d-fav-icon">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 10 18"
-                                     preserveAspectRatio="xMinYMax meet" fill="#555">
-                                    <path d="M7.695 15.35C3.06 11.14 0 8.356 0 4.958 0 2.172 2.178 0 4.95 0 6.516 0 9.164 1.764 9 2.91 9.164 1.763 11.484 0 13.05 0 15.822 0 18 2.172 18 4.958c0 3.398-3.06 6.183-7.695 10.392L9 16.54l-1.305-1.19z"></path>
-                                </svg>
-                            </div>
-                        </a>
-                    </object>
+
                     {% include "catalog/product_includes/product_outof_stock.html" %}
-                    <div id="altImages" class="d-fixed-left-grid-col d-col-left"
-                         style="width:40px;margin-left:-40px;float:left;">
-                        <ul class="d-unordered-list d-nostyle d-button-list d-vertical thumbnails">
-                            <li>
-                                {% if vendor_product.product.image %}
-                                    <a href="{{ vendor_product.product.image.url }}">
-                                        <img src="{{ vendor_product.product.image_thumbnail.url }}"
-                                             alt="{{ vendor_product.product.title }}"
-                                             data-origin="{{ vendor_product.product.image.url }}"
-                                             data-zoom-image="{{ vendor_product.product.image.url }}"/>
-                                    </a>
-                                {% endif %}
-                            </li>
-                            <li>
-                                {% if vendor_product.product.image2 %}
-                                    <a href="{{ vendor_product.product.image2.url }}">
-                                        <img src="{{ vendor_product.product.image_thumbnail2.url }}"
-                                             alt="{{ vendor_product.product.title }}"
-                                             data-origin="{{ vendor_product.product.image2.url }}"
-                                             data-zoom-image="{{ vendor_product.product.image2.url }}"/>
-                                    </a>
-                                {% endif %}
-                            </li>
-                            <li>
-                                {% if vendor_product.product.image3 %}
-                                    <a href="{{ vendor_product.product.image3.url }}">
-                                        <img src="{{ vendor_product.product.image_thumbnail3.url }}"
-                                             alt="{{ vendor_product.product.title }}"
-                                             data-origin="{{ vendor_product.product.image3.url }}"
-                                             data-zoom-image="{{ vendor_product.product.image3.url }}"/>
-                                    </a>
-                                {% endif %}
-                            </li>
-                            <li>
-                                {% if vendor_product.product.image4 %}
-                                    <a href="{{ vendor_product.product.image4.url }}">
-                                        <img src="{{ vendor_product.product.image_thumbnail4.url }}"
-                                             alt="{{ vendor_product.product.title }}"
-                                             data-origin="{{ vendor_product.product.image4.url }}"
-                                             data-zoom-image="{{ vendor_product.product.image4.url }}"/>
-                                    </a>
-                                {% endif %}
-                            </li>
-                        </ul>
-                    </div>
-                    <div class="d-text-center d-fixed-left-grid-col d-col-right"
+
+                         <div class="row">
+                         <div class="d-text-center d-fixed-left-grid-col d-col-right"
                          style="padding-left:1%;float:left;">
                         <div class="d-row d-spacing-none d-grid-vertical-align d-grid-center canvas ie7-width-96"
                              style="opacity: 1;">
@@ -357,92 +307,161 @@
                             </div>
                         </div>
                     </div>
+                         <div class="d-flex d-vertical thumbnails">
+                            <div class="absolute_center col-md-2">
+                                {% if vendor_product.product.image %}
+                                    <a href="{{ vendor_product.product.image.url }}">
+                                        <img src="{{ vendor_product.product.image_thumbnail.url }}"
+                                            class="dtls_sample_img"
+                                             alt="{{ vendor_product.product.title }}"
+                                             data-origin="{{ vendor_product.product.image.url }}"
+                                             data-zoom-image="{{ vendor_product.product.image.url }}"/>
+                                    </a>
+                                {% endif %}
+                            </div>
+                            <div class="absolute_center  col-md-2">
+                                {% if vendor_product.product.image2 %}
+                                    <a href="{{ vendor_product.product.image2.url }}">
+                                        <img src="{{ vendor_product.product.image_thumbnail2.url }}"
+                                            class="dtls_sample_img"                                        
+                                             alt="{{ vendor_product.product.title }}"
+                                             data-origin="{{ vendor_product.product.image2.url }}"
+                                             data-zoom-image="{{ vendor_product.product.image2.url }}"/>
+                                    </a>
+                                {% endif %}
+                            </div>
+                            <div class="absolute_center  col-md-2">
+                                {% if vendor_product.product.image3 %}
+                                    <a href="{{ vendor_product.product.image3.url }}">
+                                        <img src="{{ vendor_product.product.image_thumbnail3.url }}"
+                                            class="dtls_sample_img"
+                                             alt="{{ vendor_product.product.title }}"
+                                             data-origin="{{ vendor_product.product.image3.url }}"
+                                             data-zoom-image="{{ vendor_product.product.image3.url }}"/>
+                                    </a>
+                                {% endif %}
+                            </div>
+                            <div class="absolute_center  col-md-2">
+                                {% if vendor_product.product.image4 %}
+                                    <a href="{{ vendor_product.product.image4.url }}">
+                                        <img src="{{ vendor_product.product.image_thumbnail4.url }}"
+                                            class="dtls_sample_img"
+                                             alt="{{ vendor_product.product.title }}"
+                                             data-origin="{{ vendor_product.product.image4.url }}"
+                                             data-zoom-image="{{ vendor_product.product.image4.url }}"/>
+                                    </a>
+                                {% endif %}
+                            </div>
+                            </div>
+                        <!-- </ul> -->
+                    <!-- </div> -->
+               
                 </div>
+                </div>
+
             </div>
             <div class="col-lg-6 col-md-6 col-sm-12 col-xs-12 detail-col">
                 {% include "catalog/product_includes/product_attribs.html" %}
-                    {% include "catalog/product_includes/product_purchase.html" %}
-                
+                {% include "catalog/product_includes/product_purchase.html" %}
 
-
-                {% comment %}
-
-                <div class="availability-div">
-                    {% include "catalog/product_includes/product_availability.html" %}
-                </div>
-
-                <div class="rating-div">
-                    {% include "catalog/product_includes/product_rating.html" %}
-                </div>
-
-                {% if not vendor_product.product.is_base_product %}
-
-                    {% include "catalog/product_includes/product_deal32cash.html" %}
-
-                    {% include "catalog/product_includes/product_price.html" %}
-
-                    <div id="iconfarmv_feature_div" class="feature">
-                        {% include "catalog/product_includes/product_feature.html" %}
-                    </div>
-
-                    <div id="availability_feature_div" class="feature" data-feature-name="availability"
-                         data-cel-widget="availability_feature_div">
-                        {% include "catalog/product_includes/product_availability_count.html" %}
-                    </div>
-
-                    <div class="d-product-offers d-spacing-top-base">
-                      {% include "catalog/product_includes/product_offers.html" %}
-                    </div>
-
-                    <div class="row1 delivery-widget d-spacing-top-large">
-{#                    Currently Not required this message #}
-{#                      {% include "catalog/product_includes/product_delivery.html" %}#}
-
-                    </div>
+                {% if vendor_product.is_product_on_offer == True %}
+                    <div class="d-prod-off">ON OFFER</div>
                 {% endif %}
-                {% endcomment %}
+                <object>
+                  <div class="d-flex mt-3">
+                    <a 
+                       href="javascript:addToWishlist('{{ product_slug }}', '{{ vendor_id }}')"
+                       data-productslug="{{ product_slug }}"
+                       data-vendorid="{{ vendor_id }}">
+                        <div class="d-fav-icon">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 10 18"
+                                 preserveAspectRatio="xMinYMax meet" fill="#555">
+                                <path d="M7.695 15.35C3.06 11.14 0 8.356 0 4.958 0 2.172 2.178 0 4.95 0 6.516 0 9.164 1.764 9 2.91 9.164 1.763 11.484 0 13.05 0 15.822 0 18 2.172 18 4.958c0 3.398-3.06 6.183-7.695 10.392L9 16.54l-1.305-1.19z"></path>
+                            </svg>  Add to Favourites
+                    </a>
+                <span class="ml-3"> Share It:
+                    <a href="#/"><i class="fa fa-facebook-f ml-2"></i></a>
+                    <a href="#/"><i class="fa fa-twitter ml-2"></i></a>
+                    <a href="#/"><i class="fa fa-pinterest ml-2"></i></a>
+                    <a href="#/"><i class="fa fa-instagram ml-2"></i></a>
+
+                </span>
             </div>
+
+                
+                        </div>
+                        </div>
+                </object>
+     
+
+                
+              {% if variant_products %}
+            <div class="mt-4">
+                <h4>products variant</h4>
+                <div class="d-flex">
+
+                {% for variant in variant_products %}
+            
+
+                        {% for attr_title,attr in variant.attributes %}
+
+                    <div class="col-md-5 card pack_size_card selected"
+                        onclick="select_pack_size(this,'check_01','uncheck_01' )">
+                    
+                        <div class="card-body">
+                            <i id="check_01"+{attr.value}
+                                class="fa fa-check-circle-o pack_check pull-right color_orange font_size_20"></i>
+                            <i id="uncheck_01"+{attr.value}
+                                class="fa fa-circle-o pack_uncheck pull-right text-muted font_size_20 hidden"></i>
+                            <p>{{ attr.value }}</p>
+                            <strike class="text-muted">
+                                <p class="card-text"><strong></i>{{ variant.vendor_product.get_price_incl_tax|currency }}</strong></p>
+                            </strike>
+                            <div class="d-flex">
+                                <p class="card-text"><strong></i>{{ variant.vendor_product.get_discounted_price_incl_tax|currency }}</strong></p>
+                                <p class="ml-3"><strong class="text-danger"> You Save: {{ vendor_product.get_discount_percent}}% </strong></p>
+                            </div> 
+                            <p class="text-muted">(12 - 17 months old)</p>
+                        </div>
+                    </div>
+                    &nbsp; &nbsp;  
+                        {% empty %}
+                    {% endfor %}
+                    {% endfor %}
+                </div>
+                {% endif %} 
+            </div>
+
+            
 
             <div class="col-lg-3 col-md-3 col-sm-12 col-xs-12 detail-col d-spacing-none">
 
-                <div class="row1">
-                    {% include "catalog/product_includes/product_social_share.html" %}
-                </div>
-
-                <div id="trustMessage_feature_div" class="feature" data-feature-name="trustMessage">
-                    {% include "catalog/product_includes/product_trustmessage.html" %}
-                </div>
-
-                <div class="bulkPurchaseContainer">
-                    {% include "catalog/product_includes/product_bulkpurchase.html" %}
-                </div>
-
-                <div class="flex-container d-spacing-top-base">
-                    {% include "catalog/product_includes/product_purchase.html" %}
-                </div>
-
                 {% if other_vps %}
                     <div class="d-spacing-top-base">
-                        {% include "catalog/product_includes/product_other_vps.html" %}
+                        <!-- {% include "catalog/product_includes/product_other_vps.html" %} -->
                     </div>
-                {% endif %}
+                {% endif %} 
 
-            </div>
-        </div>
 
-        {% if variant_products %}
-            <div class="row hidden-xs">
+
+
+
+              </div>
+          </div>
+
+<!--                 {% if variant_products %}
+            <div class="row d-sm-blok d-none">
                 {% include "catalog/product_includes/product_variants_hidden.html" %}
             </div>
-
+           
             <div class="row visible-xs">
-                {% include "catalog/product_includes/product_variants_vissible.html" %}
+                 {% include "catalog/product_includes/product_variants_vissible.html" %}
             </div>
 
         {% endif %}
-
-        <!-- tabs start -->
-        <div class="row">
+  
+ -->        <!-- tabs start -->
+        <div class="container-fluid d-none d-sm-block">
             {% include "catalog/product_includes/product_navtabs.html" %}
         </div>
         <!-- tabs end -->
@@ -456,6 +475,7 @@
     {% include "catalog/product_includes/product_variant_modal.html" %}
 
 </div>
+
 <!-- product variant modal end -->
 
 <section>
@@ -767,46 +787,83 @@
         // $().toastmessage('showSuccessToast', "Hello there! Message is shown.");
     </script>
     {% include "toastmessages_fragment.html" %}
+<script type="text/javascript">
+    $(document).ready(function () {
+        {% if vendor_product %}
+        alert('related and similar product')
 
-    <script type="text/javascript">
-        $(document).ready(function () {
-            {% if vendor_product %}
-                $.ajax({
-                    url: "{% url 'load_carousel_products' %}?vpid={{ vendor_product.id }}&products=related",
-                    type: 'GET',
-                    success: function (data) {
-                        $('body').find('#featuredMultiWidgetProductsDiv').append(data);
-                    }
-                });
-                $.ajax({
-                    url: "{% url 'load_carousel_products' %}?vpid={{ vendor_product.id }}&products=similar",
-                    type: 'GET',
-                    success: function (data) {
-                        $('body').find('#featuredMultiWidgetProductsDiv').append(data);
-                    }
-                });
-            {% endif %}
-        });
-        $("a.d-popover-trigger.d-declarative.value").popover({
-            content: function () {
-                return $(this).parent("[data-action=d-popover]").attr("data-d-popover")
-            },
-            html: true,
-            trigger: 'click',
-            placement: 'bottom'
-        });
-        $(".icon-container").popover({
-            content: function () {
-                return $(this).find(">:first-child").attr("data-d-popover")
-            },
-            html: true,
-            trigger: 'click',
-            placement: 'bottom'
-        });
-        $(document).on("click", ".popover .d-button-close", function () {
-            $(this).parents(".popover").popover('hide');
-        });
+            $.ajax({
+                url: "{% url 'load_carousel_products' %}?vpid={{ vendor_product.id }}&products=related",
+                type: 'GET',
+                success: function (data) {
+                    $('body').find('#featuredMultiWidgetProductsDiv').append(data);
+                }
+            });
+            $.ajax({
+                url: "{% url 'load_carousel_products' %}?vpid={{ vendor_product.id }}&products=similar",
+                type: 'GET',
+                success: function (data) {
+                    $('body').find('#featuredMultiWidgetProductsDiv').append(data);
+                }
+            });
+        {% endif %}
+    });
+    $("a.d-popover-trigger.d-declarative.value").popover({
+        content: function () {
+            return $(this).parent("[data-action=d-popover]").attr("data-d-popover")
+        },
+        html: true,
+        trigger: 'click',
+        placement: 'bottom'
+    });
+    $(".icon-container").popover({
+        content: function () {
+            return $(this).find(">:first-child").attr("data-d-popover")
+        },
+        html: true,
+        trigger: 'click',
+        placement: 'bottom'
+    });
+    $(document).on("click", ".popover .d-button-close", function () {
+        $(this).parents(".popover").popover('hide');
+    });
 
-    </script>
+</script>
+
+<script>
+    function make_selected(img_id) {
+        var imgs = document.getElementsByClassName('dtls_sample_img');
+
+        // remove all other highlighted imgs
+        for (var i = 0; i < imgs.length; i++) {
+            imgs[i].classList.remove('hightlight_border');
+        }
+        document.getElementById(img_id).classList.add('hightlight_border');
+    }
+
+    function select_pack_size(this_value, check_mark, uncheck_mark) {
+      console.log(this_value, check_mark, uncheck_mark, 'llllllllllllllllllllllll')
+        var other_selected_pack = document.getElementsByClassName('pack_size_card');
+        for (var i = 0; i < other_selected_pack.length; i++) {
+            other_selected_pack[i].classList.remove('selected')
+        }
+
+        var other_check_packs = document.getElementsByClassName('pack_check');
+        for (var i = 0; i < other_check_packs.length; i++) {
+            other_check_packs[i].classList.add('hidden')
+        }
+
+        var other_uncheck_packs = document.getElementsByClassName('pack_uncheck');
+        for (var i = 0; i < other_uncheck_packs.length; i++) {
+            other_uncheck_packs[i].classList.remove('hidden')
+        }
+
+        document.getElementById(this_value.classList.add('selected'));
+        document.getElementById(check_mark).classList.remove('hidden');
+        document.getElementById(uncheck_mark).classList.add('hidden');
+    }
+</script>
+
+
 
 {% endblock scripts %}
