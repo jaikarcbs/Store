@@ -17,6 +17,7 @@
 {% endblock menu %}
 
 {% block inline_css_style %}
+
     .auth-pagelet-desktop-wide-container {
     max-width: 600px;
     margin: 0 auto 0px;
@@ -38,6 +39,504 @@
     }
 {% endblock inline_css_style %}
 {% block content_body %}
+<div class="container-fluid mt-5 mb-5">
+    <div class="row">
+        <div class="col-md-3">
+            <div class="card">
+                <div class="card-body">
+                    <table>
+                        <tbody>
+                            <tr>
+                                <td class="text-center"><img src="{% static '/images/avatar.png' %}"
+                                        class="profile_pic"></td>
+                                <td>
+                                    <strong> {{request.user.username}} </strong>
+                                    <p class="font_size_12 text-muted mb-0">{{request.user.email}}</p>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="text-center"><img src="{% static '/images/avatar_profile.svg'%}"></td>
+                                <td class="font_size_14">
+                                    <a href="{% url 'login_security' %}" class="text-dark no_decor"> Profile Info </a>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="text-center"><img src="{% static '/images/order_list.svg'%}"></td>
+                                <td class="font_size_14">
+                                    <a href="{% url 'your_orders' %}" class="text-dark no_decor">Order List</a>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="text-center"><img src="{% static '/images/Tracking.svg'%}"></td>
+                                <td class="font_size_14">Tracking</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-9">
+            <h5> Personal Information <i class="fa fa-edit font_size_12 color_orange"></i></h5>
+           {% if default %}
+                <div class="d-section">
+                    
+                 <form class="mt-5" id="name_form" method="get" action="">
+                    {% csrf_token %} 
+                    <input type="hidden" name="action" value="CNEPP_NAME">
+                <div class="row" >
+                    <div class="col-md-5 form-group">
+                        <input type="text" class="form-control textbox_ecom" placeholder="First Name" value="{{ user.first_name }}" required>
+                    </div>
+                    <div class="col-md-6 form-group">
+                        <input type="text" class="form-control textbox_ecom" placeholder="Last Name" value="{{ user.last_name }}" required>
+                    </div>
+                    <div class="col-md-1 form-group">
+                  
+                                                  
+                                                      
+                                                          <a href="javascript:$('#name_form').submit();" type="submit" id="auth-cnepp-edit-name-button" >
+                                                              <i class="fa fa-edit font_size_12 color_orange"></i></a>
+                                                              
+                                                          
+                                                      
+                                                  
+                    </div>
+                </div>
+              </form> 
+               <form class="mt-5" id="email_form" method="get" action="">
+                                          {% csrf_token %}
+                                          <input type="hidden" name="action" value="CNEPP_EMAIL"> 
+                <div class="row" >
+                    <div class="col-md-5 form-group">
+                        <input type="text" class="form-control textbox_ecom" placeholder="Email Address" value="{{ user.email }}" required>
+                    </div>
+                    <div class="col-md-1 form-group">
+
+                                                  <a href="javascript:$('#email_form').submit();" type="submit" id="auth-cnepp-edit-name-button" >
+                                                              <i class="fa fa-edit font_size_12 color_orange"></i></a>
+                                                </div>
+                                              </div>
+                                            </form>
+                    <form id="mobile_phone_form" method="get" action="">
+                       {% csrf_token %}
+                        <div class="row" >
+                      <input type="hidden" name="action" value="CNEPP_MOBILE_PHONE">
+                       <div class="col-md-5 form-group">
+                        <input type="text" class="form-control textbox_ecom" placeholder="Phone Number" value="{{ user_profile.phone }}" required>
+                    </div>
+                    <div class="col-md-1 form-group">
+                      <a href="javascript:$('#mobile_phone_form').submit();" type="submit" id="auth-cnepp-edit-name-button" >
+                                                              <i class="fa fa-edit font_size_12 color_orange"></i></a>
+                    </div>
+                    
+                </div>
+              </form>
+              
+              <form class="mt-5" id="gst_form" method="get" action="">
+                                          {% csrf_token %} 
+                                          <input type="hidden" name="action" value="CNEPP_DOCTOR_GST">
+                <div class="row" >
+                    <div class="col-md-5 form-group">
+                        <input type="text" class="form-control textbox_ecom" placeholder="Email Address" value="{{ user_profile.gst_no }}" required>
+                    </div>
+                    <div class="col-md-1 form-group">
+
+                                                  <a href="javascript:$('#gst_form').submit();" type="submit" id="auth-cnepp-edit-name-button" >
+                                                              <i class="fa fa-edit font_size_12 color_orange"></i></a>
+                                                </div>
+                                              </div>
+                                            </form>
+
+                    <form id="password_form" method="get" action="">
+                       {% csrf_token %}
+                        <input type="hidden" name="action" value="CNEPP_PASSWORD">
+                        <div class="row" >
+                       <div class="col-md-5 form-group">
+                        <input type="text" class="form-control textbox_ecom" placeholder="Phone Number" value="********" required>
+                    </div>
+                     <div class="col-md-1 form-group">
+
+                                                  <a href="javascript:$('#password_form').submit();" type="submit" id="auth-cnepp-edit-name-button" >
+                                                              <i class="fa fa-edit font_size_12 color_orange"></i></a>
+                                                </div>
+                                              </div>
+                                            </form>
+
+                                    
+                                
+                                
+                                
+                                
+                                
+                                {% comment %}
+                                    <li>
+                                    <span class="d-list-item">
+                                        <div class="d-section d-padding-medium">
+                                          <form method="get" action="">
+                                              {% csrf_token %}
+                                              <input type="hidden" name="action" value="">
+                                              <div class="d-fixed-right-grid">
+                                                  <div class="d-fixed-right-grid-inner" style="padding-right:70px">
+                                                      <div class="d-fixed-right-grid-col d-col-left"
+                                                           style="padding-right:5%;float:left;">
+                                                          <div class="d-row">
+                                                              <span class="d-text-bold">
+                                                                  Advanced Security Settings:
+                                                              </span>
+                                                          </div>
+                                                          <div class="d-row">
+                                                              Manage how and when you receive security codes
+                                                          </div>
+                                                      </div>
+                                                      <div class="d-fixed-right-grid-col d-col-right"
+                                                           style="width:70px;margin-right:-70px;float:left;">
+                                                          <div class="d-row">
+                                                              <span class="d-button d-button-span12 d-button-base"
+                                                                    id="d-autoid-0">
+                                                                  <span class="d-button-inner">
+                                                                      <input id="auth-cnepp-edit-name-button"
+                                                                             class="d-button-input"
+                                                                             type="submit"
+                                                                             aria-labelledby="d-autoid-0-announce">
+                                                                      <span class="d-button-text" aria-hidden="true"
+                                                                            id="d-autoid-0-announce">
+                                                                          Edit
+                                                                      </span>
+                                                                  </span>
+                                                              </span>
+                                                          </div>
+                                                      </div>
+                                                  </div>
+                                              </div>
+                                          </form>
+                                        </div>
+                                    </span>
+                                    </li>
+                                {% endcomment %}
+                           
+                <div class="d-section d-spacing-top-base d-padding-small">
+                    <div class="d-row">
+                        <div class="d-column d-span12 d-span-last">
+                    <span class="d-button d-button-primary" id="d-autoid-5">
+                        <span class="d-button-inner">
+                            <a id="auth-cnepp-done-button" href="{% site_url %}{% url 'your_account' %}"
+                               class="d-button-text" role="button">Done</a>
+                        </span>
+                    </span>
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+            {% if is_name %}
+                <div class="d-box">
+                    <div class="d-box-inner">
+                        <div class="d-row">
+                            If you want to change the name associated with your example-store customer account, you may do
+                            so below. Be sure to click the <b>Save Changes</b> button when you are done.
+                        </div>
+                        <div class="d-section d-spacing-top-large">
+                            <form method="post" action="">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="CNEPP_NAME_CHANGE">
+                                <div class="d-row">
+                                    {% crispy name_form %}
+                                </div>
+                                <span class="d-button d-button-primary" id="d-autoid-0">
+                                    <span class="d-button-inner">
+                                        <input id="cnep_1C_submit_button" tabindex="3" class="d-button-input"
+                                               type="submit">
+                                        <span class="d-button-text" aria-hidden="true" id="d-autoid-0-announce">
+                                            Save changes
+                                        </span>
+                                    </span>
+                                </span>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+            {% if is_email %}
+                <div class="d-box">
+                    <div class="d-box-inner">
+                        <div class="d-section">
+                            <div class="d-row d-row-small-space">
+                                Use the form below to change the e-mail address for your example-store account. Use the new
+                                address next time you log in or place an order.
+                            </div>
+                            <form method="post" action="">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="CNEPP_EMAIL_CHANGE">
+                                <div class="d-section">
+                                    <div class="d-row">
+                                        <label class="d-form-label">Old e-mail:</label>
+                                    </div>
+                                    <div class="d-row">
+                                        <div id="id_email_old"
+                                             class="d-section d-padding-mini">{{ user.email }}</div>
+                                    </div>
+                                </div>
+                                <div class="d-section d-spacing-large">
+                                    <div class="d-row">
+                                        <label for="id_email" class="d-form-label">New e-mail:</label>
+                                    </div>
+                                    <div class="d-row d-spacing-large">
+                                        <input type="email" id="id_email" autocomplete="off" name="email"
+                                               tabindex="2" class="d-input-text d-width-large">
+                                    </div>
+                                </div>
+                                <div class="d-section d-spacing-large">
+                                    <div class="d-row">
+                                        <label for="id_email_new_check" class="d-form-label">Re-enter new
+                                            e-mail:</label>
+                                    </div>
+                                    <div class="d-row d-spacing-large">
+                                        <input type="email" id="id_email_2" autocomplete="off"
+                                               name="email_2"
+                                               tabindex="2" class="d-input-text d-width-large">
+                                    </div>
+                                </div>
+                                <div class="d-section d-spacing-large">
+                                    <div class="d-row">
+                                        <label for="id_password" class="d-form-label">Password:</label>
+                                    </div>
+                                    <div class="d-row">
+                                        <input type="password" maxlength="1024" id="id_password" name="password"
+                                               tabindex="1" class="d-input-text d-width-large" autocomplete="off"/>
+                                    </div>
+                                </div>
+                                {{ captcha_form }}
+
+                                <div class="d-section d-spacing-large">
+                                    <span class="d-button d-button-primary" id="d-autoid-0">
+                                        <span class="d-button-inner">
+                                            <input id="cnep_1B_submit_button" tabindex="5" class="d-button-input"
+                                                   type="submit">
+                                            <span class="d-button-text" aria-hidden="true">
+                                                Save changes
+                                            </span>
+                                        </span>
+                                    </span>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+            {% if is_mobile_phone %}
+                <div class="d-box">
+                    <div class="d-box-inner">
+                        <div class="d-fixed-right-grid">
+                            <div class="d-fixed-right-grid-inner" style="padding-right: 0px">
+                                <div class="d-fixed-right-grid-col" style="float: left">
+                                    <div class="d-section">
+                                        <div class="d-row d-spacing-base">
+                                            <div class="d-row">
+                                                <label class="d-form-label">
+                                                    Old mobile number:
+                                                </label>
+                                            </div>
+                                            <div class="d-row">
+                                                <div class="d-column d-span12">
+                                                    <div id="id_old_phone_number" class="d-section d-padding-mini">
+                                                        IN +91 {{ user_profile.phone }}
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <form id="auth_phone_change" method="post" style="margin-bottom: 20px;"
+                                                  action="">
+                                                {% csrf_token %}
+                                                <input type="hidden" name="action"
+                                                       value="CNEPP_MOBILE_PHONE_CHANGE">
+                                                <div class="d-row">
+                                                    <label for="id_phone_number"
+                                                           class="d-form-label auth-mobile-label">
+                                                        Mobile number
+                                                    </label>
+                                                </div>
+                                                <div class="d-row">
+                                                    <div class="d-column d-span5">
+                                                        <span class="d-dropdown-container">
+                                                            <select name="countryCode" autocomplete="off"
+                                                                    id="auth-country-picker" tabindex="-1"
+                                                                    class="d-native-dropdown">
+                                                                <option data-calling-code="91"
+                                                                        data-country-code="IN" value="IN"
+                                                                        data-d-html-content="India +91"
+                                                                        selected="">IN +91</option>
+                                                            </select>
+                                                        </span>
+                                                    </div>
+                                                    <div class="d-column d-span7 d-span-last">
+                                                        <input type="tel" maxlength="50" id="id_mobile_phone"
+                                                               name="mobile_phone" tabindex="1"
+                                                               class="d-input-text d-span12 d-spacing-base auth-required-field auth-require-phone-validation"
+                                                               data-validation-id="phoneNumber">
+                                                    </div>
+                                                </div>
+                                                <div class="d-row d-spacing-top-small">
+                                                <span class="d-button d-button-span12 d-button-primary auth-requires-verify-modal"
+                                                      id="d-autoid-1">
+                                                    <span class="d-button-inner">
+                                                        <input id="auth-continue" tabindex="2"
+                                                               name="changeMobilePhone"
+                                                               class="d-button-input" type="submit"
+                                                               aria-labelledby="d-autoid-1-announce">
+                                                        <span class="d-button-text" aria-hidden="true"
+                                                              id="d-autoid-1-announce">
+                                                            Continue
+                                                        </span>
+                                                    </span>
+                                                </span>
+                                                </div>
+                                            </form>
+                                            <div class="d-row d-spacing-top-small">
+                                                <span class="d-button d-button-groupfirst d-button-span12 d-button-base"
+                                                      id="d-autoid-2">
+                                                    <span class="d-button-inner">
+                                                        <a id="auth-change-phone-cancel" tabindex="4"
+                                                           href="{% site_url %}{% url 'your_account' %}"
+                                                           name="returnToButton"
+                                                           class="d-button-text" role="button">Cancel</a>
+                                                    </span>
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+            {% if is_registration_no %}
+                <div class="d-box">
+                    <div class="d-box-inner">
+                        <div class="d-row">
+                            If you want to change the doctor registration number associated with your example-store
+                            customer account, you may do so below. Be sure to click the <b>Save Changes</b>
+                            button when you are done.
+                        </div>
+                        <div class="d-section d-spacing-top-large">
+                            <form method="post" action="">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="CNEPP_DOCTOR_REGISTRATION_CHANGE">
+                                <div class="d-row">
+                                    {% crispy doc_reg_no_form %}
+                                </div>
+                                <span class="d-button d-button-primary" id="d-autoid-0">
+                                    <span class="d-button-inner">
+                                        <input id="cnep_1A_submit_button" tabindex="3" class="d-button-input"
+                                               type="submit">
+                                        <span class="d-button-text" aria-hidden="true" id="d-autoid-0-announce">
+                                            Save changes
+                                        </span>
+                                    </span>
+                                </span>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+            {% if is_gst %}
+                <div class="d-box">
+                    <div class="d-box-inner">
+                        <div class="d-row">
+                            If you want to change the GST number associated with your example-store customer account,
+                            you may do so below. Be sure to click the <b>Save Changes</b> button when you are done.
+                        </div>
+                        <div class="d-section d-spacing-top-large">
+                            <form method="post" action="">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="CNEPP_DOCTOR_GST_CHANGE">
+                                <div class="d-row">
+                                    {% crispy doc_gst_form %}
+                                </div>
+                                <span class="d-button d-button-primary" id="d-autoid-0">
+                                    <span class="d-button-inner">
+                                        <input id="cnep_1F_submit_button" tabindex="3" class="d-button-input"
+                                               type="submit">
+                                        <span class="d-button-text" aria-hidden="true">
+                                            Save changes
+                                        </span>
+                                    </span>
+                                </span>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+            {% if is_password %}
+                <div class="d-box">
+                    <div class="d-box-inner">
+                        <div class="d-section">
+                            <div class="d-row d-row-small-space">Use the form below to change the password for your
+                                example-store account
+                            </div>
+                            <form method="post" action="">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="CNEPP_PASSWORD_CHANGE">
+                                <div class="d-section d-spacing-large">
+                                    <div class="d-row">
+                                        <label for="id_old_password" class="d-form-label">
+                                            Current password:
+                                        </label>
+                                    </div>
+                                    <div class="d-row">
+                                        <input type="password" maxlength="1024" id="id_old_password"
+                                               name="old_password" tabindex="1" class="d-input-text"
+                                               autocomplete="off"/>
+                                    </div>
+                                </div>
+                                <div class="d-section d-spacing-large">
+                                    <div class="d-row">
+                                        <label for="id_new_password1" class="d-form-label">
+                                            New password:
+                                        </label>
+                                    </div>
+                                    <div class="d-row">
+                                        <input type="password" maxlength="1024" id="id_new_password1"
+                                               name="new_password1" tabindex="1" class="d-input-text"
+                                               autocomplete="off"/>
+                                    </div>
+                                </div>
+                                <div class="d-section d-spacing-large">
+                                    <div class="d-row">
+                                        <label for="id_password_2" class="d-form-label">
+                                            Re-enter new password:
+                                        </label>
+                                    </div>
+                                    <div class="d-row">
+                                        <input type="password" maxlength="1024" id="id_new_password2"
+                                               name="new_password2" tabindex="1" class="d-input-text"
+                                               autocomplete="off"/>
+                                    </div>
+                                </div>
+                                <div class="d-section d-spacing-large">
+                                    <span class="d-button d-button-primary" id="d-autoid-0">
+                                        <span class="d-button-inner">
+                                            <input id="cnep_1D_submit_button" tabindex="5" class="d-button-input"
+                                                   type="submit" aria-labelledby="d-autoid-0-announce">
+                                            <span class="d-button-text" aria-hidden="true" id="d-autoid-0-announce">
+                                                Save changes
+                                            </span>
+                                        </span>
+                                    </span>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+        </div>
+    </div>
+</div>
+
+
+{% comment %}
+
     <div class="d-section">
         <div class="auth-pagelet-desktop-wide-container">
             <ol>
@@ -376,6 +875,7 @@
                                     </span>
                                     </li>
                                 {% endcomment %}
+                                 {% comment %}
                             </ul>
                         </div>
                     </div>
@@ -695,7 +1195,7 @@
             {% endif %}
         </div>
     </div>
-
+{% endcomment %}
 {% endblock %}
 
 {% block support %}
