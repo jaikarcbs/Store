@@ -39,7 +39,11 @@
     }
 {% endblock inline_css_style %}
 {% block content_body %}
-{% include 'your_account_menu.html'%}
+<div class="container-fluid mt-5 mb-5">
+    <div class="row">
+        <div class="col-md-3">
+       {% include 'your_account_menu.html'%}
+       </div>
         <div class="col-md-9">
             <h5> Personal Information <i class="fa fa-edit font_size_12 color_orange"></i></h5>
            {% if default %}
