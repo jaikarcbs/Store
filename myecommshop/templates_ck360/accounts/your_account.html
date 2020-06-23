@@ -62,21 +62,70 @@
 {% block content_body %}
 
 
-<div class="row justify-content-center mt-3">
-    <div class="row col-md-2 ml-4 " >
-        <div class="card">
-        <div class="card-body">
-            
-        {% include "your_account_menu.html" %}
+<div class="container-fluid mt-5 mb-5">
+    <div class="row">
+        <div class="col-md-3">
+            <div class="card">
+                <div class="card-body">
+                    <table>
+                        <tbody>
+                            <tr>
+                                <td class="text-center"><img src="{% static '/images/avatar.png' %}"
+                                        class="profile_pic"></td>
+                                <td>
+                                     <strong> {{request.user.username}} </strong>
+                                    <p class="font_size_12 text-muted mb-0">{{request.user.email}}</p>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="text-center"><img src="/static_360/static/images/avatar_profile.svg"></td>
+                                <td class="font_size_14">
+                                    <a href="{% url 'login_security' %}" class="text-dark no_decor"> Profile Info </a>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="text-center"><img src="{% static '/images/order_list.svg'%}"></td>
+                                <td class="font_size_14">
+                                    <a href="{% url 'your_orders' %}" class="text-dark no_decor">Order List</a>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="text-center"><img src="{% static '/images/Tracking.svg'%}"></td>
+                                <td class="font_size_14">Tracking</td>
+                            </tr>
+                            <tr>
+                                <td class="text-center"><img src="{% static '/images/Tracking.svg'%}"></td>
+                                <td class="font_size_14">
+                                  <a href="{% url 'wishlist' %}" class="text-dark no_decor">Whish List</a></td>
+                            </tr>
+                            <tr>
+                                <td class="text-center"><img src="{% static '/images/Tracking.svg'%}"></td>
+                                <td class="font_size_14">
+                                  <a href="{% url 'your_addresses' %}" class="text-dark no_decor">Your Address</a></td>
+                            </tr>
+                            <tr>
+                                <td class="text-center"><img src="{% static '/images/Tracking.svg'%}"></td>
+                                <td class="font_size_14">
+                                  <a href="{% url 'reward_points' %}" class="text-dark no_decor">Reward Points</a></td>
+                            </tr>
+                             <tr>
+                                <td class="text-center"><img src="{% static '/images/Tracking.svg'%}"></td>
+                                <td class="font_size_14">
+                                  <a href="{% url 'credits_usage' %}" class="text-dark no_decor">Credit Usage</a></td>
+                            </tr>
+                            <tr>
+                                <td class="text-center"><img src="{% static '/images/Tracking.svg'%}"></td>
+                                <td class="font_size_14">
+                                  <a href="{% url 'help_center' %}" class="text-dark no_decor">Support</a></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
         </div>
-        </div>
-    </div>
-    <div class="row col-md-8 ml-4">
-        <h1> THis is for Profile Info </h1>
+        
     </div>
 </div>
-
-
 
 {% comment %}
     
