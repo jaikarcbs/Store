@@ -1,29 +1,67 @@
+{% load static %}
+<div class="container-fluid mt-5 mb-5">
+    <div class="row">
+        <div class="col-md-3">
+            <div class="card">
+                <div class="card-body">
+                    <table>
+                        <tbody>
+                            <tr>
+                                <td class="text-center"><img src="{% static '/images/avatar.png' %}"
+                                        class="profile_pic"></td>
+                                <td>
+                                     <strong> {{request.user.username}} </strong>
+                                    <p class="font_size_12 text-muted mb-0">{{request.user.email}}</p>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="text-center"><img src="{% static '/images//avatar_profile.svg' %}"></td>
+                                <td class="font_size_14">
+                                    <a href="{% url 'login_security' %}" class="text-dark no_decor"> Profile Info </a>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="text-center"><img src="{% static '/images/order_list.svg'%}"></td>
+                                <td class="font_size_14">
+                                    <a href="{% url 'your_orders' %}" class="text-dark no_decor">Order List</a>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="text-center"><img src="{% static '/images/Tracking.svg'%}"></td>
+                                <td class="font_size_14">Tracking</td>
+                            </tr>
+                            <tr>
+                                <td class="text-center"><img src="{% static '/images/Tracking.svg'%}"></td>
+                                <td class="font_size_14">
+                                  <a href="{% url 'wishlist' %}" class="text-dark no_decor">Whish List</a></td>
+                            </tr>
+                            <tr>
+                                <td class="text-center"><img src="{% static '/images/Tracking.svg'%}"></td>
+                                <td class="font_size_14">
+                                  <a href="{% url 'your_addresses' %}" class="text-dark no_decor">Your Address</a></td>
+                            </tr>
+                            <tr>
+                                <td class="text-center"><img src="{% static '/images/Tracking.svg'%}"></td>
+                                <td class="font_size_14">
+                                  <a href="{% url 'reward_points' %}" class="text-dark no_decor">Reward Points</a></td>
+                            </tr>
+                             <tr>
+                                <td class="text-center"><img src="{% static '/images/Tracking.svg'%}"></td>
+                                <td class="font_size_14">
+                                  <a href="{% url 'credits_usage' %}" class="text-dark no_decor">Credit Usage</a></td>
+                            </tr>
+                            <tr>
+                                <td class="text-center"><img src="{% static '/images/Tracking.svg'%}"></td>
+                                <td class="font_size_14">
+                                  <a href="{% url 'help_center' %}" class="text-dark no_decor">Support</a></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+   
 
-<ul class="nav navbar-nav">
-	
-	<p></p>
-	<p></p>
-	<li> <a href=""> Profile Info </a> </li>
-	
-	<li> <a href="{% url 'your_orders' %}" > Your Orders </a> </li>
-	
-	<li> <a href="{% url 'login_security' %}" > Login & Security </a> </li>
-	
-	<li> <a href="{% url 'wishlist' %}" > Wish List </a> </li>
-	
-	<li> <a href="{% url 'credits_usage' %}" > Credit Usage </a> </li>
-	
-	<li> <a href="{% url 'your_addresses' %}" > Your Addresses </a> </li>
-	
-	<li> <a href="{% url 'help_center' %}" > Support </a> </li>
-	
-	<li> <a href="{% url 'reward_points' %}" > Reward Points </a> </li>
-
-	<li> <a href=""> </a> </li>
-	<li> <a href=""> </a> </li>
-
-
-</ul>
 
 
 
