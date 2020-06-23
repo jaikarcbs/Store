@@ -17,7 +17,7 @@
                        data-productslug="{{ p.product_slug }}" data-vendorid="{{ p.vendor_id }}" id="{{ p.product_slug }}" class="top-right bg_circular"
                 onclick="toggle_favourite('{{ p.product_slug }}','{{ p.product_slug }}')"><i
                   class="fa fa-heart-o color_orange"></i></a>
-              
+
               <a href="javascript:addToWishlist('{{ p.product_slug }}', '{{ p.vendor_id }}')" id="{{ p.product_slug }}" class="top-right bg_circular hidden"
                 onclick="toggle_favourite('{{ p.product_slug }}','{{ p.product_slug }}')"><i
                   class="fa fa-heart color_orange"></i></a>
@@ -42,7 +42,7 @@
               </select>
               {% endcomment %}
            <form method="post" action="." class="form-inline add-prod-to-cart">
-                    {% csrf_token %} 
+                    {% csrf_token %}
               {# {{ form.quantity.as_hidden }}#}
               <input type="hidden" id="cart_product_slug" name="product" value="{{p.product_slug}}">
               <input type="hidden" id="cart_vendor_id" name="vendor" value="{{p.vendor_id}}">
@@ -69,7 +69,8 @@
 {% if page_obj.has_other_pages %}
 <p class="text-center">
   {% if page_obj.has_next %}
-  <a class="btn red-btn" onclick="fetchpage({{ page_obj.next_page_number }}, this)" href="javascript:void(0);">
+  <a class="btn
+" onclick="fetchpage({{ page_obj.next_page_number }}, this)" href="javascript:void(0);">
     More...
   </a>
   {% endif %}
