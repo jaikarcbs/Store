@@ -42,6 +42,7 @@ INSTALLED_APPS = (
     'catalog',
     'myutils',
     'cart',
+    'mascat',
     'checkout',
     'accounts',
     'search',
@@ -536,3 +537,24 @@ CORS_ORIGIN_WHITELIST = (
     'http://49.206.30.73:3000',
     'http://127.0.0.1:3000',
 )
+
+
+# currecy related ***********
+# CURRENCY_SYMBOL = u'₹'
+CURRENCY_SYMBOL = u'£'
+
+DECIMAL_SEPARATOR = '.'
+THOUSAND_SEPARATOR = ','
+SITE_URL = "http://127.0.0.1:8000"
+
+# no. of decimal places in currency
+DECIMAL_PLACES = 2
+
+# country where ecomm is taking place
+ECOMM_COUNTRY = 'UK'  # IN
+
+# date time fmt **********
+DATE_FMT = '%d/%m/%Y'
+TIME_FMT = '%H:%M'  # 24 hrs
+# TIME_FMT = '%I:%M %p' # 12 hrs
+DATETIME_FMT = '%d/%m/%Y %H:%M'

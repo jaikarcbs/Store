@@ -3136,6 +3136,7 @@ def search_products(request, template_name="search/search.html"):
 
     products = build_products(request, cust_category, data)
 
+
     return render(request, template_name, locals())
 
 def load_carousel_products(request, template_name='catalog/widgets/row_featured_div_products.html'):
@@ -4685,64 +4686,64 @@ def add_to_cart_thumbnail(request):
 
     #     return HttpResponseBadRequest(json.dumps(errors_dict))
 
-def cloud_make_homepage_config():
-    @attr.s
-    class PHomePageConfig(object):
-        """docstring for HomePageConfig"""
-        height = attr.ib()
-        mobile_view_height = attr.ib()
-        sub_banner1_height = attr.ib()
-        mobile_view_sub_banner1_height = attr.ib()
-        sub_banner2_height = attr.ib()
-        mobile_view_sub_banner2_height = attr.ib()
-        main_banner_cols = attr.ib()
-        sub_banner_cols = attr.ib()
-        main_banner = attr.ib(default=None)
-        side_banner1 = attr.ib(default=None)
-        side_banner2 = attr.ib(default=None)
-        # rows = attr.ib(default=attr.Factory(list))
+# def cloud_make_homepage_config():
+#     @attr.s
+#     class PHomePageConfig(object):
+#         """docstring for HomePageConfig"""
+#         height = attr.ib()
+#         mobile_view_height = attr.ib()
+#         sub_banner1_height = attr.ib()
+#         mobile_view_sub_banner1_height = attr.ib()
+#         sub_banner2_height = attr.ib()
+#         mobile_view_sub_banner2_height = attr.ib()
+#         main_banner_cols = attr.ib()
+#         sub_banner_cols = attr.ib()
+#         main_banner = attr.ib(default=None)
+#         side_banner1 = attr.ib(default=None)
+#         side_banner2 = attr.ib(default=None)
+#         # rows = attr.ib(default=attr.Factory(list))
 
-    cs = HomePageConfig.objects.values('height', 'mobile_view_height', 'mobile_view_sub_banner1_height',
-                                       'mobile_view_sub_banner2_height', 'sub_banner1_height', 'sub_banner2_height',
-                                       'main_banner_cols', 'sub_banner_cols', )
-    config_instance = HomePageConfig.objects.first()
-    todays_date = datetime.datetime.today()
-    m_banner = HomePageMainBanner.objects.filter(page_chunk__start__lte=todays_date,
-                                                 page_chunk__end__gte=todays_date).values_list('page_chunk_id',
-                                                                                               flat=True)
-    s1_banner = HomePageSubBanner1.objects.filter(page_chunk__start__lte=todays_date,
-                                                  page_chunk__end__gte=todays_date).values_list('page_chunk_id',
-                                                                                                flat=True)
-    s2_banner = HomePageSubBanner2.objects.filter(page_chunk__start__lte=todays_date,
-                                                  page_chunk__end__gte=todays_date).values_list('page_chunk_id',
-                                                                                                flat=True)
-    config = None
-    if cs:
-        c = cs[0]
+#     cs = HomePageConfig.objects.values('height', 'mobile_view_height', 'mobile_view_sub_banner1_height',
+#                                        'mobile_view_sub_banner2_height', 'sub_banner1_height', 'sub_banner2_height',
+#                                        'main_banner_cols', 'sub_banner_cols', )
+#     config_instance = HomePageConfig.objects.first()
+#     todays_date = datetime.datetime.today()
+#     m_banner = HomePageMainBanner.objects.filter(page_chunk__start__lte=todays_date,
+#                                                  page_chunk__end__gte=todays_date).values_list('page_chunk_id',
+#                                                                                                flat=True)
+#     s1_banner = HomePageSubBanner1.objects.filter(page_chunk__start__lte=todays_date,
+#                                                   page_chunk__end__gte=todays_date).values_list('page_chunk_id',
+#                                                                                                 flat=True)
+#     s2_banner = HomePageSubBanner2.objects.filter(page_chunk__start__lte=todays_date,
+#                                                   page_chunk__end__gte=todays_date).values_list('page_chunk_id',
+#                                                                                                 flat=True)
+#     config = None
+#     if cs:
+#         c = cs[0]
 
-        # make page chunks *****
-        homepage_chunk_types = ['banner', 'custom-banner','brand-range', 'cat-range', 'prod-range']
-        page_chunk_dict = make_pagechunks(homepage_chunk_types, {})
+#         # make page chunks *****
+#         homepage_chunk_types = ['banner', 'custom-banner','brand-range', 'cat-range', 'prod-range']
+#         page_chunk_dict = make_pagechunks(homepage_chunk_types, {})
 
-        # rows *****
-        # rows = make_rows(homepage_chunk_types, page_chunk_dict, config_instance)
+#         # rows *****
+#         # rows = make_rows(homepage_chunk_types, page_chunk_dict, config_instance)
 
-        # banners *******
-        m_banner_chunk_id = None
-        s1_banner_chunk_id = None
-        s2_banner_chunk_id = None
-        if m_banner:
-            m_banner_chunk_id = m_banner[0]
-        if s1_banner:
-            s1_banner_chunk_id = s1_banner[0]
-        if s2_banner:
-            s2_banner_chunk_id = s2_banner[0]
+#         # banners *******
+#         m_banner_chunk_id = None
+#         s1_banner_chunk_id = None
+#         s2_banner_chunk_id = None
+#         if m_banner:
+#             m_banner_chunk_id = m_banner[0]
+#         if s1_banner:
+#             s1_banner_chunk_id = s1_banner[0]
+#         if s2_banner:
+#             s2_banner_chunk_id = s2_banner[0]
 
-        config = PHomePageConfig(main_banner=page_chunk_dict.get(m_banner_chunk_id, None),
-                                 side_banner1=page_chunk_dict.get(s1_banner_chunk_id, None),
-                                 side_banner2=page_chunk_dict.get(s2_banner_chunk_id, None), **c)
+#         config = PHomePageConfig(main_banner=page_chunk_dict.get(m_banner_chunk_id, None),
+#                                  side_banner1=page_chunk_dict.get(s1_banner_chunk_id, None),
+#                                  side_banner2=page_chunk_dict.get(s2_banner_chunk_id, None), **c)
 
-    return config
+#     return config
 
 
 # #for cloud_360 home page data

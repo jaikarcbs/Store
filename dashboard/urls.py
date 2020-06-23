@@ -82,6 +82,39 @@ urlpatterns = [
     url(r'^(?P<vendor_slug>[\w-]+)/updated_orders/(?P<order_edit_id>[\d-]+)/updated_order_detail/$', order_edit_views.updated_order_detail, {'template_name': 'dashboard/updated_order_detail.html'}, 'updated_order_detail'),
     url(r'^(?P<vendor_slug>[\w-]+)/updated_orders/(?P<order_edit_id>[\d-]+)/(?P<order_id>[\d-]+)/send_mail_updated_order_detail/$', order_edit_views.send_mail_updated_order_detail, {'template_name': 'dashboard/updated_order_detail_mail.html'}, 'send_mail_updated_order_detail'),
 
+    url(r'^(?P<vendor_slug>[\w-]+)/catalog_setup/$', views.vendor_dashboard_catalog_setup, {}, 'vendor_dashboard_catalog_setup'),
+    url(r'^(?P<vendor_slug>[\w-]+)/catalog_setup/category/add/$', views.add_category, {}, 'vendor_dashboard_catalog_setup_add_category'),
+    url(r'^(?P<vendor_slug>[\w-]+)/catalog_setup/category/(?P<pk>\d+)/$', views.edit_category, {}, 'vendor_dashboard_catalog_setup_edit_category'),
+    url(r'^(?P<vendor_slug>[\w-]+)/catalog_setup/category/(?P<pk>\d+)/delete/$', views.delete_category, {}, 'vendor_dashboard_catalog_setup_delete_category'),
+
+    url(r'^(?P<vendor_slug>[\w-]+)/catalog_setup/taxclass/$', views.vendor_dashboard_catalog_setup_taxclass, {}, 'vendor_dashboard_catalog_setup_taxclass'),
+    url(r'^(?P<vendor_slug>[\w-]+)/catalog_setup/taxclass/add/$', views.add_taxclass, {}, 'vendor_dashboard_catalog_setup_add_taxclass'),
+    url(r'^(?P<vendor_slug>[\w-]+)/catalog_setup/taxclass/(?P<pk>\d+)/$', views.edit_taxclass, {}, 'vendor_dashboard_catalog_setup_edit_taxclass'),
+    url(r'^(?P<vendor_slug>[\w-]+)/catalog_setup/taxclass/(?P<pk>\d+)/delete/$', views.delete_taxclass, {}, 'vendor_dashboard_catalog_setup_delete_taxclass'),
+
+
+    url(r'^(?P<vendor_slug>[\w-]+)/catalog_setup/attributeoption/$', views.vendor_dashboard_catalog_setup_attributeoption, {}, 'vendor_dashboard_catalog_setup_attributeoption'),
+    url(r'^(?P<vendor_slug>[\w-]+)/catalog_setup/attributeoption/add/$', views.add_attributeoption, {}, 'vendor_dashboard_catalog_setup_add_attributeoption'),
+    url(r'^(?P<vendor_slug>[\w-]+)/catalog_setup/attributeoption/(?P<pk>\d+)/$', views.edit_attributeoption, {}, 'vendor_dashboard_catalog_setup_edit_attributeoption'),
+    url(r'^(?P<vendor_slug>[\w-]+)/catalog_setup/attributeoption/(?P<pk>\d+)/delete/$', views.delete_attributeoption, {}, 'vendor_dashboard_catalog_setup_delete_attributeoption'),
+
+
+    url(r'^(?P<vendor_slug>[\w-]+)/catalog_setup/brand/$', views.vendor_dashboard_catalog_setup_brand, {}, 'vendor_dashboard_catalog_setup_brand'),
+    url(r'^(?P<vendor_slug>[\w-]+)/catalog_setup/brand/add/$', views.add_brand, {}, 'vendor_dashboard_catalog_setup_add_brand'),
+    url(r'^(?P<vendor_slug>[\w-]+)/catalog_setup/brand/(?P<pk>\d+)/$', views.edit_brand, {}, 'vendor_dashboard_catalog_setup_edit_brand'),
+    url(r'^(?P<vendor_slug>[\w-]+)/catalog_setup/brand/(?P<pk>\d+)/delete/$', views.delete_brand, {}, 'vendor_dashboard_catalog_setup_delete_brand'),
+
+    url(r'^(?P<vendor_slug>[\w-]+)/catalog_setup/hsncode/$', views.vendor_dashboard_catalog_setup_hsncode, {}, 'vendor_dashboard_catalog_setup_hsncode'),
+    url(r'^(?P<vendor_slug>[\w-]+)/catalog_setup/hsncode/add/$', views.add_hsncode, {}, 'vendor_dashboard_catalog_setup_add_hsncode'),
+    url(r'^(?P<vendor_slug>[\w-]+)/catalog_setup/hsncode/(?P<pk>\d+)/$', views.edit_hsncode, {}, 'vendor_dashboard_catalog_setup_edit_hsncode'),
+    url(r'^(?P<vendor_slug>[\w-]+)/catalog_setup/hsncode/(?P<pk>\d+)/delete/$', views.delete_hsncode, {}, 'vendor_dashboard_catalog_setup_delete_hsncode'),
+
+    url(r'^(?P<vendor_slug>[\w-]+)/catalog_setup/product/$', views.vendor_dashboard_catalog_setup_product, {}, 'vendor_dashboard_catalog_setup_product'),
+    url(r'^(?P<vendor_slug>[\w-]+)/catalog_setup/product/add/$', views.add_product, {}, 'vendor_dashboard_catalog_setup_add_product'),
+    url(r'^(?P<vendor_slug>[\w-]+)/catalog_setup/product/(?P<pk>\d+)/$', views.edit_product, {}, 'vendor_dashboard_catalog_setup_edit_product'),
+    url(r'^(?P<vendor_slug>[\w-]+)/catalog_setup/product/(?P<pk>\d+)/delete/$', views.delete_product, {}, 'vendor_dashboard_catalog_setup_delete_product'),
+    
+    url(r'^(?P<vendor_slug>[\w-]+)/catalog_setup/clone_data/$', views.clone_catalog_data, {}, 'vendor_dashboard_clone_catalog_data'),
 
 ]
 

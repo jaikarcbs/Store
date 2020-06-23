@@ -72,8 +72,8 @@ class BaseOrderInfo(TimeStampedModel):
     shipping_city_name = models.CharField(max_length=255, blank=True, null=True)
 
     shipping_state_name = models.CharField(max_length=255, blank=True, null=True)
-    shipping_state = models.ForeignKey(StateProvince, related_name='+', max_length=3, to_field="iso_code", on_delete=models.PROTECT)
-
+    shipping_state = models.ForeignKey(StateProvince, related_name='+', max_length=3, to_field="iso_code", on_delete=models.PROTECT, blank=True, null=True)
+    shipping_county = models.CharField(max_length=100, blank=True, null=True)
     shipping_country = models.CharField(max_length=50)
     shipping_zip = models.CharField(max_length=10)
 
@@ -88,8 +88,8 @@ class BaseOrderInfo(TimeStampedModel):
 
     billing_state_name = models.CharField(max_length=255, blank=True, null=True)
     billing_state = models.ForeignKey(
-        StateProvince, related_name='+', max_length=3, to_field="iso_code", on_delete=models.PROTECT)
-
+        StateProvince, related_name='+', max_length=3, to_field="iso_code", on_delete=models.PROTECT, blank=True,null=True)
+    billing_county = models.CharField(max_length=100, blank=True, null=True)
     billing_country = models.CharField(max_length=50)
     billing_zip = models.CharField(max_length=10)
 
@@ -642,6 +642,7 @@ class Invoice(TimeStampedModel):
     shipping_state_name = models.CharField(max_length=255, blank=True, null=True)
     shipping_state = models.ForeignKey(
         StateProvince, related_name='+', max_length=3, to_field="iso_code", blank=True, null=True,on_delete=models.PROTECT)
+    shipping_county = models.CharField(max_length=100, blank=True, null=True)
 
     shipping_country = models.CharField(max_length=50, blank=True, null=True)
     shipping_zip = models.CharField(max_length=10, blank=True, null=True)
@@ -657,7 +658,7 @@ class Invoice(TimeStampedModel):
     billing_state_name = models.CharField(max_length=255, blank=True, null=True)
     billing_state = models.ForeignKey(
         StateProvince, related_name='+', max_length=3, to_field="iso_code", blank=True, null=True,on_delete=models.PROTECT)
-
+    billing_county = models.CharField(max_length=100, blank=True, null=True)
     billing_country = models.CharField(max_length=50, blank=True, null=True)
     billing_zip = models.CharField(max_length=10, blank=True, null=True)
 

@@ -1,6 +1,7 @@
 import decimal
 import os
 import uuid
+from io import StringIO
 
 import django.utils.timezone
 from django import forms
@@ -30,7 +31,7 @@ from mptt.fields import TreeForeignKey, TreeManyToManyField
 from mptt.models import MPTTModel
 from myecommshop.settings import SITE_URL
 from myutils.decimal_utils import round_decimal
-from io import StringIO
+
 
 def get_picture_upload_path(instance, filename):
     return "product/images/pictures/%s" % (filename)
@@ -177,6 +178,21 @@ class EntryTax(TimeStampedModel, TitleSlugDescriptionModel):
 
 
 class DeliveryOption(TitleDescriptionModel):
+    """delivery opts
+
+    fixed opt --(-1, 'Standard Delivery')
+
+    optional opt -- (-2, 'Click and Collect')  -- can have a flag in settings py for user to decide to use this opt or not.
+
+    other opts will be created by superadmin and stored in this model
+
+
+    Extends:
+        TitleDescriptionModel
+
+    Variables:
+        percent {[type]} -- [description]
+    """
     percent = models.DecimalField(max_digits=5, decimal_places=2)
 
     class Meta:
@@ -195,6 +211,10 @@ class DeliveryOption(TitleDescriptionModel):
         # Always return the cleaned data, whether you have changed it or
         # not.
         return data
+
+
+
+
 
 
 class CompanyType(models.Model):
@@ -331,7 +351,7 @@ class Category(MPTTModel, TimeStampedModel):
     """ model class containing information about a category in the product catalog """
     name = models.CharField(max_length=255)
     slug = models.SlugField(
-        max_length=255, help_text='Unique value for product page URL, created automatically from name.', unique=True)
+        max_length=255, help_text='Unique value for product page URL, created automatically from name.')
 
     description = models.TextField(blank=True)
     is_active = models.BooleanField(default=True)
@@ -353,6 +373,7 @@ class Category(MPTTModel, TimeStampedModel):
     show_in_faceted_nav = models.BooleanField(default=True)
 
     image = models.ImageField(upload_to="category/images/", max_length=1024, blank=True, null=True)
+    vendor = models.ForeignKey(Vendor,related_name='vendor_categories', on_delete=models.CASCADE,blank=True, null=True)
 
     class MPTTMeta:
         order_insertion_by = ['name']
@@ -361,7 +382,7 @@ class Category(MPTTModel, TimeStampedModel):
         db_table = 'categories'
         ordering = ['tree_id', 'lft']
         verbose_name_plural = 'Categories'
-        # unique_together = (("vendor", "slug"),)
+        unique_together = (("vendor", "slug"),)
 
     def get_ancestors_qs(self):
         try:
@@ -389,9 +410,14 @@ class AttributeOption(TimeStampedModel, TitleSlugDescriptionModel):
     show_in_right_nav = models.BooleanField(default=False)
 
     sort_order = models.PositiveSmallIntegerField(default=0)
+    vendor = models.ForeignKey(Vendor,related_name='vendor_attributes', on_delete=models.CASCADE,blank=True, null=True)
+
 
     def __str__(self):
         return self.title
+
+    class Meta:
+        unique_together = (("vendor", "slug"),)
 
 
 # GST chnages ***********************************************************************************************
@@ -484,6 +510,7 @@ class Product(TimeStampedModel, TitleDescriptionModel):
     slug = AutoSlugField(populate_from='title', max_length=255)
     manufacturer = models.CharField(max_length=50, blank=True, null=True)
     brand = models.CharField(max_length=50, blank=True, null=True)
+    vendor = models.ForeignKey(Vendor,related_name='vendor_products', on_delete=models.CASCADE,blank=True, null=True)
     brand_info = models.ForeignKey('Brand', related_name='+', blank=True, null=True, on_delete=models.PROTECT)
     sku = models.CharField(max_length=50, blank=True, null=True)
 
@@ -576,7 +603,7 @@ class Product(TimeStampedModel, TitleDescriptionModel):
     class Meta:
         db_table = 'products'
         ordering = ['-created']
-        # unique_together = (('vendor','slug'),)
+        unique_together = (('vendor','slug'),)
 
     def __str__(self):
         return self.title
@@ -1397,12 +1424,17 @@ class Brand(TitleSlugDescriptionModel, TimeStampedModel):
     # categories = TreeManyToManyField(Category, through='BrandCategory')
     image = models.ImageField(upload_to="brand/images/", max_length=1024, blank=True, null=True)
     is_top_brand = models.BooleanField(default=False)
+    vendor = models.ForeignKey(Vendor,related_name='vendor_brands', on_delete=models.CASCADE,blank=True, null=True)
     class Meta:
         verbose_name = "Brand"
         verbose_name_plural = "Brands"
 
     def __str__(self):
         return self.title
+
+    class Meta:
+        unique_together = (("vendor", "slug"),)
+
 
 
 # class BrandCategory(models.Model):
@@ -1918,7 +1950,9 @@ class ZipCode(models.Model):
 
 class VendorZipCode(models.Model):
     vendor = models.ForeignKey(Vendor, related_name='+', on_delete=models.CASCADE)
-    zipcode = models.ForeignKey(ZipCode, related_name='+', on_delete=models.CASCADE)
+    zipcode = models.ForeignKey(ZipCode, related_name='+', on_delete=models.CASCADE,blank=True,null=True)
+    # uk support ***
+    # postcode = models.CharField( max_length=10, blank=True,null=True)
     delivery_within_days = models.PositiveSmallIntegerField(default=0)
 
     class Meta:
@@ -2844,3 +2878,70 @@ class GmcOldProduct(models.Model):
 
     def __str__(self):
         return "%s" % (self.old_offer_id)
+
+
+
+# platform commission
+class VendorOrderComm(TimeStampedModel):
+    """
+    Description: Model Description
+    """
+    vendor = models.ForeignKey(Vendor, related_name='+', blank=True, null=True, on_delete=models.CASCADE)
+    commission =  models.DecimalField(
+        max_digits=10, decimal_places=2, default=0.0)
+
+    class Meta:
+        verbose_name = "Vendor Order Commission"
+        verbose_name_plural = "Vendor Order Commission"
+
+    def __str__(self):
+        return "%s - %s" %(self.vendor, self.commission)
+
+
+
+class VendorDelOpt(TimeStampedModel):
+    """vendor del opts
+
+    [description]
+
+    Extends:
+        TimeStampedModel
+
+    Variables:
+        vendor {[type]} -- [description]
+        del_opt {[type]} -- [description]
+        percent {[type]} -- [description]
+    """
+    vendor = models.ForeignKey(Vendor, related_name='+', on_delete=models.CASCADE)
+    del_opt = models.ForeignKey(DeliveryOption, related_name='+', on_delete=models.PROTECT)
+    percent = models.DecimalField(max_digits=5, decimal_places=2,default=0)
+
+
+    class Meta:
+        verbose_name = "VendorDelOpt"
+        verbose_name_plural = "VendorDelOpts"
+
+def get_pay_opts():
+
+    return []
+
+class VendorPayOpt(TimeStampedModel):
+
+    vendor = models.ForeignKey(Vendor, related_name='+', on_delete=models.CASCADE)
+    pay_opt = models.CharField(choices=get_pay_opts(), max_length=50)
+
+    class Meta:
+        verbose_name = "VendorPayOpt"
+        verbose_name_plural = "VendorPayOpts"
+
+
+
+class BackInStkNotify(TimeStampedModel):
+    vendor_product = models.ForeignKey(VendorProduct, related_name='+', on_delete=models.CASCADE)
+    date = models.DateField()
+    cust_email = models.CharField( max_length=255)
+    notified = models.BooleanField(default=False)
+
+    class Meta:
+        verbose_name = "BackInStkNotify"
+        verbose_name_plural = "BackInStkNotifys"
