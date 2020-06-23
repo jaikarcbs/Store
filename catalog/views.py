@@ -1383,6 +1383,8 @@ def add_to_cart2(request, product_slug, vendor_id, quantity):
         ci.save()
     return cart_id
 
+from django.db.models import Q
+
 def show_product(request, product_slug, template_name="catalog/product2.html"):
     # company_profile = CompanyProfile.objects.first()
 
@@ -1509,15 +1511,20 @@ def show_product(request, product_slug, template_name="catalog/product2.html"):
     product_variation_attributes_dict = None
 
     # fetch product variants
-    if vendor_product.product.is_base_product:
+    if vendor_product.product.is_base_product or vendor_product.product.is_a_product_variant:
         variant_products = []
 
         # variants = VendorProduct.objects.select_related('product').prefetch_related( \
         #     'vendor').filter(product__base_product=vendor_product.product, \
         #                      vendor__slug=vendor_slug, product__is_active=True, is_active=True)
-        variants = VendorProduct.visible.get_visible_vps(request.user).select_related('product').prefetch_related( \
-            'vendor').filter(product__base_product=vendor_product.product, \
-                             vendor__slug=vendor_slug, product__is_active=True, is_active=True)
+        if vendor_product.product.is_base_product:
+            variants = VendorProduct.visible.get_visible_vps(request.user).select_related('product').prefetch_related( \
+                'vendor').filter(product__base_product=vendor_product.product, \
+                                 vendor__slug=vendor_slug, product__is_active=True, is_active=True)
+        else:  
+            variants = VendorProduct.visible.get_visible_vps(request.user).select_related('product').prefetch_related( \
+                'vendor').filter(product=vendor_product.product,product__is_a_product_variant=True, \
+                                 vendor__slug=vendor_slug, product__is_active=True, is_active=True)
         # for calculating price in a performant way ***********
         prod_tax_dict = collections.defaultdict(list)
         if variants:
@@ -1697,6 +1704,7 @@ def show_product(request, product_slug, template_name="catalog/product2.html"):
 
     product_reward_points = get_product_reward_points(request.user, vendor_product)
     request.session.set_test_cookie()
+    print(variant_products,"ddddddddddd")
     return render(request, "catalog/product2.html", locals())
 
 def product_old_url_to_new_url_redirect_301(request, vendor_slug, product_slug):
@@ -3169,18 +3177,23 @@ def load_carousel_products(request, template_name='catalog/widgets/row_featured_
         if products_type == 'similar':
             row_title = 'Products similar to this item'
             q = 'product_categories_ids:%s' % category.id
+            print(q , 'ffffffffffffffffffffffffffffff')
             extra_kwargs['category'] = 'product_categories_ids:%s' % category.id
             extra_kwargs['mlt_field_list'] = 'product_categories,price,score'
 
         elif products_type == 'related':
             row_title = 'Products related to this item'
             q = 'vendor_product_id:%s' % vendor_product.id
+            print(q , 'ffffffffffffffffffffffffffffff')
             extra_kwargs['category'] = '-product_categories_ids:%s' % category.id
             extra_kwargs['mlt_field_list'] = 'product_title,product_categories,price,score'
 
         data = search.get_more_like_this_products_solr(q, **extra_kwargs)
+        print(search.get_more_like_this_products_solr(q, **extra_kwargs),'jjjjjjjjjj')
+        print(data, 'llllllllll')
 
         response = data.get('response')
+        print(response, 'ttttttttttttt')
         if response:
             products = build_products(request, cust_category, data)
 

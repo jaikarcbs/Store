@@ -2965,7 +2965,7 @@ def resent_otp(request):
 
 @login_required
 def wishlist(request, template_name="accounts/wishlist.html"):
-    wishlist = Wishlist.objects.filter(customer=request.user)
+    wishlist = Wishlist.objects.get(customer=request.user)
     wishlist_items = None
     if wishlist:
         wishlist_items = WishlistItem.objects.filter(wishlist=wishlist)
