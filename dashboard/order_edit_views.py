@@ -462,7 +462,7 @@ def send_order_edit_notification(request,order_edit_id,order_id):
     order = Order.objects.select_related().filter(id=order_id)[0]
     order_items = OrderItem.objects.select_related().filter(order=order)
     data.append({'order':order, 'order_edit':order_edit, 'order_items': order_items, 'order_edit_id':order_edit_id})
-    print(data,'ddddataaaa')
+    # print(data,'ddddataaaa')
 
     # ctx = RequestContext(request,data)
     # message = get_template('checkout/receipt.html').render(ctx)

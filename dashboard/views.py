@@ -1,72 +1,92 @@
-from django.core.mail import mail_managers
-import unicodecsv as csv
-from django.db import connection
-from .forms import OrderFilterForm
-from django.db.models import Count, Sum, Min, Max
-import collections
-from dateutil.rrule import *
-from dateutil.parser import *
-from datetime import *
-# from checkout.models import FinancialYear
-import attr
-import decimal
-from django import forms
-from datetime import datetime
-from datetime import *
-from dateutil.relativedelta import *
 import calendar
-from django.contrib import messages
-from django.http import Http404
-# from jsonview.decorators import json_view
-from crispy_forms.utils import render_crispy_form
-# from django.core.context_processors import csrf
-from catalog.views import get_product_reward_points
-from django.db import transaction
-from django.contrib import messages
-from django.shortcuts import render, get_object_or_404, render, redirect
-from django.template import RequestContext
-from django.http import HttpResponseRedirect, HttpResponse
-from datetime import timedelta
-import datetime
-from checkout.models import Order, ProductStockSummary , OrderItem, \
-    Invoice, InvoiceLineItem, InvoiceSetupException, OrderItemTax
-from django.db.models import Sum
-from catalog.models import VendorAdminUser, VendorProduct, Category, Product, Brand,HsnCode,AttributeOption,ProductAttribute,ProductVariationAttribute,Taxclass, ProductCategories, StateProvince
-# import calendarr
-from django.utils import timezone
-from support.models import Query, Conversation
-from checkout.models import OrderReturn, OrderReturnItem
-from .forms import PendingOrderForm, OrderStatusUpdateForm, AirwayBillNoUpdateForm, ShipDocUploadForm, StockRangeForm, ProductStockFormset, FinanceFromToThruForm, ReconciliationsFormSet, InvoiceDocUploadForm, OrderCancelStatusUpdateForm, OrderCourierPartnerUpdateForm, InvoiceForm
-from catalog.models import Product, VendorAdminUser, ProductCategories, IntraStateTax, InterStateTax
-
-from django.forms import modelformset_factory
-import django.utils.timezone
-from django.shortcuts import redirect
-from facetednav.models import CategorySummary
 import collections
-from django.urls import reverse
-from wkhtmltopdf.views import PDFTemplateView
-from checkout.models import OrderConversation, ShippingChargeReconciliation, OrderPickupRequest, OrderEdit, OrderEditDetail, OrderCancel, Refund
-from catalog.models import Vendor
-from accounts.models import UserProfile, CustomerCategoryPricing,CustomerCategoryRewardPoint,CustomerCategoryRewardPointPercentage,RewardPointPercentage
-from myecommshop.settings import SITE_URL
-from cart import cart2
-from .forms import SuperAdminDaywiseFilterForm, SuperAdminMonthwiseFilterForm, VendorAdminDaywiseFilterForm,RRefundAdminForm, RefundAdminForm,CancelAdminForm, VendorAdminMonthwiseFilterForm, CustomerSearchForm
-from .models import SuperAdminDashboardPref, VendorAdminDashboardPref
-from catalog.models import PayableToVendor, PayableToVendorDetail
+import datetime
+import decimal
 # import the logging library
 import logging
-from django.http import JsonResponse
+from datetime import *
+from datetime import datetime, timedelta
+
+# from checkout.models import FinancialYear
+import attr
+import django.utils.timezone
+#-------------Vendor Catalog Setup --------------
+import django_filters
+import unicodecsv as csv
+from accounts.models import (CustomerCategoryPricing,
+                             CustomerCategoryRewardPoint,
+                             CustomerCategoryRewardPointPercentage,
+                             RewardPointPercentage, UserProfile)
+from cart import cart2
+from catalog.models import (AttributeOption, Brand, Category, HsnCode,
+                            InterStateTax, IntraStateTax, PayableToVendor,
+                            PayableToVendorDetail, Product, ProductAttribute,
+                            ProductCategories, ProductVariationAttribute,
+                            StateProvince, Taxclass, Vendor, VendorAdminUser,
+                            VendorProduct)
+# from django.core.context_processors import csrf
+from catalog.views import get_product_reward_points
+from checkout.models import (Invoice, InvoiceLineItem, InvoiceSetupException,
+                             Order, OrderCancel, OrderConversation, OrderEdit,
+                             OrderEditDetail, OrderItem, OrderItemTax,
+                             OrderPickupRequest, OrderReturn, OrderReturnItem,
+                             ProductStockSummary, Refund,
+                             ShippingChargeReconciliation)
+# from jsonview.decorators import json_view
+from crispy_forms.utils import render_crispy_form
 from customercredit.models import CustomerCredit
-from myutils.decimal_utils import round_decimal
-# Get an instance of a logger
-logger = logging.getLogger(__name__)
+from dateutil.parser import *
+from dateutil.relativedelta import *
+from dateutil.rrule import *
+from django import forms
+from django.contrib import messages
+from django.core.mail import mail_managers
+from django.db import connection
+from django.db import models as django_models
+from django.db import transaction
+from django.db.models import Count, Max, Min, Q, Sum
+from django.forms import modelformset_factory
+from django.forms.models import inlineformset_factory, model_to_dict
+from django.http import (Http404, HttpResponse, HttpResponseRedirect,
+                         JsonResponse)
+from django.shortcuts import get_object_or_404, redirect, render
+from django.template import RequestContext
+from django.urls import reverse
+# import calendarr
+from django.utils import timezone
+from django.utils.encoding import force_text
+from django.utils.text import slugify
 from emailtemplate.models import EmailTemplate
+from facetednav.models import CategorySummary
+from mascat import models as mascat_models
 from myecommshop.settings import EMAIL_SUPERADMIN_USER, SITE_URL
+from myutils.decimal_utils import round_decimal
 from myutils.mail_utils import send_mail_util
+from support.models import Conversation, Query
+from wkhtmltopdf.views import PDFTemplateView
 
 # Create your views here.
-from .forms import PaidToVendorForm, OrderPickupRequestForm, OrderConversationForm, ConversationForm, QueryForm,ShippingChargeReconUpdateForm, OrderReturnUpdateForm, DownloadOrdersForm,OrderValueForm, OrderForm, OrderItemFormset
+from .forms import (AirwayBillNoUpdateForm, AttributeoptionForm, BrandForm,
+                    CancelAdminForm, CategoryForm, ConversationForm,
+                    CustomerSearchForm, DownloadOrdersForm,
+                    FinanceFromToThruForm, HsnCodeForm, InvoiceDocUploadForm,
+                    InvoiceForm, OrderCancelStatusUpdateForm,
+                    OrderConversationForm, OrderCourierPartnerUpdateForm,
+                    OrderFilterForm, OrderForm, OrderItemFormset,
+                    OrderPickupRequestForm, OrderReturnUpdateForm,
+                    OrderStatusUpdateForm, OrderValueForm, PaidToVendorForm,
+                    PendingOrderForm, ProductFilterForm, ProductForm,
+                    ProductStockFormset, QueryForm, ReconciliationsFormSet,
+                    RefundAdminForm, RRefundAdminForm, ShipDocUploadForm,
+                    ShippingChargeReconUpdateForm, StockRangeForm,
+                    SuperAdminDaywiseFilterForm, SuperAdminMonthwiseFilterForm,
+                    TaxclassForm, VendorAdminDaywiseFilterForm,
+                    VendorAdminMonthwiseFilterForm)
+from .models import SuperAdminDashboardPref, VendorAdminDashboardPref
+
+# Get an instance of a logger
+logger = logging.getLogger(__name__)
+
 
 # from . import order_edit
 # from .order_edit import make_initial_order_edit_obj, make_updated_order_edit_object
@@ -1312,7 +1332,7 @@ def vendor_dashboard_order(request, vendor_slug=None, template_name='dashboard/v
 
     # monthwise - [ (st,end,c,v) , (),]
     quarterwise_summ = get_order_summary_quarterwise(vendor_slug)
-    print(quarterwise_summ,'quarterwise_summ')
+    # print(quarterwise_summ,'quarterwise_summ')
 
     # [{'status': , 'order_count' : ,}]
     status_summ = get_pending_orders(vendor_slug)
@@ -1836,7 +1856,6 @@ def get_all_order_summary_day_and_month_wise(from_date, thru_date, monthwise_fro
 
     return daywise_summ_list, monthly_summ
 
-from django.db.models import Count
 def superadmin_dashboard_order(request, template_name='dashboard/superadmin_dashboard_order.html'):
     # permission check *********
     if not (request.user.is_authenticated and request.user.is_superuser == True):
@@ -2721,8 +2740,6 @@ def shipping_charges(order_qs,criteria):
             shipping_charges_list.append(ordershippingchargetotal)
     return shipping_charges_list
 
-from datetime import datetime
-from django.db.models import Q
 def shipping_charges_reconciliation(request, template_name='dashboard/shipping_charges_reconciliation.html'):
         # permission check *********
     if not (request.user.is_authenticated and request.user.is_superuser == True):
@@ -4706,7 +4723,6 @@ def vendor_dashboard_order_cancel(request, vendor_slug=None, template_name='dash
 
 
 
-from django.forms.models import model_to_dict
 def edit_order_cancel(request, vendor_slug, cancel_id, action, template_name='dashboard/cancel_form.html'):
 
     allow_admin_users_only(request)
@@ -4856,15 +4872,6 @@ def update_reward_points(order):
 
 
 
-#-------------Vendor Catalog Setup --------------
-import django_filters
-from django.utils.encoding import force_text
-from django.utils.text import slugify
-from django.db import transaction
-from django.contrib import messages
-from django.db import models as django_models
-from django.forms.models import inlineformset_factory
-from .forms import CategoryForm,ProductForm,ProductFilterForm,TaxclassForm,AttributeoptionForm,BrandForm,HsnCodeForm
 # Create your views here.
 
 
@@ -4905,7 +4912,7 @@ def add_category(request,vendor_slug,template_name='dashboard/vendor_dashboard_c
                 # else:
                 #     messages.error(request,"Category Already Exist ")
             return HttpResponseRedirect(success_url)
-      
+
     else:
         form = CategoryForm()
     context = {'category_qs':category_qs,'form':form,'vendor_slug':vendor_slug,'title':"Add Category"}
@@ -4965,14 +4972,14 @@ def add_taxclass(request,vendor_slug,template_name='dashboard/vendor_dashboard_c
         return render(request, '404.html')
     success_url = reverse('vendor_dashboard_catalog_setup_taxclass',kwargs={"vendor_slug":vendor_slug})
     tax_qs = Taxclass.objects.all()
-   
+
     if request.method == 'POST':
         form = TaxclassForm(request.POST)
         if form.is_valid():
             with transaction.atomic():
                 form.save()
             return HttpResponseRedirect(success_url)
-      
+
     else:
         form = TaxclassForm()
     context = {'tax_qs':tax_qs,'form':form,'vendor_slug':vendor_slug,'title':"Add Taxclass"}
@@ -5030,7 +5037,7 @@ def add_attributeoption(request,vendor_slug,template_name='dashboard/vendor_dash
     success_url = reverse('vendor_dashboard_catalog_setup_attributeoption',kwargs={"vendor_slug":vendor_slug})
     vendor = get_object_or_404(Vendor, slug=vendor_slug)
     att_opt =AttributeOption.objects.filter(vendor=vendor)
-   
+
     if request.method == 'POST':
         form = AttributeoptionForm(request.POST)
         if form.is_valid():
@@ -5041,7 +5048,7 @@ def add_attributeoption(request,vendor_slug,template_name='dashboard/vendor_dash
                 obj.slug=slug
                 obj.save()
             return HttpResponseRedirect(success_url)
-      
+
     else:
         form = AttributeoptionForm()
     context = {'att_opt':att_opt,'form':form,'vendor_slug':vendor_slug,'title':"Add AttributeOption"}
@@ -5104,7 +5111,7 @@ def add_brand(request,vendor_slug,template_name='dashboard/vendor_dashboard_cata
     success_url = reverse('vendor_dashboard_catalog_setup_brand',kwargs={"vendor_slug":vendor_slug})
     vendor = get_object_or_404(Vendor, slug=vendor_slug)
     brand_qs =Brand.objects.filter(vendor=vendor)
-   
+
     if request.method == 'POST':
         form = BrandForm(request.POST)
         if form.is_valid():
@@ -5116,7 +5123,7 @@ def add_brand(request,vendor_slug,template_name='dashboard/vendor_dashboard_cata
                 obj.save()
                 form.save_m2m()
             return HttpResponseRedirect(success_url)
-      
+
     else:
         form = BrandForm()
     context = {'brand_qs':brand_qs,'form':form,'vendor_slug':vendor_slug,'title':"Add Brand"}
@@ -5179,14 +5186,14 @@ def add_hsncode(request,vendor_slug,template_name='dashboard/vendor_dashboard_ca
     success_url = reverse('vendor_dashboard_catalog_setup_hsncode',kwargs={"vendor_slug":vendor_slug})
     vendor = get_object_or_404(Vendor, slug=vendor_slug)
     hsncode_qs = HsnCode.objects.all()
-   
+
     if request.method == 'POST':
         form = HsnCodeForm(request.POST)
         if form.is_valid():
             with transaction.atomic():
                 form.save()
             return HttpResponseRedirect(success_url)
-      
+
     else:
         form = HsnCodeForm()
     context = {'hsncode_qs':hsncode_qs,'form':form,'vendor_slug':vendor_slug,'title':"Add Hsncode"}
@@ -5261,7 +5268,7 @@ def vendor_dashboard_catalog_setup_product(request,vendor_slug, template_name='d
 
 
 
- 
+
 ProductAttributeFormset= inlineformset_factory(Product,ProductAttribute,can_delete=True,fields='__all__', extra=1)
 ProductVariationAttributeFormset= inlineformset_factory(Product,ProductVariationAttribute,can_delete=True,fields='__all__', extra=1)
 ProductCategoriesFormset = inlineformset_factory(Product, ProductCategories, fields='__all__', extra=1)
@@ -5274,7 +5281,7 @@ def add_product(request,vendor_slug,template_name='dashboard/vendor_dashboard_ca
     success_url = reverse('vendor_dashboard_catalog_setup_product',kwargs={"vendor_slug":vendor_slug})
     vendor = get_object_or_404(Vendor, slug=vendor_slug)
     product_qs = Product.objects.filter(vendor=vendor)
-   
+
     if request.method == 'POST':
         form = ProductForm(request.POST)
         attr_formset =ProductAttributeFormset(request.POST,prefix='attr')
@@ -5282,7 +5289,7 @@ def add_product(request,vendor_slug,template_name='dashboard/vendor_dashboard_ca
         categories_formset =ProductCategoriesFormset(request.POST,prefix='cat')
         intra_formset =IntraStateTaxFormset(request.POST,prefix='intra')
         inter_formset =InterStateTaxFormset(request.POST,prefix='inter')
-        
+
         if form.is_valid() and attr_formset.is_valid() and variation_att_formset.is_valid() and categories_formset.is_valid() and intra_formset.is_valid() and inter_formset.is_valid():
             with transaction.atomic():
                 product = form.save(commit=False)
@@ -5324,7 +5331,7 @@ def add_product(request,vendor_slug,template_name='dashboard/vendor_dashboard_ca
                         inter.save()
 
             return HttpResponseRedirect(success_url)
-      
+
     else:
         form = ProductForm()
         attr_formset =ProductAttributeFormset(prefix='attr')
@@ -5369,7 +5376,7 @@ def edit_product(request,pk,vendor_slug,template_name='dashboard/vendor_dashboar
         categories_formset =ProductCategoriesFormset(request.POST,prefix='cat',initial=cat_initial)
         intra_formset =IntraStateTaxFormset(request.POST,prefix='intra',initial=intra_initial)
         inter_formset =InterStateTaxFormset(request.POST,prefix='inter',initial=inter_initial)
-        
+
         if form.is_valid() and attr_formset.is_valid() and variation_att_formset.is_valid() and categories_formset.is_valid() and intra_formset.is_valid() and inter_formset.is_valid():
             with transaction.atomic():
                 product = form.save(commit=False)
@@ -5437,7 +5444,7 @@ def edit_product(request,pk,vendor_slug,template_name='dashboard/vendor_dashboar
                             inter.save()
 
             return HttpResponseRedirect(success_url)
-        
+
     else:
         form = ProductForm(instance=instance)
         attr_formset =ProductAttributeFormset(prefix='attr',initial=att_initial)
@@ -5461,7 +5468,6 @@ def delete_product(request, pk,vendor_slug=None):
     return HttpResponseRedirect(success_url)
 
 
-from mascat import models as mascat_models
 
 def clone_catalog_data(request,vendor_slug):
     assert vendor_slug
@@ -5473,7 +5479,7 @@ def clone_catalog_data(request,vendor_slug):
 
     atr_optn = AttributeOption.objects.filter(vendor=vendor)
     success_url = reverse('vendor_dashboard_catalog_setup_product',kwargs={"vendor_slug":vendor_slug})
-   
+
 
     mascat_cat = mascat_models.Category.objects.all()
     mascat_attributes = mascat_models.AttributeOption.objects.all()
@@ -5531,11 +5537,11 @@ def clone_catalog_data(request,vendor_slug):
                             slug=tax.slug,
                             description=tax.description,
                             tax_percent=tax.tax_percent,
-                           
+
                         )
             tax_recs_to_add.append(tax_rec)
     Taxclass.objects.bulk_create(tax_recs_to_add,100)
-    
+
     hsn_recs_to_add = []
     for hsn in mascat_hsncode:
         if hsn.slug not in hasncode_list:
@@ -5547,8 +5553,8 @@ def clone_catalog_data(request,vendor_slug):
                         )
             hsn_recs_to_add.append(hsn_rec)
     HsnCode.objects.bulk_create(hsn_recs_to_add,100)
-    
-    
+
+
     cat_recs_to_add = []
     for cat in mascat_cat:
         if cat.slug not in cat_list:
@@ -5591,7 +5597,7 @@ def clone_catalog_data(request,vendor_slug):
             cat_rec.save()
             # cat_recs_to_add.append(cat_rec)
     # Category.objects.bulk_create(cat_recs_to_add,100)
-  
+
     brand_recs_to_add = []
     for brand in mascat_brands:
         if brand.slug not in brand_list:
@@ -5608,7 +5614,7 @@ def clone_catalog_data(request,vendor_slug):
                 catgry = Category.objects.get(vendor=vendor,slug=m_cat.slug)
                 if catgry:
                     brand_rec.categories.add(catgry)
-              
+
         # brand_recs_to_add.append(brand_rec)
     # Brand.objects.bulk_create(brand_recs_to_add,100)
 
@@ -5628,18 +5634,18 @@ def clone_catalog_data(request,vendor_slug):
                     base_brand = None
                     base_tax_class = None
                     base_hsn_code = None
-         
+
                     if prod.base_product.brand_info:
                         try:
                             base_brand = Brand.objects.get(vendor=vendor,slug=prod.base_product.brand_info.slug)
                         except:
                             base_brand = None
-                            
+
                     if prod.base_product.tax_class:
                         base_tax_class = Taxclass.objects.get(slug=prod.base_product.tax_class.slug)
                     if prod.base_product.hsn_code:
                         base_hsn_code = Hsncode.objects.get(slug=prod.base_product.hsn_code.slug)
-                   
+
                     prod_base_product = Product.objects.create(
                     vendor=vendor,
                     title=prod.base_product.title,
@@ -5745,8 +5751,6 @@ def clone_catalog_data(request,vendor_slug):
     Product.objects.bulk_create(prod_recs_to_add,100)
 
 
-    
+
     messages.success(request,"Successfully Copied All Catalog Data")
     return HttpResponseRedirect(success_url)
-
-
