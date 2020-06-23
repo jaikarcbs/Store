@@ -6,155 +6,109 @@
 {% load toastmessage %}
 {% load crispy_forms_tags %}
 {% load site_helper_tags %}
-{% block header %}
+
 
 <!DOCTYPE html>
 <html lang="{{ LANGUAGE_CODE }}">
 <head>
-    <link rel="icon" href="/static/favicon.jpg">
-    <link rel='stylesheet' href='https://use.fontawesome.com/releases/v5.7.0/css/all.css'
-          integrity='sha384-lZN37f5QGtY3VHgisS14W3ExzMWZxybE1SJSEsQp9S+oqd12jhcu+A56Ebc1zFSJ' crossorigin='anonymous'>
-    <meta charset="utf-8"/>
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-
-    {% block meta_seo %}
-    {% endblock meta_seo %}
-
-    <title>{% block head_title_base %}My Ecommerce Store|
-        {% block head_title %}{% endblock %}{% if site_name %} {{ site_name }}.com{% endif %}{% endblock %}</title>
-
-    {% block head %}
-    {% endblock head %}
-    {% block viewport %}
-        <!-- Tell the browser to be responsive to screen width -->
-        <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
-    {% endblock %}
-
-
-    <style type="text/css">
-
-
-        {% block inline_css_style %}
-
-        {% endblock inline_css_style %}
-
-    </style>
- {% block styles %}
- <link rel="stylesheet" href="{% static 'dist/font-awesome.min.css' %}">
-   <link rel="stylesheet" href="/static/toastr/css/jquery.toastmessage.css">
-    <link type="text/css" rel="stylesheet" href="/static/dist/dPagination.css"/>
-    <link rel="stylesheet" href="{% static 'dist/bootstrap.min.css' %}">
-        <link rel="stylesheet" href="/static/dist/ionicons.min.css">
-
-            <link rel="stylesheet" href="/static/dist/jquery-ui.min.css">
-            <link href='/static/dist/rateit.css' type="text/css" rel="stylesheet"/>
-            <link rel="stylesheet" href="/static/dist/jquery.loader.min.css">
-            <link rel="stylesheet" href="/static/dist/dataTables.bootstrap4.min.css">
-            <link rel="stylesheet" href="/static/dist/yamm.css">
-            <link rel="stylesheet" type="text/css" href="/static/dist/slick.css">
-            <link rel="stylesheet" type="text/css" href="/static/dist/slick-theme.css">
-
-        <link rel="stylesheet" type="text/css" href="/static/dist/easy-autocomplete.css"/>
-        <link rel="stylesheet" type="text/css" href="/static/dist/easy-autocomplete.themes.css"/>
-
-
-    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
-
-    <link rel="stylesheet" href="{% static 'dist/select2.css' %}">
-    {% comment %}
-    <link rel="stylesheet" href="{% static 'dist/slick.css' %}">
-    <link rel="stylesheet" href="{% static 'dist/slick-theme.css' %}">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
-    <link rel="stylesheet" href="{% static 'dist/jquery.loader.min.css' %}">
-    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
-    <link rel="stylesheet" href="{% static 'dist/easy-autocomplete.css' %}">
-    <link rel="stylesheet" href="{% static 'dist/easy-autocomplete.themes.css' %}">
-
-
-
-
-    <link rel="stylesheet" type="text/css" href="{% static 'dist/vendor.min.css' %}" />
-    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.0/css/bootstrap.min.css">
-    <link rel="stylesheet" type="text/css" href="/static/dist/style.css" />
-    <link rel="stylesheet" type="text/css" href="/static/dist/easy-autocomplete.css" />
-    <link rel="stylesheet" type="text/css" href="/static/dist/easy-autocomplete.themes.css" />
+  <link rel="icon" href="/static/favicon.jpg">
+  <link rel='stylesheet' href='https://use.fontawesome.com/releases/v5.7.0/css/all.css' integrity='sha384-lZN37f5QGtY3VHgisS14W3ExzMWZxybE1SJSEsQp9S+oqd12jhcu+A56Ebc1zFSJ' crossorigin='anonymous'>
+  <meta charset="utf-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  {% block meta_seo %} {% endblock meta_seo %}
+  <title>{% block head_title_base %}My Ecommerce Store| {% block head_title %}{% endblock %}{% if site_name %} {{ site_name }}.com{% endif %}{% endblock %}</title>
+  {% block head %} {% endblock head %}
+  {% block viewport %}
+  <!-- Tell the browser to be responsive to screen width -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+  {% endblock viewport %}
+  <style type="text/css">
+  {% block inline_css_style %} {% endblock inline_css_style %}
+  </style>
+  {% block styles %}
+  <link rel="stylesheet" href="{% static 'dist/font-awesome.min.css' %}">
+  <link rel="stylesheet" href="/static/toastr/css/jquery.toastmessage.css">
+  <link type="text/css" rel="stylesheet" href="/static/dist/dPagination.css" />
+  <link rel="stylesheet" href="{% static 'dist/bootstrap.min.css' %}">
+  <link rel="stylesheet" href="/static/dist/ionicons.min.css">
+  <link rel="stylesheet" href="/static/dist/jquery-ui.min.css">
+  <link href='/static/dist/rateit.css' type="text/css" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/dist/jquery.loader.min.css">
+  <link rel="stylesheet" href="/static/dist/dataTables.bootstrap4.min.css">
+  <link rel="stylesheet" href="/static/dist/yamm.css">
+  <link rel="stylesheet" type="text/css" href="/static/dist/slick.css">
+  <link rel="stylesheet" type="text/css" href="/static/dist/slick-theme.css">
+  <link rel="stylesheet" type="text/css" href="/static/dist/easy-autocomplete.css" />
+  <link rel="stylesheet" type="text/css" href="/static/dist/easy-autocomplete.themes.css" />
+  <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+  <link rel="stylesheet" href="{% static 'dist/select2.css' %}">
+  {% comment %}
+  <link rel="stylesheet" href="{% static 'dist/slick.css' %}">
+  <link rel="stylesheet" href="{% static 'dist/slick-theme.css' %}">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+  <link rel="stylesheet" href="{% static 'dist/jquery.loader.min.css' %}">
+  <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+  <link rel="stylesheet" href="{% static 'dist/easy-autocomplete.css' %}">
+  <link rel="stylesheet" href="{% static 'dist/easy-autocomplete.themes.css' %}">
+  <link rel="stylesheet" type="text/css" href="{% static 'dist/vendor.min.css' %}" />
+  <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.0/css/bootstrap.min.css">
+  <link rel="stylesheet" type="text/css" href="/static/dist/style.css" />
+  <link rel="stylesheet" type="text/css" href="/static/dist/easy-autocomplete.css" />
+  <link rel="stylesheet" type="text/css" href="/static/dist/easy-autocomplete.themes.css" />
   {% endcomment %}
-{% endblock styles%}
-    {% block html5shim %}
+  {% endblock styles%}
+  {% block html5shim %} {% endblock html5shim %}
+  {% block extra_head_base %} {% block extra_head %}{% endblock %} {% endblock %}
+  {# Structured data#}
+  <script type="application/ld+json">
+  {% block structured_data %} {} {% endblock structured_data %}
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "name": "example-store",
+    "url": "http://www.example-store.com",
+    "logo": "http://www.example-store.com/static/dist/images/logo.png",
+    "sameAs": [
+      "http://www.facebook.com/example-store-dot-com/",
+      "https://twitter.com/example-store-dot-com/",
+      "http://instagram.com/example-store-dot-com/",
+      "https://in.pinterest.com/example-store-dot-com/"
+    ],
+    "contactPoint": [{
+      "@type": "ContactPoint",
+      "telephone": [
+        "+91 1234567890",
 
-    {% endblock %}
-
-    {% block extra_head_base %}
-        {% block extra_head %}{% endblock %}
-    {% endblock %}
-
-    {#    Structured data#}
-    <script type="application/ld+json">
-    {% block structured_data %}
-        {}
-    {% endblock structured_data %}
-    </script>
-
-    <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "Organization",
-      "name": "example-store",
-      "url": "http://www.example-store.com",
-      "logo": "http://www.example-store.com/static/dist/images/logo.png",
-      "sameAs": [
-        "http://www.facebook.com/example-store-dot-com/",
-        "https://twitter.com/example-store-dot-com/",
-        "http://instagram.com/example-store-dot-com/",
-        "https://in.pinterest.com/example-store-dot-com/"
       ],
-      "contactPoint": [
-        { "@type": "ContactPoint",
-          "telephone": [
-            "+91 1234567890",
-
-          ],
-          "contactType": "customer service"
-        }
-      ]
-    }
-    </script>
-
-
-<style>
-    @font-face { font-family: poppins-regular;
-             src: url('{% static 'dist/fonts/Poppins-Regular.ttf' %}'); }
-
-body{
+      "contactType": "customer service"
+    }]
+  }
+  </script>
+  <style>
+  @font-face {
     font-family: poppins-regular;
-}
+    src: url('{% static 'dist/fonts/Poppins-Regular.ttf' %}');
+  }
 
-</style>
+  body {
+    font-family: poppins-regular;
+  }
+  </style>
 </head>
 
 <body>
- <div class="container-fluid p-0 m-0">
-    {% include "_navbar.html" %}
-  </div>
+{% block header %}
+<div class="container-fluid p-0 m-0">
+  {% include "_navbar.html" %}
+</div>
 {% endblock header %}
-
-{% block menu %}
-{% endblock menu %}
-
-{% block carousel %}
-{% endblock carousel %}
-
-
-{% block content_header %}
-{% endblock content_header %}
-
-
-{% block content_body %}
-{% endblock content_body %}
-
-{% block support %}
-{% endblock support %}
-
+{% block menu %} {% endblock menu %}
+{% block carousel %} {% endblock carousel %}
+{% block content_header %} {% endblock content_header %}
+{% block content_body %} {% endblock content_body %}
+{% block support %} {% endblock support %}
 
 {#Structured data for google search action#}
 <script type="application/ld+json">
@@ -162,8 +116,7 @@ body{
   "@context": "https://schema.org",
   "@type": "WebSite",
   "url": "https://www.example-store.com/",
-  "potentialAction": [
-    {
+  "potentialAction": [{
       "@type": "SearchAction",
       "target": "https://www.example-store.com/search/?q={search_term_string}",
       "query-input": "required name=search_term_string"
@@ -176,924 +129,887 @@ body{
   ]
 }
 </script>
-
 {% block footer %}
 <div class="container-fluid p-0 m-0">
-
-    {% include "catalog/footer.html" %}
-  </div>
+  {% include "catalog/footer.html" %}
+</div>
 {% endblock %}
-
 
 {% block scripts %}
 
-  <!-- jquery js -->
-        <script src="/static/dist/jquery.min.js"></script>
-        <!-- bootstrap js -->
-        <script src="/static/dist/popper.min.js"></script>
-        <script src="/static/dist/jquery-ui.min.js"></script>
-          <!-- bootstrap js -->
-    <script type="text/javascript" src="{% static  'dist/bootstrap.min.js' %}"></script>
-          <script src="/static/dist/jquery.dataTables.min.js"></script>
-          <script src="/static/dist/dataTables.bootstrap4.min.js"></script>
-          <script src="/static/dist/dataTables.select.min.js"></script>
+<!-- jquery js -->
+<script src="/static/dist/jquery.min.js"></script>
+<!-- bootstrap js -->
+<script src="/static/dist/popper.min.js"></script>
+<script src="/static/dist/jquery-ui.min.js"></script>
+<!-- bootstrap js -->
+<script type="text/javascript" src="{% static  'dist/bootstrap.min.js' %}"></script>
+<script src="/static/dist/jquery.dataTables.min.js"></script>
+<script src="/static/dist/dataTables.bootstrap4.min.js"></script>
+<script src="/static/dist/dataTables.select.min.js"></script>
+<!-- IE10 viewport hack for Surface/desktop Windows 8 bug -->
+<script src="/static/dist/ie10-viewport-bug-workaround.js"></script>
+<!-- slider js -->
+<script src="/static/dist/slick.min.js"></script>
+<script src='/static/dist/jquery.rateit.min.js' type="text/javascript" language="javascript"></script>
+<script src='/static/dist/jquery.form.min.js' type="text/javascript" language="javascript"></script>
+<script src='/static/dist/jquery.loader.min.js' type="text/javascript" language="javascript"></script>
+<script type="text/javascript" src="/static/dist/scripts.js"></script>
+<script type="text/javascript" src="/static/dist/jquery.easy-autocomplete.js"></script>
+{% comment %}
+<script type="text/javascript" src="{% static  'dist/jquery.min.js' %}"></script>
+<script type="text/javascript" src="{% static  'dist/popper.min.js' %}"></script>
+<script type="text/javascript" src="{% static  'dist/jquery.loader.min.js' %}"></script>
+<script type="text/javascript" src="{% static  'dist/jquery.form.min.js' %}"></script>
+<script type="text/javascript" src="{% static  'dist/jquery.easy-autocomplete.js' %}"></script>
+<script type="text/javascript" src="{% static  'dist/jquery.easy-autocomplete.min.js' %}"></script>
+<script type="text/javascript" src="{% static  'dist/slick.min.js' %}"></script>
+<script type="text/javascript" src="{% static  'dist/vendor.min.js' %}"></script>
+{% endcomment %}
+<script type="text/javascript" src="{% static  'dist/style.js' %}"></script>
 
-        <!-- IE10 viewport hack for Surface/desktop Windows 8 bug -->
-        <script src="/static/dist/ie10-viewport-bug-workaround.js"></script>
-
-        <!-- slider js -->
-        <script src="/static/dist/slick.min.js"></script>
-
-
-        <script src='/static/dist/jquery.rateit.min.js' type="text/javascript" language="javascript"></script>
-        <script src='/static/dist/jquery.form.min.js' type="text/javascript" language="javascript"></script>
-        <script src='/static/dist/jquery.loader.min.js' type="text/javascript" language="javascript"></script>
-
-
-
-    <script type="text/javascript" src="/static/dist/scripts.js"></script>
-    <script type="text/javascript" src="/static/dist/jquery.easy-autocomplete.js"></script>
-
-
-    {% comment %}
-     <script type="text/javascript" src="{% static  'dist/jquery.min.js' %}"></script>
-    <script type="text/javascript" src="{% static  'dist/popper.min.js' %}"></script>
-    <script type="text/javascript" src="{% static  'dist/jquery.loader.min.js' %}"></script>
-    <script type="text/javascript" src="{% static  'dist/jquery.form.min.js' %}"></script>
-    <script type="text/javascript" src="{% static  'dist/jquery.easy-autocomplete.js' %}"></script>
-    <script type="text/javascript" src="{% static  'dist/jquery.easy-autocomplete.min.js' %}"></script>
-    <script type="text/javascript" src="{% static  'dist/slick.min.js' %}"></script>
-  <script type="text/javascript" src="{% static  'dist/vendor.min.js' %}"></script>
-    {% endcomment %}
-    <script type="text/javascript" src="{% static  'dist/style.js' %}"></script>
-    {% if request.user.is_authenticated and not request.user.is_staff and  not request.user.is_superuser and username_is_phone == False %}
-        <div class="modal fade" id="myModal2" tabindex="-1" role="dialog" aria-labelledby="myModalLabel">
-            <div class="modal-dialog modal-lg" role="document">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <a type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></a>
-
-                    </div>
-                    <div class="modal-body col-lg-12 col-md-12 col-sm-12 col-xs-12 add-query">
-                        <div id="mymodal_body">
-                        </div>
-                    </div>
-                    <div class="modal-footer">
-                    </div>
-                </div>
-            </div>
+{% if request.user.is_authenticated and not request.user.is_staff and not request.user.is_superuser and username_is_phone == False %}
+<div class="modal fade" id="myModal2" tabindex="-1" role="dialog" aria-labelledby="myModalLabel">
+  <div class="modal-dialog modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <a type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></a>
+      </div>
+      <div class="modal-body col-lg-12 col-md-12 col-sm-12 col-xs-12 add-query">
+        <div id="mymodal_body">
         </div>
-
-        <script type="text/javascript">
-            $(function () {
-                let elModel = $("#mymodal_body");
-                $.get("{% url 'update_mobile_username' %}", function (data) {
-                    elModel.html("");
-                    $('#myModal2').modal('show');
-                    elModel.html(data);
-                }).done(function () {
-                }).fail(function () {
-                    {#console.log("error");#}
-                }).always(function () {
-                });
-            });
-
-
-        </script>
-    {% endif %}
+      </div>
+      <div class="modal-footer">
+      </div>
+    </div>
+  </div>
+</div>
+<script type="text/javascript">
+$(function() {
+  let elModel = $("#mymodal_body");
+  $.get("{% url 'update_mobile_username' %}", function(data) {
+    elModel.html("");
+    $('#myModal2').modal('show');
+    elModel.html(data);
+  }).done(function() {}).fail(function() {}).always(function() {});
+});
+</script>
+{% endif %}
 
 <script>
-  function show_all_brands() {
-    document.getElementById('brandDiv_07').classList.remove('hidden');
-    document.getElementById('brandDiv_08').classList.remove('hidden');
-  }
+function show_all_brands() {
+  document.getElementById('brandDiv_07').classList.remove('hidden');
+  document.getElementById('brandDiv_08').classList.remove('hidden');
+}
 
-  function toggle_favourite(active_id, inactive_id) {
-    document.getElementById(active_id).classList.toggle('hidden');
-    document.getElementById(inactive_id).classList.toggle('hidden');
-  }
+function toggle_favourite(active_id, inactive_id) {
+  document.getElementById(active_id).classList.toggle('hidden');
+  document.getElementById(inactive_id).classList.toggle('hidden');
+}
 
-  function activate_link(this_item) {
-    var other_links = document.getElementsByClassName('category_link');
+function activate_link(this_item) {
+  var other_links = document.getElementsByClassName('category_link');
 
-    for (var i = 0; i < other_links.length; i++) {
-      other_links[i].classList.remove('active');
-    }
-    document.getElementById(this_item.id).classList.add('active');
+  for (var i = 0; i < other_links.length; i++) {
+    other_links[i].classList.remove('active');
   }
+  document.getElementById(this_item.id).classList.add('active');
+}
 </script>
 <script>
 function openNav() {
   document.getElementById("mySidenav").style.width = "250px";
   document.getElementById("mySidenav").style.display = "block";
 }
+
 function myopenNav() {
   document.getElementById("myprofile").style.height = "230px";
   document.getElementById("myprofile").style.display = "block";
 }
+
 function closeNav() {
   document.getElementById("mySidenav").style.width = "0";
   document.getElementById("mySidenav").style.display = "none";
 }
+
 function mycloseNav() {
   document.getElementById("myprofile").style.height = "0";
   document.getElementById("myprofile").style.display = "none";
 }
 </script>
-
-    <div class="modal fade" id="subscribeModal" tabindex="-1" role="dialog"
-         aria-labelledby="subscribeModalLabel" aria-hidden="true">
-        <div class="modal-dialog modal-sm" role="document">
-            <div class="modal-content">
-                <div class="modal-body">
-                    <h3 class="text-secondary">Newsletter</h3>
-                    <p class="text-muted">
-                        <small>Signup to receive offers & coupons</small>
-                    </p>
-                    <div>
-                        <form id="subscribe-form" method="get" action="{% url 'subscribe_for_news_letter' %}">
-                            {% csrf_token %}
-                            <div class="input-group inline-block">
-                                <div class="form-input-div">
-                                    <input id="subscribe_email" name="subscribe_email" type="text" value=""
-                                           autocomplete="off"
-                                           class="form-input-fld">
-                                    <span class="empty-span"></span>
-                                    <label class="fld-lbl-placehold"><span>Enter Email</span></label>
-                                </div>
-                                <input type="hidden" name="next" value="{{ next }}"/>
-                                <div class="form-btn-space-top">
-                                    <button class="form-btn-default form-button form-submit-btn" type="submit">
-                                        <span>
-                                            <span class="loader inline-loader hidden">
-                                                <svg class="circular" viewBox="25 25 50 50">
-                                                    <circle stroke="#fff" class="path" cx="50" cy="50" r="10"
-                                                            fill="none" stroke-width="3"
-                                                            stroke-miterlimit="10"></circle>
-                                                </svg>
-                                            </span>
-                                            <span>Subscribe</span>
-                                        </span>
-                                    </button>
-                                </div>
-                            </div>
-                        </form>
-                    </div>
-                    <p class="text-muted">
-                        <small>Your email is safe with us. We won't spam.</small>
-                    </p>
-                </div>
+<div class="modal fade" id="subscribeModal" tabindex="-1" role="dialog" aria-labelledby="subscribeModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-sm" role="document">
+    <div class="modal-content">
+      <div class="modal-body">
+        <h3 class="text-secondary">Newsletter</h3>
+        <p class="text-muted">
+          <small>Signup to receive offers & coupons</small>
+        </p>
+        <div>
+          <form id="subscribe-form" method="get" action="{% url 'subscribe_for_news_letter' %}">
+            {% csrf_token %}
+            <div class="input-group inline-block">
+              <div class="form-input-div">
+                <input id="subscribe_email" name="subscribe_email" type="text" value="" autocomplete="off" class="form-input-fld">
+                <span class="empty-span"></span>
+                <label class="fld-lbl-placehold"><span>Enter Email</span></label>
+              </div>
+              <input type="hidden" name="next" value="{{ next }}" />
+              <div class="form-btn-space-top">
+                <button class="form-btn-default form-button form-submit-btn" type="submit">
+                  <span>
+                    <span class="loader inline-loader hidden">
+                      <svg class="circular" viewBox="25 25 50 50">
+                        <circle stroke="#fff" class="path" cx="50" cy="50" r="10" fill="none" stroke-width="3" stroke-miterlimit="10"></circle>
+                      </svg>
+                    </span>
+                    <span>Subscribe</span>
+                  </span>
+                </button>
+              </div>
             </div>
+          </form>
         </div>
+        <p class="text-muted">
+          <small>Your email is safe with us. We won't spam.</small>
+        </p>
+      </div>
     </div>
-    <script type="text/javascript">
-        var dialog = $('#subscribeModal');
-        var re_email = new RegExp(/^(("[\w-\s]+")|([\w-]+(?:\.[\w-]+)*)|("[\w-\s]+")([\w-]+(?:\.[\w-]+)*))(@((?:[\w-]+\.)*\w[\w-]{0,66})\.([a-z]{2,6}(?:\.[a-z]{2})?)$)|(@\[?((25[0-5]\.|2[0-4][0-9]\.|1[0-9]{2}\.|[0-9]{1,2}\.))((25[0-5]|2[0-4][0-9]|1[0-9]{2}|[0-9]{1,2})\.){2}(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[0-9]{1,2})\]?$)/i);
-        var elEmail = $('#subscribe_email');
-        var subscribe_form = $('#subscribe-form');
+  </div>
+</div>
 
-        elEmail.on('focusin', function () {
-            $(this).siblings('.fld-lbl-placehold').addClass('fld-lbl-response');
-            $(this).css({
-                'border-bottom': "1px solid #474747",
-                'box-shadow': "0px 1px 0px #e0e0e0"
-            });
-        }).on('focusout', function () {
-            if ($.trim($(this).val()).length < 1) {
-                $(this).siblings('.fld-lbl-placehold').removeClass('fld-lbl-response');
-                $(this).css({
-                    'border-bottom': "1px solid #e0e0e0",
-                    'box-shadow': 'none'
-                });
+<script type="text/javascript">
+var dialog = $('#subscribeModal');
+var re_email = new RegExp(/^(("[\w-\s]+")|([\w-]+(?:\.[\w-]+)*)|("[\w-\s]+")([\w-]+(?:\.[\w-]+)*))(@((?:[\w-]+\.)*\w[\w-]{0,66})\.([a-z]{2,6}(?:\.[a-z]{2})?)$)|(@\[?((25[0-5]\.|2[0-4][0-9]\.|1[0-9]{2}\.|[0-9]{1,2}\.))((25[0-5]|2[0-4][0-9]|1[0-9]{2}|[0-9]{1,2})\.){2}(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[0-9]{1,2})\]?$)/i);
+var elEmail = $('#subscribe_email');
+var subscribe_form = $('#subscribe-form');
+
+elEmail.on('focusin', function() {
+  $(this).siblings('.fld-lbl-placehold').addClass('fld-lbl-response');
+  $(this).css({
+    'border-bottom': "1px solid #474747",
+    'box-shadow': "0px 1px 0px #e0e0e0"
+  });
+}).on('focusout', function() {
+  if ($.trim($(this).val()).length < 1) {
+    $(this).siblings('.fld-lbl-placehold').removeClass('fld-lbl-response');
+    $(this).css({
+      'border-bottom': "1px solid #e0e0e0",
+      'box-shadow': 'none'
+    });
+  }
+});
+
+elEmail.on('input', function() {
+  if ($(this).hasClass('form-fld-error')) {
+    $(this).removeClass('form-fld-error');
+    $(this).siblings('.msg-error').remove();
+  }
+});
+
+subscribe_form.on('submit', function(e) {
+  e.preventDefault();
+  var loader = $('.loader.inline-loader');
+  loader.removeClass('hidden');
+  if (!re_email.test(elEmail.val())) {
+    if (!elEmail.parents('.form-input-div').find('span').hasClass('msg-error')) {
+      elEmail.addClass('form-fld-error');
+      elEmail.parents('.form-input-div').append("<span class='msg-error'><span>Please enter valid Email ID</span></span>");
+    }
+    loader.addClass('hidden');
+  } else {
+    let options = {
+      success: function(responseText, statusText, xhr, myform) {
+        // let resp = $.parseJSON(responseText);
+        loader.addClass('hidden');
+        $('.fldSet1').hide();
+        subscribe_form.parent('div').html("<div class=''><h4>You have been successfully Subscribed.</h4></div>");
+        loader.addClass('hidden');
+      },
+      error: function(resp) {
+        var errors = JSON.parse(resp.responseText);
+        for (var error in errors) {
+          if ($('#subscribe_' + error).hasClass('form-fld-error')) {
+            //
+          } else {
+            var id = '#subscribe_' + error;
+            if (!$(id).parents('.form-input-div').find('span').hasClass('msg-error')) {
+              $(id).addClass('form-fld-error');
+              $(id).parents('.form-input-div').append("<span class='msg-error'><span>" + errors[error] + "</span></span>");
             }
-        });
+          }
+        }
+        loader.addClass('hidden');
+      }
+    };
+    $(this).ajaxSubmit(options);
 
-        elEmail.on('input', function () {
-            if ($(this).hasClass('form-fld-error')) {
-                $(this).removeClass('form-fld-error');
-                $(this).siblings('.msg-error').remove();
-            }
-        });
+  }
+});
 
-        subscribe_form.on('submit', function (e) {
-            e.preventDefault();
-            var loader = $('.loader.inline-loader');
-            loader.removeClass('hidden');
-            if (!re_email.test(elEmail.val())) {
-                if (!elEmail.parents('.form-input-div').find('span').hasClass('msg-error')) {
-                    elEmail.addClass('form-fld-error');
-                    elEmail.parents('.form-input-div').append("<span class='msg-error'><span>Please enter valid Email ID</span></span>");
-                }
-                loader.addClass('hidden');
-            } else {
-                let options = {
-                    success: function (responseText, statusText, xhr, myform) {
-                        // let resp = $.parseJSON(responseText);
-                        loader.addClass('hidden');
-                        $('.fldSet1').hide();
-                        subscribe_form.parent('div').html("<div class=''><h4>You have been successfully Subscribed.</h4></div>");
-                        loader.addClass('hidden');
-                    },
-                    error: function (resp) {
-                        var errors = JSON.parse(resp.responseText);
-                        for (var error in errors) {
-                            if ($('#subscribe_' + error).hasClass('form-fld-error')) {
-                                //
-                            } else {
-                                var id = '#subscribe_' + error;
-                                if (!$(id).parents('.form-input-div').find('span').hasClass('msg-error')) {
-                                    $(id).addClass('form-fld-error');
-                                    $(id).parents('.form-input-div').append("<span class='msg-error'><span>" + errors[error] + "</span></span>");
-                                }
-                            }
-                        }
-                        loader.addClass('hidden');
-                    }
-                };
-                $(this).ajaxSubmit(options);
+$('a.d-footer-link-text.subscribe').bind('click', function(e) {
+  e.preventDefault();
+  dialog.modal('show'); // <-- open the dialog
+});
+</script>
 
-            }
-        });
+<!-- slider script -->
+<script type="text/javascript">
+function titleCase(str) {
+  // make the string lowercase
+  var a = str.toLowerCase();
+  // split up the string into an array
+  a = a.split(" ");
+  // map over the array and capitalize the first letter. create new array
+  var x = a.map(function(y) {
+    // create array with each char as an index
+    var z = y.split("");
+    // capitalize the first character
+    var capFirst = z[0].toUpperCase();
+    // replace the first character with the capitalized one
+    z.splice(0, 1, capFirst);
+    // join the array back into a string
+    z = z.join();
+    // remove the commas
+    var re = /,/gi;
+    z = z.replace(re, "");
+    return z;
+  });
+  // form a new string
+  x = x.join(" ");
+  return x.replace('-', ' ');
+}
 
-        $('a.d-footer-link-text.subscribe').bind('click', function (e) {
-            e.preventDefault();
-            dialog.modal('show');   // <-- open the dialog
-        });
-    </script>
+$(document).ready(function() {
+  $('.slider1').slick({
+    dots: false,
+    infinite: false,
+    speed: 300,
+    slidesToShow: 4,
+    slidesToScroll: 4,
+    responsive: [{
+        breakpoint: 992,
+        settings: {
+          slidesToShow: 3,
+          slidesToScroll: 3,
+          infinite: true,
+          dots: false,
+          speed: 300,
+          arrows: false,
+          autoplay: true,
+          autoplaySpeed: 2000
+        }
+      },
+      {
+        breakpoint: 600,
+        settings: {
+          slidesToShow: 2,
+          slidesToScroll: 2,
+          infinite: true,
+          dots: false,
+          speed: 300,
+          arrows: false,
+          autoplay: true,
+          autoplaySpeed: 2000
+        }
+      },
+      {
+        breakpoint: 480,
+        settings: {
+          slidesToShow: 1,
+          slidesToScroll: 1,
+          infinite: true,
+          dots: false,
+          speed: 300,
+          arrows: false,
+          autoplay: true,
+          autoplaySpeed: 2000
+        }
+      }
+    ]
+  });
+});
+</script>
+<script type="text/javascript">
+$(document).ready(function() {
+  $('.vendor-slider').slick({
+    dots: false,
+    infinite: true,
+    speed: 300,
+    slidesToShow: 3,
+    slidesToScroll: 3,
+    arrows: false,
+    autoplay: true,
+    autoplaySpeed: 2000,
+    responsive: [{
+        breakpoint: 600,
+        settings: {
+          slidesToShow: 2,
+          slidesToScroll: 2,
+          infinite: true,
+          dots: false,
+          speed: 300,
+          arrows: false,
+          autoplay: true,
+          autoplaySpeed: 2000
+        }
+      },
+      {
+        breakpoint: 480,
+        settings: {
+          slidesToShow: 1,
+          slidesToScroll: 1,
+          infinite: true,
+          dots: false,
+          speed: 300,
+          arrows: false,
+          autoplay: true,
+          autoplaySpeed: 2000
+        }
+      }
+    ]
+  });
+});
+</script>
 
-    <!-- slider script -->
-    <script type="text/javascript">
+<script type="text/javascript">
+$(document).on({
+  load: function() {
+    if (!this.complete || (!$.browser.msie && (typeof this.naturalWidth === "undefined" ||
+        this.naturalWidth === 0))) {
+      loadDefaultImage();
+    }
+    return true;
+  },
+  error: function() {
+    loadDefaultImage();
+  }
+}, "img");
 
-        function titleCase(str) {
-            // make the string lowercase
-            var a = str.toLowerCase();
-            // split up the string into an array
-            a = a.split(" ");
-            // map over the array and capitalize the first letter. create new array
-            var x = a.map(function (y) {
-                // create array with each char as an index
-                var z = y.split("");
-                // capitalize the first character
-                var capFirst = z[0].toUpperCase();
-                // replace the first character with the capitalized one
-                z.splice(0, 1, capFirst);
-                // join the array back into a string
-                z = z.join();
-                // remove the commas
-                var re = /,/gi;
-                z = z.replace(re, "");
-                return z;
-            });
-            // form a new string
-            x = x.join(" ");
-            return x.replace('-', ' ');
+function loadDefaultImage() {
+  $('img').on({
+    error: function() {
+      this.onerror = null;
+      this.src = "/static/dist/images/no-image.png";
+      return true;
+    }
+  });
+}
+
+
+$(document).ready(function() {
+  var elBody = $('body'),
+    nav_flyout_shopAll = $('#nav-flyout-shopAll'),
+    shopLink_catBtn = $('#nav-link-shopall, .nav-shopbycat-btn'),
+    bannerCarousel = $('#baner-carousel'),
+    elItem = $('.nav-flyout-content .nav-item'),
+    navSubcats = $('.nav-subcats'),
+    filt = $('div.filter_menu_aria'),
+    anim_filt = $('.animated_menu_aria'),
+    facetedProducts = $('#facetednav_products'),
+    filterButton = $('.filter_button'),
+    facetednavForm = $('#facetednav_form'),
+    htmlBody = $('html,body'),
+    hideTimer;
+
+  {% block Jq_login_signup %}
+  $('.clk_FormReq').on('click', function(e) {
+    e.preventDefault();
+    var ele_id = this.id.toString();
+    //alert(this.id);
+    if ((ele_id === "login" && !elBody.children('.loginSignup-login').length) || (ele_id === "signup" && !elBody.children('.loginSignup-signup').length)) {
+      $.ajax({
+        type: "GET",
+        url: ele_id === "login" ? "{% url 'login' %}" : "{% url 'register' %}",
+        data: { "req_type": ele_id },
+        success: function(data) {
+          elBody.hasClass('model-visible') ? elBody.addClass('') : elBody.addClass('model-visible');
+          if (ele_id === "login") {
+            elBody.append($(data));
+            switch_form(ele_id);
+          } else if (ele_id === "signup") {
+            elBody.append($(data));
+            switch_form(ele_id);
+          }
+        }
+      });
+    } else {
+      switch_form(ele_id);
+    }
+  });
+  {% endblock Jq_login_signup %}
+
+  function switch_form(ele_id) {
+    if (ele_id === "login" && elBody.children('.loginSignup-login').length) {
+      elBody.children('.loginSignup-login').show();
+      elBody.children('.loginSignup-signup').length ? elBody.children('.loginSignup-signup').hide() : null;
+    }
+    if (ele_id === "signup" && elBody.children('.loginSignup-signup').length) {
+      elBody.children('.loginSignup-signup').show();
+      elBody.children('.loginSignup-login').length ? elBody.children('.loginSignup-login').hide() : null;
+      $('.loginSignup-signup #signup-form .fldSet0').show();
+    }
+  }
+
+  loadDefaultImage();
+
+
+  $('#slide-submenu').on('click', function() {
+    $(this).closest('.list-group').fadeOut('slow', function() {
+      //$('.mini-submenu').fadeIn();
+    });
+  });
+
+  $('.mini-submenu').on('click', function() {
+    $(this).next('.list-group').toggle('slow');
+    //$('.mini-submenu').hide();
+  });
+
+  filterButton.on('click', function() {
+    if (filt.hasClass('hidden-xs')) { //&& anim_filt.hasClass('hidden')) {
+      filt.removeClass('hidden-xs');
+      filt.addClass('filter_extra_css');
+      //anim_filt.removeClass('hidden');
+      filterButton.removeClass('visible-xs');
+      facetedProducts.addClass('hidden-xs');
+      htmlBody.animate({
+          scrollTop: filt.offset().top
+        },
+        'slow');
+      $('footer').addClass('hidden');
+    } else {
+      filt.addClass('hidden-xs');
+      filt.removeClass('filter_extra_css');
+      //anim_filt.addClass('hidden');
+      facetedProducts.removeClass('hidden-xs');
+      filterButton.addClass('visible-xs');
+      $('footer').removeClass('hidden');
+    }
+  });
+
+  $('.button_apply').on('click', function() {
+    filt.addClass('hidden-xs');
+    filt.removeClass('filter_extra_css');
+    //anim_filt.addClass('hidden');
+    facetedProducts.removeClass('hidden-xs');
+    filterButton.addClass('visible-xs');
+    htmlBody.animate({
+        scrollTop: facetednavForm.offset().top
+      },
+      'fast');
+    $('footer').removeClass('hidden');
+  });
+
+  $('.button_cancel').on('click', function() {
+    filt.addClass('hidden-xs');
+    filt.removeClass('filter_extra_css');
+    //anim_filt.addClass('hidden');
+    facetedProducts.removeClass('hidden-xs');
+    filterButton.addClass('visible-xs');
+    htmlBody.animate({
+        scrollTop: facetednavForm.offset().top
+      },
+      'fast');
+    $('footer').removeClass('hidden');
+  });
+
+  if ($('#navcity').children().length < 1) {
+    $('.search_bar_div').addClass('exp_width');
+  }
+  $('.vendor-logos-slide').slick({
+    lazyLoad: 'ondemand',
+    slidesToShow: 6,
+    centerMode: false,
+    slidesToScroll: 1
+  });
+  $('.brand-logos-slide').slick({
+    lazyLoad: 'ondemand',
+    slidesToShow: 7,
+    centerMode: false,
+    slidesToScroll: 1
+  });
+  $('.slider').slick({
+    infinite: false,
+    speed: 600,
+    slidesToShow: 5,
+    slidesToScroll: 3,
+    responsive: [{
+        breakpoint: 1024,
+        settings: {
+          slidesToShow: 4,
+          slidesToScroll: 3,
+          infinite: true,
+          dots: true
+        }
+      },
+      {
+        breakpoint: 800,
+        settings: {
+          slidesToShow: 3,
+          slidesToScroll: 2
+        }
+      },
+      {
+        breakpoint: 680,
+        settings: {
+          slidesToShow: 2,
+          slidesToScroll: 1
+        }
+      },
+      {
+        breakpoint: 480,
+        settings: {
+          slidesToShow: 1,
+          slidesToScroll: 1
+        }
+      }
+      // You can unslick at a given breakpoint now by adding:
+      // settings: "unslick"
+      // instead of a settings object
+    ]
+  });
+
+  $('.autoplay-1').slick({
+    // dots:true,
+
+    autoplay: true,
+    autoplaySpeed: 5000,
+  });
+  $('.autoplay_main_banner').slick({
+    dots: true,
+    autoplay: true,
+    autoplaySpeed: 4000,
+    prevArrow: null,
+    nextArrow: null
+  });
+  $('.autoplay_side_banner').slick({
+    autoplay: true,
+    autoplaySpeed: 4500,
+  });
+
+  $('.dropdown').hover(function() {
+    $('.dropdown-menu', this).not('.in .dropdown-menu').stop(true, true).delay(333).slideDown('fast');
+    $(this).toggleClass('open');
+    nav_flyout_shopAll.hide('fast');
+  }, function() {
+    $('.dropdown-menu', this).not('.in .dropdown-menu').stop(true, true).slideUp('fast');
+    $(this).toggleClass('open');
+    nav_flyout_shopAll.hide();
+  });
+  bannerCarousel.carousel({
+    interval: 10000
+  });
+  var elDetTxt = $('#detail-text');
+  elDetTxt.html($('#vendor-content-0').html());
+  $('[id^=vendor-selector-]').click(function() {
+    var id = this.id.substr(this.id.lastIndexOf("-") + 1);
+    id = parseInt(id);
+    bannerCarousel.carousel(id);
+  });
+  bannerCarousel.on('slid.bs.carousel', function() {
+    var id = bannerCarousel.find('.item.active').index();
+    elDetTxt.html($('#vendor-content-' + id).html());
+  });
+  shopLink_catBtn.mouseover(function() {
+    clearTimeout(hideTimer);
+    hideTimer = setTimeout(showShopall(this), 666);
+  });
+
+  function showShopall(e) {
+    var top = 50 + $(window).scrollTop();
+    var x = $(e).offset();
+    var elArrow = $('.nav-arrow');
+    if (e.id === 'nav-link-shopall') {
+      //elArrow.css({
+      //    'left': x.left + 'px'
+      //});
+      nav_flyout_shopAll.stop(true, true).delay(333).show(333).css({
+        'top': top + 'px',
+        'left': x.left + 'px'
+      });
+    } else {
+      //elArrow.css({
+      //    'left': x.left + 'px'
+      //});
+      top += 45;
+      nav_flyout_shopAll.stop(true, true).delay(333).show(333).css({
+        'top': top + 'px',
+        'left': x.left + 'px'
+      });
+    }
+  }
+
+  shopLink_catBtn.mouseout(function() {
+    hideTimer = setTimeout(hideShopall, 333);
+  });
+  nav_flyout_shopAll.mouseover(function() {
+    clearTimeout(hideTimer);
+    $(this).show();
+  });
+  nav_flyout_shopAll.mouseout(function() {
+    hideTimer = setTimeout(hideShopall, 333);
+  });
+
+  function hideShopall() {
+    elItem.parent().children('.nav-active').removeClass('nav-active');
+    navSubcats.hide();
+    $('.nav-subcats .nav-subcat').each(function() {
+      $(this).hide();
+    });
+    nav_flyout_shopAll.hide();
+  }
+
+  elItem.mouseover(function() {
+    var index = elItem.index($(this));
+    if (elItem.hasClass('nav-active')) {
+      var prev = $(this).parent().children('.nav-active').index();
+      $(this).parent().children('.nav-active').removeClass('nav-active');
+      navSubcats.find('.nav-subcat:eq(' + prev + ')').hide();
+      if (index !== prev) {
+        navSubcats.show();
+        $(this).addClass('nav-active');
+        navSubcats.find('.nav-subcat:eq(' + index + ')').show().css({ 'display': 'inline-block' });
+      } else {
+        navSubcats.show();
+        $(this).addClass('nav-active');
+        navSubcats.find('.nav-subcat:eq(' + index + ')').show().css({ 'display': 'inline-block' });
+      }
+    } else {
+      $(this).addClass('nav-active');
+      navSubcats.show();
+      navSubcats.find('.nav-subcat:eq(' + index + ')').show().css({ 'display': 'inline-block' });
+    }
+  });
+
+  {% block nav_menu_shopAll %}
+  $(window).scroll(function() {
+    if (nav_flyout_shopAll.is(':visible')) {
+      //if (elItem.hasClass('nav-active')) {
+      //    elItem.parent().children('.nav-active').removeClass('nav-active');
+      //    navSubcats.hide();
+      //    navSubcats.find('.nav-subcat').each(function () {
+      //        $(this).hide();
+      //    });
+      //}
+      //nav_flyout_shopAll.hide();
+    }
+    if ($(window).scrollTop() > 50) {
+      $('.scrlAnim').hide();
+      $('.scrlAnimShwShpBtn').show();
+    } else if ($(window).scrollTop() <= 50) {
+      $('.scrlAnim').show();
+      $('.scrlAnimShwShpBtn').hide();
+    }
+  });
+
+  {% endblock nav_menu_shopAll %}
+});
+</script>
+<script>
+// ===== Scroll to Top ====
+$(window).scroll(function() {
+  if ($(this).scrollTop() >= 50) { // If page is scrolled more than 50px
+    $('#return-to-top').fadeIn(200); // Fade in the arrow
+  } else {
+    $('#return-to-top').fadeOut(200); // Else fade out the arrow
+  }
+});
+$('#return-to-top').click(function() { // When arrow is clicked
+  $('body,html').animate({
+    scrollTop: 0 // Scroll to top of body
+  }, 500);
+});
+</script>
+<script type="text/javascript">
+function block_form() {
+  $.loader({
+    className: "blue-with-image",
+    content: ''
+  });
+}
+
+function unblock_form() {
+  $.loader('close');
+}
+
+$('.add-prod-to-cart').on('submit', function(e) {
+  e.preventDefault();
+  $(".add_to_cart_error").remove();
+  block_form();
+
+  // prepare Options Object
+
+  var options = {
+    url: "{% url 'add_to_cart_thumbnail' %}",
+
+    success: function(responseText, statusText, xhr, myform) {
+      // alert(responseText.messages);
+      resp = $.parseJSON(responseText);
+      jQuery.post("/cart/get/", {}, function(response) {
+        $("a #cartCount").html(response.cart_item_count);
+      });
+      unblock_form();
+
+      $.each(resp.messages, function(i, item) {
+        //addMessage(item.message, item.extra_tags + " alert alert-success alert-dismissible ", true);
+        console.log(item.extra_tags)
+        if (item.extra_tags == 'info') {
+          $().toastmessage('showSuccessToast', item.message);
+        } else if (item.extra_tags == 'error') {
+          $().toastmessage('showErrorToast', item.message);
+        } else {
+          $().toastmessage('showWarningToast', item.message);
         }
 
-        $(document).ready(function () {
-            $('.slider1').slick({
-                dots: false,
-                infinite: false,
-                speed: 300,
-                slidesToShow: 4,
-                slidesToScroll: 4,
-                responsive: [
-                    {
-                        breakpoint: 992,
-                        settings: {
-                            slidesToShow: 3,
-                            slidesToScroll: 3,
-                            infinite: true,
-                            dots: false,
-                            speed: 300,
-                            arrows: false,
-                            autoplay: true,
-                            autoplaySpeed: 2000
-                        }
-                    },
-                    {
-                        breakpoint: 600,
-                        settings: {
-                            slidesToShow: 2,
-                            slidesToScroll: 2,
-                            infinite: true,
-                            dots: false,
-                            speed: 300,
-                            arrows: false,
-                            autoplay: true,
-                            autoplaySpeed: 2000
-                        }
-                    },
-                    {
-                        breakpoint: 480,
-                        settings: {
-                            slidesToShow: 1,
-                            slidesToScroll: 1,
-                            infinite: true,
-                            dots: false,
-                            speed: 300,
-                            arrows: false,
-                            autoplay: true,
-                            autoplaySpeed: 2000
-                        }
-                    }
-                ]
-            });
-        });
-    </script>
-    <script type="text/javascript">
-        $(document).ready(function () {
-            $('.vendor-slider').slick({
-                dots: false,
-                infinite: true,
-                speed: 300,
-                slidesToShow: 3,
-                slidesToScroll: 3,
-                arrows: false,
-                autoplay: true,
-                autoplaySpeed: 2000,
-                responsive: [
-                    {
-                        breakpoint: 600,
-                        settings: {
-                            slidesToShow: 2,
-                            slidesToScroll: 2,
-                            infinite: true,
-                            dots: false,
-                            speed: 300,
-                            arrows: false,
-                            autoplay: true,
-                            autoplaySpeed: 2000
-                        }
-                    },
-                    {
-                        breakpoint: 480,
-                        settings: {
-                            slidesToShow: 1,
-                            slidesToScroll: 1,
-                            infinite: true,
-                            dots: false,
-                            speed: 300,
-                            arrows: false,
-                            autoplay: true,
-                            autoplaySpeed: 2000
-                        }
-                    }
-                ]
-            });
-        });
-    </script>
+      });
+    },
 
-    <script type="text/javascript">
-        $(document).on({
-            load: function () {
-                if (!this.complete || (!$.browser.msie && (typeof this.naturalWidth === "undefined" ||
-                    this.naturalWidth === 0))) {
-                    loadDefaultImage();
-                }
-                return true;
-            },
-            error: function () {
-                loadDefaultImage();
-            }
-        }, "img");
+    error: function(resp) {
+      unblock_form();
 
-        function loadDefaultImage() {
-            $('img').on({
-                error: function () {
-                    this.onerror = null;
-                    this.src = "/static/dist/images/no-image.png";
-                    return true;
-                }
-            });
+      // console.log(resp,'-9999999999');
+      // alert(resp.responseText);
+      // render errors in form fields
+      var errors = JSON.parse(resp.responseText);
+      for (error in errors) {
+        if ($('#div_id_' + error).hasClass('has-error')) {} else {
+          $("#form_ajax_error").show();
+
+          var id = '#id_' + error;
+          $(id).parent('div').append("<p class='add_to_cart_error' style='color:red'>" + errors[error] + "</p>");
         }
-
-
-        $(document).ready(function () {
-            var elBody = $('body'),
-                nav_flyout_shopAll = $('#nav-flyout-shopAll'),
-                shopLink_catBtn = $('#nav-link-shopall, .nav-shopbycat-btn'),
-                bannerCarousel = $('#baner-carousel'),
-                elItem = $('.nav-flyout-content .nav-item'),
-                navSubcats = $('.nav-subcats'),
-                filt = $('div.filter_menu_aria'),
-                anim_filt = $('.animated_menu_aria'),
-                facetedProducts = $('#facetednav_products'),
-                filterButton = $('.filter_button'),
-                facetednavForm = $('#facetednav_form'),
-                htmlBody = $('html,body'),
-                hideTimer;
-
-                {% block Jq_login_signup %}
-                $('.clk_FormReq').on('click', function (e) {
-                    e.preventDefault();
-                    var ele_id = this.id.toString();
-                    //alert(this.id);
-                    if ((ele_id === "login" && !elBody.children('.loginSignup-login').length) || (ele_id === "signup" && !elBody.children('.loginSignup-signup').length)) {
-                        $.ajax({
-                            type: "GET",
-                            url: ele_id === "login" ? "{% url 'login' %}" : "{% url 'register' %}",
-                            data: {"req_type": ele_id},
-                            success: function (data) {
-                                elBody.hasClass('model-visible') ? elBody.addClass('') : elBody.addClass('model-visible');
-                                if (ele_id === "login") {
-                                    elBody.append($(data));
-                                    switch_form(ele_id);
-                                } else if (ele_id === "signup") {
-                                    elBody.append($(data));
-                                    switch_form(ele_id);
-                                }
-                            }
-                        });
-                    } else {
-                        switch_form(ele_id);
-                    }
-                });
-            {% endblock Jq_login_signup %}
-
-            function switch_form(ele_id) {
-                if (ele_id === "login" && elBody.children('.loginSignup-login').length) {
-                    elBody.children('.loginSignup-login').show();
-                    elBody.children('.loginSignup-signup').length ? elBody.children('.loginSignup-signup').hide() : null;
-                }
-                if (ele_id === "signup" && elBody.children('.loginSignup-signup').length) {
-                    elBody.children('.loginSignup-signup').show();
-                    elBody.children('.loginSignup-login').length ? elBody.children('.loginSignup-login').hide() : null;
-                    $('.loginSignup-signup #signup-form .fldSet0').show();
-                }
-            }
-
-            loadDefaultImage();
-
-
-            $('#slide-submenu').on('click', function () {
-                $(this).closest('.list-group').fadeOut('slow', function () {
-                    //$('.mini-submenu').fadeIn();
-                });
-            });
-
-            $('.mini-submenu').on('click', function () {
-                $(this).next('.list-group').toggle('slow');
-                //$('.mini-submenu').hide();
-            });
-
-            filterButton.on('click', function () {
-                if (filt.hasClass('hidden-xs')) { //&& anim_filt.hasClass('hidden')) {
-                    filt.removeClass('hidden-xs');
-                    filt.addClass('filter_extra_css');
-                    //anim_filt.removeClass('hidden');
-                    filterButton.removeClass('visible-xs');
-                    facetedProducts.addClass('hidden-xs');
-                    htmlBody.animate({
-                            scrollTop: filt.offset().top
-                        },
-                        'slow');
-                    $('footer').addClass('hidden');
-                } else {
-                    filt.addClass('hidden-xs');
-                    filt.removeClass('filter_extra_css');
-                    //anim_filt.addClass('hidden');
-                    facetedProducts.removeClass('hidden-xs');
-                    filterButton.addClass('visible-xs');
-                    $('footer').removeClass('hidden');
-                }
-            });
-
-            $('.button_apply').on('click', function () {
-                filt.addClass('hidden-xs');
-                filt.removeClass('filter_extra_css');
-                //anim_filt.addClass('hidden');
-                facetedProducts.removeClass('hidden-xs');
-                filterButton.addClass('visible-xs');
-                htmlBody.animate({
-                        scrollTop: facetednavForm.offset().top
-                    },
-                    'fast');
-                $('footer').removeClass('hidden');
-            });
-
-            $('.button_cancel').on('click', function () {
-                filt.addClass('hidden-xs');
-                filt.removeClass('filter_extra_css');
-                //anim_filt.addClass('hidden');
-                facetedProducts.removeClass('hidden-xs');
-                filterButton.addClass('visible-xs');
-                htmlBody.animate({
-                        scrollTop: facetednavForm.offset().top
-                    },
-                    'fast');
-                $('footer').removeClass('hidden');
-            });
-
-            if ($('#navcity').children().length < 1) {
-                $('.search_bar_div').addClass('exp_width');
-            }
-            $('.vendor-logos-slide').slick({
-                lazyLoad: 'ondemand',
-                slidesToShow: 6,
-                centerMode: false,
-                slidesToScroll: 1
-            });
-            $('.brand-logos-slide').slick({
-                lazyLoad: 'ondemand',
-                slidesToShow: 7,
-                centerMode: false,
-                slidesToScroll: 1
-            });
-            $('.slider').slick({
-                infinite: false,
-                speed: 600,
-                slidesToShow: 5,
-                slidesToScroll: 3,
-                responsive: [
-                    {
-                        breakpoint: 1024,
-                        settings: {
-                            slidesToShow: 4,
-                            slidesToScroll: 3,
-                            infinite: true,
-                            dots: true
-                        }
-                    },
-                    {
-                        breakpoint: 800,
-                        settings: {
-                            slidesToShow: 3,
-                            slidesToScroll: 2
-                        }
-                    },
-                    {
-                        breakpoint: 680,
-                        settings: {
-                            slidesToShow: 2,
-                            slidesToScroll: 1
-                        }
-                    },
-                    {
-                        breakpoint: 480,
-                        settings: {
-                            slidesToShow: 1,
-                            slidesToScroll: 1
-                        }
-                    }
-                    // You can unslick at a given breakpoint now by adding:
-                    // settings: "unslick"
-                    // instead of a settings object
-                ]
-            });
-
-            $('.autoplay-1').slick({
-                // dots:true,
-
-                autoplay: true,
-                autoplaySpeed: 5000,
-            });
-            $('.autoplay_main_banner').slick({
-                dots: true,
-                autoplay: true,
-                autoplaySpeed: 4000,
-                prevArrow: null,
-                nextArrow: null
-            });
-            $('.autoplay_side_banner').slick({
-                autoplay: true,
-                autoplaySpeed: 4500,
-            });
-
-            $('.dropdown').hover(function () {
-                $('.dropdown-menu', this).not('.in .dropdown-menu').stop(true, true).delay(333).slideDown('fast');
-                $(this).toggleClass('open');
-                nav_flyout_shopAll.hide('fast');
-            }, function () {
-                $('.dropdown-menu', this).not('.in .dropdown-menu').stop(true, true).slideUp('fast');
-                $(this).toggleClass('open');
-                nav_flyout_shopAll.hide();
-            });
-            bannerCarousel.carousel({
-                interval: 10000
-            });
-            var elDetTxt = $('#detail-text');
-            elDetTxt.html($('#vendor-content-0').html());
-            $('[id^=vendor-selector-]').click(function () {
-                var id = this.id.substr(this.id.lastIndexOf("-") + 1);
-                id = parseInt(id);
-                bannerCarousel.carousel(id);
-            });
-            bannerCarousel.on('slid.bs.carousel', function () {
-                var id = bannerCarousel.find('.item.active').index();
-                elDetTxt.html($('#vendor-content-' + id).html());
-            });
-            shopLink_catBtn.mouseover(function () {
-                clearTimeout(hideTimer);
-                hideTimer = setTimeout(showShopall(this), 666);
-            });
-
-            function showShopall(e) {
-                var top = 50 + $(window).scrollTop();
-                var x = $(e).offset();
-                var elArrow = $('.nav-arrow');
-                if (e.id === 'nav-link-shopall') {
-                    //elArrow.css({
-                    //    'left': x.left + 'px'
-                    //});
-                    nav_flyout_shopAll.stop(true, true).delay(333).show(333).css({
-                        'top': top + 'px',
-                        'left': x.left + 'px'
-                    });
-                } else {
-                    //elArrow.css({
-                    //    'left': x.left + 'px'
-                    //});
-                    top += 45;
-                    nav_flyout_shopAll.stop(true, true).delay(333).show(333).css({
-                        'top': top + 'px',
-                        'left': x.left + 'px'
-                    });
-                }
-            }
-
-            shopLink_catBtn.mouseout(function () {
-                hideTimer = setTimeout(hideShopall, 333);
-            });
-            nav_flyout_shopAll.mouseover(function () {
-                clearTimeout(hideTimer);
-                $(this).show();
-            });
-            nav_flyout_shopAll.mouseout(function () {
-                hideTimer = setTimeout(hideShopall, 333);
-            });
-
-            function hideShopall() {
-                elItem.parent().children('.nav-active').removeClass('nav-active');
-                navSubcats.hide();
-                $('.nav-subcats .nav-subcat').each(function () {
-                    $(this).hide();
-                });
-                nav_flyout_shopAll.hide();
-            }
-
-            elItem.mouseover(function () {
-                var index = elItem.index($(this));
-                if (elItem.hasClass('nav-active')) {
-                    var prev = $(this).parent().children('.nav-active').index();
-                    $(this).parent().children('.nav-active').removeClass('nav-active');
-                    navSubcats.find('.nav-subcat:eq(' + prev + ')').hide();
-                    if (index !== prev) {
-                        navSubcats.show();
-                        $(this).addClass('nav-active');
-                        navSubcats.find('.nav-subcat:eq(' + index + ')').show().css({'display': 'inline-block'});
-                    } else {
-                        navSubcats.show();
-                        $(this).addClass('nav-active');
-                        navSubcats.find('.nav-subcat:eq(' + index + ')').show().css({'display': 'inline-block'});
-                    }
-                } else {
-                    $(this).addClass('nav-active');
-                    navSubcats.show();
-                    navSubcats.find('.nav-subcat:eq(' + index + ')').show().css({'display': 'inline-block'});
-                }
-            });
-
-            {% block nav_menu_shopAll %}
-                $(window).scroll(function () {
-                    if (nav_flyout_shopAll.is(':visible')) {
-                        //if (elItem.hasClass('nav-active')) {
-                        //    elItem.parent().children('.nav-active').removeClass('nav-active');
-                        //    navSubcats.hide();
-                        //    navSubcats.find('.nav-subcat').each(function () {
-                        //        $(this).hide();
-                        //    });
-                        //}
-                        //nav_flyout_shopAll.hide();
-                    }
-                    if ($(window).scrollTop() > 50) {
-                        $('.scrlAnim').hide();
-                        $('.scrlAnimShwShpBtn').show();
-                    } else if ($(window).scrollTop() <= 50) {
-                        $('.scrlAnim').show();
-                        $('.scrlAnimShwShpBtn').hide();
-                    }
-                });
-            {% endblock nav_menu_shopAll %}
-        });
-
-    </script>
-    <script>
-        // ===== Scroll to Top ====
-        $(window).scroll(function () {
-            if ($(this).scrollTop() >= 50) {        // If page is scrolled more than 50px
-                $('#return-to-top').fadeIn(200);    // Fade in the arrow
-            } else {
-                $('#return-to-top').fadeOut(200);   // Else fade out the arrow
-            }
-        });
-        $('#return-to-top').click(function () {      // When arrow is clicked
-            $('body,html').animate({
-                scrollTop: 0                       // Scroll to top of body
-            }, 500);
-        });
-
-    </script>
-
- <script type="text/javascript">
-    function block_form() {
-                $.loader({
-                    className: "blue-with-image",
-                    content: ''
-                });
-            }
-
-            function unblock_form() {
-                $.loader('close');
-            }
-
-        $('.add-prod-to-cart').on('submit', function (e) {
-                e.preventDefault();
-                $(".add_to_cart_error").remove();
-                block_form();
-
-                // prepare Options Object
-
-                var options = {
-                    url: "{% url 'add_to_cart_thumbnail' %}",
-
-                    success: function (responseText, statusText, xhr, myform) {
-                        // alert(responseText.messages);
-                        resp = $.parseJSON(responseText);
-                        jQuery.post("/cart/get/", {}, function (response) {
-                            $("a #cartCount").html(response.cart_item_count);
-                        });
-                        unblock_form();
-
-                        $.each(resp.messages, function (i, item) {
-                            //addMessage(item.message, item.extra_tags + " alert alert-success alert-dismissible ", true);
-                            console.log(item.extra_tags)
-                            if (item.extra_tags == 'info') {
-                                $().toastmessage('showSuccessToast', item.message);
-                            } else if (item.extra_tags == 'error') {
-                                $().toastmessage('showErrorToast', item.message);
-                            } else {
-                                $().toastmessage('showWarningToast', item.message);
-                            }
-
-                        });
-                    },
-
-                    error: function (resp) {
-                        unblock_form();
-
-                        // console.log(resp,'-9999999999');
-                        // alert(resp.responseText);
-                        // render errors in form fields
-                        var errors = JSON.parse(resp.responseText);
-                        for (error in errors) {
-                            if ($('#div_id_' + error).hasClass('has-error')) {
-                            } else {
-                                $("#form_ajax_error").show();
-
-                                var id = '#id_' + error;
-                                $(id).parent('div').append("<p class='add_to_cart_error' style='color:red'>" + errors[error] + "</p>");
-                            }
-                        }
-                        setTimeout(function () {
-                            $("#form_ajax_error").hide();
-                        }, 5000);
-                    }
-                };
-                $(this).ajaxSubmit(options);
-            });
+      }
+      setTimeout(function() {
+        $("#form_ajax_error").hide();
+      }, 5000);
+    }
+  };
+  $(this).ajaxSubmit(options);
+});
 </script>
  <script src="/static/toastr/js/jquery.toastmessage.js"></script>
-    <script type="text/javascript">
-        // $().toastmessage('showSuccessToast', "Hello there! Message is shown.");
-    </script>
-    {% include "toastmessages_fragment.html" %}
+
+{% include "toastmessages_fragment.html" %}
 
 
-    <script>
-        var search_form = $('form#search');
-        var form_search = search_form.find('input[name=q]');
-        var form_search_in = search_form.find('input[name=di]');
-        form_search_in.val("");
-        var options = {
-            url: "{{ site_url }}/autosuggest/",
+<script>
+var search_form = $('form#search');
+var form_search = search_form.find('input[name=q]');
+var form_search_in = search_form.find('input[name=di]');
+form_search_in.val("");
+var options = {
+  url: "{{ site_url }}/autosuggest/",
 
-            // url: function (q) {
-            //     if (q !== "") {
-            //         return "{{ site_url }}/autosuggest/?q=" + q;
-            //     } else {
-            //         return "{{ site_url }}/autosuggest/?q=";
-            //     }
-            // },
+  // url: function (q) {
+  //     if (q !== "") {
+  //         return "{{ site_url }}/autosuggest/?q=" + q;
+  //     } else {
+  //         return "{{ site_url }}/autosuggest/?q=";
+  //     }
+  // },
 
-            ajaxSettings: {
-                dataType: "json",
-                method: "POST",
-                data: {
-                    "contextUri": "/",
-                    "marketPlaceId": "example-store"
-                }
-            },
+  ajaxSettings: {
+    dataType: "json",
+    method: "POST",
+    data: {
+      "contextUri": "/",
+      "marketPlaceId": "example-store"
+    }
+  },
 
-            preparePostData: function (data) {
-                data.q = $(form_search).val();
-                return data;
-            },
+  preparePostData: function(data) {
+    data.q = $(form_search).val();
+    return data;
+  },
 
-            listLocation: "suggestions",
+  listLocation: "suggestions",
 
-            requestDelay: 300,
+  requestDelay: 300,
 
 
-            getValue: "term",
+  getValue: "term",
 
-            template: {
-                type: "description",
-                fields: {
-                    description: "category",
-                    link: "url"
-                }
-            },
+  template: {
+    type: "description",
+    fields: {
+      description: "category",
+      link: "url"
+    }
+  },
 
-            list: {
-                maxNumberOfElements: 10,
-                match: {
-                    enabled: false
-                },
-                sort: {
-                    enabled: false
-                },
-                showAnimation: {
-                    type: "slide", //normal|slide|fade
-                    time: 300,
-                    callback: function () {
-                    }
-                },
+  list: {
+    maxNumberOfElements: 10,
+    match: {
+      enabled: false
+    },
+    sort: {
+      enabled: false
+    },
+    showAnimation: {
+      type: "slide", //normal|slide|fade
+      time: 300,
+      callback: function() {}
+    },
 
-                hideAnimation: {
-                    type: "slide", //normal|slide|fade
-                    time: 300,
-                    callback: function () {
-                    }
-                },
+    hideAnimation: {
+      type: "slide", //normal|slide|fade
+      time: 300,
+      callback: function() {}
+    },
 
-                onSelectItemEvent: function () {
-                    var cat = form_search.getSelectedItemData().category;
-                    form_search_in.val(cat);
-                },
+    onSelectItemEvent: function() {
+      var cat = form_search.getSelectedItemData().category;
+      form_search_in.val(cat);
+    },
 
-                onKeyEnterEvent: function () {
-                    search_form.submit()
-                }
-            },
+    onKeyEnterEvent: function() {
+      search_form.submit()
+    }
+  },
 
-            theme: "square",
+  theme: "square",
 
-            adjustWidth: false
-        };
+  adjustWidth: false
+};
 
-        $(form_search).easyAutocomplete(options);
-
-    </script>
-    <script>
-          //your code here
-        $(".vertical-menu h3").click(function () {
-            //slide up all the link lists
-            $(".vertical-menu ul ul").slideUp();
-            $('.plus',this).html('+');
-            //slide down the link list below the h3 clicked - only if its closed
-            if (!$(this).next().is(":visible")) {
-                $(this).next().slideDown();
-                //$(this).remove("span").append('<span class="minus">-</span>');
-                $('.plus').html('+');
-                $('.plus',this).html('-');
-            }
-        });
-        $(".sub-vertical h4").click(function () {
-            //slide up all the link lists
-            console.log("dfjhsd")
-            $(".sub-vertical ul").slideUp();
-            console.log("dfjhsddsfsd")
-            $('.plus',this).html('+');
-            //slide down the link list below the h3 clicked - only if its closed
-            if (!$(this).next().is(":visible")) {
-                $(this).next().slideDown();
-                //$(this).remove("span").append('<span class="minus">-</span>');
-                $('.plus').html('+');
-                $('.plus',this).html('-');
-            }
-        });
+$(form_search).easyAutocomplete(options);
 </script>
+<script>
+//your code here
+$(".vertical-menu h3").click(function() {
+  //slide up all the link lists
+  $(".vertical-menu ul ul").slideUp();
+  $('.plus', this).html('+');
+  //slide down the link list below the h3 clicked - only if its closed
+  if (!$(this).next().is(":visible")) {
+    $(this).next().slideDown();
+    //$(this).remove("span").append('<span class="minus">-</span>');
+    $('.plus').html('+');
+    $('.plus', this).html('-');
+  }
+});
+$(".sub-vertical h4").click(function() {
+  //slide up all the link lists
+  console.log("dfjhsd")
+  $(".sub-vertical ul").slideUp();
+  console.log("dfjhsddsfsd")
+  $('.plus', this).html('+');
+  //slide down the link list below the h3 clicked - only if its closed
+  if (!$(this).next().is(":visible")) {
+    $(this).next().slideDown();
+    //$(this).remove("span").append('<span class="minus">-</span>');
+    $('.plus').html('+');
+    $('.plus', this).html('-');
+  }
+});
+</script>
+{% endblock scripts %}
 
-{% endblock %}
+{% block theme_script %} {% endblock %}
 
-{% block theme_script %}
-{% endblock %}
+{% block extra_body_base %} {% block extra_body %}{% endblock %} {% endblock %}
+{% block city %} {% endblock city %}
 
-{% block extra_body_base %}
-    {% block extra_body %}{% endblock %}
-{% endblock %}
-{% block city %}
-{% endblock city %}
 </body>
 </html>
 
