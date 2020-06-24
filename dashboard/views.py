@@ -5470,7 +5470,6 @@ def delete_product(request, pk,vendor_slug=None):
     return HttpResponseRedirect(success_url)
 
 
-from mascat import models as mascat_models
 
 
 def clone_catalog_data(request,vendor_slug):
