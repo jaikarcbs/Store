@@ -47,12 +47,23 @@
           
         <li class="nav-item ml-3">
       {% if request.user.is_authenticated %}
+
+
         <li class="nav-item ml-3">
+
            <a href="{% url 'your_account' %}" class="no_decor">
                 <span class="color_dark"> {{ request.user|get_user_fname_lname:request.user.username|title }}</span>
                 <img src="{% static '/images/avatar.png' %}" class="profile_pic">
             </a>
           </li>
+          
+             {% if request.user.is_superuser %}
+                <li class="nav-item ml-4">
+                    <a href="{% url 'superadmin_dashboard_vendors' %}">
+                        <i class="fa fa-tachometer"></i> {% trans "Dashboard" %}
+                    </a>
+                </li>
+            {% endif %}
 
       <li class="nav-item ml-4">
           <a id="account_logout" href="{% url 'ajax_logout' %}">
@@ -66,6 +77,7 @@
            <span class="color_dark"> <i class="fa fa-sign-in 1x"></i> {% trans "Log in" %}</span>
         </a>
     </li>
+
     <li class="nav-item ml-4 clk_FormReq" id="signup"style="padding-top:10px;">
         <a href="{% url 'register' %}">
           <span class="color_dark">  <i class="fa fa-user-plus 1x"></i>   {% trans "Sign up" %}</span>

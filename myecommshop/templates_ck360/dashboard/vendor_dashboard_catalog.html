@@ -38,29 +38,31 @@
             <h3>Vendor Dashboard - {{ vendor_title }}</h3>
             <hr>
             <ul class="nav nav-tabs">
-                <li role="presentation"><a href="{% url 'vendor_dashboard_order' vendor_slug=vendor_slug %}">Order
+                <li class="nav-item"><a class="nav-link" href="{% url 'vendor_dashboard_order' vendor_slug=vendor_slug %}">Order
                         Summary</a></li>
-                <li role="presentation"><a href="{% url 'vendor_dashboard_customer' vendor_slug=vendor_slug %}">Customer</a>
+                <li class="nav-item"><a class="nav-link" href="{% url 'vendor_dashboard_customer' vendor_slug=vendor_slug %}">Customer</a>
                 </li>
-                <li role="presentation"><a href="{% url 'vendor_dashboard_queries' vendor_slug=vendor_slug %}">Queries</a>
+                <li class="nav-item"><a class="nav-link" href="{% url 'vendor_dashboard_queries' vendor_slug=vendor_slug %}">Queries</a>
                 </li>
-                <li role="presentation"><a href="{% url 'vendor_dashboard_returns' vendor_slug=vendor_slug %}">Returns</a>
+                <li class="nav-item"><a class="nav-link" href="{% url 'vendor_dashboard_returns' vendor_slug=vendor_slug %}">Returns</a>
                 </li>
-                <li role="presentation" class="active"><a href="{% url 'vendor_dashboard_catalog' vendor_slug=vendor_slug %}">Catalog</a></li>
-                <li role="presentation"><a href="{% url 'vendor_dashboard_order_cancel' vendor_slug=vendor_slug %}">Order Cancel</a></li>
+                <li class="nav-item" class=""><a class="nav-link active" href="{% url 'vendor_dashboard_catalog' vendor_slug=vendor_slug %}">Catalog</a></li>
+                <li class="nav-item"><a class="nav-link" href="{% url 'vendor_dashboard_order_cancel' vendor_slug=vendor_slug %}">Order Cancel</a></li>
             </ul>
         </div>
     </div>
     <div class="row">
         <br>
         <div class="col-md-12">
-            <div class="panel panel-info">
-                <div class="panel-heading">
-                    <h3 class="panel-title text-center">Products Stock Update</h3>
+            <div class="card mb-3" style="border-color: #bbdefb;">
+        <div class="card-heading text-center" style="background-color: #bbdefb; ">
+                <h2 style="color: #4682B4">Products Stock Update</h3>
                 </div>
-                <div class="panel-body">
-                    <form action="." method="post" class="" role="form">{% csrf_token %}
-                        <div class="col-md-2">
+                <div class="card-body">
+                    <form action="." method="post" class="" role="form">
+                        <div class="row">
+                        {% csrf_token %}
+                        <div class="col-md-2 ml-3">
                             {{stock_range_form.from_range|as_crispy_field}}
                         </div>
                         <div class="col-md-2">
@@ -71,6 +73,7 @@
                             <input type="submit" value="Apply Filter" name="search" class="btn btn-primary" />
                         </div>
                         {{ productstock_formset.management_form }}
+                        </div>
                         <div class="col-md-12">
                             <br>
                             <div class="table-responsive">
@@ -107,11 +110,11 @@
     </div>
     <div class="row">
         <div class="col-md-12">
-            <div class="panel panel-info">
-                <div class="panel-heading">
-                    <h3 class="panel-title text-center">Brands and Products</h3>
+            <div class="card mb-3" style="border-color: #bbdefb;">
+        <div class="card-heading text-center" style="background-color: #bbdefb; ">
+                <h2 style="color: #4682B4">Brands and Products</h3>
                 </div>
-                <div class="panel-body">
+                <div class="card-body">
                     <div class="row">
                         <div class="col-md-2 "><strong>Brand</strong></div>
                         <div class="col-md-1 text-center"><strong>Product Count</strong></div>
