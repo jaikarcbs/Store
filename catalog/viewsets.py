@@ -4807,13 +4807,14 @@ class VendorProductDetailPageSerializer(serializers.ModelSerializer):
         variant_products = None
         # variant_attributes_dict = {}
         variants = None
-
-        if obj.product.is_base_product:
+        user =  self.context['request'].user
+        if obj.product.is_base_product or obj.product.is_a_product_variant:
             variant_products = []
 
-            variants = VendorProduct.objects.select_related('product').prefetch_related(
-                'vendor').filter(product__base_product=obj.product,
-                                 vendor=obj.vendor, product__is_active=True, is_active=True)
+            if obj.product.is_base_product:
+                variants = VendorProduct.visible.get_visible_vps(user).select_related('product').prefetch_related('vendor').filter(product__base_product=obj.product, vendor=obj.vendor, product__is_active=True, is_active=True)
+            else:
+                variants = VendorProduct.visible.get_visible_vps(user).select_related('product').prefetch_related('vendor').filter(product__base_product=obj.product.base_product,product__is_a_product_variant=True, vendor=obj.vendor, product__is_active=True, is_active=True)
 
             # price incl of tax setup chagnes ***********
             if variants:
@@ -4928,7 +4929,7 @@ def product_detail_page(request, pk):
         other_vps = []
         if v_stocks:
             for oth in v_stocks:
-                if not vendor_slug == oth.vendor_product.vendor.slug:
+                if vendor_slug != oth.vendor_product.vendor.slug and oth.vendor_product not in other_vps:
                     other_vps.append(oth.vendor_product)
 
             # prod_tax_dict = collections.defaultdict(list)

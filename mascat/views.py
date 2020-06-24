@@ -12,7 +12,7 @@ import django_filters
 from django.db import models as django_models
 from django.forms.models import inlineformset_factory
 from . forms import ProductForm,ProductFilterForm
-from .forms import CategoryForm,CategoryEditForm,TaxclassForm,AttributeoptionForm,BrandForm,HsnCodeForm
+from .forms import CategoryForm,TaxclassForm,AttributeoptionForm,BrandForm,HsnCodeForm
 # Create your views here.
 
 
@@ -35,7 +35,7 @@ def add_category(request,template_name='mascat/dashboard_catalog_setup_category_
     # for cat in category_qs:
     #     cat_slug_list.append(cat.slug)
     if request.method == 'POST':
-        form = CategoryForm(request.POST)
+        form = CategoryForm(request.POST,request.FILES)
         if form.is_valid():
             with transaction.atomic():
                 slug = slugify(form.cleaned_data.get('name'))
@@ -60,7 +60,7 @@ def edit_category(request,pk,template_name='mascat/dashboard_catalog_setup_categ
     success_url = reverse('dashboard_catalog_setup')
     instance = models.Category.objects.get(pk=pk)
     if request.method == "POST":
-        form = CategoryEditForm(request.POST, instance=instance)
+        form = CategoryForm(request.POST,request.FILES, instance=instance)
         if form.is_valid():
             with transaction.atomic():
                 slug = slugify(form.cleaned_data.get('name'))
@@ -69,7 +69,7 @@ def edit_category(request,pk,template_name='mascat/dashboard_catalog_setup_categ
                 obj.save()
             return HttpResponseRedirect(success_url)
     else:
-        form = CategoryEditForm(instance=instance)
+        form = CategoryForm(instance=instance)
     context = {'form':form,'title':"Update Category"}
     return render(request, template_name,context )
 
@@ -224,7 +224,7 @@ def add_brand(request,template_name='mascat/dashboard_catalog_setup_brand_form.h
     brand_qs = models.Brand.objects.all()
    
     if request.method == 'POST':
-        form = BrandForm(request.POST)
+        form = BrandForm(request.POST,request.FILES)
         if form.is_valid():
             with transaction.atomic():
                 form.save()
@@ -245,7 +245,7 @@ def edit_brand(request,pk,template_name='mascat/dashboard_catalog_setup_brand_fo
     success_url = reverse('dashboard_catalog_setup_brand')
     instance = models.Brand.objects.get(pk=pk)
     if request.method == "POST":
-        form = BrandForm(request.POST, instance=instance)
+        form = BrandForm(request.POST,request.FILES, instance=instance)
         if form.is_valid():
             with transaction.atomic():
                 form.save()
@@ -378,7 +378,7 @@ def add_product(request,template_name='mascat/dashboard_catalog_setup_product_fo
    
     if request.method == 'POST':
         form = ProductForm(request.POST)
-        attr_formset =ProductAttributeFormset(request.POST,prefix='attr')
+        attr_formset =ProductAttributeFormset(request.POST,request.FILES,prefix='attr')
         variation_att_formset =ProductVariationAttributeFormset(request.POST,prefix='varattr')
         categories_formset =ProductCategoriesFormset(request.POST,prefix='cat')
         intra_formset =IntraStateTaxFormset(request.POST,prefix='intra')
@@ -462,7 +462,7 @@ def edit_product(request,pk,template_name='mascat/dashboard_catalog_setup_produc
     inter_initial = [{"id":inter.id,"product":inter.product,"tax_class":inter.tax_class} for inter in inter_instance]
 
     if request.method == 'POST':
-        form = ProductForm(request.POST,instance=instance)
+        form = ProductForm(request.POST,request.FILES,instance=instance)
         attr_formset =ProductAttributeFormset(request.POST,prefix='attr',initial=att_initial)
         variation_att_formset =ProductVariationAttributeFormset(request.POST,prefix='varattr',initial=var_initial)
         categories_formset =ProductCategoriesFormset(request.POST,prefix='cat',initial=cat_initial)
