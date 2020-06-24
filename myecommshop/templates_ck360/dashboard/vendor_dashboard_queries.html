@@ -10,12 +10,12 @@
             <hr>
 
             <ul class="nav nav-tabs">
-              <li role="presentation" ><a href="{% url 'vendor_dashboard_order' vendor_slug=vendor_slug %}">Order Summary</a></li>
-              <li role="presentation"><a href="{% url 'vendor_dashboard_customer' vendor_slug=vendor_slug %}">Customer</a></li>
-              <li role="presentation" class="active"><a href="{% url 'vendor_dashboard_queries' vendor_slug=vendor_slug %}">Queries</a></li>
-              <li role="presentation"><a href="{% url 'vendor_dashboard_returns' vendor_slug=vendor_slug %}">Returns</a></li>
-              <li role="presentation"><a href="{% url 'vendor_dashboard_catalog' vendor_slug=vendor_slug %}">Catalog</a></li>
-              <li role="presentation"><a href="{% url 'vendor_dashboard_order_cancel' vendor_slug=vendor_slug %}">Order Cancel</a></li>
+              <li class="nav-item" ><a class="nav-link" href="{% url 'vendor_dashboard_order' vendor_slug=vendor_slug %}">Order Summary</a></li>
+              <li class="nav-item"><a class="nav-link" href="{% url 'vendor_dashboard_customer' vendor_slug=vendor_slug %}">Customer</a></li>
+              <li class="nav-item"><a class="nav-link active" href="{% url 'vendor_dashboard_queries' vendor_slug=vendor_slug %}">Queries</a></li>
+              <li class="nav-item"><a class="nav-link" href="{% url 'vendor_dashboard_returns' vendor_slug=vendor_slug %}">Returns</a></li>
+              <li class="nav-item"><a class="nav-link" href="{% url 'vendor_dashboard_catalog' vendor_slug=vendor_slug %}">Catalog</a></li>
+              <li class="nav-item"><a class="nav-link" href="{% url 'vendor_dashboard_order_cancel' vendor_slug=vendor_slug %}">Order Cancel</a></li>
 
             </ul>
         </div>
@@ -49,8 +49,8 @@
 
 
 
-        <table class="table">
         <caption><h4 class="text-center">Open Queries</h4></caption>
+        <table class="table">
           <thead>
             <tr>
                   <th>Customer</th>
@@ -76,8 +76,8 @@
           </tbody>
         </table>
 
-        <table class="table">
         <caption><h4 class="text-center">Closed Queries</h4></caption>
+        <table class="table">
           <thead>
             <tr>
                   <th>Customer</th>
@@ -103,12 +103,14 @@
           </tbody>
         </table>
 
-        <table class="table">
         <caption><h4 class="text-center">Cancelled Queries</h4></caption>
+        
+        <table class="table">
           <thead>
             <tr>
                   <th>Customer</th>
-                  <th>Order #</th>
+                  <th>Order
+                   #</th>
                   <th>Subject</th>
                   <th>Created</th>
                   <th>Modified</th>

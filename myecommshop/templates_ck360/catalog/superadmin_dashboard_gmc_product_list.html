@@ -34,21 +34,22 @@ table.dataTable tr th.select-checkbox.selected::after {
         <div class="col-md-12">
             <h3>Super admin Dashboard -Google Merchant Center </h3>
             <hr>
-             <ul class="nav nav-tabs">
+            <ul class="nav nav-tabs">
 
-              <li role="presentation" ><a href="{% url 'superadmin_dashboard_vendors' %}">Vendor Summary</a></li>
-              <li role="presentation" ><a href="{% url 'superadmin_dashboard_order' %}">Order Summary</a></li>
-              <li role="presentation"><a href="{% url 'superadmin_dashboard_customer' %}">Customer</a></li>
-              <li role="presentation"><a href="{% url 'superadmin_dashboard_queries' %}">Queries</a></li>
-              <li role="presentation"><a href="{% url 'superadmin_dashboard_returns' %}">Returns</a></li>
-              <li role="presentation"><a href="{% url 'superadmin_dashboard_catalog' %}">Catalog</a></li>
-              <li role="presentation"><a href="{% url 'superadmin_dashboard_order_cancel' %}">Order Cancel</a></li>
-              <li role="presentation"><a href="{% url 'custom_cart_view' %}">Custom Cart</a></li>
+              <li class="nav-item" ><a class="nav-link" href="{% url 'superadmin_dashboard_vendors' %}">Vendor Summary</a></li>
+              <li class="nav-item"><a class="nav-link" href="{% url 'superadmin_dashboard_order' %}">Order Summary</a></li>
+              <li class="nav-item"><a class="nav-link" href="{% url 'superadmin_dashboard_customer' %}">Customer</a></li>
+              <li class="nav-item"><a class="nav-link" href="{% url 'superadmin_dashboard_queries' %}">Queries</a></li>
+              <li class="nav-item"><a class="nav-link" href="{% url 'superadmin_dashboard_returns' %}">Returns</a></li>
+              <li class="nav-item"><a  class="nav-link"href="{% url 'superadmin_dashboard_catalog' %}">Catalog</a></li>
+              <li class="nav-item"><a class="nav-link" href="{% url 'superadmin_dashboard_order_cancel' %}">Order Cancel</a></li>
+              <li class="nav-item"><a class="nav-link" href="{% url 'custom_cart_view' %}">Custom Cart</a></li>
 
-              <li role="presentation"><a href="{% url 'superadmin_dashboard_catalog_download' %}">Catalog Download</a></li>
-              <li role="presentation"><a href="{% url 'page_config' %}">Page Configs</a></li>
-              <li role="presentation"><a href="{% url 'superadmin_dashboard_finance' %}">Finance</a></li>
-              <li role="presentation" class="active"><a href="{% url 'superadmin_gmc_product_list'  %}">Google Merchant Center</a></li>
+              <li class="nav-item"><a class="nav-link" href="{% url 'superadmin_dashboard_catalog_download' %}">Catalog Download</a></li>
+              <li class="nav-item"><a class="nav-link" href="{% url 'page_config' %}">Page Configs</a></li>
+              <li class="nav-item"><a class="nav-link" href="{% url 'superadmin_dashboard_finance' %}">Finance</a></li>
+              <li  class="nav-item"><a class="nav-link active" href="{% url 'superadmin_gmc_product_list'  %}">Google Merchant Center</a></li>
+               <liclass="nav-item"><a class="nav-link" href="{% url 'dashboard_catalog_setup' %}">Catalog Setup</a></li>
             </ul>
         </div>
     </div>
@@ -67,16 +68,15 @@ table.dataTable tr th.select-checkbox.selected::after {
       <br>
 
       <div class="col-md-12">
-        <div class="panel panel-info">
-          <div class="panel-heading">
-              <h3 class="panel-title text-center">Google merchant center products </h3>
+        <div class="card " style="border-color: #bbdefb;">
+        <div class="card-heading" style="background-color: #bbdefb; ">
+                <h2 class="text-center" style="color: #4682B4">Google merchant center products </h3>
           </div>
             <div style="padding:10px;">
-              <div class="panel-body">
+              <div class="card-body">
                   <form id="toggle-form" action="."method="post">
                      {% csrf_token %}
-                      
-                                    {% if form.errors %}
+                         {% if form.errors %}
                        <div class="alert alert-{{ alert_tag }} alert-dismissible" style="background-color:#ff0000d9 ;color: white;width:99%;">
                       <button type="button" class="close" data-dismiss="alert" aria-label="Close">
                         <span aria-hidden="true">&times;</span>
@@ -102,17 +102,18 @@ table.dataTable tr th.select-checkbox.selected::after {
                         <hr>
                     <div class="col-md-12"style="padding:10px;">
                       <input type="checkbox" id="ckbCheckAllvendors"name="vendors" >All vendors</div>
-                      {% for vendor in vendors_list%}  
+                      <div class="row" style="padding-left:10px;">
+                      {% for vendor in vendors_list%} 
                              <div class="col-md-3"> <input type="checkbox" class="vendors"name="vendors" value="{{vendor.id}}">{{vendor.title}}</div>
 
                       {%endfor%}
                   </div>
-
-                    <div class="row" >
+                  </div>
                     <div class="col-md-12"  >
                       <br>
                       <h5 >select brand</h5>
                         <hr>
+                        <div class="row" >
                     <div class="col-md-12" style="padding:10px;">
                       <input type="checkbox" id="ckbCheckAllbrands" name="brands" >All brand</div>
                       {% for brand in brand_list%}  
@@ -121,27 +122,27 @@ table.dataTable tr th.select-checkbox.selected::after {
                       {%endfor%}
                   </div>
                 </div>
+                </div>
               <br>
-              <div class="row" style="padding:10px;">
+              <div style="padding:10px;">
               <h4 style="padding:10px;">Enter Price Range</h4>
+              <div class="row">
                   <div class="col-md-3" >
                     {{form.price_range_start|as_crispy_field}}
                   </div>
+
                   <div class="col-md-3" >
                     {{form.price_range_end|as_crispy_field}}
                   </div>
-                <div class="col-md-3" >
-                  <br>
+                <div class="col-md-6"  style="padding-top:30px;">
                   <input type="submit"value="Add Product" name="download"class="btn btn-primary active" >
-
+                  <a href="{% url 'superadmin_gmc_product_apply_cust_labels' %}" class="btn btn-primary active">Apply Custom Labels</a>
+                 </div>
                 </div>
-                </div>
-                  <br>
-                </form>
-                  </div>
-                <a href="{% url 'superadmin_gmc_product_apply_cust_labels' %}" class="btn btn-primary active" style="position: relative;left: 841px;bottom: 63px;" >Apply Custom Labels</a>
                 
-                  <br>
+                
+                </form>
+              </div>
                   <hr>
 
 
