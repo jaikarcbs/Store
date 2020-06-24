@@ -4807,13 +4807,14 @@ class VendorProductDetailPageSerializer(serializers.ModelSerializer):
         variant_products = None
         # variant_attributes_dict = {}
         variants = None
-
-        if obj.product.is_base_product:
+        user =  self.context['request'].user
+        if obj.product.is_base_product or obj.product.is_a_product_variant:
             variant_products = []
 
-            variants = VendorProduct.objects.select_related('product').prefetch_related(
-                'vendor').filter(product__base_product=obj.product,
-                                 vendor=obj.vendor, product__is_active=True, is_active=True)
+            if obj.product.is_base_product:
+                variants = VendorProduct.visible.get_visible_vps(user).select_related('product').prefetch_related('vendor').filter(product__base_product=obj.product, vendor=obj.vendor, product__is_active=True, is_active=True)
+            else:
+                variants = VendorProduct.visible.get_visible_vps(user).select_related('product').prefetch_related('vendor').filter(product__base_product=obj.product.base_product,product__is_a_product_variant=True, vendor=obj.vendor, product__is_active=True, is_active=True)
 
             # price incl of tax setup chagnes ***********
             if variants:
@@ -4928,7 +4929,7 @@ def product_detail_page(request, pk):
         other_vps = []
         if v_stocks:
             for oth in v_stocks:
-                if not vendor_slug == oth.vendor_product.vendor.slug:
+                if vendor_slug != oth.vendor_product.vendor.slug and oth.vendor_product not in other_vps:
                     other_vps.append(oth.vendor_product)
 
             # prod_tax_dict = collections.defaultdict(list)
@@ -4992,14 +4993,14 @@ def auto_complete(request):
         data = json.loads(response.content)
         suggest = data.get('response', None)
         suggest1 = suggest.get('docs', None)
-        suggest2 = []
-        for i in suggest1:
-            for j in i.get('product_title', None):
-                suggest2.append(
-                    {'product': j, 'vendor_product_id': i.get('vendor_product_id')[0]})
+        # suggest2 = []
+        # for i in suggest1:
+        #     # for j in i.get('product_title', None):
+        #     suggest2.append(
+        #         {'product': i.get('product_title'), 'vendor_product_id': i.get('vendor_product_id')})
 
         the_data = json.dumps({
-            'suggestions': suggest2
+            'suggestions': suggest1
         })
 
         return HttpResponse(the_data, content_type='application/json')
@@ -5009,7 +5010,7 @@ def auto_complete(request):
         raise e
 
 # landing pages catalog****************************************
-from facetednav.viewsets import facetednav
+from facetednav.viewsets import facetednav,build_facet_api
 
 def get_landing_page_facetednav(request,data,min_price,max_price):
     show_extra_filters = True
@@ -5032,7 +5033,7 @@ def get_landing_page_facetednav(request,data,min_price,max_price):
 
     reset_urls_dict = build_filter_reset_urls(search_url_full_path)
 
-    vendor_list, categories_list, brand_list, price, discount_percent = build_facet(
+    vendor_list, categories_list, brand_list, price, discount_percent = build_facet_api(
         request, search_url_full_path, data, show_extra_filters, [], [], [])
 
     # search_categories_tree = category_tree_left_facet([cat.get('id') for cat in categories_list])

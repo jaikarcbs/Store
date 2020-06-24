@@ -44,11 +44,12 @@
     <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 ">
 <form class="" action="/review/product/add/" method="post" id="order_return_form">
     <input name="vendor_slug" type="hidden" id="id_vendor_slug" value="{{ vendor_product.vendor.slug }}" />
-    <input name="slug" type="hidden" id="id_slug" value="{{ vendor_product.product.slug }}" /> 
-    <input name="order_id" type="hidden" id="order_id" value="{{ order_id }}" /> 
+    <input name="slug" type="hidden" id="id_slug" value="{{ vendor_product.product.slug }}" />
+    <input name="order_id" type="hidden" id="order_id" value="{{ order_id }}" />
     {% crispy review_form %}
     <div class="pull-right" style="padding-top:10px;">
-    <button type="submit" id="submit_review" class="btn red-btn">
+    <button type="submit" id="submit_review" class="btn
+">
         Submit
     </button>
     </div>
@@ -114,6 +115,6 @@
                     readonly: true
                 });
             {% endif %}
-            
+
         });
     </script>

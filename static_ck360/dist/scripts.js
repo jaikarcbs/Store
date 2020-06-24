@@ -443,7 +443,7 @@ function removeFromCart(product_slug, vendor_id) {
 
 
 function addToWishlist(product_slug, vendor_id) {
-
+    // alert('product added to favourite')
     let wishlist_item = {
         product_slug: product_slug,
         vendor_id: vendor_id,
@@ -575,3 +575,5 @@ $.fn.center = function () {
 $(window).resize(function () {
     $('.d-popover.d-popover-modal').center();
 });
+
+

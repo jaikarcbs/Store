@@ -7,12 +7,11 @@
 {% load mathfilters %}
 {% block menu %}
 {% comment %}
-    
+
     {% cache 86400 site_wide_menu %}
 
     {% endcache %}
 {% endcomment %}
-    {% category_list3 request   %}
 
 
 {% endblock menu %}
@@ -35,7 +34,7 @@
 
 <form action="{% url 'checkout' %}?{{request.GET.urlencode}}" method="post" class="" role="form" id="checkout_form">{% csrf_token %}
     <section class="signup-section">
-        <div class="container-fluid">       
+        <div class="container-fluid">
             <div class="row">
                 <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 signup-col">
                     {% if cart_id and cart_items %}
@@ -101,7 +100,7 @@
                                                         <td class="price">
                                                             {{ cart.shipping_charges|currency }}
                                                         </td>
-                                                        
+
                                                     </tr>
                                                     {% endfor %}
                                                     <tr class="total-est">
@@ -112,7 +111,7 @@
                                                             {{ cart_total|currency }}
                                                         </td>
                                                     </tr>
-                                                    {% if coupon %}    
+                                                    {% if coupon %}
                                                         <tr class="total-est">
                                                             <td></td>
                                                             <td></td>
@@ -130,7 +129,7 @@
                                                             </td>
                                                         </tr>
                                                     {% endif %}
-                                                    {% if not coupon %}   
+                                                    {% if not coupon %}
                                                          <tr class="total-est" style="display:none;" id="coupon_discount_tr">
                                                             <td></td>
                                                             <td></td>
@@ -164,7 +163,7 @@
                                                 </tbody>
                                             </table>
                                         </div>
-                                       {% for cart in vendor_carts %} 
+                                       {% for cart in vendor_carts %}
                                                 <div class="total-price-div" style="display: none;" id="coupon_discount_div">
                                                     <span>Coupon Discount </span><span id="coupon_discount_span" align="left"> </span>
                                                 </div>
@@ -178,7 +177,8 @@
                                         <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 no-left-padding no-padding-xs tab-content-col">
                                             <div class="checkout-btn-col text-right">
 
-                                                <a type="submit" class="btn red-btn pull-right" href="#" id="coupon_info_submit" >Next</a>
+                                                <a type="submit" class="btn
+ pull-right" href="#" id="coupon_info_submit" >Next</a>
                                             </div>
                                         </div>
                                     </div>
@@ -195,20 +195,21 @@
                                 </a>
                             </div>
                             <div id="collapseTwo" class="panel-collapse collapse" role="tabpanel" aria-labelledby="headingTwo">
-                                <div class="panel-body user-profile-col">  
+                                <div class="panel-body user-profile-col">
                                     <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 no-padding" id="address_charges_div">
                                     </div>
 
 									<div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 checkout-btn-col text-right"style="padding-top:10px;">
-        				                
-						    			<a type="submit" class="btn red-btn pull-right" href="#" id="address_info_submit" >Next</a>
+
+						    			<a type="submit" class="btn
+ pull-right" href="#" id="address_info_submit" >Next</a>
 
 									</div>
 								</div>
 							</div>
 						</div>
 
-					
+
 						<!-- <div class="panel panel-default">
 							<div class="panel-heading" role="tab" id="headingThree">
 								<a class="collapsed" role="button" data-toggle="collapse" data-parent="#accordion" href="#collapseThree" aria-expanded="false" aria-controls="collapseThree">
@@ -231,7 +232,8 @@
 									</div>
 									<div class="col-lg-12	col-md-12 col-sm-12 col-xs-12 checkout-btn-col text-right">
 
-										<a type="submit" class="btn red-btn pull-right" href="#" id="shp_charges_submit" >Next</a>
+										<a type="submit" class="btn
+ pull-right" href="#" id="shp_charges_submit" >Next</a>
 										{% comment %}
 
 										<button data-toggle="collapse" data-parent="#accordion" href="#collapseFour" aria-expanded="false" aria-controls="collapseFour"><a href="" class="button">Save & Continue</a></button>
@@ -259,7 +261,8 @@
 									</div>
 									<div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 no-padding checkout-btn-col text-right">
 
-										<a type="submit" class="btn red-btn pull-right" href="#" id="payment_method_submit" >Next</a>
+										<a type="submit" class="btn
+ pull-right" href="#" id="payment_method_submit" >Next</a>
 										{% comment %}
 
 										<button data-toggle="collapse" data-parent="#accordion" href="#collapseFive" aria-expanded="false" aria-controls="collapseFive"><a href="" class="button">Save & Continue</a></button>
@@ -291,7 +294,7 @@
 	<!-- content end -->
 
 	</form>
-    
+
 {% endblock content_body %}
 
 
@@ -301,7 +304,7 @@
 
 <script type="text/javascript">
 $(function() {
-    
+
     function block_form() {
 		$.loader({
 			className:"blue-with-image",
@@ -314,7 +317,7 @@ $(function() {
     }
     checkout=$(".test").attr('id');
     if (checkout){
-        $('#coupon_info_submit').on('click', function() {  
+        $('#coupon_info_submit').on('click', function() {
         block_form();
         $(".address_info_error").remove();
         var options = {
@@ -354,7 +357,7 @@ $(function() {
         });
     }
     else{
-        $('#coupon_info_submit').find(function() {  
+        $('#coupon_info_submit').find(function() {
         block_form();
         $(".address_info_error").remove();
         var options = {
@@ -549,7 +552,7 @@ $(function () {
 
 
 </script>
-  
+
 <script type="text/javascript">
 
 
@@ -563,7 +566,7 @@ $(function () {
 
             $('#coupon_div_ch').show();
         });
- 
+
 
         // post-submit callback
         function showDiscount(responseText, statusText, xhr, $form) {
@@ -584,7 +587,7 @@ $(function () {
 
         }
 
-        // $('#apply_coupon').click(function (e) 
+        // $('#apply_coupon').click(function (e)
         $('#apply_coupon').on('click', function(e){
             e.preventDefault();
             $('#coupon_discount_td').html('');

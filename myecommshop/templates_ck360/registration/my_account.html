@@ -133,7 +133,7 @@ body { position: relative; }
 {% endblock inline_css_style %}
 {% block menu %}
 {% comment %}
-    
+
     {% cache 86400 site_wide_menu %}
 
 
@@ -207,7 +207,8 @@ data-spy="scroll" data-target="#myScrollspy"
                                         <a href="{{ order.get_absolute_url }}"> Order #{{order.id}} </a>
                                         {% endcomment %}
 
-                                         <button type="button" class="btn red-btn pull-right hidden-xs" data-toggle="modal" data-target="#myModal2" data-url="{{ order.get_absolute_url }}" >no. {{order.id}}</button>
+                                         <button type="button" class="btn
+ pull-right hidden-xs" data-toggle="modal" data-target="#myModal2" data-url="{{ order.get_absolute_url }}" >no. {{order.id}}</button>
 
                                          <button type="button" class="btn btn-info btn-sm pull-right hidden visible-xs" data-toggle="modal" data-target="#myModal2" data-url="{{ order.get_absolute_url }}" >no. {{order.id}}</button>
 
@@ -280,7 +281,8 @@ data-spy="scroll" data-target="#myScrollspy"
                                                 <a href="{{ order_return.get_absolute_url }}"> order_return #{{ order_return.id }} </a>
                                             {% endcomment %}
 
-                                                <button type="button" class="btn red-btn hidden-xs " data-toggle="modal" data-target="#order_return_modal" data-url="{{ order_return.get_absolute_url }}" >Order Return #{{order_return.id}}</button>
+                                                <button type="button" class="btn
+ hidden-xs " data-toggle="modal" data-target="#order_return_modal" data-url="{{ order_return.get_absolute_url }}" >Order Return #{{order_return.id}}</button>
 
                                                 <button type="button" class="btn btn-info btn-sm hidden visible-xs" data-toggle="modal" data-target="#order_return_modal" data-url="{{ order_return.get_absolute_url }}" >Order Return #{{order_return.id}}</button>
 
@@ -328,7 +330,8 @@ data-spy="scroll" data-target="#myScrollspy"
                                 <input type="text" placeholder="Query Id" id="search" class="collapse form-control">
                                 <button class="btn blue-btn pull-right" data-toggle="modal" data-target="#myModal">Add Query</button>
                             {% endcomment %}
-                                <button type="button" class="btn red-btn hidden-xs pull-right" data-toggle="modal" data-target="#myModal2" data-url="{% url 'query_partial' query_id=0 %}" data-return-url="{% url 'query_list_partial' %}" data-return-div-id="myacct_query_div">Add Query</button>
+                                <button type="button" class="btn
+ hidden-xs pull-right" data-toggle="modal" data-target="#myModal2" data-url="{% url 'query_partial' query_id=0 %}" data-return-url="{% url 'query_list_partial' %}" data-return-div-id="myacct_query_div">Add Query</button>
 
                                 <button type="button" class="btn btn-primary btn-sm hidden visible-xs pull-right" data-toggle="modal" data-target="#myModal2" data-url="{% url 'query_partial' query_id=0 %}" data-return-url="{% url 'query_list_partial' %}" data-return-div-id="myacct_query_div">Add Query</button>
 
@@ -357,7 +360,8 @@ data-spy="scroll" data-target="#myScrollspy"
                                                 <td class="hidden-xs">{{query.subject}}</td>
                                                 <td class="hidden-xs">{{query.get_status_display}}</td>
                                                 <td>
-                                                    <button type="button" class="btn red-btn pull-right hidden-xs" data-toggle="modal" data-target="#myModal2" data-url="{{ query.get_absolute_url }}" data-return-url="{% url 'query_list_partial' %}" data-return-div-id="myacct_query_div">Edit</button>
+                                                    <button type="button" class="btn
+ pull-right hidden-xs" data-toggle="modal" data-target="#myModal2" data-url="{{ query.get_absolute_url }}" data-return-url="{% url 'query_list_partial' %}" data-return-div-id="myacct_query_div">Edit</button>
                                                     <button type="button" class="btn btn-sm btn-info pull-right hidden visible-xs" data-toggle="modal" data-target="#myModal2" data-url="{{ query.get_absolute_url }}" data-return-url="{% url 'query_list_partial' %}" data-return-div-id="myacct_query_div">View/Edit</button>
                                                 </td>
                                             </tr>
@@ -405,12 +409,14 @@ data-spy="scroll" data-target="#myScrollspy"
 
 
                             <p>
-                            <button type="button" class="btn red-btn hidden-xs" data-toggle="modal" data-target="#myModal2" data-url="{% url 'password_change' %}" >Change Password</button>
+                            <button type="button" class="btn
+ hidden-xs" data-toggle="modal" data-target="#myModal2" data-url="{% url 'password_change' %}" >Change Password</button>
                             <button type="button" class="btn btn-primary btn-sm hidden visible-xs " data-toggle="modal" data-target="#myModal2" data-url="{% url 'password_change' %}" >Change Password</button>
                             </p>
 
                             <p>
-                            <button type="button" class="btn red-btn hidden-xs" data-toggle="modal" data-target="#myModal2" data-url="{% url 'order_info_partial' %}" >Edit Billing/Shipping Information</button>
+                            <button type="button" class="btn
+ hidden-xs" data-toggle="modal" data-target="#myModal2" data-url="{% url 'order_info_partial' %}" >Edit Billing/Shipping Information</button>
                             <button type="button" class="btn btn-primary btn-sm hidden visible-xs " data-toggle="modal" data-target="#myModal2" data-url="{% url 'order_info_partial' %}" >Edit Billing/Shipping Information</button>
                             </p>
 

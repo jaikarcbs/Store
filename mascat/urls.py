@@ -32,5 +32,7 @@ urlpatterns = [
 
  	url(r'^catalog_setup/product/$', views.dashboard_catalog_setup_product, {}, 'dashboard_catalog_setup_product'),
     url(r'^catalog_setup/product/add/$', views.add_product, {}, 'dashboard_catalog_setup_add_product'),
+    url(r'^catalog_setup/product/(?P<pk>\d+)/$', views.edit_product, {}, 'dashboard_catalog_setup_edit_product'),
+    url(r'^catalog_setup/product/(?P<pk>\d+)/delete/$', views.delete_product, {}, 'dashboard_catalog_setup_delete_product'),
 
 ]
