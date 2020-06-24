@@ -388,9 +388,12 @@
 
               <p><a href="{% url 'catalog_product' product_slug=variant.vendor_product.product.slug %}?vendor_slug={{ variant.vendor_product.vendor.slug }}">{{ variant.vendor_product.product.title }}</a></p>
               <div class="card-body">
+              <div class="mb-12">
+                 HD  &nbsp; RAM   
+                </div>
                 {% for attr_title,attr in variant.attributes %}
                 {% for j in attr.value %}
-                <!-- <span>{{ j }}</span> -->
+                {{ j }} 
                 
                 {% endfor %}
 
@@ -825,7 +828,7 @@
    
         document.getElementById(check_mark).classList.add('selected');
         document.getElementById(check_mark).classList.remove('hidden');
-        document.getElementById(uncheck_mark).classList.add('hidden');
+        document.getElementById(pack_uncheck).classList.add('hidden');
 
 
 
