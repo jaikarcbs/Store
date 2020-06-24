@@ -55,40 +55,20 @@
 
 {% endblock inline_css_style %}
 {% block content_body %}
-<div class="row justify-content-center mt-3">
-    <div class="row col-md-2 ml-4 ">
-        <div class="card">
-            <div class="card-body">
-                {% include "your_account_menu.html" %}
-            </div>
+<div class="container-fluid mt-5 mb-5">
+    <div class="row">
+        <div class="col-md-3 ">
+            {% include "your_account_menu.html" %}
         </div>
-    </div>
-    <div class="row col-md-8">
+        <div class="col-md-8 mt-2">
+            <div class="container-fluid ">
+
+
         {% if is_default_view %}
+            <div class="mb-2">
+                <strong>Your Addresses</strong>
+            </div>
         <div class="d-section">
-            {% comment %}
-            <div class="d-section d-spacing-medium d-text-left container-fluid" style="padding-left:25px;padding-top:20px;">
-                <div class="d-section d-spacing-medium">
-                    <div class="d-subheader d-breadcrumb d-spacing-small">
-                        <ul class="d-nostyle d-horizontal">
-                            <li>
-                                <span class="d-list-item">
-                                    <a class="d-spacing-large d-link-normal" href="{% url 'your_account' %}">
-                                        <span> Your Account </span>
-                                    </a>
-                                </span>
-                            </li>
-                            <li class="d-breadcrumb-divider">›</li>
-                            <li>
-                                <span class="d-list-item">
-                                    <span class="d-color-state"> Your Addresses </span>
-                                </span>
-                            </li>
-                        </ul>
-                    </div>
-                </div>
-                {% endcomment %}
-                <h1 class="d-spacing-medium">Your Addresses</h1>
                 <div class="d-section d-spacing-double-large">
                     <div class="d-column d-span4 d-spacing-none d-spacing-top-mini address-column">
                         <a class="" href="{% url 'your_addresses' %}?csrfmiddlewaretoken={{ csrf_token }}&action=NEW_ADDRESS">
@@ -258,8 +238,7 @@
         </div>
         {% endif %}
         {% if new_address_form %}
-        <div class="container-fluid">
-            <div class="d-section" style="padding-top:10px;">
+            <div class="d-section">
                 {% comment %}
                 <div class="col-xs-12 col-md-6 col-sm-12 d-section d-spacing-medium d-text-left container-fluid">
                     <div class="d-section d-spacing-medium">

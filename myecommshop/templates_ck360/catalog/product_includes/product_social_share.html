@@ -6,10 +6,10 @@
 }
 </style>
 <div class="social-share-widget">
-    <div style="display: inline-block; margin-right: 20px; line-height: 20px; font-weight: 500;vertical-align: super;">
+  <!--   <div style="display: inline-block; margin-right: 20px; line-height: 20px; font-weight: 500;vertical-align: super;">
         Share
-    </div>
-    <a href="mailto:?subject=I wanted to recommended on example-store&amp;body=I wanted to recommended on example-store.com%0D%0A%0D%0A{{ vendor_product.product.title }}%0D%0Aby {{ vendor_product.vendor.title }}%0D%0AKnow more:
+    </div> -->
+ <!--    <a href="mailto:?subject=I wanted to recommended on example-store&amp;body=I wanted to recommended on example-store.com%0D%0A%0D%0A{{ vendor_product.product.title }}%0D%0Aby {{ vendor_product.vendor.title }}%0D%0AKnow more:
                                     {{ request.get_host }}{{ request.path }}" title="Share by Email">
         <i class="fa fa-envelope" style="font-size: 22px;vertical-align: top;display: table-cell;"></i>
     </a>
@@ -34,8 +34,8 @@
 
         return t;
     }(document, "script", "twitter-wjs"));
-    </script>
-    {% if vendor_product.product.image %}
+    </script> -->
+ <!--    {% if vendor_product.product.image %}
     <a data-pin-do="buttonPin" data-width="20" data-height="20" href="https://www.pinterest.com/pin/create/button/?url=
                                        {{ request.get_host }}{{ request.path }}&media=
                                        {{ request.get_host }}{{ vendor_product.product.image.url }}&description={{ vendor_product.product.title }}:
@@ -44,8 +44,9 @@
     <a data-pin-do="buttonPin" data-width="20" data-height="20" href="https://www.pinterest.com/pin/create/button/?url=
                                        {{ request.get_host }}{{ request.path }}&description={{ vendor_product.product.title }}:
                                        {% if categories %}{% for c in categories %} {{ c.name }}:{% endfor %}{% endif %}{{ site_name|default_if_none:"example-store" }}.com" style="width: 20px; height: 20px; background-size: 20px 20px" data-pin-shape="round"></a>
-    {% endif %}
-    <span class="ml-3"> Share It:
+    {% endif %} -->
+
+    <span class="ml-3"> Share It   :
     <a href="#/"><i class="fa fa-facebook-f ml-2"></i></a>
     <a href="#/"><i class="fa fa-twitter ml-2"></i></a>
     {% if vendor_product.product.image %}

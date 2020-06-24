@@ -323,7 +323,6 @@ def save_page_chunk(page_record, page_chunk_object, instance_id, chunk_items_dic
         deleted_items_list = []
         latest_items_list = []
 
-        print("chunk_item.custom_url",page_chunk_object.page_chunks,"***********************")
         for chunk_item in  page_chunk_object.page_chunks:
             present_image = None
             if chunk_item.chunk_item_id:
@@ -1100,7 +1099,6 @@ def page_chunk_delete(request, page_type_slug, page_id, pk, template_name="catal
 #********************* BRAND AND CATEGORY AUTOCOMPLETE METHODS *******************************
 def vendor_autocomplete(request):
     if request.is_ajax():
-        print("vendor suggestive search")
         q=request.GET.get('search')
         queryset = Vendor.objects.filter(title__icontains=q, status='approved')
         vendors = list(queryset[:100])
@@ -1281,7 +1279,6 @@ def create_row(request,  page_type_slug, page_id, template_name="catalog/create_
     model_record_instance = model.objects.get(id=page_id)
     cancel_url = reverse('row_list', kwargs={'page_type_slug':page_type_slug, 'page_id':page_id})
     context.update({'cancel_url':cancel_url })
-    print(request.POST)
     if request.method == 'POST':
         form = RowForm(request.POST)
         if form.is_valid():
@@ -1376,7 +1373,6 @@ def update_row(request, page_type_slug, page_id, pk, template_name="catalog/crea
         new_rel_model_record = rel_model.objects.get(row__id=instance.id, config__id=model_record_instance.id)
     except rel_model.DoesNotExist:
         raise Exception("record has been deleted it seems")
-    print(request.POST)
     if request.method == 'POST':
         form = RowForm(request.POST)
         if form.is_valid():
@@ -1712,8 +1708,8 @@ def special_landing_page_config_list(request, page_type_slug, template_name="cat
             configs_list = model.objects.all()
         except model.DoesNotExist():
             configs_list = None
-    for i in configs_list:
-        print(i.mobile_view_height,"dsfsd",i.height)
+    # for i in configs_list:
+    #     print(i.mobile_view_height,"dsfsd",i.height)
     create_url = reverse('create_special_landing_page_config', kwargs={'page_type_slug':page_type_slug,})
 
     context = {

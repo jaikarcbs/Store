@@ -27,7 +27,8 @@
             <td>
                 {% comment %}
                 <a href="{{ order.get_absolute_url }}"> Order #{{order.id}} </a> {% endcomment %}
-                <button type="button" class="btn red-btn pull-right" data-toggle="modal" data-target="#myModal2" data-url="{{ order.get_absolute_url }}" data-return-url="{% url 'order_list_partial' %}" data-return-div-id="order_history">Order #{{order.id}}</button>
+                <button type="button" class="btn
+ pull-right" data-toggle="modal" data-target="#myModal2" data-url="{{ order.get_absolute_url }}" data-return-url="{% url 'order_list_partial' %}" data-return-div-id="order_history">Order #{{order.id}}</button>
             </td>
             <td> {{order.email}} </td>
             <td> {{order.shipping_name}}
