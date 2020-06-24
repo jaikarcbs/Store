@@ -19,7 +19,14 @@
 {% endblock inline_css_style %}
 
 {% block content_body %}
+<div class="container-fluid mt-5 mb-5">
+    <div class="row">
+        <div class="col-md-3">
+       {% include 'your_account_menu.html'%}
+       </div>
+        <div class="col-md-9">
     <section class="application">
+        {% comment %}
         <div class="container-fluid d-spacing-medium" style="margin-top: 18px">
             <div class="d-row">
                 <div class="d-spa6 col-xs-12 breadcrumb-col">
@@ -29,6 +36,7 @@
                 </div>
             </div>
         </div>
+        {% endcomment %}
         <div class="container-fluid d-spacing-medium">
             <div class="d-row">
                 <div class="d-span12">
@@ -65,6 +73,9 @@
             </div>
         </div>
     </section>
+</div>
+</div>
+</div>
 
 {% endblock content_body %}
 

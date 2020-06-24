@@ -145,8 +145,8 @@
     $.fn.imgZoom = function(options) {
         var defaults = {
             boxWidth: 580,
-            boxHeight: 420,
-            marginLeft: 20,
+            boxHeight: 480,
+            marginLeft: 5,
             origin: 'data-origin'
         };
         $.each(this, function(i, t) {

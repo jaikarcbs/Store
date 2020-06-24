@@ -767,6 +767,7 @@
                     url: "{% url 'load_carousel_products' %}?vpid={{ vendor_product.id }}&products=related",
                     type: 'GET',
                     success: function (data) {
+                      console.log(data, 'ssssssssssssss')
                         $('body').find('#featuredMultiWidgetProductsDiv').append(data);
                     }
                 });

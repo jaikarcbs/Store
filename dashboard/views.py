@@ -1,72 +1,92 @@
-from django.core.mail import mail_managers
-import unicodecsv as csv
-from django.db import connection
-from .forms import OrderFilterForm
-from django.db.models import Count, Sum, Min, Max
-import collections
-from dateutil.rrule import *
-from dateutil.parser import *
-from datetime import *
-# from checkout.models import FinancialYear
-import attr
-import decimal
-from django import forms
-from datetime import datetime
-from datetime import *
-from dateutil.relativedelta import *
 import calendar
-from django.contrib import messages
-from django.http import Http404
-# from jsonview.decorators import json_view
-from crispy_forms.utils import render_crispy_form
-# from django.core.context_processors import csrf
-from catalog.views import get_product_reward_points
-from django.db import transaction
-from django.contrib import messages
-from django.shortcuts import render, get_object_or_404, render, redirect
-from django.template import RequestContext
-from django.http import HttpResponseRedirect, HttpResponse
-from datetime import timedelta
-import datetime
-from checkout.models import Order, ProductStockSummary , OrderItem, \
-    Invoice, InvoiceLineItem, InvoiceSetupException, OrderItemTax
-from django.db.models import Sum
-from catalog.models import VendorAdminUser, VendorProduct, Category, Product, Brand,HsnCode,AttributeOption,ProductAttribute,ProductVariationAttribute,Taxclass, ProductCategories, StateProvince
-# import calendarr
-from django.utils import timezone
-from support.models import Query, Conversation
-from checkout.models import OrderReturn, OrderReturnItem
-from .forms import PendingOrderForm, OrderStatusUpdateForm, AirwayBillNoUpdateForm, ShipDocUploadForm, StockRangeForm, ProductStockFormset, FinanceFromToThruForm, ReconciliationsFormSet, InvoiceDocUploadForm, OrderCancelStatusUpdateForm, OrderCourierPartnerUpdateForm, InvoiceForm
-from catalog.models import Product, VendorAdminUser, ProductCategories, IntraStateTax, InterStateTax
-
-from django.forms import modelformset_factory
-import django.utils.timezone
-from django.shortcuts import redirect
-from facetednav.models import CategorySummary
 import collections
-from django.urls import reverse
-from wkhtmltopdf.views import PDFTemplateView
-from checkout.models import OrderConversation, ShippingChargeReconciliation, OrderPickupRequest, OrderEdit, OrderEditDetail, OrderCancel, Refund
-from catalog.models import Vendor
-from accounts.models import UserProfile, CustomerCategoryPricing,CustomerCategoryRewardPoint,CustomerCategoryRewardPointPercentage,RewardPointPercentage
-from myecommshop.settings import SITE_URL
-from cart import cart2
-from .forms import SuperAdminDaywiseFilterForm, SuperAdminMonthwiseFilterForm, VendorAdminDaywiseFilterForm,RRefundAdminForm, RefundAdminForm,CancelAdminForm, VendorAdminMonthwiseFilterForm, CustomerSearchForm
-from .models import SuperAdminDashboardPref, VendorAdminDashboardPref
-from catalog.models import PayableToVendor, PayableToVendorDetail
+import datetime
+import decimal
 # import the logging library
 import logging
-from django.http import JsonResponse
+from datetime import *
+from datetime import datetime, timedelta
+
+# from checkout.models import FinancialYear
+import attr
+import django.utils.timezone
+#-------------Vendor Catalog Setup --------------
+import django_filters
+import unicodecsv as csv
+from accounts.models import (CustomerCategoryPricing,
+                             CustomerCategoryRewardPoint,
+                             CustomerCategoryRewardPointPercentage,
+                             RewardPointPercentage, UserProfile)
+from cart import cart2
+from catalog.models import (AttributeOption, Brand, Category, HsnCode,
+                            InterStateTax, IntraStateTax, PayableToVendor,
+                            PayableToVendorDetail, Product, ProductAttribute,
+                            ProductCategories, ProductVariationAttribute,
+                            StateProvince, Taxclass, Vendor, VendorAdminUser,
+                            VendorProduct)
+# from django.core.context_processors import csrf
+from catalog.views import get_product_reward_points
+from checkout.models import (Invoice, InvoiceLineItem, InvoiceSetupException,
+                             Order, OrderCancel, OrderConversation, OrderEdit,
+                             OrderEditDetail, OrderItem, OrderItemTax,
+                             OrderPickupRequest, OrderReturn, OrderReturnItem,
+                             ProductStockSummary, Refund,
+                             ShippingChargeReconciliation)
+# from jsonview.decorators import json_view
+from crispy_forms.utils import render_crispy_form
 from customercredit.models import CustomerCredit
-from myutils.decimal_utils import round_decimal
-# Get an instance of a logger
-logger = logging.getLogger(__name__)
+from dateutil.parser import *
+from dateutil.relativedelta import *
+from dateutil.rrule import *
+from django import forms
+from django.contrib import messages
+from django.core.mail import mail_managers
+from django.db import connection
+from django.db import models as django_models
+from django.db import transaction
+from django.db.models import Count, Max, Min, Q, Sum
+from django.forms import modelformset_factory
+from django.forms.models import inlineformset_factory, model_to_dict
+from django.http import (Http404, HttpResponse, HttpResponseRedirect,
+                         JsonResponse)
+from django.shortcuts import get_object_or_404, redirect, render
+from django.template import RequestContext
+from django.urls import reverse
+# import calendarr
+from django.utils import timezone
+from django.utils.encoding import force_text
+from django.utils.text import slugify
 from emailtemplate.models import EmailTemplate
+from facetednav.models import CategorySummary
+from mascat import models as mascat_models
 from myecommshop.settings import EMAIL_SUPERADMIN_USER, SITE_URL
+from myutils.decimal_utils import round_decimal
 from myutils.mail_utils import send_mail_util
+from support.models import Conversation, Query
+from wkhtmltopdf.views import PDFTemplateView
 
 # Create your views here.
-from .forms import PaidToVendorForm, OrderPickupRequestForm, OrderConversationForm, ConversationForm, QueryForm,ShippingChargeReconUpdateForm, OrderReturnUpdateForm, DownloadOrdersForm,OrderValueForm, OrderForm, OrderItemFormset
+from .forms import (AirwayBillNoUpdateForm, AttributeoptionForm, BrandForm,
+                    CancelAdminForm, CategoryForm, ConversationForm,
+                    CustomerSearchForm, DownloadOrdersForm,
+                    FinanceFromToThruForm, HsnCodeForm, InvoiceDocUploadForm,
+                    InvoiceForm, OrderCancelStatusUpdateForm,
+                    OrderConversationForm, OrderCourierPartnerUpdateForm,
+                    OrderFilterForm, OrderForm, OrderItemFormset,
+                    OrderPickupRequestForm, OrderReturnUpdateForm,
+                    OrderStatusUpdateForm, OrderValueForm, PaidToVendorForm,
+                    PendingOrderForm, ProductFilterForm, ProductForm,
+                    ProductStockFormset, QueryForm, ReconciliationsFormSet,
+                    RefundAdminForm, RRefundAdminForm, ShipDocUploadForm,
+                    ShippingChargeReconUpdateForm, StockRangeForm,
+                    SuperAdminDaywiseFilterForm, SuperAdminMonthwiseFilterForm,
+                    TaxclassForm, VendorAdminDaywiseFilterForm,
+                    VendorAdminMonthwiseFilterForm)
+from .models import SuperAdminDashboardPref, VendorAdminDashboardPref
+
+# Get an instance of a logger
+logger = logging.getLogger(__name__)
+
 
 # from . import order_edit
 # from .order_edit import make_initial_order_edit_obj, make_updated_order_edit_object
@@ -1312,7 +1332,7 @@ def vendor_dashboard_order(request, vendor_slug=None, template_name='dashboard/v
 
     # monthwise - [ (st,end,c,v) , (),]
     quarterwise_summ = get_order_summary_quarterwise(vendor_slug)
-    print(quarterwise_summ,'quarterwise_summ')
+    # print(quarterwise_summ,'quarterwise_summ')
 
     # [{'status': , 'order_count' : ,}]
     status_summ = get_pending_orders(vendor_slug)
@@ -1836,7 +1856,6 @@ def get_all_order_summary_day_and_month_wise(from_date, thru_date, monthwise_fro
 
     return daywise_summ_list, monthly_summ
 
-from django.db.models import Count
 def superadmin_dashboard_order(request, template_name='dashboard/superadmin_dashboard_order.html'):
     # permission check *********
     if not (request.user.is_authenticated and request.user.is_superuser == True):
@@ -2721,8 +2740,6 @@ def shipping_charges(order_qs,criteria):
             shipping_charges_list.append(ordershippingchargetotal)
     return shipping_charges_list
 
-from datetime import datetime
-from django.db.models import Q
 def shipping_charges_reconciliation(request, template_name='dashboard/shipping_charges_reconciliation.html'):
         # permission check *********
     if not (request.user.is_authenticated and request.user.is_superuser == True):
@@ -4706,7 +4723,6 @@ def vendor_dashboard_order_cancel(request, vendor_slug=None, template_name='dash
 
 
 
-from django.forms.models import model_to_dict
 def edit_order_cancel(request, vendor_slug, cancel_id, action, template_name='dashboard/cancel_form.html'):
 
     allow_admin_users_only(request)
@@ -4856,15 +4872,6 @@ def update_reward_points(order):
 
 
 
-#-------------Vendor Catalog Setup --------------
-import django_filters
-from django.utils.encoding import force_text
-from django.utils.text import slugify
-from django.db import transaction
-from django.contrib import messages
-from django.db import models as django_models
-from django.forms.models import inlineformset_factory
-from .forms import CategoryForm,ProductForm,ProductFilterForm,TaxclassForm,AttributeoptionForm,BrandForm,HsnCodeForm
 # Create your views here.
 
 
@@ -4905,7 +4912,7 @@ def add_category(request,vendor_slug,template_name='dashboard/vendor_dashboard_c
                 # else:
                 #     messages.error(request,"Category Already Exist ")
             return HttpResponseRedirect(success_url)
-      
+
     else:
         form = CategoryForm()
     context = {'category_qs':category_qs,'form':form,'vendor_slug':vendor_slug,'title':"Add Category"}
@@ -4965,14 +4972,14 @@ def add_taxclass(request,vendor_slug,template_name='dashboard/vendor_dashboard_c
         return render(request, '404.html')
     success_url = reverse('vendor_dashboard_catalog_setup_taxclass',kwargs={"vendor_slug":vendor_slug})
     tax_qs = Taxclass.objects.all()
-   
+
     if request.method == 'POST':
         form = TaxclassForm(request.POST)
         if form.is_valid():
             with transaction.atomic():
                 form.save()
             return HttpResponseRedirect(success_url)
-      
+
     else:
         form = TaxclassForm()
     context = {'tax_qs':tax_qs,'form':form,'vendor_slug':vendor_slug,'title':"Add Taxclass"}
@@ -5030,7 +5037,7 @@ def add_attributeoption(request,vendor_slug,template_name='dashboard/vendor_dash
     success_url = reverse('vendor_dashboard_catalog_setup_attributeoption',kwargs={"vendor_slug":vendor_slug})
     vendor = get_object_or_404(Vendor, slug=vendor_slug)
     att_opt =AttributeOption.objects.filter(vendor=vendor)
-   
+
     if request.method == 'POST':
         form = AttributeoptionForm(request.POST)
         if form.is_valid():
@@ -5041,7 +5048,7 @@ def add_attributeoption(request,vendor_slug,template_name='dashboard/vendor_dash
                 obj.slug=slug
                 obj.save()
             return HttpResponseRedirect(success_url)
-      
+
     else:
         form = AttributeoptionForm()
     context = {'att_opt':att_opt,'form':form,'vendor_slug':vendor_slug,'title':"Add AttributeOption"}
@@ -5104,7 +5111,7 @@ def add_brand(request,vendor_slug,template_name='dashboard/vendor_dashboard_cata
     success_url = reverse('vendor_dashboard_catalog_setup_brand',kwargs={"vendor_slug":vendor_slug})
     vendor = get_object_or_404(Vendor, slug=vendor_slug)
     brand_qs =Brand.objects.filter(vendor=vendor)
-   
+
     if request.method == 'POST':
         form = BrandForm(request.POST)
         if form.is_valid():
@@ -5116,7 +5123,7 @@ def add_brand(request,vendor_slug,template_name='dashboard/vendor_dashboard_cata
                 obj.save()
                 form.save_m2m()
             return HttpResponseRedirect(success_url)
-      
+
     else:
         form = BrandForm()
     context = {'brand_qs':brand_qs,'form':form,'vendor_slug':vendor_slug,'title':"Add Brand"}
@@ -5179,14 +5186,14 @@ def add_hsncode(request,vendor_slug,template_name='dashboard/vendor_dashboard_ca
     success_url = reverse('vendor_dashboard_catalog_setup_hsncode',kwargs={"vendor_slug":vendor_slug})
     vendor = get_object_or_404(Vendor, slug=vendor_slug)
     hsncode_qs = HsnCode.objects.all()
-   
+
     if request.method == 'POST':
         form = HsnCodeForm(request.POST)
         if form.is_valid():
             with transaction.atomic():
                 form.save()
             return HttpResponseRedirect(success_url)
-      
+
     else:
         form = HsnCodeForm()
     context = {'hsncode_qs':hsncode_qs,'form':form,'vendor_slug':vendor_slug,'title':"Add Hsncode"}
@@ -5261,7 +5268,7 @@ def vendor_dashboard_catalog_setup_product(request,vendor_slug, template_name='d
 
 
 
- 
+
 ProductAttributeFormset= inlineformset_factory(Product,ProductAttribute,can_delete=True,fields='__all__', extra=1)
 ProductVariationAttributeFormset= inlineformset_factory(Product,ProductVariationAttribute,can_delete=True,fields='__all__', extra=1)
 ProductCategoriesFormset = inlineformset_factory(Product, ProductCategories, fields='__all__', extra=1)
@@ -5274,7 +5281,7 @@ def add_product(request,vendor_slug,template_name='dashboard/vendor_dashboard_ca
     success_url = reverse('vendor_dashboard_catalog_setup_product',kwargs={"vendor_slug":vendor_slug})
     vendor = get_object_or_404(Vendor, slug=vendor_slug)
     product_qs = Product.objects.filter(vendor=vendor)
-   
+
     if request.method == 'POST':
         form = ProductForm(request.POST)
         attr_formset =ProductAttributeFormset(request.POST,prefix='attr')
@@ -5282,7 +5289,7 @@ def add_product(request,vendor_slug,template_name='dashboard/vendor_dashboard_ca
         categories_formset =ProductCategoriesFormset(request.POST,prefix='cat')
         intra_formset =IntraStateTaxFormset(request.POST,prefix='intra')
         inter_formset =InterStateTaxFormset(request.POST,prefix='inter')
-        
+
         if form.is_valid() and attr_formset.is_valid() and variation_att_formset.is_valid() and categories_formset.is_valid() and intra_formset.is_valid() and inter_formset.is_valid():
             with transaction.atomic():
                 product = form.save(commit=False)
@@ -5324,7 +5331,7 @@ def add_product(request,vendor_slug,template_name='dashboard/vendor_dashboard_ca
                         inter.save()
 
             return HttpResponseRedirect(success_url)
-      
+
     else:
         form = ProductForm()
         attr_formset =ProductAttributeFormset(prefix='attr')
@@ -5369,7 +5376,7 @@ def edit_product(request,pk,vendor_slug,template_name='dashboard/vendor_dashboar
         categories_formset =ProductCategoriesFormset(request.POST,prefix='cat',initial=cat_initial)
         intra_formset =IntraStateTaxFormset(request.POST,prefix='intra',initial=intra_initial)
         inter_formset =InterStateTaxFormset(request.POST,prefix='inter',initial=inter_initial)
-        
+
         if form.is_valid() and attr_formset.is_valid() and variation_att_formset.is_valid() and categories_formset.is_valid() and intra_formset.is_valid() and inter_formset.is_valid():
             with transaction.atomic():
                 product = form.save(commit=False)
@@ -5437,7 +5444,7 @@ def edit_product(request,pk,vendor_slug,template_name='dashboard/vendor_dashboar
                             inter.save()
 
             return HttpResponseRedirect(success_url)
-        
+
     else:
         form = ProductForm(instance=instance)
         attr_formset =ProductAttributeFormset(prefix='attr',initial=att_initial)
@@ -5458,4 +5465,292 @@ def delete_product(request, pk,vendor_slug=None):
     product = Product.objects.get(pk=pk)
     product.delete()
     messages.error(request,"Successfully Deleted Product ")
+    return HttpResponseRedirect(success_url)
+
+
+
+def clone_catalog_data(request,vendor_slug):
+    assert vendor_slug
+
+    allow_admin_users_only(request)
+    vendor = get_object_or_404(Vendor, slug=vendor_slug)
+
+    vendor_slug, vendor_title, vendor_admin = get_vendor_slug_and_title(request, vendor_slug)
+
+    atr_optn = AttributeOption.objects.filter(vendor=vendor)
+    success_url = reverse('vendor_dashboard_catalog_setup_product',kwargs={"vendor_slug":vendor_slug})
+
+
+    mascat_cat = mascat_models.Category.objects.all()
+    mascat_attributes = mascat_models.AttributeOption.objects.all()
+    mascat_brands = mascat_models.Brand.objects.all()
+    mascat_products = mascat_models.Product.objects.all()
+    mascat_tax = mascat_models.Taxclass.objects.all()
+    mascat_hsncode = mascat_models.HsnCode.objects.all()
+
+    cat =Category.objects.filter(vendor=vendor)
+    attributes =AttributeOption.objects.filter(vendor=vendor)
+    brands =Brand.objects.filter(vendor=vendor)
+    products =Product.objects.filter(vendor=vendor)
+    tax_qs =Taxclass.objects.all()
+    hsncode_qs =HsnCode.objects.all()
+
+    cat_dict = {}
+    for c in cat:
+        cat_dict.update({c.slug:c})
+    cat_list = [c.slug for c in cat]
+    brand_list = [b.slug for b in brands]
+    attributes_list = [a.slug for a in attributes]
+    tax_list = [a.slug for a in tax_qs]
+    hasncode_list = [a.slug for a in hsncode_qs]
+    product_list = [a.slug for a in products]
+
+    # ct = model_to_dict(mascat_cat, exclude="id")
+    # print(ct,'dkkkkkkkkkkkk')
+    # cat =Category.objects.bulk_create(vendor=vendor,**ct)
+
+    # new_objects = [Category(vendor=vendor,**values) for values in mascat_cat]
+    # print(new_objects,'dkkkkkkkkkkkk')
+
+    # Category.objects.bulk_create(new_objects)
+    attr_recs_to_add = []
+    for attr in mascat_attributes:
+        if attr.slug not in attributes_list:
+            attr_rec = AttributeOption(
+                            vendor=vendor,
+                            title=attr.title,
+                            slug=attr.slug,
+                            description=attr.description,
+                            show_in_filter=attr.show_in_filter,
+                            show_in_right_nav=attr.show_in_right_nav,
+                            sort_order=attr.sort_order,
+                        )
+
+            attr_recs_to_add.append(attr_rec)
+    AttributeOption.objects.bulk_create(attr_recs_to_add,100)
+
+    tax_recs_to_add = []
+    for tax in mascat_tax:
+        if tax.slug not in tax_list:
+            tax_rec = Taxclass(
+                            title=tax.title,
+                            slug=tax.slug,
+                            description=tax.description,
+                            tax_percent=tax.tax_percent,
+
+                        )
+            tax_recs_to_add.append(tax_rec)
+    Taxclass.objects.bulk_create(tax_recs_to_add,100)
+
+    hsn_recs_to_add = []
+    for hsn in mascat_hsncode:
+        if hsn.slug not in hasncode_list:
+            hsn_rec = HsnCode(
+                            title=hsn.title,
+                            slug=hsn.slug,
+                            description=hsn.description,
+                            chapter=hsn.chapter,
+                        )
+            hsn_recs_to_add.append(hsn_rec)
+    HsnCode.objects.bulk_create(hsn_recs_to_add,100)
+
+
+    cat_recs_to_add = []
+    for cat in mascat_cat:
+        if cat.slug not in cat_list:
+            parent = None
+            if cat.parent:
+                try:
+                    parent = Category.objects.get(vendor=vendor,slug=cat.parent.slug)
+                except:
+                    chld_cat = Category(
+                        vendor=vendor,
+                        name=cat.parent.name,
+                        slug=cat.parent.slug,
+                        description=cat.parent.description,
+                        is_active=cat.parent.is_active,
+                        meta_keywords=cat.parent.meta_keywords,
+                        meta_description=cat.parent.meta_description,
+                        commission_percent=cat.parent.commission_percent,
+                        show_in_main_menu=cat.parent.show_in_main_menu,
+                        menu_order=cat.parent.menu_order,
+                        show_in_faceted_nav=cat.parent.show_in_faceted_nav,
+                        parent=None,
+                        image=cat.parent.image,
+                        )
+                    parent = chld_cat.save()
+            cat_rec= Category(
+                        vendor=vendor,
+                        name=cat.name,
+                        slug=cat.slug,
+                        description=cat.description,
+                        is_active=cat.is_active,
+                        meta_keywords=cat.meta_keywords,
+                        meta_description=cat.meta_description,
+                        commission_percent=cat.commission_percent,
+                        show_in_main_menu=cat.show_in_main_menu,
+                        menu_order=cat.menu_order,
+                        show_in_faceted_nav=cat.show_in_faceted_nav,
+                        parent=parent,
+                        image=cat.image,
+                        )
+            cat_rec.save()
+            # cat_recs_to_add.append(cat_rec)
+    # Category.objects.bulk_create(cat_recs_to_add,100)
+
+    brand_recs_to_add = []
+    for brand in mascat_brands:
+        if brand.slug not in brand_list:
+            brand_rec = Brand(
+                            vendor=vendor,
+                            title=brand.title,
+                            slug=brand.slug,
+                            description=brand.description,
+                            image=brand.image,
+                            is_top_brand=brand.is_top_brand,
+                        )
+            brand_rec.save()
+            for m_cat in brand.categories.all():
+                catgry = Category.objects.get(vendor=vendor,slug=m_cat.slug)
+                if catgry:
+                    brand_rec.categories.add(catgry)
+
+        # brand_recs_to_add.append(brand_rec)
+    # Brand.objects.bulk_create(brand_recs_to_add,100)
+
+    prod_recs_to_add = []
+    for prod in mascat_products:
+        if Product.objects.filter(vendor=vendor,slug=prod.slug).exists():
+            pass
+        else:
+            prod_base_product = None
+            brand = None
+            tax_class = None
+            prod_hsn_code = None
+            if prod.base_product:
+                try:
+                    prod_base_product = Product.objects.get(vendor=vendor,slug=prod.base_product.slug)
+                except:
+                    base_brand = None
+                    base_tax_class = None
+                    base_hsn_code = None
+
+                    if prod.base_product.brand_info:
+                        try:
+                            base_brand = Brand.objects.get(vendor=vendor,slug=prod.base_product.brand_info.slug)
+                        except:
+                            base_brand = None
+
+                    if prod.base_product.tax_class:
+                        base_tax_class = Taxclass.objects.get(slug=prod.base_product.tax_class.slug)
+                    if prod.base_product.hsn_code:
+                        base_hsn_code = Hsncode.objects.get(slug=prod.base_product.hsn_code.slug)
+
+                    prod_base_product = Product.objects.create(
+                    vendor=vendor,
+                    title=prod.base_product.title,
+                    slug=prod.base_product.slug,
+                    description=prod.base_product.description,
+                    manufacturer=prod.base_product.manufacturer,
+                    brand_info=base_brand,
+                    sku=prod.base_product.sku,
+                    is_active=prod.base_product.is_active,
+                    is_bestseller=prod.base_product.is_bestseller,
+                    is_featured=prod.base_product.is_featured,
+                    quantity=prod.base_product.quantity,
+                    detail_description=prod.base_product.detail_description,
+                    meta_keywords=prod.base_product.meta_keywords,
+                    meta_description=prod.base_product.meta_description,
+                    image=prod.base_product.image,
+                    image2=prod.base_product.image2,
+                    image3=prod.base_product.image3,
+                    image4=prod.base_product.image4,
+                    image_thumbnail=prod.base_product.image_thumbnail,
+                    image_thumbnail2=prod.base_product.image_thumbnail2,
+                    image_thumbnail3=prod.base_product.image_thumbnail3,
+                    image_thumbnail4=prod.base_product.image_thumbnail4,
+                    image_caption=prod.base_product.image_caption,
+                    weight_in_grams=prod.base_product.weight_in_grams,
+                    tax_class=base_tax_class,
+                    # intra_state_taxes=prod.base_product.intra_state_taxes,
+                    # inter_state_taxes=prod.base_product.inter_state_taxes,
+                    technical_sheet_filepath=prod.base_product.technical_sheet_filepath,
+                    brochure_url=prod.base_product.brochure_url,
+                    directions_for_use_url=prod.base_product.directions_for_use_url,
+                    stock_alert_threshold_qty=prod.base_product.stock_alert_threshold_qty,
+                    is_base_product=prod.base_product.is_base_product,
+                    cod_not_applicable=prod.base_product.cod_not_applicable,
+                    is_a_product_variant=prod.base_product.is_a_product_variant,
+                    base_product=prod.base_product.base_product,
+                    hsn_code=base_hsn_code,
+                    reward_points=prod.base_product.reward_points,
+                    )
+                    # prod_base_product = base_prod.save()
+
+            if prod.brand_info:
+                try:
+                    brand = Brand.objects.get(vendor=vendor,slug=prod.brand_info.slug)
+                except:
+                    pass
+
+            if prod.tax_class:
+                try:
+                    tax_class = Taxclass.objects.get(slug=prod.tax_class.slug)
+                except:
+                    pass
+
+            if prod.hsn_code:
+                try:
+                    prod_hsn_code = Hsncode.objects.get(slug=prod.hsn_code.slug)
+                except:
+                    pass
+            # if prod.base_product:
+            #     prod_base_product = Product.objects.get(vendor=vendor,slug=prod.base_product.slug)
+
+            product_rec = Product(
+                vendor=vendor,
+                title=prod.title,
+                slug=prod.slug,
+                description=prod.description,
+                manufacturer=prod.manufacturer,
+                brand_info=brand,
+                sku=prod.sku,
+                is_active=prod.is_active,
+                is_bestseller=prod.is_bestseller,
+                is_featured=prod.is_featured,
+                quantity=prod.quantity,
+                detail_description=prod.detail_description,
+                meta_keywords=prod.meta_keywords,
+                meta_description=prod.meta_description,
+                image=prod.image,
+                image2=prod.image2,
+                image3=prod.image3,
+                image4=prod.image4,
+                image_thumbnail=prod.image_thumbnail,
+                image_thumbnail2=prod.image_thumbnail2,
+                image_thumbnail3=prod.image_thumbnail3,
+                image_thumbnail4=prod.image_thumbnail4,
+                image_caption=prod.image_caption,
+                weight_in_grams=prod.weight_in_grams,
+                tax_class=tax_class,
+                # intra_state_taxes=prod.intra_state_taxes,
+                # inter_state_taxes=prod.inter_state_taxes,
+                technical_sheet_filepath=prod.technical_sheet_filepath,
+                brochure_url=prod.brochure_url,
+                directions_for_use_url=prod.directions_for_use_url,
+                stock_alert_threshold_qty=prod.stock_alert_threshold_qty,
+                is_base_product=prod.is_base_product,
+                cod_not_applicable=prod.cod_not_applicable,
+                is_a_product_variant=prod.is_a_product_variant,
+                base_product=prod_base_product,
+                hsn_code=prod_hsn_code,
+                reward_points=prod.reward_points,
+                )
+            prod_recs_to_add.append(product_rec)
+
+    Product.objects.bulk_create(prod_recs_to_add,100)
+
+
+
+    messages.success(request,"Successfully Copied All Catalog Data")
     return HttpResponseRedirect(success_url)

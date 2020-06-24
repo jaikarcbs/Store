@@ -16,16 +16,17 @@
             <td>{{query.subject}}</td>
             <td>{{query.get_status_display}}</td>
             <td>
-                <button type="button" class="btn red-btn pull-right" data-toggle="modal" data-target="#myModal2" data-url="{{ query.get_absolute_url }}" data-return-url="{% url 'query_list_partial' %}" data-return-div-id="myacct_query_div">Edit</button>
+                <button type="button" class="btn
+ pull-right" data-toggle="modal" data-target="#myModal2" data-url="{{ query.get_absolute_url }}" data-return-url="{% url 'query_list_partial' %}" data-return-div-id="myacct_query_div">Edit</button>
             </td>
         </tr>
-        {% empty %} You have not posted any queries. 
+        {% empty %} You have not posted any queries.
         {% endfor %}
     </tbody>
 </table>
 
 <script type="text/javascript">
-    
+
 
 $(document).ready(function() {
     $('#myacct_query').DataTable();

@@ -5,7 +5,7 @@
 {% load cache %}
 {% block menu %}
 {% comment %}
-    
+
     {% cache 86400 site_wide_menu %}
 
 
@@ -126,7 +126,8 @@
                                 {{form.billing_zip|as_crispy_field}}
                             </div>
                             <div>
-                                <button type="submit" class="btn red-btn pull-right">Save</button>
+                                <button type="submit" class="btn
+ pull-right">Save</button>
                             </div>
                         </div>
                     </div>

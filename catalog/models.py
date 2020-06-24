@@ -178,6 +178,21 @@ class EntryTax(TimeStampedModel, TitleSlugDescriptionModel):
 
 
 class DeliveryOption(TitleDescriptionModel):
+    """delivery opts
+
+    fixed opt --(-1, 'Standard Delivery')
+
+    optional opt -- (-2, 'Click and Collect')  -- can have a flag in settings py for user to decide to use this opt or not.
+
+    other opts will be created by superadmin and stored in this model
+
+
+    Extends:
+        TitleDescriptionModel
+
+    Variables:
+        percent {[type]} -- [description]
+    """
     percent = models.DecimalField(max_digits=5, decimal_places=2)
 
     class Meta:
@@ -336,7 +351,7 @@ class Category(MPTTModel, TimeStampedModel):
     """ model class containing information about a category in the product catalog """
     name = models.CharField(max_length=255)
     slug = models.SlugField(
-        max_length=255, help_text='Unique value for product page URL, created automatically from name.', unique=True)
+        max_length=255, help_text='Unique value for product page URL, created automatically from name.')
 
     description = models.TextField(blank=True)
     is_active = models.BooleanField(default=True)
@@ -367,7 +382,7 @@ class Category(MPTTModel, TimeStampedModel):
         db_table = 'categories'
         ordering = ['tree_id', 'lft']
         verbose_name_plural = 'Categories'
-        # unique_together = (("vendor", "slug"),)
+        unique_together = (("vendor", "slug"),)
 
     def get_ancestors_qs(self):
         try:
@@ -400,6 +415,9 @@ class AttributeOption(TimeStampedModel, TitleSlugDescriptionModel):
 
     def __str__(self):
         return self.title
+
+    class Meta:
+        unique_together = (("vendor", "slug"),)
 
 
 # GST chnages ***********************************************************************************************
@@ -585,7 +603,7 @@ class Product(TimeStampedModel, TitleDescriptionModel):
     class Meta:
         db_table = 'products'
         ordering = ['-created']
-        # unique_together = (('vendor','slug'),)
+        unique_together = (('vendor','slug'),)
 
     def __str__(self):
         return self.title
@@ -1414,6 +1432,10 @@ class Brand(TitleSlugDescriptionModel, TimeStampedModel):
     def __str__(self):
         return self.title
 
+    class Meta:
+        unique_together = (("vendor", "slug"),)
+
+
 
 # class BrandCategory(models.Model):
 
@@ -1928,7 +1950,9 @@ class ZipCode(models.Model):
 
 class VendorZipCode(models.Model):
     vendor = models.ForeignKey(Vendor, related_name='+', on_delete=models.CASCADE)
-    zipcode = models.ForeignKey(ZipCode, related_name='+', on_delete=models.CASCADE)
+    zipcode = models.ForeignKey(ZipCode, related_name='+', on_delete=models.CASCADE,blank=True,null=True)
+    # uk support ***
+    # postcode = models.CharField( max_length=10, blank=True,null=True)
     delivery_within_days = models.PositiveSmallIntegerField(default=0)
 
     class Meta:
@@ -2876,8 +2900,22 @@ class VendorOrderComm(TimeStampedModel):
 
 
 class VendorDelOpt(TimeStampedModel):
+    """vendor del opts
+
+    [description]
+
+    Extends:
+        TimeStampedModel
+
+    Variables:
+        vendor {[type]} -- [description]
+        del_opt {[type]} -- [description]
+        percent {[type]} -- [description]
+    """
     vendor = models.ForeignKey(Vendor, related_name='+', on_delete=models.CASCADE)
     del_opt = models.ForeignKey(DeliveryOption, related_name='+', on_delete=models.PROTECT)
+    percent = models.DecimalField(max_digits=5, decimal_places=2,default=0)
+
 
     class Meta:
         verbose_name = "VendorDelOpt"
@@ -2895,3 +2933,15 @@ class VendorPayOpt(TimeStampedModel):
     class Meta:
         verbose_name = "VendorPayOpt"
         verbose_name_plural = "VendorPayOpts"
+
+
+
+class BackInStkNotify(TimeStampedModel):
+    vendor_product = models.ForeignKey(VendorProduct, related_name='+', on_delete=models.CASCADE)
+    date = models.DateField()
+    cust_email = models.CharField( max_length=255)
+    notified = models.BooleanField(default=False)
+
+    class Meta:
+        verbose_name = "BackInStkNotify"
+        verbose_name_plural = "BackInStkNotifys"

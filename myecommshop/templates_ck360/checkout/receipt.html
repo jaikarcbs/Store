@@ -34,22 +34,50 @@
         </div>
     </section>
     <!-- breadcrumb end -->
-    <section class="product-detail-section">
+
+
+
+<div class="container text-center mt-5 mb-5">
+                        {% for a in data %}
+                        {% with a.order as order %}
+    <p> Order Placed Successfully! Your order number is <a href="{% url 'order_details' order.id %}"> <strong class="color_orange">Order #{{ order.id }}.</strong></a></p>
+    {% endwith %}
+    {% endfor %}
+    {% if rewarded %}
+    <div class="color_violet">
+        <p> Congratz! You have earned <strong><i class="fa fa-inr"></i> {{ rewarded|currency }} </strong> example-store cash.</p>
+        <p> You can redeem the amount for your next purchase after you received the ordered product.</p>
+        {% endif %}
+    </div>
+    &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;<a class="btn btn_orange mt-5" href="{% url 'new_home' %}"> CONTINUE SHOPPING </a>
+    </div>
+
+
+
+
+
+
+
+
+
+
+<!--     <section class="product-detail-section">
         <div class="container-fluid">
             <div class="row">
                 <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12" style="text-align:center;">
                     {% for a in data %}
                         {% with a.order as order %}
-                            <p>Your Order has been placed. Your Order Number is: <a
+                            <p>Order Placed Successfully! Your order number is: <a
                                     href="{% url 'order_details' order.id %}"> Order #{{ order.id }}. </a></p>
                         {% endwith %}
                     {% endfor %}
                     {% if rewarded %}
-                        <p><strong style="color:blue;"> Congratulations..!! Your have earned <font size="4">
+                        <p><strong style="color:blue;">  Congratz! You have earned <font size="4">
                             &nbsp; {{ rewarded|currency }} </font> &nbsp; example-store cash. You can redeem (use for product
                             purchase) after you receive the ordered product.</strong></p>
                     {% endif %}
-                </div>
+                </div> -->
+                {% comment %}
                 <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 homepage-redesign autoplay-1 hidden-xs" style="padding-top:10px;">
                     {% for pay_chunk_i in order_thank_you.page_chunk.items %}
                         {% if pay_chunk_i.banner_type == 'link_to_brand_catalog' %}
@@ -126,6 +154,8 @@
             </div>
         </div>
     </section>
+                {% endcomment %}
+
 {% endblock %}
 
 {% block scripts %}
