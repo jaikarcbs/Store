@@ -72,8 +72,9 @@ text-align: right;
         <div class="col-md-3">
 {% include 'your_account_menu.html'%}
 </div>
-    <div  class="col-lg-7 col-md-7 col-sm-7 col-xs-12 no-padding">
-        <div><strong>Your Orders</strong></div><BR>
+    <div class="col-md-9">
+       <h5> Your Orders </h5>
+       {% comment %}
         {% if search %}
             <div class="d-row d-spacing-extra-large d-col-padding">
                 <label for="orderFilter" class="d-form-label  aok-inline-block d-text-normal">
@@ -123,22 +124,14 @@ text-align: right;
                 </div>
             {% endfor %}
             {% elif orders_qs|length %}
-            <div class="col-md-12 col-xs-12 col-sm-12 d-col-padding">
+            {% endcomment %}
                 {% for order in order_list %}
-                    <div class="d-box-group d-spacing-base order">
-                        
+                <div class="card no_border">
+                <div class="card-body">
+                    <div class="row">
                         {% for oi in order.order_item_list %}
                             {% with order_return_item=oi.order_item.orderreturnitem_set.all|first %}
-                            <div class="d-box shipment">
-                                <div class="d-box-inner">
-                                    <div class="row">
-                                        <div class="col-md-4 ">
-                                            <div class="d-fixed-left-grid d-spacing-none">
-                                                <div class="d-fixed-left-grid-inner"
-                                                    style="padding-left:100px">
-                                                    <div class="d-text-center d-fixed-left-grid-col d-col-left"
-                                                        style="width:100px;margin-left:-100px;float:left;">
-                                                        <div class="item-view-left-col-inner">
+                        <div class="col-md-3">
                                                             <a class="d-link-normal"
                                                                 href="{% url 'catalog_product' product_slug=oi.order_item.vendor_product.product.slug %}?vendor_slug={{ oi.order_item.vendor_product.vendor.slug }}">
                                                                 <img alt="{{ oi.order_item.title }}"
@@ -150,142 +143,81 @@ text-align: right;
                                                                 onError="this.onerror=null;this.src='/static/dist/images/{{ no_image_placeholder_path }}';">
                                                             </a>
                                                         </div>
-                                                    </div>
-                                                    <div class="d-fixed-left-grid-col d-col-right"
-                                                        style="padding-left:1.5%;float:left;">
-                                                        <div class="d-row">
-                                                            <a class="d-link-normal"
+                                                    
+                                                    <div class="col-md-3">
+                                                        <p class="mb-0"><strong>    <a class="d-link-normal"
                                                                 href="{% url 'catalog_product' product_slug=oi.order_item.vendor_product.product.slug %}?vendor_slug={{ oi.order_item.vendor_product.vendor.slug }}">
                                                                 {{ oi.order_item.title }}
-                                                            </a>
-                                                        </div>
-                                                        <div class="d-row">
-                                                            <span class="d-size-small d-color-secondary">
+                                                            </a></strong></p>
+                                                        <p class="font_size_14 mb-0">
+                                                            
                                                                 Sold by: {{ oi.order_item.vendor_product.vendor.title }}
-                                                            </span>
-                                                        </div>
-                                                        <div class="d-row">
-                                                            <span class="d-size-small">
-                                                                <div class="d-row d-size-small">
-                                                                    
-                                                                    {#                                                                                Replacement may be possible through 14-Jan-2019#}
-                                                                </div>
-                                                            </span>
-                                                        </div>
-                                                        <div class="d-row">
-                                                            <span class="d-size-small d-color-price">
-                                                                <span style="text-decoration: inherit; white-space: nowrap;">
-                                                                    <span class="fa fa-inr currencyINR"></span>
-                                                                    <span class="currencyINRFallback"
-                                                                        style="display:none">
-                                                                        Rs.
-                                                                    </span>
+                                                           </p>
+                                                       
+                                                        <p class="card-text mb-0"><strong><i class="fa fa-inr"></i>
+                                                                       
                                                                     {{ oi.order_item.item_total }}
-                                                                </span>
-                                                            </span>
-                                                        </div>
-                                                        <div class="d-row">
-                                                            <span class="d-color-secondary d-text-bold">
-                                                            </span>
-                                                            <span class="d-color-secondary">
-                                                            </span>
-                                                        </div>
-                                                        {#                                                                                {% if order.status == completed %}#}
-                                                            <div class="d-row">
-                                                                <div class="d-row d-spacing-top-mini">
-                                                                    <span class="d-declarative"
-                                                                        data-action="d-modal"
-                                                                        data-modal-url="{% url 'd_modal_template' %}"
-                                                                        data-d-modal='{
-                                                                        "padding":"none",
-                                                                        "dataStrategy":"ajax",
-                                                                        "url":"{% url "get_reorder_modal" %}?orderId={{ order.order.id }}&vpId={{ oi.order_item.vendor_product_id }}",
-                                                                        "footer":"<div class=\"d-row reorder-modal-footer\"><span class=\"d-declarative\" data-action=\"reorder-modal-cancel\" data-reorder-modal-cancel=\"{}\" id=\"reorder-modal-cancel\"><span class=\"d-button d-button-base\"><span class=\"d-button-inner\"><input name=\"reorderCancelButton\" class=\"d-button-input\" type=\"submit\"><span class=\"d-button-text\" aria-hidden=\"true\">Cancel</span></span></span></span></div>",
-                                                                        "header":"Buy it again"}'>
-                                                                        <span class="d-button d-button-primary bia-button">
-                                                                            <span class="d-button-inner">
-                                                                                <input class="d-button-input"
-                                                                                type="submit"
-                                                                                aria-labelledby="d-autoid-4-announce">
-                                                                                <span class="d-button-text-tri"
-                                                                                    aria-hidden="true">
-                                                                                    Buy it again
-                                                                                </span>
-                                                                            </span>
-                                                                        </span>
-                                                                    </span>
-                                                                </div>
-                                                            </div>
+                                                                </strong></p>
+                                                                 </div>
+                                                        
+                                                            
                                                         {#                                                                                {% endif %}#}
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
+                                                    
                                         
-                                        <div class="col-md-5">
-                                            <th></th>
-                                            <br>
-                                            <a class="d-link-normal"
-                                                href="{% url 'account_order_details' %}?orderId={{ order.order.id }}">
-                                                <span class="d-size-small d-color-secondary ex1" style=""> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Order Details</span>
-                                            </a><br>
-                                            <a class="d-link-normal" id="Cancel_order_1__1"
+                                       <div class="col-md-3">
+                                        <a href="{% url 'account_order_details' %}?orderId={{ order.order.id }}"
+                                        class="text-dark font_size_14"><u> 
+                                            Order Details </u></a><br>
+                                            <a class="text-dark font_size_14" id="Cancel_order_1__1"
                                                 href=""
                                                 
                                                 data-toggle="modal"
                                                 data-target="#myModal2"
                                                 data-url="{% url 'order_cancel_partial' order_id=order.order.id %}"
                                                 role="button">
-                                                <span class="d-size-small d-color-secondary " style=""> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Cancell Item ?</span>
-                                            </a>
-                                            <br>
-                                            <span  class="d-link-normal d-size-small d-color-secondary ex1">
-                                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Order #
-                                            </span>
-                                            <span class="d-size-small d-color-secondary">
-                                                {{ order.order.id }}
-                                            </span>
+                                                <u> Cancel Item </u></a>
+                                            <p class="font_size_14">
+                                                ORDER # {{ order.order.id }}
+                                            </p>
                                             
                                         </div>
                                         <div class="col-md-3">
                                             
-                                            <button type="button" class="btn btn-primary" style="background-color: #f47920;">Track</button>
+                                            <button class="btn btn_orange btn-block font_size_14">Track</button>
                                             
                                         </div>
                                         
-                                    </div>
+                                   
                                     
                                     
                                     
                                     
-                                </div>
                                 
                             {% endwith %}
                         {% endfor %}
+                            
+                             </div>
                         <hr>
-                        <div class="d-box-inner">
-                            <span class="d-color-secondary label">
-                                &nbsp;&nbsp;&nbsp;Orderd On
-                            </span>
-                            <span class="d-color-secondary label">
-                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Delivery expected
-                            </span>
-                            <span class="d-color-secondary label">
-                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Order Total:${{ order.order.order_total }}
-                            </span>
-                            <br>
-                            <span class="d-color-secondary value">
-                                &nbsp;&nbsp;&nbsp;{{ order.order.order_date }}
-                            </span>
-                            <span class="d-color-secondary value">
-                                &nbsp;&nbsp;&nbsp;&nbsp;By&nbsp;{{ order.order.delivery_date }}
-                            </span>
+                    <div class="row font_size_14">
+                        <div class="col-md-3">
+                            <p class="mb-0">Ordered On</p>
+                            <p class="mb-0">{{ order.order.order_date }}</p>
                         </div>
+                        <div class="col-md-3">
+                            <p class="mb-0">Delivery expected</p>
+                            <p class="mb-0">by {{ order.order.delivery_date }}</p>
+                        </div>
+                        <div class="col-md-6 text-right">
+                            <p class="mb-0">Order Total: <strong><i class="fa fa-inr"></i>{{ order.order.order_total }}</strong></p>
+                       </div>
                     </div>
                 </div>
-                <BR>
+            </div>
+        
+                
             {% endfor %}
         </div>
+        {% comment %}
     {% else %}
         <div class="d-row d-spacing-double-large d-spacing-top-extra-large">
             <div class="d-section d-spacing-top-large d-text-center">
@@ -316,6 +248,8 @@ text-align: right;
             </div>
         </div>
     {% endif %}
+    {% endcomment %}
+</div>
 </div>
 </div>
 </div>
