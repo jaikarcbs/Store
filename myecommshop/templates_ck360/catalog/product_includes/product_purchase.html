@@ -14,7 +14,7 @@
 
 {% if stocksummary and stocksummary.quantity > 0 %}
 <div >
-        <div class="col-md-11 row d-spacing-top-base">
+        <div class="col-md-12 row d-spacing-top-base">
 
            <div class="col-md-3 pl-0 pr-0">
                 <form method="post" action="." class="form-inline add-prod-to-cart">
@@ -26,14 +26,8 @@
                             <span class="input-group-text ck_input_group_text font_size_12">Qty</span>
                         </div>
                     <div class="qty-input">{{ form.quantity|add_class:"form-control" }}</div>
-                        <!-- <input type="number" class="form-control ck_form_control" value="1"  min="1" max="10"  > -->
                     </div>
-                    <!-- <div style="color: #878787;padding-right: 20px;">Qty.</div> class="btn btn_orange btn-block" type="submit" id =
-                            "add-prod-to-cart" value="Add to Cart"
-                        <input class="d-button-input" type="submit">
-                            <span class="d-button-text" aria-hidden="true">
-                                Add to Cart
-                            </span>-->
+
                             {# <i class="d-icon d-icon-cart"></i>#}
                             <input class="btn btn_orange btn-block mt-3" type="submit" id =
                             "add-prod-to-cart" value="Add to Cart">
