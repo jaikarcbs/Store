@@ -2599,7 +2599,143 @@ def account_order_details(request, template_name="accounts/order_details.html"):
                     order_total += order.cash_on_delivery_charges
 
         return render(request, template_name, locals())
+
     return redirect('your_orders')
+
+
+@login_required
+def order_tracking(request, template_name="accounts/order_tracking.html"):
+    orders_qs = []
+    heading_text = "Your Orders"
+
+    order_filter = None
+    search_text = None
+    search = False
+    time_filter = False
+    open_orders = False
+    return_orders = False
+    cancelled_orders = False
+
+    today = timezone.now()
+    last_7_days_from_today = today + relativedelta(days=-7)
+    last_15_days_from_today = today + relativedelta(days=-15)
+    last_30_days_from_today = today + relativedelta(months=-1)
+    this_month_start = today + relativedelta(months=-1, day=1, hour=0, minute=0, second=0, microsecond=0)
+    last_month_till_prev_month = today + relativedelta(day=1, hour=0, minute=0, second=0, microsecond=0)
+    last_six_months_from_today = today + relativedelta(months=-6, hour=0, minute=0, second=0, microsecond=0)
+    lst_six_months_till_prev_month = today + relativedelta(months=-6, day=1, hour=0, minute=0, second=0,
+                                                           microsecond=0)
+
+    if request.method == 'GET':
+        print("fffffffffffffffff")
+        order_items_sub_total = decimal.Decimal(0.00)
+        shipping_amt = decimal.Decimal(0.00)
+        cod_amt = decimal.Decimal(0.00)
+        is_cod = False
+        order_total = decimal.Decimal(0.00)
+        grand_total = decimal.Decimal(0.00)
+        payment_method = ''
+
+        submitted = Order.SUBMITTED
+        processed = Order.PROCESSED
+        shipped = Order.SHIPPED
+        cancelled = Order.CANCELLED
+        completed = Order.COMPLETED
+
+        order = None
+        if 'orderId' in request.GET:
+            order_id = request.GET.get('orderId')
+            order = get_object_or_404(Order, pk=order_id)
+
+        if order:
+            order_items = order.order_items.all()
+            order_items_list = list(order_items)
+            avail_return_items_list = get_return_items_list(order_items_list)
+            order_returned_dict = collections.defaultdict(list)
+            order_return_items = OrderReturnItem.objects.filter(order=order)
+            for order_return_item in order_return_items:
+                order_returned_dict[order_return_item.order_line.id].append(order_return_item.quantity)
+
+            for oi in order_items:
+                if oi.id in avail_return_items_list:
+                    returned_quantity = 0
+                    if oi.id in order_returned_dict.keys():
+                        returned_quantity = sum(order_returned_dict[oi.id])
+                    avail_quant = oi.quantity - returned_quantity
+                    if avail_quant > 0:
+                        avail_quantity=avail_quant
+
+            grand_total = order.order_total
+            if order.payment_method == 'cod':
+                payment_method = 'Cash On Delivery'
+                is_cod = True
+
+            if order_items:
+                for oi in order_items:
+                    order_items_sub_total += oi.item_total
+
+                order_total = order.shipping_charges + order_items_sub_total
+
+                if is_cod:
+                    cod_amt = order.cash_on_delivery_charges
+                    order_total += order.cash_on_delivery_charges
+        if order_filter == "open":
+            open_orders = True
+            heading_text = "Open Orders"
+            orders_qs = Order.objects.prefetch_related('vendor').select_related() \
+                .filter(user=request.user, status=processed).order_by('-created')
+            order_id = request.GET.get('orderId')
+        else:
+            if order_filter is None:
+                order_filter = "months-6"
+
+            time_filter = True
+
+            start = last_six_months_from_today
+            end = today
+            year = None
+            criteria= Q(Q(status=cancelled) & Q(cancel_reason__isnull=False)) | Q(status__in=[submitted, processed, shipped, completed])
+            order_id = request.GET.get('orderId')
+            orders_qs = Order.objects.prefetch_related('vendor') \
+                .filter(criteria,user=request.user) \
+                .order_by('-created')
+            order_delivery_date_dict = {}
+            ordered_product_ids = []
+            order_item_dict = collections.defaultdict(list)
+            order_dict = {}
+            check_order_items_list = []
+            for order in orders_qs:
+                order_dict[order.id]=order
+                for oi in order.order_items.all():
+                    check_order_items_list.append(oi)
+                    order_item_dict[oi.id].append(oi.vendor_product.product.id)
+                    ordered_product_ids.append(oi.vendor_product.product.id)
+            return_items_list = get_return_items_list(check_order_items_list)
+
+            order_list = order_return_sum(order_dict,return_items_list)
+            print(order_list,"lit")
+            if order_filter == "last30":
+                start = last_30_days_from_today
+            elif order_filter == "months-6":
+                start = last_six_months_from_today
+            elif order_filter.startswith("year-"):
+                year = order_filter.replace("year-", "")
+
+            if year:
+                orders_qs = orders_qs.filter(created__year=year)
+
+            else:
+                orders_qs = orders_qs.filter(created__gte=start, created__lte=end)
+        order_return_form = OrderReturn2Form()
+        order_return_item_formset = OrderReturnItemFormSet()
+        order_cancel_form = OrderCancel2Form()
+        order_cancel_form_cod = OrderCancel3Form()
+        refund_form = RefundForm()            
+
+        return render(request, template_name, locals())
+    
+    
+
 
 @login_required
 def printable_order_summary(request, template_name="accounts/printable_order_summary.html"):
