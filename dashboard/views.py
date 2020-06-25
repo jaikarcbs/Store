@@ -4884,12 +4884,15 @@ def update_reward_points(order):
 
 def vendor_dashboard_catalog_setup(request,vendor_slug, template_name='dashboard/vendor_dashboard_catalog_setup.html'):
 
-    if not (request.user.is_authenticated and request.user.is_superuser == True):
-        return render(request, '404.html')
+    # if not (request.user.is_authenticated and request.user.is_superuser == True):
+    #     return render(request, '404.html')
 
     assert vendor_slug
-
-    vendor = get_object_or_404(Vendor, slug=vendor_slug)
+    vendor = None
+    try:
+        vendor = get_object_or_404(Vendor, slug=vendor_slug)
+    except:
+        print('vendor not found')
     allow_admin_users_only(request)
 
     vendor_slug, vendor_title, vendor_admin = get_vendor_slug_and_title(request, vendor_slug)
@@ -5705,12 +5708,14 @@ def clone_catalog_data(request,vendor_slug):
     assert vendor_slug
 
     allow_admin_users_only(request)
-    vendor = get_object_or_404(Vendor, slug=vendor_slug)
-
+    vendor = None
+    try:
+        vendor = get_object_or_404(Vendor, slug=vendor_slug)
+    except:
+        print('vendor not found')
     vendor_slug, vendor_title, vendor_admin = get_vendor_slug_and_title(request, vendor_slug)
 
     # atr_optn = AttributeOption.objects.filter(vendor=vendor)
-    success_url = reverse('vendor_dashboard_catalog_setup',kwargs={"vendor_slug":vendor_slug})
 
     mascat_cat = mascat_models.Category.objects.all()
     mascat_attributes = mascat_models.AttributeOption.objects.all()
@@ -6159,6 +6164,8 @@ def clone_catalog_data(request,vendor_slug):
         
 
     ProductVariationAttribute.objects.bulk_create(varattr_recs_to_add,100)
+
+    success_url = reverse('vendor_dashboard_catalog_setup',kwargs={"vendor_slug":vendor_slug})
 
     messages.success(request,"Successfully Copied All Catalog Data")
     return HttpResponseRedirect(success_url)
