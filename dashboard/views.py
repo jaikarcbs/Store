@@ -70,6 +70,7 @@ from myutils.decimal_utils import round_decimal
 from myutils.mail_utils import send_mail_util
 from support.models import Conversation, Query
 from wkhtmltopdf.views import PDFTemplateView
+from myutils.import_csv import import_vendor_product_rank,import_vendor_price,import_inventory
 
 # Create your views here.
 from .forms import (AirwayBillNoUpdateForm, AttributeoptionForm, BrandForm,
@@ -87,7 +88,7 @@ from .forms import (AirwayBillNoUpdateForm, AttributeoptionForm, BrandForm,
                     ShippingChargeReconUpdateForm, StockRangeForm,
                     SuperAdminDaywiseFilterForm, SuperAdminMonthwiseFilterForm,
                     TaxclassForm, VendorAdminDaywiseFilterForm,
-                    VendorAdminMonthwiseFilterForm)
+                    VendorAdminMonthwiseFilterForm,CsvImportForm)
 from .models import SuperAdminDashboardPref, VendorAdminDashboardPref
 
 # Get an instance of a logger
@@ -5474,10 +5475,6 @@ def delete_product(request, pk,vendor_slug=None):
 
 
 
-
-from .forms import CsvImportForm
-from myutils.import_csv import import_vendor_product_rank,import_vendor_price,import_inventory
-
 def vendor_dashboard_catalog_setup_vendor_product(request,vendor_slug, template_name='dashboard/vendor_dashboard_catalog_setup_vendor_product.html'):
 
     assert vendor_slug
@@ -5720,14 +5717,14 @@ def clone_catalog_data(request,vendor_slug):
     mascat_cat = mascat_models.Category.objects.all()
     mascat_attributes = mascat_models.AttributeOption.objects.all()
     mascat_brands = mascat_models.Brand.objects.all()
-    mascat_products = mascat_models.Product.objects.all().select_related('brand_info').prefetch_related('categories')
+    mascat_products = mascat_models.Product.objects.all().select_related('brand_info').select_related('tax_class').prefetch_related('categories')
     mascat_tax = mascat_models.Taxclass.objects.all()
     mascat_hsncode = mascat_models.HsnCode.objects.all()
 
     cat =Category.objects.filter(vendor=vendor)
     attributes =AttributeOption.objects.filter(vendor=vendor)
-    brands =Brand.objects.filter(vendor=vendor)
-    products =Product.objects.filter(vendor=vendor).select_related('brand_info').prefetch_related('categories')
+    brands =Brand.objects.filter(vendor=vendor).prefetch_related('categories')    
+    products =Product.objects.filter(vendor=vendor).select_related('brand_info').select_related('tax_class').prefetch_related('categories')    
     tax_qs =Taxclass.objects.all()
     hsncode_qs =HsnCode.objects.all()
 
@@ -6009,7 +6006,7 @@ def clone_catalog_data(request,vendor_slug):
 
     cat =Category.objects.filter(vendor=vendor)
     attributes =AttributeOption.objects.filter(vendor=vendor)
-    products =Product.objects.filter(vendor=vendor)
+    products =Product.objects.filter(vendor=vendor).select_related('brand_info').select_related('tax_class').prefetch_related('categories')
     tax_qs =Taxclass.objects.all()
     hsncode_qs =HsnCode.objects.all()
 
@@ -6030,8 +6027,8 @@ def clone_catalog_data(request,vendor_slug):
         attr_dict.update({c.slug:c})
 
 
-    mascat_intra_tax = mascat_models.IntraStateTax.objects.all()
-    intra_tax = IntraStateTax.objects.filter(product__vendor=vendor)
+    mascat_intra_tax = mascat_models.IntraStateTax.objects.all().select_related('product').select_related('tax_class')
+    intra_tax = IntraStateTax.objects.filter(product__vendor=vendor).select_related('product').select_related('tax_class')
     intra_tax_list = ["%s-%s"%(i.product.slug,i.tax_class.slug) for i in intra_tax]
     intra_recs_to_add = []
     intra_recs_to_update = []
@@ -6056,8 +6053,8 @@ def clone_catalog_data(request,vendor_slug):
 
     IntraStateTax.objects.bulk_create(intra_recs_to_add,100)
 
-    mascat_inter_tax = mascat_models.InterStateTax.objects.all()
-    inter_tax = InterStateTax.objects.filter(product__vendor=vendor)
+    mascat_inter_tax = mascat_models.InterStateTax.objects.all().select_related('product').select_related('tax_class')
+    inter_tax = InterStateTax.objects.filter(product__vendor=vendor).select_related('product').select_related('tax_class')
     inter_tax_list = ["%s-%s"%(i.product.slug,i.tax_class.slug) for i in inter_tax]
     inter_recs_to_add = []
     inter_recs_to_update = []
@@ -6082,8 +6079,8 @@ def clone_catalog_data(request,vendor_slug):
 
     InterStateTax.objects.bulk_create(inter_recs_to_add,100)
 
-    mascat_product_cat = mascat_models.ProductCategories.objects.all()
-    product_cat = ProductCategories.objects.filter(product__vendor=vendor)
+    mascat_product_cat = mascat_models.ProductCategories.objects.all().select_related('product').select_related('category')
+    product_cat = ProductCategories.objects.filter(product__vendor=vendor).select_related('product').select_related('category')
     product_cat_list = ["%s-%s"%(i.product.slug,i.category.slug) for i in product_cat]
     cat_recs_to_add = []
     cat_recs_to_update = []
@@ -6110,8 +6107,8 @@ def clone_catalog_data(request,vendor_slug):
 
     ProductCategories.objects.bulk_create(cat_recs_to_add,100)
 
-    mascat_product_attr = mascat_models.ProductAttribute.objects.all()
-    product_attr = ProductAttribute.objects.filter(product__vendor=vendor)
+    mascat_product_attr = mascat_models.ProductAttribute.objects.all().select_related('product').select_related('attribute')
+    product_attr = ProductAttribute.objects.filter(product__vendor=vendor).select_related('product').select_related('attribute')
     product_attr_list = ["%s-%s"%(i.product.slug,i.attribute.slug) for i in product_attr]
     attr_recs_to_add = []
     attr_recs_to_update = []
@@ -6141,8 +6138,8 @@ def clone_catalog_data(request,vendor_slug):
 
     ProductAttribute.objects.bulk_create(attr_recs_to_add,100)
 
-    mascat_product_var_attr = mascat_models.ProductVariationAttribute.objects.all()
-    product_var_attr = ProductVariationAttribute.objects.filter(product__vendor=vendor)
+    mascat_product_var_attr = mascat_models.ProductVariationAttribute.objects.all().select_related('product').select_related('attribute')
+    product_var_attr = ProductVariationAttribute.objects.filter(product__vendor=vendor).select_related('product').select_related('attribute')
     product_var_attr_list = ["%s-%s"%(i.product.slug,i.attribute.slug) for i in product_var_attr]
     varattr_recs_to_add = []
     for varattr in mascat_product_var_attr:
@@ -6165,9 +6162,9 @@ def clone_catalog_data(request,vendor_slug):
 
     ProductVariationAttribute.objects.bulk_create(varattr_recs_to_add,100)
 
-    success_url = reverse('vendor_dashboard_catalog_setup',kwargs={"vendor_slug":vendor_slug})
+    # success_url = reverse('vendor_dashboard_catalog_setup',kwargs={"vendor_slug":vendor_slug})
 
     messages.success(request,"Successfully Copied All Catalog Data")
-    return HttpResponseRedirect(success_url)
-
+    # return HttpResponseRedirect(success_url)
+    return redirect('vendor_dashboard_catalog_setup', vendor_slug=vendor_slug)
 

@@ -175,9 +175,9 @@ def run():
         # clean up ***
         # Country.objects.all().delete()
         # Group.objects.all().delete()
-        create_global_masters()
+        # create_global_masters()
         create_shared_catalog()
-        setup_policies()
+        # setup_policies()
         create_vendor_catalog("xarxa ltd.")
         create_vendor_catalog("Info ltd.")
 

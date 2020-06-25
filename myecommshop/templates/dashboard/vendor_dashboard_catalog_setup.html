@@ -88,7 +88,6 @@ table.dataTable tr th.select-checkbox.selected::after {
               <thead>
                 <tr>
                   <th>Name</th>
-                  <th>slug</th>
                   <th>Parent</th>
                   <th>Vendor</th>
                   <th>Active</th>
@@ -101,7 +100,6 @@ table.dataTable tr th.select-checkbox.selected::after {
                 {% for category in category_qs %}
                 <tr>
                 <td>{{category.name}}</td>
-                <td>{{category.slug}}</td>
                 <td>{{category.parent}}</td>
                 <td>{{category.vendor}}</td>
                 <td>{{category.is_active}}</td>
