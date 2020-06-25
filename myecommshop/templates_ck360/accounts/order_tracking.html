@@ -99,26 +99,7 @@ padding-bottom : 10px !important;
                                                                     £ {{ oi.item_total }}
                                                                 </strong></p>
                                                                  </div>
-                                                                 <div class="col-md-3">
-                                        <h5>Shipping Address</h5>
-                                            <h6>
-                                                {{ order.shipping_name }}</h6>
-                                           
-                                             <h6>
-                                                {{ order.shipping_address_1 }}
-                                            </h6>
-                                             <h6>
-                                                {{ order.shipping_address_2 }}
-                                            </h6>
-                                             <h6>
-                                                {{ order.shipping_city_name }}, {{ order.shipping_state }}
-                                    - {{ order.shipping_zip }}
-                                            </h6>
-                                             <h6>
-                                                {{ order.shipping_country }}
-                                            </h6>
-                                            
-                                        </div>
+                                                                
 
   </div>
 </div>
@@ -134,7 +115,16 @@ padding-bottom : 10px !important;
                             <p class="mb-0">Delivery expected</p>
                             <p class="mb-0">by {{ order.delivery_date }}</p>
                         </div>
-                        <div class="col-md-6 text-right">
+                        <div class="col-md-3">
+                            <p class="mb-0">Shipping Address</p>
+                            <p class="mb-0">{{ order.shipping_name }}</p>
+                            <p class="mb-0">{{ order.shipping_address_1 }}</p>
+                            <p class="mb-0">{{ order.shipping_address_2 }}</p>
+                            <p class="mb-0">{{ order.shipping_city_name }}, {{ order.shipping_state }}
+                                    - {{ order.shipping_zip }}</p>
+                                    <p class="mb-0">{{ order.shipping_country }}</p>
+                        </div>
+                        <div class="col-md-3 text-right">
                             <p class="mb-0">Order Total: <strong><i ></i>£ {{ order.order_total }}</strong></p>
                        </div>
                     </div>
@@ -236,26 +226,7 @@ padding-bottom : 10px !important;
                                                         {#                                                                                {% endif %}#}
                                                     
                                         
-                                       <div class="col-md-3">
-                                        <h5>Shipping Address</h5>
-                                            <h6>
-                                                {{ order.order.shipping_name }}</h6>
-                                           
-                                             <h6>
-                                                {{ order.order.shipping_address_1 }}
-                                            </h6>
-                                             <h6>
-                                                {{ order.order.shipping_address_2 }}
-                                            </h6>
-                                             <h6>
-                                                {{ order.order.shipping_city_name }}, {{ order.order.shipping_state }}
-                                    - {{ order.order.shipping_zip }}
-                                            </h6>
-                                             <h6>
-                                                {{ order.order.shipping_country }}
-                                            </h6>
-                                            
-                                        </div>
+                                       
                                         
                                         
                                    
@@ -278,7 +249,16 @@ padding-bottom : 10px !important;
                             <p class="mb-0">Delivery expected</p>
                             <p class="mb-0">by {{ order.order.delivery_date }}</p>
                         </div>
-                        <div class="col-md-6 text-right">
+                        <div class="col-md-3">
+                            <p class="mb-0">Shipping Address</p>
+                            <p class="mb-0">{{ order.order.shipping_name }}</p>
+                            <p class="mb-0">{{ order.order.shipping_address_1 }}</p>
+                            <p class="mb-0">{{ order.order.shipping_address_2 }}</p>
+                            <p class="mb-0">{{ order.order.shipping_city_name }}, {{ order.order.shipping_state }}
+                                    - {{ order.order.shipping_zip }}</p>
+                                    <p class="mb-0">{{ order.order.shipping_country }}</p>
+                        </div>
+                        <div class="col-md-3 text-right">
                             <p class="mb-0">Order Total: <strong><i ></i>£ {{ order.order.order_total }}</strong></p>
                        </div>
                     </div>
