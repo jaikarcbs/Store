@@ -145,6 +145,7 @@ class UserProfile(TimeStampedModel):
     shipping_city = models.ForeignKey(City, blank=True, null=True, related_name='+', on_delete=models.PROTECT)
     shipping_city2 = models.CharField(max_length=255, blank=True, null=True, verbose_name='Shipping City')
     shipping_country = models.CharField(max_length=50, blank=True, null=True)
+
     shipping_zip = models.CharField(max_length=10, blank=True, null=True)
 
     # billing information
@@ -157,6 +158,7 @@ class UserProfile(TimeStampedModel):
     billing_city = models.ForeignKey(City, blank=True, null=True, related_name='+', on_delete=models.PROTECT)
     billing_city2 = models.CharField(max_length=255, blank=True, null=True, verbose_name='Billing City')
     billing_country = models.CharField(max_length=50, blank=True, null=True)
+    # billing_county = models.CharField(max_length=100, blank=True, null=True)
     billing_zip = models.CharField(max_length=10, blank=True, null=True)
 
     user = models.OneToOneField(User, on_delete=models.PROTECT)

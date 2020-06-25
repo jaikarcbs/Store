@@ -71,7 +71,7 @@ from django.utils import timezone
 from django.utils.http import urlencode
 from formtools.wizard.views import SessionWizardView
 from myecommshop.settings import (EMAIL_HOST_USER, EMAIL_SUPERADMIN_USER,
-                                  SITE_URL)
+                                  SITE_URL, ECOMM_COUNTRY)
 from myutils.forms import CaptchaForm
 from myutils.mail_utils import send_mail_util
 from myutils.msg91 import SendMessage, SendOTP
@@ -93,6 +93,7 @@ from .models import (CustomerCart, CustomerCartDesc, CustomerCartItem,
                      CustomerCategoryRewardPoint, CustomerSummary,
                      EmailSubscriber, RegisteredYearCode, UserAddress,
                      UserPreferredVendor, UserProfile)
+from catalog.models import Country
 
 # Get an instance of a logger
 logger = logging.getLogger(__name__)
@@ -3108,6 +3109,7 @@ def new_address(request, template_name="checkout/new_address.html"):
                     return HttpResponseRedirect("%s?coupon_code=%s" % (checkout_url, coupon_code))
     else:
         new_address_form = UserProfileAddressForm(initial=initial)
+    
     return render(request, template_name, locals())
 
 @login_required
@@ -3129,6 +3131,14 @@ def addresses(request, template_name="accounts/addresses.html"):
     if request.method == 'POST':
         if action == 'NEW_ADDRESS':
             new_address_form = UserProfileAddressForm(request.POST)
+
+            # if request.is_ajax():
+            #     country = request.POST.get("country")
+            #     print(country)
+            #     initial['country']=country
+            #     new_address_form = UserProfileAddressForm(request.POST,initial=initial)
+            #     return render(request, 'accounts/addresses_partial.html', locals())
+                
             if new_address_form.is_valid():
                 with transaction.atomic():
                     user_address=new_address_form.save(commit=False)
@@ -3137,7 +3147,7 @@ def addresses(request, template_name="accounts/addresses.html"):
                     return redirect('your_addresses')
     else:
         pass
-
+    ecomm_country = ECOMM_COUNTRY
     return render(request, template_name, locals())
 
 @login_required

@@ -18,8 +18,10 @@ from django.utils.safestring import mark_safe
 from django.db.models import Q
 
 from django.core.mail import send_mail
-from myecommshop.settings import EMAIL_SUPERADMIN_USER, EMAIL_HOST_USER, DEFAULT_FALLBACK_CITY
+from myecommshop.settings import EMAIL_SUPERADMIN_USER, EMAIL_HOST_USER, DEFAULT_FALLBACK_CITY,ECOMM_COUNTRY
 from django.contrib.auth.forms import UserCreationForm, PasswordChangeForm
+
+
 
 logger = logging.getLogger(__name__)
 
@@ -1447,6 +1449,7 @@ class UserProfileShippingAddressForm(forms.ModelForm):
 
         self.helper = FormHelper()
         self.helper.form_tag = False
+        
         self.helper.layout = Layout(
             HTML('<h2 class="d-spacing-none">Edit your shipping address</h2>'),
             Div(
@@ -1794,28 +1797,55 @@ class UserProfileAddressForm(forms.ModelForm):
         self.fields['city'].required = True
         self.helper = FormHelper()
         self.helper.form_tag = False
-        self.helper.layout = Layout(
-            HTML('<h2 class="d-spacing-none">Add New Address</h2>'),
-            Div(
+        if ECOMM_COUNTRY=='UK':
+            self.fields['county'].required = True
+            self.fields['country'].initial= 'UK'
+            
+            self.helper.layout = Layout(
+                HTML('<h2 class="d-spacing-none">Add New Address</h2>'),
                 Div(
-                    Div(Field('country', css_class='d-input-text'), css_class='d-row d-spacing-large'),
-                    Div(Field('address_type', css_class='d-input-text'), css_class='d-row d-spacing-large'),
-                    Div(Field('name', css_class='d-input-text'), css_class='d-row d-spacing-large'),
-                    Div(Field('phone_no', css_class='d-input-text'), css_class='d-row d-spacing-large'),
-                    Div(Field('pincode', css_class='d-input-text', maxlength='6',
-                              placeholder='6 digits [0-9] pincode'), css_class='d-row d-spacing-large'),
-                    Div(Field('address_1', css_class='d-input-text',
-                              placeholder='Flat / House No. / Floor / Building'), css_class='d-row d-spacing-large'),
-                    Div(Field('address_2', css_class='d-input-text', placeholder='Colony / Street / Locality'),
-                        css_class='d-row d-spacing-large'),
-                    Div(Field('city', css_class='d-input-text'), css_class='d-row d-spacing-large'),
-                    Div(Field('state', css_class='d-input-text'), css_class='d-row d-spacing-large'),
-                    css_class='d-input-text-group d-spacing-medium d-spacing-top-medium'
-                ),
-                    Div(Field('user_profile')),
-                css_class='small d-row'
+                    Div(
+                        Div(Field('country', css_class='d-input-text'), css_class='d-row d-spacing-large'),
+                        Div(Field('address_type', css_class='d-input-text'), css_class='d-row d-spacing-large'),
+                        Div(Field('name', css_class='d-input-text'), css_class='d-row d-spacing-large'),
+                        Div(Field('phone_no', css_class='d-input-text'), css_class='d-row d-spacing-large'),
+                        Div(Field('pincode', css_class='d-input-text', maxlength='6',
+                                  placeholder='6 digits [0-9] pincode'), css_class='d-row d-spacing-large'),
+                        Div(Field('address_1', css_class='d-input-text',
+                                  placeholder='Flat / House No. / Floor / Building'), css_class='d-row d-spacing-large'),
+                        Div(Field('address_2', css_class='d-input-text', placeholder='Colony / Street / Locality'),
+                            css_class='d-row d-spacing-large'),
+                        Div(Field('city', css_class='d-input-text'), css_class='d-row d-spacing-large'),
+                        Div(Field('county', css_class='d-input-text'), css_class='d-row d-spacing-large'),
+                        css_class='d-input-text-group d-spacing-medium d-spacing-top-medium'
+                    ),
+                        Div(Field('user_profile')),
+                    css_class='small d-row'
+                )
             )
-        )
+        else:   
+            self.helper.layout = Layout(
+                HTML('<h2 class="d-spacing-none">Add New Address</h2>'),
+                Div(
+                    Div(
+                        Div(Field('country', css_class='d-input-text'), css_class='d-row d-spacing-large'),
+                        Div(Field('address_type', css_class='d-input-text'), css_class='d-row d-spacing-large'),
+                        Div(Field('name', css_class='d-input-text'), css_class='d-row d-spacing-large'),
+                        Div(Field('phone_no', css_class='d-input-text'), css_class='d-row d-spacing-large'),
+                        Div(Field('pincode', css_class='d-input-text', maxlength='6',
+                                  placeholder='6 digits [0-9] pincode'), css_class='d-row d-spacing-large'),
+                        Div(Field('address_1', css_class='d-input-text',
+                                  placeholder='Flat / House No. / Floor / Building'), css_class='d-row d-spacing-large'),
+                        Div(Field('address_2', css_class='d-input-text', placeholder='Colony / Street / Locality'),
+                             css_class='d-row d-spacing-large'),
+                        Div(Field('city', css_class='d-input-text'), css_class='d-row d-spacing-large'),
+                        Div(Field('state', css_class='d-input-text'), css_class='d-row d-spacing-large'),
+                        css_class='d-input-text-group d-spacing-medium d-spacing-top-medium'
+                    ),
+                        Div(Field('user_profile')),
+                    css_class='small d-row'
+                )
+            )
     class Meta:
         model = UserAddress
         fields = (
@@ -1829,6 +1859,7 @@ class UserProfileAddressForm(forms.ModelForm):
             'city',
             'state',
             'pincode',
+            'county'
                 )
 
     def clean(self):
