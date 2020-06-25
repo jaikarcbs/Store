@@ -1119,8 +1119,14 @@ def import_inventory(file, vendor):
                             product_slug = None
                             product_slug = slugify(force_text(value))
 
-                            if product_slug in prod_dict:
-                                product = prod_dict[product_slug]
+                            slug_str = "%s %s " % (value,vendor)
+                            p_slug = slugify(force_text(slug_str))
+
+                            if product_slug in prod_dict or p_slug in prod_dict:
+                                try:
+                                    product = prod_dict[product_slug]
+                                except:
+                                    product = prod_dict[p_slug]
 
                                 if product.slug in vendor_prod_dict:
                                     vendor_product = vendor_prod_dict[product.slug]
@@ -1280,9 +1286,13 @@ def import_vendor_price(file, vendor):
                         if value:
                             product_slug = None
                             product_slug = slugify(force_text(value))
-
-                            if product_slug in prod_dict:
-                                product = prod_dict[product_slug]
+                            slug_str = "%s %s " % (value,vendor)
+                            p_slug = slugify(force_text(slug_str))
+                            if product_slug in prod_dict or p_slug in prod_dict:
+                                try:
+                                    product = prod_dict[product_slug]
+                                except:
+                                    product = prod_dict[p_slug]
 
                                 if product.slug in vendor_prod_dict:
                                     vendor_product = vendor_prod_dict[product.slug]

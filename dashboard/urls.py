@@ -114,8 +114,16 @@ urlpatterns = [
     url(r'^(?P<vendor_slug>[\w-]+)/catalog_setup/product/(?P<pk>\d+)/$', views.edit_product, {}, 'vendor_dashboard_catalog_setup_edit_product'),
     url(r'^(?P<vendor_slug>[\w-]+)/catalog_setup/product/(?P<pk>\d+)/delete/$', views.delete_product, {}, 'vendor_dashboard_catalog_setup_delete_product'),
     
-    url(r'^(?P<vendor_slug>[\w-]+)/catalog_setup/clone_data/$', views.clone_catalog_data, {}, 'vendor_dashboard_clone_catalog_data'),
+    url(r'^(?P<vendor_slug>[\w-]+)/catalog_setup/vendor_product/$', views.vendor_dashboard_catalog_setup_vendor_product, {}, 'vendor_dashboard_catalog_setup_vendor_product'),
+    url(r'^(?P<vendor_slug>[\w-]+)/catalog_setup/vendor_product/add/$', views.add_vendor_product, {}, 'vendor_dashboard_catalog_setup_add_vendor_product'),
+    url(r'^(?P<vendor_slug>[\w-]+)/catalog_setup/vendor_product/(?P<pk>\d+)/$', views.edit_vendor_product, {}, 'vendor_dashboard_catalog_setup_edit_vendor_product'),
+    url(r'^(?P<vendor_slug>[\w-]+)/catalog_setup/vendor_product/(?P<pk>\d+)/delete/$', views.delete_vendor_product, {}, 'vendor_dashboard_catalog_setup_delete_vendor_product'),
+    url(r'^(?P<vendor_slug>[\w-]+)/catalog_setup/vendor_price_template/$', views.vendor_dashboard_price_download_csvfile, {}, 'vendor_dashboard_vendor_price_download_template'),
+    
+    url(r'^(?P<vendor_slug>[\w-]+)/catalog_setup/vendor_product_stock/$', views.vendor_dashboard_catalog_setup_vendor_product_stock, {}, 'vendor_dashboard_catalog_setup_vendor_product_stock'),
+    url(r'^(?P<vendor_slug>[\w-]+)/catalog_setup/vendor_stock_template/$', views.vendor_dashboard_stock_download_csvfile, {}, 'vendor_dashboard_vendor_stock_csvfile'),
 
+    url(r'^(?P<vendor_slug>[\w-]+)/catalog_setup/clone_data/$', views.clone_catalog_data, {}, 'vendor_dashboard_clone_catalog_data'),
 ]
 
   
