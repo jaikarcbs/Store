@@ -7,7 +7,7 @@ import re
 
 from checkout.models import Order, OrderConversation, OrderPickupRequest,ShippingChargeReconciliation, OrderReturn,Refund, OrderReturnItem, OrderEdit, OrderCancel, Invoice
 from .models import SuperAdminDashboardPref, VendorAdminDashboardPref
-from catalog.models import Vendor,Category,Taxclass,AttributeOption,Brand,HsnCode, ProductStockSummary, StateProvince, Country, District, Product, City, PayableToVendor
+from catalog.models import Vendor,Category,VendorProduct,Taxclass,AttributeOption,Brand,HsnCode, ProductStockSummary, StateProvince, Country, District, Product, City, PayableToVendor
 from accounts.models import UserProfile
 
 class DownloadOrdersForm(forms.Form):
@@ -1435,3 +1435,47 @@ class ProductForm(forms.ModelForm):
             raise forms.ValidationError(
                 "Please de select base product. A base product cannot have a base product !" )
         return self.cleaned_data
+
+
+
+class VendorProductForm(forms.ModelForm):
+
+    def __init__(self, *args, **kwargs):
+        super(VendorProductForm, self).__init__(*args, **kwargs)
+        self.fields['product'].required = True
+        self.helper = FormHelper()
+        self.helper.form_tag = False
+        self.helper.disable_csrf = True
+        self.helper.layout = Layout(
+            Div(
+                Div('product', css_class="col-md-6"),
+                Div('vendor', css_class="col-md-6"),
+
+                css_class='row'
+            ), 
+            Div(
+                Div('price_incl_tax', css_class="col-md-3"),
+                css_class='row'
+            ),
+        )
+
+    class Meta:
+        model = VendorProduct
+        fields =('product',
+    'is_active',
+    'price_excl_tax',
+    'price_incl_tax',
+    'discount_percent',
+    'sku',
+    'ranking',
+    'vendor_page_rank',
+    'cat_page_rank',
+    'brand_page_rank',
+    'home_cat_page_rank',
+    'home_brand_page_rank',
+    'visible_to_custom_cat',
+    )
+
+
+class CsvImportForm(forms.Form):
+    csv_file = forms.FileField()

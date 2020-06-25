@@ -5087,7 +5087,7 @@ def landing_page_brand_catalog(request,pk):
         products = build_products(request, cust_category, data)
         paginator = PageNumberPagination()
 
-        paginator.page_size = 10
+        # paginator.page_size = 10
         result_page = paginator.paginate_queryset(products, request)
         facetednav_data = get_landing_page_facetednav(request,data,min_price,max_price)
         result = {
@@ -5165,7 +5165,7 @@ def landing_page_category_catalog(request,pk):
         products = build_products(request, cust_category, data)
         paginator = PageNumberPagination()
 
-        paginator.page_size = 10
+        # paginator.page_size = 10
         result_page = paginator.paginate_queryset(products, request)
         facetednav_data = get_landing_page_facetednav(request,data,min_price,max_price)
         result = {
@@ -5238,7 +5238,7 @@ def landing_page_vendor_catalog(request,pk):
 
         paginator = PageNumberPagination()
 
-        paginator.page_size = 10
+        # paginator.page_size = 10
 
         result_page = paginator.paginate_queryset(products, request)
 
@@ -5254,6 +5254,8 @@ def landing_page_vendor_catalog(request,pk):
         import traceback; traceback.print_exc();
         logger.exception("unexpected error!")
         raise e
+
+from django.core.paginator import Paginator, EmptyPage, PageNotAnInteger
 
 @api_view(['GET'])
 @permission_classes((IsAuthenticated,))
@@ -5310,8 +5312,7 @@ def landing_page_catalog_new(request):
         products = build_products(request, cust_category, data)
 
         paginator = PageNumberPagination()
-
-        paginator.page_size = 10
+        # paginator.page_size = 100
         result_page = paginator.paginate_queryset(products, request)
 
         facetednav_data = get_landing_page_facetednav(request,data,min_price,max_price)

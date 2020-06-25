@@ -384,6 +384,16 @@ class Category(MPTTModel, TimeStampedModel):
         verbose_name_plural = 'Categories'
         unique_together = (("vendor", "slug"),)
 
+
+    def save(self, *args, **kwargs):
+        if self.vendor:
+            slug_str = "%s %s " % (self.name, self.vendor)
+        else:
+            slug_str = self.name
+        self.slug = slugify(force_text(slug_str))
+        super(Category, self).save()
+
+
     def get_ancestors_qs(self):
         try:
             ancestors = self.get_ancestors(include_self=True)
@@ -405,9 +415,10 @@ class ActiveProductManager(models.Manager):
         return super(ActiveProductManager, self).get_query_set().filter(is_active=True)
 
 
-class AttributeOption(TimeStampedModel, TitleSlugDescriptionModel):
+class AttributeOption(TimeStampedModel, TitleDescriptionModel):
     show_in_filter = models.BooleanField(default=True)
     show_in_right_nav = models.BooleanField(default=False)
+    slug = models.SlugField(max_length=255)
 
     sort_order = models.PositiveSmallIntegerField(default=0)
     vendor = models.ForeignKey(Vendor,related_name='vendor_attributes', on_delete=models.CASCADE,blank=True, null=True)
@@ -418,6 +429,14 @@ class AttributeOption(TimeStampedModel, TitleSlugDescriptionModel):
 
     class Meta:
         unique_together = (("vendor", "slug"),)
+
+    def save(self, *args, **kwargs):
+        if self.vendor:
+            slug_str = "%s %s " % (self.title, self.vendor)
+        else:
+            slug_str = self.title
+        self.slug = slugify(force_text(slug_str))
+        super(Brand, self).save()
 
 
 # GST chnages ***********************************************************************************************
@@ -507,7 +526,7 @@ class Product(TimeStampedModel, TitleDescriptionModel):
     image3
     image4
     """
-    slug = AutoSlugField(populate_from='title', max_length=255)
+    slug = models.SlugField(max_length=255)
     manufacturer = models.CharField(max_length=50, blank=True, null=True)
     brand = models.CharField(max_length=50, blank=True, null=True)
     vendor = models.ForeignKey(Vendor,related_name='vendor_products', on_delete=models.CASCADE,blank=True, null=True)
@@ -691,6 +710,11 @@ class Product(TimeStampedModel, TitleDescriptionModel):
         # print "save called"
         # Force an UPDATE SQL query if we're editing the image to avoid
         # integrity exception
+        if self.vendor:
+            slug_str = "%s %s " % (self.title, self.vendor)
+        else:
+            slug_str = self.title
+        self.slug = slugify(force_text(slug_str))
         super(Product, self).save(force_update=force_update)
 
     #@models.permalink
@@ -1419,8 +1443,9 @@ class ProductVariationAttribute(models.Model):
     #     pass
 
 
-class Brand(TitleSlugDescriptionModel, TimeStampedModel):
+class Brand(TitleDescriptionModel, TimeStampedModel):
     categories = TreeManyToManyField(Category)
+    slug = models.SlugField(max_length=255)
     # categories = TreeManyToManyField(Category, through='BrandCategory')
     image = models.ImageField(upload_to="brand/images/", max_length=1024, blank=True, null=True)
     is_top_brand = models.BooleanField(default=False)
@@ -1428,12 +1453,19 @@ class Brand(TitleSlugDescriptionModel, TimeStampedModel):
     class Meta:
         verbose_name = "Brand"
         verbose_name_plural = "Brands"
+        unique_together = (("vendor", "slug"),)
 
     def __str__(self):
         return self.title
 
-    class Meta:
-        unique_together = (("vendor", "slug"),)
+
+    def save(self, *args, **kwargs):
+        if self.vendor:
+            slug_str = "%s %s " % (self.title, self.vendor)
+        else:
+            slug_str = self.title
+        self.slug = slugify(force_text(slug_str))
+        super(Brand, self).save()
 
 
 
