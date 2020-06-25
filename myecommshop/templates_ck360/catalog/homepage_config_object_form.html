@@ -12,16 +12,17 @@
         </div>
         <div class="row">
             <div class="col-md-12">
-                <div class="col-md-12">
-                    <div class="panel panel-info">
-                        <div class="panel-heading">
-                            <h3 class="panel-title text-center">Main Banner</h3>
+                
+                 <div class="card my-3">
+                 <div class="row">
+                 <div class="col-md-12">
+              <div class="card-heading card text-center" style="background-color: #bbdefb; ">
+                <h2 style="color: #4682B4" >Main Banner</h3>
                         </div>
                     </div>
                 </div>
             </div>
-            <div class="col-md-12">
-                <div class="col-md-12 text-left">
+            <div >
                     <input class="btn btn-info" type="button" value="Add New" onclick="location.href='{% url 'create_page_chunk' page_type_slug='home-page' page_id=object.id %}?banner_type_slug={{main_banner_slug}}'" />
                     <input class="btn btn-info" type="button" value="See All" onclick="location.href='{% url 'page_chunk_list' page_type_slug='home-page' page_id=object.id %}?banner_type_slug={{main_banner_slug}}'" />
                     {% comment %}
@@ -30,10 +31,10 @@
                         See All
                     </a>
                     {% endcomment %}
-                </div>
+                
             </div>
             {% if main_banner_list %}
-            <div class="col-md-12">
+           
                 <div class="col-md-6">
                     <br>
                     <div class="table-responsive">
@@ -60,19 +61,19 @@
                         </table>
                     </div>
                 </div>
-            </div>
+            
             {% endif %}
-            <div class="col-md-12">
-                <div class="col-md-12">
-                    <div class="panel panel-info">
-                        <div class="panel-heading">
-                            <h3 class="panel-title text-center">Sub Banner 1</h3>
+             <div class="card my-3">
+                 <div class="row">
+                 <div class="col-md-12">
+              <div class="card-heading card text-center" style="background-color: #bbdefb; ">
+                <h2 style="color: #4682B4">Sub Banner 1</h3>
                         </div>
                     </div>
                 </div>
             </div>
-            <div class="col-md-12">
-                <div class="col-md-12 text-left">
+            <div >
+                <div>
                     <input class="btn btn-info" type="button" value="Add New" onclick="location.href='{% url 'create_page_chunk' page_type_slug='home-page' page_id=object.id %}?banner_type_slug={{sub_banner1_slug}}'" />
                     <input class="btn btn-info" type="button" value="See All" onclick="location.href='{% url 'page_chunk_list' page_type_slug='home-page' page_id=object.id %}?banner_type_slug={{sub_banner1_slug}}'" />
                     {% comment %}
@@ -113,17 +114,17 @@
                 </div>
             </div>
             {% endif %}
-            <div class="col-md-12">
-                <div class="col-md-12">
-                    <div class="panel panel-info">
-                        <div class="panel-heading">
-                            <h3 class="panel-title text-center">Sub Banner 2</h3>
+                    <div class="card my-3">
+                 <div class="row">
+                 <div class="col-md-12">
+              <div class="card-heading card text-center" style="background-color: #bbdefb; ">
+                <h2 style="color: #4682B4">Sub Banner 2</h3>
                         </div>
                     </div>
                 </div>
             </div>
-            <div class="col-md-12">
-                <div class="col-md-12 text-left">
+            <div>
+                <div>
                     <input class="btn btn-info" type="button" value="Add New" onclick="location.href='{% url 'create_page_chunk' page_type_slug='home-page' page_id=object.id %}?banner_type_slug={{sub_banner2_slug}}'" />
                     <input class="btn btn-info" type="button" value="See All" onclick="location.href='{% url 'page_chunk_list' page_type_slug='home-page' page_id=object.id %}?banner_type_slug={{sub_banner2_slug}}'" />
                     {% comment %}
@@ -164,14 +165,17 @@
                 </div>
             </div>
             {% endif %}
+            
+            <div class="card my-3">
+            <div class="row">
             <div class="col-md-12">
-                <div class="col-md-12">
-                    <div class="panel panel-info">
-                        <div class="panel-heading">
-                            <h3 class="panel-title text-center">Configurations</h3>
+              <div class="card-heading card text-center" style="background-color: #bbdefb; ">
+                <h2 style="color: #4682B4">Configurations</h3>
                         </div>
                     </div>
                 </div>
+                </div>
+            <div class="row mt-3">
                 <div class="col-md-2">
                     {{homepage_form.height|as_crispy_field}}
                 </div>
@@ -197,16 +201,15 @@
                     {{homepage_form.mobile_view_sub_banner2_height|as_crispy_field}}
                 </div>
             </div>
-            <div class="col-md-12">
-                <br>
-                <div class="col-md-12">
-                    <div class="panel panel-info">
-                        <div class="panel-heading">
-                            <h3 class="panel-title text-center">Rows </h3>
+                <div class="card my-3">
+                 <div class="row">
+                 <div class="col-md-12">
+              <div class="card-heading card text-center" style="background-color: #bbdefb; ">
+                <h2 style="color: #4682B4">Rows </h3>
                         </div>
                     </div>
-                </div>
-                <div class="col-md-12">
+                </div></div>
+                <div>
                     <input class="btn btn-info" type="button" value="Add New Row" onclick="location.href='{{row_create_url}}'" />
                     {% comment %}
                     <a class="btn btn-secondary" href="{{row_create_url}}">Add New Row </a>

@@ -165,21 +165,7 @@ text-align: right;
                                                     
                                         
                                        <div class="col-md-3">
-                                        <a href="{% url 'account_order_details' %}?orderId={{ order.order.id }}"
-                                        class="text-dark font_size_14"><u> 
-                                            Order Details </u></a><br>
-                                            <a class="text-dark font_size_14" id="Cancel_order_1__1"
-                                                href=""
-                                                
-                                                data-toggle="modal"
-                                                data-target="#myModal2"
-                                                data-url="{% url 'order_cancel_partial' order_id=order.order.id %}"
-                                                role="button">
-                                                <u> Cancel Item </u></a>
-                                            <p class="font_size_14">
-                                                ORDER # {{ order.order.id }}
-                                            </p>
-                                            
+                                       
                                         </div>
                                         <div class="col-md-3">
                                             
@@ -208,7 +194,24 @@ text-align: right;
                             <p class="mb-0">Delivery expected</p>
                             <p class="mb-0">by {{ order.order.delivery_date }}</p>
                         </div>
-                        <div class="col-md-6 text-right">
+                             <div class="col-md-3">
+                                        <a href="{% url 'account_order_details' %}?orderId={{ order.order.id }}"
+                                        class="text-dark font_size_14"><u> 
+                                            Order Details </u></a><br>
+                                            <a class="text-dark font_size_14" id="Cancel_order_1__1"
+                                                href=""
+                                                
+                                                data-toggle="modal"
+                                                data-target="#myModal2"
+                                                data-url="{% url 'order_cancel_partial' order_id=order.order.id %}"
+                                                role="button">
+                                                <u> Cancel Item </u></a>
+                                            <p class="font_size_14">
+                                                ORDER # {{ order.order.id }}
+                                            </p>
+                                            
+                                        </div>
+                        <div class="col-md-3 text-right">
                             <p class="mb-0">Order Total: <strong><i ></i>£ {{ order.order.order_total }}</strong></p>
                        </div>
                     </div>
