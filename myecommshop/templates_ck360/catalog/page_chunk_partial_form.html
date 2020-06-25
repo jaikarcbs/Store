@@ -3,19 +3,21 @@
 {{ajax_error}}
 {% block content_body %}
 <div class="container">
-    <div class="col-md-12">
-            <div class="panel panel-info">
-                <div class="panel-heading">
-                    <h3 class="panel-title text-center">Page : "{{page_name}}{% if banner %} Banner"{% endif %}{% if row %} Row"{% endif %}{% if vendor %},&nbsp;&nbsp;&nbsp;   Vendor: "{{vendor}}"{% endif %}{% if category %},&nbsp;&nbsp;&nbsp;  Category: "{{category}}"{% endif %}{% if brand %},&nbsp;&nbsp;&nbsp;  Brand: "{{brand}}"{% endif %}</h3>
+    <div>
+            <div class="card my-3">
+                 <div class="row">
+                 <div class="col-md-12">
+              <div class="card-heading card text-center" style="background-color: #bbdefb; ">
+                <h2 style="color: #4682B4">Page : "{{page_name}}{% if banner %} Banner"{% endif %}{% if row %} Row"{% endif %}{% if vendor %},&nbsp;&nbsp;&nbsp;   Vendor: "{{vendor}}"{% endif %}{% if category %},&nbsp;&nbsp;&nbsp;  Category: "{{category}}"{% endif %}{% if brand %},&nbsp;&nbsp;&nbsp;  Brand: "{{brand}}"{% endif %}</h3>
 
                 </div>
             </div>
-
+            </div>
         </div>
     <form action="" method="post" id="edit_form" enctype="multipart/form-data">
         {% csrf_token %}
         <div class="row">
-            <div class="col-md-12">
+            
                 <div class="col-md-3">
                     {{form.title|as_crispy_field}}
                 </div>
@@ -80,23 +82,22 @@
             </div>
             {{ formset.management_form }}
             {% for ff in formset %}
-            <div class="col-md-12">
+            <div class="row">
                 <div class="col-md-3">{{ff.banner_type|as_crispy_field}}</div>
                 <div class="col-md-3">{{ff.image|as_crispy_field}}</div>
                 <div class="col-md-3">{{ff.image_url|as_crispy_field}}</div>
                 <br>
                 <div class="col-md-3">{{ff.delete_item|as_crispy_field}}</div>
-            </div>
-            <div class="col-md-12">
+            
                 <div class="col-md-3">{{ff.item_id.as_hidden}} {{ff.vendor_product_name|as_crispy_field}} {{ff.vendor_product_id.as_hidden}}</div>
                 <div class="col-md-3">{{ff.vendor_name|as_crispy_field}} {{ff.vendor_id.as_hidden}}</div>
                 <div class="col-md-3">{{ff.category_name|as_crispy_field}} {{ff.category_id.as_hidden}}</div>
                 <div class="col-md-3">{{ff.brand_name|as_crispy_field}} {{ff.brand_id.as_hidden}}</div>
                 <div class="col-md-3">{{ff.custom_url|as_crispy_field}}</div>
-            </div>
+            
             <div class="col-md-12">
                 <hr>
-            </div>
+            </div></div>
             {% endfor %}
         </div>
         <div class="text-center"><input type="submit" value="Save"  name="submit" class="btn btn-primary" />
