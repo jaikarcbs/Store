@@ -49,10 +49,10 @@ margin-left: 0;
           {% csrf_token %}
           <input type="hidden" name="action" value="CNEPP_NAME">
           <div class="row" >
-            <div class="col-md-5 form-group">
+            <div class="col form-group">
               <input type="text" class="form-control textbox_ecom" placeholder="First Name" value="{{ user.first_name }}" required>
             </div>
-            <div class="col-md-6 form-group">
+            <div class="col form-group">
               <input type="text" class="form-control textbox_ecom" placeholder="Last Name" value="{{ user.last_name }}" required>
             </div>
             <div class="col-md-1 form-group">

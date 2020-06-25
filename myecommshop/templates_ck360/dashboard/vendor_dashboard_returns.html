@@ -10,13 +10,13 @@
             <hr>
 
             <ul class="nav nav-tabs">
-              <li role="presentation" ><a href="{% url 'vendor_dashboard_order' vendor_slug=vendor_slug %}">Order Summary</a></li>
-              <li role="presentation"><a href="{% url 'vendor_dashboard_customer' vendor_slug=vendor_slug %}">Customer</a></li>
-              <li role="presentation"><a href="{% url 'vendor_dashboard_queries' vendor_slug=vendor_slug %}">Queries</a></li>
-              <li role="presentation" class="active"><a href="{% url 'vendor_dashboard_returns' vendor_slug=vendor_slug %}">Returns</a></li>
-              <li role="presentation"><a href="{% url 'vendor_dashboard_catalog' vendor_slug=vendor_slug %}">Catalog</a></li>
-              <li role="presentation"><a href="{% url 'vendor_dashboard_order_cancel' vendor_slug=vendor_slug %}">Order Cancel</a></li>
-
+              <li class="nav-item" ><a class="nav-link" href="{% url 'vendor_dashboard_order' vendor_slug=vendor_slug %}">Order Summary</a></li>
+              <li class="nav-item"><a class="nav-link" href="{% url 'vendor_dashboard_customer' vendor_slug=vendor_slug %}">Customer</a></li>
+              <li class="nav-item"><a class="nav-link" href="{% url 'vendor_dashboard_queries' vendor_slug=vendor_slug %}">Queries</a></li>
+              <li class="nav-item"><a class="nav-link active" href="{% url 'vendor_dashboard_returns' vendor_slug=vendor_slug %}">Returns</a></li>
+              <li class="nav-item"><a class="nav-link" href="{% url 'vendor_dashboard_catalog' vendor_slug=vendor_slug %}">Catalog</a></li>
+              <li class="nav-item"><a class="nav-link" href="{% url 'vendor_dashboard_order_cancel' vendor_slug=vendor_slug %}">Order Cancel</a></li>
+              <li class="nav-item" ><a class="nav-link" href="{% url 'vendor_dashboard_catalog_setup' vendor_slug=vendor_slug %}">Catalog Setup</a></li>
             </ul>
         </div>
     </div>
@@ -26,12 +26,12 @@
 
       {% for summ in return_summary %}
           <div class="col-md-4">
+            <div class="card card-info">
+              <div class="card-heading">
+                <h3 class="card-title text-center">{{summ.status_name}}</h3>
 
-            <div class="panel panel-info">
-              <div class="panel-heading">
-                <h3 class="panel-title text-center">{{summ.status_name}}</h3>
+              <div class="card-body text-center">
               </div>
-              <div class="panel-body text-center">
               {{summ.order_count}}
               </div>
             </div>
@@ -43,8 +43,8 @@
     <div class="row">
       <div class="col-md-12">
 
+      <caption><h4 class="text-center mt-3">Order Returns</h4></caption>
       <table class="table table-bordered" id="return_orders">
-      <caption><h4 class="text-center">Order Returns</h4></caption>
         <thead>
           <tr>
                 <th>Customer</th>
@@ -87,8 +87,8 @@
 
 
 {% comment %}
+          <div class="card card-info">
 
-          <div class="panel panel-info">
             <div class="panel-heading">
               <h3 class="panel-title text-center">Returns</h3>
             </div>

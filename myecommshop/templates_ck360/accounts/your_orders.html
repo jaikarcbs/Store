@@ -154,9 +154,9 @@ text-align: right;
                                                                 Sold by: {{ oi.order_item.vendor_product.vendor.title }}
                                                            </p>
                                                        
-                                                        <p class="card-text mb-0"><strong><i class="fa fa-inr"></i>
+                                                        <p class="card-text mb-0"><strong><i class=""></i>
                                                                        
-                                                                    {{ oi.order_item.item_total }}
+                                                                    £ {{ oi.order_item.item_total }}
                                                                 </strong></p>
                                                                  </div>
                                                         
@@ -183,7 +183,8 @@ text-align: right;
                                         </div>
                                         <div class="col-md-3">
                                             
-                                            <button class="btn btn_orange btn-block font_size_14">Track</button>
+                                            <a href="{% url 'order_tracking' %}?orderId={{ order.order.id }}">
+                                                <button class="btn btn_orange btn-block font_size_14">Track</button></a>
                                             
                                         </div>
                                         
@@ -208,7 +209,7 @@ text-align: right;
                             <p class="mb-0">by {{ order.order.delivery_date }}</p>
                         </div>
                         <div class="col-md-6 text-right">
-                            <p class="mb-0">Order Total: <strong><i class="fa fa-inr"></i>{{ order.order.order_total }}</strong></p>
+                            <p class="mb-0">Order Total: <strong><i ></i>£ {{ order.order.order_total }}</strong></p>
                        </div>
                     </div>
                 </div>
