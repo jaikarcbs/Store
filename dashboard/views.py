@@ -73,7 +73,7 @@ from wkhtmltopdf.views import PDFTemplateView
 
 # Create your views here.
 from .forms import (AirwayBillNoUpdateForm, AttributeoptionForm, BrandForm,
-                    CancelAdminForm, CategoryForm, ConversationForm,
+                    CancelAdminForm, CategoryForm,VendorProductForm, ConversationForm,
                     CustomerSearchForm, DownloadOrdersForm,
                     FinanceFromToThruForm, HsnCodeForm, InvoiceDocUploadForm,
                     InvoiceForm, OrderCancelStatusUpdateForm,
@@ -5472,6 +5472,235 @@ def delete_product(request, pk,vendor_slug=None):
 
 
 
+from .forms import CsvImportForm
+from myutils.import_csv import import_vendor_product_rank,import_vendor_price,import_inventory
+
+def vendor_dashboard_catalog_setup_vendor_product(request,vendor_slug, template_name='dashboard/vendor_dashboard_catalog_setup_vendor_product.html'):
+
+    assert vendor_slug
+
+    allow_admin_users_only(request)
+    vendor = get_object_or_404(Vendor, slug=vendor_slug)
+
+    vendor_slug, vendor_title, vendor_admin = get_vendor_slug_and_title(request, vendor_slug)
+
+    vendor_product_qs = VendorProduct.objects.filter(vendor=vendor).select_related('product')
+    if request.method == 'POST' :
+        form = CsvImportForm(request.POST,request.FILES)
+        if form.is_valid():
+            csvfile = form.cleaned_data.get("csv_file")
+            errors, message = import_vendor_price(csvfile,vendor)
+            success_url = reverse('vendor_dashboard_catalog_setup_vendor_product',kwargs={"vendor_slug":vendor_slug})
+            # print(message,errors,'msssssssss')
+            messages.success(request,message)
+            return HttpResponseRedirect(success_url)
+
+    else:
+        form = CsvImportForm()
+        context = {'form':form,}
+        return render(request, template_name,locals() )
+
+    # return render(request, template_name,context )
+    return render(request, template_name, locals())
+
+
+def add_vendor_product(request,vendor_slug,template_name='dashboard/vendor_dashboard_catalog_setup_vendor_product_form.html'):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+    success_url = reverse('vendor_dashboard_catalog_setup_vendor_product',kwargs={"vendor_slug":vendor_slug})
+    vendor = get_object_or_404(Vendor, slug=vendor_slug)
+    vendor_product_qs = VendorProduct.objects.filter(vendor=vendor).select_related('product')
+
+    if request.method == 'POST':
+        form = VendorProductForm(request.POST)
+        if form.is_valid():
+            with transaction.atomic():
+                obj = form.save(commit=False)
+                obj.vendor=vendor
+                obj.save()
+            return HttpResponseRedirect(success_url)
+
+    else:
+        form = VendorProductForm()
+    context = {'vendor_product_qs':vendor_product_qs,'form':form,'vendor_slug':vendor_slug,'title':"Add VendorProduct"}
+    return render(request, template_name,context )
+
+
+
+def edit_vendor_product(request,pk,vendor_slug,template_name='dashboard/vendor_dashboard_catalog_setup_vendor_product_form.html'):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+
+    success_url = reverse('vendor_dashboard_catalog_setup_vendor_product',kwargs={"vendor_slug":vendor_slug})
+    vendor = get_object_or_404(Vendor, slug=vendor_slug)
+    
+    instance = VendorProduct.objects.get(pk=pk,vendor=vendor)
+    if request.method == "POST":
+        form = VendorProductForm(request.POST, instance=instance)
+        if form.is_valid():
+            with transaction.atomic():
+                form.save()
+            return HttpResponseRedirect(success_url)
+    else:
+        form = VendorProductForm(instance=instance)
+    context = {'form':form,'vendor_slug':vendor_slug,'title':"Update VendorProduct"}
+    return render(request, template_name,context )
+
+
+
+def delete_vendor_product(request, pk,vendor_slug=None):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+
+    success_url = reverse('vendor_dashboard_catalog_setup_vendor_product',kwargs={"vendor_slug":vendor_slug})
+    vendor_product = VendorProduct.objects.get(pk=pk)
+    vendor_product.delete()
+    messages.error(request,"Successfully Deleted VendorProduct ")
+    return HttpResponseRedirect(success_url)
+
+
+
+def make_init_data_inital(vendor_slug):
+    low_stock_products_qs = ProductStockSummary.objects\
+        .select_related('vendor_product')\
+        .select_related('vendor_product__product')\
+        .select_related('vendor_product__vendor')\
+        .filter(vendor_product__vendor__slug=vendor_slug)
+
+    low_stock_products  = []
+    for low_stock_product in low_stock_products_qs[:50]:
+        init_dict={
+        'vendor_product_id' : low_stock_product.vendor_product.id,
+        'product_name':low_stock_product.vendor_product.product.title,
+        'old_stock':low_stock_product.quantity,
+        'new_stock':0,
+        }
+        low_stock_products.append(init_dict)
+    return low_stock_products
+
+
+def vendor_dashboard_catalog_setup_vendor_product_stock(request,vendor_slug, template_name='dashboard/vendor_dashboard_catalog_setup_vendor_product_stock.html'):
+
+    assert vendor_slug
+
+    allow_admin_users_only(request)
+    vendor = get_object_or_404(Vendor, slug=vendor_slug)
+
+    vendor_slug, vendor_title, vendor_admin = get_vendor_slug_and_title(request, vendor_slug)
+
+    from_range = 0
+    to_range = 0
+    vp_brand_dict = collections.defaultdict(list)
+    vendor_product_brand_qs = VendorProduct.objects.filter(vendor__slug=vendor_slug).select_related(
+        'product').select_related('product__brand_info')
+
+    for vp in vendor_product_brand_qs:
+        if vp.product.brand_info:
+            vp_brand_dict[vp.product.brand_info.title].append(vp.product.title)
+
+    context = {
+    'vendor_slug':vendor_slug,
+    'vendor_title':vendor_title,
+    }
+
+    if request.method == 'POST':
+
+        stock_range_form = StockRangeForm(request.POST)
+        productstock_formset = ProductStockFormset(request.POST,prefix="p_stock")
+        csv_form = CsvImportForm(request.POST,request.FILES)
+
+        if 'search' in request.POST:
+            if stock_range_form.is_valid():
+                from_range = stock_range_form.cleaned_data['from_range']
+                to_range = stock_range_form.cleaned_data['to_range']
+                low_stock_products = make_init_data(vendor_slug, from_range, to_range)
+
+                productstock_formset = ProductStockFormset(initial=low_stock_products, prefix="p_stock")
+                context.update({'stock_range_form':stock_range_form,'productstock_formset':productstock_formset,'csv_form':csv_form})
+            else:
+                print(stock_range_form.errors)
+        elif 'update' in request.POST:
+            if productstock_formset.is_valid():
+                productstock_form_cleaned_data_list = []
+                for productstock_form in productstock_formset:
+                    productstock_form_cleaned_data_dict = productstock_form.cleaned_data
+                    productstock_form_cleaned_data_list.append(productstock_form_cleaned_data_dict)
+                update_stock_records(productstock_form_cleaned_data_list)
+                if stock_range_form.is_valid():
+                    from_range = stock_range_form.cleaned_data['from_range']
+                    to_range = stock_range_form.cleaned_data['to_range']
+
+                low_stock_products = make_init_data(vendor_slug, from_range, to_range)
+                productstock_formset = ProductStockFormset(initial=low_stock_products, prefix="p_stock")
+
+                context.update({'stock_range_form':stock_range_form,'productstock_formset':productstock_formset,'csv_form':csv_form})
+            else:
+                print(productstock_formset.errors)
+
+        elif 'csv' in request.POST:
+            if csv_form.is_valid():
+                    csvfile = csv_form.cleaned_data.get("csv_file")
+                    errors, message = import_inventory(csvfile,vendor)
+                    success_url = reverse('vendor_dashboard_catalog_setup_vendor_product_stock',kwargs={"vendor_slug":vendor_slug})
+                    # print(message,errors,'msssssssss')
+                    messages.success(request,message)
+                    return HttpResponseRedirect(success_url)
+
+            else:
+                print(csv_form.errors)
+        else:
+            if stock_range_form.is_valid():
+                    from_range = stock_range_form.cleaned_data['from_range']
+                    to_range = stock_range_form.cleaned_data['to_range']
+
+            low_stock_products = make_init_data(vendor_slug, from_range, to_range)
+            productstock_formset = ProductStockFormset(initial=low_stock_products, prefix="p_stock")
+            csv_form = CsvImportForm()
+
+            context.update({'stock_range_form':stock_range_form,'productstock_formset':productstock_formset,'csv_form':csv_form,})
+
+    else:
+        low_stock_products = make_init_data_inital(vendor_slug)
+
+
+        stock_range_form = StockRangeForm(initial={'from_range':from_range, 'to_range':to_range})
+
+        productstock_formset = ProductStockFormset(initial=low_stock_products, prefix="p_stock")
+        csv_form = CsvImportForm()
+        context.update({'stock_range_form':stock_range_form,'productstock_formset':productstock_formset,'csv_form':csv_form,})
+
+    return render(request, template_name, context)
+
+
+
+
+def vendor_dashboard_price_download_csvfile(request,vendor_slug):
+    response = HttpResponse(content_type='text/csv')  
+    response['Content-Disposition'] = 'attachment;filename="vendor_price.csv"'  
+    vp_qs = VendorProduct.objects.filter(vendor__slug=vendor_slug).select_related('product')  
+    writer = csv.writer(response)  
+    writer.writerow(['header_row','product','price_incl_tax','discount_percent'])  
+    for vp in vp_qs:
+        if not vp.product.is_base_product:
+            writer.writerow(['',vp.product.title,vp.price_incl_tax,vp.discount_percent])  
+    return response  
+
+
+def vendor_dashboard_stock_download_csvfile(request,vendor_slug):
+    response = HttpResponse(content_type='text/csv')  
+    response['Content-Disposition'] = 'attachment;filename="inventory.csv"'  
+    product_qs = Product.objects.filter(vendor__slug=vendor_slug) 
+    writer = csv.writer(response)  
+    writer.writerow(['header_row','product','qty'])  
+    for prod in product_qs:
+        if not prod.is_base_product:
+            writer.writerow(['',prod.title,''])  
+    return response  
+
+
+
+
+
 def clone_catalog_data(request,vendor_slug):
     assert vendor_slug
 
@@ -5482,19 +5711,18 @@ def clone_catalog_data(request,vendor_slug):
 
     # atr_optn = AttributeOption.objects.filter(vendor=vendor)
     success_url = reverse('vendor_dashboard_catalog_setup',kwargs={"vendor_slug":vendor_slug})
-   
 
     mascat_cat = mascat_models.Category.objects.all()
     mascat_attributes = mascat_models.AttributeOption.objects.all()
     mascat_brands = mascat_models.Brand.objects.all()
-    mascat_products = mascat_models.Product.objects.all()
+    mascat_products = mascat_models.Product.objects.all().select_related('brand_info').prefetch_related('categories')
     mascat_tax = mascat_models.Taxclass.objects.all()
     mascat_hsncode = mascat_models.HsnCode.objects.all()
 
     cat =Category.objects.filter(vendor=vendor)
     attributes =AttributeOption.objects.filter(vendor=vendor)
     brands =Brand.objects.filter(vendor=vendor)
-    products =Product.objects.filter(vendor=vendor)
+    products =Product.objects.filter(vendor=vendor).select_related('brand_info').prefetch_related('categories')
     tax_qs =Taxclass.objects.all()
     hsncode_qs =HsnCode.objects.all()
 
@@ -5521,11 +5749,13 @@ def clone_catalog_data(request,vendor_slug):
 
     attr_recs_to_add = []
     for attr in mascat_attributes:
-        if attr.slug not in attributes_list:
+        slug_str = "%s %s " % (attr.title,vendor)
+        attr_slug = slugify(force_text(slug_str))
+        if attr_slug not in attributes_list:
             attr_rec = AttributeOption(
                             vendor=vendor,
                             title=attr.title,
-                            slug=attr.slug,
+                            slug=attr_slug,
                             description=attr.description,
                             show_in_filter=attr.show_in_filter,
                             show_in_right_nav=attr.show_in_right_nav,
@@ -5566,16 +5796,20 @@ def clone_catalog_data(request,vendor_slug):
     #----CATEGORY------
     cat_recs_to_add = []
     for cat in mascat_cat:
-        if cat.slug not in cat_list:
+        slug_str = "%s %s " % (cat.name,vendor)
+        c_slug = slugify(force_text(slug_str))
+        if c_slug not in cat_list:
             parent = None
             if cat.parent:
                 try:
-                    parent = Category.objects.get(vendor=vendor,slug=cat.parent.slug)
+                    slug_str = "%s %s " % (cat.parent.name,vendor)
+                    cp_slug = slugify(force_text(slug_str))
+                    parent = Category.objects.get(vendor=vendor,slug=cp_slug)
                 except:
                     chld_cat = Category(
                         vendor=vendor,
                         name=cat.parent.name,
-                        slug=cat.parent.slug,
+                        slug=cp_slug,
                         description=cat.parent.description,
                         is_active=cat.parent.is_active,
                         meta_keywords=cat.parent.meta_keywords,
@@ -5591,7 +5825,7 @@ def clone_catalog_data(request,vendor_slug):
             cat_rec= Category(
                         vendor=vendor,
                         name=cat.name,
-                        slug=cat.slug,
+                        slug=c_slug,
                         description=cat.description,
                         is_active=cat.is_active,
                         meta_keywords=cat.meta_keywords,
@@ -5610,7 +5844,9 @@ def clone_catalog_data(request,vendor_slug):
     #---BRAND-----
     brand_recs_to_add = []
     for brand in mascat_brands:
-        if brand.slug not in brand_list:
+        slug_str = "%s %s " % (brand.title,vendor)
+        b_slug = slugify(force_text(slug_str))
+        if b_slug not in brand_list:
             brand_rec = Brand(
                             vendor=vendor,
                             title=brand.title,
@@ -5621,7 +5857,9 @@ def clone_catalog_data(request,vendor_slug):
                         )
             brand_rec.save()
             for m_cat in brand.categories.all():
-                catgry = Category.objects.get(vendor=vendor,slug=m_cat.slug)
+                slug_str = "%s %s " % (m_cat.name,vendor)
+                c_slug = slugify(force_text(slug_str))
+                catgry = Category.objects.get(vendor=vendor,slug=c_slug)
                 if catgry:
                     brand_rec.categories.add(catgry)
               
@@ -5633,8 +5871,10 @@ def clone_catalog_data(request,vendor_slug):
         tax_class = None
         prod_hsn_code = None
         if prod.brand_info:
+            slug_str = "%s %s " % (prod.brand_info.title,vendor)
+            b_slug = slugify(force_text(slug_str))
             try:
-                brand = Brand.objects.get(vendor=vendor,slug=prod.brand_info.slug)
+                brand = Brand.objects.get(vendor=vendor,slug=b_slug)
             except:
                 pass
 
@@ -5688,8 +5928,10 @@ def clone_catalog_data(request,vendor_slug):
             }
 
         if prod.base_product:
+            slug_str = "%s %s " % (prod.base_product.title,vendor)
+            slug = slugify(force_text(slug_str))
             try:
-                prod_base_product = Product.objects.get(vendor=vendor,slug=prod.base_product.slug)
+                prod_base_product = Product.objects.get(vendor=vendor,slug=slug)
                 products_dict.update({'base_product':prod_base_product})
                 
             except:
@@ -5697,8 +5939,10 @@ def clone_catalog_data(request,vendor_slug):
                 base_tax_class = None
                 base_hsn_code = None
                 if prod.base_product.brand_info:
+                    slug_str = "%s %s " % (prod.base_product.brand_info.title,vendor)
+                    b_slug = slugify(force_text(slug_str))
                     try:
-                        base_brand = Brand.objects.get(vendor=vendor,slug=prod.base_product.brand_info.slug)
+                        base_brand = Brand.objects.get(vendor=vendor,slug=b_slug)
                     except:
                         base_brand = None
                         
@@ -5710,7 +5954,7 @@ def clone_catalog_data(request,vendor_slug):
                 prod_base_product = Product.objects.create(
                 vendor=vendor,
                 title=prod.base_product.title,
-                slug=prod.base_product.slug,
+                slug=slug,
                 description=prod.base_product.description,
                 manufacturer=prod.base_product.manufacturer,
                 brand_info=base_brand,
@@ -5748,14 +5992,13 @@ def clone_catalog_data(request,vendor_slug):
                 )
                 products_dict.update({'base_product':prod_base_product})
                 vp = VendorProduct.objects.create(vendor=vendor,product=prod_base_product)
-                    # prod_base_product = base_prod.save()
 
-          
-        if Product.objects.filter(vendor=vendor,slug=prod.slug).exists():
-            Product.objects.filter(vendor=vendor,slug=prod.slug).update(**products_dict)
+        slug_str = "%s %s " % (prod.title,vendor)
+        slug = slugify(force_text(slug_str))
+        if Product.objects.filter(vendor=vendor,slug=slug).exists():
+            Product.objects.filter(vendor=vendor,slug=slug).update(**products_dict)
         else:
             product = Product.objects.create(vendor=vendor,slug=prod.slug,**products_dict)
-            # price = decimal.Decimal(100)
             vp = VendorProduct.objects.create(vendor=vendor,product=product)
 
 
@@ -5788,9 +6031,11 @@ def clone_catalog_data(request,vendor_slug):
     intra_recs_to_add = []
     intra_recs_to_update = []
     for intra in mascat_intra_tax:
-        product = products_dict.get(intra.product.slug,None)
+        slug_str = "%s %s " % (intra.product.title,vendor)
+        slug = slugify(force_text(slug_str))
+        product = products_dict.get(slug,None)
         taxclass = tax_dict.get(intra.tax_class.slug,None)
-        intra_slug = "%s-%s"%(intra.product.slug,intra.tax_class.slug)
+        intra_slug = "%s-%s"%(slug,intra.tax_class.slug)
         if intra_slug not in intra_tax_list:
             intra_rec = IntraStateTax(
                             product=product,
@@ -5812,9 +6057,11 @@ def clone_catalog_data(request,vendor_slug):
     inter_recs_to_add = []
     inter_recs_to_update = []
     for inter in mascat_inter_tax:
-        product = products_dict.get(inter.product.slug,None)
+        slug_str = "%s %s " % (inter.product.title,vendor)
+        slug = slugify(force_text(slug_str))
+        product = products_dict.get(slug,None)
         taxclass = tax_dict.get(inter.tax_class.slug,None)
-        inter_slug = "%s-%s"%(inter.product.slug,inter.tax_class.slug)
+        inter_slug = "%s-%s"%(slug,inter.tax_class.slug)
         if inter_slug not in inter_tax_list:
             inter_rec = InterStateTax(
                             product=product,
@@ -5836,9 +6083,13 @@ def clone_catalog_data(request,vendor_slug):
     cat_recs_to_add = []
     cat_recs_to_update = []
     for cat in mascat_product_cat:
-        product = products_dict.get(cat.product.slug,None)
-        category = cat_dict.get(cat.category.slug,None)
-        cat_slug = "%s-%s"%(cat.product.slug,cat.category.slug)
+        slug_str = "%s %s " % (cat.product.title,vendor)
+        slug = slugify(force_text(slug_str))
+        product = products_dict.get(slug,None)
+        slug_str = "%s %s " % (cat.category.name,vendor)
+        c_slug = slugify(force_text(slug_str))
+        category = cat_dict.get(c_slug,None)
+        cat_slug = "%s-%s"%(slug,c_slug)
         if cat_slug not in product_cat_list:
             cat_rec = ProductCategories(
                             product=product,
@@ -5860,9 +6111,15 @@ def clone_catalog_data(request,vendor_slug):
     attr_recs_to_add = []
     attr_recs_to_update = []
     for attr in mascat_product_attr:
-        product = products_dict.get(attr.product.slug,None)
-        attribute = attr_dict.get(attr.attribute.slug,None)
-        attr_slug = "%s-%s"%(attr.product.slug,attr.attribute.slug)
+        slug_str = "%s %s " % (attr.product.title,vendor)
+        p_slug = slugify(force_text(slug_str))
+        product = products_dict.get(p_slug,None)
+
+        slug_str = "%s %s " % (attr.attribute.title,vendor)
+        a_slug = slugify(force_text(slug_str))
+        attribute = attr_dict.get(a_slug,None)
+
+        attr_slug = "%s-%s"%(p_slug,a_slug)
         if attr_slug not in product_attr_list:
             attr_rec = ProductAttribute(
                             product=product,
@@ -5884,9 +6141,15 @@ def clone_catalog_data(request,vendor_slug):
     product_var_attr_list = ["%s-%s"%(i.product.slug,i.attribute.slug) for i in product_var_attr]
     varattr_recs_to_add = []
     for varattr in mascat_product_var_attr:
-        product = products_dict.get(varattr.product.slug,None)
-        attribute = attr_dict.get(varattr.attribute.slug,None)
-        varattr_slug = "%s-%s"%(varattr.product.slug,varattr.attribute.slug)
+        slug_str = "%s %s " % (varattr.product.title,vendor)
+        p_slug = slugify(force_text(slug_str))
+        product = products_dict.get(p_slug,None)
+
+        slug_str = "%s %s " % (varattr.attribute.title,vendor)
+        va_slug = slugify(force_text(slug_str))
+        attribute = attr_dict.get(va_slug,None)
+
+        varattr_slug = "%s-%s"%(p_slug,va_slug)
         if varattr_slug not in product_var_attr_list:
             varattr_rec = ProductVariationAttribute(
                             product=product,
@@ -5897,6 +6160,7 @@ def clone_catalog_data(request,vendor_slug):
 
     ProductVariationAttribute.objects.bulk_create(varattr_recs_to_add,100)
 
-    
     messages.success(request,"Successfully Copied All Catalog Data")
     return HttpResponseRedirect(success_url)
+
+

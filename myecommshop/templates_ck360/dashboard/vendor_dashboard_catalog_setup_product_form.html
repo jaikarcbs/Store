@@ -1,0 +1,159 @@
+{% extends "landing_page_base2.html" %}
+{% load crispy_forms_tags %}
+{% block inline_css_style %}
+/* set the CSS */
+.toolTip {
+position: absolute;
+min-width: 80px;
+border: 1px solid grey;
+padding: 14px;
+margin-left:10px;
+text-align: center;
+border-radius:5px;
+color:#474747;
+}
+
+{% endblock inline_css_style %}
+{% block content_body %}
+
+<div class="container-fluid" >
+    <div class="row">
+<div class="col-md-12">
+            <h3>Vendor Dashboard - Catalog Setup</h3>
+            <hr>
+
+<br>
+
+{% include "messages.html" %}
+      <h2 class="text-center">{{title}}</h2>
+      <hr>
+<form method="post" action="" enctype="multipart/form-data" >
+           {% csrf_token %}
+          <div class="container">
+           
+    {{ form.as_p }}
+      <hr>
+    <h2 style="background-color: aliceblue;">Product Attributes</h2>
+     {{ attr_formset.management_form }}
+        {% for form in attr_formset %}
+		    <div class='attr_formset'>
+		    <table class='no_error'>
+		        {{ form.as_table }}
+		        <hr>
+
+		    </table>
+		    </div>
+		  {% endfor %}
+		 <input type="button"  value="Add More" id="add_more_attr">
+      <hr>
+      <br>
+     <h2 style="background-color: aliceblue;">Product Variation Attributes</h2>
+     {{ variation_att_formset.management_form }}
+        {% for form in variation_att_formset %}
+		    <div class='variation_att_formset'>
+		    <table class='no_error'>
+		        {{ form.as_table }}
+		        <hr>
+		    </table>
+		    </div>
+		  {% endfor %}
+		 <input type="button"  value="Add More" id="add_more_var">
+      <hr>
+      <br>
+    <h2 style="background-color: aliceblue;">Product Categories</h2>
+     {{ categories_formset.management_form }}
+        {% for form in categories_formset %}
+        <div class='categories_formset'>
+        <table class='no_error'>
+            {{ form.as_table }}
+            <hr>
+
+        </table>
+        </div>
+      {% endfor %}
+     <input type="button"  value="Add More" id="add_more_cat">
+
+      <hr>
+      <br>
+   <h2 style="background-color: aliceblue;">IntraStateTaxclass</h2>
+     {{ intra_formset.management_form }}
+        {% for form in intra_formset %}
+        <div class='intra_formset'>
+        <table class='no_error'>
+            {{ form.as_table }}
+            <hr>
+
+        </table>
+        </div>
+      {% endfor %}
+     <input type="button"  value="Add More" id="add_more_intra">
+
+   <hr>
+      <br>
+   <h2 style="background-color: aliceblue;">InterStateTaxclass</h2>
+     {{ inter_formset.management_form }}
+        {% for form in inter_formset %}
+        <div class='inter_formset'>
+        <table class='no_error'>
+            {{ form.as_table }}
+            <hr>
+
+        </table>
+        </div>
+      {% endfor %}
+     <input type="button"  value="Add More" id="add_more_inter">
+
+      <br>
+      <br>
+<input type="submit"value="{{title}}" class="btn btn-primary active" >&nbsp;&nbsp;
+<a href="{% url 'vendor_dashboard_catalog_setup_product' vendor_slug=vendor_slug   %}" class="btn btn-primary" style="width: 97px;">Cancel</a>
+</div>
+
+</form>
+
+
+{% endblock content_body %}
+
+{% block scripts %}
+
+{{ block.super }}
+<script>
+
+function cloneMore(selector, type) {
+    var newElement = $(selector).clone(true);
+    var total = $('#id_' + type + '-TOTAL_FORMS').val();
+    newElement.find(':input').each(function() {
+        var name = $(this).attr('name').replace('-' + (total-1) + '-','-' + total + '-');
+        var id = 'id_' + name;
+        $(this).attr({'name': name, 'id': id}).val('').removeAttr('checked');
+    });
+    newElement.find('label').each(function() {
+        var newFor = $(this).attr('for').replace('-' + (total-1) + '-','-' + total + '-');
+        $(this).attr('for', newFor);
+    });
+    total++;
+    $('#id_' + type + '-TOTAL_FORMS').val(total);
+    $(selector).after(newElement);
+}
+
+
+     $('#add_more_cat').click(function() {
+        cloneMore('div.categories_formset:last', 'cat');
+    });
+     $('#add_more_attr').click(function() {
+        cloneMore('div.attr_formset:last', 'attr');
+    });
+    $('#add_more_var').click(function() {
+        cloneMore('div.variation_att_formset:last', 'varattr');
+    }); 
+     $('#add_more_intra').click(function() {
+        cloneMore('div.intra_formset:last', 'intra');
+    }); 
+     $('#add_more_inter').click(function() {
+        cloneMore('div.inter_formset:last', 'inter');
+    }); 
+</script>
+
+{% endblock scripts %}
+               
+                   
