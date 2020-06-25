@@ -1521,7 +1521,7 @@ def show_product(request, product_slug, template_name="catalog/product2.html"):
         else:
             variants = VendorProduct.visible.get_visible_vps(request.user).select_related('product').prefetch_related('vendor').filter(product__base_product=vendor_product.product.base_product,product__is_a_product_variant=True, vendor__slug=vendor_slug, product__is_active=True, is_active=True)
 
-        print("variants",variants)
+        # print("variants",variants)
         # for calculating price in a performant way ***********
         prod_tax_dict = collections.defaultdict(list)
         if variants:

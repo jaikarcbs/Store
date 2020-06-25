@@ -74,55 +74,6 @@ class CategoryForm(forms.ModelForm):
         
     #     return self.cleaned_data
 
-class CategoryEditForm(forms.ModelForm):
-
-    def __init__(self, *args, **kwargs):
-        super(CategoryEditForm, self).__init__(*args, **kwargs)
-        self.fields['name'].required = True
-        self.helper = FormHelper()
-        self.helper.form_tag = False
-        self.helper.disable_csrf = True
-        self.helper.layout = Layout(
-            Div(
-                Div('name', css_class="col-md-6"),
-                Div('description', css_class="col-md-6"),
-
-                css_class='row'
-            ), 
-            Div(
-                Div('meta_keywords', css_class="col-md-3"),
-                Div('meta_description', css_class="col-md-3"),
-                Div('commission_percent', css_class="col-md-2"),
-                Div('show_in_main_menu', css_class="col-md-2"),
-                Div('is_active', css_class="col-md-2"),
-
-                css_class='row'
-            ),
-             Div(
-                Div('menu_order', css_class="col-md-2"),
-                Div('show_in_faceted_nav', css_class="col-md-2"),
-                Div('parent', css_class="col-md-3"),
-                Div('image', css_class="col-md-2"),
-
-                css_class='row'
-            ),
-        )
-
- 
-    class Meta:
-        model = models.Category
-        fields =('name',
-        'description',
-        'is_active',
-        'meta_keywords',
-        'meta_description',
-        'commission_percent',
-        'show_in_main_menu',
-        'menu_order',
-        'show_in_faceted_nav',
-        'parent',
-        'image',)
-
 
 class TaxclassForm(forms.ModelForm):
 

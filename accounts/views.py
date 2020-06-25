@@ -1,6 +1,5 @@
 # -*- coding: utf-8 -*-
 # Create your views here.
-from functools import reduce
 import collections
 import datetime
 import decimal
@@ -11,10 +10,10 @@ import json
 import logging
 import operator
 import os
-from . import profile
 import random
 import threading
 import urllib
+from functools import reduce
 from http.client import HTTPConnection
 from io import BytesIO
 
@@ -83,6 +82,7 @@ from support.models import Query
 from wishlist.models import Wishlist, WishlistItem
 from xhtml2pdf import pisa
 
+from . import profile
 from .forms import (ExampleFormSetHelper, OrderCancel2Form, OrderCancel3Form,
                     OrderItemFormSet, OrderReturn2Form, OrderReturnForm,
                     OrderReturnItemForm, OrderReturnItemFormSet, RefundForm,
@@ -837,7 +837,7 @@ def register_vendor(request, template_name="registration/register_vendor.html"):
                 # username = form_dict['username']
                 # email = form_dict['email']
                 salt = hashlib.sha1(str(random.random()).encode('utf-8')).hexdigest()[:5]
-                activation_key = hashlib.sha1(salt+email).hexdigest()
+                activation_key = hashlib.sha1(str(salt+email).encode('utf-8')).hexdigest()
                 key_expires = datetime.datetime.today() + datetime.timedelta(2)
 
                 # associate adminuser with vendor

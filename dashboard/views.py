@@ -51,6 +51,12 @@ from django.http import (Http404, HttpResponse, HttpResponseRedirect,
                          JsonResponse)
 from django.shortcuts import get_object_or_404, redirect, render
 from django.template import RequestContext
+from datetime import timedelta
+import datetime
+from checkout.models import Order, ProductStockSummary,ProductStockRecord, OrderItem, \
+    Invoice, InvoiceLineItem, InvoiceSetupException, OrderItemTax
+from django.db.models import Sum
+from catalog.models import VendorAdminUser, VendorProduct, Category, Product, Brand,HsnCode,AttributeOption,ProductAttribute,ProductVariationAttribute,Taxclass, ProductCategories, StateProvince
 from django.urls import reverse
 # import calendarr
 from django.utils import timezone
@@ -4897,11 +4903,9 @@ def add_category(request,vendor_slug,template_name='dashboard/vendor_dashboard_c
     success_url = reverse('vendor_dashboard_catalog_setup',kwargs={"vendor_slug":vendor_slug})
     vendor = get_object_or_404(Vendor, slug=vendor_slug)
     category_qs = Category.objects.filter(vendor=vendor)
-    # cat_slug_list=[]
-    # for cat in category_qs:
-    #     cat_slug_list.append(cat.slug)
+   
     if request.method == 'POST':
-        form = CategoryForm(request.POST)
+        form = CategoryForm(request.POST,request.FILES)
         if form.is_valid():
             with transaction.atomic():
                 slug = slugify(form.cleaned_data.get('name'))
@@ -4909,8 +4913,6 @@ def add_category(request,vendor_slug,template_name='dashboard/vendor_dashboard_c
                 obj.vendor=vendor
                 obj.slug=slug
                 obj.save()
-                # else:
-                #     messages.error(request,"Category Already Exist ")
             return HttpResponseRedirect(success_url)
 
     else:
@@ -4928,7 +4930,7 @@ def edit_category(request,pk,vendor_slug,template_name='dashboard/vendor_dashboa
     vendor = get_object_or_404(Vendor, slug=vendor_slug)
     instance = Category.objects.get(pk=pk)
     if request.method == "POST":
-        form = CategoryForm(request.POST, instance=instance)
+        form = CategoryForm(request.POST,request.FILES, instance=instance)
         if form.is_valid():
             with transaction.atomic():
                 slug = slugify(form.cleaned_data.get('name'))
@@ -5113,7 +5115,7 @@ def add_brand(request,vendor_slug,template_name='dashboard/vendor_dashboard_cata
     brand_qs =Brand.objects.filter(vendor=vendor)
 
     if request.method == 'POST':
-        form = BrandForm(request.POST)
+        form = BrandForm(request.POST,request.FILES)
         if form.is_valid():
             with transaction.atomic():
                 slug = slugify(form.cleaned_data.get('title'))
@@ -5139,7 +5141,7 @@ def edit_brand(request,pk,vendor_slug,template_name='dashboard/vendor_dashboard_
     vendor = get_object_or_404(Vendor, slug=vendor_slug)
     instance =Brand.objects.get(pk=pk)
     if request.method == "POST":
-        form = BrandForm(request.POST, instance=instance)
+        form = BrandForm(request.POST,request.FILES, instance=instance)
         if form.is_valid():
             with transaction.atomic():
                 slug = slugify(form.cleaned_data.get('title'))
@@ -5283,7 +5285,7 @@ def add_product(request,vendor_slug,template_name='dashboard/vendor_dashboard_ca
     product_qs = Product.objects.filter(vendor=vendor)
 
     if request.method == 'POST':
-        form = ProductForm(request.POST)
+        form = ProductForm(request.POST,request.FILES)
         attr_formset =ProductAttributeFormset(request.POST,prefix='attr')
         variation_att_formset =ProductVariationAttributeFormset(request.POST,prefix='varattr')
         categories_formset =ProductCategoriesFormset(request.POST,prefix='cat')
@@ -5370,7 +5372,7 @@ def edit_product(request,pk,vendor_slug,template_name='dashboard/vendor_dashboar
     inter_initial = [{"id":inter.id,"product":inter.product,"tax_class":inter.tax_class} for inter in inter_instance]
 
     if request.method == 'POST':
-        form = ProductForm(request.POST,instance=instance)
+        form = ProductForm(request.POST,request.FILES,instance=instance)
         attr_formset =ProductAttributeFormset(request.POST,prefix='attr',initial=att_initial)
         variation_att_formset =ProductVariationAttributeFormset(request.POST,prefix='varattr',initial=var_initial)
         categories_formset =ProductCategoriesFormset(request.POST,prefix='cat',initial=cat_initial)
@@ -5469,6 +5471,7 @@ def delete_product(request, pk,vendor_slug=None):
 
 
 
+
 def clone_catalog_data(request,vendor_slug):
     assert vendor_slug
 
@@ -5477,9 +5480,9 @@ def clone_catalog_data(request,vendor_slug):
 
     vendor_slug, vendor_title, vendor_admin = get_vendor_slug_and_title(request, vendor_slug)
 
-    atr_optn = AttributeOption.objects.filter(vendor=vendor)
-    success_url = reverse('vendor_dashboard_catalog_setup_product',kwargs={"vendor_slug":vendor_slug})
-
+    # atr_optn = AttributeOption.objects.filter(vendor=vendor)
+    success_url = reverse('vendor_dashboard_catalog_setup',kwargs={"vendor_slug":vendor_slug})
+   
 
     mascat_cat = mascat_models.Category.objects.all()
     mascat_attributes = mascat_models.AttributeOption.objects.all()
@@ -5504,15 +5507,18 @@ def clone_catalog_data(request,vendor_slug):
     tax_list = [a.slug for a in tax_qs]
     hasncode_list = [a.slug for a in hsncode_qs]
     product_list = [a.slug for a in products]
+    products_dict = {}
+    for c in products:
+        products_dict.update({c.slug:c})
 
-    # ct = model_to_dict(mascat_cat, exclude="id")
-    # print(ct,'dkkkkkkkkkkkk')
-    # cat =Category.objects.bulk_create(vendor=vendor,**ct)
+    tax_dict = {}
+    for c in tax_qs:
+        tax_dict.update({c.slug:c})
 
-    # new_objects = [Category(vendor=vendor,**values) for values in mascat_cat]
-    # print(new_objects,'dkkkkkkkkkkkk')
+    attr_dict = {}
+    for c in attributes:
+        attr_dict.update({c.slug:c})
 
-    # Category.objects.bulk_create(new_objects)
     attr_recs_to_add = []
     for attr in mascat_attributes:
         if attr.slug not in attributes_list:
@@ -5529,6 +5535,7 @@ def clone_catalog_data(request,vendor_slug):
             attr_recs_to_add.append(attr_rec)
     AttributeOption.objects.bulk_create(attr_recs_to_add,100)
 
+    #----TAX CLASS------
     tax_recs_to_add = []
     for tax in mascat_tax:
         if tax.slug not in tax_list:
@@ -5537,11 +5544,12 @@ def clone_catalog_data(request,vendor_slug):
                             slug=tax.slug,
                             description=tax.description,
                             tax_percent=tax.tax_percent,
-
+                           
                         )
             tax_recs_to_add.append(tax_rec)
     Taxclass.objects.bulk_create(tax_recs_to_add,100)
-
+    
+    #----HSNCODE------
     hsn_recs_to_add = []
     for hsn in mascat_hsncode:
         if hsn.slug not in hasncode_list:
@@ -5553,8 +5561,9 @@ def clone_catalog_data(request,vendor_slug):
                         )
             hsn_recs_to_add.append(hsn_rec)
     HsnCode.objects.bulk_create(hsn_recs_to_add,100)
-
-
+    
+  
+    #----CATEGORY------
     cat_recs_to_add = []
     for cat in mascat_cat:
         if cat.slug not in cat_list:
@@ -5597,7 +5606,8 @@ def clone_catalog_data(request,vendor_slug):
             cat_rec.save()
             # cat_recs_to_add.append(cat_rec)
     # Category.objects.bulk_create(cat_recs_to_add,100)
-
+  
+    #---BRAND-----
     brand_recs_to_add = []
     for brand in mascat_brands:
         if brand.slug not in brand_list:
@@ -5614,143 +5624,279 @@ def clone_catalog_data(request,vendor_slug):
                 catgry = Category.objects.get(vendor=vendor,slug=m_cat.slug)
                 if catgry:
                     brand_rec.categories.add(catgry)
-
-        # brand_recs_to_add.append(brand_rec)
-    # Brand.objects.bulk_create(brand_recs_to_add,100)
-
+              
+    #---PRODUCT-----
     prod_recs_to_add = []
     for prod in mascat_products:
-        if Product.objects.filter(vendor=vendor,slug=prod.slug).exists():
-            pass
-        else:
-            prod_base_product = None
-            brand = None
-            tax_class = None
-            prod_hsn_code = None
-            if prod.base_product:
-                try:
-                    prod_base_product = Product.objects.get(vendor=vendor,slug=prod.base_product.slug)
-                except:
-                    base_brand = None
-                    base_tax_class = None
-                    base_hsn_code = None
+        prod_base_product = None
+        brand = None
+        tax_class = None
+        prod_hsn_code = None
+        if prod.brand_info:
+            try:
+                brand = Brand.objects.get(vendor=vendor,slug=prod.brand_info.slug)
+            except:
+                pass
 
-                    if prod.base_product.brand_info:
-                        try:
-                            base_brand = Brand.objects.get(vendor=vendor,slug=prod.base_product.brand_info.slug)
-                        except:
-                            base_brand = None
+        if prod.tax_class:
+            try:
+                tax_class = Taxclass.objects.get(slug=prod.tax_class.slug)
+            except:
+                pass
 
-                    if prod.base_product.tax_class:
-                        base_tax_class = Taxclass.objects.get(slug=prod.base_product.tax_class.slug)
-                    if prod.base_product.hsn_code:
-                        base_hsn_code = Hsncode.objects.get(slug=prod.base_product.hsn_code.slug)
+        if prod.hsn_code:
+            try:
+                prod_hsn_code = HsnCode.objects.get(slug=prod.hsn_code.slug)
+            except:
+                pass
+          
+        products_dict = {
+                    'title':prod.title,
+                    'description':prod.description,
+                    'manufacturer':prod.manufacturer,
+                    'brand_info':brand,
+                    'sku':prod.sku,
+                    'is_active':prod.is_active,
+                    'is_bestseller':prod.is_bestseller,
+                    'is_featured':prod.is_featured,
+                    'quantity':prod.quantity,
+                    'detail_description':prod.detail_description,
+                    'meta_keywords':prod.meta_keywords,
+                    'meta_description':prod.meta_description,
+                    'image':prod.image,
+                    'image2':prod.image2,
+                    'image3':prod.image3,
+                    'image4':prod.image4,
+                    'image_thumbnail':prod.image_thumbnail,
+                    'image_thumbnail2':prod.image_thumbnail2,
+                    'image_thumbnail3':prod.image_thumbnail3,
+                    'image_thumbnail4':prod.image_thumbnail4,
+                    'image_caption':prod.image_caption,
+                    'weight_in_grams':prod.weight_in_grams,
+                    'tax_class':tax_class,
+                    'technical_sheet_filepath':prod.technical_sheet_filepath,
+                    'brochure_url':prod.brochure_url,
+                    'directions_for_use_url':prod.directions_for_use_url,
+                    'stock_alert_threshold_qty':prod.stock_alert_threshold_qty,
+                    'is_base_product':prod.is_base_product,
+                    'cod_not_applicable':prod.cod_not_applicable,
+                    'is_a_product_variant':prod.is_a_product_variant,
+                    'base_product':prod_base_product,
+                    'hsn_code':prod_hsn_code,
+                    'reward_points':prod.reward_points,
+                    
+            }
 
-                    prod_base_product = Product.objects.create(
-                    vendor=vendor,
-                    title=prod.base_product.title,
-                    slug=prod.base_product.slug,
-                    description=prod.base_product.description,
-                    manufacturer=prod.base_product.manufacturer,
-                    brand_info=base_brand,
-                    sku=prod.base_product.sku,
-                    is_active=prod.base_product.is_active,
-                    is_bestseller=prod.base_product.is_bestseller,
-                    is_featured=prod.base_product.is_featured,
-                    quantity=prod.base_product.quantity,
-                    detail_description=prod.base_product.detail_description,
-                    meta_keywords=prod.base_product.meta_keywords,
-                    meta_description=prod.base_product.meta_description,
-                    image=prod.base_product.image,
-                    image2=prod.base_product.image2,
-                    image3=prod.base_product.image3,
-                    image4=prod.base_product.image4,
-                    image_thumbnail=prod.base_product.image_thumbnail,
-                    image_thumbnail2=prod.base_product.image_thumbnail2,
-                    image_thumbnail3=prod.base_product.image_thumbnail3,
-                    image_thumbnail4=prod.base_product.image_thumbnail4,
-                    image_caption=prod.base_product.image_caption,
-                    weight_in_grams=prod.base_product.weight_in_grams,
-                    tax_class=base_tax_class,
-                    # intra_state_taxes=prod.base_product.intra_state_taxes,
-                    # inter_state_taxes=prod.base_product.inter_state_taxes,
-                    technical_sheet_filepath=prod.base_product.technical_sheet_filepath,
-                    brochure_url=prod.base_product.brochure_url,
-                    directions_for_use_url=prod.base_product.directions_for_use_url,
-                    stock_alert_threshold_qty=prod.base_product.stock_alert_threshold_qty,
-                    is_base_product=prod.base_product.is_base_product,
-                    cod_not_applicable=prod.base_product.cod_not_applicable,
-                    is_a_product_variant=prod.base_product.is_a_product_variant,
-                    base_product=prod.base_product.base_product,
-                    hsn_code=base_hsn_code,
-                    reward_points=prod.base_product.reward_points,
-                    )
+        if prod.base_product:
+            try:
+                prod_base_product = Product.objects.get(vendor=vendor,slug=prod.base_product.slug)
+                products_dict.update({'base_product':prod_base_product})
+                
+            except:
+                base_brand = None
+                base_tax_class = None
+                base_hsn_code = None
+                if prod.base_product.brand_info:
+                    try:
+                        base_brand = Brand.objects.get(vendor=vendor,slug=prod.base_product.brand_info.slug)
+                    except:
+                        base_brand = None
+                        
+                if prod.base_product.tax_class:
+                    base_tax_class = Taxclass.objects.get(slug=prod.base_product.tax_class.slug)
+                if prod.base_product.hsn_code:
+                    base_hsn_code = HsnCode.objects.get(slug=prod.base_product.hsn_code.slug)
+               
+                prod_base_product = Product.objects.create(
+                vendor=vendor,
+                title=prod.base_product.title,
+                slug=prod.base_product.slug,
+                description=prod.base_product.description,
+                manufacturer=prod.base_product.manufacturer,
+                brand_info=base_brand,
+                sku=prod.base_product.sku,
+                is_active=prod.base_product.is_active,
+                is_bestseller=prod.base_product.is_bestseller,
+                is_featured=prod.base_product.is_featured,
+                quantity=prod.base_product.quantity,
+                detail_description=prod.base_product.detail_description,
+                meta_keywords=prod.base_product.meta_keywords,
+                meta_description=prod.base_product.meta_description,
+                image=prod.base_product.image,
+                image2=prod.base_product.image2,
+                image3=prod.base_product.image3,
+                image4=prod.base_product.image4,
+                image_thumbnail=prod.base_product.image_thumbnail,
+                image_thumbnail2=prod.base_product.image_thumbnail2,
+                image_thumbnail3=prod.base_product.image_thumbnail3,
+                image_thumbnail4=prod.base_product.image_thumbnail4,
+                image_caption=prod.base_product.image_caption,
+                weight_in_grams=prod.base_product.weight_in_grams,
+                tax_class=base_tax_class,
+                # intra_state_taxes=prod.base_product.intra_state_taxes,
+                # inter_state_taxes=prod.base_product.inter_state_taxes,
+                technical_sheet_filepath=prod.base_product.technical_sheet_filepath,
+                brochure_url=prod.base_product.brochure_url,
+                directions_for_use_url=prod.base_product.directions_for_use_url,
+                stock_alert_threshold_qty=prod.base_product.stock_alert_threshold_qty,
+                is_base_product=prod.base_product.is_base_product,
+                cod_not_applicable=prod.base_product.cod_not_applicable,
+                is_a_product_variant=prod.base_product.is_a_product_variant,
+                base_product=prod.base_product.base_product,
+                hsn_code=base_hsn_code,
+                reward_points=prod.base_product.reward_points,
+                )
+                products_dict.update({'base_product':prod_base_product})
+                vp = VendorProduct.objects.create(vendor=vendor,product=prod_base_product)
                     # prod_base_product = base_prod.save()
 
-            if prod.brand_info:
-                try:
-                    brand = Brand.objects.get(vendor=vendor,slug=prod.brand_info.slug)
-                except:
-                    pass
-
-            if prod.tax_class:
-                try:
-                    tax_class = Taxclass.objects.get(slug=prod.tax_class.slug)
-                except:
-                    pass
-
-            if prod.hsn_code:
-                try:
-                    prod_hsn_code = Hsncode.objects.get(slug=prod.hsn_code.slug)
-                except:
-                    pass
-            # if prod.base_product:
-            #     prod_base_product = Product.objects.get(vendor=vendor,slug=prod.base_product.slug)
-
-            product_rec = Product(
-                vendor=vendor,
-                title=prod.title,
-                slug=prod.slug,
-                description=prod.description,
-                manufacturer=prod.manufacturer,
-                brand_info=brand,
-                sku=prod.sku,
-                is_active=prod.is_active,
-                is_bestseller=prod.is_bestseller,
-                is_featured=prod.is_featured,
-                quantity=prod.quantity,
-                detail_description=prod.detail_description,
-                meta_keywords=prod.meta_keywords,
-                meta_description=prod.meta_description,
-                image=prod.image,
-                image2=prod.image2,
-                image3=prod.image3,
-                image4=prod.image4,
-                image_thumbnail=prod.image_thumbnail,
-                image_thumbnail2=prod.image_thumbnail2,
-                image_thumbnail3=prod.image_thumbnail3,
-                image_thumbnail4=prod.image_thumbnail4,
-                image_caption=prod.image_caption,
-                weight_in_grams=prod.weight_in_grams,
-                tax_class=tax_class,
-                # intra_state_taxes=prod.intra_state_taxes,
-                # inter_state_taxes=prod.inter_state_taxes,
-                technical_sheet_filepath=prod.technical_sheet_filepath,
-                brochure_url=prod.brochure_url,
-                directions_for_use_url=prod.directions_for_use_url,
-                stock_alert_threshold_qty=prod.stock_alert_threshold_qty,
-                is_base_product=prod.is_base_product,
-                cod_not_applicable=prod.cod_not_applicable,
-                is_a_product_variant=prod.is_a_product_variant,
-                base_product=prod_base_product,
-                hsn_code=prod_hsn_code,
-                reward_points=prod.reward_points,
-                )
-            prod_recs_to_add.append(product_rec)
-
-    Product.objects.bulk_create(prod_recs_to_add,100)
+          
+        if Product.objects.filter(vendor=vendor,slug=prod.slug).exists():
+            Product.objects.filter(vendor=vendor,slug=prod.slug).update(**products_dict)
+        else:
+            product = Product.objects.create(vendor=vendor,slug=prod.slug,**products_dict)
+            # price = decimal.Decimal(100)
+            vp = VendorProduct.objects.create(vendor=vendor,product=product)
 
 
+    cat =Category.objects.filter(vendor=vendor)
+    attributes =AttributeOption.objects.filter(vendor=vendor)
+    products =Product.objects.filter(vendor=vendor)
+    tax_qs =Taxclass.objects.all()
+    hsncode_qs =HsnCode.objects.all()
 
+    cat_dict = {}
+    for c in cat:
+        cat_dict.update({c.slug:c})
+    
+    products_dict = {}
+    for c in products:
+        products_dict.update({c.slug:c})
+
+    tax_dict = {}
+    for c in tax_qs:
+        tax_dict.update({c.slug:c})
+
+    attr_dict = {}
+    for c in attributes:
+        attr_dict.update({c.slug:c})
+
+
+    mascat_intra_tax = mascat_models.IntraStateTax.objects.all()
+    intra_tax = IntraStateTax.objects.filter(product__vendor=vendor)
+    intra_tax_list = ["%s-%s"%(i.product.slug,i.tax_class.slug) for i in intra_tax]
+    intra_recs_to_add = []
+    intra_recs_to_update = []
+    for intra in mascat_intra_tax:
+        product = products_dict.get(intra.product.slug,None)
+        taxclass = tax_dict.get(intra.tax_class.slug,None)
+        intra_slug = "%s-%s"%(intra.product.slug,intra.tax_class.slug)
+        if intra_slug not in intra_tax_list:
+            intra_rec = IntraStateTax(
+                            product=product,
+                            tax_class=taxclass,
+                        )
+            intra_recs_to_add.append(intra_rec)
+        else:
+            pass
+            # IntraStateTax.objects.update(
+            #             product=product,
+            #             tax_class=taxclass,
+            #         )
+
+    IntraStateTax.objects.bulk_create(intra_recs_to_add,100)
+
+    mascat_inter_tax = mascat_models.InterStateTax.objects.all()
+    inter_tax = InterStateTax.objects.filter(product__vendor=vendor)
+    inter_tax_list = ["%s-%s"%(i.product.slug,i.tax_class.slug) for i in inter_tax]
+    inter_recs_to_add = []
+    inter_recs_to_update = []
+    for inter in mascat_inter_tax:
+        product = products_dict.get(inter.product.slug,None)
+        taxclass = tax_dict.get(inter.tax_class.slug,None)
+        inter_slug = "%s-%s"%(inter.product.slug,inter.tax_class.slug)
+        if inter_slug not in inter_tax_list:
+            inter_rec = InterStateTax(
+                            product=product,
+                            tax_class=taxclass,
+                        )
+            inter_recs_to_add.append(inter_rec)
+        else:
+            pass
+            # InterStateTax.objects.update(
+            #             product=product,
+            #             tax_class=taxclass,
+            #         )
+
+    InterStateTax.objects.bulk_create(inter_recs_to_add,100)
+
+    mascat_product_cat = mascat_models.ProductCategories.objects.all()
+    product_cat = ProductCategories.objects.filter(product__vendor=vendor)
+    product_cat_list = ["%s-%s"%(i.product.slug,i.category.slug) for i in product_cat]
+    cat_recs_to_add = []
+    cat_recs_to_update = []
+    for cat in mascat_product_cat:
+        product = products_dict.get(cat.product.slug,None)
+        category = cat_dict.get(cat.category.slug,None)
+        cat_slug = "%s-%s"%(cat.product.slug,cat.category.slug)
+        if cat_slug not in product_cat_list:
+            cat_rec = ProductCategories(
+                            product=product,
+                            category=category,
+                        )
+            cat_recs_to_add.append(cat_rec)
+        else:
+            pass
+            # ProductCategories.objects.update(
+            #             product=product,
+            #             category=category,
+            #         )
+
+    ProductCategories.objects.bulk_create(cat_recs_to_add,100)
+
+    mascat_product_attr = mascat_models.ProductAttribute.objects.all()
+    product_attr = ProductAttribute.objects.filter(product__vendor=vendor)
+    product_attr_list = ["%s-%s"%(i.product.slug,i.attribute.slug) for i in product_attr]
+    attr_recs_to_add = []
+    attr_recs_to_update = []
+    for attr in mascat_product_attr:
+        product = products_dict.get(attr.product.slug,None)
+        attribute = attr_dict.get(attr.attribute.slug,None)
+        attr_slug = "%s-%s"%(attr.product.slug,attr.attribute.slug)
+        if attr_slug not in product_attr_list:
+            attr_rec = ProductAttribute(
+                            product=product,
+                            attribute=attribute,
+                            value=attr.value,
+                        )
+            attr_recs_to_add.append(attr_rec)
+        else:
+            ProductAttribute.objects.filter(
+                        product=product,
+                        attribute=attribute).update(
+                        value=attr.value,
+                    )
+
+    ProductAttribute.objects.bulk_create(attr_recs_to_add,100)
+
+    mascat_product_var_attr = mascat_models.ProductVariationAttribute.objects.all()
+    product_var_attr = ProductVariationAttribute.objects.filter(product__vendor=vendor)
+    product_var_attr_list = ["%s-%s"%(i.product.slug,i.attribute.slug) for i in product_var_attr]
+    varattr_recs_to_add = []
+    for varattr in mascat_product_var_attr:
+        product = products_dict.get(varattr.product.slug,None)
+        attribute = attr_dict.get(varattr.attribute.slug,None)
+        varattr_slug = "%s-%s"%(varattr.product.slug,varattr.attribute.slug)
+        if varattr_slug not in product_var_attr_list:
+            varattr_rec = ProductVariationAttribute(
+                            product=product,
+                            attribute=attribute,
+                        )
+            varattr_recs_to_add.append(varattr_rec)
+        
+
+    ProductVariationAttribute.objects.bulk_create(varattr_recs_to_add,100)
+
+    
     messages.success(request,"Successfully Copied All Catalog Data")
     return HttpResponseRedirect(success_url)
