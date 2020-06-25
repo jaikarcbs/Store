@@ -5,7 +5,7 @@
 <div class="container">
     <form action="" method="post" id="form_wrapper">
         {% csrf_token %}
-        <div class="col-md-12">
+        <div class="row">
                 {% if form.vendor_name %}
                 <div class="col-md-6">
                     {{form.vendor_name|as_crispy_field}}
