@@ -18,6 +18,7 @@ from django.utils.translation import ugettext_lazy as _
 from .models import (CourierPartner, FetchWayBills, NonDeliveryReportData,
                      Order, OrderEditDetail, OrderItem, OrderReturn, Shipment,
                      ShipmentCancelReason, TrackingOrWayBillNumber)
+from django.conf import settings
 
 
 def strip_non_numbers(data):
@@ -234,6 +235,21 @@ class CheckoutCouponForm(forms.Form):
         else:
             pass
         return code
+
+def get_delivery_options():
+    options = DeliveryOption.objects.all()
+
+    if settings.ALLOW_CLICK_AND_COLLECT:
+        choices = [(-1, 'Standard Delivery'),(-2, 'Click and Collect'),]
+    else:
+        choices = [(-1, 'Standard Delivery'),]
+
+    # currently stopped delivery options [1st Aug 2018]
+    for opt in options:
+        choices.append((opt.id, opt.title))
+    return choices
+
+
 # checkout wizard
 class CheckoutAddressForm(forms.ModelForm):
     billing_address_same_as_shipping_address = forms.BooleanField(required=False,initial='True')
@@ -244,6 +260,11 @@ class CheckoutAddressForm(forms.ModelForm):
     billing_phone_no = forms.CharField(max_length=20,required=False)
     def __init__(self, *args, **kwargs):
         super(CheckoutAddressForm, self).__init__(*args, **kwargs)
+        self.fields['delivery_option'] = forms.ChoiceField(choices=get_delivery_options(),
+                                                           widget=forms.RadioSelect())
+        # select standard shipping
+        self.fields['delivery_option'].initial = -1
+
 
         self.fields['shipping_city_name'].required = True
 
@@ -292,6 +313,12 @@ class CheckoutAddressForm(forms.ModelForm):
 
                 css_id="blg_address_fldset"
             ),
+            Fieldset(
+                'Delivery Option',
+
+                'delivery_option'
+
+                ),
 
             ButtonHolder(
                 Submit('submit', 'Continue', )
@@ -347,6 +374,8 @@ class CheckoutAddressForm(forms.ModelForm):
         billing_state = cleaned_data.get('billing_state')
         billing_country = cleaned_data.get('billing_country')
         billing_zip = cleaned_data.get('billing_zip')
+        delivery_option = cleaned_data.get('delivery_option')
+
 
         if not billing_address_same_as_shipping_address:
 
@@ -396,6 +425,10 @@ class CheckoutAddressForm(forms.ModelForm):
             #     self.add_error('billing_country', 'This field is required.')
             # if not billing_zip:
             #     self.add_error('billing_zip', 'This field is required.')
+
+        if not delivery_option:
+            self.add_error('delivery_option', 'This field is required.')
+
         return cleaned_data
 
     def clean_phone(self):
@@ -433,7 +466,10 @@ class CheckoutAddressForm(forms.ModelForm):
 def get_delivery_options():
     options = DeliveryOption.objects.all()
 
-    choices = [(-1, 'Standard Delivery'),(-2, 'Click and Collect'),]
+    if settings.ALLOW_CLICK_AND_COLLECT:
+        choices = [(-1, 'Standard Delivery'),(-2, 'Click and Collect'),]
+    else:
+        choices = [(-1, 'Standard Delivery'),]
 
     # currently stopped delivery options [1st Aug 2018]
     for opt in options:
