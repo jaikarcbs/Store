@@ -118,17 +118,17 @@
                 <h2 style="color: #4682B4">Brands and Products</h3>
                 </div>
                 <div class="card-body">
-                    <div class="row">
-                        <div class="col-md-2 "><strong>Brand</strong></div>
-                        <div class="col-md-1 text-center"><strong>Product Count</strong></div>
-                        <div class="col-md-9 text-center"><strong>Products</strong></div>
+                    <div class="row mb-3">
+                        <div class="col-md-1 mr-2 "><strong>Brand</strong></div>
+                        <div class="col-md-2 ml-2"><strong>Product Count</strong></div>
+                        <div class="col-md-8 text-center"><strong>Products</strong></div>
                     </div>
                     {% for prod_brand in prod_brand_list %}
                     <div class="row">
-                        <div class="col-md-2">
+                        <div class="col-md-1">
                             {{ prod_brand.brand }}
                         </div>
-                        <div class="col-md-1 text-center">
+                        <div class="col-md-2 text-center">
                             {{prod_brand.prod_count}}
                         </div>
                         <div class="col-md-9">
