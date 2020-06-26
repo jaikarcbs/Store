@@ -113,7 +113,6 @@ urlpatterns = [
     url(r'^(?P<vendor_slug>[\w-]+)/catalog_setup/product/add/$', views.add_product, {}, 'vendor_dashboard_catalog_setup_add_product'),
     url(r'^(?P<vendor_slug>[\w-]+)/catalog_setup/product/(?P<pk>\d+)/$', views.edit_product, {}, 'vendor_dashboard_catalog_setup_edit_product'),
     url(r'^(?P<vendor_slug>[\w-]+)/catalog_setup/product/(?P<pk>\d+)/delete/$', views.delete_product, {}, 'vendor_dashboard_catalog_setup_delete_product'),
-    
     url(r'^(?P<vendor_slug>[\w-]+)/catalog_setup/vendor_product/$', views.vendor_dashboard_catalog_setup_vendor_product, {}, 'vendor_dashboard_catalog_setup_vendor_product'),
     url(r'^(?P<vendor_slug>[\w-]+)/catalog_setup/vendor_product/add/$', views.add_vendor_product, {}, 'vendor_dashboard_catalog_setup_add_vendor_product'),
     url(r'^(?P<vendor_slug>[\w-]+)/catalog_setup/vendor_product/(?P<pk>\d+)/$', views.edit_vendor_product, {}, 'vendor_dashboard_catalog_setup_edit_vendor_product'),
@@ -129,6 +128,17 @@ urlpatterns = [
     url(r'^super_admin_dashboard_delivery_option/add$', views.add_delivery_option, {}, 'super_admin_dashboard_delivery_option_add'),
     url(r'^super_admin_dashboard_delivery_option/(?P<pk>\d+)/$', views.edit_delivery_option, {}, 'super_admin_dashboard_delivery_option_edit'),
     url(r'^super_admin_dashboard_delivery_option/(?P<pk>\d+)/delete/$', views.delete_delivery_option, {}, 'super_admin_dashboard_delivery_option_delete'),
+    
+    url(r'^(?P<vendor_slug>[\w-]+)/delivery_opt/$', views.vendor_dashboard_delivery_option, {}, 'vendor_dashboard_delivery_option'),
+    url(r'^(?P<vendor_slug>[\w-]+)/delivery_opt/add/$', views.add_vendor_delivery_option, {}, 'vendor_dashboard_delivery_option_add'),
+    url(r'^(?P<vendor_slug>[\w-]+)/delivery_opt/(?P<pk>\d+)/$', views.edit_vendor_delivery_option, {}, 'vendor_dashboard_delivery_option_edit'),
+    url(r'^(?P<vendor_slug>[\w-]+)/delivery_opt/(?P<pk>\d+)/delete/$', views.delete_vendor_delivery_option, {}, 'vendor_dashboard_delivery_option_delete'),
+    
+    url(r'^(?P<vendor_slug>[\w-]+)/payment_opt/$', views.vendor_dashboard_payment_option, {}, 'vendor_dashboard_payment_option'),
+    url(r'^(?P<vendor_slug>[\w-]+)/payment_opt/add/$', views.add_vendor_payment_option, {}, 'vendor_dashboard_payment_option_add'),
+    url(r'^(?P<vendor_slug>[\w-]+)/payment_opt/(?P<pk>\d+)/$', views.edit_vendor_payment_option, {}, 'vendor_dashboard_payment_option_edit'),
+    url(r'^(?P<vendor_slug>[\w-]+)/payment_opt/(?P<pk>\d+)/delete/$', views.delete_vendor_payment_option, {}, 'vendor_dashboard_payment_option_delete'),
+    
 ]
 
   
