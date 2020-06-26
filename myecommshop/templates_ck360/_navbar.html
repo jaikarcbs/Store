@@ -40,20 +40,19 @@
                 {% csrf_token %}
           </form>
         </li>
-      </ul>
-        <ul class="navbar-nav ml-4 font_size_14 d-flex justify-content-between ">
+
         <li class="nav-item ml-3 mt-2"><a href="{% url 'wishlist' %}"><img src="{% static '/images/favourite.svg' %}"></a></li>
           {% cart_box request %}
-          </ul>
+          
           <div class="pull-right">
         <li class="dropdown tab-user-account  hidden-xs">
         <a href="#" class="dropdown-toggle login-tab " data-toggle="dropdown" role="button" aria-haspopup="true"
            aria-expanded="false">
             <img src="{% static '/images/avatar.png' %}" class="profile_pic">
         </a>
-       <ul class="dropdown-menu ldropdownmenu">
+       <ul class="dropdown-menu dropdown-menu-right">
       {% if request.user.is_authenticated %}
-        <li class="nav-item ml-4">
+        <li class="nav-item ml-1 my-2"><i class="fa fa-cog"></i>
            <a href="{% url 'your_account' %}" class="no_decor">
                 <span class="color_dark"> {{ request.user|get_user_fname_lname:request.user.username|title }}</span>
                 
@@ -62,12 +61,13 @@
           
              {% if request.user.is_superuser %}
                 <li class="nav-item ml-1">
-                    <a href="{% url 'superadmin_dashboard_vendors' %}">
+                    <a  href="{% url 'superadmin_dashboard_vendors' %}">
                         <i class="fa fa-tachometer"></i> {% trans "Dashboard" %}
                     </a>
+                    <div class="dropdown-divider"></div>
                 </li>
             {% endif %}
-
+             <li class="divider"></li>
       <li class="nav-item ml-1">
           <a id="account_logout" href="{% url 'ajax_logout' %}">
               <i class="fa fa-power-off"></i> {% trans "Log out" %}
@@ -88,7 +88,7 @@
     </li>
 
 {% endif %}
-
+</ul>
       </ul>
     </li>
   </div>
