@@ -915,6 +915,8 @@ class VendorProduct(TimeStampedModel):
 
     visible_to_custom_cat = models.BooleanField(default=False)
 
+    threshold_qty = models.PositiveSmallIntegerField(default=0)
+
     def get_product_attributes(self):
         return self.product.get_product_attributes()
 
@@ -2462,8 +2464,8 @@ class OrderThankYouBanner(TimeStampedModel):
         verbose_name_plural = "OrderThankYouBanners"
 
 
-def clear_products_cache():
-    cache.delete('products')
+# def clear_products_cache():
+#     cache.delete('products')
 
 
 def add_solr_doc(vendor_products, multiple):
@@ -2481,13 +2483,13 @@ def remove_solr_doc(vendor_products, multiple):
     delete_document_solr(vendor_products, multiple=multiple)
 
 
-@receiver(post_delete, sender=Product)
-def product_post_delete_handler(sender, instance, **kwargs):
-    print("clear_products_cache")
-    clear_products_cache()
+# @receiver(post_delete, sender=Product)
+# def product_post_delete_handler(sender, instance, **kwargs):
+#     print("clear_products_cache")
+#     clear_products_cache()
 
-    if instance:
-        remove_solr_doc(VendorProduct.objects.filter(product_id=instance.id), multiple=True)
+#     if instance:
+#         remove_solr_doc(VendorProduct.objects.filter(product__id=instance.id), multiple=True)
 
 
 def on_transaction_commit(func):
@@ -2497,18 +2499,18 @@ def on_transaction_commit(func):
     return inner
 
 
-@receiver(post_save, sender=Product)
-@on_transaction_commit
-def product_post_save_handler(sender, instance, created, **kwargs):
-    print( instance)
-    # if kwargs['created']:
-    print("clear_products_cache")
-    clear_products_cache()
+# @receiver(post_save, sender=Product)
+# @on_transaction_commit
+# def product_post_save_handler(sender, instance, created, **kwargs):
+#     print( instance)
+#     # if kwargs['created']:
+#     print("clear_products_cache")
+#     clear_products_cache()
 
-    if created:
-        add_solr_doc(VendorProduct.objects.filter(product_id=instance.id), multiple=True)
-    else:
-        update_solr_doc(VendorProduct.objects.filter(product_id=instance.id), multiple=True)
+#     if created:
+#         add_solr_doc(VendorProduct.objects.filter(product__id=instance.id), multiple=True)
+#     else:
+#         update_solr_doc(VendorProduct.objects.filter(product__id=instance.id), multiple=True)
 
 
 @receiver(post_delete, sender=VendorProduct)
@@ -2577,16 +2579,16 @@ def product_stock_review_summary_post_save_delete_handler(sender, instance, *arg
 
 
 # -----------------------CATS TREE CACHE DELETE---------------------
-def clear_cats_tree_cache():
-    cache.delete('cats_tree')
+# def clear_cats_tree_cache():
+#     cache.delete('cats_tree')
 
 
-@receiver(post_delete, sender=Category)
-@receiver(post_save, sender=Category)
-def cats_tree_post_save_delete_handler(sender, **kwargs):
-    # if kwargs['created']:
-    print("clear_cats_tree_cache")
-    clear_cats_tree_cache()
+# @receiver(post_delete, sender=Category)
+# @receiver(post_save, sender=Category)
+# def cats_tree_post_save_delete_handler(sender, **kwargs):
+#     # if kwargs['created']:
+#     print("clear_cats_tree_cache")
+#     clear_cats_tree_cache()
 
 
 class NoCancellationPolicy(models.Model):

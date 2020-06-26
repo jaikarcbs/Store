@@ -43,6 +43,7 @@ table.dataTable tr th.select-checkbox.selected::after {
               <li role="presentation"><a href="{% url 'vendor_dashboard_catalog' vendor_slug=vendor_slug %}">Catalog</a></li>
               <li role="presentation"><a href="{% url 'vendor_dashboard_order_cancel' vendor_slug=vendor_slug %}">Order Cancel</a></li>
               <li role="presentation" class="active"><a href="{% url 'vendor_dashboard_catalog_setup' vendor_slug=vendor_slug %}">Catalog Setup</a></li>
+             <li role="presentation" ><a href="{% url 'vendor_dashboard_delivery_option' vendor_slug=vendor_slug %}">delivery Option</a></li>
             </ul>
         </div>
         </div>
@@ -88,7 +89,6 @@ table.dataTable tr th.select-checkbox.selected::after {
               <thead>
                 <tr>
                   <th>Name</th>
-                  <th>slug</th>
                   <th>Parent</th>
                   <th>Vendor</th>
                   <th>Active</th>
@@ -101,7 +101,6 @@ table.dataTable tr th.select-checkbox.selected::after {
                 {% for category in category_qs %}
                 <tr>
                 <td>{{category.name}}</td>
-                <td>{{category.slug}}</td>
                 <td>{{category.parent}}</td>
                 <td>{{category.vendor}}</td>
                 <td>{{category.is_active}}</td>

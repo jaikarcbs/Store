@@ -5,9 +5,9 @@ import decimal
 from support.models import Query, Conversation
 import re
 
-from checkout.models import Order, OrderConversation, OrderPickupRequest,ShippingChargeReconciliation, OrderReturn,Refund, OrderReturnItem, OrderEdit, OrderCancel, Invoice
+from checkout.models import Order, OrderConversation,VendorDelOpt, OrderPickupRequest,ShippingChargeReconciliation, OrderReturn,Refund, OrderReturnItem, OrderEdit, OrderCancel, Invoice
 from .models import SuperAdminDashboardPref, VendorAdminDashboardPref
-from catalog.models import Vendor,Category,VendorProduct,Taxclass,AttributeOption,Brand,HsnCode, ProductStockSummary, StateProvince, Country, District, Product, City, PayableToVendor
+from catalog.models import Vendor,Category,DeliveryOption,VendorProduct,Taxclass,AttributeOption,Brand,HsnCode, ProductStockSummary, StateProvince, Country, District, Product, City, PayableToVendor
 from accounts.models import UserProfile
 
 class DownloadOrdersForm(forms.Form):
@@ -1479,3 +1479,17 @@ class VendorProductForm(forms.ModelForm):
 
 class CsvImportForm(forms.Form):
     csv_file = forms.FileField()
+
+
+
+class DeliveryOptionForm(forms.ModelForm):
+    class Meta:
+        model = DeliveryOption
+        fields = '__all__'
+    
+
+class VendorDelOptForm(forms.ModelForm):
+    class Meta:
+        model = VendorDelOpt
+        fields = ('del_opt','percent',)
+    
