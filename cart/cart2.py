@@ -948,6 +948,7 @@ class VendorCartForCheckout(object):
         if self.delivery_option:
             shipping_charges = round_decimal( shipping_charges + (shipping_charges * self.delivery_option.percent / decimal.Decimal(100)) )
 
+
         self.shipping_charges = shipping_charges
         self.shipping_charges_slab_to_gms = shipping_charges_slab_to_gms
         self.shipping_charges_slab_from_gms = shipping_charges_slab_from_gms
@@ -1300,7 +1301,7 @@ def get_carts_for_checkout(request, shipping_state=None, delivery_option_id=None
 
     # fetch delivery option
     delivery_option=None
-    if delivery_option_id and delivery_option_id !='-1':
+    if delivery_option_id and delivery_option_id !='-1' and delivery_option_id !='-2':
         delivery_option = DeliveryOption.objects.get(pk=delivery_option_id)
 
     tax_classes=Taxclass.objects.all()

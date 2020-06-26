@@ -470,7 +470,7 @@ class CheckoutWizard(SessionWizardView):
         opt = None
         if 'delivery_option' in form_dict:
             opt = form_dict.get('delivery_option', None)
-            if opt and opt == '-1':
+            if opt and opt == '-1'and opt == '-2':
                 form_dict['delivery_option'] = None
         # ***************************************
 
@@ -1360,18 +1360,20 @@ def address_info_validate(request):
     coupon_code = request.POST.get('coupon_code', '')
     if request.method == 'POST':
         addr_form = CheckoutAddressForm(request.POST)
+        # shp_charges_form = CheckoutShippingChargesForm(request.POST)
 
-        if addr_form.is_valid():
+
+        if addr_form.is_valid() :
 
             shipping_state = addr_form.cleaned_data['shipping_state']
-            # delivery_option = shp_charges_form.cleaned_data['delivery_option']
+            delivery_option = addr_form.cleaned_data['delivery_option']
             carts = cart2.get_carts_for_checkout(request, shipping_state=shipping_state.iso_code,
-                                                coupon_code=coupon_code)
+                                                delivery_option_id=delivery_option,coupon_code=coupon_code)
 
             initial = {}
 
             # print("initial in 1203,1205,1206")
-            initial.update({'shipping_state': shipping_state.iso_code,
+            initial.update({'shipping_state': shipping_state.iso_code,'delivery_option': delivery_option,
                             'total': carts.total, 'can_avail_credit': carts.can_avail_credit,
                             'can_redeem_reward_points': carts.can_redeem_reward_points, 'cod_applicable': carts.cod_applicable, }, )
 
@@ -1452,6 +1454,7 @@ def payment_method_validate(request):
     if request.method == 'POST':
         addr_form = CheckoutAddressForm(request.POST)
         # print("request.post in 1236,1237,1238")
+        # del_opt_form = CheckoutShippingChargesForm(request.POST)
 
         payment_method_form = CheckoutPaymentForm(request.POST)
 
@@ -1478,10 +1481,11 @@ def payment_method_validate(request):
 
                 return HttpResponseBadRequest(json.dumps(errors_dict))
 
-        if addr_form.is_valid() and payment_method_form.is_valid():
+        if addr_form.is_valid() and payment_method_form.is_valid() :
 
             shipping_state = addr_form.cleaned_data['shipping_state']
             # can_avail_credit = self.get_cleaned_data_for_step('paytype')['can_avail_credit']
+            delivery_option = addr_form.cleaned_data['delivery_option']
             payment_method = payment_method_form.cleaned_data['payment_method']
 
             avail_credit = False
@@ -1494,13 +1498,14 @@ def payment_method_validate(request):
                     'redeem_reward_points']
 
             carts = cart2.get_carts_for_checkout(request, shipping_state=shipping_state.iso_code,
-                                                payment_method=payment_method,
+                                                payment_method=payment_method,delivery_option_id=delivery_option,
                                                  avail_credit=avail_credit, coupon_code=coupon_code, redeem_reward_points=redeem_reward_points)
 
             address_dict = addr_form.cleaned_data
             paytype_dict = payment_method_form.cleaned_data
 
             checkout_dict = {}
+            
             checkout_dict.update({'address_dict': address_dict,
                                   'paytype_dict': paytype_dict,
 
@@ -1539,7 +1544,7 @@ def show_onepage_checkout(request,  template_name="checkout/checkout_onepage.htm
     if request.method == 'POST':
 
         addr_form = CheckoutAddressForm(request.POST)
-        # shp_charges_form = CheckoutShippingChargesForm(request.POST)
+        # del_opt_form = CheckoutShippingChargesForm(request.POST)
         # print("request.post in 1328,1329,1330")
 
         payment_method_form = CheckoutPaymentForm(request.POST)
@@ -1611,6 +1616,7 @@ def show_onepage_checkout(request,  template_name="checkout/checkout_onepage.htm
 
             form_dict.update(addr_form.cleaned_data)
             form_dict.update(payment_method_form.cleaned_data)
+            # form_dict.update(del_opt_form.cleaned_data)
 
         else:
             return render(request, 'checkout/error.html', locals())
