@@ -1749,7 +1749,7 @@ def get_checkout_info(request):
                     tax_amount += cart_item.get_tax_amount()
             options = DeliveryOption.objects.all()
 
-            choices = [DeliveryOptionInfo(id=-1, title="Standard Delivery")]
+            choices = [DeliveryOptionInfo(id=-1, title="Standard Delivery"),DeliveryOptionInfo(id=-2, title="Click and Collect"),]
             # choices = []
             for opt in options:
                 choices.append(DeliveryOptionInfo(id=opt.id, title=opt.title))
@@ -2098,7 +2098,7 @@ def get_delivery_options(request):
     try:
         options = DeliveryOption.objects.all()
 
-        choices = [DeliveryOptionInfo(id=-1, title="Standard Delivery")]
+        choices = [DeliveryOptionInfo(id=-1, title="Standard Delivery"),DeliveryOptionInfo(id=-2, title="Click and Collect"),]
         for opt in options:
             choices.append(DeliveryOptionInfo(id=opt.id, title=opt.title))
 

@@ -49,12 +49,15 @@
                 <li role="presentation" ><a href="{% url 'vendor_dashboard_catalog' vendor_slug=vendor_slug %}">Catalog</a></li>
                 <li role="presentation"><a href="{% url 'vendor_dashboard_order_cancel' vendor_slug=vendor_slug %}">Order Cancel</a></li>
                  <li role="presentation" ><a href="{% url 'vendor_dashboard_catalog_setup' vendor_slug=vendor_slug %}">Catalog Setup</a></li>
-                 <li role="presentation" class="active"><a href="{% url 'vendor_dashboard_delivery_option' vendor_slug=vendor_slug %}">delivery Option</a></li>
+                 <li role="presentation" class="active"><a href="{% url 'vendor_dashboard_delivery_option' vendor_slug=vendor_slug %}">Delivery Option</a></li> 
+                 <li role="presentation" ><a href="{% url 'vendor_dashboard_payment_option' vendor_slug=vendor_slug %}">Payment Option</a></li>
             </ul>
         </div>
     </div>
    
 <div class="container-fluid">
+  <br>
+	
      <div class="text-right">
       <a href="{% url 'vendor_dashboard_delivery_option_add' vendor_slug=vendor_slug %}" class="btn btn-primary active">Add Delivery Option</a>
     </div>
@@ -71,7 +74,7 @@
               <table class="table table-bordered" id="courier_list" class="display" cellspacing="0" width="100%">
               <thead>
                 <tr>
-                  <th>Name</th>
+                  <th>Delivery Option</th>
                   <th>Vendor</th>
                   <th>Parcent</th>
                   <th>Actions</th>
@@ -81,7 +84,7 @@
               <tbody>
                 {% for delivery in delivery_qs %}
                 <tr>
-                <td>{{delivery.title}}</td>
+                <td>{{delivery.del_opt.title}}</td>
                 <td>{{delivery.vendor}}</td>
                 <td>{{delivery.percent}}</td>
                 <td><a class="btn btn-primary active" href="{% url 'vendor_dashboard_delivery_option_edit' vendor_slug=vendor_slug pk=delivery.pk %}" > Edit</a> <a class="btn btn-primary" href="{% url 'vendor_dashboard_delivery_option_delete' vendor_slug=vendor_slug pk=delivery.pk  %}"> Delete</a></td>

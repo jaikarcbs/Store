@@ -433,11 +433,11 @@ class CheckoutAddressForm(forms.ModelForm):
 def get_delivery_options():
     options = DeliveryOption.objects.all()
 
-    choices = [(-1, 'Standard Delivery'), ]
+    choices = [(-1, 'Standard Delivery'),(-2, 'Click and Collect'),]
 
     # currently stopped delivery options [1st Aug 2018]
-    # for opt in options:
-    #     choices.append((opt.id, opt.title))
+    for opt in options:
+        choices.append((opt.id, opt.title))
     return choices
 
 

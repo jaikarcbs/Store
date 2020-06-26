@@ -134,6 +134,11 @@ urlpatterns = [
     url(r'^(?P<vendor_slug>[\w-]+)/delivery_opt/(?P<pk>\d+)/$', views.edit_vendor_delivery_option, {}, 'vendor_dashboard_delivery_option_edit'),
     url(r'^(?P<vendor_slug>[\w-]+)/delivery_opt/(?P<pk>\d+)/delete/$', views.delete_vendor_delivery_option, {}, 'vendor_dashboard_delivery_option_delete'),
     
+    url(r'^(?P<vendor_slug>[\w-]+)/payment_opt/$', views.vendor_dashboard_payment_option, {}, 'vendor_dashboard_payment_option'),
+    url(r'^(?P<vendor_slug>[\w-]+)/payment_opt/add/$', views.add_vendor_payment_option, {}, 'vendor_dashboard_payment_option_add'),
+    url(r'^(?P<vendor_slug>[\w-]+)/payment_opt/(?P<pk>\d+)/$', views.edit_vendor_payment_option, {}, 'vendor_dashboard_payment_option_edit'),
+    url(r'^(?P<vendor_slug>[\w-]+)/payment_opt/(?P<pk>\d+)/delete/$', views.delete_vendor_payment_option, {}, 'vendor_dashboard_payment_option_delete'),
+    
 ]
 
   
