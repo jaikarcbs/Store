@@ -7,7 +7,7 @@ import re
 
 from checkout.models import Order, OrderConversation, OrderPickupRequest,ShippingChargeReconciliation, OrderReturn,Refund, OrderReturnItem, OrderEdit, OrderCancel, Invoice
 from .models import SuperAdminDashboardPref, VendorAdminDashboardPref
-from catalog.models import Vendor,Category,VendorProduct,Taxclass,AttributeOption,Brand,HsnCode, ProductStockSummary, StateProvince, Country, District, Product, City, PayableToVendor
+from catalog.models import Vendor,Category,DeliveryOption,VendorProduct,Taxclass,AttributeOption,Brand,HsnCode, ProductStockSummary, StateProvince, Country, District, Product, City, PayableToVendor
 from accounts.models import UserProfile
 
 class DownloadOrdersForm(forms.Form):
@@ -1479,3 +1479,11 @@ class VendorProductForm(forms.ModelForm):
 
 class CsvImportForm(forms.Form):
     csv_file = forms.FileField()
+
+
+
+class DeliveryOptionForm(forms.ModelForm):
+    class Meta:
+        model = DeliveryOption
+        fields = '__all__'
+    

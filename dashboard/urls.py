@@ -124,6 +124,11 @@ urlpatterns = [
     url(r'^(?P<vendor_slug>[\w-]+)/catalog_setup/vendor_stock_template/$', views.vendor_dashboard_stock_download_csvfile, {}, 'vendor_dashboard_vendor_stock_csvfile'),
 
     url(r'^(?P<vendor_slug>[\w-]+)/catalog_setup/clone_data/$', views.clone_catalog_data, {}, 'vendor_dashboard_clone_catalog_data'),
+    
+    url(r'^super_admin_dashboard_delivery_option/$', views.super_admin_dashboard_delivery_option, {}, 'super_admin_dashboard_delivery_option'),
+    url(r'^super_admin_dashboard_delivery_option/add$', views.add_delivery_option, {}, 'super_admin_dashboard_delivery_option_add'),
+    url(r'^super_admin_dashboard_delivery_option/(?P<pk>\d+)/$', views.edit_delivery_option, {}, 'super_admin_dashboard_delivery_option_edit'),
+    url(r'^super_admin_dashboard_delivery_option/(?P<pk>\d+)/delete/$', views.delete_delivery_option, {}, 'super_admin_dashboard_delivery_option_delete'),
 ]
 
   

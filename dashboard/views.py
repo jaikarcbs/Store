@@ -23,7 +23,7 @@ from catalog.models import (AttributeOption, Brand, Category, HsnCode,
                             PayableToVendorDetail, Product, ProductAttribute,
                             ProductCategories, ProductVariationAttribute,
                             StateProvince, Taxclass, Vendor, VendorAdminUser,
-                            VendorProduct)
+                            VendorProduct,DeliveryOption)
 # from django.core.context_processors import csrf
 from catalog.views import get_product_reward_points
 from checkout.models import (Invoice, InvoiceLineItem, InvoiceSetupException,
@@ -6168,3 +6168,63 @@ def clone_catalog_data(request,vendor_slug):
     # return HttpResponseRedirect(success_url)
     return redirect('vendor_dashboard_catalog_setup', vendor_slug=vendor_slug)
 
+
+from .forms import DeliveryOptionForm
+
+def super_admin_dashboard_delivery_option(request, template_name='dashboard/super_admin_dashboard_delivery_option.html'):
+
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+
+    delivery_qs =DeliveryOption.objects.all()
+    return render(request, template_name, locals())
+
+
+def add_delivery_option(request,template_name='dashboard/super_admin_dashboard_delivery_option_form.html'):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+    success_url = reverse('super_admin_dashboard_delivery_option')
+    delivery_qs =DeliveryOption.objects.all()
+    
+    if request.method == 'POST':
+        form = DeliveryOptionForm(request.POST,request.FILES)
+        if form.is_valid():
+            with transaction.atomic():
+                form.save()
+            return HttpResponseRedirect(success_url)
+      
+    else:
+        form = DeliveryOptionForm()
+    context = {'delivery_qs':delivery_qs,'form':form,'title':"Add Delivery Option"}
+    return render(request, template_name,context )
+
+
+
+def edit_delivery_option(request,pk,template_name='dashboard/super_admin_dashboard_delivery_option_form.html'):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+
+    success_url = reverse('super_admin_dashboard_delivery_option')
+    instance =DeliveryOption.objects.get(pk=pk)
+    if request.method == "POST":
+        form = DeliveryOptionForm(request.POST,request.FILES, instance=instance)
+        if form.is_valid():
+            with transaction.atomic():
+                form.save()
+            return HttpResponseRedirect(success_url)
+    else:
+        form = DeliveryOptionForm(instance=instance)
+    context = {'form':form,'title':"Update Delivery Option"}
+    return render(request, template_name,context )
+
+
+
+def delete_delivery_option(request, pk):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+
+    success_url = reverse('super_admin_dashboard_delivery_option')
+    dl =DeliveryOption.objects.get(pk=pk)
+    dl.delete()
+    messages.error(request,"Successfully Deleted Delivery ")
+    return HttpResponseRedirect(success_url)
