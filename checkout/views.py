@@ -1663,7 +1663,7 @@ def show_onepage_checkout(request,  template_name="checkout/checkout_onepage.htm
         opt = None
         if 'delivery_option' in form_dict:
             opt = form_dict.get('delivery_option', None)
-            if opt and opt == '-1':
+            if opt and opt == '-1' or opt == '-2' :
                 form_dict['delivery_option'] = None
         # ***************************************
 

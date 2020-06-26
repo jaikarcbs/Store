@@ -12,8 +12,6 @@ urlpatterns = [
     # main landing page *************
     url(r'^$', views.index3, {'template_name': 'landing_page3.html'}, 'new_home'),
    
-    #for cloud_360 
-    # url(r'^home/$', views.cloud_homepage, {'template_name': 'landing_page3.html'}, 'cloud_home'),
    
     # new urls ********************************
     # url(r'^browse/category/(?P<category_slug>[-\w]+)/$', views.browse_site_category_land, {

@@ -200,7 +200,7 @@ class DeliveryOption(TitleDescriptionModel):
         verbose_name_plural = "DeliveryOptions"
 
     def __str__(self):
-        return "%s" % (self.id)
+        return "%s" % (self.title)
 
     def clean_percent(self):
         data = self.cleaned_data['percent']
@@ -914,6 +914,8 @@ class VendorProduct(TimeStampedModel):
     home_brand_page_rank = models.DecimalField( max_digits=15, decimal_places=2,default=99999)
 
     visible_to_custom_cat = models.BooleanField(default=False)
+
+    threshold_qty = models.PositiveSmallIntegerField(default=0)
 
     def get_product_attributes(self):
         return self.product.get_product_attributes()
@@ -2928,43 +2930,6 @@ class VendorOrderComm(TimeStampedModel):
 
     def __str__(self):
         return "%s - %s" %(self.vendor, self.commission)
-
-
-
-class VendorDelOpt(TimeStampedModel):
-    """vendor del opts
-
-    [description]
-
-    Extends:
-        TimeStampedModel
-
-    Variables:
-        vendor {[type]} -- [description]
-        del_opt {[type]} -- [description]
-        percent {[type]} -- [description]
-    """
-    vendor = models.ForeignKey(Vendor, related_name='+', on_delete=models.CASCADE)
-    del_opt = models.ForeignKey(DeliveryOption, related_name='+', on_delete=models.PROTECT)
-    percent = models.DecimalField(max_digits=5, decimal_places=2,default=0)
-
-
-    class Meta:
-        verbose_name = "VendorDelOpt"
-        verbose_name_plural = "VendorDelOpts"
-
-def get_pay_opts():
-
-    return []
-
-class VendorPayOpt(TimeStampedModel):
-
-    vendor = models.ForeignKey(Vendor, related_name='+', on_delete=models.CASCADE)
-    pay_opt = models.CharField(choices=get_pay_opts(), max_length=50)
-
-    class Meta:
-        verbose_name = "VendorPayOpt"
-        verbose_name_plural = "VendorPayOpts"
 
 
 

@@ -1636,3 +1636,25 @@ class ShippingChargeReconciliation(TimeStampedModel):
 
     def __str__(self):
         return '%s' % self.courierpartner
+
+class VendorDelOpt(TimeStampedModel):
+    vendor = models.ForeignKey(Vendor, related_name='+', on_delete=models.CASCADE)
+    del_opt = models.ForeignKey(DeliveryOption, related_name='+', on_delete=models.PROTECT)
+
+# percent can be customized for each vendor
+    percent = models.DecimalField(max_digits=5, decimal_places=2,default=0) 
+
+    class Meta:
+        verbose_name = "VendorDelOpt"
+        verbose_name_plural = "VendorDelOpts"
+
+
+
+
+class VendorPayOpt(TimeStampedModel):
+    vendor = models.ForeignKey(Vendor, related_name='+', on_delete=models.CASCADE)
+    pay_opt = models.CharField(choices=Order.PAYMENT_METHODS, max_length=50)
+
+    class Meta:
+        verbose_name = "VendorPayOpt"
+        verbose_name_plural = "VendorPayOpts"

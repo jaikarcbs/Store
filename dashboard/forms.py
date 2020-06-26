@@ -5,9 +5,9 @@ import decimal
 from support.models import Query, Conversation
 import re
 
-from checkout.models import Order, OrderConversation, OrderPickupRequest,ShippingChargeReconciliation, OrderReturn,Refund, OrderReturnItem, OrderEdit, OrderCancel, Invoice
+from checkout.models import Order, OrderConversation,VendorDelOpt,VendorPayOpt, OrderPickupRequest,ShippingChargeReconciliation, OrderReturn,Refund, OrderReturnItem, OrderEdit, OrderCancel, Invoice
 from .models import SuperAdminDashboardPref, VendorAdminDashboardPref
-from catalog.models import Vendor,Category,VendorProduct,Taxclass,AttributeOption,Brand,HsnCode, ProductStockSummary, StateProvince, Country, District, Product, City, PayableToVendor
+from catalog.models import Vendor,Category,DeliveryOption,VendorProduct,Taxclass,AttributeOption,Brand,HsnCode, ProductStockSummary, StateProvince, Country, District, Product, City, PayableToVendor
 from accounts.models import UserProfile
 
 class DownloadOrdersForm(forms.Form):
@@ -1467,6 +1467,7 @@ class VendorProductForm(forms.ModelForm):
     'price_incl_tax',
     'discount_percent',
     'sku',
+    'threshold_qty',
     'ranking',
     'vendor_page_rank',
     'cat_page_rank',
@@ -1479,3 +1480,35 @@ class VendorProductForm(forms.ModelForm):
 
 class CsvImportForm(forms.Form):
     csv_file = forms.FileField()
+
+
+
+class DeliveryOptionForm(forms.ModelForm):
+    class Meta:
+        model = DeliveryOption
+        fields = ('title','description','percent')
+    
+
+
+
+def get_delivery_options():
+    options = DeliveryOption.objects.all()
+
+    choices = [(-1, 'Standard Delivery'),(-2, 'Click and Collect'), ]
+
+    for opt in options:
+        choices.append((opt.id, opt.title))
+    return choices
+
+class VendorDelOptForm(forms.ModelForm):
+    
+    class Meta:
+        model = VendorDelOpt
+        fields = ('del_opt','percent',)
+    
+class VendorPayOptForm(forms.ModelForm):
+
+    class Meta:
+        model = VendorPayOpt
+        fields = ('pay_opt',)
+    
