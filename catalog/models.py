@@ -915,6 +915,8 @@ class VendorProduct(TimeStampedModel):
 
     visible_to_custom_cat = models.BooleanField(default=False)
 
+    threshold_qty = models.PositiveSmallIntegerField(default=0)
+
     def get_product_attributes(self):
         return self.product.get_product_attributes()
 
