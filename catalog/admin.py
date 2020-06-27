@@ -24,7 +24,7 @@ from .models import CategoryProductRange, CategoryProductRangeItem, \
     VendorLandingPageConfig,VendorLandingPageConfigRow,VendorCategoryPageConfig,VendorCategoryPageConfigRow, \
     VendorBrandPageConfig,VendorBrandPageConfigRow,HomePageMainBanner,HomePageSubBanner1,HomePageSubBanner2,ShopByBrandBanner, \
     ShopByVendorBanner,OrderThankYouBanner, VendorCategoryCommission, VendorBrandCommission, VendorProductCommission, \
-    PayableToVendor, PayableToVendorDetail,GmcProduct,GmcOldProduct
+    PayableToVendor, PayableToVendorDetail,GmcProduct,GmcOldProduct,VendorOrderComm
 from . import models
 
 from mptt.admin import MPTTModelAdmin
@@ -2871,6 +2871,7 @@ admin.site.register(ShopByVendorBanner)
 admin.site.register(OrderThankYouBanner)
 # admin.site.register(VendorCategoryCommission)
 # admin.site.register(VendorBrandCommission)
+admin.site.register(VendorOrderComm)
 
 @admin.register(VendorProductCommission)
 class VendorProductCommissionAdmin(AjaxSelectAdmin):

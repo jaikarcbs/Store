@@ -4,7 +4,7 @@ import datetime
 import decimal
 # import the logging library
 import logging
-from datetime import *
+# from datetime import *
 from datetime import datetime, timedelta
 
 # from checkout.models import FinancialYear
@@ -51,8 +51,6 @@ from django.http import (Http404, HttpResponse, HttpResponseRedirect,
                          JsonResponse)
 from django.shortcuts import get_object_or_404, redirect, render
 from django.template import RequestContext
-from datetime import timedelta
-import datetime
 from checkout.models import Order, ProductStockSummary,ProductStockRecord, OrderItem, \
     Invoice, InvoiceLineItem, InvoiceSetupException, OrderItemTax
 from django.db.models import Sum
@@ -71,6 +69,7 @@ from myutils.mail_utils import send_mail_util
 from support.models import Conversation, Query
 from wkhtmltopdf.views import PDFTemplateView
 from myutils.import_csv import import_vendor_product_rank,import_vendor_price,import_inventory
+from django.conf import settings
 
 # Create your views here.
 from .forms import (AirwayBillNoUpdateForm, AttributeoptionForm, BrandForm,
@@ -91,6 +90,9 @@ from .forms import (AirwayBillNoUpdateForm, AttributeoptionForm, BrandForm,
                     VendorAdminMonthwiseFilterForm,CsvImportForm,DeliveryOptionForm,VendorDelOptForm,VendorPayOptForm)
 from .models import SuperAdminDashboardPref, VendorAdminDashboardPref
 from checkout.models import VendorDelOpt,VendorPayOpt
+from catalog.models import VendorOrderComm
+from myutils.decimal_utils import round_decimal
+
 # Get an instance of a logger
 logger = logging.getLogger(__name__)
 
@@ -1011,7 +1013,7 @@ def download_orders(request, vendor_slug, from_date, thru_date):
         request, vendor_slug)
 
     # Create the HttpResponse object with the appropriate CSV header.
-    filename = "%s_orders_%s.csv" % (vendor_slug, str(datetime.datetime.now()))
+    filename = "%s_orders_%s.csv" % (vendor_slug, str(datetime.now()))
     response = HttpResponse(content_type='text/csv')
     response['Content-Disposition'] = 'attachment; filename="%s"' % (filename)
 
@@ -1838,7 +1840,7 @@ def get_all_order_summary_day_and_month_wise(from_date, thru_date, monthwise_fro
         for day in daywise_summ_list_for_month:
 
             ordered_on = day.get('ordered_on')
-            ordered_on = datetime.datetime.strptime(
+            ordered_on = datetime.strptime(
                 str(ordered_on), "%Y-%m-%d")
             # ordered_on= parse( day.get('ordered_on') )
             order_count = day.get('order_count')
@@ -2510,6 +2512,7 @@ class OrderItemLine(object):
     commission = attr.ib(default=decimal.Decimal(0))
     payable_amt = attr.ib(default=decimal.Decimal(0))
 
+
 def calculate_total_payable_amount(all_order_items):
     order_item_line_list =[]
     for o_item in all_order_items:
@@ -2518,10 +2521,21 @@ def calculate_total_payable_amount(all_order_items):
         # brand_id = vp.product.brand_info.id
         # vendor_id = vp.vendor.id
         # cat_id = vp.product.get_first_category().id
-        cmsn_amt_per_piece = vp.get_commission_amount()
         cmsn_amt_for_ord_item = 0
-        if cmsn_amt_per_piece:
-            cmsn_amt_for_ord_item = o_item.quantity * cmsn_amt_per_piece
+        if settings.COMM_STRATEGY == 'Catalog':
+            cmsn_amt_per_piece = vp.get_commission_amount()
+            if cmsn_amt_per_piece:
+                cmsn_amt_for_ord_item = o_item.quantity * cmsn_amt_per_piece
+    
+        elif settings.COMM_STRATEGY == 'Order':
+            try:
+                vendor_ord_comm = VendorOrderComm.objects.get(vendor__id=vp.vendor.id)
+                cmsn_amt_per_piece = vendor_ord_comm.commission
+            except VendorOrderComm.DoesNotExist:
+                cmsn_amt_per_piece = 0
+
+            if cmsn_amt_per_piece:
+                cmsn_amt_for_ord_item = round_decimal(o_item.item_total * (cmsn_amt_per_piece/ decimal.Decimal(100)))
 
         amount_incl_tax = o_item.price_excl_tax
         tax_amount = o_item.tax_amount
@@ -6326,10 +6340,13 @@ def add_vendor_payment_option(request,vendor_slug,template_name='dashboard/vendo
         form = VendorPayOptForm(request.POST)
         if form.is_valid():
             with transaction.atomic():
+                payment_method = form.cleaned_data.get('payment_method')
                 # form.save()
-                obj = form.save(commit=False)
-                obj.vendor = vendor
-                obj.save()
+                # obj = form.save(commit=False)
+                # obj.vendor = vendor
+                # obj.pay_opt = payment_method
+                # obj.save()
+                VendorPayOpt.objects.create(vendor=vendor,pay_opt=payment_method)
             return HttpResponseRedirect(success_url)
       
     else:
@@ -6347,14 +6364,20 @@ def edit_vendor_payment_option(request,pk,vendor_slug,template_name='dashboard/v
 
     success_url = reverse('vendor_dashboard_payment_option',kwargs={"vendor_slug":vendor_slug})
     instance =VendorPayOpt.objects.get(pk=pk)
+
     if request.method == "POST":
-        form = VendorPayOptForm(request.POST, instance=instance)
+        form = VendorPayOptForm(request.POST, initial={'payment_method':instance.pay_opt})
         if form.is_valid():
             with transaction.atomic():
-                form.save()
+                # form.save()
+                payment_method = form.cleaned_data.get('payment_method')
+                
+                instance.pay_opt=payment_method
+                instance.save()
+
             return HttpResponseRedirect(success_url)
     else:
-        form = VendorPayOptForm(instance=instance)
+        form = VendorPayOptForm(initial={'payment_method':instance.pay_opt})
     context = {'form':form,'vendor_slug':vendor_slug,'title':"Update Vendor Payment Option"}
     return render(request, template_name,context )
 

@@ -118,14 +118,16 @@ class Order(BaseOrderInfo):
     NET_BANKING_PAYMENT = 'net_banking'
     CREDIT_DEBIT_CARD_PAYMENT = 'credit_or_debit_card'
     CASH_ON_DELIVERY = 'cod'
-    STORE_CREDIT = 'store_credit'
+    # STORE_CREDIT = 'store_credit'
     PAYTM_WALLET = 'paytm_wallet'
+    PAYPAL_CHECKOUT='paypal_checkout'
+    PAYPAL_CREDIT_DEBIT_CARD= 'paypal_debit_or_credit'
 
     # set of possible payment methods
     PAYMENT_METHODS = ((NET_BANKING_PAYMENT, 'Net Banking'),
                        (CREDIT_DEBIT_CARD_PAYMENT, 'Credit / Debit Card'),
                        (CASH_ON_DELIVERY, 'Cash on Delivery'),
-                       (STORE_CREDIT, 'Credit'),)
+                       (PAYPAL_CHECKOUT, 'Paypal Checkout'),(PAYPAL_CREDIT_DEBIT_CARD, 'Paypal Credit / Debit Card'),)
     # (PAYTM_WALLET, 'Paytm Wallet'), )
     # order info
     order_date = models.DateTimeField(auto_now_add=True)
