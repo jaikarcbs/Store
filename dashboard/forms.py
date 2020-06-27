@@ -1143,7 +1143,7 @@ class PaidToVendorForm(forms.ModelForm):
         return cleaned_data
 
 
-
+#-----------vendor catalog setup---------
 
 class CategoryForm(forms.ModelForm):
 

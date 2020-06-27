@@ -1,114 +1,73 @@
 {% load i18n %}
+{% load static %}
+
 {% load site_helper_tags %}
 
 {% if request.user.is_authenticated %}
-    <li class="dropdown visible-xs">
-        <a href="#" class="hidden visible-xs" style="padding-left: 26px;"><i class="fa fa-user" aria-hidden="true"></i>&nbsp
-            Welcome {{ request.user|get_user_fname_lname:request.user.username }} !
+  <a href="#" class="dropdown-toggle login-tab " data-toggle="dropdown" role="button" aria-haspopup="true"
+           aria-expanded="false"><span class="color_dark"> {{ request.user|get_user_fname_lname:request.user.username|title }}</span>
+            <img src="{% static '/images/avatar.png' %}" class="profile_pic">
         </a>
-        <a href="#" class="hidden-xs"><span class="profile-username">
-            {{ request.user|get_user_fname_lname:request.user.username|title }}
-            &nbsp;</span>
-        </a>
-        <ul class="dropdown-menu-mb"style="padding-top:0;">
-            {% if not request.user.is_staff %}
-                <li><a href="{% url 'your_account' %}"><i class="fa fa-user"></i> {% trans "Your Account" %}</a></li>
-            {% endif %}
-            {% if request.user.is_staff and not request.user.is_superuser %}
-                <li>
-                    <a href="{% url THEME_ADMIN_URL|default:"admin:index" %}">
-                        <i class="fa fa-cog"></i> {% trans "Admin" %}
-                    </a>
-                </li>
-                <li>
-                    <a href="{% url 'vendor_dashboard_redirect' %}">
-                        <i class="fa fa-tachometer"></i> {% trans "Dashboard" %}
-                    </a>
-                </li>
-            {% endif %}
-            {% if request.user.is_superuser %}
-                <li>
-                    <a href="{% url THEME_ADMIN_URL|default:"admin:index" %}">
-                        <i class="fa fa-cog"></i> {% trans "Admin" %}
-                    </a>
-                </li>
+       <ul class="dropdown-menu dropdown-menu-right">
+     
+      {% if not request.user.is_staff%}
 
-                <li>
-                    <a href="{% url 'superadmin_dashboard_vendors' %}">
+        <li class="nav-item ml-1 my-2"><i class="fa fa-cog"></i>
+           <a href="{% url 'your_account' %}" class="no_decor">
+               {% trans "Your Account" %}
+            </a>
+          </li>
+        {% endif %}
+        {% if request.user.is_staff and not request.user.is_superuser %}
+         <li class="nav-item ml-2">
+                    <a  href="{% url 'vendor_dashboard_redirect' %}">
+                        <i class="fa fa-tachometer"></i> {% trans "Dashboard" %}
+                    </a>
+                    <div class="dropdown-divider"></div>
+                </li>
+            {% endif %}
+
+             {% if request.user.is_superuser %}
+             <li class="nav-item ml-1">
+               <a href="{% url THEME_ADMIN_URL|default:"admin:index" %}">
+                        <i class="fa fa-cog"></i> {% trans "Admin" %}
+                    </a>
+             </li>
+                <li class="nav-item ml-2">
+                    <a  href="{% url 'superadmin_dashboard_vendors' %}">
                         <i class="fa fa-tachometer"></i> {% trans "Dashboard" %}
                     </a>
                 </li>
             {% endif %}
-            <li class="divider"></li>
-            <li>
-                <a id="account_logout" href="{% url 'logout' %}"><i class="fa fa-power-off"></i> {% trans "Log out" %}
-                </a>
-            </li>
-        </ul>
-    </li>
+          <div class="dropdown-divider"></div>
+             <li class="divider"></li>
+      <li class="nav-item ml-1">
+          <a id="account_logout" href="{% url 'ajax_logout' %}">
+              <i class="fa fa-power-off"></i> {% trans "Log out" %}
+          </a>
+      </li>
+   </ul>
 {% else %}
-    <li class="visible-xs clk_FormReq" id="login"style="padding-top:10px;">
+ <a href="#" class="dropdown-toggle login-tab " data-toggle="dropdown" role="button" aria-haspopup="true"
+           aria-expanded="false"><span class="color_dark">Login</span>
+            <img src="{% static '/images/avatar.png' %}" class="profile_pic">
+        </a>
+       <ul class="dropdown-menu dropdown-menu-right">
+      <li class="nav-item ml-1 clk_FormReq" id="login"style="padding-top:10px;">
         <a href="{% url 'login' %}">
-            <i class="fa fa-sign-in 1x"></i> {% trans "Log in" %}
+           <span class="color_dark"> <i class="fa fa-sign-in 1x"></i> {% trans "Log in" %}</span>
         </a>
     </li>
-    <li class="visible-xs clk_FormReq" id="signup"style="padding-top:10px;">
+
+    <li class="nav-item ml-1 clk_FormReq" id="signup"style="padding-top:10px;">
         <a href="{% url 'register' %}">
-            <i class="fa fa-user-plus 1x"></i> {% trans "Sign up" %}
+          <span class="color_dark">  <i class="fa fa-user-plus 1x"></i>   {% trans "Sign up" %}</span>
         </a>
     </li>
+
+
+
+
+
 {% endif %}
-{% if request.user.is_authenticated %}
-    <li class="dropdown tab-user-account pull-right hidden-xs">
-        <a href="#" class="dropdown-toggle login-tab" data-toggle="dropdown" role="button" aria-haspopup="true"
-           aria-expanded="false">
-            <span class="profile-username">
-                {{ request.user|get_user_fname_lname:request.user.username|title }}
-            </span>
-            <span class="tab-user-icon fa fa-user"></span>
-        </a>
-        <ul class="dropdown-menu ldropdownmenu">
-            {% if not request.user.is_staff %}
-                <li><a href="{% url 'your_account' %}"><i class="fa fa-user"></i> {% trans "Your Account" %}</a></li>
-            {% endif %}
-            {% if request.user.is_staff and not request.user.is_superuser %}
-                <li><a href="{% url THEME_ADMIN_URL|default:"admin:index" %}">
-                    <i class="fa fa-cog"></i> {% trans "Admin" %}
-                </a></li>
-                <li><a href="{% url 'vendor_dashboard_redirect' %}">
-                    <i class="fa fa-tachometer"></i> {% trans "Dashboard" %}
-                </a></li>
-            {% endif %}
-            {% if request.user.is_superuser %}
-                <li><a href="{% url THEME_ADMIN_URL|default:"admin:index" %}">
-                    <i class="fa fa-cog"></i> {% trans "Admin" %}
-                </a></li>
-                <li><a href="{% url 'superadmin_dashboard_vendors' %}">
-                    <i class="fa fa-tachometer"></i> {% trans "Dashboard" %}
-                </a></li>
-            {% endif %}
-            <li class="divider"></li>
-            <li>
-                <a id="account_logout" href="{% url 'ajax_logout' %}">
-                    <i class="fa fa-power-off"></i> {% trans "Log out" %}
-                </a>
-            </li>
-        </ul>
-    </li>
-{% else %}
-    <li class="dropdown tab-user-account pull-right hidden-xs">
-        <a class="dropdown-toggle login-tab" data-toggle="dropdown" role="button" aria-haspopup="true"
-           aria-expanded="false">
-            <span class="profile-username">Log In </span>
-            <span class="tab-user-icon fa fa-user"></span>
-        </a>
-        <ul class="dropdown-menu ldropdownmenu">
-            <li class="clk_FormReq" id="login"><a href="{% url 'login' %}">
-                <i class="fa fa-sign-in 1x"></i> {% trans "Log in" %}
-            </a></li>
-            <li class="clk_FormReq" id="signup"><a href="{% url 'register' %}">
-                <i class="fa fa-user-plus 1x"></i> {% trans "Sign up" %}
-            </a></li>
-        </ul>
-    </li>
-{% endif %}
+
