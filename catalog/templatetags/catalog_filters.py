@@ -40,7 +40,16 @@ register = template.Library()
 
 @register.filter()
 def currency(value):
+    """format currency amount
 
+    [description]
+
+    Decorators:
+        register.filter
+
+    Arguments:
+        value {[type]} -- [description]
+    """
     value = decimal.Decimal(value)
 
     symbol = '$'
