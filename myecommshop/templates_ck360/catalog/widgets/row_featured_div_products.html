@@ -4,17 +4,17 @@
 {% load catalog_tags %}
 
 {% if products|length > 0 %}
-    <div class="d-feature-div d-spacing-top-base hcg-border-boxshadow">
-        <div class="d-row">
-            <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 d-products-widget-title-div">
-                <div class="d-column d-span10">
-                    <h2 class="d-carousel-heading">{{ row_title }}</h2>
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-md-12 d-flex justify-content-between">
+                <div class="">
+                    <h2 class="">{{ row_title }}</h2>
                 </div>
-                <div class="d-column d-span2 d-span-last d-text-right">
-                    <span class="d-size-base {{ products_type }}PagingInfo"></span>
+                <div class="">
+                    <span class=" {{ products_type }}PagingInfo"></span>
                 </div>
             </div>
-            <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 {{ products_type }}-suggest-slider">
+            <div class="col-md-12 {{ products_type }}-suggest-slider">
                 {% for p in products %}
                     {% include 'catalog/widgets/prd_featured_show_thumbnail.html' %}
                 {% endfor %}
