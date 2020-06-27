@@ -4689,5 +4689,76 @@ def add_to_cart_thumbnail(request):
 
     #     return HttpResponseBadRequest(json.dumps(errors_dict))
 
+import smtplib
+
+def pro_notify_to_vendor(request):
+    a = ProductStockSummary.objects.values('quantity', 'vendor_product', 'vendor_product_id' , 'vendor_product__threshold_qty' ) 
+
+    v_eml_without_null_value = [] 
+    v_eml = [] 
+    pr_id = []
+
+    for k in a: 
+     if (k['quantity'] < k['vendor_product__threshold_qty']):
+        pr_id.append(k['vendor_product_id']) 
+        
+    for pr in pr_id:
+        vv = VendorProduct.objects.get(id = pr)
+        v_eml.append(vv.vendor.email)
+
+    v_eml = list(set(v_eml))
+    for string in v_eml:
+        if (string != ""):
+            v_eml_without_null_value.append(string) 
+
+    for eml in v_eml_without_null_value: 
+          
+        sender = 'balaprajapati02@gmail.com' 
+        receivers = eml 
+        password = input(str('enter your pass')) 
+        send_msg = "Dear, your product stock is finished" 
+      
+        server = smtplib.SMTP('smtp.gmail.com', 587) #host and port  
+        server.starttls() 
+        server.login(sender,password) 
+        print('login successfull') 
+        server.sendmail(sender, receivers, send_msg) 
+        print("Email has been sent to", receivers) 
+      
+        server.quit() 
+
+
+def back_to_notified(request):
+    get_product_id = request.POST.get('vendor_product_id')
+    cust_email = request.POST.get('cust_email')
+
+    try:
+        BackInStkNotify.objects.get(email = cust_email, notified=false)
+        messages.add_message("Your Email id is already in Notification List.")
+    except:
+        # //add to notification list
+        messages.add_message("Your Email id is has been added to Notification List.")
+
+    pro_st_summ = ProductStockSummary.objects.values('quantity', 'vendor_product', 'vendor_product_id' , 'vendor_product__threshold_qty') 
+
+    for pro in pro_st_summ:
+        if (pro['vendor_product_id'] == get_product_id) > pro['vendor_product__threshold_qty']: 
+            sender = 'balaprajapati02@gmail.com' 
+            receivers = cust_email 
+            password = input(str('enter your pass')) 
+            send_msg = "product is now in stock" 
+          
+            server = smtplib.SMTP('smtp.gmail.com', 587) #host and port  
+            server.starttls() 
+            server.login(sender,password) 
+            print('login successfull') 
+            server.sendmail(sender, receivers, send_msg) 
+            print("Email has been sent to", receivers) 
+          
+            server.quit() 
+
+
+
+
 
 
