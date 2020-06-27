@@ -229,62 +229,92 @@ class CompanyType(models.Model):
 
 
 class Vendor(TimeStampedModel, TitleSlugDescriptionModel):
+    """vendor details
+
+    Rules:
+    --registration of vendor has to go for a approval.
+    --email has to be triggerd to superuser
+
+    If ecomm_country ==”UK”    --- this will apply to all places where we have addresses
+        -- city fk – hide  -- not mandatory
+        -- state fk – hide  -- not mandatory
+        -- county (text fld ) -- new fld  --County
+        -- city_name –new fld --  Town
+        -- GST registration No. --- Vat No.
+        -- zipcode – change to Postcode – validate postcode – postcodes.io api
+    else:
+        -- city fk – show-- mandatory
+        -- state fk – show  -- mandatory
+        -- county --hide
+        -- city_name --hide
+        -- GST registration No. -- label same
+        -- zipcode –label same
+
+    Extends:
+        TimeStampedModel
+        TitleSlugDescriptionModel
+
+    Variables:
+        VENDOR_STATUSES {[type]} -- [description]
+        company_type {[type]} -- [description]
+        year_established {[type]} -- [description]
+        no_of_employees {[type]} -- [description]
+        logo {[type]} -- [description]
+        landing_page_banner {[type]} -- [description]
+        signature_seal {[type]} -- [description]
+        punch_line {[type]} -- [description]
+        addressline1 {[type]} -- [description]
+        addressline2 {[type]} -- [description]
+        state {[type]} -- [description]
+        city {[type]} -- [description]
+        city_name {[type]} -- [description]
+        zipcode {[type]} -- [description]
+        phone_number {[type]} -- [description]
+        fax {[type]} -- [description]
+        email {[type]} -- [description]
+        contact_person {[type]} -- [description]
+        contact_person_email {[type]} -- [description]
+        contact_person_phone {[type]} -- [description]
+        exact_business_name {[type]} -- [description]
+        pan_number {[type]} -- [description]
+        tin {[type]} -- [description]
+        tan {[type]} -- [description]
+        cst {[type]} -- [description]
+        gst_registration_no {[type]} -- [description]
+        drug_license_number {[type]} -- [description]
+        drug_license_date {[type]} -- [description]
+        bank_account_name {[type]} -- [description]
+        bank_account_no {[type]} -- [description]
+        bank_ifsc_code {[type]} -- [description]
+        do_you_sell_online {[type]} -- [description]
+        no_of_outlets {[type]} -- [description]
+        product_categories_interested_in {[type]} -- [description]
+        website {[type]} -- [description]
+        status {[type]} -- [description]
+        locations {[type]} -- [description]
+        brands {[type]} -- [description]
     """
-    1. Basic Company Details
-
-        - Company Name
-        - Company Type (Individual OR Sole Proprietorship OR LLP/Partnership OR Private Limited)
-        - Year Established
-        - No. of employees
-        - Address
-        - Pincode
-        - Phone number
-        - Fax number (optional)
-        - Email
-        - Contact person Name
-        - Contact person Email
-        - Contact person phone number
-
-    2. Tax details
-        - Exact business name
-        - PAN number
-        - TIN
-        - TAN
-        - Bank Account Name
-        - Bank Account Number
-        - Bank IFSC Code
-
-    3. Other details
-        - Product categories interested in
-        - Do you sell online
-        - Website details
-        - No. of outlets
-    """
-    # VENDOR_STATUSES = ((1, 'requested'), (2, 'approved'), (30, 'declined'),)
     VENDOR_STATUSES = Choices('requested', 'approved', 'declined', )
-    """
-    registration of vendor has to go for a approval.
-    email has to be triggerd to superuser
-    """
 
     company_type = models.ForeignKey(CompanyType, on_delete=models.PROTECT)
     year_established = models.PositiveSmallIntegerField(blank=True)
     no_of_employees = models.PositiveSmallIntegerField(blank=True)
 
     logo = models.ImageField(upload_to="vendor/logo", blank=True, null=True)
-    landing_page_banner = models.ImageField(upload_to='vendor/banner', blank=True, null=True,
-                                            help_text="This banner will shows in landing page only.")
-    signature_seal = models.ImageField(upload_to="vendor/signature", blank=True, null=True,
-                                       help_text="This signature is used while invoice generating.")
+    landing_page_banner = models.ImageField(upload_to='vendor/banner', blank=True, null=True, help_text="This banner will shows in landing page only.")
+    signature_seal = models.ImageField(upload_to="vendor/signature", blank=True, null=True, help_text="This signature is used while invoice generating.")
 
     punch_line = models.CharField(max_length=255, blank=True, null=True)
     addressline1 = models.CharField(max_length=100)
     addressline2 = models.CharField(max_length=100, blank=True)
-    # city = models.CharField(max_length=100, )
     state = models.ForeignKey(
-        StateProvince, help_text="Used to determine Inter state Tax.", max_length=20, to_field="iso_code", on_delete=models.PROTECT)
-    city = models.ForeignKey(City, on_delete=models.PROTECT)
-    zipcode = models.CharField(max_length=6, )
+        StateProvince, help_text="Used to determine Inter state Tax.", max_length=20, to_field="iso_code", on_delete=models.PROTECT, blank=True,null=True)
+    city = models.ForeignKey(City, on_delete=models.PROTECT, blank=True,null=True)
+
+    city_name = models.CharField( max_length=100, blank=True,null=True)
+    county = models.CharField( max_length=100, blank=True,null=True)
+
+    zipcode = models.CharField(max_length=10 )
     phone_number = models.CharField(max_length=15, )
     fax = models.CharField(max_length=15, blank=True)
     email = models.EmailField(max_length=50, blank=True, )
@@ -302,11 +332,13 @@ class Vendor(TimeStampedModel, TitleSlugDescriptionModel):
     tan = models.CharField(max_length=30, blank=True, null=True)
     cst = models.CharField(verbose_name='CST', max_length=50, blank=True, null=True)
 
+    # used ***
     gst_registration_no = models.CharField(verbose_name='GST Registration No.', max_length=50, blank=True, null=True)
 
+    # to remove
     drug_license_number = models.CharField(verbose_name='Drug License Number', max_length=50, blank=True, null=True)
-    drug_license_date = models.DateField(verbose_name='Drug License Date', blank=True, null=True,
-                                         help_text='Format : mm/dd/yyyy')
+    # to remove
+    drug_license_date = models.DateField(verbose_name='Drug License Date', blank=True, null=True, help_text='Format : mm/dd/yyyy')
 
     bank_account_name = models.CharField(max_length=100, blank=True)
     bank_account_no = models.CharField(max_length=30, blank=True)
@@ -324,7 +356,6 @@ class Vendor(TimeStampedModel, TitleSlugDescriptionModel):
 
     brands = models.ManyToManyField('Brand', related_name='vendor_major_brands', blank=True)
 
-    # locations = models.ManyToManyField(City, related_name='+')
 
     def __str__(self):
         return self.title
@@ -2898,6 +2929,10 @@ class FreeShippingOrderValue(TimeStampedModel):
     ord val -- if zero then applicable for all ords
                 elif > zero: only for ords whose val >= ord val.
 
+    multiple records can be created.
+
+    history needs to be maintained.
+
     Extends:
         TimeStampedModel
 
@@ -2933,6 +2968,10 @@ class VenFreeShpOrdVal( TimeStampedModel):
 
     ord val -- if zero then applicable for all ords
                 elif > zero: only for ords whose val >= ord val.
+
+    multiple records can be created.
+
+    history needs to be maintained.
 
     Extends:
         TimeStampedModel
