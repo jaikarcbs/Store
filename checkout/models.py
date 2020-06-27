@@ -160,7 +160,7 @@ class Order(BaseOrderInfo):
     # ************************************************
 
     payment_method = models.CharField(
-        choices=PAYMENT_METHODS, max_length=20, blank=True, null=True)
+        choices=PAYMENT_METHODS, max_length=50, blank=True, null=True)
 
     delivery_instructions = models.TextField(blank=True, null=True)
     # copy of cash on delivery charges **********************
@@ -675,7 +675,7 @@ class Invoice(TimeStampedModel):
     vendor_state_id = models.CharField(max_length=2, blank=True, null=True)
 
     payment_method = models.CharField(
-        choices=Order.PAYMENT_METHODS, max_length=20, blank=True, null=True)
+        choices=Order.PAYMENT_METHODS, max_length=50, blank=True, null=True)
 
     # copy of cash on delivery charges **********************
     # 999.99

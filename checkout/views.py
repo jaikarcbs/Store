@@ -55,6 +55,7 @@ from . import checkout2
 from .forms import (CheckoutAddressForm, CheckoutConfirmationForm,
                     CheckoutCouponForm, CheckoutForm, CheckoutPaymentForm,
                     CheckoutShippingChargesForm)
+from .forms import get_payment_methods
 from .models import (Cash_On_Delivery_Charges, NoStockError, Order, OrderItem,
                      PaytmPaymentHistory, PayuMoneyPaymentHistory,
                      ProductStockIssue, UserRewardPoint)
@@ -1373,10 +1374,23 @@ def address_info_validate(request):
             initial = {}
 
             # print("initial in 1203,1205,1206")
-            initial.update({'shipping_state': shipping_state.iso_code,'delivery_option':-1,
+            is_cod = False
+            payment_method_list = list(get_payment_methods())
+            for payment_method_item in payment_method_list:
+                for name in payment_method_item:
+                    if  name == Order.CASH_ON_DELIVERY:
+                        is_cod = True
+
+            if is_cod:
+                initial.update({'shipping_state': shipping_state.iso_code,'delivery_option':-1,
                             'total': carts.total, 'can_avail_credit': carts.can_avail_credit,
                             'can_redeem_reward_points': carts.can_redeem_reward_points, 'cod_applicable': carts.cod_applicable, }, )
+            else:
+                initial.update({'shipping_state': shipping_state.iso_code,'delivery_option':-1,
+                            'total': carts.total, 'can_avail_credit': carts.can_avail_credit,
+                            'can_redeem_reward_points': carts.can_redeem_reward_points, 'cod_applicable':False, }, )
 
+           
             payment_method_form = CheckoutPaymentForm(initial=initial)
 
             template = loader.get_template(
