@@ -9,6 +9,7 @@ from checkout.models import Order, OrderConversation,VendorDelOpt,VendorPayOpt, 
 from .models import SuperAdminDashboardPref, VendorAdminDashboardPref
 from catalog.models import Vendor,Category,DeliveryOption,VendorProduct,Taxclass,AttributeOption,Brand,HsnCode, ProductStockSummary, StateProvince, Country, District, Product, City, PayableToVendor
 from accounts.models import UserProfile
+from checkout.forms import get_delivery_options,get_payment_methods
 
 class DownloadOrdersForm(forms.Form):
 
@@ -903,8 +904,9 @@ class OrderItemDataForm(forms.Form):
 OrderItemDataFormset = forms.formset_factory(OrderItemDataForm, extra=0)
 
 
+
 class OrderFinalSummaryForm(forms.Form):
-    payment_methods = Order.PAYMENT_METHODS
+    payment_methods = get_payment_methods()
     vendor_name = forms.CharField(max_length=255, required=False)
     vendor_id = forms.CharField(max_length=20, required=False)
     payment_method = forms.ChoiceField(choices=payment_methods, required=False)
@@ -1396,10 +1398,6 @@ class ProductForm(forms.ModelForm):
     'image2',
     'image3',
     'image4',
-    'image_thumbnail',
-    'image_thumbnail2',
-    'image_thumbnail3',
-    'image_thumbnail4',
     'image_caption',
     'weight_in_grams',
     'tax_class',
@@ -1489,26 +1487,30 @@ class DeliveryOptionForm(forms.ModelForm):
         fields = ('title','description','percent')
     
 
-
-
-def get_delivery_options():
-    options = DeliveryOption.objects.all()
-
-    choices = [(-1, 'Standard Delivery'),(-2, 'Click and Collect'), ]
-
-    for opt in options:
-        choices.append((opt.id, opt.title))
-    return choices
-
 class VendorDelOptForm(forms.ModelForm):
     
     class Meta:
         model = VendorDelOpt
         fields = ('del_opt','percent',)
     
-class VendorPayOptForm(forms.ModelForm):
-
-    class Meta:
-        model = VendorPayOpt
-        fields = ('pay_opt',)
+class VendorPayOptForm(forms.Form):
+    payment_method = forms.ChoiceField(choices=get_payment_methods(), required=False)
     
+    def __init__(self, *args, **kwargs):
+        super(VendorPayOptForm, self).__init__(*args, **kwargs)
+        self.fields['payment_method'].required = True
+        self.helper = FormHelper()
+        self.helper.form_tag = False
+        self.helper.disable_csrf = True
+        self.helper.layout = Layout(
+            Div(
+                Div('payment_method', css_class="col-md-6"),
+
+                css_class='row'
+            ), 
+           
+        )
+    # class Meta:
+    #     model = VendorPayOpt
+    #     fields = ('pay_opt',)
+    # 
