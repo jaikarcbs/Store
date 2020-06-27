@@ -69,10 +69,23 @@
             {% endif %}
 
 
-
+      {% for cart in carts.vendor_carts  %}
+    <h6>Delivery option</h6>
+    
+    {% if paytype_dict.delivery_option == '-1' %}
+       <p> Standard Delivery</p>
+    {% elif paytype_dict.delivery_option == '-2' %}
+       <p> Click and Collect</p>
+    {% else %}
+    <p>{{cart.delivery_option_title}}
+    </p>
+    {% comment %}
+   <p>Delivery Parcent: <span>{{cart.delivery_option_percent|currency}}</span></p>
+    {% endcomment %}
+    {% endif %}
+   
         </div>
     </div>
-
     <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 ">
 
      {% if shipping_charges_dict.delivery_instructions %}
@@ -83,7 +96,6 @@
 	</div>
 
 
-      {% for cart in carts.vendor_carts  %}
 
 
             {% for item in cart.cart_items %}

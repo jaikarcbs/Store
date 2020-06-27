@@ -1,0 +1,123 @@
+{% extends "landing_page_base2.html" %}
+{% load crispy_forms_tags %}
+{% block inline_css_style %}
+/* set the CSS */
+<style type="text/css">
+.bar {
+    fill: steelblue;
+}
+
+.bar:hover {
+    fill: brown;
+}
+
+.axis--x path {
+    display: none;
+}
+
+.toolTip {
+    position: absolute;
+    display: none;
+    min-width: 80px;
+    height: auto;
+    background: none repeat scroll 0 0 #ffffff;
+    border: 1px solid #6F257F;
+    padding: 14px;
+    text-align: center;
+}
+
+.label {
+    font-size: 13px;
+}
+</style>
+{% endblock inline_css_style %}
+{% block content_body %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-12">
+            <h3>Vendor Dashboard - {{ vendor_title }}</h3>
+            <hr>
+            <ul class="nav nav-tabs">
+                <li class="nav-item"><a class="nav-link" href="{% url 'vendor_dashboard_order' vendor_slug=vendor_slug %}">Order
+                        Summary</a></li>
+                <li class="nav-item"><a class="nav-link" href="{% url 'vendor_dashboard_customer' vendor_slug=vendor_slug %}">Customer</a>
+                </li>
+                <li class="nav-item"><a class="nav-link" href="{% url 'vendor_dashboard_queries' vendor_slug=vendor_slug %}">Queries</a>
+                </li>
+                <li class="nav-item"><a class="nav-link" href="{% url 'vendor_dashboard_returns' vendor_slug=vendor_slug %}">Returns</a>
+                </li>
+                <li class="nav-item" ><a class="nav-link" href="{% url 'vendor_dashboard_catalog' vendor_slug=vendor_slug %}">Catalog</a></li>
+                <li class="nav-item"><a class="nav-link" href="{% url 'vendor_dashboard_order_cancel' vendor_slug=vendor_slug %}">Order Cancel</a></li>
+                 <li class="nav-item" ><a class="nav-link" href="{% url 'vendor_dashboard_catalog_setup' vendor_slug=vendor_slug %}">Catalog Setup</a></li>
+                 <li class="nav-item" ><a class="nav-link" href="{% url 'vendor_dashboard_delivery_option' vendor_slug=vendor_slug %}">Delivery Option</a></li> 
+                 <li class="nav-item"><a class="nav-link active" href="{% url 'vendor_dashboard_payment_option' vendor_slug=vendor_slug %}">Payment Option</a></li>
+            </ul>
+        </div>
+    </div>
+   
+<div class="container-fluid">
+  <br>
+     <div class="text-right">
+      <a href="{% url 'vendor_dashboard_payment_option_add' vendor_slug=vendor_slug %}" class="btn btn-primary active">Add Payment Option</a>
+    </div>
+      <br>
+
+      <div class="col-md-12">
+        <div class="card " style="border-color: #bbdefb;">
+            <div class="card-heading" style="background-color: #bbdefb; ">
+                <h2 class="text-center" style="color: #4682B4">Payment Option List<h3>
+          </div>
+            <div style="padding:10px;">
+              <div class="card-body">
+                  
+              <table class="table table-bordered" id="courier_list" class="display" cellspacing="0" width="100%">
+              <thead>
+                <tr>
+                  <th>Payment Type</th>
+                  <th>Vendor</th>
+                  <th>Actions</th>
+                  
+                </tr>
+              </thead>
+              <tbody>
+                {% for payment in payment_qs %}
+                <tr>
+                <td>{{payment.pay_opt}}</td>
+                <td>{{payment.vendor}}</td>
+                <td><a class="btn btn-primary active" href="{% url 'vendor_dashboard_payment_option_edit' vendor_slug=vendor_slug pk=payment.pk %}" > Edit</a> <a class="btn btn-primary" href="{% url 'vendor_dashboard_payment_option_delete' vendor_slug=vendor_slug pk=payment.pk  %}"> Delete</a></td>
+                </tr>
+               {% endfor %}
+              </tbody>
+
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+
+{% endblock content_body %}
+
+{% block scripts %}
+
+{{ block.super }}
+
+<script type="text/javascript" src="https://cdn.datatables.net/1.10.20/js/jquery.dataTables.min.js"></script>
+<script type="text/javascript" src="https://cdn.datatables.net/1.10.20/js/jquery.dataTables.min.js"></script>
+
+<script type="text/javascript">
+$(document).ready(function () { 
+    var oTable = $('#courier_list').dataTable({
+        "lengthMenu": [[10, 25, 50,100,500,1000, -1], [10, 25, 50,100,500,1000, "All"]]
+
+    });
+
+});
+</script>
+
+{% endblock scripts %}
+
+

@@ -102,6 +102,7 @@ table.dataTable tr th.select-checkbox.selected::after {
                   <th>Vendor</th>
                   <th>Price</th>
                   <th>Discounted Price</th>
+                  <th>Threshold quantity</th>
                   <th>Actions</th>
                 </tr>
               </thead>
@@ -112,6 +113,7 @@ table.dataTable tr th.select-checkbox.selected::after {
                 <td>{{vp.vendor}}</td>
                 <td>{{vp.price_incl_tax}}</td>
                 <td>{{vp.discount_percent}}</td>
+                <td>{{vp.threshold_qty}}</td>
                 <td><a class="btn btn-primary active" href="{% url 'vendor_dashboard_catalog_setup_edit_vendor_product' vendor_slug=vendor_slug pk=vp.pk %}" > Edit</a> <a class="btn btn-primary" href="{% url 'vendor_dashboard_catalog_setup_delete_vendor_product' vendor_slug=vendor_slug pk=vp.pk %}"> Delete</a></td>
                 </tr>
                {% endfor %}

@@ -88,9 +88,9 @@ from .forms import (AirwayBillNoUpdateForm, AttributeoptionForm, BrandForm,
                     ShippingChargeReconUpdateForm, StockRangeForm,
                     SuperAdminDaywiseFilterForm, SuperAdminMonthwiseFilterForm,
                     TaxclassForm, VendorAdminDaywiseFilterForm,
-                    VendorAdminMonthwiseFilterForm,CsvImportForm)
+                    VendorAdminMonthwiseFilterForm,CsvImportForm,DeliveryOptionForm,VendorDelOptForm,VendorPayOptForm)
 from .models import SuperAdminDashboardPref, VendorAdminDashboardPref
-
+from checkout.models import VendorDelOpt,VendorPayOpt
 # Get an instance of a logger
 logger = logging.getLogger(__name__)
 
@@ -5679,10 +5679,10 @@ def vendor_dashboard_price_download_csvfile(request,vendor_slug):
     response['Content-Disposition'] = 'attachment;filename="vendor_price.csv"'  
     vp_qs = VendorProduct.objects.filter(vendor__slug=vendor_slug).select_related('product')  
     writer = csv.writer(response)  
-    writer.writerow(['header_row','product','price_incl_tax','discount_percent'])  
+    writer.writerow(['header_row','product','price_incl_tax','discount_percent','threshold_qty'])  
     for vp in vp_qs:
         if not vp.product.is_base_product:
-            writer.writerow(['',vp.product.title,vp.price_incl_tax,vp.discount_percent])  
+            writer.writerow(['',vp.product.title,vp.price_incl_tax,vp.discount_percent,vp.threshold_qty])  
     return response  
 
 
@@ -6169,8 +6169,7 @@ def clone_catalog_data(request,vendor_slug):
     return redirect('vendor_dashboard_catalog_setup', vendor_slug=vendor_slug)
 
 
-from .forms import DeliveryOptionForm
-
+#--------super admin delivery opt------
 def super_admin_dashboard_delivery_option(request, template_name='dashboard/super_admin_dashboard_delivery_option.html'):
 
     if not (request.user.is_authenticated and request.user.is_superuser == True):
@@ -6199,7 +6198,6 @@ def add_delivery_option(request,template_name='dashboard/super_admin_dashboard_d
     return render(request, template_name,context )
 
 
-
 def edit_delivery_option(request,pk,template_name='dashboard/super_admin_dashboard_delivery_option_form.html'):
     if not (request.user.is_authenticated and request.user.is_superuser == True):
         return render(request, '404.html')
@@ -6218,7 +6216,6 @@ def edit_delivery_option(request,pk,template_name='dashboard/super_admin_dashboa
     return render(request, template_name,context )
 
 
-
 def delete_delivery_option(request, pk):
     if not (request.user.is_authenticated and request.user.is_superuser == True):
         return render(request, '404.html')
@@ -6227,4 +6224,150 @@ def delete_delivery_option(request, pk):
     dl =DeliveryOption.objects.get(pk=pk)
     dl.delete()
     messages.error(request,"Successfully Deleted Delivery ")
+    return HttpResponseRedirect(success_url)
+
+
+
+#--------vendor Delivery opt-------
+def vendor_dashboard_delivery_option(request,vendor_slug, template_name='dashboard/vendor_dashboard_delivery_option.html'):
+    assert vendor_slug
+    allow_admin_users_only(request)
+    vendor = get_object_or_404(Vendor, slug=vendor_slug)
+    vendor_slug, vendor_title, vendor_admin = get_vendor_slug_and_title(request, vendor_slug)
+
+    delivery_qs =VendorDelOpt.objects.filter(vendor=vendor)
+    return render(request, template_name, locals())
+
+
+def add_vendor_delivery_option(request,vendor_slug,template_name='dashboard/vendor_dashboard_delivery_option_form.html'):
+    assert vendor_slug
+
+    allow_admin_users_only(request)
+    vendor = get_object_or_404(Vendor, slug=vendor_slug)
+    vendor_slug, vendor_title, vendor_admin = get_vendor_slug_and_title(request, vendor_slug)
+
+    success_url = reverse('vendor_dashboard_delivery_option',kwargs={"vendor_slug":vendor_slug})
+    delivery_qs =VendorDelOpt.objects.filter(vendor=vendor)
+    
+    if request.method == 'POST':
+        form = VendorDelOptForm(request.POST)
+        if form.is_valid():
+            with transaction.atomic():
+                # form.save()
+                obj = form.save(commit=False)
+                obj.vendor = vendor
+                obj.save()
+            return HttpResponseRedirect(success_url)
+      
+    else:
+        form = VendorDelOptForm()
+    context = {'delivery_qs':delivery_qs,'form':form,'vendor_slug':vendor_slug,'title':"Add Vendor Delivery Option"}
+    return render(request, template_name,context )
+
+
+def edit_vendor_delivery_option(request,pk,vendor_slug,template_name='dashboard/vendor_dashboard_delivery_option_form.html'):
+    assert vendor_slug
+
+    allow_admin_users_only(request)
+    vendor = get_object_or_404(Vendor, slug=vendor_slug)
+    vendor_slug, vendor_title, vendor_admin = get_vendor_slug_and_title(request, vendor_slug)
+
+    success_url = reverse('vendor_dashboard_delivery_option',kwargs={"vendor_slug":vendor_slug})
+    instance =VendorDelOpt.objects.get(pk=pk)
+    if request.method == "POST":
+        form = VendorDelOptForm(request.POST, instance=instance)
+        if form.is_valid():
+            with transaction.atomic():
+                form.save()
+            return HttpResponseRedirect(success_url)
+    else:
+        form = VendorDelOptForm(instance=instance)
+    context = {'form':form,'vendor_slug':vendor_slug,'title':"Update Vendor Delivery Option"}
+    return render(request, template_name,context )
+
+
+def delete_vendor_delivery_option(request,pk,vendor_slug):
+    assert vendor_slug
+
+    allow_admin_users_only(request)
+    vendor = get_object_or_404(Vendor, slug=vendor_slug)
+    vendor_slug, vendor_title, vendor_admin = get_vendor_slug_and_title(request, vendor_slug)
+
+    success_url = reverse('vendor_dashboard_delivery_option',kwargs={"vendor_slug":vendor_slug})
+    dl =VendorDelOpt.objects.get(pk=pk)
+    dl.delete()
+    messages.error(request,"Successfully Deleted Vendor Delivery ")
+    return HttpResponseRedirect(success_url)
+
+
+
+#--------vendor payment opt-------
+def vendor_dashboard_payment_option(request,vendor_slug, template_name='dashboard/vendor_dashboard_payment_option.html'):
+    assert vendor_slug
+    allow_admin_users_only(request)
+    vendor = get_object_or_404(Vendor, slug=vendor_slug)
+    vendor_slug, vendor_title, vendor_admin = get_vendor_slug_and_title(request, vendor_slug)
+
+    payment_qs =VendorPayOpt.objects.filter(vendor=vendor)
+    return render(request, template_name, locals())
+
+
+def add_vendor_payment_option(request,vendor_slug,template_name='dashboard/vendor_dashboard_payment_option_form.html'):
+    assert vendor_slug
+
+    allow_admin_users_only(request)
+    vendor = get_object_or_404(Vendor, slug=vendor_slug)
+    vendor_slug, vendor_title, vendor_admin = get_vendor_slug_and_title(request, vendor_slug)
+
+    success_url = reverse('vendor_dashboard_payment_option',kwargs={"vendor_slug":vendor_slug})
+    payment_qs =VendorPayOpt.objects.filter(vendor=vendor)
+    
+    if request.method == 'POST':
+        form = VendorPayOptForm(request.POST)
+        if form.is_valid():
+            with transaction.atomic():
+                # form.save()
+                obj = form.save(commit=False)
+                obj.vendor = vendor
+                obj.save()
+            return HttpResponseRedirect(success_url)
+      
+    else:
+        form = VendorPayOptForm()
+    context = {'payment_qs':payment_qs,'form':form,'vendor_slug':vendor_slug,'title':"Add Vendor Payment Option"}
+    return render(request, template_name,context )
+
+
+def edit_vendor_payment_option(request,pk,vendor_slug,template_name='dashboard/vendor_dashboard_payment_option_form.html'):
+    assert vendor_slug
+
+    allow_admin_users_only(request)
+    vendor = get_object_or_404(Vendor, slug=vendor_slug)
+    vendor_slug, vendor_title, vendor_admin = get_vendor_slug_and_title(request, vendor_slug)
+
+    success_url = reverse('vendor_dashboard_payment_option',kwargs={"vendor_slug":vendor_slug})
+    instance =VendorPayOpt.objects.get(pk=pk)
+    if request.method == "POST":
+        form = VendorPayOptForm(request.POST, instance=instance)
+        if form.is_valid():
+            with transaction.atomic():
+                form.save()
+            return HttpResponseRedirect(success_url)
+    else:
+        form = VendorPayOptForm(instance=instance)
+    context = {'form':form,'vendor_slug':vendor_slug,'title':"Update Vendor Payment Option"}
+    return render(request, template_name,context )
+
+
+def delete_vendor_payment_option(request,pk,vendor_slug):
+    assert vendor_slug
+
+    allow_admin_users_only(request)
+    vendor = get_object_or_404(Vendor, slug=vendor_slug)
+    vendor_slug, vendor_title, vendor_admin = get_vendor_slug_and_title(request, vendor_slug)
+
+    success_url = reverse('vendor_dashboard_payment_option',kwargs={"vendor_slug":vendor_slug})
+    dl =VendorPayOpt.objects.get(pk=pk)
+    dl.delete()
+    messages.error(request,"Successfully Deleted Vendor Payment ")
     return HttpResponseRedirect(success_url)
