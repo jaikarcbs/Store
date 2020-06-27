@@ -1366,14 +1366,14 @@ def address_info_validate(request):
         if addr_form.is_valid() :
 
             shipping_state = addr_form.cleaned_data['shipping_state']
-            delivery_option = addr_form.cleaned_data['delivery_option']
+            # delivery_option = addr_form.cleaned_data['delivery_option']
             carts = cart2.get_carts_for_checkout(request, shipping_state=shipping_state.iso_code,
-                                                delivery_option_id=delivery_option,coupon_code=coupon_code)
+                                                coupon_code=coupon_code)
 
             initial = {}
 
             # print("initial in 1203,1205,1206")
-            initial.update({'shipping_state': shipping_state.iso_code,'delivery_option': delivery_option,
+            initial.update({'shipping_state': shipping_state.iso_code,'delivery_option':-1,
                             'total': carts.total, 'can_avail_credit': carts.can_avail_credit,
                             'can_redeem_reward_points': carts.can_redeem_reward_points, 'cod_applicable': carts.cod_applicable, }, )
 
@@ -1485,8 +1485,8 @@ def payment_method_validate(request):
 
             shipping_state = addr_form.cleaned_data['shipping_state']
             # can_avail_credit = self.get_cleaned_data_for_step('paytype')['can_avail_credit']
-            delivery_option = addr_form.cleaned_data['delivery_option']
             payment_method = payment_method_form.cleaned_data['payment_method']
+            delivery_option = payment_method_form.cleaned_data['delivery_option']
 
             avail_credit = False
             if "avail_credit" in payment_method_form.cleaned_data:
