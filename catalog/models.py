@@ -2886,10 +2886,33 @@ class GmcProduct(models.Model):
         return "%s -- %s" % (self.vendor_product,self.offer_id)
 
 class FreeShippingOrderValue(TimeStampedModel):
-    """
-    Description: Model Description
+    """order value over which shipping will be free at platform level
+
+    if no timeframe is specified
+         promotion is in effect for all days
+    else:
+        only during the timeframe
+
+    active -- prmotion is active or not
+
+    ord val -- if zero then applicable for all ords
+                elif > zero: only for ords whose val >= ord val.
+
+    Extends:
+        TimeStampedModel
+
+    Variables:
+        free_shipping_ordervalue {[type]} -- [description]
+        start {[type]} -- [description]
+        end {[type]} -- [description]
     """
     free_shipping_ordervalue =  models.DecimalField(max_digits=9, decimal_places=2, default=0, blank=True, null=True)
+
+    # timeframe for running promotions
+    start = models.DateTimeField(blank=True,null=True)
+    end = models.DateTimeField(blank=True,null=True)
+
+    active = models.BooleanField(default=False)
 
     class Meta:
         verbose_name = "Free Shipping Order Value"
@@ -2897,6 +2920,41 @@ class FreeShippingOrderValue(TimeStampedModel):
 
     def __str__(self):
         return "%s" %(self.free_shipping_ordervalue)
+
+class VenFreeShpOrdVal( TimeStampedModel):
+    """ord val over which shp is free at vendor level
+
+    if no timeframe is specified
+         promotion is in effect for all days
+    else:
+        only during the timeframe
+
+    active -- prmotion is active or not
+
+    ord val -- if zero then applicable for all ords
+                elif > zero: only for ords whose val >= ord val.
+
+    Extends:
+        TimeStampedModel
+
+    Variables:
+        vendor {[type]} -- [description]
+        start {[type]} -- [description]
+        end {[type]} -- [description]
+        active {[type]} -- [description]
+    """
+    vendor = models.ForeignKey(Vendor, related_name='+', on_delete=models.CASCADE)
+    start = models.DateTimeField(blank=True,null=True)
+    end = models.DateTimeField(blank=True,null=True)
+    active = models.BooleanField(default=False)
+
+    ord_val =  models.DecimalField(max_digits=9, decimal_places=2, default=0, blank=True, null=True)
+
+    class Meta:
+        verbose_name = "VenFreeShpOrdVal"
+        verbose_name_plural = "VenFreeShpOrdVals"
+
+
 
 class GmcOldProduct(models.Model):
     # vendor_product = models.ForeignKey(VendorProduct, related_name='+', unique=True, on_delete=models.CASCADE blank=True, null=True)
