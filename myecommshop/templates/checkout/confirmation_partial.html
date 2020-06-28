@@ -43,6 +43,13 @@
 				{% if paytype_dict.payment_method == "paytm_wallet" %}
 		            <p>Paytm Wallet</p>
 				{% endif %}
+
+                {% if paytype_dict.payment_method == "paypal_checkout" %}
+                    <p>Paypal Checkout</p>
+                {% endif %}
+                {% if paytype_dict.payment_method == "paypal_debit_or_credit" %}
+                    <p>Paypal Credit / Debit Card</p>
+                {% endif %}
                 {% comment %}
 
             {% else %}

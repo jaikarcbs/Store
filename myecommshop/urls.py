@@ -15,13 +15,16 @@ from myutils.views import (create_vendoradmin_group, export_products,
                            import_vendor_price, stream_robots_txt,
                            stream_site_map_xml)
 
+
+from django.contrib.flatpages import views
+
+
 admin.autodiscover()
 
 # from myecommshop.settings import STATIC_ROOT
 
 # from myecommshop import catalog
 # from myutils.import_csv import import_categories, import_products , import_inventory
-
 
 
 # router.register(TotalSalesForTodayWidget, 'todays_sales_widget')
@@ -86,6 +89,7 @@ urlpatterns = [
     url(r'^privacy_policy/$', privacy_policy, {}, 'privacy_policy'),
     url(r'^privacy_policy/mobile_app/$', privacy_policy_mobile_app, {}, 'privacy_policy_mobile_appp'),
 
+
     # url(r'^your_uploads/', include('multiuploader.urls')),
 
     url(r'^weblog/', include('zinnia.urls')),
@@ -104,6 +108,15 @@ urlpatterns = [
 
     url(r'^robots.txt$', stream_robots_txt, name="robots_file"),
     url(r'^sitemap.xml$', stream_site_map_xml),
+
+
+    # url(r'^pages/', include('django.contrib.flatpages.urls')),
+
+    url(r'about-us/', views.flatpage, {'url': '/about-us/'}, name='about-us'),
+    url(r'privacy-policy/', views.flatpage, {'url': '/privacy-policy/'}, name='privacy-policy'),
+    url(r'terms-and-cond/', views.flatpage, {'url': '/terms-and-cond/'}, name='terms-and-cond'),
+
+
 
 ]
 

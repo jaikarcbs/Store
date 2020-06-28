@@ -3,6 +3,13 @@
 
 <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 " >
 <div class="col-lg-6 col-md-6 col-sm-6 col-xs-12 no-left-padding no-padding-xs tab-content-col">
+      <div class="head">
+        <h4>Delivery Option</h4>
+
+    </div>
+    {{form.delivery_option|as_crispy_field}}
+    
+
 	<div class="head">
 		<h4>Total Amount</h4>
 
@@ -81,7 +88,6 @@
 {{form.can_redeem_reward_points|as_crispy_field}}
 {{form.cod_applicable|as_crispy_field}}
 {{form.shipping_state|as_crispy_field}}
-{{form.delivery_option|as_crispy_field}}
 
 
 <script type="text/javascript">
