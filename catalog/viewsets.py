@@ -5502,7 +5502,7 @@ def buy_now(request):
 
 @api_view(['GET'])
 @permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication,BasicAuthentication,SessionAuthentication))
+@authentication_classes((TokenAuthentication,))
 def get_company_details(request):
 
     try:
