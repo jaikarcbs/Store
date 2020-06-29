@@ -23,7 +23,7 @@ from catalog.models import (AttributeOption, Brand, Category, HsnCode,
                             PayableToVendorDetail, Product, ProductAttribute,
                             ProductCategories, ProductVariationAttribute,
                             StateProvince, Taxclass, Vendor, VendorAdminUser,
-                            VendorProduct,DeliveryOption)
+                            VendorProduct,DeliveryOption,FreeShippingOrderValue,VenFreeShpOrdVal)
 # from django.core.context_processors import csrf
 from catalog.views import get_product_reward_points
 from checkout.models import (Invoice, InvoiceLineItem, InvoiceSetupException,
@@ -87,7 +87,7 @@ from .forms import (AirwayBillNoUpdateForm, AttributeoptionForm, BrandForm,
                     ShippingChargeReconUpdateForm, StockRangeForm,
                     SuperAdminDaywiseFilterForm, SuperAdminMonthwiseFilterForm,
                     TaxclassForm, VendorAdminDaywiseFilterForm,
-                    VendorAdminMonthwiseFilterForm,CsvImportForm,DeliveryOptionForm,VendorDelOptForm,VendorPayOptForm)
+                    VendorAdminMonthwiseFilterForm,CsvImportForm,DeliveryOptionForm,VenFreeShpOrdValForm,FreeShippingOrderValueForm,VendorDelOptForm,VendorPayOptForm)
 from .models import SuperAdminDashboardPref, VendorAdminDashboardPref
 from checkout.models import VendorDelOpt,VendorPayOpt
 from catalog.models import VendorOrderComm
@@ -6393,4 +6393,138 @@ def delete_vendor_payment_option(request,pk,vendor_slug):
     dl =VendorPayOpt.objects.get(pk=pk)
     dl.delete()
     messages.error(request,"Successfully Deleted Vendor Payment ")
+    return HttpResponseRedirect(success_url)
+
+
+
+#--------super admin delivery opt------
+def super_admin_dashboard_free_shipping_ord_value(request, template_name='dashboard/super_admin_dashboard_free_shipping_ord_value.html'):
+
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+
+    freeshpord_qs =FreeShippingOrderValue.objects.all()
+    return render(request, template_name, locals())
+
+
+def add_free_shipping_ord_value(request,template_name='dashboard/super_admin_dashboard_free_shipping_ord_value_form.html'):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+    success_url = reverse('super_admin_dashboard_free_shipping_ord_value')
+    freeshpord_qs =FreeShippingOrderValue.objects.all()
+    
+    if request.method == 'POST':
+        form = FreeShippingOrderValueForm(request.POST,request.FILES)
+        if form.is_valid():
+            with transaction.atomic():
+                form.save()
+            return HttpResponseRedirect(success_url)
+      
+    else:
+        form = FreeShippingOrderValueForm()
+    context = {'freeshpord_qs':freeshpord_qs,'form':form,'title':"Add Free Shipping Order Value"}
+    return render(request, template_name,context )
+
+
+def edit_free_shipping_ord_value(request,pk,template_name='dashboard/super_admin_dashboard_free_shipping_ord_value_form.html'):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+
+    success_url = reverse('super_admin_dashboard_free_shipping_ord_value')
+    instance =FreeShippingOrderValue.objects.get(pk=pk)
+    if request.method == "POST":
+        form = FreeShippingOrderValueForm(request.POST,request.FILES, instance=instance)
+        if form.is_valid():
+            with transaction.atomic():
+                form.save()
+            return HttpResponseRedirect(success_url)
+    else:
+        form = FreeShippingOrderValueForm(instance=instance)
+    context = {'form':form,'title':"Update Free Shipping Order Value"}
+    return render(request, template_name,context )
+
+
+def delete_free_shipping_ord_value(request, pk):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+
+    success_url = reverse('super_admin_dashboard_free_shipping_ord_value')
+    dl =FreeShippingOrderValue.objects.get(pk=pk)
+    dl.delete()
+    messages.error(request,"Successfully Deleted Free Shipping Order Value ")
+    return HttpResponseRedirect(success_url)
+
+
+
+# venfreeshpordval
+# free_shipping_order_value
+#--------Vendor FreeShippingOrderValue-------
+def vendor_dashboard_freeshpordval(request,vendor_slug, template_name='dashboard/vendor_dashboard_freeshpordval.html'):
+    assert vendor_slug
+    allow_admin_users_only(request)
+    vendor = get_object_or_404(Vendor, slug=vendor_slug)
+    vendor_slug, vendor_title, vendor_admin = get_vendor_slug_and_title(request, vendor_slug)
+
+    venfreeshp_qs =VenFreeShpOrdVal.objects.filter(vendor=vendor)
+    return render(request, template_name, locals())
+
+
+def add_vendor_freeshpordval(request,vendor_slug,template_name='dashboard/vendor_dashboard_freeshpordval_form.html'):
+    assert vendor_slug
+
+    allow_admin_users_only(request)
+    vendor = get_object_or_404(Vendor, slug=vendor_slug)
+    vendor_slug, vendor_title, vendor_admin = get_vendor_slug_and_title(request, vendor_slug)
+
+    success_url = reverse('vendor_dashboard_freeshpordval',kwargs={"vendor_slug":vendor_slug})
+    venfreeshp_qs =VenFreeShpOrdVal.objects.filter(vendor=vendor)
+    
+    if request.method == 'POST':
+        form = VenFreeShpOrdValForm(request.POST)
+        if form.is_valid():
+            with transaction.atomic():
+                # form.save()
+                obj = form.save(commit=False)
+                obj.vendor = vendor
+                obj.save()
+            return HttpResponseRedirect(success_url)
+      
+    else:
+        form = VenFreeShpOrdValForm()
+    context = {'venfreeshp_qs':venfreeshp_qs,'form':form,'vendor_slug':vendor_slug,'title':"Add Free Shipping Order value"}
+    return render(request, template_name,context )
+
+
+def edit_vendor_freeshpordval(request,pk,vendor_slug,template_name='dashboard/vendor_dashboard_freeshpordval_form.html'):
+    assert vendor_slug
+
+    allow_admin_users_only(request)
+    vendor = get_object_or_404(Vendor, slug=vendor_slug)
+    vendor_slug, vendor_title, vendor_admin = get_vendor_slug_and_title(request, vendor_slug)
+
+    success_url = reverse('vendor_dashboard_freeshpordval',kwargs={"vendor_slug":vendor_slug})
+    instance =VenFreeShpOrdVal.objects.get(pk=pk)
+    if request.method == "POST":
+        form = VenFreeShpOrdValForm(request.POST, instance=instance)
+        if form.is_valid():
+            with transaction.atomic():
+                form.save()
+            return HttpResponseRedirect(success_url)
+    else:
+        form = VenFreeShpOrdValForm(instance=instance)
+    context = {'form':form,'vendor_slug':vendor_slug,'title':"Update Free Shipping Order value"}
+    return render(request, template_name,context )
+
+
+def delete_vendor_freeshpordval(request,pk,vendor_slug):
+    assert vendor_slug
+
+    allow_admin_users_only(request)
+    vendor = get_object_or_404(Vendor, slug=vendor_slug)
+    vendor_slug, vendor_title, vendor_admin = get_vendor_slug_and_title(request, vendor_slug)
+
+    success_url = reverse('vendor_dashboard_freeshpordval',kwargs={"vendor_slug":vendor_slug})
+    dl =VenFreeShpOrdVal.objects.get(pk=pk)
+    dl.delete()
+    messages.error(request,"Successfully Deleted Free Shipping Order Value ")
     return HttpResponseRedirect(success_url)

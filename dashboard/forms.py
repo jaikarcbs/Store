@@ -7,7 +7,7 @@ import re
 
 from checkout.models import Order, OrderConversation,VendorDelOpt,VendorPayOpt, OrderPickupRequest,ShippingChargeReconciliation, OrderReturn,Refund, OrderReturnItem, OrderEdit, OrderCancel, Invoice
 from .models import SuperAdminDashboardPref, VendorAdminDashboardPref
-from catalog.models import Vendor,Category,DeliveryOption,VendorProduct,Taxclass,AttributeOption,Brand,HsnCode, ProductStockSummary, StateProvince, Country, District, Product, City, PayableToVendor
+from catalog.models import Vendor,Category,DeliveryOption,VenFreeShpOrdVal,FreeShippingOrderValue,VendorProduct,Taxclass,AttributeOption,Brand,HsnCode, ProductStockSummary, StateProvince, Country, District, Product, City, PayableToVendor
 from accounts.models import UserProfile
 from checkout.forms import get_delivery_options,get_payment_methods
 
@@ -1514,3 +1514,76 @@ class VendorPayOptForm(forms.Form):
     #     model = VendorPayOpt
     #     fields = ('pay_opt',)
     # 
+
+
+
+class VenFreeShpOrdValForm(forms.ModelForm):
+
+    def __init__(self, *args, **kwargs):
+        super(VenFreeShpOrdValForm, self).__init__(*args, **kwargs)
+        # self.fields['product'].required = True
+        self.helper = FormHelper()
+        self.helper.form_tag = False
+        self.helper.disable_csrf = True
+        self.helper.layout = Layout(
+            Div(
+                Div('start', css_class="col-md-6"),
+                Div('end', css_class="col-md-6"),
+
+                css_class='row'
+            ), 
+            Div(
+                Div('active', css_class="col-md-3"),
+                Div('ord_val', css_class="col-md-3"),
+                css_class='row'
+            ),
+        )
+
+
+        for f in self.fields:
+            if type(self.fields[f]) is forms.DateTimeField:
+                self.fields[f].widget = forms.DateTimeInput(format='%Y-%m-%d  %H:%M')
+                self.fields[f].widget.attrs['class'] = 'datetimepicker'
+        
+
+
+    
+    class Meta:
+        model = VenFreeShpOrdVal
+        fields = ('start','end','active','ord_val',)
+
+
+class FreeShippingOrderValueForm(forms.ModelForm):
+
+    def __init__(self, *args, **kwargs):
+        super(FreeShippingOrderValueForm, self).__init__(*args, **kwargs)
+        # self.fields['product'].required = True
+        self.helper = FormHelper()
+        self.helper.form_tag = False
+        self.helper.disable_csrf = True
+        self.helper.layout = Layout(
+            Div(
+                Div('start', css_class="col-md-6"),
+                Div('end', css_class="col-md-6"),
+
+                css_class='row'
+            ), 
+            Div(
+                Div('free_shipping_ordervalue', css_class="col-md-3"),
+                Div('active', css_class="col-md-3"),
+                css_class='row'
+            ),
+        )
+
+
+        for f in self.fields:
+            if type(self.fields[f]) is forms.DateTimeField:
+                self.fields[f].widget = forms.DateTimeInput(format='%Y-%m-%d  %H:%M')
+                self.fields[f].widget.attrs['class'] = 'datetimepicker'
+        
+
+
+    
+    class Meta:
+        model = FreeShippingOrderValue
+        fields = ('start','end','active','free_shipping_ordervalue',)
