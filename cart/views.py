@@ -189,9 +189,10 @@ def show_cart(request, template_name="cart/cart.html"):
     for i in vendor_carts:
         total_price += i.subtotal
         shipping_charges += i.shipping_charges
-    free_shipping = FreeShippingOrderValue.objects.first()
-    if free_shipping and (total_price >= free_shipping.free_shipping_ordervalue):
-        shipping_charges = 0
+    # free_shipping = FreeShippingOrderValue.objects.first()
+    # if free_shipping and (total_price >= free_shipping.free_shipping_ordervalue):
+    #     shipping_charges = 0
+
 
     cart_total = cart.get_vendor_carts_total(vendor_carts)
     cart_item_count = cart.cart_distinct_item_count(cart_items)
