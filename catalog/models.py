@@ -2996,6 +2996,9 @@ class VenFreeShpOrdVal( TimeStampedModel):
         verbose_name_plural = "VenFreeShpOrdVals"
 
 
+    def __str__(self):
+        return "%s-%s" % (self.vendor,self.ord_val)
+
 
 class GmcOldProduct(models.Model):
     # vendor_product = models.ForeignKey(VendorProduct, related_name='+', unique=True, on_delete=models.CASCADE blank=True, null=True)
