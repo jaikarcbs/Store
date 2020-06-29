@@ -26,7 +26,7 @@ from catalog.viewsets import (CityList, RetrieveBrandView,
                               vendor_list_by_city, vendor_menu,
                               vendor_menu_shop_by_brand,
                               vendor_menu_shop_by_cat, vendor_profile,
-                              wish_list)
+                              wish_list,get_company_details)
 from checkout.viewsets import (RetrieveCouponView, RetrieveDeliveryOptionView,
                                RetrieveEntryTaxView, create_order,
                                get_checkout_info, get_delivery_options,
@@ -140,6 +140,7 @@ urlpatterns = [
     url(r'^buy_now/$', buy_now, name='api-create-user-buy-now'),
     url(r'^helpcenter/$', help_center, name='help-center'),
     url(r'^order/(?P<pk>.*)/$', get_order, name='order-detail'),
+    url(r'^company/$', get_company_details, name='api-get-company'),
 
     url(r'^checkout/$', get_checkout_info, name='api-get-checkout-info'),
     # url(r'^checkout/validate_shipping_billing_info/$', validate_shipping_billing_info,name='api-validate-shipping-billing-info'),

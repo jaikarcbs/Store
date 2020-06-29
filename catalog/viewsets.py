@@ -5498,3 +5498,21 @@ def buy_now(request):
                             user=request.user)
             return Response(serializer.data, status=status.HTTP_201_CREATED)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+
+@api_view(['GET'])
+@permission_classes((IsAuthenticated,))
+@authentication_classes((TokenAuthentication,BasicAuthentication,SessionAuthentication))
+def get_company_details(request):
+
+    try:
+        if request.method == "GET":
+          company_qs = CompanyProfile.objects.all()
+          serializer = CompanyProfileSerializer(company_qs,many=True)
+          
+          return Response(serializer.data)
+
+    except Exception as e:
+        import traceback; traceback.print_exc();
+        logger.exception("unexpected error!")
+        raise e
