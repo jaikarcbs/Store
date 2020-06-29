@@ -31,7 +31,7 @@ from mptt.fields import TreeForeignKey, TreeManyToManyField
 from mptt.models import MPTTModel
 from myecommshop.settings import SITE_URL
 from myutils.decimal_utils import round_decimal
-
+from simple_history.models import HistoricalRecords
 
 def get_picture_upload_path(instance, filename):
     return "product/images/pictures/%s" % (filename)
@@ -2948,6 +2948,7 @@ class FreeShippingOrderValue(TimeStampedModel):
     end = models.DateTimeField(blank=True,null=True)
 
     active = models.BooleanField(default=False)
+    history = HistoricalRecords()
 
     class Meta:
         verbose_name = "Free Shipping Order Value"
@@ -2988,6 +2989,7 @@ class VenFreeShpOrdVal( TimeStampedModel):
     active = models.BooleanField(default=False)
 
     ord_val =  models.DecimalField(max_digits=9, decimal_places=2, default=0, blank=True, null=True)
+    history = HistoricalRecords()
 
     class Meta:
         verbose_name = "VenFreeShpOrdVal"

@@ -128,7 +128,6 @@ urlpatterns = [
     url(r'^super_admin_dashboard_delivery_option/add$', views.add_delivery_option, {}, 'super_admin_dashboard_delivery_option_add'),
     url(r'^super_admin_dashboard_delivery_option/(?P<pk>\d+)/$', views.edit_delivery_option, {}, 'super_admin_dashboard_delivery_option_edit'),
     url(r'^super_admin_dashboard_delivery_option/(?P<pk>\d+)/delete/$', views.delete_delivery_option, {}, 'super_admin_dashboard_delivery_option_delete'),
-    
     url(r'^(?P<vendor_slug>[\w-]+)/delivery_opt/$', views.vendor_dashboard_delivery_option, {}, 'vendor_dashboard_delivery_option'),
     url(r'^(?P<vendor_slug>[\w-]+)/delivery_opt/add/$', views.add_vendor_delivery_option, {}, 'vendor_dashboard_delivery_option_add'),
     url(r'^(?P<vendor_slug>[\w-]+)/delivery_opt/(?P<pk>\d+)/$', views.edit_vendor_delivery_option, {}, 'vendor_dashboard_delivery_option_edit'),
@@ -138,6 +137,18 @@ urlpatterns = [
     url(r'^(?P<vendor_slug>[\w-]+)/payment_opt/add/$', views.add_vendor_payment_option, {}, 'vendor_dashboard_payment_option_add'),
     url(r'^(?P<vendor_slug>[\w-]+)/payment_opt/(?P<pk>\d+)/$', views.edit_vendor_payment_option, {}, 'vendor_dashboard_payment_option_edit'),
     url(r'^(?P<vendor_slug>[\w-]+)/payment_opt/(?P<pk>\d+)/delete/$', views.delete_vendor_payment_option, {}, 'vendor_dashboard_payment_option_delete'),
+    
+    url(r'^super_admin_dashboard_free_shipping_ord_value/$', views.super_admin_dashboard_free_shipping_ord_value, {}, 'super_admin_dashboard_free_shipping_ord_value'),
+    url(r'^super_admin_dashboard_free_shipping_ord_value/add$', views.add_free_shipping_ord_value, {}, 'super_admin_dashboard_free_shipping_ord_value_add'),
+    url(r'^super_admin_dashboard_free_shipping_ord_value/(?P<pk>\d+)/$', views.edit_free_shipping_ord_value, {}, 'super_admin_dashboard_free_shipping_ord_value_edit'),
+    url(r'^super_admin_dashboard_free_shipping_ord_value/(?P<pk>\d+)/delete/$', views.delete_free_shipping_ord_value, {}, 'super_admin_dashboard_free_shipping_ord_value_delete'),
+       
+    url(r'^(?P<vendor_slug>[\w-]+)/freeshpordval/$', views.vendor_dashboard_freeshpordval, {}, 'vendor_dashboard_freeshpordval'),
+    url(r'^(?P<vendor_slug>[\w-]+)/freeshpordval/add/$', views.add_vendor_freeshpordval, {}, 'vendor_dashboard_freeshpordval_add'),
+    url(r'^(?P<vendor_slug>[\w-]+)/freeshpordval/(?P<pk>\d+)/$', views.edit_vendor_freeshpordval, {}, 'vendor_dashboard_freeshpordval_edit'),
+    url(r'^(?P<vendor_slug>[\w-]+)/freeshpordval/(?P<pk>\d+)/delete/$', views.delete_vendor_freeshpordval, {}, 'vendor_dashboard_freeshpordval_delete'),
+      
+    
     
 ]
 
