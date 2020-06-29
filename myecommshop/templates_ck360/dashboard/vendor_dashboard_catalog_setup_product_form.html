@@ -31,7 +31,34 @@ color:#474747;
            {% csrf_token %}
           <div class="container">
            
-    {{ form.as_p }}
+           {{ form.title|as_crispy_field}}<br>
+            {{ form.description|as_crispy_field}}<br>
+            {{ form.manufacturer|as_crispy_field}}<br>
+            {{ form.brand_info|as_crispy_field}}<br>
+            {{ form.sku|as_crispy_field}}<br>
+            {{ form.is_active|as_crispy_field}}
+            {{ form.is_bestseller|as_crispy_field}}
+            {{ form.is_featured|as_crispy_field}}<br>
+            {{ form.quantity|as_crispy_field}}<br>
+            {{ form.detail_description|as_crispy_field}}<br>
+            {{ form.meta_keywords|as_crispy_field}}<br>
+            {{ form.meta_description|as_crispy_field}}<br>
+            {{ form.image|as_crispy_field}}<br>
+            {{ form.image3|as_crispy_field}}<br>
+            {{ form.image4|as_crispy_field}}<br>
+            {{ form.image_caption|as_crispy_field}}<br>
+            {{ form.weight_in_grams|as_crispy_field}}<br>
+            {{ form.tax_class|as_crispy_field}}<br>
+            {{ form.technical_sheet_filepath|as_crispy_field}}<br>
+            {{ form.brochure_url|as_crispy_field}}<br>
+            {{ form.directions_for_use_url|as_crispy_field}}<br>
+            {{ form.stock_alert_threshold_qty|as_crispy_field}}<br>
+            {{ form.is_base_product|as_crispy_field}}
+            {{ form.cod_not_applicable|as_crispy_field}}
+            {{ form.is_a_product_variant|as_crispy_field}}<br>
+            {{ form.base_product|as_crispy_field}}<br>
+            {{ form.hsn_code|as_crispy_field}}<br>
+           {{ form.reward_points|as_crispy_field}}
       <hr>
     <h2 style="background-color: aliceblue;">Product Attributes</h2>
      {{ attr_formset.management_form }}
@@ -105,8 +132,8 @@ color:#474747;
 
       <br>
       <br>
-<input type="submit"value="{{title}}" class="btn btn-primary active" >&nbsp;&nbsp;
-<a href="{% url 'vendor_dashboard_catalog_setup_product' vendor_slug=vendor_slug   %}" class="btn btn-primary" style="width: 97px;">Cancel</a>
+      <input type="submit"value="Save" class="btn btn-primary active" >
+<a href="{% url 'vendor_dashboard_catalog_setup_product' vendor_slug=vendor_slug   %}" class="btn btn-defult" style="width: 97px;">Cancel</a>
 </div>
 
 </form>

@@ -33,6 +33,7 @@ from catalog.models import (Brand, Category, City, GmcOldProduct, GmcProduct,
                             ProductStockSummary, ProductVariationAttribute,
                             RowChunk, ShopByBrandBanner, ShopByVendorBanner,
                             StateProvince, Vendor, VendorProduct,DeliveryOption, ZipCode)
+from myutils.mail_utils import send_mail_util
 from catalog.templatetags.catalog_filters import url_delete
 from checkout import checkout2
 from checkout.models import Order, OrderReturnPolicy
@@ -4689,74 +4690,79 @@ def add_to_cart_thumbnail(request):
 
     #     return HttpResponseBadRequest(json.dumps(errors_dict))
 
-import smtplib
 
 def pro_notify_to_vendor(request):
-    a = ProductStockSummary.objects.values('quantity', 'vendor_product', 'vendor_product_id' , 'vendor_product__threshold_qty' ) 
 
     v_eml_without_null_value = [] 
+    v_name = []
     v_eml = [] 
     pr_id = []
+    pr_price = []
+    v_product_img = []
+    product_name = []
+
+
+        
+
+
+    a = ProductStockSummary.objects.values('quantity', 'vendor_product', 'vendor_product_id' , 'vendor_product__threshold_qty' ) 
 
     for k in a: 
      if (k['quantity'] < k['vendor_product__threshold_qty']):
         pr_id.append(k['vendor_product_id']) 
-        
+
     for pr in pr_id:
         vv = VendorProduct.objects.get(id = pr)
+        pr_price.append(vv.price_incl_tax)
         v_eml.append(vv.vendor.email)
+        v_name.append(vv.vendor.title)
+        v_product_img.append(vv.product.image)
+        product_name.append(vv.title)
 
     v_eml = list(set(v_eml))
     for string in v_eml:
         if (string != ""):
             v_eml_without_null_value.append(string) 
-
-    for eml in v_eml_without_null_value: 
-          
-        sender = 'balaprajapati02@gmail.com' 
-        receivers = eml 
-        password = input(str('enter your pass')) 
-        send_msg = "Dear, your product stock is finished" 
-      
-        server = smtplib.SMTP('smtp.gmail.com', 587) #host and port  
-        server.starttls() 
-        server.login(sender,password) 
-        print('login successfull') 
-        server.sendmail(sender, receivers, send_msg) 
-        print("Email has been sent to", receivers) 
-      
-        server.quit() 
-
-
-def back_to_notified(request):
-    get_product_id = request.POST.get('vendor_product_id')
-    cust_email = request.POST.get('cust_email')
+            
+    context = {'vender_title': v_name, 'product_img' : v_product_img, 'product_price' :pr_price, 'product_title': product_name}
 
     try:
-        BackInStkNotify.objects.get(email = cust_email, notified=false)
-        messages.add_message("Your Email id is already in Notification List.")
-    except:
-        # //add to notification list
-        messages.add_message("Your Email id is has been added to Notification List.")
+        logger.error("product notification to vendor")
+        send_mail_util('mailers_inline_css/stock_notify_to_vendor.html', "notify to vendor",[v_eml_without_null_value],
+                       request, context)
+    except Exception as e:
+        # log errors to log file
+        logger.exception("error while sending product notification email to vendor.")
 
-    pro_st_summ = ProductStockSummary.objects.values('quantity', 'vendor_product', 'vendor_product_id' , 'vendor_product__threshold_qty') 
 
-    for pro in pro_st_summ:
-        if (pro['vendor_product_id'] == get_product_id) > pro['vendor_product__threshold_qty']: 
-            sender = 'balaprajapati02@gmail.com' 
-            receivers = cust_email 
-            password = input(str('enter your pass')) 
-            send_msg = "product is now in stock" 
-          
-            server = smtplib.SMTP('smtp.gmail.com', 587) #host and port  
-            server.starttls() 
-            server.login(sender,password) 
-            print('login successfull') 
-            server.sendmail(sender, receivers, send_msg) 
-            print("Email has been sent to", receivers) 
-          
-            server.quit() 
+from catalog.models import BackInStkNotify
 
+def back_to_notified(request):
+    variant_product_id = request.GET.get('variant_product_id', None)
+    email = request.GET.get('email', None)
+    print(variant_product_id, email)
+
+    eml = []
+    vali = BackInStkNotify.objects.all()
+    for em in vali:
+        eml.append(em.cust_email)
+
+    prod_detail = VendorProduct.objects.get(id = variant_product_id)
+    product_stock = ProductStockSummary.objects.get(vendor_product__id = variant_product_id)
+    if (product_stock.quantity > product_stock.vendor_product.threshold_qty): 
+
+        context_dict = {'product_img' : prod_detail.product.image, 'product_price' :prod_detail.price_incl_tax, 'product_title': prod_detail.product}
+        try:
+            logger.error("product notification to customer success")
+            send_mail_util('mailers_inline_css/product_notify_to_customer.html',"product back to stock", [email], request, context_dict)
+        except Exception as e:
+            # log errors to log file
+            logger.exception("error while sending product notification email to customer.")
+
+        data = {
+        'msg':"we will notify soon"
+        }
+    return JsonResponse(data)
 
 
 

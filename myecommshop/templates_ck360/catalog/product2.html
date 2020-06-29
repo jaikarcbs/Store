@@ -351,17 +351,18 @@
                   <a href="#/"><i class="fa fa-instagram ml-2"></i></a>
                 </span>
               </div>
-            </object>
-            {% else %}
-            <div class="col-6">
-              <form method="post" , action=".">
-                <p>Out of Stock</p>
-                <input class="d-button-input" type="submit">
-                <span class="d-button-text" aria-hidden="true">
-                  Notified me
+        </object>
+        {% else %}
+
+        <div class="col-6">
+        <h4>{{ vendor_product.product.title }}</h4><br>
+
+          <p>Out of Stock</p>
+          <button id ="notify" onclick="notify_drop()">
+          <span class="d-button-text" aria-hidden="true">   
+              Notified me
                 </span>
-              </form>
-            </div>
+          </button>
           </div>
           {% endif %}
           {% endif %}
@@ -373,8 +374,12 @@
             {% endif %}
           </div>
         </div>
+      </div>
+
+
         <div class="container-fluid d-none d-sm-block">
           {% if variant_products %}
+
           <div class="mt-4">
             <div class="mb-5 col-9" style="text-align: center;">
               <h4>products variant</h4>
@@ -382,6 +387,7 @@
             <div class="col-md-12" style="display:flex; flex-wrap: wrap;">
               {% for variant in variant_products %}
               {% if vendor_product.id == variant.vendor_product.id %}
+              <input type="text" value="{{ variant.vendor_product.id }}" id="variant_product" hidden>
               <a href="{% url 'catalog_product' product_slug=variant.vendor_product.product.slug %}?vendor_slug={{ variant.vendor_product.vendor.slug }}">
                 <div id="{{  variant.vendor_product.id }}" class="col-md-3 mb-2 pack_size_card" style="background-color: #e8f6f8; border: thin solid #BBBBBB; border-radius: 5px;" onclick="select_pack_size(this,{{  variant.vendor_product.id }},{{  variant.vendor_product.id }} )">
                   {% if vendor_product.id == variant.vendor_product.id %}
@@ -477,6 +483,11 @@
   <div id="featuredMultiWidgetProductsDiv">
   </div>
 </section>
+
+
+
+
+
 {% endblock content_body %}
 
 {% block scripts %}
@@ -861,6 +872,37 @@
         document.getElementById(pack_uncheck).classList.add('hidden');
 
     }
+
+function notify_drop(){
+  $("<br><br><input id='email' type='email'><br><br><button onclick='on_notify_submit()'>submit</button>").insertAfter("#notify")
+  $("#notify").prop('disabled',true)
+
+}
+
+
+
+function on_notify_submit(){
+
+var variant_product_id = $("#variant_product").val()
+var email = $("#email").val()
+
+
+
+$.ajax({
+  url: '{% url "back_to_notified"  %}',
+  data: {
+    'variant_product_id' : variant_product_id,
+    'email' : email,
+    
+  },
+  dataType: 'json',
+  success: function (data) {
+    alert(data.msg)
+  }
+});
+
+}
+
 
 </script>
 
