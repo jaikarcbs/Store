@@ -282,7 +282,6 @@
         <div class="row">
           <div class="col-lg-6 col-md-6 col-sm-12 col-xs-12 img-col">
             <div class="d-fixed-left-grid-inner" style="padding-left:40px">
-              {% include "catalog/product_includes/product_outof_stock.html" %}
               <div class="row">
                 <div class="d-text-center d-fixed-left-grid-col d-col-right" style="padding-left:1%;float:left;">
                   <div class="d-row d-spacing-none d-grid-vertical-align d-grid-center canvas ie7-width-96" style="opacity: 1;">
@@ -330,8 +329,11 @@
               </div>
             </div>
           </div>
+          {% if vendor_product.product.is_base_product == False %}
+          {% if stocksummary and stocksummary.quantity > 0 %}
           <div class="col-lg-6 col-md-6 col-sm-12 col-xs-12 detail-col">
             {% include "catalog/product_includes/product_attribs.html" %}
+            {% include "catalog/product_includes/product_outof_stock.html" %}
             {% include "catalog/product_includes/product_purchase.html" %}
             {% if vendor_product.is_product_on_offer == True %}
             <div class="d-prod-off">ON OFFER</div>
@@ -351,9 +353,22 @@
                   <a href="#/"><i class="fa fa-instagram ml-2"></i></a>
                 </span>
               </div>
-          </div>
-        </div>
         </object>
+        {% else %}
+
+        <div class="col-6">
+          <form method="post", action=".">
+          <p>Out of Stock</p>
+          <input class="d-button-input" type="submit">
+          <span class="d-button-text" aria-hidden="true">
+              Notified me
+                </span>
+        </form>
+          </div>
+
+          </div>
+          {% endif %}
+          {% endif %}
 
         <div class="col-lg-3 col-md-3 col-sm-12 col-xs-12 detail-col d-spacing-none">
           {% if other_vps %}
