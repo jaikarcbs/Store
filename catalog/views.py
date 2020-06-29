@@ -4699,6 +4699,11 @@ def pro_notify_to_vendor(request):
     pr_id = []
     pr_price = []
     v_product_img = []
+    product_name = []
+
+
+        
+
 
     a = ProductStockSummary.objects.values('quantity', 'vendor_product', 'vendor_product_id' , 'vendor_product__threshold_qty' ) 
 
@@ -4712,13 +4717,14 @@ def pro_notify_to_vendor(request):
         v_eml.append(vv.vendor.email)
         v_name.append(vv.vendor.title)
         v_product_img.append(vv.product.image)
+        product_name.append(vv.title)
 
     v_eml = list(set(v_eml))
     for string in v_eml:
         if (string != ""):
             v_eml_without_null_value.append(string) 
             
-    context = {'vender_title': v_name, 'product_img' : v_product_img, 'product_price' :pr_price, 'product_title': vendor_product}
+    context = {'vender_title': v_name, 'product_img' : v_product_img, 'product_price' :pr_price, 'product_title': product_name}
 
     try:
         logger.error("product notification to vendor")
@@ -4747,7 +4753,7 @@ def back_to_notified(request):
 
         context_dict = {'product_img' : prod_detail.product.image, 'product_price' :prod_detail.price_incl_tax, 'product_title': prod_detail.product}
         try:
-            logger.error("product notification to customer")
+            logger.error("product notification to customer success")
             send_mail_util('mailers_inline_css/product_notify_to_customer.html',"product back to stock", [email], request, context_dict)
         except Exception as e:
             # log errors to log file
