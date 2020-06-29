@@ -30,11 +30,23 @@ color:#474747;
 <form method="post" action="" enctype="multipart/form-data" >
            {% csrf_token %}
           <div class="container">
-            {{ form.as_p }}
-
+          	{{ form.product|as_crispy_field}}<br>
+            {{ form.is_active|as_crispy_field}}<br>
+            {{ form.price_excl_tax|as_crispy_field}}<br>
+            {{ form.price_incl_tax|as_crispy_field}}<br>
+            {{ form.discount_percent|as_crispy_field}}<br>
+            {{ form.sku|as_crispy_field}}<br>
+            {{ form.threshold_qty|as_crispy_field}}<br>
+            {{ form.ranking|as_crispy_field}}<br>
+            {{ form.vendor_page_rank|as_crispy_field}}<br>
+            {{ form.cat_page_rank|as_crispy_field}}<br>
+            {{ form.brand_page_rank|as_crispy_field}}<br>
+            {{ form.home_cat_page_rank|as_crispy_field}}<br>
+            {{ form.home_brand_page_rank|as_crispy_field}}<br>
+            {{ form.visible_to_custom_cat|as_crispy_field}}
       <br>
-<input type="submit"value="{{title}}" class="btn btn-primary active" >&nbsp;&nbsp;
-<a href="{% url 'vendor_dashboard_catalog_setup_vendor_product' vendor_slug=vendor_slug   %}" class="btn btn-primary" style="width: 97px;">Cancel</a>
+<input type="submit"value="Save" class="btn btn-primary active" >&nbsp;&nbsp;
+<a href="{% url 'vendor_dashboard_catalog_setup_vendor_product' vendor_slug=vendor_slug   %}" class="btn btn-defult" style="width: 97px;">Cancel</a>
 </div>
 </form>
 
