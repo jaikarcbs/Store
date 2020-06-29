@@ -379,6 +379,7 @@
 
         <div class="container-fluid d-none d-sm-block">
           {% if variant_products %}
+
           <div class="mt-4">
             <div class="mb-5 col-9" style="text-align: center;">
               <h4>products variant</h4>
@@ -386,6 +387,7 @@
             <div class="col-md-12" style="display:flex; flex-wrap: wrap;">
               {% for variant in variant_products %}
               {% if vendor_product.id == variant.vendor_product.id %}
+              <input type="text" value="{{ variant.vendor_product.id }}" id="variant_product" hidden>
               <a href="{% url 'catalog_product' product_slug=variant.vendor_product.product.slug %}?vendor_slug={{ variant.vendor_product.vendor.slug }}">
                 <div id="{{  variant.vendor_product.id }}" class="col-md-3 mb-2 pack_size_card" style="background-color: #e8f6f8; border: thin solid #BBBBBB; border-radius: 5px;" onclick="select_pack_size(this,{{  variant.vendor_product.id }},{{  variant.vendor_product.id }} )">
                   {% if vendor_product.id == variant.vendor_product.id %}
@@ -898,11 +900,6 @@ $.ajax({
     alert(data.msg)
   }
 });
-
-
-
-console.log(email,"email")
-console.log(variant_product_id,"variant_product_id")
 
 }
 

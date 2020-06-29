@@ -28,9 +28,8 @@ a {
     </div>
     <div class="container" style="max-width: 700px;margin: 0 auto;border: 1px solid #dddddd;margin-top: 30px;">
         <div class=" style =text-align : center;"></div>
-        <p>{{ product_title }}: is back in stock</p>
+        <p>{{ product_title }} is now back in stock</p>
         <div class="" style="align-items: center;">
-            <img src="/static/dist/images/250x250&text=No Image Uploaded.gif" style="width: 100px;">
 
           {% if product_img %}
           <img class="show-img" src="{{ product_img.url }}" alt="{{ product_title }}" data-origin="{{ product_img.url }}">
@@ -40,7 +39,7 @@ a {
 
         </div>
         <div>
-            <p>{{ product_price }}</p>
+            <p>price : {{ product_price }}</p>
         </div>
         <br>
         <br>
