@@ -40,7 +40,8 @@
 <div class="container text-center mt-5 mb-5">
                         {% for a in data %}
                         {% with a.order as order %}
-    <p> Order Placed Successfully! Your order number is <a href="{% url 'order_details' order.id %}"> <strong class="color_orange">Order #{{ order.id }}.</strong></a></p>
+    <p> Order Placed Successfully! Your order number is <a href="{% url 'order_details' order.id %}"> <strong class="color_orange">Order #{{ order.id }}.</strong></a></p><br>
+    <p>order notification mail has been sent to {{request.user.email}}</p>
     {% endwith %}
     {% endfor %}
     {% if rewarded %}
