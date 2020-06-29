@@ -1,7 +1,8 @@
 <div class="row homepage-redesign hidden-xs">
+    {% if top_brands %}
     <div class="row">
         <div class="col-md-12 categories-head-col pull-center text-center">
-            <h3 >Top Brands</h3>
+            <h3>Top Brands</h3>
             <div class="line"></div>
         </div>
     </div>
@@ -9,15 +10,16 @@
         {% for item in top_brands|slice:":8" %}
         <div class="top-brand flex-top">
             <a tabindex="-1" href="{% url 'browse_site_brand_catalog_land' brand_slug=item.slug %}">
-                    {% if item.image %}
-                    <img class="img-responsive" src="{{ item.image.url }}" />
-                    {% else %}
-                    <img class="img-responsive" src="/static/dist/images/brand-no-image-176x63.png" />
-                    {% endif %}
+                {% if item.image %}
+                <img class="img-responsive" src="{{ item.image.url }}" />
+                {% else %}
+                <img class="img-responsive" src="/static/dist/images/brand-no-image-176x63.png" />
+                {% endif %}
             </a>
         </div>
         {%endfor%}
     </div>
+    {% endif %}
     <div class="row" style="padding:8px;">
         <div class="col-md-12 col pull-right">
             <a tabindex="-1" href="{% url 'shop_by_brand' %}">
@@ -26,4 +28,3 @@
         </div>
     </div>
 </div>
-
