@@ -24,6 +24,7 @@ EMAIL_SUBJECT_PREFIX = "[myecommstore.com] "
 INSTALLED_APPS = (
     'dal',
     'dal_select2',
+    'simple_history',
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -110,6 +111,8 @@ MIDDLEWARE = [
     # 'myecommshop.cat_menu_middleware.CatMenuMiddleware',
     # request object for models
     'myecommshop.request_for_model.RequestMiddleware',
+    'simple_history.middleware.HistoryRequestMiddleware',
+
 ]
 
 AUTHENTICATION_BACKENDS = (
@@ -541,12 +544,18 @@ CORS_ORIGIN_WHITELIST = (
 
 # currecy related ***********
 # CURRENCY_SYMBOL = u'₹'
-CURRENCY_SYMBOL = u'£'
+# CURRENCY_SYMBOL = u'£'
 
-DECIMAL_SEPARATOR = '.'
-THOUSAND_SEPARATOR = ','
-SITE_URL = "http://127.0.0.1:8000"
+# DECIMAL_SEPARATOR = '.'
+# THOUSAND_SEPARATOR = ','
+# SITE_URL = "http://127.0.0.1:8000"
 
+#----delivery opt--
+ALLOW_CLICK_AND_COLLECT = False
+
+#---platform commision---catalog(includes cat, prod, brand) , order
+# COMM_STRATEGY = 'Catalog'
+COMM_STRATEGY = 'Order'
 # no. of decimal places in currency
 DECIMAL_PLACES = 2
 
