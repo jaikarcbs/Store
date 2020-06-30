@@ -908,3 +908,12 @@ def cloud_homepage(request):
     # print(context)
     # return render(request,template_name,locals())
     return locals()
+
+
+
+from company.models import CompanyProfile
+
+@register.inclusion_tag("tags/logo.html")
+def get_comp_logo(request):
+    company = CompanyProfile.objects.first()
+    return locals()

@@ -4,6 +4,10 @@ from django_extensions.db.models import TimeStampedModel, TitleDescriptionModel
 from catalog.models import Category, Brand
 
 
+def get_upload_path(instance, filename):
+    return "product/images/%s" % (filename)
+
+
 class CompanyProfile(TimeStampedModel, TitleDescriptionModel):
 
     """
@@ -43,6 +47,7 @@ class CompanyProfile(TimeStampedModel, TitleDescriptionModel):
     meta_description = models.CharField("Meta Description", max_length=1024,
                                         help_text='Content for description meta tag', blank=True, null=True)
     seo_description_content = models.TextField(max_length=10240, blank=True, null=True)
+    logo = models.ImageField(max_length=1024, upload_to=get_upload_path, blank=True, null=True)
 
     class Meta:
         verbose_name = "CompanyProfile"
