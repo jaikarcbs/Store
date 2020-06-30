@@ -147,6 +147,8 @@ urlpatterns = [
     url(r'^(?P<vendor_slug>[\w-]+)/freeshpordval/add/$', views.add_vendor_freeshpordval, {}, 'vendor_dashboard_freeshpordval_add'),
     url(r'^(?P<vendor_slug>[\w-]+)/freeshpordval/(?P<pk>\d+)/$', views.edit_vendor_freeshpordval, {}, 'vendor_dashboard_freeshpordval_edit'),
     url(r'^(?P<vendor_slug>[\w-]+)/freeshpordval/(?P<pk>\d+)/delete/$', views.delete_vendor_freeshpordval, {}, 'vendor_dashboard_freeshpordval_delete'),
+    
+    url(r'^(?P<vendor_slug>[\w-]+)/catalog_setup/update_index/$', views.vendor_dashboard_update_index, {}, 'vendor_dashboard_update_index'),
       
     
     

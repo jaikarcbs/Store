@@ -4901,7 +4901,6 @@ def vendor_dashboard_catalog_setup(request,vendor_slug, template_name='dashboard
 
     # if not (request.user.is_authenticated and request.user.is_superuser == True):
     #     return render(request, '404.html')
-
     assert vendor_slug
     vendor = None
     try:
@@ -6528,3 +6527,21 @@ def delete_vendor_freeshpordval(request,pk,vendor_slug):
     dl.delete()
     messages.error(request,"Successfully Deleted Free Shipping Order Value ")
     return HttpResponseRedirect(success_url)
+
+
+
+from django.core.management import call_command
+from django.core.management.base import BaseCommand
+
+
+def vendor_dashboard_update_index(request,vendor_slug):
+    assert vendor_slug
+
+    allow_admin_users_only(request)
+    vendor = get_object_or_404(Vendor, slug=vendor_slug)
+    vendor_slug, vendor_title, vendor_admin = get_vendor_slug_and_title(request, vendor_slug)
+    # call_command("clear_index", **clear_options)
+    call_command("update_index")
+    # success_url = reverse('vendor_dashboard_catalog_setup',kwargs={"vendor_slug":vendor_slug})
+    messages.success(request,"Successfully Updated index ")
+    return redirect('vendor_dashboard_catalog_setup', vendor_slug=vendor_slug)

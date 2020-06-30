@@ -556,6 +556,7 @@ ALLOW_CLICK_AND_COLLECT = False
 #---platform commision---catalog(includes cat, prod, brand) , order
 # COMM_STRATEGY = 'Catalog'
 COMM_STRATEGY = 'Order'
+
 # no. of decimal places in currency
 DECIMAL_PLACES = 2
 

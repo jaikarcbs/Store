@@ -2544,39 +2544,39 @@ def on_transaction_commit(func):
 #         update_solr_doc(VendorProduct.objects.filter(product__id=instance.id), multiple=True)
 
 
-@receiver(post_delete, sender=VendorProduct)
-def vendor_product_post_delete_handler(sender, instance, **kwargs):
-    print( instance)
-    if instance:
-        remove_solr_doc(instance, multiple=False)
+# @receiver(post_delete, sender=VendorProduct)
+# def vendor_product_post_delete_handler(sender, instance, **kwargs):
+#     print( instance)
+#     if instance:
+#         remove_solr_doc(instance, multiple=False)
 
 
-@receiver(post_save, sender=VendorProduct)
-def vendor_product_post_save_handler(sender, instance, created, **kwargs):
-    print( instance)
-    if created:
-        add_solr_doc(instance, multiple=False)
-    else:
-        update_solr_doc(instance, multiple=False)
+# @receiver(post_save, sender=VendorProduct)
+# def vendor_product_post_save_handler(sender, instance, created, **kwargs):
+#     print( instance)
+#     if created:
+#         add_solr_doc(instance, multiple=False)
+#     else:
+#         update_solr_doc(instance, multiple=False)
 
 
-@receiver(post_delete, sender=Vendor)
-def vendor_product_post_delete_handler(sender, instance, **kwargs):
-    print( instance)
-    if instance:
-        vproducts = VendorProduct.objects.filter(vendor__id=instance.id)
-        remove_solr_doc(vproducts, multiple=True)
+# @receiver(post_delete, sender=Vendor)
+# def vendor_product_post_delete_handler(sender, instance, **kwargs):
+#     print( instance)
+#     if instance:
+#         vproducts = VendorProduct.objects.filter(vendor__id=instance.id)
+#         remove_solr_doc(vproducts, multiple=True)
 
 
-@receiver(post_save, sender=Vendor)
-def vendor_product_post_save_handler(sender, instance, created, **kwargs):
-    print( instance)
-    if created:
-        vproducts = VendorProduct.objects.filter(vendor__id=instance.id)
-        add_solr_doc(vproducts, multiple=True)
-    else:
-        vproducts = VendorProduct.objects.filter(vendor__id=instance.id)
-        update_solr_doc(vproducts, multiple=True)
+# @receiver(post_save, sender=Vendor)
+# def vendor_product_post_save_handler(sender, instance, created, **kwargs):
+#     print( instance)
+#     if created:
+#         vproducts = VendorProduct.objects.filter(vendor__id=instance.id)
+#         add_solr_doc(vproducts, multiple=True)
+#     else:
+#         vproducts = VendorProduct.objects.filter(vendor__id=instance.id)
+#         update_solr_doc(vproducts, multiple=True)
 
 
 # @receiver(post_save) # instead of @receiver(post_save, sender=Rebel)
@@ -2587,15 +2587,15 @@ def vendor_product_post_save_handler(sender, instance, created, **kwargs):
 #             ... set the winner ...
 
 
-@receiver(post_save, sender=ProductStockRecord)
-@receiver(post_save, sender=ProductStockSummary)
-@receiver(post_save, sender=ProductReviewSummary)
-@receiver(post_delete, sender=ProductStockRecord)
-@receiver(post_delete, sender=ProductStockSummary)
-@receiver(post_delete, sender=ProductReviewSummary)
-def product_stock_review_summary_post_save_delete_handler(sender, instance, *args, **kwargs):
-    if instance:
-        update_solr_doc(instance, multiple=False)
+# @receiver(post_save, sender=ProductStockRecord)
+# @receiver(post_save, sender=ProductStockSummary)
+# @receiver(post_save, sender=ProductReviewSummary)
+# @receiver(post_delete, sender=ProductStockRecord)
+# @receiver(post_delete, sender=ProductStockSummary)
+# @receiver(post_delete, sender=ProductReviewSummary)
+# def product_stock_review_summary_post_save_delete_handler(sender, instance, *args, **kwargs):
+#     if instance:
+#         update_solr_doc(instance, multiple=False)
 
 
 # @receiver(m2m_changed, sender=Product.categories.through)
