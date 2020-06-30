@@ -27,25 +27,120 @@
   <section class="become-vendor-section signup-section">
     <div class="container-fluid">
       <div class="row">
-        <div class="col-md-6">
+        <div class="col-sm-6">
           <div id="vendor_form_ajax_error" style="display:none;">
             <p>There were some errors in the information you entered. Please correct the errors.</p>
           </div>
 
+          <div  class="col-sm-12">
           <h4>Vendor Details</h4>
+          </div>
+          <br>
 
           {{form.title|as_crispy_field}}
-          {{form.description|as_crispy_field}}
+          <br>
           {{form.exact_business_name|as_crispy_field}}
-          {{form.company_type|as_crispy_field}}
+          <br>
           {{form.year_established|as_crispy_field}}
-          {{form.no_of_employees|as_crispy_field}}
+          <br>
+          <br>
           {{form.logo|as_crispy_field}}
-          {{form.landing_page_banner|as_crispy_field}}
+          <br>
+          <br>
           {{form.signature_seal|as_crispy_field}}
-          {{form.punch_line|as_crispy_field}}
+          <br>
           {{form.pan_number|as_crispy_field}}
-          {{form.gst_registration_no|as_crispy_field}}
+          <br>
+          <br>
+          {{form.bank_account_name|as_crispy_field}}
+          <br>
+          {{form.bank_ifsc_code|as_crispy_field}}
+          <br>
+          {{form.addressline2|as_crispy_field}}
+          <br>
+          {{form.state|as_crispy_field}}
+          <br>
+          {{form.phone_number|as_crispy_field}}
+          <br>
+          {{form.email|as_crispy_field}}
+          <br>
+          {{form.contact_person_phone|as_crispy_field}}
+          <br>
+          {{form.locations|as_crispy_field}}
+          <br>
+          {{form.do_you_sell_online|as_crispy_field}}
+          <br>
+          {{form.product_categories_interested_in|as_crispy_field}}
+          <br>
+
+        </div>
+
+        <div class="col-sm-6">
+        <br>
+        <br>
+
+        {{form.description|as_crispy_field}}
+        <br>
+        {{form.company_type|as_crispy_field}}
+        <br>
+        {{form.no_of_employees|as_crispy_field}}
+        <br class="mb-4">
+        {{form.landing_page_banner|as_crispy_field}}
+        <br class="mb-1">
+        {{form.punch_line|as_crispy_field}}
+        <br>
+        {{form.gst_registration_no|as_crispy_field}}
+        <br>
+        {{form.bank_account_no|as_crispy_field}}
+        <br>
+        {{form.addressline1|as_crispy_field}}
+        <br>
+        <br>
+        {{form.city|as_crispy_field}}
+        <br>
+        {{form.zipcode|as_crispy_field}}
+        <br>
+        {{form.fax|as_crispy_field}}
+        <br>
+        {{form.contact_person|as_crispy_field}}
+        <br>
+        {{form.contact_person_email|as_crispy_field}}
+        <br>
+        {{form.brands|as_crispy_field}}
+        <br>
+        {{form.no_of_outlets|as_crispy_field}}
+        <br>
+        {{form.website|as_crispy_field}}
+
+        </div>
+        <div class="col-sm-12">
+
+        <h4 class="panel-title">
+        <br>
+          Vendor Admin credentails
+        </h4>
+        <br>
+        </div>
+        <div class="col-sm-6">
+
+          {{vendoradmin_form.username|as_crispy_field}}
+          {{vendoradmin_form.password|as_crispy_field}}
+        </div>
+
+        <div class="col-sm-6">
+          {{vendoradmin_form.useremail|as_crispy_field}}
+          {{vendoradmin_form.password_confirmation|as_crispy_field}}
+
+    </div>
+
+            <input type="submit" class="btn btn_orange mt-3  ml-3" value="Submit">
+
+    </div>
+  </section>
+
+
+
+  
 
           {% comment %}
 
@@ -53,26 +148,6 @@
           {{form.drug_license_date|as_crispy_field}}
           {% endcomment %}
 
-          {{form.bank_account_name|as_crispy_field}}
-          {{form.bank_account_no|as_crispy_field}}
-          {{form.bank_ifsc_code|as_crispy_field}}
-          {{form.addressline1|as_crispy_field}}
-          {{form.addressline2|as_crispy_field}}
-          {{form.city|as_crispy_field}}
-          {{form.state|as_crispy_field}}
-          {{form.zipcode|as_crispy_field}}
-          {{form.phone_number|as_crispy_field}}
-          {{form.fax|as_crispy_field}}
-          {{form.email|as_crispy_field}}
-          {{form.contact_person|as_crispy_field}}
-          {{form.contact_person_phone|as_crispy_field}}
-          {{form.contact_person_email|as_crispy_field}}
-          {{form.locations|as_crispy_field}}
-          {{form.brands|as_crispy_field}}
-          {{form.do_you_sell_online|as_crispy_field}}
-          {{form.no_of_outlets|as_crispy_field}}
-          {{form.product_categories_interested_in|as_crispy_field}}
-          {{form.website|as_crispy_field}}
 
           {% comment %}
 
@@ -80,23 +155,11 @@
 
           {% endcomment %}
 
-            <h4>Vendor Admin Credentails</h4>
-
-            {{vendoradmin_form.username|as_crispy_field}}
-            {{vendoradmin_form.useremail|as_crispy_field}}
-
-            {{vendoradmin_form.password|as_crispy_field}}
-            {{vendoradmin_form.password_confirmation|as_crispy_field}}
 
             {% comment %}
 
             <button class="btn btn-primary" style="margin-bottom: 20px;" id="vendoradmin_submit">Sign Up</button>
             {% endcomment %}
-
-            <input type="submit" class="btn btn-primary" value="Submit">
-
-        </div>
-      </div>
 
       {% comment %}
       <div class="row">
@@ -109,7 +172,7 @@
                     Vendor Details
                   </h4>
                 </a>
-                <div id="vendor_form_ajax_error" style="display:none;">
+                <div id="vendor_form_ajax_error" style="display:none;" class="color_orange">
                   <p>There were some errors in the information you entered. Please correct the errors.</p>
                 </div>
               </div>
@@ -199,8 +262,6 @@
       </div>
       {% endcomment %}
 
-    </div>
-  </section>
   <!-- content end -->
 </form>
 {% endblock %}
