@@ -7,7 +7,7 @@ import re
 
 from checkout.models import Order, OrderConversation,VendorDelOpt,VendorPayOpt, OrderPickupRequest,ShippingChargeReconciliation, OrderReturn,Refund, OrderReturnItem, OrderEdit, OrderCancel, Invoice
 from .models import SuperAdminDashboardPref, VendorAdminDashboardPref
-from catalog.models import Vendor,Category,DeliveryOption,VenFreeShpOrdVal,FreeShippingOrderValue,VendorProduct,Taxclass,AttributeOption,Brand,HsnCode, ProductStockSummary, StateProvince, Country, District, Product, City, PayableToVendor
+from catalog.models import Vendor,Category,DeliveryOption,VenFreeShpOrdVal,VendorZipCode,FreeShippingOrderValue,VendorProduct,Taxclass,AttributeOption,Brand,HsnCode, ProductStockSummary, StateProvince, Country, District, Product, City, PayableToVendor
 from accounts.models import UserProfile
 from checkout.forms import get_delivery_options,get_payment_methods
 
@@ -1492,7 +1492,6 @@ class VendorDelOptForm(forms.ModelForm):
     class Meta:
         model = VendorDelOpt
         fields = ('del_opt','percent',)
-    
 class VendorPayOptForm(forms.Form):
     payment_method = forms.ChoiceField(choices=get_payment_methods(), required=False)
     
@@ -1587,3 +1586,20 @@ class FreeShippingOrderValueForm(forms.ModelForm):
     class Meta:
         model = FreeShippingOrderValue
         fields = ('start','end','active','free_shipping_ordervalue',)
+
+
+from django.conf import settings
+
+        
+
+class VendorZipCodeForm(forms.ModelForm):
+    
+    if settings.ECOMM_COUNTRY == "UK":
+        class Meta:
+            model = VendorZipCode
+            fields = ('outward_code','radius','delivery_within_days',)
+    else:
+        class Meta:
+            model = VendorZipCode
+            fields = ('zipcode','delivery_within_days',)
+        
