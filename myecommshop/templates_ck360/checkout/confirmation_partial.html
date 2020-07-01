@@ -76,6 +76,7 @@
 
 
       {% for cart in carts.vendor_carts  %}
+      {% if  forloop.first %}
     <h6>Delivery option</h6>
     
     {% if paytype_dict.delivery_option == '-1' %}
@@ -89,6 +90,8 @@
    <p>Delivery Parcent: <span>{{cart.delivery_option_percent|currency}}</span></p>
     {% endcomment %}
     {% endif %}
+    {% endif %}
+    {% endfor %}
    
         </div>
     </div>
@@ -102,7 +105,8 @@
 	</div>
 
 
-
+      {% for cart in carts.vendor_carts  %}
+        
 
             {% for item in cart.cart_items %}
 

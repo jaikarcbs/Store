@@ -4,7 +4,7 @@ import random
 
 from accounts.models import CustomerCategoryPricing, UserProfile
 from cart.models import CartItem
-from catalog.models import (DeliveryOption, EntryTax, FreeShippingOrderValue,
+from catalog.models import (DeliveryOption, EntryTax, FreeShippingOrderValue,VenFreeShpOrdVal,
                             Product, ProductStockSummary, ShippingChargesSlab,
                             Taxclass, Vendor, VendorProduct,
                             VendorShippingChargesGroup)
@@ -17,6 +17,11 @@ from django.http import HttpResponseRedirect
 from django.shortcuts import get_object_or_404
 from myutils.decimal_utils import round_decimal
 from wishlist.models import Wishlist, WishlistItem
+
+from datetime import timedelta,datetime
+from django.db.models import Q
+from django.utils import timezone
+import pytz
 
 # not needed yet but we will later
 CART_ID_SESSION_KEY = 'cart_id'
@@ -579,7 +584,7 @@ def calc_coupon_disc(coupon, is_coupon_applied,vend_id,c_items, cart_total):
 
     return disc_amt, is_coupon_applied
 
-def get_free_shp_opt(cart_total):
+def get_free_shp_opt(shp_chrgs):
     """ free shp option
 
     [description]
@@ -587,13 +592,42 @@ def get_free_shp_opt(cart_total):
     Arguments:
         cart_total {[type]} -- [description]
     """
-    qs = FreeShippingOrderValue.objects.all()
-    if not qs:
+    if shp_chrgs:
         return 'no'
+    else:
+        return 'free'
 
-    # assert qs , "free shipping order value needs to be setup !"
-    free_shipping = qs.first()
-    return 'free' if free_shipping and (cart_total >= free_shipping.free_shipping_ordervalue) else  'no'
+    # qs = FreeShippingOrderValue.objects.all()
+    # if not qs:
+    #     return 'no'
+
+    # # assert qs , "free shipping order value needs to be setup !"
+    # free_shipping = qs.first()
+    # return 'free' if free_shipping and (cart_total >= free_shipping.free_shipping_ordervalue) else  'no'
+
+
+
+def get_free_shp_charges(vendor,tot_amt,shp_chrgs):
+    shipping_charges = shp_chrgs
+    today = timezone.now()
+    ven_shp_val = VenFreeShpOrdVal.objects.filter(Q(end__gte=today) & Q(start__lte=today),vendor=vendor,active=True)
+    # if not ven_shp_val:
+    #     ven_shp_val = VenFreeShpOrdVal.objects.filter(vendor=vendor,active=True)
+
+    free_shipping = FreeShippingOrderValue.objects.filter(Q(end__gte=today) & Q(start__lte=today),active=True)
+    # if not free_shipping:
+    #     free_shipping = FreeShippingOrderValue.objects.filter(active=True)
+   
+    if ven_shp_val:
+        for ven_shp in ven_shp_val:
+            if tot_amt >= ven_shp.ord_val:
+                shipping_charges=decimal.Decimal('0.00')
+    else:
+        for free_shp in free_shipping:
+            if free_shp and (tot_amt >= free_shp.free_shipping_ordervalue):
+                shipping_charges=decimal.Decimal('0.00')
+
+    return shipping_charges
 
 def calc_shp_chargs(vendor,tot_amt,tot_wt_gms):
     """calculate shp charges
@@ -655,6 +689,7 @@ def calc_shp_chargs(vendor,tot_amt,tot_wt_gms):
                 shp_chrgs = slab.amount
                 break
 
+    shp_chrgs = get_free_shp_charges(vendor,tot_amt,shp_chrgs)
     return shp_chrgs, shp_chrgs_slab_from_gms, shp_chrgs_slab_to_gms, shp_chrgs_slab_from_price, shp_chrgs_slab_to_price, shp_chrgs_type
 
 def make_vendor_cart(vend_id,c_items,coupon,vendor, is_coupon_applied):
@@ -675,14 +710,16 @@ def make_vendor_cart(vend_id,c_items,coupon,vendor, is_coupon_applied):
         total_weight_in_grams += cart_item.get_total_weight_in_grams()
         total_product_price += cart_item.get_item_total()
 
-    # free shp opt
-    #
-    shipping_option = get_free_shp_opt(cart_total)
+    # # free shp opt
+    # #
+    # shipping_option = get_free_shp_opt(cart_total)
 
     # calculate shipping charges
     #
     tup=calc_shp_chargs(vendor, total_product_price, total_weight_in_grams)
     shp_chrgs, shp_chrgs_slab_from_gms, shp_chrgs_slab_to_gms, shp_chrgs_slab_from_price, shp_chrgs_slab_to_price, shp_chrgs_type = tup
+
+    shipping_option = get_free_shp_opt(shp_chrgs)
 
     # coupon discount ***********
     #
@@ -917,33 +954,36 @@ class VendorCartForCheckout(object):
         shipping_charge_type = None
         shipping_charges = 0
 
-        if vendor_ship_charge_group.charges_apply_type == VendorShippingChargesGroup.PRICE:
-            for slab in shipping_charges_slabs:
-                if slab.from_price <= total_product_price <= slab.to_price:
-                    shipping_charges_slab_from_price = slab.from_price
-                    shipping_charges_slab_to_price = slab.to_price
-                    shipping_charge_type = slab.shipping_charge_type
-                    shipping_charges = slab.amount
-                    break
-        if vendor_ship_charge_group.charges_apply_type == VendorShippingChargesGroup.WEIGHT:
-            for slab in shipping_charges_slabs:
-                if slab.from_grams <= total_weight_in_grams <= slab.to_grams:
-                    shipping_charges_slab_from_gms = slab.from_grams
-                    shipping_charges_slab_to_gms = slab.to_grams
-                    shipping_charge_type = slab.shipping_charge_type
-                    shipping_charges = slab.amount
-                    break
-        if vendor_ship_charge_group.charges_apply_type == VendorShippingChargesGroup.PRICE_WEIGHT:
-            for slab in shipping_charges_slabs:
-                if slab.from_grams <= total_weight_in_grams <= slab.to_grams \
-                        and slab.from_price <= total_product_price <= slab.to_price:
-                    shipping_charges_slab_from_gms = slab.from_grams
-                    shipping_charges_slab_to_gms = slab.to_grams
-                    shipping_charges_slab_from_price = slab.from_price
-                    shipping_charges_slab_to_price = slab.to_price
-                    shipping_charge_type = slab.shipping_charge_type
-                    shipping_charges = slab.amount
-                    break
+        # if vendor_ship_charge_group.charges_apply_type == VendorShippingChargesGroup.PRICE:
+        #     for slab in shipping_charges_slabs:
+        #         if slab.from_price <= total_product_price <= slab.to_price:
+        #             shipping_charges_slab_from_price = slab.from_price
+        #             shipping_charges_slab_to_price = slab.to_price
+        #             shipping_charge_type = slab.shipping_charge_type
+        #             shipping_charges = slab.amount
+        #             break
+        # if vendor_ship_charge_group.charges_apply_type == VendorShippingChargesGroup.WEIGHT:
+        #     for slab in shipping_charges_slabs:
+        #         if slab.from_grams <= total_weight_in_grams <= slab.to_grams:
+        #             shipping_charges_slab_from_gms = slab.from_grams
+        #             shipping_charges_slab_to_gms = slab.to_grams
+        #             shipping_charge_type = slab.shipping_charge_type
+        #             shipping_charges = slab.amount
+        #             break
+        # if vendor_ship_charge_group.charges_apply_type == VendorShippingChargesGroup.PRICE_WEIGHT:
+        #     for slab in shipping_charges_slabs:
+        #         if slab.from_grams <= total_weight_in_grams <= slab.to_grams \
+        #                 and slab.from_price <= total_product_price <= slab.to_price:
+        #             shipping_charges_slab_from_gms = slab.from_grams
+        #             shipping_charges_slab_to_gms = slab.to_grams
+        #             shipping_charges_slab_from_price = slab.from_price
+        #             shipping_charges_slab_to_price = slab.to_price
+        #             shipping_charge_type = slab.shipping_charge_type
+        #             shipping_charges = slab.amount
+        #             break
+        tup=calc_shp_chargs(vendor, total_product_price, total_weight_in_grams)
+        shipping_charges, shipping_charges_slab_from_gms, shipping_charges_slab_to_gms, shipping_charges_slab_from_price, shipping_charges_slab_to_price, shipping_charge_type = tup
+
 
         if self.delivery_option:
             shipping_charges = round_decimal( shipping_charges + (shipping_charges * self.delivery_option.percent / decimal.Decimal(100)) )
@@ -957,6 +997,10 @@ class VendorCartForCheckout(object):
         self.shipping_charge_type = shipping_charge_type
         #**************************************************
 
+        # shp_charges = None
+        # shipping_charges = get_free_shp_charges(vendor,total,shp_charges)
+        shipping_option = get_free_shp_opt(self.shipping_charges)
+        self.shipping_option = shipping_option
         if self.shipping_option == 'free':
             self.grand_total = self.subtotal
             self.shipping_charges = decimal.Decimal('0.00')
@@ -1120,9 +1164,18 @@ class CartsForCheckout(object):
         for cart in self.vendor_carts:
             shipping_charges += cart.shipping_charges
             total += cart.subtotal
-        free_shipping = FreeShippingOrderValue.objects.first()
-        if free_shipping and (total >= free_shipping.free_shipping_ordervalue):
-            shipping_charges=decimal.Decimal('0.00')
+
+        shipping_charges = get_free_shp_charges(vendor,total,shipping_charges)
+        # free_shipping = FreeShippingOrderValue.objects.filter(is_active=True)
+        # ven_shp_val = VenFreeShpOrdVal.objects.filter(vendor=self.vendor,is_active=True)
+        # if ven_shp_val:
+        #     for ven_shp in ven_shp_val:
+        #         if total >= ven_shp.ord_val:
+        #             shipping_charges=decimal.Decimal('0.00')
+        # else:
+        #     for free_shp in free_shipping:
+        #         if free_shp and (total >= free_shp.free_shipping_ordervalue):
+        #             shipping_charges=decimal.Decimal('0.00')
 
         shipping_charges = round_decimal(shipping_charges)
         return shipping_charges
@@ -1358,11 +1411,14 @@ def get_carts_for_checkout(request, shipping_state=None, delivery_option_id=None
         cart_total += vp.vendor_product.get_price()
 
     shipping_option = None
-    free_shipping = FreeShippingOrderValue.objects.first()
-    if free_shipping and (cart_total >= free_shipping.free_shipping_ordervalue):
-        shipping_option = 'free'
-    else:
-        shipping_option = 'no'
+    shp_charges = None
+    # shipping_charges = get_free_shp_charges(vendor,total,shp_charges)
+    # shipping_option = get_free_shp_opt(shipping_charges)
+    # free_shipping = FreeShippingOrderValue.objects.first()
+    # if free_shipping and (cart_total >= free_shipping.free_shipping_ordervalue):
+    #     shipping_option = 'free'
+    # else:
+    #     shipping_option = 'no'
     carts = CartsForCheckout(shipping_option,cart_items, cash_on_delivery_percent, credit_summaries,vendorwise_wallet_balance_dict, entry_tax_dict, delivery_option= delivery_option, shipping_state=shipping_state, payment_method=payment_method, avail_credit=avail_credit, coupon = coupon, tax_class_dict=tax_class_dict, customer_cat=customer_cat, available_reward_points=available_reward_points, redeem_reward_points=redeem_reward_points, cod_applicable=cod_applicable)
 
     return carts

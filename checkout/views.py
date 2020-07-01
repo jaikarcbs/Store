@@ -626,7 +626,7 @@ class CheckoutWizard(SessionWizardView):
             hash_dict["salt"] = salt
 
             string_to_hash = HASH_SEQUENCE % hash_dict
-
+            string_to_hash = string_to_hash.encode('utf-8')
             # print HASH_SEQUENCE
             # print hash_dict
             # print string_to_hash
@@ -769,7 +769,7 @@ def payment_gateway_complete(request, template_name='checkout/payment_gateway_co
 
     hash_dict["salt"] = salt
     string_to_hash = RETURN_HASH_SEQUENCE % hash_dict
-
+    string_to_hash = string_to_hash.encode('utf-8')
     # print RETURN_HASH_SEQUENCE
     # print hash_dict
 
@@ -1000,7 +1000,7 @@ def payment_gateway_failure(request, template_name='checkout/payment_gateway_fai
 
     hash_dict["salt"] = salt
     string_to_hash = RETURN_HASH_SEQUENCE % hash_dict
-
+    string_to_hash = string_to_hash.encode('utf-8')
     # print RETURN_HASH_SEQUENCE
     # print hash_dict
 
@@ -1854,10 +1854,10 @@ def show_onepage_checkout(request,  template_name="checkout/checkout_onepage.htm
             hash_dict["salt"] = salt
 
             string_to_hash = HASH_SEQUENCE % hash_dict
-
+            string_to_hash = string_to_hash.encode('utf-8')
             # print HASH_SEQUENCE
             # print hash_dict
-            # print string_to_hash
+            # print(string_to_hash)
 
             hash_object = hashlib.sha512(string_to_hash)
             hex_dig = hash_object.hexdigest()

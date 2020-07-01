@@ -15,10 +15,13 @@
 
 {% load site_helper_tags %}
 
-<div class="container-fluid p-0 m-0">
+<div class="container-fluid col-md-12">
   <nav class="navbar navbar-expand-lg navbar-light  ">
     <!-- Brand -->
-    <a class="navbar-brand" href="{% url 'new_home' %}"><img src="{% static '/images/logo.svg' %}" alt="logo"></a>
+
+<a class="navbar-brand" href="{% url 'new_home' %}">
+   {% get_comp_logo request %}
+ </a>
     <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarSupportedContent"
       aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
       <span class="navbar-toggler-icon"></span>
@@ -41,55 +44,19 @@
           </form>
         </li>
 
+
         <li class="nav-item ml-3 mt-2"><a href="{% url 'wishlist' %}"><img src="{% static '/images/favourite.svg' %}"></a></li>
           {% cart_box request %}
-          
+          <li class="city-navbar    fa fa-map-marker" style="font-size:24px"><p style="font-size:12px;">ZIP code</p>
+    <a>
+      <span class="city-location-title" ></span>
+    </a>
+  </li>
           <div class="pull-right">
         <li class="dropdown tab-user-account ">
-        <a href="#" class="dropdown-toggle login-tab " data-toggle="dropdown" role="button" aria-haspopup="true"
-           aria-expanded="false">
-            <img src="{% static '/images/avatar.png' %}" class="profile_pic">
-        </a>
-       <ul class="dropdown-menu dropdown-menu-right">
-      {% if request.user.is_authenticated %}
-        <li class="nav-item ml-1 my-2"><i class="fa fa-cog"></i>
-           <a href="{% url 'your_account' %}" class="no_decor">
-                <span class="color_dark"> {{ request.user|get_user_fname_lname:request.user.username|title }}</span>
-                
-            </a>
-          </li>
-          
-             {% if request.user.is_superuser %}
-                <li class="nav-item ml-1">
-                    <a  href="{% url 'superadmin_dashboard_vendors' %}">
-                        <i class="fa fa-tachometer"></i> {% trans "Dashboard" %}
-                    </a>
-                    <div class="dropdown-divider"></div>
-                </li>
-            {% endif %}
-             <li class="divider"></li>
-      <li class="nav-item ml-1">
-          <a id="account_logout" href="{% url 'ajax_logout' %}">
-              <i class="fa fa-power-off"></i> {% trans "Log out" %}
-          </a>
-      </li>
-   </ul>
-{% else %}
-      <li class="nav-item ml-1 clk_FormReq" id="login"style="padding-top:10px;">
-        <a href="{% url 'login' %}">
-           <span class="color_dark"> <i class="fa fa-sign-in 1x"></i> {% trans "Log in" %}</span>
-        </a>
-    </li>
-
-    <li class="nav-item ml-1 clk_FormReq" id="signup"style="padding-top:10px;">
-        <a href="{% url 'register' %}">
-          <span class="color_dark">  <i class="fa fa-user-plus 1x"></i>   {% trans "Sign up" %}</span>
-        </a>
-    </li>
-
-{% endif %}
-</ul>
-      </ul>
+  
+        {% include '_account_bar.html' %}
+    
     </li>
   </div>
     </div>
