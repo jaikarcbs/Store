@@ -41,7 +41,20 @@ a {
 
         </div>
         <div>
-            <p>{{ product_price }}</p>
+            <table border="1">
+            <tr>
+            <th>Vendor product</th>
+            <th>Qty</th>
+            </tr>
+                <tr>
+                <td>
+               {{ product_price }}
+                </td> 
+                <td>
+                {{ product_qty}}
+                </td>
+                </tr>
+            </table>
         </div>
         <br>
         <br>

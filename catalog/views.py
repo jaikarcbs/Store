@@ -4743,6 +4743,7 @@ def pro_notify_to_vendor(request):
     pr_price = []
     v_product_img = []
     product_name = []
+    v_product_qty = []
 
 
         
@@ -4760,6 +4761,7 @@ def pro_notify_to_vendor(request):
         v_eml.append(vv.vendor.email)
         v_name.append(vv.vendor.title)
         v_product_img.append(vv.product.image)
+        v_product_qty.append(vv.product.quantity)
         product_name.append(vv.title)
 
     v_eml = list(set(v_eml))
@@ -4767,7 +4769,7 @@ def pro_notify_to_vendor(request):
         if (string != ""):
             v_eml_without_null_value.append(string) 
             
-    context = {'vender_title': v_name, 'product_img' : v_product_img, 'product_price' :pr_price, 'product_title': product_name}
+    context = {'vender_title': v_name, 'product_img' : v_product_img, 'product_price' :pr_price, 'product_title': product_name, product_qty : v_product_qty}
 
     try:
         logger.error("product notification to vendor")
