@@ -2724,6 +2724,7 @@ def build_products(request, cust_category, data):
         result_docs = response.get('docs', [])
 
         vpids = [doc.get('vendor_product_id') for doc in result_docs]
+        
 
         cust_cat_pricing_dict = {}
 
@@ -2739,12 +2740,51 @@ def build_products(request, cust_category, data):
             product_offer__in=prod_off_ranges)
         prod_off_vid = prod_off_qs.values_list("vendor_product_id", flat=True)
 
+        variant_dict={}
+        dict={}
         for doc in result_docs:
+            variant_products=Product.objects.filter(id=doc.get('product_id'),is_a_product_variant=True)
+            # print(variant_products,"variant_products")
+            for var in variant_products:
+                attr_dict={}
+                attributes=ProductAttribute.objects.filter(product=var)
+            # print(attributes,"attributes")
+            for attr in attributes:
+            # for attr in attrs:
+                  attr_dict[attr.attribute.title]= attr.value
+                  print(attr_dict)
+            variant_dict[var.slug]= attr_dict
+            # print(variant_dict,"hhhhhhhhhhhhhhhh")
+            for key,value in variant_dict.items():
+                for var in variant_products:
+                    if key == var.slug:
 
+                        doc.update({'attributes':{key:value}})
+                # print(doc)
+
+
+            # for key,value in variant_dict.items():
+
+
+
+        # for doc in result_docs:
+        #     variant_products=Product.objects.filter(id=doc.get('product_id'),is_a_product_variant=True)
+        #     print(variant_products,"variant_products")
+        #     for var in variant_products:
+        #         attributes=ProductAttribute.objects.filter(product=var)
+        #         for attr in attributes:
+        #             doc.update({"weight":attr.value})
+        #             print(doc,"ggggggggggggggg")
+            # attributes=ProductAttribute.objects.filter(product_id=doc.get('product_id'))
+            # for i in attributes:
+                
+            # print(doc,"dddddddddddddddddddddddddddddddddddd")
             for key, value in doc.items():
                 if isinstance(value, list):
                     if len(value) == 1:
-                        doc.update({key: value[0]})
+                        # for i in attributes:
+                            doc.update({key: value[0]})
+
 
             vp_id = doc.get('vendor_product_id')
             doc.update({'discounted_price': 0.0})
@@ -2768,6 +2808,7 @@ def build_products(request, cust_category, data):
                     calculate_discounted_price(doc, discount_percent)
 
             products.append(doc)
+            # print(products,"products")
 
     return products
 
