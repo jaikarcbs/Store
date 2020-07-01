@@ -2745,7 +2745,7 @@ def build_products(request, cust_category, data):
         attributes=[]
         attr_dict={}
         for doc in result_docs:
-            variant_products=Product.objects.filter(id=doc.get('product_id'),is_a_product_variant=True)
+            variant_products=Product.objects.filter(id__in=doc.get('product_id'),is_a_product_variant=True)
             # print(variant_products,"variant_products")
             for var in variant_products:
                 attr_dict={}
