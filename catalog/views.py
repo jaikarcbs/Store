@@ -2741,7 +2741,9 @@ def build_products(request, cust_category, data):
         prod_off_vid = prod_off_qs.values_list("vendor_product_id", flat=True)
 
         variant_dict={}
-        dict={}
+        
+        attributes=[]
+        attr_dict={}
         for doc in result_docs:
             variant_products=Product.objects.filter(id=doc.get('product_id'),is_a_product_variant=True)
             # print(variant_products,"variant_products")
@@ -2749,11 +2751,11 @@ def build_products(request, cust_category, data):
                 attr_dict={}
                 attributes=ProductAttribute.objects.filter(product=var)
             # print(attributes,"attributes")
-            for attr in attributes:
-            # for attr in attrs:
-                  attr_dict[attr.attribute.title]= attr.value
-                  print(attr_dict)
-            variant_dict[var.slug]= attr_dict
+                for attr in attributes:
+                # for attr in attrs:
+                      attr_dict[attr.attribute.title]= attr.value
+                      print(attr_dict)
+                variant_dict[var.slug]= attr_dict
             # print(variant_dict,"hhhhhhhhhhhhhhhh")
             for key,value in variant_dict.items():
                 for var in variant_products:
