@@ -1561,7 +1561,6 @@ def register_confirm(request, activation_key):
 
     # check if there is UserProfile which matches the activation key (if not then display 404)
     user_profile = get_object_or_404(UserProfile, activation_key=activation_key)
-
     #check if the activation key has expired, if it hase then render confirm_expired.html
     if user_profile.key_expires < timezone.now():
         return render(request, 'registration/confirm_expired.html'   )

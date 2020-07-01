@@ -47,7 +47,7 @@ class CompanyProfile(TimeStampedModel, TitleDescriptionModel):
     meta_description = models.CharField("Meta Description", max_length=1024,
                                         help_text='Content for description meta tag', blank=True, null=True)
     seo_description_content = models.TextField(max_length=10240, blank=True, null=True)
-    logo = models.ImageField(max_length=1024, upload_to=get_upload_path, blank=True, null=True)
+    logo = models.FileField(max_length=1024, upload_to=get_upload_path, blank=True, null=True)
 
     class Meta:
         verbose_name = "CompanyProfile"
