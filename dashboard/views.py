@@ -2245,6 +2245,7 @@ def vendor_dashboard_redirect(request):
         vendor_slug = vendor_admin.vendor.slug
 
         return HttpResponseRedirect(reverse('vendor_dashboard_order', args=[vendor_slug, ]))
+        # return redirect('vendor_dashboard_order', vendor_slug=vendor_slug)
 
     except VendorAdminUser.DoesNotExist:
         raise Http404("")

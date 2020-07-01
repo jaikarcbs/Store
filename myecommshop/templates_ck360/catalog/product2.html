@@ -355,10 +355,14 @@
         {% else %}
 
         <div class="col-6">
-        <h4>{{ vendor_product.product.title }}</h4><br>
+          {% include "catalog/product_includes/product_attribs.html" %}
+          <div hidden>
+            {% include "catalog/product_includes/product_purchase.html" %}
+        </div>
+
 
           <p>Out of Stock</p>
-          <button id ="notify" onclick="notify_drop()">
+          <button class="btn btn-warning" id ="notify" onclick="notify_drop()">
           <span class="d-button-text" aria-hidden="true">   
               Notified me
                 </span>
@@ -874,7 +878,7 @@
     }
 
 function notify_drop(){
-  $("<br><br><input id='email' type='email'><br><br><button onclick='on_notify_submit()'>submit</button>").insertAfter("#notify")
+  $("<br><br><input id='email' type='email' placeholder = 'Enter Email'><br><br><button class='btn btn_orange' onclick='on_notify_submit()'>submit</button>").insertAfter("#notify")
   $("#notify").prop('disabled',true)
 
 }

@@ -19,11 +19,13 @@ class QuoteInline(admin.TabularInline):
     extra = 1
 
 
+
 class CompanyProfileForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super(CompanyProfileForm, self).__init__(*args, **kwargs)
         self.fields['about_us'].widget = admin.widgets.AdminTextareaWidget()
 
+   
 
 class CompanyProfileAdmin(admin.ModelAdmin):
     form = CompanyProfileForm
@@ -36,6 +38,7 @@ class CompanyProfileAdmin(admin.ModelAdmin):
         'title',
         'description',
         'email',
+        'logo',
         'phone_1',
         'phone_2',
         'phone_3',

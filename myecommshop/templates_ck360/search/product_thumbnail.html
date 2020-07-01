@@ -44,11 +44,15 @@
                 <option value="">10.29 5kg</option>
               </select>
               {% endcomment %}
-              
-              {% if  p.product_is_a_product_variant == true %}
-            
+              {% if not p.product_is_base_product %}
+
+              {% for key,value in p.attributes.items %}
+              {% for keys,values in value.items %}
+                  <th>{{keys}} : {{values}} </th>
+              {% endfor %}
+              {% endfor %}
               {% endif %}
-             
+              
              <p class="card-text color_mattgreen limit_prod_name"> <a class="d-prod-pricehlink"
                    href="{% url 'catalog_product' product_slug=p.product_slug %}?vendor_slug={{ p.vendor_slug }}">
                     <div class="d-prod-price">
@@ -86,7 +90,6 @@
           </div>
         </div>
         <div class="col-md-6 col-sm-6 col-6 pl-0">
-        
         <input class="btn btn-small btn_orange btn-block font_size_12" type="submit" value="Add to Cart">
         </div>
       </form>
