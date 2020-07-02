@@ -1,0 +1,605 @@
+{% extends "landing_page_base2.html" %}
+
+{% load crispy_forms_tags %}
+
+{% block inline_css_style %}
+
+.axis .domain {
+  display: none;
+}
+
+  /* set the CSS */
+.bar {
+  fill: steelblue;
+}
+
+.bar:hover {
+  fill: brown;
+}
+
+.axis--x path {
+  display: none;
+}
+
+.toolTip {
+  position: absolute;
+  display: none;
+  min-width: 80px;
+  height: auto;
+  background: none repeat scroll 0 0 #ffffff;
+  border: 1px solid #6F257F;
+  padding: 14px;
+  text-align: center;
+}
+
+
+{% endblock inline_css_style %}
+
+
+{% block content_body %}
+
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-12">
+            <h3>Super admin Dashboard  - Order Summary</h3>
+            <hr>
+
+            <ul class="nav nav-tabs">
+
+              <li role="presentation" ><a href="{% url 'superadmin_dashboard_vendors' %}">Vendor Summary</a></li>
+              <li role="presentation" class="active"><a href="{% url 'superadmin_dashboard_order' %}">Order Summary</a></li>
+              <li role="presentation"><a href="{% url 'superadmin_dashboard_customer' %}">Customer</a></li>
+              <li role="presentation"><a href="{% url 'superadmin_dashboard_queries' %}">Queries</a></li>
+              <li role="presentation"><a href="{% url 'superadmin_dashboard_returns' %}">Returns</a></li>
+              <li role="presentation"><a href="{% url 'superadmin_dashboard_catalog' %}">Catalog</a></li>
+              <li role="presentation"><a href="{% url 'superadmin_dashboard_order_cancel' %}">Order Cancel</a></li>
+              <li role="presentation"><a href="{% url 'custom_cart_view' %}">Custom Cart</a></li>
+              <li role="presentation"><a href="{% url 'superadmin_dashboard_catalog_download' %}">Catalog Download</a></li>
+              <li role="presentation"><a href="{% url 'page_config' %}">Page Configs</a></li>
+              <li role="presentation"><a href="{% url 'superadmin_dashboard_finance' %}">Finance</a></li>
+               <li role="presentation" ><a href="{% url 'superadmin_gmc_product_list'  %}">Google Merchant Center</a></li>
+               <li role="presentation" ><a href="{% url 'dashboard_catalog_setup' %}">Catalog Setup</a></li>
+              <li role="presentation" ><a href="{% url 'super_admin_dashboard_delivery_option' %}">Delivery Option</a></li>
+              <li role="presentation" ><a href="{% url 'super_admin_dashboard_free_shipping_ord_value' %}">Free Shipping Order Value</a></li>
+            </ul>
+        </div>
+    </div>
+
+        <div class="row">
+            <div class="col-md-12">
+                <span class="pull-right"><a href="{% url 'pending_order_list_all'  %}" class="btn btn-primary">View Pending Orders </a></span>
+                <hr>
+            </div>
+            {% comment %}
+
+            <div class="col-md-12" id="order_status_summ_div"></div>
+            {% endcomment %}
+        </div>
+
+
+      <div class="row">
+       <div class="col-md-12">
+        <div class="panel panel-info">
+            <div class="panel-heading">
+                <h3 class="panel-title text-center">Order Value</h3>
+            </div>
+            <div class="panel-body">
+                    <form action="." method="post">
+                      {% csrf_token %}
+                      {% if order_value_form.errors %}
+                        <p style="color:red;">{{order_value_form.non_field_errors | striptags}}</p>
+                      {% endif %}
+
+                      <div class="col-md-3"> {{  order_value_form.from_datewise| as_crispy_field }} </div>
+                      <div class="col-md-3"> {{  order_value_form.thru_datewise| as_crispy_field }} </div>
+                      <div class="col-md-3"> {{  order_value_form.order_status| as_crispy_field }} </div>
+                      <div class="col-md-3">
+                          <input type="submit" value="Apply Filter"  class="btn btn-primary" style="margin-top: 23px;" />
+                          <input type="hidden" name="filter_type" value="datewise">
+                        </div>
+                  </form>
+                </div>
+                <div style="padding:10px;">
+                    <table class="table table-bordered">
+                      <tr>
+                        <th>No Of Orders</th>
+                        <th>Cash on Delivery</th>
+                        <th>Net Banking</th>
+                        <th>Credit / Debit Card</th>
+                        <th>Reward Points(example-store Cash)</th>
+                        <th>Coupon</th>
+                        <th>Total Value</th>
+                      </tr>
+                  {% if order_qs %}
+                      <tr>
+                        <td>{{total_orders}}</td>
+                        <td>{{cod_total_value}}</td>
+                        <td>{{net_banking_total_value}}</td>
+                        <td>{{credit_or_debit_card_total_value}}</td>
+                        <td>{{redeemed_reward_points_total_value}}</td>
+                        <td>{{total_coupon_value}}</td>
+                        <td>{{total_value}}</td>
+                      </tr>
+                  {% else %}
+                      <tr>
+                        <td colspan="7">No orders placed in this range</td>
+                      </tr>
+                  {% endif %}
+                    </table>
+                </div>
+              </div>
+            </div>
+          </div>
+      <div class="row">
+       <div class="col-md-12">
+        <div class="panel panel-info">
+            <div class="panel-heading">
+                <h3 class="panel-title text-center">Download Orders</h3>
+            </div>
+            <div class="panel-body">
+              <form action="." method="post">
+                    {% csrf_token %}
+                      {% if download_form.errors %}
+                        <p style="color:red;">{{download_form.non_field_errors | striptags}}</p>
+                      {% endif %}
+                    <div class="col-md-3"> {{  download_form.from_date| as_crispy_field }} </div>
+                    <div class="col-md-3"> {{  download_form.thru_date| as_crispy_field }} </div>
+
+                    <div class="col-md-12"style="padding-top:20px;">
+                      <h5>Select Vendors</h5>
+                        <hr>
+                    </div>
+                    <div class="col-md-12"style="padding-top:10px;padding-bottom:10px;"><input type="checkbox"id="ckbCheckAllVendors" name="all_vendors"/> All Vendors<br/></div>
+                      {% for vendor in vendors_list%}
+                        <div class="col-md-3">
+                            <input type="checkbox" name="vendors" class="vendors"value="{{vendor.slug}}">{{vendor.title}}
+                        </div>
+                      {%endfor%}
+
+                    <div class="col-md-12"style="padding-top:20px;">
+                      <h5>Select States</h5>
+                        <hr>
+                    </div>
+                    <div class="col-md-12"class="col-md-12"style="padding-top:10px;padding-bottom:10px;"><input type="checkbox"id="ckbCheckAllStates" name="all_vendors"/> All States<br/></div>
+                      {% for state in states_list%}
+                        <div class="col-md-3">
+                            <input type="checkbox" name="states" class="states"value="{{state.iso_code}}">{{state.name}}
+                        </div>
+                      {%endfor%}
+                    <div class="col-md-12" style="padding-top:20px;">
+                        <input type="submit" name="submit" value="Download" class="btn btn-primary">
+                         <input type="hidden" name="filter_type" value="orders_download">
+                    </div>
+                </form>
+                </div>
+              </div>
+            </div>
+          </div>
+{% comment %}
+
+    <div class="row">
+        <div class="col-md-12">
+            <form action="." method="post">
+                {% csrf_token %}
+
+                <div class="col-md-12">
+
+                    <h4>Daywise Date Range filter</h4>
+                    <hr>
+
+                    {% if daywise_form.errors %}
+
+
+                    <p style="color:red;">{{daywise_form.non_field_errors | striptags}}</p>
+                    {% endif %}
+                </div>
+
+                <div class="col-md-3"> {{  daywise_form.daywise_from_date| as_crispy_field }} </div>
+                <div class="col-md-3"> {{  daywise_form.daywise_thru_date| as_crispy_field }} </div>
+                <div class="col-md-3">
+                    <input type="submit" value="Apply Filter"  class="btn btn-primary" style="margin-top: 23px;" />
+                    <input type="hidden" name="filter_type" value="daywise" >
+                  </div>
+
+                  <div class="col-md-12">
+
+                  <hr>
+                  </div>
+
+
+            </form>
+
+        </div>
+
+        <div class="col-md-12 text-center"> <h4>Daily Order count chart</h4> </div>
+        <div class="col-md-12" id="daywise_div_order_count"> </div>
+        <div class="col-md-12 text-center"> <h4>Daily Order value Chart</h4> </div>
+        <div class="col-md-12" id="daywise_div_order_value"> </div>
+    </div>
+
+{% endcomment %}
+{% comment %}
+    <div class="row">
+        <div class="col-md-12">
+            <form action="." method="post">
+                {% csrf_token %}
+
+                <div class="col-md-12">
+                    <h4>Monthwise Date Range filter</h4>
+                    <hr>
+                    {% if monthwise_form.errors %}
+
+
+                    <p style="color:red;">{{monthwise_form.non_field_errors | striptags}}</p>
+                    {% endif %}
+
+                </div>
+
+                <div class="col-md-3"> {{  monthwise_form.monthwise_from_date| as_crispy_field }} </div>
+                <div class="col-md-3"> {{  monthwise_form.monthwise_thru_date| as_crispy_field }} </div>
+                <div class="col-md-3">
+                    <input type="submit" value="Apply Filter"  class="btn btn-primary" style="margin-top: 23px;" />
+                    <input type="hidden" name="filter_type" value="monthwise">
+                  </div>
+
+                  <div class="col-md-12">
+                      <hr>
+                  </div>
+            </form>
+        </div>
+
+        <div class="col-md-6 text-center"> <h4>Monthly Order count chart</h4> </div>
+        <div class="col-md-6 text-center"> <h4>Monthly Order value chart</h4> </div>
+        <div class="col-md-6" id="monthwise_div_order_count"> </div>
+        <div class="col-md-6" id="monthwise_div_order_value"> </div>
+    </div>
+{% endcomment %}
+
+</div>
+
+{% endblock content_body %}
+
+{% block scripts %}
+
+{{ block.super }}
+<script src="https://d3js.org/d3.v4.min.js"></script>
+
+
+ <script type="text/javascript">
+$(document).ready(function () {
+    $("#ckbCheckAllVendors").click(function () {
+        $(".vendors").prop('checked', $(this).prop('checked'));
+    });
+});
+</script>
+ <script type="text/javascript">
+$(document).ready(function () {
+    $("#ckbCheckAllStates").click(function () {
+        $(".states").prop('checked', $(this).prop('checked'));
+    });
+});
+</script>
+
+
+
+<script>
+
+$(function () {
+
+    make_daywise_order_count_chart("daywise_div_order_count");
+    make_daywise_order_value_chart("daywise_div_order_value");
+    make_monthwise_order_count_chart("monthwise_div_order_count");
+    make_monthwise_order_value_chart("monthwise_div_order_value");
+
+
+    make_order_status_chart("order_status_summ_div");
+
+    function make_order_status_chart(div_id) {
+        // body...
+        data =[
+        {% for k, s in status_summ_list %}
+            {
+            {% if k  %}
+                shipping_city_name : '{{k}}' ,
+            {% else %}
+                shipping_city_name : 'none' ,
+            {% endif %}
+
+            submitted_orders :  {{s.submitted_orders}} ,
+            processed_orders :  {{s.processed_orders}} ,
+            shipped_orders :  {{s.shipped_orders}} ,
+            total :  {{s.total_pending_orders}} ,
+
+            },
+        {% endfor %}
+        ];
+
+        var keys = [  'submitted_orders' , 'processed_orders' , 'shipped_orders'];
+
+        make_stacked_bar_chart(div_id , data, keys ,
+            function(a, b) { return b.total - a.total; },
+            function(d) { return d.shipping_city_name; },
+            function(d) { return d.total; },
+            function(d) { return d.data.shipping_city_name ; }
+            );
+    }
+
+
+    function make_stacked_bar_chart(div_id, data ,keys, sort_compare_func, x_domain_func , y_domain_func, x_value_func) {
+        // body...
+
+        // var div_id="order_status_summ_div" ;
+        var div =d3.select("#" + div_id) ;
+
+        // var div_width = $('#' + div_id ).width() , div_height = 500 ;
+        var div_width = $('#' + div_id ).width() , div_height = 500 ;
+
+              var svg = div.append("svg")
+                  .attr("width", div_width)
+                  .attr("height", div_height ) ;
+
+
+        var margin = {top: 20, right: 20, bottom: 100, left: 40},
+            width = +svg.attr("width") - margin.left - margin.right,
+            height = +svg.attr("height") - margin.top - margin.bottom,
+            g = svg.append("g").attr("transform", "translate(" + margin.left + "," + margin.top + ")");
+
+        var x = d3.scaleBand()
+            .rangeRound([0, width])
+            .paddingInner(0.05)
+            .align(0.1);
+
+        var y = d3.scaleLinear()
+            .rangeRound([height, 0]);
+
+        // var z = d3.scaleOrdinal()
+        //     .range(["#98abc5", "#8a89a6", "#7b6888"]);
+        // var z = d3.scaleOrdinal()
+        //     .range(["#98abc5", "#8a89a6", "#7b6888", "#6b486b", "#a05d56", "#d0743c", "#ff8c00"]);
+        var z = d3.scaleOrdinal()
+            .range(["#98abc5",  "#6b486b",  "#ff8c00"]);
+
+
+          data.sort(sort_compare_func);
+          x.domain(data.map(x_domain_func) );
+          y.domain([0, d3.max(data, y_domain_func)]).nice();
+          z.domain(keys);
+
+          g.append("g")
+            .selectAll("g")
+            .data(d3.stack().keys(keys)(data))
+            .enter().append("g")
+              .attr("fill", function(d) { return z(d.key); })
+            .selectAll("rect")
+            .data(function(d) { return d; })
+            .enter().append("rect")
+              .attr("x", function(d) {
+                return x( x_value_func(d));
+            })
+              .attr("y", function(d) { return y(d[1]); })
+              .attr("height", function(d) { return y(d[0]) - y(d[1]); })
+              .attr("width", x.bandwidth() );
+
+          g.append("g")
+              .attr("class", "axis")
+              .attr("transform", "translate(0," + height + ")")
+              .call(d3.axisBottom(x))
+  .selectAll("text")
+    .attr("y", 0)
+    .attr("x", 9)
+    .attr("dy", ".35em")
+    .attr("transform", "rotate(90)")
+    .style("text-anchor", "start");
+
+          g.append("g")
+              .attr("class", "axis")
+              .call(d3.axisLeft(y).ticks(null, "s"))
+            .append("text")
+              .attr("x", 2)
+              .attr("y", y(y.ticks().pop()) + 0.5)
+              .attr("dy", "0.32em")
+              .attr("fill", "#000")
+              .attr("font-weight", "bold")
+              .attr("text-anchor", "start")
+              .text("Order Count");
+
+          var legend = g.append("g")
+              .attr("font-family", "sans-serif")
+              .attr("font-size", 10)
+              .attr("text-anchor", "end")
+            .selectAll("g")
+            .data(keys.slice().reverse())
+            .enter().append("g")
+              .attr("transform", function(d, i) { return "translate(0," + i * 20 + ")"; });
+
+          legend.append("rect")
+              .attr("x", width - 19)
+              .attr("width", 19)
+              .attr("height", 19)
+              .attr("fill", z);
+
+          legend.append("text")
+              .attr("x", width - 24)
+              .attr("y", 9.5)
+              .attr("dy", "0.32em")
+              .text(function(d) { return d; });
+    }
+
+
+
+
+    function make_daywise_order_value_chart(div_id) {
+
+      var data = [
+            {% for summ in daywise_summ %}
+              {date: '{{summ.ordered_on|date}}' , order_count: {{summ.order_count}} ,  order_value : {{summ.order_value}}   },
+            {% endfor %}
+        ];
+
+      make_bar_chart(div_id ,
+        data,
+        function(d) { return d.date; },
+        function(d) { return d.order_value; },
+        "Date",
+        "Order Value",
+        function(d) { return d.date; },
+        function(d) { return d.order_value; },
+        function(d){
+                          return "Date : " + (d.date) + "; Order count : " + (d.order_count) + ";  Order value : " + "Rs. " + (d.order_value) ;
+              }
+        );
+    }
+    function make_daywise_order_count_chart(div_id) {
+
+      var data = [
+            {% for summ in daywise_summ %}
+              {date: '{{summ.ordered_on|date}}' , order_count: {{summ.order_count}} ,  order_value : {{summ.order_value}}   },
+            {% endfor %}
+        ];
+
+      make_bar_chart(div_id ,
+        data,
+        function(d) { return d.date; },
+        function(d) { return d.order_count; },
+        "Date",
+        "Order Count",
+        function(d) { return d.date; },
+        function(d) { return d.order_count; },
+        function(d){
+                          return "Date : " + (d.date) + "; Order count : " + (d.order_count) + ";  Order value : " + "Rs. " + (d.order_value) ;
+              }
+        );
+    }
+
+    function make_monthwise_order_value_chart(div_id) {
+
+      var data = [
+          {% for st,end,c,v in month_summ %}
+              {start: '{{st|date}}' ,  end : '{{end|date}}' , order_count: {{c}} ,  order_value : {{v}}   },
+          {% endfor %}
+        ];
+
+      make_bar_chart(div_id ,
+        data,
+        function(d) { return d.start; },
+        function(d) { return d.order_value; },
+        "Date",
+        "Order Value",
+        function(d) { return d.start; },
+        function(d) { return d.order_value; },
+        function(d){
+                          return "Date : " + (d.start) + "; Order count : " + (d.order_count) + ";  Order value : " + "Rs. " + (d.order_value) ;
+              }
+        );
+    }
+    function make_monthwise_order_count_chart(div_id) {
+
+      var data = [
+          {% for st,end,c,v in month_summ %}
+              {start: '{{st|date}}' ,  end : '{{end|date}}' , order_count: {{c}} ,  order_value : {{v}}   },
+          {% endfor %}
+        ];
+
+      make_bar_chart(div_id ,
+        data,
+        function(d) { return d.start; },
+        function(d) { return d.order_count; },
+        "Date",
+        "Order Count",
+        function(d) { return d.start; },
+        function(d) { return d.order_count; },
+        function(d){
+                          return "Date : " + (d.start) + "; Order count : " + (d.order_count) + ";  Order value : " + "Rs. " + (d.order_value) ;
+              }
+        );
+    }
+
+
+    function make_bar_chart(div_id, data , x_domain_func, y_domain_func , x_axis_title, y_axis_title, x_value_func, y_value_func, tooltip_template_func) {
+
+      var margin = {top: 20, right: 20, bottom: 100, left: 40},
+          width = $("#" + div_id).width() - margin.left - margin.right,
+          height = 500 - margin.top - margin.bottom;
+
+      var x = d3.scaleBand().rangeRound([0, width]).padding(0.1),
+          y = d3.scaleLinear().rangeRound([height, 0]);
+
+      var div =d3.select("#" + div_id);
+
+      var tooltip = d3.select("body").append("div").attr("class", "toolTip");
+
+      var svg = div.append("svg")
+          .attr("width", width + margin.left + margin.right)
+          .attr("height", height + margin.top + margin.bottom) ;
+
+
+      var g = svg.append("g")
+          .attr("transform", "translate(" + margin.left + "," + margin.top + ")");
+
+      // var data = [
+      //     {% for summ in daywise_summ %}
+      //       {date: '{{summ.ordered_on}}' , order_count: {{summ.order_count}} ,  order_value : {{summ.order_value}}   },
+      //     {% endfor %}
+      // ];
+
+
+        x.domain(data.map( x_domain_func ));
+        y.domain([0, d3.max(data, y_domain_func )]);
+        // x.domain(data.map(function(d) { return d.date; }));
+        // y.domain([0, d3.max(data, function(d) { return d.order_count; })]);
+
+        g.append("g")
+            .attr("class", "axis axis--x")
+            .attr("transform", "translate(0," + height + ")")
+            .call(d3.axisBottom(x))
+          .selectAll("text")
+            .attr("y", 0)
+            .attr("x", 9)
+            .attr("dy", ".35em")
+            .attr("transform", "rotate(90)")
+            .style("text-anchor", "start");
+
+        svg.append("text")                // text label for the x axis
+            .attr("transform", "translate(" + (width/2) + " ," + (height+margin.bottom) + ")")
+            .style("text-anchor", "middle")
+            .text(x_axis_title);
+
+        g.append("g")
+            .attr("class", "axis axis--y")
+            .call(d3.axisLeft(y).ticks(10, "s"));
+
+          svg.append("text")
+            .attr("transform", "rotate(-90)")
+            .attr("y", 0)
+            .attr("x", 0- (height / 2))
+            .attr("dy", "1em")
+            .style("text-anchor", "middle")
+            .text(y_axis_title);
+
+        g.selectAll(".bar")
+          .data(data)
+          .enter().append("rect")
+            .attr("class", "bar")
+            .attr("x", function(d) { return x(x_value_func(d)); })
+            .attr("y", function(d) { return y(y_value_func(d)); })
+            .attr("width", x.bandwidth())
+            .attr("height", function(d) { return height - y(y_value_func(d)); })
+            .on("mousemove", function(d){
+                tooltip
+                  .style("left", d3.event.pageX - 50 + "px")
+                  .style("top", d3.event.pageY - 70 + "px")
+                  .style("display", "inline-block")
+                  .html( tooltip_template_func(d));
+
+            })
+            .on("mouseout", function(d){ tooltip.style("display", "none");});
+
+  }
+
+
+} );
+
+
+</script>
+{% endblock scripts %}

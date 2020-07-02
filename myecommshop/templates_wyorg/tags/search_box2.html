@@ -1,0 +1,47 @@
+{% load catalog_filters %}
+
+{% comment %}
+<form class="navbar-form navbar-left " role="search"  method="post" action=".">
+    {% csrf_token %}
+
+    <input type="hidden" name="new_search_request" value="yes"/>
+    <div class="right-inner-addon "> 
+    <i  type="submit" class=" glyphicon glyphicon-search"></i> 
+    {{ form.q|add_class:" " }}
+    </div>
+                      
+</form>
+
+    
+<form class="form-inline"  id="search" action="{% url 'search_results2'  %}" method="post">
+{% endcomment %}
+
+    
+    {% comment %}
+        
+    <div class="form-group">
+        <input id="id_q" maxlength="50" name="q" size="33" type="text" value="" class="typeahead tt-query">
+    </div>
+    <input type="hidden" name="new_search_request" value="yes"/>
+    <button type="submit" class="btn btn-primary search-btn">
+    <span class="btn-label"></span>Search <i class="fa fa-caret-right"></i> </button>
+    {% endcomment %}
+
+    {% comment %}
+    {{ form.q|add_class:" typeahead tt-query" }}
+    <div class="input-group-btn">
+        <button class="btn btn-sm btn-default" type="submit"><i class="fa fa-search"></i></button>
+    </div>
+    {% endcomment %}
+<form class=""  id="search" action="." method="post">
+     {% csrf_token %}
+        
+    <input type="hidden" name="new_search_request" value="yes"/>
+    <div class="input-group input-group-md">
+        <input type="text" class="form-control" id="id_q" maxlength="50" name="q" >
+        <span class="input-group-btn">
+          <button type="submit" class="btn btn-info btn-flat">Go!</button>
+        </span>
+    </div>
+
+</form>

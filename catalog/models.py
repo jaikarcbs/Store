@@ -308,6 +308,7 @@ class Vendor(TimeStampedModel, TitleSlugDescriptionModel):
     addressline1 = models.CharField(max_length=100)
     addressline2 = models.CharField(max_length=100, blank=True)
     state = models.ForeignKey(
+
         StateProvince, help_text="Used to determine Inter state Tax.", max_length=20, to_field="iso_code", on_delete=models.PROTECT, blank=True,null=True)
     city = models.ForeignKey(City, on_delete=models.PROTECT, blank=True,null=True)
 

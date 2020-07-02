@@ -18,6 +18,8 @@ from django.utils.translation import ugettext_lazy as _
 from .models import (CourierPartner, FetchWayBills, NonDeliveryReportData,
                      Order, OrderEditDetail, OrderItem, OrderReturn, Shipment,
                      ShipmentCancelReason, TrackingOrWayBillNumber)
+
+from myecommshop.settings import ECOMM_COUNTRY
 from django.conf import settings
 
 def strip_non_numbers(data):
@@ -58,6 +60,7 @@ class CheckoutForm(forms.ModelForm):
         self.fields['shipping_country'].required = False
         self.fields['billing_country'].required = False
 
+
     class Meta:
         model = Order
         # exclude = ('status', 'ip_address', 'user', 'transaction_id',)
@@ -89,6 +92,8 @@ class CheckoutForm(forms.ModelForm):
             'billing_state',
             'billing_country',
             'billing_zip',
+            'shipping_county',
+            'billing_county',
             # 'order_date',
             # 'status',
             # 'ip_address',
@@ -275,64 +280,128 @@ class CheckoutAddressForm(forms.ModelForm):
         # self.fields['delivery_option'].initial = -1
 
 
-        self.fields['shipping_city_name'].required = True
 
         self.fields['billing_name'].required = False
         self.fields['billing_address_1'].required = False
-        self.fields['billing_city_name'].required = False
-        self.fields['billing_state'].required = False
+
+        self.fields['shipping_state'].required = True
+        self.fields['billing_state'].required = True
+        
+        self.fields['shipping_city'].required = True
+        self.fields['billing_city'].required = True
+
         self.fields['billing_country'].required = False
         self.fields['billing_zip'].required = False
         self.fields['coupon_code'].required = False
 
         self.helper = FormHelper()
         self.helper.form_tag = False
-        self.helper.layout = Layout(
+        if ECOMM_COUNTRY=='UK':
+            self.fields['shipping_county'].required = False
+            self.fields['billing_county'].required = False
+            self.fields['billing_city_name'].required = False
+            self.fields['shipping_city_name'].required = False
+            self.fields['shipping_city'].required = False
+            self.fields['billing_city'].required = False
+            self.fields['shipping_state'].required = False
+            self.fields['billing_state'].required = False
 
-            Fieldset(
-                'Contact Info',
-                'email',
-                'phone',
-                'gst_no',
-                'coupon_code',id='id_coupon_code'),
-            Fieldset(
-                'Shipping Address',
-                'shipping_name',
-                'shipping_phone_no',
-                'shipping_address_1',
-                'shipping_address_2',
-                'shipping_city_name',
-                'shipping_state',
-                'shipping_country',
-                'shipping_zip',
-                'shipping_address_id',),
-            Field('billing_address_same_as_shipping_address'),
-            Fieldset(
-                'Billing Address',
 
-                'billing_name',
-                'billing_phone_no',
-                'billing_address_1',
-                'billing_address_2',
-                'billing_city_name',
-                'billing_state',
-                'billing_country',
-                'billing_zip',
-                'billing_address_id',
 
-                css_id="blg_address_fldset"
-            ),
-            # Fieldset(
-            #     'Delivery Option',
+            self.fields['shipping_city_name'].label = "Shipping Town"
+            self.fields['billing_city_name'].label = "Billing Town"
+            self.fields['shipping_zip'].label = "Shipping Postcode"
+            self.fields['billing_zip'].label = "Billing Postcode"
+            self.fields['gst_no'].label = "Vat No"
 
-            #     'delivery_option'
 
-            #     ),
+            self.fields['shipping_country'].initial= 'UK'
+            self.fields['billing_country'].initial = 'UK'
 
-            ButtonHolder(
-                Submit('submit', 'Continue', )
+        
+            self.helper.layout = Layout(
+
+                Fieldset(
+                    'Contact Info',
+                    'email',
+                    'phone',
+                    'gst_no',
+                    'coupon_code',id='id_coupon_code'),
+                Fieldset(
+                    'Shipping Address',
+                    'shipping_name',
+                    'shipping_phone_no',
+                    'shipping_address_1',
+                    'shipping_address_2',
+                    'shipping_city_name',
+                    'shipping_county',
+                    'shipping_country',
+                    'shipping_zip',
+                    'shipping_address_id',),
+                Field('billing_address_same_as_shipping_address'),
+                Fieldset(
+                    'Billing Address',
+
+                    'billing_name',
+                    'billing_phone_no',
+                    'billing_address_1',
+                    'billing_address_2',
+                    'billing_city_name',
+                    'billing_county',
+                    'billing_country',
+                    'billing_zip',
+                    'billing_address_id',
+
+                    css_id="blg_address_fldset"
+                ),
+
+                ButtonHolder(
+                    Submit('submit', 'Continue', )
+                )
             )
-        )
+        else:
+            self.helper.layout = Layout(
+
+                Fieldset(
+                    'Contact Info',
+                    'email',
+                    'phone',
+                    'gst_no',
+                    'coupon_code',id='id_coupon_code'),
+                Fieldset(
+                    'Shipping Address',
+                    'shipping_name',
+                    'shipping_phone_no',
+                    'shipping_address_1',
+                    'shipping_address_2',
+                    
+                    'shipping_state',
+                    'shipping_country',
+                    'shipping_zip',
+                    'shipping_address_id',
+                    'shipping_city',),
+                Field('billing_address_same_as_shipping_address'),
+                Fieldset(
+                    'Billing Address',
+
+                    'billing_name',
+                    'billing_phone_no',
+                    'billing_address_1',
+                    'billing_address_2',
+                    
+                    'billing_state',
+                    'billing_country',
+                    'billing_zip',
+                    'billing_address_id',
+                    'billing_city',
+
+                    css_id="blg_address_fldset"
+                ),
+
+                ButtonHolder(
+                    Submit('submit', 'Continue', )
+                )
+            )
 
     class Meta:
         model = Order
@@ -344,6 +413,7 @@ class CheckoutAddressForm(forms.ModelForm):
             'shipping_address_1',
             'shipping_address_2',
             'shipping_city_name',
+            'shipping_city',
             'shipping_state',
             'shipping_country',
             'shipping_zip',
@@ -355,9 +425,12 @@ class CheckoutAddressForm(forms.ModelForm):
             'billing_address_1',
             'billing_address_2',
             'billing_city_name',
+            'billing_city',
             'billing_state',
             'billing_country',
             'billing_zip',
+            'shipping_county',
+            'billing_county',
         )
 
     def clean(self):
@@ -469,6 +542,37 @@ class CheckoutAddressForm(forms.ModelForm):
         else:
             pass
         return code
+
+    def clean_shipping_zip(self):
+        import requests
+        shipping_data = self.cleaned_data['shipping_zip']
+        if not shipping_data:
+            self.add_error('shipping_data','This field is required')
+        if ECOMM_COUNTRY == 'UK':
+            r = requests.get('https://api.postcodes.io/postcodes/%s/validate' % (shipping_data,))
+            print(r.json())
+            is_valid = r.json().get('result')
+            if not is_valid:
+                raise forms.ValidationError("Invalid Postcode")
+        return shipping_data
+   
+
+    
+    # def clean_billing_zip(self):
+    #         import requests
+    #         data = self.cleaned_data['billing_zip']
+    #         if not data:
+    #             self.add_error('data','This field is required')
+    #         if ECOMM_COUNTRY == 'UK':
+    #             r = requests.get('https://api.postcodes.io/postcodes/%s/validate' % (data,))
+    #             print(r.json())
+    #             is_valid = r.json().get('result')
+    #             if not is_valid:
+    #                 raise forms.ValidationError("Invalid Postcode")
+    #         return data
+
+
+
 
 
 

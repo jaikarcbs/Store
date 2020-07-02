@@ -1,0 +1,29 @@
+{% load markdown_deux_tags %}
+{% load checkout_tags %}
+{% load catalog_filters %}
+{% load crispy_forms_tags %}
+{% load markdown_filter %}
+{% load flatpages %}
+{% load search_tags %}
+{% load catalog_tags %}
+{% load cache %}
+{% load toastmessage %}
+{% load site_helper_tags %}
+<div id="icon-farm" class="d-section">
+    <div id="icon-farm-container" class="d-section d-spacing-none icon-farm-top-separator">
+        <div class="d-row icon-farm-wrapper">
+            {% if orderreturnpolicy %}
+            {% include "catalog/product_includes/product_return_policy.html" %}
+            {% endif %}
+            {% if vendor_product.usualshippingtime %}
+            {% include "catalog/product_includes/product_shipping_time.html" %}
+            {% endif %}
+            {% if vendor_product.nocancellationpolicy and vendor_product.nocancellationpolicy.applied %}
+            {% include "catalog/product_includes/product_cancellation_policy.html" %}
+            {% endif %}
+            {% if vendor_product.warrantypolicy %}
+            {% include "catalog/product_includes/product_warranty_policy.html" %}
+            {% endif %}
+        </div>
+    </div>
+</div>

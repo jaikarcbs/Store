@@ -1,0 +1,141 @@
+<html>
+
+<head>
+    <title>Customer Registration Notification to Admin</title>
+    <link href='https://fonts.googleapis.com/css?family=Open+Sans:300,400,600,700,800' rel='stylesheet' type='text/css'>
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/font-awesome/4.5.0/css/font-awesome.min.css">
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <!-- Tell the browser to be responsive to screen width -->
+    <meta content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" name="viewport">
+</head>
+<style type="text/css">
+body {
+    margin: 0;
+    font-family: Open Sans;
+    font-weight: 400;
+    color: #666666;
+    background-color: #f5f5f5;
+}
+
+
+/*generic css start*/
+
+.top-margin30 {
+    margin-top: 30px
+}
+
+.bottom-margin30 {
+    margin-bottom: 30px;
+}
+
+.no-margin {
+    margin: 0;
+}
+
+.pull-right {
+    float: right;
+}
+
+.pull-left {
+    float: left;
+}
+
+.pull-center {
+    text-align: center !important;
+}
+
+.full-width {
+    width: 100%;
+}
+
+.font-14 {
+    font-size: 14px;
+}
+
+.font-18 {
+    font-size: 18px;
+}
+
+.text-right {
+    text-align: right;
+}
+
+.show-mobile {
+    display: none;
+}
+
+.bold-font {
+    font-weight: 700;
+}
+
+
+/*generic css end*/
+
+.container {
+    max-width: 700px;
+    margin: 0 auto;
+    border: 1px solid #dddddd;
+    margin-top: 30px;
+}
+
+header {
+    background-color: #474747;
+    padding: 10px;
+}
+
+header div img {
+    width: 100px;
+}
+
+.confirmation-section {
+    background-color: #f5f5f5;
+    padding: 30px 15px 8px;
+    border-bottom: 1px solid #dddddd;
+}
+
+.confirmation-section h5 {
+    font-size: 14px;
+}
+
+.confirmation-section p {
+    margin-top: 20px;
+    font-size: 14px;
+}
+
+.footer {
+    text-align: center;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+a {
+    text-decoration: none;
+    color: #010101;
+}
+</style>
+
+<body>
+    <div class="container">
+        <header>
+            <div>
+                <img src="{{SITE_URL}}/static/new_theme/images/logo.png">
+            </div>
+        </header>
+        <section class="confirmation-section">
+            <div>
+                <h5 class="no-margin">Hi Admin,</h5>
+                <p>Customer - {{username}} has registered in example-store.com .</p>
+                <p>Regards,
+                    <br> The example-store Team</p>
+            </div>
+        </section>
+        <section class="footer">
+            <div>
+                <p>For more info, please visit <a href="{{SITE_URL}}/admin" target="_blank">{{SITE_URL}}/admin</a></p>
+            </div>
+        </section>
+    </div>
+</body>
+
+</html>

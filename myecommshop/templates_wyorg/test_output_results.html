@@ -1,0 +1,55 @@
+{% extends "landing_page_base2.html" %}
+
+{% load catalog_tags %}
+
+
+{% block meta_seo %}
+<meta name="description" content="{{company_profile.meta_description}}">
+<meta name="keywords" content="{{company_profile.meta_keywords}}">
+{% endblock meta_seo %}
+
+{% block head_title %} {% endblock %}
+
+
+{% block content_body %}
+    {{ roots }}<br/>
+    {{ category_tree }}
+    <div class="panel-body" style="background: white">
+    {% if category_tree %}
+        {% for root, sublist, count in category_tree %}
+            {% if sublist or count > 0 %}
+                <h3>{{ root }}</h3>
+                {% if sublist %}
+                    <ul>
+                        {% for cat, list, product_count in sublist %}
+                            {% if list or product_count > 0 %}
+                                <h4>{{ cat }}</h4>
+                                {% if list %}
+                                    <ul>
+                                        {% for cat1, list1, product_count1 in list %}
+                                            {% if list1 or product_count1 > 0 %}
+                                                <h5>{{ cat1 }}</h5>
+                                                {% if list1 %}
+                                                    <ul>
+                                                        {% for cat2, list2, product_count2 in list %}
+                                                            {% if list2 or product_count2 > 0 %}
+                                                                <h6>{{ cat2 }}</h6>
+                                                            {% endif %}
+                                                        {% endfor %}
+                                                    </ul>
+                                                {% endif %}
+                                            {% endif %}
+                                        {% endfor %}
+                                    </ul>
+                                {% endif %}
+                            {% endif %}
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            {% endif %}
+        {% endfor %}
+    {% endif %}
+    </div>
+    
+{% endblock content_body %}
+

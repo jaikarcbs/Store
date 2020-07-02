@@ -1,0 +1,62 @@
+{% extends "landing_page_base2.html" %}
+
+{% load crispy_forms_tags %}
+{% block content_body %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-12">
+            <h4><font size="5px">Super admin Dashboard  - Finance Summary</font>
+            </h4>
+            <hr>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-12">
+        <div class="panel panel-info">
+          <div class="panel-heading">
+              <h3 class="panel-title text-center">Shipping Charges Reconciliation(Order Details)</h3>
+          </div>
+          <div class="panel-body">
+            <div style="padding:10px;">
+                <table class="table table-bordered"id="courier_list">
+                  <thead>
+                  <tr>
+                    <th>Order No</th>
+                    <th>Order Date</th>
+                    <th>Order Value</th>
+                    <th>Shipping Charges</th>
+                  </tr>
+                </thead>
+                <tbody>
+                {% for ord in order_list %}
+                    <tr>
+                      <td>{{ord}}</td>
+                      <td>{{ord.order_date}}</td>
+                      <td>{{ord.order_total}}</td>
+                      <td>{{ord.shipping_charges}}</td>
+                
+                    </tr>
+                {% endfor %}
+                </tbody>
+                </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+</div>
+{% endblock content_body %}
+
+{% block scripts %}
+
+  {{ block.super }}
+
+  <script type="text/javascript">
+
+    $(document).ready(function() {
+        $('#courier_list').DataTable({
+            "r": [[ 0, "desc" ]]
+        });
+    });
+</script>
+{% endblock scripts %}

@@ -123,8 +123,17 @@
                     {{address_form.shipping_phone_no|as_crispy_field }}
                     {{address_form.shipping_address_1|as_crispy_field }}
                     {{address_form.shipping_address_2|as_crispy_field }}
-                    {{address_form.shipping_city_name|as_crispy_field }}
-                    {{address_form.shipping_state|as_crispy_field }}
+                    {% if ecomm_country == "UK" %}
+                    {{ address_form.shipping_city_name|as_crispy_field }}
+                    {% else %}
+                    {{ address_form.shipping_city|as_crispy_field }}
+                    {% endif %}
+                    
+                    {% if ecomm_country == "UK" %}
+                    {{ address_form.shipping_county|as_crispy_field }}
+                    {% else %}
+                    {{ address_form.shipping_state|as_crispy_field }}
+                    {% endif %}
                     {{address_form.shipping_country|as_crispy_field }}
                     {{address_form.shipping_zip|as_crispy_field }}
                     {{address_form.shipping_address_id.as_hidden }}
@@ -137,8 +146,17 @@
             {{address_form.shipping_phone_no|as_crispy_field }}
             {{address_form.shipping_address_1|as_crispy_field }}
             {{address_form.shipping_address_2|as_crispy_field }}
-            {{address_form.shipping_city_name|as_crispy_field }}
-            {{address_form.shipping_state|as_crispy_field }}
+            {% if ecomm_country == "UK" %}
+            {{ address_form.shipping_city_name|as_crispy_field }}
+            {% else %}
+            {{ address_form.shipping_city|as_crispy_field }}
+            {% endif %}
+
+            {% if ecomm_country == "UK" %}
+            {{ address_form.shipping_county|as_crispy_field }}
+            {% else %}
+            {{ address_form.shipping_state|as_crispy_field }}
+            {% endif %}
             {{address_form.shipping_country|as_crispy_field }}
             {{address_form.shipping_zip|as_crispy_field }}
             {{address_form.shipping_address_id.as_hidden }}
@@ -229,8 +247,17 @@
                         {{address_form.billing_phone_no|as_crispy_field }}
                         {{address_form.billing_address_1|as_crispy_field }}
                         {{address_form.billing_address_2|as_crispy_field }}
+                        {% if ecomm_country == "UK" %}
                         {{address_form.billing_city_name|as_crispy_field }}
-                        {{address_form.billing_state|as_crispy_field }}
+                        {% else %}
+                        {{ address_form.billing_city|as_crispy_field }}
+                        {% endif %}
+
+                        {% if ecomm_country == "UK" %}
+                        {{address_form.billing_county|as_crispy_field }}
+                        {% else %}
+                        {{ address_form.billing_state|as_crispy_field }}
+                        {% endif %}
                         {{address_form.billing_country|as_crispy_field }}
                         {{address_form.billing_zip|as_crispy_field }}
                         {{address_form.billing_address_id.as_hidden }}
@@ -242,8 +269,17 @@
                 {{address_form.billing_phone_no|as_crispy_field }}
                 {{address_form.billing_address_1|as_crispy_field }}
                 {{address_form.billing_address_2|as_crispy_field }}
+                {% if ecomm_country == "UK" %}
                 {{address_form.billing_city_name|as_crispy_field }}
-                {{address_form.billing_state|as_crispy_field }}
+                {% else %}
+                {{ address_form.billing_city|as_crispy_field }}
+                {% endif %}
+                
+                {% if ecomm_country == "UK" %}
+                {{address_form.billing_county|as_crispy_field }}
+                {% else %}
+                {{ address_form.billing_state|as_crispy_field }}
+                {% endif %}
                 {{address_form.billing_country|as_crispy_field }}
                 {{address_form.billing_zip|as_crispy_field }}
                 {{address_form.billing_address_id.as_hidden }}

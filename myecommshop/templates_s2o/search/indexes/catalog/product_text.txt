@@ -1,0 +1,17 @@
+{{object.title}}
+{{object.description}}
+{{object.slug}}
+{{object.manufacturer}}
+{{object.brand}}
+{{object.sku}}
+{{object.is_active}}
+{{object.detail_description}}
+{{object.meta_keywords}}
+{{object.meta_description}}
+{{object.technical_sheet_filepath}}
+{{object.brochure_url}}
+{{object.directions_for_use_url}}
+{{object.is_base_product}}
+{{object.is_a_product_variant}}
+{{object.created}}
+{{object.modified}}

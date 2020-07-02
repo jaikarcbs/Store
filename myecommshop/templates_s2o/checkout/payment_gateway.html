@@ -1,0 +1,21 @@
+<html>
+<head>
+    <title>Payment Gateway</title>
+     <script type="text/javascript">
+     function load()
+     {
+          window.document.payment_gateway.submit();
+          return;
+     }
+     </script>
+</head>
+<body onload="load()">
+<form name="payment_gateway" method="post" action="{{ payment_gateway_url }}">
+
+    {% for item in post_dict %}
+    <input type="hidden" name="{{item.0}}" value="{{ item.1 }}" />
+        
+    {% endfor %}
+</form>
+</body>
+</html>

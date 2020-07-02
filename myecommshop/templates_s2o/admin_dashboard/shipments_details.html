@@ -1,0 +1,162 @@
+{% extends "admin_dashboard/admin_base.html" %}
+{% load i18n static %}
+{% load crispy_forms_tags %}
+
+{% block body_content %}
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-md-12">
+                <h3>Admin Dashboard Shipment</h3>
+                <hr>
+                <ul class="nav nav-tabs">
+                    <li role="presentation"><a href="{% url 'shipment_create' %}">Forward Shipment</a></li>
+                    <li role="presentation"><a href="{% url 'shipment_reverse' %}">Reverse Shipment</a></li>
+                    <li role="presentation"><a href="">Cancel Shipment</a></li>
+                    <li role="presentation" class="active"><a href="{% url 'shipments_details' %}">Shipments Details</a>
+                    </li>
+                    <li role="presentation"><a href="{% url 'other_services' %}">Other Services</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="row" style="margin-top: 10px">
+            {% if messages %}
+                <div class="col-xs-12 col-sm-12 col-md-12 col-lg-12">
+                    <ul class="messages list-unstyled" id="messages">
+                        {% for message in messages %}
+                            {% if message.tags == "info" or message.tags == "debug" %}
+                                <li>
+                                    <div class="alert-dismissible alert alert-info"
+                                         role="alert">
+                                        <button type="button" class="close"
+                                                data-dismiss="alert" aria-label="Close">
+                                            <span aria-hidden="true">&times;</span>
+                                        </button>
+                                        {{ message }}
+                                    </div>
+                                </li>
+                            {% endif %}
+                            {% if message.tags == "error" %}
+                                <li>
+                                    <div class="alert-dismissible alert alert-danger"
+                                         role="alert">
+                                        <button type="button" class="close"
+                                                data-dismiss="alert" aria-label="Close">
+                                            <span aria-hidden="true">&times;</span>
+                                        </button>
+                                        {{ message }}
+                                    </div>
+                                </li>
+                            {% endif %}
+                            {% if message.tags == "warning" %}
+                                <li>
+                                    <div class="alert-dismissible alert alert-warning"
+                                         role="alert">
+                                        <button type="button" class="close"
+                                                data-dismiss="alert" aria-label="Close">
+                                            <span aria-hidden="true">&times;</span>
+                                        </button>
+                                        {{ message }}
+                                    </div>
+                                </li>
+                            {% endif %}
+                            {% if message.tags == "success" %}
+                                <li>
+                                    <div class="alert-dismissible alert alert-success"
+                                         role="alert">
+                                        <button type="button" class="close"
+                                                data-dismiss="alert" aria-label="Close">
+                                            <span aria-hidden="true">&times;</span>
+                                        </button>
+                                        {{ message }}
+                                    </div>
+                                </li>
+                            {% endif %}
+                        {% endfor %}
+                    </ul>
+                    <div id="message">
+                    </div>
+                </div>
+            {% endif %}
+            <div class="col-md-12">
+                <div class="panel panel-info">
+                    <div class="panel-heading">
+                        <h3 class="panel-title text-center">Download Shipment Manifest</h3>
+                    </div>
+                    <div class="panel-body">
+                        <div class="row" style="margin: 10px">
+                            {% if from_date.date == to_date.date %}
+                                <h4>Filtered by Today( {{ from_date.date }} )</h4>
+                            {% else %}
+                                <h4>Filtered by date ( {{ from_date.date }} to {{ to_date.date }} )</h4>
+                            {% endif %}
+                            <div style="margin-top: 10px; margin-bottom: 20px">
+                                <form action="." method="post">
+                                    {% crispy shipment_manifest_filter_form %}
+                                </form>
+                            </div>
+                            <div class="table-responsive">
+                                <table id="orders" class="table table-bordered table-hover">
+                                    <thead>
+                                    <tr>
+                                        <th>Order #</th>
+                                        <th>{{ 'status'|capfirst }}</th>
+                                        <th>{{ 'user'|capfirst }}</th>
+                                        <th>{{ 'vendor business name'|capfirst }}</th>
+                                        <th>{{ 'airway bill no'|capfirst }}</th>
+                                        <th>{{ 'order date'|capfirst }}</th>
+                                        <th>Shipping Address</th>
+                                    </tr>
+                                    </thead>
+                                    <tbody>
+                                    {% for order in orders %}
+                                        <tr>
+                                            <td align="center">
+                                                <a href="{% url 'admin_order_detail' vendor_slug=order.vendor.slug order_id=order.id %}">{{ order.id }}</a>
+                                                <hr/>
+                                                <a class="btn btn-primary" target="_self"
+                                                   href="{% url 'shipment_label' order.id %}">
+                                                    <i class="fa fa-download"></i> Shipment Copy
+                                                </a>
+                                                <hr/>
+                                                <a class="btn btn-primary"
+                                                   data-value="{{ order.id }}" target="_self"
+                                                   href="{% url 'download_order_shipment_manifest' order.id %}">
+                                                    <i class="fa fa-download"></i> Manifest
+                                                </a>
+                                            </td>
+                                            <td>{{ order.get_status_display }}</td>
+                                            <td>{{ order.user }}</td>
+                                            <td>{{ order.vendor_exact_business_name|default_if_none:order.vendor_title }}</td>
+                                            <td>{{ order.airway_bill_no|default:"" }}</td>
+                                            <td>{{ order.order_date }}</td>
+                                            <td>{{ order.shipping_name }}
+                                                {{ order.shipping_address_1 }}
+                                                {{ order.shipping_address_2 }}
+                                                {{ order.shipping_city }}
+                                                {{ order.shipping_city_name }}
+                                                {{ order.shipping_state_name }}
+                                                {{ order.shipping_state }}
+                                                {{ order.shipping_country }}
+                                                {{ order.shipping_zip }}</td>
+                                        </tr>
+                                    {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock body_content %}
+{% block scripts %}
+    {{ block.super }}
+    <script type="text/javascript">
+        $(document).ready(function () {
+            $('#orders').DataTable({
+                "order": [[0, "desc"]]
+            });
+        })
+    </script>
+{% endblock scripts %}

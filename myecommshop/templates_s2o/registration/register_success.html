@@ -1,0 +1,24 @@
+{% extends "landing_page_base2.html" %}
+
+
+{% block content_body %}
+
+
+	<!-- breadcrumb start -->
+	<section >
+		<div class="container ">
+			<div class="row">
+				<h4>You have been successfully signed up as a customer.</h4>
+				<br>
+				{% comment %}
+
+				<p>Thank you for registering. A mail has been sent to your emailid with a activation link. please click on the link to confirm your emailid. </p>
+				{% endcomment %}
+
+				<p>Thank you for registering. Please <a href="{% url 'login' %}">click here</a> to login.</p>
+
+			</div>
+		</div>
+	</section>
+	<!-- breadcrumb end -->
+{% endblock %}

@@ -1,0 +1,75 @@
+{% extends "landing_page_base2.html" %}
+{% load catalog_filters %}
+{% load catalog_tags %}
+{% load cache %}
+{% block menu %}
+{% comment %}
+
+    {% cache 86400 site_wide_menu %}
+
+
+    {% endcache %}
+{% endcomment %}
+        {% category_list3 request %}
+
+{% endblock menu %}
+
+{% block content_body %}
+    <!-- breadcrumb start -->
+    <section class="breadcrumb-section breadcrumb-section-xs">
+        <div class="container breadcrumb-container no-bottom-margin">
+            <div class="row">
+                <div class="col-lg-6 col-md-6 col-sm-6 col-xs-12 breadcrumb-col">
+                    <a href="{% url 'new_home' %}">Home </a> <i class="fa fa-chevron-right"></i>
+                    <span>Order Receipt</span>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- breadcrumb end -->
+    <section class="product-detail-section">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 img-col">
+                    {% if status == "TXN_SUCCESS" and respcode == "01" %}
+                        {% for a in data %}
+                            {% with a.order as order %}
+                                <p> Your Order has been placed. Your Order Number is: <a
+                                        href="{% url 'order_details' order.id %}"> Order #{{ order.id }}. </a></p>
+
+                            {% endwith %}
+                        {% endfor %}
+                    {% else %}
+                        <p>There was a error while doing payment.</p>
+                        <p> Error code - {{ respcode }}</p>
+                        <p> Error message - {{ respmsg }}</p>
+
+                        {% if respcode == "01" %}
+
+                        {% else %}
+                            <p> You might try placing the order again in a little while or <a
+                                    href="mailto:info@example-store.com"> contact support</a> if the problem persists. </p>
+
+                        {% endif %}
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </section>
+{% endblock %}
+
+{% comment %}
+<html>
+
+<head>
+    <title>Payment Gateway Complete</title>
+</head>
+
+<body>
+    {% for key,value in paytm.items %}
+    {{key}} =  {{value}} <br>
+    {% endfor %}
+</body>
+
+</html>
+{% endcomment %}

@@ -1,0 +1,219 @@
+{% load search_tags %} 
+{% load crispy_forms_tags %} 
+{% load catalog_tags %}
+<!-- content start -->
+
+<div id="test_div">
+    
+
+<form action="{% url 'order_return' order_id %}" method="post" class="" role="form" id="order_return_form">              
+{% csrf_token %}
+{{ orderitem_formset.management_form }}  
+<div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 content-col">
+    <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 summary-col" style="margin-top: 15px;">
+
+
+            <ul class="messages" id="messages">
+                {% if messages %} 
+                {% for message in messages %}
+                <li{% if message.tags %} class="{{ message.tags }}" {% endif %}>{{ message }}</li>
+                    
+                    {% endfor %} 
+                    {% endif %}
+            </ul>
+            {% if form.errors %}
+            <!-- Error messaging -->
+            <div id="errors">
+                <div class="inner">
+                    <p>There were some errors in the information you entered. Please correct the following:</p>
+                    {{ form.non_field_errors }}
+                    <ul>
+                        {% for field in form %} 
+                        {% if field.errors %}
+                        <li>{{ field.label }}: {{ field.errors|striptags }}</li>
+                        {% endif %} 
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+            <!-- /Error messaging -->
+            {% endif %}
+
+        <div class="col-lg-5 col-md-5 col-sm-6 col-xs-12 return-order-summary">
+            <h6>Order Detail</h6>
+            <p class="bold-font">Order Date: <span class="normal-font pull-right">{{form.order_date.value}}</span></p>
+            <p class="bold-font">Order Status: <span class="normal-font pull-right">{{form.status.value}}</span></p>
+            <p class="bold-font">Payment Method: <span class="normal-font pull-right">{{form.payment_method.value}}</span></p>
+            <p class="bold-font">Shipping Charges: <span class="normal-font pull-right"><i class="fa fa-inr"></i> 0.00</span></p>
+            <p class="bold-font">Cash on Delivery: <span class="normal-font pull-right"><i class="fa fa-inr"></i> 0.00</span></p>
+        </div>
+        <div class="col-lg-4 col-md-4 col-sm-3 col-xs-12 return-shipping">
+            <h6>Shipping Address</h6>
+            <p>{{form.shipping_name.value}}
+                <br/> {{form.shipping_address_1.value}}
+                <br/> {{form.shipping_address_2.value}}
+                <br/> {{form.shipping_city_name.value}}
+                <br/> {{form.shipping_state.value}}
+                <br/> {{form.shipping_country.value}}
+                <br/> {{form.shipping_zip.value}}
+                <br/> Email : &nbsp; {{form.email.value}}
+                <br/> Ph: &nbsp;{{form.phone.value}}
+                <br/>
+            </p>
+        </div>
+        <div class="col-lg-3 col-md-3 col-sm-3 col-xs-12">
+            <h6>Billing Address</h6>
+            <p>{{form.billing_name.value}}
+                <br/> {{form.billing_address_1.value}}
+                <br/> {{form.billing_address_2.value}}
+                <br/> {{form.billing_city_name.value}}
+                <br/> {{form.billing_state.value}}
+                <br/> {{form.billing_country.value}}
+                <br/> {{form.billing_zip.value}}
+                <br/>
+            </p>
+        </div>
+    </div>
+    <div class="col-lg-6 col-md-6 col-sm-6 col-xs-12 no-padding heading-col order-detail-heading return-form-heading">
+        <h4>Return Form for #{{ order_id }}</h4>
+    </div>
+    <div class="col-lg-6 col-md-6 col-sm-6 col-xs-12 filter-col return-search-col">
+        <i class="fa fa-search pull-right" data-toggle="collapse" data-target="#search"></i>
+        <input type="text" placeholder="Order Id" id="search" class="collapse search-collapse form-control">
+    </div>
+    {{ orderitem_formset.non_form_errors.as_ul }} 
+    {% for oi_form in orderitem_formset.forms %}
+    <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 items-col">
+        <div class="col-lg-6 col-md-6 col-sm-6 col-xs-12 item-div-left">
+            <p>
+                <label>Order Id:</label>
+                <span class="pull-right">#{{order_id}}</span>
+            </p>
+            <p>
+                <label>Quantity:</label>
+                <span class="pull-right">{{oi_form.quantity.value}}</span>
+            </p>
+            <p>
+                <label>Tax Class:</label>
+                <span class="pull-right">{{oi_form.tax_class.value }}</span>
+            </p>
+            <p>
+                <label>Weight in Grams:</label>
+                <span class="pull-right">{{oi_form.weight_in_grams.value}}</span>
+            </p>
+            <p>
+                <label>Tax Class Percent:</label>
+                <span class="pull-right">{{oi_form.tax_class_percent.value }}</span>
+            </p>
+            <p>
+                <label>Price:</label>
+                <span class="pull-right">{{oi_form.price_excl_tax.value}}</span>
+            </p>
+        </div>
+        <div class="col-lg-6 col-md-6 col-sm-6 col-xs-12 item-div-right">
+            {% for field in oi_form.visible_fields %}
+            <td>
+                {# Include the hidden fields in the oi_form #} 
+                {% if forloop.first %} 
+                {% for hidden in oi_form.hidden_fields %} 
+                {{ hidden }} 
+                {% endfor %} 
+                {% endif %} 
+                {{ field.errors.as_ul }} 
+                {{ field|as_crispy_field }}
+            </td>
+            {% endfor %} {% comment %}
+            <label class="return-qty-lable">Return Quantity:</label>
+            <input type="text" placeholder="Enter Return Quantity" class="oi_form-control return-qty-input">
+            <label>Return Item:</label>
+            <select class="oi_form-control">
+                <option>No</option>
+                <option>Yes</option>
+            </select>
+            {% endcomment %}
+        </div>
+    </div>
+    {% endfor %}
+    <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 comments-col no-padding">
+        {% crispy form %} {% comment %}
+        <label>Return Comments:</label>
+        <textarea class="form-control" placeholder="Your Comments"></textarea>
+        <button class="btn blue-btn pull-right">Submit Return Request</button>
+        {% endcomment %}
+    </div>
+</div>
+<!-- content end -->
+    </form>
+
+
+    <script type="text/javascript">
+    $(function() {
+        function block_form() {
+            $("#loading").show();
+            $('textarea').attr('disabled', 'disabled');
+            $('input').attr('disabled', 'disabled');
+            $('button').attr('disabled', 'disabled');
+            // $('input').attr('disabled', 'disabled');
+
+        }
+
+        function unblock_form() {
+            $('#loading').hide();
+            $('textarea').removeAttr('disabled');
+            $('input').removeAttr('disabled');
+            $('button').removeAttr('disabled');
+            $('.errorlist').remove();
+        }
+
+
+        // $('#shp_charges_submit').on('click', function(){
+
+
+        // prepare Options Object 
+        var options = {
+
+            beforeSubmit: function(arr, $form, options) {
+                // alert("asdf");
+                //    $( ".pwd_change_error" ).remove();
+                block_form();
+            },
+            success: function(responseText) {
+                unblock_form();
+                $('#test_div').html(responseText);
+                // $('#query_form').clearForm();
+                // $('#myModal2').modal('hide')
+
+                // $('#payment_method_div').html(responseText);
+
+            },
+
+            error: function(resp) {
+                unblock_form();
+                // $("#form_ajax_error").show();
+                // // render errors in form fields
+                // var errors = JSON.parse(resp.responseText);
+                // for (error in errors) {
+
+                //         if ( $('#div_id_' + error ).hasClass('has-error') ) {
+                //             //
+                //         } else {
+                //             $("#form_ajax_error").show();
+
+                //         var id = '#id_' + error;
+                //         $(id).parent('div').append("<p class='pwd_change_error' style='color:red'>" + errors[error] + "</p>");
+                //         }
+                // }
+                // setTimeout(function() {
+                //     $("#form_ajax_error").hide();
+                // }, 5000);
+            },
+        };
+
+        $('#order_return_form').ajaxForm(options);
+
+    });
+
+    // });
+    </script>
+
+</div>    

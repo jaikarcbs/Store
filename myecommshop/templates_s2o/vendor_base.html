@@ -1,0 +1,40 @@
+{% extends "landing_page_base2.html" %}
+
+{% load search_tags %} 
+{% load catalog_tags %}
+{% load catalog_filters %}
+
+{% block nav %}
+	<ul class="nav navbar-nav navbar-right ">
+
+		<li class="dropdown ">
+			{% search_box request %}
+		</li>
+
+		{% if company_profile.phone_1 %}
+		  <li><a href="#"><i class="fa fa-phone-square"></i>&nbsp;{{company_profile.phone_1}}</a></li>
+		{% endif %}
+	 
+		<li class="dropdown messages-menu"> {% cart_box request %}</li>
+
+	</ul>
+
+    {% comment %}
+        <ul class="nav navbar-nav">
+            <li><a href="#tab_one">One</a></li>
+            <li><a href="#tab_two">Two</a></li>
+        </ul>
+    {% endcomment %}
+{% endblock %}
+
+{% block cityicon %}
+
+{% endblock cityicon %}
+
+{% block city %}
+	
+{% endblock city %}
+
+{% block support %}
+	
+{% endblock support %}
