@@ -1,0 +1,58 @@
+{% extends "landing_page_base2.html" %}
+{% block content_body %}
+<div class="container">
+    <div class="col-md-12">
+        <a href="{% url 'new_home' %}">Home </a> <i class="fa fa-chevron-right"></i> <a href="{% url 'page_config' %}"> Page Configs </a> <i class="fa fa-chevron-right"></i><span> Banners </span>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <br>
+            <div class="col-md-6 text-right">
+                <input class="btn btn-info" type="button" value="Add New Page" onclick="location.href='{{create_url}}'" />
+            </div>
+            {% comment %}
+            {% if not record %}
+            <div class="text-right"><a class="btn btn-primary" href="{{create_url}}"><i class="fa fa-plus">&nbsp; New Page </i></a></div>
+            <br>
+            {% else %}
+            {% endcomment %}
+        </div>
+        {% if record_list %}
+        <div class="col-md-12">
+            <br>
+            <div class="table-responsive col-md-6">
+                <table class="table table-bordered table-hover">
+                    <thead>
+                        <th>Page Chunk</th>
+                        <th>Height</th>
+                        <th>Mobile View Height</th>
+                        <th>Action</th>
+                    </thead>
+                    <tbody>
+                        {% for record in record_list %}
+                        <tr>
+                            {% if record.page_chunk %}
+                            <td><a href="{% url 'detail_page_chunk' page_type_slug=page_type_slug page_id=record.id pk=record.page_chunk.id %}">
+                                    <font color="blue">{{record.page_chunk}}</font>
+                                </a></td>
+                            {% else %}
+                            <td><input class="btn btn-info" type="button" value="Create Page Chunk" onclick="location.href='{% url 'create_page_chunk' page_type_slug=page_type_slug page_id=record.id %}'" /></td>
+                            {% endif %}
+                            <td>{{record.height}}</td>
+                            <td>{{record.mobile_view_height}}</td>
+                            <td><a href="{% url 'update_special_landing_page_config' page_type_slug=page_type_slug pk=record.id %}">
+                                    <font color="blue">Update</font>
+                                </a>  | <a href="{% url 'delete_special_landing_page_config' page_type_slug=page_type_slug pk=record.id  %}">
+                                    <font color="blue">Delete</font>
+                                </a></td>
+                            
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock content_body %}

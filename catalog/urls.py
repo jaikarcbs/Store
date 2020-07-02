@@ -12,8 +12,6 @@ urlpatterns = [
     # main landing page *************
     url(r'^$', views.index3, {'template_name': 'landing_page3.html'}, 'new_home'),
    
-    #for cloud_360 
-    # url(r'^home/$', views.cloud_homepage, {'template_name': 'landing_page3.html'}, 'cloud_home'),
    
     # new urls ********************************
     # url(r'^browse/category/(?P<category_slug>[-\w]+)/$', views.browse_site_category_land, {
@@ -249,4 +247,10 @@ urlpatterns = [
     url(r'^dashboard/google-merchant-center-products/search/superadmin_dashboard_gmcproduct_delete/(?P<id>[-\d]+)$', views.superadmin_dashboard_gmcproduct_delete, name='superadmin_dashboard_gmcproduct_delete'),
     url(r'^dashboard/google-merchant-center-products/search/superadmin_gmc_product_apply_cust_labels', views.superadmin_gmc_product_apply_cust_labels, name='superadmin_gmc_product_apply_cust_labels'),
 
+
+
+
+
+    url(r'^ajax/send_notify_vendor_stock/$', views.pro_notify_to_vendor, name='pro_notify_to_vendor'),
+    url(r'^ajax/back_to_notified/$', views.back_to_notified, name='back_to_notified'),
 ]

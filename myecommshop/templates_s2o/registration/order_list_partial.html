@@ -1,0 +1,42 @@
+<h4>Order History </h4>
+<table class="table " id="myacct_order_history">
+    <thead>
+        <tr>
+            <th>
+                Id
+            </th>
+            <th>
+                Email
+            </th>
+            <th>
+                Shipping Address
+            </th>
+            <th>
+                Order Date
+            </th>
+            <th>
+                Seller
+            </th>
+            <th> Payment Method </th>
+            <th> Status</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for order in orders_qs %}
+        <tr>
+            <td>
+                {% comment %}
+                <a href="{{ order.get_absolute_url }}"> Order #{{order.id}} </a> {% endcomment %}
+                <button type="button" class="btn red-btn pull-right" data-toggle="modal" data-target="#myModal2" data-url="{{ order.get_absolute_url }}" data-return-url="{% url 'order_list_partial' %}" data-return-div-id="order_history">Order #{{order.id}}</button>
+            </td>
+            <td> {{order.email}} </td>
+            <td> {{order.shipping_name}}
+                <br> {{order.shipping_address_1}} {{order.shipping_address_2}} {{order.shipping_city_name}} {{order.shipping_state}} {{order.shipping_country}} {{order.shipping_zip}} </td>
+            <td> {{order.order_date|date}} </td>
+            <td> {{order.vendor}} </td>
+            <td> {{order.get_payment_method_display}} </td>
+            <td> {{order.get_status_display}} </td>
+        </tr>
+        {% empty %} Either, You have no past orders or Your search did not return any orders. {% endfor %}
+    </tbody>
+</table>

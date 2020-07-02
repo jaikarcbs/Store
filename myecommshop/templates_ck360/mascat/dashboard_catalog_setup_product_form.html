@@ -27,36 +27,120 @@ color:#474747;
 {% include "messages.html" %}
       <h2 class="text-center">{{title}}</h2>
       <hr>
-<form method="post" action="" enctype="multipart/form-data" >
+<form method="post" action="" enctype='multipart/form-data'>
            {% csrf_token %}
           <div class="container">
            
-    {{ form.as_p }}
-    <h2>Product Attributes</h2>
+        {{ form.title|as_crispy_field}}<br>
+        {{ form.description|as_crispy_field}}<br>
+        {{ form.manufacturer|as_crispy_field}}<br>
+        {{ form.brand_info|as_crispy_field}}<br>
+        {{ form.sku|as_crispy_field}}<br>
+        {{ form.is_active|as_crispy_field}}
+        {{ form.is_bestseller|as_crispy_field}}
+        {{ form.is_featured|as_crispy_field}}<br>
+        {{ form.quantity|as_crispy_field}}<br>
+        {{ form.detail_description|as_crispy_field}}<br>
+        {{ form.meta_keywords|as_crispy_field}}<br>
+        {{ form.meta_description|as_crispy_field}}<br>
+        {{ form.image|as_crispy_field}}<br>
+        {{ form.image2|as_crispy_field}}<br>
+        {{ form.image3|as_crispy_field}}<br>
+        {{ form.image4|as_crispy_field}}<br>
+        {{ form.image_caption|as_crispy_field}}<br>
+        {{ form.weight_in_grams|as_crispy_field}}<br>
+        {{ form.tax_class|as_crispy_field}}<br>
+        {{ form.technical_sheet_filepath|as_crispy_field}}<br>
+        {{ form.brochure_url|as_crispy_field}}<br>
+        {{ form.directions_for_use_url|as_crispy_field}}<br>
+        {{ form.stock_alert_threshold_qty|as_crispy_field}}<br>
+        {{ form.is_base_product|as_crispy_field}}
+        {{ form.cod_not_applicable|as_crispy_field}}
+        {{ form.is_a_product_variant|as_crispy_field}}
+        {{ form.base_product|as_crispy_field}}<br>
+        {{ form.hsn_code|as_crispy_field}}<br>
+        {{ form.reward_points|as_crispy_field}}<br>
+
+      <hr>
+    <h2 style="background-color: aliceblue;">Product Attributes</h2>
      {{ attr_formset.management_form }}
         {% for form in attr_formset %}
-		    {{ form.as_p }}
-		  {% endfor %}
+        <div class='attr_formset'>
+        <table class='no_error'>
+            {{ form.attribute|as_crispy_field }}
+            {{ form.value|as_crispy_field }}
+            <hr>
+
+        </table>
+        </div>
+      {% endfor %}
+     <input type="button"  value="Add More" id="add_more_attr">
+      <hr>
       <br>
-     <h2>Product Variation Attributes</h2>
+     <h2 style="background-color: aliceblue;">Product Variation Attributes</h2>
      {{ variation_att_formset.management_form }}
         {% for form in variation_att_formset %}
-		    {{ form.as_p }}
-		  {% endfor %}
+        <div class='variation_att_formset'>
+        <table class='no_error'>
+            {{ form.attribute|as_crispy_field }}
+            <hr>
+        </table>
+        </div>
+      {% endfor %}
+     <input type="button"  value="Add More" id="add_more_var">
+
+      <hr>
       <br>
- <h2>Product Categories</h2>
+   <h2 style="background-color: aliceblue;">Product Categories</h2>
      {{ categories_formset.management_form }}
         {% for form in categories_formset %}
-		    {{ form.as_p }}
-		  {% endfor %}
+        <div class='categories_formset'>
+        <table class='no_error'>
+            {{ form.category|as_crispy_field }}
+            <hr>
+
+        </table>
+        </div>
+      {% endfor %}
+     <input type="button"  value="Add More" id="add_more_cat">
+
+      <hr>
       <br>
-<input type="submit"value="{{title}}" class="btn btn-primary active" >&nbsp;&nbsp;
-<a href="{% url 'dashboard_catalog_setup_product'   %}" class="btn btn-primary" style="width: 97px;">Cancel</a>
+   <h2 style="background-color: aliceblue;">IntraStateTaxclass</h2>
+     {{ intra_formset.management_form }}
+        {% for form in intra_formset %}
+        <div class='intra_formset'>
+        <table class='no_error'>
+            {{ form.tax_class|as_crispy_field }}
+            <hr>
+
+        </table>
+        </div>
+      {% endfor %}
+     <input type="button"  value="Add More" id="add_more_intra">
+
+   <hr>
+      <br>
+   <h2 style="background-color: aliceblue;">InterStateTaxclass</h2>
+     {{ inter_formset.management_form }}
+        {% for form in inter_formset %}
+        <div class='inter_formset'>
+        <table class='no_error'>
+            {{ form.tax_class|as_crispy_field }}
+            <hr>
+
+        </table>
+        </div>
+      {% endfor %}
+     <input type="button"  value="Add More" id="add_more_inter">
+
+      <br>
+      <br>
+<input type="submit"value="Save" class="btn btn-primary active" >
+<a href="{% url 'dashboard_catalog_setup_product'   %}" class="btn btn-defult" style="width: 97px;">Cancel</a>
 </div>
 
 </form>
-
-
 
 
 {% endblock content_body %}
@@ -64,9 +148,44 @@ color:#474747;
 {% block scripts %}
 
 {{ block.super }}
+<script>
+
+function cloneMore(selector, type) {
+    var newElement = $(selector).clone(true);
+    var total = $('#id_' + type + '-TOTAL_FORMS').val();
+    newElement.find(':input').each(function() {
+        var name = $(this).attr('name').replace('-' + (total-1) + '-','-' + total + '-');
+        var id = 'id_' + name;
+        $(this).attr({'name': name, 'id': id}).val('').removeAttr('checked');
+    });
+    newElement.find('label').each(function() {
+        var newFor = $(this).attr('for').replace('-' + (total-1) + '-','-' + total + '-');
+        $(this).attr('for', newFor);
+    });
+    total++;
+    $('#id_' + type + '-TOTAL_FORMS').val(total);
+    $(selector).after(newElement);
+}
 
 
+    $('#add_more_cat').click(function() {
+        cloneMore('div.categories_formset:last', 'cat');
+    });
+     $('#add_more_attr').click(function() {
+        cloneMore('div.attr_formset:last', 'attr');
+    });
+    $('#add_more_var').click(function() {
+        cloneMore('div.variation_att_formset:last', 'varattr');
+    }); 
+     $('#add_more_intra').click(function() {
+        cloneMore('div.intra_formset:last', 'intra');
+    }); 
+     $('#add_more_inter').click(function() {
+        cloneMore('div.inter_formset:last', 'inter');
+    }); 
+</script>
 
 {% endblock scripts %}
+
                
                    

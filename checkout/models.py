@@ -118,14 +118,16 @@ class Order(BaseOrderInfo):
     NET_BANKING_PAYMENT = 'net_banking'
     CREDIT_DEBIT_CARD_PAYMENT = 'credit_or_debit_card'
     CASH_ON_DELIVERY = 'cod'
-    STORE_CREDIT = 'store_credit'
+    # STORE_CREDIT = 'store_credit'
     PAYTM_WALLET = 'paytm_wallet'
+    PAYPAL_CHECKOUT='paypal_checkout'
+    PAYPAL_CREDIT_DEBIT_CARD= 'paypal_debit_or_credit'
 
     # set of possible payment methods
     PAYMENT_METHODS = ((NET_BANKING_PAYMENT, 'Net Banking'),
                        (CREDIT_DEBIT_CARD_PAYMENT, 'Credit / Debit Card'),
                        (CASH_ON_DELIVERY, 'Cash on Delivery'),
-                       (STORE_CREDIT, 'Credit'),)
+                       (PAYPAL_CHECKOUT, 'Paypal Checkout'),(PAYPAL_CREDIT_DEBIT_CARD, 'Paypal Credit / Debit Card'),)
     # (PAYTM_WALLET, 'Paytm Wallet'), )
     # order info
     order_date = models.DateTimeField(auto_now_add=True)
@@ -158,7 +160,7 @@ class Order(BaseOrderInfo):
     # ************************************************
 
     payment_method = models.CharField(
-        choices=PAYMENT_METHODS, max_length=20, blank=True, null=True)
+        choices=PAYMENT_METHODS, max_length=50, blank=True, null=True)
 
     delivery_instructions = models.TextField(blank=True, null=True)
     # copy of cash on delivery charges **********************
@@ -673,7 +675,7 @@ class Invoice(TimeStampedModel):
     vendor_state_id = models.CharField(max_length=2, blank=True, null=True)
 
     payment_method = models.CharField(
-        choices=Order.PAYMENT_METHODS, max_length=20, blank=True, null=True)
+        choices=Order.PAYMENT_METHODS, max_length=50, blank=True, null=True)
 
     # copy of cash on delivery charges **********************
     # 999.99
@@ -1637,3 +1639,25 @@ class ShippingChargeReconciliation(TimeStampedModel):
 
     def __str__(self):
         return '%s' % self.courierpartner
+
+class VendorDelOpt(TimeStampedModel):
+    vendor = models.ForeignKey(Vendor, related_name='+', on_delete=models.CASCADE)
+    del_opt = models.ForeignKey(DeliveryOption, related_name='+', on_delete=models.PROTECT)
+
+# percent can be customized for each vendor
+    percent = models.DecimalField(max_digits=5, decimal_places=2,default=0) 
+
+    class Meta:
+        verbose_name = "VendorDelOpt"
+        verbose_name_plural = "VendorDelOpts"
+
+
+
+
+class VendorPayOpt(TimeStampedModel):
+    vendor = models.ForeignKey(Vendor, related_name='+', on_delete=models.CASCADE)
+    pay_opt = models.CharField(choices=Order.PAYMENT_METHODS, max_length=50)
+
+    class Meta:
+        verbose_name = "VendorPayOpt"
+        verbose_name_plural = "VendorPayOpts"

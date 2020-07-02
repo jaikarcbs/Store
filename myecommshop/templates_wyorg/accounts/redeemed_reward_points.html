@@ -1,0 +1,73 @@
+{% extends "landing_page_base2.html" %}
+{% load mathfilters %}
+{% load search_tags %}
+{% load crispy_forms_tags %}
+{% load catalog_tags %}
+{% load catalog_filters %}
+{% load static %}
+{% load cache %}
+{% block menu %}
+{% comment %}
+    
+{% cache 86400 site_wide_menu %}
+{% endcache %}
+{% endcomment %}
+{% category_list3 request %}
+{% endblock menu %}
+{% block content_body %}
+<section class="">
+    <div class="container-fluid d-spacing-medium" style="margin-top: 18px">
+        <div class="d-row">
+            <div class="d-spa6 col-xs-12 breadcrumb-col">
+                <a href="{% url 'your_account' %}">Your Account </a>
+                <i class="fa fa-chevron-right"></i>
+                <span><a href="{% url 'reward_points' %}">Reward Points </a>
+                    <i class="fa fa-chevron-right"></i></span>
+                <span>Redeemed Reward Points</span>
+            </div>
+        </div>
+    </div>
+    <div class="container-fluid d-spacing-medium">
+        <div class="d-row">
+            <div class="col-md-12">
+                <div class="d-row d-spacing-base">
+                    <h2>
+                        Redeemed Reward Points
+                    </h2>
+                </div>
+                <div class="table-responsive">
+                    <table id="pending_orders" class="table table-bordered table-hover">
+                        <thead>
+                            <tr>
+                                <th>Order #</th>
+                                <th>{{'order status'|capfirst}}</th>
+                                <th>{{'order date'|capfirst}}</th>
+                                <th>{{'order total'|capfirst}}</th>
+                                <th>{{'redeemed reward points'|capfirst}}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for order in orders_list %}
+                            <tr>
+                                <td>
+                                    {{order.id}}
+                                    {% comment %}
+                                    <a href="{% url 'admin_order_detail' vendor_slug=order.vendor.slug order_id=order.id %}">
+                                        <font color="blue"> {{order.id}}</font>
+                                    </a>
+                                    {% endcomment %}
+                                </td>
+                                <td>{{order.get_status_display}}</td>
+                                <td>{{order.order_date}}</td>
+                                <td>{{order.order_total}}</td>
+                                <td>{{order.redeemed_reward_points}}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock content_body %}

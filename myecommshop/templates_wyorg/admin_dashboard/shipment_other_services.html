@@ -1,0 +1,50 @@
+{% extends "admin_dashboard/admin_base.html" %}
+{% load i18n static %}
+{% load crispy_forms_tags %}
+
+{% block body_content %}
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-md-12">
+                <h3>Admin Dashboard Shipment</h3>
+                <hr>
+
+                <ul class="nav nav-tabs">
+                    <li role="presentation"><a href="{% url 'shipment_create' %}">Forward Shipment</a></li>
+                    <li role="presentation"><a href="{% url 'shipment_reverse' %}">Reverse Shipment</a></li>
+                    <li role="presentation"><a href="{% url 'shipment_cancel' %}">Cancel Shipment</a></li>
+                    <li role="presentation"><a href="{% url 'shipments_details' %}">Shipments Details</a></li>
+                    <li role="presentation" class="active"><a>Other Services</a></li>
+
+                </ul>
+            </div>
+
+        </div>
+
+        <div class="row" style="margin-top: 10px">
+
+            <div class="col-md-12">
+                <div class="panel panel-info">
+                    <div class="panel-heading">
+                        <h3 class="panel-title text-center">Other Shipment Services</h3>
+                    </div>
+                    <div class="panel-body">
+                        <div class="col-md-2" style="padding: 15px;">
+                            <a href="{% url 'non_delivery_report_update' %}">Ecom NDR Data Pushing</a>
+                        </div>
+                        <div class="col-md-2" style="padding: 15px;">
+                            <a href="{% url 'shipment_tracking' %}">Shipment Tracking</a>
+                        </div>
+                        <div class="col-md-2" style="padding: 15px;">
+                            <a href="{% url 'fetch_waybill_numbers' %}">Fetch WayBills</a>
+                        </div>
+                        <div class="col-md-2" style="padding: 15px;">
+                            <a href="{% url 'ecom_serviceable_pincodes' %}">Ecom Pincode Serviceable</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+{% endblock body_content %}

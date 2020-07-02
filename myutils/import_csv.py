@@ -1119,8 +1119,14 @@ def import_inventory(file, vendor):
                             product_slug = None
                             product_slug = slugify(force_text(value))
 
-                            if product_slug in prod_dict:
-                                product = prod_dict[product_slug]
+                            slug_str = "%s %s " % (value,vendor)
+                            p_slug = slugify(force_text(slug_str))
+
+                            if product_slug in prod_dict or p_slug in prod_dict:
+                                try:
+                                    product = prod_dict[p_slug]
+                                except:
+                                    product = prod_dict[product_slug]
 
                                 if product.slug in vendor_prod_dict:
                                     vendor_product = vendor_prod_dict[product.slug]
@@ -1270,6 +1276,7 @@ def import_vendor_price(file, vendor):
                 discount_percent = decimal.Decimal(0)
                 vendor_product = None
                 sku = None
+                threshold_qty = None
                 cust_cat_pricing_dict = {}
                 for field, index in columnDict.items():
 
@@ -1280,9 +1287,13 @@ def import_vendor_price(file, vendor):
                         if value:
                             product_slug = None
                             product_slug = slugify(force_text(value))
-
-                            if product_slug in prod_dict:
-                                product = prod_dict[product_slug]
+                            slug_str = "%s %s " % (value,vendor)
+                            p_slug = slugify(force_text(slug_str))
+                            if product_slug in prod_dict or p_slug in prod_dict:
+                                try:
+                                    product = prod_dict[p_slug]
+                                except:
+                                    product = prod_dict[product_slug]
 
                                 if product.slug in vendor_prod_dict:
                                     vendor_product = vendor_prod_dict[product.slug]
@@ -1307,6 +1318,10 @@ def import_vendor_price(file, vendor):
                     elif field == "sku":
                         if value:
                             sku = value
+
+                    elif field == "threshold_qty":
+                        if value:
+                            threshold_qty = value
 
                     else:
                         # customer catergory pricing ***
@@ -1341,13 +1356,14 @@ def import_vendor_price(file, vendor):
                             vendor_product.price_incl_tax = price_incl_tax
                             vendor_product.price_excl_tax = decimal.Decimal(0)
                             vendor_product.sku = sku
+                            vendor_product.threshold_qty = threshold_qty
                             vendor_product.save()
                         else:
 
                             vendor_product = VendorProduct.objects.create(vendor=vendor, product=product,
                                                                           discount_percent=discount_percent,
                                                                           price_excl_tax=price_excl_tax,
-                                                                          price_incl_tax=price_incl_tax, sku=sku)
+                                                                          price_incl_tax=price_incl_tax, sku=sku,threshold_qty=threshold_qty)
                             vp_slug = vendor_product.id
 
                         # update cust cat pricing ***

@@ -1,0 +1,16 @@
+{% extends 'admin/index.html' %}
+
+{% block usertools %}
+    {{ block.super }}
+    {% if request.user.is_superuser %}
+        <script>
+            var a = document.createElement("a");
+            var usertool = document.getElementById("user-tools");
+            a.setAttribute("href", "{% url 'search_solr' %}");
+            a.text = 'Solr';
+            usertool.insertBefore(a, usertool.children[1]);
+            var sep = document.createTextNode(' / ');
+            usertool.insertBefore(sep, usertool.children[2]);
+        </script>
+    {% endif %}
+{% endblock %}

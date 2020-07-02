@@ -1264,7 +1264,7 @@ def search_products(request):
 
         paginator = PageNumberPagination()
 
-        paginator.page_size = 10
+        # paginator.page_size = 10
         result_page = paginator.paginate_queryset(products, request)
         # facetednav_data = get_landing_page_facetednav(request,data,min_price,max_price)
         facetednav_data = facetednav(search_url_full_path,sort_facet,categories_list, brand_list, vendor_list, discount_percent_facet, availability_facet, new_arrivals_facet,review_rating_facet,price_range_facet)

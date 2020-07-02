@@ -48,6 +48,9 @@ table.dataTable tr th.select-checkbox.selected::after {
         </div>
           <hr>
          <a href="{% url 'vendor_dashboard_clone_catalog_data' vendor_slug=vendor_slug %}" class="btn btn-primary active">Clone Catalog</a>
+         &nbsp;&nbsp;&nbsp;
+          <a href="{% url 'vendor_dashboard_update_index' vendor_slug=vendor_slug %}" class="btn btn-primary active">Update Index</a>
+
          <br><br>
         <div class="row">
         <div class="col-md-10">
@@ -58,6 +61,10 @@ table.dataTable tr th.select-checkbox.selected::after {
               <li role="presentation"><a href="{% url 'vendor_dashboard_catalog_setup_attributeoption' vendor_slug=vendor_slug %}">Attribute options</a></li>
               <li role="presentation"><a href="{% url 'vendor_dashboard_catalog_setup_brand' vendor_slug=vendor_slug %}">Brand</a></li>
               <li role="presentation"><a href="{% url 'vendor_dashboard_catalog_setup_product' vendor_slug=vendor_slug %}">Products</a></li>
+              <li role="presentation" ><a href="{% url 'vendor_dashboard_catalog_setup_vendor_product' vendor_slug=vendor_slug %}">Vendor Products</a></li>
+                          
+             <li role="presentation" ><a href="{% url 'vendor_dashboard_catalog_setup_vendor_product_stock' vendor_slug=vendor_slug %}">Vendor Products Stock</a></li>
+               <li role="presentation"><a href="{% url 'vendor_dashboard_zipcodes' vendor_slug=vendor_slug %}">Vendor Zipcode</a></li>
               
             </ul>
     </div>

@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% load crispy_forms_tags %}
+
+{% load search_tags %}
+
+{% block site_wrapper %}
+	
+	<div class="container">
+
+		<div class="row">
+
+			<div class="col-md-3">
+
+
+				<form method="POST" action="." id="facetednav_form">
+
+					{% crispy form %}
+ 
+   				  <input type=submit>
+				</form>
+			</div>
+			<div class="col-md-9">
+				
+				{% if vps %}
+					
+					{% for p in vps  %}
+						<div class="col-md-4">
+
+							{% include 'tags/product_thumbnail.html' with with_range_id=None %}
+						</div>			
+					{% endfor %}
+<div class="row">
+	<div class="col-xs-12 col-sm-12 col-md-12 col-lg-12">
+		
+					<p class="text-center">{% pagination_links2 request paginator %}</p>
+	</div>
+</div>
+
+				{% endif %}
+				
+			</div>
+
+		</div>
+	</div>
+
+{% endblock site_wrapper %}

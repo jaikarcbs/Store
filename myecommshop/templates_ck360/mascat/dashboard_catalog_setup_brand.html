@@ -92,8 +92,6 @@ table.dataTable tr th.select-checkbox.selected::after {
               <thead>
                 <tr>
                   <th>Title</th>
-                  <th>description</th>
-                  <th>Vendor</th>
                   <th>categories</th>
                   <th>is_top_brand</th>
                   <th>Actions</th>
@@ -103,9 +101,12 @@ table.dataTable tr th.select-checkbox.selected::after {
                 {% for brand in brand_qs %}
                 <tr>
                 <td>{{brand.title}}</td>
-                <td>{{brand.description}}</td>
-                <td>{{brand.vendor}}</td>
-                <td>{{brand.categories}}</td>
+                <td>
+                {% for cat in brand.categories.all %}
+                {{cat.name}},
+                  {% empty %}
+                  {% endfor %}
+                  </td>
                 <td>{{brand.is_top_brand}}</td>
                 <td><a class="btn btn-primary active" href="{% url 'dashboard_catalog_setup_edit_brand' pk=brand.pk %}" > Edit</a> <a class="btn btn-primary" href="{% url 'dashboard_catalog_setup_delete_brand' pk=brand.pk  %}"> Delete</a></td>
                 </tr>

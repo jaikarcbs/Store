@@ -20,12 +20,34 @@ from .models import (CourierPartner, FetchWayBills, NonDeliveryReportData,
                      ShipmentCancelReason, TrackingOrWayBillNumber)
 
 from myecommshop.settings import ECOMM_COUNTRY
+from django.conf import settings
 
 def strip_non_numbers(data):
     """ gets rid of all non-number characters """
     non_numbers = re.compile('\D')
     return non_numbers.sub('', data)
 
+def get_delivery_options():
+    options = DeliveryOption.objects.all()
+
+    if settings.ALLOW_CLICK_AND_COLLECT:
+        choices = [(-1, 'Standard Delivery'),(-2, 'Click and Collect'),]
+    else:
+        choices = [(-1, 'Standard Delivery'),]
+
+    for opt in options:
+        choices.append((opt.id, opt.title))
+    return choices
+
+
+def get_payment_methods():
+
+    if settings.ECOMM_COUNTRY == "UK":
+        choices = Order.PAYMENT_METHODS[2:]
+    else:
+        choices = Order.PAYMENT_METHODS[:3]
+
+    return choices
 
 class CheckoutForm(forms.ModelForm):
 
@@ -149,7 +171,7 @@ class CheckoutForm(forms.ModelForm):
         #     )
 
     payment_method = forms.ChoiceField(
-        widget=forms.RadioSelect, choices=Order.PAYMENT_METHODS[:3], required=False)
+        widget=forms.RadioSelect, choices=get_payment_methods(), required=False)
 
     # def clean(self):
     #     print "in clean"
@@ -238,6 +260,10 @@ class CheckoutCouponForm(forms.Form):
         else:
             pass
         return code
+
+
+
+
 # checkout wizard
 class CheckoutAddressForm(forms.ModelForm):
     billing_address_same_as_shipping_address = forms.BooleanField(required=False,initial='True')
@@ -248,6 +274,11 @@ class CheckoutAddressForm(forms.ModelForm):
     billing_phone_no = forms.CharField(max_length=20,required=False)
     def __init__(self, *args, **kwargs):
         super(CheckoutAddressForm, self).__init__(*args, **kwargs)
+        # self.fields['delivery_option'] = forms.ChoiceField(choices=get_delivery_options(),
+        #                                                    widget=forms.RadioSelect())
+        # # select standard shipping
+        # self.fields['delivery_option'].initial = -1
+
 
 
         self.fields['billing_name'].required = False
@@ -425,6 +456,8 @@ class CheckoutAddressForm(forms.ModelForm):
         billing_state = cleaned_data.get('billing_state')
         billing_country = cleaned_data.get('billing_country')
         billing_zip = cleaned_data.get('billing_zip')
+        delivery_option = cleaned_data.get('delivery_option')
+
 
         if not billing_address_same_as_shipping_address:
 
@@ -474,6 +507,10 @@ class CheckoutAddressForm(forms.ModelForm):
             #     self.add_error('billing_country', 'This field is required.')
             # if not billing_zip:
             #     self.add_error('billing_zip', 'This field is required.')
+
+        # if not delivery_option:
+        #     self.add_error('delivery_option', 'This field is required.')
+
         return cleaned_data
 
     def clean_phone(self):
@@ -539,15 +576,6 @@ class CheckoutAddressForm(forms.ModelForm):
 
 
 
-def get_delivery_options():
-    options = DeliveryOption.objects.all()
-
-    choices = [(-1, 'Standard Delivery'), ]
-
-    # currently stopped delivery options [1st Aug 2018]
-    # for opt in options:
-    #     choices.append((opt.id, opt.title))
-    return choices
 
 
 class CheckoutShippingChargesForm(forms.Form):
@@ -584,13 +612,14 @@ class CheckoutShippingChargesForm(forms.Form):
 
 class CheckoutPaymentForm(forms.Form):
     shipping_state = forms.CharField(required=False, max_length=2)
-    delivery_option = forms.CharField(required=False, max_length=10)
-
+    # delivery_option= forms.ChoiceField(choices=get_delivery_options(),
+                                                           # widget=forms.RadioSelect())
+        
     total = forms.DecimalField(max_digits=9, decimal_places=2)
     # total_incl_cod_charges = forms.DecimalField(max_digits=9, decimal_places=2)
 
     total_cash_on_delivery_charges = forms.DecimalField(max_digits=9, decimal_places=2, required=False)
-    payment_method = forms.ChoiceField(widget=forms.RadioSelect, choices=Order.PAYMENT_METHODS[:3],
+    payment_method = forms.ChoiceField(widget=forms.RadioSelect, choices=get_payment_methods(),
                                        required=False)
 
     can_avail_credit = forms.BooleanField(required=False)
@@ -712,10 +741,15 @@ class CheckoutPaymentForm(forms.Form):
     def __init__(self, *args, **kwargs):
         super(CheckoutPaymentForm, self).__init__(*args, **kwargs)
 
+
+        self.fields['delivery_option'] = forms.ChoiceField(choices=get_delivery_options(),
+                                                           widget=forms.RadioSelect(),initial='-1', required = True,)
+        # select standard shipping
+        self.fields['delivery_option'].initial = -1
+
         can_avail_credit = False
         can_redeem_reward_points = False
         initial = kwargs.get('initial', {})
-
 
         if initial:
             can_avail_credit = initial.get('can_avail_credit', False)
@@ -729,7 +763,7 @@ class CheckoutPaymentForm(forms.Form):
 
         if not cod_applicable:
 
-            payment_method_list = list(Order.PAYMENT_METHODS[:3])
+            payment_method_list = list(get_payment_methods())
             for payment_method_item in payment_method_list:
                 for name in payment_method_item:
                     if  name == Order.CASH_ON_DELIVERY:
@@ -738,7 +772,7 @@ class CheckoutPaymentForm(forms.Form):
 
             self.fields['payment_method'].choices=payment_method_tuple
         else:
-            self.fields['payment_method'].choices=Order.PAYMENT_METHODS[:3]
+            self.fields['payment_method'].choices=get_payment_methods()
 
         # if initial:
         #     can_avail_credit = initial.get('can_avail_credit', False)
@@ -765,6 +799,7 @@ class CheckoutPaymentForm(forms.Form):
         self.fields['redeem_reward_points'].label='Redeem Reward Points'
         self.fields['redeemed_reward_points'].label='Reward Points'
 
+        self.fields['delivery_option'].initial = -1
         self.fields['total_cash_on_delivery_charges'].widget.attrs['readonly'] = True
         # self.fields['total_incl_cod_charges'].widget.attrs['readonly'] = True
 
@@ -781,7 +816,7 @@ class CheckoutPaymentForm(forms.Form):
         self.fields['cod_applicable'].widget = forms.HiddenInput()
         self.fields['shipping_state'].widget = forms.HiddenInput()
 
-        self.fields['delivery_option'].widget = forms.HiddenInput()
+        # self.fields['delivery_option'].widget = forms.HiddenInput()
 
         if can_avail_credit:
             pass
@@ -818,6 +853,13 @@ class CheckoutPaymentForm(forms.Form):
                     # 'total_eligible_credit_amount_incl_cod_charges',
                     'availed_credit_amount',
                 ),
+                 Fieldset(
+                'Delivery Option',
+
+                'delivery_option'
+
+                ),
+
                 Fieldset(
                     'Payment Method',
 
@@ -843,7 +885,7 @@ class CheckoutPaymentForm(forms.Form):
                 Field('redeemed_reward_points', type="hidden"),
                 Field('cod_applicable', type="hidden"),
                 Field('shipping_state', type="hidden"),
-                Field('delivery_option', type="hidden"),
+                # Field('delivery_option', type="hidden"),
                 ButtonHolder(
                     Submit('submit', 'Continue', )
                 )
@@ -863,6 +905,13 @@ class CheckoutPaymentForm(forms.Form):
                     # 'total_eligible_credit_amount_incl_cod_charges',
                     'redeemed_reward_points',
                 ),
+                 Fieldset(
+                'Delivery Option',
+
+                'delivery_option'
+
+                ),
+
                 Fieldset(
                     'Payment Method',
 
@@ -888,7 +937,7 @@ class CheckoutPaymentForm(forms.Form):
                 Field('can_redeem_reward_points', type="hidden"),
                 Field('cod_applicable', type="hidden"),
                 Field('shipping_state', type="hidden"),
-                Field('delivery_option', type="hidden"),
+                # Field('delivery_option', type="hidden"),
                 ButtonHolder(
                     Submit('submit', 'Continue', )
                 )
@@ -901,6 +950,13 @@ class CheckoutPaymentForm(forms.Form):
 
                     'total',
                 ),
+                 Fieldset(
+                'Delivery Option',
+
+                'delivery_option'
+
+                ),
+
                 Fieldset(
                     'Payment Method',
 
@@ -935,7 +991,7 @@ class CheckoutPaymentForm(forms.Form):
                 # Field('total_balance_payable_incl_cod_charges', type="hidden"),
                 # Field('balance_payable_by_payment_method', type="hidden"),
                 Field('shipping_state', type="hidden"),
-                Field('delivery_option', type="hidden"),
+                # Field('delivery_option', type="hidden"),
 
                 ButtonHolder(
                     Submit('submit', 'Continue', )

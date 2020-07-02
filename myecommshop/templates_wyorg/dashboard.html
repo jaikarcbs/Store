@@ -1,0 +1,675 @@
+{% extends "landing_page_base2.html" %}
+
+{% comment %}
+
+{% block styles %}
+{{ block.super }}
+<link rel="stylesheet" href="https://cdn.datatables.net/1.10.10/css/dataTables.bootstrap.min.css"> {% endblock styles %}
+{% endcomment %}
+
+
+{% block inline_css_style %}
+body { position: relative; }
+.affix-top { position: relative; }
+.affix { top: 30px; }
+.affix-bottom { position: absolute; }
+{% endblock inline_css_style %}
+
+
+{% block body_attributes %}
+data-spy="scroll" data-target="#myScrollspy"
+{% endblock body_attributes %}
+
+
+{% block content_body %}
+
+<!-- breadcrumb start -->
+<section class="breadcrumb-section">
+    <div class="container breadcrumb-container">
+        <div class="row">
+            <div class="col-lg-6 col-md-6 col-sm-6 col-xs-12 breadcrumb-col">
+                <a href="{% url 'new_home' %}">Home </a> <i class="fa fa-chevron-right"></i> <span>My Dashboard</span>
+            </div>
+        </div>
+    </div>
+</section>
+<!-- breadcrumb end -->
+
+
+<section class="application">
+  <div class="container">
+     <div class="row">
+        <div class="col-md-2 col-sm-2 hidden-xs hidden-sm" id="myScrollspy">
+          <ul class="nav nav-tabs nav-stacked" data-spy="affix" id="myaccount_nav">
+              <li class="active"><a href="#summary_div" aria-controls="summary_div">Dashboard Summary</a></li>
+              <li><a href="#query_div" aria-controls="query_div">Open Queries</a></li>
+              <li><a href="#returns_div" aria-controls="returns_div">Returns</a></li>
+              <li><a href="#todays_order_div" aria-controls="todays_order_div">Recent Orders</a></li>
+              <li><a href="#last7days_order_div" aria-controls="last7days_order_div">Orders this week</a></li>
+              <li><a href="#current_month_order_div" aria-controls="current_month_order_div">Orders this month</a></li>
+              <li><a href="#lastmonth_order_div" aria-controls="lastmonth_order_div">Orders in Last month</a></li>
+              <li><a href="#stock_div" aria-controls="stock_div">Stock Summary</a></li>
+          </ul>
+        </div>
+        <div class="col-xs-12 col-sm-12 col-md-10 col-lg-10 ">
+
+          <div class="panel panel-default no-border-box" id="summary_div">
+            <div class="panel-body no-padding">
+
+
+              <!-- Small boxes (Stat box) -->
+              <div class="row credit-usage-section">
+                <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 no-padding content-col">
+                  <div class="col-lg-3 col-xs-6 dashboard-credit">
+                      <!-- small box -->
+                      <div class="total-col used order">
+
+                        <!-- <i class="ion ion-bag"></i> -->
+                        <i class="fa fa-shopping-bag rupee-icon"></i>
+                        <h4> {{ totalordercount }}</h4>
+                        <p>Today's Order Count</p>
+                        {% comment %}
+                        <a href="#" class="small-box-footer" style="color: #ffffff;">More info <i class="fa fa-arrow-circle-right"></i></a> {% endcomment %}
+                      </div>
+                  </div>
+                  <!-- ./col -->
+                  <div class="col-lg-3 col-xs-6 dashboard-credit">
+                      <!-- small box -->
+                      <div class="total-col available value">
+                      <!-- <i class="ion ion-stats-bars"></i> -->
+                      <i class="fa fa-bar-chart rupee-icon"></i>
+                      <h4>{{ totalordervalue }}</h4>
+                      <p>Today's Total Order Value</p>
+                      {% comment %}
+                      <a href="#" class="small-box-footer" style="color: #ffffff;">More info <i class="fa fa-arrow-circle-right"></i></a> {% endcomment %}
+                      </div>
+                  </div>
+                  <!-- ./col -->
+                  <div class="col-lg-3 col-xs-6 dashboard-credit">
+                      <!-- small box -->
+                      <div class="total-col used processed">
+                      <!-- <i class="ion ion-person-add"></i> -->
+                      <i class="fa fa-user-plus rupee-icon"></i>
+                      <h4>{{ total_pending_order_count }}</h4>
+                      <p>Pending Orders</p>
+                      <a href="{% url 'pending_order_list' %}" class="small-box-footer" style="color: #ffffff;">More info <i class="fa fa-arrow-circle-right"></i></a>
+                      </div>
+                  </div>
+                  <!-- ./col -->
+                  <div class="col-lg-3 col-xs-6 dashboard-credit">
+                      <!-- small box -->
+                      <div class="total-col available shipped">
+                      <!-- <i class="ion ion-pie-graph"></i> -->
+                      <i class="fa fa-pie-chart rupee-icon"></i>
+                      <h4>{{ todayshippedcount }}</h4>
+                      <p>Total Orders Shipped</p>
+                      {% comment %}
+                      <a href="#" class="small-box-footer" style="color: #ffffff;">More info <i class="fa fa-arrow-circle-right"></i></a> {% endcomment %}
+                      </div>
+                  </div>
+                  <!-- ./col -->
+                </div>
+              </div>
+              <!-- /.row -->
+
+            </div>
+          </div>
+
+
+
+          <div class="panel panel-default" id="query_div">
+            <div class="panel-heading">
+              <h3 class="panel-title">Customer Open Queries</h3>
+            </div>
+            <div class="panel-body">
+              <div class="table-responsive">
+                  <table id="queries" class="table table-bordered table-hover">
+                      <thead>
+                          <tr>
+                              <th>Order#</th>
+                              <th>Subject</th>
+                          </tr>
+                      </thead>
+                      <tbody>
+                          {% for query in queries %}
+                          <tr>
+                              <td>{{ query.order_id}}</td>
+                              <td>{{ query.subject}}</td>
+                          </tr>
+                          {% endfor %}
+                      </tbody>
+                  </table>
+              </div>
+
+            </div>
+          </div>
+
+          <div class="panel panel-default" id="returns_div">
+            <div class="panel-heading">
+              <h3 class="panel-title">Customer Return requests</h3>
+            </div>
+            <div class="panel-body">
+              <div class="table-responsive">
+                  <table id="returns" class="table table-bordered table-hover">
+                      <thead>
+                          <tr>
+                              <th>Order#</th>
+                              <th>Comments</th>
+                          </tr>
+                      </thead>
+                      <tbody>
+                          {% for return in returns %}
+                          <tr>
+                              <td>{{ return.order_id}}</td>
+                              <td>{{ return.comments}}</td>
+                          </tr>
+                          {% endfor %}
+                      </tbody>
+                  </table>
+              </div>
+
+            </div>
+
+          </div>
+          <div class="panel panel-default" id="todays_order_div">
+            <div class="panel-heading">
+              <h3 class="panel-title">Recent Orders</h3>
+            </div>
+            <div class="panel-body">
+
+              <div class="col-xs-6 col-sm-6 col-md-6 col-lg-6">
+
+                <div class="table-responsive">
+                    <table class="table table-bordered">
+                      <caption>Today's Orders</caption>
+                      <thead>
+
+                        <tr>
+                            <th>Order No</th>
+                            <th>Order Date</th>
+                            <th>Order Status</th>
+                            <th>Order Value</th>
+                        </tr>
+                      </thead>
+                        {% for order in todayorder %}
+                        <tr>
+                            <td> <a href="{% url 'order_details' order.id %}"> {{order.id}} </a> </td>
+                            <td>{{ order.order_date }}</td>
+                            {% if order.status == 1 %}
+                            <td><span class="label label-success">Submitted</span></td>
+                            {% endif %}
+                            {% if order.status == 2 %}
+                            <td><span class="label label-primary">Processed</span></td>
+
+                            {% endif %}
+                            {% if order.status == 3 %}
+                            <td><span class="label label-warning">Shipped</span></td>
+
+                            {% endif %}
+                            {% if order.status == 4 %}
+                            <td><span class="label label-danger">Cancelled</span></td>
+
+                            {% endif %}
+                            <td>{{ order.order_total }}</td>
+                        </tr>
+                        {% endfor %}
+                    </table>
+                </div>
+              </div>
+              <div class="col-xs-6 col-sm-6 col-md-6 col-lg-6">
+                <div class="table-responsive">
+                    <table class="table table-bordered">
+                      <caption>Yesterday's Orders</caption>
+                      <thead>
+
+                        <tr>
+                            <th>Order No</th>
+                            <th>Order Date</th>
+                            <th>Order Status</th>
+                            <th>Total Amount</th>
+                        </tr>
+                      </thead>
+                        {% for order in yesterdayorder %}
+                        <tr>
+                            <td><a href="{% url 'order_details' order.id %}"> {{order.id}} </a></td>
+                            <td>{{ order.order_date }}</td>
+                            {% if order.status == 1 %}
+                            <td><span class="label label-success">Submitted</span></td>
+                            {% endif %}
+                            {% if order.status == 2 %}
+                            <td><span class="label label-primary">Processed</span></td>
+
+                            {% endif %}
+                            {% if order.status == 3 %}
+                            <td><span class="label label-warning">Shipped</span></td>
+
+                            {% endif %}
+                            {% if order.status == 4 %}
+                            <td><span class="label label-danger">Cancelled</span></td>
+
+                            {% endif %}
+                            <td>{{ order.order_total }}</td>
+                        </tr>
+                        {% endfor %}
+                    </table>
+                </div>
+
+              </div>
+
+            </div>
+
+          </div>
+          <div class="panel panel-default" id="last7days_order_div">
+            <div class="panel-heading">
+              <h3 class="panel-title">Orders in last 7 days</h3>
+            </div>
+            <div class="panel-body">
+              <div class="table-responsive">
+                  <table class="table table-bordered">
+                      <tr>
+                          <th>Order No</th>
+                          <th>Order Date</th>
+                          <th>Order Status</th>
+                          <th>Total Amount</th>
+                      </tr>
+                      {% for order in last7days %}
+                      <tr>
+                          <td><a href="{% url 'order_details' order.id %}"> {{order.id}} </a></td>
+                          <td>{{ order.order_date }}</td>
+                          {% if order.status == 1 %}
+                          <td><span class="label label-success">Submitted</span></td>
+                          {% endif %}
+                          {% if order.status == 2 %}
+                          <td><span class="label label-primary">Processed</span></td>
+
+                          {% endif %}
+                          {% if order.status == 3 %}
+                          <td><span class="label label-warning">Shipped</span></td>
+
+                          {% endif %}
+                          {% if order.status == 4 %}
+                          <td><span class="label label-danger">Cancelled</span></td>
+
+                          {% endif %}
+                          <td>{{ order.order_total }}</td>
+                      </tr>
+                      {% endfor %}
+                  </table>
+              </div>
+
+            </div>
+
+          </div>
+          <div class="panel panel-default" id="current_month_order_div">
+            <div class="panel-heading">
+              <h3 class="panel-title">Orders in this month</h3>
+            </div>
+            <div class="panel-body">
+              <div class="table-responsive">
+                  <table id="thismonth" class="table table-bordered table-hover">
+                      <thead>
+                          <tr>
+                              <th>Order No</th>
+                              <th>Order Date</th>
+                              <th>Order Status</th>
+                              <th>Shipping Name</th>
+                              <th>Shipping Address</th>
+                              <th>Shipping City</th>
+                              <th>Billing Name</th>
+                              <th>Billing Address</th>
+                              <th>Billing City</th>
+                              <th>Discount</th>
+                              <th>Tax</th>
+                              <th>Order Value</th>
+                          </tr>
+                      </thead>
+                      <tbody>
+                          {% for order in thismonth %}
+                          <tr>
+                              <td><a href="{% url 'order_details' order.id %}"> {{order.id}} </a></td>
+                              <td>{{ order.order_date }}</td>
+                              {% if order.status == 1 %}
+                              <td><span class="label label-success">Submitted</span></td>
+                              {% endif %}
+                              {% if order.status == 2 %}
+                              <td><span class="label label-primary">Processed</span></td>
+
+                              {% endif %}
+                              {% if order.status == 3 %}
+                              <td><span class="label label-warning">Shipped</span></td>
+
+                              {% endif %}
+                              {% if order.status == 4 %}
+                              <td><span class="label label-danger">Cancelled</span></td>
+
+                              {% endif %}
+                              <td>{{ order.shipping_name }}</td>
+                              <td>{{ order.shipping_address_1 }} {{ order.shipping_address_2 }}</td>
+                              <td>{{ order.shipping_city_name }} </td>
+                              <td>{{ order.billing_name }}</td>
+                              <td>{{ order.billing_address_1 }} {{ order.billing_address_2 }}</td>
+                              <td>{{ order.billing_city_name }} </td>
+                              <td></td>
+                              <td></td>
+                              <td>{{ order.order_total }}</td>
+                          </tr>
+                          {% endfor %}
+                      </tbody>
+                      <tfoot>
+                          <tr>
+                              <th>Order No</th>
+                              <th>Order Date</th>
+                              <th>Order Status</th>
+                              <th>Shipping Name</th>
+                              <th>Shipping Address</th>
+                              <th>Shipping City</th>
+                              <th>Billing Name</th>
+                              <th>Billing Address</th>
+                              <th>Billing City</th>
+                              <th>Discount</th>
+                              <th>Tax</th>
+                              <th>Order Value</th>
+                          </tr>
+                      </tfoot>
+                  </table>
+              </div>
+
+            </div>
+
+          </div>
+          <div class="panel panel-default" id="lastmonth_order_div">
+            <div class="panel-heading">
+              <h3 class="panel-title">Orders in last month</h3>
+            </div>
+            <div class="panel-body">
+              <div class="table-responsive">
+                  <table id="lastmonth" class="table table-bordered table-hover">
+                      <thead>
+                          <tr>
+                              <th>Order No</th>
+                              <th>Order Date</th>
+                              <th>Order Status</th>
+                              <th>Shipping Name</th>
+                              <th>Shipping Address</th>
+                              <th>Shipping City</th>
+                              <th>Billing Name</th>
+                              <th>Billing Address</th>
+                              <th>Billing City</th>
+                              <th>Discount</th>
+                              <th>Tax</th>
+                              <th>Order Value</th>
+                          </tr>
+                      </thead>
+                      <tbody>
+                          {% for order in lastmonth %}
+                          <tr>
+                              <td><a href="{% url 'order_details' order.id %}"> {{order.id}} </a></td>
+                              <td>{{ order.order_date }}</td>
+                              {% if order.status == 1 %}
+                              <td><span class="label label-success">Submitted</span></td>
+                              {% endif %}
+                              {% if order.status == 2 %}
+                              <td><span class="label label-primary">Processed</span></td>
+
+                              {% endif %}
+                              {% if order.status == 3 %}
+                              <td><span class="label label-warning">Shipped</span></td>
+
+                              {% endif %}
+                              {% if order.status == 4 %}
+                              <td><span class="label label-danger">Cancelled</span></td>
+
+                              {% endif %}
+                              <td>{{ order.shipping_name }}</td>
+                              <td>{{ order.shipping_address_1 }} {{ order.shipping_address_2 }}</td>
+                              <td>{{ order.shipping_city_name }} </td>
+                              <td>{{ order.billing_name }}</td>
+                              <td>{{ order.billing_address_1 }} {{ order.billing_address_2 }}</td>
+                              <td>{{ order.billing_city_name }} </td>
+                              <td></td>
+                              <td></td>
+                              <td>{{ order.order_total }}</td>
+                          </tr>
+                          {% endfor %}
+                      </tbody>
+                      <tfoot>
+                          <tr>
+                              <th>Order No</th>
+                              <th>Order Date</th>
+                              <th>Order Status</th>
+                              <th>Shipping Name</th>
+                              <th>Shipping Address</th>
+                              <th>Shipping City</th>
+                              <th>Billing Name</th>
+                              <th>Billing Address</th>
+                              <th>Billing City</th>
+                              <th>Discount</th>
+                              <th>Tax</th>
+                              <th>Order Value</th>
+                          </tr>
+                      </tfoot>
+                  </table>
+              </div>
+
+            </div>
+
+          </div>
+          <div class="panel panel-default" id="stock_div">
+            <div class="panel-heading">
+              <h3 class="panel-title">Product Stock Information</h3>
+            </div>
+            <div class="panel-body">
+              <div class="table-responsive">
+                  <table id="stock" class="table table-bordered table-hover">
+                      <thead>
+                          <tr>
+                              <th>Vendor Name</th>
+                              <th>Product</th>
+                              <th>Quantity</th>
+                              <th>Price</th>
+                          </tr>
+                      </thead>
+                      <tbody>
+                          {% for summ in vendorstock %}
+                          <tr>
+                              <td>{{ summ.vendor_product.vendor.title }}</td>
+                              <td>{{ summ.vendor_product.product.title }}</td>
+                              <td>{{ summ.quantity }}</td>
+                              <td>{{ summ.vendor_product.get_price_excl_tax }}</td>
+                          </tr>
+                          {% endfor %}
+                      </tbody>
+                      <tfoot>
+                          <tr>
+                              <th>Vendor Name</th>
+                              <th>Product</th>
+                              <th>Quantity</th>
+                              <th>Price</th>
+                          </tr>
+                      </tfoot>
+                  </table>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- categories, products-->
+          <div class="panel panel-default" id="stock_div">
+            <div class="panel-heading">
+              <h3 class="panel-title">Categories</h3>
+            </div>
+            <div class="panel-body">
+              <div class="table-responsive">
+
+                  <table id="category_products" class="table table-bordered table-hover">
+                      <thead>
+                          <tr>
+                              <th>Category</th>
+                              <th>Slug</th>
+                              <th>Is Active</th>
+                              <th>Description</th>
+                              <th colspan="8"></th>
+                          </tr>
+                      </thead>
+                      <tbody>
+              {% for cat_slug, cat_prod_tuple in cat_prod_dict.items %}
+                      <tr>
+                        <td>{{cat_prod_tuple.1.name}}</td>
+                        <td>{{cat_prod_tuple.1.slug}}</td>
+                        <td>{{cat_prod_tuple.1.is_active|yesno}}</td>
+                        <td>{{cat_prod_tuple.1.description|default_if_none:""}}</td>
+
+                        <td colspan="8"></td>
+                      </tr>
+
+                      <tr>
+                        <th></th>
+                        <th>Product Title</th>
+                        <th>Slug</th>
+                        <th>Manufacturer</th>
+                        <th>Tax Class</th>
+                        <th>Is Base Product</th>
+                        <th>Is Variant Product</th>
+                        <th>Base Product</th>
+                        <th>Is Active</th>
+                        <th>Brand</th>
+                        <th>Sku</th>
+                        <th>Weight (gms)</th>
+
+                      </tr>
+
+                        {% for p in cat_prod_tuple.2 %}
+                          <tr>
+                            <td></td>
+                            <td>{{p.title}}</td>
+                            <td>{{p.slug}}</td>
+                            <td>{{p.manufacturer|default_if_none:""}}</td>
+                            <td>{{p.tax_class|default_if_none:""}}</td>
+
+                            <td>{{p.is_base_product|yesno}}</td>
+                            <td>{{p.is_a_product_variant|yesno}}</td>
+                            <td>{{p.base_product|default_if_none:""}}</td>
+                            <td>{{p.is_active|yesno}}</td>
+                            <td>{{p.brand|default_if_none:""}}</td>
+                            <td>{{p.sku|default_if_none:""}}</td>
+                            <td>{{p.weight_in_grams}}</td>
+                          </tr>
+                        {% endfor %}
+
+
+              {% endfor %}
+                      </tbody>
+
+                  </table>
+              </div>
+
+            </div>
+          </div>
+
+
+        </div>
+     </div>
+  </div>
+</section>
+
+
+{% endblock content_body %}
+
+{% block scripts %}
+
+{{ block.super }}
+{% comment %}
+
+<script src="https://cdn.datatables.net/1.10.10/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.10.10/js/dataTables.bootstrap.min.js"></script>
+{% endcomment %}
+<script>
+$(document).ready(function() {
+    var table = $('#thismonth').DataTable({
+        "columnDefs": [{
+            "visible": false,
+            "targets": 5
+        }],
+        "order": [
+            [5, 'asc']
+        ],
+        "displayLength": 25,
+        "drawCallback": function(settings) {
+            var api = this.api();
+            var rows = api.rows({
+                page: 'current'
+            }).nodes();
+            var last = null;
+
+            api.column(5, {
+                page: 'current'
+            }).data().each(function(group, i) {
+                if (last !== group) {
+                    $(rows).eq(i).before(
+                        '<tr class="group"><td colspan="5">' + group + '</td></tr>'
+                    );
+
+                    last = group;
+                }
+            });
+        }
+    });
+
+    // Order by the grouping
+    $('#example tbody').on('click', 'tr.group', function() {
+        var currentOrder = table.order()[0];
+        if (currentOrder[0] === 2 && currentOrder[1] === 'asc') {
+            table.order([5, 'desc']).draw();
+        } else {
+            table.order([5, 'asc']).draw();
+        }
+    });
+
+
+    var table = $('#lastmonth').DataTable({
+        "columnDefs": [{
+            "visible": false,
+            "targets": 5
+        }],
+        "order": [
+            [5, 'asc']
+        ],
+        "displayLength": 25,
+        "drawCallback": function(settings) {
+            var api = this.api();
+            var rows = api.rows({
+                page: 'current'
+            }).nodes();
+            var last = null;
+
+            api.column(5, {
+                page: 'current'
+            }).data().each(function(group, i) {
+                if (last !== group) {
+                    $(rows).eq(i).before(
+                        '<tr class="group"><td colspan="5">' + group + '</td></tr>'
+                    );
+
+                    last = group;
+                }
+            });
+        }
+    });
+
+    var table = $('#stock').DataTable();
+
+
+    $('#myaccount_nav').affix({
+
+
+        offset: {
+            top: $('#myaccount_nav').offset().top,
+            bottom: $('footer').outerHeight(true)
+        }
+    });
+
+
+});
+
+</script>
+{% endblock scripts %}

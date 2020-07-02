@@ -21,6 +21,7 @@
                 <li class="nav-item"><a class="nav-link" href="{% url 'superadmin_dashboard_finance' %}">Finance</a></li>
                  <li class="nav-item"><a class="nav-link" href="{% url 'superadmin_gmc_product_list'  %}">Google Merchant Center</a></li>
                 <li class="nav-item"><a class="nav-link" href="{% url 'dashboard_catalog_setup' %}">Catalog Setup</a></li>
+                <li class="nav-item" class="active"><a class="nav-link " href="{% url 'super_admin_dashboard_delivery_option' %}">Delivery Option</a></li>
             </ul>
         </div>
     </div>
@@ -32,25 +33,26 @@
                 </div>
             </div>
             <div class="card-body">
+                <div class="col-md-12">
                 <div class="row">
-                    <div class="col-md-3" style="padding:5px" >
-                         <input class="btn btn-info" type="button" style="width:250px;" value="Home Page" onclick="location.href='{% url 'home_page_config_list'%}'" />
+                    <div class="col-md-3" style="padding:5px;" >
+                         <input class="btn btn-info" type="button" style="width:250px; font-size : 15px;" value="Home Page" onclick="location.href='{% url 'home_page_config_list'%}'" />
                         {% comment %}
                             
                         <a class="btn btn-info" style="width:250px;" href="{% url 'home_page_config_list'%}" >Home Page Config
                         </a>
                         {% endcomment %}
                     </div>
-                    <div class="col-md-3" style="padding:5px">
-                        <input class="btn btn-info" type="button" style="width:250px;" value="Category Landing Page Config" onclick="location.href='{% url 'landing_page_config_list' page_type_slug='cat-home-page'%}'" />
+                    <div class="col-md-3" style="padding:5px;">
+                        <input class="btn btn-info " type="button" style="width:250px; font-size : 15px;" value="Category Landing Page Config" onclick="location.href='{% url 'landing_page_config_list' page_type_slug='cat-home-page'%}'" />
                         {% comment %}
                             
                         <a class="btn btn-info" style="width:250px;" href="{% url 'landing_page_config_list' page_type_slug='cat-home-page'%}" >Category Landing Page Config
                         </a>
                         {% endcomment %}
                     </div>
-                    <div class="col-md-3" style="padding:5px">
-                        <input class="btn btn-info" type="button" style="width:250px;" value="Brand Landing Page Config" onclick="location.href='{% url 'landing_page_config_list' page_type_slug='brand-home-page'%}'" />
+                    <div class="col-md-3" style="padding:5px;">
+                        <input class="btn btn-info" type="button" style="width:250px; font-size : 15px;" value="Brand Landing Page Config" onclick="location.href='{% url 'landing_page_config_list' page_type_slug='brand-home-page'%}'" />
 
                         {% comment %}
                             
@@ -60,8 +62,8 @@
                     </div>
               
                   
-                    <div class="col-md-3" style="padding:5px">
-                        <input class="btn btn-info" type="button" style="width:250px;" value="Vendor Landing Page Config" onclick="location.href='{% url 'landing_page_config_list' page_type_slug='v-home-page'%}'" />
+                    <div class="col-md-3" style="padding:5px;">
+                        <input class="btn btn-info" type="button" style="width:250px; font-size : 15px;" value="Vendor Landing Page Config" onclick="location.href='{% url 'landing_page_config_list' page_type_slug='v-home-page'%}'" />
 
                         {% comment %}
                             
@@ -69,18 +71,18 @@
                         </a>
                         {% endcomment %}
                     </div>
-                    <div class="col-md-3" style="padding:5px">
-                         <input class="btn btn-info" type="button" style="width:250px;" value="Vendor Brand Page Config" onclick="location.href='{% url 'landing_page_config_list' page_type_slug='v-brand-home-page'%}'" />
+                    <div class="col-md-3" style="padding:5px;">
+                         <input class="btn btn-info" type="button" style="width:250px; font-size : 15px;" value="Vendor Brand Page Config" onclick="location.href='{% url 'landing_page_config_list' page_type_slug='v-brand-home-page'%}'" />
                     </div>
                         
                     <div class="col-md-3" style="padding:5px">
-                        <input class="btn btn-info" type="button" style="width:250px;" value="Vendor Category Page Config" onclick="location.href='{% url 'landing_page_config_list' page_type_slug='v-cat-home-page'%}'" />
+                        <input class="btn btn-info" type="button" style="width:250px; font-size : 15px;" value="Vendor Category Page Config" onclick="location.href='{% url 'landing_page_config_list' page_type_slug='v-cat-home-page'%}'" />
                         
                     </div>
                     
 
-                    <div class="col-md-3" style="padding:5px">
-                        <input class="btn btn-info" type="button" style="width:250px;" value="Shop By Brand Banner Config" onclick="location.href='{% url 'special_landing_page_config_list' page_type_slug='shop-by-brand'%}'" />
+                    <div class="col-md-3" style="padding:5px;">
+                        <input class="btn btn-info" type="button" style="width:250px; font-size : 15px;" value="Shop By Brand Banner Config" onclick="location.href='{% url 'special_landing_page_config_list' page_type_slug='shop-by-brand'%}'" />
 
 
                         {% comment %}
@@ -89,8 +91,8 @@
                         </a>
                         {% endcomment %}
                     </div>
-                    <div class="col-md-3" style="padding:5px">
-                        <input class="btn btn-info" type="button" style="width:250px;" value="Shop By Vendor Banner Config" onclick="location.href='{% url 'special_landing_page_config_list' page_type_slug='shop-by-vendor'%}'" />
+                    <div class="col-md-3" style="padding:5px;">
+                        <input class="btn btn-info" type="button" style="width:250px; font-size : 15px;" value="Shop By Vendor Banner Config" onclick="location.href='{% url 'special_landing_page_config_list' page_type_slug='shop-by-vendor'%}'" />
 
                         {% comment %}
                             
@@ -98,8 +100,8 @@
                         </a>
                         {% endcomment %}
                     </div>
-                    <div class="col-md-3" style="padding:5px">
-                        <input class="btn btn-info" type="button" style="width:250px;" value="Order Thank You Banner Config" onclick="location.href='{% url 'special_landing_page_config_list' page_type_slug='order-thank-you-banner'%}'" />
+                    <div class="col-md-3" style="padding:5px;">
+                        <input class="btn btn-info" type="button" style="width:250px; font-size : 15px;" value="Order Thank You Banner Config" onclick="location.href='{% url 'special_landing_page_config_list' page_type_slug='order-thank-you-banner'%}'" />
 
                         {% comment %}
                             
@@ -111,5 +113,6 @@
             </div>
         </div>
     </div>
+</div></div>
 </div>
 {% endblock content_body %}

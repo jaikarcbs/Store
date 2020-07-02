@@ -5,10 +5,11 @@ import decimal
 from support.models import Query, Conversation
 import re
 
-from checkout.models import Order, OrderConversation, OrderPickupRequest,ShippingChargeReconciliation, OrderReturn,Refund, OrderReturnItem, OrderEdit, OrderCancel, Invoice
+from checkout.models import Order, OrderConversation,VendorDelOpt,VendorPayOpt, OrderPickupRequest,ShippingChargeReconciliation, OrderReturn,Refund, OrderReturnItem, OrderEdit, OrderCancel, Invoice
 from .models import SuperAdminDashboardPref, VendorAdminDashboardPref
-from catalog.models import Vendor,Category,Taxclass,AttributeOption,Brand,HsnCode, ProductStockSummary, StateProvince, Country, District, Product, City, PayableToVendor
+from catalog.models import Vendor,Category,DeliveryOption,VenFreeShpOrdVal,VendorZipCode,FreeShippingOrderValue,VendorProduct,Taxclass,AttributeOption,Brand,HsnCode, ProductStockSummary, StateProvince, Country, District, Product, City, PayableToVendor
 from accounts.models import UserProfile
+from checkout.forms import get_delivery_options,get_payment_methods
 
 class DownloadOrdersForm(forms.Form):
 
@@ -903,8 +904,9 @@ class OrderItemDataForm(forms.Form):
 OrderItemDataFormset = forms.formset_factory(OrderItemDataForm, extra=0)
 
 
+
 class OrderFinalSummaryForm(forms.Form):
-    payment_methods = Order.PAYMENT_METHODS
+    payment_methods = get_payment_methods()
     vendor_name = forms.CharField(max_length=255, required=False)
     vendor_id = forms.CharField(max_length=20, required=False)
     payment_method = forms.ChoiceField(choices=payment_methods, required=False)
@@ -1143,7 +1145,7 @@ class PaidToVendorForm(forms.ModelForm):
         return cleaned_data
 
 
-
+#-----------vendor catalog setup---------
 
 class CategoryForm(forms.ModelForm):
 
@@ -1396,10 +1398,6 @@ class ProductForm(forms.ModelForm):
     'image2',
     'image3',
     'image4',
-    'image_thumbnail',
-    'image_thumbnail2',
-    'image_thumbnail3',
-    'image_thumbnail4',
     'image_caption',
     'weight_in_grams',
     'tax_class',
@@ -1435,3 +1433,173 @@ class ProductForm(forms.ModelForm):
             raise forms.ValidationError(
                 "Please de select base product. A base product cannot have a base product !" )
         return self.cleaned_data
+
+
+
+class VendorProductForm(forms.ModelForm):
+
+    def __init__(self, *args, **kwargs):
+        super(VendorProductForm, self).__init__(*args, **kwargs)
+        self.fields['product'].required = True
+        self.helper = FormHelper()
+        self.helper.form_tag = False
+        self.helper.disable_csrf = True
+        self.helper.layout = Layout(
+            Div(
+                Div('product', css_class="col-md-6"),
+                Div('vendor', css_class="col-md-6"),
+
+                css_class='row'
+            ), 
+            Div(
+                Div('price_incl_tax', css_class="col-md-3"),
+                css_class='row'
+            ),
+        )
+
+    class Meta:
+        model = VendorProduct
+        fields =('product',
+    'is_active',
+    'price_excl_tax',
+    'price_incl_tax',
+    'discount_percent',
+    'sku',
+    'threshold_qty',
+    'ranking',
+    'vendor_page_rank',
+    'cat_page_rank',
+    'brand_page_rank',
+    'home_cat_page_rank',
+    'home_brand_page_rank',
+    'visible_to_custom_cat',
+    )
+
+
+class CsvImportForm(forms.Form):
+    csv_file = forms.FileField()
+
+
+
+class DeliveryOptionForm(forms.ModelForm):
+    class Meta:
+        model = DeliveryOption
+        fields = ('title','description','percent')
+    
+
+class VendorDelOptForm(forms.ModelForm):
+    
+    class Meta:
+        model = VendorDelOpt
+        fields = ('del_opt','percent',)
+class VendorPayOptForm(forms.Form):
+    payment_method = forms.ChoiceField(choices=get_payment_methods(), required=False)
+    
+    def __init__(self, *args, **kwargs):
+        super(VendorPayOptForm, self).__init__(*args, **kwargs)
+        self.fields['payment_method'].required = True
+        self.helper = FormHelper()
+        self.helper.form_tag = False
+        self.helper.disable_csrf = True
+        self.helper.layout = Layout(
+            Div(
+                Div('payment_method', css_class="col-md-6"),
+
+                css_class='row'
+            ), 
+           
+        )
+    # class Meta:
+    #     model = VendorPayOpt
+    #     fields = ('pay_opt',)
+    # 
+
+
+
+class VenFreeShpOrdValForm(forms.ModelForm):
+
+    def __init__(self, *args, **kwargs):
+        super(VenFreeShpOrdValForm, self).__init__(*args, **kwargs)
+        # self.fields['product'].required = True
+        self.helper = FormHelper()
+        self.helper.form_tag = False
+        self.helper.disable_csrf = True
+        self.helper.layout = Layout(
+            Div(
+                Div('start', css_class="col-md-6"),
+                Div('end', css_class="col-md-6"),
+
+                css_class='row'
+            ), 
+            Div(
+                Div('active', css_class="col-md-3"),
+                Div('ord_val', css_class="col-md-3"),
+                css_class='row'
+            ),
+        )
+
+
+        for f in self.fields:
+            if type(self.fields[f]) is forms.DateTimeField:
+                self.fields[f].widget = forms.DateTimeInput(format='%Y-%m-%d  %H:%M')
+                self.fields[f].widget.attrs['class'] = 'datetimepicker'
+        
+
+
+    
+    class Meta:
+        model = VenFreeShpOrdVal
+        fields = ('start','end','active','ord_val',)
+
+
+class FreeShippingOrderValueForm(forms.ModelForm):
+
+    def __init__(self, *args, **kwargs):
+        super(FreeShippingOrderValueForm, self).__init__(*args, **kwargs)
+        # self.fields['product'].required = True
+        self.helper = FormHelper()
+        self.helper.form_tag = False
+        self.helper.disable_csrf = True
+        self.helper.layout = Layout(
+            Div(
+                Div('start', css_class="col-md-6"),
+                Div('end', css_class="col-md-6"),
+
+                css_class='row'
+            ), 
+            Div(
+                Div('free_shipping_ordervalue', css_class="col-md-3"),
+                Div('active', css_class="col-md-3"),
+                css_class='row'
+            ),
+        )
+
+
+        for f in self.fields:
+            if type(self.fields[f]) is forms.DateTimeField:
+                self.fields[f].widget = forms.DateTimeInput(format='%Y-%m-%d  %H:%M')
+                self.fields[f].widget.attrs['class'] = 'datetimepicker'
+        
+
+
+    
+    class Meta:
+        model = FreeShippingOrderValue
+        fields = ('start','end','active','free_shipping_ordervalue',)
+
+
+from django.conf import settings
+
+        
+
+class VendorZipCodeForm(forms.ModelForm):
+    
+    if settings.ECOMM_COUNTRY == "UK":
+        class Meta:
+            model = VendorZipCode
+            fields = ('outward_code','radius','delivery_within_days',)
+    else:
+        class Meta:
+            model = VendorZipCode
+            fields = ('zipcode','delivery_within_days',)
+        

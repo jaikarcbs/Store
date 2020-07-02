@@ -1,0 +1,66 @@
+{% extends "landing_page_base2.html" %}
+{% load crispy_forms_tags %}
+{% block inline_css_style %}
+/* set the CSS */
+.toolTip {
+position: absolute;
+min-width: 80px;
+border: 1px solid grey;
+padding: 14px;
+margin-left:10px;
+text-align: center;
+border-radius:5px;
+color:#474747;
+}
+
+{% endblock inline_css_style %}
+{% block content_body %}
+
+<div class="container-fluid" >
+    <div class="row">
+<div class="col-md-12">
+            <h3>Vendor Dashboard - Catalog Setup</h3>
+            <hr>
+
+<br>
+
+{% include "messages.html" %}
+      <h2 class="text-center">{{title}}</h2>
+      <hr>
+<form method="post" action="" enctype="multipart/form-data" >
+           {% csrf_token %}
+          <div class="container">
+          	{{ form.product|as_crispy_field}}<br>
+            {{ form.is_active|as_crispy_field}}<br>
+            {{ form.price_excl_tax|as_crispy_field}}<br>
+            {{ form.price_incl_tax|as_crispy_field}}<br>
+            {{ form.discount_percent|as_crispy_field}}<br>
+            {{ form.sku|as_crispy_field}}<br>
+            {{ form.threshold_qty|as_crispy_field}}<br>
+            {{ form.ranking|as_crispy_field}}<br>
+            {{ form.vendor_page_rank|as_crispy_field}}<br>
+            {{ form.cat_page_rank|as_crispy_field}}<br>
+            {{ form.brand_page_rank|as_crispy_field}}<br>
+            {{ form.home_cat_page_rank|as_crispy_field}}<br>
+            {{ form.home_brand_page_rank|as_crispy_field}}<br>
+            {{ form.visible_to_custom_cat|as_crispy_field}}
+      <br>
+<input type="submit"value="Save" class="btn btn-primary active" >&nbsp;&nbsp;
+<a href="{% url 'vendor_dashboard_catalog_setup_vendor_product' vendor_slug=vendor_slug   %}" class="btn btn-defult" style="width: 97px;">Cancel</a>
+</div>
+</form>
+
+
+
+
+{% endblock content_body %}
+
+{% block scripts %}
+
+{{ block.super }}
+
+
+
+{% endblock scripts %}
+               
+                   

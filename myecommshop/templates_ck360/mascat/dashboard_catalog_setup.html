@@ -50,6 +50,7 @@ table.dataTable tr th.select-checkbox.selected::after {
               <li class="nav-item"><a class="nav-link" href="{% url 'superadmin_dashboard_finance' %}">Finance</a></li>
               <li class="nav-item" ><a class="nav-link" href="{% url 'superadmin_gmc_product_list'  %}">Google Merchant Center</a></li>
               <li class="nav-item" ><a class="nav-link active" href="{% url 'dashboard_catalog_setup' %}">Catalog Setup</a></li>
+              <li class="nav-item" class="active"><a class="nav-link " href="{% url 'super_admin_dashboard_delivery_option' %}">Delivery Option</a></li>
             </ul>
         </div>
         </div>
@@ -93,7 +94,6 @@ table.dataTable tr th.select-checkbox.selected::after {
                 <tr>
                   <th>Name</th>
                   <th>Parent</th>
-                  <th>Vendor</th>
                   <th>Active</th>
                   <th>description</th>
                   <th>Actions</th>
@@ -105,7 +105,6 @@ table.dataTable tr th.select-checkbox.selected::after {
                 <tr>
                 <td>{{category.name}}</td>
                 <td>{{category.parent}}</td>
-                <td>{{category.vendor}}</td>
                 <td>{{category.is_active}}</td>
                 <td>{{category.description}}</td>
                 <td><a class="btn btn-primary active" href="{% url 'dashboard_catalog_setup_edit_category' pk=category.pk %}" > Edit</a> <a class="btn btn-primary" href="{% url 'dashboard_catalog_setup_delete_category' pk=category.pk  %}"> Delete</a></td>

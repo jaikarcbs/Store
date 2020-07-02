@@ -122,7 +122,6 @@
 
 {% block menu %}
 
-
 {% endblock menu %}
 
 {% block head_title_base %}
@@ -220,7 +219,6 @@
 
 {% block content_body %}
 <!-- breadcrumb start -->
-
 <section class="breadcrumb-section breadcrumb-section-xs">
   <div class="container-fluid breadcrumb-container no-bottom-margin">
     <nav class="breadcrumb breadcrumb_ck360 font_size_12">
@@ -282,7 +280,6 @@
         <div class="row">
           <div class="col-lg-6 col-md-6 col-sm-12 col-xs-12 img-col">
             <div class="d-fixed-left-grid-inner" style="padding-left:40px">
-              {% include "catalog/product_includes/product_outof_stock.html" %}
               <div class="row">
                 <div class="d-text-center d-fixed-left-grid-col d-col-right" style="padding-left:1%;float:left;">
                   <div class="d-row d-spacing-none d-grid-vertical-align d-grid-center canvas ie7-width-96" style="opacity: 1;">
@@ -330,8 +327,11 @@
               </div>
             </div>
           </div>
+          {% if vendor_product.product.is_base_product == False %}
+          {% if stocksummary and stocksummary.quantity > 0 %}
           <div class="col-lg-6 col-md-6 col-sm-12 col-xs-12 detail-col">
             {% include "catalog/product_includes/product_attribs.html" %}
+            {% include "catalog/product_includes/product_outof_stock.html" %}
             {% include "catalog/product_includes/product_purchase.html" %}
             {% if vendor_product.is_product_on_offer == True %}
             <div class="d-prod-off">ON OFFER</div>
@@ -351,104 +351,123 @@
                   <a href="#/"><i class="fa fa-instagram ml-2"></i></a>
                 </span>
               </div>
-          </div>
-        </div>
         </object>
+        {% else %}
 
-        <div class="col-lg-3 col-md-3 col-sm-12 col-xs-12 detail-col d-spacing-none">
-          {% if other_vps %}
-          <div class="d-spacing-top-base">
-            <!-- {% include "catalog/product_includes/product_other_vps.html" %} -->
+        <div class="col-6">
+          {% include "catalog/product_includes/product_attribs.html" %}
+          <div hidden>
+            {% include "catalog/product_includes/product_purchase.html" %}
+        </div>
+          <a href="javascript:addToWishlist('{{ product_slug }}', '{{ vendor_id }}')" data-productslug="{{ product_slug }}" data-vendorid="{{ vendor_id }}">
+            <div class="d-fav-icon">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 10 18" preserveAspectRatio="xMinYMax meet" fill="#555">
+                <path d="M7.695 15.35C3.06 11.14 0 8.356 0 4.958 0 2.172 2.178 0 4.95 0 6.516 0 9.164 1.764 9 2.91 9.164 1.763 11.484 0 13.05 0 15.822 0 18 2.172 18 4.958c0 3.398-3.06 6.183-7.695 10.392L9 16.54l-1.305-1.19z"></path>
+              </svg> Add to Favourites
+          </a>
+          <span class="ml-3"> Share It:
+          <a href="#/"><i class="fa fa-facebook-f ml-2"></i></a>
+          <a href="#/"><i class="fa fa-twitter ml-2"></i></a>
+          <a href="#/"><i class="fa fa-pinterest ml-2"></i></a>
+          <a href="#/"><i class="fa fa-instagram ml-2"></i></a>
+        </span>
+        <div class="mt-3">
+          <p>Out of Stock</p>
+          <button class="btn btn-warning" id ="notify" onclick="notify_drop()">
+          <span class="d-button-text" aria-hidden="true">   
+              Notified me
+                </span>
+          </button>
+          </div>
           </div>
           {% endif %}
+          {% endif %}
+          <div class="col-lg-3 col-md-3 col-sm-12 col-xs-12 detail-col d-spacing-none">
+            {% if other_vps %}
+            <div class="d-spacing-top-base">
+              <!-- {% include "catalog/product_includes/product_other_vps.html" %} -->
+            </div>
+            {% endif %}
+          </div>
         </div>
       </div>
 
-      <div class="container-fluid d-none d-sm-block">
 
-        {% if variant_products %}
-        <div class="mt-4">
-          <div class="mb-5 col-9" style="text-align: center;">
-          <h4>products variant</h4>
-          </div>
-          <div class="col-md-12" style="display:flex; flex-wrap: wrap;">
-            {% for variant in variant_products %}
+        <div class="container-fluid d-none d-sm-block">
+          {% if variant_products %}
 
-            {% if vendor_product.id ==  variant.vendor_product.id %}
-            <a href="{% url 'catalog_product' product_slug=variant.vendor_product.product.slug %}?vendor_slug={{ variant.vendor_product.vendor.slug }}">
-            <div id="{{  variant.vendor_product.id }}" class="col-md-3 mb-2 pack_size_card" style="background-color: #e8f6f8; border: thin solid #BBBBBB; border-radius: 5px;" onclick="select_pack_size(this,{{  variant.vendor_product.id }},{{  variant.vendor_product.id }} )">
-             
-            {% if vendor_product.id ==  variant.vendor_product.id %}
+          <div class="mt-4">
+            <div class="mb-5 col-9" style="text-align: center;">
+              <h4>products variant</h4>
+            </div>
+            <div class="col-md-12" style="display:flex; flex-wrap: wrap;">
+              {% for variant in variant_products %}
+              {% if vendor_product.id == variant.vendor_product.id %}
+              <input type="text" value="{{ variant.vendor_product.id }}" id="variant_product" hidden>
+              <a href="{% url 'catalog_product' product_slug=variant.vendor_product.product.slug %}?vendor_slug={{ variant.vendor_product.vendor.slug }}">
+                <div id="{{  variant.vendor_product.id }}" class="col-md-3 mb-2 pack_size_card" style="background-color: #e8f6f8; border: thin solid #BBBBBB; border-radius: 5px;" onclick="select_pack_size(this,{{  variant.vendor_product.id }},{{  variant.vendor_product.id }} )">
+                  {% if vendor_product.id == variant.vendor_product.id %}
+                  <i id="{{  variant.vendor_product.id }}" class="'check-{{  variant.vendor_product.id }}'  fa fa-check-circle-o pack_check pull-right color_orange font_size_20 selected"></i>
+                  <i id="{{  variant.vendor_product.id }}" class="'uncheck-{{  variant.vendor_product.id }}'  fa fa-circle-o pack_uncheck pull-right text-muted font_size_20 hidden "></i>
+                  {% else %}
+                  <i id="{{  variant.vendor_product.id }}" class="fa fa-check-circle-o pack_check pull-right color_orange font_size_20 hidden"></i>
+                  <i id="{{  variant.vendor_product.id }}" class="fa fa-circle-o pack_uncheck pull-right text-muted font_size_20 "></i>
+                  {% endif %}
+                  <p>{{ variant.vendor_product.product.title }}</p>
+                  <div class="card-body">
+                    {% for attr_title,attr in variant.attributes %}
+                    {{ attr_title }}:
+                    {% for j in attr.value %}
+                    {{ j }}
+                    {% endfor %}
+                    ,
+                    {% empty %}
+                    {% endfor %}
+                    <strike class="text-muted">
+                      <p class="card-text"><strong></i>{{ variant.vendor_product.get_price_incl_tax|currency }}</strong></p>
+                    </strike>
+                    <div class="d-flex">
+                      <p class="card-text"><strong></i>{{ variant.vendor_product.get_discounted_price_incl_tax|currency }}</strong></p>
+                      <p class="ml-3"><strong class="text-danger"> You Save: {{ vendor_product.get_discount_percent}}% </strong></p>
+                    </div>
+                  </div>
+              </a>
+            </div>
+            {% else %}
+            <div id="{{  variant.vendor_product.id }}" class="col-md-3 mb-2 pack_size_card" style="border: thin solid #BBBBBB; border-radius: 5px;" onclick="select_pack_size(this,{{  variant.vendor_product.id }},{{  variant.vendor_product.id }} )"><a href="{% url 'catalog_product' product_slug=variant.vendor_product.product.slug %}?vendor_slug={{ variant.vendor_product.vendor.slug }}">
+                {% if vendor_product.id == variant.vendor_product.id %}
                 <i id="{{  variant.vendor_product.id }}" class="'check-{{  variant.vendor_product.id }}'  fa fa-check-circle-o pack_check pull-right color_orange font_size_20 selected"></i>
                 <i id="{{  variant.vendor_product.id }}" class="'uncheck-{{  variant.vendor_product.id }}'  fa fa-circle-o pack_uncheck pull-right text-muted font_size_20 hidden "></i>
-            {% else %}
-             <i id="{{  variant.vendor_product.id }}" class="fa fa-check-circle-o pack_check pull-right color_orange font_size_20 hidden"></i>
-             <i id="{{  variant.vendor_product.id }}" class="fa fa-circle-o pack_uncheck pull-right text-muted font_size_20 "></i>
-                
-                
+                {% else %}
+                <i id="{{  variant.vendor_product.id }}" class="fa fa-check-circle-o pack_check pull-right color_orange font_size_20 hidden"></i>
+                <i id="{{  variant.vendor_product.id }}" class="fa fa-circle-o pack_uncheck pull-right text-muted font_size_20 "></i>
                 {% endif %}
-
-              <p>{{ variant.vendor_product.product.title }}</p>
-              <div class="card-body">
-                {% for attr_title,attr in variant.attributes %}
-                {{ attr_title }}:
-                {% for j in attr.value %}
-                {{ j }} 
-                
-                {% endfor %}
-                ,
-                {% empty %}
-                {% endfor %}
-                <strike class="text-muted">
-                  <p class="card-text"><strong></i>{{ variant.vendor_product.get_price_incl_tax|currency }}</strong></p>
-                </strike>
-                <div class="d-flex">
-                  <p class="card-text"><strong></i>{{ variant.vendor_product.get_discounted_price_incl_tax|currency }}</strong></p>
-                  <p class="ml-3"><strong class="text-danger"> You Save: {{ vendor_product.get_discount_percent}}% </strong></p>
+                <p>{{ variant.vendor_product.product.title }}</p>
+                <div class="card-body">
+                  {% for attr_title,attr in variant.attributes %}
+                  {{ attr_title }}:
+                  {% for j in attr.value %}
+                  {{ j }}
+                  {% endfor %}
+                  ,
+                  {% empty %}
+                  {% endfor %}
+                  <strike class="text-muted">
+                    <p class="card-text"><strong></i>{{ variant.vendor_product.get_price_incl_tax|currency }}</strong></p>
+                  </strike>
+                  <div class="d-flex">
+                    <p class="card-text"><strong></i>{{ variant.vendor_product.get_discounted_price_incl_tax|currency }}</strong></p>
+                    <p class="ml-3"><strong class="text-danger"> You Save: {{ vendor_product.get_discount_percent}}% </strong></p>
+                  </div>
                 </div>
-              </div>
-            </a>
+              </a>
             </div>
-            {% else %}
-               <div id="{{  variant.vendor_product.id }}" class="col-md-3 mb-2 pack_size_card" style="border: thin solid #BBBBBB; border-radius: 5px;" onclick="select_pack_size(this,{{  variant.vendor_product.id }},{{  variant.vendor_product.id }} )"><a href="{% url 'catalog_product' product_slug=variant.vendor_product.product.slug %}?vendor_slug={{ variant.vendor_product.vendor.slug }}">
-             
-            {% if vendor_product.id ==  variant.vendor_product.id %}
-                <i id="{{  variant.vendor_product.id }}"  class="'check-{{  variant.vendor_product.id }}'  fa fa-check-circle-o pack_check pull-right color_orange font_size_20 selected"></i>
-                <i id="{{  variant.vendor_product.id }}" class="'uncheck-{{  variant.vendor_product.id }}'  fa fa-circle-o pack_uncheck pull-right text-muted font_size_20 hidden "></i>
-            {% else %}
-             <i id="{{  variant.vendor_product.id }}" class="fa fa-check-circle-o pack_check pull-right color_orange font_size_20 hidden"></i>
-             <i id="{{  variant.vendor_product.id }}" class="fa fa-circle-o pack_uncheck pull-right text-muted font_size_20 "></i>
-                
-                
-                {% endif %}
-
-              <p>{{ variant.vendor_product.product.title }}</p>
-              <div class="card-body">
-                {% for attr_title,attr in variant.attributes %}
-                {{ attr_title }}:
-                {% for j in attr.value %}
-                {{ j }} 
-                
-                {% endfor %}
-                ,
-                {% empty %}
-                {% endfor %}
-                <strike class="text-muted">
-                  <p class="card-text"><strong></i>{{ variant.vendor_product.get_price_incl_tax|currency }}</strong></p>
-                </strike>
-                <div class="d-flex">
-                  <p class="card-text"><strong></i>{{ variant.vendor_product.get_discounted_price_incl_tax|currency }}</strong></p>
-                  <p class="ml-3"><strong class="text-danger"> You Save: {{ vendor_product.get_discount_percent}}% </strong></p>
-                </div>
-              </div>
-            </a>
-            </div>
-                {% endif %}
+            {% endif %}
             &nbsp; &nbsp;
             {% endfor %}
           </div>
         </div>
-          {% endif %}
+        {% endif %}
       </div>
       <!--                 {% if variant_products %}
             <div class="row d-sm-blok d-none">
@@ -480,6 +499,8 @@
   <div id="featuredMultiWidgetProductsDiv">
   </div>
 </section>
+
+
 
 
 
@@ -782,7 +803,6 @@
         </div>
     </noscript>
 
-
     <script src="/static/toastr/js/jquery.toastmessage.js"></script>
     <script type="text/javascript">
         // $().toastmessage('showSuccessToast', "Hello there! Message is shown.");
@@ -862,19 +882,44 @@
         // document.getElementById(this_value.classList.add('selected'));
         // document.getElementById(check_mark).classList.remove('hidden');
         // document.getElementById(uncheck_mark).classList.add('hidden');
-   
+
         document.getElementById(check_mark).classList.add('selected');
         document.getElementById(check_mark).classList.remove('hidden');
         document.getElementById(pack_uncheck).classList.add('hidden');
 
-
-
     }
 
+function notify_drop(){
+  $("<br><br><input id='email' type='email' placeholder = 'Enter Email'><br><br><button class='btn btn_orange' onclick='on_notify_submit()'>submit</button>").insertAfter("#notify")
+  $("#notify").prop('disabled',true)
+
+}
+
+
+
+function on_notify_submit(){
+
+var variant_product_id = $("#variant_product").val()
+var email = $("#email").val()
+
+
+
+$.ajax({
+  url: '{% url "back_to_notified"  %}',
+  data: {
+    'variant_product_id' : variant_product_id,
+    'email' : email,
+    
+  },
+  dataType: 'json',
+  success: function (data) {
+    alert(data.msg)
+  }
+});
+
+}
 
 
 </script>
-
-
 
 {% endblock scripts %}

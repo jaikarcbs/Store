@@ -33,6 +33,7 @@ color:#474747;
                 <li class="nav-item"><a class="nav-link active" href="{% url 'superadmin_dashboard_finance' %}">Finance</a></li>
                  <li class="nav-item" ><a class="nav-link" href="{% url 'superadmin_gmc_product_list'  %}">Google Merchant Center</a></li>
                 <li class="nav-item"><a class="nav-link" href="{% url 'dashboard_catalog_setup' %}">Catalog Setup</a></li>
+                 <li class="nav-item" class="active"><a class="nav-link " href="{% url 'super_admin_dashboard_delivery_option' %}">Delivery Option</a></li>
             </ul>
         </div>
     </div>
@@ -74,7 +75,8 @@ color:#474747;
                         <tr>
                             <th>Vendor</th>
                             <th>No Of Orders</th>
-                            <th>Total Amount</th>
+                            <th>Total Order Amount</th>
+                            <th>Total Payable Amount To Vendor</th>
                             <th>Commission</th>
                             <th>Action</th>
                         </tr>
@@ -84,6 +86,7 @@ color:#474747;
                                 
                             <td>{{payable.vendor}}</td>
                             <td>{{payable.no_of_orders}}</td>
+                            <td>{{payable.all_order_total}}</td>
                             <td>{{payable.payable_amount}}</td>
                             <td>{{payable.commission}}</td>
                             <td>

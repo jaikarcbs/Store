@@ -1,0 +1,68 @@
+{% extends "landing_page_base2.html" %}
+{% load crispy_forms_tags %}
+{% block content_body %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-12">
+            <div>
+                <h4>
+                    <font size="5px">Super admin Dashboard - Payable To Vendor</font>
+                    <span class="pull-right"> <a href="{% url 'superadmin_dashboard_finance' %}">
+                            <font color="blue">Back</font>
+                        </a> </span>
+                </h4>
+                <hr>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <div class="panel panel-info">
+                <div class="panel-heading">
+                    <h3 class="panel-title text-center">Payable Details To Vendor -{{vendor}}</h3>
+                </div>
+                <div class="panel-body">
+                    <div style="padding:10px;">
+                        <table class="table table-bordered" id="courier_list">
+                            <thead>
+                                <tr>
+                                    <th>Item Line</th>
+                                    <th>Item Line Total</th>
+                                    <th>Price Inclusive of Tax</th>
+                                    <th>Tax Amount</th>
+                                    <th>Commission</th>
+                                    <th>Payable Amount</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for payable in payable_details %}
+                                <tr>
+                                    <td>{{payable.item_line}}</td>
+                                    <td>{{payable.item_line_total}}</td>
+                                    <td>{{payable.amount_incl_tax}}</td>
+                                    <td>{{payable.tax_amount}}</td>
+                                    <td>{{payable.commission}}</td>
+                                    <td>{{payable.payable_amt}}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock content_body %}
+{% block scripts %}
+{{ block.super }}
+<script type="text/javascript">
+$(document).ready(function() {
+    $('#courier_list').DataTable({
+        "r": [
+            [0, "desc"]
+        ]
+    });
+});
+</script>
+{% endblock scripts %}

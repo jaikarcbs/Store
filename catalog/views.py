@@ -32,7 +32,8 @@ from catalog.models import (Brand, Category, City, GmcOldProduct, GmcProduct,
                             ProductReviewSummary, ProductStockRecord,
                             ProductStockSummary, ProductVariationAttribute,
                             RowChunk, ShopByBrandBanner, ShopByVendorBanner,
-                            StateProvince, Vendor, VendorProduct, ZipCode)
+                            StateProvince, Vendor, VendorProduct,DeliveryOption, ZipCode)
+from myutils.mail_utils import send_mail_util
 from catalog.templatetags.catalog_filters import url_delete
 from checkout import checkout2
 from checkout.models import Order, OrderReturnPolicy
@@ -2723,6 +2724,7 @@ def build_products(request, cust_category, data):
         result_docs = response.get('docs', [])
 
         vpids = [doc.get('vendor_product_id') for doc in result_docs]
+        
 
         cust_cat_pricing_dict = {}
 
@@ -2738,12 +2740,53 @@ def build_products(request, cust_category, data):
             product_offer__in=prod_off_ranges)
         prod_off_vid = prod_off_qs.values_list("vendor_product_id", flat=True)
 
+        variant_dict={}
+        
+        attributes=[]
+        attr_dict={}
         for doc in result_docs:
+            variant_products=Product.objects.filter(slug=doc.get('product_slug'),is_a_product_variant=True)
+            # print(variant_products,"variant_products")
+            for var in variant_products:
+                attr_dict={}
+                attributes=ProductAttribute.objects.filter(product=var)
+            # print(attributes,"attributes")
+                for attr in attributes:
+                # for attr in attrs:
+                      attr_dict[attr.attribute.title]= attr.value
+                      # print(attr_dict)
+                variant_dict[var.slug]= attr_dict
+            # print(variant_dict,"hhhhhhhhhhhhhhhh")
+            for key,value in variant_dict.items():
+                for var in variant_products:
+                    if key == var.slug:
 
+                        doc.update({'attributes':{key:value}})
+                # print(doc)
+
+
+            # for key,value in variant_dict.items():
+
+
+
+        # for doc in result_docs:
+        #     variant_products=Product.objects.filter(id=doc.get('product_id'),is_a_product_variant=True)
+        #     print(variant_products,"variant_products")
+        #     for var in variant_products:
+        #         attributes=ProductAttribute.objects.filter(product=var)
+        #         for attr in attributes:
+        #             doc.update({"weight":attr.value})
+        #             print(doc,"ggggggggggggggg")
+            # attributes=ProductAttribute.objects.filter(product_id=doc.get('product_id'))
+            # for i in attributes:
+                
+            # print(doc,"dddddddddddddddddddddddddddddddddddd")
             for key, value in doc.items():
                 if isinstance(value, list):
                     if len(value) == 1:
-                        doc.update({key: value[0]})
+                        # for i in attributes:
+                            doc.update({key: value[0]})
+
 
             vp_id = doc.get('vendor_product_id')
             doc.update({'discounted_price': 0.0})
@@ -2767,6 +2810,7 @@ def build_products(request, cust_category, data):
                     calculate_discounted_price(doc, discount_percent)
 
             products.append(doc)
+            # print(products,"products")
 
     return products
 
@@ -4689,186 +4733,83 @@ def add_to_cart_thumbnail(request):
 
     #     return HttpResponseBadRequest(json.dumps(errors_dict))
 
-# def cloud_make_homepage_config():
-#     @attr.s
-#     class PHomePageConfig(object):
-#         """docstring for HomePageConfig"""
-#         height = attr.ib()
-#         mobile_view_height = attr.ib()
-#         sub_banner1_height = attr.ib()
-#         mobile_view_sub_banner1_height = attr.ib()
-#         sub_banner2_height = attr.ib()
-#         mobile_view_sub_banner2_height = attr.ib()
-#         main_banner_cols = attr.ib()
-#         sub_banner_cols = attr.ib()
-#         main_banner = attr.ib(default=None)
-#         side_banner1 = attr.ib(default=None)
-#         side_banner2 = attr.ib(default=None)
-#         # rows = attr.ib(default=attr.Factory(list))
 
-#     cs = HomePageConfig.objects.values('height', 'mobile_view_height', 'mobile_view_sub_banner1_height',
-#                                        'mobile_view_sub_banner2_height', 'sub_banner1_height', 'sub_banner2_height',
-#                                        'main_banner_cols', 'sub_banner_cols', )
-#     config_instance = HomePageConfig.objects.first()
-#     todays_date = datetime.datetime.today()
-#     m_banner = HomePageMainBanner.objects.filter(page_chunk__start__lte=todays_date,
-#                                                  page_chunk__end__gte=todays_date).values_list('page_chunk_id',
-#                                                                                                flat=True)
-#     s1_banner = HomePageSubBanner1.objects.filter(page_chunk__start__lte=todays_date,
-#                                                   page_chunk__end__gte=todays_date).values_list('page_chunk_id',
-#                                                                                                 flat=True)
-#     s2_banner = HomePageSubBanner2.objects.filter(page_chunk__start__lte=todays_date,
-#                                                   page_chunk__end__gte=todays_date).values_list('page_chunk_id',
-#                                                                                                 flat=True)
-#     config = None
-#     if cs:
-#         c = cs[0]
+def pro_notify_to_vendor(request):
 
-#         # make page chunks *****
-#         homepage_chunk_types = ['banner', 'custom-banner','brand-range', 'cat-range', 'prod-range']
-#         page_chunk_dict = make_pagechunks(homepage_chunk_types, {})
-
-#         # rows *****
-#         # rows = make_rows(homepage_chunk_types, page_chunk_dict, config_instance)
-
-#         # banners *******
-#         m_banner_chunk_id = None
-#         s1_banner_chunk_id = None
-#         s2_banner_chunk_id = None
-#         if m_banner:
-#             m_banner_chunk_id = m_banner[0]
-#         if s1_banner:
-#             s1_banner_chunk_id = s1_banner[0]
-#         if s2_banner:
-#             s2_banner_chunk_id = s2_banner[0]
-
-#         config = PHomePageConfig(main_banner=page_chunk_dict.get(m_banner_chunk_id, None),
-#                                  side_banner1=page_chunk_dict.get(s1_banner_chunk_id, None),
-#                                  side_banner2=page_chunk_dict.get(s2_banner_chunk_id, None), **c)
-
-#     return config
+    v_eml_without_null_value = [] 
+    v_name = []
+    v_eml = [] 
+    pr_id = []
+    pr_price = []
+    v_product_img = []
+    product_name = []
+    v_product_qty = []
 
 
-# #for cloud_360 home page data
-# from .templatetags.catalog_tags import category_list3
-# from .models import AttributeOption,ProductAttribute
-# from facetednav.models import ProductAttributeSummary
-# def cloud_homepage(request,template_name="catalog/include/cloud_data.html"):
-#     homepage_config = cloud_make_homepage_config()
-#     # page = request.GET.get("page", 1)
-#     page = 1
-#     no_of_products = settings.PRODUCTS_PER_PAGE
-#     products_found = 0
-#     cust_category = None
-#     show_paginator = False
-#     vendors = []
-#     categories = []
+        
 
-#     site_name = SITE_NAME
-#     no_image_placeholder_path = NO_IMAGE_PLACEHOLDER_NAME_200x100
 
-#     search_categories_tree = None
-#     show_extra_filters_url = "&exf"
+    a = ProductStockSummary.objects.values('quantity', 'vendor_product', 'vendor_product_id' , 'vendor_product__threshold_qty' ) 
 
-#     sort_order = "popularrank"
-#     instock = "default"
-#     min_price = "1"
-#     max_price = "*"
-#     kwargs = {}
-#     show_extra_filters = True
-#     search_url_full_path = request.get_full_path()
-#     search_url_full_path = replace_or_delete_query_param(search_url_full_path, {'page': ''}, replace=False, delete=True)
-#     # append if any other parameters required in url
-#     search_url = reverse('search_products')
-#     show_extra_filters_url = "&exf"
-#     search_url_full_path = replace_or_delete_query_param(search_url_full_path, {'exf': ''}, replace=True, delete=False)
+    for k in a: 
+     if (k['quantity'] < k['vendor_product__threshold_qty']):
+        pr_id.append(k['vendor_product_id']) 
 
-#     availability_facet = build_availability_facet()
-#     sort_facet = build_sort_facet()
-#     discount_percent_facet = build_discount_percent_facet_api()
-#     new_arrivals_facet = build_new_arrivals_facet_api()
-#     cod_facet = build_cod_facet()
-#     review_rating_facet = build_review_rating_facet_api()
-#     price_range_facet = build_price_range_facet(min_price, max_price)
+    for pr in pr_id:
+        vv = VendorProduct.objects.get(id = pr)
+        pr_price.append(vv.price_incl_tax)
+        v_eml.append(vv.vendor.email)
+        v_name.append(vv.vendor.title)
+        v_product_img.append(vv.product.image)
+        v_product_qty.append(vv.product.quantity)
+        product_name.append(vv.title)
 
-#     reset_urls_dict = build_filter_reset_urls(search_url_full_path)
+    v_eml = list(set(v_eml))
+    for string in v_eml:
+        if (string != ""):
+            v_eml_without_null_value.append(string) 
+            
+    context = {'vender_title': v_name, 'product_img' : v_product_img, 'product_price' :pr_price, 'product_title': product_name, product_qty : v_product_qty}
 
-#     # Customer category related discount
-#     if request.user.is_authenticated and not request.user.is_staff and not request.user.is_superuser:
-#         cust = UserProfile.objects.select_related(
-#             'customer_cat').get(user=request.user)
-#         cust_category = cust.customer_cat
+    try:
+        logger.error("product notification to vendor")
+        send_mail_util('mailers_inline_css/stock_notify_to_vendor.html', "notify to vendor",[v_eml_without_null_value],
+                       request, context)
+    except Exception as e:
+        # log errors to log file
+        logger.exception("error while sending product notification email to vendor.")
 
-#     catalog_rank_sort_order = catalog_ranking_sort_order()
-#     sorting_list = sort_facet.get(sort_order).get('sort')
-#     sorting_list.insert(0, catalog_rank_sort_order.get('vendor'))
 
-#     kwargs.update({
-#         "products_per_page": no_of_products,
-#         "instock": availability_facet.get(instock).get('instock'),
-#         "sort": sorting_list,
-#         "min-price": min_price,
-#         "max-price": max_price,
-#         "for_api": 'all_products',
-#         "page" : page ,
-#     })
+from catalog.models import BackInStkNotify
 
-#     data = search.get_products_solr("*:*", **kwargs)
-#     response = data.get('response')
-#     products_found = response.get('numFound')
-#     products = build_products(request, cust_category, data)
+def back_to_notified(request):
+    variant_product_id = request.GET.get('variant_product_id', None)
+    email = request.GET.get('email', None)
+    print(variant_product_id, email)
 
-#     if products_found > no_of_products:
-#         show_paginator = True
+    eml = []
+    vali = BackInStkNotify.objects.all()
+    for em in vali:
+        eml.append(em.cust_email)
 
-#     vendor_list, categories_list, brand_list, price, discount_percent = build_facet(
-#         request, search_url_full_path, data, show_extra_filters, categories, [], [])
+    prod_detail = VendorProduct.objects.get(id = variant_product_id)
+    product_stock = ProductStockSummary.objects.get(vendor_product__id = variant_product_id)
+    if (product_stock.quantity > product_stock.vendor_product.threshold_qty): 
 
-#     # right_nav_attr_slugs = []
-#     # attr_slugs = []
+        context_dict = {'product_img' : prod_detail.product.image, 'product_price' :prod_detail.price_incl_tax, 'product_title': prod_detail.product}
+        try:
+            logger.error("product notification to customer success")
+            send_mail_util('mailers_inline_css/product_notify_to_customer.html',"product back to stock", [email], request, context_dict)
+        except Exception as e:
+            # log errors to log file
+            logger.exception("error while sending product notification email to customer.")
 
-#     # prod_attrs_qs = ProductAttributeSummary.objects.all().order_by('attribute_slug', 'attribute_value')
-#     # # attrs_qs = AttributeOption.objects.filter(show_in_filter=True)
-#     # attrs_qs = AttributeOption.objects.all()
-#     # # attribute_title_dict=dict([(attr.slug, attr.title) for attr in attrs_qs])
+        data = {
+        'msg':"we will notify soon"
+        }
+    return JsonResponse(data)
 
-#     # if attrs_qs:
-#     #     attr_slugs = [attr.slug for attr in attrs_qs if attr.show_in_filter == True]
-#     #     right_nav_attr_slugs = [attr.slug for attr in attrs_qs if attr.show_in_right_nav == True]
-#     # browse_prod_set = set()
 
-#     # search_prod_attr_summary_dict = catalog_helper.build_product_attribute_summary(prod_attrs_qs, attr_slugs, browse_prod_set,True, None)
-#     # # ****************************
-#     # right_nav_summary_dict =catalog_helper.build_rightnav_product_attribute_summary(prod_attrs_qs, right_nav_attr_slugs, browse_prod_set,True)
-#     # ****************************
-#     base_product = Product.objects.filter(is_active=True,is_base_product=True)
-#     cat  = category_list3(request)
-#     cats_tree = cat.get('cats_tree')
-#     size = ProductAttribute.objects.all()
-#     pack_size = set()
-#     for i in size:
-#         pack_size.add(i.value)
-#     products = products[:4]
 
-#     context = {
-#     "homepage_config":homepage_config,
-#     "products":products[:4],
-#     "base_product":base_product,
-#     "vendor_list":vendor_list,
-#     "categories_list":categories_list,
-#     'cats_tree':cats_tree,
-#     "brand_list":brand_list,
-#     "products_found":products_found,
-#     "no_of_products":no_of_products,
-#     "show_paginator":show_paginator,
-#     "availability_facet":availability_facet,
-#     "discount_percent_facet":discount_percent_facet,
-#     "new_arrivals_facet":new_arrivals_facet,
-#     "review_rating_facet":review_rating_facet,
-#     "price_range_facet":price_range_facet,
-#     "pack_size":pack_size,
-#     }
-#     print(context)
 
-#     return render(request,template_name,locals())
-    # return HttpResponse(context)
+

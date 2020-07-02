@@ -1,0 +1,43 @@
+{% load crispy_forms_tags %}
+{{ajax_error}}
+{% block content_body %}
+<div class="container">
+    <form action="" method="post" id="myForm">{% csrf_token %}
+        <div class="row">
+            <div class="col-md-12">
+                <div class="col-md-3">
+                    {{form.sequence_no|as_crispy_field}}
+                </div>
+            </div>
+        </div>
+        {% comment %}
+            
+        <div class="row">
+            {{ formset.management_form }}
+            {% for ff in formset %}
+            <div class="col-md-12">
+                <div class="col-md-3">{{ff.page_chunk|as_crispy_field}}</div>
+                <div class="col-md-2">{{ff.seq_no|as_crispy_field}}</div>
+                <div class="col-md-2">{{ff.cols|as_crispy_field}}</div>
+                <div class="col-md-2">{{ff.height|as_crispy_field}}</div>
+                <div class="col-md-3">{{ff.align|as_crispy_field}}</div>
+            </div>
+            {% endfor %}
+        </div>
+        {% endcomment %}
+        <div class="col-md-12">
+            <br>
+            <div class="text-center">
+                 <a class="btn btn-primary" href="{% url 'page_chunk_list' page_type_slug='home-page' page_id=page_id%}? row_id={{row_id}}">
+                  Row Items List</a>
+                <input type="submit" value="Save" class="btn btn-primary" name="save_row" />
+                <input type="submit" value="Cancel" class="btn btn-secondary" name="cancel_row" />
+                {% comment %}
+                    
+                 <a class="btn btn-primary" href="{{cancel_url}}">Cancel </i></a>
+                {% endcomment %}
+            </div>
+        </div>
+    </form>
+</div>
+{% endblock content_body%}

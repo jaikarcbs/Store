@@ -1,5 +1,5 @@
 import json
-
+from functools import reduce
 import operator
 from django.core import serializers
 from django.db.models import F, Q

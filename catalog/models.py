@@ -31,7 +31,7 @@ from mptt.fields import TreeForeignKey, TreeManyToManyField
 from mptt.models import MPTTModel
 from myecommshop.settings import SITE_URL
 from myutils.decimal_utils import round_decimal
-
+from simple_history.models import HistoricalRecords
 
 def get_picture_upload_path(instance, filename):
     return "product/images/pictures/%s" % (filename)
@@ -200,7 +200,7 @@ class DeliveryOption(TitleDescriptionModel):
         verbose_name_plural = "DeliveryOptions"
 
     def __str__(self):
-        return "%s" % (self.id)
+        return "%s" % (self.title)
 
     def clean_percent(self):
         data = self.cleaned_data['percent']
@@ -229,66 +229,93 @@ class CompanyType(models.Model):
 
 
 class Vendor(TimeStampedModel, TitleSlugDescriptionModel):
+    """vendor details
+
+    Rules:
+    --registration of vendor has to go for a approval.
+    --email has to be triggerd to superuser
+
+    If ecomm_country ==”UK”    --- this will apply to all places where we have addresses
+        -- city fk – hide  -- not mandatory
+        -- state fk – hide  -- not mandatory
+        -- county (text fld ) -- new fld  --County
+        -- city_name –new fld --  Town
+        -- GST registration No. --- Vat No.
+        -- zipcode – change to Postcode – validate postcode – postcodes.io api
+    else:
+        -- city fk – show-- mandatory
+        -- state fk – show  -- mandatory
+        -- county --hide
+        -- city_name --hide
+        -- GST registration No. -- label same
+        -- zipcode –label same
+
+    Extends:
+        TimeStampedModel
+        TitleSlugDescriptionModel
+
+    Variables:
+        VENDOR_STATUSES {[type]} -- [description]
+        company_type {[type]} -- [description]
+        year_established {[type]} -- [description]
+        no_of_employees {[type]} -- [description]
+        logo {[type]} -- [description]
+        landing_page_banner {[type]} -- [description]
+        signature_seal {[type]} -- [description]
+        punch_line {[type]} -- [description]
+        addressline1 {[type]} -- [description]
+        addressline2 {[type]} -- [description]
+        state {[type]} -- [description]
+        city {[type]} -- [description]
+        city_name {[type]} -- [description]
+        zipcode {[type]} -- [description]
+        phone_number {[type]} -- [description]
+        fax {[type]} -- [description]
+        email {[type]} -- [description]
+        contact_person {[type]} -- [description]
+        contact_person_email {[type]} -- [description]
+        contact_person_phone {[type]} -- [description]
+        exact_business_name {[type]} -- [description]
+        pan_number {[type]} -- [description]
+        tin {[type]} -- [description]
+        tan {[type]} -- [description]
+        cst {[type]} -- [description]
+        gst_registration_no {[type]} -- [description]
+        drug_license_number {[type]} -- [description]
+        drug_license_date {[type]} -- [description]
+        bank_account_name {[type]} -- [description]
+        bank_account_no {[type]} -- [description]
+        bank_ifsc_code {[type]} -- [description]
+        do_you_sell_online {[type]} -- [description]
+        no_of_outlets {[type]} -- [description]
+        product_categories_interested_in {[type]} -- [description]
+        website {[type]} -- [description]
+        status {[type]} -- [description]
+        locations {[type]} -- [description]
+        brands {[type]} -- [description]
     """
-    1. Basic Company Details
-
-        - Company Name
-        - Company Type (Individual OR Sole Proprietorship OR LLP/Partnership OR Private Limited)
-        - Year Established
-        - No. of employees
-        - Address
-        - Pincode
-        - Phone number
-        - Fax number (optional)
-        - Email
-        - Contact person Name
-        - Contact person Email
-        - Contact person phone number
-
-    2. Tax details
-        - Exact business name
-        - PAN number
-        - TIN
-        - TAN
-        - Bank Account Name
-        - Bank Account Number
-        - Bank IFSC Code
-
-    3. Other details
-        - Product categories interested in
-        - Do you sell online
-        - Website details
-        - No. of outlets
-    """
-    # VENDOR_STATUSES = ((1, 'requested'), (2, 'approved'), (30, 'declined'),)
     VENDOR_STATUSES = Choices('requested', 'approved', 'declined', )
-    """
-    registration of vendor has to go for a approval.
-    email has to be triggerd to superuser
-    """
 
     company_type = models.ForeignKey(CompanyType, on_delete=models.PROTECT)
     year_established = models.PositiveSmallIntegerField(blank=True)
     no_of_employees = models.PositiveSmallIntegerField(blank=True)
 
     logo = models.ImageField(upload_to="vendor/logo", blank=True, null=True)
-    landing_page_banner = models.ImageField(upload_to='vendor/banner', blank=True, null=True,
-                                            help_text="This banner will shows in landing page only.")
-    signature_seal = models.ImageField(upload_to="vendor/signature", blank=True, null=True,
-                                       help_text="This signature is used while invoice generating.")
+    landing_page_banner = models.ImageField(upload_to='vendor/banner', blank=True, null=True, help_text="This banner will shows in landing page only.")
+    signature_seal = models.ImageField(upload_to="vendor/signature", blank=True, null=True, help_text="This signature is used while invoice generating.")
 
     punch_line = models.CharField(max_length=255, blank=True, null=True)
     addressline1 = models.CharField(max_length=100)
     addressline2 = models.CharField(max_length=100, blank=True)
-    # city = models.CharField(max_length=100, )
     state = models.ForeignKey(
-        StateProvince, help_text="Used to determine Inter state Tax.", max_length=20, to_field="iso_code", on_delete=models.PROTECT)
-    county = models.CharField(max_length=100,blank=True,null=True)
-    
-    city = models.ForeignKey(City, on_delete=models.PROTECT)
-    city_name = models.CharField(max_length=30, blank=True,null=True)
-    zipcode = models.CharField(max_length=10, )
-    
+
+        StateProvince, help_text="Used to determine Inter state Tax.", max_length=20, to_field="iso_code", on_delete=models.PROTECT, blank=True,null=True)
+    city = models.ForeignKey(City, on_delete=models.PROTECT, blank=True,null=True)
+
+    city_name = models.CharField( max_length=100, blank=True,null=True)
+    county = models.CharField( max_length=100, blank=True,null=True)
+
+    zipcode = models.CharField(max_length=10 )
     phone_number = models.CharField(max_length=15, )
     fax = models.CharField(max_length=15, blank=True)
     email = models.EmailField(max_length=50, blank=True, )
@@ -306,11 +333,13 @@ class Vendor(TimeStampedModel, TitleSlugDescriptionModel):
     tan = models.CharField(max_length=30, blank=True, null=True)
     cst = models.CharField(verbose_name='CST', max_length=50, blank=True, null=True)
 
+    # used ***
     gst_registration_no = models.CharField(verbose_name='GST Registration No.', max_length=50, blank=True, null=True)
 
+    # to remove
     drug_license_number = models.CharField(verbose_name='Drug License Number', max_length=50, blank=True, null=True)
-    drug_license_date = models.DateField(verbose_name='Drug License Date', blank=True, null=True,
-                                         help_text='Format : mm/dd/yyyy')
+    # to remove
+    drug_license_date = models.DateField(verbose_name='Drug License Date', blank=True, null=True, help_text='Format : mm/dd/yyyy')
 
     bank_account_name = models.CharField(max_length=100, blank=True)
     bank_account_no = models.CharField(max_length=30, blank=True)
@@ -328,7 +357,6 @@ class Vendor(TimeStampedModel, TitleSlugDescriptionModel):
 
     brands = models.ManyToManyField('Brand', related_name='vendor_major_brands', blank=True)
 
-    # locations = models.ManyToManyField(City, related_name='+')
 
     def __str__(self):
         return self.title
@@ -388,6 +416,16 @@ class Category(MPTTModel, TimeStampedModel):
         verbose_name_plural = 'Categories'
         unique_together = (("vendor", "slug"),)
 
+
+    def save(self, *args, **kwargs):
+        if self.vendor:
+            slug_str = "%s %s " % (self.name, self.vendor)
+        else:
+            slug_str = self.name
+        self.slug = slugify(force_text(slug_str))
+        super(Category, self).save()
+
+
     def get_ancestors_qs(self):
         try:
             ancestors = self.get_ancestors(include_self=True)
@@ -409,9 +447,10 @@ class ActiveProductManager(models.Manager):
         return super(ActiveProductManager, self).get_query_set().filter(is_active=True)
 
 
-class AttributeOption(TimeStampedModel, TitleSlugDescriptionModel):
+class AttributeOption(TimeStampedModel, TitleDescriptionModel):
     show_in_filter = models.BooleanField(default=True)
     show_in_right_nav = models.BooleanField(default=False)
+    slug = models.SlugField(max_length=255)
 
     sort_order = models.PositiveSmallIntegerField(default=0)
     vendor = models.ForeignKey(Vendor,related_name='vendor_attributes', on_delete=models.CASCADE,blank=True, null=True)
@@ -422,6 +461,14 @@ class AttributeOption(TimeStampedModel, TitleSlugDescriptionModel):
 
     class Meta:
         unique_together = (("vendor", "slug"),)
+
+    def save(self, *args, **kwargs):
+        if self.vendor:
+            slug_str = "%s %s " % (self.title, self.vendor)
+        else:
+            slug_str = self.title
+        self.slug = slugify(force_text(slug_str))
+        super(Brand, self).save()
 
 
 # GST chnages ***********************************************************************************************
@@ -511,7 +558,7 @@ class Product(TimeStampedModel, TitleDescriptionModel):
     image3
     image4
     """
-    slug = AutoSlugField(populate_from='title', max_length=255)
+    slug = models.SlugField(max_length=255)
     manufacturer = models.CharField(max_length=50, blank=True, null=True)
     brand = models.CharField(max_length=50, blank=True, null=True)
     vendor = models.ForeignKey(Vendor,related_name='vendor_products', on_delete=models.CASCADE,blank=True, null=True)
@@ -695,6 +742,11 @@ class Product(TimeStampedModel, TitleDescriptionModel):
         # print "save called"
         # Force an UPDATE SQL query if we're editing the image to avoid
         # integrity exception
+        if self.vendor:
+            slug_str = "%s %s " % (self.title, self.vendor)
+        else:
+            slug_str = self.title
+        self.slug = slugify(force_text(slug_str))
         super(Product, self).save(force_update=force_update)
 
     #@models.permalink
@@ -894,6 +946,8 @@ class VendorProduct(TimeStampedModel):
     home_brand_page_rank = models.DecimalField( max_digits=15, decimal_places=2,default=99999)
 
     visible_to_custom_cat = models.BooleanField(default=False)
+
+    threshold_qty = models.PositiveSmallIntegerField(default=0)
 
     def get_product_attributes(self):
         return self.product.get_product_attributes()
@@ -1423,8 +1477,9 @@ class ProductVariationAttribute(models.Model):
     #     pass
 
 
-class Brand(TitleSlugDescriptionModel, TimeStampedModel):
+class Brand(TitleDescriptionModel, TimeStampedModel):
     categories = TreeManyToManyField(Category)
+    slug = models.SlugField(max_length=255)
     # categories = TreeManyToManyField(Category, through='BrandCategory')
     image = models.ImageField(upload_to="brand/images/", max_length=1024, blank=True, null=True)
     is_top_brand = models.BooleanField(default=False)
@@ -1432,12 +1487,19 @@ class Brand(TitleSlugDescriptionModel, TimeStampedModel):
     class Meta:
         verbose_name = "Brand"
         verbose_name_plural = "Brands"
+        unique_together = (("vendor", "slug"),)
 
     def __str__(self):
         return self.title
 
-    class Meta:
-        unique_together = (("vendor", "slug"),)
+
+    def save(self, *args, **kwargs):
+        if self.vendor:
+            slug_str = "%s %s " % (self.title, self.vendor)
+        else:
+            slug_str = self.title
+        self.slug = slugify(force_text(slug_str))
+        super(Brand, self).save()
 
 
 
@@ -1956,18 +2018,24 @@ class VendorZipCode(models.Model):
     vendor = models.ForeignKey(Vendor, related_name='+', on_delete=models.CASCADE)
     zipcode = models.ForeignKey(ZipCode, related_name='+', on_delete=models.CASCADE,blank=True,null=True)
     # uk support ***
-    # postcode = models.CharField( max_length=10, blank=True,null=True)
+    outward_code = models.CharField( max_length=10, blank=True,null=True)  #outward code
+    radius = models.DecimalField( max_digits=10, decimal_places=2,default=0)
+
     delivery_within_days = models.PositiveSmallIntegerField(default=0)
 
     class Meta:
         verbose_name = 'VendorZipCode'
         verbose_name_plural = 'VendorZipCodes'
         ordering = ['vendor', ]
-        unique_together = ('vendor', 'zipcode')
+        #unique_together = ('vendor', 'zipcode')
+        unique_together = (('vendor', 'zipcode'),('vendor', 'outward_code'),)
 
     def __str__(self):
-        return '%s - %s' % (self.vendor, self.zipcode)
-
+        # postcode here also
+        if self.zipcode:
+            return '%s - %s' % (self.vendor, self.zipcode)
+        else:
+            return '%s - %s' % (self.vendor, self.outward_code)
 
 class VendorShippingChargesGroup(TimeStampedModel):
     """
@@ -2434,8 +2502,8 @@ class OrderThankYouBanner(TimeStampedModel):
         verbose_name_plural = "OrderThankYouBanners"
 
 
-def clear_products_cache():
-    cache.delete('products')
+# def clear_products_cache():
+#     cache.delete('products')
 
 
 def add_solr_doc(vendor_products, multiple):
@@ -2453,13 +2521,13 @@ def remove_solr_doc(vendor_products, multiple):
     delete_document_solr(vendor_products, multiple=multiple)
 
 
-@receiver(post_delete, sender=Product)
-def product_post_delete_handler(sender, instance, **kwargs):
-    print("clear_products_cache")
-    clear_products_cache()
+# @receiver(post_delete, sender=Product)
+# def product_post_delete_handler(sender, instance, **kwargs):
+#     print("clear_products_cache")
+#     clear_products_cache()
 
-    if instance:
-        remove_solr_doc(VendorProduct.objects.filter(product_id=instance.id), multiple=True)
+#     if instance:
+#         remove_solr_doc(VendorProduct.objects.filter(product__id=instance.id), multiple=True)
 
 
 def on_transaction_commit(func):
@@ -2469,53 +2537,53 @@ def on_transaction_commit(func):
     return inner
 
 
-@receiver(post_save, sender=Product)
-@on_transaction_commit
-def product_post_save_handler(sender, instance, created, **kwargs):
-    print( instance)
-    # if kwargs['created']:
-    print("clear_products_cache")
-    clear_products_cache()
+# @receiver(post_save, sender=Product)
+# @on_transaction_commit
+# def product_post_save_handler(sender, instance, created, **kwargs):
+#     print( instance)
+#     # if kwargs['created']:
+#     print("clear_products_cache")
+#     clear_products_cache()
 
-    if created:
-        add_solr_doc(VendorProduct.objects.filter(product_id=instance.id), multiple=True)
-    else:
-        update_solr_doc(VendorProduct.objects.filter(product_id=instance.id), multiple=True)
-
-
-@receiver(post_delete, sender=VendorProduct)
-def vendor_product_post_delete_handler(sender, instance, **kwargs):
-    print( instance)
-    if instance:
-        remove_solr_doc(instance, multiple=False)
+#     if created:
+#         add_solr_doc(VendorProduct.objects.filter(product__id=instance.id), multiple=True)
+#     else:
+#         update_solr_doc(VendorProduct.objects.filter(product__id=instance.id), multiple=True)
 
 
-@receiver(post_save, sender=VendorProduct)
-def vendor_product_post_save_handler(sender, instance, created, **kwargs):
-    print( instance)
-    if created:
-        add_solr_doc(instance, multiple=False)
-    else:
-        update_solr_doc(instance, multiple=False)
+# @receiver(post_delete, sender=VendorProduct)
+# def vendor_product_post_delete_handler(sender, instance, **kwargs):
+#     print( instance)
+#     if instance:
+#         remove_solr_doc(instance, multiple=False)
 
 
-@receiver(post_delete, sender=Vendor)
-def vendor_product_post_delete_handler(sender, instance, **kwargs):
-    print( instance)
-    if instance:
-        vproducts = VendorProduct.objects.filter(vendor__id=instance.id)
-        remove_solr_doc(vproducts, multiple=True)
+# @receiver(post_save, sender=VendorProduct)
+# def vendor_product_post_save_handler(sender, instance, created, **kwargs):
+#     print( instance)
+#     if created:
+#         add_solr_doc(instance, multiple=False)
+#     else:
+#         update_solr_doc(instance, multiple=False)
 
 
-@receiver(post_save, sender=Vendor)
-def vendor_product_post_save_handler(sender, instance, created, **kwargs):
-    print( instance)
-    if created:
-        vproducts = VendorProduct.objects.filter(vendor__id=instance.id)
-        add_solr_doc(vproducts, multiple=True)
-    else:
-        vproducts = VendorProduct.objects.filter(vendor__id=instance.id)
-        update_solr_doc(vproducts, multiple=True)
+# @receiver(post_delete, sender=Vendor)
+# def vendor_product_post_delete_handler(sender, instance, **kwargs):
+#     print( instance)
+#     if instance:
+#         vproducts = VendorProduct.objects.filter(vendor__id=instance.id)
+#         remove_solr_doc(vproducts, multiple=True)
+
+
+# @receiver(post_save, sender=Vendor)
+# def vendor_product_post_save_handler(sender, instance, created, **kwargs):
+#     print( instance)
+#     if created:
+#         vproducts = VendorProduct.objects.filter(vendor__id=instance.id)
+#         add_solr_doc(vproducts, multiple=True)
+#     else:
+#         vproducts = VendorProduct.objects.filter(vendor__id=instance.id)
+#         update_solr_doc(vproducts, multiple=True)
 
 
 # @receiver(post_save) # instead of @receiver(post_save, sender=Rebel)
@@ -2526,15 +2594,15 @@ def vendor_product_post_save_handler(sender, instance, created, **kwargs):
 #             ... set the winner ...
 
 
-@receiver(post_save, sender=ProductStockRecord)
-@receiver(post_save, sender=ProductStockSummary)
-@receiver(post_save, sender=ProductReviewSummary)
-@receiver(post_delete, sender=ProductStockRecord)
-@receiver(post_delete, sender=ProductStockSummary)
-@receiver(post_delete, sender=ProductReviewSummary)
-def product_stock_review_summary_post_save_delete_handler(sender, instance, *args, **kwargs):
-    if instance:
-        update_solr_doc(instance, multiple=False)
+# @receiver(post_save, sender=ProductStockRecord)
+# @receiver(post_save, sender=ProductStockSummary)
+# @receiver(post_save, sender=ProductReviewSummary)
+# @receiver(post_delete, sender=ProductStockRecord)
+# @receiver(post_delete, sender=ProductStockSummary)
+# @receiver(post_delete, sender=ProductReviewSummary)
+# def product_stock_review_summary_post_save_delete_handler(sender, instance, *args, **kwargs):
+#     if instance:
+#         update_solr_doc(instance, multiple=False)
 
 
 # @receiver(m2m_changed, sender=Product.categories.through)
@@ -2549,16 +2617,16 @@ def product_stock_review_summary_post_save_delete_handler(sender, instance, *arg
 
 
 # -----------------------CATS TREE CACHE DELETE---------------------
-def clear_cats_tree_cache():
-    cache.delete('cats_tree')
+# def clear_cats_tree_cache():
+#     cache.delete('cats_tree')
 
 
-@receiver(post_delete, sender=Category)
-@receiver(post_save, sender=Category)
-def cats_tree_post_save_delete_handler(sender, **kwargs):
-    # if kwargs['created']:
-    print("clear_cats_tree_cache")
-    clear_cats_tree_cache()
+# @receiver(post_delete, sender=Category)
+# @receiver(post_save, sender=Category)
+# def cats_tree_post_save_delete_handler(sender, **kwargs):
+#     # if kwargs['created']:
+#     print("clear_cats_tree_cache")
+#     clear_cats_tree_cache()
 
 
 class NoCancellationPolicy(models.Model):
@@ -2856,10 +2924,38 @@ class GmcProduct(models.Model):
         return "%s -- %s" % (self.vendor_product,self.offer_id)
 
 class FreeShippingOrderValue(TimeStampedModel):
-    """
-    Description: Model Description
+    """order value over which shipping will be free at platform level
+
+    if no timeframe is specified
+         promotion is in effect for all days
+    else:
+        only during the timeframe
+
+    active -- prmotion is active or not
+
+    ord val -- if zero then applicable for all ords
+                elif > zero: only for ords whose val >= ord val.
+
+    multiple records can be created.
+
+    history needs to be maintained.
+
+    Extends:
+        TimeStampedModel
+
+    Variables:
+        free_shipping_ordervalue {[type]} -- [description]
+        start {[type]} -- [description]
+        end {[type]} -- [description]
     """
     free_shipping_ordervalue =  models.DecimalField(max_digits=9, decimal_places=2, default=0, blank=True, null=True)
+
+    # timeframe for running promotions
+    start = models.DateTimeField(blank=True,null=True)
+    end = models.DateTimeField(blank=True,null=True)
+
+    active = models.BooleanField(default=False)
+    history = HistoricalRecords()
 
     class Meta:
         verbose_name = "Free Shipping Order Value"
@@ -2867,6 +2963,49 @@ class FreeShippingOrderValue(TimeStampedModel):
 
     def __str__(self):
         return "%s" %(self.free_shipping_ordervalue)
+
+class VenFreeShpOrdVal( TimeStampedModel):
+    """ord val over which shp is free at vendor level
+
+    if no timeframe is specified
+         promotion is in effect for all days
+    else:
+        only during the timeframe
+
+    active -- prmotion is active or not
+
+    ord val -- if zero then applicable for all ords
+                elif > zero: only for ords whose val >= ord val.
+
+    multiple records can be created.
+
+    history needs to be maintained.
+
+    Extends:
+        TimeStampedModel
+
+    Variables:
+        vendor {[type]} -- [description]
+        start {[type]} -- [description]
+        end {[type]} -- [description]
+        active {[type]} -- [description]
+    """
+    vendor = models.ForeignKey(Vendor, related_name='+', on_delete=models.CASCADE)
+    start = models.DateTimeField(blank=True,null=True)
+    end = models.DateTimeField(blank=True,null=True)
+    active = models.BooleanField(default=False)
+
+    ord_val =  models.DecimalField(max_digits=9, decimal_places=2, default=0, blank=True, null=True)
+    history = HistoricalRecords()
+
+    class Meta:
+        verbose_name = "VenFreeShpOrdVal"
+        verbose_name_plural = "VenFreeShpOrdVals"
+
+
+    def __str__(self):
+        return "%s-%s" % (self.vendor,self.ord_val)
+
 
 class GmcOldProduct(models.Model):
     # vendor_product = models.ForeignKey(VendorProduct, related_name='+', unique=True, on_delete=models.CASCADE blank=True, null=True)
@@ -2900,43 +3039,6 @@ class VendorOrderComm(TimeStampedModel):
 
     def __str__(self):
         return "%s - %s" %(self.vendor, self.commission)
-
-
-
-class VendorDelOpt(TimeStampedModel):
-    """vendor del opts
-
-    [description]
-
-    Extends:
-        TimeStampedModel
-
-    Variables:
-        vendor {[type]} -- [description]
-        del_opt {[type]} -- [description]
-        percent {[type]} -- [description]
-    """
-    vendor = models.ForeignKey(Vendor, related_name='+', on_delete=models.CASCADE)
-    del_opt = models.ForeignKey(DeliveryOption, related_name='+', on_delete=models.PROTECT)
-    percent = models.DecimalField(max_digits=5, decimal_places=2,default=0)
-
-
-    class Meta:
-        verbose_name = "VendorDelOpt"
-        verbose_name_plural = "VendorDelOpts"
-
-def get_pay_opts():
-
-    return []
-
-class VendorPayOpt(TimeStampedModel):
-
-    vendor = models.ForeignKey(Vendor, related_name='+', on_delete=models.CASCADE)
-    pay_opt = models.CharField(choices=get_pay_opts(), max_length=50)
-
-    class Meta:
-        verbose_name = "VendorPayOpt"
-        verbose_name_plural = "VendorPayOpts"
 
 
 

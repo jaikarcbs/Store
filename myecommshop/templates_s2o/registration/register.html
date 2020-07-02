@@ -1,0 +1,53 @@
+{% extends "landing_page_base2.html" %}
+
+{% load crispy_forms_tags %}
+{% load checkout_tags %}
+
+{% block content_body %}
+
+	<form action="." method="post" role="form" class="uniForm">
+		
+		{% csrf_token %}
+
+		<fieldset>
+			<legend>
+				Sign Up For Your Account
+			</legend>
+			{% crispy user_form %}
+
+			<div id="preferred_vendors"></div>
+			{% crispy user_profile_form %}
+
+{% comment %}
+	
+			<div class="buttonHolder">
+
+				<input type="submit" name="submit" value="Register" class="submit submitButton" />
+
+			</div>
+{% endcomment %}
+
+		</fieldset>
+
+		{% comment %}
+			
+		<fieldset>
+			<legend>
+				<h3>Sign Up For Your Account</h3>
+			</legend>
+
+			{% form_table_row form.username %}
+			{% form_table_row form.password1 %}
+			{% form_table_row form.password2 %}
+
+			<div class="col-md-offset-3 col-md-6">
+				<input type="submit" name="submit" value="Register" class="btn btn-lg btn-primary " />
+			</div>
+			
+		</fieldset>
+		{% endcomment %}
+		
+			
+	</form>
+
+{% endblock %}	
