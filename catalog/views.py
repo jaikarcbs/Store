@@ -4762,7 +4762,7 @@ def pro_notify_to_vendor(request):
         v_name.append(vv.vendor.title)
         v_product_img.append(vv.product.image)
         v_product_qty.append(vv.product.quantity)
-        product_name.append(vv.title)
+        product_name.append(vv.product.title)
 
     v_eml = list(set(v_eml))
     for string in v_eml:
