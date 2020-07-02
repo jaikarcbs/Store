@@ -1377,7 +1377,11 @@ def address_info_validate(request):
 
             shipping_state = addr_form.cleaned_data['shipping_state']
             # delivery_option = addr_form.cleaned_data['delivery_option']
-            carts = cart2.get_carts_for_checkout(request, shipping_state=shipping_state.iso_code,
+            if ECOMM_COUNTRY != "UK":
+                carts = cart2.get_carts_for_checkout(request, shipping_state=shipping_state.iso_code,
+                                                coupon_code=coupon_code)
+            else:
+                carts = cart2.get_carts_for_checkout(request, shipping_state=None,
                                                 coupon_code=coupon_code)
 
             initial = {}
@@ -1391,14 +1395,18 @@ def address_info_validate(request):
                         is_cod = True
 
             if is_cod:
-                initial.update({'shipping_state': shipping_state.iso_code,'delivery_option':-1,
+                initial.update({'delivery_option':-1,
                             'total': carts.total, 'can_avail_credit': carts.can_avail_credit,
                             'can_redeem_reward_points': carts.can_redeem_reward_points, 'cod_applicable': carts.cod_applicable, }, )
             else:
-                initial.update({'shipping_state': shipping_state.iso_code,'delivery_option':-1,
+                initial.update({'delivery_option':-1,
                             'total': carts.total, 'can_avail_credit': carts.can_avail_credit,
                             'can_redeem_reward_points': carts.can_redeem_reward_points, 'cod_applicable':False, }, )
-
+            
+            if ECOMM_COUNTRY != "UK":
+                initial.update({'shipping_state': shipping_state.iso_code,})
+            else:
+                initial.update({'shipping_state': None,})
            
             payment_method_form = CheckoutPaymentForm(initial=initial)
 
@@ -1519,10 +1527,16 @@ def payment_method_validate(request):
             if "redeem_reward_points" in payment_method_form.cleaned_data:
                 redeem_reward_points = payment_method_form.cleaned_data[
                     'redeem_reward_points']
-
-            carts = cart2.get_carts_for_checkout(request, shipping_state=shipping_state.iso_code,
+            if ECOMM_COUNTRY != "UK":
+                
+                carts = cart2.get_carts_for_checkout(request, shipping_state=shipping_state.iso_code,
                                                 payment_method=payment_method,delivery_option_id=delivery_option,
                                                  avail_credit=avail_credit, coupon_code=coupon_code, redeem_reward_points=redeem_reward_points)
+            else:  
+                carts = cart2.get_carts_for_checkout(request, shipping_state=None,
+                                                payment_method=payment_method,delivery_option_id=delivery_option,
+                                                 avail_credit=avail_credit, coupon_code=coupon_code, redeem_reward_points=redeem_reward_points)
+            
 
             address_dict = addr_form.cleaned_data
             paytype_dict = payment_method_form.cleaned_data
