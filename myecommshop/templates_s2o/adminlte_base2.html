@@ -91,9 +91,13 @@
         <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/font-awesome/4.6.1/css/font-awesome.min.css">
 
 
-        {% comment %}
             <!-- bootstrap css -->
+            {% comment %}
+
             <link rel="stylesheet" type="text/css" href="/static/dist/bootstrap.min.css">
+            {% endcomment %}
+            <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.0/css/bootstrap.min.css" integrity="sha384-9aIt2nRpC12Uk9gS9baDl411NQApFmC26EwAOH8WgZl5MYYxFfc+NcPb1dKGj7Sk" crossorigin="anonymous">
+
             <!-- slider css -->
             <link rel="stylesheet" type="text/css" href="/static/dist/slick.css">
             <link rel="stylesheet" type="text/css" href="/static/dist/slick-theme.css">
@@ -107,8 +111,9 @@
             <link rel="stylesheet" href="/static/dist/yamm.css">
             <link rel="stylesheet" href="/static/dist/dataTables.bootstrap.min.css">
 
-        {% endcomment %}
+        {% comment %}
         <link rel="stylesheet" type="text/css" href="/static/dist/vendor.min.css"/>
+        {% endcomment %}
         {#            <link rel="stylesheet" type="text/css" href="/static/dist/vendor.min.css?{% cache_bust %}"/>#}
         <link rel="stylesheet" type="text/css" href="/static/dist/style.css"/>
         <link rel="stylesheet" type="text/css" href="/static/dist/easy-autocomplete.css"/>
@@ -200,15 +205,55 @@
         {% block body_attributes %} {% endblock body_attributes %} >
 <!-- header start -->
 <header>
+
+    <nav class="navbar navbar-expand-lg navbar-light bg-light">
+      <a class="navbar-brand" href="#">Navbar</a>
+      <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse" id="navbarSupportedContent">
+        <ul class="navbar-nav mr-auto">
+          <li class="nav-item active">
+            <a class="nav-link" href="#">Home <span class="sr-only">(current)</span></a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="#">Link</a>
+          </li>
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+              Dropdown
+            </a>
+            <div class="dropdown-menu" aria-labelledby="navbarDropdown">
+              <a class="dropdown-item" href="#">Action</a>
+              <a class="dropdown-item" href="#">Another action</a>
+              <div class="dropdown-divider"></div>
+              <a class="dropdown-item" href="#">Something else here</a>
+            </div>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link disabled" href="#" tabindex="-1" aria-disabled="true">Disabled</a>
+          </li>
+        </ul>
+        <form class="form-inline my-2 my-lg-0">
+          <input class="form-control mr-sm-2" type="search" placeholder="Search" aria-label="Search">
+          <button class="btn btn-outline-light my-2 my-sm-0" type="submit">Search</button>
+        </form>
+      </div>
+    </nav>
+
+
+
+
     <nav class="navbar no-margin main-header navbar-top-main no-radius">
         <div class="nav-bar-second-main">
             <div class="container-fluid d-inline-flex">
                 <!-- Brand and toggle get grouped for better mobile display -->
                 <div class="navbar-header">
                     <button type="button" class="navbar-toggle">
-                            <span class="sr-only">Toggle navigation</span>
+                        <span class="sr-only">Toggle navigation</span>
                         <span style="cursor:pointer;" onclick="myopenNav()"><i class="fa fa-user fa-2x" aria-hidden="true"></i>  </span>
-                       </button>
+                    </button>
                     <div class="navbar-top-mobile visible-xs">
                         <a class="navbar-brand">
                             <span style="font-size:30px;cursor:pointer;padding:10px;" onclick="openNav()">&#9776;</span>
@@ -271,7 +316,7 @@
                     {% endblock search %}
                 </div>
                 <!-- Collect the nav links, forms, and other content for toggling -->
-                <div class="bg_dark-gray-color navbar-collapse "id="myprofile"style="display:none">
+                <div class="bg_dark-gray-color navbar-collapse " id="myprofile" style="display:none">
                     <ul class="nav navbar-nav navbar-right visible-xs" style="padding-top:20px;">
                         <div class="row">
                             <div class="col-sm-12 pull-right"style="padding-right:30px;">
@@ -534,12 +579,16 @@
     {% endcomment %}
 
 
-    {% comment %}
+
 
         <!-- jquery js -->
         <script src="/static/dist/jquery.min.js"></script>
+<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.0/js/bootstrap.min.js" integrity="sha384-OgVRvuATP1z7JjHLkuOU7Xw704+h835Lr+6QL9UvYjZE3Ipu6Tp75j7Bh/kR0JKI" crossorigin="anonymous"></script>
         <!-- bootstrap js -->
+        {% comment %}
+
         <script src="/static/dist/bootstrap.min.js"></script>
+        {% endcomment %}
 
         <script src="/static/dist/jquery-ui.min.js"></script>
 
@@ -556,10 +605,11 @@
         <script src="/static/dist/jquery.dataTables.min.js"></script>
         <script src="/static/dist/dataTables.bootstrap.min.js"></script>
 
-    {% endcomment %}
 
 
+    {% comment %}
     <script type="text/javascript" src="/static/dist/vendor.min.js"></script>
+    {% endcomment %}
     <script type="text/javascript" src="/static/dist/scripts.js"></script>
     <script type="text/javascript" src="/static/dist/jquery.easy-autocomplete.js"></script>
     {% if request.user.is_authenticated and not request.user.is_staff and  not request.user.is_superuser and username_is_phone == False %}
