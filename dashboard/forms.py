@@ -1589,6 +1589,8 @@ class FreeShippingOrderValueForm(forms.ModelForm):
 
 
 from django.conf import settings
+import myutils.postcodes  as postcodes
+api  = postcodes.Api(debug_http=True)
 
         
 
@@ -1602,4 +1604,20 @@ class VendorZipCodeForm(forms.ModelForm):
         class Meta:
             model = VendorZipCode
             fields = ('zipcode','delivery_within_days',)
+
+
+
+    def clean(self):
+        outward_code =self.cleaned_data.get('outward_code')
+        if outward_code:
+            code = outward_code.split(' ')
+            data = api.get_outcode(code[0])
+            # postcode = api.is_postcode_valid(outward_code)
+            status = data.get('status')
+            if status != 200:
+                raise forms.ValidationError('Please Enter Valid Outward Code Is ')
+            # if not postcode:
+            #     raise forms.ValidationError('Please Enter Valid Outward Code Is ')
+        return self.cleaned_data
+
         

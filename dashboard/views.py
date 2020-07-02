@@ -6583,6 +6583,8 @@ def vendor_dashboard_zipcodes(request,vendor_slug, template_name='dashboard/vend
             errors, message = import_vendor_zipcodes(csvfile,vendor)
             success_url = reverse('vendor_dashboard_zipcodes',kwargs={"vendor_slug":vendor_slug})
             # print(message,errors,'msssssssss')
+            if errors:
+                messages.error(request,errors)
             messages.success(request,message)
             return HttpResponseRedirect(success_url)
 
