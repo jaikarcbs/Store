@@ -1,0 +1,28 @@
+{% for i in homepage_config.main_banner.items %}
+    {% if i.banner_type == 'link_to_brand_catalog' %}
+        {% if homepage_config.main_banner.vendor__slug  %}
+            <a href="{% url 'browse_vendor_brand_catalog_land' vendor_slug=homepage_config.main_banner.vendor__slug brand_slug=i.brand.slug %}">
+        {% else %}
+            <a href="{% url 'browse_site_brand_catalog_land' brand_slug=i.brand.slug %}">
+        {% endif %}
+        <div style="background-image: url('{{ MEDIA_URL }}{{ i.image }}');height:{{homepage_config.mobile_view_height}}px;"></div>
+            
+        </a>
+    {% elif i.banner_type == 'link_to_vendor_catalog' %}
+        <a href="{% url  'vendor_catalog' vendor_slug=i.vendor.slug %}">
+                <div style="background-image: url('{{ MEDIA_URL }}{{ i.image }}');height:{{homepage_config.mobile_view_height}}px;"></div>
+            </a>
+    {% elif i.banner_type == 'link_to_product' %}
+        <a href="{% url  'catalog_product' product_slug=i.vendor_product.product.slug %}?vendor_slug={{i.vendor_product.vendor.slug }}">
+           <div style="background-image: url('{{ MEDIA_URL }}{{ i.image }}');height:{{homepage_config.mobile_view_height}}px;"></div> 
+        </a>
+    {% else %}
+        {% if homepage_config.main_banner.vendor__slug  %}
+                <a href="{% url 'browse_vendor_category_catalog_land' vendor_slug=homepage_config.main_banner.vendor__slug category_slug=i.category.slug %}">
+        {% else %}
+            <a href="{% url 'browse_site_category_catalog_land' category_slug=i.category.slug %}">
+        {% endif %}
+            <div style="background-image: url('{{ MEDIA_URL }}{{ i.image }}');height:{{homepage_config.mobile_view_height}}px;"></div>
+        </a>
+    {% endif %}
+{% endfor %}

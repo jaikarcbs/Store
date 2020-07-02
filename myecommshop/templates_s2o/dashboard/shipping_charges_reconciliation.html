@@ -1,0 +1,179 @@
+{% extends "landing_page_base2.html" %}
+
+{% block inline_css_style %}
+  /* set the CSS */
+
+.toolTip {
+  position: absolute;
+  min-width: 80px;
+  border: 1px solid grey;
+  padding: 14px;
+  margin-left:10px;
+  text-align: center;
+  border-radius:5px;
+  color:#474747;
+}
+
+{% endblock inline_css_style %}
+{% load crispy_forms_tags %}
+{% block content_body %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-12">
+            <h3>Super admin Dashboard  - Returns</h3>
+            <hr>
+            <ul class="nav nav-tabs">
+
+              <li role="presentation" ><a href="{% url 'superadmin_dashboard_vendors' %}">Vendor Summary</a></li>
+              <li role="presentation" ><a href="{% url 'superadmin_dashboard_order' %}">Order Summary</a></li>
+              <li role="presentation"><a href="{% url 'superadmin_dashboard_customer' %}">Customer</a></li>
+              <li role="presentation"><a href="{% url 'superadmin_dashboard_queries' %}">Queries</a></li>
+              <li role="presentation" ><a href="{% url 'superadmin_dashboard_returns' %}">Returns</a></li>
+              <li role="presentation"><a href="{% url 'superadmin_dashboard_catalog' %}">Catalog</a></li>
+              <li role="presentation"><a href="/dashboard/orders">Admin</a></li>
+              <li role="presentation"><a href="{% url 'custom_cart_view' %}">Custom Cart</a></li>
+              <li role="presentation"><a href="{% url 'superadmin_dashboard_catalog_download' %}">Catalog Download</a></li>
+              <li role="presentation"><a href="{% url 'page_config' %}">Page Configs</a></li>
+              <li role="presentation"class="active"><a href="{% url 'superadmin_dashboard_finance' %}">Finance</a></li>
+              <li role="presentation" ><a href="{% url 'superadmin_gmc_product_list'  %}">Google Merchant Center</a></li>
+               <li role="presentation" ><a href="{% url 'dashboard_catalog_setup' %}">Catalog Setup</a></li>
+              <li role="presentation" ><a href="{% url 'super_admin_dashboard_delivery_option' %}">Delivery Option</a></li>
+             <li role="presentation" ><a href="{% url 'super_admin_dashboard_free_shipping_ord_value' %}">Free Shipping Order Value</a></li>
+            </ul>
+        </div>
+
+    </div>
+    <div class="container-fluid row"style="padding-top:10px;">
+        <a href="{% url 'superadmin_dashboard_finance' %}"><div class="col-md-3 toolTip">Payable to Vendors</div></a>
+        <a href="{% url 'shipping_charges_reconciliation' %}"><div class="col-md-3 toolTip"style="background-color:#DCDCDC">Shipping charges Reconciliation</div></a>
+    </div>
+    <div class="row"style="padding-top:10px;">
+       <div class="col-md-12">
+        <div class="panel panel-info">
+            <div class="panel-heading">
+                <h3 class="panel-title text-center">Shipping Charges By Courier Partner</h3>
+            </div>
+            <div class="panel-body">
+                    <form action="." method="post">
+                      {% csrf_token %}
+                      {% if form.errors %}
+                        <p style="color:red;">{{form.non_field_errors | striptags}}</p>
+                      {% endif %}
+
+                      <div class="col-md-3"> {{  form.from_datewise| as_crispy_field }} </div>
+                      <div class="col-md-3"> {{  form.thru_datewise| as_crispy_field }} </div>
+                      <div class="col-md-3">
+                          <input type="submit" value="Apply Filter"  class="btn btn-primary" style="margin-top: 23px;" />
+                          <input type="hidden" name="filter_type" value="datewise">
+                        </div>
+                  </form>
+                </div>
+                <div style="padding:10px;">
+                  <div class="row">
+                      <div class="col-md-6">
+                        {% include "messages.html" %}
+                      </div>
+                  </div>
+                    <table class="table table-bordered">
+                      <tr>
+                        <th>Courier Partner</th>
+                        <th>No Of Orders</th>
+                        <th>Total Amount</th>
+                        <th style="width:270px;">Action</th>
+                      </tr>
+                    {% for cp in shipping_charges_list %}
+                        <tr>
+                          <td>{{cp.courier}}</td>
+                          <td>{{cp.no_orders}}
+                           <a href="{% url 'courier_order_detail' courier_id=cp.courier.id %}?from_date={{d_from_date}}&thru_date={{d_thru_date}}"><font color="blue">Order Details</font></a></td>
+                          <td>{{cp.shipping_charges_total}}</td>
+                          <td>
+                            {% if cp.action %}
+                            
+                              <form action="."method="post">
+                                {% csrf_token %}
+                                <input type="submit" value="Pay Shipping Charges"class="btn btn" style="margin-top: 23px;" />
+                                <input type="hidden" name="filter_type" value="courier_partner">
+                                <input type="hidden" name="courier_name" value="{{cp.courier.id}}">
+                                <input type="hidden" name="courier_total" value="{{cp.shipping_charges_total}}">
+                                <input type="hidden" name="d_from_date" value="{{d_from_date}}">
+                                <input type="hidden" name="d_thru_date" value="{{d_thru_date}}">
+                              </form>
+                            {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                    </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+    <div class="row">
+      <div class="col-md-12">
+        <div class="panel panel-info">
+          <div class="panel-heading">
+              <h3 class="panel-title text-center">Shipping Charges Reconciliation</h3>
+          </div>
+          <div class="panel-body">
+            <div style="padding:10px;">
+                <table class="table table-bordered"id="courier_list">
+                  <thead>
+                  <tr>
+                    <th>Courier Partner</th>
+                    <th>From Date</th>
+                    <th>Thru Date</th>
+                    <th>Total Amount</th>
+                    <th>Paid Amount</th>
+                    <th>Paid Date</th>
+                    <th>Payment Id</th>
+                    <th>Payment Method</th>
+                    <th>Status</th>
+                    <th style="width:270px;">Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                {% for scr in shippingchargereconciliation %}
+                    <tr>
+                      <td>{{scr.courierpartner}}</td>
+                      <td>{{scr.from_date}}</td>
+                      <td>{{scr.thru_date}}</td>
+                      <td>{{scr.amount}}</td>
+                      <td>{{scr.paid_amt|default_if_none:""}}</td>
+                      <td>{{scr.paid_date|default_if_none:""}}</td>
+                      <td>{{scr.payment_txnid|default_if_none:""}}</td>
+                      <td>{{scr.payment_method|default_if_none:""}}</td>
+                      <td>{% if scr.status == 1  %}
+                        Submitted
+                        {% else %}
+                        Completed
+                      {% endif %}</td>
+                      <td>
+                      <a href="{% url 'courier_order_detail' courier_id=scr.courierpartner.id %}?from_date={{scr.from_date|date:'Y-m-d'}}&thru_date={{scr.thru_date|date:'Y-m-d'}}"><font color="blue"class="btn btn-default">Order Details</font></a> |
+                      <a href="{% url 'edit_shipping_charges_reconciliation' shipping_id=scr.id %}"><div class="btn btn-info">Update Payment Info</div></a> 
+                    </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+                </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+</div>
+{% endblock content_body %}
+
+{% block scripts %}
+
+  {{ block.super }}
+
+  <script type="text/javascript">
+
+    $(document).ready(function() {
+        $('#courier_list').DataTable({
+            "r": [[ 0, "desc" ]]
+        });
+    });
+</script>
+{% endblock scripts %}

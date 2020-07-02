@@ -1,0 +1,104 @@
+{% extends "landing_page_base2.html" %}
+{% block content_body %}
+<div class="container">
+    <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 breadcrumb-col">
+        <a href="{% url 'new_home' %}">Home </a> <i class="fa fa-chevron-right"></i> <a href="{% url 'page_config' %}"> Page Configs </a> <i class="fa fa-chevron-right"></i><span> Landing Page </span>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <br>
+            <div class="col-md-6 text-right">
+                <input class="btn btn-info" type="button" value="Add New Page" onclick="location.href='{{create_url}}'" />
+                {% comment %}
+                <a class="btn btn-primary" href="{{create_url}}"><i class="fa fa-plus">&nbsp; New Page </i></a>
+                {% endcomment %}
+            </div>
+        </div>
+        <div class="col-md-12">
+            <br>
+            <div class="table-responsive col-md-6">
+                {% if configs_list %}
+                    
+                <table class="table table-bordered table-hover">
+                    <thead>
+
+                        {% if page_type_slug == 'brand-home-page' %}
+                        <th>Brand</th>
+                        {% elif page_type_slug == 'cat-home-page' %}
+                        <th>Category</th>
+                        {% elif page_type_slug == 'v-home-page' %}
+                        <th>Vendor</th>
+                        {% elif page_type_slug == 'v-brand-home-page' %}
+                        <th>Vendor</th>
+                        <th>Brand</th>
+                        {% elif page_type_slug == 'v-cat-home-page' %}
+                        <th>Vendor</th>
+                        <th>Category</th>
+                        {% endif %}
+                        <th>Action</th>
+                    </thead>
+                    <tbody>
+                        {% for record in configs_list %}
+                        {% if page_type_slug == 'brand-home-page' %}
+                        <tr>
+                            <td>    {{record.brand}}</td>
+                            <td>
+                                <a href="{% url 'landing_page_detail' page_type_slug=page_type_slug page_id=record.id %}"> <font color="blue"> Detail</font></a>
+                                &nbsp;
+                                <a href="{% url 'landing_page_delete' page_type_slug=page_type_slug page_id=record.id %}"> <font color="blue"> Delete</font></a>
+                            </td>
+                        </tr>
+                        {% elif page_type_slug == 'cat-home-page' %}
+                        <tr>
+
+                            <td>{{record.category}}</td>
+                            <td> 
+                                <a href="{% url 'landing_page_detail' page_type_slug=page_type_slug page_id=record.id %}"><font color="blue">Detail</font></a>
+                                &nbsp;
+                                <a href="{% url 'landing_page_delete' page_type_slug=page_type_slug page_id=record.id %}"><font color="blue">Delete</font></a>
+                            </td>
+                        </tr>
+                        {% elif page_type_slug == 'v-home-page' %}
+                        <tr>
+                            <td>{{record.vendor}}</td>
+                            <td> 
+                                <a href="{% url 'landing_page_detail' page_type_slug=page_type_slug page_id=record.id %}"><font color="blue">Detail</font></a>
+                                &nbsp;
+                                <a href="{% url 'landing_page_delete' page_type_slug=page_type_slug page_id=record.id %}"><font color="blue">Delete</font></a>
+                            </td>
+
+                                
+                        </tr>
+                        {% elif page_type_slug == 'v-brand-home-page' %}
+                        <tr>
+                            <td>{{record.vendor}}</td>
+                            <td>{{record.brand}}</td>
+                            <td> 
+                                <a href="{% url 'landing_page_detail' page_type_slug=page_type_slug page_id=record.id %}"><font color="blue">Detail</font></a>
+                                &nbsp;
+                                <a href="{% url 'landing_page_delete' page_type_slug=page_type_slug page_id=record.id %}"><font color="blue">Delete</font></a>
+
+                            </td>
+                        </tr>
+                        {% elif page_type_slug == 'v-cat-home-page' %}
+                        <tr>
+                            <td>{{record.vendor}}</td>
+                            <td>{{record.category}}</td>
+                            <td>
+                                <a href="{% url 'landing_page_detail' page_type_slug=page_type_slug page_id=record.id %}"><font color="blue">Detail</font></a>
+                                &nbsp;
+                                <a href="{% url 'landing_page_delete' page_type_slug=page_type_slug page_id=record.id %}"><font color="blue">Delete</font></a>
+
+                            </td>
+                        </tr>
+
+                        {% endif %}
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock content_body %}

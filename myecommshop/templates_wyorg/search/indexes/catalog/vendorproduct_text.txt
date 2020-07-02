@@ -1,0 +1,18 @@
+{{object.vendor}}
+{{object.product.title}}
+{{object.product.description}}
+{{object.product.slug}}
+{{object.product.manufacturer}}
+{{object.product.brand}}
+{{object.product.sku}}
+{{object.product.detail_description}}
+{{object.product.meta_keywords}}
+{{object.product.meta_description}}
+
+{%for c in object.product.categories.all%}
+{{c.name}},
+{% endfor %} 
+
+{{object.product.technical_sheet_filepath}}
+{{object.product.brochure_url}}
+{{object.product.directions_for_use_url}}

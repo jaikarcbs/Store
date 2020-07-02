@@ -1,0 +1,29 @@
+{% extends "landing_page_base2.html" %}
+{% load crispy_forms_tags %}
+{% block content_body %}
+<div class="container">
+    <form action="" method="post" id="myForm">{% csrf_token %}
+        <div class="row">
+            <div class="col-md-12">
+                <div class="col-md-2">{{form.seq_no|as_crispy_field}}</div>
+                <div class="col-md-2">{{form.cols|as_crispy_field}}</div>
+                <div class="col-md-2">{{form.height|as_crispy_field}}</div>
+                <div class="col-md-2">{{form.mobile_view_height|as_crispy_field}}</div>
+                <div class="col-md-3">{{form.align|as_crispy_field}}</div>
+                {% comment %}
+                    
+                <div class="col-md-3"><br><a class="btn btn-default" href="{{create_page_chunk_url}}"><i class="fa fa-plus">&nbsp; Add Page Chunk </i></a></div>
+                 <a class="btn btn-primary" href="{{cancel_url}}">Cancel </i></a>
+                {% endcomment %}
+            </div>
+        </div>
+        <div class="col-md-12">
+            <br>
+            <div class="text-center">
+                <input type="submit" value="Save" class="btn btn-primary" />
+                <input class="btn btn-secondary" type="button" value="Cancel" onclick="window.history.go(-1);"/>
+            </div>
+        </div>
+    </form>
+</div>
+{% endblock content_body%}

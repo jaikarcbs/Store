@@ -1,0 +1,158 @@
+
+<html>
+<head>
+	<title></title>
+</head>
+<body>
+
+{% comment %}
+  
+{% if form.errors %}
+  <!-- Error messaging -->
+  <div id="errors">
+    <div class="inner">
+      <p>There were some errors in the information you entered. Please correct the following:</p>
+      {{ form.non_field_errors }}
+      <ul>
+        {% for field in form %}
+          {% if field.errors %}<li>{{ field.label }}: {{ field.errors|striptags }}</li>{% endif %}
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+  <!-- /Error messaging -->
+{% endif %}
+{% endcomment %}
+
+
+<form action="." method="post" class="">
+   {% csrf_token %}
+
+    {{ orderitem_formset.management_form }}
+
+
+     {{form.id.value}}<br/>
+        {{form.created.value}}<br/>
+        {{form.modified}}<br/>
+        {{form.email.value}}<br/>
+        {{form.phone.value}}<br/>
+        {{form.shipping_name.value}}<br/>
+        {{form.shipping_address_1.value}}<br/>
+        {{form.shipping_address_2.value}}<br/>
+        {{form.shipping_city_name.value}}<br/>
+        {{form.shipping_state.value}}<br/>
+        {{form.shipping_country.value}}<br/>
+        {{form.shipping_zip.value}}<br/>
+        {{form.billing_name.value}}<br/>
+        {{form.billing_address_1.value}}<br/>
+        {{form.billing_address_2.value}}<br/>
+        {{form.billing_city_name.value}}<br/>
+        {{form.billing_state.value}}<br/>
+        {{form.billing_country.value}}<br/>
+        {{form.billing_zip.value}}<br/>
+        {{form.order_date.value}}<br/>
+        {{form.status.value}}<br/>
+        {{form.ip_address.value}}<br/>
+        {{form.user.value}}<br/>
+        {{form.transaction_id.value}}<br/>
+        {{form.vendor.value}}<br/>
+        {{form.payment_method.value}}<br/>
+        {{form.cash_on_delivery_percent.value}}<br/>
+        {{form.cash_on_delivery_charges.value}}<br/>
+        {{form.shipping_charges_slab_from_gms.value}}<br/>
+        {{form.shipping_charges_slab_to_gms.value}}<br/>
+        {{form.shipping_charges.value}}<br/>
+<div class="fieldWrapper">
+    {{ form.return_comments.errors }}
+    {{ form.return_comments.label_tag }}
+    {{ form.return_comments }}
+</div>
+
+      <table>
+{% comment %}
+	
+      {{ orderitem_formset.as_table }}
+{% endcomment %}
+
+
+{{ orderitem_formset.non_form_errors.as_ul }}
+
+<table id="orderitem_formset" class="form">
+{% for form in orderitem_formset.forms %}
+  {% if forloop.first %}
+  <thead><tr>
+
+{% comment %}
+  
+    {% for field in form.visible_fields %}
+    <th>{{ field.label|capfirst }}</th>
+    {% endfor %}
+{% endcomment %}
+
+<th>{{form.id.label|capfirst }} </th>
+{% comment %}
+  
+   <th>{{     form.created.label|capfirst }} </th>
+   <th>{{     form.modified.label|capfirst }} </th>
+{% endcomment %}
+   <th>{{     form.product.label|capfirst }} </th>
+   <th>{{     form.quantity.label|capfirst }} </th>
+   <th>{{     form.price_excl_tax.label|capfirst }} </th>
+   <th>{{     form.order.label|capfirst }} </th>
+   <th>{{     form.tax_class.label|capfirst }} </th>
+   <th>{{     form.tax_class_percent.label|capfirst }} </th>
+   <th>{{     form.weight_in_grams.label|capfirst }} </th>
+<th>{{ form.return_quantity.label|capfirst }} </th>
+<th>{{ form.return_this_item.label|capfirst }} </th> 
+  </tr></thead>
+  {% endif %}
+  <tr class="{% cycle row1,row2 %}"> 
+   <td>{{form.id.value }} </td>
+  {% comment %}
+     
+   <td>{{     form.created.value }} </td>
+   <td>{{     form.modified.value }} </td>
+   {% endcomment %} 
+   <td>{{     form.product.value }} </td>
+   <td>{{     form.quantity.value }} </td>
+   <td>{{     form.price_excl_tax.value }} </td>
+   <td>{{     form.order.value }} </td>
+   <td>{{     form.tax_class.value }} </td>
+   <td>{{     form.tax_class_percent.value }} </td>
+   <td>{{     form.weight_in_grams.value }} </td>
+<td>{{ form.return_quantity }} </td>
+<td>{{ form.return_this_item }} </td> 
+{% comment %}
+   
+  {% for field in form.visible_fields %}
+    <td>
+    {# Include the hidden fields in the form #}
+    {% if forloop.first %}
+      {% for hidden in form.hidden_fields %}
+      {{ hidden }}
+      {% endfor %}
+    {% endif %}
+      {{ field.errors.as_ul }}
+     
+   
+     {{field.value}} 
+      
+    </td>
+  {% endfor %}
+ {% endcomment %} 
+  </tr>
+
+
+
+
+
+{% endfor %}
+</table>
+
+
+      <input type="submit" name="submit" value="Submit" class="button">
+     
+  </form>
+
+</body>
+</html>

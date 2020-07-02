@@ -1,0 +1,126 @@
+{% extends "landing_page_base2.html" %}
+{% load checkout_tags %}
+{% load crispy_forms_tags %}
+{% block content_body %}
+
+	<!-- breadcrumb start -->
+	<section class="breadcrumb-section breadcrumb-section-xs">
+		<div class="container breadcrumb-container">
+			<div class="row">
+				<div class="col-lg-6 col-md-6 col-sm-6 col-xs-12 breadcrumb-col">
+					<a href="{% url 'new_home' %}">Home </a> <i class="fa fa-chevron-right"></i> <span>Login</span>
+				</div>
+			</div>
+		</div>
+	</section>
+	<!-- breadcrumb end -->
+
+
+	<!-- content start -->
+	<section class="login-section">
+		<div class="container">
+			<div class="row">
+				<div class="col-lg-7 col-md-7 col-sm-7 col-xs-12 login-img-col">
+					<div class="">
+
+						<img class="img-responsive" src="/static/dist/images/login_img.png" alt="">
+						{% comment %}
+
+						<h4>Image or Video</h4>
+						{% endcomment %}
+					</div>
+				</div>
+				<div class="col-lg-5 col-md-5 col-sm-5 col-xs-12 login-col">
+					<div>
+						<h4>Login</h4>
+
+					</div>
+					<div>
+						{% if form.errors %}
+							<ul class="errorlist">
+								<li>You entered an invalid username or password.</li>
+							</ul>
+							<br />
+						{% endif %}
+					</div>
+
+					<form method="post" action="{% url 'login' %}" class="" role="form"> {% csrf_token %}
+						<div>
+							<label>Username</label>
+							<input id="id_username" name="username" type="text" placeholder="Enter username" class="form-control">
+						</div>
+						<div>
+							<label>Password</label>
+							<a href="{% url 'password_reset' %}" class="pull-right bold-font">Forgot Password</a>
+							<input id="id_password" name="password" type="password" placeholder="Enter password" class="form-control">
+						</div>
+
+
+
+						<input type="hidden" name="next" value="{{ next }}" />
+						<div class="text-right">
+							<button type="submit" class="btn red-btn">Sign In</button>
+						</div>
+						<div class="separator"></div>
+						<div class="text-center signup">
+							<span>Dont have an account?&nbsp <a href="{% url 'register' %}">Sign Up</a></span>
+						</div>
+					</form>
+
+				</div>
+			</div>
+		</div>
+	</section>
+	<!-- content end -->
+
+{% comment %}
+
+	<div class="row">
+		<div class=" col-md-6 col-lg-6">
+			{% if form.errors %}
+				<ul class="errorlist">
+					<li>You entered an invalid username or password.</li>
+				</ul>
+				<br />
+			{% endif %}
+			<form method="post" action="{% url 'login' %}" class="" role="form">
+				{% csrf_token %}
+
+				<fieldset>
+					<legend>Login</legend>
+
+					{% crispy form %}
+
+					<!--
+							<table summary="Login" id="login">
+									<caption>Login</caption>
+									<tr>
+											<td>{{ form.username.label_tag }}:</td>
+											<td>{{ form.username }}</td>
+									</tr>
+									<tr>
+											<td>{{ form.password.label_tag }}:</td>
+											<td>{{ form.password }}</td>
+									</tr>
+									<tr>
+											<td colspan="2" class="right">
+													<input type="submit" value="Login" />
+											</td>
+									</tr>
+							</table>
+					-->
+
+					<input type="hidden" name="next" value="{{ next }}" />
+					<div class="buttonHolder">
+						<input type="submit" name="submit" value="Login" class="btn btn-primary submit submitButton" />
+					</div>
+					<p><a href="{% url 'password_reset' %}">Lost password?</a></p>
+				</fieldset>
+				{# Assumes you setup the password_reset view in your URLconf #}
+			</form>
+		</div>
+	</div>
+
+{% endcomment %}
+
+{% endblock %}

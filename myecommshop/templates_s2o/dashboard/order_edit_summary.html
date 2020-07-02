@@ -1,0 +1,76 @@
+{% extends "landing_page_base2.html" %}
+{% load crispy_forms_tags %}
+{% load catalog_tags %}
+{% block content_body %}
+<form action="" method="POST">
+    <div class="container-fluid">
+        <center><h3>Order Summary</h3> </center>
+        <hr>
+        {% csrf_token %}
+        {% for vp_order in vendor_order_list %}
+        <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 no-padding">
+            <hr>
+            <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 no-padding">
+                <div class="col-lg-6 col-md-6 col-sm-6 col-xs-12 no-left-padding no-padding-xs tab-content-col">
+                    <h5>Vendor : {{vp_order.vendor_name}}</h5>
+                    <hr>
+                </div>
+            </div>
+            {% for ord_item in vp_order.orders %}
+            <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 no-padding">
+                <div class="col-lg-4 col-md-6 col-sm-6 col-xs-12 no-left-padding no-padding-xs tab-content-col">
+                    <table class="table">
+                        <tr>
+                            <th>Product</th>
+                            <td>{{ ord_item.product_item }}</td>
+                        </tr>
+                        <tr>
+                            <th>Price</th>
+                            <td>{{ ord_item.price }}</td>
+                        </tr>
+                        <tr>
+                            <th>Quantity</th>
+                            <td>{{ ord_item.quantity }}</td>
+                        </tr>
+                        <tr>
+                            <th>Amount</th>
+                            <td>{{ ord_item.amount }}</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+            {% endfor%}
+
+
+            {% comment %}
+            {% for ord_item in vp_order.orders|slice:":1" %}
+             <div class="col-lg-4 col-md-6 col-sm-6 col-xs-12 no-left-padding no-padding-xs tab-content-col">
+
+              Shipping Charges
+             </div>
+          {% endfor%}
+          {% endcomment %}
+        </div>
+        <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 no-padding">
+            <div class="col-lg-4 col-md-6 col-sm-6 col-xs-12 no-left-padding no-padding-xs tab-content-col">
+              {{form.original_order_value|as_crispy_field}}
+              {{form.new_order_value|as_crispy_field}}
+              {{form.diff_amount|as_crispy_field}}
+            </div>
+            <div class="col-lg-4 col-md-6 col-sm-6 col-xs-12 no-left-padding no-padding-xs tab-content-col">
+              {{form.comments|as_crispy_field}}
+              {{form.coupon_code|as_crispy_field}}
+            </div>
+        </div>
+        {% endfor%}
+        <hr>
+        <input type="submit" value="Save Changes" class="btn btn-info" />
+        <input type="submit" value="Cancel" class="btn btn-info" />
+    </div>
+</form>
+{% endblock content_body %}
+<script type="text/javascript">
+/*
+var dict = "{{ prod_stock_sum_dict }}"
+*/
+</script>

@@ -1,0 +1,138 @@
+{% extends "landing_page_base2.html" %}
+
+{% block content_body %}
+	
+	<form method="post" action=".">
+		{% csrf_token %}
+		{{ formset.management_form }}
+		
+		<div class="row">
+			<div class="col-xs-12">
+				<div class="box">
+					<div class="box-header">
+						<h3 class="box-title">Pending Orders</h3>
+						<div class="box-tools pull-right">
+							
+							<input type="submit" value="Update" class="btn btn-primary">
+
+							<a class="btn btn-default" href="{% url 'vendor_dashboard2' %}">Back</a>
+						</div>
+					</div>
+					
+					<div class="box-body">
+						<div class="table-responsive">
+							<table id="orders" class="table table-bordered table-hover">
+								<thead>
+									<tr>
+										{% for form in formset %}
+											
+											{% if forloop.first %}
+												
+												{% for field in form.visible_fields %}
+													<th>{{ field.label|capfirst }}</th>
+												{% endfor %}
+												<th>Order#</th>
+												<th>{{form.delivery_instructions.label|capfirst}}</th>
+												<th>{{form.delivery_option_title.label|capfirst}}</th>
+												<th>{{form.email.label|capfirst}}</th>
+												<th>{{form.phone.label|capfirst}}</th>
+												<th>Shipping Address</th>
+												<th>Billing Address</th>
+												<th> {{form.order_date.label|capfirst}}</th>
+												<th>{{form.user.label|capfirst}}</th>
+												<th>{{form.vendor_title.label|capfirst}}</th>
+												<th>{{form.vendor_state_id.label|capfirst}}</th>
+												<th>{{form.payment_method.label|capfirst}}</th>
+												
+												<th>{{form.cash_on_delivery_percent.label|capfirst}}</th>
+												<th>{{form.cash_on_delivery_charges.label|capfirst}}</th>
+												<th>{{form.shipping_charges_slab_from_gms.label|capfirst}}</th>
+												<th>{{form.shipping_charges_slab_to_gms.label|capfirst}}</th>
+												<th>{{form.shipping_charges.label|capfirst}}</th>
+												<th>{{form.delivery_option.label|capfirst}}</th>
+												
+												<th>{{form.delivery_option_percent.label|capfirst}}</th>
+												<th>{{form.delivery_option_charges.label|capfirst}}</th>
+												<th>{{form.avail_credit.label|capfirst}}</th>
+												<th>{{form.availed_credit_amount.label|capfirst}}</th>
+												<th>{{form.entry_tax_percent.label|capfirst}}</th>
+												<th>{{form.entry_tax.label|capfirst}}</th>
+												<th>{{form.entry_tax_title.label|capfirst}}</th>
+												<th>{{form.entry_tax_amount.label|capfirst}}</th>
+												<th>{{form.balance_payable_by_payment_method.label|capfirst}}</th>
+												<th>{{form.order_total.label|capfirst}}</th>						{% endif %}
+											{% endfor %}
+										</tr>
+									</thead>
+									<tbody>
+										{% for form in formset %}
+											
+											<tr>
+												
+												{% for field in form.visible_fields %}
+													<td>
+														{# Include the hidden fields in the form #} {% if forloop.first %} {% for hidden in form.hidden_fields %} {{ hidden }} {% endfor %} {% endif %} {{ field.errors.as_ul }} {{ field }}
+													</td>
+												{% endfor %}
+												
+												<td>{{form.id.value}}</td>
+												<td>{{form.delivery_instructions.value}}</td>
+												<td>{{form.delivery_option_title.value}}</td>
+												<td>{{form.email.value}}</td>
+												<td>{{form.phone.value}}</td>
+												<td>{{form.shipping_name.value}}
+													{{form.shipping_address_1.value}}
+													{{form.shipping_address_2.value}}
+													{{form.shipping_city.value}}
+													{{form.shipping_city_name.value}}
+													{{form.shipping_state_name.value}}
+													{{form.shipping_state.value}}
+													{{form.shipping_country.value}}
+												{{form.shipping_zip.value}}</td>
+												<td>{{form.billing_name.value}}
+													{{form.billing_address_1.value}}
+													{{form.billing_address_2.value}}
+													{{form.billing_city.value}}
+													{{form.billing_city_name.value}}
+													{{form.billing_state_name.value}}
+													{{form.billing_state.value}}
+													{{form.billing_country.value}}
+												{{form.billing_zip.value}}</td>
+												<td> {{form.order_date.value.value}}</td>
+												<td>{{form.user.value}}</td>
+												<td>{{form.vendor_title.value}}</td>
+												<td>{{form.vendor_state_id.value}}</td>
+												<td>{{form.payment_method.value}}</td>
+												
+												<td>{{form.cash_on_delivery_percent.value}}</td>
+												<td>{{form.cash_on_delivery_charges.value}}</td>
+												<td>{{form.shipping_charges_slab_from_gms.value}}</td>
+												<td>{{form.shipping_charges_slab_to_gms.value}}</td>
+												<td>{{form.shipping_charges.value}}</td>
+												<td>{{form.delivery_option.value}}</td>
+												
+												<td>{{form.delivery_option_percent.value}}</td>
+												<td>{{form.delivery_option_charges.value}}</td>
+												<td>{{form.avail_credit.value}}</td>
+												<td>{{form.availed_credit_amount.value}}</td>
+												<td>{{form.entry_tax_percent.value}}</td>
+												<td>{{form.entry_tax.value}}</td>
+												<td>{{form.entry_tax_title.value}}</td>
+												<td>{{form.entry_tax_amount.value}}</td>
+												<td>{{form.balance_payable_by_payment_method.value}}</td>
+												<td>{{form.order_total.value}}</td>
+												
+												
+											</tr>
+										{% endfor %}
+									</tbody>
+									
+								</table>
+							</div>
+						</div>
+						
+					</div>
+				</div>
+			</div>
+		</form>
+	{% endblock content_body %}

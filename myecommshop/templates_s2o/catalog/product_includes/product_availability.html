@@ -1,0 +1,14 @@
+<label>Brand {{ vendor_product.product.brand_info.title }} , &nbsp;
+    {% for c in categories %}
+    <a href="{% url 'browse_vendor_category_catalog' vendor_slug=vendor_slug category_slug=c.slug %}">{{ c.name }}</a>
+    {% if not forloop.last %} ,
+    {% endif %}
+    {% endfor %}
+    {% if not vendor_product.product.is_base_product %} , &nbsp; Availability
+    {% if stocksummary and stocksummary.quantity > 0 %}
+    <span class="text-success">In Stock</span>
+    {% else %}
+    <span class="text-danger ">Out of Stock</span>
+    {% endif %}
+    {% endif %}
+</label>

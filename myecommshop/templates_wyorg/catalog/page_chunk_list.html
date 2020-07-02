@@ -1,0 +1,107 @@
+{% extends "landing_page_base2.html" %}
+{% load crispy_forms_tags %}
+{% block content_body %}
+<div class="container">
+    <div class="row">
+        <div class="col-md-12">
+            <a href="{% url 'new_home' %}">
+                <font color="blue">Home</font>
+            </a> <i class="fa fa-chevron-right"></i>
+            <a href="{% url 'page_config' %}">
+                <font color="blue">Page Configs</font>
+            </a> <i class="fa fa-chevron-right"></i>
+            <a href="{{page_name_url}}">
+                <font color="blue">{{page_name}}</font>
+            </a> <i class="fa fa-chevron-right"></i>
+            {% if not banner_type_slug %}
+            {% comment %}
+            <a href="{{row_list_url}}">
+                <font color="blue">{{page_name}} Row List</font>
+            </a> <i class="fa fa-chevron-right"></i>
+            {% endcomment %}
+            {% endif %}
+            <span> PAGE CHUNK LIST </span>
+        </div>
+        <div class="col-md-12">
+            <br>
+            {% if not row_id %}
+            <div class="text-right">
+                <input class="btn btn-info" type="button" value="New Page Chunk" onclick="location.href='{{create_url}}'" />
+                {% comment %}
+                <a class="btn btn-primary" href="{{create_url}}"><i class="fa fa-plus"></i>&nbsp; New Page Chunk </i></a>
+                {% endcomment %}
+            </div>
+            {% endif %}
+            <br>
+        </div>
+        <div class="col-md-12">
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover">
+                    <thead>
+                        <th>Title</th>
+                        <th>Description</th>
+                        <th>Start</th>
+                        <th>End</th>
+                        <th>Chunk type</th>
+                        <th>Time interval in secs</th>
+                        <th>Show in app only</th>
+                        <th>Vendor</th>
+                        <th>Category</th>
+                        <th>Brand</th>
+                        <th>Limit to</th>
+                        <th>Created by</th>
+                        <td>Delete</td>
+                    </thead>
+                    <tbody>
+                        {% for object in page_chunks_list %}
+                        {% if object.page_chunk %}
+                        <tr>
+                            {% if not row_id and banner_type_slug %}
+                            <td><a href="{% url 'detail_page_chunk' page_type_slug=page_type_slug page_id=page_id pk=object.page_chunk.id%}?banner_type_slug={{banner_type_slug}}">
+                                    <font color="blue">{{object.page_chunk.title}}</font>
+                                </a></td>
+                            {% elif not row_id and not banner_type_slug %}
+                            <td><a href="{% url 'detail_page_chunk' page_type_slug=page_type_slug page_id=page_id pk=object.page_chunk.id%}">
+                                    <font color="blue">{{object.page_chunk.title}}</font>
+                                </a></td>
+                            {% else %}
+                            <td><a href="{% url 'detail_page_chunk' page_type_slug=page_type_slug page_id=page_id pk=object.page_chunk.id%}?row_id={{row_id}}&row_chunk_id={{row_chunk_id}}">
+                                    <font color="blue">{{object.page_chunk.title}}</font>
+                                </a></td>
+                            {% endif %}
+                            <td>{{object.page_chunk.description|default_if_none:""}}</td>
+                            <td>{{object.page_chunk.start|default_if_none:""}}</td>
+                            <td>{{object.page_chunk.end|default_if_none:""}}</td>
+                            <td>{{object.page_chunk.chunk_type|default_if_none:""}}</td>
+                            <td>{{object.page_chunk.time_interval_in_secs|default_if_none:""}}</td>
+                            <td>
+                                {% if object.page_chunk.show_in_app_only %}
+                                Yes
+                                {% else %}
+                                No
+                                {% endif %}
+                            </td>
+                            <td>{{object.page_chunk.vendor|default_if_none:""}}</td>
+                            <td>{{object.page_chunk.category|default_if_none:""}}</td>
+                            <td>{{object.page_chunk.brand|default_if_none:""}}</td>
+                            <td>{{object.page_chunk.limit_to|default_if_none:""}}</td>
+                            <td>{{object.page_chunk.created_by|default_if_none:""}}</td>
+                            {% if not row_id %}
+                            <td><a href="{% url 'delete_page_chunk' page_type_slug=page_type_slug page_id=page_id pk=object.page_chunk.id%}?banner_type_slug={{banner_type_slug}}">
+                                    <font color="blue"><i class="fa fa-trash"></i></font>
+                                </a></td>
+                            {% else %}
+                            <td><a href="{% url 'delete_page_chunk' page_type_slug=page_type_slug page_id=page_id pk=object.page_chunk.id%}?row_id={{row_id}}&row_chunk_id={{row_chunk_id}}">
+                                    <font color="blue"><i class="fa fa-trash"></i></font>
+                                </a> </td>
+                            {% endif %}
+                        </tr>
+                        {% endif %}
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock content_body %}

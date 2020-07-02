@@ -1,0 +1,185 @@
+{% load checkout_tags %}
+{% load crispy_forms_tags %}
+{% if not request.user.is_authenticated %}
+<div class="loginSignup-login">
+  <div class="form-tab-div form-tab-pointer" tabindex="-1">
+    <div class="form-tab-inner">
+      <button class="form-btn-default form-btn-close">✕</button>
+      <div class="form-container">
+        <div class="form-row row1">
+          <div class="form-lbl col form-col-2-5 form-left-col-bgimg hidden-xs">
+            <span class="form-lbl-txt">
+              <span>
+                <span>Login</span>
+              </span>
+            </span>
+            <p class="form-lbl-desc">
+              <span>
+                <span>Get access to your Account, Orders, wishlist and Recommendations</span>
+              </span>
+            </p>
+          </div>
+          <div class="form-group-div col form-col-3-5">
+            <div>
+              <form autocomplete="on" id="login_form" name="login_form" action="{% url 'login' %}" method="post" role="form">
+                {% csrf_token %}
+                <div class="form-input-div">
+                  <input id="id_username" name="username" type="text" value="" autocomplete="off" class="form-input-fld">
+                  <span class="empty-span"></span>
+                  <label class="fld-lbl-placehold"><span>Enter Mobile No. / Email</span></label>
+                </div>
+                <div class="form-input-div">
+                  <input id="id_password" name="password" type="password" value="" autocomplete="off" class="form-input-fld input-fld-password">
+                  <span class="empty-span"></span>
+                  <label class="fld-lbl-placehold"><span>Enter Password</span></label>
+                  <a class="align-right input-right-link" tabindex="-1" id="reset_password" href="{% url 'reset_password' %}?action=reset_password">
+                    <span>
+                      <span>Forgot?</span>
+                    </span>
+                  </a>
+                </div>
+                <input type="hidden" name="next" value="{{ next }}" />
+                <div class="form-btn-space-top">
+                  <button class="form-btn-default form-button form-submit-btn" type="submit">
+                    <span>
+                      <span class="loader signin-loader hidden">
+                        <svg class="circular" viewBox="25 25 50 50">
+                          <circle stroke="#fff" class="path" cx="50" cy="50" r="10" fill="none" stroke-width="3" stroke-miterlimit="10"></circle>
+                        </svg>
+                      </span>
+                      <span>Login</span>
+                    </span>
+                  </button>
+                </div>
+                <a class="form-btn-default form-button signup-switch">
+                  <span>
+                    <span>New to example-store? Sign up</span>
+                  </span>
+                </a>
+               
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script type="text/javascript" id="loginScript">
+  var elUserName = $('#id_username');
+  var formField = $('.form-input-fld');
+  var elPassword = $('#id_password');
+  var elBody = $('body');
+  var login_form = $('#login_form');
+  var re_email = new RegExp(/^(("[\w-\s]+")|([\w-]+(?:\.[\w-]+)*)|("[\w-\s]+")([\w-]+(?:\.[\w-]+)*))(@((?:[\w-]+\.)*\w[\w-]{0,66})\.([a-z]{2,6}(?:\.[a-z]{2})?)$)|(@\[?((25[0-5]\.|2[0-4][0-9]\.|1[0-9]{2}\.|[0-9]{1,2}\.))((25[0-5]|2[0-4][0-9]|1[0-9]{2}|[0-9]{1,2})\.){2}(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[0-9]{1,2})\]?$)/i);
+  var re_phone = /[6789][0-9]{9}/;
+  elUserName.focus().css({
+    'border-bottom': '1px solid #474747',
+    'box-shadow': '0px 1px 0px #e0e0e0'
+  }).siblings('.fld-lbl-placehold').addClass('fld-lbl-response');
+
+  function removeError() {
+    $("form :input").each(function() {
+      if ($(this).hasClass('form-fld-error')) {
+        $(this).removeClass('form-fld-error');
+        $(this).siblings('.msg-error').remove();
+      }
+    });
+  }
+
+  formField.on('input', function() {
+    if ($(this).hasClass('form-fld-error')) {
+      $(this).removeClass('form-fld-error');
+      $(this).siblings('.msg-error').remove();
+    }
+    if ($(this).is('#id_username')) {
+      var len = this.value.length;
+      if ((/[6789][0-9]/.test(elUserName.val())) && ((len > 0 && len < 11) && !$(this).siblings('.country-code').length)) {
+        $(this).parent().append("<span class='country-code'>+91</span>");
+        $(this).addClass('input-left-padding');
+      } else if (!(/[6789][0-9]/.test(elUserName.val())) || ((len === 11 || len === 0) && $(this).siblings('.country-code').length)) {
+        $(this).siblings('.country-code').remove();
+        $(this).removeClass('input-left-padding');
+      }
+    }
+  });
+  formField.on('change focusin', function() {
+    $(this).siblings('.fld-lbl-placehold').addClass('fld-lbl-response');
+    $(this).css({
+      'border-bottom': '1px solid #474747',
+      'box-shadow': '0px 1px 0px #e0e0e0'
+    });
+  }).on('focusout', function() {
+    if ($.trim($(this).val()) < 1) {
+      $(this).siblings('.fld-lbl-placehold').removeClass('fld-lbl-response');
+      $(this).css({
+        'border-bottom': '1px solid #e0e0e0',
+        'box-shadow': 'none'
+      });
+    }
+  });
+  login_form.on('submit', function(e) {
+    e.preventDefault();
+    var login_formEl = $('#login_form');
+    var divFirst = login_formEl.find('div:first');
+    var divNotFirst = login_formEl.find('div:eq(1)');
+    if ($.trim(elUserName.val()) < 1 && $.trim(elPassword.val()) < 1) {
+      if (!divFirst.find('span').hasClass('msg-error')) {
+        divFirst.append("<span class='msg-error'><span>Please enter valid Details</span></span>");
+        elUserName.addClass('form-fld-error');
+      }
+    } 
+   
+    else if ($.trim(elPassword.val()) < 1) {
+      if (!divNotFirst.find('span').hasClass('msg-error')) {
+        elPassword.addClass('form-fld-error');
+        divNotFirst.append("<span class='msg-error'><span>Please enter Password</span></span>");
+      }
+    } else {
+      $.ajax({
+        type: "POST",
+        url: login_form.attr('action'),
+        data: login_form.serialize(),
+        success: function(data) {
+          location.href = data;
+          setTimeout(function() {
+            $('.loginSignup-login').remove();
+          }, 1500);
+        },
+        error: function(xhr, data, error) {
+          removeError();
+          if (!divFirst.find('span').hasClass('msg-error')) {
+            elUserName.addClass('form-fld-error');
+            divFirst.append("<span class='msg-error'><span>User Details is not correct</span></span>");
+          }
+          $('.loader.signin-loader').addClass('hidden');
+        },
+        beforeSend: function() {
+          $('.loader.signin-loader.hidden').removeClass('hidden');
+        }
+      });
+    }
+  });
+  $('.signup-switch').on('click', function(e) {
+    e.preventDefault();
+    $('#signup').trigger('click');
+    $(this).parents('.loginSignup-login').remove();
+  });
+  $('.form-btn-close').on('click', function() {
+    elBody.removeClass('model-visible');
+    $(this).parents('.loginSignup-login').remove();
+  });
+  $('#reset_password').on('click', function(e) {
+    e.preventDefault();
+    $.ajax({
+      type: "GET",
+      url: $(this).attr('href'),
+      data: login_form.serialize(),
+      success: function(data) {
+        elBody.append($(data));
+        $('.loginSignup-login').remove();
+      }
+    });
+  });
+  </script>
+</div>
+{% endif %}

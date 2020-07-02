@@ -1,0 +1,98 @@
+{% extends "landing_page_base2.html" %}
+{% load crispy_forms_tags %}
+{% load catalog_tags %}
+{% load cache %}
+{% block menu %}
+{% comment %}
+	
+	{% cache 86400 site_wide_menu %}
+
+	{% endcache %}
+
+{% endcomment %}
+	{% category_list3 request   %}
+
+{% endblock menu %}
+{% block content_body %}
+	<div class="container-fluid">
+		<div class="text-center">
+			{% if query %}
+
+				<h4>Customer Query for Order # {{ query.order_id }}</h4>
+			{% else %}
+				<h4>Customer Query </h4>
+
+			{% endif %}
+		</div>
+		<hr>
+		{% if form.errors %}
+			<!-- Error messaging -->
+			<div id="errors">
+				<div class="inner">
+					<p>There were some errors in the information you entered. Please correct the following:</p>
+					{{ form.non_field_errors }}
+					<ul>
+						{% for field in form %}
+							{% if field.errors %}<li>{{ field.label }}: {{ field.errors|striptags }}</li>{% endif %}
+						{% endfor %}
+					</ul>
+				</div>
+			</div>
+			<!-- /Error messaging -->
+		{% endif %}
+		{% if query %}
+
+			<strong>
+			Subject:</strong> {{query.subject}} <br> <br>
+
+			<strong>
+			Query Status: </strong> {{query.get_status_display }} <br> <br>
+
+
+			{% if conversations %}
+				{% for conv in conversations %}
+
+					{% if conv.customer %}
+						<p>
+							<strong>
+							{{conv.customer}} asks on {{conv.created}}:
+							</strong>
+							{{conv.body}}
+						</p>
+					{% endif %}
+
+					{% if conv.vendoradmin %}
+						<p>
+							<strong>
+							Admin replies on {{conv.created}}:
+							</strong>
+							{{conv.body}}
+						</p>
+					{% endif %}
+				{% endfor %}
+
+			{% endif %}
+		{% endif %}
+		{% if  query == None  or query.status == 1 %}
+
+			<div class="row">
+				<div class="col-md-6 col-lg-6">
+
+					<form action="." method="post" role="form" class="">
+						{% csrf_token %}
+
+						{% if query %}
+							{{ form.order.as_hidden}}
+							{{form.subject.as_hidden}}
+
+						{% else %}
+							{{ form.order|as_crispy_field}}
+							{{ form.subject|as_crispy_field}}
+						{% endif %}
+						{% crispy conv_form %}
+					</form>
+				</div>
+			</div>
+		{% endif %}
+	</div>
+{% endblock content_body %}

@@ -1,0 +1,651 @@
+.navbar-nav > li {
+	padding-left: 10px;
+	padding-right: 10px;
+	border-left: 3px solid #A4A4A4;
+}
+
+.widget-custome-grey {
+	background-color: #585858 !important;
+}
+
+.widget-custome-dark-grey {
+	background-color: darkgrey;
+}
+
+.widget-bottom {
+	padding: 4px 20px 0 0;
+}
+
+.custome-icon {
+	font-size: 50px;
+}
+
+.cusome-sidePanel {
+	background-color: grey !important;
+}
+
+.white-color-font {
+	color: white !important;
+}
+
+.icon-color {
+	color: rgb(189, 186, 186)
+}
+
+.cart-color {
+	background-color: white !important;
+	color: black !important;
+}
+
+.wrapper-white {
+	background-color: white !important;
+}
+.right-inner-addon {
+	position: relative;
+	width: 500px;
+	height: 30px;
+	/*top: 8px;*/
+}
+
+.right-inner-addon input {
+	width: 500px;
+	height: 30px;	
+	/*padding-right: 30px;*/
+}
+
+.right-inner-addon i {
+	position: absolute;
+	right: 0px;
+	padding: 10px 12px;
+	pointer-events: none;
+}
+.container {
+	background-color: white !important;
+	/*max-width: 980px;	*/
+}
+
+.product-container {
+	margin: 5px 49px 10px 40px !important;
+	/*max-width: 980px;	*/
+}
+
+.product-price-custom {
+	font-size: 14px;
+	font-weight: 600;
+	color: #ffffff;
+	background-color: #1ab394;
+	padding: 6px 54px;
+	position: absolute;
+	top:50px;
+	/*top: -187px;*/
+	right: -7px;
+}
+
+.divider {
+	position: absolute;
+	left: 50%;
+	top: 10%;
+	bottom: 10%;
+	border-left: 1px solid white;
+}
+
+.greyBackground {
+	min-height: 29px;
+	background-color: #848484;
+}
+
+.greyBackground-sub {
+	min-height: 29px;
+	background-color: #BDBDBD;
+}
+
+.addtocart-custome {
+	background-color: lightgrey;
+	min-height: 25px;
+	color: white;
+	font-weight: bold;
+	width: 69px;
+}
+
+.wrapper-cart {
+	width: 100%;
+	position: relative;
+	display: inline-block;
+}
+
+.warapper-view-cart-left {
+	display: inline-block;
+	padding: 5px 5px;
+}
+
+.warapper-view-cart-center {
+	display: inline-block;
+	width: 75%;
+}
+
+.warapper-view-cart-right {
+	display: inline-block;
+	padding: 5px 5px;
+}
+
+.lcorners {
+	border: 2px solid grey;
+}
+
+.ccorners {
+	border: 2px solid grey;
+	background-color: grey;
+	color: #fff;
+	padding: 5px 5px;
+}
+
+.rcorners {
+	border: 2px solid grey;
+}
+
+.cat1-sub-header {
+	position: relative;
+	left: 15px;
+	height: 40px;
+	background-color: #D8D8D8;
+	margin-top: 20px;
+	margin-bottom: 20px;
+	margin-right: 30px;
+}
+
+.cat1-sub-header-left-div {
+	color: #fff;
+	position: relative;
+	height: 40px;
+	background-color: #424242;
+	width: 50px;
+}
+
+.cat1-sub-header-span {
+	position: relative;
+	top: 5px;
+	left: 10px;
+	font-size: 25px;
+}
+
+.cat1-sub-header-span-right {
+	position: fixed;
+	font-size: 19px;
+	top: 26px;
+	right: 30px;
+}
+
+.cat1-prev-link {
+	color: #BDBDBD;
+}
+
+.cat1-sub-header-divider {
+	height: 15px;
+	width: 2px;
+	background-color: blueviolet;
+	display: inline-block;
+}
+
+.cat1-next-link {
+	color: #585858;
+}
+
+.cat2-sub-header {
+	position: relative;
+	left: 15px;
+	height: 40px;
+	background-color: #D8D8D8;
+	margin-top: 20px;
+	margin-bottom: 20px;
+	margin-right: 30px;
+}
+
+.cat2-sub-header-left-div {
+	color: #fff;
+	position: relative;
+	height: 40px;
+	background-color: #424242;
+	width: 50px;
+}
+
+.cat2-sub-header-span {
+	position: relative;
+	top: 5px;
+	left: 10px;
+	font-size: 25px;
+}
+
+.cat2-sub-header-span-right {
+	display: inline-block;
+	position: fixed;
+	margin-top: 8px;
+	right: 28px;
+	font-size: 19px;
+}
+
+.cat2-prev-link {
+	color: #BDBDBD;
+}
+
+.cat2-text-span {
+	display: inline-block;
+	position: fixed;
+	left: 59px;
+	font-size: 25px;
+	color: #1C1C1C;
+}
+.cat2-text-span1 {
+	display: inline-block;
+	position: fixed;
+	left: 345px;
+	font-size: 25px;
+	color: #1C1C1C;
+	top: 23px;
+	width: 250px;
+}
+.cat2-text-span2 {
+	display: inline-block;
+	position: fixed;
+	left: 580px;
+	font-size: 25px;
+	color: #1C1C1C;
+	top: 20px;
+	width: 176px;
+}
+
+.cat2-text-span3 {
+	    display: inline-block;
+    position: fixed;
+    left: 900px;
+    font-size: 15px;
+    color: #1C1C1C;
+    top: 26px;
+}
+
+.cat2-sub-header-divider {
+	height: 15px;
+	width: 2px;
+	background-color: blueviolet;
+	display: inline-block;
+}
+
+.cat2-next-link {
+	color: #585858;
+}
+
+.breadcrum {
+	position: relative;
+	left: 56px;
+	top: 8px;
+}
+
+.breadcrumb > li+ li:before {
+	color: #CCCCCC;
+	content: "> ";
+	padding: 0 5px;
+}
+
+.product-details {
+	position: relative;
+	top: 30px;
+	min-height: 570px;
+	/*left: 40px;*/
+}
+.v-thumnail {
+
+}
+.v-thumnail > a {
+	display: inline-block;
+}
+.vender-name {
+	font-size: 16px;
+}
+
+.product-name-custom {
+	position: relative;
+	left: 25px;
+	font-size: 20px;
+}
+
+.vendername-style-span {
+	display: flex;
+	position: relative;
+	left: 50px;
+}
+
+.text-muted1 {
+	padding-right: 5px;
+	font-size: 15px;
+}
+
+.product-name {
+	font-size: 20px;
+	position: relative;
+	right: 50px;
+}
+
+.sub-header {
+	list-style: none;
+	display: inline-flex;
+	position: relative;
+	top: 5px;
+	font-size: 15px;
+}
+
+.sub-header > li {
+	padding-left: 50px;
+	padding-right: 50px;
+}
+
+.sub-header > li > a {
+	color: #000;
+}
+
+.search-outer-div {
+	background: rgba(196, 196, 196, 0.5);
+	height: 60px;
+	position: relative;
+	left: 30%;
+	top: 50%;
+	padding: 13px;
+	width: 42%;
+}
+
+.search-outer-div1 {
+	background: rgba(248, 242, 242, 0.4);
+	padding: 5px;
+}
+
+.search-text-box {
+	height: 26px;
+	width: 79%
+}
+
+.search-btn {
+	padding: 2px 26px !important;
+}
+
+.my-cart {
+	font-size: 20px;
+}
+
+.my-cart-count {
+	right: 15px !important;
+	font-size: 15px !important;
+	border-radius: 11px !important;
+	background-color: #fff !important;
+	color: #000 !important;
+}
+
+.footer-divs {
+	display: inline-block;
+	color: #fff;
+}
+
+.main-footer-custome {
+	margin-left: 0px !important;
+	background-color: #2f4050 !important;
+}
+
+.footer-main-div {
+	color: #fff;
+}
+
+.footer-ul {
+	list-style: none;
+}
+
+.footer-ul-li1 {
+	display: inline-block;
+	width: 50%;
+}
+
+.footer-ul-li-header {
+	font-size: 16px;
+	font-weight: bold;
+	font-family: sans-serif;
+}
+
+.footer-div-content > ul {
+	list-style: none;
+}
+
+.footer-div-content > ul > li {
+	position: relative;
+	padding-top: 5px;
+	left: -35px;
+}
+
+.footer-div-content > ul > li > a {
+	color: #fff;
+}
+
+.copyright-footer {
+	background-color: #424242;
+	color: #fff;
+	height: 5%;
+}
+
+
+.copyright {
+
+}
+
+.socialLinks {
+	top: 8px;
+	left: 30%;
+}
+
+.socialLinks > a {
+	color: #fff;
+}
+
+@import url(../../font-awesome/css/font-awesome.css);
+
+fieldset, label {
+	margin: 0;
+	padding: 0;
+}
+
+/****** Style Star Rating Widget *****/
+.rating {
+	border: none;
+	display: inline-block;
+	position: relative;
+	left: 55px;
+}
+
+.rating > input {
+	display: none;
+}
+
+.rating > label:before {
+	margin: 5px;
+	font-size: 1.25em;
+	font-family: FontAwesome;
+	display: inline-block;
+	content: "\f005";
+}
+
+.rating > .half:before {
+	content: "\f089";
+	position: absolute;
+}
+
+.rating > label {
+	color: #ddd;
+	float: right;
+}
+/* div that surrounds Cloud Zoom image and content slider. */
+#surround {
+	width: 50%;
+/*	min-width: 256px;
+	max-width: 480px;*/
+}
+
+/* Image expands to width of surround */
+img.cloudzoom {
+	width: 100%;
+	/*position: fixed;*/
+	/*height: 495px;*/
+	/*top: 100px;*/
+}
+
+/* CSS for slider - will expand to width of surround */
+#slider1 {
+	position: relative;
+	margin-top: 20px;
+	width: 93px;
+	height: 460px;
+	border-left: 1px solid #aaa;
+	border-right: 1px solid #aaa;
+	margin-bottom: 40px;
+}
+
+/* CSS for slider - will expand to width of surround */
+/*#slider1 {
+    margin-left:20px;
+    margin-right:20px;
+    height:119px;
+    border-top:1px solid #aaa;
+    border-bottom:1px solid #aaa;
+    position:relative;
+    background-color:#fff;
+    margin-top:10px;
+}*/
+
+.product-price-detail {
+/*	position: relative;
+	left: -20px;
+	top: 21px;
+*/}
+.product-price-name {
+	font-size: 16px;
+	font-family: Arial Black;
+	font-weight: bold;
+}
+.denconct {
+	color: #04B404;
+	position: relative;
+	left: 5px;
+}
+.product-Or {
+	position: relative;
+	font-size: 15px;
+	/*top: 139px;*/
+	font-weight: bold;
+}
+hr {
+	border: none;
+	background-color: lightgrey;
+	height: 3px;
+	width: 218px;
+}
+.hr-right {
+	position: relative;
+	left: -20px;
+	width: 260px;
+}
+.select-verient {
+	position: relative;
+	background-color: lightgrey;
+	height: 35px;
+	top: 15px;
+	width: 500px;
+}
+.select-verient > span {
+	position: relative;
+	top: 7px;
+	padding: 20px;
+	font-size: 18px;
+}
+.product-rated-buyer {
+
+	position: relative;
+	top: -15px;
+	left: 10px;
+	font-size: 13px;
+	font-weight: lighter;
+}
+.price-dropdown {
+	position: initial !important;
+	float: right !important;
+}
+.product-reload-reviews {
+	position: relative;
+	top: 9px;
+	float: right;
+	font-size: 13px;
+	font-weight: lighter;
+	right: 35px;
+	text-decoration: underline;
+}
+.price-stricked {
+	text-decoration: line-through;
+	font-size: 20px;
+	padding-right: 10px;
+}
+.salesPrice {
+	font-size: 20px;
+	font-weight: bold;
+}
+
+.wishlist {
+	background-color: lightgrey;
+	height: 30px;
+	border: 1px solid;
+}
+.wishlist > span {
+	position: relative;
+	left: 90px;
+	font-size: 20px;
+	font-weight: bold;
+}
+
+.addtocart {
+	background-color: #BF00E7;
+	color: #fff;
+	position: relative;
+	border: 1px solid black;
+}
+.addtocart > span {
+	position: relative;
+	left: 55px;
+	font-size: 20px;
+	font-weight: bold;
+}
+
+.inquiry-div {
+	background-color: #5858FA;
+	color: #000;
+	height: 50px;
+	border: 1px solid;
+}
+.inquiry-div > span {
+	position: relative;
+	top: 10px;
+	font-size: 20px;
+	left: 135px;
+}
+.cat1-sub-header-span-middle {
+
+}
+.cust-btn-primary {
+	left: 28px !important;
+	position: relative !important;
+}
+
+/***** CSS Magic to Highlight Stars on Hover *****/
+.rating>input:checked ~ label, /* show gold star when clicked */ .rating:not
+(:checked ) >label:hover, /* hover current star */ .rating:not (:checked
+) >label:hover ~
+label {
+	color: #FFD700;
+}/* hover previous stars in list */
+.rating>input:checked+label:hover,
+/* hover current star when changing rating */ .rating>input:checked ~
+label:hover, .rating>label:hover ~ input:checked ~ label,
+/* lighten current selection */ .rating>input:checked ~ label:hover ~
+label {
+	color: #FFED85;
+}
