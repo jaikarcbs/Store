@@ -1,0 +1,192 @@
+<html>
+
+<head>
+    <title>Account Confirmation</title>
+    <link href="https://fonts.googleapis.com/css?family=Open+Sans:300,400,600,700,800" rel="stylesheet" type="text/css">
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/font-awesome/4.5.0/css/font-awesome.min.css">
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <!-- Tell the browser to be responsive to screen width -->
+    <meta content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" name="viewport">
+</head>
+<style type="text/css">
+body {
+    margin: 0;
+    font-family: Open Sans;
+    font-weight: 400;
+    color: #666666;
+    background-color: #f5f5f5;
+}
+
+
+/*generic css start*/
+
+.top-margin30 {
+    margin-top: 30px
+}
+
+.bottom-margin30 {
+    margin-bottom: 30px;
+}
+
+.no-margin {
+    margin: 0;
+}
+
+.pull-right {
+    float: right;
+}
+
+.pull-left {
+    float: left;
+}
+
+.pull-center {
+    text-align: center !important;
+}
+
+.full-width {
+    width: 100%;
+}
+
+.font-14 {
+    font-size: 14px;
+}
+
+.font-18 {
+    font-size: 18px;
+}
+
+.text-right {
+    text-align: right;
+}
+
+.show-mobile {
+    display: none;
+}
+
+.bold-font {
+    font-weight: 700;
+}
+
+
+/*generic css end*/
+
+.container {
+    max-width: 700px;
+    margin: 0 auto;
+    border: 1px solid #dddddd;
+    margin-top: 30px;
+}
+
+header {
+    background-color: #474747;
+    padding: 10px;
+}
+
+header div img {
+    width: 100px;
+}
+
+.confirmation-section {
+    background-color: #f5f5f5;
+    padding: 30px 15px 8px;
+    border-bottom: 1px solid #dddddd;
+}
+
+.confirmation-section h5 {
+    font-size: 14px;
+}
+
+.confirmation-section p {
+    margin-top: 20px;
+    font-size: 14px;
+}
+
+.confirmation-section .account-detail p {
+    padding-left: 50px;
+}
+
+.confirmation-section .account-detail p a {
+    font-size: 13px;
+}
+
+.confirmation-section .account-detail p:last-child {
+    line-height: 22px;
+}
+
+.confirmation-section .benifits {
+    padding-bottom: 20px;
+    border-bottom: 1px solid #ddd;
+}
+
+.confirmation-section .benifits h5 {
+    margin-bottom: 0;
+}
+
+.confirmation-section .benifits p {
+    margin-top: 8px;
+    margin-bottom: 0;
+    padding-left: 15px;
+}
+
+.confirmation-section .benifits p i {
+    color: #474747;
+}
+
+.footer {
+    text-align: center;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+a {
+    text-decoration: none;
+    color: #010101;
+}
+</style>
+
+<body style="margin: 0;font-family: Open Sans;font-weight: 400;color: #666666;background-color: #f5f5f5;">
+    <div class="container" style="max-width: 700px;margin: 0 auto;border: 1px solid #dddddd;margin-top: 30px;">
+        <header style="background-color: #474747;padding: 10px;">
+            <div>
+                <img src="{{SITE_URL}}/static/new_theme/images/logo.png" style="width: 100px;">
+            </div>
+        </header>
+        <section class="confirmation-section" style="background-color: #f5f5f5;padding: 30px 15px 8px;border-bottom: 1px solid #dddddd;">
+            <div>
+                <h5 class="no-margin" style="margin: 0;font-size: 14px;">Hi {{username}},</h5>
+                <p style="margin-top: 20px;font-size: 14px;">Thanks for signing up.</p>
+                <p style="margin-top: 20px;font-size: 14px;">We've created a new example-store account for you.</p>
+                <div class="account-detail">
+                    <p style="margin-top: 20px;font-size: 14px;padding-left: 50px;"> To activate your account, click this link within 48 hours <a href="{{SITE_URL}}/accounts/confirm/{{activation_key}}/">
+                     {{SITE_URL}}/accounts/confirm/{{activation_key}}
+                    </a> </p>
+                    {% comment %}
+                    <h5 style="font-size: 14px;">Your account details are:</h5>
+                    <p style="margin-top: 20px;font-size: 14px;padding-left: 50px;">Email for login: &nbsp; <a href="mailto:lorem@ipsum.com" target="_blank" style="text-decoration: none;color: #010101;font-size: 13px;">lorem@ipsum.com</a></p>
+                    <p style="margin-top: 20px;font-size: 14px;padding-left: 50px;line-height: 22px;">Activation link: &nbsp; <a href="{{SITE_URL}}" target="_blank" style="text-decoration: none;color: #010101;font-size: 13px;">{{SITE_URL}}/account/guestaccountsignup?v1=A1hjidjfdifhsier8rudfsdfznq5p2D6wfR+XxvwmJ2kgss/IWtFsS4Y4QnLgGOOM=</a></p>
+                    {% endcomment %}
+                </div>
+            </div>
+            <div class="benifits" style="padding-bottom: 20px;border-bottom: 1px solid #ddd;">
+                <h5 style="font-size: 14px;margin-bottom: 0;">example-store Account benefits:</h5>
+                <p style="margin-top: 8px;font-size: 14px;margin-bottom: 0;padding-left: 15px;"><i class="fa fa-check" style="display: inline-block;font: normal normal normal 14px/1 FontAwesome;font-size: inherit;text-rendering: auto;-webkit-font-smoothing: antialiased;-moz-osx-font-smoothing: grayscale;color: #474747;"></i> &nbsp; Enjoy a faster checkout.</p>
+                <p style="margin-top: 8px;font-size: 14px;margin-bottom: 0;padding-left: 15px;"><i class="fa fa-check" style="display: inline-block;font: normal normal normal 14px/1 FontAwesome;font-size: inherit;text-rendering: auto;-webkit-font-smoothing: antialiased;-moz-osx-font-smoothing: grayscale;color: #474747;"></i> &nbsp; Cancel / Return orders online.</p>
+                <p style="margin-top: 8px;font-size: 14px;margin-bottom: 0;padding-left: 15px;"><i class="fa fa-check" style="display: inline-block;font: normal normal normal 14px/1 FontAwesome;font-size: inherit;text-rendering: auto;-webkit-font-smoothing: antialiased;-moz-osx-font-smoothing: grayscale;color: #474747;"></i> &nbsp; Add items to your wishlist.</p>
+                <p style="margin-top: 8px;font-size: 14px;margin-bottom: 0;padding-left: 15px;"><i class="fa fa-check" style="display: inline-block;font: normal normal normal 14px/1 FontAwesome;font-size: inherit;text-rendering: auto;-webkit-font-smoothing: antialiased;-moz-osx-font-smoothing: grayscale;color: #474747;"></i> &nbsp; Save your contact details so that you don't have to retype every time you order.</p>
+                <p style="margin-top: 8px;font-size: 14px;margin-bottom: 0;padding-left: 15px;"><i class="fa fa-check" style="display: inline-block;font: normal normal normal 14px/1 FontAwesome;font-size: inherit;text-rendering: auto;-webkit-font-smoothing: antialiased;-moz-osx-font-smoothing: grayscale;color: #474747;"></i> &nbsp; And more...</p>
+            </div>
+            <div class="pull-center" style="text-align: center !important;">
+                <p style="margin-top: 20px;font-size: 14px;">Enjoy your shopping! Visit <a href="{{SITE_URL}}{% url 'your_account' %}" target="_blank" style="text-decoration: none;color: #010101;">My Account</a> page to see your order history.</p>
+            </div>
+        </section>
+        <section class="footer" style="text-align: center;font-size: 13px;font-weight: 700;">
+            <div>
+                <p>For more info, please visit <a href="{{SITE_URL}}" target="_blank" style="text-decoration: none;color: #010101;">{{SITE_URL}}</a></p>
+            </div>
+        </section>
+    </div>
+</body>
+
+</html>

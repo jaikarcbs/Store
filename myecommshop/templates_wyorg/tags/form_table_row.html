@@ -1,0 +1,33 @@
+{% load catalog_filters %}
+
+<div class="form-group">
+	<span class="col-md-3 ">
+	
+		{% if form_field.field.required %}*{% endif %}
+		{% if not form_field.field.required %}&nbsp;{% endif %}
+			{{ form_field.label_tag|add_class:"control-label " }}
+
+	</span>
+	
+	<div class="col-md-6 ">
+
+		{% if form_field.errors %}
+
+			<ul class="errorlist">
+		
+				{% for error in form_field.errors %}
+
+					<li>{{ form_field.label }}: {{ error }}</li>
+
+				{% endfor %}
+			
+			</ul>
+		
+		{% endif %}
+		
+		{{ form_field|add_class:"form-control " }}
+	
+	</div>
+	
+
+</div>

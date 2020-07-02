@@ -18,8 +18,10 @@ from django.utils.safestring import mark_safe
 from django.db.models import Q
 
 from django.core.mail import send_mail
-from myecommshop.settings import EMAIL_SUPERADMIN_USER, EMAIL_HOST_USER, DEFAULT_FALLBACK_CITY
+from myecommshop.settings import EMAIL_SUPERADMIN_USER, EMAIL_HOST_USER, DEFAULT_FALLBACK_CITY,ECOMM_COUNTRY
 from django.contrib.auth.forms import UserCreationForm, PasswordChangeForm
+
+
 
 logger = logging.getLogger(__name__)
 
@@ -171,7 +173,71 @@ class UserProfileForm(forms.ModelForm):
         super(UserProfileForm, self).__init__(*args, **kwargs)
         self.helper = FormHelper()
         self.helper.form_tag = False
-        self.helper.layout = Layout(
+        self.fields['billing_city_name'].required = False
+        self.fields['shipping_city_name'].required = False
+        self.fields['shipping_city'].required = True
+        self.fields['shipping_city'].required = True
+        self.fields['shipping_state'].required = True
+        self.fields['billing_state'].required= True
+        self.fields['shipping_county'].required= False
+        self.fields['billing_county'].required= False
+        self.fields['shipping_zip'].required= True
+        self.fields['billing_zip'].required= True
+
+        if ECOMM_COUNTRY == 'UK':
+            self.fields['shipping_city_name'].label = "Shipping Town"
+            self.fields['billing_city_name'].label = "Billing Town"
+            self.fields['shipping_zip'].label = "Shipping Postcode"
+            self.fields['billing_zip'].label = "Billing Postcode"
+            self.fields['billing_city_name'].required = False
+            self.fields['shipping_city_name'].required = False
+            self.fields['shipping_city'].required = False
+            self.fields['shipping_city'].required = False
+            self.fields['shipping_state'].required = False
+            self.fields['billing_state'].required= False
+            self.fields['shipping_county'].required= False
+            self.fields['billing_county'].required= False
+
+            self.helper.layout = Layout(
+                Fieldset('Contact Info',
+                         'city',
+                         'email',
+                         'phone', ),
+                Fieldset('Other Info',
+
+
+                         'registered_under_gst',
+                         'gst_no',
+                         ),
+
+
+                Fieldset('Shipping Info',
+
+                         'shipping_name',
+                         'shipping_address_1',
+                         'shipping_address_2',
+                         'shipping_city_name',
+                         'shipping_city2',
+                         'shipping_county',
+                         'shipping_country',
+                         'shipping_zip',),
+                Fieldset('Billing Info',
+
+                         'billing_name',
+                         'billing_address_1',
+                         'billing_address_2',
+                         'billing_city_name',
+                         'billing_city2',
+                         'billing_county',
+                         'billing_country',
+                         'billing_zip',
+                         ),
+                ButtonHolder(
+                    Submit('submit', 'Submit', )
+                )
+            )
+        else:
+            self.helper.layout = Layout(
             Fieldset('Contact Info',
                      'city',
                      'email',
@@ -580,10 +646,21 @@ class VendorAdminCreateForm(forms.Form):
         if self.data['password'] != self.data['password_confirmation']:
             raise forms.ValidationError('Passwords are not the same')
         return self.data['password']
+    # def clean_pincode(self):
+    #     r=requests.get('https://api.postcodes.io/postcodes/pincode/validate/user',auth=('user','pass'))
+    #     r.status_code
+    #     r.headers['content-type']
+    #     r.encoding
+    #     r.text
+    #     r.json()
+    #     return self.data['pincode']
 
     def clean(self, *args, **kwargs):
+        
+        # self.clean_pincode()
         self.clean_password()
         return super(VendorAdminCreateForm, self).clean(*args, **kwargs)
+
 
 
 class VendorCreationForm(forms.ModelForm):
@@ -593,6 +670,22 @@ class VendorCreationForm(forms.ModelForm):
     # password_confirmation = forms.CharField(widget=forms.PasswordInput())
 
     # exclude = ('status',)
+    
+    def __init__(self, *args, **kwargs):
+        super(VendorCreationForm, self).__init__(*args, **kwargs)
+        self.fields['state'].required = True
+        self.fields['city'].required = True
+
+        if ECOMM_COUNTRY=='UK':
+            self.fields['city_name'].label = "Town"
+            self.fields['zipcode'].label = "Postcode"
+            self.fields['gst_registration_no'].label = "Vat No"
+            self.fields['city'].required = False
+            self.fields['state'].required = False
+            self.fields['city_name'].required = False
+            self.fields['county'].required = False
+
+
 
     # def __init__(self, *args, **kwargs):
     #     super(VendorCreationForm, self).__init__(*args, **kwargs)
@@ -723,9 +816,25 @@ class VendorCreationForm(forms.ModelForm):
             'website',
             'locations',
             'brands',
+            'county',
+            'city_name',
+
 
         )
 
+    def clean_zipcode(self):
+        import requests
+        data = self.cleaned_data['zipcode']
+        if not data:
+            self.add_error('data','This field is required')
+        if ECOMM_COUNTRY == 'UK':
+            r = requests.get('https://api.postcodes.io/postcodes/%s/validate' % (data,))
+            print(r.json())
+            is_valid = r.json().get('result')
+            if not is_valid:
+                raise forms.ValidationError("Invalid Postcode")
+        return data
+   
 
 # class HiddenInputWithText(forms.TextInput):
 #     input_type = 'hidden'
@@ -1447,6 +1556,7 @@ class UserProfileShippingAddressForm(forms.ModelForm):
 
         self.helper = FormHelper()
         self.helper.form_tag = False
+        
         self.helper.layout = Layout(
             HTML('<h2 class="d-spacing-none">Edit your shipping address</h2>'),
             Div(
@@ -1785,37 +1895,71 @@ class UserProfileAddressForm(forms.ModelForm):
             self.fields['user_profile'].initial = self.initial.get('user')
         self.fields['user_profile'].widget = forms.HiddenInput()
         self.fields['state'].required = True
+        self.fields['city'].required = True
         self.fields['address_type'].required = True
         self.fields['name'].required = True
         self.fields['phone_no'].required = True
         self.fields['pincode'].required = True
         self.fields['address_1'].required = True
         self.fields['address_2'].required = False
-        self.fields['city'].required = True
         self.helper = FormHelper()
         self.helper.form_tag = False
-        self.helper.layout = Layout(
-            HTML('<h2 class="d-spacing-none">Add New Address</h2>'),
-            Div(
+        if ECOMM_COUNTRY=='UK':
+            self.fields['county'].required = False
+            self.fields['city_name'].required = False
+            self.fields['city'].required = False
+            self.fields['state'].required = False
+
+            self.fields['city_name'].label = "Town"
+            self.fields['pincode'].label = "Postcode"
+            self.fields['country'].initial= 'UK'
+
+             
+            self.helper.layout = Layout(
+                HTML('<h2 class="d-spacing-none">Add New Address</h2>'),
                 Div(
-                    Div(Field('country', css_class='d-input-text'), css_class='d-row d-spacing-large'),
-                    Div(Field('address_type', css_class='d-input-text'), css_class='d-row d-spacing-large'),
-                    Div(Field('name', css_class='d-input-text'), css_class='d-row d-spacing-large'),
-                    Div(Field('phone_no', css_class='d-input-text'), css_class='d-row d-spacing-large'),
-                    Div(Field('pincode', css_class='d-input-text', maxlength='6',
-                              placeholder='6 digits [0-9] pincode'), css_class='d-row d-spacing-large'),
-                    Div(Field('address_1', css_class='d-input-text',
-                              placeholder='Flat / House No. / Floor / Building'), css_class='d-row d-spacing-large'),
-                    Div(Field('address_2', css_class='d-input-text', placeholder='Colony / Street / Locality'),
-                        css_class='d-row d-spacing-large'),
-                    Div(Field('city', css_class='d-input-text'), css_class='d-row d-spacing-large'),
-                    Div(Field('state', css_class='d-input-text'), css_class='d-row d-spacing-large'),
-                    css_class='d-input-text-group d-spacing-medium d-spacing-top-medium'
-                ),
-                    Div(Field('user_profile')),
-                css_class='small d-row'
+                    Div(
+                        Div(Field('country', css_class='d-input-text'), css_class='d-row d-spacing-large'),
+                        Div(Field('address_type', css_class='d-input-text'), css_class='d-row d-spacing-large'),
+                        Div(Field('name', css_class='d-input-text'), css_class='d-row d-spacing-large'),
+                        Div(Field('phone_no', css_class='d-input-text'), css_class='d-row d-spacing-large'),
+                        Div(Field('pincode', css_class='d-input-text', maxlength='8',
+                                  placeholder='8 digits [0-9] pincode'), css_class='d-row d-spacing-large'),
+                        Div(Field('address_1', css_class='d-input-text',
+                                  placeholder='Flat / House No. / Floor / Building'), css_class='d-row d-spacing-large'),
+                        Div(Field('address_2', css_class='d-input-text', placeholder='Colony / Street / Locality'),
+                            css_class='d-row d-spacing-large'),
+                        Div(Field('city_name', css_class='d-input-text'), css_class='d-row d-spacing-large'),
+                        Div(Field('county', css_class='d-input-text'), css_class='d-row d-spacing-large'),
+                        css_class='d-input-text-group d-spacing-medium d-spacing-top-medium'
+                    ),
+                        Div(Field('user_profile')),
+                    css_class='small d-row'
+                )
             )
-        )
+        else:   
+            self.helper.layout = Layout(
+                HTML('<h2 class="d-spacing-none">Add New Address</h2>'),
+                Div(
+                    Div(
+                        Div(Field('country', css_class='d-input-text'), css_class='d-row d-spacing-large'),
+                        Div(Field('address_type', css_class='d-input-text'), css_class='d-row d-spacing-large'),
+                        Div(Field('name', css_class='d-input-text'), css_class='d-row d-spacing-large'),
+                        Div(Field('phone_no', css_class='d-input-text'), css_class='d-row d-spacing-large'),
+                        Div(Field('pincode', css_class='d-input-text', maxlength='6',
+                                  placeholder='6 digits [0-9] pincode'), css_class='d-row d-spacing-large'),
+                        Div(Field('address_1', css_class='d-input-text',
+                                  placeholder='Flat / House No. / Floor / Building'), css_class='d-row d-spacing-large'),
+                        Div(Field('address_2', css_class='d-input-text', placeholder='Colony / Street / Locality'),
+                             css_class='d-row d-spacing-large'),
+                        Div(Field('city', css_class='d-input-text'), css_class='d-row d-spacing-large'),
+                        Div(Field('state', css_class='d-input-text'), css_class='d-row d-spacing-large'),
+                        css_class='d-input-text-group d-spacing-medium d-spacing-top-medium'
+                    ),
+                        Div(Field('user_profile')),
+                    css_class='small d-row'
+                )
+            )
     class Meta:
         model = UserAddress
         fields = (
@@ -1829,18 +1973,41 @@ class UserProfileAddressForm(forms.ModelForm):
             'city',
             'state',
             'pincode',
+            'county',
+            'city_name'
+
+
                 )
 
-    def clean(self):
-        cleaned_data = super(UserProfileAddressForm, self).clean()
-        state = cleaned_data.get('state')
-        pincode = cleaned_data.get('pincode')
+    # def clean(self):
+    #     cleaned_data = super(UserProfileAddressForm, self).clean()
+    #     state = cleaned_data.get('state')
+    #     pincode = cleaned_data.get('pincode')
 
-        if not ZipCode.objects.filter(zipcode=pincode).exists():
-            self.add_error('pincode', 'Please enter a valid 6 digit pincode.')
-        else:
-            pincode = ZipCode.objects.get(zipcode=pincode)
-            if state != pincode.state:
-                self.add_error('pincode', 'Please enter a valid 6 digit pincode.')
 
-        return self.cleaned_data
+    #     if not ZipCode.objects.filter(zipcode=pincode).exists():
+    #         # r = requests.get('api.postcodes.io/postcodes/pincode/validate')
+    #         # r.status_code
+    #         # r.headers['content-type']
+    #         # r.encoding
+    #         # r.text
+    #         # r.json()
+    #         self.add_error('pincode', 'Please enter a valid 6 digit pincode.')
+    #     else:
+    #         pincode = ZipCode.objects.get(zipcode=pincode)
+    #         if state != pincode.state:
+    #             self.add_error('pincode', 'Please enter a valid 6 digit pincode.')
+    #     return self.cleaned_data
+
+    def clean_pincode(self):
+        import requests
+        data = self.cleaned_data['pincode']
+        if not data:
+            self.add_error('data','This field is required')
+        if ECOMM_COUNTRY == 'UK':
+            r = requests.get('https://api.postcodes.io/postcodes/%s/validate' % (data,))
+            print(r.json())
+            is_valid = r.json().get('result')
+            if not is_valid:
+                raise forms.ValidationError("Invalid Postcode")
+        return data

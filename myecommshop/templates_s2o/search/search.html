@@ -1,0 +1,141 @@
+{% extends "landing_page_base2.html" %}
+
+{% load cache %}
+{% load flatpages %}
+{% load search_tags %}
+{% load catalog_tags %}
+{% load catalog_filters %}
+{% load crispy_forms_tags %}
+
+{% block head_title_base %}
+    {% block head_title %}
+    {% endblock %}
+    {% html_header_title_build site_name=site_name q=q category=category brand=brand %}
+{% endblock %}
+
+{% block styles %}
+    {{ block.super }}
+    <link type="text/css" rel="stylesheet" href="/static/dist/dPagination.css"/>
+{% endblock %}
+
+{% block cityicon %}
+{% endblock cityicon %}
+
+{% block menu %}
+    {% category_list3 request %}
+{% endblock menu %}
+
+{% block content_body %}
+    {% if messages %}
+        {% include 'tags/message.html' %}
+    {% endif %}
+
+    <!-- breadcrumb start -->
+    <section class="breadcrumb-section breadcrumb-section-xs">
+        <div class="container-fluid breadcrumb-container no-bottom-margin">
+            <div class="row" style="padding-left:5px;">
+                <div class="col-lg-6 col-md-6 col-sm-6 col-xs-12 breadcrumb-col">
+                    <a href="{% url 'new_home' %}">Home </a>
+                    {% for c in category.get_ancestors_qs %}
+                        <i class="fa fa-chevron-right"></i>
+                        {% if forloop.last %}
+                            <span> {{ c.name }}</span>
+                        {% else %}
+                            <a href="{% url 'browse_site_category_catalog_land' category_slug=c.slug %}"> {{ c.name }}</a>
+                        {% endif %}
+                    {% empty %}
+                        <i class="fa fa-chevron-right"></i><span>Search Result</span>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- breadcrumb end -->
+    <section style="margin-top: 10px;" id="facetednav_whole">
+        {% include "search/facetednav_search.html" %}
+    </section>
+{% endblock %}
+
+
+{% block scripts %}
+
+    {{ block.super }}
+    <script type="text/javascript" src="/static/dist/jquery.dPagination.js"></script>
+
+    <script type="text/javascript">
+        $(document).ready(function () {
+            {% if show_paginator == True %}
+                $('.d-paginator').pagination({
+                    items: {{ products_found }},
+                    itemsOnPage: {{ no_of_products }},
+                    currentPage: {{ page }},
+                    hrefTextPrefix: "{{ search_url_full_path }}&page=",
+                    cssStyle: 'light-theme'
+                });
+            {% endif %}
+
+            {#$("input[name=q]").val("{{ q }}");#}
+
+            $("select[name=sort_order]").val("{{ sort_order }}");
+
+            $('#sort_form').change(function (e) {
+                $('#sort_form').submit();
+            });
+
+            //function toggleChevron(e) {
+            //    $(e.target).prev('.panel-heading').find("i.indicator").toggleClass('fa-caret-down fa-caret-right');
+            //}
+
+            //$('#accordion').on('hidden.bs.collapse', toggleChevron);
+            //$('#accordion').on('shown.bs.collapse', toggleChevron);
+
+            $("#cat-filter-area, #brand-filter-area, #ven-filter-area").on("keyup", function () {
+                var value = $(this).val().toLowerCase();
+                $(this).parents('div.show-more-div').find("div.content-div ul li").filter(function () {
+                    $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1)
+                });
+            });
+        });
+
+        $("#refinments ul li a.d-link-normal").click(function (e) {
+            e.preventDefault();
+            var tagA = $(this).prop('href');
+            $(this).find('input').click(function (e) {
+                e.preventDefault();
+            });
+            $(this).find('i.d-icon.d-icon-checkbox').removeClass('fa-square-o').addClass('fa-check-square-o');
+            window.location.href = tagA;
+        });
+
+        $(function () {
+            $(window).scroll(function () {
+                if (window.pageYOffset >= 500) {
+                    $("#filter-div").addClass("fadeInDown fixed-filter d-container");
+                } else {
+                    $("#filter-div").removeClass("fadeInDown fixed-filter d-container");
+                }
+            });
+        });
+    </script>
+
+    <!-- Google Code for Remarketing Tag -->
+    <!--
+    Remarketing tags may not be associated with personally identifiable information or placed on pages related to sensitive categories. See more information and instructions on how to setup the tag on: http://google.com/ads/remarketingsetup
+    -->
+    <script type="text/javascript">
+        /* <![CDATA[ */
+        var google_conversion_id = null;
+        var google_custom_params = window.google_tag_params;
+        var google_remarketing_only = true;
+        /* ]]> */
+    </script>
+    <script type="text/javascript" src="//www.googleadservices.com/pagead/conversion.js">
+    </script>
+    <noscript>
+        <div style="display:inline;">
+            <img height="1" width="1" style="border-style:none;" alt=""
+                 src="//googleads.g.doubleclick.net/pagead/viewthroughconversion/938226361/?guid=ON&amp;script=0"/>
+        </div>
+    </noscript>
+
+{% endblock %}

@@ -1,0 +1,243 @@
+{% extends "catalog.html" %}
+    
+{% load search_tags %}
+{% load crispy_forms_tags %}
+
+{% block css_includes %}
+<link href="/static/css/vendor-shop.css" rel="stylesheet" type="text/css" />            
+{% endblock css_includes %}
+
+{% block vendor_profile %}
+    
+<div class="container vender-info">
+	<div class="row">
+		<div class="col-md-4">
+            {% if vendor.logo %}
+            <img src="{{ vendor.logo.url }}"  class="" width="100%" height="150px" /> 
+            {% else %}
+            <img src="/static/images/{{ no_image_placeholder_path }}"   /> 
+            {% endif %}
+
+		</div>
+		<div class="col-md-7">
+			<div class="vender-name">
+				<span>{{vendor.title}}</span><br> <span>{{vendor.punch_line}}</span>
+			</div>
+			
+			<div>{{vendor.description}}</div>
+		</div>
+	</div>
+
+</div>
+
+{% endblock %} 
+
+{% block banners %}
+<div class="container">
+    {% if banner_item_dict %}
+
+        {% for banner_id, banner_items in banner_item_dict.items  %}
+
+        <div class="row banners-area">
+            {% for item in banner_items  %}
+
+                {% if forloop.first %}
+                <div class="col-xs-12 col-sm-12 col-md-12 col-lg-12">
+                   <a id="banner_link_{{banner_id}}" class="banner-link" href="{{item.link}}"> <img id="banner_img_{{banner_id}}" src="{{item.image.url}}" > </a>
+                </div>
+                    
+                {% endif %}
+            {% endfor %}
+        </div>    
+        {% endfor %}
+    {% endif %}
+</div>
+{% endblock banners %}
+
+
+{% block facetednav %}
+    
+    <form method="POST" action="." id="facetednav_form">
+
+        {% crispy form %}
+
+    </form>
+{% endblock facetednav %}
+
+{% block content %}
+
+                    
+    {% if vps %}
+        
+        {% for p in vps  %}
+            <div class="col-md-4">
+
+                {% include 'tags/product_thumbnail.html' with with_range_id=None %}
+            </div>          
+        {% endfor %}
+
+        <div class="row">
+            <div class="col-xs-12 col-sm-12 col-md-12 col-lg-12">
+                
+        <p class="text-center">{% pagination_links2 request paginator %}</p>
+            </div>
+        </div>
+
+    {% endif %}
+	
+			
+{% endblock %}
+
+
+
+{% block range %}
+   <div class="container wrapper-white animated fadeInRight">
+        {% for rangeDisplay in rangeDisplays %}
+        <div class="row ">
+
+            <div class="cat1-sub-header">
+                <div class="cat1-sub-header-left-div">
+                    <span class="cat1-sub-header-span"> <i class="fa fa-tag"></i> </span><span class="cat2-text-span"> &nbsp;&nbsp;{{rangeDisplay.range.title}}</span>
+                    <span class="cat1-sub-header-span-right"> <a 
+                        class="cat1-prev-link" href="#carousel-example-generic-{{rangeDisplay.range.id}}" data-slide="prev">&#60 PREV</a> <div class="cat1-sub-header-divider"></div> <a 
+                        class="cat1-next-link" href="#carousel-example-generic-{{rangeDisplay.range.id}}" data-slide="next"> NEXT &#62</a> </span>
+                </div>
+
+            </div>
+        </div>
+{% comment %}
+    
+    <div class="container">
+        {% for rangeDisplay in rangeDisplays %}
+        <div class="row highlight">
+            <div class="col-md-9">
+                {{rangeDisplay.range.title}}
+            </div>
+            <div class="col-md-3">
+                <!-- Controls -->
+                <div class="controls pull-right hidden-xs">
+                    <a class="left fa fa-chevron-left btn btn-default" href="#carousel-example-generic-{{rangeDisplay.range.id}}" data-slide="prev"></a>
+                    <a class="right fa fa-chevron-right btn btn-default" href="#carousel-example-generic-{{rangeDisplay.range.id}}" data-slide="next"></a>
+                </div>
+            </div>
+        </div>
+{% endcomment %}
+        
+        <!--  <div class="highlight ">
+                
+                    {{rangeDisplay.range.title}}
+            </div> -->
+        <div class="row">
+            <div id="carousel-example-generic-{{rangeDisplay.range.id}}" class="carousel slide" data-ride="">
+                <div class="carousel-inner">
+                    {% for vendor_product in rangeDisplay.vendor_products %}
+
+                        {% if forloop.counter0|divisibleby:"4" %}
+                            {% if not forloop.first %} </div> {% endif %}
+
+                            <div class="item {% if forloop.first %} active {% endif %}"> 
+                        {% endif %}
+                        <div class="col-sm-6 col-md-3">
+                        		
+                            {% include 'tags/product_thumbnail.html' with p=vendor_product with_range_id=rangeDisplay.range.id %}
+                        </div>
+
+                        {% if forloop.last %}
+                            {%  if not forloop.counter0|divisibleby:"4" %}
+                                </div>
+                            {% endif %}
+                        {% endif %}
+                     {% endfor %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+{% endblock range %}
+
+
+
+{% block jsscript2 %}
+
+$(function(){
+
+    var makeBannerRotator= function(quotes, banner_id){
+
+        //var quotes = []; 
+        var this_qt_index = 0;
+        var this_qt= null;
+
+        function rotate() {
+            if (quotes.length > 0) {
+                this_qt_index += 1;
+                if (this_qt_index >= quotes.length) {
+                    this_qt_index = 0;
+                }
+                this_qt = quotes[this_qt_index];
+
+
+                $('#banner_link_' + banner_id).attr("href",this_qt.banner_link);
+                $('#banner_img_' + banner_id ).attr("src", this_qt.banner_img_url);
+
+             }
+        }
+        
+        //schedule rotate every 5 secs
+        setInterval(rotate,5000);
+    };
+
+    var quotes=null;
+    var qt=null;
+     {% if banner_item_dict %}
+
+        {% for banner_id, banner_items in banner_item_dict.items  %}
+            quotes=[]
+            {% for item in banner_items  %}
+
+                qt={banner_link: "{{item.link}}", 
+                    banner_img_url: "{{item.image.url}}" , 
+                    };
+                quotes.push(qt);
+            {% endfor %}
+
+            makeBannerRotator(quotes, {{banner_id}});
+        {% endfor %}
+
+
+    {% endif %}
+       
+  });
+
+    //init ratings
+    $(function() {
+            
+
+        {% for vendor_product_id, rating in vendor_product_review_dict.items %}
+        
+            {% if rating %}
+                $('#vp-{{vendor_product_id}} :radio.star').rating('select', {{rating}} );
+                $('#vp-{{vendor_product_id}} :radio.star').rating('readOnly',true);
+            {% else %}
+                $('#vp-{{vendor_product_id}} :radio.star').rating('readOnly',true);
+
+            {% endif %}    
+        {% endfor %}                
+        
+       {% for key, rating in range_vendor_product_review_dict.items %}
+        
+            {% if rating %}
+                $('#vp-{{key}} :radio.star').rating('select', {{rating}} );
+                $('#vp-{{key}} :radio.star').rating('readOnly',true);
+            {% else %}
+                $('#vp-{{key}} :radio.star').rating('readOnly',true);
+
+            {% endif %}    
+        {% endfor %}                       
+
+    });
+
+
+
+
+{% endblock jsscript2 %}

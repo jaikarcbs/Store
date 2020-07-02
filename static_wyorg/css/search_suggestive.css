@@ -1,0 +1,41 @@
+.ac-result--wrapper {
+    background-color:white;
+    color:#000!important;
+    left: -0%;
+    right: -0%;
+    position: absolute;
+    padding: 1rem;
+    z-index: 999;
+    overflow-x: hidden;
+    overflow-y: auto;
+    border :thin solid black; 
+    height: 300px;
+}
+
+.ac-result--product-wrapper {
+    border-right:  solid #E8E8E8;
+    border-width: 0.01em;
+}
+
+.ac-result--img {
+    float:left; 
+    height:50px;
+    width :50px;
+}
+
+.ac-result--product-detail {
+    color:black;
+    font-size: .8em;
+}
+
+.ac-result--show-all {
+    color:blue;
+    font-size: .8em;
+}
+
+.ac-result--cat-wrapper {
+    margin-top : 5px;
+    margin-left: 10px;
+    
+}
+

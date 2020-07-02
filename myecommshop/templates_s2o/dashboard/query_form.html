@@ -1,0 +1,99 @@
+{% extends "landing_page_base2.html" %}
+
+{% load crispy_forms_tags %}
+{% load catalog_tags %}
+
+
+{% block content_body %}
+
+
+<div class="container-fluid">
+
+    <div class="row">
+        <div class="col-md-12">
+
+                <h4>Query by customer - {{query.customer}}  for order #  {{query.order_id}}
+                <span class="pull-right"> <a href="{% url 'vendor_dashboard_queries' vendor_slug=vendor_slug %}">Back to Dashboard</a> </span> </h4>
+                <hr>
+        </div>
+    </div>
+
+
+    <div class="row">
+        <div class="col-md-12">
+
+  {% include "messages.html" %}
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6">
+
+
+            <p> Status: {{query.get_status_display}}             </p>
+            <p>Subject:  {{query.subject}}</p>
+
+            {% for conv in conversations %}
+
+                {% if conv.vendoradmin %}
+
+                    <p>Message by <strong>{{conv.vendoradmin}}</strong> on <strong>{{conv.created}}</strong> </p>
+                    <hr style="margin:0px;">
+                    <p style="padding: 5px; ">{{conv.body}}</p>
+                {% endif %}
+
+                {% if conv.customer %}
+                    <p>Message by <strong>{{conv.customer}}</strong> on    <strong> {{conv.created}}</strong></p>
+                    <hr style="margin:0px;">
+                   <p style="padding: 5px; ">{{conv.body}}</p>
+                {% endif %}
+
+            {% endfor %}
+
+
+        </div>
+
+
+        <div class="col-md-6">
+
+
+        {% if query.status == OPEN_STATUS %}
+
+
+            {% if form %}
+
+
+                <h4>Change Query Status</h4>
+
+                <form action="." method="post">
+                    {% csrf_token %}
+
+                    {% crispy q_form%}
+
+
+                    <input type="submit" value="Submit" class="btn btn-primary">
+                    <input type="hidden" name="action_type" value="change-query-status">
+                </form>
+
+
+                <hr>
+
+
+                <h4>Reply</h4>
+                <form action="." method="post">
+
+                    {% csrf_token %}
+
+                    {% crispy form%}
+                    <input type="submit" value="Submit" class="btn btn-primary">
+                    <input type="hidden" name="action_type" value="add-message">
+                </form>
+            {% endif %}
+
+        {% endif %}
+
+        </div>
+    </div>
+</div>
+
+{% endblock content_body %}

@@ -1,0 +1,50 @@
+{% load markdown_deux_tags %}
+{% load checkout_tags %}
+{% load catalog_filters %}
+{% load crispy_forms_tags %}
+{% load markdown_filter %}
+{% load flatpages %}
+{% load search_tags %}
+{% load catalog_tags %}
+{% load cache %}
+{% load toastmessage %}
+{% load site_helper_tags %}
+
+{% if stocksummary and stocksummary.quantity > 0 %}
+<div class="d-box d-text-center" style="width: 100%">
+    <div class="d-box-inner d-padding-small" style="width: 100%">
+        <div class="d-row d-spacing-top-base">
+            <form method="post" action="." class="form-inline add-prod-to-cart">
+                {% csrf_token %} {{ form.product_slug }} {{ form.vendor_id }}
+                {# {{ form.quantity.as_hidden }}#}
+                <div style="color: #878787;padding-right: 20px;">Qty.</div>
+                <div class="qty-input">{{ form.quantity|add_class:"form-control" }}</div>
+                <span class="d-button d-button-primary d-spacing-top-base productFormButton">
+                    <span class="d-button-inner">
+                        {# <i class="d-icon d-icon-cart"></i>#}
+                        <input class="d-button-input" type="submit">
+                        <span class="d-button-text" aria-hidden="true">
+                            Add to Cart
+                        </span>
+                    </span>
+                </span>
+            </form>
+        </div>
+        <div class="d-row d-spacing-top-base">
+            <form method="post" action="." class="form-inline buy_now">
+                {% csrf_token %} {{ vendor_product.product.slug.as_hidden }} {{ vendor_product.vendor_id.as_hidden }}
+                {{ form.quantity.as_hidden }}
+                <span class="d-button d-button-oneclick productFormButton">
+                    <span class="d-button-inner">
+                        {# <i class="d-icon d-icon-buynow"></i>#}
+                        <input class="d-button-input" id="buy_now_one" type="submit">
+                        <span class="d-button-text" aria-hidden="true">
+                            Buy Now
+                        </span>
+                    </span>
+                </span>
+            </form>
+        </div>
+    </div>
+</div>
+{% endif %}

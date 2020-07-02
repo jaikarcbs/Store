@@ -88,10 +88,18 @@
                                 {{form.shipping_address_2|as_crispy_field}}
                             </div>
                             <div>
+                                {% if ecomm_country == "UK" %}
+                                {{form.shipping_city_name|as_crispy_field}}
+                                {% else %}
                                 {{form.shipping_city2|as_crispy_field}}
+                                {% endif %}
                             </div>
                             <div>
+                                {% if ecomm_country == "UK" %}
+                                {{form.shipping_county|as_crispy_field}}
+                                {% else %}
                                 {{form.shipping_state|as_crispy_field}}
+                                {% endif %}
                             </div>
                             <div>
                                 {{form.shipping_country|as_crispy_field}}
@@ -114,10 +122,19 @@
                                 {{form.billing_address_2|as_crispy_field}}
                             </div>
                             <div>
+                                {% if ecomm_country == "UK" %}
+                                {{form.billing_city_name|as_crispy_field}}
+                                {% else %}
                                 {{form.billing_city2|as_crispy_field}}
+                                {% endif %}
+                                
                             </div>
                             <div>
+                                {% if ecomm_country == "UK" %}
+                                {{form.billing_county|as_crispy_field}}
+                                {% else %}
                                 {{form.billing_state|as_crispy_field}}
+                                {% endif %}
                             </div>
                             <div>
                                 {{form.billing_country|as_crispy_field}}

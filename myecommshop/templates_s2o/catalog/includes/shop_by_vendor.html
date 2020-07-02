@@ -1,0 +1,49 @@
+{% load crispy_forms_tags %}
+{% load static %}
+{% load catalog_filters %}
+{% load catalog_tags %}
+{{ajax_error}}
+<div class="row">
+    <div class="col-md-8">
+        <div class="pull-center">
+            <h4>Shop By Vendors</h4>
+            <p>Top Seller in your City</p>
+        </div>
+    </div>
+    <div class="col-md-4 ">
+        <form action="." id="shop_by_vendor_filter" method="get" class="">
+            {{form.city|as_crispy_field}}
+            {{ form.city_id.as_hidden }}
+        </form>
+    </div>
+    <div class="col-md-12">
+        <table class="table table-bordered">
+            {% for char in shop_by_vendor.groups %}
+            <tr>
+                <td class="pull-center" style="width: 50px;">
+                    <div class="shop-by-brand-char">{{char.starting_letter}}</div>
+                </td>
+                <td>
+                    <div class="flex-container">
+                        {% for vendor in char.vendors%}
+                        <div>
+                            {% if vendor.img_url %}
+                                <a href="{% url 'vendor_catalog' vendor_slug=vendor.vendor_slug %}">
+                                    <img class="img-responsive" src="{{ MEDIA_URL }}{{ vendor.img_url }}" alt="{{ vendor.vendor_title }}" />
+                                    <p class="text-center">{{vendor.vendor_title}}</p>
+                                </a>
+                            {%else%}
+                                <a href="{% url 'vendor_catalog' vendor_slug=vendor.vendor_slug %}">
+                                    <img class="" src="/static/dist/images/vendor-no-image-375x179.png" alt="{{ vendor.vendor_title }}" />
+                                    <p class="text-center">{{vendor.vendor_title}}</p>
+                                </a>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+</div>

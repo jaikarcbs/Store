@@ -1,0 +1,95 @@
+{% extends "landing_page_base2.html" %}
+{% load i18n %}
+{% load crispy_forms_tags %}
+{% load catalog_tags %}
+{% load cache %}
+{% block menu %}
+{% comment %}
+  
+  {% cache 86400 site_wide_menu %}
+
+
+  {% endcache %}
+{% endcomment %}
+  {% category_list3 request   %}
+
+{% endblock menu %}
+{% block head %}
+  {{ wizard.form.media }}
+{% endblock %}
+{% block content_body %}
+{% comment %}
+
+  <div class="container">
+
+    <div class="row">
+      <div class="col-xs-12 col-sm-12 col-md-12 col-lg-12">
+        <a  href="{% url 'show_cart' %}" class="btn btn-default">Compare Cart from other vendors</a>
+      </div>
+    </div>
+  </div>
+  <br/>
+{% endcomment %}
+  <p>Step {{ wizard.steps.step1 }} of {{ wizard.steps.count }}</p>
+  <div class="container">
+    <div class="row bs-wizard" style="border-bottom:0;">
+
+      <div class="col-xs-3 bs-wizard-step complete">
+        <div class="text-center bs-wizard-stepnum">Step 1</div>
+        <div class="progress"><div class="progress-bar"></div></div>
+        <a href="#" class="bs-wizard-dot"></a>
+        <div class="bs-wizard-info text-center">Addresses</div>
+      </div>
+
+      <div class="col-xs-3 bs-wizard-step active"><!-- complete -->
+      <div class="text-center bs-wizard-stepnum">Step 2</div>
+      <div class="progress"><div class="progress-bar"></div></div>
+      <a href="#" class="bs-wizard-dot"></a>
+      <div class="bs-wizard-info text-center">Shipping charges</div>
+    </div>
+
+    <div class="col-xs-3 bs-wizard-step disabled"><!-- complete -->
+    <div class="text-center bs-wizard-stepnum">Step 3</div>
+    <div class="progress"><div class="progress-bar"></div></div>
+    <a href="#" class="bs-wizard-dot"></a>
+    <div class="bs-wizard-info text-center">Payment method</div>
+  </div>
+
+  <div class="col-xs-3 bs-wizard-step disabled"><!-- active -->
+  <div class="text-center bs-wizard-stepnum">Step 4</div>
+  <div class="progress"><div class="progress-bar"></div></div>
+  <a href="#" class="bs-wizard-dot"></a>
+  <div class="bs-wizard-info text-center">Confirmation</div>
+</div>
+</div>
+
+</div>
+</div>
+<div class="container">
+<div class="row">
+<div class="col-md-6 col-lg-6">
+
+<form action="" role="form" class=""  method="post">{% csrf_token %}
+  <div class="table-responsive">
+    <table>
+      {{ wizard.management_form }}
+      {% if wizard.form.forms %}
+        {{ wizard.form.management_form }}
+        {% for form in wizard.form.forms %}
+          {{ form }}
+        {% endfor %}
+      {% else %}
+
+      {% endif %}
+    </table>
+  </div>
+  {% crispy wizard.form %}
+  {% if wizard.steps.prev %}
+    <button name="wizard_goto_step" type="submit" value="{{ wizard.steps.first }}">{% trans "first step" %}</button>
+    <button name="wizard_goto_step" type="submit" value="{{ wizard.steps.prev }}">{% trans "prev step" %}</button>
+  {% endif %}
+</form>
+</div>
+</div>
+</div>
+{% endblock %}
