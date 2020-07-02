@@ -1,6 +1,6 @@
-{% load checkout_tags %} 
-{% load crispy_forms_tags %} 
-{% load catalog_tags %} 
+{% load checkout_tags %}
+{% load crispy_forms_tags %}
+{% load catalog_tags %}
  {% comment %}
 <div class="container">
     <div class="row">
@@ -20,7 +20,7 @@
 
 
         <div class="row">
-            
+
             <!-- sidebar end -->
             <!-- content start -->
 
@@ -117,7 +117,8 @@
                             </div>
                             <div>
 
-                                <button type="submit" class="btn red-btn ">Save</button>
+                                <button type="submit" class="btn
+ ">Save</button>
                                 <button type="button" class="btn btn-default" data-dismiss="modal" style="margin-left: 5px;">Cancel</button>
                             </div>
                         </div>
@@ -125,7 +126,7 @@
                 </form>
 
         </div>
-    
+
 
 
 <script type="text/javascript">
@@ -152,14 +153,14 @@ $(function() {
     // $('#shp_charges_submit').on('click', function(){
 
 
-        // prepare Options Object 
-        var options = { 
+        // prepare Options Object
+        var options = {
 
-            beforeSubmit: function(arr, $form, options) { 
+            beforeSubmit: function(arr, $form, options) {
                 $( ".user_profile_error" ).remove();
                 block_form();
-            },          
-            success:    function(responseText) { 
+            },
+            success:    function(responseText) {
                 unblock_form();
                 // $('#query_form').clearForm();
                 $('#myModal2').modal('hide')
@@ -188,9 +189,9 @@ $(function() {
                     $("#form_ajax_error").hide();
                 }, 5000);
             },
-        }; 
-        
-        $('#user_profile_form').ajaxForm(options); 
+        };
+
+        $('#user_profile_form').ajaxForm(options);
 
     });
 

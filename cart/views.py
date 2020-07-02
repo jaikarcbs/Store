@@ -97,7 +97,6 @@ def show_cart(request, template_name="cart/cart.html"):
             else:
                 try:
                     cart.update_cart(request, cust_cart_id)
-                    print("gggg")
                 except NotEnoughProductStockWithVendorError as e1:
                     logger.exception("Unable to update cart item.")
                     cart_update_errors.append(e1)

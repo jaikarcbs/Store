@@ -4,7 +4,7 @@
     <div class="row" id="placeholder_div">
 
         <!-- content start -->
-        <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 content-col container">   
+        <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 content-col container">
             <h4>Order Return Detail</h4>
             <div class="order-box"style="overflow-x:auto;margin:10px;">
                 <table class="table table-bordered">
@@ -15,29 +15,29 @@
                     <th>Return/Replace Item</th>
                     <th>Status</th>
                     </tr>
-                    {% for r in order_return_items %} 
+                    {% for r in order_return_items %}
                     <tr>
                         <td>{{r.order_return.order}}</td>
                         <td>{{r.vendor_product.product}}</td>
                         <td>{{r.quantity}}</td>
                         {% if r.return_opt == 'return' %}
-                           <td>Return Item</td> 
+                           <td>Return Item</td>
                         {% endif %}
                         {% if r.return_opt == 'replace' %}
-                           <td>Replace Item</td> 
+                           <td>Replace Item</td>
                         {% endif %}
                         {% if r.order_return.status == 1 %}
-                           <td>Submitted</td> 
+                           <td>Submitted</td>
                         {% endif %}
                         {% if r.order_return.status == 2 %}
-                           <td>Approved</td> 
+                           <td>Approved</td>
                         {% endif %}
                         {% if r.order_return.status == 3 %}
-                           <td>Declined</td> 
+                           <td>Declined</td>
                         {% endif %}
                     </tr>
                     {% endfor %}
-                    {% for r in order_return_list %} 
+                    {% for r in order_return_list %}
                     <tr>
                         <th>{{r}}</th>
                     </tr>
@@ -46,7 +46,7 @@
 
             </div>
         </div>
-        
+
             {% comment %}
         <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12" style="text-align: center">
 
@@ -55,7 +55,8 @@
 <button type="button" class="btn btn-primary " data-toggle="modal" data-target="#myModal3" data-url="{% url 'order_return' order.id %}">
   Launch demo modal
 </button>
-            <a class="btn red-btn pull-center" href="#" id="order_return_btn1">Return Order</a>
+            <a class="btn
+ pull-center" href="#" id="order_return_btn1">Return Order</a>
         </div>
                     {% endcomment %}
 
@@ -67,7 +68,7 @@
 </section>
 
 {% comment %}
-    
+
 <!-- Modal -->
 <div class="modal fade order-return" id="myModal3" tabindex="-1" role="dialog" aria-labelledby="myModalLabel">
     <div class="modal-dialog modal-lg" role="document">

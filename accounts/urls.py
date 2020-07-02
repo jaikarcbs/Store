@@ -68,6 +68,8 @@ urlpatterns = [
         'track_package_progress'),
     url(r'^order_details/$', views.account_order_details, {'template_name': 'accounts/order_details.html'},
         'account_order_details'),
+    url(r'^order_tracking/$', views.order_tracking, {'template_name': 'accounts/order_tracking.html'},
+        'order_tracking'),
     url(r'^order/summary/print.html/$', views.printable_order_summary,
         {'template_name': 'accounts/printable_order_summary.html'}, 'printable_order_summary'),
     url(r'^order/download/(?P<order_id>[\d]+)/invoice.pdf/$', views.render_pdf_view, name='render_pdf_view'),

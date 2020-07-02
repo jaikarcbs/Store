@@ -20,7 +20,8 @@
 						<i class="fa fa-filter"></i>&nbsp;
 						Filter Result
 						<a id="facetednav_clear_filter" href="" class="pull-right clear-filter" style="display:none;"><i class="fa fa-refresh"></i>Clear Filter</a>
-{#								<button type="submit" class="btn red-btn button_apply">Apply</button>#}
+{#								<button type="submit" class="btn
+ button_apply">Apply</button>#}
 					</div>
 					<div class="devider" style="margin-bottom: 10px;"></div>
 					<div class="clear-filter-div" id="selected_filters_div" style="display:none;">
@@ -161,8 +162,10 @@
 						{% endcomment %}
 
                         <div class="hidden visible-xs">
-                            <button type="reset" class="btn red-btn col-xs-6 pull-left button_cancel" style="float: left; border-radius: 4px; width: 45%"><i class="fa fa-remove"></i>Cancel</button>
-                            <button type="submit" class="btn red-btn col-xs-6 pull-right button_apply" style="float: left; border-radius: 4px; width: 45%"><i class="fa fa-check"></i>Apply</button>
+                            <button type="reset" class="btn
+ col-xs-6 pull-left button_cancel" style="float: left; border-radius: 4px; width: 45%"><i class="fa fa-remove"></i>Cancel</button>
+                            <button type="submit" class="btn
+ col-xs-6 pull-right button_apply" style="float: left; border-radius: 4px; width: 45%"><i class="fa fa-check"></i>Apply</button>
 
                         </div>
 					</div>
@@ -230,7 +233,8 @@
 						{% if page_obj.has_other_pages %}
 								 <p class="text-center">
 							{% if page_obj.has_next %}
-								<a class="btn red-btn" onclick="fetchpage({{ page_obj.next_page_number }}, this)" href="javascript:void(0);">
+								<a class="btn
+" onclick="fetchpage({{ page_obj.next_page_number }}, this)" href="javascript:void(0);">
 									More...
 								</a>
 							{% endif %}

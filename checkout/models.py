@@ -1499,6 +1499,7 @@ class CourierPartnerZipCode(models.Model):
     city = models.CharField(max_length=128, blank=True, null=True)
     city_code = models.CharField(max_length=16, blank=True, null=True)
     state = models.CharField(max_length=128, blank=True, null=True)
+    county = models.CharField(max_length=128, blank=True, null=True)
     state_code = models.CharField(max_length=16, blank=True, null=True)
     dccode = models.CharField(max_length=16, blank=True, null=True)
 

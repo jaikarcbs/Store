@@ -10,6 +10,7 @@
 {% block content_body %}
 <!-- cart start -->
     <div class="container-fluid mt-5">
+      
         <div class="row">
             <div class="col-md-8">
                 <h5>My Basket({{cart_summary}})</h5>
@@ -25,6 +26,7 @@
             </div>
         </div>
         <!-- desktop cart -->
+
                                    
         <div class="table-responsive">
             <table class="table my_basket">
@@ -37,12 +39,12 @@
                         <th class="color_orange">Subtotal</th>
                     </tr>
                 </thead>
-                        
-                <tbody>
-                 {% if cart_items %}
-                 {% for cart in vendor_carts %}
+                {% if cart_items %}
+                {% for cart in vendor_carts %}
 
-                 {% for item in cart.cart_items %}   
+                {% for item in cart.cart_items %}        
+                <tbody>
+                    
                  <tr>
                     
                     <td>
@@ -157,65 +159,78 @@
                     
                     
                  </tr>
-                 {% endfor %}
-                 {% endfor %}             
-                 {% endif %}   
+                    
                 </tbody>
-                
+            {% endfor %}
+            {% endfor %}
+            {% else %}
+              <tr>
+                <td colspan="5" >&nbsp;&nbsp;
+                    <h4>Your cart is empty.</h4>&nbsp;&nbsp;
+                  <div class="col-md-6 pr-0 pl-0">
+                    <a href="{% url 'new_home' %}"class="btn btn_outline_orange "><strong> Continue Shopping</strong></a>
+                  </div>
+
+                </td>
+              </tr>
+
+          {% endif %}    
             </table>
         </div>
+        
     </div>
     <div class="col-md-4">                  
        <div class="card card_summary">
           <div class="card-body">
-            {% if cart_items %}
              {% if cart_items %}
-             {% if request.user.is_authenticated and request.user.is_staff == False %}
+             
                         
-            <h5>Summary</h5>
-            <table class="table mt-4 font_size_14">
-            <tr>
-              <tbody>
-                <td>Price({{cart_summary}} items)</td>
-                <td class="text-right"><i class="fa fa-inr"></i>{{total_price}}</strong></td>
-              </tbody>
-            </tr>
-            <tr>
-              <tbody>
-                <td>Shipping Charge</td>
-                <td class="text-right"><i class="fa fa-inr"></i>{{shipping_charges}}</strong></td>
-                
-              </tbody>
-            </tr>
-            <tr>
-              <tbody class="font_size_18">
-                <td>Total Price</td>
-                <td class="text-right"><i class="fa fa-inr"></i>{{cart_total}}</strong></td>
-                
-              </tbody>
-            </tr>
-        </table>
-        <div class="d-flex mt-3">
-          <div class="col-md-6 pr-0 pl-0">
-            <a href="{% url 'new_home' %}"class="btn btn_outline_orange "><strong> Continue Shopping</strong></a>
-          </div>
-          <div class="col-md-6 pr-0">
-            <a href="{% url 'checkout' %}" class="btn btn_orange btn-block"><strong> Checkout</strong></a>
+              <h5>Summary</h5>
+              <table class="table mt-4 font_size_14">
+              <tr>
+                <tbody>
+                  <td>Price({{cart_summary}} items)</td>
+                  <td class="text-right"><i class="fa fa-inr"></i>{{total_price}}</strong></td>
+                </tbody>
+              </tr>
+              <tr>
+                <tbody>
+                  <td>Shipping Charge</td>
+                  <td class="text-right"><i class="fa fa-inr"></i>{{shipping_charges}}</strong></td>
+                  
+                </tbody>
+              </tr>
+              <tr>
+                <tbody class="font_size_18">
+                  <td>Total Price</td>
+                  <td class="text-right"><i class="fa fa-inr"></i>{{cart_total}}</strong></td>
+                  
+                </tbody>
+              </tr>
+          </table>
+          <div class="d-flex mt-3">
+            <div class="col-md-6 pr-0 pl-0">
+              <a href="{% url 'new_home' %}"class="btn btn_outline_orange "><strong> Continue Shopping</strong></a>
+            </div>
+            <div class="col-md-6 pr-0">
+              {% if request.user.is_authenticated and request.user.is_staff == False %}
+                <a href="{% url 'checkout' %}" class="btn btn_orange btn-block"><strong> Checkout</strong></a>
+              {% else %}
+                You are not signed in. You need to be signed in to checkout.
 
-          </div>
-          {% else %} You are not signed in.You need to be signed in to checkout.
-            <br>
-           <ul>
-            <li class="clk_FormReq inline-block" id="login"><a href="{% url 'login' %}?next={{ request.path }}" class="btn">Login</a></li> or
-            <li class="clk_FormReq inline-block" id="signup"><a href="{% url 'register' %}?next={{ request.path }}" class="btn">Register</a></li>
-           </ul>
-        </div>
+                <a href="{% url 'login' %}" class="btn btn_outline_orange">Login</a> or
+                <a href="{% url 'register' %}" class="btn btn_outline_orange">Register</a>
 
-        {% endif %}
-        {% endif %}
-        {% endif %}
-    </div>
-</div>
+              {% endif %}  
+
+
+            </div>
+
+            </div>
+          
+          {% endif %}
+      </div>
+  </div>
 
 
 </div>
@@ -224,6 +239,7 @@
     
 
     </div>
+
 </div>
 
 
