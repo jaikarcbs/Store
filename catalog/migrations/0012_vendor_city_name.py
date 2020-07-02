@@ -10,9 +10,9 @@ class Migration(migrations.Migration):
     ]
 
     operations = [
-        migrations.AddField(
-            model_name='vendor',
-            name='city_name',
-            field=models.CharField(blank=True, max_length=30, null=True),
-        ),
+        # migrations.AddField(
+        #     model_name='vendor',
+        #     name='city_name',
+        #     field=models.CharField(blank=True, max_length=30, null=True),
+        # ),
     ]
