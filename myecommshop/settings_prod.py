@@ -86,6 +86,7 @@ INSTALLED_APPS = (
     'captcha',
     'django_crontab',
     # 'cust_auth',
+
 )
 
 SECURE_SSL_REDIRECT = False
