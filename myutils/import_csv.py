@@ -26,7 +26,9 @@ from catalog.models import (AttributeOption, Category, Picture, Product,
 from checkout.models import VendorProductOrderReturnPolicy
 from myecommshop.settings import DOMAIN_PREFIX
 from myutils.decimal_utils import round_decimal
-
+from django.conf import settings
+import myutils.postcodes  as postcodes
+api  = postcodes.Api(debug_http=True)
 # import collections
 
 # from .forms import UpdateGstForm
@@ -2078,6 +2080,7 @@ def import_zipcodes(file):
     return (errors, message)
 
 
+
 def import_vendor_zipcodes(file, vendor):
     zipcode_qs = ZipCode.objects.all()
     zipcode_dict = dict([(zipcode.slug, zipcode) for zipcode in zipcode_qs])
@@ -2086,7 +2089,10 @@ def import_vendor_zipcodes(file, vendor):
     country_dict = dict([(c.iso_code, c) for c in country_qs])
 
     vendor_zipcode_qs = VendorZipCode.objects.select_related('zipcode').filter(vendor=vendor)
-    vendor_zipcode_dict = dict([(vendor_zipcode.zipcode.slug, vendor_zipcode) for vendor_zipcode in vendor_zipcode_qs])
+    if settings.ECOMM_COUNTRY == "UK":
+        vendor_zipcode_dict = dict([(slugify(vendor_zipcode.outward_code), vendor_zipcode) for vendor_zipcode in vendor_zipcode_qs])
+    else:
+        vendor_zipcode_dict = dict([(vendor_zipcode.zipcode.slug, vendor_zipcode) for vendor_zipcode in vendor_zipcode_qs])
 
     errors = []
     objects_added_modified = 0
@@ -2125,6 +2131,8 @@ def import_vendor_zipcodes(file, vendor):
             vendor_zipcode = None
             delivery_within_days = None
             country = None
+            outward_code = None
+            radius = decimal.Decimal(0)
 
             for field, index in columnDict.items():
 
@@ -2140,6 +2148,7 @@ def import_vendor_zipcodes(file, vendor):
                         else:
                             error_in_row = True
                             record_error += "country -% does not exist ! ;" % value
+                
                 elif field == 'delivery_within_days':
                     if value:
                         try:
@@ -2149,26 +2158,56 @@ def import_vendor_zipcodes(file, vendor):
                             raise e
                         delivery_within_days = value
 
-            if zipcode and country:
-                slug = '-'.join((slugify(country), slugify(zipcode)))
-                if slug in zipcode_dict:
-                    zipcode = zipcode_dict[slug]
-                else:
-                    error_in_row = True
-                    record_error += "ZipCode -% does not exist ! ;" % zipcode
+                elif field == 'outward_code':
+                    if value:
+                        try:
+                            value = value
+                        except Exception as e:
+                            value = 0
+                            raise e
+                        outward_code = value
 
-            if zipcode and not error_in_row:
+                elif field == 'radius':
+                    if value:
+                        try:
+                            value = value
+                        except Exception as e:
+                            value = 0
+                            raise e
+                        radius = value
+            if settings.ECOMM_COUNTRY == "UK":
+                if outward_code:
+                    slug = slugify(outward_code)
+                    code = outward_code.split(' ')
+                    data = api.get_outcode(code[0])
+                    status = data.get('status')
+                    if status != 200:
+                        error_in_row = True
+                        record_error += "Outward Code -%s is not Valid ! ;" % outward_code
+
+            else:
+                if zipcode and country:
+                    slug = '-'.join((slugify(country), slugify(zipcode)))
+                    if slug in zipcode_dict:
+                        zipcode = zipcode_dict[slug]
+                    else:
+                        error_in_row = True
+                        record_error += "ZipCode -% does not exist ! ;" % zipcode
+
+            if (zipcode or outward_code) and not error_in_row:
                 try:
                     if slug in vendor_zipcode_dict:
                         vendor_zipcode = vendor_zipcode_dict[slug]
                         if vendor_zipcode:
                             if delivery_within_days:
                                 vendor_zipcode.delivery_within_days = delivery_within_days
+                                vendor_zipcode.outward_code = outward_code
+                                vendor_zipcode.radius = radius
                                 vendor_zipcode.save()
                                 objects_added_modified += 1
                     else:
                         with transaction.atomic():
-                            vendor_zipcode = VendorZipCode.objects.create(vendor=vendor, zipcode=zipcode,
+                            vendor_zipcode = VendorZipCode.objects.create(vendor=vendor, zipcode=zipcode,outward_code=outward_code,radius=radius,
                                                                           delivery_within_days=delivery_within_days)
                             vendor_zipcode_dict[slug] = vendor_zipcode
                             objects_added_modified += 1
