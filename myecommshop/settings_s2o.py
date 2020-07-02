@@ -171,7 +171,7 @@ TEMPLATES = [
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
         'DIRS': [
             # insert your TEMPLATE_DIRS here
-            os.path.join(CURRENT_PATH, 'templates_ck360'),
+            os.path.join(CURRENT_PATH, 'templates_s2o'),
         ],
         'OPTIONS': {
             'context_processors': [
@@ -221,7 +221,7 @@ REACT_APP_DIR = os.path.join(BASE_DIR)
 STATIC_ROOT = '/home/ubuntu224/www/storepy3_s2o/static/'
 STATIC_URL = '/static/'
 STATICFILES_DIRS = [
-    '/home/ubuntu224/storepy3_s2o/static_ck360',
+    '/home/ubuntu224/storepy3_s2o/static_s2o',
 ]
 
 BUNDLE_PATH = os.path.join(STATIC_ROOT, 'static/dist/bundles/')
