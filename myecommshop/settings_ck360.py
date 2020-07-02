@@ -19,7 +19,7 @@ DEBUG = False
 ALLOWED_HOSTS = ['127.0.0.1', '172.16.60.24', '49.206.30.73']
 ADMINS = (('hemanth', 'hemanthkumarc@gmail.com'), )
 MANAGERS = (('hemanth', 'hemanthkumarc@gmail.com'), )
-EMAIL_SUBJECT_PREFIX = "[myecommstore.com] "
+EMAIL_SUBJECT_PREFIX = "[ck360.com] "
 
 INSTALLED_APPS = (
     'dal',
@@ -124,8 +124,8 @@ WSGI_APPLICATION = 'myecommshop.wsgi.application'
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.mysql',
-        'NAME': 'myecommstore',
-        'USER': 'myecommstore',
+        'NAME': 'store_ck360',
+        'USER': 'store_ck360',
         'PASSWORD': 'asdfasdf11',
         'HOST': '172.16.60.12',
         'PORT': '',
@@ -161,7 +161,7 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/1.7/howto/static-files/
 # STATIC_URL = '/static/'
-SITE_NAME = 'myecommstore'
+SITE_NAME = 'ck360'
 META_KEYWORDS = ''
 META_DESCRIPTION = ''
 
@@ -235,7 +235,7 @@ SITE_ID = 1
 LOGIN_REDIRECT_URL = '/accounts/my_account/'
 AUTH_PROFILE_MODULE = 'accounts.UserProfile'
 # MEDIA_ROOT = os.path.join(CURRENT_PATH, 'static')
-MEDIA_ROOT = '/home/ubuntu224/www/storepy3/media/'
+MEDIA_ROOT = '/home/ubuntu224/www/storepy3_ck360/media/'
 MEDIA_URL = '/media/'
 PRODUCTS_PER_PAGE = 16
 PRODUCTS_PER_ROW = 4
@@ -350,12 +350,12 @@ RETURN_HASH_SEQUENCE = "%(salt)s|%(status)s|%(udf10)s|%(udf9)s|%(udf8)s|%(udf7)s
 PAYMENT_GATEWAY_RETURN_SUCCESS_URL = "http://127.0.0.1/checkout/payment_gateway/complete"
 PAYMENT_GATEWAY_RETURN_FAILURE_URL = "http://127.0.0.1/checkout/payment_gateway/failure"
 PAYMENT_GATEWAY_RETURN_CANCEL_URL = "http://127.0.0.1/checkout/payment_gateway/cancel"
-# PAYMENT_GATEWAY_RETURN_SUCCESS_URL = "http://www.myecommstore.com/checkout/payment_gateway/complete"
-# PAYMENT_GATEWAY_RETURN_FAILURE_URL = "http://www.myecommstore.com/checkout/payment_gateway/failure"
-# PAYMENT_GATEWAY_RETURN_CANCEL_URL = "http://www.myecommstore.com/checkout/payment_gateway/cancel"
+# PAYMENT_GATEWAY_RETURN_SUCCESS_URL = "http://www.ck360.com/checkout/payment_gateway/complete"
+# PAYMENT_GATEWAY_RETURN_FAILURE_URL = "http://www.ck360.com/checkout/payment_gateway/failure"
+# PAYMENT_GATEWAY_RETURN_CANCEL_URL = "http://www.ck360.com/checkout/payment_gateway/cancel"
 
 # *** Paytm payment gateway settings ***
-HOST_URL = "https://myecommstore.com"
+HOST_URL = "https://ck360.com"
 PAYTM_MERCHANT_COMPANY_NAME = ""
 PAYTM_CUSTOMER_ID = ""
 PAYTM_INDUSTRY_TYPE_ID = "Retail"
@@ -490,7 +490,7 @@ SOLR_PASS = "Z0yB6WmcbksNrv7jbsg2JFqiQ9jB4Rkf"
 HAYSTACK_CONNECTIONS = {
     'default': {
         'ENGINE': 'haystack.backends.solr_backend.SolrEngine',
-        'URL': 'http://127.0.0.1:8983/solr/storepy3',
+        'URL': 'http://127.0.0.1:8983/solr/storepy3_ck360',
         # ...or for multicore...
         # 'URL': 'http://127.0.0.1:8983/solr/mysite',
         'INCLUDE_SPELLING': True,
@@ -509,9 +509,9 @@ HAYSTACK_CONNECTIONS = {
 }
 
 CRONJOBS = [
-    ('*/59 * * * *', 'myecommshop.cron.sync_summary_job', '>> /home/ubuntu224/logs/storepy3/sync_summ.log'),
+    ('*/59 * * * *', 'myecommshop.cron.sync_summary_job', '>> /home/ubuntu224/logs/storepy3_ck360/sync_summ.log'),
     ('*/59 * * * *', 'django.core.management.call_command', ['update_index'], {'--verbosity': 2},
-     '>> /home/ubuntu224/logs/storepy3/update_index.log')
+     '>> /home/ubuntu224/logs/storepy3_ck360/update_index.log')
     # ('0 0 * * *', 'myecommshop.cron.sync_summary_job', '>> /home/ubuntu224/storepy3_ck360/logs/sync_summ.log'),
     # ('0 0 * * *', 'django.core.management.call_command', ['update_index'], {'--verbosity' : 2}, '>> /home/ubuntu224/storepy3_ck360/logs/update_index.log')
 ]
@@ -519,7 +519,7 @@ PREPEND_WWW = False
 
 # GMC ******************************************************
 GMC_MERCHANT_ID = ""
-GMC_WEBSITE_URL = "https://www.myecommstore.com"
+GMC_WEBSITE_URL = "https://www.ck360.com"
 GMC_COUNTRY_CODE = "IN"
 GOOGLE_SHOPPING_CLIENT_ID = "",
 GOOGLE_SHOPPING_CLIENT_SECRET = "",
@@ -530,7 +530,7 @@ GMC_CONTENT_LANGUAGE = 'en'  # The product details are provided in English.
 GMC_TARGET_COUNTRY = 'IN'  # The products are sold in the USA.
 
 
-CORS_ORIGIN_ALLOW_ALL = False
+CORS_ORIGIN_ALLOW_ALL = True
 CORS_ORIGIN_WHITELIST = (
     'http://localhost:3000',
     'http://172.16.60.24:3000',
@@ -544,7 +544,6 @@ CURRENCY_SYMBOL = u'£'
 
 DECIMAL_SEPARATOR = '.'
 THOUSAND_SEPARATOR = ','
-SITE_URL = "http://127.0.0.1:8000"
 
 
 #----delivery opt--
