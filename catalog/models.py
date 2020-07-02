@@ -468,7 +468,7 @@ class AttributeOption(TimeStampedModel, TitleDescriptionModel):
         else:
             slug_str = self.title
         self.slug = slugify(force_text(slug_str))
-        super(Brand, self).save()
+        super(AttributeOption, self).save()
 
 
 # GST chnages ***********************************************************************************************
