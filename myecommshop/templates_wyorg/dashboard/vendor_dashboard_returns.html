@@ -1,0 +1,159 @@
+{% extends "landing_page_base2.html" %}
+
+{% block content_body %}
+
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-12">
+            <h3>Vendor Dashboard - {{vendor_title}}</h3>
+            <hr>
+
+            <ul class="nav nav-tabs">
+              <li role="presentation" ><a href="{% url 'vendor_dashboard_order' vendor_slug=vendor_slug %}">Order Summary</a></li>
+              <li role="presentation"><a href="{% url 'vendor_dashboard_customer' vendor_slug=vendor_slug %}">Customer</a></li>
+              <li role="presentation"><a href="{% url 'vendor_dashboard_queries' vendor_slug=vendor_slug %}">Queries</a></li>
+              <li role="presentation" class="active"><a href="{% url 'vendor_dashboard_returns' vendor_slug=vendor_slug %}">Returns</a></li>
+              <li role="presentation"><a href="{% url 'vendor_dashboard_catalog' vendor_slug=vendor_slug %}">Catalog</a></li>
+              <li role="presentation"><a href="{% url 'vendor_dashboard_order_cancel' vendor_slug=vendor_slug %}">Order Cancel</a></li>
+               <li role="presentation" ><a href="{% url 'vendor_dashboard_catalog_setup' vendor_slug=vendor_slug %}">Catalog Setup</a></li>
+                <li role="presentation" ><a href="{% url 'vendor_dashboard_delivery_option' vendor_slug=vendor_slug %}">Delivery Option</a></li>
+                 <li role="presentation" ><a href="{% url 'vendor_dashboard_payment_option' vendor_slug=vendor_slug %}">Payment Option</a></li>
+                  <li role="presentation" ><a href="{% url 'vendor_dashboard_freeshpordval' vendor_slug=vendor_slug %}">Free Shipping Order Value</a></li>
+
+            </ul>
+        </div>
+    </div>
+
+
+    <div class="row">
+
+      {% for summ in return_summary %}
+          <div class="col-md-4">
+
+            <div class="panel panel-info">
+              <div class="panel-heading">
+                <h3 class="panel-title text-center">{{summ.status_name}}</h3>
+              </div>
+              <div class="panel-body text-center">
+              {{summ.order_count}}
+              </div>
+            </div>
+          </div>
+
+      {% endfor %}
+    </div>
+
+    <div class="row">
+      <div class="col-md-12">
+
+      <table class="table table-bordered" id="return_orders">
+      <caption><h4 class="text-center">Order Returns</h4></caption>
+        <thead>
+          <tr>
+                <th>Customer</th>
+                <th>Order#</th>
+                <th>Status</th>
+              
+                <th>Comments</th>
+                <th>Created</th>
+                <th>Modified</th>
+
+          </tr>
+        </thead>
+        <tbody>
+              {% for r in returns %}
+              <tr>
+
+                  <td>{{r.customer__username}}</td>
+                  <td><a href="{% url 'admin_order_return_edit' vendor_slug=vendor_slug return_id=r.id %}"><font color="blue">order# {{r.order_id}}</font></a></td>
+                  <td>
+                  {% if r.status == 1 %}
+                    Submitted
+                  {% endif %}
+                  {% if r.status == 2 %}
+                    Approved
+                  {% endif %}
+                  {% if r.status == 3 %}
+                    Declined
+                  {% endif %}
+                  </td>
+                  
+                  <td>{{r.comments}}</td>
+                  <td>{{r.created}}</td>
+                  <td>{{r.modified}}</td>
+
+              </tr>
+              {% endfor %}
+
+        </tbody>
+      </table>
+
+
+{% comment %}
+
+          <div class="panel panel-info">
+            <div class="panel-heading">
+              <h3 class="panel-title text-center">Returns</h3>
+            </div>
+            <div class="panel-body">
+              <div class="row">
+                <div class="col-md-2">Customer</div>
+                <div class="col-md-2">Order#</div>
+                <div class="col-md-1">Status</div>
+                <div class="col-md-3">Comments</div>
+                <div class="col-md-2">Created</div>
+                <div class="col-md-2">Modified</div>
+
+              </div>
+
+              {% for r in returns %}
+
+                <div class="row">
+                  <div class="col-md-2">{{r.customer__username}}</div>
+                  <div class="col-md-2">order# {{r.order_id}}</div>
+                  <div class="col-md-1">
+                  {% if r.status == 1 %}
+                    Submitted
+                  {% endif %}
+                  {% if r.status == 2 %}
+                    Approved
+                  {% endif %}
+                  {% if r.status == 3 %}
+                    Declined
+                  {% endif %}
+
+                  </div>
+                  <div class="col-md-3">{{r.comments}}</div>
+                  <div class="col-md-2">{{r.created}}</div>
+                  <div class="col-md-2">{{r.modified}}</div>
+                </div>
+
+              {% endfor %}
+
+
+            </div>
+          </div>
+{% endcomment %}
+
+      </div>
+    </div>
+
+
+</div>
+{% endblock content_body %}
+
+
+{% block scripts %}
+
+  {{ block.super }}
+
+  <script type="text/javascript">
+
+    $(document).ready(function() {
+        $('#return_orders').DataTable({
+            "r": [[ 0, "desc" ]]
+        });
+    });
+</script>
+{% endblock scripts %}

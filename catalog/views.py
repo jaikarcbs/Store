@@ -2745,7 +2745,7 @@ def build_products(request, cust_category, data):
         attributes=[]
         attr_dict={}
         for doc in result_docs:
-            variant_products=Product.objects.filter(id=doc.get('product_id'),is_a_product_variant=True)
+            variant_products=Product.objects.filter(slug=doc.get('product_slug'),is_a_product_variant=True)
             # print(variant_products,"variant_products")
             for var in variant_products:
                 attr_dict={}
@@ -4743,6 +4743,7 @@ def pro_notify_to_vendor(request):
     pr_price = []
     v_product_img = []
     product_name = []
+    v_product_qty = []
 
 
         
@@ -4760,14 +4761,15 @@ def pro_notify_to_vendor(request):
         v_eml.append(vv.vendor.email)
         v_name.append(vv.vendor.title)
         v_product_img.append(vv.product.image)
-        product_name.append(vv.title)
+        v_product_qty.append(vv.product.quantity)
+        product_name.append(vv.product.title)
 
     v_eml = list(set(v_eml))
     for string in v_eml:
         if (string != ""):
             v_eml_without_null_value.append(string) 
             
-    context = {'vender_title': v_name, 'product_img' : v_product_img, 'product_price' :pr_price, 'product_title': product_name}
+    context = {'vender_title': v_name, 'product_img' : v_product_img, 'product_price' :pr_price, 'product_title': product_name, product_qty : v_product_qty}
 
     try:
         logger.error("product notification to vendor")

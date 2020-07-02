@@ -1,0 +1,131 @@
+{% extends "landing_page_base2.html" %}
+{% load crispy_forms_tags %}
+{% block inline_css_style %}
+/* set the CSS */
+<style type="text/css">
+.bar {
+    fill: steelblue;
+}
+
+.bar:hover {
+    fill: brown;
+}
+
+.axis--x path {
+    display: none;
+}
+
+.toolTip {
+    position: absolute;
+    display: none;
+    min-width: 80px;
+    height: auto;
+    background: none repeat scroll 0 0 #ffffff;
+    border: 1px solid #6F257F;
+    padding: 14px;
+    text-align: center;
+}
+
+.label {
+    font-size: 13px;
+}
+</style>
+{% endblock inline_css_style %}
+{% block content_body %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-12">
+            <h3>Vendor Dashboard - {{ vendor_title }}</h3>
+            <hr>
+            <ul class="nav nav-tabs">
+                <li role="presentation"><a href="{% url 'vendor_dashboard_order' vendor_slug=vendor_slug %}">Order
+                        Summary</a></li>
+                <li role="presentation"><a href="{% url 'vendor_dashboard_customer' vendor_slug=vendor_slug %}">Customer</a>
+                </li>
+                <li role="presentation"><a href="{% url 'vendor_dashboard_queries' vendor_slug=vendor_slug %}">Queries</a>
+                </li>
+                <li role="presentation"><a href="{% url 'vendor_dashboard_returns' vendor_slug=vendor_slug %}">Returns</a>
+                </li>
+                <li role="presentation" ><a href="{% url 'vendor_dashboard_catalog' vendor_slug=vendor_slug %}">Catalog</a></li>
+                <li role="presentation"><a href="{% url 'vendor_dashboard_order_cancel' vendor_slug=vendor_slug %}">Order Cancel</a></li>
+                 <li role="presentation" ><a href="{% url 'vendor_dashboard_catalog_setup' vendor_slug=vendor_slug %}">Catalog Setup</a></li>
+                 <li role="presentation" ><a href="{% url 'vendor_dashboard_delivery_option' vendor_slug=vendor_slug %}">Delivery Option</a></li> 
+                 <li role="presentation" ><a href="{% url 'vendor_dashboard_payment_option' vendor_slug=vendor_slug %}">Payment Option</a></li>
+                 <li role="presentation" class="active" ><a href="{% url 'vendor_dashboard_freeshpordval' vendor_slug=vendor_slug %}">Free Shipping Order Value</a></li>
+            </ul>
+        </div>
+    </div>
+   
+<div class="container-fluid">
+  <br>
+	
+     <div class="text-right">
+      <a href="{% url 'vendor_dashboard_freeshpordval_add' vendor_slug=vendor_slug %}" class="btn btn-primary active">Add Free Shipping Order Value</a>
+    </div>
+      <br>
+
+      <div class="col-md-12">
+        <div class="panel panel-info">
+          <div class="panel-heading">
+              <h3 class="panel-title text-center">Free Shipping Order Value List<h3>
+          </div>
+            <div style="padding:10px;">
+              <div class="panel-body">
+                  
+              <table class="table table-bordered" id="courier_list" class="display" cellspacing="0" width="100%">
+              <thead>
+                <tr>
+                  <th>Free shipping order Value</th>
+                  <th>Vendor</th>
+                  <th>Start</th>
+                  <th>End</th>
+                  <th>Active</th>
+                  <th>Actions</th>
+                  
+                </tr>
+              </thead>
+              <tbody>
+                {% for freeshpord in venfreeshp_qs %}
+                <tr>
+                <td>{{freeshpord.ord_val}}</td>
+                <td>{{freeshpord.vendor}}</td>
+                <td>{{freeshpord.start}}</td>
+                <td>{{freeshpord.end}}</td>
+                <td>{{freeshpord.active}}</td>
+                <td><a class="btn btn-primary active" href="{% url 'vendor_dashboard_freeshpordval_edit' vendor_slug=vendor_slug pk=freeshpord.pk %}" > Edit</a> <a class="btn btn-primary" href="{% url 'vendor_dashboard_freeshpordval_delete' vendor_slug=vendor_slug pk=freeshpord.pk  %}"> Delete</a></td>
+                </tr>
+               {% endfor %}
+              </tbody>
+
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+
+{% endblock content_body %}
+
+{% block scripts %}
+
+{{ block.super }}
+
+<script type="text/javascript" src="https://cdn.datatables.net/1.10.20/js/jquery.dataTables.min.js"></script>
+<script type="text/javascript" src="https://cdn.datatables.net/1.10.20/js/jquery.dataTables.min.js"></script>
+
+<script type="text/javascript">
+$(document).ready(function () { 
+    var oTable = $('#courier_list').dataTable({
+        "lengthMenu": [[10, 25, 50,100,500,1000, -1], [10, 25, 50,100,500,1000, "All"]]
+
+    });
+
+});
+</script>
+
+{% endblock scripts %}
+
+

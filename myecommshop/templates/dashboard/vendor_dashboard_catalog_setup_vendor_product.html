@@ -65,7 +65,7 @@ table.dataTable tr th.select-checkbox.selected::after {
                <li role="presentation" class="active"><a href="{% url 'vendor_dashboard_catalog_setup_vendor_product' vendor_slug=vendor_slug %}">Vendor Products</a></li>
                           
              <li role="presentation" ><a href="{% url 'vendor_dashboard_catalog_setup_vendor_product_stock' vendor_slug=vendor_slug %}">Vendor Products Stock</a></li>
-              
+               <li role="presentation" ><a href="{% url 'vendor_dashboard_zipcodes' vendor_slug=vendor_slug %}">Vendor Zipcode</a></li>
             </ul>
     </div>
     </div>
@@ -150,26 +150,9 @@ $(document).ready(function () {
 
     });
 
-    var allPages = oTable.fnGetNodes();
 
-    $('body').on('click', '#selectAll', function () {
-        if ($(this).hasClass('allChecked')) {
-            $('input[type="checkbox"]', allPages).prop('checked', false);
-        } else {
-            $('input[type="checkbox"]', allPages).prop('checked', true);
-        }
-        $(this).toggleClass('allChecked');
-    })
 });
 </script>
-<!-- <script type="text/javascript">
-  $(document).ready(function() {
-    $('#courier_list').DataTable( {
-        "lengthMenu": [[10, 25, 50,100,500,1000, -1], [10, 25, 50,100,500,1000, "All"]]
-    } );
-} );
-</script -->>
-
 
 {% endblock scripts %}
 

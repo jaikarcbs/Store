@@ -1,0 +1,31 @@
+{% load mptt_tags %}
+{% with active_categories as cats %}
+<div class="dropdown active open">
+    <button class="btn btn-default dropdown-toggle" type="button" id="dropdownMenu1" data-toggle="dropdown" aria-expanded="true">
+        Browse Store
+        <span class="caret"></span>
+    </button>
+    <ul class="dropdown-menu multi-level" role="menu" aria-labelledby="dropdownMenu1">
+        <li>Shop by Categories</li>
+        <li class="divider"></li>
+        {% recursetree cats %} 
+            {% if not node.is_leaf_node %}
+                <li class="dropdown-submenu">
+            {% else %}
+                <li >
+            {% endif %}
+        
+            <a tabindex="-1" href="{% url 'vendor_category_catalog' vendor_slug=vendor_slug category_slug=node.slug %}">
+                {{ node.name }}
+            </a>
+
+            {% if not node.is_leaf_node %}
+            <ul class="dropdown-menu">
+                {{ children }}
+            </ul>
+            {% endif %}
+            </li>
+        {% endrecursetree %}
+    </ul>
+</div>
+{% endwith %}

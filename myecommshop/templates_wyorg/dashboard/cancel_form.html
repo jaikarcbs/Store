@@ -1,0 +1,132 @@
+{% extends "landing_page_base2.html" %}
+
+{% load crispy_forms_tags %}
+{% load catalog_tags %}
+{% block inline_css_style %}
+.control, .ratio, label {
+  min-height: 30px;
+}
+{% endblock inline_css_style %}
+
+{% block content_body %}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-12">
+
+                <h4>Order Cancel By Customer - {{order_cancel.order.user|title}}  for  {{order_cancel.order}}
+                <span class="pull-right"> 
+                    {% if action == 'super_admin' %}
+                        <a href="{% url 'superadmin_dashboard_order_cancel' %}"><font color="blue">Back to Dashboard</font></a> </span> </h4>
+                    {%else%}
+                        <a href="{% url 'vendor_dashboard_order_cancel' vendor_slug=vendor_slug %}"><font color="blue">Back to Dashboard</font></a> </span> </h4>
+                    {% endif %}
+                <hr>
+        </div>
+    </div>
+
+
+    <div class="row">
+        <div class="col-md-12">
+
+  {% include "messages.html" %}
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6">
+            <div class="row">
+                <div class="col-md-12"style="padding-bottom:10px;"><strong>Payment Method :</strong> {{order_cancel.order.payment_method}}</div>
+                <div class="col-md-4"><strong>Customer :</strong> {{order_cancel.order.user}}</div>
+                <div class="col-md-4"><strong>Order #:</strong> {{order_cancel.order.id}}</div>
+                <div class="col-md-4"><strong>Status:</strong> {{order_cancel.cancel_status}}</div>
+            </div>
+            <div class="row"style="padding-top:10px;">
+                <div class="col-md-5"><strong>Created:</strong> {{order_cancel.created}}</div>
+                <div class="col-md-7"><strong>Comments :</strong> {{order_cancel.reason}}</div>
+            </div>
+        
+
+        <h4 style="padding-top:10px;">Order Details for {{order_cancel.order}}  ordered on {{order_cancel.order.order_date}} </h4>
+
+        <hr>
+
+        <table class="table table-bordered">
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>Quantity ordered</th>
+                </tr>
+                <tbody>
+                {% for item in order_items %}
+                    <tr>
+                        <td> {{item.vendor_product.product.title}} </td>
+                        <td> {{item.quantity}} </td>
+                    </tr>
+                {% endfor %}
+                <tr><td colspan="2"class="text-right"><strong>Grand Total:</strong> RS.{{order.order_total}}</td></tr>
+                </tbody>
+            </thead>
+        </table>
+
+        </div>
+    
+        <div class="col-md-6">
+            {% if refund %}
+                <div class="row">
+                    <div class="col-md-3"><strong>Bank</strong></div>
+                    <div class="col-md-3"><strong>Account No</strong></div>
+                    <div class="col-md-3"><strong>IFSC</strong></div>
+                    <div class="col-md-3"><strong>Branch</strong></div>
+                </div>
+                {% for r in refund  %}  
+                    <div class="row">
+                        <div class="col-md-3"> {{r.bank}} </div>
+                        <div class="col-md-3"> {{r.account_no}} </div>
+                        <div class="col-md-3"> {{r.ifsc_code}} </div>
+                        <div class="col-md-3"> {{r.branch_name}} </div>
+                    </div>
+                {% endfor %}
+                <hr>
+            {% endif %}
+            <div class="row">
+                    <div class="col-md-12">
+                        <form action="." method="post">
+                            
+                            <div class="row">
+                                
+                                <div class="col-md-4">
+                                        {% crispy form %}
+                                </div>
+                                <div class="col-md-8">
+                                    {% if refund_admin_form and show_form %} 
+                                        {% crispy refund_admin_form %}
+                                    {% endif %}
+                                    {% if order_cancel.comment %} 
+                                        {% crispy cancel_admin_form %}
+                                    {% endif %}
+                                    {% for r in refund  %}
+                                        {% if r.refund_date %}
+                                            <div class="row">
+                                                <div class="col-md-12 line_title"><strong>Payment Details</strong></div>
+
+                                                <div class="col-md-12"><strong>Refund Date:</strong> {{r.refund_date}}</div>
+                                                <div class="col-md-12"><strong>Payment Txnid:</strong> {{r.payment_txnid}}</div>
+                                                <div class="col-md-12"><strong>Refund Amt:</strong> {{r.refund_amt}}</div>
+
+                                            </div>
+
+                                        {% endif %}
+                                    {% endfor %}
+                                </div>
+                                <div class="col-md-12"style="padding-top:10px;">
+                                     <input type="submit" value="Update" class="btn btn-primary">
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock content_body %}

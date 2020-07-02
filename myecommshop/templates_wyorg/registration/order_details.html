@@ -1,0 +1,419 @@
+{% extends "landing_page_base2.html" %}
+
+{% load catalog_filters %}
+{% load catalog_tags %}
+{% load cache %}
+
+{% block inline_css_style %}
+
+@media print {
+
+  * { background: transparent !important; color: black !important; text-shadow: none !important; filter:none !important; -ms-filter: none !important; } /* Black prints faster: h5bp.com/s */
+  a, a:visited { text-decoration: underline; }
+  a[href]:after { content: " (" attr(href) ")"; }
+  abbr[title]:after { content: " (" attr(title) ")"; }
+  .ir a:after, a[href^="javascript:"]:after, a[href^="#"]:after { content: ""; }  /* Don't show links for images, or javascript/internal links */
+  pre, blockquote { border: 1px solid #999; page-break-inside: avoid; }
+  thead { display: table-header-group; } /* h5bp.com/t */
+  tr, img { page-break-inside: avoid; }
+  img { max-width: 100% !important; }
+  @page { margin: 0.5cm; }
+  p, h2, h3 { orphans: 3; widows: 3; }
+  h2, h3 { page-break-after: avoid; }
+
+	.footer-section, .main-footer-section, .breadcrumb-section, .submenu-section {
+		display: none;
+	}
+
+
+	.order-detail-section {
+		width: auto;
+		border: 0;
+		margin: 0 5%;
+		padding: 0;
+		float: none !important;
+	}
+}
+{% endblock inline_css_style %}
+
+
+{% block menu %}
+{% comment %}
+
+    {% cache 86400 site_wide_menu %}
+
+
+    {% endcache %}
+{% endcomment %}
+    {% category_list3 request   %}
+
+{% endblock menu %}
+
+
+{% block content_body %}
+
+
+	<!-- breadcrumb start -->
+	<section class="breadcrumb-section">
+		<div class="container breadcrumb-container">
+			<div class="row">
+				<div class="col-lg-6 col-md-6 col-sm-6 col-xs-12 breadcrumb-col">
+					<a href="{% url 'new_home' %}">Home </a> <i class="fa fa-chevron-right"></i> <span>Order Details</span>
+
+
+				</div>
+				<div class="col-lg-6 col-md-6 col-sm-6 col-xs-12 breadcrumb-col">
+				{% if request.user.is_superuser == True %}
+
+					<a class="pull-right" href="{% url 'superuser_dashboard' %}">Back to Dashboard</a>
+
+				{% endif %}
+				{% if request.user.is_superuser == False and request.user.is_staff == True and vendor_slug %}
+
+					<a class="pull-right" href="{% url 'vendor_dashboard2'  %}">Back to Dashboard</a>
+
+				{% endif %}
+
+				</div>
+			</div>
+		</div>
+	</section>
+	<!-- breadcrumb end -->
+
+
+<section class="order-detail-section" >
+	<div class="container">
+
+
+        <div class="row" id="placeholder_div">
+
+            <!-- content start -->
+            <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 content-col">
+                <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 no-padding heading-col no-border order-detail-heading">
+                    <h4>Order Details for #{{ order.id }} </h4>
+                    <p>Ordered on {{order.order_date}}
+                    {% comment %}
+
+
+                       <button id="order_return_btn" type="button" class="btn blue-default pull-right"  >Return Order</button>
+						<button type="button" class="btn btn-primary " data-toggle="modal" data-target="#myModal3" data-url="{% url 'order_return' order.id %}">
+						  Launch demo modal
+						</button>
+                        <a class="btn blue-btn pull-right" href="#" id="order_return_btn">Return Order</a>
+                    {% endcomment %}
+
+
+                        <!-- Button trigger modal -->
+
+                    </p>
+                </div>
+                <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 summary-col">
+                    <div class="col-lg-6 col-md-6 col-sm-6 col-xs-12 detail-summary-col">
+
+                        Sold by:<h5>  {{order.vendor_exact_business_name|default_if_none:order.vendor_title}} </h5>
+                        <div >
+                             {{order.vendor_addressline1}} <br/>
+                              {{order.vendor_addressline2}} <br/>
+                              {{order.vendor_city}} - {{order.vendor_zipcode}} <br/>
+                              {{order.vendor_state_id}} <br/>
+                              {{order.vendor_country}} <br/>
+
+                            {% if order.vendor_gst_registration_no %}
+
+                                GST No. :  {{order.vendor_gst_registration_no}} <br>
+
+                            {% else %}
+
+                                VAT / TIN:  {{order.vendor_tin}} <br>
+
+                                {% comment %}
+                                TAN:  {{order.vendor_tan}} <br>
+                                {% endcomment %}
+
+                            {% endif %}
+
+
+                        </div>
+
+                    </div>
+                </div>
+                <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 summary-col">
+                    <div class="col-lg-4 col-md-4 col-sm-4 col-xs-12 detail-summary-col">
+                        <h6>Shipping Address</h6>
+                        <p>
+                            {{order.shipping_name}}
+                            <br/> {{order.shipping_address_1}}
+                            <br/> {{order.shipping_address_2}}
+                            <br/> {{order.shipping_city_name}}
+                            <br/> {{order.shipping_state}}
+                            <br/> {{order.shipping_country}}
+                            <br/> {{order.shipping_zip}}
+                            <br/>
+                            <strong>Ph: </strong> {{order.shipping_phone_no}}
+                            <br/>
+                            <strong>Email: </strong>{{order.email}}
+                            <br/>
+                            {% if order.gst_no %}
+                              <strong>GST No: </strong>{{order.gst_no}}
+                            {% endif %}
+                        </p>
+                    </div>
+                    <div class="col-lg-4 col-md-4 col-sm-4 col-xs-12 detail-summary-col">
+                        <h6>Billing Address</h6>
+                        <p> {{order.billing_name}}
+                            <br/> {{order.billing_address_1}}
+                            <br/> {{order.billing_address_2}}
+                            <br/> {{order.billing_city_name}}
+                            <br/> {{order.billing_state}}
+                            <br/> {{order.billing_country}}
+                            <br/> {{order.billing_zip}}
+                            <br/><strong>Ph: </strong> {{order.billing_phone_no}}
+                        </p>
+                    </div>
+                    <div class="col-lg-4 col-md-4 col-sm-4 col-xs-12">
+
+                        {% if order.avail_credit %}
+                        <h6>Availed Credit Amount</h6>
+                        <p> {{order.availed_credit_amount|currency}} </p>
+                        {% endif %}
+                        {% if order.redeem_reward_points %}
+                        <h6>Redeemed Reward Points(example-store Cash)</h6>
+                        <p> {{order.redeemed_reward_points|currency}} </p>
+                        {% endif %}
+                        {% if order.balance_payable_by_payment_method > 0 %}
+                        <h6>Payment Method</h6>
+                        <p> {{order.get_payment_method_display}} </p>
+                        {% endif %}
+                        <h6>Order Status</h6>
+                        <p> {{order.get_status_display}} </p>
+                    </div>
+
+                </div>
+                {% for item in order_items %}
+                <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 order-detail-col">
+                    <div class="col-lg-6 col-md-6 col-sm-7 col-xs-12 left-col">
+                        <div class="desc-div">
+                            <h4>
+	                	<a href="{% url 'catalog_product' product_slug=item.get_product_slug %}? vendor_slug={{order.vendor.slug}}"> {{ item.title }} </a>
+        	                       </h4>
+                            <p>by <span> {{order.vendor_exact_business_name|default_if_none:order.vendor_title}} </span></p>
+                            <label>Quantity: <span> {{ item.quantity }}</span></label>
+                            <p class="">Price: {{ item.price_excl_tax|currency }}</p>
+
+                            {% if item.hsn_code_title %}
+
+                            <p>HSN Code: {{item.hsn_code_title}} </p>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="col-lg-6 col-md-6 col-sm-5 col-xs-12 left-col right-col">
+                        <div class="col-lg-8 col-md-8 col-sm-12 col-xs-12 col-lg-offset-4 col-md-offset-4 no-right-padding desc-div">
+                        {% if item.discount_percent %}
+
+                            <p>Discount Percent: <span class="pull-right">{{ item.discount_percent }}</span></p>
+                            <p>Discount Price: <span class="pull-right">{{ item.discounted_price|currency }}</span></p>
+                        {% endif %}
+
+
+                        <p>Tax :</p>
+                        {% for oi_tax in item.order_item_taxes.all %}
+                                <p>{{oi_tax.tax_class_title}}  at  {{oi_tax.tax_class_percent}}%
+                                                                <span class="pull-right">{{oi_tax.tax_amount|currency}}</span></p>
+
+                        {% endfor %}
+
+                            <p>Total Tax Amount: <span class="pull-right">{{ item.tax_amount|currency }}</span></p>
+                        {% comment %}
+                        {% if item.tax_class_percent %}
+                            <p>Tax Percent: <span class="pull-right">{{ item.tax_class_percent }}</span></p>
+                            <p>Tax Amount: <span class="pull-right">{{ item.tax_amount|currency }}</span></p>
+                        {% endif %}
+                        {% endcomment %}
+                            <p class="total-price">Total Price: <span class="pull-right"> {{ item.item_total|currency }}</span></p>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+                <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 summary-col" style="margin-top: 20px;">
+                    <div class="col-lg-4 col-md-4 col-sm-5 col-xs-12 col-lg-offset-8 col-md-offset-8 col-sm-offset-7">
+                        <h6>Order Summary</h6>
+                        <ul>
+                            <li>Shipping Charges: <span>{{ order.shipping_charges|currency }}</span></li>
+
+                            {% if order.coupon_code %}
+                            <li>Coupon discount amount: <span>{{ order.coupon_discount_amount|currency }}</span></li>
+
+                            {% endif %}
+
+                            {% if order.entry_tax_id %}
+                            <li>Entry Tax: <span>{{ order.entry_tax_amount|currency }}</span></li>
+                            {% endif %}
+
+                            {% if order.payment_method == "cod" and order.balance_payable_by_payment_method > 0 %}
+                            <li>Cash on Delivery charges: <span> {{ order.cash_on_delivery_charges|currency }}</span></li>
+                            {% endif %}
+
+                            {% if order.avail_credit %}
+                            <li>Availed Credit Amount: <span>{{ order.availed_credit_amount|currency }}</span></li>
+                            {% endif %}
+                            <li>Grand Total: <span>{{ order.order_total|currency }}</span></li>
+                            {% if order.redeem_reward_points %}
+                             <li>Redeemed Reward Points(example-store Cash): <span>{{ order.redeemed_reward_points|currency }}</span></li>
+                            {% endif %}
+                            <li>Balance amount paid by payment method: <span>{{ order.balance_payable_by_payment_method|currency }}</span></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 summary-col" style="margin-top: 20px;">
+                <p><b>For more info on  orders or returns , please visit https://www.example-store.com/myaccount</b></p>
+                <p>Purchased on example-store.com</p>
+            </div>
+            <!-- content end -->
+        </div>
+    </div>
+</section>
+
+{% comment %}
+
+
+
+	<section class="order-detail-section">
+		<div class="container">
+			<div class="row">
+				<!-- sidebar start -->
+				<div class="col-lg-3 col-md-3 col-sm-3 col-xs-12 sidebar-col">
+
+				</div>
+				<!-- sidebar end -->
+				<!-- content start -->
+				<div class="col-lg-9 col-md-9 col-sm-9 col-xs-12 content-col">
+					<div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 no-padding heading-col no-border order-detail-heading">
+						<h4>Order Details for #{{ order.id }}
+							<a href="order-history.html" class="pull-right" style="margin-top: 1px; font-size: 14px;"><i class="fa fa-chevron-left" style="font-size: 12px;"></i>&nbsp; Back to order history</a>
+						</h4>
+						<p>Ordered on {{order.order_date}}
+
+							<a class="btn blue-btn pull-right" style="margin-top: 1px; font-size: 14px; margin-bottom: 10px;" href="{% url 'order_return' order.id %}">Return Order</a>
+						</p>
+					</div>
+					<div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 summary-col">
+						<div class="col-lg-4 col-md-4 col-sm-4 col-xs-12 detail-summary-col">
+				            <h6>Shipping Address</h6>
+				            <p>
+				              {{order.shipping_name}}<br/>
+				              {{order.shipping_address_1}}<br/>
+				              {{order.shipping_address_2}}<br/>
+				              {{order.shipping_city}}<br/>
+				              {{order.shipping_state}}<br/>
+				              {{order.shipping_country}}<br/>
+				              {{order.shipping_zip}}<br/>
+
+								<strong>Email: </strong>{{order.email}} <br/>
+				                <strong>Ph: </strong> {{order.phone}}
+				            </p>
+						</div>
+						<div class="col-lg-4 col-md-4 col-sm-4 col-xs-12 detail-summary-col">
+				            <h6>Billing Address</h6>
+				            <p> {{order.billing_name}}<br/>
+				              {{order.billing_address_1}}<br/>
+				              {{order.billing_address_2}}<br/>
+				              {{order.billing_city}}<br/>
+				              {{order.billing_state}}<br/>
+				              {{order.billing_country}}<br/>
+				              {{order.billing_zip}}<br/>
+				            </p>
+						</div>
+						<div class="col-lg-4 col-md-4 col-sm-4 col-xs-12">
+
+			               	{% if order.avail_credit %}
+		                    	<h6>Availed Credit Amount</h6>
+		                       <p> {{order.availed_credit_amount|currency}} </p>
+	                    	{% endif %}
+
+	                    	{% if order.balance_payable_by_payment_method > 0 %}
+
+					            <h6>Payment Method</h6>
+		                        <p> {{order.get_payment_method_display}} </p>
+	                    	{% endif %}
+
+						</div>
+
+					</div>
+
+		        {% for item in order_items %}
+
+
+				    <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 order-detail-col">
+				        <div class="col-lg-6 col-md-6 col-sm-7 col-xs-12 left-col">
+
+				            <div class="desc-div">
+				                <h4>
+				                	<a href="{% url 'catalog_product' vendor_slug=order.vendor.slug product_slug=item.get_product_slug %}">
+				                  {{ item.title }}
+				                </a>
+				                </h4>
+				                <p>by <span> {{order.vendor.title}} </span></p>
+				                <label>Quantity: <span> {{ item.quantity }}</span></label>
+				                <p class="">Price: {{ item.price_excl_tax|currency }}</p>
+				            </div>
+				        </div>
+				        <div class="col-lg-6 col-md-6 col-sm-5 col-xs-12 left-col right-col">
+				            <div class="col-lg-8 col-md-8 col-sm-12 col-xs-12 col-lg-offset-4 col-md-offset-4 no-right-padding desc-div">
+				                <p>Discount Percent: <span class="pull-right">{{ item.discount_percent }}</span></p>
+				                <p>Discount Price: <span class="pull-right">{{ item.discounted_price|currency }}</span></p>
+				                <p class="total-price">Total Price: <span class="pull-right"> {{ item.item_total|currency }}</span></p>
+				            </div>
+				        </div>
+				    </div>
+	            {% endfor %}
+
+
+
+					<div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 summary-col" style="margin-top: 20px;">
+						<div class="col-lg-4 col-md-4 col-sm-5 col-xs-12 col-lg-offset-8 col-md-offset-8 col-sm-offset-7">
+							<h6>Order Summary</h6>
+							<ul>
+								<li>Shipping Charges: <span>{{ order.shipping_charges|currency }}</span></li>
+
+								{% if order.entry_tax_id %}
+									<li>Entry Tax: <span>{{ order.entry_tax_amount|currency }}</span></li>
+
+								{% endif %}
+
+
+								{% if order.payment_method == "cod" and order.balance_payable_by_payment_method > 0 %}
+
+									<li>Cash on Delivery: <span> {{ order.cash_on_delivery_charges|currency }}</span></li>
+								{% endif %}
+
+
+								{% if order.avail_credit %}
+									<li>Availed Credit Amount: <span>{{ order.availed_credit_amount|currency }}</span></li>
+
+								{% endif %}
+
+								{% if order.balance_payable_by_payment_method > 0 %}
+									<li>Balance amount paid by payment method: <span>{{ order.balance_payable_by_payment_method|currency }}</span></li>
+
+								{% endif %}
+									<li>Grand Total: <span>{{ order.order_total|currency }}</span></li>
+							</ul>
+						</div>
+					</div>
+				</div>
+
+
+				<div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 summary-col" style="margin-top: 20px;">
+					<p><b>For more info on  orders or returns , please visit http://example-store.com/myaccount</b></p>
+					<p>Purchased on example-store.com</p>
+
+				</div>
+				<!-- content end -->
+			</div>
+		</div>
+	</section>
+{% endcomment %}
+
+
+	{% endblock %}

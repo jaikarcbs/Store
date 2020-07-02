@@ -1,0 +1,165 @@
+{% extends "landing_page_base2.html" %}
+{% load crispy_forms_tags %}
+{% load catalog_filters %}
+{% load catalog_tags %}
+{% load cache %}
+{% block menu %}
+{% comment %}
+    
+    {% cache 86400 site_wide_menu %}
+
+
+    {% endcache %}
+{% endcomment %}
+    {% category_list3 request   %}
+
+{% endblock menu %}
+{% block content_body %}
+<div class="container">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="text-center">
+                <h4>Return Form for Order # {{ form.id.value }}</h4>
+                <hr>
+            </div>
+            <ul class="messages" id="messages">
+                {% if messages %}
+                {% for message in messages %}
+                <li{% if message.tags %} class="{{ message.tags }}" {% endif %}>{{ message }}</li>
+
+                    {% endfor %}
+                    {% endif %}
+            </ul>
+            {% if form.errors %}
+            <!-- Error messaging -->
+            <div id="errors">
+                <div class="inner">
+                    <p>There were some errors in the information you entered. Please correct the following:</p>
+                    {{ form.non_field_errors }}
+                    <ul>
+                        {% for field in form %}
+                        {% if field.errors %}
+                        <li>{{ field.label }}: {{ field.errors|striptags }}</li>
+                        {% endif %}
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+            <!-- /Error messaging -->
+            {% endif %}
+            <form action="." method="post" class="" role="form">
+                {% csrf_token %} {{ orderitem_formset.management_form }} {% comment %} {{form.id.value}}
+                <br/> {{form.created.value}}
+                <br/> {{form.modified}}
+                <br/> {% endcomment %}
+                <div class="row">
+                    <div class="col-md-3">
+                        <strong>Contact Info:</strong>
+                        <br> {{form.email.value}}
+                        <br/> {{form.phone.value}}
+                        <br/>
+                    </div>
+                    <div class="col-md-3">
+                        <strong>Shipping Address:</strong>
+                        <br> {{form.shipping_name.value}}
+                        <br/> {{form.shipping_address_1.value}}
+                        <br/> {{form.shipping_address_2.value}}
+                        <br/> {{form.shipping_city_name.value}}
+                        <br/> {{form.shipping_state.value}}
+                        <br/> {{form.shipping_country.value}}
+                        <br/> {{form.shipping_zip.value}}
+                        <br/>
+                    </div>
+                    <div class="col-md-3">
+                        <strong>Billing Address:</strong>
+                        <br> {{form.billing_name.value}}
+                        <br/> {{form.billing_address_1.value}}
+                        <br/> {{form.billing_address_2.value}}
+                        <br/> {{form.billing_city_name.value}}
+                        <br/> {{form.billing_state.value}}
+                        <br/> {{form.billing_country.value}}
+                        <br/> {{form.billing_zip.value}}
+                        <br/>
+                    </div>
+                    <div class="col-md-3">
+                        <strong>Order Date:</strong>
+                        <br> {{form.order_date.value}}
+                        <br/>
+                        <strong>Order Status:</strong>
+                        <br> {{form.status.value}}
+                        <br/> {% comment %} {{form.ip_address.value}}
+                        <br/> {{form.user.value}}
+                        <br/> {{form.transaction_id.value}}
+                        <br/> {{form.vendor.value}}
+                        <br/> {% endcomment %}
+                        <strong>Payment Method:</strong>
+                        <br> {{form.payment_method.value}}
+                        <br/>
+                        <strong>Shipping charges:</strong>
+                        <br> {% comment %} {{form.shipping_charges_slab_from_gms.value}}
+                        <br/> {{form.shipping_charges_slab_to_gms.value}}
+                        <br/> {{form.shipping_charges.value|currency}}
+                        <br/> {% endcomment %}
+                        <strong>Cash on delivery charges:</strong>
+                        <br> {% comment %} {{form.cash_on_delivery_percent.value}}
+                        <br/> {{form.cash_on_delivery_charges.value|currency}}
+                        <br/> {% endcomment %}
+                    </div>
+                </div>
+                {% comment %}
+                <table>
+                    {{form.as_table}}
+                </table>
+                {% endcomment %} {{ orderitem_formset.non_form_errors.as_ul }}
+                <div class="table-responsive">
+                    <table id="orderitem_formset" class="table table-striped">
+                        {% for form in orderitem_formset.forms %}
+                        {% if forloop.first %}
+                        <thead>
+                            <tr>
+                                <th>{{ form.product.label|capfirst }} </th>
+                                <th>{{ form.quantity.label|capfirst }} </th>
+                                <th>{{ form.price_excl_tax.label|capfirst }} </th>
+                                <th>{{ form.order.label|capfirst }} </th>
+                                <th>{{ form.tax_class.label|capfirst }} </th>
+                                <th>{{ form.tax_class_percent.label|capfirst }} </th>
+                                <th>{{ form.weight_in_grams.label|capfirst }} </th>
+                                {% for field in form.visible_fields %}
+                                <th>{{ field.label|capfirst }}</th>
+                                {% endfor %}
+                            </tr>
+                        </thead>
+                        {% endif %}
+                        <tr class="{% cycle row1,row2 %}">
+                            <td>{{ form.product.value }} </td>
+                            <td>{{ form.quantity.value }} </td>
+                            <td>{{ form.price_excl_tax.value }} </td>
+                            <td>{{ form.order.value }} </td>
+                            <td>{{ form.tax_class.value }} </td>
+                            <td>{{ form.tax_class_percent.value }} </td>
+                            <td>{{ form.weight_in_grams.value }} </td>
+                            {% for field in form.visible_fields %}
+                            <td>
+                                {# Include the hidden fields in the form #}
+                                {% if forloop.first %}
+                                {% for hidden in form.hidden_fields %} {{ hidden }}
+                                {% endfor %}
+                                {% endif %} {{ field.errors.as_ul }} {{ field }}
+                            </td>
+                            {% endfor %}
+                        </tr>
+                        {% endfor %}
+                    </table>
+                </div>
+                <div class="row">
+                    <div class="col-md-6 col-lg-6">
+                        {% crispy form %}
+                    </div>
+                </div>
+                {% comment %}
+                <input type="submit" name="submit" value="Submit" class="button"> {% endcomment %}
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

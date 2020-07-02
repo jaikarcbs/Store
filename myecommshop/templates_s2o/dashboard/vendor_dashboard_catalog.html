@@ -1,0 +1,147 @@
+{% extends "landing_page_base2.html" %}
+{% load crispy_forms_tags %}
+{% block inline_css_style %}
+/* set the CSS */
+<style type="text/css">
+.bar {
+    fill: steelblue;
+}
+
+.bar:hover {
+    fill: brown;
+}
+
+.axis--x path {
+    display: none;
+}
+
+.toolTip {
+    position: absolute;
+    display: none;
+    min-width: 80px;
+    height: auto;
+    background: none repeat scroll 0 0 #ffffff;
+    border: 1px solid #6F257F;
+    padding: 14px;
+    text-align: center;
+}
+
+.label {
+    font-size: 13px;
+}
+</style>
+{% endblock inline_css_style %}
+{% block content_body %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-12">
+            <h3>Vendor Dashboard - {{ vendor_title }}</h3>
+            <hr>
+            <ul class="nav nav-tabs">
+                <li role="presentation"><a href="{% url 'vendor_dashboard_order' vendor_slug=vendor_slug %}">Order
+                        Summary</a></li>
+                <li role="presentation"><a href="{% url 'vendor_dashboard_customer' vendor_slug=vendor_slug %}">Customer</a>
+                </li>
+                <li role="presentation"><a href="{% url 'vendor_dashboard_queries' vendor_slug=vendor_slug %}">Queries</a>
+                </li>
+                <li role="presentation"><a href="{% url 'vendor_dashboard_returns' vendor_slug=vendor_slug %}">Returns</a>
+                </li>
+                <li role="presentation" class="active"><a href="{% url 'vendor_dashboard_catalog' vendor_slug=vendor_slug %}">Catalog</a></li>
+                <li role="presentation"><a href="{% url 'vendor_dashboard_order_cancel' vendor_slug=vendor_slug %}">Order Cancel</a></li>
+                 <li role="presentation" ><a href="{% url 'vendor_dashboard_catalog_setup' vendor_slug=vendor_slug %}">Catalog Setup</a></li>
+                   <li role="presentation" ><a href="{% url 'vendor_dashboard_delivery_option' vendor_slug=vendor_slug %}">Delivery Option</a></li>
+                 <li role="presentation" ><a href="{% url 'vendor_dashboard_payment_option' vendor_slug=vendor_slug %}">Payment Option</a></li>
+                  <li role="presentation" ><a href="{% url 'vendor_dashboard_freeshpordval' vendor_slug=vendor_slug %}">Free Shipping Order Value</a></li>
+            </ul>
+        </div>
+    </div>
+    <div class="row">
+        <br>
+        <div class="col-md-12">
+            <div class="panel panel-info">
+                <div class="panel-heading">
+                    <h3 class="panel-title text-center">Products Stock Update</h3>
+                </div>
+                <div class="panel-body">
+                    <form action="." method="post" class="" role="form">{% csrf_token %}
+                        <div class="col-md-2">
+                            {{stock_range_form.from_range|as_crispy_field}}
+                        </div>
+                        <div class="col-md-2">
+                            {{stock_range_form.to_range|as_crispy_field}}
+                        </div>
+                        <div class="col-md-3" style="padding-top:5px;">
+                            <br>
+                            <input type="submit" value="Apply Filter" name="search" class="btn btn-primary" />
+                        </div>
+                        {{ productstock_formset.management_form }}
+                        <div class="col-md-12">
+                            <br>
+                            <div class="table-responsive">
+                                <table id="order_details" class="table table-bordered table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th width="60%">Product</th>
+                                            <th width="20%">Stock</th>
+                                            <th width="20%">New Stock</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for ff in productstock_formset %}
+                                        <tr>
+                                            <td>
+                                                {{ff.vendor_product_id}}
+                                                {{ff.product_name.value}}
+                                            </td>
+                                            <td>{{ff.old_stock.value}}</td>
+                                            <td>{{ff.new_stock}}</td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="text-right">
+                                <input type="submit" value="update" name="update" class="btn btn-primary" />
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <div class="panel panel-info">
+                <div class="panel-heading">
+                    <h3 class="panel-title text-center">Brands and Products</h3>
+                </div>
+                <div class="panel-body">
+                    <div class="row">
+                        <div class="col-md-2 "><strong>Brand</strong></div>
+                        <div class="col-md-1 text-center"><strong>Product Count</strong></div>
+                        <div class="col-md-9 text-center"><strong>Products</strong></div>
+                    </div>
+                    {% for prod_brand in prod_brand_list %}
+                    <div class="row">
+                        <div class="col-md-2">
+                            {{ prod_brand.brand }}
+                        </div>
+                        <div class="col-md-1 text-center">
+                            {{prod_brand.prod_count}}
+                        </div>
+                        <div class="col-md-9">
+                            {% for p in prod_brand.product_list %}
+                            {{ p }} ,
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock content_body %}
+{% block scripts %}
+{% endblock scripts %}
+

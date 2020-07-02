@@ -1,0 +1,203 @@
+{% load crispy_forms_tags %}
+
+
+
+
+
+
+ <form method="POST" action="." id="facetednav_form">
+<div class="row">
+	
+
+
+	     <div class="col-md-12 col-lg-12 ">
+	     <input type="submit" class="btn btn-primary btn-block " value="Apply Filter" >
+	     </div>
+<!-- 
+	    # sort order *******************************
+	-->
+
+	     <div class="col-md-12 col-lg-12">
+	     <div class="box box-default">
+	       <div class="box-header with-border">
+	         <h3 class="box-title">Sort Order</h3>
+	         <div class="box-tools pull-right">
+	           <button class="btn btn-box-tool" data-widget="collapse"><i class="fa fa-minus"></i></button>
+	         </div><!-- /.box-tools -->
+	       </div><!-- /.box-header -->
+	       <div class="box-body">
+			    <ul class="list-unstyled">
+				    <li> {{form.sort_order |as_crispy_field}}    </li>
+			    </ul>
+	       </div><!-- /.box-body -->
+	     </div><!-- /.box -->
+	     </div>
+
+<!-- 
+
+		# category filter ***************************************
+	-->
+
+	     <div class="col-md-12 col-lg-12">
+	     <div class="box box-default">
+	       <div class="box-header with-border">
+	         <h3 class="box-title">Category</h3>
+	         <div class="box-tools pull-right">
+	           <button class="btn btn-box-tool" data-widget="collapse"><i class="fa fa-minus"></i></button>
+	         </div><!-- /.box-tools -->
+	       </div><!-- /.box-header -->
+	       <div class="box-body">
+
+
+			    <ul class="list-unstyled">
+					<li>
+
+						<div class="fieldWrapper">
+						    {{ form.all_category_field |as_crispy_field}}
+						</div>					 
+					</li>
+
+					{% for f in form.category_fields %}
+
+					<li>{{f|as_crispy_field}}</li>
+					{% endfor %}
+			    </ul>
+	       </div><!-- /.box-body -->
+	     </div><!-- /.box -->
+	     </div>
+
+
+	     <!-- 
+
+		# product attributes filter ***************************************
+	-->
+{% for k,v in form.attribute_fieldset_dict.items %}
+
+					
+     <div class="col-md-12 col-lg-12">
+     	{% if k == "product_manufacturer" %}
+     <div class="box box-default ">
+     	
+     	{% else %}
+     <div class="box box-default collapsed-box">
+
+		{% endif %}
+       <div class="box-header with-border">
+         <h3 class="box-title">{{v.0}}</h3>
+         <div class="box-tools pull-right">
+     	{% if k == "product_manufacturer" %}
+           <button class="btn btn-box-tool" data-widget="collapse"><i class="fa fa-minus"></i></button>
+
+     	{% else %}
+           <button class="btn btn-box-tool" data-widget="collapse"><i class="fa fa-plus"></i></button>
+
+		{% endif %}
+         </div><!-- /.box-tools -->
+       </div><!-- /.box-header -->
+       <div class="box-body">
+
+		    <ul class="list-unstyled">
+				<li>
+				 {{v.1|as_crispy_field}}	
+				</li>
+
+			{% for f in v.2 %}
+
+				<li>{{f|as_crispy_field}}</li>
+			{% endfor %}
+		    </ul>
+       </div><!-- /.box-body -->
+     </div><!-- /.box -->
+     </div>
+{% endfor %}
+
+	     	     <!-- 
+
+		# right nav filter ***************************************
+	-->
+
+	     <div class="col-md-12 col-lg-12" id="right-nav-menu">
+	     <div class="box box-default">
+	       
+	       <div class="box-body">
+			<input type="submit" class="btn btn-primary btn-block " value="Apply Filter" >
+
+			    <ul class="list-unstyled">
+					<li>
+					 {{form.all_rightnav_field|as_crispy_field}}	
+					</li>
+				{% for f in form.rightnav_fields %}
+
+					<li>{{f|as_crispy_field}}</li>
+				{% endfor %}
+
+			    </ul>
+	       </div><!-- /.box-body -->
+	     </div><!-- /.box -->
+	     </div>
+
+<!-- 
+
+	    # hidden fields for curr cat, search keyword..
+-->
+
+ {{form.current_category_slug}}
+ {{form.search_key_word}}
+
+</div>
+</form>
+
+<script type="text/javascript">
+
+$('#id_sort_order').change(function (e) {
+        $('#facetednav_form').submit();
+    });
+
+var cat_parent_dict = {};
+
+{% for k,v in cat_parent_dict.items %}
+	cat_parent_dict["{{v.0.slug}}"] = "{{v.1.slug}}";
+{% endfor %}
+
+$( "input[type=checkbox]" ).change(  function(  ) {
+
+	// console.log(this.id);
+
+	// console.log(this.checked);
+
+	var id_parts=this.id.split(":");
+	var parent_cat_slug = "";
+	// alert(id_parts);
+	// // alert($("#" + $(this).id).prop('checked'));
+	if (id_parts[1] !== "all_values") {
+
+		if (this.checked) {
+			// console.log("#" + id_parts[0] + ":" + "all_values");
+			// console.log($("#" + id_parts[0] + "\\:" + "all_values" ));
+			$("#" + id_parts[0] + "\\:" + "all_values" ).attr('checked', false);
+			
+			console.log(id_parts);
+
+			if (id_parts[0] === "id_cat") {
+
+				if ( cat_parent_dict[ id_parts[1]] ) {
+
+					parent_cat_slug =cat_parent_dict[ id_parts[1]];
+
+					if ( parent_cat_slug) {
+						
+						$("#" + id_parts[0] + "\\:" + parent_cat_slug ).attr('checked', false);
+					}
+
+
+				}
+			}
+		}
+
+	}
+    $('#facetednav_form').submit();
+
+});
+
+
+</script>

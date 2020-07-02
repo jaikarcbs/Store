@@ -1,0 +1,33 @@
+{% extends "catalog.html" %}
+
+{% load search_tags %}
+
+{% block content %}
+	
+	<h4>Search Results for: '{{ q }}'</h4>
+
+	<div class="row">
+		{% for p in results %}
+		
+			<div class="col-md-4">	
+				
+				{% include 'tags/product_thumbnail.html' with with_range_id=None %}
+			
+			</div>
+			
+			{% empty %}
+			
+			<h4>No products were found matching those search terms</h4>
+
+		{% endfor %}
+	</div>
+
+	<div class="cb">&nbsp;</div>
+<div class="row">
+	<div class="col-xs-12 col-sm-12 col-md-12 col-lg-12">
+	<p class="text-center">{% pagination_links request paginator %}</p>
+		
+	</div>
+</div>
+
+{% endblock %}

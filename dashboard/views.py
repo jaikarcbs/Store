@@ -23,7 +23,7 @@ from catalog.models import (AttributeOption, Brand, Category, HsnCode,
                             PayableToVendorDetail, Product, ProductAttribute,
                             ProductCategories, ProductVariationAttribute,
                             StateProvince, Taxclass, Vendor, VendorAdminUser,
-                            VendorProduct,DeliveryOption,FreeShippingOrderValue,VenFreeShpOrdVal)
+                            VendorProduct,DeliveryOption,VendorZipCode,FreeShippingOrderValue,VenFreeShpOrdVal)
 # from django.core.context_processors import csrf
 from catalog.views import get_product_reward_points
 from checkout.models import (Invoice, InvoiceLineItem, InvoiceSetupException,
@@ -68,7 +68,7 @@ from myutils.decimal_utils import round_decimal
 from myutils.mail_utils import send_mail_util
 from support.models import Conversation, Query
 from wkhtmltopdf.views import PDFTemplateView
-from myutils.import_csv import import_vendor_product_rank,import_vendor_price,import_inventory
+from myutils.import_csv import import_vendor_product_rank,import_vendor_price,import_inventory,import_vendor_zipcodes
 from django.conf import settings
 
 # Create your views here.
@@ -87,7 +87,7 @@ from .forms import (AirwayBillNoUpdateForm, AttributeoptionForm, BrandForm,
                     ShippingChargeReconUpdateForm, StockRangeForm,
                     SuperAdminDaywiseFilterForm, SuperAdminMonthwiseFilterForm,
                     TaxclassForm, VendorAdminDaywiseFilterForm,
-                    VendorAdminMonthwiseFilterForm,CsvImportForm,DeliveryOptionForm,VenFreeShpOrdValForm,FreeShippingOrderValueForm,VendorDelOptForm,VendorPayOptForm)
+                    VendorAdminMonthwiseFilterForm,CsvImportForm,DeliveryOptionForm,VendorZipCodeForm,VenFreeShpOrdValForm,FreeShippingOrderValueForm,VendorDelOptForm,VendorPayOptForm)
 from .models import SuperAdminDashboardPref, VendorAdminDashboardPref
 from checkout.models import VendorDelOpt,VendorPayOpt
 from catalog.models import VendorOrderComm
@@ -6546,3 +6546,113 @@ def vendor_dashboard_update_index(request,vendor_slug):
     # success_url = reverse('vendor_dashboard_catalog_setup',kwargs={"vendor_slug":vendor_slug})
     messages.success(request,"Successfully Updated index ")
     return redirect('vendor_dashboard_catalog_setup', vendor_slug=vendor_slug)
+
+
+from django.conf import settings
+
+#------VendorZipCode Crud ---------
+
+def vendor_dashboard_zipcode_download_csvfile(request,vendor_slug):
+    response = HttpResponse(content_type='text/csv')  
+    response['Content-Disposition'] = 'attachment;filename="vendor_zipcodes.csv"'  
+    zipcode_qs = VendorZipCode.objects.filter(vendor__slug=vendor_slug) 
+    writer = csv.writer(response)  
+    if settings.ECOMM_COUNTRY == "UK":
+        writer.writerow(['header_row','outward_code','radius','delivery_within_days'])  
+    else:
+        writer.writerow(['header_row','zipcode','delivery_within_days'])  
+    for zp in zipcode_qs:
+        if settings.ECOMM_COUNTRY == "UK":
+            writer.writerow(['',zp.outward_code,zp.radius,zp.delivery_within_days])  
+        else:
+            writer.writerow(['',zp.zipcode,zp.delivery_within_days])  
+    return response  
+
+
+def vendor_dashboard_zipcodes(request,vendor_slug, template_name='dashboard/vendor_dashboard_zipcodes.html'):
+    assert vendor_slug
+    allow_admin_users_only(request)
+    vendor = get_object_or_404(Vendor, slug=vendor_slug)
+    vendor_slug, vendor_title, vendor_admin = get_vendor_slug_and_title(request, vendor_slug)
+    ecomm_country= settings.ECOMM_COUNTRY
+    zipcodes_qs =VendorZipCode.objects.filter(vendor=vendor)
+    if request.method == 'POST' :
+        form = CsvImportForm(request.POST,request.FILES)
+        if form.is_valid():
+            csvfile = form.cleaned_data.get("csv_file")
+            errors, message = import_vendor_zipcodes(csvfile,vendor)
+            success_url = reverse('vendor_dashboard_zipcodes',kwargs={"vendor_slug":vendor_slug})
+            # print(message,errors,'msssssssss')
+            if errors:
+                messages.error(request,errors)
+            messages.success(request,message)
+            return HttpResponseRedirect(success_url)
+
+    else:
+        form = CsvImportForm()
+        context = {'form':form,}
+        return render(request, template_name,locals() )
+
+    return render(request, template_name, locals())
+
+
+def add_vendor_zipcodes(request,vendor_slug,template_name='dashboard/vendor_dashboard_zipcodes_form.html'):
+    assert vendor_slug
+
+    allow_admin_users_only(request)
+    vendor = get_object_or_404(Vendor, slug=vendor_slug)
+    vendor_slug, vendor_title, vendor_admin = get_vendor_slug_and_title(request, vendor_slug)
+
+    success_url = reverse('vendor_dashboard_zipcodes',kwargs={"vendor_slug":vendor_slug})
+    zipcodes_qs =VendorZipCode.objects.filter(vendor=vendor)
+    
+    if request.method == 'POST':
+        form = VendorZipCodeForm(request.POST)
+        if form.is_valid():
+            with transaction.atomic():
+                # form.save()
+                obj = form.save(commit=False)
+                obj.vendor = vendor
+                obj.save()
+            return HttpResponseRedirect(success_url)
+      
+    else:
+        form = VendorZipCodeForm()
+    context = {'zipcodes_qs':zipcodes_qs,'form':form,'vendor_slug':vendor_slug,'title':"Add Vendor Zipcode"}
+    return render(request, template_name,context )
+
+
+def edit_vendor_zipcodes(request,pk,vendor_slug,template_name='dashboard/vendor_dashboard_zipcodes_form.html'):
+    assert vendor_slug
+
+    allow_admin_users_only(request)
+    vendor = get_object_or_404(Vendor, slug=vendor_slug)
+    vendor_slug, vendor_title, vendor_admin = get_vendor_slug_and_title(request, vendor_slug)
+
+    success_url = reverse('vendor_dashboard_zipcodes',kwargs={"vendor_slug":vendor_slug})
+    instance =VendorZipCode.objects.get(pk=pk)
+    if request.method == "POST":
+        form = VendorZipCodeForm(request.POST, instance=instance)
+        if form.is_valid():
+            with transaction.atomic():
+                form.save()
+            return HttpResponseRedirect(success_url)
+    else:
+        form = VendorZipCodeForm(instance=instance)
+    context = {'form':form,'vendor_slug':vendor_slug,'title':"Update Vendor Zipcode"}
+    return render(request, template_name,context )
+
+
+def delete_vendor_zipcodes(request,pk,vendor_slug):
+    assert vendor_slug
+
+    allow_admin_users_only(request)
+    vendor = get_object_or_404(Vendor, slug=vendor_slug)
+    vendor_slug, vendor_title, vendor_admin = get_vendor_slug_and_title(request, vendor_slug)
+
+    success_url = reverse('vendor_dashboard_zipcodes',kwargs={"vendor_slug":vendor_slug})
+    dl =VendorZipCode.objects.get(pk=pk)
+    dl.delete()
+    messages.error(request,"Successfully Deleted Free Shipping Order Value ")
+    return HttpResponseRedirect(success_url)
+

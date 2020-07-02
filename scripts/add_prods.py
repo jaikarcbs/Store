@@ -11,7 +11,7 @@ from checkout.models import OrderReturnPolicy,Cash_On_Delivery_Charges
 from company.models import CompanyProfile
 from django.contrib.auth.models import Group
 from django.db import transaction
-
+from django.utils.text import slugify
 
 def create_shared_catalog():
     # taxes
@@ -28,12 +28,14 @@ def create_shared_catalog():
     # brands
     bs = []
     for i in range(1, 11):
-        b = Brand(title="brand %s" % (i,))
+        b_title = "brand %s" % (i,)
+        b_slug = slugify(b_title)
+        b = Brand(title=b_title, slug=b_slug)
         bs.append(b)
     Brand.objects.bulk_create(bs)
     # attr opts
-    AttributeOption.objects.create(title="Ram")
-    AttributeOption.objects.create(title="HD")
+    AttributeOption.objects.create(title="Ram", slug=slugify("Ram"))
+    AttributeOption.objects.create(title="HD", slug=slugify("HD"))
     # cats
     for i in range(1, 11):
         c = Category(name="cat %s" % (i,))
@@ -50,16 +52,21 @@ def create_shared_catalog():
     cgst = ts_dict.get("cgst@2.5")
     # add prods ***************************
     # base prod
-    base_p = Product(title="Base Prod 1", brand_info=b, is_active=True, is_base_product=True)
+    base_p_slug = slugify("Base Prod 1")
+    base_p = Product(title="Base Prod 1", brand_info=b, is_active=True, is_base_product=True, slug=base_p_slug)
     base_p.save()
     # variant prods
     variants = []
     for i in range(1, 11):
-        p = Product(title="Variant Prod %s" % (i,), brand_info=b, is_active=True, is_a_product_variant=True, base_product=base_p)
+        vp_title = "Variant Prod %s" % (i,)
+        vp_slug = slugify(vp_title)
+        p = Product(title=vp_title, brand_info=b, is_active=True, is_a_product_variant=True, base_product=base_p, slug=vp_slug)
         variants.append(p)
     ps = []
     for i in range(1, 101):
-        p = Product(title="Product %s" % (i,), brand_info=b, is_active=True)
+        p_title = "Product %s" % (i,)
+        p_slug = slugify(p_title)
+        p = Product(title=p_title, brand_info=b, is_active=True, slug=p_slug)
         ps.append(p)
     prods = ps + variants
     Product.objects.bulk_create(prods)

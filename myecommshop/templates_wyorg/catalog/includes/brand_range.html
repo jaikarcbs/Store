@@ -1,0 +1,22 @@
+<section class="categories-section">
+        <div class="row">
+            <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 categories-head-col pull-center">
+                <h3>{{ rcon.page_chunk.title|title }}</h3>
+                    <div class="line"></div>
+            </div>
+            <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 slider">
+                {% for i in rcon.page_chunk.items %}
+                <div class="col-lg-2 col-md-2 brandrange-col">
+                    <a tabindex="-1" href="{% url 'browse_site_brand_catalog_land' brand_slug=i.brand.slug %}">
+                        {% if i.brand.image %}
+                        <img class="img-responsive" src="{{ i.brand.image.url }}" />
+                        {% else %}
+                        <img class="img-responsive" src="/static/dist/images/brand-no-image-176x63.png" />
+                        {% endif %}
+                        <h4> {{ i.brand.title }} </h4>
+                    </a>
+                </div>
+                {%endfor%}
+            </div>
+        </div>
+</section>

@@ -1,0 +1,51 @@
+{% load catalog_filters %}
+{% load crispy_forms_tags %}
+
+
+    <ul class="nav navbar-nav">
+        <div class="search_bar_div">
+{#            <form class="form-search-bar header-form-search" id="search" action="{% url 'browse_vendor_catalog' vendor_slug %}" method="POST">#}
+            <form class="form-search-bar header-form-search" id="search" action="{% url 'search_products' %}" method="GET">
+                {% csrf_token %}
+                <div class="row1">
+                    <div class="col-lg11-12">
+                        <div class="search-input-div">
+                            <input type="text" class="form-control search-input" name="q" placeholder="Search for Products here ..." id="id_q" maxlength="255" autocomplete="off">
+                        </div>
+                    </div>
+                    <div class="col-lg1-12">
+                        <button class="form-search-button" type="submit">
+                            <i class="fa fa-search"></i>
+                        </button>
+                    </div>
+                    <input type="hidden" name="new_search_request" value="yes"/>
+                </div>
+            <div class="ac_search"  id="ac_search_div"></div>
+                
+            </form>
+        </div>
+    </ul>
+{% comment %}
+{% if vendor_slug %}
+    <form class="navbar-form navbar-left inner-header-form" role="search" method="post" action="{% url 'vendor_catalog' vendor_slug %}">
+
+        {% csrf_token %}
+
+        <div class="form-group form-control search-div">
+            <input type="text" placeholder="Search" id="id_q" name="q">
+            <i class="fa fa-search"></i>
+        </div>
+
+        <input type="hidden" name="new_search_request" value="yes"/>
+    </form> 
+{% endcomment %}
+{% comment %}
+ <form class="navbar-form navbar-left " role="search" method="post" action="{% url 'vendor_catalog' vendor_slug %}">
+    {% csrf_token %}
+    <div class="form-group ">
+      <input type="text" class="form-control " id="id_q" name="q" placeholder="Search" >
+    </div>
+    <input type="hidden" name="new_search_request" value="yes"/>
+</form>
+{% endif %}
+{% endcomment %}        

@@ -1,0 +1,128 @@
+{% extends "landing_page_base2.html" %}
+{% load catalog_filters %}
+
+{% load catalog_tags %}
+{% load crispy_forms_tags %}
+
+{% block content_body %}
+<!-- breadcrumb start -->
+<section class="breadcrumb-section">
+    <div class="container-fluid breadcrumb-container">
+        <div class="row">
+            <div class="col-lg-6 col-md-6 col-sm-6 col-xs-12 breadcrumb-col">
+                <a href="{% url 'new_home' %}">Home </a> <i class="fa fa-chevron-right"></i> <span>Process Order</span>
+            </div>
+            <div class="col-xs-6 col-sm-6 col-md-6 col-lg-6">
+
+                <div class="pull-right">
+                    <a  href="{% url 'pending_order_list' vendor_slug=vendor_slug %}">Pending Orders</a>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+<!-- breadcrumb end -->
+
+
+<section class="order-detail-section" >
+
+    <div class="container-fluid">
+
+        {% if messages %}
+        <ul class="messages">
+            {% for message in messages %}
+            <li{% if message.tags %} class="{{ message.tags }}"{% endif %}>
+                {% if message.level == DEFAULT_MESSAGE_LEVELS.ERROR %}Important: {% endif %}
+                {{ message }}
+            </li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+
+        <div class="row">
+
+{% comment %}
+
+
+# I. Order Details:   -- pending
+
+# Please change the sequence of tabs similar to below + some changes in Airway bill no.
+
+# 1. Order Details.
+# 2. Pickup Request.
+# 3. Airway Bill No.
+#     - Shipping document including Upload & AWB
+#     - Download Option for Vendor
+# 4. Upload Shipment Dispatch Document
+# 5. Update Order Status.
+# 6. Upload Invoice Document
+#     - Upload Vendor Invoice
+# 7. Download Invoice
+# 8. Queries - Support
+
+{% endcomment %}
+
+                <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 heading-col order-detail-heading">
+                    <h4>Order Details for #{{ order.id }} </h4>
+                    <p>Ordered on {{order.order_date}} </p>
+
+
+                    <!-- Nav tabs -->
+                    <ul class="nav nav-tabs" >
+                        <li role="presentation">
+                            <a href="{% url 'admin_order_detail' vendor_slug=vendor_slug order_id=order_id %}" aria-controls="order_detail" >Order Detail</a>
+                        </li>
+                        <li role="presentation">
+                            <a href="{% url 'admin_order_pickup_request' vendor_slug=vendor_slug order_id=order_id %}" aria-controls="pickup_request" >Pickup Request</a>
+                        </li>
+                        <li role="presentation">
+                            <a href="{% url 'admin_update_airway_bill_no' vendor_slug=vendor_slug order_id=order_id %}" aria-controls="update_airway_bill_no" >Update Airway Bill No.</a>
+                        </li>
+                        <li role="presentation">
+                            <a href="{% url 'admin_upload_ship_dispatch_doc' vendor_slug=vendor_slug order_id=order_id %}" aria-controls="upload_ship_dispatch_doc" >Upload Shipment Dispatch Document</a>
+                        </li>
+                        <li role="presentation">
+                            <a href="{% url 'admin_update_order_status' vendor_slug=vendor_slug order_id=order_id %}" aria-controls="update_order_status" >Update Order Status</a>
+                        </li>
+                        <li role="presentation">
+                            <a href="{% url 'admin_upload_invoice_doc' vendor_slug=vendor_slug order_id=order_id %}" aria-controls="upload_invoice_doc" >Upload Vendor Invoice Document</a>
+                        </li>
+                        <li role="presentation"class="active">
+                            <a href="{% url 'admin_update_courier_partner' vendor_slug=vendor_slug order_id=order_id %}" aria-controls="upload_ship_dispatch_doc" >Update Courier Partner</a>
+                        </li>
+                        <li role="presentation">
+                            <a href="{% url 'admin_download_invoice' vendor_slug=vendor_slug order_id=order_id %}" aria-controls="download_invoice" >Download Invoice</a>
+                        </li>
+
+                        <li role="presentation">
+                            <a href="{% url 'admin_order_queries' vendor_slug=vendor_slug order_id=order_id %}" aria-controls="queries" >Queries - Support</a>
+                        </li>
+                    </ul>
+
+                </div>
+        </div>
+
+        <div class="row" id="placeholder_div">
+
+            <!-- content start -->
+            {% include "messages.html" %}
+
+            <form method="post" action="{% url 'admin_update_courier_partner' vendor_slug=vendor_slug order_id=order_id %}" id="order_status_form"   >
+                {% crispy update_order_courier_partner_form %}
+                <div class="col-md-12"style="padding-top:10px;">
+                    <input type="submit" value="Update" class="btn btn-primary ">
+                </div>
+
+            </form>
+
+            <!-- content end -->
+        </div>
+    </div>
+</section>
+{% endblock content_body %}
+
+
+
+
+

@@ -1,0 +1,59 @@
+<div class="row hidden-xs homepage-redesign">
+    <div id="vendor-slider-thumbs">
+        <div class="col-md-12 vendor-logos-slide">
+            {% if preferred_vendors %}
+            {% for pv in preferred_vendors %}
+            <div class="col-md-12 col-sm-12 col-xs-12 vendor-col vendor_logo_col">
+                <div class="vendor-logo-thumbnail" id="vendor-selector-{{ forloop.counter0 }}">
+                    {% if pv.logo %}
+                    <img src="{{ pv.logo.url }}" alt="{{ pv.title }}" />
+                    {% else %}
+                    <img src="/static/dist/images/{{ no_image_placeholder_path }}" alt="{{ pv.title }}" />
+                    {% endif %}
+                    <a class="vendor-title" style="display: none" href="{% url 'vendor_catalog' vendor_slug=pv.slug %}">
+                        <span>{{ pv.title }}</span>
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+            {% else %}
+            <div class="col-sm-2 vendor-col vendor_logo_col">
+                <div class="vendor-logo-thumbnail" id="carousel-selector-0">
+                    <img src="" alt="No Vendors" />
+                    <span class="vendor-title" style="display: none">
+                        <span>No vendor found in your city</span>
+                        <a class="vendor-visit-link" href=".">Reload Page</a>
+                    </span>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!--app-->
+<!-- <section class="categories-section vendors-section visible-sm visible-xs">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-12 categories-head-col pull-center">
+                <h3>Preferred Vendors in your city</h3>
+                <div class="line"></div>
+            </div>
+            <div class="col-sm-12 col-xs-12 vendor-slider visible-sm visible-xs">
+                {% for pv in preferred_vendors %}
+                <div class="col-lg-2 col-md-2 category-col ">
+                    <a href="{% url 'vendor_catalog' vendor_slug=pv.slug %}">
+                        {% if pv.logo %}
+                        <img class="img-responsive" src="{{ pv.logo.url }}" />
+                        {% else %}
+                        <img class="img-responsive" src="/static/dist/images/{{ no_image_placeholder_path }}" />
+                        {% endif %}
+                        <h4>{{ pv.title }}</h4></a>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</section> -->
+
+

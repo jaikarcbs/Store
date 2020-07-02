@@ -1,0 +1,288 @@
+{% extends "landing_page_base2.html" %}
+{% load crispy_forms_tags %}
+{% block inline_css_style %}
+/* set the CSS */
+.toolTip {
+position: absolute;
+min-width: 80px;
+border: 1px solid grey;
+padding: 14px;
+margin-left:10px;
+text-align: center;
+border-radius:5px;
+color:#474747;
+}
+table.dataTable tr th.select-checkbox.selected::after {
+    content: "✔";
+    margin-top: -11px;
+    margin-left: -4px;
+    text-align: center;
+    text-shadow: rgb(176, 190, 217) 1px 1px, rgb(176, 190, 217) -1px -1px, rgb(176, 190, 217) 1px -1px, rgb(176, 190, 217) -1px 1px;
+}
+{% endblock inline_css_style %}
+{% block content_body %}
+
+  
+<script src="https://cdn.datatables.net/select/1.3.1/js/dataTables.select.min.js"></script>
+
+<script src="https://cdn.datatables.net/1.10.20/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.10.20/css/jquery.dataTables.min.css"></script>
+<script src="https://cdn.datatables.net/select/1.3.1/css/select.dataTables.min.css"></script>
+
+<div class="container-fluid" >
+    <div class="row">
+        <div class="col-md-12">
+            <h3>Super admin Dashboard -Google Merchant Center </h3>
+            <hr>
+             <ul class="nav nav-tabs">
+
+              <li role="presentation" ><a href="{% url 'superadmin_dashboard_vendors' %}">Vendor Summary</a></li>
+              <li role="presentation" ><a href="{% url 'superadmin_dashboard_order' %}">Order Summary</a></li>
+              <li role="presentation"><a href="{% url 'superadmin_dashboard_customer' %}">Customer</a></li>
+              <li role="presentation"><a href="{% url 'superadmin_dashboard_queries' %}">Queries</a></li>
+              <li role="presentation"><a href="{% url 'superadmin_dashboard_returns' %}">Returns</a></li>
+              <li role="presentation"><a href="{% url 'superadmin_dashboard_catalog' %}">Catalog</a></li>
+              <li role="presentation"><a href="{% url 'superadmin_dashboard_order_cancel' %}">Order Cancel</a></li>
+              <li role="presentation"><a href="{% url 'custom_cart_view' %}">Custom Cart</a></li>
+
+              <li role="presentation"><a href="{% url 'superadmin_dashboard_catalog_download' %}">Catalog Download</a></li>
+              <li role="presentation"><a href="{% url 'page_config' %}">Page Configs</a></li>
+              <li role="presentation"><a href="{% url 'superadmin_dashboard_finance' %}">Finance</a></li>
+              <li role="presentation" class="active"><a href="{% url 'superadmin_gmc_product_list'  %}">Google Merchant Center</a></li>
+             <li role="presentation" ><a href="{% url 'dashboard_catalog_setup' %}">Catalog Setup</a></li>
+              <li role="presentation" ><a href="{% url 'super_admin_dashboard_delivery_option' %}">Delivery Option</a></li>
+              
+
+            </ul>
+        </div>
+    </div>
+<br>
+
+{% include "messages.html" %}
+ 
+
+<div class="container-fluid">
+     <div class="text-right">
+   
+     	<a href="{% url 'gmc_insert'   %}?action=publish" class="btn btn-primary active">Sync To Gmc</a>&nbsp;&nbsp;
+
+      <a href="{% url 'gmc_list'   %}" class="btn btn-primary active">GMC List</a>
+            </div>
+      <br>
+
+      <div class="col-md-12">
+        <div class="panel panel-info">
+          <div class="panel-heading">
+              <h3 class="panel-title text-center">Google merchant center products </h3>
+          </div>
+            <div style="padding:10px;">
+              <div class="panel-body">
+                  <form id="toggle-form" action="."method="post">
+                     {% csrf_token %}
+                      
+                                    {% if form.errors %}
+                       <div class="alert alert-{{ alert_tag }} alert-dismissible" style="background-color:#ff0000d9 ;color: white;width:99%;">
+                      <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                      </button>
+                      {% for field in form %}
+                        {% if field.errors %}
+                          {% for error in field.errors %}
+                            <li><a href="#id_{{ field.name }}" class="error">{{ error|escape }}</a></li>
+                            {% endfor %}
+                         {% endif %}
+                       {% endfor %}
+                        {% if form.non_field_errors %}
+                        {{ form.non_field_errors }}
+                    {% endif %}
+
+                    </div>
+                      {% endif %}
+
+                   <div class="row">
+                  
+                    <div class="col-md-12" style="padding:10px;">
+                      <h5>select vendors</h5>
+                        <hr>
+                    <div class="col-md-12"style="padding:10px;">
+                      <input type="checkbox" id="ckbCheckAllvendors"name="vendors" >All vendors</div>
+                      {% for vendor in vendors_list%}  
+                             <div class="col-md-3"> <input type="checkbox" class="vendors"name="vendors" value="{{vendor.id}}">{{vendor.title}}</div>
+
+                      {%endfor%}
+                  </div>
+
+                    <div class="row" >
+                    <div class="col-md-12"  >
+                      <br>
+                      <h5 >select brand</h5>
+                        <hr>
+                    <div class="col-md-12" style="padding:10px;">
+                      <input type="checkbox" id="ckbCheckAllbrands" name="brands" >All brand</div>
+                      {% for brand in brand_list%}  
+                             <div class="col-md-3"> <input type="checkbox" class="brands"name="brands" value="{{brand.title}}">{{brand.title}}</div>
+                             
+                      {%endfor%}
+                  </div>
+                </div>
+              <br>
+              <div class="row" style="padding:10px;">
+              <h4 style="padding:10px;">Enter Price Range</h4>
+                  <div class="col-md-3" >
+                    {{form.price_range_start|as_crispy_field}}
+                  </div>
+                  <div class="col-md-3" >
+                    {{form.price_range_end|as_crispy_field}}
+                  </div>
+                <div class="col-md-3" >
+                  <br>
+                  <input type="submit"value="Add Product" name="download"class="btn btn-primary active" >
+
+                </div>
+                </div>
+                  <br>
+                </form>
+                  </div>
+                <a href="{% url 'superadmin_gmc_product_apply_cust_labels' %}" class="btn btn-primary active" style="position: relative;left: 841px;bottom: 63px;" >Apply Custom Labels</a>
+                
+                  <br>
+                  <hr>
+
+
+            <form id="toggle-form" action="{% url 'gmc_batch_select_product' %}" method="post">
+                 {% csrf_token %}
+                 
+                 
+                <input type="submit" name="filter_type" value="Unpublish"  class="btn btn-primary active" style="margin-top:  20px;"> &nbsp;&nbsp;
+
+                <input type="submit" name="filter_type" value="Publish"  class="btn btn-primary active" style="margin-top:  20px;" > &nbsp;&nbsp;
+
+                <input type="submit" name="filter_type" value="Delete"  class="btn btn-primary active" style="margin-top:  20px;" > &nbsp;&nbsp;
+               
+              
+              <table class="table table-bordered" id="courier_list" class="display" cellspacing="0" width="100%">
+              
+            	<thead>
+            		<tr>
+                  <th><input type="checkbox" id="selectAll" class="select-checkbox"></th>
+            			<th>Vendor Product</th>
+            			<th>Publish</th>
+                  <th>custom Label 0</th>
+                  <th>custom Label 1</th>
+                  <th>custom Label 2</th>
+                  <th>custom Label 3</th>
+                  <th>custom Label 4</th>
+            		</tr>
+            	</thead>
+            	<tbody>
+            		{% for del in gmc_qs %}
+            		<tr>
+                   <td><input type ="checkbox" class="vendors" name="checks" value="{{del.offer_id}}" ></td>
+
+            			<td>{{ del.vendor_product}}</td>
+            			<td>{{ del.publish }}</td>
+                  {% if del.cust_lbl0 %}
+                  <td>{{ del.cust_lbl0|default_if_none:"" }}</td>
+                  {% else %}
+                  <td>{{ del.cust_lbl0_from_fld|default_if_none:"" }}</td>
+                  {% endif %}
+
+                   {% if del.cust_lbl1 %}
+                  <td>{{ del.cust_lbl1|default_if_none:"" }}</td>
+                  {% else %}
+                  <td>{{ del.cust_lbl1_from_fld|default_if_none:"" }}</td>
+                  {% endif %}
+
+                   {% if del.cust_lbl2 %}
+                  <td>{{ del.cust_lbl2|default_if_none:"" }}</td>
+                  {% else %}
+                  <td>{{ del.cust_lbl2_from_fld|default_if_none:"" }}</td>
+                  {% endif %}
+
+                   {% if del.cust_lbl3 %}
+                  <td>{{ del.cust_lbl3|default_if_none:"" }}</td>
+                  {% else %}
+                  <td>{{ del.cust_lbl3_from_fld|default_if_none:"" }}</td>
+                  {% endif %}
+
+                   {% if del.cust_lbl4 %}
+                  <td>{{ del.cust_lbl4|default_if_none:"" }}</td>
+                  {% else %}
+                  <td>{{ del.cust_lbl4_from_fld|default_if_none:"" }}</td>
+                  {% endif %}
+
+                  
+            		</tr>
+            		{% endfor %}
+            	</tbody>
+
+            </table>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+
+{% endblock content_body %}
+
+{% block scripts %}
+
+{{ block.super }}
+
+<script type="text/javascript">
+$(document).ready(function () {
+    $("#ckbCheckAllvendors").click(function () {
+        $(".vendors").prop('checked', $(this).prop('checked'));
+    });
+});
+</script>
+
+<script type="text/javascript">
+$(document).ready(function () {
+    $("#ckbCheckAllbrands").click(function () {
+        $(".brands").prop('checked', $(this).prop('checked'));
+    });
+});
+</script>
+  
+
+<script type="text/javascript" src="https://cdn.datatables.net/1.10.20/js/jquery.dataTables.min.js"></script>
+<script type="text/javascript" src="https://cdn.datatables.net/1.10.20/js/jquery.dataTables.min.js"></script>
+
+<script type="text/javascript">
+$(document).ready(function () { 
+    var oTable = $('#courier_list').dataTable({
+        "lengthMenu": [[10, 25, 50,100,500,1000, -1], [10, 25, 50,100,500,1000, "All"]]
+
+    });
+
+    var allPages = oTable.fnGetNodes();
+
+    $('body').on('click', '#selectAll', function () {
+        if ($(this).hasClass('allChecked')) {
+            $('input[type="checkbox"]', allPages).prop('checked', false);
+        } else {
+            $('input[type="checkbox"]', allPages).prop('checked', true);
+        }
+        $(this).toggleClass('allChecked');
+    })
+});
+</script>
+<!-- <script type="text/javascript">
+  $(document).ready(function() {
+    $('#courier_list').DataTable( {
+        "lengthMenu": [[10, 25, 50,100,500,1000, -1], [10, 25, 50,100,500,1000, "All"]]
+    } );
+} );
+</script -->>
+
+
+{% endblock scripts %}
+
+
+    
+   
