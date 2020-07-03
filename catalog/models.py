@@ -308,6 +308,7 @@ class Vendor(TimeStampedModel, TitleSlugDescriptionModel):
     addressline1 = models.CharField(max_length=100)
     addressline2 = models.CharField(max_length=100, blank=True)
     state = models.ForeignKey(
+
         StateProvince, help_text="Used to determine Inter state Tax.", max_length=20, to_field="iso_code", on_delete=models.PROTECT, blank=True,null=True)
     city = models.ForeignKey(City, on_delete=models.PROTECT, blank=True,null=True)
 
@@ -467,7 +468,7 @@ class AttributeOption(TimeStampedModel, TitleDescriptionModel):
         else:
             slug_str = self.title
         self.slug = slugify(force_text(slug_str))
-        super(Brand, self).save()
+        super(AttributeOption, self).save()
 
 
 # GST chnages ***********************************************************************************************
@@ -2017,18 +2018,24 @@ class VendorZipCode(models.Model):
     vendor = models.ForeignKey(Vendor, related_name='+', on_delete=models.CASCADE)
     zipcode = models.ForeignKey(ZipCode, related_name='+', on_delete=models.CASCADE,blank=True,null=True)
     # uk support ***
-    # postcode = models.CharField( max_length=10, blank=True,null=True)
+    outward_code = models.CharField( max_length=10, blank=True,null=True)  #outward code
+    radius = models.DecimalField( max_digits=10, decimal_places=2,default=0)
+
     delivery_within_days = models.PositiveSmallIntegerField(default=0)
 
     class Meta:
         verbose_name = 'VendorZipCode'
         verbose_name_plural = 'VendorZipCodes'
         ordering = ['vendor', ]
-        unique_together = ('vendor', 'zipcode')
+        #unique_together = ('vendor', 'zipcode')
+        unique_together = (('vendor', 'zipcode'),('vendor', 'outward_code'),)
 
     def __str__(self):
-        return '%s - %s' % (self.vendor, self.zipcode)
-
+        # postcode here also
+        if self.zipcode:
+            return '%s - %s' % (self.vendor, self.zipcode)
+        else:
+            return '%s - %s' % (self.vendor, self.outward_code)
 
 class VendorShippingChargesGroup(TimeStampedModel):
     """

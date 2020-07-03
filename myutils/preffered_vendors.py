@@ -54,6 +54,9 @@ def normalize_city(city):
 
 
 def get_pref_vendors(request):
+    if settings.ECOMM_COUNTRY == "UK":
+        print("all approved vendors")
+        return Vendor.objects.filter(status='approved')
     def get_vendors_from_city(city, pincode=None):
         # assert city
         # if type(city) == str:
@@ -199,6 +202,8 @@ def get_pref_vendors(request):
         vs = get_vendors_from_city(city)
 
     if not vs:
+        
+        
         raise Http404("No Vendors found in city- %s." % city)
     # print(vs)
 

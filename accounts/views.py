@@ -70,7 +70,7 @@ from django.utils import timezone
 from django.utils.http import urlencode
 from formtools.wizard.views import SessionWizardView
 from myecommshop.settings import (EMAIL_HOST_USER, EMAIL_SUPERADMIN_USER,
-                                  SITE_URL)
+                                  SITE_URL, ECOMM_COUNTRY)
 from myutils.forms import CaptchaForm
 from myutils.mail_utils import send_mail_util
 from myutils.msg91 import SendMessage, SendOTP
@@ -93,6 +93,7 @@ from .models import (CustomerCart, CustomerCartDesc, CustomerCartItem,
                      CustomerCategoryRewardPoint, CustomerSummary,
                      EmailSubscriber, RegisteredYearCode, UserAddress,
                      UserPreferredVendor, UserProfile)
+from catalog.models import Country
 
 # Get an instance of a logger
 logger = logging.getLogger(__name__)
@@ -797,7 +798,7 @@ def register_vendor(request, template_name="registration/register_vendor.html"):
     #company_profile = CompanyProfile.objects.first()
     vendor=None
     user=None
-
+    ecomm_country = ECOMM_COUNTRY
     if request.method == 'POST':
         postdata = request.POST.copy()
         form = VendorCreationForm(request.POST, request.FILES)
@@ -818,6 +819,7 @@ def register_vendor(request, template_name="registration/register_vendor.html"):
                 un = postdata.get('username', '')
                 pw = postdata.get('password', '')
                 email = postdata.get('useremail', '')
+                
 
                 # create vendor admin user -as staff user
                 user = User.objects.create_user(un, email, pw)
@@ -848,14 +850,14 @@ def register_vendor(request, template_name="registration/register_vendor.html"):
 
             # VendorAccountConfirmationThread(request, un, activation_key, email, vendor, user).start()
 
-            context =  { 'username' :  un, 'SITE_URL': SITE_URL,'activation_key': activation_key}
+            context =  { 'username' :  un, 'SITE_URL': SITE_URL,'activation_key': activation_key,'ecomm_country': ecomm_country}
             try:
                 send_mail_util('mailers_inline_css/vendor-account-confirmation.html', "Vendor Account confirmation",  [email], request, context)
             except Exception as e:
                 logger.exception("error while sending vendor account confirmation mail to vendor")
                 # raise e
 
-            context =  { 'SITE_URL': SITE_URL,'vendor': vendor, 'user': user}
+            context =  { 'SITE_URL': SITE_URL,'vendor': vendor, 'user': user,'ecomm_country':ecomm_country}
             try:
                 send_mail_util('mailers_inline_css/vendor-registration.html', "Vendor Registration", EMAIL_SUPERADMIN_USER.split(','), request, context)
             except Exception as e:
@@ -882,6 +884,7 @@ def register_vendor(request, template_name="registration/register_vendor.html"):
         vendoradmin_form = VendorAdminCreateForm()
 
     page_title = 'Vendor Registration'
+    context ={'ecomm_country' : ecomm_country}
     return render(request, template_name, locals()  )
 
 @login_required
@@ -1072,6 +1075,7 @@ def order_return_details_partial(request, order_id, template_name="registration/
 @login_required
 def order_info(request, template_name="registration/order_info.html"):
     #company_profile = CompanyProfile.objects.first()
+    ecomm_country = ECOMM_COUNTRY
     if request.method == 'POST':
         postdata = request.POST.copy()
         form = UserProfileForm(postdata)
@@ -1083,7 +1087,7 @@ def order_info(request, template_name="registration/order_info.html"):
     else:
         user_profile = profile.retrieve(request)
         form = UserProfileForm(instance=user_profile)
-
+    context =  {'ecomm_country' : ecomm_country}    
     page_title = 'Edit Order Information'
     return render(request, template_name, locals() )
 
@@ -3247,6 +3251,7 @@ def new_address(request, template_name="checkout/new_address.html"):
                     return HttpResponseRedirect("%s?coupon_code=%s" % (checkout_url, coupon_code))
     else:
         new_address_form = UserProfileAddressForm(initial=initial)
+    
     return render(request, template_name, locals())
 
 @login_required
@@ -3256,7 +3261,7 @@ def addresses(request, template_name="accounts/addresses.html"):
     user = request.user
     initial={'user' : user}
     is_default_view = True
-
+    ecomm_country = ECOMM_COUNTRY
     action = request.GET.get('action')
 
     if action == 'NEW_ADDRESS':
@@ -3268,15 +3273,25 @@ def addresses(request, template_name="accounts/addresses.html"):
     if request.method == 'POST':
         if action == 'NEW_ADDRESS':
             new_address_form = UserProfileAddressForm(request.POST)
+
+            # if request.is_ajax():
+            #     country = request.POST.get("country")
+            #     print(country)
+            #     initial['country']=country
+            #     new_address_form = UserProfileAddressForm(request.POST,initial=initial)
+            #     return render(request, 'accounts/addresses_partial.html', locals())
+                
             if new_address_form.is_valid():
                 with transaction.atomic():
                     user_address=new_address_form.save(commit=False)
                     user_address.user_name=user_profile
                     user_address.save()
                     return redirect('your_addresses')
+        
     else:
         pass
-
+    ecomm_country = ECOMM_COUNTRY
+    context = {'ecomm_country':ecomm_country}
     return render(request, template_name, locals())
 
 @login_required

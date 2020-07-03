@@ -1,0 +1,61 @@
+{% extends "catalog.html" %}
+{% load search_tags %}
+
+{% block facetednav %}
+{% comment %}
+	
+	<form method="POST" action="." id="facetednav_form">
+
+		{% crispy form %}
+
+		  <input type=submit>
+	</form>
+{% endcomment %}
+{% endblock facetednav %}
+{% block content %}
+
+	<h4>{{ c.name }}</h4>
+	<p >{{ c.description }} </p>
+
+	<div class="row">
+
+		{% for p in products %}
+
+			<div class="col-md-4">			
+				{% include 'tags/product_thumbnail.html' with with_range_id=None  %}
+			</div>
+		
+		{% endfor %}
+
+	</div>
+
+	<div class="cb">&nbsp;</div>
+
+	<div class="row">
+		<div class="col-xs-12 col-sm-12 col-md-12 col-lg-12">
+			
+	<p class="text-center">{% pagination_links request paginator %}</p>
+		</div>
+	</div>
+
+{% endblock %}
+
+
+{% block jsscript2 %}
+        $(function() {
+                
+            {% for vendor_product_id, rating in vendor_product_review_dict.items %}
+            
+                {% if rating %}
+                    $('#vp-{{vendor_product_id}} :radio.star').rating('select', {{rating}} );
+                    $('#vp-{{vendor_product_id}} :radio.star').rating('readOnly',true);
+                {% else %}
+                    $('#vp-{{vendor_product_id}} :radio.star').rating('readOnly',true);
+
+                {% endif %}    
+            {% endfor %}                
+            
+
+        });
+    
+{% endblock jsscript2 %}

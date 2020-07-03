@@ -48,7 +48,7 @@ from myecommshop.settings import (HASH_SEQUENCE, PAYMENT_GATEWAY_PROD_URL,
                                   PAYMENT_GATEWAY_TEST_URL, PROD_MERCHANT_KEY,
                                   PROD_MERCHANT_SALT, RETURN_HASH_SEQUENCE,
                                   TEST_MERCHANT_KEY, TEST_MERCHANT_SALT,
-                                  USE_TEST_PAYMENT_GATEWAY)
+                                  USE_TEST_PAYMENT_GATEWAY,ECOMM_COUNTRY)
 from myutils.msg91 import SendMessage, send_sms_response_for_orders
 
 from . import checkout2
@@ -171,6 +171,7 @@ payment_gateway_error_dict = {
 
 def show_checkout(request, template_name='checkout/checkout.html'):
     # company_profile = CompanyProfile.objects.first()
+    ecomm_country=ECOMM_COUNTRY
     if cart2.is_empty(request):
         cart_url = reverse('show_cart')
         return HttpResponseRedirect(cart_url)
@@ -1213,6 +1214,7 @@ def payment_gateway_cancel(request, template_name='checkout/payment_gateway_canc
 def shipping_billing_addr_change(request):
     address_type=request.GET.get('action')
     user_addr_id=request.GET.get('addr_id')
+    ecomm_country=ECOMM_COUNTRY
     if request.method == 'POST':
         if address_type == 'shipping_address' and user_addr_id:
             shipping_addr_qs = UserAddress.objects.get(id=user_addr_id)
@@ -1224,13 +1226,14 @@ def shipping_billing_addr_change(request):
             initial_shipping_data_dict['shipping_address_2'] = shipping_addr_dict['address_2']
             initial_shipping_data_dict['shipping_city_name'] = shipping_addr_dict['city']
             initial_shipping_data_dict['shipping_state'] = shipping_addr_dict['state']
+            initial_shipping_data_dict['shipping_county'] = shipping_addr_dict['county']
             initial_shipping_data_dict['shipping_country'] = shipping_addr_dict['country']
             initial_shipping_data_dict['shipping_zip'] = shipping_addr_dict['pincode']
             initial_shipping_data_dict['shipping_address_id'] = shipping_addr_dict['id']
             address_form = CheckoutAddressForm(initial=initial_shipping_data_dict)
             template = loader.get_template(
                 'checkout/shipping_partial.html')
-            context = {'address_form': address_form, }
+            context = {'address_form': address_form,'ecomm_country': ecomm_country, }
             response = template.render(context, request)
             return HttpResponse(response)
         if address_type == 'billing_address' and user_addr_id:
@@ -1243,6 +1246,7 @@ def shipping_billing_addr_change(request):
             initial_billing_data_dict['billing_address_2'] = billing_addr_dict['address_2']
             initial_billing_data_dict['billing_city_name'] = billing_addr_dict['city']
             initial_billing_data_dict['billing_state'] = billing_addr_dict['state']
+            initial_billing_data_dict['billing_county'] = billing_addr_dict['county']
             initial_billing_data_dict['billing_country'] = billing_addr_dict['country']
             initial_billing_data_dict['billing_zip'] = billing_addr_dict['pincode']
             initial_billing_data_dict['billing_address_id'] = billing_addr_dict['id']
@@ -1250,7 +1254,7 @@ def shipping_billing_addr_change(request):
 
             template = loader.get_template(
                 'checkout/billing_partial.html')
-            context = {'address_form': address_form, }
+            context = {'address_form': address_form,'ecomm_country': ecomm_country, }
             response = template.render(context, request)
             return HttpResponse(response)
         else:
@@ -1258,20 +1262,21 @@ def shipping_billing_addr_change(request):
 
 
 def shipping_billing_addr_new(request):
+    ecomm_country=ECOMM_COUNTRY
     if request.method == 'POST':
         address_type=request.GET.get('action')
         if address_type == 'shipping_address':
             address_form = CheckoutAddressForm()
             template = loader.get_template(
                 'checkout/shipping_partial.html')
-            context = {'address_form': address_form, }
+            context = {'address_form': address_form,'ecomm_country':ecomm_country}
             response = template.render(context, request)
             return HttpResponse(response)
         if address_type == 'billing_address':
             address_form = CheckoutAddressForm()
             template = loader.get_template(
                 'checkout/billing_partial.html')
-            context = {'address_form': address_form, }
+            context = {'address_form': address_form, 'ecomm_country':ecomm_country}
             response = template.render(context, request)
             return HttpResponse(response)
 
@@ -1282,6 +1287,8 @@ def coupon_info_validate(request):
         coupon_code = request.GET.get('coupon_code', '')
     else:
         coupon_code = request.POST.get('coupon_code', '')
+
+    ecomm_country = ECOMM_COUNTRY
     if request.method == 'POST':
         form=CheckoutCouponForm(request.POST)
         if form.is_valid():
@@ -1309,6 +1316,7 @@ def coupon_info_validate(request):
                         initial_data_dict['shipping_address_2'] = user_address_dict['address_2']
                         initial_data_dict['shipping_city_name'] = user_address_dict['city']
                         initial_data_dict['shipping_state'] = user_address_dict['state']
+                        initial_data_dict['shipping_county'] = user_address_dict['county']
                         initial_data_dict['shipping_country'] = user_address_dict['country']
                         initial_data_dict['shipping_zip'] = user_address_dict['pincode']
                         initial_data_dict['shipping_address_id'] = user_address_dict['id']
@@ -1319,13 +1327,14 @@ def coupon_info_validate(request):
                         initial_data_dict['billing_address_2'] = user_address_dict['address_2']
                         initial_data_dict['billing_city_name'] = user_address_dict['city']
                         initial_data_dict['billing_state'] = user_address_dict['state']
+                        initial_data_dict['billing_county'] = user_address_dict['county']
                         initial_data_dict['billing_country'] = user_address_dict['country']
                         initial_data_dict['billing_zip'] = user_address_dict['pincode']
                         initial_data_dict['billing_address_id'] = user_address_dict['id']
                         initial_data_dict['coupon_code'] = coupon_code
                 address_form = CheckoutAddressForm(initial=initial_data_dict)
                 template = loader.get_template('checkout/address_partial.html')
-                context = {'address_form':address_form,'user_address_default':user_address_default,'shipping_addresses':shipping_addr_qs,'billing_addresses':billimg_addr_qs}
+                context = {'address_form':address_form,'ecomm_country':ecomm_country,'user_address_default':user_address_default,'shipping_addresses':shipping_addr_qs,'billing_addresses':billimg_addr_qs}
                 response = template.render(context, request)
 
                 return HttpResponse(response)
@@ -1338,7 +1347,7 @@ def coupon_info_validate(request):
                 address_form = CheckoutAddressForm(initial=initial_data_dict)
                 template = loader.get_template('checkout/address_partial.html')
 
-                context = {'address_form':address_form}
+                context = {'address_form':address_form,'ecomm_country':ecomm_country}
                 response = template.render(context, request)
                 return HttpResponse(response)
         else:
@@ -1368,7 +1377,11 @@ def address_info_validate(request):
 
             shipping_state = addr_form.cleaned_data['shipping_state']
             # delivery_option = addr_form.cleaned_data['delivery_option']
-            carts = cart2.get_carts_for_checkout(request, shipping_state=shipping_state.iso_code,
+            if ECOMM_COUNTRY != "UK":
+                carts = cart2.get_carts_for_checkout(request, shipping_state=shipping_state.iso_code,
+                                                coupon_code=coupon_code)
+            else:
+                carts = cart2.get_carts_for_checkout(request, shipping_state=None,
                                                 coupon_code=coupon_code)
 
             initial = {}
@@ -1382,14 +1395,18 @@ def address_info_validate(request):
                         is_cod = True
 
             if is_cod:
-                initial.update({'shipping_state': shipping_state.iso_code,'delivery_option':-1,
+                initial.update({'delivery_option':-1,
                             'total': carts.total, 'can_avail_credit': carts.can_avail_credit,
                             'can_redeem_reward_points': carts.can_redeem_reward_points, 'cod_applicable': carts.cod_applicable, }, )
             else:
-                initial.update({'shipping_state': shipping_state.iso_code,'delivery_option':-1,
+                initial.update({'delivery_option':-1,
                             'total': carts.total, 'can_avail_credit': carts.can_avail_credit,
                             'can_redeem_reward_points': carts.can_redeem_reward_points, 'cod_applicable':False, }, )
-
+            
+            if ECOMM_COUNTRY != "UK":
+                initial.update({'shipping_state': shipping_state.iso_code,})
+            else:
+                initial.update({'shipping_state': None,})
            
             payment_method_form = CheckoutPaymentForm(initial=initial)
 
@@ -1401,6 +1418,7 @@ def address_info_validate(request):
             return HttpResponse(response)
 
         else:
+            print(addr_form.errors,'kkkkkkkk')
             errors_dict = {}
             # if shp_charges_form.errors:
             #     for error in shp_charges_form.errors:
@@ -1510,10 +1528,16 @@ def payment_method_validate(request):
             if "redeem_reward_points" in payment_method_form.cleaned_data:
                 redeem_reward_points = payment_method_form.cleaned_data[
                     'redeem_reward_points']
-
-            carts = cart2.get_carts_for_checkout(request, shipping_state=shipping_state.iso_code,
+            if ECOMM_COUNTRY != "UK":
+                
+                carts = cart2.get_carts_for_checkout(request, shipping_state=shipping_state.iso_code,
                                                 payment_method=payment_method,delivery_option_id=delivery_option,
                                                  avail_credit=avail_credit, coupon_code=coupon_code, redeem_reward_points=redeem_reward_points)
+            else:  
+                carts = cart2.get_carts_for_checkout(request, shipping_state=None,
+                                                payment_method=payment_method,delivery_option_id=delivery_option,
+                                                 avail_credit=avail_credit, coupon_code=coupon_code, redeem_reward_points=redeem_reward_points)
+            
 
             address_dict = addr_form.cleaned_data
             paytype_dict = payment_method_form.cleaned_data
@@ -1554,6 +1578,7 @@ def show_onepage_checkout(request,  template_name="checkout/checkout_onepage.htm
     cart_id = request.GET.get('cart_id', '')
     user = request.user
     userprofile_ins = UserProfile.objects.get(user__username=user)
+    ecomm_country = ECOMM_COUNTRY
     # if this is a POST request we need to process the form data
     if request.method == 'POST':
 

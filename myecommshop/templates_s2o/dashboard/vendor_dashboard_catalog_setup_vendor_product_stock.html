@@ -1,0 +1,214 @@
+{% extends "landing_page_base2.html" %}
+{% load crispy_forms_tags %}
+{% block inline_css_style %}
+/* set the CSS */
+.toolTip {
+position: absolute;
+min-width: 80px;
+border: 1px solid grey;
+padding: 14px;
+margin-left:10px;
+text-align: center;
+border-radius:5px;
+color:#474747;
+}
+table.dataTable tr th.select-checkbox.selected::after {
+    content: "✔";
+    margin-top: -11px;
+    margin-left: -4px;
+    text-align: center;
+    text-shadow: rgb(176, 190, 217) 1px 1px, rgb(176, 190, 217) -1px -1px, rgb(176, 190, 217) 1px -1px, rgb(176, 190, 217) -1px 1px;
+}
+.bar {
+    fill: steelblue;
+}
+
+.bar:hover {
+    fill: brown;
+}
+
+.axis--x path {
+    display: none;
+}
+
+.toolTip {
+    position: absolute;
+    display: none;
+    min-width: 80px;
+    height: auto;
+    background: none repeat scroll 0 0 #ffffff;
+    border: 1px solid #6F257F;
+    padding: 14px;
+    text-align: center;
+}
+
+.label {
+    font-size: 13px;
+}
+{% endblock inline_css_style %}
+{% block content_body %}
+
+  
+<script src="https://cdn.datatables.net/select/1.3.1/js/dataTables.select.min.js"></script>
+
+<script src="https://cdn.datatables.net/1.10.20/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.10.20/css/jquery.dataTables.min.css"></script>
+<script src="https://cdn.datatables.net/select/1.3.1/css/select.dataTables.min.css"></script>
+
+<div class="container-fluid" >
+    <div class="row">
+<div class="col-md-12">
+ <h3>Vendor Dashboard  -  {{vendor_title}}</h3>
+            <hr>
+
+            <ul class="nav nav-tabs">
+              <li role="presentation" ><a href="{% url 'vendor_dashboard_order' vendor_slug=vendor_slug %}">Order Summary</a></li>
+              <li role="presentation"><a href="{% url 'vendor_dashboard_customer' vendor_slug=vendor_slug %}">Customer</a></li>
+              <li role="presentation"><a href="{% url 'vendor_dashboard_queries' vendor_slug=vendor_slug %}">Queries</a></li>
+              <li role="presentation"><a href="{% url 'vendor_dashboard_returns' vendor_slug=vendor_slug %}">Returns</a></li>
+              <li role="presentation"><a href="{% url 'vendor_dashboard_catalog' vendor_slug=vendor_slug %}">Catalog</a></li>
+              <li role="presentation"><a href="{% url 'vendor_dashboard_order_cancel' vendor_slug=vendor_slug %}">Order Cancel</a></li>
+              <li role="presentation" class="active"><a href="{% url 'vendor_dashboard_catalog_setup' vendor_slug=vendor_slug %}">Catalog Setup</a></li>
+            </ul>
+
+        </div>
+        </div>
+         <hr>
+         <a href="{% url 'vendor_dashboard_clone_catalog_data' vendor_slug=vendor_slug %}" class="btn btn-primary active">Clone Catalog</a>
+         &nbsp;&nbsp;&nbsp;
+          <a href="{% url 'vendor_dashboard_update_index' vendor_slug=vendor_slug %}" class="btn btn-primary active">Update Index</a>
+
+         <br><br>
+        <div class="row">
+        <div class="col-md-10">
+        <ul class="nav nav-tabs">
+              <li role="presentation" ><a href="{% url 'vendor_dashboard_catalog_setup' vendor_slug=vendor_slug %}">Category</a></li>
+              <li role="presentation"><a href="{% url 'vendor_dashboard_catalog_setup_taxclass' vendor_slug=vendor_slug %}">Tax classes</a></li>
+              <li role="presentation" ><a href="{% url 'vendor_dashboard_catalog_setup_hsncode' vendor_slug=vendor_slug %}">HsnCode</a></li>
+              <li role="presentation" ><a href="{% url 'vendor_dashboard_catalog_setup_attributeoption' vendor_slug=vendor_slug %}">Attribute options</a></li>
+              <li role="presentation" ><a href="{% url 'vendor_dashboard_catalog_setup_brand' vendor_slug=vendor_slug %}">Brand</a></li>
+              <li role="presentation" ><a href="{% url 'vendor_dashboard_catalog_setup_product' vendor_slug=vendor_slug %}">Products</a></li>
+               <li role="presentation" ><a href="{% url 'vendor_dashboard_catalog_setup_vendor_product' vendor_slug=vendor_slug %}">Vendor Products</a></li>
+                          
+             <li role="presentation" class="active"><a href="{% url 'vendor_dashboard_catalog_setup_vendor_product_stock' vendor_slug=vendor_slug %}">Vendor Products Stock</a></li>
+               <li role="presentation"><a href="{% url 'vendor_dashboard_zipcodes' vendor_slug=vendor_slug %}">Vendor Zipcode</a></li>
+              
+            </ul>
+    </div>
+    </div>
+<br>
+
+{% include "messages.html" %}
+ 
+
+<div class="container-fluid">
+    <a href="{% url 'vendor_dashboard_vendor_stock_csvfile' vendor_slug=vendor_slug %}" class="btn btn-primary active">Download Stock Template</a>
+
+     <form action="." method="POST" enctype="multipart/form-data">
+            {{ csv_form.as_p }}
+            {% csrf_token %}
+
+                <input type="submit" class="btn btn-primary active" name="csv" value="Upload Stock csv">
+        </form>
+    
+      <div class="row">
+        <br>
+        <div class="col-md-12">
+            <div class="panel panel-info">
+                <div class="panel-heading">
+                    <h3 class="panel-title text-center">Products Stock Update</h3>
+                </div>
+                <div class="panel-body">
+                    <form action="." method="post" class="" role="form">{% csrf_token %}
+                        <div class="col-md-2">
+                            {{stock_range_form.from_range|as_crispy_field}}
+                        </div>
+                        <div class="col-md-2">
+                            {{stock_range_form.to_range|as_crispy_field}}
+                        </div>
+                        <div class="col-md-3" style="padding-top:5px;">
+                            <br>
+                            <input type="submit" value="Apply Filter" name="search" class="btn btn-primary active" />
+                        </div>
+                        {{ productstock_formset.management_form }}
+                        <div class="col-md-12">
+                            <br>
+                            <div class="table-responsive">
+                                <table id="order_details" class="table table-bordered table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th width="60%">Product</th>
+                                            <th width="20%">Stock</th>
+                                            <th width="20%">New Stock</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for ff in productstock_formset %}
+                                        <tr>
+                                            <td>
+                                                {{ff.vendor_product_id}}
+                                                {{ff.product_name.value}}
+                                            </td>
+                                            <td>{{ff.old_stock.value}}</td>
+                                            <td>{{ff.new_stock}}</td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="text-right">
+                                <input type="submit" value="update" name="update" class="btn btn-primary active" />
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+
+{% endblock content_body %}
+
+{% block scripts %}
+
+{{ block.super }}
+
+  
+
+<script type="text/javascript" src="https://cdn.datatables.net/1.10.20/js/jquery.dataTables.min.js"></script>
+<script type="text/javascript" src="https://cdn.datatables.net/1.10.20/js/jquery.dataTables.min.js"></script>
+
+<script type="text/javascript">
+$(document).ready(function () { 
+    var oTable = $('#courier_list').dataTable({
+        "lengthMenu": [[10, 25, 50,100,500,1000, -1], [10, 25, 50,100,500,1000, "All"]]
+
+    });
+
+    var allPages = oTable.fnGetNodes();
+
+    $('body').on('click', '#selectAll', function () {
+        if ($(this).hasClass('allChecked')) {
+            $('input[type="checkbox"]', allPages).prop('checked', false);
+        } else {
+            $('input[type="checkbox"]', allPages).prop('checked', true);
+        }
+        $(this).toggleClass('allChecked');
+    })
+});
+</script>
+<!-- <script type="text/javascript">
+  $(document).ready(function() {
+    $('#courier_list').DataTable( {
+        "lengthMenu": [[10, 25, 50,100,500,1000, -1], [10, 25, 50,100,500,1000, "All"]]
+    } );
+} );
+</script -->>
+
+
+{% endblock scripts %}
+
+
+    
+   

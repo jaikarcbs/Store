@@ -1,0 +1,150 @@
+{% load markdown_deux_tags %}
+{% load checkout_tags %}
+{% load catalog_filters %}
+{% load crispy_forms_tags %}
+{% load markdown_filter %}
+{% load flatpages %}
+{% load search_tags %}
+{% load catalog_tags %}
+{% load cache %}
+{% load toastmessage %}
+{% load site_helper_tags %}
+<div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 no-padding setting-col vendor-detail-tabs-col">
+    <div id="prod_details_tab">
+        <!-- Nav tabs -->
+        <ul class="nav nav-tabs" role="tablist">
+            <li role="presentation" class="active"><a href="#description" aria-controls="description" data-toggle="tab">Description</a></li>
+            <li role="presentation"><a href="#prod_reviews" aria-controls="prod_reviews" data-toggle="tab">Product Reviews</a></li>
+            {% if vendor_product.product.technical_sheet_filepath %}
+            <li role="presentation"><a href="#technical_sheet" aria-controls="technical_sheet" data-toggle="tab">Technical Sheet</a></li>
+            {% endif %}
+            {% if vendor_product.product.brochure_url %}
+            <li role="presentation"><a href="#product_brochure" aria-controls="product_brochure" data-toggle="tab">Brochure</a></li>
+            {% endif %}
+            {% if vendor_product.product.directions_for_use_url %}
+            <li role="presentation"><a href="#directions_to_use" aria-controls="directions_to_use" data-toggle="tab">Directions( How to use)</a></li>
+            {% endif %}
+        </ul>
+        <!-- <ul class="nav nav-tabs visible-xs" role="tablist">
+                            <li role="presentation" class="active"><a href="#home" aria-controls="home" role="tab" data-toggle="tab">Password</a></li>
+                            <li role="presentation"><a href="#profile" aria-controls="profile" role="tab" data-toggle="tab">Username</a></li>
+                            <li role="presentation"><a href="#messages" aria-controls="messages" role="tab" data-toggle="tab">Billing/Shipping</a></li>
+                          </ul> -->
+        <!-- Tab panes -->
+        <div class="tab-content">
+            <!-- description tab start -->
+            <div role="tabpanel" class="tab-pane fade in active" id="description">
+                <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 desc-col">
+                    <div class="col-lg-8 col-md-8 col-sm-12 col-xs-12 prod-info">
+                        <h4>Product Information</h4>
+                        <p>
+                            {% if vendor_product.product.detail_description %}
+                            {# {% markdown %} {# can omit "STYLE" to use the "default" style #}
+                            {{ vendor_product.product.detail_description|markdown:"STYLE" }}
+                            {# {% endmarkdown %}#}
+                            {% endif %}
+                        </p>
+                    </div>
+                </div>
+            </div>
+            {% if vendor_product.product.technical_sheet_filepath %}
+            <div role="tabpanel" class="tab-pane fade in " id="technical_sheet">
+                <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 desc-col">
+                    <div class="col-lg-8 col-md-8 col-sm-12 col-xs-12 prod-info">
+                        <h4>Technical Specs</h4>
+                        <p><a href="{{ vendor_product.product.technical_sheet_filepath }}">Download
+                                Technical Specifications</a></p>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+            {% if vendor_product.product.brochure_url %}
+            <div role="tabpanel" class="tab-pane fade in " id="product_brochure">
+                <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 desc-col">
+                    <div class="col-lg-8 col-md-8 col-sm-12 col-xs-12 prod-info">
+                        <h4>Brochure</h4>
+                        <p><a href="{{ vendor_product.product.brochure_url }}">Download
+                                Brochure </a></p>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+            {% if vendor_product.product.directions_for_use_url %}
+            <div role="tabpanel" class="tab-pane fade in " id="directions_to_use">
+                <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 desc-col">
+                    <div class="col-lg-8 col-md-8 col-sm-12 col-xs-12 prod-info">
+                        <h4>Directions for use</h4>
+                        <p><a href="{{ vendor_product.product.directions_for_use_url }}">Download
+                                Directions for use </a></p>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+            <!-- description tab end -->
+            <!-- review tab start -->
+            <div role="tabpanel" class="tab-pane fade in" id="prod_reviews">
+                <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 review-tab">
+                    <div class="col-lg-2 col-md-2 col-sm-4 col-xs-12 total-rating-col">
+                        <h4>{{ product_rating }} / 5.0</h4>
+                        <div class="rateit" data-rateit-value="{{ product_rating }}" data-rateit-ispreset="true" data-rateit-readonly="true"></div>
+                        <a href="#write-review" class="btn btn-default secondary-btn">Write a Review</a>
+                    </div>
+                </div>
+                <!-- user reviews start -->
+                <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 reviewer-col">
+                    <h4>User Reviews</h4>
+                </div>
+                <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 " id="reviews_div">
+                    {% for review in product_reviews %}
+                    <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 no-padding user-review-col">
+                        <div class="col-lg-2 col-md-2 col-sm-4 col-xs-12 reviewer-col">
+                            <div class="img-div"></div>
+                            <p>{{ review.user|get_user_fname_lname:review.user.username }}</p>
+                            <p>{{ review.created }}</p>
+                        </div>
+                        <div class="col-lg-6 col-md-8 col-sm-8 col-xs-12 review-content-col">
+                            <h4>{{ review.title }}
+                                <div class="rateit pull-right" data-rateit-value="{{ review.rating }}" data-rateit-ispreset="true" data-rateit-readonly="true"></div>
+                            </h4>
+                            <p>{{ review.content }}</p>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <p id="no_reviews_yet">No product reviews yet.</p>
+                    {% endfor %}
+                </div>
+                <!-- user reviews end -->
+                <!-- write a review col start -->
+                <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 write-review-col" id="write-review">
+                    <div class="col-lg-8 col-md-10 col-sm-10 col-xs-12 inner-col">
+                        {% if request.user.is_authenticated %}
+                        <div id="review_errors"></div>
+                        <div id="form_ajax" style="display:none;">
+                            <span>Thanks for submitting the review.</span>
+                        </div>
+                        <div id="form_ajax_error" style="display:none;">
+                            <p>There were some errors in the information you entered. Please correct
+                                the errors.</p>
+                        </div>
+                        <form class="" action="/review/product/add/" method="POST" id="add_review_form">
+                            <input name="vendor_slug" type="hidden" id="id_vendor_slug" value="{{ vendor_slug }}" />
+                            <input name="slug" type="hidden" id="id_slug" value="{{ vendor_product.product.slug }}" /> {% crispy review_form %}
+                            <button type="submit" id="submit_review" class="btn red-btn pull-right">
+                                Submit
+                            </button>
+                        </form>
+                        {% else %}
+                        <li class="clk_FormReq inline-block" id="login">
+                            <a href="{% url 'login' %}?next={{ request.path }}">
+                                Log in to write your own review.
+                            </a>
+                        </li>
+                        {% endif %}
+                    </div>
+                </div>
+                <!-- write a review col end -->
+            </div>
+            <!-- review tab end -->
+        </div>
+    </div>
+</div>

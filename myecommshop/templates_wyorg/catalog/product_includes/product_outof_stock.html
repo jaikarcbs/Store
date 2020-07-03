@@ -1,0 +1,10 @@
+{% if vendor_product.product.is_base_product == False %}
+{% if stocksummary and stocksummary.quantity > 0 %}
+{% else %}
+<div class="out-of-stock-div">
+    <div>
+        <p>Out of Stock</p>
+    </div>
+</div>
+{% endif %}
+{% endif %}

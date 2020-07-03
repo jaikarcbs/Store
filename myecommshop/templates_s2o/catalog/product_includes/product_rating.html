@@ -1,0 +1,7 @@
+<div id="rateit-vp-{{ vendor_product.id }}"></div>
+<span class="rated-users">
+    {% if product_review_summary.number_of_users > 0 %}
+    Rated by {{ product_review_summary.number_of_users }} users
+    {% endif %}
+</span>
+{# <a href="#prod_reviews" class="control-tabs" id="read_reviews">Read Reviews</a>#}

@@ -1,0 +1,19 @@
+<ul class="nav nav-pills ">
+	<li role="presentation">
+		<a  href="{% url 'catalog_home' %}">Home</a>
+	</li>
+
+	{% with flatpage_list as pages %}
+		
+		{% for page in pages %}
+	<li role="presentation">
+			<a  href="{{ page.url }}">{{ page.title }}</a>
+	</li>
+		{% endfor %}
+
+	{% endwith %}
+
+	<li role="presentation">
+	<a  href="{% url 'show_cart' %}">Shopping Cart</a>
+	</li>
+</ul>

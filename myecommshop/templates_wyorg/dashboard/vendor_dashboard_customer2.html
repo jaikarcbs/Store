@@ -1,0 +1,95 @@
+{% extends "landing_page_base2.html" %}
+{% block inline_css_style %}
+/* set the CSS */
+.bar {
+fill: steelblue;
+}
+.bar:hover {
+fill: brown;
+}
+.axis--x path {
+display: none;
+}
+.toolTip {
+position: absolute;
+display: none;
+min-width: 80px;
+height: auto;
+background: none repeat scroll 0 0 #ffffff;
+border: 1px solid #6F257F;
+padding: 14px;
+text-align: center;
+}
+{% endblock inline_css_style %}
+{% block content_body %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-12">
+            <h3>Vendor Dashboard - {{vendor_title}}</h3>
+            <hr>
+            <ul class="nav nav-tabs">
+
+                <li role="presentation"><a href="{% url 'vendor_dashboard_order' vendor_slug=vendor_slug %}">Order Summary</a></li>
+                <li role="presentation" class="active"><a href="{% url 'vendor_dashboard_customer' vendor_slug=vendor_slug %}">Customer</a></li>
+                <li role="presentation"><a href="{% url 'vendor_dashboard_queries' vendor_slug=vendor_slug %}">Queries</a></li>
+                <li role="presentation"><a href="{% url 'vendor_dashboard_returns' vendor_slug=vendor_slug %}">Returns</a></li>
+                <li role="presentation"><a href="{% url 'vendor_dashboard_catalog' vendor_slug=vendor_slug %}">Catalog</a></li>
+                <li role="presentation"><a href="{% url 'vendor_dashboard_order_cancel' vendor_slug=vendor_slug %}">Order Cancel</a></li>
+                 <li role="presentation" ><a href="{% url 'vendor_dashboard_catalog_setup' vendor_slug=vendor_slug %}">Catalog Setup</a></li>
+                  <li role="presentation" ><a href="{% url 'vendor_dashboard_delivery_option' vendor_slug=vendor_slug %}">Delivery Option</a></li>
+                   <li role="presentation" ><a href="{% url 'vendor_dashboard_payment_option' vendor_slug=vendor_slug %}">Payment Option</a></li>
+                    <li role="presentation" ><a href="{% url 'vendor_dashboard_freeshpordval' vendor_slug=vendor_slug %}">Free Shipping Order Value</a></li>
+            </ul>
+        </div>
+    </div>
+    
+      <div class="row" id="form_wrapper">
+       
+          {% include "dashboard/vendor_dashboard_customer_partial.html" %}
+       
+    </div>
+</div>
+{% endblock content_body %}
+{% block scripts %}
+    {{ block.super }}
+<script type="text/javascript">
+jQuery(function() {
+
+    $('#form_wrapper').on('keyup', "#id_customer_name", function() {
+        var value = $(this).val();
+
+        $.ajax({
+            url: "{% url 'customer_autocomplete' %}",
+            data: {
+                'search': value,
+            },
+            dataType: 'json',
+            success: function(data) {
+                result_list = data.result_list;
+                console.log(result_list)
+                $("#id_customer_name").autocomplete({
+                    source: result_list,
+                    minLength: 3,
+                    select: function(event, ui) {
+                        $("#id_customer_name").val(ui.item.label); // display the selected text
+                        $("#id_customer_id").val(ui.item.id); // save selected id to hidden input
+                    },
+
+                });
+                
+            }
+        });
+    });
+
+
+
+
+
+});
+    $(document).ready(function() {
+        $('#order_details').DataTable({
+            "order": [[ 0, "desc" ]]
+        });
+    });
+</script>
+{% endblock scripts %}

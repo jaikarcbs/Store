@@ -1,0 +1,376 @@
+{% load markdown_deux_tags %}
+{% load checkout_tags %}
+{% load catalog_filters %}
+{% load crispy_forms_tags %}
+{% load markdown_filter %}
+{% load search_tags %}
+{% load catalog_tags %}
+
+{% if stock.quantity > 0 %}
+    <div class="d-row">
+        <div class="d-span12">
+            <ul class="messages list-unstyled" id="messages">
+                {% if messages %}
+                    {% for message in messages %}
+                        <li{% if message.tags %} class="{{ message.tags }}" {% endif %}>{{ message }}</li>
+                    {% endfor %}
+                {% endif %}
+            </ul>
+        </div>
+    </div>
+    <div style="margin:10px;">
+    <div class="d-row pull-left">
+        <div class="col-md-6 col-xs-12 col-sm-12 no-padding">
+            <div class="d-row">
+                <a class="d-link-normal"
+                   href="{% url 'catalog_product' product_slug=vendor_product.product.slug %}?vendor_slug={{ oi.vendor_product.vendor.slug }}">
+                   {% if vendor_product.product.image %}
+
+                    <img alt="" src="{{ vendor_product.product.image.url }}" aria-hidden="true"
+                         class="yo-critical-feature" title="{{ vendor_product.product.title }}" width="200"
+                         height="182">
+                   {% endif %}
+                </a>
+            </div>
+        </div>
+        <div class="col-md-6 col-xs-12 col-sm-12 no-padding">
+
+            <div class="d-row">
+                <a class="d-link-normal"
+                   href="{% url 'catalog_product' product_slug=vendor_product.product.slug %}?vendor_slug={{ oi.vendor_product.vendor.slug }}">
+                    {{ vendor_product.product.title }}
+                </a>
+            </div>
+            <div class="d-row d-spacing-micro">
+                <span class="d-size-small d-color-secondary">
+                    Sold by: {{ vendor_product.vendor.title }}
+                </span>
+            </div>
+            <div class="d-row">
+                <span class="d-size-base d-color-base d-text-bold">
+                    Current price:
+                </span>
+                <span class="d-color-price">
+                    <span style="text-decoration: inherit; white-space: nowrap;">
+                        <span class="currencyINR">&nbsp;&nbsp;</span>
+                        <span class="currencyINRFallback" style="display:none">Rs. </span>
+                        {% if vendor_product.discount_percent > 0 %}
+                            <s>{{ vendor_product.get_price_incl_tax|currency }}</s>
+                            {{ vendor_product.get_discounted_price_incl_tax|currency }}
+                        {% else %}
+                            {{ vendor_product.get_price_incl_tax|currency }}
+                        {% endif %}
+                    </span>
+                </span>
+            </div>
+            <div class="d-row d-spacing-small">
+                <div class="d-row d-color-success">
+                    In stock
+                </div>
+            </div>
+            <div class="d-row">
+                <span>
+                    Quantity:
+                </span>
+                <span class="d-dropdown-container">
+                    <select name="" autocomplete="off" id="biaDropdown" tabindex="-1"
+                            class="d-native-dropdown">
+                        {% with ''|center:stock.quantity as range %}
+                            {% for _ in range %}
+                                <option value="{{ forloop.counter }}"
+                                        label="{{ forloop.counter }}">{{ forloop.counter }}</option>
+                            {% endfor %}
+                        {% endwith %}
+                    </select>
+                </span>
+                <div class="d-row d-spacing-top-medium">
+                    <form method="POST" action="{% url 'bia_add_to_cart' %}"
+                          class="d-spacing-small bia-buy-now">
+                        {% csrf_token %}
+                        <input type="hidden" name="biaQuantity" value="1" id="biaQuantity">
+                        <input type="hidden" name="biaProduct" value="{{ vendor_product.product.slug }}"
+                               id="biaProduct">
+                        <input type="hidden" name="biaVendor" value="{{ vendor_product.vendor_id }}"
+                               id="biaVendor">
+                        <input type="hidden" name="buyNow" value="1">
+                        <span class="d-button d-button-oneclick d-button-icon reorder-modal-atc-button">
+                            <span class="d-button-inner">
+                                <i class="fa fa-shopping-bag"></i>
+                                <input class="d-button-input" type="submit">
+                                <span class="d-button-text" aria-hidden="true">
+                                    Buy Now
+                                </span>
+                            </span>
+                        </span>
+                    </form>
+                </div>
+                <div class="d-row">
+                    <form method="POST" action="{% url 'bia_add_to_cart' %}" class="bia-add-to-cart">
+                        {% csrf_token %}
+                        <input type="hidden" name="biaQuantity" value="1" id="biaQuantity">
+                        <input type="hidden" name="biaProduct" value="{{ vendor_product.product.slug }}"
+                               id="biaProduct">
+                        <input type="hidden" name="biaVendor" value="{{ vendor_product.vendor_id }}"
+                               id="biaVendor">
+                        <div class="d-row d-spacing-small">
+                            <span class="d-button d-button-primary d-button-icon reorder-modal-atc-button">
+                                <span class="d-button-inner">
+                                    <i class="fa fa-shopping-cart"></i>
+                                    <input class="d-button-input" type="submit">
+                                    <span class="d-button-text" aria-hidden="true">
+                                        Add to Cart
+                                    </span>
+                                </span>
+                            </span>
+                        </div>
+                    </form>
+                </div>
+                <style type="text/css">
+                    .reorder-modal-atc-button {
+                        min-width: 213px;
+                    }
+
+                    .d-button .d-button-text {
+                        box-sizing: border-box;
+                        display: inline-block;
+                    }
+
+                    .d-popover .d-button * {
+                        box-sizing: border-box;
+                        padding: 0 5px;
+                    }
+
+                    i.fa.fa-shopping-cart, i.fa.fa-shopping-bag {
+                        color: white;
+                    }
+
+                    .messages {
+                        margin-left: 0;
+                    }
+                </style>
+            </div>
+        </div>
+    </div>
+    </div>
+
+    {% comment %}
+
+
+    <div class="d-row reorder-modal-available-content">
+        <div class="d-fixed-left-grid d-spacing-medium d-spacing-top-medium">
+            <div  style="padding-left:210px">
+                <div class="col-md-6 col-xs-3 col-sm-12"
+                     style="width:210px;margin-left:-210px;float:left;">
+                    <a class="d-link-normal"
+                       href="{% url 'catalog_product' product_slug=vendor_product.product.slug %}?vendor_slug={{ oi.vendor_product.vendor.slug }}">
+                        <img alt="" src="{{ vendor_product.product.image.url }}" aria-hidden="true"
+                             class="yo-critical-feature" title="{{ vendor_product.product.title }}" width="200"
+                             height="182">
+                    </a>
+                </div>
+                <div class="col-md-6 col-xs-9 col-sm-12 d-fixed-left-grid-col d-col-right">
+                    <div class="d-row">
+                        <div class="d-row">
+                            <a class="d-link-normal"
+                               href="{% url 'catalog_product' product_slug=vendor_product.product.slug %}?vendor_slug={{ oi.vendor_product.vendor.slug }}">
+                                {{ vendor_product.product.title }}
+                            </a>
+                        </div>
+                        <div class="d-row d-spacing-micro">
+                            <span class="d-size-small d-color-secondary">
+                                Sold by: {{ vendor_product.vendor.title }}
+                            </span>
+                        </div>
+                        <div class="d-row">
+                            <span class="d-size-base d-color-base d-text-bold">
+                                Current price:
+                            </span>
+                            <span class="d-color-price">
+                                <span style="text-decoration: inherit; white-space: nowrap;">
+                                    <span class="currencyINR">&nbsp;&nbsp;</span>
+                                    <span class="currencyINRFallback" style="display:none">Rs. </span>
+                                    {% if vendor_product.discount_percent > 0 %}
+                                        <s>{{ vendor_product.get_price_incl_tax|currency }}</s>
+                                        {{ vendor_product.get_discounted_price_incl_tax|currency }}
+                                    {% else %}
+                                        {{ vendor_product.get_price_incl_tax|currency }}
+                                    {% endif %}
+                                </span>
+                            </span>
+                        </div>
+                        <div class="d-row d-spacing-small">
+                            <div class="d-row d-color-success">
+                                In stock
+                            </div>
+                        </div>
+                        <div class="d-row">
+                            <span>
+                                Quantity:
+                            </span>
+                            <span class="d-dropdown-container">
+                                <select name="" autocomplete="off" id="biaDropdown" tabindex="-1"
+                                        class="d-native-dropdown">
+                                    {% with ''|center:stock.quantity as range %}
+                                        {% for _ in range %}
+                                            <option value="{{ forloop.counter }}"
+                                                    label="{{ forloop.counter }}">{{ forloop.counter }}</option>
+                                        {% endfor %}
+                                    {% endwith %}
+                                </select>
+                            </span>
+                            <div class="d-row d-spacing-top-medium">
+                                <form method="POST" action="{% url 'bia_add_to_cart' %}"
+                                      class="d-spacing-small bia-buy-now">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="biaQuantity" value="1" id="biaQuantity">
+                                    <input type="hidden" name="biaProduct" value="{{ vendor_product.product.slug }}"
+                                           id="biaProduct">
+                                    <input type="hidden" name="biaVendor" value="{{ vendor_product.vendor_id }}"
+                                           id="biaVendor">
+                                    <input type="hidden" name="buyNow" value="1">
+                                    <span class="d-button d-button-oneclick d-button-icon reorder-modal-atc-button">
+                                        <span class="d-button-inner">
+                                            <i class="fa fa-shopping-bag"></i>
+                                            <input class="d-button-input" type="submit">
+                                            <span class="d-button-text" aria-hidden="true">
+                                                Buy Now
+                                            </span>
+                                        </span>
+                                    </span>
+                                </form>
+                            </div>
+                            <div class="d-row">
+                                <form method="POST" action="{% url 'bia_add_to_cart' %}" class="bia-add-to-cart">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="biaQuantity" value="1" id="biaQuantity">
+                                    <input type="hidden" name="biaProduct" value="{{ vendor_product.product.slug }}"
+                                           id="biaProduct">
+                                    <input type="hidden" name="biaVendor" value="{{ vendor_product.vendor_id }}"
+                                           id="biaVendor">
+                                    <div class="d-row d-spacing-small">
+                                        <span class="d-button d-button-primary d-button-icon reorder-modal-atc-button">
+                                            <span class="d-button-inner">
+                                                <i class="fa fa-shopping-cart"></i>
+                                                <input class="d-button-input" type="submit">
+                                                <span class="d-button-text" aria-hidden="true">
+                                                    Add to Cart
+                                                </span>
+                                            </span>
+                                        </span>
+                                    </div>
+                                </form>
+                            </div>
+                            <style type="text/css">
+                                .reorder-modal-atc-button {
+                                    min-width: 213px;
+                                }
+
+                                .d-button .d-button-text {
+                                    box-sizing: border-box;
+                                    display: inline-block;
+                                }
+
+                                .d-popover .d-button * {
+                                    box-sizing: border-box;
+                                    padding: 0 5px;
+                                }
+
+                                i.fa.fa-shopping-cart, i.fa.fa-shopping-bag {
+                                    color: white;
+                                }
+
+                                .messages {
+                                    margin-left: 0;
+                                }
+                            </style>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endcomment %}
+{% else %}
+    <div class="d-popover-inner d-padding-none" id="d-popover-content-4" style="height: auto; overflow-y: auto;">
+        <div class="d-row reorder-modal-unavailable-content">
+            <div class="d-row d-spacing-micro d-spacing-top-medium d-col-padding">
+                <span class="d-text-bold">
+                    Currently unavailable
+                </span>
+            </div>
+            <div class="d-row d-spacing-medium d-col-padding">
+                We don't know when or if this item will be available again.
+            </div>
+        </div>
+    </div>
+{% endif %}
+
+<script type="text/javascript">
+    $(document).click(function (event) {
+        let target = $(event.target);
+        checkElementClick(target);
+    });
+
+    function checkElementClick(e) {
+        let a = e.attr("class");
+        if (a === "d-modal-scroller d-declarative" || a === "d-button-close d-declarative" || (a === "d-button-input" && e.attr("name") === "reorderCancelButton")) {
+            hideModel();
+        }
+    }
+
+    function hideModel() {
+        $(".d-popover.d-popover-modal").parent().remove();
+        $('body').removeClass("model-visible");
+        $('#d-popover-lgtbox').remove();
+    }
+
+    $("select#biaDropdown").on("change", function () {
+        $("input#biaQuantity").val(this.value);
+    });
+
+    $('.bia-add-to-cart').on('submit', function (e) {
+        e.preventDefault();
+        $(".add_to_cart_error").remove();
+        let options = {
+            url: "{% url 'bia_add_to_cart' %}",
+            success: function (responseText, statusText, xhr, myform) {
+                let resp = $.parseJSON(responseText);
+                if (resp.success === true) {
+                    $.each(resp.messages, function (i, item) {
+                        addMessage(item.message, item.extra_tags + " alert alert-success alert-dismissible ", true);
+                    });
+                    window.location.href = "{% url 'show_cart' %}";
+                } else {
+                    $.each(resp.messages, function (i, item) {
+                        addMessage(item.message, item.extra_tags + " alert alert-error alert-dismissible ", true);
+                    });
+                }
+            }
+        };
+        $(this).ajaxSubmit(options);
+
+    });
+
+    $('.bia-buy-now').on('submit', function (e) {
+        e.preventDefault();
+        $(".add_to_cart_error").remove();
+        let options = {
+            url: "{% url 'bia_add_to_cart' %}",
+            success: function (responseText, statusText, xhr, myform) {
+                let resp = $.parseJSON(responseText);
+                if (resp.success === true) {
+                    $.each(resp.messages, function (i, item) {
+                        addMessage(item.message, item.extra_tags + " alert alert-success alert-dismissible ", true);
+                    });
+                    window.location.href = "{% url 'checkout' %}";
+                } else {
+                    $.each(resp.messages, function (i, item) {
+                        addMessage(item.message, item.extra_tags + " alert alert-error alert-dismissible ", true);
+                    });
+                }
+            }
+        };
+        $(this).ajaxSubmit(options);
+
+    });
+</script>

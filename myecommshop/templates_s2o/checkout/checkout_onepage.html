@@ -1,0 +1,627 @@
+{% extends "landing_page_base2.html" %}
+{% load crispy_forms_tags %}
+{% load catalog_filters %}
+{% load i18n %}
+{% load catalog_tags %}
+{% load cache %}
+{% load mathfilters %}
+{% block menu %}
+{% comment %}
+    
+    {% cache 86400 site_wide_menu %}
+
+    {% endcache %}
+{% endcomment %}
+    {% category_list3 request   %}
+
+
+{% endblock menu %}
+
+{% block content_body %}
+
+	<!-- breadcrumb start -->
+	<section class="breadcrumb-section breadcrumb-section-xs">
+		<div class="container-fluid breadcrumb-container">
+			<div class="row"style="padding-left:5px;">
+				<div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 breadcrumb-col">
+					<a href="{% url 'new_home' %}">Home </a> <i class="fa fa-chevron-right"></i> <a href="{% url 'show_cart' %}">Cart </a> <i class="fa fa-chevron-right"></i> <span>Checkout</span>
+				</div>
+			</div>
+		</div>
+	</section>
+	<!-- breadcrumb end -->
+
+
+
+<form action="{% url 'checkout' %}?{{request.GET.urlencode}}" method="post" class="" role="form" id="checkout_form">{% csrf_token %}
+    <section class="signup-section">
+        <div class="container-fluid">       
+            <div class="row">
+                <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 signup-col">
+                    {% if cart_id and cart_items %}
+
+                    <div class="panel-group test" id="{{cart_id}}" role="tablist" aria-multiselectable="true">
+                        <div class="panel panel-default">
+                            <div class="panel-heading" role="tab" id="headingone">
+                                <a role="button" data-toggle="collapse" data-parent="#accordion" href="#collapseOne" aria-expanded="true" aria-controls="collapseOne">
+                                    <h4 class="panel-title">
+                                        Checkout Info
+                                    </h4>
+                                </a>
+                            </div>
+                            <div id="collapseOne" class="panel-collapse collapse in" role="tabpanel" aria-labelledby="headingone">
+                                <div class="panel-body user-profile-col">
+                                        <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 no-padding">
+                                            <table class="table">
+                                                <thead>
+                                                    <tr>
+                                                        <th class="total-est">Product</th>
+                                                        <th class="total-est">Quantity</th>
+                                                        <th class="total-est">Unit Price</th>
+                                                        <th class="total-est">Total Price</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                {% if cart_items %}
+                                                    {% for cart in vendor_carts %}
+                                                    <tr>
+                                                        <td class="seller-td">
+                                                            <h4 class="seller-heading">{{ cart.vendor.title}}{{cart.coupon}}</h4></td>
+                                                    </tr>
+                                                    {% for item in cart.cart_items %}
+                                                    <tr class="total-est">
+                                                    <td><span class="product-name">
+
+                                                        {{ item.get_title }}
+{#                                                        Currently not required this message #}
+{#                                                        {% if not item.is_item_cod_applicable %}#}
+{#                                                            <br>#}
+{#                                                            <font color="brown" size="2px"><strong> * Cash on Delivery Not Available</strong></font>#}
+{#                                                        {% endif %}#}
+
+                                                    </span>
+                                                </td>
+                                                    <td>{{item.quantity}}</td>
+                                                    <td>{{item.get_price|currency}}</td>
+                                                    <td>{{ item.get_item_total|currency }}</td>
+                                                    </tr>
+                                                    {% endfor %}
+                                                    <tr class="total-est">
+                                                        <td></td>
+                                                        <td></td>
+                                                        <td class="total">Sub Total</td>
+                                                        <td class="price">
+                                                            {{ cart.subtotal|currency }}
+                                                        </td>
+                                                    </tr>
+                                                    <tr class="total-est">
+                                                        <td></td>
+                                                        <td></td>
+                                                        <td class="total">Shipping Charges</td>
+                                                        <td class="price">
+                                                            {{ cart.shipping_charges|currency }}
+                                                        </td>
+                                                        
+                                                    </tr>
+                                                    {% endfor %}
+                                                    <tr class="total-est">
+                                                        <td></td>
+                                                        <td></td>
+                                                        <td class="total">Total</td>
+                                                        <td class="price">
+                                                            {{ cart_total|currency }}
+                                                        </td>
+                                                    </tr>
+                                                    {% if coupon %}    
+                                                        <tr class="total-est">
+                                                            <td></td>
+                                                            <td></td>
+                                                            <td class="total">Coupon Discount</td>
+                                                            <td class="price">
+                                                                {{coupon_discount|currency }}
+                                                            </td>
+                                                        </tr>
+                                                        <tr class="total-est">
+                                                            <td></td>
+                                                            <td></td>
+                                                            <td class="total">Discounted Total</td>
+                                                            <td class="price">
+                                                                {{cart_total_discount|currency }}
+                                                            </td>
+                                                        </tr>
+                                                    {% endif %}
+                                                    {% if not coupon %}   
+                                                         <tr class="total-est" style="display:none;" id="coupon_discount_tr">
+                                                            <td></td>
+                                                            <td></td>
+                                                            <td class="total">Coupon Discount</td>
+                                                            <td class="price" id="coupon_discount_td">
+
+                                                            </td>
+                                                        </tr>
+                                                         <tr class="total-est" style="display:none;" id="discounted_total_tr">
+                                                            <td></td>
+                                                            <td></td>
+                                                            <td class="total">Discounted Total</td>
+                                                            <td class="price" id="discounted_total_td">
+                                                            </td>
+                                                        </tr>
+                                                    {% endif %}
+                                                        <tr>
+                                                            <td></td>
+                                                            <td></td>
+                                                            <td></td>
+                                                            <td class="total-est"><a href="#" id="show_coupon_ch">Got a Coupon ?</a><br>
+                                                                <div id="coupon_div_ch">
+                                                                  <div class="form-group pull-right"style="width:100px;">
+                                                                    {{coupon_form.coupon_code|as_crispy_field}}
+                                                                    <button type="submit" class="btn btn-default" id="apply_coupon" >Apply</button>
+                                                                  </div>
+                                                                </div>
+                                                            </td>
+                                                        </tr>
+                                                {% endif %}
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                       {% for cart in vendor_carts %} 
+                                                <div class="total-price-div" style="display: none;" id="coupon_discount_div">
+                                                    <span>Coupon Discount </span><span id="coupon_discount_span" align="left"> </span>
+                                                </div>
+                                                <div class="total-price-div" style="display: none;" id="shipping_charges_div_ch">
+                                                    <span>Shipping Charges </span><span id="shipping_charges_span" align="left">{{ cart.shipping_charges|currency }} </span>
+                                                </div>
+                                                <div class="total-price-div" style="display: none;" id="discounted_total_div">
+                                                    <span>Discounted Total ₹</span><span id="discounted_total_span" align="left">{{ cart.total }} </span>
+                                                </div>
+                                        {% endfor %}
+                                        <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 no-left-padding no-padding-xs tab-content-col">
+                                            <div class="checkout-btn-col text-right">
+
+                                                <a type="submit" class="btn red-btn pull-right" href="#" id="coupon_info_submit" >Next</a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {%endif%}
+                        <div class="panel panel-default">
+                            <div class="panel-heading" role="tab" id="headingTwo">
+                                <a class="collapsed" role="button" data-toggle="collapse" data-parent="#accordion" href="#collapseTwo" aria-expanded="false" aria-controls="collapseTwo">
+                                <h4 class="panel-title">
+                                    Billing and Shipping Address
+                                </h4>
+                                </a>
+                            </div>
+                            <div id="collapseTwo" class="panel-collapse collapse" role="tabpanel" aria-labelledby="headingTwo">
+                                <div class="panel-body user-profile-col">  
+                                    <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 no-padding" id="address_charges_div">
+                                    </div>
+
+									<div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 checkout-btn-col text-right"style="padding-top:10px;">
+        				                
+						    			<a type="submit" class="btn red-btn pull-right" href="#" id="address_info_submit" >Next</a>
+
+									</div>
+								</div>
+							</div>
+						</div>
+
+					
+						<!-- <div class="panel panel-default">
+							<div class="panel-heading" role="tab" id="headingThree">
+								<a class="collapsed" role="button" data-toggle="collapse" data-parent="#accordion" href="#collapseThree" aria-expanded="false" aria-controls="collapseThree">
+									<h4 class="panel-title">
+										Shipping Charges
+
+									</h4>
+									</a>
+
+			                    <div id="shp_form_ajax_error" style="display:none;">
+			                        <p>There were some errors in the information you entered. Please correct the errors.</p>
+			                    </div>
+
+
+							</div>
+							<div id="collapseThree" class="panel-collapse collapse" role="tabpanel" aria-labelledby="headingThree">
+								<div class="panel-body preferred-vendor-body" >
+
+									<div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 no-padding" id="shipping_charges_div">
+									</div>
+									<div class="col-lg-12	col-md-12 col-sm-12 col-xs-12 checkout-btn-col text-right">
+
+										<a type="submit" class="btn red-btn pull-right" href="#" id="shp_charges_submit" >Next</a>
+										{% comment %}
+
+										<button data-toggle="collapse" data-parent="#accordion" href="#collapseFour" aria-expanded="false" aria-controls="collapseFour"><a href="" class="button">Save & Continue</a></button>
+										{% endcomment %}
+									</div>
+								</div>
+							</div>
+						</div> -->
+						<div class="panel panel-default">
+							<div class="panel-heading" role="tab" id="headingFour">
+								<a class="collapsed" role="button" data-toggle="collapse" data-parent="#accordion" href="#collapseFour" aria-expanded="false" aria-controls="collapseFour">
+									<h4 class="panel-title">
+										Payment
+									</h4>
+								 </a>
+		 	                    <div id="paytype_form_ajax_error" style="display:none;">
+			                        <p>There were some errors in the information you entered. Please correct the errors.</p>
+			                    </div>
+
+							</div>
+							<div id="collapseFour" class="panel-collapse collapse" role="tabpanel" aria-labelledby="headingFour">
+								<div class="panel-body user-profile-col">
+									<div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 preferred-vendor-body no-padding" id="payment_method_div">
+
+									</div>
+									<div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 no-padding checkout-btn-col text-right">
+
+										<a type="submit" class="btn red-btn pull-right" href="#" id="payment_method_submit" >Next</a>
+										{% comment %}
+
+										<button data-toggle="collapse" data-parent="#accordion" href="#collapseFive" aria-expanded="false" aria-controls="collapseFive"><a href="" class="button">Save & Continue</a></button>
+										{% endcomment %}
+									</div>
+								</div>
+							</div>
+						</div>
+						<div class="panel panel-default place-order-panel">
+							<div class="panel-heading" role="tab" id="headingFive">
+								<a class="collapsed" role="button" data-toggle="collapse" data-parent="#accordion" href="#collapseFive" aria-expanded="false" aria-controls="collapseFive">
+									<h4 class="panel-title">
+										Confirmation
+									</h4>
+								 </a>
+							</div>
+							<div id="collapseFive" class="panel-collapse collapse" role="tabpanel" aria-labelledby="headingFive">
+								<div class="panel-body user-profile-col place-order-body" id="confirmation_div">
+
+								</div>
+
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</section>
+	<!-- content end -->
+
+	</form>
+    
+{% endblock content_body %}
+
+
+{% block scripts %}
+
+	{{block.super}}
+
+<script type="text/javascript">
+$(function() {
+    
+    function block_form() {
+		$.loader({
+			className:"blue-with-image",
+			content:'processing...'
+		});
+    }
+
+    function unblock_form() {
+    	$.loader('close');
+    }
+    checkout=$(".test").attr('id');
+    if (checkout){
+        $('#coupon_info_submit').on('click', function() {  
+        block_form();
+        $(".address_info_error").remove();
+        var options = {
+            url : "{% url 'coupon_info_validate' %}?{{ request.GET.urlencode }}",
+            success: function(responseText) {
+                unblock_form();
+                $('#address_charges_div').html(responseText);
+
+                $('#collapseOne').collapse('hide');
+                $('#collapseTwo').collapse('show');
+
+            },
+
+            error: function(resp) {
+                unblock_form();
+                $("#addr_form_ajax_error").show();
+                // render errors in form fields
+                var errors = JSON.parse(resp.responseText);
+                for (error in errors) {
+
+                    if ($('#div_id_' + error).hasClass('has-error')) {
+                        //
+                    } else {
+
+                        var id = '#id_' + error;
+                        $(id).parent('div').append("<p class='address_info_error' style='color:red'>" + errors[error] + "</p>");
+                    }
+                }
+                setTimeout(function() {
+                    $("#addr_form_ajax_error").hide();
+                }, 5000);
+            },
+        };
+
+        $('#checkout_form').ajaxSubmit(options);
+
+        });
+    }
+    else{
+        $('#coupon_info_submit').find(function() {  
+        block_form();
+        $(".address_info_error").remove();
+        var options = {
+            url : "{% url 'coupon_info_validate' %}?{{ request.GET.urlencode }}",
+            success: function(responseText) {
+                unblock_form();
+                $('#address_charges_div').html(responseText);
+
+                $('#collapseOne').collapse('hide');
+                $('#collapseTwo').collapse('show');
+
+            },
+
+            error: function(resp) {
+                unblock_form();
+                $("#addr_form_ajax_error").show();
+                // render errors in form fields
+                var errors = JSON.parse(resp.responseText);
+                for (error in errors) {
+
+                    if ($('#div_id_' + error).hasClass('has-error')) {
+                        //
+                    } else {
+
+                        var id = '#id_' + error;
+                        $(id).parent('div').append("<p class='address_info_error' style='color:red'>" + errors[error] + "</p>");
+                    }
+                }
+                setTimeout(function() {
+                    $("#addr_form_ajax_error").hide();
+                }, 5000);
+            },
+        };
+
+        $('#checkout_form').ajaxSubmit(options);
+
+    });
+
+    }
+
+    $('#address_info_submit').on('click', function() {
+
+        block_form();
+        $(".address_info_error").remove();
+
+        // prepare Options Object
+        var options = {
+            url: "{% url 'address_info_validate' %}?{{ request.GET.urlencode }}",
+            success: function(responseText) {
+                unblock_form();
+                // $('#preferred_vendors').html(responseText);
+                $('#payment_method_div').html(responseText);
+
+                $('#collapseTwo').collapse('hide');
+                $('#collapseFour').collapse('show');
+
+            },
+
+            error: function(resp) {
+                unblock_form();
+                $("#addr_form_ajax_error").show();
+                // render errors in form fields
+                var errors = JSON.parse(resp.responseText);
+                for (error in errors) {
+
+                    if ($('#div_id_' + error).hasClass('has-error')) {
+                        //
+                    } else {
+
+                        var id = '#id_' + error;
+                        $(id).parent('div').append("<p class='address_info_error' style='color:red'>" + errors[error] + "</p>");
+                    }
+                }
+                setTimeout(function() {
+                    $("#addr_form_ajax_error").hide();
+                }, 5000);
+            },
+        };
+
+        $('#checkout_form').ajaxSubmit(options);
+
+    });
+
+    /*$('#shp_charges_submit').on('click', function() {
+    	block_form();
+        $(".shp_charges_error").remove();
+        // prepare Options Object
+        var options = {
+            url: '{% url 'address_info_validate' %}?{{ request.GET.urlencode }}',
+            success: function(responseText) {
+            	unblock_form();
+                $('#payment_method_div').html(responseText);
+
+                $('#collapseThree').collapse('hide');
+                $('#collapseFour').collapse('show');
+
+            },
+
+            error: function(resp) {
+                unblock_form();
+                $("#shp_form_ajax_error").show();
+                // render errors in form fields
+                var errors = JSON.parse(resp.responseText);
+                for (error in errors) {
+
+                    if ($('#div_id_' + error).hasClass('has-error')) {
+                        //
+                    } else {
+
+                        var id = '#id_' + error;
+                        $(id).parent('div').append("<p class='shp_charges_error' style='color:red'>" + errors[error] + "</p>");
+                    }
+                }
+                setTimeout(function() {
+                    $("#shp_form_ajax_error").hide();
+                }, 5000);
+            },
+        };
+        $('#checkout_form').ajaxSubmit(options);
+
+    });
+*/
+
+    $('#payment_method_submit').on('click', function() {
+
+    	block_form();
+        $(".pay_type_error").remove();
+        // prepare Options Object
+        var options = {
+            url: "{% url 'payment_method_validate' %}?{{ request.GET.urlencode }}",
+            success: function(responseText) {
+            	unblock_form();
+                $('#confirmation_div').html(responseText);
+
+                $('#collapseFour').collapse('hide');
+                $('#collapseFive').collapse('show');
+
+            },
+
+            error: function(resp) {
+                unblock_form();
+                $("#paytype_form_ajax_error").show();
+                // render errors in form fields
+                var errors = JSON.parse(resp.responseText);
+                for (error in errors) {
+
+                    if ($('#div_id_' + error).hasClass('has-error')) {
+                        //
+                    } else {
+
+	                    // handle radio  button
+                        var id ;
+                        if (error === "payment_method") {
+
+	                        id= '#div_id_' + error;
+	                        $(id).append("<p class='pay_type_error' style='color:red'>" + errors[error] + "</p>");
+
+                        } else {
+
+	                        id = '#id_' + error;
+	                        $(id).parent('div').append("<p class='shp_charges_error' style='color:red'>" + errors[error] + "</p>");
+                        }
+
+                    }
+                }
+                setTimeout(function() {
+                    $("#paytype_form_ajax_error").hide();
+                }, 5000);
+            },
+        };
+
+        $('#checkout_form').ajaxSubmit(options);
+
+    });
+
+});
+
+
+$(function () {
+
+	$('#checkout_form').submit(function () {
+		// body...
+		$.loader({
+			className:"blue-with-image",
+			content:'processing...'
+		});
+
+	});
+
+	// body...
+});
+
+
+</script>
+  
+<script type="text/javascript">
+
+
+    $(function () {
+
+        $('#coupon_div_ch').hide();
+
+        // body...
+        $('#show_coupon_ch').on('click', function (event) {
+            event.preventDefault();
+
+            $('#coupon_div_ch').show();
+        });
+ 
+
+        // post-submit callback
+        function showDiscount(responseText, statusText, xhr, $form) {
+            $.loader('close');
+
+            coupon_dict = JSON.parse(responseText);
+            if (coupon_dict) {
+                $('#coupon_discount_tr').show();
+                $('#discounted_total_tr').show();
+                $('#coupon_discount_td').html(coupon_dict['coupon_discount']);
+                $('#discounted_total_td').html(coupon_dict['cart_total']);
+                $('#coupon_discount_div').hide();
+                $('#discounted_total_div').hide();
+                $('#coupon_discount_span').html(coupon_dict['coupon_discount']);
+                var coupon_discount_total_ch = parseFloat($('#discounted_total_span').text().replace(/[^\d\.]/g, '')) - parseFloat(coupon_dict['coupon_discount'].replace(/[^\d\.]/g, '')) - parseFloat($('#shipping_charges_span').text().replace(/[^\d\.]/g, ''));
+                $('#discounted_total_span').html(coupon_discount_total_ch.toFixed(2));
+            }
+
+        }
+
+        // $('#apply_coupon').click(function (e) 
+        $('#apply_coupon').on('click', function(e){
+            e.preventDefault();
+            $('#coupon_discount_td').html('');
+            $('#discounted_total_td').html('');
+            $('#coupon_discount_tr').hide();
+            $('#discounted_total_tr').hide();
+            $('#coupon_discount_span').html('');
+            //$('#discounted_total_span').html( '' );
+            $('#coupon_discount_div').hide();
+            $('#discounted_total_div').hide();
+            $('#shipping_charges_div_ch').hide();
+            $('.coupon_code_error_ch').remove();
+            $.loader({className: "blue-with-image", content: ''});
+            var options = {
+                // beforeSubmit: showRequest,  // pre-submit callback
+                url: "{% url 'validate_coupon_code' %}?cart_id={{cart_id|urlencode}}",
+                success: showDiscount, // post-submit callback
+                error: function (resp) {
+                    $.loader('close');
+                    errors = JSON.parse(resp.responseText);
+
+                    for (var err in errors) {
+                        $('#coupon_div_ch').append('<p style="color:red;" class="coupon_code_error_ch">' + errors[err] + '</p>');
+
+                    }
+
+                }
+
+            };
+            console.log("down")
+            var coupon_code = $('#id_coupon_code').val();
+            $('#checkout_form').ajaxSubmit(options);
+
+            // body...
+        })
+        // body...
+    });
+
+    </script>
+{% endblock scripts %}
