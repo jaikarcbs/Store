@@ -21,7 +21,7 @@ from django.shortcuts import get_object_or_404
 from accounts.models import UserProfile
 from checkout.models import ProductStockSummary
 from myutils.preffered_vendors import get_pref_vendors
-
+from django.conf import settings
 
 
 @register.inclusion_tag("tags/cart_box.html")
@@ -45,8 +45,9 @@ def category_list(request, categories, request_path, vendor_slug):
 
     # this should happen behind the objectmanager #######################
     category_key = "categories"
-
-    categories = cache.get(category_key)
+    categories = None
+    if settings.USE_CACHE:
+        categories = cache.get(category_key)
 
     if categories:
         logger.debug("fetching categories from cache")
@@ -57,7 +58,8 @@ def category_list(request, categories, request_path, vendor_slug):
         # store for ever or until cache invalidation(any change in category, we shd delete the cache)
         # we shd also give option of manually  clearing the cache either as a whole
         # or individual chunks
-        cache.set(category_key, categories, None)
+        if settings.USE_CACHE:
+            cache.set(category_key, categories, None)
 
     #######################################################################
 
@@ -76,8 +78,9 @@ def category_list2(request):
     categories = None
 
     category_key = "categories"
-
-    categories = cache.get(category_key)
+    categories = None
+    if settings.USE_CACHE:
+        categories = cache.get(category_key)
 
     if categories:
         logger.debug("fetching categories from cache")
@@ -88,7 +91,8 @@ def category_list2(request):
         # store for ever or until cache invalidation(any change in category, we shd delete the cache)
         # we shd also give option of manually  clearing the cache either as a whole
         # or individual chunks
-        cache.set(category_key, categories, None)
+        if settings.USE_CACHE:
+            cache.set(category_key, categories, None)
 
     #######################################################################
 
@@ -537,22 +541,28 @@ def category_list3(request):
             stock_dict[cat.id]=True
         else:
             stock_dict[cat.id]=False
-
     cats_tree_key = "cats_tree"
-
-    cats_tree = cache.get(cats_tree_key)
+    if settings.USE_CACHE:
+        print("used cache", )
+        cats_tree = cache.get(cats_tree_key)
+        # print(cats_tree)
+    else:
+        cats_tree = None
     if cats_tree:
         logger.debug("getting category tree from cache")
         print("getting category tree from cache")
 
-    if cats_tree is None:
+    if not cats_tree:
         logger.debug("constructing category tree")
         print("constructing category tree")
         # store for ever or until cache invalidation(any change in category, we shd delete the cache)
         # we shd also give option of manually  clearing the cache either as a whole
         # or individual chunks
         cats_tree = make_tree(all_categories_qs, stock_dict)
-        cache.set(cats_tree_key, cats_tree, timeout=None)
+        # print(cats_tree)
+        if settings.USE_CACHE:
+            cache.set(cats_tree_key, cats_tree, timeout=None)
+            # print(sets)
 
 
     cat_qs = Category.objects.filter(is_active=True, slug__in=category_slugs).select_related('parent')
