@@ -86,6 +86,7 @@ INSTALLED_APPS = (
     'captcha',
     'django_crontab',
     # 'cust_auth',
+
 )
 
 SECURE_SSL_REDIRECT = False
@@ -440,6 +441,7 @@ CACHES = {
     'default': {
         'BACKEND': 'django.core.cache.backends.memcached.MemcachedCache',
         'LOCATION': '127.0.0.1:11211',
+        'KEY_PREFIX': 'deb',
         # 'LOCATION': 'unix:/tmp/memcached.sock',
     }
 }
@@ -543,12 +545,12 @@ CORS_ORIGIN_WHITELIST = (
 
 
 # currecy related ***********
-# CURRENCY_SYMBOL = u'₹'
+CURRENCY_SYMBOL = u'₹'
 # CURRENCY_SYMBOL = u'£'
 
 # DECIMAL_SEPARATOR = '.'
 # THOUSAND_SEPARATOR = ','
-# SITE_URL = "http://127.0.0.1:8000"
+
 
 #----delivery opt--
 ALLOW_CLICK_AND_COLLECT = False
@@ -561,7 +563,7 @@ COMM_STRATEGY = 'Order'
 DECIMAL_PLACES = 2
 
 # country where ecomm is taking place
-ECOMM_COUNTRY = 'UK'  # IN
+ECOMM_COUNTRY = 'IN'  # IN
 
 # date time fmt **********
 DATE_FMT = '%d/%m/%Y'
