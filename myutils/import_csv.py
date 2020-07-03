@@ -1222,6 +1222,8 @@ def import_vendor_price(file, vendor):
     prod_dict = dict([(prod.slug, prod) for prod in prod_qs])
 
     # build a dictionary of current vendors products by product slug
+    # pr = Product.objects.filter(vendor=vendor).delete()
+    # raise Exception('delete')
     vendor_prod_qs = VendorProduct.objects.select_related('product').filter(vendor=vendor)
     vendor_prod_dict = dict([(vendor_prod.product.slug, vendor_prod) for vendor_prod in vendor_prod_qs])
 
@@ -1352,22 +1354,23 @@ def import_vendor_price(file, vendor):
                         # update vendor price if it  already exists ***********
                         # else create it
                         vp_slug = None
-                        if vendor_product:
-                            vp_slug = vendor_product.id
-                            vendor_product.discount_percent = discount_percent
-                            vendor_product.price_incl_tax = price_incl_tax
-                            vendor_product.price_excl_tax = decimal.Decimal(0)
-                            vendor_product.sku = sku
-                            vendor_product.threshold_qty = threshold_qty
-                            vendor_product.save()
-                        else:
+                        with transaction.atomic():
+                            if vendor_product:
+                                vp_slug = vendor_product.id
+                                vendor_product.discount_percent = discount_percent
+                                vendor_product.price_incl_tax = price_incl_tax
+                                vendor_product.price_excl_tax = decimal.Decimal(0)
+                                vendor_product.sku = sku
+                                vendor_product.threshold_qty = threshold_qty
+                                vendor_product.save()
+                            else:
 
-                            vendor_product = VendorProduct.objects.create(vendor=vendor, product=product,
-                                                                          discount_percent=discount_percent,
-                                                                          price_excl_tax=price_excl_tax,
-                                                                          price_incl_tax=price_incl_tax, sku=sku,threshold_qty=threshold_qty)
-                            vp_slug = vendor_product.id
-
+                                vendor_product = VendorProduct.objects.create(vendor=vendor, product=product,
+                                                                              discount_percent=discount_percent,
+                                                                              price_excl_tax=price_excl_tax,
+                                                                              price_incl_tax=price_incl_tax, sku=sku,threshold_qty=threshold_qty)
+                                vp_slug = vendor_product.id
+                        
                         # update cust cat pricing ***
                         if cust_cat_pricing_dict:
                             for cust_cat_slug, cat_disc_percent in cust_cat_pricing_dict.items():
