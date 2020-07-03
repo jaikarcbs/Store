@@ -884,6 +884,7 @@ def register_vendor(request, template_name="registration/register_vendor.html"):
         vendoradmin_form = VendorAdminCreateForm()
 
     page_title = 'Vendor Registration'
+    context ={'ecomm_country' : ecomm_country}
     return render(request, template_name, locals()  )
 
 @login_required

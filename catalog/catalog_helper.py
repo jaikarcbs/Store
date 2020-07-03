@@ -1333,15 +1333,18 @@ def get_vendor_products(request, vendor_slug, category_slug=None, brand_slug=Non
 
         cust_category=cust.customer_cat
 
-
     vps = None
     vps_qs = None
     page = None
     # product_key = "products"
     product_key = "products"
 
-
-    products = cache.get(product_key)
+    if settings.USE_CACHE:
+        print("use cached")
+        products = cache.get(product_key)
+    else:
+        # print("no memcached")
+        products = None
     # print(products)
 
     if products:
@@ -1355,7 +1358,8 @@ def get_vendor_products(request, vendor_slug, category_slug=None, brand_slug=Non
         # store for ever or until cache invalidation(any change in category, we shd delete the cache)
         # we shd also give option of manually  clearing the cache either as a whole
         # or individual chunks
-        cache.set(product_key, products, timeout=None)
+        if settings.USE_CACHE:
+            cache.set(product_key, products, timeout=None)
 
     # print(products)
 
@@ -2162,8 +2166,9 @@ def get_all_vendor_products(request, preferred_vendors, category_slug=None, bran
     # this dict needs to be passed to FacetedNavForm
     # override this for search results, since it varies based on search results
     product_key = "products"
-
-    products = cache.get(product_key)
+    products = None
+    if settings.USE_CACHE:
+        products = cache.get(product_key)
     if products:
         logger.debug("fetching products from cache")
         print("fetching products from cache")
@@ -2176,7 +2181,8 @@ def get_all_vendor_products(request, preferred_vendors, category_slug=None, bran
         # we shd also give option of manually  clearing the cache either as a whole
         # or individual chunks
         # cache.delete(product_key)
-        cache.set(product_key, products, timeout=None)
+        if settings.USE_CACHE:
+            cache.set(product_key, products, timeout=None)
 
     # print(products)
 
