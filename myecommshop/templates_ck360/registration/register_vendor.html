@@ -129,13 +129,22 @@
                         {{form.addressline2|as_crispy_field}}
                 </div>
                 <div id="div_id_city" class="col-md-6 form-group mb-3 18">
+                      {% if ecomm_country == "UK" %}
+                        {{form.city_name|as_crispy_field}}
+                      {% else %}
                         {{form.city|as_crispy_field}}
+                      {% endif %}
                 </div>
             </div>
 
             <div class="row">
                 <div id="div_id_state" class="col-md-6 form-group mb-3 19">
-                         {{form.state|as_crispy_field}}
+                      {% if ecomm_country == "UK" %}
+                        {{form.county|as_crispy_field}}
+                      {% else %}
+                        {{form.state|as_crispy_field}}
+                      {% endif %}
+
                 </div>
                 <div id="div_id_zipcode" class="col-md-6 form-group mb-3 20">
                         {{form.zipcode|as_crispy_field}}
