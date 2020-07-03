@@ -31,6 +31,11 @@ from . import checkout2
 from .models import (Cash_On_Delivery_Charges, NoStockError, Order, OrderItem,
                      OrderItemTax, PayuMoneyPaymentHistory)
 
+from objdict import ObjDict
+from accounts import profile
+from django.forms.models import model_to_dict
+from django.conf import settings
+from checkout import forms as checkout
 # from accounts.viewsets import UserAddressSerializer
 
 logger = logging.getLogger(__name__)
@@ -867,7 +872,7 @@ class CreateOrderSerializer(serializers.Serializer):
 
 @api_view(['POST'])
 @permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication,))
+@authentication_classes((TokenAuthentication,BasicAuthentication,SessionAuthentication))
 def create_order(request):
     """
     create order
@@ -1446,7 +1451,7 @@ class ValidateOrderInfoSerializer(serializers.Serializer):
 
     delivery_option = serializers.IntegerField(required=False)
 
-    shipping_state = serializers.CharField(required=True)
+    shipping_state = serializers.CharField(required=False,allow_blank=True,allow_null=True)
 
     coupon_code = serializers.CharField(required=False)
 
@@ -1476,32 +1481,30 @@ class ValidateOrderInfoSerializer(serializers.Serializer):
             if value == -1:
                 return value
 
-            try:
-                get_object_or_404(DeliveryOption, pk=value)
-            except DeliveryOption.DoesNotExist:
-                raise serializers.ValidationError(
-                    'This delivery option does not exist.')
+            #click and collect
+            elif value == -2:
+                return value
             else:
-                pass
-            finally:
-                pass
+                try:
+                    get_object_or_404(DeliveryOption, pk=value)
+                except DeliveryOption.DoesNotExist:
+                    raise serializers.ValidationError(
+                        'This delivery option does not exist.')
+                else:
+                    pass
+                finally:
+                    pass
 
         return value
 
     def validate_shipping_state(self, value):
 
-        if not value:
-            raise serializers.ValidationError('This field may not be blank.')
-
-        try:
-            get_object_or_404(StateProvince, iso_code=value.upper())
-        except StateProvince.DoesNotExist:
-            raise serializers.ValidationError(
-                'This stateprovince does not exist.')
-        else:
-            pass
-        finally:
-            pass
+        if value:
+            try:
+                get_object_or_404(StateProvince, iso_code=value.upper())
+            except StateProvince.DoesNotExist:
+                raise serializers.ValidationError(
+                    'This stateprovince does not exist.')
 
         return value
 
@@ -1524,7 +1527,7 @@ class ValidateOrderInfoSerializer(serializers.Serializer):
 
         cart_id = validated_data.get('cart_id', None)
         delivery_option = validated_data.get('delivery_option',  None)
-        if delivery_option == -1:
+        if delivery_option == -1 or delivery_option == -2:
             delivery_option = None
 
         coupon_code = validated_data.get('coupon_code',  None)
@@ -1534,9 +1537,14 @@ class ValidateOrderInfoSerializer(serializers.Serializer):
         # credit functionality is not supported in mobile app **********
         avail_credit = False
 
-        carts = cart2.get_carts_for_checkout(self.context.get('request', None), delivery_option_id=delivery_option,
-                                             cart_id=cart_id, coupon_code=coupon_code, shipping_state=shipping_state, payment_method=payment_method,
+        if settings.ECOMM_COUNTRY == "UK":
+            carts = cart2.get_carts_for_checkout(self.context.get('request', None), delivery_option_id=delivery_option,
+                                             cart_id=cart_id, coupon_code=coupon_code, shipping_state=None, payment_method=payment_method,
                                              avail_credit=avail_credit)
+        else:
+            carts = cart2.get_carts_for_checkout(self.context.get('request', None), delivery_option_id=delivery_option,
+                                                         cart_id=cart_id, coupon_code=coupon_code, shipping_state=shipping_state, payment_method=payment_method,
+                                                         avail_credit=avail_credit)
 
         data = {}
         data['shipping_charges'] = str(carts.total_shipping_charges)
@@ -1597,7 +1605,8 @@ class UserAddressSerializer(serializers.ModelSerializer):
         )
 
     def get_state_title(self, obj):
-        return obj.state.name
+        if obj.state:
+            return obj.state.name
 
     def validate_address_type(self, value):
 
@@ -1686,9 +1695,6 @@ class UserAddressSerializer(serializers.ModelSerializer):
 
         return instance
 
-from objdict import ObjDict
-from accounts import profile
-from django.forms.models import model_to_dict
 
 @api_view(['GET', 'POST'])
 @permission_classes((IsAuthenticated,))
@@ -1716,7 +1722,7 @@ def get_checkout_info(request):
         user = request.user
         cart=CartItem.objects.filter(user=user)
         # user_profile = UserProfile.objects.get(user=user)
-        payment_methods = Order.PAYMENT_METHODS
+        payment_methods = checkout.get_payment_methods()
         cart_id = None
         if cart:
             cart_id = cart.first().cart_id
@@ -1728,6 +1734,16 @@ def get_checkout_info(request):
             data.value = payment[0]
             payment_list.append(data)
 
+        options = checkout.get_delivery_options()
+        choices = []
+        for delivery in options:
+            data = ObjDict()
+            data.id = delivery[1]
+            data.name = delivery[0]
+            choices.append(data)
+
+        state_qs = StateProvince.objects.all()
+        state_list = [{"iso_code":state.iso_code,"name":state.name} for state in state_qs]
 
         vendor_qs = Vendor.objects.filter(status='approved')
         vendor_dict = {str(v.id): v for v in vendor_qs}
@@ -1747,15 +1763,6 @@ def get_checkout_info(request):
             for cart in carts.vendor_carts:
                 for cart_item in cart.cart_items:
                     tax_amount += cart_item.get_tax_amount()
-            options = DeliveryOption.objects.all()
-
-            choices = [DeliveryOptionInfo(id=-1, title="Standard Delivery"),DeliveryOptionInfo(id=-2, title="Click and Collect"),]
-            # choices = []
-            for opt in options:
-                choices.append(DeliveryOptionInfo(id=opt.id, title=opt.title))
-            delivery_serializer = DeliveryOptionInfoSerializer(choices, many=True)
-            state_qs = StateProvince.objects.all()
-            state_list = [{"iso_code":state.iso_code,"name":state.name} for state in state_qs]
 
             cart_info = {}
 
@@ -1786,7 +1793,7 @@ def get_checkout_info(request):
             cart_info["cart_items"] = serializer.data
             cart_info["state_qs"] = state_list
             cart_info["payment_methods"] = payment_list
-            cart_info["delivery_options"] = delivery_serializer.data
+            cart_info["delivery_options"] = choices
 
             return Response(cart_info)
 

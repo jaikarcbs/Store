@@ -281,21 +281,9 @@ class CheckoutAddressForm(forms.ModelForm):
 
 
 
-        self.fields['billing_name'].required = False
-        self.fields['billing_address_1'].required = False
-
-        self.fields['shipping_state'].required = True
-        self.fields['billing_state'].required = True
         
-        self.fields['shipping_city'].required = True
-        self.fields['billing_city'].required = True
 
-        self.fields['billing_country'].required = False
-        self.fields['billing_zip'].required = False
-        self.fields['coupon_code'].required = False
-
-        self.helper = FormHelper()
-        self.helper.form_tag = False
+       
         if ECOMM_COUNTRY=='UK':
             self.fields['shipping_county'].required = False
             self.fields['billing_county'].required = False
@@ -303,8 +291,8 @@ class CheckoutAddressForm(forms.ModelForm):
             self.fields['shipping_city_name'].required = False
             self.fields['shipping_city'].required = False
             self.fields['billing_city'].required = False
-            self.fields['shipping_state'].required = False
-            self.fields['billing_state'].required = False
+            self.fields['shipping_state'].widget = forms.HiddenInput()
+            self.fields['billing_state'].widget = forms.HiddenInput()
 
 
 
@@ -318,7 +306,8 @@ class CheckoutAddressForm(forms.ModelForm):
             self.fields['shipping_country'].initial= 'UK'
             self.fields['billing_country'].initial = 'UK'
 
-        
+            self.helper = FormHelper()
+            self.helper.form_tag = False
             self.helper.layout = Layout(
 
                 Fieldset(
@@ -360,6 +349,21 @@ class CheckoutAddressForm(forms.ModelForm):
                 )
             )
         else:
+            self.fields['billing_name'].required = False
+            self.fields['billing_address_1'].required = False
+
+            self.fields['shipping_state'].required = True
+            self.fields['billing_state'].required = True
+            
+            self.fields['shipping_city'].required = False
+            self.fields['billing_city'].required = False
+
+            self.fields['billing_country'].required = False
+            self.fields['billing_zip'].required = False
+            self.fields['coupon_code'].required = False
+
+            self.helper = FormHelper()
+            self.helper.form_tag = False
             self.helper.layout = Layout(
 
                 Fieldset(
@@ -546,14 +550,14 @@ class CheckoutAddressForm(forms.ModelForm):
     def clean_shipping_zip(self):
         import requests
         shipping_data = self.cleaned_data['shipping_zip']
-        if not shipping_data:
-            self.add_error('shipping_data','This field is required')
         if ECOMM_COUNTRY == 'UK':
-            r = requests.get('https://api.postcodes.io/postcodes/%s/validate' % (shipping_data,))
-            print(r.json())
-            is_valid = r.json().get('result')
-            if not is_valid:
-                raise forms.ValidationError("Invalid Postcode")
+            if not shipping_data:
+                self.add_error('shipping_data','This field is required')
+                r = requests.get('https://api.postcodes.io/postcodes/%s/validate' % (shipping_data,))
+                print(r.json())
+                is_valid = r.json().get('result')
+                if not is_valid:
+                    raise forms.ValidationError("Invalid Postcode")
         return shipping_data
    
 
