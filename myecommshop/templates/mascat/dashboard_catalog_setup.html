@@ -51,7 +51,7 @@ table.dataTable tr th.select-checkbox.selected::after {
               <li role="presentation" ><a href="{% url 'superadmin_gmc_product_list'  %}">Google Merchant Center</a></li>
               <li role="presentation" class="active"><a href="{% url 'dashboard_catalog_setup' %}">Catalog Setup</a></li>
               <li role="presentation" ><a href="{% url 'super_admin_dashboard_delivery_option' %}">Delivery Option</a></li>
-              
+               <li role="presentation" ><a href="{% url 'super_admin_dashboard_free_shipping_ord_value' %}">Free Shipping Order Value</a></li>
             </ul>
         </div>
         </div>
@@ -75,6 +75,13 @@ table.dataTable tr th.select-checkbox.selected::after {
  
 
 <div class="container-fluid">
+
+  <form action="." method="POST" enctype="multipart/form-data">
+            {{ form.as_p }}
+            {% csrf_token %}
+
+                <input type="submit" class="btn btn-primary active" value="Upload Category csv">
+        </form>
      <div class="text-right">
       <a href="{% url 'dashboard_catalog_setup_add_category' %}" class="btn btn-primary active">Add Category</a>
     </div>

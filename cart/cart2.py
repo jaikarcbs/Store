@@ -1164,8 +1164,8 @@ class CartsForCheckout(object):
         for cart in self.vendor_carts:
             shipping_charges += cart.shipping_charges
             total += cart.subtotal
-
-        shipping_charges = get_free_shp_charges(vendor,total,shipping_charges)
+        # print(self,'lllll')
+            shipping_charges = get_free_shp_charges(cart.vendor,total,shipping_charges)
         # free_shipping = FreeShippingOrderValue.objects.filter(is_active=True)
         # ven_shp_val = VenFreeShpOrdVal.objects.filter(vendor=self.vendor,is_active=True)
         # if ven_shp_val:

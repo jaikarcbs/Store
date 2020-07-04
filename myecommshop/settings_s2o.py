@@ -14,16 +14,17 @@ BASE_DIR = os.path.dirname(os.path.dirname(__file__))
 # SECURITY WARNING: keep the secret key used in production secret!
 SECRET_KEY = '182#7+xr7xo9-@dgj9jaxy%tj&^4)e1pmdqf*$_oag1rc^rrj-'
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = False
 # TEMPLATE_DEBUG =False
-ALLOWED_HOSTS = ['127.0.0.1', 'f0b1d7e1.ngrok.io']
+ALLOWED_HOSTS = ['127.0.0.1', '172.16.60.24', '49.206.30.73']
 ADMINS = (('hemanth', 'hemanthkumarc@gmail.com'), )
 MANAGERS = (('hemanth', 'hemanthkumarc@gmail.com'), )
-EMAIL_SUBJECT_PREFIX = "[myecommstore.com] "
+EMAIL_SUBJECT_PREFIX = "[s2ostore.com] "
 
 INSTALLED_APPS = (
     'dal',
     'dal_select2',
+    'simple_history',
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -111,6 +112,7 @@ MIDDLEWARE = [
     # 'myecommshop.cat_menu_middleware.CatMenuMiddleware',
     # request object for models
     'myecommshop.request_for_model.RequestMiddleware',
+    'simple_history.middleware.HistoryRequestMiddleware',
 ]
 
 AUTHENTICATION_BACKENDS = (
@@ -124,11 +126,10 @@ WSGI_APPLICATION = 'myecommshop.wsgi.application'
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.mysql',
-        'NAME': 'storepy3',
-        'USER': 'storepy3',
+        'NAME': 'store_s2o',
+        'USER': 'store_s2o',
         'PASSWORD': 'asdfasdf11',
-        'HOST': 'localhost',
-        # 'HOST': '192.168.96.112',
+        'HOST': '172.16.60.12',
         'PORT': '',
         'OPTIONS': {
             'sql_mode': 'TRADITIONAL',
@@ -172,7 +173,6 @@ TEMPLATES = [
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
         'DIRS': [
             # insert your TEMPLATE_DIRS here
-            # os.path.join(CURRENT_PATH, 'templates'),
             os.path.join(CURRENT_PATH, 'templates_s2o'),
         ],
         'OPTIONS': {
@@ -208,28 +208,23 @@ TEMPLATES = [
 ]
 
 # is this required ??
-# WEBPACK_LOADER = {
-#     'APP': {
-#         'BUNDLE_DIR_NAME': 'bundles/',
-#         'STATS_FILE': os.path.join(BASE_DIR, 'webpack-stats.prod.json'),
-#     },
-#     'DEFAULT': {
-#         'BUNDLE_DIR_NAME': 'bundles/',
-#         'STATS_FILE': os.path.join(BASE_DIR, 'webpack-stats.prod.json'),
-#     }
-# }
-# REACT_APP_DIR = os.path.join(BASE_DIR)
+WEBPACK_LOADER = {
+    'APP': {
+        'BUNDLE_DIR_NAME': 'bundles/',
+        'STATS_FILE': os.path.join(BASE_DIR, 'webpack-stats.prod.json'),
+    },
+    'DEFAULT': {
+        'BUNDLE_DIR_NAME': 'bundles/',
+        'STATS_FILE': os.path.join(BASE_DIR, 'webpack-stats.prod.json'),
+    }
+}
+REACT_APP_DIR = os.path.join(BASE_DIR)
 
-STATIC_ROOT = '/home/hemanth/www/storepy3/static_s2o/'
+STATIC_ROOT = '/home/ubuntu224/www/storepy3_s2o/static/'
 STATIC_URL = '/static/'
 STATICFILES_DIRS = [
-    '/home/hemanth/hemanth/repos/storepy3/static_s2o',
+    '/home/ubuntu224/storepy3_s2o/static_s2o',
 ]
-# STATIC_ROOT = '/home/hemanth/www/storepy3/static/'
-# STATIC_URL = '/static/'
-# STATICFILES_DIRS = [
-#     '/home/hemanth/hemanth/repos/storepy3/static',
-# ]
 
 BUNDLE_PATH = os.path.join(STATIC_ROOT, 'static/dist/bundles/')
 DEFAULT_CONFIG = 'DEFAULT'
@@ -242,7 +237,7 @@ SITE_ID = 1
 LOGIN_REDIRECT_URL = '/accounts/my_account/'
 AUTH_PROFILE_MODULE = 'accounts.UserProfile'
 # MEDIA_ROOT = os.path.join(CURRENT_PATH, 'static')
-MEDIA_ROOT = '/home/hemanth/www/storepy3/media/'
+MEDIA_ROOT = '/home/ubuntu224/www/storepy3_s2o/media/'
 MEDIA_URL = '/media/'
 PRODUCTS_PER_PAGE = 16
 PRODUCTS_PER_ROW = 4
@@ -274,7 +269,7 @@ CAPTCHA_DICTIONARY_MIN_LENGTH = 0
 CAPTCHA_DICTIONARY_MAX_LENGTH = 99
 CAPTCHA_OUTPUT_FORMAT = None  # u'%(image)s %(hidden_field)s %(text_field)s'
 
-DOMAIN_PREFIX = "http://127.0.0.1:8000"
+DOMAIN_PREFIX = "http://172.16.60.24:8003"
 
 LOGGING = {
     'version': 1,
@@ -295,7 +290,7 @@ LOGGING = {
         'file': {
             'level': 'DEBUG',
             'class': 'logging.FileHandler',
-            'filename': '/home/hemanth/logs/storepy3/mysite.log',
+            'filename': '/home/ubuntu224/logs/storepy3_s2o/app.log',
             'formatter': 'verbose'
         },
         'mail_admins': {
@@ -321,7 +316,7 @@ LOGGING = {
         },
     }
 }
-EMAIL_SUPERADMIN_USER = 'hemanthkumarc@gmail.com, testchk17777@gmail.com'
+EMAIL_SUPERADMIN_USER = 'hemanthkumarc@gmail.com,'
 
 # smtp setup *******************************
 EMAIL_HOST = 'smtp.gmail.com'
@@ -331,30 +326,15 @@ EMAIL_PORT = 587
 EMAIL_USE_TLS = True
 
 # cripy forms **********
-CRISPY_TEMPLATE_PACK = 'bootstrap4'
+CRISPY_TEMPLATE_PACK = 'bootstrap3'
 
 # currecy related ***********
-# CURRENCY_SYMBOL = u'₹'
-CURRENCY_SYMBOL = u'£'
-
+CURRENCY_SYMBOL = u'₹'
 DECIMAL_SEPARATOR = '.'
 THOUSAND_SEPARATOR = ','
-SITE_URL = "http://127.0.0.1:8000"
+SITE_URL = "http://172.16.60.24:8003"
 
-# no. of decimal places in currency
-DECIMAL_PLACES = 2
-
-# country where ecomm is taking place
-ECOMM_COUNTRY = 'UK'  # IN
-
-# date time fmt **********
-DATE_FMT = '%d/%m/%Y'
-TIME_FMT = '%H:%M'  # 24 hrs
-# TIME_FMT = '%I:%M %p' # 12 hrs
-DATETIME_FMT = '%d/%m/%Y %H:%M'
-
-
-GEOIP_PATH = '/home/hemanth/hemanth/repos/storepy3'
+GEOIP_PATH = '/home/ubuntu224/storepy3_s2o'
 
 # payment gateway - payumoney ****
 USE_TEST_PAYMENT_GATEWAY = True
@@ -364,21 +344,20 @@ PROD_MERCHANT_KEY = ""
 PROD_MERCHANT_SALT = ""
 
 PAYMENT_GATEWAY_TEST_URL = "https://test.payu.in/_payment"
-#TEST_AUTH_HEADER = "eRZWpfwdyPVl7afbEoGAsEAVAyu4/TvnKr+/M5eXZ3w="
-TEST_MERCHANT_ID = 0
-TEST_MERCHANT_KEY = "ndQbZtVG"
-TEST_MERCHANT_SALT = "qLDe4UR6yc"
+TEST_MERCHANT_ID = 4936648
+TEST_MERCHANT_KEY = "O2KhdusG"
+TEST_MERCHANT_SALT = "Gp9v36CEI5"
 HASH_SEQUENCE = "%(key)s|%(txnid)s|%(amount)s|%(productinfo)s|%(firstname)s|%(email)s|%(udf1)s|%(udf2)s|%(udf3)s|%(udf4)s|%(udf5)s|%(udf6)s|%(udf7)s|%(udf8)s|%(udf9)s|%(udf10)s|%(salt)s"
 RETURN_HASH_SEQUENCE = "%(salt)s|%(status)s|%(udf10)s|%(udf9)s|%(udf8)s|%(udf7)s|%(udf6)s|%(udf5)s|%(udf4)s|%(udf3)s|%(udf2)s|%(udf1)s|%(email)s|%(firstname)s|%(productinfo)s|%(amount)s|%(txnid)s|%(key)s"
 PAYMENT_GATEWAY_RETURN_SUCCESS_URL = "http://127.0.0.1/checkout/payment_gateway/complete"
 PAYMENT_GATEWAY_RETURN_FAILURE_URL = "http://127.0.0.1/checkout/payment_gateway/failure"
 PAYMENT_GATEWAY_RETURN_CANCEL_URL = "http://127.0.0.1/checkout/payment_gateway/cancel"
-# PAYMENT_GATEWAY_RETURN_SUCCESS_URL = "http://www.myecommstore.com/checkout/payment_gateway/complete"
-# PAYMENT_GATEWAY_RETURN_FAILURE_URL = "http://www.myecommstore.com/checkout/payment_gateway/failure"
-# PAYMENT_GATEWAY_RETURN_CANCEL_URL = "http://www.myecommstore.com/checkout/payment_gateway/cancel"
+# PAYMENT_GATEWAY_RETURN_SUCCESS_URL = "http://www.s2ostore.com/checkout/payment_gateway/complete"
+# PAYMENT_GATEWAY_RETURN_FAILURE_URL = "http://www.s2ostore.com/checkout/payment_gateway/failure"
+# PAYMENT_GATEWAY_RETURN_CANCEL_URL = "http://www.s2ostore.com/checkout/payment_gateway/cancel"
 
 # *** Paytm payment gateway settings ***
-HOST_URL = "https://myecommstore.com"
+HOST_URL = "https://s2ostore.com"
 PAYTM_MERCHANT_COMPANY_NAME = ""
 PAYTM_CUSTOMER_ID = ""
 PAYTM_INDUSTRY_TYPE_ID = "Retail"
@@ -460,13 +439,14 @@ CACHES = {
     'default': {
         'BACKEND': 'django.core.cache.backends.memcached.MemcachedCache',
         'LOCATION': '127.0.0.1:11211',
+        'KEY_PREFIX': 's2o',
         # 'LOCATION': 'unix:/tmp/memcached.sock',
     }
 }
 
 
 ZINNIA_AUTO_MODERATE_COMMENTS = True
-# WKHTMLTOPDF_CMD = '/home/hemanth/hemanth/repos/storepy3/wkhtmltox/bin/wkhtmltopdf'
+# WKHTMLTOPDF_CMD = '/home/ubuntu224/storepy3_s2o/wkhtmltox/bin/wkhtmltopdf'
 WKHTMLTOPDF_CMD = '/usr/local/bin/wkhtmltopdf'
 
 REST_FRAMEWORK = {
@@ -474,7 +454,6 @@ REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': [
         'rest_framework.authentication.TokenAuthentication',
     ],
-
     'EXCEPTION_HANDLER': 'myecommshop.drf_utils.custom_exception_handler'
 }
 DEFAULT_FALLBACK_CITY = 'Bengaluru'
@@ -497,28 +476,24 @@ AUTH_PASSWORD_VALIDATORS = [
     },
 ]
 
-SITEMAP_XML_PATH = '/home/hemanth/hemanth/repos/storepy3/sitemap.xml'
-ROBOTS_TXT_PATH = '/home/hemanth/hemanth/repos/storepy3/robots.txt'
+SITEMAP_XML_PATH = '/home/ubuntu224/storepy3_s2o/sitemap.xml'
+ROBOTS_TXT_PATH = '/home/ubuntu224/storepy3_s2o/robots.txt'
 REST_SESSION_LOGIN = False
 
 
 # securing solr *****************
-SOLR_USER = 'store_user'
-SOLR_PASS = 'asdfasdf11'
-SOLR_ADMIN = "store_adm"
-SOLR_ADMIN_PASS = "asdfasdf11"
+SOLR_ADMIN = "admuser"
+SOLR_ADMIN_PASS = "Z0yB6WmcbksNrv7jbsg2JFqiQ9jB4Rkf"
 
-# SOLR_ADMIN = "admuser"
-# SOLR_ADMIN_PASS = "Z0yB6WmcbksNrv7jbsg2JFqiQ9jB4Rkf"
+SOLR_USER = "admuser"
+SOLR_PASS = "Z0yB6WmcbksNrv7jbsg2JFqiQ9jB4Rkf"
 
-# SOLR_USER = "admuser"
-# SOLR_PASS = "Z0yB6WmcbksNrv7jbsg2JFqiQ9jB4Rkf"
 
 # solr ***********
 HAYSTACK_CONNECTIONS = {
     'default': {
         'ENGINE': 'haystack.backends.solr_backend.SolrEngine',
-        'URL': 'http://127.0.0.1:8983/solr/storepy3',
+        'URL': 'http://127.0.0.1:8983/solr/storepy3_s2o',
         # ...or for multicore...
         # 'URL': 'http://127.0.0.1:8983/solr/mysite',
         'INCLUDE_SPELLING': True,
@@ -537,17 +512,17 @@ HAYSTACK_CONNECTIONS = {
 }
 
 CRONJOBS = [
-    ('*/59 * * * *', 'myecommshop.cron.sync_summary_job', '>> /home/hemanth/logs/storepy3/sync_summ.log'),
+    ('*/59 * * * *', 'myecommshop.cron.sync_summary_job', '>> /home/ubuntu224/logs/storepy3_s2o/sync_summ.log'),
     ('*/59 * * * *', 'django.core.management.call_command', ['update_index'], {'--verbosity': 2},
-     '>> /home/hemanth/logs/storepy3/update_index.log')
-    # ('0 0 * * *', 'myecommshop.cron.sync_summary_job', '>> /home/hemanth/hemanth/repos/storepy3/logs/sync_summ.log'),
-    # ('0 0 * * *', 'django.core.management.call_command', ['update_index'], {'--verbosity' : 2}, '>> /home/hemanth/hemanth/repos/storepy3/logs/update_index.log')
+     '>> /home/ubuntu224/logs/storepy3_s2o/update_index.log')
+    # ('0 0 * * *', 'myecommshop.cron.sync_summary_job', '>> /home/ubuntu224/storepy3_s2o/logs/sync_summ.log'),
+    # ('0 0 * * *', 'django.core.management.call_command', ['update_index'], {'--verbosity' : 2}, '>> /home/ubuntu224/storepy3_s2o/logs/update_index.log')
 ]
 PREPEND_WWW = False
 
 # GMC ******************************************************
 GMC_MERCHANT_ID = ""
-GMC_WEBSITE_URL = "https://www.myecommstore.com"
+GMC_WEBSITE_URL = "https://www.s2ostore.com"
 GMC_COUNTRY_CODE = "IN"
 GOOGLE_SHOPPING_CLIENT_ID = "",
 GOOGLE_SHOPPING_CLIENT_SECRET = "",
@@ -558,7 +533,37 @@ GMC_CONTENT_LANGUAGE = 'en'  # The product details are provided in English.
 GMC_TARGET_COUNTRY = 'IN'  # The products are sold in the USA.
 
 
-CORS_ORIGIN_ALLOW_ALL = False
+CORS_ORIGIN_ALLOW_ALL = True
 CORS_ORIGIN_WHITELIST = (
     'http://localhost:3000',
+    'http://172.16.60.24:3000',
+    'http://49.206.30.73:3000',
+    'http://127.0.0.1:3000',
 )
+
+# currecy related ***********
+CURRENCY_SYMBOL = u'₹'
+# CURRENCY_SYMBOL = u'£'
+
+DECIMAL_SEPARATOR = '.'
+THOUSAND_SEPARATOR = ','
+
+
+#----delivery opt--
+ALLOW_CLICK_AND_COLLECT = False
+
+#---platform commision---catalog(includes cat, prod, brand) , order
+# COMM_STRATEGY = 'Catalog'
+COMM_STRATEGY = 'Order'
+
+# no. of decimal places in currency
+DECIMAL_PLACES = 2
+
+# country where ecomm is taking place
+ECOMM_COUNTRY = 'IN'  # IN
+
+# date time fmt **********
+DATE_FMT = '%d/%m/%Y'
+TIME_FMT = '%H:%M'  # 24 hrs
+# TIME_FMT = '%I:%M %p' # 12 hrs
+DATETIME_FMT = '%d/%m/%Y %H:%M'
