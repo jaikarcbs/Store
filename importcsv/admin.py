@@ -32,6 +32,8 @@ from .models import (ImportCategory, ImportCategoryError, ImportCity,
                      ImportVendorZipCodeError, ImportZipCode,
                      ImportZipCodeError, UpdateGst, UpdateGstError)
 
+from mascat import models as mascat_models
+from catalog import models as catalog_models
 # Get an instance of a logger
 logger = logging.getLogger(__name__)
 
@@ -63,7 +65,7 @@ class ImportCategoryAdmin(admin.ModelAdmin):
         errors = None
         message = None
         try:
-            errors, message = import_categories(obj.csvfile)
+            errors, message = import_categories(obj.csvfile,catalog_models,vendor=None)
             obj.status = 'success'
         except Exception as e:
             obj.status = 'failed'
@@ -212,7 +214,7 @@ class ImportProductAdmin(admin.ModelAdmin):
         errors = None
         message = None
         try:
-            errors, message = import_products(obj.csvfile)
+            errors, message = import_products(obj.csvfile,catalog_models)
             obj.status = 'success'
         except Exception as e:
             obj.status = 'failed'

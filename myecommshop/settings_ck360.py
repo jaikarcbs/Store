@@ -566,3 +566,5 @@ DATE_FMT = '%d/%m/%Y'
 TIME_FMT = '%H:%M'  # 24 hrs
 # TIME_FMT = '%I:%M %p' # 12 hrs
 DATETIME_FMT = '%d/%m/%Y %H:%M'
+
+USE_CACHE = False # False 
