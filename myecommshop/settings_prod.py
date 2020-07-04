@@ -22,6 +22,7 @@ MANAGERS = (('hemanth', 'hemanthkumarc@gmail.com'), )
 EMAIL_SUBJECT_PREFIX = "[myecommstore.com] "
 
 INSTALLED_APPS = (
+    'django_starfield',
     'dal',
     'dal_select2',
     'simple_history',
