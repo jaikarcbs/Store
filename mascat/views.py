@@ -12,7 +12,11 @@ import django_filters
 from django.db import models as django_models
 from django.forms.models import inlineformset_factory
 from . forms import ProductForm,ProductFilterForm
+from dashboard.forms import CsvImportForm
 from .forms import CategoryForm,TaxclassForm,AttributeoptionForm,BrandForm,HsnCodeForm
+from myutils import import_csv as myutils
+from mascat import models as mascat_models
+# from catalog import models as catalog_models
 # Create your views here.
 
 
@@ -23,6 +27,20 @@ def dashboard_catalog_setup(request, template_name='mascat/dashboard_catalog_set
         return render(request, '404.html')
 
     category_qs = models.Category.objects.all()
+    if request.method == 'POST' :
+        form = CsvImportForm(request.POST,request.FILES)
+        if form.is_valid():
+            csvfile = form.cleaned_data.get("csv_file")
+            
+            errors, message = myutils.import_categories(csvfile,mascat_models,vendor=None)
+            success_url = reverse('dashboard_catalog_setup')
+            messages.success(request,message)
+            return HttpResponseRedirect(success_url)
+
+    else:
+        form = CsvImportForm()
+        context = {'form':form,}
+        return render(request, template_name,locals() )
     return render(request, template_name, locals())
 
 
@@ -214,6 +232,20 @@ def dashboard_catalog_setup_brand(request, template_name='mascat/dashboard_catal
         return render(request, '404.html')
 
     brand_qs = models.Brand.objects.all()
+    if request.method == 'POST' :
+        form = CsvImportForm(request.POST,request.FILES)
+        if form.is_valid():
+            csvfile = form.cleaned_data.get("csv_file")
+            errors, message = myutils.import_brands(csvfile,mascat_models,vendor=None)
+            # print(errors,'akkk')
+            success_url = reverse('dashboard_catalog_setup_brand')
+            messages.success(request,message)
+            return HttpResponseRedirect(success_url)
+
+    else:
+        form = CsvImportForm()
+        context = {'form':form,}
+        return render(request, template_name,locals() )
     return render(request, template_name, locals())
 
 
@@ -276,6 +308,21 @@ def dashboard_catalog_setup_hsncode(request, template_name='mascat/dashboard_cat
         return render(request, '404.html')
 
     hsncode_qs = models.HsnCode.objects.all()
+    if request.method == 'POST' :
+        form = CsvImportForm(request.POST,request.FILES)
+        if form.is_valid():
+            csvfile = form.cleaned_data.get("csv_file")
+            # app = mascat_models
+            errors, message = myutils.import_hsn_codes(csvfile)
+            success_url = reverse('dashboard_catalog_setup_hsncode')
+            print(errors,'hsn')
+            messages.success(request,message)
+            return HttpResponseRedirect(success_url)
+
+    else:
+        form = CsvImportForm()
+        context = {'form':form,}
+        return render(request, template_name,locals() )
     return render(request, template_name, locals())
 
 
@@ -357,8 +404,23 @@ def dashboard_catalog_setup_product(request, template_name='mascat/dashboard_cat
 
     product_qs = models.Product.objects.all()
     filter_qs = ProductFilter(request.GET, queryset=product_qs)
-    context ={'filter':filter_qs}
-    return render(request, template_name, context)
+    if request.method == 'POST' :
+        form = CsvImportForm(request.POST,request.FILES)
+        if form.is_valid():
+            csvfile = form.cleaned_data.get("csv_file")
+            # app = mascat_models
+            errors, message = myutils.import_products(csvfile,mascat_models)
+            success_url = reverse('dashboard_catalog_setup_product')
+            # print(errors,'skjjjjjjjj')
+            messages.success(request,message)
+            return HttpResponseRedirect(success_url)
+
+    else:
+        form = CsvImportForm()
+        context = {'form':form,}
+        return render(request, template_name,locals() )
+    # context ={'filter':filter_qs}
+    return render(request, template_name, locals())
 
 
 

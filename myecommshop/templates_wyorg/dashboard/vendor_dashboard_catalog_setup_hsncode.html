@@ -75,6 +75,12 @@ table.dataTable tr th.select-checkbox.selected::after {
  
 
 <div class="container-fluid">
+   <form action="." method="POST" enctype="multipart/form-data">
+            {{ form.as_p }}
+            {% csrf_token %}
+
+                <input type="submit" class="btn btn-primary active" value="Upload HsnCode csv">
+        </form>
      <div class="text-right">
       <a href="{% url 'vendor_dashboard_catalog_setup_add_hsncode' vendor_slug=vendor_slug %}" class="btn btn-primary active">Add Hsncode</a>
     </div>

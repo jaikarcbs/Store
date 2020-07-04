@@ -78,10 +78,17 @@ table.dataTable tr th.select-checkbox.selected::after {
 
 <div class="container-fluid">
     <form action="" method="get">
-        {% crispy filter.form %}
+        {% crispy filter_qs.form %}
         <br>
         <input type="submit" value="Search" class="btn btn-primary active " />
       </form>
+      <br>
+       <form action="." method="POST" enctype="multipart/form-data">
+            {{ form.as_p }}
+            {% csrf_token %}
+
+                <input type="submit" class="btn btn-primary active" value="Upload Product csv">
+        </form>
 
      <div class="text-right">
       <a href="{% url 'vendor_dashboard_catalog_setup_add_product' vendor_slug=vendor_slug %}" class="btn btn-primary active">Add Product</a>
@@ -107,7 +114,7 @@ table.dataTable tr th.select-checkbox.selected::after {
                 </tr>
               </thead>
               <tbody>
-                {% for product in filter.qs %}
+                {% for product in filter_qs.qs %}
                 <tr>
                 <td>{{product.title}}</td>
                 <td>{{product.brand_info}}</td>

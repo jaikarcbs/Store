@@ -68,7 +68,7 @@ from myutils.decimal_utils import round_decimal
 from myutils.mail_utils import send_mail_util
 from support.models import Conversation, Query
 from wkhtmltopdf.views import PDFTemplateView
-from myutils.import_csv import import_vendor_product_rank,import_vendor_price,import_inventory,import_vendor_zipcodes
+from myutils.import_csv import import_vendor_product_rank,import_categories,import_vendor_price,import_inventory,import_vendor_zipcodes
 from django.conf import settings
 
 # Create your views here.
@@ -92,6 +92,9 @@ from .models import SuperAdminDashboardPref, VendorAdminDashboardPref
 from checkout.models import VendorDelOpt,VendorPayOpt
 from catalog.models import VendorOrderComm
 from myutils.decimal_utils import round_decimal
+from mascat import models as mascat_models
+from catalog import models as catalog_models
+from myutils import import_csv as myutils
 
 # Get an instance of a logger
 logger = logging.getLogger(__name__)
@@ -4912,6 +4915,21 @@ def vendor_dashboard_catalog_setup(request,vendor_slug, template_name='dashboard
 
     vendor_slug, vendor_title, vendor_admin = get_vendor_slug_and_title(request, vendor_slug)
     category_qs = Category.objects.filter(vendor=vendor)
+    if request.method == 'POST' :
+        form = CsvImportForm(request.POST,request.FILES)
+        if form.is_valid():
+            csvfile = form.cleaned_data.get("csv_file")
+            # app = mascat_models
+            errors, message =myutils.import_categories(csvfile,catalog_models,vendor)
+            success_url = reverse('vendor_dashboard_catalog_setup',kwargs={"vendor_slug":vendor_slug})
+            messages.success(request,message)
+            return HttpResponseRedirect(success_url)
+
+    else:
+        form = CsvImportForm()
+        context = {'form':form,}
+        return render(request, template_name,locals() )
+
     return render(request, template_name, locals())
 
 
@@ -4946,7 +4964,7 @@ def edit_category(request,pk,vendor_slug,template_name='dashboard/vendor_dashboa
 
     success_url = reverse('vendor_dashboard_catalog_setup',kwargs={"vendor_slug":vendor_slug})
     vendor = get_object_or_404(Vendor, slug=vendor_slug)
-    instance = Category.objects.get(pk=pk)
+    instance = Category.objects.get(pk=pk,vendor=vendor)
     if request.method == "POST":
         form = CategoryForm(request.POST,request.FILES, instance=instance)
         if form.is_valid():
@@ -5122,6 +5140,21 @@ def vendor_dashboard_catalog_setup_brand(request, vendor_slug,template_name='das
     vendor_slug, vendor_title, vendor_admin = get_vendor_slug_and_title(request, vendor_slug)
 
     brand_qs =Brand.objects.filter(vendor=vendor)
+    if request.method == 'POST' :
+        form = CsvImportForm(request.POST,request.FILES)
+        if form.is_valid():
+            csvfile = form.cleaned_data.get("csv_file")
+            # app = mascat_models
+            errors, message = myutils.import_brands(csvfile,catalog_models,vendor)
+            # print(errors,'akkk')
+            success_url = reverse('vendor_dashboard_catalog_setup_brand',kwargs={"vendor_slug":vendor_slug})
+            messages.success(request,message)
+            return HttpResponseRedirect(success_url)
+
+    else:
+        form = CsvImportForm()
+        context = {'form':form,}
+        return render(request, template_name,locals() )
     return render(request, template_name, locals())
 
 
@@ -5283,8 +5316,23 @@ def vendor_dashboard_catalog_setup_product(request,vendor_slug, template_name='d
 
     product_qs = Product.objects.filter(vendor=vendor)
     filter_qs = ProductFilter(request.GET, queryset=product_qs)
-    context ={'filter':filter_qs,'vendor_slug':vendor_slug,'vendor_title':vendor_title,}
-    return render(request, template_name, context)
+    if request.method == 'POST' :
+        form = CsvImportForm(request.POST,request.FILES)
+        if form.is_valid():
+            csvfile = form.cleaned_data.get("csv_file")
+            # app = mascat_models
+            errors, message = myutils.vendor_import_products(csvfile,vendor)
+            # print(errors,'akkk')
+            success_url = reverse('vendor_dashboard_catalog_setup_product',kwargs={"vendor_slug":vendor_slug})
+            messages.success(request,message)
+            return HttpResponseRedirect(success_url)
+
+    else:
+        form = CsvImportForm()
+        context = {'form':form,}
+        return render(request, template_name,locals() )
+    # context ={'filter':filter_qs,'vendor_slug':vendor_slug,'vendor_title':vendor_title,}
+    return render(request, template_name, locals())
 
 
 
