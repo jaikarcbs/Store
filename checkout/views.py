@@ -1418,6 +1418,7 @@ def address_info_validate(request):
             return HttpResponse(response)
 
         else:
+            # print(addr_form.errors,'kkkkkkkk')
             errors_dict = {}
             # if shp_charges_form.errors:
             #     for error in shp_charges_form.errors:

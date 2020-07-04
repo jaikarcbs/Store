@@ -22,6 +22,7 @@ MANAGERS = (('hemanth', 'hemanthkumarc@gmail.com'), )
 EMAIL_SUBJECT_PREFIX = "[myecommstore.com] "
 
 INSTALLED_APPS = (
+    'django_starfield',
     'dal',
     'dal_select2',
     'simple_history',
@@ -543,7 +544,7 @@ CORS_ORIGIN_WHITELIST = (
     'http://127.0.0.1:3000',
 )
 
-
+USE_CACHE = True
 # currecy related ***********
 CURRENCY_SYMBOL = u'₹'
 # CURRENCY_SYMBOL = u'£'
@@ -570,3 +571,5 @@ DATE_FMT = '%d/%m/%Y'
 TIME_FMT = '%H:%M'  # 24 hrs
 # TIME_FMT = '%I:%M %p' # 12 hrs
 DATETIME_FMT = '%d/%m/%Y %H:%M'
+
+USE_CACHE = True # False 
