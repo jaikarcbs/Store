@@ -3199,7 +3199,6 @@ def vendor_import_products(file,vendor):
                     if value:
                         slug_str = "%s %s " % (value,vendor)
                         base_product_slug = slugify(force_text(slug_str))
-
                         if base_product_slug in prod_dict:
                             base_product = prod_dict[base_product_slug]
                         else:
@@ -3362,7 +3361,8 @@ def vendor_import_products(file,vendor):
                     prod_attr = None
                     # field
                     # treat rest as product attributes
-                    attr_slug = slugify(force_text(field))
+                    slug_str = "%s %s " % (field,vendor)
+                    attr_slug = slugify(force_text(slug_str))
                     if attr_slug in attr_cache and attr_cache[attr_slug]:
                         attr = attr_cache[attr_slug]
                     else:
