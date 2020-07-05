@@ -27,6 +27,8 @@ from checkout.models import VendorProductOrderReturnPolicy
 from myecommshop.settings import DOMAIN_PREFIX
 from myutils.decimal_utils import round_decimal
 from django.conf import settings
+from mascat import models as mascat_models
+from catalog import models as catalog_models
 import myutils.postcodes  as postcodes
 api  = postcodes.Api(debug_http=True)
 # import collections
@@ -192,7 +194,7 @@ def import_CustomerCategoryRewardPoint(file, vendor):
     return (errors, message)
 
 
-def import_categories(file):
+def import_categories(file,app,vendor=None):
     # this tuple will be returned
     errors = []
     objects_added_modified = 0
@@ -233,24 +235,35 @@ def import_categories(file):
                     # ignore first column
                 else:
                     if column:
-                        category_slug = slugify(force_text(column))
+                        if vendor and app==catalog_models:
+                            slug_str = "%s %s " % (column,vendor)
+                            category_slug = slugify(force_text(slug_str))
+                        else:
+                            category_slug = slugify(force_text(column))
                         # print category_slug
 
                         if category_slug in my_category_cache:
                             category = my_category_cache[category_slug]
                         else:
                             try:
-                                category = Category.objects.get(
-                                    slug=category_slug)
+                                category = app.Category.objects.get(slug=category_slug)
 
                             except ObjectDoesNotExist:
                                 objects_added_modified += 1
-                                if parent_category:
-                                    category = Category.objects.create(
-                                        slug=category_slug, name=column, description=column, parent=parent_category)
+                                if vendor and app == catalog_models:
+                                    if parent_category:
+                                        category = app.Category.objects.create(
+                                            slug=category_slug, name=column, description=column, parent=parent_category,vendor=vendor)
+                                    else:
+                                        category = app.Category.objects.create(
+                                            slug=category_slug, name=column, description=column,vendor=vendor)
                                 else:
-                                    category = Category.objects.create(
-                                        slug=category_slug, name=column, description=column)
+                                    if parent_category:
+                                        category = app.Category.objects.create(
+                                            slug=category_slug, name=column, description=column, parent=parent_category)
+                                    else:
+                                        category = app.Category.objects.create(
+                                            slug=category_slug, name=column, description=column)
                             # add category to cache
                             my_category_cache[category_slug] = category
 
@@ -262,7 +275,7 @@ def import_categories(file):
     return (errors, message)
 
 
-def import_products(file):
+def import_products(file,app):
     """
 
 
@@ -308,13 +321,13 @@ def import_products(file):
     picture_qs = Picture.objects.all()
     picture_dict = dict([(pict.slug, pict) for pict in picture_qs])
 
-    prod_qs = Product.objects.all()
+    prod_qs = app.Product.objects.all()
     prod_dict = dict([(prod.slug, prod) for prod in prod_qs])
 
-    brand_qs = Brand.objects.all()
+    brand_qs = app.Brand.objects.all()
     brand_dict = dict([(brand.slug, brand) for brand in brand_qs])
 
-    cat_qs = Category.objects.all()
+    cat_qs = app.Category.objects.all()
     my_category_cache = dict([(str(cat.slug), cat) for cat in cat_qs])
 
     tax_class_qs = Taxclass.objects.all()
@@ -323,7 +336,7 @@ def import_products(file):
     hsn_code_qs = HsnCode.objects.all()
     hsn_code_cache = dict([(code.slug, code) for code in hsn_code_qs])
 
-    attr_opt_qs = AttributeOption.objects.all()
+    attr_opt_qs = app.AttributeOption.objects.all()
     attr_cache = dict([(attr_opt.slug, attr_opt) for attr_opt in attr_opt_qs])
 
     # reader = csv.reader(file)
@@ -845,7 +858,7 @@ def import_products(file):
                             if cats:
                                 ecats = []
                                 nonecats = []
-                                objs = ProductCategories.objects.filter(product=product).filter(Q(category__in=cats))
+                                objs = app.ProductCategories.objects.filter(product=product).filter(Q(category__in=cats))
                                 for c in cats:
                                     if objs:
                                         if objs.filter(category=c).exists():
@@ -856,7 +869,7 @@ def import_products(file):
                                         nonecats.append(c)
                                 # print "Existing cats : ", ecats
 
-                                notexistcats = ProductCategories.objects.filter(product=product).filter(
+                                notexistcats =app.ProductCategories.objects.filter(product=product).filter(
                                     ~Q(category__in=cats))
                                 if notexistcats:
                                     # print "Not-Exist in cats : ", notexistcats
@@ -864,13 +877,13 @@ def import_products(file):
                                     category_updated = True
                                 for c in nonecats:
                                     # print "Non-Exist Category : ", c
-                                    ProductCategories.objects.create(product=product, category=c)
+                                    app.ProductCategories.objects.create(product=product, category=c)
                                     category_updated = True
 
                             if intra_state_taxes:
                                 etaxes = []
                                 nonetaxes = []
-                                objs = IntraStateTax.objects.filter(product=product).filter(
+                                objs = app.IntraStateTax.objects.filter(product=product).filter(
                                     Q(tax_class__in=intra_state_taxes))
                                 for t in intra_state_taxes:
                                     if objs:
@@ -882,7 +895,7 @@ def import_products(file):
                                         nonetaxes.append(t)
                                 # print "Existing taxes : ", etaxes
 
-                                notexisttaxes = IntraStateTax.objects.filter(product=product).filter(
+                                notexisttaxes = app.IntraStateTax.objects.filter(product=product).filter(
                                     ~Q(tax_class__in=intra_state_taxes))
                                 if notexisttaxes:
                                     # print "Not-Exist in taxes : ", notexisttaxes
@@ -890,13 +903,13 @@ def import_products(file):
                                     intra_state_taxes_updated = True
                                 for t in nonetaxes:
                                     # print "Non-Exist Category : ", t
-                                    IntraStateTax.objects.create(product=product, tax_class=t)
+                                    app.IntraStateTax.objects.create(product=product, tax_class=t)
                                     intra_state_taxes_updated = True
 
                             if inter_state_taxes:
                                 etaxes = []
                                 nonetaxes = []
-                                objs = InterStateTax.objects.filter(product=product).filter(
+                                objs = app.InterStateTax.objects.filter(product=product).filter(
                                     Q(tax_class__in=inter_state_taxes))
                                 for t in inter_state_taxes:
                                     if objs:
@@ -908,7 +921,7 @@ def import_products(file):
                                         nonetaxes.append(t)
                                 # print "Existing taxes : ", etaxes
 
-                                notexisttaxes = InterStateTax.objects.filter(product=product).filter(
+                                notexisttaxes = app.InterStateTax.objects.filter(product=product).filter(
                                     ~Q(tax_class__in=inter_state_taxes))
                                 if notexisttaxes:
                                     # print "Not-Exist in taxes : ", notexisttaxes
@@ -916,7 +929,7 @@ def import_products(file):
                                     inter_state_taxes_updated = True
                                 for t in nonetaxes:
                                     # print "Non-Exist Category : ", t
-                                    InterStateTax.objects.create(product=product, tax_class=t)
+                                    app.InterStateTax.objects.create(product=product, tax_class=t)
                                     inter_state_taxes_updated = True
 
                             if image_url and img_temp:
@@ -959,9 +972,9 @@ def import_products(file):
                             # technical_sheet_filepath # brochure_url # directions_for_use_url
                             # stock_alert_threshold_qty # is_base_product # is_a_product_variant
                             # base_product # hsn_code
-                            product = Product.objects.create(
+                            product = app.Product.objects.create(
                                 title=name, slug=slug, description=description, detail_description=detail_description,
-                                manufacturer=manufacturer, brand=brand, brand_info=brand_info,
+                                manufacturer=manufacturer, brand_info=brand_info,
                                 technical_sheet_filepath=technical_sheet_filepath, brochure_url=brochure_url,
                                 directions_for_use_url=directions_for_use_url, tax_class=tax_class,
                                 weight_in_grams=weight_in_grams, is_base_product=is_base_product,
@@ -970,12 +983,12 @@ def import_products(file):
                                 meta_description=meta_description)
 
                             for cat in cats:
-                                ProductCategories.objects.create(product=product, category=cat)
+                                app.ProductCategories.objects.create(product=product, category=cat)
 
                             for t in intra_state_taxes:
-                                IntraStateTax.objects.create(product=product, tax_class=t)
+                                app.IntraStateTax.objects.create(product=product, tax_class=t)
                             for t in inter_state_taxes:
-                                InterStateTax.objects.create(product=product, tax_class=t)
+                                app.InterStateTax.objects.create(product=product, tax_class=t)
 
                             if image_url and img_temp:
                                 product.image.save(
@@ -1222,6 +1235,8 @@ def import_vendor_price(file, vendor):
     prod_dict = dict([(prod.slug, prod) for prod in prod_qs])
 
     # build a dictionary of current vendors products by product slug
+    # pr = Product.objects.filter(vendor=vendor).delete()
+    # raise Exception('delete')
     vendor_prod_qs = VendorProduct.objects.select_related('product').filter(vendor=vendor)
     vendor_prod_dict = dict([(vendor_prod.product.slug, vendor_prod) for vendor_prod in vendor_prod_qs])
 
@@ -1352,22 +1367,23 @@ def import_vendor_price(file, vendor):
                         # update vendor price if it  already exists ***********
                         # else create it
                         vp_slug = None
-                        if vendor_product:
-                            vp_slug = vendor_product.id
-                            vendor_product.discount_percent = discount_percent
-                            vendor_product.price_incl_tax = price_incl_tax
-                            vendor_product.price_excl_tax = decimal.Decimal(0)
-                            vendor_product.sku = sku
-                            vendor_product.threshold_qty = threshold_qty
-                            vendor_product.save()
-                        else:
+                        with transaction.atomic():
+                            if vendor_product:
+                                vp_slug = vendor_product.id
+                                vendor_product.discount_percent = discount_percent
+                                vendor_product.price_incl_tax = price_incl_tax
+                                vendor_product.price_excl_tax = decimal.Decimal(0)
+                                vendor_product.sku = sku
+                                vendor_product.threshold_qty = threshold_qty
+                                vendor_product.save()
+                            else:
 
-                            vendor_product = VendorProduct.objects.create(vendor=vendor, product=product,
-                                                                          discount_percent=discount_percent,
-                                                                          price_excl_tax=price_excl_tax,
-                                                                          price_incl_tax=price_incl_tax, sku=sku,threshold_qty=threshold_qty)
-                            vp_slug = vendor_product.id
-
+                                vendor_product = VendorProduct.objects.create(vendor=vendor, product=product,
+                                                                              discount_percent=discount_percent,
+                                                                              price_excl_tax=price_excl_tax,
+                                                                              price_incl_tax=price_incl_tax, sku=sku,threshold_qty=threshold_qty)
+                                vp_slug = vendor_product.id
+                        
                         # update cust cat pricing ***
                         if cust_cat_pricing_dict:
                             for cust_cat_slug, cat_disc_percent in cust_cat_pricing_dict.items():
@@ -2718,3 +2734,905 @@ def import_vendor_product_policy(file):
     message = "%s records added / %s updated / %s error of %s fields." % \
               (objects_added, objects_modified, objects_error, objects_total)
     return errors, message
+
+
+#--brand --
+def import_brands(file,app,vendor=None):
+    # this tuple will be returned
+    errors = []
+    objects_added_modified = 0
+    message = None
+    # ******************
+
+    # reader = csv.reader(file)
+    csvfile = file.read().decode('utf-8')
+    reader = csv.reader(io.StringIO(csvfile), delimiter=',')
+
+    picture_qs = Picture.objects.all()
+    picture_dict = dict([(pict.slug, pict) for pict in picture_qs])
+
+    if vendor and app==catalog_models:
+        cat_qs = app.Category.objects.filter(vendor=vendor)
+        brand_qs = app.Brand.objects.filter(vendor=vendor)
+    else:
+        cat_qs = app.Category.objects.all()
+        brand_qs = app.Brand.objects.all()
+    my_category_cache = dict([(str(cat.slug), cat) for cat in cat_qs])
+
+    brand_dict = dict([(brand.slug, brand) for brand in brand_qs])
+    columnDict = {}
+    for row in reader:
+        index = 0
+
+        record_error = ''
+        error_in_row = False
+
+        if row[0] == "header_row":
+            # row contains header
+
+            # build a column-index dictionary
+            for column in row:
+                # ignore first column
+                if index == 0:
+                    pass
+                else:
+                    columnDict[column] = index
+
+                index += 1
+
+        else:
+            # rows contain products
+                # read a row
+            dataDict = {}
+            for data in row:
+                # ignore first column
+                if index == 0:
+                    pass
+                else:
+                    dataDict[index] = data
+
+                index += 1
+
+            name=None
+            slug = None
+            category = None
+            image_url = None
+            img_temp = None
+            is_top_brand = None
+            description = None
+
+            for field, index in columnDict.items():
+                value = dataDict[index]
+
+                # read category
+                if field == "category":
+                    if value:
+                        # print category_slug
+                        category_slug = None
+                        if vendor and app==catalog_models:
+                            category_slug = slugify(force_text("%s %s " % (value,vendor)))
+                            # tmp_cats = [slugify(force_text("%s %s " % (cat,vendor))) for cat in tmp_cats if cat]
+                        else:
+                            category_slug = slugify(force_text(value,vendor))
+                            # tmp_cats = [slugify(force_text(cat)) for cat in tmp_cats if cat]
+                        if category_slug in my_category_cache:
+                            category = my_category_cache[category_slug]
+                        else:
+                            error_in_row = True
+                            record_error += "category -%s does not exist ! ;" % cat
+
+
+                elif field == "title":
+                    name = value
+                    if vendor and app==catalog_models:
+                        slug_str = "%s %s " % (value,vendor)
+                    else:
+                        slug_str = value
+
+                    slug = slugify(force_text(slug_str))
+
+                elif field == "description":
+                    description = value
+
+                elif field == "image":
+                    image_url_slug = None
+                    image_url = None
+                    img_temp = None
+
+                    if value and not error_in_row:
+                        # TODO: images will be in filesystem
+                        # read image from filesystem and save upload
+                        # instead of from the internet
+                        image_url_slug = value
+
+                        if image_url_slug in picture_dict and picture_dict[image_url_slug]:
+
+                            picture = None
+                            picture = picture_dict[image_url_slug]
+
+                            try:
+                                # print image_url_slug
+
+                                image_url = "%s%s" % (DOMAIN_PREFIX, picture.file.url)
+
+                                result = requests.get(image_url)
+
+                                img_temp = NamedTemporaryFile(delete=True)
+                                img_temp.write(result.content)
+                                img_temp.flush()
+                            except Exception as e:
+                                # print e
+                                logger.exception("error fetching file -%s" % image_url)
+                                # pass
+                                # raise e
+                                # not able to fetch image from url
+
+                elif field == "is_top_brand":
+                    if value:
+                        is_top_brand = value
+            if name and not error_in_row:
+                try:
+                    if slug in brand_dict:
+                        brand = app.Brand.objects.get(slug=slug)
+                        if brand:
+                            # brand.categories=category
+                            brand.description=description
+                            # brand.image=image_url
+                            brand.is_top_brand=is_top_brand
+                            if image_url and img_temp:
+                                brand.image.save(
+                                    "image.jpg", File(img_temp), save=True)
+                            brand.save()
+                            if category:
+                                brand.categories.add(category)
+
+                            objects_added_modified += 1
+                    else:
+                        with transaction.atomic():
+                            if vendor and app == catalog_models:
+                                brand = app.Brand.objects.create(
+                                    title=name,slug=slug,vendor=vendor,description=description,is_top_brand=is_top_brand)
+                            else:
+                                brand = app.Brand.objects.create(
+                                    title=name,slug=slug,description=description,is_top_brand=is_top_brand)
+                            
+                            if image_url and img_temp:
+                                brand.image.save(
+                                    "image.jpg", File(img_temp), save=True)
+                            if img_temp:
+                                brand.save()
+                            if category:
+                                brand.categories.add(category)
+                            objects_added_modified += 1
+
+
+                except Exception as e:
+                    # record_error +=  "error -%s while importing record-%s" % (e,  json.dumps(row))
+                    record_error += "error -%s while importing record-%s" % (e, row)
+                    errors.append(record_error)
+
+    message = "%s records added/modified." % objects_added_modified
+    return (errors, message)
+
+
+
+
+#vendor specific------------
+def vendor_import_products(file,vendor):
+  
+    # this tuple will be returned
+    errors = []
+    message = None
+    record_error = ''
+    error_in_row = False
+    objects_added_modified = 0
+    # ******************
+
+    picture_qs = Picture.objects.all()
+    picture_dict = dict([(pict.slug, pict) for pict in picture_qs])
+
+    prod_qs = Product.objects.filter(vendor=vendor)
+    prod_dict = dict([(prod.slug, prod) for prod in prod_qs])
+
+    brand_qs = Brand.objects.filter(vendor=vendor)
+    brand_dict = dict([(brand.slug, brand) for brand in brand_qs])
+
+    cat_qs = Category.objects.filter(vendor=vendor)
+    my_category_cache = dict([(str(cat.slug), cat) for cat in cat_qs])
+
+    tax_class_qs = Taxclass.objects.all()
+    tax_class_cache = dict([(tax_cls.slug, tax_cls) for tax_cls in tax_class_qs])
+
+    hsn_code_qs = HsnCode.objects.all()
+    hsn_code_cache = dict([(code.slug, code) for code in hsn_code_qs])
+
+    attr_opt_qs = AttributeOption.objects.filter(vendor=vendor)
+    attr_cache = dict([(attr_opt.slug, attr_opt) for attr_opt in attr_opt_qs])
+
+    # reader = csv.reader(file)
+    mydict = {}
+    # vendor = None
+    columnDict = {}
+
+    # store dict of productslug, product object
+    # product_saved_dict={}
+
+    # my_category_cache ={}
+    # attr_cache={}
+    # tax_class_cache={}
+    # print file
+    # print reader
+    csvfile = file.read().decode('utf-8')
+    reader = csv.reader(io.StringIO(csvfile), delimiter=',')
+ 
+
+    for row in reader:
+        # print row
+        index = 0
+        record_error = ''
+        error_in_row = False
+        if row[0] == "header_row":
+            # row contains header
+
+            # build a column-index dictionary
+
+            for column in row:
+                if index == 0:
+                    pass
+                    # ignore first column
+                else:
+                    columnDict[column] = index
+
+                index += 1
+
+        else:
+            # rows contain products
+            # if vendor:
+
+            # read a row
+            dataDict = {}
+            for data in row:
+                if index == 0:
+                    pass
+                else:
+                    dataDict[index] = data
+
+                index += 1
+
+            # product info
+            name = None
+            category = None
+            slug = None
+            manufacturer = None
+            brand = None
+            brand_info = None
+            sku = None
+            description = None
+            detail_description = None
+
+            technical_sheet_filepath = None
+            brochure_url = None
+            directions_for_use_url = None
+            image_url = None
+            image_url2 = None
+            image_url3 = None
+            image_url4 = None
+
+            img_temp = None
+            img_temp2 = None
+            img_temp3 = None
+            img_temp4 = None
+
+            image_url_slug = None
+            image_url2_slug = None
+            image_url3_slug = None
+            image_url4_slug = None
+
+            price = decimal.Decimal('0.0')
+            tax_class = None
+            weight_in_grams = 0
+
+            is_base_product = None
+            is_a_product_variant = None
+            base_product = None
+            cod_not_applicable = None
+            base_product_slug = None
+
+            # product attributes info
+            attributes = []
+            product_attributes = []
+
+            hsn_code = None
+            intra_state_taxes = []
+            inter_state_taxes = []
+
+            meta_keywords = None
+            meta_description = None
+
+            cats = []
+
+            # save that row
+            for field, index in columnDict.items():
+
+                value = dataDict[index]
+
+                # read category
+                if field == "category":
+                   
+                    if value:
+                        cats = []
+                        tmp_cats = value.split(',')
+                        tmp_cats = [slugify(force_text("%s %s " % (cat,vendor))) for cat in tmp_cats if cat]
+                        for cat in tmp_cats:
+                            if cat in my_category_cache and my_category_cache[cat]:
+                                cats.append(my_category_cache[cat])
+                            else:
+                                error_in_row = True
+                                record_error += "category -%s does not exist ! ;" % cat
+
+                # read brand_info
+                elif field == "brand_info":
+                    if value:
+                        slug_str = "%s %s " % (value,vendor)
+                        value = slugify(force_text(slug_str))
+                        if value in brand_dict:
+                            brand_info = brand_dict[value]
+                        else:
+                            error_in_row = True
+                            record_error += "Brand key -%s does not exist ! ;" % value
+
+                elif field == "title":
+                    name = value
+                    slug_str = "%s %s " % (value,vendor)
+                    slug = slugify(force_text(slug_str))
+
+                elif field == "hsn_code":
+
+                    if value:
+                        hsn_code = None
+                        hsn_code_slug = slugify(force_text(value))
+
+                        if hsn_code_slug in hsn_code_cache and hsn_code_cache[hsn_code_slug]:
+                            hsn_code = hsn_code_cache[hsn_code_slug]
+                        else:
+                            error_in_row = True
+                            record_error += "hsn_code -%s does not exist ! ;" % hsn_code_slug
+
+                elif field == "intra_state_taxes":
+
+                    if value:
+                        intra_state_taxes = []
+                        tmp_taxes = value.split(',')
+                        tmp_taxes = [slugify(force_text(t)) for t in tmp_taxes if t]
+
+                        for t in tmp_taxes:
+                            if t in tax_class_cache and tax_class_cache[t]:
+                                intra_state_taxes.append(tax_class_cache[t])
+                            else:
+                                error_in_row = True
+                                record_error += "tax class -%s does not exist ! ;" % t
+
+                elif field == "inter_state_taxes":
+
+                    if value:
+                        inter_state_taxes = []
+                        tmp_taxes = value.split(',')
+                        tmp_taxes = [slugify(force_text(t)) for t in tmp_taxes if t]
+
+                        for t in tmp_taxes:
+                            if t in tax_class_cache and tax_class_cache[t]:
+                                inter_state_taxes.append(tax_class_cache[t])
+                            else:
+                                error_in_row = True
+                                record_error += "tax class -%s does not exist ! ;" % t
+
+                elif field == "meta_description":
+
+                    if value:
+                        meta_description = value
+
+                elif field == "meta_keywords":
+                    if value:
+                        meta_keywords = value
+
+                elif field == "description":
+                    description = value
+
+                elif field == "detail_description":
+                    detail_description = value
+
+                elif field == "manufacturer":
+                    manufacturer = value
+
+                elif field == "sku":
+                    sku = value
+
+                elif field == "brand":
+                    brand = value
+
+                elif field == "technical_sheet_filepath":
+                    technical_sheet_filepath = value
+
+                elif field == "brochure_url":
+                    brochure_url = value
+
+                elif field == "directions_for_use_url":
+                    directions_for_use_url = value
+
+                elif field == "weight_in_grams":
+                    if value:
+                        weight_in_grams = value
+
+                # variants******************
+                elif field == "is_base_product":
+                    if value:
+                        try:
+                            value = (int(value) == 1)
+                        except Exception as e:
+                            value = False
+                            raise e
+
+                        is_base_product = value
+
+                elif field == "cod_not_applicable":
+                    if value:
+                        try:
+                            value = (int(value) == 1)
+                        except Exception as e:
+                            value = False
+                            raise e
+
+                        cod_not_applicable = value
+
+
+                elif field == "is_a_product_variant":
+                    if value:
+                        try:
+                            value = (int(value) == 1)
+                        except Exception as e:
+                            value = False
+                            raise e
+
+                        is_a_product_variant = value
+
+                elif field == "base_product":
+                    if value:
+                        slug_str = "%s %s " % (value,vendor)
+                        base_product_slug = slugify(force_text(slug_str))
+                        if base_product_slug in prod_dict:
+                            base_product = prod_dict[base_product_slug]
+                        else:
+                            # log error saying base product does not exist!
+                            error_in_row = True
+                            record_error += "base_product -%s does not exist ! ;" % value
+
+                # variants******************
+
+                elif field == "tax_class":
+                    if value:
+                        tax_class_slug = slugify(force_text(value))
+                        if tax_class_slug in tax_class_cache and tax_class_cache[tax_class_slug]:
+                            tax_class = tax_class_cache[tax_class_slug]
+                        else:
+                            error_in_row = True
+                            record_error += "tax class -%s does not exist ! ;" % tax_class_slug
+
+                            # add to cache
+                            tax_class_cache[tax_class_slug] = None
+
+                elif field == "image_url":
+
+                    image_url_slug = None
+                    image_url = None
+                    img_temp = None
+
+                    if value and not error_in_row:
+                        # TODO: images will be in filesystem
+                        # read image from filesystem and save upload
+                        # instead of from the internet
+                        image_url_slug = value
+
+                        if image_url_slug in picture_dict and picture_dict[image_url_slug]:
+
+                            picture = None
+                            picture = picture_dict[image_url_slug]
+
+                            try:
+                                # print image_url_slug
+
+                                image_url = "%s%s" % (DOMAIN_PREFIX, picture.file.url)
+
+                                result = requests.get(image_url)
+
+                                img_temp = NamedTemporaryFile(delete=True)
+                                img_temp.write(result.content)
+                                img_temp.flush()
+                            except Exception as e:
+                                # print e
+                                logger.exception("error fetching file -%s" % image_url)
+                                # pass
+                                # raise e
+                                # not able to fetch image from url
+
+                elif field == "image_url2":
+                    image_url2_slug = None
+                    image_url2 = None
+                    img_temp2 = None
+
+                    if value and not error_in_row:
+                        # TODO: images will be in filesystem
+                        # read image from filesystem and save upload
+                        # instead of from the internet
+                        image_url2_slug = value
+
+                        if image_url2_slug in picture_dict and picture_dict[image_url2_slug]:
+
+                            picture = None
+                            picture = picture_dict[image_url2_slug]
+
+                            try:
+                                # print image_url2_slug
+
+                                image_url2 = "%s%s" % (DOMAIN_PREFIX, picture.file.url)
+
+                                result = requests.get(image_url2)
+
+                                img_temp2 = NamedTemporaryFile(delete=True)
+                                img_temp2.write(result.content)
+                                img_temp2.flush()
+                            except Exception as e:
+                                # print e
+                                logger.exception("error fetching file -%s" % image_url2)
+                                # pass
+                                # raise e
+                                # not able to fetch image from url
+
+                elif field == "image_url3":
+
+                    image_url3_slug = None
+                    image_url3 = None
+                    img_temp3 = None
+
+                    if value and not error_in_row:
+                        # TODO: images will be in filesystem
+                        # read image from filesystem and save upload
+                        # instead of from the internet
+                        image_url3_slug = value
+
+                        if image_url3_slug in picture_dict and picture_dict[image_url3_slug]:
+
+                            picture = None
+                            picture = picture_dict[image_url3_slug]
+
+                            try:
+                                # print image_url3_slug
+
+                                image_url3 = "%s%s" % (DOMAIN_PREFIX, picture.file.url)
+
+                                result = requests.get(image_url3)
+
+                                img_temp3 = NamedTemporaryFile(delete=True)
+                                img_temp3.write(result.content)
+                                img_temp3.flush()
+                            except Exception as e:
+                                # print e
+                                logger.exception("error fetching file -%s" % image_url3)
+                                # pass
+                                # raise e
+                                # not able to fetch image from url
+
+                elif field == "image_url4":
+                    image_url4_slug = None
+                    image_url4 = None
+                    img_temp4 = None
+
+                    if value and not error_in_row:
+                        # TODO: images will be in filesystem
+                        # read image from filesystem and save upload
+                        # instead of from the internet
+                        image_url4_slug = value
+
+                        if image_url4_slug in picture_dict and picture_dict[image_url4_slug]:
+
+                            picture = None
+                            picture = picture_dict[image_url4_slug]
+
+                            try:
+                                # print image_url4_slug
+
+                                image_url4 = "%s%s" % (DOMAIN_PREFIX, picture.file.url)
+
+                                result = requests.get(image_url4)
+
+                                img_temp4 = NamedTemporaryFile(delete=True)
+                                img_temp4.write(result.content)
+                                img_temp4.flush()
+                            except Exception as e:
+                                # print e
+                                logger.exception("error fetching file -%s" % image_url4)
+                                # pass
+                                # raise e
+                                # not able to fetch image from url
+
+                else:
+
+                    attr_slug = None
+                    attr = None
+                    prod_attr = None
+                    # field
+                    # treat rest as product attributes
+                    slug_str = "%s %s " % (field,vendor)
+                    attr_slug = slugify(force_text(slug_str))
+                    if attr_slug in attr_cache and attr_cache[attr_slug]:
+                        attr = attr_cache[attr_slug]
+                    else:
+
+                        error_in_row = True
+                        record_error += "attribute -%s does not exist ! ;" % attr_slug
+
+                        attr_cache[attr_slug] = attr
+
+                    if value and attr:
+                        prod_attr = ProductAttribute(attribute=attr, value=value)
+                        product_attributes.append(prod_attr)
+            if name and not error_in_row:
+                try:
+
+                    # import pdb; pdb.set_trace()
+                    # TODO:
+                    # if product already exists update it
+                    # else create it
+                    if slug in prod_dict:
+                        # update only image details as of now *********
+                        # now update takes some other fields (description, detail_description, manufacturer, brand,
+                        # technical_sheet_filepath, brochure_url, directions_for_use_url, tax_class, weight_in_grams,
+                        # is_base_product, is_a_product_variant, base_product, sku, hsn_code, meta_keywords,
+                        # meta_description, and categories, intra_state_taxes, inter_state_taxes)
+                        category_updated = False
+                        inter_state_taxes_updated = False
+                        intra_state_taxes_updated = False
+                        product = prod_dict[slug]
+                        if product:
+                            update_fields = []
+
+                            if description:
+                                product.description = description
+                                update_fields.append('description')
+                            if detail_description:
+                                product.detail_description = detail_description
+                                update_fields.append('detail_description')
+                            if manufacturer:
+                                product.manufacturer = manufacturer
+                                update_fields.append('manufacturer')
+                            if brand_info:
+                                product.brand_info = brand_info
+                                update_fields.append('brand_info')
+                            if brand:
+                                product.brand = brand
+                                update_fields.append('brand')
+                            if technical_sheet_filepath:
+                                product.technical_sheet_filepath = technical_sheet_filepath
+                                update_fields.append('technical_sheet_filepath')
+                            if brochure_url:
+                                product.brochure_url = brochure_url
+                                update_fields.append('brochure_url')
+                            if directions_for_use_url:
+                                product.directions_for_use_url = directions_for_use_url
+                                update_fields.append('directions_for_use_url')
+                            if tax_class:
+                                product.tax_class = tax_class
+                                update_fields.append('tax_class')
+                            if weight_in_grams:
+                                product.weight_in_grams = weight_in_grams
+                                update_fields.append('weight_in_grams')
+                            if is_base_product:
+                                product.is_base_product = is_base_product
+                                update_fields.append('is_base_product')
+                            if cod_not_applicable:
+                                product.cod_not_applicable = cod_not_applicable
+                                update_fields.append('cod_not_applicable')
+                            else:
+                                product.cod_not_applicable = cod_not_applicable
+                                update_fields.append('cod_not_applicable')
+                            if is_a_product_variant:
+                                product.is_a_product_variant = is_a_product_variant
+                                update_fields.append('is_a_product_variant')
+                            if base_product:
+                                product.base_product = base_product
+                                update_fields.append('base_product')
+                            if sku:
+                                product.sku = sku
+                                update_fields.append('sku')
+                            if hsn_code:
+                                product.hsn_code = hsn_code
+                                update_fields.append('hsn_code')
+                            if meta_keywords:
+                                product.meta_keywords = meta_keywords
+                                update_fields.append('meta_keywords')
+                            if meta_description:
+                                product.meta_description = meta_description
+                                update_fields.append('meta_description')
+
+                            if cats:
+                                ecats = []
+                                nonecats = []
+                                objs = ProductCategories.objects.filter(product=product).filter(Q(category__in=cats))
+                                for c in cats:
+                                    if objs:
+                                        if objs.filter(category=c).exists():
+                                            ecats.append(c)
+                                        else:
+                                            nonecats.append(c)
+                                    else:
+                                        nonecats.append(c)
+                                # print "Existing cats : ", ecats
+
+                                notexistcats =ProductCategories.objects.filter(product=product).filter(
+                                    ~Q(category__in=cats))
+                                if notexistcats:
+                                    # print "Not-Exist in cats : ", notexistcats
+                                    notexistcats.delete()
+                                    category_updated = True
+                                for c in nonecats:
+                                    # print "Non-Exist Category : ", c
+                                    ProductCategories.objects.create(product=product, category=c)
+                                    category_updated = True
+
+                            if intra_state_taxes:
+                                etaxes = []
+                                nonetaxes = []
+                                objs = IntraStateTax.objects.filter(product=product).filter(
+                                    Q(tax_class__in=intra_state_taxes))
+                                for t in intra_state_taxes:
+                                    if objs:
+                                        if objs.filter(tax_class=t).exists():
+                                            etaxes.append(t)
+                                        else:
+                                            nonetaxes.append(t)
+                                    else:
+                                        nonetaxes.append(t)
+                                # print "Existing taxes : ", etaxes
+
+                                notexisttaxes = IntraStateTax.objects.filter(product=product).filter(
+                                    ~Q(tax_class__in=intra_state_taxes))
+                                if notexisttaxes:
+                                    # print "Not-Exist in taxes : ", notexisttaxes
+                                    notexisttaxes.delete()
+                                    intra_state_taxes_updated = True
+                                for t in nonetaxes:
+                                    # print "Non-Exist Category : ", t
+                                    IntraStateTax.objects.create(product=product, tax_class=t)
+                                    intra_state_taxes_updated = True
+
+                            if inter_state_taxes:
+                                etaxes = []
+                                nonetaxes = []
+                                objs = InterStateTax.objects.filter(product=product).filter(
+                                    Q(tax_class__in=inter_state_taxes))
+                                for t in inter_state_taxes:
+                                    if objs:
+                                        if objs.filter(tax_class=t).exists():
+                                            etaxes.append(t)
+                                        else:
+                                            nonetaxes.append(t)
+                                    else:
+                                        nonetaxes.append(t)
+                                # print "Existing taxes : ", etaxes
+
+                                notexisttaxes = InterStateTax.objects.filter(product=product).filter(
+                                    ~Q(tax_class__in=inter_state_taxes))
+                                if notexisttaxes:
+                                    # print "Not-Exist in taxes : ", notexisttaxes
+                                    notexisttaxes.delete()
+                                    inter_state_taxes_updated = True
+                                for t in nonetaxes:
+                                    # print "Non-Exist Category : ", t
+                                    InterStateTax.objects.create(product=product, tax_class=t)
+                                    inter_state_taxes_updated = True
+
+                            if image_url and img_temp:
+                                product.image.save(
+                                    "image.jpg", File(img_temp), save=True)
+                                # update_fields.append('image')
+
+                            if image_url2 and img_temp2:
+                                product.image2.save(
+                                    "image2.jpg", File(img_temp2), save=True)
+                                # update_fields.append('image2')
+
+                            if image_url3 and img_temp3:
+                                product.image3.save(
+                                    "image3.jpg", File(img_temp3), save=True)
+                                # update_fields.append('image3')
+
+                            if image_url4 and img_temp4:
+                                product.image4.save(
+                                    "image4.jpg", File(img_temp4), save=True)
+                                # update_fields.append('image4')
+
+                            if description or detail_description or manufacturer or brand or technical_sheet_filepath \
+                                    or brochure_url or directions_for_use_url or tax_class or weight_in_grams\
+                                    or is_base_product or cod_not_applicable or is_a_product_variant or base_product \
+                                    or sku or hsn_code or meta_keywords or meta_description or brand_info \
+                                    or category_updated or inter_state_taxes_updated or intra_state_taxes_updated \
+                                    or img_temp or img_temp2 or img_temp3 or img_temp4:
+                                product.save(update_fields=update_fields)
+                                objects_added_modified += 1
+                    else:
+                        with transaction.atomic():
+                            # print slug
+
+                            # manufacturer # brand # sku # is_active # is_bestseller # is_featured
+                            # quantity # detail_description # meta_keywords # meta_description
+                            # image # image2 # image3 # image4
+                            # image_thumbnail # image_thumbnail2 # image_thumbnail3 # image_thumbnail4
+                            # image_caption # weight_in_grams # tax_class # intra_state_taxes # inter_state_taxes
+                            # technical_sheet_filepath # brochure_url # directions_for_use_url
+                            # stock_alert_threshold_qty # is_base_product # is_a_product_variant
+                            # base_product # hsn_code
+                            product = Product.objects.create(
+                                title=name, slug=slug,vendor=vendor, description=description, detail_description=detail_description,
+                                manufacturer=manufacturer, brand_info=brand_info,
+                                technical_sheet_filepath=technical_sheet_filepath, brochure_url=brochure_url,
+                                directions_for_use_url=directions_for_use_url, tax_class=tax_class,
+                                weight_in_grams=weight_in_grams, is_base_product=is_base_product,
+                                cod_not_applicable=cod_not_applicable, is_a_product_variant=is_a_product_variant,
+                                base_product=base_product, sku=sku, hsn_code=hsn_code, meta_keywords=meta_keywords,
+                                meta_description=meta_description)
+
+                            for cat in cats:
+                                ProductCategories.objects.create(product=product, category=cat)
+
+                            for t in intra_state_taxes:
+                                IntraStateTax.objects.create(product=product, tax_class=t)
+                            for t in inter_state_taxes:
+                                InterStateTax.objects.create(product=product, tax_class=t)
+
+                            if image_url and img_temp:
+                                product.image.save(
+                                    "image.jpg", File(img_temp), save=True)
+                                # product.save()
+                            if image_url2 and img_temp2:
+                                product.image2.save(
+                                    "image2.jpg", File(img_temp2), save=True)
+                                # product.save()
+                            if image_url3 and img_temp3:
+                                product.image3.save(
+                                    "image3.jpg", File(img_temp3), save=True)
+                                # product.save()
+                            if image_url4 and img_temp4:
+                                product.image4.save(
+                                    "image4.jpg", File(img_temp4), save=True)
+                                # product.save()
+
+                            if img_temp or img_temp2 or img_temp3 or img_temp4:
+                                product.save()
+
+                            # attach product
+                            if len(product_attributes) > 0:
+                                for prodattr in product_attributes:
+                                    # print product
+                                    product.attributes.add(prodattr, bulk=False)
+                                    # product.productattribute_set.add(prodattr, bulk=False)
+
+                            objects_added_modified += 1
+
+                            prod_dict[slug] = product
+                            # if slug in product_saved_dict:
+                            #     pass
+                            # else:
+                            #     product_saved_dict[slug] = product
+
+                except Exception as e:
+                    # record_error +=  "error -%s while importing record-%s" % (e,  json.dumps(row))
+                    record_error += "error -%s while importing record-%s" % (e, row)
+                    errors.append(record_error)
+
+            else:
+                # record_error +=  "not able to import record - %s" % json.dumps(row)
+                record_error += "not able to import record - %s" % row
+                errors.append(record_error)
+
+    message = "%s records added / updated." % objects_added_modified
+
+    return (errors, message)

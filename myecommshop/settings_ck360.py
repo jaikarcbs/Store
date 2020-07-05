@@ -22,6 +22,7 @@ MANAGERS = (('hemanth', 'hemanthkumarc@gmail.com'), )
 EMAIL_SUBJECT_PREFIX = "[ck360.com] "
 
 INSTALLED_APPS = (
+    'django_starfield',
     'dal',
     'dal_select2',
     'simple_history',
@@ -438,6 +439,7 @@ CACHES = {
     'default': {
         'BACKEND': 'django.core.cache.backends.memcached.MemcachedCache',
         'LOCATION': '127.0.0.1:11211',
+        'KEY_PREFIX': 'ck360',
         # 'LOCATION': 'unix:/tmp/memcached.sock',
     }
 }

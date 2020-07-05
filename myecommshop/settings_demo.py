@@ -22,6 +22,7 @@ MANAGERS = (('hemanth', 'hemanthkumarc@gmail.com'), )
 EMAIL_SUBJECT_PREFIX = "[myecommstore.com] "
 
 INSTALLED_APPS = (
+    'django_starfield',
     'dal',
     'dal_select2',
     'simple_history',
@@ -111,7 +112,7 @@ MIDDLEWARE = [
     # request object for models
     'myecommshop.request_for_model.RequestMiddleware',
     'simple_history.middleware.HistoryRequestMiddleware',
-    
+
 ]
 
 AUTHENTICATION_BACKENDS = (
@@ -438,6 +439,7 @@ CACHES = {
     'default': {
         'BACKEND': 'django.core.cache.backends.memcached.MemcachedCache',
         'LOCATION': '127.0.0.1:11211',
+        'KEY_PREFIX': 'demo'
         # 'LOCATION': 'unix:/tmp/memcached.sock',
     }
 }
@@ -565,3 +567,5 @@ DATE_FMT = '%d/%m/%Y'
 TIME_FMT = '%H:%M'  # 24 hrs
 # TIME_FMT = '%I:%M %p' # 12 hrs
 DATETIME_FMT = '%d/%m/%Y %H:%M'
+
+USE_CACHE = True # False 

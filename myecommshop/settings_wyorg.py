@@ -22,6 +22,7 @@ MANAGERS = (('hemanth', 'hemanthkumarc@gmail.com'), )
 EMAIL_SUBJECT_PREFIX = "[wyorgstore.com] "
 
 INSTALLED_APPS = (
+    'django_starfield',
     'dal',
     'dal_select2',
     'simple_history',
@@ -439,6 +440,7 @@ CACHES = {
     'default': {
         'BACKEND': 'django.core.cache.backends.memcached.MemcachedCache',
         'LOCATION': '127.0.0.1:11211',
+        'KEY_PREFIX': 'wyorg',
         # 'LOCATION': 'unix:/tmp/memcached.sock',
     }
 }
@@ -566,3 +568,5 @@ DATE_FMT = '%d/%m/%Y'
 TIME_FMT = '%H:%M'  # 24 hrs
 # TIME_FMT = '%I:%M %p' # 12 hrs
 DATETIME_FMT = '%d/%m/%Y %H:%M'
+
+USE_CACHE = True # False 

@@ -73,7 +73,7 @@ body {
 .bottom-right {
     position: absolute;
     bottom: 8px;
-    right: 16px;
+    right: 0px;
 }
 
 .centered {
@@ -98,6 +98,18 @@ body {
 
 .page-item .page-link {
     color: #f47920;
+}
+
+.bg_matt_orange {
+    background-color: #f8a569;
+}
+
+.bg_orange {
+    background-color: #f47920 !important;
+}
+
+.no_bg_color {
+    background-color: transparent;
 }
 
 /* END COMMON CSS */
@@ -439,3 +451,43 @@ body {
 }
 
 /* END PROFILE */
+
+/* LANDING PAGE */
+
+.daily_offers_img {
+    width: auto;
+    height: 281px;
+}
+
+.daily_offers_card {
+    height: 400px;
+    border-radius: 0% !important;
+}
+
+.brand_card {
+    height: 150px;
+}
+
+.fruits_veg_card {
+    height: 250px;
+}
+
+.small_banner_img {
+    height: 300px;
+}
+
+.badge_pink {
+    background-color: #f86975;
+    color: #ffffff;
+    padding-left: 10px;
+    padding-top: 10px;
+    padding-bottom: 10px;
+    padding-right: 20px;
+    border-bottom-left-radius: 17px;
+    border-top-left-radius: 17px;
+    border-bottom-right-radius: 0%;
+    border-top-right-radius: 0%;
+}
+
+/* END LANDING PAGE */
+

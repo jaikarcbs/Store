@@ -19,6 +19,7 @@ from crispy_forms.helper import FormHelper
 from crispy_forms.layout import Layout, Fieldset, ButtonHolder, Submit,Button, Div
 from cart.cart2 import NotEnoughProductStockWithVendorError
 from datetime import datetime
+from django_starfield import Stars
 from django.contrib.auth.models import User
 # from datetimepicker.widgets import DateTimePicker
 
@@ -55,6 +56,7 @@ class ProductRemoveFromCartForm(forms.Form):
 
 
 class ProductReviewForm(forms.ModelForm):
+    rating = forms.IntegerField(widget=Stars)
 
     def __init__(self, *args, **kwargs):
         super(ProductReviewForm, self).__init__(

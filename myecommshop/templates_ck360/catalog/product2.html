@@ -231,7 +231,7 @@
     <a href="{% url 'new_home' %}" class="breadcrumb-item">Home </a>
     {% if vendor_product.product.categories.all.first %}
     {% for c in vendor_product.product.categories.all.first.get_ancestors_qs %}
-    <a class="breadcrumb-item" href="{% url 'browse_site_category_catalog' category_slug=c.slug %}">{{ c.name }}</a>
+    <a class="breadcrumb-item" href="{% url 'browse_site_category_catalog_land' category_slug=c.slug %}">{{ c.name }}</a>
     {% endfor %}
     {% endif %}
     <span class="breadcrumb-item active">{{ vendor_product.product.title }}</span>
@@ -509,6 +509,23 @@
 {% block scripts %}
     {{ block.super }}
     <script src="/static/dist/jquery.imgzoom.js" type="text/javascript"></script>
+    <script type="text/javascript">
+    $.fn.stars = function() {
+    return $(this).each(function() {
+        // Get the value
+        var val = parseFloat($(this).html());
+        // Make sure that the value is in 0 - 5 range, multiply to get width
+        var size = Math.max(0, (Math.min(5, val))) * 16;
+        // Create stars holder
+        var $span = $('<span />').width(size);
+        // Replace the numerical value with stars
+        $(this).html($span);
+    });
+};
+$(function() {
+    $('span.stars').stars();
+});
+</script>
     <script type="text/javascript">
         $(function () {
             $('.main-image').imgZoom();
