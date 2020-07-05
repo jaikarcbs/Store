@@ -5757,6 +5757,69 @@ def vendor_dashboard_stock_download_csvfile(request,vendor_slug):
     for prod in product_qs:
         if not prod.is_base_product:
             writer.writerow(['',prod.title,''])  
+    return response 
+
+
+def vendor_dashboard_category_download_csvfile(request,vendor_slug):
+    response = HttpResponse(content_type='text/csv')  
+    response['Content-Disposition'] = 'attachment;filename="category.csv"'  
+    cat_qs = Category.objects.filter(vendor__slug=vendor_slug) 
+    writer = csv.writer(response)  
+    writer.writerow(['header_row','category1','category2','category3'])  
+   
+    return response  
+
+def vendor_dashboard_brand_download_csvfile(request,vendor_slug):
+    response = HttpResponse(content_type='text/csv')  
+    response['Content-Disposition'] = 'attachment;filename="category.csv"'  
+    cat_qs = Brand.objects.filter(vendor__slug=vendor_slug) 
+    writer = csv.writer(response)  
+    writer.writerow(['header_row','title','description','image','is_top_brand','category'])  
+    return response  
+
+def vendor_dashboard_product_download_csvfile(request,vendor_slug):
+    response = HttpResponse(content_type='text/csv')  
+    response['Content-Disposition'] = 'attachment;filename="product.csv"'  
+    product_qs = Product.objects.filter(vendor__slug=vendor_slug) 
+    writer = csv.writer(response)  
+    writer.writerow([
+        'header_row',
+        'category',
+        'title',
+        'description',
+        'detail_description',
+        'image_url',
+        'image_url2',
+        'image_url3',
+        'image_url4',
+        'manufacturer',
+        'brand_info',
+        'tax_class',
+        'weight_in_grams',
+        'cod_not_applicable',
+        'is_a_product_variant',
+        'is_base_product',
+        'base_product'])  
+    # for prod in product_qs:
+    #     writer.writerow([
+    #     '',
+    #     prod.categories,
+    #     prod.title,  
+    #     prod.description,  
+    #     '',  
+    #     '',
+    #     '',
+    #     '',
+    #     '',
+    #     prod.manufacturer,
+    #     prod.brand_info,
+    #     prod.tax_class,
+    #     prod.weight_in_grams,
+    #     prod.cod_not_applicable,
+    #     prod.is_a_product_variant,
+    #     prod.is_base_product,
+    #     prod.base_product
+    #     ])  
     return response  
 
 
