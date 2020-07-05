@@ -304,7 +304,7 @@
 </div>
 <div id="mySidenav" class="sidenav_sm visible-xs"style="padding-top:110px;">
   <a href="javascript:void(0)" class="closebtn" onclick="closeNav()"style="color:white;">&times;</a>
-  
+
 </div>
 <!-- header end -->
 
@@ -859,7 +859,7 @@ function mycloseNav() {
     </script>
 
     <script type="text/javascript">
-        $(document).on({
+/*        $(document).on({
             load: function () {
                 if (!this.complete || (!$.browser.msie && (typeof this.naturalWidth === "undefined" ||
                     this.naturalWidth === 0))) {
@@ -881,7 +881,7 @@ function mycloseNav() {
                 }
             });
         }
-
+*/
         $(document).ready(function () {
             var elBody = $('body'),
                 nav_flyout_shopAll = $('#nav-flyout-shopAll'),
@@ -1223,10 +1223,10 @@ function mycloseNav() {
                 block_form();
 
                 // prepare Options Object
-                                       
+
                 var options = {
                     url: "{% url 'add_to_cart_thumbnail' %}",
-                   
+
                     success: function (responseText, statusText, xhr, myform) {
                         // alert(responseText.messages);
                         resp = $.parseJSON(responseText);

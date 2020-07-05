@@ -562,18 +562,18 @@ class CheckoutAddressForm(forms.ModelForm):
    
 
     
-    # def clean_billing_zip(self):
-    #         import requests
-    #         data = self.cleaned_data['billing_zip']
-    #         if not data:
-    #             self.add_error('data','This field is required')
-    #         if ECOMM_COUNTRY == 'UK':
-    #             r = requests.get('https://api.postcodes.io/postcodes/%s/validate' % (data,))
-    #             print(r.json())
-    #             is_valid = r.json().get('result')
-    #             if not is_valid:
-    #                 raise forms.ValidationError("Invalid Postcode")
-    #         return data
+    def clean_billing_zip(self):
+        import requests
+        data = self.cleaned_data['billing_zip']
+        if not data:
+            self.add_error('data','This field is required')
+        if ECOMM_COUNTRY == 'UK':
+            r = requests.get('https://api.postcodes.io/postcodes/%s/validate' % (data,))
+            print(r.json())
+            is_valid = r.json().get('result')
+            if not is_valid:
+                raise forms.ValidationError("Invalid Postcode")
+        return data
 
 
 

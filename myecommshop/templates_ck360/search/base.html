@@ -108,32 +108,32 @@
     <script type="text/javascript" src="/static/dist/scripts.js"></script>
 
     <script type="text/javascript">
-        $(document).on({
-            load: function () {
-                if (!this.complete || (!$.browser.msie && (typeof this.naturalWidth === "undefined" ||
-                    this.naturalWidth === 0))) {
-                    loadDefaultImage();
-                }
-                return true;
-            },
-            error: function () {
-                loadDefaultImage();
-            }
-        }, "img");
+        // $(document).on({
+        //     load: function () {
+        //         if (!this.complete || (!$.browser.msie && (typeof this.naturalWidth === "undefined" ||
+        //             this.naturalWidth === 0))) {
+        //             loadDefaultImage();
+        //         }
+        //         return true;
+        //     },
+        //     error: function () {
+        //         loadDefaultImage();
+        //     }
+        // }, "img");
 
-        function loadDefaultImage() {
-            $('img').on({
-                error: function () {
-                    this.onerror = null;
-                    this.src = "/static/dist/images/no-image.png";
-                    return true;
-                }
-            });
-        }
+        // function loadDefaultImage() {
+        //     $('img').on({
+        //         error: function () {
+        //             this.onerror = null;
+        //             this.src = "/static/dist/images/no-image.png";
+        //             return true;
+        //         }
+        //     });
+        // }
 
-        $(document).ready(function () {
-            loadDefaultImage();
-        });
+        // $(document).ready(function () {
+        //     loadDefaultImage();
+        // });
     </script>
 
 
