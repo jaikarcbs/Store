@@ -1498,22 +1498,7 @@ def import_vendor_product_rank(file):
             for field, index in columnDict.items():
 
                 value = dataDict[index]
-                # read product
-                if field == "product":
-
-                    if value:
-
-                        product_slug = None
-                        product_slug = slugify(force_text(value))
-                        product = prod_dict.get(product_slug)
-
-                        if product_slug in prod_dict:
-                            pass
-
-                        else:
-                            record_error += "product -%s does not exist ! ;" % product_slug
-                            error_in_row = True
-                elif field == "vendor":
+                if field == "vendor":
 
                     if value:
 
@@ -1527,6 +1512,24 @@ def import_vendor_product_rank(file):
                         else:
                             record_error += "vendor -%s does not exist ! ;" % vendor_slug
                             error_in_row = True
+                # read product
+                elif field == "product":
+
+                    if value:
+
+                        product_slug = None
+                        product_slug = slugify(force_text(value))
+                        vp_slug = slugify(force_text("%s %s" % (value, vendor_slug)))
+                        if product_slug in prod_dict or vp_slug in prod_dict:
+                            if product_slug in prod_dict:
+                                product = prod_dict.get(product_slug)
+                            else:
+                                product = prod_dict.get(vp_slug)
+
+                        else:
+                            record_error += "product -%s does not exist ! ;" % product_slug
+                            error_in_row = True
+                
                 elif field == "vendor_page_rank":
                     if value:
                         vendor_page_rank = round_decimal(decimal.Decimal(value))
@@ -1550,7 +1553,7 @@ def import_vendor_product_rank(file):
             if product and vendor and not error_in_row:
                 try:
 
-                    vp_rank_rec = vendor_prod_dict.get("%s-%s" % (product_slug, vendor_slug))
+                    vp_rank_rec = vendor_prod_dict.get("%s-%s" % (product.slug, vendor_slug))
                     # update vendor product  rank ***********
                     if vp_rank_rec:
 
@@ -1615,7 +1618,6 @@ def import_hsn_codes(file):
                     form.save()
                     objects_added_modified += 1
                 else:
-
                     errors.append("error -%s while importing csv row - %s" % (striptags(form.errors), row))
                     errors_present = True
 

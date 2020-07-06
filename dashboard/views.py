@@ -5230,6 +5230,21 @@ def vendor_dashboard_catalog_setup_hsncode(request,vendor_slug, template_name='d
     vendor_slug, vendor_title, vendor_admin = get_vendor_slug_and_title(request, vendor_slug)
 
     hsncode_qs = HsnCode.objects.all()
+    if request.method == 'POST' :
+        form = CsvImportForm(request.POST,request.FILES)
+        if form.is_valid():
+            csvfile = form.cleaned_data.get("csv_file")
+            # app = mascat_models
+            errors, message = myutils.import_hsn_codes(csvfile)
+            print(errors,'akkk')
+            success_url = reverse('vendor_dashboard_catalog_setup_hsncode',kwargs={"vendor_slug":vendor_slug})
+            messages.success(request,message)
+            return HttpResponseRedirect(success_url)
+
+    else:
+        form = CsvImportForm()
+        context = {'form':form,}
+        return render(request, template_name,locals() )
     return render(request, template_name, locals())
 
 
@@ -5322,7 +5337,7 @@ def vendor_dashboard_catalog_setup_product(request,vendor_slug, template_name='d
             csvfile = form.cleaned_data.get("csv_file")
             # app = mascat_models
             errors, message = myutils.vendor_import_products(csvfile,vendor)
-            print(errors,'akkk')
+            print(errors,'akkk',message)
             success_url = reverse('vendor_dashboard_catalog_setup_product',kwargs={"vendor_slug":vendor_slug})
             messages.success(request,message)
             return HttpResponseRedirect(success_url)
