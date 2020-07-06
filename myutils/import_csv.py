@@ -1553,7 +1553,7 @@ def import_vendor_product_rank(file):
             if product and vendor and not error_in_row:
                 try:
 
-                    vp_rank_rec = vendor_prod_dict.get("%s-%s" % (product_slug, vendor_slug))
+                    vp_rank_rec = vendor_prod_dict.get("%s-%s" % (product.slug, vendor_slug))
                     # update vendor product  rank ***********
                     if vp_rank_rec:
 
