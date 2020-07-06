@@ -5322,7 +5322,7 @@ def vendor_dashboard_catalog_setup_product(request,vendor_slug, template_name='d
             csvfile = form.cleaned_data.get("csv_file")
             # app = mascat_models
             errors, message = myutils.vendor_import_products(csvfile,vendor)
-            # print(errors,'akkk')
+            print(errors,'akkk')
             success_url = reverse('vendor_dashboard_catalog_setup_product',kwargs={"vendor_slug":vendor_slug})
             messages.success(request,message)
             return HttpResponseRedirect(success_url)

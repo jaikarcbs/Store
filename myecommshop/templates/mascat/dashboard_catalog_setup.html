@@ -75,6 +75,7 @@ table.dataTable tr th.select-checkbox.selected::after {
  
 
 <div class="container-fluid">
+      <a href="{% url 'super_admin_dashboard_category_download_csvfile' %}" class="btn btn-primary active">Download Csv Template</a>
 
   <form action="." method="POST" enctype="multipart/form-data">
             {{ form.as_p }}
@@ -84,6 +85,7 @@ table.dataTable tr th.select-checkbox.selected::after {
         </form>
      <div class="text-right">
       <a href="{% url 'dashboard_catalog_setup_add_category' %}" class="btn btn-primary active">Add Category</a>
+
     </div>
       <br>
 
