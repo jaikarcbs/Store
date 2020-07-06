@@ -83,6 +83,9 @@ table.dataTable tr th.select-checkbox.selected::after {
         <input type="submit" value="Search" class="btn btn-primary active " />
       </form>
       <br>
+        <a href="{% url 'vendor_dashboard_product_download_csvfile' vendor_slug=vendor_slug %}" class="btn btn-primary active">Download Csv Template</a>
+<br>
+
        <form action="." method="POST" enctype="multipart/form-data">
             {{ form.as_p }}
             {% csrf_token %}

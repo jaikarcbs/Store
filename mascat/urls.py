@@ -35,4 +35,7 @@ urlpatterns = [
     url(r'^catalog_setup/product/(?P<pk>\d+)/$', views.edit_product, {}, 'dashboard_catalog_setup_edit_product'),
     url(r'^catalog_setup/product/(?P<pk>\d+)/delete/$', views.delete_product, {}, 'dashboard_catalog_setup_delete_product'),
 
+    url(r'^catalog_setup/category_template/$', views.super_admin_dashboard_category_download_csvfile, {}, 'super_admin_dashboard_category_download_csvfile'),
+    url(r'^catalog_setup/brand_template/$', views.super_admin_dashboard_brand_download_csvfile, {}, 'super_admin_dashboard_brand_download_csvfile'),
+    url(r'^catalog_setup/product_template/$', views.super_admin_dashboard_product_download_csvfile, {}, 'super_admin_dashboard_product_download_csvfile'),
 ]
