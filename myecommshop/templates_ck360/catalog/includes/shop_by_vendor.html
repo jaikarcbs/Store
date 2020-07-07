@@ -32,7 +32,7 @@
                                 <div class="card no_border mr-2 ml-2 mb-2">
                                     <div class="brand_card_body absolute_center">
                                         <a href="{% url 'vendor_catalog' vendor_slug=vendor.vendor_slug %}">
-                                            <img class="img-responsive" src="{{ MEDIA_URL }}{{ vendor.img_url }}" alt="{{ vendor.vendor_title }}" />
+                                            <img class="img-fluid" src="{{ MEDIA_URL }}{{ vendor.img_url }}" alt="{{ vendor.vendor_title }}" />
                                             <p class="text-center">{{vendor.vendor_title}}</p>
                                         </a>
                                         </div>

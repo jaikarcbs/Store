@@ -5236,7 +5236,7 @@ def vendor_dashboard_catalog_setup_hsncode(request,vendor_slug, template_name='d
             csvfile = form.cleaned_data.get("csv_file")
             # app = mascat_models
             errors, message = myutils.import_hsn_codes(csvfile)
-            print(errors,'akkk')
+            # print(errors,'akkk')
             success_url = reverse('vendor_dashboard_catalog_setup_hsncode',kwargs={"vendor_slug":vendor_slug})
             messages.success(request,message)
             return HttpResponseRedirect(success_url)
@@ -5784,9 +5784,21 @@ def vendor_dashboard_category_download_csvfile(request,vendor_slug):
    
     return response  
 
+
+def vendor_dashboard_hsncode_download_csvfile(request,vendor_slug):
+    response = HttpResponse(content_type='text/csv')  
+    response['Content-Disposition'] = 'attachment;filename="hsncode.csv"'  
+    hsn_qs = HsnCode.objects.all() 
+    writer = csv.writer(response)  
+    writer.writerow(['header_row','chapter','title','description'])  
+    for hsn in hsn_qs:
+            writer.writerow(['',hsn.chapter,hsn.title,hsn.description]) 
+   
+    return response  
+
 def vendor_dashboard_brand_download_csvfile(request,vendor_slug):
     response = HttpResponse(content_type='text/csv')  
-    response['Content-Disposition'] = 'attachment;filename="category.csv"'  
+    response['Content-Disposition'] = 'attachment;filename="brand.csv"'  
     cat_qs = Brand.objects.filter(vendor__slug=vendor_slug) 
     writer = csv.writer(response)  
     writer.writerow(['header_row','title','description','image','is_top_brand','category'])  

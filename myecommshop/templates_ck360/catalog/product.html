@@ -163,13 +163,13 @@
 		<div class=" col-sm-5 ">
 
 		  {% if vendor_product.product.image %}
-			<img style="width: 80%;" class="cloudzoom img-responsive" id="main_image" src="{{ vendor_product.product.image.url }}" alt="{{ vendor_product.product.title }}" data-cloudzoom="
+			<img style="width: 80%;" class="cloudzoom img-fluid" id="main_image" src="{{ vendor_product.product.image.url }}" alt="{{ vendor_product.product.title }}" data-cloudzoom="
 			zoomSizeMode:&quot;image&quot;,
 			autoInside: 350
 			" style="-webkit-user-select: none;"/>
 
 			{% else %}
-			<img style="width: 80%;" class="cloudzoom img-responsive" id="main_image" src="/static/images/{{ no_image_placeholder_path }}" alt="{{ vendor_product.product.title }}" data-cloudzoom="
+			<img style="width: 80%;" class="cloudzoom img-fluid" id="main_image" src="/static/images/{{ no_image_placeholder_path }}" alt="{{ vendor_product.product.title }}" data-cloudzoom="
 			zoomSizeMode:&quot;image&quot;,
 			autoInside: 350
 			" style="-webkit-user-select: none;"/>

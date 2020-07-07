@@ -110,6 +110,7 @@ urlpatterns = [
     url(r'^(?P<vendor_slug>[\w-]+)/catalog_setup/hsncode/add/$', views.add_hsncode, {}, 'vendor_dashboard_catalog_setup_add_hsncode'),
     url(r'^(?P<vendor_slug>[\w-]+)/catalog_setup/hsncode/(?P<pk>\d+)/$', views.edit_hsncode, {}, 'vendor_dashboard_catalog_setup_edit_hsncode'),
     url(r'^(?P<vendor_slug>[\w-]+)/catalog_setup/hsncode/(?P<pk>\d+)/delete/$', views.delete_hsncode, {}, 'vendor_dashboard_catalog_setup_delete_hsncode'),
+    url(r'^(?P<vendor_slug>[\w-]+)/catalog_setup/hsncode_template/$', views.vendor_dashboard_hsncode_download_csvfile, {}, 'vendor_dashboard_hsncode_download_csvfile'),
 
     url(r'^(?P<vendor_slug>[\w-]+)/catalog_setup/product/$', views.vendor_dashboard_catalog_setup_product, {}, 'vendor_dashboard_catalog_setup_product'),
     url(r'^(?P<vendor_slug>[\w-]+)/catalog_setup/product/add/$', views.add_product, {}, 'vendor_dashboard_catalog_setup_add_product'),

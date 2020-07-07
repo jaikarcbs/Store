@@ -42,7 +42,7 @@
                   <td>
                     <div class="img-div">
                       {% if item.get_product.image_thumbnail %}
-                      <img style="width: 80%" class="img-responsive" src="{{ item.get_product.image_thumbnail.url }}">
+                      <img style="width: 80%" class="img-fluid" src="{{ item.get_product.image_thumbnail.url }}">
                       {% else %}
                       <img style="width: 80%" src="/static/images/{{ no_image_placeholder_path}}" />
                       {% endif %}
@@ -137,7 +137,7 @@
          <tr>
               <td colspan="5" >
                   <h4>Your cart is empty.</h4>
-              
+
 
               <a href="{% url 'new_home' %}" class="btn btn_outline_orange "><strong> Continue Shopping</strong></a>
             </td>
@@ -184,29 +184,36 @@
             <div class="col-md-6 pr-0">
               <a href="{% url 'checkout' %}" class="btn btn_orange btn-block"><strong> Checkout</strong></a>
             </div>
-            {% else %} 
+            {% else %}
                You are not signed in.You need to be signed in to checkout.
-          
-              <ul>
-                <a href="{% url 'login' %}" class="btn btn_outline_orange">Login</a> or
 
-                
-                <a href="{% url 'register' %}" class="btn btn_outline_orange">Register</a>
+              <ul style="list-style: none;">
+                <li class="clk_FormReq" id="login"style="padding-top:10px;">
+                    <a href="{% url 'login' %}" class="clk_FormReq btn btn_outline_orange">
+                         Login
+                    </a>
+                </li>
+                or
+                <li class="clk_FormReq" id="signup"style="padding-top:10px;">
+                    <a href="{% url 'register' %}" class="clk_FormReq btn btn_outline_orange">
+                        Signup
+                    </a>
+                </li>
               </ul>
-        
+
         {% endif %}
         {% endif %}
         {% endif %}
       </div>
 
     </div>
-        
+
   </div>
 
 </div>
 
 </div>
- 
+
 
 
 {% endblock content_body %}
@@ -467,4 +474,59 @@ $(function() {
   // body...
 });
 </script>
+<script>
+
+
+$(document).ready(function() {
+  var elBody = $('body'),
+
+
+  {% block Jq_login_signup %}
+  $('.clk_FormReq').on('click', function(e) {
+    e.preventDefault();
+    var ele_id = this.id.toString();
+    //alert(this.id);
+    if ((ele_id === "login" && !elBody.children('.loginSignup-login').length) || (ele_id === "signup" && !elBody.children('.loginSignup-signup').length)) {
+      $.ajax({
+        type: "GET",
+        url: ele_id === "login" ? "{% url 'login' %}" : "{% url 'register' %}",
+        data: { "req_type": ele_id },
+        success: function(data) {
+          elBody.hasClass('model-visible') ? elBody.addClass('') : elBody.addClass('model-visible');
+          if (ele_id === "login") {
+            elBody.append($(data));
+            switch_form(ele_id);
+          } else if (ele_id === "signup") {
+            elBody.append($(data));
+            switch_form(ele_id);
+          }
+        }
+      });
+    } else {
+      switch_form(ele_id);
+    }
+  });
+  {% endblock Jq_login_signup %}
+
+  function switch_form(ele_id) {
+    if (ele_id === "login" && elBody.children('.loginSignup-login').length) {
+      // elBody.children('.loginSignup-login').show();
+      elBody.children('.loginSignup-login').modal('show');
+      // elBody.children('.loginSignup-signup').length ? elBody.children('.loginSignup-signup').hide() : null;
+    }
+    if (ele_id === "signup" && elBody.children('.loginSignup-signup').length) {
+      elBody.children('.loginSignup-signup').show();
+      elBody.children('.loginSignup-login').length ? elBody.children('.loginSignup-login').hide() : null;
+     $('.loginSignup-signup #signup-form .fldSet0').show();
+      elBody.children('.loginSignup-signup').modal('show');
+      // elBody.children('.loginSignup-signup').show();
+      // elBody.children('.loginSignup-login').length ? elBody.children('.loginSignup-login').hide() : null;
+      // $('.loginSignup-signup #signup-form .fldSet0').show();
+    }
+  }
+
+  loadDefaultImage();
+  });
+</script>
+
 {% endblock scripts %}

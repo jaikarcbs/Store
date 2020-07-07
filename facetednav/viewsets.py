@@ -534,7 +534,9 @@ def build_facet_api(request, search_url_full_path, data, show_extra_filters, cat
             vendor_count = vendor_facet[::-2][::-1]
             vendor_ids_count_dict = dict(zip(vendor_ids, vendor_count))
 
-            ordering = 'FIELD(`id`, %s)' % ','.join(str(vid) for vid in vendor_ids)
+            # ordering = 'FIELD(`id`, %s)' % ','.join(str(vid) for vid in vendor_ids)
+            clauses = ' '.join(['WHEN id=%s THEN %s' % (pk, i) for i, pk in enumerate(vendor_ids)])
+            ordering = 'CASE %s END' % clauses
             vendor_qs = Vendor.objects.filter(pk__in=vendor_ids, status=Vendor.VENDOR_STATUSES.approved).extra(
                 select={'ordering': ordering}, order_by=('ordering',)).values(
                 'id', 'title', 'slug')
@@ -567,7 +569,9 @@ def build_facet_api(request, search_url_full_path, data, show_extra_filters, cat
             # queryset = Category.objects.filter(pk__in=[pk_list]).extra(
             #            select={'ordering': ordering}, order_by=('ordering',))
 
-            ordering = 'FIELD(`id`, %s)' % ','.join(str(cid) for cid in product_categories_ids)
+            # ordering = 'FIELD(`id`, %s)' % ','.join(str(cid) for cid in product_categories_ids)
+            clauses = ' '.join(['WHEN id=%s THEN %s' % (pk, i) for i, pk in enumerate(product_categories_ids)])
+            ordering = 'CASE %s END' % clauses
             categories_qs = Category.objects.filter(pk__in=product_categories_ids).extra(
                 select={'ordering': ordering}, order_by=('ordering',)).values(
                 'id', 'name', 'slug')
@@ -601,7 +605,9 @@ def build_facet_api(request, search_url_full_path, data, show_extra_filters, cat
             product_brand_count = brand_facet[::-2][::-1]
             product_brand_ids_count_dict = dict(zip(product_brand_ids, product_brand_count))
 
-            ordering = 'FIELD(`id`, %s)' % ','.join(str(bid) for bid in product_brand_ids)
+            # ordering = 'FIELD(`id`, %s)' % ','.join(str(bid) for bid in product_brand_ids)
+            clauses = ' '.join(['WHEN id=%s THEN %s' % (pk, i) for i, pk in enumerate(product_brand_ids)])
+            ordering = 'CASE %s END' % clauses
             brand_qs = Brand.objects.filter(pk__in=product_brand_ids).extra(
                 select={'ordering': ordering}, order_by=('ordering',)).values(
                 'id', 'title', 'slug')
@@ -651,7 +657,7 @@ def facetednav(search_url_full_path,sort_facet,categories_list, brand_list, vend
     data = ObjDict()
     data.category=[]
     for cat in categories_list:
-        itmm = ObjDict()  
+        itmm = ObjDict()
         itmm.url = cat.get("url")
         itmm.checked = cat.get("checked")
         itmm.slug = cat.get("slug")
@@ -661,17 +667,17 @@ def facetednav(search_url_full_path,sort_facet,categories_list, brand_list, vend
 
     data.brand = []
     for brand in brand_list:
-        itm = ObjDict()  
+        itm = ObjDict()
         itm.url = brand.get("url")
         itm.title = brand.get("title")
         itm.checked = brand.get("checked")
         itm.slug = brand.get("slug")
         itm.id = brand.get("id")
         data.brand.append(itm)
-    
+
     data.vendor = []
     for vendor in vendor_list:
-        itm = ObjDict()  
+        itm = ObjDict()
         itm.url = vendor.get("url")
         itm.title = vendor.get("title")
         itm.checked = vendor.get("checked")
@@ -684,7 +690,7 @@ def facetednav(search_url_full_path,sort_facet,categories_list, brand_list, vend
 
     data.discount_percent_facet =[]
     for key,discount in discount_percent_facet.items():
-        itm = ObjDict()  
+        itm = ObjDict()
         itm.url = {"key":'dcp',"value":key}
         itm.text = discount.get("text")
         itm.value = discount.get("value")
@@ -694,7 +700,7 @@ def facetednav(search_url_full_path,sort_facet,categories_list, brand_list, vend
 
     data.availability_facet =[]
     for key,avail in availability_facet.items():
-        itm = ObjDict()  
+        itm = ObjDict()
         itm.url = {"key":'instock',"value":key}
         itm.text = avail.get("text")
         itm.instock = avail.get("instock")
@@ -703,7 +709,7 @@ def facetednav(search_url_full_path,sort_facet,categories_list, brand_list, vend
 
     data.new_arrivals_facet = []
     for key, new_ar in new_arrivals_facet.items():
-        itm = ObjDict()  
+        itm = ObjDict()
         itm.url = {"key":'ar',"value":key}
         itm.text = new_ar.get("text")
         itm.fq = new_ar.get("fq")
@@ -714,7 +720,7 @@ def facetednav(search_url_full_path,sort_facet,categories_list, brand_list, vend
 
     data.review_rating_facet = []
     for key,rating in review_rating_facet.items():
-        itm = ObjDict()  
+        itm = ObjDict()
         itm.url = {"key":'rt',"value":key}
         itm.text = rating.get("text")
         itm.value = rating.get("value")
@@ -725,7 +731,7 @@ def facetednav(search_url_full_path,sort_facet,categories_list, brand_list, vend
 
     data.sort_facet = []
     for key,sort in sort_facet.items():
-        itm = ObjDict()  
+        itm = ObjDict()
         itm.url = {"key":'sort_order',"value":key}
         itm.text = sort.get("text")
         itm.sort = sort.get("sort")
@@ -1103,7 +1109,7 @@ def search_products(request):
         cod_facet = build_cod_facet()
         review_rating_facet_api = build_review_rating_facet_api()
         price_range_facet = build_price_range_facet(min_price, max_price)
-        
+
         discount_percent_facet = build_discount_percent_facet()
         review_rating_facet = build_review_rating_facet()
         new_arrivals_facet = build_new_arrivals_facet()
@@ -1338,11 +1344,11 @@ def search_products(request):
 #         cod_facet = build_cod_facet()
 #         review_rating_facet_api = build_review_rating_facet_api()
 #         price_range_facet = build_price_range_facet(min_price, max_price)
-        
+
 #         discount_percent_facet = build_discount_percent_facet()
 #         review_rating_facet = build_review_rating_facet()
 #         new_arrivals_facet = build_new_arrivals_facet()
-       
+
 #         reset_urls_dict = build_filter_reset_urls(search_url_full_path)
 
 #         catalog_rank_sort_order = catalog_ranking_sort_order()

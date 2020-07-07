@@ -11,7 +11,7 @@
 {% block head_title %} {% endblock %}
 
 {% block menu %}
-    
+
 
 {% endblock menu %}
 
@@ -53,14 +53,14 @@
         </section>
 
             <!-- vendor detail start -->
-        <section class="vendor-detail-section">  
+        <section class="vendor-detail-section">
             <div class="row">
                 <div class="col-lg-4 col-md-4 col-sm-6 col-xs-12 image-col">
                     <div>
                          {% if brand.image %}
-                        <img class="img-responsive" src="{{ brand.image.url }}"   />
+                        <img class="img-fluid" src="{{ brand.image.url }}"   />
                         {% else %}
-                        <img class="img-responsive" src="/static/dist/images/{{ no_image_placeholder_path }}"   />
+                        <img class="img-fluid" src="/static/dist/images/{{ no_image_placeholder_path }}"   />
                         {% endif %}
 
                     </div>
@@ -74,15 +74,15 @@
     </div>
     <!-- vendor detail end -->
 
-    {% if vendor_catalog_brand_config %}  
+    {% if vendor_catalog_brand_config %}
     {% for conf in vendor_catalog_brand_config.rows %}
         {% if conf.seq_no %}
             <div class="row homepage-redesign">
                 {% for rcon in conf.items %}
                     {% if rcon.page_chunk.chunk_type == 'vendor-brand-banner' or rcon.page_chunk.chunk_type == 'custom-banner' %}
                         <div class="hidden-xs">
-                                {% if rcon.cols == '1-col' %}   
-                                  <div class="col-md-3 autoplay-1">       
+                                {% if rcon.cols == '1-col' %}
+                                  <div class="col-md-3 autoplay-1">
                                 {% elif rcon.cols == '2-col'%}
                                   <div class="col-md-6 autoplay-1">
                                 {% elif rcon.cols == '3-col'%}
@@ -94,8 +94,8 @@
                                 </div>
                             </div>
                             <div class="visible-xs">
-                                {% if rcon.cols == '1-col' %}   
-                                  <div class="col-md-3 autoplay-1">       
+                                {% if rcon.cols == '1-col' %}
+                                  <div class="col-md-3 autoplay-1">
                                 {% elif rcon.cols == '2-col'%}
                                   <div class="col-md-6 autoplay-1">
                                 {% elif rcon.cols == '3-col'%}
@@ -108,8 +108,8 @@
                             </div>
                     {% elif rcon.page_chunk.chunk_type == 'vendor-brand-prod-range' %}
                         {% if rcon.align == 'horizontal' %}
-                            {% if rcon.cols == '1-col' %}   
-                              <div class="col-md-3" style="height:{{rcon.height}}px;">       
+                            {% if rcon.cols == '1-col' %}
+                              <div class="col-md-3" style="height:{{rcon.height}}px;">
                             {% elif rcon.cols == '2-col'%}
                               <div class="col-md-6" style="height:{{rcon.height}}px;">
                             {% elif rcon.cols == '3-col'%}
@@ -125,20 +125,20 @@
                                             <div class="line"></div>
                                         </div>
                                         <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 slider">
-                                            
+
                                         {% for i in rcon.page_chunk.items %}
-                                        
+
                                          {% include 'catalog/includes/product_horizontal.html'%}
-                                        
+
                                         {%endfor%}
                                         </div>
                                     </div>
                                 </div>
-                            </section>    
+                            </section>
                             </div>
                         {% else %}
-                            {% if rcon.cols == '1-col' %}   
-                              <div class="col-md-3 homepage-col"style="height:{{rcon.height}}px;">       
+                            {% if rcon.cols == '1-col' %}
+                              <div class="col-md-3 homepage-col"style="height:{{rcon.height}}px;">
                             {% elif rcon.cols == '2-col'%}
                               <div class="col-md-6 homepage-col"style="height:{{rcon.height}}px;">
                             {% elif rcon.cols == '3-col'%}
@@ -160,8 +160,8 @@
                             </div>
                         {% endif %}
                     {% else %}
-                        {% if rcon.cols == '1-col' %}   
-                          <div class="col-md-3"style="height:{{rcon.height}}px;">       
+                        {% if rcon.cols == '1-col' %}
+                          <div class="col-md-3"style="height:{{rcon.height}}px;">
                         {% elif rcon.cols == '2-col'%}
                           <div class="col-md-6"style="height:{{rcon.height}}px;">
                         {% elif rcon.cols == '3-col'%}
@@ -169,12 +169,12 @@
                         {% else %}
                           <div class="col-md-12"style="height:{{rcon.height}}px;">
                         {% endif %}
-                            {% include "catalog/includes/cat_range.html" %} 
+                            {% include "catalog/includes/cat_range.html" %}
                         </div>
                     {% endif %}
                 {%endfor%}
             </div>
-        {%endif%}  
+        {%endif%}
     {% endfor %}
     {% endif %}
 {% comment %}
@@ -252,9 +252,9 @@
                             <a tabindex="-1" href="{% url 'browse_vendor_category_brand_catalog' category_slug=item.slug  vendor_slug=vendor_slug brand_slug=range.brand.slug %}">
 
                             {% if item.image %}
-                                <img class="img-responsive" src="{{ item.image.url }}"  />
+                                <img class="img-fluid" src="{{ item.image.url }}"  />
                             {% else %}
-                                <img class="img-responsive" src="/static/dist/images/{{ no_image_placeholder_path }}"   />
+                                <img class="img-fluid" src="/static/dist/images/{{ no_image_placeholder_path }}"   />
                             {% endif %}
 
                            <h4>  {{ item.name }} </h4>
@@ -692,7 +692,7 @@ Remarketing tags may not be associated with personally identifiable information 
 -->
 <script type="text/javascript">
 /* <![CDATA[ */
-var google_conversion_id = 938226361;
+var google_conversion_id = 000000000;
 var google_custom_params = window.google_tag_params;
 var google_remarketing_only = true;
 /* ]]> */
@@ -701,7 +701,7 @@ var google_remarketing_only = true;
 </script>
 <noscript>
 <div style="display:inline;">
-<img height="1" width="1" style="border-style:none;" alt="" src="//googleads.g.doubleclick.net/pagead/viewthroughconversion/938226361/?guid=ON&amp;script=0"/>
+<img height="1" width="1" style="border-style:none;" alt="" src="//googleads.g.doubleclick.net/pagead/viewthroughconversion/000000000/?guid=ON&amp;script=0"/>
 </div>
 </noscript>
 
