@@ -26,6 +26,7 @@
 
 
               <img src="{% static 'images/veg_logo.svg' %}" class="bottom-left">
+              
               <a class="d-prod-title" title="{{ p.product_title }}"
                href="{% url 'catalog_product' product_slug=p.product_slug %}?vendor_slug={{ p.vendor_slug }} ">
               <img class="card-img-top product_img  img-fluid" src="{%if p.image_thumbnail %}{{ MEDIA_URL }}{{ p.image_thumbnail }}{% else %}/static/dist/images/{{ no_image_placeholder_path }}{% endif %}"
@@ -35,15 +36,9 @@
             <div class="card-body pl-1 pr-1">
               <p class="card-text mb-0 font_size_12"><a title="{{ p.vendor }}" href="{% url 'vendor_catalog' p.vendor_slug %}">
                     {{ p.vendor|title }}</p>
-              <p class="card-text color_mattgreen limit_prod_name"><a class="d-prod-title" title="{{ p.product_title }}"
-               href="{% url 'catalog_product' product_slug=p.product_slug %}?vendor_slug={{ p.vendor_slug }} "><strong style="color:black;">{{p.product_title}}</strong></a> </p>
-             
-              {% comment %}
-              <select class="custom-select custom-select-sm mb-3">
-                <option value=""><span class="color_orange">22.49</span> <span class="ml-auto">10kg</span></option>
-                <option value="">10.29 5kg</option>
-              </select>
-              {% endcomment %}
+              <a class="card-text color_mattgreen limit_prod_name d-prod-title" title="{{ p.product_title }}"
+               href="{% url 'catalog_product' product_slug=p.product_slug %}?vendor_slug={{ p.vendor_slug }} "><strong style="color:black;">{{p.product_title}}</strong></a> 
+              
               {% if not p.product_is_base_product %}
 
               {% for key,value in p.attributes.items %}
@@ -52,8 +47,8 @@
               {% endfor %}
               {% endfor %}
               {% endif %}
-              
-             <p class="card-text color_mattgreen limit_prod_name"> <a class="d-prod-pricehlink"
+
+              <a class="card-text color_mattgreen limit_prod_name d-prod-pricehlink"
                    href="{% url 'catalog_product' product_slug=p.product_slug %}?vendor_slug={{ p.vendor_slug }}">
                     <div class="d-prod-price">
                         {% if p.discount_percent > 0 %}
@@ -72,7 +67,7 @@
                             </div>
                         {% endif %}
                     </div>
-                </a></p>
+                </a>
 
 
            <form method="post" action="." class="form-inline add-prod-to-cart">
