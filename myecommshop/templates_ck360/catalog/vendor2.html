@@ -33,19 +33,21 @@
 {% block inline_css_style %}
 @media only screen {
   .autoplay-1 div {
-    background-size: 100% 100%; 
+    background-size: 100% 100%;
     background-repeat: no-repeat;
   }
 }
-@media only screen and (min-width: 700px) { 
+@media only screen and (min-width: 700px) {
 .autoplay-1 div {
-    background-size: cover; 
+    background-size: cover;
     background-repeat: no-repeat;
 }
 }
 {% endblock inline_css_style %}
 
 {% block content_body %}
+
+
     {% if messages %}
         {% include 'tags/message.html' %}
     {% endif %}
@@ -78,7 +80,7 @@
                 </div>
 
                 <div class="col-lg-9 col-md-9 col-sm-9 col-xs-12 no-padding">
-         
+
                     {% if page < 2 %}
                         <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
 
@@ -107,10 +109,10 @@
                                     {% if conf.seq_no %}
                                         <div class="row homepage-redesign">
                                             {% for rcon in conf.items %}
-                                                    {% if rcon.page_chunk.chunk_type == 'vendor-banner' or rcon.page_chunk.chunk_type == 'custom-banner' %} 
+                                                    {% if rcon.page_chunk.chunk_type == 'vendor-banner' or rcon.page_chunk.chunk_type == 'custom-banner' %}
                                                         <div class="hidden-xs">
-                                                            {% if rcon.cols == '1-col' %}   
-                                                              <div class="col-md-3 autoplay-1">       
+                                                            {% if rcon.cols == '1-col' %}
+                                                              <div class="col-md-3 autoplay-1">
                                                             {% elif rcon.cols == '2-col'%}
                                                               <div class="col-md-6 autoplay-1">
                                                             {% elif rcon.cols == '3-col'%}
@@ -122,8 +124,8 @@
                                                             </div>
                                                         </div>
                                                         <div class="visible-xs">
-                                                            {% if rcon.cols == '1-col' %}   
-                                                              <div class="col-md-3 autoplay-1">       
+                                                            {% if rcon.cols == '1-col' %}
+                                                              <div class="col-md-3 autoplay-1">
                                                             {% elif rcon.cols == '2-col'%}
                                                               <div class="col-md-6 autoplay-1">
                                                             {% elif rcon.cols == '3-col'%}
@@ -136,8 +138,8 @@
                                                         </div>
                                                     {% elif rcon.page_chunk.chunk_type == 'vendor-prod-range' %}
                                                       {% if rcon.align == 'horizontal' %}
-                                                        {% if rcon.cols == '1-col' %}   
-                                                          <div class="col-md-3" style="min-height:{{rcon.height}}px;">       
+                                                        {% if rcon.cols == '1-col' %}
+                                                          <div class="col-md-3" style="min-height:{{rcon.height}}px;">
                                                         {% elif rcon.cols == '2-col'%}
                                                           <div class="col-md-6" style="min-height:{{rcon.height}}px;">
                                                         {% elif rcon.cols == '3-col'%}
@@ -152,19 +154,19 @@
                                                                         <div class="line"></div>
                                                                     </div>
                                                                     <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 slider">
-                                                                        
+
                                                                     {% for i in rcon.page_chunk.items %}
-                                                                    
+
                                                                      {% include 'catalog/includes/product_horizontal.html'%}
-                                                                    
+
                                                                     {%endfor%}
                                                                     </div>
                                                                 </div>
-                                                        </section>    
+                                                        </section>
                                                       </div>
                                                     {% else %}
-                                                        {% if rcon.cols == '1-col' %}   
-                                                          <div class="col-md-3" style="min-height:{{rcon.height}}px; homepage-col">       
+                                                        {% if rcon.cols == '1-col' %}
+                                                          <div class="col-md-3" style="min-height:{{rcon.height}}px; homepage-col">
                                                         {% elif rcon.cols == '2-col'%}
                                                           <div class="col-md-6 homepage-col"style="min-height:{{rcon.height}}px;">
                                                         {% elif rcon.cols == '3-col'%}
@@ -186,8 +188,8 @@
                                                         </div>
                                                       {% endif %}
                                                     {% elif rcon.page_chunk.chunk_type == 'vendor-cat-range'%}
-                                                        {% if rcon.cols == '1-col' %}   
-                                                          <div class="col-md-3" style="min-height:{{rcon.height}}px;">       
+                                                        {% if rcon.cols == '1-col' %}
+                                                          <div class="col-md-3" style="min-height:{{rcon.height}}px;">
                                                         {% elif rcon.cols == '2-col'%}
                                                           <div class="col-md-6" style="min-height:{{rcon.height}}px;">
                                                         {% elif rcon.cols == '3-col'%}
@@ -198,8 +200,8 @@
                                                             {% include "catalog/includes/cat_range.html" %}
                                                         </div>
                                                     {% else %}
-                                                        {% if rcon.cols == '1-col' %}   
-                                                          <div class="col-md-3" style="min-height:{{rcon.height}}px;">       
+                                                        {% if rcon.cols == '1-col' %}
+                                                          <div class="col-md-3" style="min-height:{{rcon.height}}px;">
                                                         {% elif rcon.cols == '2-col'%}
                                                           <div class="col-md-6" style="min-height:{{rcon.height}}px;">
                                                         {% elif rcon.cols == '3-col'%}
@@ -207,12 +209,12 @@
                                                         {% else %}
                                                           <div class="col-md-12" style="min-height:{{rcon.height}}px;">
                                                         {% endif %}
-                                                              {% include "catalog/includes/brand_range.html" %} 
+                                                              {% include "catalog/includes/brand_range.html" %}
                                                         </div>
                                                     {% endif %}
                                             {%endfor%}
                                         </div>
-                                    {%endif%}  
+                                    {%endif%}
                                 {% endfor %}
                             {% endif %}
                             <!-- ranges -->
@@ -265,7 +267,7 @@
                         <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 devider"></div>
                     {% endif %}
                  <div class="col-md-12 " id="facetednav_products">
-  
+
               <div class="row mt-3">
             {% for p in products %}
                 {% include 'search/product_thumbnail.html' %}
@@ -311,10 +313,10 @@
         //         block_form();
 
         //         // prepare Options Object
-                                       
+
         //         var options = {
         //             url: "{% url 'add_to_cart_thumbnail' %}",
-                   
+
         //             success: function (responseText, statusText, xhr, myform) {
         //                 // alert(responseText.messages);
         //                 resp = $.parseJSON(responseText);

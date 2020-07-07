@@ -85,6 +85,7 @@ INSTALLED_APPS = (
     'executive',
     'captcha',
     'django_crontab',
+    'mascat'
     # 'cust_auth',
 )
 
@@ -454,7 +455,9 @@ REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': [
         'rest_framework.authentication.TokenAuthentication',
     ],
-    'EXCEPTION_HANDLER': 'myecommshop.drf_utils.custom_exception_handler'
+    'EXCEPTION_HANDLER': 'myecommshop.drf_utils.custom_exception_handler',
+    'DEFAULT_PAGINATION_CLASS': 'rest_framework.pagination.PageNumberPagination',
+    'PAGE_SIZE': 25,
 }
 DEFAULT_FALLBACK_CITY = 'Bengaluru'
 

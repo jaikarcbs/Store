@@ -140,7 +140,6 @@ header_row,product,price_incl_tax,discount_percent,threshold_qty
 ,Keya - Sri Lankan Cinnamon Powder 55g,200,5,5
 ,Keya - Schezwan Multipurpose Sprinkler 80g,200,5,5
 ,Keya - Mexican Multipurpose Spice Mix 80g,200,5,5
-,,200,5,5
 ,Viola - Almond Food Flavor 200ml,200,5,5
 ,Flying Bird - Essence Khus 20ml,200,5,5
 ,Taj Mahal - Spanish Saffron 1g,200,5,5
@@ -163,11 +162,11 @@ header_row,product,price_incl_tax,discount_percent,threshold_qty
 ,Tata Sampann - Moong Dal Mix 180g,200,5,5
 ,Tata Sampan - Multigrain Khitchdi 200g,200,5,5
 ,Indiras - Ragi Huri Hittu 400g,200,5,5
-,MTR Vada Mix 200g,200,5,5
+,MTR Vada Mix 200g,1500,5,5
 ,Kwality Gobimanchuri Masala 125g,200,5,5
-,Shree Akshara - Value Sona Masoori Rice 25 kg,200,5,5
+,Shree Akshara - Value Sona Masoori Rice 25 kg,500,5,5
 ,Pro Nature - Organic Sona Masoori Rice5Kg,200,5,5
-,Popular - Sonamasoori Raw Rice 25Kg,200,5,5
+,Popular - Sonamasoori Raw Rice 25Kg,500,5,5
 ,GTS - Bullet Raw Rice 25Kg,200,5,5
 ,Safe Harvest Sonamasoori Rice 1Kg,200,5,5
 ,Ngk Sona Masoori Rice 25Kg,200,5,5
@@ -183,7 +182,6 @@ header_row,product,price_incl_tax,discount_percent,threshold_qty
 ,India Gate Dubar Basmati Rice 1Kg,200,5,5
 ,India Gate Feast Rozzana Basmati Rice 1 Kg,200,5,5
 ,Daawat Brown Basmati Rice 1Kg,200,5,5
-,,200,5,5
 ,GTS - Bullet Raw Rice 25Kg,200,5,5
 ,Bongo Bhog - Royal Minikit Rice 5Kg,200,5,5
 ,Organic Tattva - Idli Rice 1Kg,200,5,5

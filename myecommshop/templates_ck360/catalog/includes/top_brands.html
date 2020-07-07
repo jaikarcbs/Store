@@ -44,11 +44,19 @@
         {% for item in top_brands|slice:":8" %}
         <div class="top-brand flex-top">
             <a tabindex="-1" href="{% url 'browse_site_brand_catalog_land' brand_slug=item.slug %}">
+<<<<<<< HEAD
                     {% if item.image %}
                     <img class="img-responsive" src="{{ item.image.url }}" />
                     {% else %}
                     <img class="img-responsive" src="/static/dist/images/brand-no-image-176x63.png" />
                     {% endif %}
+=======
+                {% if item.image %}
+                <img class="img-fluid" src="{{ item.image.url }}" />
+                {% else %}
+                <img class="img-fluid" src="/static/dist/images/brand-no-image-176x63.png" />
+                {% endif %}
+>>>>>>> cd0f4a76c587f9d921c62ccca2f6348bf214ac85
             </a>
         </div>
         {%endfor%}
@@ -61,6 +69,7 @@
         </div>
     </div>
 </div>
+<<<<<<< HEAD
 {% endcomment %}
    
         
