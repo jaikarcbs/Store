@@ -11,9 +11,9 @@
         <div class="top-brand flex-top">
             <a tabindex="-1" href="{% url 'browse_site_brand_catalog_land' brand_slug=item.slug %}">
                 {% if item.image %}
-                <img class="img-responsive" src="{{ item.image.url }}" />
+                <img class="img-fluid" src="{{ item.image.url }}" />
                 {% else %}
-                <img class="img-responsive" src="/static/dist/images/brand-no-image-176x63.png" />
+                <img class="img-fluid" src="/static/dist/images/brand-no-image-176x63.png" />
                 {% endif %}
             </a>
         </div>

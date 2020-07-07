@@ -42,7 +42,7 @@
                   <td>
                     <div class="img-div">
                       {% if item.get_product.image_thumbnail %}
-                      <img style="width: 80%" class="img-responsive" src="{{ item.get_product.image_thumbnail.url }}">
+                      <img style="width: 80%" class="img-fluid" src="{{ item.get_product.image_thumbnail.url }}">
                       {% else %}
                       <img style="width: 80%" src="/static/images/{{ no_image_placeholder_path}}" />
                       {% endif %}
@@ -137,7 +137,7 @@
          <tr>
               <td colspan="5" >
                   <h4>Your cart is empty.</h4>
-              
+
 
               <a href="{% url 'new_home' %}" class="btn btn_outline_orange "><strong> Continue Shopping</strong></a>
             </td>
@@ -184,9 +184,9 @@
             <div class="col-md-6 pr-0">
               <a href="{% url 'checkout' %}" class="btn btn_orange btn-block"><strong> Checkout</strong></a>
             </div>
-            {% else %} 
+            {% else %}
                You are not signed in.You need to be signed in to checkout.
-          
+
               <ul style="list-style: none;">
                 <li class="clk_FormReq" id="login"style="padding-top:10px;">
                     <a href="{% url 'login' %}" class="clk_FormReq btn btn_outline_orange">
@@ -200,20 +200,20 @@
                     </a>
                 </li>
               </ul>
-        
+
         {% endif %}
         {% endif %}
         {% endif %}
       </div>
 
     </div>
-        
+
   </div>
 
 </div>
 
 </div>
- 
+
 
 
 {% endblock content_body %}
@@ -479,7 +479,7 @@ $(function() {
 
 $(document).ready(function() {
   var elBody = $('body'),
-    
+
 
   {% block Jq_login_signup %}
   $('.clk_FormReq').on('click', function(e) {
