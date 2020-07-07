@@ -10,7 +10,7 @@
 
 {% block city %}
 <div class="d-popover-model modal fade" id="exampleModalLong" tabindex="-1" role="dialog" aria-labelledby="exampleModalLongTitle" aria-hidden="true">
-  <div class="modal-dialog modal-dialog-scrollable|modal-dialog-centered modal-sm|modal-lg|modal-xl" role="document">
+  <div class="modal-dialog modal-dialog-scrollable" role="document">
     <div class="modal-content">
       <div class="modal-header">
         <h5 class="modal-title" id="exampleModalLongTitle">Enter your Postcode</h5>
@@ -131,7 +131,7 @@
     <script type="text/javascript">
         $('.city-navbar').on('click', function () {
             // $('.d-popover-model').show();
-            alert(true);
+            // alert(true);
             $('body').children('.d-popover-model').modal('show');
             // $('body').addClass('model-visible');
         });
