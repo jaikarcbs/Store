@@ -1607,26 +1607,91 @@ def import_hsn_codes(file):
     csvfile = file.read().decode('utf-8')
     reader = csv.reader(io.StringIO(csvfile), delimiter=',')
 
+    hsns = HsnCode.objects.all()
+    hsn_code_dict = dict([(h.slug, h) for h in hsns])
+
     errors_present = False
+    columnDict = {}
+    for row in reader:
+        index = 0
 
-    try:
-        with transaction.atomic():
+        record_error = ''
+        error_in_row = False
 
-            for row in reader:
-                form = HsnCodeForm(row)
-                if form.is_valid():
-                    form.save()
-                    objects_added_modified += 1
+        if row[0] == "header_row":
+            # row contains header
+
+            # build a column-index dictionary
+            for column in row:
+                # ignore first column
+                if index == 0:
+                    pass
                 else:
-                    errors.append("error -%s while importing csv row - %s" % (striptags(form.errors), row))
-                    errors_present = True
+                    columnDict[column] = index
+
+                index += 1
+
+        else:
+            # rows contain products
+            # if vendor:
+                # read a row
+            dataDict = {}
+            for data in row:
+                # ignore first column
+                if index == 0:
+                    pass
+                else:
+                    dataDict[index] = data
+
+                index += 1
+
+            chapter = None
+            title = None
+            description = None
+            slug = None
+            for field, index in columnDict.items():
+                value = dataDict[index]
+                if field == "chapter":
+                    if value:
+                        chapter = value
+                    # else:
+                    #     error_in_row = True
+
+                if field == "title":
+                    if value:
+                        title = value
+                        slug = slugify(force_text(value))
+                    else:
+                        error_in_row = True
+
+
+                if field == "description":
+                    if value:
+                        description = value
+
+            if title and not error_in_row:
+                try:
+                    hsn_code = hsn_code_dict.get(slug)
+                    if hsn_code:
+                        hsn_code.chapter = chapter
+                        hsn_code.description = description
+                        hsn_code.save()
+                        objects_added_modified += 1
+                    else:
+                        HsnCode.objects.create(title=title,slug=slug,chapter=chapter,description=description)
+                        objects_added_modified += 1
+                        # pass
+                except Exception as e:
+                    # raise e
+                    # record_error +=  "error -%s while importing record-%s" % (e,  json.dumps(row))
+                    record_error += "error -%s while importing record-%s" % (e, row)
+                    errors.append(record_error)
 
             if errors_present:
                 raise Exception("Errors present in uploaded data.")
 
-    except Exception as e:
-        objects_added_modified = 0
-        errors.append("error -%s while importing csv row - %s" % (e, row))
+            else:
+                errors.append("not able to import record- %s" % (row))
 
     message = "%s records added." % objects_added_modified
     return (errors, message)
