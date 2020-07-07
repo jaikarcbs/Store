@@ -1,0 +1,184 @@
+diff --git a/myecommshop/templates_ck360/accounts/form_signup.html b/myecommshop/templates_ck360/accounts/form_signup.html
+index 2c39f32..f19973f 100644
+--- a/myecommshop/templates_ck360/accounts/form_signup.html
++++ b/myecommshop/templates_ck360/accounts/form_signup.html
+@@ -1,6 +1,132 @@
+ {% load checkout_tags %}
+ {% load crispy_forms_tags %}
+-<div class="loginSignup-signup">
++
++
++
++
++<!-- Button trigger modal -->
++<button type="button" class="btn btn-light" data-toggle="modal" data-target="#exampleModalLong">
++  Launch demo modal
++</button>
++
++<!-- Modal -->
++<div class="loginSignup-signup modal fade" id="exampleModalLong" tabindex="-1" role="dialog" aria-labelledby="exampleModalLongTitle" aria-hidden="true">
++  <div class="modal-dialog modal-sm" role="document">
++    <div class="modal-content">
++      <div class="modal-header">
++        <h5 class="modal-title" id="exampleModalLongTitle">Modal title</h5>
++        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
++          <span aria-hidden="true">&times;</span>
++        </button>
++      </div>
++      <div class="modal-body">
++
++      <div class="form-container">
++        <div class="form-row row1">
++          <div class="form-lbl col form-col-2-5 form-left-col-bgimg d-none d-sm-block">
++            <span class="form-lbl-txt">
++              <span>
++                <span>Signup</span>
++              </span>
++            </span>
++            <p class="form-lbl-desc">
++              <span>
++                <span>Your Personal details will be secure with us. We do not share with anyone.</span>
++              </span>
++            </p>
++          </div>
++          <div class="form-group-div col form-col-3-5">
++            <div>
++              <form autocomplete="off" id="signup-form" name="signup-form" action="{% url 'register' %}" method="post" role="form">
++                {% csrf_token %}
++                <fieldset class="fldSet0">
++                  <div class="errorlist"></div>
++                  <div class="form-input-div">
++                    <input id="id_phone" name="phone" maxlength="10" type="text" value="" autocomplete="off" class="form-input-fld">
++                    <span class="empty-span"></span>
++                    <label class="fld-lbl-placehold"><span>Enter Mobile Number</span></label>
++                  </div>
++                  <div class="form-input-div d-none">
++                    <input id="id_otp" name="otp" type="text" value="" autocomplete="off" class="form-input-fld">
++                    <span class="empty-span"></span>
++                    <label class="fld-lbl-placehold"><span>Enter OTP</span></label>
++                    <a class="align-right input-right-link resend" tabindex="-1" data-retry="0">
++                      <span>
++                        <span>Resend?</span>
++                      </span>
++                    </a>
++                  </div>
++                  <div class="form-input-div d-none">
++                    <input id="id_password" name="password" type="password" value="" autocomplete="off" class="form-input-fld">
++                    <span class="empty-span"></span>
++                    <label class="fld-lbl-placehold"><span>Enter Password</span></label>
++                  </div>
++                  <input type="hidden" name="next" value="{{ next }}" />
++                  <div class="form-btn-space-top">
++                    <button class="form-btn-default form-button form-btn-next" data-valid="0" type="button">
++                      <span>
++                        <span class="loader signup-loader d-none">
++                          <svg class="circular" viewBox="25 25 50 50">
++                            <circle stroke="#fff" class="path" cx="50" cy="50" r="10" fill="none" stroke-width="3" stroke-miterlimit="10"></circle>
++                          </svg>
++                        </span>
++                        <span>Continue</span>
++                      </span>
++                    </button>
++                  </div>
++                  <a class="form-btn-default form-button login-switch">
++                    <span>
++                      <span>Existing User? Log in</span>
++                    </span>
++                  </a>
++                </fieldset>
++                <fieldset class="fldSet1">
++                  <div class="form-input-div">
++                    <input id="id_shipping_zip" name="shipping_zip" maxlength="6" type="text" value="" autocomplete="off" class="form-input-fld">
++                    <span class="empty-span"></span>
++                    <label class="fld-lbl-placehold"><span>Enter Your Pincode</span></label>
++                  </div>
++                  <div class="form-input-div">
++                    <input id="id_email" name="email" type="text" value="" autocomplete="off" class="form-input-fld">
++                    <span class="empty-span"></span>
++                    <label class="fld-lbl-placehold"><span>Enter Email</span></label>
++                  </div>
++
++                  <input type="hidden" name="next" value="{{ next }}" />
++                  <div class="form-btn-space-top">
++                    <button class="form-btn-default form-button form-btn-next" type="button">
++                      <span>
++                        <span class="loader signup-loader d-none">
++                          <svg class="circular" viewBox="25 25 50 50">
++                            <circle stroke="#fff" class="path" cx="50" cy="50" r="10" fill="none" stroke-width="3" stroke-miterlimit="10"></circle>
++                          </svg>
++                        </span>
++                        <span>SignUp</span>
++                      </span>
++                    </button>
++                  </div>
++                  <button class="form-btn-default form-button form-btn-prev" type="button">
++                    <span>
++                      <span>Back</span>
++                    </span>
++                  </button>
++                </fieldset>
++              </form>
++            </div>
++          </div>
++        </div>
++      </div>
++
++      </div>
++      <div class="modal-footer">
++        <button type="button" class="btn btn-light" data-dismiss="modal">Close</button>
++        <button type="button" class="btn btn-light">Save changes</button>
++      </div>
++    </div>
++  </div>
++</div>
++
++<div class="loginSignup-signup1 modal fade">
+   <div class="form-tab-div form-tab-pointer" tabindex="-1">
+     <div class="form-tab-inner">
+       <button class="form-btn-default form-btn-close">✕</button>
+@@ -74,7 +200,7 @@
+                     <span class="empty-span"></span>
+                     <label class="fld-lbl-placehold"><span>Enter Email</span></label>
+                   </div>
+-                 
++
+                   <input type="hidden" name="next" value="{{ next }}" />
+                   <div class="form-btn-space-top">
+                     <button class="form-btn-default form-button form-btn-next" type="button">
+@@ -141,7 +267,7 @@
+       });
+     }
+   });
+-  
++
+ 
+   var sign_form = $('#signup-form');
+   sign_form.find('.form-btn-next').on('click', function() {
+diff --git a/myecommshop/templates_ck360/adminlte_base2.html b/myecommshop/templates_ck360/adminlte_base2.html
+index 53ee3f4..d30547e 100644
+--- a/myecommshop/templates_ck360/adminlte_base2.html
++++ b/myecommshop/templates_ck360/adminlte_base2.html
+@@ -565,13 +565,20 @@ $(document).ready(function() {
+ 
+   function switch_form(ele_id) {
+     if (ele_id === "login" && elBody.children('.loginSignup-login').length) {
++
++
+       elBody.children('.loginSignup-login').show();
+       elBody.children('.loginSignup-signup').length ? elBody.children('.loginSignup-signup').hide() : null;
+     }
+     if (ele_id === "signup" && elBody.children('.loginSignup-signup').length) {
+-      elBody.children('.loginSignup-signup').show();
+-      elBody.children('.loginSignup-login').length ? elBody.children('.loginSignup-login').hide() : null;
+-      $('.loginSignup-signup #signup-form .fldSet0').show();
++
++
++
++      elBody.children('.loginSignup-signup').modal('show');
++
++      // elBody.children('.loginSignup-signup').show();
++      // elBody.children('.loginSignup-login').length ? elBody.children('.loginSignup-login').hide() : null;
++      // $('.loginSignup-signup #signup-form .fldSet0').show();
+     }
+   }
+ 

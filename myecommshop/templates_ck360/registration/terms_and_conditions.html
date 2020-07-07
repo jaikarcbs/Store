@@ -10,7 +10,7 @@
 {% endblock menu %}
 {% block content_body %}
 <!-- breadcrumb start -->
-<section class="breadcrumb-section">
+<!-- <section class="breadcrumb-section">
   <div class="container-fluid breadcrumb-container">
     <div class="row">
       <div class="col-lg-6 col-md-6 col-sm-6 col-xs-12 breadcrumb-col">
@@ -18,7 +18,17 @@
       </div>
     </div>
   </div>
-</section>
+</section> -->
+
+
+<div class="container-fluid">
+    <nav class="breadcrumb breadcrumb_ecom">
+        <a class="breadcrumb-item" href="{% url 'new_home' %}">Home</a>
+        <a class="breadcrumb-item active">Terms and Conditions</a>
+    </nav>
+</div>
+<hr>
+
     <div class="container mt-5 mb-5">
         <h5> Terms and Conditions </h5>
         <div class="card mt-3">
