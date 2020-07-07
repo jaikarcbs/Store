@@ -435,6 +435,7 @@ ECOMEXPRESS_KEY = ''
 # This will default to __name__ if no logger is specified and DJANGO_REDIS_LOG_IGNORED_EXCEPTIONS is True
 # DJANGO_REDIS_LOGGER = 'some.specified.logger'
 # [Region Redis End]
+USE_CACHE = True
 CACHES = {
     'default': {
         'BACKEND': 'django.core.cache.backends.memcached.MemcachedCache',
@@ -454,7 +455,9 @@ REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': [
         'rest_framework.authentication.TokenAuthentication',
     ],
-    'EXCEPTION_HANDLER': 'myecommshop.drf_utils.custom_exception_handler'
+    'EXCEPTION_HANDLER': 'myecommshop.drf_utils.custom_exception_handler',
+    'DEFAULT_PAGINATION_CLASS': 'rest_framework.pagination.PageNumberPagination',
+    'PAGE_SIZE': 25,
 }
 DEFAULT_FALLBACK_CITY = 'Bengaluru'
 
