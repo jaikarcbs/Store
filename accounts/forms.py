@@ -182,7 +182,7 @@ class UserProfileForm(forms.ModelForm):
         self.fields['shipping_county'].required= False
         self.fields['billing_county'].required= False
         self.fields['shipping_zip'].required= True
-        self.fields['billing_zip'].required= True
+        self.fields['billing_zip'].required= False
 
         if ECOMM_COUNTRY == 'UK':
             self.fields['shipping_city_name'].label = "Shipping Town"
@@ -279,7 +279,11 @@ class UserProfileForm(forms.ModelForm):
     def clean(self):
         cleaned_data = super(UserProfileForm, self).clean()
         shipping_zip = cleaned_data['shipping_zip']
-        billing_zip = cleaned_data['billing_zip']
+        # billing_zip = cleaned_data['billing_zip']
+        billing_zip = None
+        if 'billing_zip' in cleaned_data.keys():
+
+            billing_zip = cleaned_data['billing_zip']
         exist_city = cleaned_data['city']
         if shipping_zip:
             try:
