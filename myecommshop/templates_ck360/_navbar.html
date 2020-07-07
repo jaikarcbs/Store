@@ -47,7 +47,11 @@
 
         <li class="nav-item ml-3 mt-2"><a href="{% url 'wishlist' %}"><img src="{% static '/images/favourite.svg' %}"></a></li>
           {% cart_box request %}
-          <li class="city-navbar    fa fa-map-marker" style="font-size:24px"><p style="font-size:12px;">ZIP code</p>
+            <li class="city-navbar fa fa-map-marker" style="font-size:24px"><p style="font-size:12px;">ZIP code</p>
+          {% if '/vendor/' in request.path or 'vendor_slug'  in request.get_full_path %}
+          
+            
+          {% endif %}
     <a>
       <span class="city-location-title" ></span>
     </a>
