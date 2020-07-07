@@ -13,7 +13,7 @@
 
         <div class="col-md-3 mb-2 ">
           <div class="d-prod-col">
-      
+
           <div class="card no_border product_card">
             <div class="text-center" style="position:relative;">
               <a href="javascript:addToWishlist('{{ p.product_slug }}', '{{ p.vendor_id }}')"
@@ -27,7 +27,7 @@
 
 
               <img src="{% static 'images/veg_logo.svg' %}" class="bottom-left">
-              
+
               <a class="d-prod-title" title="{{ p.product_title }}"
                href="{% url 'catalog_product' product_slug=p.product_slug %}?vendor_slug={{ p.vendor_slug }} ">
               <img class="card-img-top product_img  img-fluid" src="{%if p.image_thumbnail %}{{ MEDIA_URL }}{{ p.image_thumbnail }}{% else %}/static/dist/images/{{ no_image_placeholder_path }}{% endif %}"
@@ -38,8 +38,8 @@
               <p class="card-text mb-0 font_size_12"><a title="{{ p.vendor }}" href="{% url 'vendor_catalog' p.vendor_slug %}">
                     {{ p.vendor|title }}</p>
               <a class="card-text color_mattgreen limit_prod_name d-prod-title" title="{{ p.product_title }}"
-               href="{% url 'catalog_product' product_slug=p.product_slug %}?vendor_slug={{ p.vendor_slug }} "><strong style="color:black;">{{p.product_title}}</strong></a> 
-              
+               href="{% url 'catalog_product' product_slug=p.product_slug %}?vendor_slug={{ p.vendor_slug }} "><strong style="color:black;">{{p.product_title}}</strong></a>
+
               {% if not p.product_is_base_product %}
 
               {% for key,value in p.attributes.items %}
@@ -125,23 +125,3 @@
   </form>
 </div>
 {% endcomment %}
-<script>
-function show_all_brands() {
-  document.getElementById('brandDiv_07').classList.remove('hidden');
-  document.getElementById('brandDiv_08').classList.remove('hidden');
-}
-
-function toggle_favourite(active_id, inactive_id) {
-  document.getElementById(active_id).classList.toggle('hidden');
-  document.getElementById(inactive_id).classList.toggle('hidden');
-}
-
-function activate_link(this_item) {
-  var other_links = document.getElementsByClassName('category_link');
-
-  for (var i = 0; i < other_links.length; i++) {
-    other_links[i].classList.remove('active');
-  }
-  document.getElementById(this_item.id).classList.add('active');
-}
-</script>
