@@ -71,7 +71,7 @@ padding-bottom : 10px !important;
                       </a>
                     </span>
                   </li>
-                  <li class="d-breadcrumb-divider">›</li>
+                  <!-- <li class="d-breadcrumb-divider">›</li> -->
                   <li>
                     <span class="d-list-item">
                       <a class="d-link-normal" title="Return to Your Orders" href="{% url 'your_orders' %}">
@@ -79,7 +79,7 @@ padding-bottom : 10px !important;
                       </a>
                     </span>
                   </li>
-                  <li class="d-breadcrumb-divider">›</li>
+                  <!-- <li class="d-breadcrumb-divider">›</li> -->
                   <li class="d-selected">
                     <span class="d-list-item">
                       <span class="d-color-state">
@@ -89,9 +89,9 @@ padding-bottom : 10px !important;
                   </li>
                 </ul>
               </div>
-              <h1>
+              <h4>
               Order Details
-              </h1>
+              </h4>
               <div class="row">
                 <div class="col-md-6 col-xs-12 col-sm-12 d-spacing-top-mini">
                   <div class="d-row d-spacing-none">
@@ -193,109 +193,167 @@ padding-bottom : 10px !important;
                           <div class="d-section d-spacing-none">
                           </div>
                         </div>
-                        <div class="col-md-3 col-sm-12 col-xs-12">
-                          <h5 class="d-spacing-micro d-text-left">
-                          Order Summary
-                          </h5>
-                          <div class="row">
-                            <div class="col-md-6 col-xs-6">
-                              <span class="d-color-base">
-                                Item(s) Subtotal:
-                              </span>
-                            </div>
-                            <div class="col-md-6 col-xs-6 text-right">
-                              <span class="d-color-base">
-                                <span style="text-decoration: inherit; white-space: nowrap;"><span class="currencyINR">&nbsp;&nbsp;</span><span class="currencyINRFallback" style="display:none">Rs. </span>{{ order_items_sub_total }}</span>
-                              </span>
-                            </div>
-                          </div>
-                          <div class="d-row">
-                            <div class="d-column d-span7 d-text-left">
-                              <span class="d-color-base">
-                                Shipping:
-                              </span>
-                            </div>
-                            <div class="d-column d-span5 d-text-right d-span-last">
-                              <span class="d-color-base">
-                                <span style="text-decoration: inherit; white-space: nowrap;">
-                                  <span class="currencyINR">&nbsp;&nbsp;</span>
-                                  <span class="currencyINRFallback" style="display:none">Rs. </span>
-                                  {{ order.shipping_charges }}
-                                </span>
-                              </span>
-                            </div>
-                          </div>
+                        <table>
+                          <tr>
+                            <tbody>
+                              <td>
+                                <!-- <div class="col-md-3 col-sm-12 col-xs-12">
+                                 -->  <h5 class="d-spacing-micro d-text-left">
+                                  Order Summary
+                                  </h5>
+                                <!-- </div> -->
+                              </td>
+                            </tbody>
+                          </tr>
+                          <tr>
+                            <tbody>
+                              <td>
+                                  <!-- <div class="row"> -->
+                                <div class="d-column d-span7 d-text-left">
+                                  <span class="d-color-base">
+                                    Item(s) Subtotal:
+                                  </span>
+                                </div>
+                              </td>
+                              <td>
+                                <div class="d-column d-span5 d-text-right d-span-last">
+                                  <span class="d-color-base">
+                                    <span style="text-decoration: inherit; white-space: nowrap;"><span class="currencyINR">&nbsp;&nbsp;</span><span class="currencyINRFallback" style="display:none">Rs. </span>{{ order_items_sub_total }}</span>
+                                  </span>
+                                </div>
+                              </div>
+                            </td>
+                          </tbody>
+                        </tr>
+                        <tr>
+                          <tbody>
+                            <td>
+                              <!-- <div class="d-row"> -->
+                                <div class="d-column d-span7 d-text-left">
+                                  <span class="d-color-base">
+                                    Shipping:
+                                  </span>
+                                </div>
+                              </td>
+                              <!-- </div> -->
+                              <td>
+                                <div class="d-column d-span5 d-text-right d-span-last">
+                                  <span class="d-color-base">
+                                    <span style="text-decoration: inherit; white-space: nowrap;">
+                                      <span class="currencyINR">&nbsp;&nbsp;</span>
+                                      <span class="currencyINRFallback" style="display:none">Rs. </span>
+                                      {{ order.shipping_charges }}
+                                    </span>
+                                  </span>
+                                </div>
+                              </div>
+                            </td>
+                          </tbody>
+                        </tr>
                           {% if is_cod %}
-                            <div class="d-row">
-                              <div class="d-column d-span7 d-text-left">
-                                <span class="d-color-base">
-                                  Cash on delivery charges:
-                                </span>
-                              </div>
-                              <div class="d-column d-span5 d-text-right d-span-last">
-                                <span class="d-color-base">
-                                  <span style="text-decoration: inherit; white-space: nowrap;">
-                                    <span class="currencyINR">&nbsp;&nbsp;</span>
-                                    <span class="currencyINRFallback" style="display:none">Rs. </span>
-                                    {{ cod_amt }}
+                          <tr>
+                            <tbody>
+                              <td>
+                                <!-- <div class="d-row"> -->
+                                  <div class="d-column d-span7 d-text-left">
+                                    <span class="d-color-base">
+                                      Cash on delivery charges:
+                                    </span>
+                                  </div>
+                              </td>
+                              <td>
+                                <div class="d-column d-span5 d-text-right d-span-last">
+                                  <span class="d-color-base">
+                                    <span style="text-decoration: inherit; white-space: nowrap;">
+                                      <span class="currencyINR">&nbsp;&nbsp;</span>
+                                      <span class="currencyINRFallback" style="display:none">Rs. </span>
+                                      {{ cod_amt }}
+                                    </span>
                                   </span>
-                                </span>
+                                </div>
                               </div>
-                            </div>
+                            </td>
+                          </tbody>
+                        </tr>
                           {% endif %}
-                          <div class="d-row d-spacing-mini">
-                          </div>
-                          <div class="d-row">
-                            <div class="d-column d-span7 d-text-left">
-                              <span class="d-color-base">
-                                Total:
-                              </span>
-                            </div>
-                            <div class="d-column d-span5 d-text-right d-span-last">
-                              <span class="d-color-base">
-                                <span style="text-decoration: inherit; white-space: nowrap;">
-                                  <span class="currencyINR">&nbsp;&nbsp;</span>
-                                  <span class="currencyINRFallback" style="display:none">Rs. </span>
-                                  {{ order_total }}
-                                </span>
-                              </span>
-                            </div>
-                          </div>
+                          <tr>
+                            <tbody>
+                              <td>
+                                <!-- <div class="d-row d-spacing-mini">
+                                </div> -->
+                                <!-- <div class="d-row"> -->
+                                  <div class="d-column d-span7 d-text-left">
+                                    <span class="d-color-base">
+                                      Total:
+                                    </span>
+                                  </div>
+                                </td>
+                                <td>
+                                  <div class="d-column d-span5 d-text-right d-span-last">
+                                    <span class="d-color-base">
+                                      <span style="text-decoration: inherit; white-space: nowrap;">
+                                        <span class="currencyINR">&nbsp;&nbsp;</span>
+                                        <span class="currencyINRFallback" style="display:none">Rs. </span>
+                                        {{ order_total }}
+                                      </span>
+                                    </span>
+                                  </div>
+                                </td>
+                              </tbody>
+                            </tr>
+                          
                           {% if order.redeem_reward_points and order.redeemed_reward_points %}
-                            <div class="d-row">
-                              <div class="d-column d-span7 d-text-left">
-                                <span class="d-color-base">
-                                  Redeemed Reward Points:
-                                </span>
-                              </div>
-                              <div class="d-column d-span5 d-text-right d-span-last">
-                                <span class="d-color-base">
-                                  <span style="text-decoration: inherit; white-space: nowrap;">
-                                    <span class="currencyINR">&nbsp;&nbsp;</span>
-                                    <span class="currencyINRFallback" style="display:none">Rs. </span>
-                                    {{ order.redeemed_reward_points }}
+                          <tr>
+                            <tbody>
+                              <td>
+                            <!-- <div class="d-row"> -->
+                                  <div class="d-column d-span7 d-text-left">
+                                  <span class="d-color-base">
+                                    Redeemed Reward Points:
                                   </span>
-                                </span>
-                              </div>
-                            </div>
+                                </div>
+                              </td>
+                              <td>
+                                <div class="d-column d-span5 d-text-right d-span-last">
+                                  <span class="d-color-base">
+                                    <span style="text-decoration: inherit; white-space: nowrap;">
+                                      <span class="currencyINR">&nbsp;&nbsp;</span>
+                                      <span class="currencyINRFallback" style="display:none">Rs. </span>
+                                      {{ order.redeemed_reward_points }}
+                                    </span>
+                                  </span>
+                                </div>
+                              </td>
+                            </tbody>
+                          </tr>
                           {% endif %}
-                          <div class="d-row d-spacing-mini">
-                          </div>
-                          <div class="d-row">
-                            <div class="d-column d-span7 d-text-left">
-                              <span class="d-color-base d-text-bold">
-                                Grand Total:
-                              </span>
-                            </div>
-                            <div class="d-column d-span5 d-text-right d-span-last">
-                              <span class="d-color-base d-text-bold">
-                                <span style="text-decoration: inherit; white-space: nowrap;">
-                                  <span class="currencyINR">&nbsp;&nbsp;</span>
-                                  <span class="currencyINRFallback" style="display:none">Rs. </span>
-                                  {{ order.balance_payable_by_payment_method }}
-                                </span>
-                              </span>
-                            </div>
+                          <tr>
+                            <tbody>
+                              <td>
+                          <!-- <div class="d-row d-spacing-mini">
+                          </div> -->
+                          <!-- <div class="d-row"> -->
+                                <div class="d-column d-span7 d-text-left">
+                                  <span class="d-color-base d-text-bold">
+                                    Grand Total:
+                                  </span>
+                                </div>
+                              </td>
+                              <td>
+                                <div class="d-column d-span5 d-text-right d-span-last">
+                                  <span class="d-color-base d-text-bold">
+                                    <span style="text-decoration: inherit; white-space: nowrap;">
+                                      <span class="currencyINR">&nbsp;&nbsp;</span>
+                                      <span class="currencyINRFallback" style="display:none">Rs. </span>
+                                      {{ order.balance_payable_by_payment_method }}
+                                    </span>
+                                  </span>
+                                </div>
+                              </td>
+                            </tbody>
+                          </tr>
+
+                          </table>
                           </div>
                         </div>
                       </div>
@@ -303,6 +361,7 @@ padding-bottom : 10px !important;
                   </div>
                 </div>
               </div>
+              <br>
               <div class="d-box-group od-shipments">
                 {% if order.status != completed and order.status != cancelled %}
                   <div class="d-box shipment pull-center">
@@ -374,20 +433,24 @@ padding-bottom : 10px !important;
                         {% endif %}
                       </div>
                     {% endif %}
-                    <div class="d-fixed-right-grid d-spacing-top-medium">
+                    <!-- <div class="d-fixed-right-grid d-spacing-top-medium">
                       <div class="d-fixed-right-grid-inner d-grid-vertical-align d-grid-top">
-                        <div class="d-fixed-right-grid-col d-col-left" style="padding-right:3.2%;float:left;">
+                     -->    <!-- <div class="d-fixed-right-grid-col d-col-left" style="padding-right:3.2%;float:left;">
                           <div class="row">
                             <div class="col-md-9 d-fixed-left-grid d-spacing-none">
                               <div class="d-fixed-left-grid-inner" style="padding-left:100px">
-                                <div class="d-text-center d-fixed-left-grid-col d-col-left" style="width:100px;margin-left:-100px;float:left;">
-                                  <div class="item-view-left-col-inner">
+                             -->    <!-- <div class="d-text-center d-fixed-left-grid-col d-col-left" style="width:100px;margin-left:-100px;float:left;"> -->
+                                  <!-- <div class="item-view-left-col-inner"> -->
+                                    <div class="card no_border">
+                                      <div class="card-body">
+                                          <div class="row">
+                
                                     <a class="d-link-normal" href="{% url 'catalog_product' product_slug=oi.vendor_product.product.slug %}?vendor_slug={{ oi.vendor_product.vendor.slug }}">
                                       {% if oi.vendor_product.product.image_thumbnail %}
                                         <img alt="{{ oi.title }}" src="{{ oi.vendor_product.product.image_thumbnail.url }}" aria-hidden="true" class="yo-critical-feature" title="{{ oi.title }}" width="90" height="68">
                                       {% endif %}
                                     </a>
-                                  </div>
+                                  <!-- </div> -->
                                 </div>
                                 <div class="d-fixed-left-grid-col d-col-right" style="padding-left:1.5%;float:left;">
                                   <div class="d-row">
@@ -396,9 +459,9 @@ padding-bottom : 10px !important;
                                     </a>
                                   </div>
                                   <div class="d-row">
-                                    <span class="d-size-small d-color-secondary">
+                                    <!-- <span class="d-size-small d-color-secondary"> -->
                                       Sold by: {{ oi.vendor_product.vendor.title }}
-                                    </span>
+                                    <!-- </span> -->
                                   </div>
                                   <div class="d-row">
                                     <span class="d-size-small">
@@ -508,14 +571,14 @@ padding-bottom : 10px !important;
                             </span>
                           </span>
                         </div>
-                      </div>
+                    <!--   </div>
                     </div>
-                  {% endif %}
+ -->               {% endif %}
                 </div>
               </div>
             </div>
-          </div>
-        </div>
+          <!-- </div>
+        </div> -->
       </div>
     {% endwith %}
   {% endfor %}
