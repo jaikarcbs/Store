@@ -133,31 +133,28 @@ table.dataTable tr th.select-checkbox.selected::after {
                   <div class="col-md-3" >
                     {{form.price_range_end|as_crispy_field}}
                   </div>
-                <div class="col-md-3" >
+                <div class="col-md-3" style="padding-top:5px" >
                   <br>
                   <input type="submit"value="Add Product" name="download"class="btn btn-primary active" >
 
-                </div>
+                <a href="{% url 'superadmin_gmc_product_apply_cust_labels' %}" class="btn btn-primary active" style="position: relative;" >Apply Custom Labels</a>
+                </div></div>
                 </div>
                   <br>
                 </form>
                   </div>
-                <a href="{% url 'superadmin_gmc_product_apply_cust_labels' %}" class="btn btn-primary active" style="position: relative;left: 841px;bottom: 63px;" >Apply Custom Labels</a>
-                
-                  <br>
                   <hr>
-
 
             <form id="toggle-form" action="{% url 'gmc_batch_select_product' %}" method="post">
                  {% csrf_token %}
                  
-                 
+              <div style="padding-bottom:10px">   
                 <input type="submit" name="filter_type" value="Unpublish"  class="btn btn-primary active" style="margin-top:  20px;"> &nbsp;&nbsp;
 
                 <input type="submit" name="filter_type" value="Publish"  class="btn btn-primary active" style="margin-top:  20px;" > &nbsp;&nbsp;
 
                 <input type="submit" name="filter_type" value="Delete"  class="btn btn-primary active" style="margin-top:  20px;" > &nbsp;&nbsp;
-               
+               </div>
               
               <table class="table table-bordered" id="courier_list" class="display" cellspacing="0" width="100%">
               
