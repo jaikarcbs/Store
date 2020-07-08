@@ -10,96 +10,72 @@
 {% load toastmessage %}
 {% load site_helper_tags %}
 {% load static %}
-        <div class="col-md-3 mb-2 ">
-          <div class="d-prod-col">
-      
-          <div class="card no_border product_card">
-            <div class="text-center" style="position:relative;">
-              <a href="javascript:addToWishlist('{{ p.product_slug }}', '{{ p.vendor_id }}')"
-                       data-productslug="{{ p.product_slug }}" data-vendorid="{{ p.vendor_id }}" id="{{ p.product_slug }}" class="top-right bg_circular"
-                onclick="toggle_favourite('{{ p.product_slug }}','{{ p.product_slug }}')"><i
-                  class="fa fa-heart-o color_orange"></i></a>
-
-              <a href="javascript:addToWishlist('{{ p.product_slug }}', '{{ p.vendor_id }}')" id="{{ p.product_slug }}" class="top-right bg_circular hidden"
-                onclick="toggle_favourite('{{ p.product_slug }}','{{ p.product_slug }}')"><i
-                  class="fa fa-heart color_orange"></i></a>
-
-
-              <img src="{% static 'images/veg_logo.svg' %}" class="bottom-left">
-              <a class="d-prod-title" title="{{ p.product_title }}"
-               href="{% url 'catalog_product' product_slug=p.product_slug %}?vendor_slug={{ p.vendor_slug }} ">
-              <img class="card-img-top product_img  img-fluid" src="{%if p.image_thumbnail %}{{ MEDIA_URL }}{{ p.image_thumbnail }}{% else %}/static/dist/images/{{ no_image_placeholder_path }}{% endif %}"
-                alt="Card image">
-              </a>
-            </div>
-            <div class="card-body pl-1 pr-1">
-              <p class="card-text mb-0 font_size_12"><a title="{{ p.vendor }}" href="{% url 'vendor_catalog' p.vendor_slug %}">
-                    {{ p.vendor|title }}</p>
-              <p class="card-text color_mattgreen limit_prod_name"><a class="d-prod-title" title="{{ p.product_title }}"
-               href="{% url 'catalog_product' product_slug=p.product_slug %}?vendor_slug={{ p.vendor_slug }} "><strong style="color:black;">{{p.product_title}}</strong></a> </p>
-             
-              {% comment %}
-              <select class="custom-select custom-select-sm mb-3">
-                <option value=""><span class="color_orange">22.49</span> <span class="ml-auto">10kg</span></option>
-                <option value="">10.29 5kg</option>
-              </select>
-              {% endcomment %}
-              {% if not p.product_is_base_product %}
-
-              {% for key,value in p.attributes.items %}
-              {% for keys,values in value.items %}
-                  <th>{{keys}} : {{values}} </th>
-              {% endfor %}
-              {% endfor %}
-              {% endif %}
-              
-             <p class="card-text color_mattgreen limit_prod_name"> <a class="d-prod-pricehlink"
-                   href="{% url 'catalog_product' product_slug=p.product_slug %}?vendor_slug={{ p.vendor_slug }}">
-                    <div class="d-prod-price">
-                        {% if p.discount_percent > 0 %}
-                            <div class="d-prod-priceoff">
-                                {{ p.discounted_price|currency }}
-                            </div>
-                            <div class="d-prod-mainprice">
-                                {{ p.price|currency }}
-                            </div>
-                            <div class="d-prod-discper">
-                                {{ p.discount_percent|floatformat }}% off
-                            </div>
-                        {% else %}
-                            <div class="d-prod-priceoff">
-                                {{ p.price|currency }}
-                            </div>
-                        {% endif %}
-                    </div>
-                </a></p>
-
-
-           <form method="post" action="." class="form-inline add-prod-to-cart">
-                    {% csrf_token %}
-              {# {{ form.quantity.as_hidden }}#}
-              <input type="hidden" id="cart_product_slug" name="product" value="{{p.product_slug}}">
-              <input type="hidden" id="cart_vendor_id" name="vendor" value="{{p.vendor_id}}">
-              <div class="row">
-                <div class="col-md-6 col-sm-6 col-6">
-                  <div class="input-group input-group-sm ck_input_group">
-                    <div class="input-group-prepend">
-                      <span class="input-group-text ck_input_group_text font_size_12">Qty</span>
-            </div>
-            <input type="number" class="form-control ck_form_control" id="cart_quantity" name="quantity" value="1"  min="1" max="10">
-          </div>
-        </div>
-        <div class="col-md-6 col-sm-6 col-6 pl-0">
-        <input class="btn btn-small btn_orange btn-block font_size_12" type="submit" value="Add to Cart">
-        </div>
-      </form>
-
+<div class="col-md-3 mb-2 ">
+  <div class="d-prod-col">
+    <div class="card no_border product_card">
+      <div class="text-center" style="position:relative;">
+        <a href="javascript:addToWishlist('{{ p.product_slug }}', '{{ p.vendor_id }}')" data-productslug="{{ p.product_slug }}" data-vendorid="{{ p.vendor_id }}" id="{{ p.product_slug }}" class="top-right bg_circular" onclick="toggle_favourite('{{ p.product_slug }}','{{ p.product_slug }}')"><i class="fa fa-heart-o color_orange"></i></a>
+        <a href="javascript:addToWishlist('{{ p.product_slug }}', '{{ p.vendor_id }}')" id="{{ p.product_slug }}" class="top-right bg_circular hidden" onclick="toggle_favourite('{{ p.product_slug }}','{{ p.product_slug }}')"><i class="fa fa-heart color_orange"></i></a>
+        <img src="{% static 'images/veg_logo.svg' %}" class="bottom-left">
+        <a class="d-prod-title" title="{{ p.product_title }}" href="{% url 'catalog_product' product_slug=p.product_slug %}?vendor_slug={{ p.vendor_slug }} ">
+          <img class="card-img-top product_img  img-fluid" src="{%if p.image_thumbnail %}{{ MEDIA_URL }}{{ p.image_thumbnail }}{% else %}/static/dist/images/{{ no_image_placeholder_path }}{% endif %}" alt="Card image">
+        </a>
       </div>
+      <div class="card-body pl-1 pr-1">
+        <p class="card-text mb-0 font_size_12"><a title="{{ p.vendor }}" href="{% url 'vendor_catalog' p.vendor_slug %}">
+            {{ p.vendor|title }}</p>
+        <a class="card-text color_mattgreen limit_prod_name d-prod-title" title="{{ p.product_title }}" href="{% url 'catalog_product' product_slug=p.product_slug %}?vendor_slug={{ p.vendor_slug }} "><strong style="color:black;">{{p.product_title}}</strong></a>
+        {% if not p.product_is_base_product %}
+        <div class="p-1">
 
+        {% for key,value in p.attributes.items %}
+
+        {% for keys,values in value.items %}
+         {{values}} ,
+        {% endfor %}
+        {% endfor %}
+        </div>
+        {% endif %}
+        <a class="card-text color_mattgreen limit_prod_name d-prod-pricehlink" href="{% url 'catalog_product' product_slug=p.product_slug %}?vendor_slug={{ p.vendor_slug }}">
+          <div class="p-1">
+            {% if p.discount_percent > 0 %}
+            <span class="d-prod-priceoff">
+              {{ p.discounted_price|currency }}
+            </span>
+            <span class="d-prod-mainprice">
+              <s>{{ p.price|currency }}</s>
+            </span>
+            <span class="d-prod-discper">
+              {{ p.discount_percent|floatformat }}% off
+            </span>
+            {% else %}
+            <span class="d-prod-priceoff">
+              {{ p.price|currency }}
+            </span>
+            {% endif %}
+          </div>
+        </a>
+        <form method="post" action="." class="form-inline add-prod-to-cart">
+          {% csrf_token %}
+          {# {{ form.quantity.as_hidden }}#}
+          <input type="hidden" id="cart_product_slug" name="product" value="{{p.product_slug}}">
+          <input type="hidden" id="cart_vendor_id" name="vendor" value="{{p.vendor_id}}">
+          <div class="row">
+            <div class="col-md-6 col-sm-6 col-6">
+              <div class="input-group input-group-sm ck_input_group">
+                <div class="input-group-prepend">
+                  <span class="input-group-text ck_input_group_text font_size_12">Qty</span>
+                </div>
+                <input type="number" class="form-control ck_form_control" id="cart_quantity" name="quantity" value="1" min="1" max="10">
+              </div>
+            </div>
+            <div class="col-md-6 col-sm-6 col-6 pl-0">
+              <input class="btn btn-small btn_orange btn-block font_size_12" type="submit" value="Add to Cart">
+            </div>
+          </div>
+        </form>
+      </div>
     </div>
-    </div>
-
-
   </div>
 </div>
 {% comment %}
@@ -135,26 +111,3 @@
   </form>
 </div>
 {% endcomment %}
-
-
-
-<script>
-  function show_all_brands() {
-    document.getElementById('brandDiv_07').classList.remove('hidden');
-    document.getElementById('brandDiv_08').classList.remove('hidden');
-  }
-
-  function toggle_favourite(active_id, inactive_id) {
-    document.getElementById(active_id).classList.toggle('hidden');
-    document.getElementById(inactive_id).classList.toggle('hidden');
-  }
-
-  function activate_link(this_item) {
-    var other_links = document.getElementsByClassName('category_link');
-
-    for (var i = 0; i < other_links.length; i++) {
-      other_links[i].classList.remove('active');
-    }
-    document.getElementById(this_item.id).classList.add('active');
-  }
-</script>

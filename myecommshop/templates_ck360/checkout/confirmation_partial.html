@@ -78,7 +78,7 @@
       {% for cart in carts.vendor_carts  %}
       {% if  forloop.first %}
     <h6>Delivery option</h6>
-    
+
     {% if paytype_dict.delivery_option == '-1' %}
        <p> Standard Delivery</p>
     {% elif paytype_dict.delivery_option == '-2' %}
@@ -92,7 +92,7 @@
     {% endif %}
     {% endif %}
     {% endfor %}
-   
+
         </div>
     </div>
     <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 ">
@@ -106,7 +106,7 @@
 
 
       {% for cart in carts.vendor_carts  %}
-        
+
 
             {% for item in cart.cart_items %}
 
@@ -115,7 +115,7 @@
             <div class="pull-left img-div">
             {% if item.vendor_product.product.image_thumbnail %}
 
-                <img class="img-responsive" src="{{ item.vendor_product.product.image_thumbnail.url}}">
+                <img class="img-fluid" src="{{ item.vendor_product.product.image_thumbnail.url}}">
                 {% else %}
 
                 <img src="">
@@ -259,7 +259,7 @@
         $(document).on('load', function () {
             <!-- Event snippet for Checkout conversion page -->
             gtag('event', 'conversion', {
-                'send_to': 'AW-938226361/JCkWCJPZnpYBELnlsL8D',
+                'send_to': 'AW-000000000/00000000000000000000',
                 'value': '{{ carts.total }}',
                 'currency': 'INR',
                 'transaction_id': ''

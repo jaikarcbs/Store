@@ -2256,7 +2256,7 @@ def make_shop_by_brand(request):
             print(vendor_slug)
         except Exception as e:
             pass
-    
+
     print(vendor_slug)
     model_name, rel_model_name = get_models_by_page_type('shop-by-brand')
     page_chunk_types = get_related_chunk_types('shop-by-brand')
@@ -2611,7 +2611,11 @@ def build_facet(request, search_url_full_path, data, show_extra_filters, categor
             vendor_count = vendor_facet[::-2][::-1]
             vendor_ids_count_dict = dict(zip(vendor_ids, vendor_count))
 
-            ordering = 'FIELD(`id`, %s)' % ','.join(str(vid) for vid in vendor_ids)
+            # ordering = 'FIELD(`id`, %s)' % ','.join(str(vid) for vid in vendor_ids)
+
+            clauses = ' '.join(['WHEN id=%s THEN %s' % (pk, i) for i, pk in enumerate(vendor_ids)])
+            ordering = 'CASE %s END' % clauses
+
             vendor_qs = Vendor.objects.filter(pk__in=vendor_ids, status=Vendor.VENDOR_STATUSES.approved).extra(
                 select={'ordering': ordering}, order_by=('ordering',)).values(
                 'id', 'title', 'slug')
@@ -2642,7 +2646,9 @@ def build_facet(request, search_url_full_path, data, show_extra_filters, categor
             # queryset = Category.objects.filter(pk__in=[pk_list]).extra(
             #            select={'ordering': ordering}, order_by=('ordering',))
             print(product_categories_ids)
-            ordering = 'FIELD(`id`, %s)' % ','.join(str(cid) for cid in product_categories_ids)
+            # ordering = 'FIELD(`id`, %s)' % ','.join(str(cid) for cid in product_categories_ids)
+            clauses = ' '.join(['WHEN id=%s THEN %s' % (pk, i) for i, pk in enumerate(product_categories_ids)])
+            ordering = 'CASE %s END' % clauses
             categories_qs = Category.objects.filter(pk__in=product_categories_ids).extra(
                 select={'ordering': ordering}, order_by=('ordering',)).values(
                 'id', 'name', 'slug')
@@ -2677,7 +2683,9 @@ def build_facet(request, search_url_full_path, data, show_extra_filters, categor
             product_brand_count = brand_facet[::-2][::-1]
             product_brand_ids_count_dict = dict(zip(product_brand_ids, product_brand_count))
 
-            ordering = 'FIELD(`id`, %s)' % ','.join(str(bid) for bid in product_brand_ids)
+            # ordering = 'FIELD(`id`, %s)' % ','.join(str(bid) for bid in product_brand_ids)
+            clauses = ' '.join(['WHEN id=%s THEN %s' % (pk, i) for i, pk in enumerate(product_brand_ids)])
+            ordering = 'CASE %s END' % clauses
             brand_qs = Brand.objects.filter(pk__in=product_brand_ids).extra(
                 select={'ordering': ordering}, order_by=('ordering',)).values(
                 'id', 'title', 'slug')
@@ -2738,7 +2746,7 @@ def build_products(request, cust_category, data):
         result_docs = response.get('docs', [])
 
         vpids = [doc.get('vendor_product_id') for doc in result_docs]
-        
+
 
         cust_cat_pricing_dict = {}
 
@@ -2755,7 +2763,7 @@ def build_products(request, cust_category, data):
         prod_off_vid = prod_off_qs.values_list("vendor_product_id", flat=True)
 
         variant_dict={}
-        
+
         attributes=[]
         attr_dict={}
         for doc in result_docs:
@@ -2793,7 +2801,7 @@ def build_products(request, cust_category, data):
         #             print(doc,"ggggggggggggggg")
             # attributes=ProductAttribute.objects.filter(product_id=doc.get('product_id'))
             # for i in attributes:
-                
+
             # print(doc,"dddddddddddddddddddddddddddddddddddd")
             for key, value in doc.items():
                 if isinstance(value, list):
@@ -3305,9 +3313,14 @@ def build_tree(root_cats, parent_child_dict, stock_dict, cat_count_dict={}):
 
 def category_tree_left_facet(category_ids, cat_count_dict={}):
     stock_dict = {}
-    print(cat_count_dict,"category_tree_left_facet")
-    preserved = Case(*[When(pk=pk, then=pos) for pos, pk in enumerate(category_ids)])
-    categories_qs = Category.objects.select_related('parent').filter(is_active=True).order_by(preserved)
+    print(category_ids,cat_count_dict,"category_tree_left_facet")
+
+    if category_ids:
+        preserved = Case(*[When(pk=pk, then=pos) for pos, pk in enumerate(category_ids)])
+        categories_qs = Category.objects.select_related('parent').filter(is_active=True).order_by(preserved)
+    else:
+        categories_qs = Category.objects.select_related('parent').filter(is_active=True)
+
 
     for cat in categories_qs:
         if cat.id in category_ids:
@@ -4758,9 +4771,9 @@ def add_to_cart_thumbnail(request):
 
 def pro_notify_to_vendor(request):
 
-    v_eml_without_null_value = [] 
+    v_eml_without_null_value = []
     v_name = []
-    v_eml = [] 
+    v_eml = []
     pr_id = []
     pr_price = []
     v_product_img = []
@@ -4768,14 +4781,14 @@ def pro_notify_to_vendor(request):
     v_product_qty = []
 
 
-        
 
 
-    a = ProductStockSummary.objects.values('quantity', 'vendor_product', 'vendor_product_id' , 'vendor_product__threshold_qty' ) 
 
-    for k in a: 
+    a = ProductStockSummary.objects.values('quantity', 'vendor_product', 'vendor_product_id' , 'vendor_product__threshold_qty' )
+
+    for k in a:
      if (k['quantity'] < k['vendor_product__threshold_qty']):
-        pr_id.append(k['vendor_product_id']) 
+        pr_id.append(k['vendor_product_id'])
 
     for pr in pr_id:
         vv = VendorProduct.objects.get(id = pr)
@@ -4789,8 +4802,8 @@ def pro_notify_to_vendor(request):
     v_eml = list(set(v_eml))
     for string in v_eml:
         if (string != ""):
-            v_eml_without_null_value.append(string) 
-            
+            v_eml_without_null_value.append(string)
+
     context = {'vender_title': v_name, 'product_img' : v_product_img, 'product_price' :pr_price, 'product_title': product_name, product_qty : v_product_qty}
 
     try:
@@ -4816,7 +4829,7 @@ def back_to_notified(request):
 
     prod_detail = VendorProduct.objects.get(id = variant_product_id)
     product_stock = ProductStockSummary.objects.get(vendor_product__id = variant_product_id)
-    if (product_stock.quantity > product_stock.vendor_product.threshold_qty): 
+    if (product_stock.quantity > product_stock.vendor_product.threshold_qty):
 
         context_dict = {'product_img' : prod_detail.product.image, 'product_price' :prod_detail.price_incl_tax, 'product_title': prod_detail.product}
         try:
