@@ -28,9 +28,9 @@
                 <div class="product-div text-left product-variant-div">
                     <div class="image pull-center">
                         {% if variant.vendor_product.product.image %}
-                        <img class="img-responsive" src="{{ variant.vendor_product.product.image.url }}" alt="{{ variant.vendor_product.product.title }}" />
+                        <img class="img-fluid" src="{{ variant.vendor_product.product.image.url }}" alt="{{ variant.vendor_product.product.title }}" />
                         {% else %}
-                        <img class="img-responsive" src="/static/dist/images/{{ no_image_placeholder_path }}" alt="{{ variant.vendor_product.product.title }}" />
+                        <img class="img-fluid" src="/static/dist/images/{{ no_image_placeholder_path }}" alt="{{ variant.vendor_product.product.title }}" />
                         {% endif %}
                     </div>
                     <p class="name pull-center">

@@ -39,8 +39,7 @@
                     {% for cart in vendor_carts %}
                       {% for item in cart.cart_items %}
                       <tr>
-                        <td>
-                                        
+                        <td>               
                             <div class="img-div">
                               {% if item.get_product.image_thumbnail %}
                               <img src="{{ item.get_product.image_thumbnail.url }}">
@@ -49,11 +48,10 @@
                               {% endif %}
                             </div>
                         </td>
-                          
                         <td>
                           <p><strong>{{ cart.vendor.title}}</strong></p>
                           <p class="font_size_14">{{item.get_title}}</p>
-                            <p class="d-flex mt-5 font_size_14">
+                          <p class="d-flex mt-5 font_size_14">
                               {% if cart_id %}
                                 <form method="post" action="{% url 'show_cart' %}?cart_id={{ cart_id|urlencode }}" class="form-inline">
                               {% else %}
@@ -128,89 +126,90 @@
                               <strong>{{ item.get_item_total|currency }}</strong>
                           </td>
                       </tr>
-                {% endfor %}
-                {% endfor %}
+                      {% endfor %}
+                      {% endfor %}
 
-            {% else %}
-                <tr>
-                    <td colspan="5" >
-                        <h4>Your cart is empty.</h4>
-                    
-
-                        <a href="{% url 'new_home' %}" class="btn btn_outline_orange "><strong> Continue Shopping</strong></a>
-                    </td>
-                </tr>
-
-
-            {% endif %}
-            </tbody>
-          </table>
-        </div>
-    </div>
-    <div class="col-md-4">
-      <div class="card card_summary">
-        <div class="card-body">
-            {% if cart_items %}
-              {% if cart_items %}
-                <h5>Summary</h5>
-                <table class="table mt-4 font_size_14">
-                  <tr>
-                    <tbody>
-                      <td>Price({{cart_summary}} items)</td>
-                      <td class="text-right">{{total_price|currency}}</strong></td>
-                    </tbody>
-                  </tr>
-                  <tr>
-                    <tbody>
-                      <td>Shipping Charge</td>
-                      <td class="text-right">{{shipping_charges|currency}}</strong></td>
-                    </tbody>
-                  </tr>
-                  <tr>
-                    <tbody class="font_size_18">
-                      <td>Total Price</td>
-                      <td class="text-right">{{cart_total|currency}}</strong></td>
-                    </tbody>
-                  </tr>
-                </table>
-                {% if request.user.is_authenticated and request.user.is_staff == False %}
-                    <div class="d-flex mt-3">
-                      <div class="col-md-6 pr-0 pl-0">
-                        <a href="{% url 'new_home' %}" class="btn btn_outline_orange "><strong> Continue Shopping</strong></a>
-                      </div>
-                    
-
-                      <div class="col-md-6 pr-0">
-                        <a href="{% url 'checkout' %}" class="btn btn_orange btn-block"><strong> Checkout</strong></a>
-                      </div>
-                {% else %} 
-                  You are not signed in.You need to be signed in to checkout.
-                  
-                      <ul>
-                        <a href="{% url 'login' %}" class="btn btn_outline_orange">Login</a> or
-
-                        
-                        <a href="{% url 'register' %}" class="btn btn_outline_orange">Register</a>
-                      </ul>
-                
-                {% endif %}
-                </div>
-              {% endif %}
-            {% endif %}
-        </div>
-      
-      </div>
+                      {% else %}
+               
           
-    </div>
-
-  </div>
-
-</div>
-
-
+                
+               
+                       <tr>
+                            <td colspan="5" >
+                                <h4>Your cart is empty.</h4>
 
 
- 
+                                    <a href="{% url 'new_home' %}" class="btn btn_outline_orange "><strong> Continue Shopping</strong></a>
+                            </td>
+                      </tr>
+
+
+                    {% endif %}
+                    </tbody>
+                  </table>
+                </div>
+            </div>
+            <div class="col-md-4">
+              <div class="card card_summary">
+                <div class="card-body">
+                    {% if cart_items %}
+                      {% if cart_items %}
+                        <h5>Summary</h5>
+                        <table class="table mt-4 font_size_14">
+                          <tr>
+                            <tbody>
+                              <td>Price({{cart_summary}} items)</td>
+                              <td class="text-right">{{total_price|currency}}</strong></td>
+                            </tbody>
+                          </tr>
+                          <tr>
+                            <tbody>
+                              <td>Shipping Charge</td>
+                              <td class="text-right">{{shipping_charges|currency}}</strong></td>
+                            </tbody>
+                          </tr>
+                          <tr>
+                            <tbody class="font_size_18">
+                              <td>Total Price</td>
+                              <td class="text-right">{{cart_total|currency}}</strong></td>
+                            </tbody>
+                          </tr>
+                        </table>
+                        {% if request.user.is_authenticated and request.user.is_staff == False %}
+                            <div class="d-flex mt-3">
+                              <div class="col-md-6 pr-0 pl-0">
+                                <a href="{% url 'new_home' %}" class="btn btn_outline_orange "><strong> Continue Shopping</strong></a>
+                              </div>
+                            
+
+                              <div class="col-md-6 pr-0">
+                                <a href="{% url 'checkout' %}" class="btn btn_orange btn-block"><strong> Checkout</strong></a>
+                              </div>
+                        {% else %} 
+                          You are not signed in.You need to be signed in to checkout.
+                          
+                              <ul>
+                                <a href="{% url 'login' %}" class="btn btn_outline_orange">Login</a> or
+
+                                
+                                <a href="{% url 'register' %}" class="btn btn_outline_orange">Register</a>
+                              </ul>
+                        
+                        {% endif %}
+                        </div>
+                      {% endif %}
+                    {% endif %}
+                </div>   
+
+              </div>
+                  
+            </div>
+
+          </div>
+
+        </div>
+
+
 
 
 {% endblock content_body %}
@@ -476,7 +475,7 @@ $(function() {
 
 $(document).ready(function() {
   var elBody = $('body'),
-    
+
 
   {% block Jq_login_signup %}
   $('.clk_FormReq').on('click', function(e) {

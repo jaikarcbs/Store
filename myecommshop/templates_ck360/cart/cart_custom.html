@@ -4,7 +4,7 @@
 {% load cache %}
 {% block menu %}
 {% comment %}
-    
+
     {% cache 86400 site_wide_menu %}
 
     {% endcache %}
@@ -60,7 +60,7 @@
                             <td class="product-td">
                                 <div class="img-div">
                                     {% if item.get_product.image_thumbnail %}
-                                    <img class="img-responsive" src="{{ item.get_product.image_thumbnail.url }}">
+                                    <img class="img-fluid" src="{{ item.get_product.image_thumbnail.url }}">
                                     {% else %}
                                     <img src="">
                                     {% endif %}
@@ -183,7 +183,7 @@
                     <div class="cart-div">
                         <div class="img-div">
                             {% if item.get_product.image %}
-                            <img src="{{ item.get_product.image.url }}" class="img-responsive">
+                            <img src="{{ item.get_product.image.url }}" class="img-fluid">
                             {% else %}
                             <img src="">
                             {% endif %}
@@ -378,7 +378,7 @@
 {#                            <td class="product-td">#}
 {#                                <div class="img-div">#}
 {#                                    {% if item.get_product.image_thumbnail %}#}
-{#                                    <img src="{{ item.get_product.image_thumbnail.url }}" class="img-responsive">#}
+{#                                    <img src="{{ item.get_product.image_thumbnail.url }}" class="img-fluid">#}
 {#                                    {% else %}#}
 {#                                    <img src="">#}
 {#                                    {% endif %}#}
@@ -484,7 +484,7 @@
 {#                    <div class="cart-div">#}
 {#                        <div class="img-div">#}
 {#                            {% if item.get_product.image %}#}
-{#                            <img src="{{ item.get_product.image.url }}" class="img-responsive">#}
+{#                            <img src="{{ item.get_product.image.url }}" class="img-fluid">#}
 {#                            {% else %}#}
 {#                            <img src="">#}
 {#                            {% endif %}#}

@@ -77,7 +77,7 @@
       {% for cart in carts.vendor_carts  %}
       {% if  forloop.first %}
     <h6>Delivery option</h6>
-    
+
     {% if paytype_dict.delivery_option == '-1' %}
        <p> Standard Delivery</p>
     {% elif paytype_dict.delivery_option == '-2' %}
@@ -91,7 +91,7 @@
     {% endif %}
     {% endif %}
     {% endfor %}
-   
+
         </div>
     </div>
 
@@ -257,7 +257,7 @@
         $(document).on('load', function () {
             <!-- Event snippet for Checkout conversion page -->
             gtag('event', 'conversion', {
-                'send_to': 'AW-938226361/JCkWCJPZnpYBELnlsL8D',
+                'send_to': 'AW-000000000/00000000000000000000',
                 'value': '{{ carts.total }}',
                 'currency': 'INR',
                 'transaction_id': ''
