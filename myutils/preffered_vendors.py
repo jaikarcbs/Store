@@ -5,7 +5,7 @@ from django.contrib.gis.geoip2 import GeoIP2
 from ipware.ip import get_ip
 from myecommshop.settings import DEFAULT_FALLBACK_CITY
 from django.http import Http404
-from catalog.models import Vendor, City, ZipCode
+from catalog.models import Vendor, City, ZipCode, VendorZipCode
 
 logger = logging.getLogger(__name__)
 
@@ -55,6 +55,30 @@ def normalize_city(city):
 
 def get_pref_vendors(request):
     if settings.ECOMM_COUNTRY == "UK":
+        if request.method == 'POST':
+            import requests
+            postdata = request.POST.copy()
+            if "submit" in postdata and postdata['submit'] == 'Go':
+                postcode = postdata.get('user_pref_pincode', None)
+            # print(pin,"fdffdfddf")
+                r = requests.get('https://api.postcodes.io/postcodes/%s/validate' % (postcode,))
+                print(r.json())
+                is_valid = r.json().get('result')
+                if not is_valid:
+                    raise Http404("Invalid postcode %s" % postcode)
+                else:
+                    postcodes_split = str(postcode).split(" ")
+                    outcode = postcodes_split[0]    
+                    v_zp = VendorZipCode.objects.filter(vendor_id=1,outward_code=outcode )
+                    if not v_zp:
+                        raise Http404("Service to  postcode  %s is not available" % postcode)
+                    else:
+                        request.session['user_pref_pincode'] = postcode
+
+
+
+
+
         print("all approved vendors")
         return Vendor.objects.filter(status='approved')
     def get_vendors_from_city(city, pincode=None):
