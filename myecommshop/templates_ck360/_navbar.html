@@ -15,7 +15,7 @@
 
 {% load site_helper_tags %}
 
-<div class="container-fluid col-md-12">
+<div class="col-md-12">
   <nav class="navbar navbar-expand-lg navbar-light  ">
     <!-- Brand -->
 
@@ -33,7 +33,7 @@
        
         <li class="nav-item">
           <form class="form-inline my-2 my-lg-0" id="search" action="{% url 'search_products' %}" method="GET">
-            <input type="text" class="form-control product_searchbar font_size_14"
+            <input type="text" class="form-control product_searchbar font_size_12 mt-2"
              name="q" placeholder="Search for Products here ..." id="id_q"
               maxlength="255" autocomplete="off"
               value="{{ q|default_if_none:"" }}">
@@ -44,10 +44,10 @@
           </form>
         </li>
 
-
+        
         <li class="nav-item ml-3 mt-2"><a href="{% url 'wishlist' %}"><img src="{% static '/images/favourite.svg' %}"></a></li>
           {% cart_box request %}
-            <li class="city-navbar fa fa-map-marker" style="font-size:24px"><p style="font-size:12px;">ZIP code</p>
+            <li class="city-navbar fa fa-map-marker" style="font-size:24px"><p style="font-size:12px;">ZIP<br> code</p>
           {% if '/vendor/' in request.path or 'vendor_slug'  in request.get_full_path %}
           
             
@@ -57,7 +57,7 @@
     </a>
   </li>
           <div class="pull-right">
-        <li class="dropdown tab-user-account ">
+        <li class="dropdown tab-user-account ml-3">
   
         {% include '_account_bar.html' %}
     
