@@ -11,208 +11,204 @@
 <div class="container-fluid mt-5">
   <div class="row">
     <div class="col-md-8">
-      <h5>My Basket({{cart_summary}})</h5>
-      <div class="row">
-        <div class="col-xs-12 col-sm-12 col-md-12 col-lg-12">
-          {% if cart_update_errors %}
-          <p>There were some errors while modifying your cart.</p>
-          {% for error in cart_update_errors %}
-          <div class="alert alert-danger">{{error}}</div>
-          {% endfor %}
-          {% endif %}
-        </div>
-      </div>
+        <h5>My Basket({{cart_summary}})</h5>
+              <div class="row">
+                <div class="col-xs-12 col-sm-12 col-md-12 col-lg-12">
+                  {% if cart_update_errors %}
+                    <p>There were some errors while modifying your cart.</p>
+                  {% for error in cart_update_errors %}
+                    <div class="alert alert-danger">{{error}}</div>
+                  {% endfor %}
+                  {% endif %}
+                </div>
+            </div>
       <!-- desktop cart -->
-      <div class="table-responsive">
-        <table class="table my_basket">
-          <thead>
-            <tr>
-              <th class="color_orange">Item Description</th>
-              <th></th>
-              <th class="color_orange">Unit Price</th>
-              <th class="color_orange" width=15%>Quantity</th>
-              <th class="color_orange">Subtotal</th>
-            </tr>
-          </thead>
-          <tbody>
-            {% if cart_items %}
-                {% for cart in vendor_carts %}
-                {% for item in cart.cart_items %}
-                <tr>
-                  <td>
-                    <div class="img-div">
-                      {% if item.get_product.image_thumbnail %}
-                      <img style="width: 80%" class="img-fluid" src="{{ item.get_product.image_thumbnail.url }}">
-                      {% else %}
-                      <img style="width: 80%" src="/static/images/{{ no_image_placeholder_path}}" />
-                      {% endif %}
-                    </div>
-                  </td>
-                  <td>
-                    <p>
-                      <div class="seller-heading"><strong>{{ cart.vendor.title}}
-                        </strong></div>
-                    </p>
-                    <p>
-                      <span class="product-name">{{item.get_title}}</span>
-                    </p>
-                    <p class="d-flex mt-5 font_size_14">
-                      {% if cart_id %}
-                      <form method="post" action="{% url 'show_cart' %}?cart_id={{ cart_id|urlencode }}" class="form-inline">
-                        {% else %}
-                        <form method="post" action="." class="form-inline">
-                          {% endif %}
-                          {% csrf_token %}
-                          <input type="hidden" name="cust_cart_id" value="{{ cart_id}}" />
-                          <input type="hidden" name="item_id" value="{{ item.id }}" />
-                          {% if cart_id %}
-                          <input type="hidden" name="cust_cart_id" value="{{ cart_id}}" />
-                          {% else %}
-                          <input type="hidden" name="cust_cart_id" value="" />
-                          {% endif %}
-                          <input type="hidden" name="vendor_id" value="{{ cart.vendor.id }}" />
-                          <input type="hidden" name="vendor_product_slug" value="{{ item.vendor_product.product.slug }}" />
-                          <input type="submit" name="submit_cart" value="Move to wishlist">
-                    </p>&nbsp;
-                    <p class="d-flex mt-3 font_size_14">
-                      {% if cart_id %}
-                      <form method="post" action="{% url 'show_cart' %}?cart_id={{ cart_id|urlencode }}" class="form-inline">
-                        {% else %}
-                        <form method="post" action="." class="form-inline">
-                          {% endif %}
-                          {% csrf_token %}
-                          <input type="hidden" name="cust_cart_id" value="{{ cart_id}}" />
-                          <input type="hidden" name="item_id" value="{{ item.id }}" />
-                          {% if cart_id %}
-                          <input type="hidden" name="cust_cart_id" value="{{ cart_id}}" />
-                          {% else %}
-                          <input type="hidden" name="cust_cart_id" value="" />
-                          {% endif %}
-                          <input type="submit" name="submit_cart" value="Remove">
-                    </p>
-                    </form>
-                  </td>
-                  <td>
-                    <div class="col-md-12 col-xs-12 col-sm-12 cart-price">
-                      <strong> {{ item.get_price|currency }}</strong>
-                    </div>
-                  </td>
-                  <td>
-                    {% if cart_id %}
-                    <form method="post" action="{% url 'show_cart' %}?cart_id={{ cart_id|urlencode }}" class="form-inline">
-                      {% else %}
-                      <form method="post" action="." class="form-inline">
-                        {% endif %}
-                        {% csrf_token %}
-                        <form method="post" action="{% url 'show_cart' %}?cart_id={{ cart_id|urlencode }}">
-                          {% csrf_token %}
-                          <div class="input-group ck_input_group">
-                            <div class="input-group-prepend">
-                              <span class="input-group-text ck_input_group_text font_size_12">Qty</span>
+            <div class="table-responsive">
+              <table class="table my_basket">
+                  <thead>
+                    <tr>
+                      <th class="color_orange">Item Description</th>
+                      <th></th>
+                      <th class="color_orange">Unit Price</th>
+                      <th class="color_orange" width=15%>Quantity</th>
+                      <th class="color_orange">Subtotal</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                  {% if cart_items %}
+                    {% for cart in vendor_carts %}
+                      {% for item in cart.cart_items %}
+                      <tr>
+                        <td>               
+                            <div class="img-div">
+                              {% if item.get_product.image_thumbnail %}
+                              <img src="{{ item.get_product.image_thumbnail.url }}">
+                              {% else %}
+                              <img  src="/static/images/{{ no_image_placeholder_path}}" />
+                              {% endif %}
                             </div>
-                            <input type="number" name="quantity" value="{{item.quantity}}" date_name="{{item.id}}" id="{{item.id}}-quantity" class="form-control ck_form_control">
-                          </div>
-                          <input type="hidden" name="item_id" value="{{ item.id }}" />
+                        </td>
+                        <td>
+                          <p><strong>{{ cart.vendor.title}}</strong></p>
+                          <p class="font_size_14">{{item.get_title}}</p>
+                          <p class="d-flex mt-5 font_size_14">
+                              {% if cart_id %}
+                                <form method="post" action="{% url 'show_cart' %}?cart_id={{ cart_id|urlencode }}" class="form-inline">
+                              {% else %}
+                                <form method="post" action="." class="form-inline">
+                              {% endif %}
+                                  {% csrf_token %}
+                                  <input type="hidden" name="cust_cart_id" value="{{ cart_id}}" />
+                                  <input type="hidden" name="item_id" value="{{ item.id }}" />
+                                  {% if cart_id %}
+                                    <input type="hidden" name="cust_cart_id" value="{{ cart_id}}" />
+                                  {% else %}
+                                    <input type="hidden" name="cust_cart_id" value="" />
+                                  {% endif %}
+                                  <input type="hidden" name="vendor_id" value="{{ cart.vendor.id }}"/>
+                                  <input type="hidden" name="vendor_product_slug" value="{{ item.vendor_product.product.slug }}" />
+                                  <input type="submit" name="submit_cart" value="Move to wishlist">
+                              </form>
+                            
+                            </p>
+                            <p>
+                              {% if cart_id %}
+                                <form method="post" action="{% url 'show_cart' %}?cart_id={{ cart_id|urlencode }}" class="form-inline">
+                              {% else %}
+                                <form method="post" action="." class="form-inline">
+                              {% endif %}
+                                  {% csrf_token %}
+                                  <input type="hidden" name="cust_cart_id" value="{{ cart_id}}" />
+                                  <input type="hidden" name="item_id" value="{{ item.id }}" />
+                                  {% if cart_id %}
+                                  <input type="hidden" name="cust_cart_id" value="{{ cart_id}}" />
+                                  {% else %}
+                                  <input type="hidden" name="cust_cart_id" value="" />
+                                  {% endif %}
+                                  <input type="submit" name="submit_cart" value="Remove">
+                              </form>
+                            
+                            </p>
+                            <!-- </form> -->
+                        </td>
+
+                        <td>
+                            <strong> {{ item.get_price|currency }}</strong>
+                        </td>
+                        <td>
                           {% if cart_id %}
-                          <input type="hidden" name="cust_cart_id" value="{{ cart_id}}" />
+                              <form method="post" action="{% url 'show_cart' %}?cart_id={{ cart_id|urlencode }}" class="form-inline">
                           {% else %}
-                          <input type="hidden" name="cust_cart_id" value="" />
+                            <form method="post" action="." class="form-inline">
                           {% endif %}
-                          <button type="submit" name="submit_cart" class="btn btn_outline_orange btn-sm btn-block mt-3" data-type='save' value="Update" save-field="{{ item.id }}">Update<span aria-hidden="true"></span>
-                          </button>
-                        </form>
-          </div>
-          </form>
-          </td>
-          <td>
-            <div class="price-div">
-              <strong>{{ item.get_item_total|currency }}</strong>
+                              {% csrf_token %}
+                              <form method="post" action="{% url 'show_cart' %}?cart_id={{ cart_id|urlencode }}">
+                                {% csrf_token %}
+                                <div class="input-group ck_input_group">
+                                  <div class="input-group-prepend">
+                                    <span class="input-group-text ck_input_group_text font_size_12">Qty</span>
+                                  </div>
+                                  <input type="number" name="quantity" value="{{item.quantity}}" date_name="{{item.id}}" id="{{item.id}}-quantity" class="form-control ck_form_control">
+                                </div>
+                                <input type="hidden" name="item_id" value="{{ item.id }}" />
+                                {% if cart_id %}
+                                <input type="hidden" name="cust_cart_id" value="{{ cart_id}}" />
+                                {% else %}
+                                <input type="hidden" name="cust_cart_id" value="" />
+                                {% endif %}
+                                <button type="submit" name="submit_cart" class="btn btn_outline_orange btn-sm btn-block mt-3" data-type='save' value="Update" save-field="{{ item.id }}">Update<span aria-hidden="true"></span>
+                                </button>
+                              </form>
+                
+                              
+                          </td>
+                          <td>
+                              <strong>{{ item.get_item_total|currency }}</strong>
+                          </td>
+                      </tr>
+                      {% endfor %}
+                      {% endfor %}
+
+                      {% else %}
+               
+          
+                
+               
+                       <tr>
+                            <td colspan="5" >
+                                <h4>Your cart is empty.</h4>
+
+
+                                    <a href="{% url 'new_home' %}" class="btn btn_outline_orange "><strong> Continue Shopping</strong></a>
+                            </td>
+                      </tr>
+
+
+                    {% endif %}
+                    </tbody>
+                  </table>
+                </div>
             </div>
-          </td>
-          </tr>
-          {% endfor %}
-          {% endfor %}
+            <div class="col-md-4">
+              <div class="card card_summary">
+                <div class="card-body">
+                    {% if cart_items %}
+                      {% if cart_items %}
+                        <h5>Summary</h5>
+                        <table class="table mt-4 font_size_14">
+                          <tr>
+                            <tbody>
+                              <td>Price({{cart_summary}} items)</td>
+                              <td class="text-right">{{total_price|currency}}</strong></td>
+                            </tbody>
+                          </tr>
+                          <tr>
+                            <tbody>
+                              <td>Shipping Charge</td>
+                              <td class="text-right">{{shipping_charges|currency}}</strong></td>
+                            </tbody>
+                          </tr>
+                          <tr>
+                            <tbody class="font_size_18">
+                              <td>Total Price</td>
+                              <td class="text-right">{{cart_total|currency}}</strong></td>
+                            </tbody>
+                          </tr>
+                        </table>
+                        {% if request.user.is_authenticated and request.user.is_staff == False %}
+                            <div class="d-flex mt-3">
+                              <div class="col-md-6 pr-0 pl-0">
+                                <a href="{% url 'new_home' %}" class="btn btn_outline_orange "><strong> Continue Shopping</strong></a>
+                              </div>
+                            
 
-      {% else %}
-         <tr>
-              <td colspan="5" >
-                  <h4>Your cart is empty.</h4>
+                              <div class="col-md-6 pr-0">
+                                <a href="{% url 'checkout' %}" class="btn btn_orange btn-block"><strong> Checkout</strong></a>
+                              </div>
+                        {% else %} 
+                          You are not signed in.You need to be signed in to checkout.
+                          
+                              <ul>
+                                <a href="{% url 'login' %}" class="btn btn_outline_orange">Login</a> or
 
+                                
+                                <a href="{% url 'register' %}" class="btn btn_outline_orange">Register</a>
+                              </ul>
+                        
+                        {% endif %}
+                        </div>
+                      {% endif %}
+                    {% endif %}
+                </div>   
 
-              <a href="{% url 'new_home' %}" class="btn btn_outline_orange "><strong> Continue Shopping</strong></a>
-            </td>
-          </tr>
-
-
-      {% endif %}
-      </tbody>
-      </table>
-    </div>
-  </div>
-  <div class="col-md-4">
-    <div class="card card_summary">
-      <div class="card-body">
-        {% if cart_items %}
-        {% if cart_items %}
-        <h5>Summary</h5>
-        <table class="table mt-4 font_size_14">
-          <tr>
-            <tbody>
-              <td>Price({{cart_summary}} items)</td>
-              <td class="text-right">{{total_price|currency}}</strong></td>
-            </tbody>
-          </tr>
-          <tr>
-            <tbody>
-              <td>Shipping Charge</td>
-              <td class="text-right">{{shipping_charges|currency}}</strong></td>
-            </tbody>
-          </tr>
-          <tr>
-            <tbody class="font_size_18">
-              <td>Total Price</td>
-              <td class="text-right">{{cart_total|currency}}</strong></td>
-            </tbody>
-          </tr>
-        </table>
-        <div class="d-flex mt-3">
-          <div class="col-md-6 pr-0 pl-0">
-            <a href="{% url 'new_home' %}" class="btn btn_outline_orange "><strong> Continue Shopping</strong></a>
-          </div>
-        {% if request.user.is_authenticated and request.user.is_staff == False %}
-
-            <div class="col-md-6 pr-0">
-              <a href="{% url 'checkout' %}" class="btn btn_orange btn-block"><strong> Checkout</strong></a>
+              </div>
+                  
             </div>
-            {% else %}
-               You are not signed in.You need to be signed in to checkout.
 
-              <ul style="list-style: none;">
-                <li class="clk_FormReq" id="login"style="padding-top:10px;">
-                    <a href="{% url 'login' %}" class="clk_FormReq btn btn_outline_orange">
-                         Login
-                    </a>
-                </li>
-                or
-                <li class="clk_FormReq" id="signup"style="padding-top:10px;">
-                    <a href="{% url 'register' %}" class="clk_FormReq btn btn_outline_orange">
-                        Signup
-                    </a>
-                </li>
-              </ul>
+          </div>
 
-        {% endif %}
-        {% endif %}
-        {% endif %}
-      </div>
+        </div>
 
-    </div>
-
-  </div>
-
-</div>
-
-</div>
 
 
 

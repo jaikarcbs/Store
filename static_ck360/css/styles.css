@@ -225,7 +225,7 @@ body {
 
 .product_img {
     width: auto;
-    height: 281px;
+    /*height: 281px;*/
     /* max-width: 301px;
     max-height: 281px; */
 }
