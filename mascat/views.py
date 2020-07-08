@@ -411,8 +411,8 @@ def dashboard_catalog_setup_product(request, template_name='mascat/dashboard_cat
             csvfile = form.cleaned_data.get("csv_file")
             # app = mascat_models
             errors, message = myutils.import_products(csvfile,mascat_models)
+            print(errors,'skjjjjjjjj')
             success_url = reverse('dashboard_catalog_setup_product')
-            # print(errors,'skjjjjjjjj')
             messages.success(request,message)
             return HttpResponseRedirect(success_url)
 
