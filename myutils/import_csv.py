@@ -1498,22 +1498,7 @@ def import_vendor_product_rank(file):
             for field, index in columnDict.items():
 
                 value = dataDict[index]
-                # read product
-                if field == "product":
-
-                    if value:
-
-                        product_slug = None
-                        product_slug = slugify(force_text(value))
-                        product = prod_dict.get(product_slug)
-
-                        if product_slug in prod_dict:
-                            pass
-
-                        else:
-                            record_error += "product -%s does not exist ! ;" % product_slug
-                            error_in_row = True
-                elif field == "vendor":
+                if field == "vendor":
 
                     if value:
 
@@ -1527,6 +1512,24 @@ def import_vendor_product_rank(file):
                         else:
                             record_error += "vendor -%s does not exist ! ;" % vendor_slug
                             error_in_row = True
+                # read product
+                elif field == "product":
+
+                    if value:
+
+                        product_slug = None
+                        product_slug = slugify(force_text(value))
+                        vp_slug = slugify(force_text("%s %s" % (value, vendor_slug)))
+                        if product_slug in prod_dict or vp_slug in prod_dict:
+                            if product_slug in prod_dict:
+                                product = prod_dict.get(product_slug)
+                            else:
+                                product = prod_dict.get(vp_slug)
+
+                        else:
+                            record_error += "product -%s does not exist ! ;" % product_slug
+                            error_in_row = True
+                
                 elif field == "vendor_page_rank":
                     if value:
                         vendor_page_rank = round_decimal(decimal.Decimal(value))
@@ -1550,7 +1553,7 @@ def import_vendor_product_rank(file):
             if product and vendor and not error_in_row:
                 try:
 
-                    vp_rank_rec = vendor_prod_dict.get("%s-%s" % (product_slug, vendor_slug))
+                    vp_rank_rec = vendor_prod_dict.get("%s-%s" % (product.slug, vendor_slug))
                     # update vendor product  rank ***********
                     if vp_rank_rec:
 
@@ -1604,27 +1607,91 @@ def import_hsn_codes(file):
     csvfile = file.read().decode('utf-8')
     reader = csv.reader(io.StringIO(csvfile), delimiter=',')
 
+    hsns = HsnCode.objects.all()
+    hsn_code_dict = dict([(h.slug, h) for h in hsns])
+
     errors_present = False
+    columnDict = {}
+    for row in reader:
+        index = 0
 
-    try:
-        with transaction.atomic():
+        record_error = ''
+        error_in_row = False
 
-            for row in reader:
-                form = HsnCodeForm(row)
-                if form.is_valid():
-                    form.save()
-                    objects_added_modified += 1
+        if row[0] == "header_row":
+            # row contains header
+
+            # build a column-index dictionary
+            for column in row:
+                # ignore first column
+                if index == 0:
+                    pass
                 else:
+                    columnDict[column] = index
 
-                    errors.append("error -%s while importing csv row - %s" % (striptags(form.errors), row))
-                    errors_present = True
+                index += 1
+
+        else:
+            # rows contain products
+            # if vendor:
+                # read a row
+            dataDict = {}
+            for data in row:
+                # ignore first column
+                if index == 0:
+                    pass
+                else:
+                    dataDict[index] = data
+
+                index += 1
+
+            chapter = None
+            title = None
+            description = None
+            slug = None
+            for field, index in columnDict.items():
+                value = dataDict[index]
+                if field == "chapter":
+                    if value:
+                        chapter = value
+                    # else:
+                    #     error_in_row = True
+
+                if field == "title":
+                    if value:
+                        title = value
+                        slug = slugify(force_text(value))
+                    else:
+                        error_in_row = True
+
+
+                if field == "description":
+                    if value:
+                        description = value
+
+            if title and not error_in_row:
+                try:
+                    hsn_code = hsn_code_dict.get(slug)
+                    if hsn_code:
+                        hsn_code.chapter = chapter
+                        hsn_code.description = description
+                        hsn_code.save()
+                        objects_added_modified += 1
+                    else:
+                        HsnCode.objects.create(title=title,slug=slug,chapter=chapter,description=description)
+                        objects_added_modified += 1
+                        # pass
+                except Exception as e:
+                    # raise e
+                    # record_error +=  "error -%s while importing record-%s" % (e,  json.dumps(row))
+                    record_error += "error -%s while importing record-%s" % (e, row)
+                    errors.append(record_error)
 
             if errors_present:
                 raise Exception("Errors present in uploaded data.")
 
-    except Exception as e:
-        objects_added_modified = 0
-        errors.append("error -%s while importing csv row - %s" % (e, row))
+            else:
+                errors.append("not able to import record- %s" % (row))
 
     message = "%s records added." % objects_added_modified
     return (errors, message)
@@ -3199,7 +3266,6 @@ def vendor_import_products(file,vendor):
                     if value:
                         slug_str = "%s %s " % (value,vendor)
                         base_product_slug = slugify(force_text(slug_str))
-
                         if base_product_slug in prod_dict:
                             base_product = prod_dict[base_product_slug]
                         else:
@@ -3362,7 +3428,8 @@ def vendor_import_products(file,vendor):
                     prod_attr = None
                     # field
                     # treat rest as product attributes
-                    attr_slug = slugify(force_text(field))
+                    slug_str = "%s %s " % (field,vendor)
+                    attr_slug = slugify(force_text(slug_str))
                     if attr_slug in attr_cache and attr_cache[attr_slug]:
                         attr = attr_cache[attr_slug]
                     else:

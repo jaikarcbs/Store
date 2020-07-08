@@ -76,6 +76,9 @@ table.dataTable tr th.select-checkbox.selected::after {
  
 
 <div class="container-fluid">
+    <a href="{% url 'vendor_dashboard_category_download_csvfile' vendor_slug=vendor_slug %}" class="btn btn-primary active">Download Csv Template</a>
+<br>
+
    <form action="." method="POST" enctype="multipart/form-data">
             {{ form.as_p }}
             {% csrf_token %}

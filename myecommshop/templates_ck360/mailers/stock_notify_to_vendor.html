@@ -1,5 +1,4 @@
 <html>
-
 <head>
     <title>product title</title>
     <link href="https://fonts.googleapis.com/css?family=Open+Sans:300,400,600,700,800" rel="stylesheet" type="text/css">
@@ -25,26 +24,37 @@ a {
 
 <body style="margin: 0;font-family: Open Sans;font-weight: 400;color: #666666;background-color: #f5f5f5;">
     <div class="" style="text-align: center;">
-        {{ vender_title }} 
+        <!-- <span>Dear vendor name</span> -->
+        Dear {{ vender_title }}, 
     </div>
     <div class="container" style="max-width: 700px;margin: 0 auto;border: 1px solid #dddddd;margin-top: 30px;">
         <div class=" style =text-align : center;"></div>
         <p>{{ product_title }}: is below the thresold value</p>
 
-
         <div class="" style="align-items: center;">
 
           {% if product_img %}
-          <img class="show-img" src="{{ product_img.url }}" alt="{{ vendor_product.product.title }}" data-origin="{{ product_img.url }}" />
+          <img class="show-img" src="{{ product_img.url }}" alt="{{ vendor_product.product.title }}" data-origin="{{ product_img.url }}">
           {% else %}
-          <img class="show-img" src="/static/dist/images/{{ no_image_placeholder_path }}" alt="{{ vendor_product.product.title }}" />
+          <img class="show-img" src="/static/dist/images/{{ no_image_placeholder_path }}" alt="{{ vendor_product.product.title }}">
           {% endif %}
-
 
         </div>
         <div>
-            <p> RS : {{ product_price }}</p>
-        </div>
+            <table border="1">
+            <tr>
+            <th>Vendor product</th>
+            <th>Qty</th>
+            </tr>
+                <tr>
+                <td>
+               {{ product_title }}
+                </td> 
+                <td>
+                {{ product_qty}}
+                </td>
+                </tr>
+            </table>
         </div>
         <br>
         <br>
@@ -55,6 +65,7 @@ a {
         <span>-----------------------------</span>
         <br>
         <br>
+        </div>
     </div>
 </body>
 

@@ -471,37 +471,58 @@ class PCat(object):
     has_stock = attr.ib(default=True)
 
 
-def make_tree(cats, stock_dict):
+def make_tree(cats, stock_dict, cat_slugs_list = []):
     # dict of parent and child nodes
     parent_child_dict = collections.defaultdict(list)
     for c in cats:
+        
         parent_child_dict[c.parent_id].append(c)
     # identify root cats
-    root_cats = [c for c in cats if not c.parent]
-    tree = build_tree(root_cats, parent_child_dict, stock_dict)
+    root_cats = [c for c in cats if not c.parent ]
+    tree = build_tree(root_cats, parent_child_dict, stock_dict, cat_slugs_list)
     return tree
 
 
-def build_tree(root_cats, parent_child_dict, stock_dict):
+def build_tree(root_cats, parent_child_dict, stock_dict, cat_slugs_list=[]):
     tree=[]
     for root_cat in root_cats:
         if root_cat.id not in parent_child_dict:
             # it is a leaf node
             if stock_dict.get(root_cat.id, None):
+                if root_cat.slug in cat_slugs_list:
                 # print(root_cat.slug, stock_dict.get(root_cat.id, None))
-                tree.append(PCat(root_cat, []  ))
+                    tree.append(PCat(root_cat, []  ))
         else:
             #it must have  child node
             children=parent_child_dict.get(root_cat.id, [])
         # has_stock = stock_dict.get(root_cat.id, None)
-            child_tree = build_tree(children, parent_child_dict, stock_dict)
+            child_tree = build_tree(children, parent_child_dict, stock_dict, cat_slugs_list)
             if child_tree:
                 tree.append(PCat(root_cat, child_tree  ))
     return tree
 
-
+#used need to change
 @register.inclusion_tag("tags/category_list_yamm_site.html")
 def category_list3(request):
+    # print("ahassh")
+    vendor_slug = None
+    if 'vendor' in request.path:
+        print(request.path)
+        req_splits = request.path.split('/')
+        try:
+            # pass
+            v_indx = req_splits.index("vendor")
+            vendor_slug = req_splits[v_indx+1]
+            print(vendor_slug)
+        except Exception as e:
+            pass
+    if not vendor_slug:
+        try:
+            vendor_slug = request.GET.get('vendor_slug')
+        except Exception as e:
+            pass
+    
+    # print(vendor_slug, "vendor_slug")
     show_custom_cart = False
     if request.user.is_authenticated and (not request.user.is_superuser) and (not request.user.is_staff):
 
@@ -513,7 +534,11 @@ def category_list3(request):
     #remove if not required
     preferred_vendors = get_pref_vendors(request)
     preferred_vendors_slug = [v.slug for v in preferred_vendors]
-
+    if vendor_slug:
+        preferred_vendors_slug = [vendor_slug]
+    else:
+        preferred_vendors_slug = [v.slug for v in preferred_vendors]
+    # print(preferred_vendors_slug, 'preferred_vendors')
     on_stock_prod_ids = ProductStockSummary.objects.filter(quantity__gt=0, vendor_product__vendor__slug__in=preferred_vendors_slug).values_list('vendor_product__product_id', flat=True)
 
     # on_stock_prod_ids = ProductStockSummary.objects.filter(quantity__gt=0).values_list('vendor_product__product_id', flat=True)
@@ -522,7 +547,7 @@ def category_list3(request):
 
     prod_sum_cat_dict = collections.defaultdict(list)
     # category ******** prod ids **********************
-    summ_qs = CategorySummary.objects.filter(vendor__status='approved', product_count__gt=0)
+    summ_qs = CategorySummary.objects.filter(vendor__status='approved', product_count__gt=0, vendor__slug__in=preferred_vendors_slug)
     for summ in summ_qs:
         prod_ids = [int(prod_id) for prod_id in summ.product_ids.split(',') if prod_id and int(prod_id) in on_stock_prod_ids]
 
@@ -533,6 +558,7 @@ def category_list3(request):
             summs_list.append(summ)
 
     category_slugs = [summ.category_slug for summ in summs_list]
+    # print(category_slugs, "category_slugs")
 
     stock_dict = {}
     all_categories_qs = Category.objects.filter(is_active=True).select_related('parent')
@@ -542,6 +568,7 @@ def category_list3(request):
         else:
             stock_dict[cat.id]=False
     cats_tree_key = "cats_tree"
+    # cache.delete(cats_tree_key)
     if settings.USE_CACHE:
         print("used cache", )
         cats_tree = cache.get(cats_tree_key)
@@ -558,10 +585,11 @@ def category_list3(request):
         # store for ever or until cache invalidation(any change in category, we shd delete the cache)
         # we shd also give option of manually  clearing the cache either as a whole
         # or individual chunks
-        cats_tree = make_tree(all_categories_qs, stock_dict)
+        cats_tree = make_tree(all_categories_qs, stock_dict, category_slugs)
         # print(cats_tree)
         if settings.USE_CACHE:
             cache.set(cats_tree_key, cats_tree, timeout=None)
+
             # print(sets)
 
 
@@ -591,7 +619,7 @@ def category_list3(request):
                 break
         if show_in_main_menu:
             other_cat_list.append((cat_hier_list[0][0], cat_hier_list))
-  
+    # print(cats_tree,"cats_tree")
     return {
         'other_cats': other_cat_list,
         'cat_columns': cat_columns,

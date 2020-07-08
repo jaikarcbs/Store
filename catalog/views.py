@@ -2244,7 +2244,20 @@ def make_page_config(page_type_slug, vendor_slug=None, category_slug=None, brand
         config = None
     return config
 
-def make_shop_by_brand():
+def make_shop_by_brand(request):
+    vendor_slug = None
+    if 'vendor' in request.path:
+        print(request.path)
+        req_splits = request.path.split('/')
+        try:
+            # pass
+            v_indx = req_splits.index("vendor")
+            vendor_slug = req_splits[v_indx+1]
+            print(vendor_slug)
+        except Exception as e:
+            pass
+    
+    print(vendor_slug)
     model_name, rel_model_name = get_models_by_page_type('shop-by-brand')
     page_chunk_types = get_related_chunk_types('shop-by-brand')
     page_chunk_dict = make_pagechunks(page_chunk_types, {})
@@ -2318,7 +2331,7 @@ def make_shop_by_brand():
     return shop_by_brand
 
 def shop_by_brand(request):
-    shop_by_brand_obj = make_shop_by_brand()
+    shop_by_brand_obj = make_shop_by_brand(request)
 
     context = {'shop_by_brand': shop_by_brand_obj, }
 
@@ -2623,13 +2636,12 @@ def build_facet(request, search_url_full_path, data, show_extra_filters, categor
             product_categories_ids = category_facet[::2]
             product_categories_count = category_facet[::-2][::-1]
             product_categories_ids_count_dict = dict(zip(product_categories_ids, product_categories_count))
-
             # Here's a way to do it at database level
             # pk_list = [10, 2, 1]
             # ordering = 'FIELD(`id`, %s)' % ','.join(str(id) for id in pk_list)
             # queryset = Category.objects.filter(pk__in=[pk_list]).extra(
             #            select={'ordering': ordering}, order_by=('ordering',))
-
+            print(product_categories_ids)
             ordering = 'FIELD(`id`, %s)' % ','.join(str(cid) for cid in product_categories_ids)
             categories_qs = Category.objects.filter(pk__in=product_categories_ids).extra(
                 select={'ordering': ordering}, order_by=('ordering',)).values(
@@ -2639,6 +2651,7 @@ def build_facet(request, search_url_full_path, data, show_extra_filters, categor
             # preserved = Case(*[When(pk=pk, then=pos) for pos, pk in enumerate(product_categories_ids)])
             # categories_qs = Category.objects.filter(pk__in=product_categories_ids).order_by(preserved).values(
             #     'id', 'name', 'slug')
+            print(product_categories_ids_count_dict)
 
             for cat in categories_qs:
                 cat["checked"] = False
@@ -2646,7 +2659,8 @@ def build_facet(request, search_url_full_path, data, show_extra_filters, categor
                 if cid in categories:
                     cat["checked"] = True
 
-                cat["product_count"] = Product.objects.filter(categories__id=cat.get('id')).count()
+                cat["product_count"] = product_categories_ids_count_dict.get(str(cat.get('id')))
+                # cat["product_count"] = Product.objects.filter(categories__id=cat.get('id')).count()
 
                 url_param = build_list_values_to_url_multi_value_parameter(categories, cat, 'id')
                 if url_param != '':
@@ -2657,7 +2671,7 @@ def build_facet(request, search_url_full_path, data, show_extra_filters, categor
                 categories_list.append(cat)
 
             categories_list.sort(key=lambda x: x['checked'], reverse=True)
-
+        # print(categories_list)
         if len(brand_facet) > 0:
             product_brand_ids = brand_facet[::2]
             product_brand_count = brand_facet[::-2][::-1]
@@ -3256,38 +3270,42 @@ class PCat(object):
     has_stock = attr.ib(default=True)
     product_count = attr.ib(default=None)
 
-def make_tree(cats, stock_dict):
+def make_tree(cats, stock_dict, cat_count_dict={}):
     # dict of parent and child nodes
+    print(cat_count_dict,"make tree")
     parent_child_dict = collections.defaultdict(list)
     for c in cats:
         parent_child_dict[c.parent_id].append(c)
     # identify root cats
     root_cats = [c for c in cats if not c.parent]
-    tree = build_tree(root_cats, parent_child_dict, stock_dict)
+    tree = build_tree(root_cats, parent_child_dict, stock_dict, cat_count_dict)
     return tree
 
-def build_tree(root_cats, parent_child_dict, stock_dict):
+def build_tree(root_cats, parent_child_dict, stock_dict, cat_count_dict={}):
     tree = []
+    print(cat_count_dict,"build tree")
     for root_cat in root_cats:
         product_count = Product.objects.filter(categories__id=root_cat.id).count()
         if root_cat.id not in parent_child_dict:
             # it is a leaf node
             if stock_dict.get(root_cat.id, None):
                 # print(root_cat.slug, stock_dict.get(root_cat.id, None))
-                tree.append(PCat(cat=root_cat,children=[],product_count=product_count))
+                prod_count = cat_count_dict.get(root_cat.id)
+                tree.append(PCat(cat=root_cat,children=[],product_count=prod_count))
         else:
             # it must have  child node
             children = parent_child_dict.get(root_cat.id, [])
             # has_stock = stock_dict.get(root_cat.id, None)
 
-            child_tree = build_tree(children, parent_child_dict, stock_dict)
+            child_tree = build_tree(children, parent_child_dict, stock_dict, cat_count_dict)
             if child_tree:
-                tree.append(PCat(cat=root_cat, children=child_tree,product_count=product_count))
+                prod_count = cat_count_dict.get(root_cat.id)
+                tree.append(PCat(cat=root_cat, children=child_tree,product_count=prod_count))
     return tree
 
-def category_tree_left_facet(category_ids):
+def category_tree_left_facet(category_ids, cat_count_dict={}):
     stock_dict = {}
-
+    print(cat_count_dict,"category_tree_left_facet")
     preserved = Case(*[When(pk=pk, then=pos) for pos, pk in enumerate(category_ids)])
     categories_qs = Category.objects.select_related('parent').filter(is_active=True).order_by(preserved)
 
@@ -3297,7 +3315,7 @@ def category_tree_left_facet(category_ids):
         else:
             stock_dict[cat.id] = False
 
-    cats_tree = make_tree(categories_qs, stock_dict)
+    cats_tree = make_tree(categories_qs, stock_dict, cat_count_dict)
 
     return cats_tree
 
@@ -3549,7 +3567,7 @@ def browse_vendor_landing(request, vendor_slug=None, template_name="catalog/vend
     min_price = "1"
     max_price = "*"
     kwargs = {}
-
+    print("called")
     # Customer category related discount
     if request.user.is_authenticated and not request.user.is_staff and not request.user.is_superuser:
         cust = UserProfile.objects.select_related('customer_cat').get(user=request.user)
@@ -3614,9 +3632,9 @@ def browse_vendor_landing(request, vendor_slug=None, template_name="catalog/vend
         "min-price": min_price,
         "max-price": max_price
     })
-
+    # print(kwargs)
     data = search.get_products_solr("*:*", **kwargs)
-
+    print(data)
     response = data.get('response')
 
     # print("v response",response)
@@ -3629,8 +3647,12 @@ def browse_vendor_landing(request, vendor_slug=None, template_name="catalog/vend
         request, search_url_full_path, data, show_extra_filters, [], [], vendors)
 
     products = build_products(request, cust_category, data)
-
-    search_categories_tree = category_tree_left_facet([cat.get('id') for cat in categories_list])
+    print(categories_list,"categories_list")
+    cat_count_dict = {}
+    for cat in categories_list:
+        cat_count_dict[cat.get('id')]=cat.get('product_count')
+    print(cat_count_dict)
+    search_categories_tree = category_tree_left_facet([cat.get('id') for cat in categories_list], cat_count_dict)
 
     if page < 2:
         banner_item_dict = catalog_helper.get_vendor_banners(vendor)

@@ -8,40 +8,18 @@
 </button>
 
 <!-- Modal -->
-<div class="modal fade" id="exampleModalLong" tabindex="-1" role="dialog" aria-labelledby="exampleModalLongTitle" aria-hidden="true">
+<div class="loginSignup-login modal fade" id="exampleModalLong" tabindex="-1" role="dialog" aria-labelledby="exampleModalLongTitle" aria-hidden="true">
   <div class="modal-dialog modal-dialog-scrollable|modal-dialog-centered modal-sm|modal-lg|modal-xl" role="document">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title" id="exampleModalLongTitle">Modal title</h5>
+        <h5 class="modal-title" id="exampleModalLongTitle">Login</h5>
         <button type="button" class="close" data-dismiss="modal" aria-label="Close">
           <span aria-hidden="true">&times;</span>
         </button>
       </div>
       <div class="modal-body">
-        ...
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-primary|secondary|success|danger|warning|info|light|dark" data-dismiss="modal">Close</button>
-        <button type="button" class="btn btn-primary|secondary|success|danger|warning|info|light|dark">Save changes</button>
-      </div>
-    </div>
-  </div>
-</div>
-
-
-{% if not request.user.is_authenticated %}
-<div class="loginSignup-login">
-  <div class="form-tab-div form-tab-pointer" tabindex="-1">
-    <div class="form-tab-inner">
-      <button class="form-btn-default form-btn-close">✕</button>
-      <div class="form-container">
-        <div class="form-row row1">
+       <div class="form-row row1">
           <div class="form-lbl col form-col-2-5 form-left-col-bgimg  d-none d-sm-block">
-            <span class="form-lbl-txt">
-              <span>
-                <span>Login</span>
-              </span>
-            </span>
             <p class="form-lbl-desc">
               <span>
                 <span>Get access to your Account, Orders, wishlist and Recommendations</span>
@@ -52,11 +30,28 @@
             <div>
               <form autocomplete="on" id="login_form" name="login_form" action="{% url 'login' %}" method="post" role="form">
                 {% csrf_token %}
+                <div class="form-group">
+                  <input id="id_username" name="username" type="text" value="" autocomplete="off" class="form-control" >
+                  <label for="id_username">Enter Mobile No. / Email</label>
+                </div>
+                {% comment %}
                 <div class="form-input-div">
                   <input id="id_username" name="username" type="text" value="" autocomplete="off" class="form-input-fld">
                   <span class="empty-span"></span>
                   <label class="fld-lbl-placehold"><span>Enter Mobile No. / Email</span></label>
                 </div>
+                {% endcomment %}
+                <div class="form-group">
+                  <input id="id_password" name="password" type="password" value="" autocomplete="off" class="form-control" >
+                  <label for="id_password">Enter Password</label>
+
+                  <a class="align-right input-right-link" tabindex="-1" id="reset_password" href="{% url 'reset_password' %}?action=reset_password">
+                  <label >Forgot?</label>
+                   
+                  </a>
+                </div>
+                {% comment %}
+
                 <div class="form-input-div">
                   <input id="id_password" name="password" type="password" value="" autocomplete="off" class="form-input-fld input-fld-password">
                   <span class="empty-span"></span>
@@ -67,6 +62,7 @@
                     </span>
                   </a>
                 </div>
+                {% endcomment %}
                 <input type="hidden" name="next" value="{{ next }}" />
                 <div class="form-btn-space-top">
                   <button class="form-btn-default form-button form-submit-btn" type="submit">
@@ -81,9 +77,8 @@
                   </button>
                 </div>
                 <a class="form-btn-default form-button signup-switch">
-                  <span>
-                    <span>New to example-store? Sign up</span>
-                  </span>
+                  <label >New to example-store? Sign up</label>
+                 
                 </a>
 
               </form>
@@ -91,8 +86,14 @@
           </div>
         </div>
       </div>
+     
     </div>
   </div>
+</div>
+
+
+
+
   <script type="text/javascript" id="loginScript">
   var elUserName = $('#id_username');
   var formField = $('.form-input-fld');
@@ -211,4 +212,4 @@
   });
   </script>
 </div>
-{% endif %}
+

@@ -1,246 +1,470 @@
-header_row,category,title,description,detail_description,image_url,image_url2,image_url3,image_url4,manufacturer,brand_info,tax_class,weight_in_grams,cod_not_applicable,is_a_product_variant,is_base_product,base_product
-,APPLES,Fuzi Apple 1kg,,,fuzi-apple-1kgjpg,,,,,Fuzi Apple,,,0,0,0,
-,APPLES,Granny Smith Apple 1Kg,,,granny-smith-apple-1kgjpg,,,,,Granny Smith Apple,,,0,0,0,
-,APPLES,Washington Apple 1Kg,,,washington-apple-1kgjpg,,,,,Washington Apple,,,0,0,0,
-,SEASONAL FRUITS,Amla 1kg,,,amla-1kgjpg,,,,,,,,0,0,0,
-,SEASONAL FRUITS,Avocado Fruit 1Kg,,,avocado-fruit-1kgjpg,,,,,,,,0,0,0,
-,SEASONAL FRUITS,Pineapple 1N,,,pineapple-1njpg,,,,,,,,0,0,0,
-,SEASONAL FRUITS,Pomegranate Arakta 1Kg,,,pomegranate-arakta-1kgjpg,,,,,,,,0,0,0,
-,BANANAS,Banana Yelakki 1kg,,,banana-yelakki-1kgjpg,,,,,,,,0,0,0,
-,BANANAS,Banana Robusta 1kg,,,banana-robusta-1kgjpg,,,,,,,,0,0,0,
-,CITRIC FRUITS,Moosambi 1kg,,,moosambi-1kgjpg,,,,,,,,0,0,0,
-,CITRIC FRUITS,Orange Navel Imported 1 Kg,,,orange-navel-imported-1-kgjpg,,,,,,,,0,0,0,
-,EXOTIC FRUITS,Litchi 1kg,,,litchi-1kgjpg,,,,,,,,0,0,0,
-,EXOTIC FRUITS,Plums Imported Red 1Kg,,,plums-imported-red-1kgjpg,,,,,,,,0,0,0,
-,EXOTIC FRUITS,Beauty Pear 1 kg,,,beauty-pear-1-kgjpg,,,,,,,,0,0,0,
-,EXOTIC FRUITS,Peach 200g,,,peach-200gjpg,,,,,,,,0,0,0,
-,ONION & POTATO & TOMATO,Tomato Country 1kg,,,tomato-country-1kgjpg,,,,,,,,0,0,0,
-,ONION & POTATO & TOMATO,Tomato Hybrid 1 Kg,,,tomato-hybrid-1kgjpg,,,,,,,,0,0,0,
-,ONION & POTATO & TOMATO,Potato 1kg,,,potato-1kgjpg,,,,,,,,0,0,0,
-,ONION & POTATO & TOMATO,Local Onion 1kg,,,local-onion-1kgjpg,,,,,,,,0,0,0,
-,OTHER VEGETABLES,Drumstick 1N,,,drumstick-1njpg,,,,,,,,0,0,0,
-,OTHER VEGETABLES,Bush Beans,,,bush-beansjpg,,,,,,,,0,0,0,
-,OTHER VEGETABLES,Coccinia 1Kg,,,coccinia-1kgjpg,,,,,,,,0,0,0,
-,OTHER VEGETABLES,Capsicum Green 1kg,,,capsicum-green-1kgjpg,,,,,,,,0,0,0,
-,CARROTS & ROOT VEGETABLES,Beet Root 1kg,,,beet-root-1kgjpg,,,,,,,,0,0,0,
-,CARROTS & ROOT VEGETABLES, Sweet Potato 1kg,,,sweet-potato-1kgjpg,,,,,,,,0,0,0,
-,CARROTS & ROOT VEGETABLES,Yam 1kg,,,yam-1kgjpg,,,,,,,,0,0,0,
-,CARROTS & ROOT VEGETABLES,White Radish 1kg,,,white-radish-1kgjpg,,,,,,,,0,0,0,
-,GOURDS & CUCUMBER,Long Bottle Gourd,,, long-bottle-gourdjpg,,,,,,,,0,0,0,
-,GOURDS & CUCUMBER,Cucumber Malabar,,, cucumber-malabarjpg,,,,,,,,0,0,0,
-,GOURDS & CUCUMBER,Ridge Gourd ,,, ridge-gourd-jpg,,,,,,,,0,0,0,
-,GOURDS & CUCUMBER,Cucumber Green,,, cucumber-greenjpg,,,,,,,,0,0,0,
-,BEANS & BHENDI & BRINJAL,Brinjal Purple,,, brinjal-purplejpg,,,,,,,,0,0,0,
-,BEANS & BHENDI & BRINJAL, Bhendi 1kg,,, bhendi-1kgjpg,,,,,,,,0,0,0,
-,BEANS & BHENDI & BRINJAL, Brinjal Suphal 1kg,,, brinjal-suphal-1kgjpg,,,,,,,,0,0,0,
-,BEANS & BHENDI & BRINJAL,Brinjal Green Long,,,Brinjal-green-longjpg,,,,,,,,0,0,0,
-,HERBS & EXOTIC VEGETABLES,Broccoli 1kg,,, broccoli-1kgjpg,,,,,,,,0,0,0,
-,HERBS & EXOTIC VEGETABLES,Zucchini Yellow,,, zucchini-yellowjpg,,,,,,,,0,0,0,
-,HERBS & EXOTIC VEGETABLES,Capsicum Red,,, capsicum-redjpg,,,,,,,,0,0,0,
-,HERBS & EXOTIC VEGETABLES,Lemon Grass Pouch,,, lemon-grass-pouchjpg,,,,,,,,0,0,0,
-,LEAFY VEGETABLES,Methi 1N,,,` methi-1njpg,,,,,,,,0,0,0,
-,LEAFY VEGETABLES,Curry Leaf 1N,,, curry-leaf-1njpg,,,,,,,,0,0,0,
-,LEAFY VEGETABLES,Palak 1N,,, palak-1njpg,,,,,,,,0,0,0,
-,LEAFY VEGETABLES,Pudina 1N,,, pudina-1njpg,,,,,,,,0,0,0,
-,DALS ,Organic tatva Urad dal (500 g),,, organic-tattva-urad-dal-500gjpg,,,,,Organic tatva,,,0,0,0,
-,DALS ,Safe Harvest Toor Dal (500 g),,, safe-harvest-toor-dal-500gjpg,,,,,Safe Harvest,,,0,0,0,
-,DALS ,Tata Sampann Yellow Moong Dal 1Kg,,,tata-sampann-yellow-moong-dal-1kgjpg,,,,,Tata,,,0,0,0,
-,PULSES,Safe Harvest - Kabuli Chana 1Kg,,, safe-harvest-kabuli-chana-1kgjpg,,,,,Safe Harvest,,,0,0,0,
-,PULSES,Tata - Sampann Rajma Chitra 500g,,, tata-sampann-rajma-chitra-500gjpg,,,,,Tata,,,0,0,0,
-,ATTA & MAIDA,Aashirvaad Select Superior Sharbari Atta (1 Kg),,,aashirvaad-select-superior-sharbari-atta-1-kgjpg,,,,,aashirvaad,,,0,0,0,
-,ATTA & MAIDA,Aashirvaad Multigrains Atta (1 Kg),,, aashirvaad-multigrains-atta-1-kgjpg,,,,,aashirvaad,,,0,0,0,
-,ATTA & MAIDA,Aashirvaad - Whole Wheat Atta (1 Kg),,,aashirvaad-whole-wheat-atta-1-kgjpg,,,,,aashirvaad,,,0,0,0,
-,ATTA & MAIDA,Safe Harvest Whole Wheat Flour (5 Kg),,, safe-harvest-whole-wheat-flour-5-kgjpg,,,,,Safe Harvest,,,0,0,0,
-,BESAN,Master Cook - Besan 500 g,,, master-cook-besan-500-gjpg,,,,,Master Cook,,,0,0,0,
-,BESAN,Safe Harvest - Besan 500g,,, safe-harvest-besan-500gjpg,,,,,Safe Harvest,,,0,0,0,
-,OTHER FLOURS,Safe Harvest - Rice Flour 1Kg,,, safe-harvest-rice-flour-1kgjpg,,,,,Safe Harvest,,,0,0,0,
-,OTHER FLOURS,Manna - Sprouted Ragi Flour 500g,,, manna-sprouted-ragi-flour-500gjpg,,,,,Manna,,,0,0,0,
-,OTHER FLOURS,Vijay - Ragi Flour 1kg,,,vijay-ragi-flour-1kgjpg,,,,,vijay,,,0,0,0,
-,OTHER FLOURS,Eastern - Jack Fruit Powder 200g,,, eastern-jack-fruit-powder-200gjpg,,,,, eastern,,,0,0,0,
-,ALMOND & CASHEW & RAISINS,Organic Tattva - Organic Cashews 100g,,, organic-tattva-organic-cashews-100gjpg,,,,,Organic Tattva,,,0,0,0,
-,ALMOND & CASHEW & RAISINS,FT Classic - Dry Fruit Raisins Delight 200g,,,ft-classic-dry-fruit-raisins-delight-200gjpg,,,,,FT Classic,,,0,0,0,
-,ALMOND & CASHEW & RAISINS,Marudhar Mewa Cashew 200g,,, marudhar-mewa-cashew-200gjpg,,,,,Marudhar Mewa,,,0,0,0,
-,ALMOND & CASHEW & RAISINS,Happilo - Premium California Almonds Roasted and Salted 200g,,, happilo-premium-california-almonds-roasted-and-salted-200gjpg,,,,,Happilo,,,0,0,0,
-,ALMOND & CASHEW & RAISINS,Zio Fit - California Almonds 500g,,, zio-fit-california-almonds-500gjpg,,,,,Zio Fit,,,0,0,0,
-,DATES,Manna - Black Fard Dates 200g,,,manna-black-fard-dates-200gjpg,,,,,Manna,,,0,0,0,
-,DATES,Apis - Deseeded Dates 500g,,, apis-deseeded-dates-500gjpg,,,,,Apis,,,0,0,0,
-,DATES,Original Zargarzadeh Kimi Dated 500g,,,original-zargarzadeh-kimi-dated-500gjpg,,,,,,,,0,0,0,
-,OTHER DRY FRUITS,Nutraj - Party Mix 200 gm,,, nutraj-party-mix-200-gmjpg,,,,,Nutraj ,,,0,0,0,
-,OTHER DRY FRUITS,Zio Fit - Dried Afgani Figs 200g,,,zio-fit-dried-afgani-figs-200gjpg,,,,,Zio Fit,,,0,0,0,
-,OTHER DRY FRUITS,Organic Tattva - Walnuts Karnels 100g,,, organic-tattva-walnuts-karnels-100gjpg,,,,,Organic Tattva ,,,0,0,0,
-,OTHER DRY FRUITS,Manna - Dried Malatya Apricots 200g,,, manna-dried-malatya-apricots-200gjpg,,,,,Manna,,,0,0,0,
-,OTHER DRY FRUITS,Happilo - Premium International Nuts and Berries 200g,,, happilo-premium-international-nuts-and-berries-200gjpg,,,,,Happilo,,,0,0,0,
-,OTHER DRY FRUITS,Wonderland - Walnut Kernels 500g,,,wonderland-walnut-kernels-500gjpg,,,,,Wonderland,,,0,0,0,
-,OTHER DRY FRUITS,Marudhar Mewa Pista 200g,,, marudhar-mewa-pista-200gjpg,,,,,Marudhar Mewa,,,0,0,0,
-,WHOLE SPICES,Safe Harvest Red Chilli Round (200 g),,,safe-harvest-red-chilli-round-200-gjpg,,,,,Safe Harvest,,,0,0,0,
-,WHOLE SPICES,Dnv - Black Pepper Whole (100 g),,,dnv-black-pepper-whole-100-gjpg,,,,,Dnv,,,0,0,0,
-,WHOLE SPICES,Keya - Kashmiri Rajma Masala (100 g),,, keya-kashmiri-rajma-masala-100-gjpg,,,,,Keya ,,,0,0,0,
-,WHOLE SPICES,Tata Sampann - Kasuri Methi 25g,,,tata-sampann-kasuri-methi-25gjpg,,,,,Tata,,,0,0,0,
-,WHOLE SPICES,Naturally Yours - Roasted & Salted Sunflower Seeds 50g,,, naturally-yours-roasted-salted-sunflower-seeds-50gjpg,,,,,Naturally Yours ,,,0,0,0,
-,WHOLE SPICES,Pro Nature - Organic Cardamom Large 30 g,,, pro-nature-organic-cardamom-large-30-gjpg,,,,,Pro Nature,,,0,0,0,
-,POWDERED SPICES,MTR Turmeric Powder 100g,,,,,,,,MTR,,,0,0,0,
-,POWDERED SPICES,Aachi - Kuzhambu Chilly Masala 100g,,,,,,,,Aachi ,,,0,0,0,
-,POWDERED SPICES,Winny - Kabab Masala 100g,,,,,,,,Winny,,,0,0,0,
-,POWDERED SPICES,Kwality - Pasta Masala 50 g,,,,,,,,Kwality ,,,0,0,0,
-,POWDERED SPICES,Keya - Black Pepper Grinder 50g,,,,,,,,Keya ,,,0,0,0,
-,POWDERED SPICES,MTR Coriander Powder 200g,,,,,,,,MTR,,,0,0,0,
-,POWDERED SPICES,Tata Sampann Turmeric Powder 100g,,,,,,,,Tata,,,0,0,0,
-,POWDERED SPICES,Bon - Chilli Chicken Masala 100g,,,,,,,,Bon,,,0,0,0,
-,POWDERED SPICES,Keya - Kashmiri Chilli Powder 100g,,,,,,,,Keya ,,,0,0,0,
-,POWDERED SPICES,Keya - Kashmiri Chilli Powder 100g,,,,,,,,Keya ,,,0,0,0,
-,POWDERED SPICES,Keya - Noodle Masala 125g,,,,,,,,Keya ,,,0,0,0,
-,POWDERED SPICES,Keya - Piri Piri Masala 150g,,,,,,,,Keya ,,,0,0,0,
-,POWDERED SPICES,Keya - Veg Dum Biryani Masala 100g,,,,,,,,Keya ,,,0,0,0,
-,POWDERED SPICES,Keya - Shahi Sabji Masala 100g,,,,,,,,Keya ,,,0,0,0,
-,POWDERED SPICES,Keya - Dhaabe Da Keema Masala 100g,,,,,,,,Keya ,,,0,0,0,
-,POWDERED SPICES,Keya - Pasta Masala 125g,,,,,,,,Keya ,,,0,0,0,
-,POWDERED SPICES,Rampura - Organic Turmeric Powder 100g,,,,,,,,Rampura,,,0,0,0,
-,POWDERED SPICES,Eastern - Coconut Chutney Powder 100g,,,,,,,,Eastern,,,0,0,0,
-,POWDERED SPICES,Sunrise - Aloo Dum Masala 50g,,,,,,,,Sunrise ,,,0,0,0,
-,POWDERED SPICES,Keya - Awadhi Raita Masala 150g,,,,,,,,Keya ,,,0,0,0,
-,READY MASALAS,Keya - Chai Masala 100 gm,,,,,,,,Keya ,,,0,0,0,
-,READY MASALAS,Aashirvaad - Coriander Powder 100g,,,,,,,,Aashirvaad,,,0,0,0,
-,READY MASALAS,Ching's - Schezwan Fried Rice Masala 100g,,,,,,,,Ching's,,,0,0,0,
-,READY MASALAS,Ching's - Chowmein Hakka Noodles Masala 100g,,,,,,,,Ching's,,,0,0,0,
-,READY MASALAS,Ching's - Paneer Chilli Masala 100g,,,,,,,,Ching's,,,0,0,0,
-,READY MASALAS,Smith & Jones - Soya Wadi Masala 120X48g,,,,,,,,Smith & Jones,,,0,0,0,
-,READY MASALAS,Smith & Jones - Mutter Paneer Masala 100g,,,,,,,,Smith & Jones,,,0,0,0,
-,READY MASALAS,Smith & Jones - Shahi Paneer Masala 100g,,,,,,,,Smith & Jones,,,0,0,0,
-,READY MASALAS,Aashirvaad - Turmeric Powder 100g,,,,,,,,Aashirvaad,,,0,0,0,
-,READY MASALAS,Mdh - Fish Masala 100g,,,,,,,,Mdh ,,,0,0,0,
-,READY MASALAS,Everest - Shahi Biryani Masala 50g,,,,,,,,Everest,,,0,0,0,
-,READY MASALAS,Kwality - Kitchen King 100g,,,,,,,,Kwality ,,,0,0,0,
-,READY MASALAS,GRB - Rasam Powder100g,,,,,,,,GRB,,,0,0,0,
-,READY MASALAS,GRB - Bisibelabath Powder 100g,,,,,,,,GRB,,,0,0,0,
-,READY MASALAS,Kwality - Chana Masala 100g,,,,,,,,Kwality ,,,0,0,0,
-,READY MASALAS,Aachi - Rasam Powder 100g,,,,,,,,Aachi ,,,0,0,0,
-,READY MASALAS,Everest - Jaljira Powder 50g,,,,,,,,Everest,,,0,0,0,
-,READY MASALAS,Aachi - Egg Curry Masala 50g,,,,,,,,Aachi ,,,0,0,0,
-,READY MASALAS,Sakthi - Curry Powder 50g,,,,,,,,Sakthi,,,0,0,0,
-,READY MASALAS,Aachi - Vatha Kuzhambu Masala 50g,,,,,,,,Aachi ,,,0,0,0,
-,READY MASALAS,Winny - Chicken Masala 100g,,,,,,,,Winny,,,0,0,0,
-,READY MASALAS,Mtr Tasty Delights - Special Garam Masala - 50g,,,,,,,,Mtr Tasty Delights,,,0,0,0,
-,READY MASALAS,Aachi - Sabji Masala 50g,,,,,,,,Aachi ,,,0,0,0,
-,READY MASALAS,Aachi - Rajma Masala 50g,,,,,,,,Aachi ,,,0,0,0,
-,READY MASALAS,Mdh - Dal Makhani Masala 100g,,,,,,,,Mdh ,,,0,0,0,
-,READY MASALAS,Everest - Sambhar Masala 100g,,,,,,,,Everest,,,0,0,0,
-,READY MASALAS,Aachi - Fish Fry Masala 50g,,,,,,,,Aachi ,,,0,0,0,
-,READY MASALAS,Everest Masala Tea 50g,,,,,,,,Everest,,,0,0,0,
-,READY MASALAS,Nestle - Maggi Chicken 20g,,,,,,,,Nestle,,,0,0,0,
-,READY MASALAS,Tata - Sampann Kitchen King Masala 100g,,,,,,,,Tata,,,0,0,0,
-,READY MASALAS,Tata - Sampann Paneer Masala 100g,,,,,,,,Tata,,,0,0,0,
-,READY MASALAS,MTR - Lemon Rice Powder 50g,,,,,,,,MTR,,,0,0,0,
-,READY MASALAS,Sunrise- Sabji Masala 50g,,,,,,,,Sunrise,,,0,0,0,
-,READY MASALAS,Sunrise- Macher Jhol Masala 50g,,,,,,,,Sunrise,,,0,0,0,
-,READY MASALAS,Eastern - Patiala Mutton Masala 60g,,,,,,,,Eastern,,,0,0,0,
-,READY MASALAS,Tata Sampann - Punjabi Chhole Masala 100g,,,,,,,,Tata,,,0,0,0,
-,READY MASALAS,Aachi Chicken Kabab Masala  ,,,,,,,,Aachi ,,,0,0,0,
-,SEASONING & HERBS,Keya - Piri Piri Multipurpose Sprinkler 80g,,,,,,,,Keya,,,0,0,0,
-,SEASONING & HERBS,Keya - Chinese Seasoning 50g,,,,,,,,Keya,,,0,0,0,
-,SEASONING & HERBS,Keya - Sri Lankan Cinnamon Powder 55g,,,,,,,,Keya,,,0,0,0,
-,SEASONING & HERBS,Keya - Schezwan Multipurpose Sprinkler 80g,,,,,,,,Keya,,,0,0,0,
-,SEASONING & HERBS,Keya - Mexican Multipurpose Spice Mix 80g,,,,,,,,Keya,,,0,0,0,
-,VINEGAR,,,,,,,,,,,,0,0,0,
-,ESSENCES & FLAVORS & COLORS,Viola - Almond Food Flavor 200ml,,,,,,,,Viola,,,0,0,0,
-,ESSENCES & FLAVORS & COLORS,Flying Bird - Essence Khus 20ml,,,,,,,,Flying Bird ,,,0,0,0,
-,ESSENCES & FLAVORS & COLORS,Taj Mahal - Spanish Saffron 1g,,,,,,,,Taj Mahal,,,0,0,0,
-,ESSENCES & FLAVORS & COLORS,Fowl Brand Chocolate Brown 100g,,,,,,,,,,,0,0,0,
-,ESSENCES & FLAVORS & COLORS,Pina - Saffron 0.5g,,,,,,,,Pina,,,0,0,0,
-,ESSENCES & FLAVORS & COLORS,Kesari - Saffron Threads 1g,,,,,,,,Kesari,,,0,0,0,
-,IDLY & DOSA MIX,MTR - Dosa Ready Mix 200g,,,,,,,,MTR,,,0,0,0,
-,IDLY & DOSA MIX,Gits Rava Dosa Mix 200g,,,,,,,,Gits,,,0,0,0,
-,IDLY & DOSA MIX,Gits - Idli Mix 200g,,,,,,,,Gits,,,0,0,0,
-,IDLY & DOSA MIX,Indiras - Ragi Dosa Mix 500g,,,,,,,,Indiras,,,0,0,0,
-,IDLY & DOSA MIX,Mtr - Rava Dosa Mix 500g,,,,,,,,MTR,,,0,0,0,
-,IDLY & DOSA MIX,MTR Rice Idli 200g,,,,,,,,MTR,,,0,0,0,
-,IDLY & DOSA MIX,Mtr - Rice Idli Ready Mix 500g,,,,,,,,MTR,,,0,0,0,
-,SOUTH & NORTH INDIAN MIXES,Mtr Vada Breakfast Mix 500g,,,,,,,,MTR,,,0,0,0,
-,SOUTH & NORTH INDIAN MIXES,Mother's Recipe - Vermicelli Payasam Mix 200g,,,,,,,,Mother's Recipe ,,,0,0,0,
-,SOUTH & NORTH INDIAN MIXES,Mothers Recipe - Poha Instant Mix 200g,,,,,,,,Mother's Recipe ,,,0,0,0,
-,SOUTH & NORTH INDIAN MIXES,Mtr - Masala Upma Breakfast Mix 180g,,,,,,,,MTR,,,0,0,0,
-,SOUTH & NORTH INDIAN MIXES,Aachi Bajji Bonda Mix 200g,,,,,,,,Aachi,,,0,0,0,
-,SOUTH & NORTH INDIAN MIXES,Gits Khatta Dhokla Mix 200g,,,,,,,,Gits,,,0,0,0,
-,SOUTH & NORTH INDIAN MIXES,Tata Sampann - Moong Dal Mix 180g,,,,,,,,Tata,,,0,0,0,
-,SOUTH & NORTH INDIAN MIXES,Tata Sampan - Multigrain Khitchdi 200g,,,,,,,,Tata,,,0,0,0,
-,SOUTH & NORTH INDIAN MIXES,Indiras - Ragi Huri Hittu 400g,,,,,,,,Tata,,,0,0,0,
-,SOUTH & NORTH INDIAN MIXES,MTR Vada Mix 200g,,,,,,,,MTR,,,0,0,0,
-,CONTINENTAL MIXES,Kwality Gobimanchuri Masala 125g,,,,,,,,,,,0,0,0,
-,SONAMASURI RICE,Shree Akshara - Value Sona Masoori Rice 25 kg,,,,,,,,Shree Akshara,,,0,0,0,
-,SONAMASURI RICE,Pro Nature - Organic Sona Masoori Rice5Kg,,,,,,,,Pro Nature,,,0,0,0,
-,SONAMASURI RICE,Popular - Sonamasoori Raw Rice 25Kg,,,,,,,,,,,0,0,0,
-,SONAMASURI RICE,GTS - Bullet Raw Rice 25Kg,,,,,,,,GTS,,,0,0,0,
-,SONAMASURI RICE,Safe Harvest Sonamasoori Rice 1Kg,,,,,,,,Safe Harvest,,,0,0,0,
-,SONAMASURI RICE,Ngk Sona Masoori Rice 25Kg,,,,,,,,Ngk,,,0,0,0,
-,SONAMASURI RICE,Bongo Bhog - Royal Minikit Rice - 5Kg,,,,,,,,Bongo Bhog,,,0,0,0,
-,SONAMASURI RICE,Health Sutra - Millet Poha,,,,,,,,Health Sutra,,,0,0,0,
-,SONAMASURI RICE,Health Sutra-Barley Flakes 200g,,,,,,,,Health Sutra,,,0,0,0,
-,BASMATI RICE,Daawat Rozana Gold Plus Basmari Rice 1Kg,,,,,,,,Daawat,,,0,0,0,
-,BASMATI RICE,Fortune Rozana Basmati Rice 1Kg,,,,,,,,Fortune,,,0,0,0,
-,BASMATI RICE,Daawat Devaaya Basmati Rice 5Kg,,,,,,,,Daawat,,,0,0,0,
-,BASMATI RICE,Daawat Biryani Basmati Biriyani Rice 5Kg,,,,,,,,Daawat,,,0,0,0,
-,BASMATI RICE,Daawat Rozana Gold Basmati Rice 5Kg,,,,,,,,Daawat,,,0,0,0,
-,BASMATI RICE,Daawat - Dubar Old Basmati Rice 1Kg,,,,,,,,Daawat,,,0,0,0,
-,BASMATI RICE,India Gate Dubar Basmati Rice 1Kg,,,,,,,,,,,0,0,0,
-,BASMATI RICE,India Gate Feast Rozzana Basmati Rice 1 Kg,,,,,,,,,,,0,0,0,
-,BASMATI RICE,Daawat Brown Basmati Rice 1Kg,,,,,,,,Daawat,,,0,0,0,
-,BOILED RICE,,,,,,,,,,,,0,0,0,
-,OTHER  RICE,GTS - Bullet Raw Rice 25Kg,,,,,,,,GTS,,,0,0,0,
-,OTHER  RICE,Bongo Bhog - Royal Minikit Rice 5Kg,,,,,,,,Bongo Bhog,,,0,0,0,
-,OTHER  RICE,Organic Tattva - Idli Rice 1Kg,,,,,,,,Organic Tattva,,,0,0,0,
-,OTHER  RICE,Safe Harvest Sona Masuri Umpolished Brown Rice 1Kg,,,,,,,,Safe Harvest,,,0,0,0,
-,OTHER GRAINS,Manna - Little Millet 500g,,,,,,,,Manna,,,0,0,0,
-,OTHER GRAINS,Naturally Yours - Roasted and salted Pumpkin seeds 50g,,,,,,,,Naturally Yours,,,0,0,0,
-,OTHER GRAINS,Naturally Yours - Black Rice 500g,,,,,,,,Naturally Yours,,,0,0,0,
-,OTHER GRAINS,Naturally Yours - Organic Flax Seeds 500g,,,,,,,,Naturally Yours,,,0,0,0,
-,OTHER GRAINS,Safe Harvest Foxtail Millet Rice 500g,,,,,,,,Safe Harvest,,,0,0,0,
-,OTHER GRAINS,Safe Harvest - Flax seed 200g,,,,,,,,Safe Harvest,,,0,0,0,
-,OTHER GRAINS,Safe Harvest Kodo Millet Rice 500g,,,,,,,,Safe Harvest,,,0,0,0,
-,GHEE,Grb Ghee 200ml,,,,,,,,Grb,,,0,0,0,
-,GHEE,Ashirvaad Svasti Pure Cow Ghee 500ml,,,,,,,,Ashirvaad,,,0,0,0,
-,GHEE,Nandini Pure Ghee 200ml,,,,,,,,Nandini,,,0,0,0,
-,GHEE,Mother Dairy - Cow Ghee 1 Litre,,,,,,,,Mother Dairy,,,0,0,0,
-,GHEE,Aashirvaad Svasti Ghee 1L,,,,,,,,Aashirvaad,,,0,0,0,
-,GHEE,Jharna - Ghee 250ml,,,,,,,,Jharna,,,0,0,0,
-,SUNFLOWER OIL,gold Winner Sunflower Oil          5 Litre,,,,,,,,Goldwinner Refined,,,0,0,0,
-,SUNFLOWER OIL,Goldwinner Refined Sunflower Edible Oil 1 L,,,,,,,,Sunpure Refined,,,0,0,0,
-,SUNFLOWER OIL,Sunpure Refined Sunflower Edible Oil 5L,,,,,,,,Sun Premium ,,,0,0,0,
-,SUNFLOWER OIL,Sun Premium Premium Sunflower Oil 1 L,,,,,,,,Sun Premium ,,,0,0,0,
-,SUNFLOWER OIL,Fortune Sunlite Sunflower Oil 5L,,,,,,,,Fortune,,,0,0,0,
-,SUNFLOWER OIL,Fortune Refined Sunflower Oil SunLIte 1L,,,,,,,,Fortune,,,0,0,0,
-,SUNFLOWER OIL,Freedom Refined Sunflower Edible Oil 1 L,,,,,,,,reedom ,,,0,0,0,
-,OLIVE OIL,Leonardo Extra Virgin Oil 1L,,,,,,,,Leonardo,,,0,0,0,
-,OLIVE OIL,Leonardo - Olive Pomace Oil 5L,,,,,,,,Leonardo,,,0,0,0,
-,OLIVE OIL,Leonardo - Olive Pomace Oil 1L,,,,,,,,Leonardo,,,0,0,0,
-,OLIVE OIL,Del Monte Olive Oil 500ml,,,,,,,,Del Monte,,,0,0,0,
-,OLIVE OIL,Olivana Pure Olive Oil 200ml,,,,,,,,Olivana Pure,,,0,0,0,
-,OLIVE OIL,Del Monte Olive Pomace Oil 5L,,,,,,,,Del Monte,,,0,0,0,
-,OLIVE OIL,Figaro - Olive Oil 200ml,,,,,,,,Figaro,,,0,0,0,
-,OLIVE OIL,Borges - Pure Olive Oil 250ml,,,,,,,,Borges,,,0,0,0,
-,OLIVE OIL,Del Monte Classic Olive Oil 1L,,,,,,,,Del Monte,,,0,0,0,
-,OLIVE OIL,Bertolli -xtra Light Olive Oil 2L,,,,,,,,Bertolli,,,0,0,0,
-,GINGELLY OIL,Tilsona - Til Oil 200ml,,,,,,,,Tilsona,,,0,0,0,
-,GINGELLY OIL,Idhayam Gingelly Edible Oil 1L,,,,,,,,Idhayam Gingelly,,,0,0,0,
-,OTHER OILS,Porna - Pooja Oil 1L,,,,,,,,Porna ,,,0,0,0,
-,OTHER OILS,Dheepam Lamp Oil 500ml,,,,,,,,Dheepam,,,0,0,0,
-,OTHER OILS,Fortune Refined Rice Bran Edible Oil 1 L,,,,,,,,Fortune,,,0,0,0,
-,OTHER OILS,Anandam Gingelly With Refined Rice Bran Lamp Oil 1L,,,,,,,,Anandam Gingelly,,,0,0,0,
-,OTHER OILS,Anandam Gingelly With Refined Rice Bran Lamp Oil 500ml,,,,,,,,Anandam Gingelly,,,0,0,0,
-,OTHER OILS,Porna Pooja Oil 250ml,,,,,,,,Porna ,,,0,0,0,
-,BLEND OIL,Sundrop Lite - Cooking Oil 1L,,,,,,,,Sundrop Lite,,,0,0,0,
-,BLEND OIL,Saffola Tasty Blended Vegetable Edible Oil 1L,,,,,,,,Saffola,,,0,0,0,
-,BLEND OIL,Saffola Gold Edible Oil 1L,,,,,,,,Saffola,,,0,0,0,
-,BLEND OIL,Saffolagold Oil 5L,,,,,,,,Saffolagold,,,0,0,0,
-,GINGER & GARLIC PASTES,Smith & Jone - Ginger Garlic Paste 200g,,,,,,,,Smith & Jones,,,0,0,0,
-,GINGER & GARLIC PASTES,Aachi Ginger Garlic Paste 200g,,,,,,,,Aachi,,,0,0,0,
-,GINGER & GARLIC PASTES,Mothers Recipe - Garlic Paste 200g,,,,,,,,Mothers Recipe,,,0,0,0,
-,GINGER & GARLIC PASTES,Dabur Hommade Ginger Garlic Paste 200g,,,,,,,,Dabur Hommade,,,0,0,0,
-,GINGER & GARLIC PASTES,Mother'S Recipe - Garlic Paste 300g,,,,,,,,Mothers Recipe,,,0,0,0,
-,NON VEG PREPARATIONS,Mother'S Recipe Chicken Chetinad Mix 80g,,,,,,,,Mothers Recipe,,,0,0,0,
-,NON VEG PREPARATIONS,Mother'S Recipe - Chicken Biryani Mix 100g,,,,,,,,Mothers Recipe,,,0,0,0,
-,BREADS & BREAD PRODUCTS,Nanda's - Jumbo Bread 800 gm,,,,,,,,Nanda's,,,0,0,0,
-,BREADS & BREAD PRODUCTS,Nanda's - Brown Bread 400 gm,,,,,,,,Nanda's,,,0,0,0,
-,BREADS & BREAD PRODUCTS,Nanda's - Whole Wheat Bread 400gm,,,,,,,,Nanda's,,,0,0,0,
-,BREADS & BREAD PRODUCTS,Nanda's - Premium White Bread 400gm,,,,,,,,Nanda's,,,0,0,0,
-,BUTTER & CREAM,Akshayakalpa - Cheddar Plain Young Mild Cheese 200gm,,,,,,,,Akshayakalpa ,,,0,0,0,
-,BUTTER & CREAM,D'lecta - Cream Cheese 150gm,,,,,,,,D'lecta,,,0,0,0,
-,BUTTER & CREAM,Nandini - Processed Cheese Slices 100gm,,,,,,,,Nandini,,,0,0,0,
+header_row,category,title,description,detail_description,image_url,image_url2,image_url3,image_url4,manufacturer,brand_info,tax_class,weight_in_grams,cod_not_applicable,is_a_product_variant,is_base_product,base_product,weight
+,APPLES,Fuzi Apple,,,,,,,,Fuzi Apple,,,0,0,1,,
+,APPLES,Fuzi Apple 1kg,,,fuzi-apple-1kgjpg,,,,,Fuzi Apple,,,0,1,0,Fuzi Apple,1000 gms
+,APPLES,Granny Smith Apple,,,,,,,,Granny Smith Apple,,,0,0,1,,
+,APPLES,Granny Smith Apple 1Kg,,,granny-smith-apple-1kgjpg,,,,,Granny Smith Apple,,,0,1,0,Granny Smith Apple,1000 gms
+,APPLES,Washington Apple,,,,,,,,Washington Apple,,,0,0,1,,
+,APPLES,Washington Apple 1Kg,,,washington-apple-1kgjpg,,,,,Washington Apple,,,0,1,0,Washington Apple,1000 gms
+,SEASONAL FRUITS,Amla ,,,,,,,,,,,0,0,1,,
+,SEASONAL FRUITS,Amla 1kg,,,amla-1kgjpg,,,,,,,,0,1,0,Amla ,1000 gms
+,SEASONAL FRUITS,Avocado Fruit ,,,,,,,,,,,0,0,1,,
+,SEASONAL FRUITS,Avocado Fruit 1Kg,,,avocado-fruit-1kgjpg,,,,,,,,0,1,0,Avocado Fruit ,1000 gms
+,SEASONAL FRUITS,Pineapple ,,,,,,,,,,,0,0,1,,
+,SEASONAL FRUITS,Pineapple 1N,,,pineapple-1njpg,,,,,,,,0,1,0,Pineapple ,1N
+,SEASONAL FRUITS,Pomegranate Arakta,,,,,,,,,,,0,0,1,,
+,SEASONAL FRUITS,Pomegranate Arakta 1Kg,,,pomegranate-arakta-1kgjpg,,,,,,,,0,1,0,Pomegranate Arakta,1000 gms
+,BANANAS,Banana Yelakki ,,,,,,,,,,,0,0,1,,
+,BANANAS,Banana Yelakki 1kg,,,banana-yelakki-1kgjpg,,,,,,,,0,1,0,Banana Yelakki ,1000 gms
+,BANANAS,Banana Robusta ,,,,,,,,,,,0,0,1,,
+,BANANAS,Banana Robusta 1kg,,,banana-robusta-1kgjpg,,,,,,,,0,1,0,Banana Robusta ,1000 gms
+,CITRIC FRUITS,Moosambi,,,,,,,,,,,0,0,1,,
+,CITRIC FRUITS,Moosambi 1kg,,,moosambi-1kgjpg,,,,,,,,0,1,0,Moosambi,1000 gms
+,CITRIC FRUITS,Orange Navel Imported ,,,,,,,,,,,0,0,1,,
+,CITRIC FRUITS,Orange Navel Imported 1 Kg,,,orange-navel-imported-1-kgjpg,,,,,,,,0,1,0,Orange Navel Imported ,1000 gms
+,EXOTIC FRUITS,Litchi ,,,,,,,,,,,0,0,1,,
+,EXOTIC FRUITS,Litchi 1kg,,,litchi-1kgjpg,,,,,,,,0,1,0,Litchi ,1000 gms
+,EXOTIC FRUITS,Plums Imported Red,,,,,,,,,,,0,0,1,,
+,EXOTIC FRUITS,Plums Imported Red 1Kg,,,plums-imported-red-1kgjpg,,,,,,,,0,1,0,Plums Imported Red,1000 gms
+,EXOTIC FRUITS,Beauty Pear ,,,,,,,,,,,0,0,1,,
+,EXOTIC FRUITS,Beauty Pear 1 kg,,,beauty-pear-1-kgjpg,,,,,,,,0,1,0,Beauty Pear ,1000 gms
+,EXOTIC FRUITS,Peach ,,,,,,,,,,,0,0,1,,
+,EXOTIC FRUITS,Peach 200g,,,peach-200gjpg,,,,,,,,0,1,0,Peach ,200 gms
+,ONION & POTATO & TOMATO,Tomato Country,,,,,,,,,,,0,0,1,,
+,ONION & POTATO & TOMATO,Tomato Country 1kg,,,tomato-country-1kgjpg,,,,,,,,0,1,0,Tomato Country,1000 gms
+,ONION & POTATO & TOMATO,Tomato Hybrid,,,,,,,,,,,0,0,1,,
+,ONION & POTATO & TOMATO,Tomato Hybrid 1 Kg,,,tomato-hybrid-1kgjpg,,,,,,,,0,1,0,Tomato Hybrid,1000 gms
+,ONION & POTATO & TOMATO,Potato ,,,,,,,,,,,0,0,1,,
+,ONION & POTATO & TOMATO,Potato 1kg,,,potato-1kgjpg,,,,,,,,0,1,0,Potato ,1000 gms
+,ONION & POTATO & TOMATO,Local Onion ,,,,,,,,,,,0,0,1,,
+,ONION & POTATO & TOMATO,Local Onion 1kg,,,local-onion-1kgjpg,,,,,,,,0,1,0,Local Onion ,1000 gms
+,OTHER VEGETABLES,Drumstick ,,,,,,,,,,,0,0,1,,
+,OTHER VEGETABLES,Drumstick 1N,,,drumstick-1njpg,,,,,,,,0,1,0,Drumstick ,1N
+,OTHER VEGETABLES,Bush Beans,,,bush-beansjpg,,,,,,,,0,0,0,,
+,OTHER VEGETABLES,Coccinia ,,,,,,,,,,,0,0,1,,
+,OTHER VEGETABLES,Coccinia 1Kg,,,coccinia-1kgjpg,,,,,,,,0,1,0,Coccinia ,1000 gms
+,OTHER VEGETABLES,Capsicum Green ,,,,,,,,,,,0,0,1,,
+,OTHER VEGETABLES,Capsicum Green 1kg,,,capsicum-green-1kgjpg,,,,,,,,0,1,0,Capsicum Green ,1000 gms
+,CARROTS & ROOT VEGETABLES,Beet Root ,,,,,,,,,,,0,0,1,,
+,CARROTS & ROOT VEGETABLES,Beet Root 1kg,,,beet-root-1kgjpg,,,,,,,,0,1,0,Beet Root ,1000 gms
+,CARROTS & ROOT VEGETABLES, Sweet Potato,,,,,,,,,,,0,0,1,,
+,CARROTS & ROOT VEGETABLES, Sweet Potato 1kg,,,sweet-potato-1kgjpg,,,,,,,,0,1,0, Sweet Potato,1000 gms
+,CARROTS & ROOT VEGETABLES,Yam ,,,,,,,,,,,0,0,1,,
+,CARROTS & ROOT VEGETABLES,Yam 1kg,,,yam-1kgjpg,,,,,,,,0,1,0,Yam ,1000 gms
+,CARROTS & ROOT VEGETABLES,White Radish,,,,,,,,,,,0,0,1,,
+,CARROTS & ROOT VEGETABLES,White Radish 1kg,,,white-radish-1kgjpg,,,,,,,,0,1,0,White Radish,1000 gms
+,GOURDS & CUCUMBER,Long Bottle Gourd,,, long-bottle-gourdjpg,,,,,,,,0,0,0,,
+,GOURDS & CUCUMBER,Cucumber Malabar,,, cucumber-malabarjpg,,,,,,,,0,0,0,,
+,GOURDS & CUCUMBER,Ridge Gourd ,,, ridge-gourd-jpg,,,,,,,,0,0,0,,
+,GOURDS & CUCUMBER,Cucumber Green,,, cucumber-greenjpg,,,,,,,,0,0,0,,
+,BEANS & BHENDI & BRINJAL,Brinjal Purple,,, brinjal-purplejpg,,,,,,,,0,0,0,,
+,BEANS & BHENDI & BRINJAL, Bhendi ,,,,,,,,,,,0,0,1,,
+,BEANS & BHENDI & BRINJAL, Bhendi 1kg,,, bhendi-1kgjpg,,,,,,,,0,1,0, Bhendi ,1000 gms
+,BEANS & BHENDI & BRINJAL, Brinjal Suphal ,,,,,,,,,,,0,0,1,,
+,BEANS & BHENDI & BRINJAL, Brinjal Suphal 1kg,,, brinjal-suphal-1kgjpg,,,,,,,,0,1,0, Brinjal Suphal ,1000 gms
+,BEANS & BHENDI & BRINJAL,Brinjal Green Long,,,Brinjal-green-longjpg,,,,,,,,0,0,0,,
+,HERBS & EXOTIC VEGETABLES,Broccoli,,,,,,,,,,,0,0,1,,
+,HERBS & EXOTIC VEGETABLES,Broccoli 1kg,,, broccoli-1kgjpg,,,,,,,,0,1,0,Broccoli,1000 gms
+,HERBS & EXOTIC VEGETABLES,Zucchini Yellow,,, zucchini-yellowjpg,,,,,,,,0,0,0,,
+,HERBS & EXOTIC VEGETABLES,Capsicum Red,,, capsicum-redjpg,,,,,,,,0,0,0,,
+,HERBS & EXOTIC VEGETABLES,Lemon Grass Pouch,,, lemon-grass-pouchjpg,,,,,,,,0,0,0,,
+,LEAFY VEGETABLES,Methi ,,,,,,,,,,,0,0,1,,
+,LEAFY VEGETABLES,Methi 1N,,,methi-1njpg,,,,,,,,0,1,0,Methi ,1N
+,LEAFY VEGETABLES,Curry Leaf ,,,,,,,,,,,0,0,1,,
+,LEAFY VEGETABLES,Curry Leaf 1N,,, curry-leaf-1njpg,,,,,,,,0,1,0,Curry Leaf ,1N
+,LEAFY VEGETABLES,Palak ,,,,,,,,,,,0,0,1,,
+,LEAFY VEGETABLES,Palak 1N,,, palak-1njpg,,,,,,,,0,1,0,Palak ,1N
+,LEAFY VEGETABLES,Pudina ,,,,,,,,,,,0,0,1,,
+,LEAFY VEGETABLES,Pudina 1N,,, pudina-1njpg,,,,,,,,0,1,0,Pudina ,1N
+,DALS ,Organic tatva Urad dal,,,,,,,,Organic tatva,,,0,0,1,,
+,DALS ,Organic tatva Urad dal (500 g),,, organic-tattva-urad-dal-500gjpg,,,,,Organic tatva,,,0,1,0,Organic tatva Urad dal,500 gms
+,DALS ,Safe Harvest Toor Dal ,,,,,,,,Safe Harvest,,,0,0,1,,
+,DALS ,Safe Harvest Toor Dal (500 g),,, safe-harvest-toor-dal-500gjpg,,,,,Safe Harvest,,,0,1,0,Safe Harvest Toor Dal ,500 gms
+,DALS ,Tata Sampann Yellow Moong Dal,,,,,,,,Tata,,,0,0,1,,
+,DALS ,Tata Sampann Yellow Moong Dal 1Kg,,,tata-sampann-yellow-moong-dal-1kgjpg,,,,,Tata,,,0,1,0,Tata Sampann Yellow Moong Dal,1000 gms
+,PULSES,Safe Harvest - Kabuli Chana,,,,,,,,Safe Harvest,,,0,0,1,,
+,PULSES,Safe Harvest - Kabuli Chana 1Kg,,, safe-harvest-kabuli-chana-1kgjpg,,,,,Safe Harvest,,,0,1,0,Safe Harvest - Kabuli Chana,1000 gms
+,PULSES,Tata - Sampann Rajma Chitra,,,,,,,,Tata,,,0,0,1,,
+,PULSES,Tata - Sampann Rajma Chitra 500g,,, tata-sampann-rajma-chitra-500gjpg,,,,,Tata,,,0,1,0,Tata - Sampann Rajma Chitra,500 gms
+,ATTA & MAIDA,Aashirvaad Select Superior Sharbari Atta,,,,,,,,aashirvaad,,,0,0,1,,
+,ATTA & MAIDA,Aashirvaad Select Superior Sharbari Atta (1 Kg),,,aashirvaad-select-superior-sharbari-atta-1-kgjpg,,,,,aashirvaad,,,0,1,0,Aashirvaad Select Superior Sharbari Atta,1000 gms
+,ATTA & MAIDA,Aashirvaad Multigrains Atta,,,,,,,,aashirvaad,,,0,0,1,,
+,ATTA & MAIDA,Aashirvaad Multigrains Atta (1 Kg),,, aashirvaad-multigrains-atta-1-kgjpg,,,,,aashirvaad,,,0,1,0,Aashirvaad Multigrains Atta,1000 gms
+,ATTA & MAIDA,Aashirvaad - Whole Wheat Atta ,,,,,,,,aashirvaad,,,0,0,1,,
+,ATTA & MAIDA,Aashirvaad - Whole Wheat Atta (1 Kg),,,aashirvaad-whole-wheat-atta-1-kgjpg,,,,,aashirvaad,,,0,1,0,Aashirvaad - Whole Wheat Atta ,1000 gms
+,ATTA & MAIDA,Safe Harvest Whole Wheat Flour ,,,,,,,,Safe Harvest,,,0,0,1,,
+,ATTA & MAIDA,Safe Harvest Whole Wheat Flour (5 Kg),,, safe-harvest-whole-wheat-flour-5-kgjpg,,,,,Safe Harvest,,,0,1,0,Safe Harvest Whole Wheat Flour ,5000 gms
+,BESAN,Master Cook – Besan,,,,,,,,Master Cook,,,0,0,1,,
+,BESAN,Master Cook - Besan 500 g,,, master-cook-besan-500-gjpg,,,,,Master Cook,,,0,1,0,Master Cook – Besan,500 gms
+,BESAN,Safe Harvest – Besan,,,,,,,,Safe Harvest,,,0,0,1,,
+,BESAN,Safe Harvest - Besan 500g,,, safe-harvest-besan-500gjpg,,,,,Safe Harvest,,,0,1,0,Safe Harvest – Besan,500 gms
+,OTHER FLOURS,Safe Harvest - Rice Flour,,,,,,,,Safe Harvest,,,0,0,1,,
+,OTHER FLOURS,Safe Harvest - Rice Flour 1Kg,,, safe-harvest-rice-flour-1kgjpg,,,,,Safe Harvest,,,0,1,0,Safe Harvest - Rice Flour,1000 gms
+,OTHER FLOURS,Manna - Sprouted Ragi Flour,,,,,,,,Manna,,,0,0,1,,
+,OTHER FLOURS,Manna - Sprouted Ragi Flour 500g,,, manna-sprouted-ragi-flour-500gjpg,,,,,Manna,,,0,1,0,Manna - Sprouted Ragi Flour,500 gms
+,OTHER FLOURS,Vijay - Ragi Flour ,,,,,,,,vijay,,,0,0,1,,
+,OTHER FLOURS,Vijay - Ragi Flour 1kg,,,vijay-ragi-flour-1kgjpg,,,,,vijay,,,0,1,0,Vijay - Ragi Flour ,1000 gms
+,OTHER FLOURS,Eastern - Jack Fruit Powder,,,,,,,, eastern,,,0,0,1,,
+,OTHER FLOURS,Eastern - Jack Fruit Powder 200g,,, eastern-jack-fruit-powder-200gjpg,,,,, eastern,,,0,1,0,Eastern - Jack Fruit Powder,200 gms
+,ALMOND & CASHEW & RAISINS,Organic Tattva - Organic Cashews ,,,,,,,,Organic Tattva,,,0,0,1,,
+,ALMOND & CASHEW & RAISINS,Organic Tattva - Organic Cashews 100g,,, organic-tattva-organic-cashews-100gjpg,,,,,Organic Tattva,,,0,1,0,Organic Tattva - Organic Cashews ,100 gms
+,ALMOND & CASHEW & RAISINS,FT Classic - Dry Fruit Raisins Delight ,,,,,,,,FT Classic,,,0,0,1,,
+,ALMOND & CASHEW & RAISINS,FT Classic - Dry Fruit Raisins Delight 200g,,,ft-classic-dry-fruit-raisins-delight-200gjpg,,,,,FT Classic,,,0,1,0,FT Classic - Dry Fruit Raisins Delight ,200 gms
+,ALMOND & CASHEW & RAISINS,Marudhar Mewa Cashew ,,,,,,,,Marudhar Mewa,,,0,0,1,,
+,ALMOND & CASHEW & RAISINS,Marudhar Mewa Cashew 200g,,, marudhar-mewa-cashew-200gjpg,,,,,Marudhar Mewa,,,0,1,0,Marudhar Mewa Cashew ,200 gms
+,ALMOND & CASHEW & RAISINS,Happilo - Premium California Almonds Roasted and Salted ,,,,,,,,Happilo,,,0,0,1,,
+,ALMOND & CASHEW & RAISINS,Happilo - Premium California Almonds Roasted and Salted 200g,,, happilo-premium-california-almonds-roasted-and-salted-200gjpg,,,,,Happilo,,,0,1,0,Happilo - Premium California Almonds Roasted and Salted ,200 gms
+,ALMOND & CASHEW & RAISINS,Zio Fit - California Almonds ,,,,,,,,Zio Fit,,,0,0,1,,
+,ALMOND & CASHEW & RAISINS,Zio Fit - California Almonds 500g,,, zio-fit-california-almonds-500gjpg,,,,,Zio Fit,,,0,1,0,Zio Fit - California Almonds ,500 gms
+,DATES,Manna - Black Fard Dates ,,,,,,,,Manna,,,0,0,1,,
+,DATES,Manna - Black Fard Dates 200g,,,manna-black-fard-dates-200gjpg,,,,,Manna,,,0,1,0,Manna - Black Fard Dates ,200 gms
+,DATES,Apis - Deseeded Dates ,,,,,,,,Apis,,,0,0,1,,
+,DATES,Apis - Deseeded Dates 500g,,, apis-deseeded-dates-500gjpg,,,,,Apis,,,0,1,0,Apis - Deseeded Dates ,500 gms
+,DATES,Original Zargarzadeh Kimi Dated ,,,,,,,,,,,0,0,1,,
+,DATES,Original Zargarzadeh Kimi Dated 500g,,,original-zargarzadeh-kimi-dated-500gjpg,,,,,,,,0,1,0,Original Zargarzadeh Kimi Dated ,500 gms
+,OTHER DRY FRUITS,Nutraj - Party Mix ,,,,,,,,Nutraj ,,,0,0,1,,
+,OTHER DRY FRUITS,Nutraj - Party Mix 200 gm,,, nutraj-party-mix-200-gmjpg,,,,,Nutraj ,,,0,1,0,Nutraj - Party Mix ,200 gms
+,OTHER DRY FRUITS,Zio Fit - Dried Afgani Figs ,,,,,,,,Zio Fit,,,0,0,1,,
+,OTHER DRY FRUITS,Zio Fit - Dried Afgani Figs 200g,,,zio-fit-dried-afgani-figs-200gjpg,,,,,Zio Fit,,,0,1,0,Zio Fit - Dried Afgani Figs ,200 gms
+,OTHER DRY FRUITS,Organic Tattva - Walnuts Karnels ,,,,,,,,Organic Tattva ,,,0,0,1,,
+,OTHER DRY FRUITS,Organic Tattva - Walnuts Karnels 100g,,, organic-tattva-walnuts-karnels-100gjpg,,,,,Organic Tattva ,,,0,1,0,Organic Tattva - Walnuts Karnels ,100 gms
+,OTHER DRY FRUITS,Manna - Dried Malatya Apricots ,,,,,,,,Manna,,,0,0,1,,
+,OTHER DRY FRUITS,Manna - Dried Malatya Apricots 200g,,, manna-dried-malatya-apricots-200gjpg,,,,,Manna,,,0,1,0,Manna - Dried Malatya Apricots ,200 gms
+,OTHER DRY FRUITS,Happilo - Premium International Nuts and Berries,,,,,,,,Happilo,,,0,0,1,,
+,OTHER DRY FRUITS,Happilo - Premium International Nuts and Berries 200g,,, happilo-premium-international-nuts-and-berries-200gjpg,,,,,Happilo,,,0,1,0,Happilo - Premium International Nuts and Berries,200 gms
+,OTHER DRY FRUITS,Wonderland - Walnut Kernels,,,,,,,,Wonderland,,,0,0,1,,
+,OTHER DRY FRUITS,Wonderland - Walnut Kernels 500g,,,wonderland-walnut-kernels-500gjpg,,,,,Wonderland,,,0,1,0,Wonderland - Walnut Kernels,500 gms
+,OTHER DRY FRUITS,Marudhar Mewa Pista,,,,,,,,Marudhar Mewa,,,0,0,1,,
+,OTHER DRY FRUITS,Marudhar Mewa Pista 200g,,, marudhar-mewa-pista-200gjpg,,,,,Marudhar Mewa,,,0,1,0,Marudhar Mewa Pista,200 gms
+,WHOLE SPICES,Safe Harvest Red Chilli Round ,,,,,,,,Safe Harvest,,,0,0,1,,
+,WHOLE SPICES,Safe Harvest Red Chilli Round (200 g),,,safe-harvest-red-chilli-round-200-gjpg,,,,,Safe Harvest,,,0,1,0,Safe Harvest Red Chilli Round ,200 gms
+,WHOLE SPICES,Dnv - Black Pepper Whole ,,,,,,,,Dnv,,,0,0,1,,
+,WHOLE SPICES,Dnv - Black Pepper Whole (100 g),,,dnv-black-pepper-whole-100-gjpg,,,,,Dnv,,,0,1,0,Dnv - Black Pepper Whole ,100 gms
+,WHOLE SPICES,Keya - Kashmiri Rajma Masala ,,,,,,,,Keya ,,,0,0,1,,
+,WHOLE SPICES,Keya - Kashmiri Rajma Masala (100 g),,, keya-kashmiri-rajma-masala-100-gjpg,,,,,Keya ,,,0,1,0,Keya - Kashmiri Rajma Masala ,100 gms
+,WHOLE SPICES,Tata Sampann - Kasuri Methi ,,,,,,,,Tata,,,0,0,1,,
+,WHOLE SPICES,Tata Sampann - Kasuri Methi 25g,,,tata-sampann-kasuri-methi-25gjpg,,,,,Tata,,,0,1,0,Tata Sampann - Kasuri Methi ,"25,000 gms"
+,WHOLE SPICES,Naturally Yours - Roasted & Salted Sunflower Seeds ,,,,,,,,Naturally Yours ,,,0,0,1,,
+,WHOLE SPICES,Naturally Yours - Roasted & Salted Sunflower Seeds 50g,,, naturally-yours-roasted-salted-sunflower-seeds-50gjpg,,,,,Naturally Yours ,,,0,1,0,Naturally Yours - Roasted & Salted Sunflower Seeds ,50 gms
+,WHOLE SPICES,Pro Nature - Organic Cardamom Large ,,,,,,,,Pro Nature,,,0,0,1,,
+,WHOLE SPICES,Pro Nature - Organic Cardamom Large 30 g,,, pro-nature-organic-cardamom-large-30-gjpg,,,,,Pro Nature,,,0,1,0,Pro Nature - Organic Cardamom Large ,30 gms
+,POWDERED SPICES,MTR Turmeric Powder ,,,,,,,,MTR,,,0,0,1,,
+,POWDERED SPICES,MTR Turmeric Powder 100g,,,,,,,,MTR,,,0,1,0,MTR Turmeric Powder ,100 gms
+,POWDERED SPICES,Aachi - Kuzhambu Chilly Masala ,,,,,,,,Aachi ,,,0,0,1,,
+,POWDERED SPICES,Aachi - Kuzhambu Chilly Masala 100g,,,,,,,,Aachi ,,,0,1,0,Aachi - Kuzhambu Chilly Masala ,100 gms
+,POWDERED SPICES,Winny - Kabab Masala ,,,,,,,,Winny,,,0,0,1,,
+,POWDERED SPICES,Winny - Kabab Masala 100g,,,,,,,,Winny,,,0,1,0,Winny - Kabab Masala ,100 gms
+,POWDERED SPICES,Kwality - Pasta Masala ,,,,,,,,Kwality ,,,0,0,1,,
+,POWDERED SPICES,Kwality - Pasta Masala 50 g,,,,,,,,Kwality ,,,0,1,0,Kwality - Pasta Masala ,50 gms
+,POWDERED SPICES,Keya - Black Pepper Grinder ,,,,,,,,Keya ,,,0,0,1,,
+,POWDERED SPICES,Keya - Black Pepper Grinder 50g,,,,,,,,Keya ,,,0,1,0,Keya - Black Pepper Grinder ,50 gms
+,POWDERED SPICES,MTR Coriander Powder ,,,,,,,,MTR,,,0,0,1,,
+,POWDERED SPICES,MTR Coriander Powder 200g,,,,,,,,MTR,,,0,1,0,MTR Coriander Powder ,200 gms
+,POWDERED SPICES,Tata Sampann Turmeric Powder ,,,,,,,,Tata,,,0,0,1,,
+,POWDERED SPICES,Tata Sampann Turmeric Powder 100g,,,,,,,,Tata,,,0,1,0,Tata Sampann Turmeric Powder ,100 gms
+,POWDERED SPICES,Bon - Chilli Chicken Masala ,,,,,,,,Bon,,,0,0,1,,
+,POWDERED SPICES,Bon - Chilli Chicken Masala 100g,,,,,,,,Bon,,,0,1,0,Bon - Chilli Chicken Masala ,100 gms
+,POWDERED SPICES,Keya - Kashmiri Chilli Powder ,,,,,,,,Keya ,,,0,0,1,,
+,POWDERED SPICES,Keya - Kashmiri Chilli Powder 100g,,,,,,,,Keya ,,,0,1,0,Keya - Kashmiri Chilli Powder ,100 gms
+,POWDERED SPICES,Keya - Noodle Masala ,,,,,,,,Keya ,,,0,0,1,,
+,POWDERED SPICES,Keya - Noodle Masala 125g,,,,,,,,Keya ,,,0,1,0,Keya - Noodle Masala ,"1,25,000 gms"
+,POWDERED SPICES,Keya - Piri Piri Masala ,,,,,,,,Keya ,,,0,0,1,,
+,POWDERED SPICES,Keya - Piri Piri Masala 150g,,,,,,,,Keya ,,,0,1,0,Keya - Piri Piri Masala ,"1,50,000 gms"
+,POWDERED SPICES,Keya - Veg Dum Biryani Masala ,,,,,,,,Keya ,,,0,0,1,,
+,POWDERED SPICES,Keya - Veg Dum Biryani Masala 100g,,,,,,,,Keya ,,,0,1,0,Keya - Veg Dum Biryani Masala ,100 gms
+,POWDERED SPICES,Keya - Shahi Sabji Masala ,,,,,,,,Keya ,,,0,0,1,,
+,POWDERED SPICES,Keya - Shahi Sabji Masala 100g,,,,,,,,Keya ,,,0,1,0,Keya - Shahi Sabji Masala ,100 gms
+,POWDERED SPICES,Keya - Dhaabe Da Keema Masala ,,,,,,,,Keya ,,,0,0,1,,
+,POWDERED SPICES,Keya - Dhaabe Da Keema Masala 100g,,,,,,,,Keya ,,,0,1,0,Keya - Dhaabe Da Keema Masala ,100 gms
+,POWDERED SPICES,Keya - Pasta Masala ,,,,,,,,Keya ,,,0,0,1,,
+,POWDERED SPICES,Keya - Pasta Masala 125g,,,,,,,,Keya ,,,0,1,0,Keya - Pasta Masala ,"1,25,000 gms"
+,POWDERED SPICES,Rampura - Organic Turmeric Powder ,,,,,,,,Rampura,,,0,0,1,,
+,POWDERED SPICES,Rampura - Organic Turmeric Powder 100g,,,,,,,,Rampura,,,0,1,0,Rampura - Organic Turmeric Powder ,100 gms
+,POWDERED SPICES,Eastern - Coconut Chutney Powder ,,,,,,,,Eastern,,,0,0,1,,
+,POWDERED SPICES,Eastern - Coconut Chutney Powder 100g,,,,,,,,Eastern,,,0,1,0,Eastern - Coconut Chutney Powder ,100 gms
+,POWDERED SPICES,Sunrise - Aloo Dum Masala ,,,,,,,,Sunrise ,,,0,0,1,,
+,POWDERED SPICES,Sunrise - Aloo Dum Masala 50g,,,,,,,,Sunrise ,,,0,1,0,Sunrise - Aloo Dum Masala ,50 gms
+,POWDERED SPICES,Keya - Awadhi Raita Masala ,,,,,,,,Keya ,,,0,0,1,,
+,POWDERED SPICES,Keya - Awadhi Raita Masala 150g,,,,,,,,Keya ,,,0,1,0,Keya - Awadhi Raita Masala ,150 gms
+,READY MASALAS,Keya - Chai Masala ,,,,,,,,Keya ,,,0,0,1,,
+,READY MASALAS,Keya - Chai Masala 100 gm,,,,,,,,Keya ,,,0,1,0,Keya - Chai Masala ,100 gms
+,READY MASALAS,Aashirvaad - Coriander Powder ,,,,,,,,Aashirvaad,,,0,0,1,,
+,READY MASALAS,Aashirvaad - Coriander Powder 100g,,,,,,,,Aashirvaad,,,0,1,0,Aashirvaad - Coriander Powder ,100 gms
+,READY MASALAS,Ching's - Schezwan Fried Rice Masala ,,,,,,,,Ching's,,,0,0,1,,
+,READY MASALAS,Ching's - Schezwan Fried Rice Masala 100g,,,,,,,,Ching's,,,0,1,0,Ching's - Schezwan Fried Rice Masala ,100 gms
+,READY MASALAS,Ching's - Chowmein Hakka Noodles Masala ,,,,,,,,Ching's,,,0,0,1,,
+,READY MASALAS,Ching's - Chowmein Hakka Noodles Masala 100g,,,,,,,,Ching's,,,0,1,0,Ching's - Chowmein Hakka Noodles Masala ,100 gms
+,READY MASALAS,Ching's - Paneer Chilli Masala ,,,,,,,,Ching's,,,0,0,1,,
+,READY MASALAS,Ching's - Paneer Chilli Masala 100g,,,,,,,,Ching's,,,0,1,0,Ching's - Paneer Chilli Masala ,100 gms
+,READY MASALAS,Smith & Jones - Soya Wadi Masala ,,,,,,,,Smith & Jones,,,0,0,1,,
+,READY MASALAS,Smith & Jones - Soya Wadi Masala 120X48g,,,,,,,,Smith & Jones,,,0,1,0,Smith & Jones - Soya Wadi Masala ,120 gms
+,READY MASALAS,Smith & Jones - Mutter Paneer Masala ,,,,,,,,Smith & Jones,,,0,0,1,,
+,READY MASALAS,Smith & Jones - Mutter Paneer Masala 100g,,,,,,,,Smith & Jones,,,0,1,0,Smith & Jones - Mutter Paneer Masala ,100 gms
+,READY MASALAS,Smith & Jones - Shahi Paneer Masala ,,,,,,,,Smith & Jones,,,0,0,1,,
+,READY MASALAS,Smith & Jones - Shahi Paneer Masala 100g,,,,,,,,Smith & Jones,,,0,1,0,Smith & Jones - Shahi Paneer Masala ,100 gms
+,READY MASALAS,Aashirvaad - Turmeric Powder ,,,,,,,,Aashirvaad,,,0,0,1,,
+,READY MASALAS,Aashirvaad - Turmeric Powder 100g,,,,,,,,Aashirvaad,,,0,1,0,Aashirvaad - Turmeric Powder ,100 gms
+,READY MASALAS,Mdh - Fish Masala ,,,,,,,,Mdh ,,,0,0,1,,
+,READY MASALAS,Mdh - Fish Masala 100g,,,,,,,,Mdh ,,,0,1,0,Mdh - Fish Masala ,100 gms
+,READY MASALAS,Everest - Shahi Biryani Masala ,,,,,,,,Everest,,,0,0,1,,
+,READY MASALAS,Everest - Shahi Biryani Masala 50g,,,,,,,,Everest,,,0,1,0,Everest - Shahi Biryani Masala ,50 gms
+,READY MASALAS,Kwality - Kitchen King ,,,,,,,,Kwality ,,,0,0,1,,
+,READY MASALAS,Kwality - Kitchen King 100g,,,,,,,,Kwality ,,,0,1,0,Kwality - Kitchen King ,100 gms
+,READY MASALAS,GRB - Rasam Powder,,,,,,,,GRB,,,0,0,1,,
+,READY MASALAS,GRB - Rasam Powder 100g,,,,,,,,GRB,,,0,1,0,GRB - Rasam Powder,100 gms
+,READY MASALAS,GRB - Bisibelabath Powder ,,,,,,,,GRB,,,0,0,1,,
+,READY MASALAS,GRB - Bisibelabath Powder 100g,,,,,,,,GRB,,,0,1,0,GRB - Bisibelabath Powder ,100 gms
+,READY MASALAS,Kwality - Chana Masala ,,,,,,,,Kwality ,,,0,0,1,,
+,READY MASALAS,Kwality - Chana Masala 100g,,,,,,,,Kwality ,,,0,1,0,Kwality - Chana Masala ,100 gms
+,READY MASALAS,Aachi - Rasam Powder ,,,,,,,,Aachi ,,,0,0,1,,
+,READY MASALAS,Aachi - Rasam Powder 100g,,,,,,,,Aachi ,,,0,1,0,Aachi - Rasam Powder ,100 gms
+,READY MASALAS,Everest - Jaljira Powder ,,,,,,,,Everest,,,0,0,1,,
+,READY MASALAS,Everest - Jaljira Powder 50g,,,,,,,,Everest,,,0,1,0,Everest - Jaljira Powder ,50 gms
+,READY MASALAS,Aachi - Egg Curry Masala ,,,,,,,,Aachi ,,,0,0,1,,
+,READY MASALAS,Aachi - Egg Curry Masala 50g,,,,,,,,Aachi ,,,0,1,0,Aachi - Egg Curry Masala ,50 gms
+,READY MASALAS,Sakthi - Curry Powder ,,,,,,,,Sakthi,,,0,0,1,,
+,READY MASALAS,Sakthi - Curry Powder 50g,,,,,,,,Sakthi,,,0,1,0,Sakthi - Curry Powder ,50 gms
+,READY MASALAS,Aachi - Vatha Kuzhambu Masala ,,,,,,,,Aachi ,,,0,0,1,,
+,READY MASALAS,Aachi - Vatha Kuzhambu Masala 50g,,,,,,,,Aachi ,,,0,1,0,Aachi - Vatha Kuzhambu Masala ,50 gms
+,READY MASALAS,Winny - Chicken Masala ,,,,,,,,Winny,,,0,0,1,,
+,READY MASALAS,Winny - Chicken Masala 100g,,,,,,,,Winny,,,0,1,0,Winny - Chicken Masala ,100 gms
+,READY MASALAS,Mtr Tasty Delights - Special Garam Masala ,,,,,,,,Mtr Tasty Delights,,,0,0,1,,
+,READY MASALAS,Mtr Tasty Delights - Special Garam Masala - 50g,,,,,,,,Mtr Tasty Delights,,,0,1,0,Mtr Tasty Delights - Special Garam Masala ,50 gms
+,READY MASALAS,Aachi - Sabji Masala ,,,,,,,,Aachi ,,,0,0,1,,
+,READY MASALAS,Aachi - Sabji Masala 50g,,,,,,,,Aachi ,,,0,1,0,Aachi - Sabji Masala ,50 gms
+,READY MASALAS,Aachi - Rajma Masala ,,,,,,,,Aachi ,,,0,0,1,,
+,READY MASALAS,Aachi - Rajma Masala 50g,,,,,,,,Aachi ,,,0,1,0,Aachi - Rajma Masala ,50 gms
+,READY MASALAS,Mdh - Dal Makhani Masala ,,,,,,,,Mdh ,,,0,0,1,,
+,READY MASALAS,Mdh - Dal Makhani Masala 100g,,,,,,,,Mdh ,,,0,1,0,Mdh - Dal Makhani Masala ,100 gms
+,READY MASALAS,Everest - Sambhar Masala ,,,,,,,,Everest,,,0,0,1,,
+,READY MASALAS,Everest - Sambhar Masala 100g,,,,,,,,Everest,,,0,1,0,Everest - Sambhar Masala ,100 gms
+,READY MASALAS,Aachi - Fish Fry Masala ,,,,,,,,Aachi ,,,0,0,1,,
+,READY MASALAS,Aachi - Fish Fry Masala 50g,,,,,,,,Aachi ,,,0,1,0,Aachi - Fish Fry Masala ,50 gms
+,READY MASALAS,Everest Masala Tea ,,,,,,,,Everest,,,0,0,1,,
+,READY MASALAS,Everest Masala Tea 50g,,,,,,,,Everest,,,0,1,0,Everest Masala Tea ,50 gms
+,READY MASALAS,Nestle - Maggi Chicken ,,,,,,,,Nestle,,,0,0,1,,
+,READY MASALAS,Nestle - Maggi Chicken 20g,,,,,,,,Nestle,,,0,1,0,Nestle - Maggi Chicken ,20 gms
+`,READY MASALAS,Tata - Sampann Kitchen King Masala ,,,,,,,,Tata,,,0,0,1,,
+`,READY MASALAS,Tata - Sampann Kitchen King Masala 100g,,,,,,,,Tata,,,0,1,0,Tata - Sampann Kitchen King Masala ,100 gms
+,READY MASALAS,Tata - Sampann Paneer Masala ,,,,,,,,Tata,,,0,0,1,,
+,READY MASALAS,Tata - Sampann Paneer Masala 100g,,,,,,,,Tata,,,0,1,0,Tata - Sampann Paneer Masala ,100 gms
+,READY MASALAS,MTR - Lemon Rice Powder ,,,,,,,,MTR,,,0,0,1,,
+,READY MASALAS,MTR - Lemon Rice Powder 50g,,,,,,,,MTR,,,0,1,0,MTR - Lemon Rice Powder ,50 gms
+,READY MASALAS,Sunrise- Sabji Masala ,,,,,,,,Sunrise,,,0,0,1,,
+,READY MASALAS,Sunrise- Sabji Masala 50g,,,,,,,,Sunrise,,,0,1,0,Sunrise- Sabji Masala ,50 gms
+,READY MASALAS,Sunrise- Macher Jhol Masala ,,,,,,,,Sunrise,,,0,0,1,,
+,READY MASALAS,Sunrise- Macher Jhol Masala 50g,,,,,,,,Sunrise,,,0,1,0,Sunrise- Macher Jhol Masala ,50 gms
+,READY MASALAS,Eastern - Patiala Mutton Masala ,,,,,,,,Eastern,,,0,0,1,,
+,READY MASALAS,Eastern - Patiala Mutton Masala 60g,,,,,,,,Eastern,,,0,1,0,Eastern - Patiala Mutton Masala ,60 gms
+,READY MASALAS,Tata Sampann - Punjabi Chhole Masala ,,,,,,,,Tata,,,0,0,1,,
+,READY MASALAS,Tata Sampann - Punjabi Chhole Masala 100g,,,,,,,,Tata,,,0,1,0,Tata Sampann - Punjabi Chhole Masala ,100 gms
+,READY MASALAS,Aachi Chicken Kabab Masala  ,,,,,,,,Aachi ,,,0,0,0,,
+,SEASONING & HERBS,Keya - Piri Piri Multipurpose Sprinkler ,,,,,,,,Keya,,,0,0,1,,
+,SEASONING & HERBS,Keya - Piri Piri Multipurpose Sprinkler 80g,,,,,,,,Keya,,,0,1,0,Keya - Piri Piri Multipurpose Sprinkler ,80 gms
+,SEASONING & HERBS,Keya - Chinese Seasoning ,,,,,,,,Keya,,,0,0,1,,
+,SEASONING & HERBS,Keya - Chinese Seasoning 50g,,,,,,,,Keya,,,0,1,0,Keya - Chinese Seasoning ,50 gms
+,SEASONING & HERBS,Keya - Sri Lankan Cinnamon Powder ,,,,,,,,Keya,,,0,0,1,,
+,SEASONING & HERBS,Keya - Sri Lankan Cinnamon Powder 55g,,,,,,,,Keya,,,0,1,0,Keya - Sri Lankan Cinnamon Powder,"55,000 gms"
+,SEASONING & HERBS,Keya - Schezwan Multipurpose Sprinkler ,,,,,,,,Keya,,,0,0,1,,
+,SEASONING & HERBS,Keya - Schezwan Multipurpose Sprinkler 80g,,,,,,,,Keya,,,0,1,0,Keya - Schezwan Multipurpose Sprinkler ,80 gms
+,SEASONING & HERBS,Keya - Mexican Multipurpose Spice Mix ,,,,,,,,Keya,,,0,0,1,,
+,SEASONING & HERBS,Keya - Mexican Multipurpose Spice Mix 80g,,,,,,,,Keya,,,0,1,0,Keya - Mexican Multipurpose Spice Mix ,80 gms
+,ESSENCES & FLAVORS & COLORS,Viola - Almond Food Flavor ,,,,,,,,Viola,,,0,0,1,,
+,ESSENCES & FLAVORS & COLORS,Viola - Almond Food Flavor 200ml,,,,,,,,Viola,,,0,1,0,Viola - Almond Food Flavor ,200 ml
+,ESSENCES & FLAVORS & COLORS,Flying Bird - Essence Khus ,,,,,,,,Flying Bird ,,,0,0,1,,
+,ESSENCES & FLAVORS & COLORS,Flying Bird - Essence Khus 20ml,,,,,,,,Flying Bird ,,,0,1,0,Flying Bird - Essence Khus ,20 ml
+,ESSENCES & FLAVORS & COLORS,Taj Mahal - Spanish Saffron ,,,,,,,,Taj Mahal,,,0,0,1,,
+,ESSENCES & FLAVORS & COLORS,Taj Mahal - Spanish Saffron 1g,,,,,,,,Taj Mahal,,,0,1,0,Taj Mahal - Spanish Saffron ,1 gms
+,ESSENCES & FLAVORS & COLORS,Fowl Brand Chocolate Brown ,,,,,,,,,,,0,0,1,,
+,ESSENCES & FLAVORS & COLORS,Fowl Brand Chocolate Brown 100g,,,,,,,,,,,0,1,0,Fowl Brand Chocolate Brown ,100 gms
+,ESSENCES & FLAVORS & COLORS,Pina - Saffron ,,,,,,,,Pina,,,0,0,1,,
+,ESSENCES & FLAVORS & COLORS,Pina - Saffron 0.5g,,,,,,,,Pina,,,0,1,0,Pina - Saffron ,0.5 gms
+,ESSENCES & FLAVORS & COLORS,Kesari - Saffron Threads ,,,,,,,,Kesari,,,0,0,1,,
+,ESSENCES & FLAVORS & COLORS,Kesari - Saffron Threads 1g,,,,,,,,Kesari,,,0,1,0,Kesari - Saffron Threads ,1 gms
+,IDLY & DOSA MIX,MTR - Dosa Ready Mix ,,,,,,,,MTR,,,0,0,1,,
+,IDLY & DOSA MIX,MTR - Dosa Ready Mix 200g,,,,,,,,MTR,,,0,1,0,MTR - Dosa Ready Mix ,200 gms
+,IDLY & DOSA MIX,Gits Rava Dosa Mix ,,,,,,,,Gits,,,0,0,1,,
+,IDLY & DOSA MIX,Gits Rava Dosa Mix 200g,,,,,,,,Gits,,,0,1,0,Gits Rava Dosa Mix ,200 gms
+,IDLY & DOSA MIX,Gits - Idli Mix ,,,,,,,,Gits,,,0,0,1,,
+,IDLY & DOSA MIX,Gits - Idli Mix 200g,,,,,,,,Gits,,,0,1,0,Gits - Idli Mix ,200 gms
+,IDLY & DOSA MIX,Indiras - Ragi Dosa Mix ,,,,,,,,Indiras,,,0,0,1,,
+,IDLY & DOSA MIX,Indiras - Ragi Dosa Mix 500g,,,,,,,,Indiras,,,0,1,0,Indiras - Ragi Dosa Mix ,500 gms
+,IDLY & DOSA MIX,Mtr - Rava Dosa Mix ,,,,,,,,MTR,,,0,0,1,,
+,IDLY & DOSA MIX,Mtr - Rava Dosa Mix 500g,,,,,,,,MTR,,,0,1,0,Mtr - Rava Dosa Mix ,500 gms
+,IDLY & DOSA MIX,MTR Rice Idli ,,,,,,,,MTR,,,0,0,1,,
+,IDLY & DOSA MIX,MTR Rice Idli 200g,,,,,,,,MTR,,,0,1,0,MTR Rice Idli ,200 gms
+,IDLY & DOSA MIX,Mtr - Rice Idli Ready Mix ,,,,,,,,MTR,,,0,0,1,,
+,IDLY & DOSA MIX,Mtr - Rice Idli Ready Mix 500g,,,,,,,,MTR,,,0,1,0,Mtr - Rice Idli Ready Mix ,500 gms
+,SOUTH & NORTH INDIAN MIXES,Mtr Vada Breakfast Mix ,,,,,,,,MTR,,,0,0,1,,
+,SOUTH & NORTH INDIAN MIXES,Mtr Vada Breakfast Mix 500g,,,,,,,,MTR,,,0,1,0,Mtr Vada Breakfast Mix ,500 gms
+,SOUTH & NORTH INDIAN MIXES,Mother's Recipe - Vermicelli Payasam Mix ,,,,,,,,Mother's Recipe ,,,0,0,1,,
+,SOUTH & NORTH INDIAN MIXES,Mother's Recipe - Vermicelli Payasam Mix 200g,,,,,,,,Mother's Recipe ,,,0,1,0,Mother's Recipe - Vermicelli Payasam Mix ,200 gms
+,SOUTH & NORTH INDIAN MIXES,Mothers Recipe - Poha Instant Mix ,,,,,,,,Mother's Recipe ,,,0,0,1,,
+,SOUTH & NORTH INDIAN MIXES,Mothers Recipe - Poha Instant Mix 200g,,,,,,,,Mother's Recipe ,,,0,1,0,Mothers Recipe - Poha Instant Mix ,200 gms
+,SOUTH & NORTH INDIAN MIXES,Mtr - Masala Upma Breakfast Mix ,,,,,,,,MTR,,,0,0,1,,
+,SOUTH & NORTH INDIAN MIXES,Mtr - Masala Upma Breakfast Mix 180g,,,,,,,,MTR,,,0,1,0,Mtr - Masala Upma Breakfast Mix ,180 gms
+,SOUTH & NORTH INDIAN MIXES,Aachi Bajji Bonda Mix ,,,,,,,,Aachi,,,0,0,1,,
+,SOUTH & NORTH INDIAN MIXES,Aachi Bajji Bonda Mix 200g,,,,,,,,Aachi,,,0,1,0,Aachi Bajji Bonda Mix ,200 gms
+,SOUTH & NORTH INDIAN MIXES,Gits Khatta Dhokla Mix ,,,,,,,,Gits,,,0,0,1,,
+,SOUTH & NORTH INDIAN MIXES,Gits Khatta Dhokla Mix 200g,,,,,,,,Gits,,,0,1,0,Gits Khatta Dhokla Mix ,200 gms
+,SOUTH & NORTH INDIAN MIXES,Tata Sampann - Moong Dal Mix ,,,,,,,,Tata,,,0,0,1,,
+,SOUTH & NORTH INDIAN MIXES,Tata Sampann - Moong Dal Mix 180g,,,,,,,,Tata,,,0,1,0,Tata Sampann - Moong Dal Mix ,180 gms
+,SOUTH & NORTH INDIAN MIXES,Tata Sampan - Multigrain Khitchdi ,,,,,,,,Tata,,,0,0,1,,
+,SOUTH & NORTH INDIAN MIXES,Tata Sampan - Multigrain Khitchdi 200g,,,,,,,,Tata,,,0,1,0,Tata Sampan - Multigrain Khitchdi ,200 gms
+,SOUTH & NORTH INDIAN MIXES,Indiras - Ragi Huri Hittu ,,,,,,,,Tata,,,0,0,1,,
+,SOUTH & NORTH INDIAN MIXES,Indiras - Ragi Huri Hittu 400g,,,,,,,,Tata,,,0,1,0,Indiras - Ragi Huri Hittu ,400 gms
+,SOUTH & NORTH INDIAN MIXES,MTR Vada Mix ,,,,,,,,MTR,,,0,0,1,,
+,SOUTH & NORTH INDIAN MIXES,MTR Vada Mix 200g,,,,,,,,MTR,,,0,1,0,MTR Vada Mix ,200 gms
+,CONTINENTAL MIXES,Kwality Gobimanchuri Masala ,,,,,,,,,,,0,0,1,,
+,CONTINENTAL MIXES,Kwality Gobimanchuri Masala 125g,,,,,,,,,,,0,1,0,Kwality Gobimanchuri Masala ,"1,25,000 gms"
+,SONAMASURI RICE,Shree Akshara - Value Sona Masoori Rice ,,,,,,,,Shree Akshara,,,0,0,1,,
+,SONAMASURI RICE,Shree Akshara - Value Sona Masoori Rice 25 kg,,,,,,,,Shree Akshara,,,0,1,0,Shree Akshara - Value Sona Masoori Rice ,"25,000 gms"
+,SONAMASURI RICE,Pro Nature - Organic Sona Masoori Rice ,,,,,,,,Pro Nature,,,0,0,1,,
+,SONAMASURI RICE,Pro Nature - Organic Sona Masoori Rice 5Kg,,,,,,,,Pro Nature,,,0,1,0,Pro Nature - Organic Sona Masoori Rice ,5000 gms
+,SONAMASURI RICE,Popular - Sonamasoori Raw Rice ,,,,,,,,,,,0,0,1,,
+,SONAMASURI RICE,Popular - Sonamasoori Raw Rice 25Kg,,,,,,,,,,,0,1,0,Popular - Sonamasoori Raw Rice ,"25,000 gms"
+,SONAMASURI RICE,GTS - Bullet Raw Rice ,,,,,,,,GTS,,,0,0,1,,
+,SONAMASURI RICE,GTS - Bullet Raw Rice 25Kg,,,,,,,,GTS,,,0,1,0,GTS - Bullet Raw Rice ,"25,000 gms"
+,SONAMASURI RICE,Safe Harvest Sonamasoori Rice ,,,,,,,,Safe Harvest,,,0,0,1,,
+,SONAMASURI RICE,Safe Harvest Sonamasoori Rice 1Kg,,,,,,,,Safe Harvest,,,0,1,0,Safe Harvest Sonamasoori Rice ,1000 gms
+,SONAMASURI RICE,Ngk Sona Masoori Rice ,,,,,,,,Ngk,,,0,0,1,,
+,SONAMASURI RICE,Ngk Sona Masoori Rice 25Kg,,,,,,,,Ngk,,,0,1,0,Ngk Sona Masoori Rice ,25000 gms
+,SONAMASURI RICE,Bongo Bhog - Royal Minikit Rice ,,,,,,,,Bongo Bhog,,,0,0,1,,
+,SONAMASURI RICE,Bongo Bhog - Royal Minikit Rice - 5Kg,,,,,,,,Bongo Bhog,,,0,1,0,Bongo Bhog - Royal Minikit Rice ,5000 gms
+,SONAMASURI RICE,Health Sutra - Millet Poha,,,,,,,,Health Sutra,,,0,0,0,,
+,SONAMASURI RICE,Health Sutra-Barley Flakes ,,,,,,,,Health Sutra,,,0,0,1,,
+,SONAMASURI RICE,Health Sutra-Barley Flakes 200g,,,,,,,,Health Sutra,,,0,1,0,Health Sutra-Barley Flakes ,200 gms
+,BASMATI RICE,Daawat Rozana Gold Plus Basmari Rice ,,,,,,,,Daawat,,,0,0,1,,
+,BASMATI RICE,Daawat Rozana Gold Plus Basmari Rice 1Kg,,,,,,,,Daawat,,,0,1,0,Daawat Rozana Gold Plus Basmari Rice ,1000 gms
+,BASMATI RICE,Fortune Rozana Basmati Rice ,,,,,,,,Fortune,,,0,0,1,,
+,BASMATI RICE,Fortune Rozana Basmati Rice 1Kg,,,,,,,,Fortune,,,0,1,0,Fortune Rozana Basmati Rice ,1000 gms
+,BASMATI RICE,Daawat Devaaya Basmati Rice ,,,,,,,,Daawat,,,0,0,1,,
+,BASMATI RICE,Daawat Devaaya Basmati Rice 5Kg,,,,,,,,Daawat,,,0,1,0,Daawat Devaaya Basmati Rice ,5000 gms
+,BASMATI RICE,Daawat Biryani Basmati Biriyani Rice ,,,,,,,,Daawat,,,0,0,1,,
+,BASMATI RICE,Daawat Biryani Basmati Biriyani Rice 5Kg,,,,,,,,Daawat,,,0,1,0,Daawat Biryani Basmati Biriyani Rice ,5000 gms
+,BASMATI RICE,Daawat Rozana Gold Basmati Rice ,,,,,,,,Daawat,,,0,0,1,,
+,BASMATI RICE,Daawat Rozana Gold Basmati Rice 5Kg,,,,,,,,Daawat,,,0,1,0,Daawat Rozana Gold Basmati Rice ,5000 gms
+,BASMATI RICE,Daawat - Dubar Old Basmati Rice ,,,,,,,,Daawat,,,0,0,1,,
+,BASMATI RICE,Daawat - Dubar Old Basmati Rice 1Kg,,,,,,,,Daawat,,,0,1,0,Daawat - Dubar Old Basmati Rice ,1000 gms
+,BASMATI RICE,India Gate Dubar Basmati Rice ,,,,,,,,,,,0,0,1,,
+,BASMATI RICE,India Gate Dubar Basmati Rice 1Kg,,,,,,,,,,,0,1,0,India Gate Dubar Basmati Rice ,1000 gms
+,BASMATI RICE,India Gate Feast Rozzana Basmati Rice ,,,,,,,,,,,0,0,1,,
+,BASMATI RICE,India Gate Feast Rozzana Basmati Rice 1 Kg,,,,,,,,,,,0,1,0,India Gate Feast Rozzana Basmati Rice ,1000 gms
+,BASMATI RICE,Daawat Brown Basmati Rice ,,,,,,,,Daawat,,,0,0,1,,
+,BASMATI RICE,Daawat Brown Basmati Rice 1Kg,,,,,,,,Daawat,,,0,1,0,Daawat Brown Basmati Rice ,1000 gms
+,OTHER  RICE,GTS - Bullet Raw Rice ,,,,,,,,GTS,,,0,0,1,,
+,OTHER  RICE,GTS - Bullet Raw Rice 25Kg,,,,,,,,GTS,,,0,1,0,GTS - Bullet Raw Rice ,25000 gms
+,OTHER  RICE,Bongo Bhog - Royal Minikit Rice ,,,,,,,,Bongo Bhog,,,0,0,1,,
+,OTHER  RICE,Bongo Bhog - Royal Minikit Rice 5Kg,,,,,,,,Bongo Bhog,,,0,1,0,Bongo Bhog - Royal Minikit Rice ,5000 gms
+,OTHER  RICE,Organic Tattva - Idli Rice ,,,,,,,,Organic Tattva,,,0,0,1,,
+,OTHER  RICE,Organic Tattva - Idli Rice 1Kg,,,,,,,,Organic Tattva,,,0,1,0,Organic Tattva - Idli Rice ,1000 gms
+,OTHER  RICE,Safe Harvest Sona Masuri Umpolished Brown Rice ,,,,,,,,Safe Harvest,,,0,0,1,,
+,OTHER  RICE,Safe Harvest Sona Masuri Umpolished Brown Rice 1Kg,,,,,,,,Safe Harvest,,,0,1,0,Safe Harvest Sona Masuri Umpolished Brown Rice ,1000 gms
+,OTHER GRAINS,Manna - Little Millet ,,,,,,,,Manna,,,0,0,1,,
+,OTHER GRAINS,Manna - Little Millet 500g,,,,,,,,Manna,,,0,1,0,Manna - Little Millet ,500 gms
+,OTHER GRAINS,Naturally Yours - Roasted and salted Pumpkin seeds ,,,,,,,,Naturally Yours,,,0,0,1,,
+,OTHER GRAINS,Naturally Yours - Roasted and salted Pumpkin seeds 50g,,,,,,,,Naturally Yours,,,0,1,0,Naturally Yours - Roasted and salted Pumpkin seeds ,50 gms
+,OTHER GRAINS,Naturally Yours - Black Rice ,,,,,,,,Naturally Yours,,,0,0,1,,
+,OTHER GRAINS,Naturally Yours - Black Rice 500g,,,,,,,,Naturally Yours,,,0,1,0,Naturally Yours - Black Rice ,500 gms
+,OTHER GRAINS,Naturally Yours - Organic Flax Seeds ,,,,,,,,Naturally Yours,,,0,0,1,,
+,OTHER GRAINS,Naturally Yours - Organic Flax Seeds 500g,,,,,,,,Naturally Yours,,,0,1,0,Naturally Yours - Organic Flax Seeds ,500 gms
+,OTHER GRAINS,Safe Harvest Foxtail Millet Rice ,,,,,,,,Safe Harvest,,,0,0,1,,
+,OTHER GRAINS,Safe Harvest Foxtail Millet Rice 500g,,,,,,,,Safe Harvest,,,0,1,0,Safe Harvest Foxtail Millet Rice ,500 gms
+,OTHER GRAINS,Safe Harvest - Flax seed ,,,,,,,,Safe Harvest,,,0,0,1,,
+,OTHER GRAINS,Safe Harvest - Flax seed 200g,,,,,,,,Safe Harvest,,,0,1,0,Safe Harvest - Flax seed ,200 gms
+,OTHER GRAINS,Safe Harvest Kodo Millet Rice ,,,,,,,,Safe Harvest,,,0,0,1,,
+,OTHER GRAINS,Safe Harvest Kodo Millet Rice 500g,,,,,,,,Safe Harvest,,,0,1,0,Safe Harvest Kodo Millet Rice ,500 gms
+,GHEE,Grb Ghee ,,,,,,,,Grb,,,0,0,1,,
+,GHEE,Grb Ghee 200ml,,,,,,,,Grb,,,0,1,0,Grb Ghee ,200 ml
+,GHEE,Ashirvaad Svasti Pure Cow Ghee ,,,,,,,,Ashirvaad,,,0,0,1,,
+,GHEE,Ashirvaad Svasti Pure Cow Ghee 500ml,,,,,,,,Ashirvaad,,,0,1,0,Ashirvaad Svasti Pure Cow Ghee ,500 ml
+,GHEE,Nandini Pure Ghee ,,,,,,,,Nandini,,,0,0,1,,
+,GHEE,Nandini Pure Ghee 200ml,,,,,,,,Nandini,,,0,1,0,Nandini Pure Ghee ,200 ml
+,GHEE,Mother Dairy - Cow Ghee ,,,,,,,,Mother Dairy,,,0,0,1,,
+,GHEE,Mother Dairy - Cow Ghee 1 Litre,,,,,,,,Mother Dairy,,,0,1,0,Mother Dairy - Cow Ghee ,1 L
+,GHEE,Aashirvaad Svasti Ghee ,,,,,,,,Aashirvaad,,,0,0,1,,
+,GHEE,Aashirvaad Svasti Ghee 1L,,,,,,,,Aashirvaad,,,0,1,0,Aashirvaad Svasti Ghee ,1 L
+,GHEE,Jharna - Ghee ,,,,,,,,Jharna,,,0,0,1,,
+,GHEE,Jharna - Ghee 250ml,,,,,,,,Jharna,,,0,1,0,Jharna - Ghee ,250 ml
+,SUNFLOWER OIL,gold Winner Sunflower Oil ,,,,,,,,Goldwinner Refined,,,0,0,1,,
+,SUNFLOWER OIL,gold Winner Sunflower Oil 5 Litre,,,,,,,,Goldwinner Refined,,,0,1,0,gold Winner Sunflower Oil ,5 L
+,SUNFLOWER OIL,Goldwinner Refined Sunflower Edible Oil ,,,,,,,,Sunpure Refined,,,0,0,1,,
+,SUNFLOWER OIL,Goldwinner Refined Sunflower Edible Oil 1 L,,,,,,,,Sunpure Refined,,,0,1,0,Goldwinner Refined Sunflower Edible Oil ,1 L
+,SUNFLOWER OIL,Sunpure Refined Sunflower Edible Oil ,,,,,,,,Sun Premium ,,,0,0,1,,
+,SUNFLOWER OIL,Sunpure Refined Sunflower Edible Oil 5L,,,,,,,,Sun Premium ,,,0,1,0,Sunpure Refined Sunflower Edible Oil ,5 L
+,SUNFLOWER OIL,Sun Premium Premium Sunflower Oil ,,,,,,,,Sun Premium ,,,0,0,1,,
+,SUNFLOWER OIL,Sun Premium Premium Sunflower Oil 1 L,,,,,,,,Sun Premium ,,,0,1,0,Sun Premium Premium Sunflower Oil ,1 L
+,SUNFLOWER OIL,Fortune Sunlite Sunflower Oil ,,,,,,,,Fortune,,,0,0,1,,
+,SUNFLOWER OIL,Fortune Sunlite Sunflower Oil 5L,,,,,,,,Fortune,,,0,1,0,Fortune Sunlite Sunflower Oil ,5 L
+,SUNFLOWER OIL,Fortune Refined Sunflower Oil SunLIte ,,,,,,,,Fortune,,,0,0,1,,
+,SUNFLOWER OIL,Fortune Refined Sunflower Oil SunLIte 1L,,,,,,,,Fortune,,,0,1,0,Fortune Refined Sunflower Oil SunLIte ,1 L
+,SUNFLOWER OIL,Freedom Refined Sunflower Edible Oil ,,,,,,,,reedom ,,,0,0,1,,
+,SUNFLOWER OIL,Freedom Refined Sunflower Edible Oil 1 L,,,,,,,,reedom ,,,0,1,0,Freedom Refined Sunflower Edible Oil ,1 L
+,OLIVE OIL,Leonardo Extra Virgin Oil ,,,,,,,,Leonardo,,,0,0,1,,
+,OLIVE OIL,Leonardo Extra Virgin Oil 1L,,,,,,,,Leonardo,,,0,1,0,Leonardo Extra Virgin Oil ,1 L
+,OLIVE OIL,Leonardo - Olive Pomace Oil,,,,,,,,Leonardo,,,0,0,1,,
+,OLIVE OIL,Leonardo - Olive Pomace Oil 5L,,,,,,,,Leonardo,,,0,1,0,Leonardo - Olive Pomace Oil,5 L
+,OLIVE OIL,Leonardo - Olive Pomace Oil 1L,,,,,,,,Leonardo,,,0,1,0,Leonardo - Olive Pomace Oil,1 L
+,OLIVE OIL,Del Monte Olive Oil ,,,,,,,,Del Monte,,,0,0,1,,
+,OLIVE OIL,Del Monte Olive Oil 500ml,,,,,,,,Del Monte,,,0,1,0,Del Monte Olive Oil ,500 ml
+,OLIVE OIL,Olivana Pure Olive Oil ,,,,,,,,Olivana Pure,,,0,0,1,,
+,OLIVE OIL,Olivana Pure Olive Oil 200ml,,,,,,,,Olivana Pure,,,0,1,0,Olivana Pure Olive Oil ,200 ml
+,OLIVE OIL,Del Monte Olive Pomace Oil ,,,,,,,,Del Monte,,,0,0,1,,
+,OLIVE OIL,Del Monte Olive Pomace Oil 5L,,,,,,,,Del Monte,,,0,1,0,Del Monte Olive Pomace Oil ,5 L
+,OLIVE OIL,Figaro - Olive Oil ,,,,,,,,Figaro,,,0,0,1,,
+,OLIVE OIL,Figaro - Olive Oil 200ml,,,,,,,,Figaro,,,0,1,0,Figaro - Olive Oil ,200 ml
+,OLIVE OIL,Borges - Pure Olive Oil ,,,,,,,,Borges,,,0,0,1,,
+,OLIVE OIL,Borges - Pure Olive Oil 250ml,,,,,,,,Borges,,,0,1,0,Borges - Pure Olive Oil ,250 ml
+,OLIVE OIL,Del Monte Classic Olive Oil ,,,,,,,,Del Monte,,,0,0,1,,
+,OLIVE OIL,Del Monte Classic Olive Oil 1L,,,,,,,,Del Monte,,,0,1,0,Del Monte Classic Olive Oil ,1 L
+,OLIVE OIL,Bertolli -xtra Light Olive Oil ,,,,,,,,Bertolli,,,0,0,1,,
+,OLIVE OIL,Bertolli -xtra Light Olive Oil 2L,,,,,,,,Bertolli,,,0,1,0,Bertolli -xtra Light Olive Oil ,2 L
+,GINGELLY OIL,Tilsona - Til Oil ,,,,,,,,Tilsona,,,0,0,1,,
+,GINGELLY OIL,Tilsona - Til Oil 200ml,,,,,,,,Tilsona,,,0,1,0,Tilsona - Til Oil ,200 ml
+,GINGELLY OIL,Idhayam Gingelly Edible Oil ,,,,,,,,Idhayam Gingelly,,,0,0,1,,
+,GINGELLY OIL,Idhayam Gingelly Edible Oil 1L,,,,,,,,Idhayam Gingelly,,,0,1,0,Idhayam Gingelly Edible Oil ,1 L
+,OTHER OILS,Porna - Pooja Oil ,,,,,,,,Porna ,,,0,0,1,,
+,OTHER OILS,Porna - Pooja Oil 1L,,,,,,,,Porna ,,,0,1,0,Porna - Pooja Oil ,1 L
+,OTHER OILS,Dheepam Lamp Oil ,,,,,,,,Dheepam,,,0,0,1,,
+,OTHER OILS,Dheepam Lamp Oil 500ml,,,,,,,,Dheepam,,,0,1,0,Dheepam Lamp Oil ,500 ml
+,OTHER OILS,Fortune Refined Rice Bran Edible Oil ,,,,,,,,Fortune,,,0,0,1,,
+,OTHER OILS,Fortune Refined Rice Bran Edible Oil 1 L,,,,,,,,Fortune,,,0,1,0,Fortune Refined Rice Bran Edible Oil ,1 L
+,OTHER OILS,Anandam Gingelly With Refined Rice Bran Lamp Oil,,,,,,,,Anandam Gingelly,,,0,0,1,,
+,OTHER OILS,Anandam Gingelly With Refined Rice Bran Lamp Oil 1L,,,,,,,,Anandam Gingelly,,,0,1,0,Anandam Gingelly With Refined Rice Bran Lamp Oil,1 L
+,OTHER OILS,Anandam Gingelly With Refined Rice Bran Lamp Oil 500ml,,,,,,,,Anandam Gingelly,,,0,1,0,Anandam Gingelly With Refined Rice Bran Lamp Oil,500 ml
+,OTHER OILS,Porna Pooja Oil ,,,,,,,,Porna ,,,0,0,1,,
+,OTHER OILS,Porna Pooja Oil 250ml,,,,,,,,Porna ,,,0,1,0,Porna Pooja Oil ,250 ml
+,BLEND OIL,Sundrop Lite - Cooking Oil ,,,,,,,,Sundrop Lite,,,0,0,1,,
+,BLEND OIL,Sundrop Lite - Cooking Oil 1L,,,,,,,,Sundrop Lite,,,0,1,0,Sundrop Lite - Cooking Oil ,1 L
+,BLEND OIL,Saffola Tasty Blended Vegetable Edible Oil ,,,,,,,,Saffola,,,0,0,1,,
+,BLEND OIL,Saffola Tasty Blended Vegetable Edible Oil 1L,,,,,,,,Saffola,,,0,1,0,Saffola Tasty Blended Vegetable Edible Oil ,1 L
+,BLEND OIL,Saffola Gold Edible Oil ,,,,,,,,Saffola,,,0,0,1,,
+,BLEND OIL,Saffola Gold Edible Oil 1L,,,,,,,,Saffola,,,0,1,0,Saffola Gold Edible Oil ,1 L
+,BLEND OIL,Saffolagold Oil ,,,,,,,,Saffolagold,,,0,0,1,,
+,BLEND OIL,Saffolagold Oil 5L,,,,,,,,Saffolagold,,,0,1,0,Saffolagold Oil ,5 L
+,GINGER & GARLIC PASTES,Smith & Jone - Ginger Garlic Paste ,,,,,,,,Smith & Jones,,,0,0,1,,
+,GINGER & GARLIC PASTES,Smith & Jone - Ginger Garlic Paste 200g,,,,,,,,Smith & Jones,,,0,1,0,Smith & Jone - Ginger Garlic Paste ,200 gms
+,GINGER & GARLIC PASTES,Aachi Ginger Garlic Paste ,,,,,,,,Aachi,,,0,0,1,,
+,GINGER & GARLIC PASTES,Aachi Ginger Garlic Paste 200g,,,,,,,,Aachi,,,0,1,0,Aachi Ginger Garlic Paste ,200 gms
+,GINGER & GARLIC PASTES,Mother'S Recipe - Garlic Paste ,,,,,,,,Mothers Recipe,,,0,0,1,,
+,GINGER & GARLIC PASTES,Mother'S Recipe - Garlic Paste 200g,,,,,,,,Mothers Recipe,,,0,1,0,Mother'S Recipe - Garlic Paste ,200 gms
+,GINGER & GARLIC PASTES,Dabur Hommade Ginger Garlic Paste ,,,,,,,,Dabur Hommade,,,0,0,1,,
+,GINGER & GARLIC PASTES,Dabur Hommade Ginger Garlic Paste 200g,,,,,,,,Dabur Hommade,,,0,1,0,Dabur Hommade Ginger Garlic Paste ,200 gms
+,GINGER & GARLIC PASTES,Mother'S Recipe - Garlic Paste 300g,,,,,,,,Mothers Recipe,,,0,1,0,Mother'S Recipe - Garlic Paste ,300 gms
+,NON VEG PREPARATIONS,Mother'S Recipe Chicken Chetinad Mix ,,,,,,,,Mothers Recipe,,,0,0,1,,
+,NON VEG PREPARATIONS,Mother'S Recipe Chicken Chetinad Mix 80g,,,,,,,,Mothers Recipe,,,0,1,0,Mother'S Recipe Chicken Chetinad Mix ,80 gms
+,NON VEG PREPARATIONS,Mother'S Recipe - Chicken Biryani Mix ,,,,,,,,Mothers Recipe,,,0,0,1,,
+,NON VEG PREPARATIONS,Mother'S Recipe - Chicken Biryani Mix 100g,,,,,,,,Mothers Recipe,,,0,1,0,Mother'S Recipe - Chicken Biryani Mix ,100 gms
+,BREADS & BREAD PRODUCTS,Nanda's - Jumbo Bread ,,,,,,,,Nanda's,,,0,0,1,,
+,BREADS & BREAD PRODUCTS,Nanda's - Jumbo Bread 800 gm,,,,,,,,Nanda's,,,0,1,0,Nanda's - Jumbo Bread ,800 gms
+,BREADS & BREAD PRODUCTS,Nanda's - Brown Bread ,,,,,,,,Nanda's,,,0,0,1,,
+,BREADS & BREAD PRODUCTS,Nanda's - Brown Bread 400 gm,,,,,,,,Nanda's,,,0,1,0,Nanda's - Brown Bread ,400 gms
+,BREADS & BREAD PRODUCTS,Nanda's - Whole Wheat Bread ,,,,,,,,Nanda's,,,0,0,1,,
+,BREADS & BREAD PRODUCTS,Nanda's - Whole Wheat Bread 400gm,,,,,,,,Nanda's,,,0,1,0,Nanda's - Whole Wheat Bread ,400 gms
+,BREADS & BREAD PRODUCTS,Nanda's - Premium White Bread ,,,,,,,,Nanda's,,,0,0,1,,
+,BREADS & BREAD PRODUCTS,Nanda's - Premium White Bread 400gm,,,,,,,,Nanda's,,,0,1,0,Nanda's - Premium White Bread ,400 gms
+,BUTTER & CREAM,Akshayakalpa - Cheddar Plain Young Mild Cheese ,,,,,,,,Akshayakalpa ,,,0,0,1,,
+,BUTTER & CREAM,Akshayakalpa - Cheddar Plain Young Mild Cheese 200gm,,,,,,,,Akshayakalpa ,,,0,1,0,Akshayakalpa - Cheddar Plain Young Mild Cheese ,200 gms
+,BUTTER & CREAM,D'lecta - Cream Cheese ,,,,,,,,D'lecta,,,0,0,1,,
+,BUTTER & CREAM,D'lecta - Cream Cheese 150gm,,,,,,,,D'lecta,,,0,1,0,D'lecta - Cream Cheese ,150 gms
+,BUTTER & CREAM,Nandini - Processed Cheese Slices ,,,,,,,,Nandini,,,0,0,1,,
+,BUTTER & CREAM,Nandini - Processed Cheese Slices 100gm,,,,,,,,Nandini,,,0,1,0,Nandini - Processed Cheese Slices ,100 gms
