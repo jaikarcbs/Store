@@ -11,7 +11,7 @@ from .cart2 import NotEnoughProductStockWithVendorError
 
 from django.http import HttpResponseRedirect, HttpResponse, HttpResponseBadRequest
 from checkout import checkout2
-from myecommshop import settings
+from django.conf import settings
 from myecommshop.settings import DEFAULT_FALLBACK_CITY
 import json as simplejson
 from catalog.models import Vendor, FreeShippingOrderValue
@@ -26,6 +26,7 @@ from checkout.forms import CheckoutAddressForm
 from coupon.forms import CouponForm
 from myutils.preffered_vendors import get_pref_vendors
 import urllib
+from .forms import CartDeliveryOptionForm
 # from catalog.views import normalize_city
 
 
@@ -50,7 +51,11 @@ def show_cart(request, template_name="cart/cart.html"):
 
     # pref_vendors = None
     # url encoding
+    ecomm_country = settings.ECOMM_COUNTRY
+    currency = settings.PAYPAL_CURRENCY
     cart_id = None
+    shipping_charges = 0
+    cart_total = 0
     cust_cart_id = None
     if request.GET.get('cart_id'):
         cart_id = request.GET.get('cart_id')
@@ -60,9 +65,12 @@ def show_cart(request, template_name="cart/cart.html"):
     vendor_dict = dict([(str(v.id), v) for v in vendor_qs])
     cart_update_errors = []
     #company_profile = CompanyProfile.objects.first()
+    print(request.POST,'request.POST')
     if request.method == 'POST':
         postdata = request.POST.copy()
-        # print(postdata)
+        delivery_form = CartDeliveryOptionForm()
+
+        # print(postdata,'postdata')
         if postdata['submit_cart'] == 'Remove':
             cust_cart_id = postdata['cust_cart_id']
             if not cust_cart_id:
@@ -176,26 +184,59 @@ def show_cart(request, template_name="cart/cart.html"):
                 return HttpResponseRedirect("%s?coupon_code=%s" % (checkout_url, coupon_code))
             # return HttpResponseRedirect("%s&coupon_code=%s" % (checkout_url, coupon_code))
 
-    page_title = 'Shopping Cart'
+        if postdata['submit_cart'] == 'delivery_option' and settings.ECOMM_COUNTRY == "UK":
+            postdata = request.POST.copy()
+            delivery_form = CartDeliveryOptionForm(request.POST)
+            coupon_code = postdata.get('coupon_code', '')
+            currency = settings.CURRENCY_SYMBOL
+            if delivery_form.is_valid():
+                delivery_option = delivery_form.cleaned_data['delivery_option']
+                carts = cart.get_carts_for_checkout(request, shipping_state=None,
+                                                    payment_method=None,delivery_option_id=delivery_option,
+                                                     avail_credit=None, coupon_code=coupon_code, redeem_reward_points=None)
+                cart_info = {'currency':currency}
+                for c in carts.vendor_carts:
+                    cart_info.update({'grand_total':float(c.grand_total),'shipping_charges':float(c.shipping_charges)})
+                   
+                print(cart_info,'cart_info')
+                return HttpResponse(json.dumps(cart_info))
 
+            else:
+                errors_dict = {}
+                print(delivery_form.errors)
+                if delivery_form.errors:
+                    for error in delivery_form.errors:
+                        e = delivery_form.errors[error]
+                        errors_dict[error] = str(striptags(e))
+
+                return HttpResponseBadRequest(json.dumps(errors_dict))
+    else:
+        delivery_form = CartDeliveryOptionForm()
+
+    page_title = 'Shopping Cart'
     # user cart ******************************
+    # shipping_charges = 0
     cart_items = cart.get_cart_items(request, cart_id)
     cart_summary = 0
     for i in cart_items:
         cart_summary += i.quantity
     vendor_carts = cart.group_cart_by_vendor(cart_items, vendor_dict)
     total_price = 0
-    shipping_charges = 0
     for i in vendor_carts:
         total_price += i.subtotal
-        shipping_charges += i.shipping_charges
-    # free_shipping = FreeShippingOrderValue.objects.first()
-    # if free_shipping and (total_price >= free_shipping.free_shipping_ordervalue):
-    #     shipping_charges = 0
+        if settings.ECOMM_COUNTRY != "UK":
+            shipping_charges += i.shipping_charges
+        # free_shipping = FreeShippingOrderValue.objects.first()
+        # if free_shipping and (total_price >= free_shipping.free_shipping_ordervalue):
+        #     shipping_charges = 0
 
-
-    cart_total = cart.get_vendor_carts_total(vendor_carts)
+    if settings.ECOMM_COUNTRY != "UK":
+        cart_total = cart.get_vendor_carts_total(vendor_carts)
     cart_item_count = cart.cart_distinct_item_count(cart_items)
+
+   
+
+    print(cart_total,shipping_charges,'shipping_charges cart')
 
     system_cart_errors = []
     system_carts = []
@@ -354,3 +395,36 @@ def validate_coupon_code(request):
                 error_dict[error] = form.errors[error]
             # print error_dict
             return HttpResponseBadRequest(json.dumps(error_dict))
+
+from django.template.defaultfilters import striptags
+
+def validate_del_opt(request):
+    currency = settings.CURRENCY_SYMBOL
+    print(request.POST,'request.POST')
+    if request.method == "POST" and request.is_ajax():
+        postdata = request.POST.copy()
+        delivery_form = CartDeliveryOptionForm(request.POST)
+        coupon_code = postdata.get('coupon_code', '')
+        if delivery_form.is_valid():
+            delivery_option = delivery_form.cleaned_data['delivery_option']
+            carts = cart.get_carts_for_checkout(request, shipping_state=None,
+                                                payment_method=None,delivery_option_id=delivery_option,
+                                                 avail_credit=None, coupon_code=coupon_code, redeem_reward_points=None)
+            # print(carts,'carts--------')
+            cart_info = {'currency':currency}
+            for c in carts.vendor_carts:
+                cart_info.update({'grand_total':float(c.grand_total),'shipping_charges':float(c.shipping_charges)})
+               
+            print(cart_info,'cart_info')
+            return HttpResponse(json.dumps(cart_info))
+
+        else:
+            errors_dict = {}
+            # print payment_method_form.errors
+            print(delivery_form.errors)
+            if delivery_form.errors:
+                for error in delivery_form.errors:
+                    e = delivery_form.errors[error]
+                    errors_dict[error] = str(striptags(e))
+
+            return HttpResponseBadRequest(json.dumps(errors_dict))

@@ -1738,8 +1738,8 @@ def get_checkout_info(request):
         choices = []
         for delivery in options:
             data = ObjDict()
-            data.id = delivery[1]
-            data.name = delivery[0]
+            data.id = delivery[0]
+            data.name = delivery[1]
             choices.append(data)
 
         state_qs = StateProvince.objects.all()

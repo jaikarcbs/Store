@@ -175,14 +175,14 @@ class UserProfileForm(forms.ModelForm):
         self.helper.form_tag = False
         self.fields['billing_city_name'].required = False
         self.fields['shipping_city_name'].required = False
-        self.fields['shipping_city'].required = True
-        self.fields['shipping_city'].required = True
-        self.fields['shipping_state'].required = True
-        self.fields['billing_state'].required= True
+        self.fields['shipping_city'].required = False
+        self.fields['shipping_city'].required = False
+        self.fields['shipping_state'].required = False
+        self.fields['billing_state'].required= False
         self.fields['shipping_county'].required= False
         self.fields['billing_county'].required= False
         self.fields['shipping_zip'].required= True
-        self.fields['billing_zip'].required= True
+        self.fields['billing_zip'].required= False
 
         if ECOMM_COUNTRY == 'UK':
             self.fields['shipping_city_name'].label = "Shipping Town"
@@ -279,7 +279,11 @@ class UserProfileForm(forms.ModelForm):
     def clean(self):
         cleaned_data = super(UserProfileForm, self).clean()
         shipping_zip = cleaned_data['shipping_zip']
-        billing_zip = cleaned_data['billing_zip']
+        # billing_zip = cleaned_data['billing_zip']
+        billing_zip = None
+        if 'billing_zip' in cleaned_data.keys():
+
+            billing_zip = cleaned_data['billing_zip']
         exist_city = cleaned_data['city']
         if shipping_zip:
             try:
@@ -2011,3 +2015,23 @@ class UserProfileAddressForm(forms.ModelForm):
             if not is_valid:
                 raise forms.ValidationError("Invalid Postcode")
         return data
+
+class ContactForm(forms.Form):
+    postcode = forms.CharField(max_length=10)
+    
+    def __init__(self, *args, **kwargs):
+        super(ContactForm, self).__init__(*args, **kwargs)
+
+    def clean(self):
+        import requests
+        postcode = self.cleaned_data.get('postcode')
+        if settings.ECOMM_COUNTRY == 'UK':
+            if not postcode:
+                self.add_error('postcode','This field is required')
+            r = requests.get('https://api.postcodes.io/postcodes/%s/validate' % (postcode,))
+            print(r.json())
+            is_valid = r.json().get('result')
+            if not is_valid:
+                raise forms.ValidationError("Invalid Postcode")
+        return postcode
+       

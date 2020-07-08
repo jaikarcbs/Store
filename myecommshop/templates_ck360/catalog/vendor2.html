@@ -33,257 +33,247 @@
 {% block inline_css_style %}
 @media only screen {
   .autoplay-1 div {
-    background-size: 100% 100%; 
+    background-size: 100% 100%;
     background-repeat: no-repeat;
   }
 }
-@media only screen and (min-width: 700px) { 
+@media only screen and (min-width: 700px) {
 .autoplay-1 div {
-    background-size: cover; 
+    background-size: cover;
     background-repeat: no-repeat;
 }
 }
 {% endblock inline_css_style %}
 
 {% block content_body %}
-    {% if messages %}
-        {% include 'tags/message.html' %}
-    {% endif %}
 
-    <!-- breadcrumb start -->
-    <section class="breadcrumb-section breadcrumb-section-xs">
-        <div class="container-fluid breadcrumb-container no-bottom-margin">
-            <div class="row" style="padding-left:5px;">
-                <div class="col-lg-6 col-md-6 col-sm-6 col-xs-12 breadcrumb-col">
-                    <a href="{% url 'new_home' %}">Home </a>
-                    {% for c in category.get_ancestors_qs %}
-                        <i class="fa fa-chevron-right"></i>
-                        {% if forloop.last %}
-                            <span> {{ c.name }}</span>
+
+{% if messages %}
+    {% include 'tags/message.html' %}
+{% endif %}
+
+<!-- breadcrumb start -->
+<section class="breadcrumb-section breadcrumb-section-xs">
+  <div class="container-fluid breadcrumb-container no-bottom-margin">
+    <div class="row" style="padding-left:5px;">
+      <div class="col-lg-6 col-md-6 col-sm-6 col-xs-12 breadcrumb-col">
+        <a href="{% url 'new_home' %}">Home </a>
+        {% for c in category.get_ancestors_qs %}
+        <i class="fa fa-chevron-right"></i>
+        {% if forloop.last %}
+        <span> {{ c.name }}</span>
+        {% else %}
+        <a href="{% url 'browse_site_category_catalog_land' category_slug=c.slug %}"> {{ c.name }}</a>
+        {% endif %}
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- breadcrumb end -->
+<section style="margin-top: 10px;" id="facetednav_whole">
+  <div class="container-fluid">
+    <div class="row">
+      <div class="col-lg-3 col-md-3 col-sm-3 ">
+        {% include 'search/left_facet_filters.html' %}
+      </div>
+      <div class="col-lg-9 col-md-9 col-sm-9 col-xs-12 no-padding">
+        {% if page < 2 %} <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
+          <div class="box box-default homepage-redesign">
+            <div class="box-header with-border" style="padding:10px;">
+              <h3 class="box-title">
+                <span>{{ vendor.title }}</span><br> <small>{{ vendor.punch_line }}</small>
+              </h3>
+            </div><!-- /.box-header -->
+            <div class="box-body">
+              <div class="col-md-4">
+                {% if vendor.logo %}
+                <img src="{{ vendor.logo.url }}" class="" width="100%" height="150px" />
+                {% else %}
+                <img src="/static/images/{{ no_image_placeholder_path }}" />
+                {% endif %}
+              </div>
+              <div class="col-md-8">
+                <div>{{ vendor.description }}</div>
+              </div>
+            </div><!-- /.box-body -->
+          </div><!-- /.box -->
+          {% if vendor_page_config %}
+          {% for conf in vendor_page_config.rows %}
+          {% if conf.seq_no %}
+          <div class="row homepage-redesign">
+            {% for rcon in conf.items %}
+            {% if rcon.page_chunk.chunk_type == 'vendor-banner' or rcon.page_chunk.chunk_type == 'custom-banner' %}
+            <div class="hidden-xs">
+              <div class="autoplay-1
+                            {% if rcon.cols == '1-col' %}
+                            col-md-3
+                            {% elif rcon.cols == '2-col'%}
+                            col-md-6
+                            {% elif rcon.cols == '3-col'%}
+                            col-md-9
+                            {% else %}
+                            col-md-12
+                            {% endif %}">
+                {% include "catalog/includes/extra_banners.html" %}
+              </div>
+            </div>
+            <div class="visible-xs">
+              <div class="autoplay-1
+                            {% if rcon.cols == '1-col' %}
+                            col-md-3
+                            {% elif rcon.cols == '2-col'%}
+                            col-md-6
+                            {% elif rcon.cols == '3-col'%}
+                            col-md-9
+                            {% else %}
+                            col-md-12
+                            {% endif %}">
+                {% include "catalog/includes/extra_banners_mobile_view.html" %}
+              </div>
+            </div>
+            {% elif rcon.page_chunk.chunk_type == 'vendor-prod-range' %}
+            {% if rcon.align == 'horizontal' %}
+            <div class="
+                      {% if rcon.cols == '1-col' %}
+                      col-md-3
+                      {% elif rcon.cols == '2-col'%}
+                      col-md-6
+                      {% elif rcon.cols == '3-col'%}
+                      col-md-9
+                      {% else %}
+                      col-md-12
+                      {% endif %}" style="min-height:{{rcon.height}}px;">
+              <section class="categories-section">
+                <div class="row">
+                  <div class="col-md-{{rcon.cols}} categories-head-col pull-center">
+                    <h3>{{ rcon.page_chunk.title|title }}</h3>
+                    <div class="line"></div>
+                  </div>
+                  <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 slider">
+                    {% for i in rcon.page_chunk.items %}
+                    {% include 'catalog/includes/product_horizontal.html'%}
+                    {%endfor%}
+                  </div>
+                </div>
+              </section>
+            </div>
+            {% else %}
+            <div class="
+                        {% if rcon.cols == '1-col' %}
+                        col-md-3
+                        {% elif rcon.cols == '2-col'%}
+                        col-md-6
+                        {% elif rcon.cols == '3-col'%}
+                        col-md-9
                         {% else %}
-                            <a href="{% url 'browse_site_category_catalog_land' category_slug=c.slug %}"> {{ c.name }}</a>
-                        {% endif %}
-                    {% endfor %}
+                        col-md-12
+                        {% endif %}" style="min-height:{{rcon.height}}px; homepage-col">
+              <div class="pull-center">
+                <h3>{{ rcon.page_chunk.title|title }}</h3>
+                <div class="line"></div>
+              </div>
+              {% for i in rcon.page_chunk.items %}
+              <div class="row">
+                <div class="col-md-12">
+                  {% include 'catalog/includes/product_thumbnail_vertical.html'%}
                 </div>
+              </div>
+              {%endfor%}
             </div>
-        </div>
-    </section>
-
-    <!-- breadcrumb end -->
-    <section style="margin-top: 10px;" id="facetednav_whole">
-        <div class="container-fluid">
-            <div class="row">
-                <div class="col-lg-3 col-md-3 col-sm-3 ">
-                    {% include 'search/left_facet_filters.html' %}
-                </div>
-
-                <div class="col-lg-9 col-md-9 col-sm-9 col-xs-12 no-padding">
-         
-                    {% if page < 2 %}
-                        <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
-
-                            <div class="box box-default homepage-redesign">
-                                <div class="box-header with-border"style="padding:10px;">
-                                    <h3 class="box-title">
-                                        <span>{{ vendor.title }}</span><br> <small>{{ vendor.punch_line }}</small>
-                                    </h3>
-                                </div><!-- /.box-header -->
-                                <div class="box-body">
-                                    <div class="col-md-4">
-                                        {% if vendor.logo %}
-                                            <img src="{{ vendor.logo.url }}" class="" width="100%" height="150px"/>
-                                        {% else %}
-                                            <img src="/static/images/{{ no_image_placeholder_path }}"/>
-                                        {% endif %}
-                                    </div>
-                                    <div class="col-md-8">
-                                        <div>{{ vendor.description }}</div>
-                                    </div>
-                                </div><!-- /.box-body -->
-                            </div><!-- /.box -->
-
-                            {% if vendor_page_config %}
-                                 {% for conf in vendor_page_config.rows %}
-                                    {% if conf.seq_no %}
-                                        <div class="row homepage-redesign">
-                                            {% for rcon in conf.items %}
-                                                    {% if rcon.page_chunk.chunk_type == 'vendor-banner' or rcon.page_chunk.chunk_type == 'custom-banner' %} 
-                                                        <div class="hidden-xs">
-                                                            {% if rcon.cols == '1-col' %}   
-                                                              <div class="col-md-3 autoplay-1">       
-                                                            {% elif rcon.cols == '2-col'%}
-                                                              <div class="col-md-6 autoplay-1">
-                                                            {% elif rcon.cols == '3-col'%}
-                                                              <div class="col-md-9 autoplay-1">
-                                                            {% else %}
-                                                              <div class="col-md-12 autoplay-1">
-                                                            {% endif %}
-                                                                {% include "catalog/includes/extra_banners.html" %}
-                                                            </div>
-                                                        </div>
-                                                        <div class="visible-xs">
-                                                            {% if rcon.cols == '1-col' %}   
-                                                              <div class="col-md-3 autoplay-1">       
-                                                            {% elif rcon.cols == '2-col'%}
-                                                              <div class="col-md-6 autoplay-1">
-                                                            {% elif rcon.cols == '3-col'%}
-                                                              <div class="col-md-9 autoplay-1">
-                                                            {% else %}
-                                                              <div class="col-md-12 autoplay-1">
-                                                            {% endif %}
-                                                                {% include "catalog/includes/extra_banners_mobile_view.html" %}
-                                                            </div>
-                                                        </div>
-                                                    {% elif rcon.page_chunk.chunk_type == 'vendor-prod-range' %}
-                                                      {% if rcon.align == 'horizontal' %}
-                                                        {% if rcon.cols == '1-col' %}   
-                                                          <div class="col-md-3" style="min-height:{{rcon.height}}px;">       
-                                                        {% elif rcon.cols == '2-col'%}
-                                                          <div class="col-md-6" style="min-height:{{rcon.height}}px;">
-                                                        {% elif rcon.cols == '3-col'%}
-                                                          <div class="col-md-9" style="min-height:{{rcon.height}}px;">
-                                                        {% else %}
-                                                          <div class="col-md-12" style="min-height:{{rcon.height}}px;">
-                                                        {% endif %}
-                                                         <section class="categories-section">
-                                                                <div class="row">
-                                                                    <div class="col-md-{{rcon.cols}} categories-head-col pull-center">
-                                                                    <h3>{{ rcon.page_chunk.title|title }}</h3>
-                                                                        <div class="line"></div>
-                                                                    </div>
-                                                                    <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 slider">
-                                                                        
-                                                                    {% for i in rcon.page_chunk.items %}
-                                                                    
-                                                                     {% include 'catalog/includes/product_horizontal.html'%}
-                                                                    
-                                                                    {%endfor%}
-                                                                    </div>
-                                                                </div>
-                                                        </section>    
-                                                      </div>
-                                                    {% else %}
-                                                        {% if rcon.cols == '1-col' %}   
-                                                          <div class="col-md-3" style="min-height:{{rcon.height}}px; homepage-col">       
-                                                        {% elif rcon.cols == '2-col'%}
-                                                          <div class="col-md-6 homepage-col"style="min-height:{{rcon.height}}px;">
-                                                        {% elif rcon.cols == '3-col'%}
-                                                          <div class="col-md-9 homepage-col"style="min-height:{{rcon.height}}px;">
-                                                        {% else %}
-                                                          <div class="col-md-12 homepage-col"style="min-height:{{rcon.height}}px;">
-                                                        {% endif %}
-                                                                    <div class="pull-center">
-                                                                    <h3>{{ rcon.page_chunk.title|title }}</h3>
-                                                                        <div class="line"></div>
-                                                                    </div>
-                                                            {% for i in rcon.page_chunk.items %}
-                                                            <div class="row">
-                                                                <div class="col-md-12">
-                                                                    {% include 'catalog/includes/product_thumbnail_vertical.html'%}
-                                                                </div>
-                                                            </div>
-                                                            {%endfor%}
-                                                        </div>
-                                                      {% endif %}
-                                                    {% elif rcon.page_chunk.chunk_type == 'vendor-cat-range'%}
-                                                        {% if rcon.cols == '1-col' %}   
-                                                          <div class="col-md-3" style="min-height:{{rcon.height}}px;">       
-                                                        {% elif rcon.cols == '2-col'%}
-                                                          <div class="col-md-6" style="min-height:{{rcon.height}}px;">
-                                                        {% elif rcon.cols == '3-col'%}
-                                                          <div class="col-md-9" style="min-height:{{rcon.height}}px;">
-                                                        {% else %}
-                                                          <div class="col-md-12" style="min-height:{{rcon.height}}px;">
-                                                        {% endif %}
-                                                            {% include "catalog/includes/cat_range.html" %}
-                                                        </div>
-                                                    {% else %}
-                                                        {% if rcon.cols == '1-col' %}   
-                                                          <div class="col-md-3" style="min-height:{{rcon.height}}px;">       
-                                                        {% elif rcon.cols == '2-col'%}
-                                                          <div class="col-md-6" style="min-height:{{rcon.height}}px;">
-                                                        {% elif rcon.cols == '3-col'%}
-                                                          <div class="col-md-9" style="min-height:{{rcon.height}}px;">
-                                                        {% else %}
-                                                          <div class="col-md-12" style="min-height:{{rcon.height}}px;">
-                                                        {% endif %}
-                                                              {% include "catalog/includes/brand_range.html" %} 
-                                                        </div>
-                                                    {% endif %}
-                                            {%endfor%}
-                                        </div>
-                                    {%endif%}  
-                                {% endfor %}
-                            {% endif %}
-                            <!-- ranges -->
-                            {% if rangeDisplays %}
-                                {% for rangeDisplay in rangeDisplays %}
-                                    <div class="box">
-                                        <div class="box-header with-border">
-                                            <h3 class="box-title"><i
-                                                    class="fa fa-tag"></i> {{ rangeDisplay.range.title }}</h3>
-                                            <div class="box-tools pull-right">
-                                                <!-- Buttons, labels, and many other things can be placed here! -->
-                                                <!-- Here is a label for example -->
-                                                <span>
-                                                    <a href="#carousel-example-generic-{{ rangeDisplay.range.id }}"
-                                                       data-slide="prev">&#60 PREV</a>
-                                                    |<a href="#carousel-example-generic-{{ rangeDisplay.range.id }}"
-                                                        data-slide="next"> NEXT &#62</a>
-                                                 </span>
-                                            </div><!-- /.box-tools -->
-                                        </div><!-- /.box-header -->
-                                        <div class="box-body">
-                                            <div class="row">
-                                                <div id="carousel-example-generic-{{ rangeDisplay.range.id }}"
-                                                     class="carousel slide" data-ride="">
-                                                    <div class="carousel-inner">
-                                                        {% for vendor_product in rangeDisplay.vendor_products %}
-                                                            {% if forloop.counter0|divisibleby:"4" %}
-                                                                {% if not forloop.first %} </div> {% endif %}
-                                                                <div class="item {% if forloop.first %} active {% endif %}">
-                                                            {% endif %}
-                                                        <div class="col-sm-6 col-md-3">
-                                                            {% include 'tags/product_thumbnail.html' with p=vendor_product with_range_id=rangeDisplay.range.id %}
-                                                        </div>
-                                                        {% if forloop.last %}
-                                                            {% if not forloop.counter0|divisibleby:"4" %}
-                                                                </div>
-                                                            {% endif %}
-                                                        {% endif %}
-                                                        {% endfor %}
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div><!-- /.box-body -->
-                                    </div><!-- /.box -->
-                                {% endfor %}
-                            {% endif %}
-
-
-                        </div>
-                        <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 devider"></div>
+            {% endif %}
+            {% elif rcon.page_chunk.chunk_type == 'vendor-cat-range'%}
+            <div class="
+                    {% if rcon.cols == '1-col' %}
+                    col-md-3
+                    {% elif rcon.cols == '2-col'%}
+                    col-md-6
+                    {% elif rcon.cols == '3-col'%}
+                    col-md-9
+                    {% else %}
+                    col-md-12
+                    {% endif %}" style="min-height:{{rcon.height}}px; homepage-col">
+              {% include "catalog/includes/cat_range.html" %}
+            </div>
+            {% else %}
+            <div class="
+                    {% if rcon.cols == '1-col' %}
+                    col-md-3
+                    {% elif rcon.cols == '2-col'%}
+                    col-md-6
+                    {% elif rcon.cols == '3-col'%}
+                    col-md-9
+                    {% else %}
+                    col-md-12
+                    {% endif %}" style="min-height:{{rcon.height}}px; homepage-col">
+              {% include "catalog/includes/brand_range.html" %}
+            </div>
+            {% endif %}
+            {%endfor%}
+          </div>
+          {%endif%}
+          {% endfor %}
+          {% endif %}
+          <!-- ranges -->
+          {% if rangeDisplays %}
+          {% for rangeDisplay in rangeDisplays %}
+          <div class="box">
+            <div class="box-header with-border">
+              <h3 class="box-title"><i class="fa fa-tag"></i> {{ rangeDisplay.range.title }}</h3>
+              <div class="box-tools pull-right">
+                <!-- Buttons, labels, and many other things can be placed here! -->
+                <!-- Here is a label for example -->
+                <span>
+                  <a href="#carousel-example-generic-{{ rangeDisplay.range.id }}" data-slide="prev">&#60 PREV</a>
+                  |<a href="#carousel-example-generic-{{ rangeDisplay.range.id }}" data-slide="next"> NEXT &#62</a>
+                </span>
+              </div><!-- /.box-tools -->
+            </div><!-- /.box-header -->
+            <div class="box-body">
+              <div class="row">
+                <div id="carousel-example-generic-{{ rangeDisplay.range.id }}" class="carousel slide" data-ride="">
+                  <div class="carousel-inner">
+                    {% for vendor_product in rangeDisplay.vendor_products %}
+                    {% if forloop.counter0|divisibleby:"4" %}
+                    {% if not forloop.first %} </div> {% endif %}
+                  <div class="item {% if forloop.first %} active {% endif %}">
                     {% endif %}
-                 <div class="col-md-12 " id="facetednav_products">
-  
-              <div class="row mt-3">
-            {% for p in products %}
-                {% include 'search/product_thumbnail.html' %}
-            {% empty %}
-                    {% endfor %}
-                </div>
-            </div>
-                <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 devider"></div>
-                <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 ">
-                    <div class="d-row">
-                        <div class="d-paginator"></div>
+                    <div class="col-sm-6 col-md-3">
+                      {% include 'tags/product_thumbnail.html' with p=vendor_product with_range_id=rangeDisplay.range.id %}
                     </div>
+                    {% if forloop.last %}
+                    {% if not forloop.counter0|divisibleby:"4" %}
+                  </div>
+                  {% endif %}
+                  {% endif %}
+                  {% endfor %}
                 </div>
-                <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 devider"></div>
+              </div>
             </div>
-        </div>
-        </div>
-    </section>
+          </div><!-- /.box-body -->
+      </div><!-- /.box -->
+      {% endfor %}
+      {% endif %}
+    </div>
+    {% endif %}
+    <div class="col-md-12 " id="facetednav_products">
+      <div class="row mt-3">
+        {% for p in products %}
+        {% include 'search/product_thumbnail.html' %}
+        {% empty %}
+        {% endfor %}
+      </div>
+    </div>
+    <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 ">
+      <div class="d-row">
+        <div class="d-paginator"></div>
+      </div>
+    </div>
+  </div>
+  </div>
+  </div>
+</section>
 {% endblock content_body %}
 
 
@@ -311,10 +301,10 @@
         //         block_form();
 
         //         // prepare Options Object
-                                       
+
         //         var options = {
         //             url: "{% url 'add_to_cart_thumbnail' %}",
-                   
+
         //             success: function (responseText, statusText, xhr, myform) {
         //                 // alert(responseText.messages);
         //                 resp = $.parseJSON(responseText);
@@ -477,7 +467,7 @@
     -->
     <script type="text/javascript">
         /* <![CDATA[ */
-        var google_conversion_id = 938226361;
+        var google_conversion_id = 000000000;
         var google_custom_params = window.google_tag_params;
         var google_remarketing_only = true;
         /* ]]> */
@@ -487,7 +477,7 @@
     <noscript>
         <div style="display:inline;">
             <img height="1" width="1" style="border-style:none;" alt=""
-                 src="//googleads.g.doubleclick.net/pagead/viewthroughconversion/938226361/?guid=ON&amp;script=0"/>
+                 src="//googleads.g.doubleclick.net/pagead/viewthroughconversion/000000000/?guid=ON&amp;script=0"/>
         </div>
     </noscript>
     {% comment %}

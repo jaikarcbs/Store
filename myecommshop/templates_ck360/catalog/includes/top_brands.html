@@ -1,24 +1,27 @@
-<div class="row homepage-redesign hidden-xs">
+
     {% if top_brands %}
-    <div class="row">
-        <div class="col-md-12 categories-head-col pull-center text-center">
-            <h3>Top Brands</h3>
-            <div class="line"></div>
-        </div>
-    </div>
-    <div class="flex-container">
-        {% for item in top_brands|slice:":8" %}
-        <div class="top-brand flex-top">
+    <div class="container mt-5">
+    <h6>Brand Store</h6>
+
+    <div class="row " >
+        {% for item in top_brands|slice:":6" %}
+        <div class="col-md-2">
+            <div class="card">
+                <div class="card-body p-0 brand_card absolute_center">
             <a tabindex="-1" href="{% url 'browse_site_brand_catalog_land' brand_slug=item.slug %}">
                 {% if item.image %}
-                <img class="img-responsive" src="{{ item.image.url }}" />
+                <img class="brand_img_size" src="{{ item.image.url }}" />
                 {% else %}
-                <img class="img-responsive" src="/static/dist/images/brand-no-image-176x63.png" />
+                <img class="brand_img_size" src="/static/dist/images/brand-no-image-176x63.png" />
                 {% endif %}
             </a>
+            </div>
+            </div>
         </div>
+        
         {%endfor%}
     </div>
+</div>
     {% endif %}
     <div class="row" style="padding:8px;">
         <div class="col-md-12 col pull-right">
@@ -27,4 +30,50 @@
             </a>
         </div>
     </div>
+
+
+{% comment %}
+<div class="row homepage-redesign hidden-xs">
+    <div class="row">
+        <div class="col-md-12 categories-head-col pull-center">
+            <h3>Top Brands</h3>
+            <div class="line"></div>
+        </div>
+    </div>
+    <div class="flex-container">
+        {% for item in top_brands|slice:":8" %}
+        <div class="top-brand flex-top">
+            <a tabindex="-1" href="{% url 'browse_site_brand_catalog_land' brand_slug=item.slug %}">
+<<<<<<< HEAD
+                    {% if item.image %}
+                    <img class="img-responsive" src="{{ item.image.url }}" />
+                    {% else %}
+                    <img class="img-responsive" src="/static/dist/images/brand-no-image-176x63.png" />
+                    {% endif %}
+=======
+                {% if item.image %}
+                <img class="img-fluid" src="{{ item.image.url }}" />
+                {% else %}
+                <img class="img-fluid" src="/static/dist/images/brand-no-image-176x63.png" />
+                {% endif %}
+>>>>>>> cd0f4a76c587f9d921c62ccca2f6348bf214ac85
+            </a>
+        </div>
+        {%endfor%}
+    </div>
+    <div class="row" style="padding:8px;">
+        <div class="col-md-12">
+            <a tabindex="-1" href="{% url 'shop_by_brand' %}">
+                <h4 class="pull-right">All Brands</h4>
+            </a>
+        </div>
+    </div>
 </div>
+<<<<<<< HEAD
+{% endcomment %}
+   
+        
+                   
+                
+        
+   

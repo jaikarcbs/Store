@@ -30,13 +30,13 @@
 {% block inline_css_style %}
 @media only screen {
   .autoplay-1 div {
-    background-size: 100% 100%; 
+    background-size: 100% 100%;
     background-repeat: no-repeat;
   }
 }
-@media only screen and (min-width: 700px) { 
+@media only screen and (min-width: 700px) {
 .autoplay-1 div {
-    background-size: cover; 
+    background-size: cover;
     background-repeat: no-repeat;
 }
 }
@@ -47,74 +47,56 @@
         {% include 'tags/message.html' %}
     {% endif %}
 
-    <!-- breadcrumb start -->
-    <section class="breadcrumb-section breadcrumb-section-xs">
-        <div class="container-fluid breadcrumb-container no-bottom-margin">
-            <div class="row" style="padding-left:5px;">
-                <div class="col-lg-6 col-md-6 col-sm-6 col-xs-12 breadcrumb-col">
-                    <a href="{% url 'new_home' %}">Home </a>
-                    {% for c in category.get_ancestors_qs %}
-                        <i class="fa fa-chevron-right"></i>
-                        {% if forloop.last %}
-                            <span> {{ c.name }}</span>
-                        {% else %}
-                            <a href="{% url 'browse_site_category_catalog_land' category_slug=c.slug %}"> {{ c.name }}</a>
-                        {% endif %}
-                    {% endfor %}
-                </div>
-            </div>
-        </div>
-    </section>
-    <!-- breadcrumb end -->
-    <section style="margin-top: 10px;" id="facetednav_whole">
-        <div class="row">
-
+<!-- breadcrumb start -->
+<section class="breadcrumb-section breadcrumb-section-xs">
+  <div class="container-fluid breadcrumb-container no-bottom-margin">
+    <div class="row" style="padding-left:5px;">
+      <div class="col-lg-6 col-md-6 col-sm-6 col-xs-12 breadcrumb-col">
+        <a href="{% url 'new_home' %}">Home </a>
+        {% for c in category.get_ancestors_qs %}
+        <i class="fa fa-chevron-right"></i>
+        {% if forloop.last %}
+        <span> {{ c.name }}</span>
+        {% else %}
+        <a href="{% url 'browse_site_category_catalog_land' category_slug=c.slug %}"> {{ c.name }}</a>
+        {% endif %}
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+<!-- breadcrumb end -->
+<section style="margin-top: 10px;" id="facetednav_whole" class="container-fluid">
+  <div class="row">
     <!-- VERTICAL NAVBAR -->
     <div class="col-md-3 ">
-       {% include "search/left_facet_filters.html" %}
-     
+      {% include "search/left_facet_filters.html" %}
     </div>
     <!-- MAIN PRODUCT SECTION -->
     <div class="col-md-9 " id="facetednav_products">
-  {% comment %}
-      <div class="card text-left">
-        <div class="card-body">
-          <div class="d-flex">
-            <span class="col-md-2">
-              <img src="{% static '/images/Group 7.png' %}" class="banner_icon">
-            </span>
-            <span class="col-md-10">
-              <strong>Food Festive</strong>
-              <p class="font_size_14">Buy 1 Get 1 Free, Household Best Offers, Laundry Detergents,
-                Dishwashers,Cleaners,
-                Cleaning.
-              </p>
-            </span>
-          </div>
-        </div>
-      </div>
-  {% endcomment %}
-      <div class="col-md-12 ">
-      <div class="row mt-3">
-      {% for p in products %}
-       {% include "search/product_thumbnail.html" %}
-              {% empty %}
+
+
+        <div class="row mt-3">
+          {% for p in products %}
+          {% include "search/product_thumbnail.html" %}
+          {% empty %}
           <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
             <h4>No products were found matching those search terms</h4>
           </div>
-       {% endfor %}
+          {% endfor %}
         </div>
-                    <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 devider"></div>
-                    <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 ">
-                        <div class="d-row">
-                            <div class="d-paginator"></div>
-                        </div>
-                    </div>
-                    <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 devider"></div>
-                </div>
-            </div>
+
+        <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 ">
+          <div class="d-row">
+            <div class="d-paginator"></div>
+          </div>
         </div>
-    </section>
+
+
+    </div>
+  </div>
+</section>
+
 {% endblock content_body %}
 
 
@@ -178,7 +160,7 @@
     -->
     <script type="text/javascript">
         /* <![CDATA[ */
-        var google_conversion_id = 938226361;
+        var google_conversion_id = 000000000;
         var google_custom_params = window.google_tag_params;
         var google_remarketing_only = true;
         /* ]]> */
@@ -188,7 +170,7 @@
     <noscript>
         <div style="display:inline;">
             <img height="1" width="1" style="border-style:none;" alt=""
-                 src="//googleads.g.doubleclick.net/pagead/viewthroughconversion/938226361/?guid=ON&amp;script=0"/>
+                 src="//googleads.g.doubleclick.net/pagead/viewthroughconversion/000000000/?guid=ON&amp;script=0"/>
         </div>
     </noscript>
 

@@ -16,7 +16,8 @@ from dashboard.forms import CsvImportForm
 from .forms import CategoryForm,TaxclassForm,AttributeoptionForm,BrandForm,HsnCodeForm
 from myutils import import_csv as myutils
 from mascat import models as mascat_models
-# from catalog import models as catalog_models
+import csv
+from catalog import models as catalog_models
 # Create your views here.
 
 
@@ -410,8 +411,8 @@ def dashboard_catalog_setup_product(request, template_name='mascat/dashboard_cat
             csvfile = form.cleaned_data.get("csv_file")
             # app = mascat_models
             errors, message = myutils.import_products(csvfile,mascat_models)
+            print(errors,'skjjjjjjjj')
             success_url = reverse('dashboard_catalog_setup_product')
-            # print(errors,'skjjjjjjjj')
             messages.success(request,message)
             return HttpResponseRedirect(success_url)
 
@@ -619,3 +620,67 @@ def delete_product(request, pk):
     product.delete()
     messages.error(request,"Successfully Deleted Product ")
     return HttpResponseRedirect(success_url)
+
+
+
+def super_admin_dashboard_category_download_csvfile(request):
+    response = HttpResponse(content_type='text/csv')  
+    response['Content-Disposition'] = 'attachment;filename="category.csv"'  
+    cat_qs = models.Category.objects.all() 
+    writer = csv.writer(response)  
+    writer.writerow(['header_row','category1','category2','category3'])  
+   
+    return response  
+
+def super_admin_dashboard_brand_download_csvfile(request):
+    response = HttpResponse(content_type='text/csv')  
+    response['Content-Disposition'] = 'attachment;filename="brand.csv"'  
+    cat_qs = models.Brand.objects.all() 
+    writer = csv.writer(response)  
+    writer.writerow(['header_row','title','description','image','is_top_brand','category'])  
+    return response  
+
+def super_admin_dashboard_product_download_csvfile(request):
+    response = HttpResponse(content_type='text/csv')  
+    response['Content-Disposition'] = 'attachment;filename="product.csv"'  
+    product_qs = models.Product.objects.all() 
+    writer = csv.writer(response)  
+    writer.writerow([
+        'header_row',
+        'category',
+        'title',
+        'description',
+        'detail_description',
+        'image_url',
+        'image_url2',
+        'image_url3',
+        'image_url4',
+        'manufacturer',
+        'brand_info',
+        'tax_class',
+        'weight_in_grams',
+        'cod_not_applicable',
+        'is_a_product_variant',
+        'is_base_product',
+        'base_product'])  
+    # for prod in product_qs:
+    #     writer.writerow([
+    #     '',
+    #     prod.categories,
+    #     prod.title,  
+    #     prod.description,  
+    #     '',  
+    #     '',
+    #     '',
+    #     '',
+    #     '',
+    #     prod.manufacturer,
+    #     prod.brand_info,
+    #     prod.tax_class,
+    #     prod.weight_in_grams,
+    #     prod.cod_not_applicable,
+    #     prod.is_a_product_variant,
+    #     prod.is_base_product,
+    #     prod.base_product
+    #     ])  
+    return response  

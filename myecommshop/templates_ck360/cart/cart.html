@@ -5,6 +5,15 @@
 {% block menu %}
 {% load static %}
 {% endblock menu %}
+
+{% block inline_css_style %}
+
+#id_delivery_option{
+  list-style:none;
+  
+}
+{% endblock inline_css_style %}
+
 {% block content_body %}
 <!-- cart start -->
 
@@ -162,16 +171,32 @@
               <td class="text-right">{{total_price|currency}}</strong></td>
             </tbody>
           </tr>
+          {% if ecomm_country == "UK" %}
+          <tr>
+            <tbody>
+              <form method="post" action="{% url 'show_cart' %}" class="form-inline" id="delivery_form">
+              <td>Delivery Option</td>
+              <td>
+                {{delivery_form.delivery_option}}</td>
+                </form>
+            </tbody>
+          </tr>
+          {% endif %}
           <tr>
             <tbody>
               <td>Shipping Charge</td>
-              <td class="text-right">{{shipping_charges|currency}}</strong></td>
+              <td class="text-right" id="shipping_charges">{{shipping_charges|currency}}</strong></td>
             </tbody>
           </tr>
           <tr>
             <tbody class="font_size_18">
               <td>Total Price</td>
+          {% if ecomm_country == "UK" %}
+
+              <td class="text-right" id="cart_total">{{cart_total|currency}}</strong></td>
+              {% else %}
               <td class="text-right">{{cart_total|currency}}</strong></td>
+              {% endif %}
             </tbody>
           </tr>
         </table>
@@ -180,18 +205,30 @@
             <a href="{% url 'new_home' %}" class="btn btn_outline_orange "><strong> Continue Shopping</strong></a>
           </div>
         {% if request.user.is_authenticated and request.user.is_staff == False %}
-
+          {% if ecomm_country == "UK" %}
+            <div class="col-md-6 pr-0">
+                {% include 'cart/paypal_button.html' %}
+            </div>
+            {% else %}
             <div class="col-md-6 pr-0">
               <a href="{% url 'checkout' %}" class="btn btn_orange btn-block"><strong> Checkout</strong></a>
             </div>
+            {% endif %} 
             {% else %} 
                You are not signed in.You need to be signed in to checkout.
           
-              <ul>
-                <a href="{% url 'login' %}" class="btn btn_outline_orange">Login</a> or
-
-                
-                <a href="{% url 'register' %}" class="btn btn_outline_orange">Register</a>
+              <ul style="list-style: none;">
+                <li class="clk_FormReq" id="login"style="padding-top:10px;">
+                    <a href="{% url 'login' %}" class="clk_FormReq btn btn_outline_orange">
+                         Login
+                    </a>
+                </li>
+                or
+                <li class="clk_FormReq" id="signup"style="padding-top:10px;">
+                    <a href="{% url 'register' %}" class="clk_FormReq btn btn_outline_orange">
+                        Signup
+                    </a>
+                </li>
               </ul>
         
         {% endif %}
@@ -205,6 +242,7 @@
 
 </div>
 
+
 </div>
  
 
@@ -212,6 +250,8 @@
 {% endblock content_body %}
 {% block scripts %}
 {{ block.super }}
+
+
 <script type="text/javascript">
 $('.btn-number').click(function(e) {
   e.preventDefault();
@@ -467,4 +507,139 @@ $(function() {
   // body...
 });
 </script>
+<script>
+
+
+$(document).ready(function() {
+  var elBody = $('body'),
+    
+
+  {% block Jq_login_signup %}
+  $('.clk_FormReq').on('click', function(e) {
+    e.preventDefault();
+    var ele_id = this.id.toString();
+    //alert(this.id);
+    if ((ele_id === "login" && !elBody.children('.loginSignup-login').length) || (ele_id === "signup" && !elBody.children('.loginSignup-signup').length)) {
+      $.ajax({
+        type: "GET",
+        url: ele_id === "login" ? "{% url 'login' %}" : "{% url 'register' %}",
+        data: { "req_type": ele_id },
+        success: function(data) {
+          elBody.hasClass('model-visible') ? elBody.addClass('') : elBody.addClass('model-visible');
+          if (ele_id === "login") {
+            elBody.append($(data));
+            switch_form(ele_id);
+          } else if (ele_id === "signup") {
+            elBody.append($(data));
+            switch_form(ele_id);
+          }
+        }
+      });
+    } else {
+      switch_form(ele_id);
+    }
+  });
+  {% endblock Jq_login_signup %}
+
+  function switch_form(ele_id) {
+    if (ele_id === "login" && elBody.children('.loginSignup-login').length) {
+      // elBody.children('.loginSignup-login').show();
+      elBody.children('.loginSignup-login').modal('show');
+      // elBody.children('.loginSignup-signup').length ? elBody.children('.loginSignup-signup').hide() : null;
+    }
+    if (ele_id === "signup" && elBody.children('.loginSignup-signup').length) {
+      elBody.children('.loginSignup-signup').show();
+      elBody.children('.loginSignup-login').length ? elBody.children('.loginSignup-login').hide() : null;
+     $('.loginSignup-signup #signup-form .fldSet0').show();
+      elBody.children('.loginSignup-signup').modal('show');
+      // elBody.children('.loginSignup-signup').show();
+      // elBody.children('.loginSignup-login').length ? elBody.children('.loginSignup-login').hide() : null;
+      // $('.loginSignup-signup #signup-form .fldSet0').show();
+    }
+  }
+
+  loadDefaultImage();
+  });
+</script>
+<script >
+
+$(document).ready(function() {
+  $('#delivery_form').load('submit', function(e){
+    console.log('skkkkkkk')
+
+    // event.preventDefault();
+    data = $(this).serializeArray()
+    data.push({name:'submit_cart',value:'delivery_option'})
+    console.log(data,'$(this).serialize()')
+    $.ajax({
+       type : "POST", 
+       url: "{% url 'show_cart' %}", /* django ajax posting url  */
+       data: $.param(data),
+       
+       success: function(resp){
+        console.log(resp)
+          var response = JSON.parse(resp);
+          $('#cart_total').replaceWith('<td class="text-right" id="cart_total">' + response.currency + response.grand_total + '</td>')
+
+          $('#shipping_charges').replaceWith('<td class="text-right" id="shipping_charges">' + response.currency + response.shipping_charges + '</td>') /* response message */
+       },
+
+       failure: function() {
+           
+       }
+   });
+
+   });
+});
+
+
+$(function () {
+    function block_form() {
+        $.loader({
+            className:"blue-with-image",
+            content:'processing...'
+        });
+       
+    }
+
+    function unblock_form() {
+        $.loader('close');
+       
+    }
+
+
+
+
+$('input[name="delivery_option"]:radio').change(function() {
+    // debugger;
+        block_form();
+        // prepare Options Object
+        data = $(this).serializeArray()
+        data.push({name:'submit_cart',value:'delivery_option'})
+        var options = {
+            url: "{% url 'show_cart' %}",
+            data: data,
+            success: function(resp) {
+                unblock_form();
+                var response = JSON.parse(resp);
+                console.log(resp,'sssssssss')
+                $('#cart_total').replaceWith('<td class="text-right" id="cart_total">' + response.currency + response.grand_total + '</td>')
+
+                $('#shipping_charges').replaceWith('<td class="text-right" id="shipping_charges">' + response.currency + response.shipping_charges + '</td>')
+              
+            },
+
+            error: function(resp) {
+                unblock_form();
+               
+            },
+        };
+        $('#delivery_form').ajaxSubmit(options);
+
+    });
+
+});
+
+</script>
+
 {% endblock scripts %}
