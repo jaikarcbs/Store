@@ -3,7 +3,7 @@
     <h4 class="modal-title" id="myModalLabel">Detail for Order Return #{{order_return.id}}</h4> {% for item in order_return_items %}
         <div>
             {% if item.vendor_product.product.image %}
-            <img class="img-responsive" src="{{item.vendor_product.product.image.url}}">
+            <img class="img-fluid" src="{{item.vendor_product.product.image.url}}">
             {% else %}
             <img src="">
             {% endif %}

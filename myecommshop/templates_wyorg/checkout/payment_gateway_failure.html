@@ -75,7 +75,7 @@
             {% for a in data %}
                 {% with a.order as order %}
                     gtag('event', 'conversion', {
-                        'send_to': 'AW-938226361/VCozCPHXnpYBELnlsL8D',
+                        'send_to': 'AW-000000000/00000000000000000000',
                         'value': '{{ order.order_total }}', 'currency': 'INR', 'transaction_id': '{{ order.id }}'
                     });
                 {% endwith %}
@@ -85,7 +85,7 @@
             {% for a in data %}
                 {% with a.order as order %}
                     gtag('event', 'conversion', {
-                        'send_to': 'AW-938226361/gRPsCP3XnpYBELnlsL8D',
+                        'send_to': 'AW-000000000/00000000000000000000',
                         'value': '{{ order.total }}',
                         'currency': 'INR',
                         'transaction_id': '{{ order.id }}'

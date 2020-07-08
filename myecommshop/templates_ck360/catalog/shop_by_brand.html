@@ -35,7 +35,7 @@
     margin: 1rem;
 }
 .autoplay-1 div {
-    background-size: cover; 
+    background-size: cover;
     background-repeat: no-repeat;
 }
 {% endblock inline_css_style %}
@@ -43,13 +43,13 @@
 
 {% block menu %}
 {% comment %}
-  
+
   {% cache 86400 site_wide_menu %}
 {% endcache %}
 {% endcomment %}
 {% endblock menu %}
 {% block content_body %}
-  <div class="container-fluid">
+  <div class="container-fluid">  
       {% if shop_by_brand.page_chunk.items %}
         <div class="row homepage-redesign hidden-xs">
             <div class="col-md-12 autoplay-1">
@@ -61,12 +61,12 @@
                           <a href="{% url 'browse_site_brand_catalog_land' brand_slug=pay_chunk_i.brand.slug %}">
                       {% endif %}
                       <div style="background-image: url('{{ MEDIA_URL }}{{ pay_chunk_i.image }}');height:{{shop_by_brand.height}}px;"></div>
-   
+
                         </a>
                     {% elif pay_chunk_i.banner_type == 'link_to_vendor_catalog' %}
                       <a href="{% url  'vendor_catalog' vendor_slug=pay_chunk_i.vendor.slug %}">
                              <div style="background-image: url('{{ MEDIA_URL }}{{ pay_chunk_i.image }}');height:{{shop_by_brand.height}}px;">
-                             </div> 
+                             </div>
                           </a>
                     {% elif pay_chunk_i.banner_type == 'link_to_custom' %}
                     <a tabindex="-1" href="{{pay_chunk_i.custom_url}}">
@@ -98,12 +98,12 @@
                           <a href="{% url 'browse_site_brand_catalog_land' brand_slug=pay_chunk_i.brand.slug %}">
                       {% endif %}
                       <div style="background-image: url('{{ MEDIA_URL }}{{ pay_chunk_i.image }}');height:{{shop_by_brand.mobile_view_height}}px;"></div>
-   
+
                         </a>
                     {% elif pay_chunk_i.banner_type == 'link_to_vendor_catalog' %}
                       <a href="{% url  'vendor_catalog' vendor_slug=pay_chunk_i.vendor.slug %}">
                              <div style="background-image: url('{{ MEDIA_URL }}{{ pay_chunk_i.image }}');height:{{shop_by_brand.height}}px;">
-                             </div> 
+                             </div>
                           </a>
                     {% elif pay_chunk_i.banner_type == 'link_to_product' %}
                             <a tabindex="-1" href="{% url  'catalog_product' product_slug=pay_chunk_i.vendor_product.product.slug %}?vendor_slug={{pay_chunk_i.vendor_product.vendor.slug }}">
@@ -129,17 +129,22 @@
       {% endif %}
   </div>
   <div class="container-fluid">
-    <div class="row"style="padding-top:10px;">
-        <div class="col-md-12 ">
-            <div class="pull-center"><h4>Shop by All Brands</h4></div>
-        </div>
-        <div class="col-md-12 ">
-          <table class="table table-bordered">
-            {% for char in shop_by_brand.groups %}
-                <tr>
-                  <td class="pull-center" style="width: 50px;">
-                    <div class="badge badge_orange_square">{{char.starting_letter}}</div>
-                  </td>
+     <!-- <img  src="/static/images/{{banner6.png}}" class="img-fluid banner_size mx-auto d-block" />
+  -->
+      <h5 class="mt-5">All Brands</h5> 
+        <div class="card mt-3">
+          <div class="card-body">
+
+            <table class="table">
+              {% for char in shop_by_brand.groups %}
+                  <tr>
+                    <td class="alpha_td border-0" width="5%">
+                      <div class="card border-0 absolute_center">
+                        <span class="badge badge_orange_square">  
+                        {{char.starting_letter}}</span>
+                      </div>
+    
+                    </td>
                   <td>
                     <div class="flex-container">
                       {% for brand in char.brands %}
@@ -148,7 +153,7 @@
                               <div class="flex_container no_border">
                                   <div class="card no_border mr-2 ml-2 mb-2">
                                       <div class="brand_card_body absolute_center">
-                                      <a href="{% url 'browse_site_brand_catalog_land' brand_slug=brand.brand_slug  %}"><img  class="img-responsive " src="{{ MEDIA_URL }}{{ brand.img_url }}"
+                                      <a href="{% url 'browse_site_brand_catalog_land' brand_slug=brand.brand_slug  %}"><img  class="img-fluid " src="{{ MEDIA_URL }}{{ brand.img_url }}"
                                       alt="{{ brand.brand_title }}"/><p class="text-center">{{brand.brand_title}}</p></a>
                                     </div>
                                   </div>
@@ -167,14 +172,41 @@
                       {% endfor %}
                     </div>
                     </td>
-                </tr>
+                    <td class="flex_container border-0">                                             
+                      {% for brand in char.brands %}
+                      <div class="card border-0 mr-2 ml-2 mb-2">
+                      {% if brand.img_url %}
+                                
+                        <div class="brand_card_body absolute_center">
+                          <a href="{% url 'browse_site_brand_catalog_land' brand_slug=brand.brand_slug  %}"><img  class="img-responsive " src="{{ MEDIA_URL }}{{ brand.img_url }}"
+                          alt="{{ brand.brand_title }}"/><p class="text-center">{{brand.brand_title}}</p></a>
+                        </div>
+                      </div>
+                                
+                    {%else%}
+                    <div class="flex_container no_border">
+                        <div class="card no_border mr-2 ml-2 mb-2">
+                            <div class="brand_card_body absolute_center">
+                            <a href="{% url 'browse_site_brand_catalog_land' brand_slug=brand.brand_slug  %}"><img class="" src="/static/dist/images/brand-no-image-176x63.png"
+                            alt="{{ pv.brand_title }}"/><p class="text-center">{{brand.brand_title}}</p></a>
+                          </div>
+                        </div>
+                      </div>
+                  {% endif %}
+                  </div>
             {% endfor %}
-          </table>
-        </div>
-    </div>
-  </div>
+          </div>
+          </td>
+      </tr>
+  {% endfor %}
+</table>
+</div>
+</div>
+</div>
+
+
   {% comment %}
-    
+
 <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>
 <script type="text/javascript">
 $("a[href*='#']").click(function(e) {

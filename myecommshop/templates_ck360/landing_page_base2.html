@@ -10,7 +10,7 @@
 
 {% block city %}
 <div class="d-popover-model modal fade" id="exampleModalLong" tabindex="-1" role="dialog" aria-labelledby="exampleModalLongTitle" aria-hidden="true">
-  <div class="modal-dialog modal-dialog-scrollable|modal-dialog-centered modal-sm|modal-lg|modal-xl" role="document">
+  <div class="modal-dialog modal-dialog-scrollable" role="document">
     <div class="modal-content">
       <div class="modal-header">
         <h5 class="modal-title" id="exampleModalLongTitle">Enter your Postcode</h5>
@@ -20,7 +20,7 @@
       </div>
       <div class="modal-body">
        <div class="form-row row1">
-          
+
           <div class="form-group-div col form-col-3-5">
             <div>
               <form role="search" action="." method="post" method="post" >
@@ -31,22 +31,22 @@
                                             placeholder="Enter Postcode"
                                            value="{{ request.session.user_pref_pincode }}" class="form-control" >
                 </div>
-               
-              
-                
+
+
+
                 <input type="hidden" name="next" value="{{ next }}" />
                 <div class="form-btn-space-top text-center">
                     <input type="submit" class="d-button-input" name="submit" value="Go">
-                  
+
                 </div>
-               
+
 
               </form>
             </div>
           </div>
         </div>
       </div>
-     
+
     </div>
   </div>
 </div>
@@ -68,7 +68,7 @@
         </li>
     {% endcomment %}
 {% comment %}
-    
+
     <div class="d-popover-model fade">
         <div class="form-tab-div form-tab-pointer" tabindex="-1">
             <div class="form-tab-inner">
@@ -141,7 +141,8 @@
         });
         $(document).ready(function () {
             {% if not request.session.user_pref_pincode %}
-                $('.city-navbar').trigger("click");
+
+            //    $('.city-navbar').trigger("click");
             {% endif %}
         });
     </script>
