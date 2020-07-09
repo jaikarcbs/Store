@@ -107,6 +107,12 @@ stretch;}
 
 {% block content_body %}
 
+<nav class="breadcrumb breadcrumb_ck360 font_size_12">
+<a href="{% url 'new_home' %}" class="breadcrumb-item">Home </a>
+<span class="breadcrumb-item active">Contact Us</span>
+</nav>
+<hr>
+
 
 
 <div class="container mt-5 mb-5">
@@ -173,7 +179,7 @@ stretch;}
                             <div class="hcg-topic-group card checkout_card">
                                 <div class="hcg-topic-question" data-id="{{ question.id }}">
                                     <div class='card-header'>
-                                        <strong class='text-dark'>{{ question.question }}</strong>
+                                        <strong class='text-dark'>{{ question.question }}</strong><i class='fa fa-angle-down pull-right'></i>
                                     </div>
                                 </div>
                                 <div class="hcg-topic-answer" style="display: none;">
