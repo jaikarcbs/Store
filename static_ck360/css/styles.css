@@ -549,6 +549,7 @@ body {
 
 /* END LANDING PAGE */
 
+
 /* LOGIN/REGISTER */
 
 .profile_dropdown {
@@ -573,3 +574,18 @@ body {
 }
 
 /* END LOGIN/REGISTER */
+
+/*nav tabs*/
+.tabs-1 {
+    border-radius: 15px;
+    color: #ff9100 !important;
+    margin-top: 5px;
+}
+.tabs-2 {
+    background-color:#ff9100 ;
+    color: white !important;
+    margin-top: 5px;
+    margin-right: 2px;
+    border-radius: 15px;
+}
+/*end nav tabs*/

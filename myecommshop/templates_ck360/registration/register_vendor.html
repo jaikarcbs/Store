@@ -21,14 +21,12 @@
   </div>
 </section>
  -->
-<div class="container-fluid">
-    <nav class="breadcrumb breadcrumb_ecom">
-        <a class="breadcrumb-item" href="{% url 'new_home' %}">Home</a>
-        <a class="breadcrumb-item active">Become a Vendo</a>
-    </nav>
-</div>
-<hr>
 
+  <nav class="breadcrumb breadcrumb_ck360 font_size_12">
+    <a href="{% url 'new_home' %}" class="breadcrumb-item">Home </a>
+    <span class="breadcrumb-item active">Become a Vendor</span>
+  </nav>
+<hr>
 
 
 
@@ -177,7 +175,7 @@
                         {{form.email|as_crispy_field}}
                 </div>
                 <div id="div_id_contact_person" class="col-md-6 form-group mb-3 24">
-                        {{form.contact_person_phone|as_crispy_field}}
+                        {{form.contact_person|as_crispy_field}}
                 </div>
             </div>
 

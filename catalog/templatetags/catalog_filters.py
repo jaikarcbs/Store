@@ -34,7 +34,6 @@ register = template.Library()
 class_re = re.compile(r'(?<=class=["\'])(.*)(?=["\'])')
 
 
-
 register = template.Library()
 
 
@@ -240,3 +239,8 @@ def html_header_title_build(site_name, q, category, brand):
         pass
 
     return title
+
+
+@register.simple_tag
+def get_bootstrap_alert_msg_css_name(tags):
+    return 'danger' if tags == 'error' else tags

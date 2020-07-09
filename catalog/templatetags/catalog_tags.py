@@ -475,7 +475,7 @@ def make_tree(cats, stock_dict, cat_slugs_list = []):
     # dict of parent and child nodes
     parent_child_dict = collections.defaultdict(list)
     for c in cats:
-        
+
         parent_child_dict[c.parent_id].append(c)
     # identify root cats
     root_cats = [c for c in cats if not c.parent ]
@@ -521,7 +521,7 @@ def category_list3(request):
             vendor_slug = request.GET.get('vendor_slug')
         except Exception as e:
             pass
-    
+
     # print(vendor_slug, "vendor_slug")
     show_custom_cart = False
     if request.user.is_authenticated and (not request.user.is_superuser) and (not request.user.is_staff):
@@ -864,7 +864,7 @@ def cloud_homepage(request):
         request, search_url_full_path, data, show_extra_filters, categories, [], [])
 
 
-   
+
     # right_nav_attr_slugs = []
     # attr_slugs = []
 
@@ -955,3 +955,6 @@ from company.models import CompanyProfile
 def get_comp_logo(request):
     company = CompanyProfile.objects.first()
     return locals()
+
+
+
