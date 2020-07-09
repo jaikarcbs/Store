@@ -5,8 +5,9 @@
 {% load catalog_filters %}
 
 {% block nav %}
-	<ul class="nav navbar-nav navbar-right ">
 
+	<ul class="nav navbar-nav navbar-right ">
+		 {% comment %}
 		<li class="dropdown ">
 			{% search_box request %}
 		</li>
@@ -16,6 +17,9 @@
 		{% endif %}
 	 
 		<li class="dropdown messages-menu"> {% cart_box request %}</li>
+    {% endcomment %}
+
+		
 
 	</ul>
 
@@ -32,6 +36,66 @@
 {% endblock cityicon %}
 
 {% block city %}
+<div class="d-popover-model modal fade" id="exampleModalLong" tabindex="-1" role="dialog" aria-labelledby="exampleModalLongTitle" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="exampleModalLongTitle">Enter your Postcode</h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+       <div class="form-row row1">
+
+          <div class="form-group-div col form-col-3-5">
+           
+              <form role="search" action="." method="post" method="post">
+			    {% csrf_token %}
+			    <div class="form-group row">
+			        <div class="col-md-10">
+			            <label for="id_username">To see delivery options for your location</label>
+			        </div>
+			        <div class="col-md-8">
+			            <input id="user_pref_pincode" name="user_pref_pincode" maxlength="10" placeholder="Enter Postcode" value="{{ request.session.user_pref_pincode }}" class="form-control">
+			            <input type="hidden" name="vendor" value="{{ vendor_slug }}" />
+			        </div>
+			        <div class="col-md-4">
+			            <div class="form-btn-space-top text-center">
+			                <input type="submit" class="d-button-input" name="submit" value="Go">
+			            </div>
+			        </div>
+			    </div>
+			</form>
+           
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script type="text/javascript">
+        $('.city-navbar').on('click', function () {
+            // $('.d-popover-model').show();
+            // alert(true);
+            $('body').children('.d-popover-model').modal('show');
+            // $('body').addClass('model-visible');
+        });
+        $('.form-btn-close').on('click', function () {
+            $('.d-popover-model').hide();
+            $('body').removeClass('model-visible');
+        });
+        $(document).ready(function () {
+            {% if not request.session.user_pref_pincode %}
+
+            //    $('.city-navbar').trigger("click");
+            {% endif %}
+        });
+    </script>
+
+
 	
 {% endblock city %}
 

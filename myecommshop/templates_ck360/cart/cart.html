@@ -201,15 +201,16 @@
           </tr>
         </table>
         <div class="d-flex mt-3">
-          <div class="col-md-6 pr-0 pl-0">
-            <a href="{% url 'new_home' %}" class="btn btn_outline_orange "><strong> Continue Shopping</strong></a>
-          </div>
         {% if request.user.is_authenticated and request.user.is_staff == False %}
           {% if ecomm_country == "UK" %}
-            <div class="col-md-6 pr-0">
+            <div class="col-md-12 pr-0">
                 {% include 'cart/paypal_button.html' %}
             </div>
+        
             {% else %}
+             <div class="col-md-6 pr-0 pl-0">
+              <a href="{% url 'new_home' %}" class="btn btn_outline_orange "><strong> Continue Shopping</strong></a>
+            </div>
             <div class="col-md-6 pr-0">
               <a href="{% url 'checkout' %}" class="btn btn_orange btn-block"><strong> Checkout</strong></a>
             </div>

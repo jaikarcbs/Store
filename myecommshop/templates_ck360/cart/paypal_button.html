@@ -1,8 +1,10 @@
 
-<body>
     <!-- Set up a container element for the button -->
     <div id="paypal-button-container"></div>
-
+         <p class="text-center">OR</p>
+             <div class="col-md-12 pr-0 pl-1 text-center">
+              <a href="{% url 'new_home' %}" class="btn btn_outline_orange "><strong> Continue Shopping</strong></a>
+            </div>
     <!-- Include the PayPal JavaScript SDK -->
     <script src="https://www.paypal.com/sdk/js?client-id=sb&currency=USD"></script>
 
@@ -14,10 +16,20 @@
             createOrder: function(data, actions) {
                 return actions.order.create({
                     purchase_units: [{
-                        amount: {
-                            value: '0.01'
-                        }
-                    }]
+                    amount: {
+                    currency_code: "USD",
+                    value: "2.0",
+                    breakdown: {
+                    item_total: {currency_code:"USD", value:"1.00"},
+                    tax_total: {currency_code:"USD", value:"1.00"}
+                    }
+                    },
+                    items: [{name:"product 1",tax:{currency_code:"USD", value:"1.00"}, quantity:"1", unit_amount:{currency_code:"USD", value:"1.00"}}]
+                    }],
+                    redirect_urls: {
+                    return_url: 'http://127.0.0.1:8000/cart/',
+                    cancel_url: 'http://127.0.0.1:8000/cart/'
+                    }
                 });
             },
 
@@ -33,5 +45,4 @@
 
         }).render('#paypal-button-container');
     </script>
-</body>
     

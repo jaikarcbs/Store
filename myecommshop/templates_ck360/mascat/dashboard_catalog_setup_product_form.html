@@ -67,8 +67,12 @@ color:#474747;
         {% for form in attr_formset %}
         <div class='attr_formset'>
         <table class='no_error'>
+          {{ form.as_p }}
+         
+         {% comment %}
             {{ form.attribute|as_crispy_field }}
             {{ form.value|as_crispy_field }}
+          {% endcomment %}
             <hr>
 
         </table>
@@ -82,7 +86,12 @@ color:#474747;
         {% for form in variation_att_formset %}
         <div class='variation_att_formset'>
         <table class='no_error'>
+          {{ form.as_p }}
+
+          {% comment %}
             {{ form.attribute|as_crispy_field }}
+          {% endcomment %}
+
             <hr>
         </table>
         </div>
@@ -96,7 +105,9 @@ color:#474747;
         {% for form in categories_formset %}
         <div class='categories_formset'>
         <table class='no_error'>
-            {{ form.category|as_crispy_field }}
+           {{ form.as_p }}
+          
+
             <hr>
 
         </table>
@@ -111,7 +122,11 @@ color:#474747;
         {% for form in intra_formset %}
         <div class='intra_formset'>
         <table class='no_error'>
+            {{ form.as_p }}
+             {% comment %}
             {{ form.tax_class|as_crispy_field }}
+            {{ form.DELETE|as_crispy_field }}
+          {% endcomment %}
             <hr>
 
         </table>
@@ -126,7 +141,12 @@ color:#474747;
         {% for form in inter_formset %}
         <div class='inter_formset'>
         <table class='no_error'>
+          {{ form.as_p }}
+          {% comment %}
             {{ form.tax_class|as_crispy_field }}
+            {{ form.DELETE|as_crispy_field }}
+          {% endcomment %}
+
             <hr>
 
         </table>

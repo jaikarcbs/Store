@@ -52,33 +52,33 @@
 
                     <!-- Nav tabs -->
                     <ul class="nav nav-tabs" >
-                        <li role="presentation" >
-                            <a href="{% url 'admin_order_detail'  vendor_slug=vendor_slug order_id=order_id %}" aria-controls="order_detail" >Order Detail</a>
+                        <li class="nav-item" >
+                            <a class="nav-link tabs-1" href="{% url 'admin_order_detail'  vendor_slug=vendor_slug order_id=order_id %}" aria-controls="order_detail" >Order Detail</a>
                         </li>
-                        <li role="presentation">
-                            <a href="{% url 'admin_order_pickup_request'  vendor_slug=vendor_slug order_id=order_id %}" aria-controls="pickup_request" >Pickup Request</a>
+                        <li class="nav-item">
+                            <a class="nav-link tabs-1" href="{% url 'admin_order_pickup_request'  vendor_slug=vendor_slug order_id=order_id %}" aria-controls="pickup_request" >Pickup Request</a>
                         </li>
-                        <li role="presentation">
-                            <a href="{% url 'admin_update_airway_bill_no'  vendor_slug=vendor_slug order_id=order_id %}" aria-controls="update_airway_bill_no" >Update Airway Bill No.</a>
+                        <li class="nav-item">
+                            <a class="nav-link tabs-1" href="{% url 'admin_update_airway_bill_no'  vendor_slug=vendor_slug order_id=order_id %}" aria-controls="update_airway_bill_no" >Update Airway Bill No.</a>
                         </li>
-                        <li role="presentation">
-                            <a href="{% url 'admin_upload_ship_dispatch_doc'  vendor_slug=vendor_slug order_id=order_id %}" aria-controls="upload_ship_dispatch_doc" >Upload Shipment Dispatch Document</a>
+                        <li class="nav-item">
+                            <a class="nav-link tabs-1" href="{% url 'admin_upload_ship_dispatch_doc'  vendor_slug=vendor_slug order_id=order_id %}" aria-controls="upload_ship_dispatch_doc" >Upload Shipment Dispatch Document</a>
                         </li>
-                        <li role="presentation">
-                            <a href="{% url 'admin_update_order_status'  vendor_slug=vendor_slug order_id=order_id %}" aria-controls="update_order_status" >Update Order Status</a>
+                        <li class="nav-item">
+                            <a class="nav-link tabs-1" href="{% url 'admin_update_order_status'  vendor_slug=vendor_slug order_id=order_id %}" aria-controls="update_order_status" >Update Order Status</a>
                         </li>
-                        <li role="presentation">
-                            <a href="{% url 'admin_upload_invoice_doc'  vendor_slug=vendor_slug order_id=order_id %}" aria-controls="upload_invoice_doc" >Upload Vendor Invoice Document</a>
+                        <li class="nav-item">
+                            <a class="nav-link tabs-1" href="{% url 'admin_upload_invoice_doc'  vendor_slug=vendor_slug order_id=order_id %}" aria-controls="upload_invoice_doc" >Upload Vendor Invoice Document</a>
                         </li>
-                        <li role="presentation">
-                            <a href="{% url 'admin_update_courier_partner' vendor_slug=vendor_slug order_id=order_id %}" aria-controls="upload_ship_dispatch_doc" >Update Courier Partner</a>
+                        <li class="nav-item">
+                            <a class="nav-link tabs-1" href="{% url 'admin_update_courier_partner' vendor_slug=vendor_slug order_id=order_id %}" aria-controls="upload_ship_dispatch_doc" >Update Courier Partner</a>
                         </li>
-                        <li role="presentation" class="active">
-                            <a href="{% url 'admin_download_invoice'  vendor_slug=vendor_slug order_id=order_id %}" aria-controls="download_invoice" >Download Invoice</a>
+                        <li class="nav-item">
+                            <a class="nav-link tabs-2" href="{% url 'admin_download_invoice'  vendor_slug=vendor_slug order_id=order_id %}" aria-controls="download_invoice" >Download Invoice</a>
                         </li>
 
-                        <li role="presentation">
-                            <a href="{% url 'admin_order_queries'  vendor_slug=vendor_slug order_id=order_id %}" aria-controls="queries" >Queries - Support</a>
+                        <li class="nav-item">
+                            <a class="nav-link tabs-1" href="{% url 'admin_order_queries'  vendor_slug=vendor_slug order_id=order_id %}" aria-controls="queries" >Queries - Support</a>
                         </li>
                     </ul>
 
