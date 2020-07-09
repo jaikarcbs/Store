@@ -67,7 +67,7 @@ table.dataTable tr th.select-checkbox.selected::after {
                <li class="nav-item" ><a class="nav-link" href="{% url 'vendor_dashboard_catalog_setup_vendor_product' vendor_slug=vendor_slug %}">Vendor Products</a></li>
                           
              <li class="nav-item"><a class="nav-link " href="{% url 'vendor_dashboard_catalog_setup_vendor_product_stock' vendor_slug=vendor_slug %}">Vendor Products Stock</a></li>
-                <li class="nav-item"><a class="nav-link active" href="{% url 'vendor_dashboard_zipcodes' vendor_slug=vendor_slug %}">Vendor Zipcode</a></li>
+                <li class="nav-item"><a class="nav-link active" href="{% url 'vendor_dashboard_zipcodes' vendor_slug=vendor_slug %}">Vendor Postcode</a></li>
             </ul>
     </div>
     </div>
@@ -78,13 +78,13 @@ table.dataTable tr th.select-checkbox.selected::after {
 
 <div class="container-fluid">
 
-     <a href="{% url 'vendor_dashboard_zipcodes_csv_template' vendor_slug=vendor_slug %}" class="btn btn-primary active">Download Vendor Zipcode Template</a>
+     <a href="{% url 'vendor_dashboard_zipcodes_csv_template' vendor_slug=vendor_slug %}" class="btn btn-primary active">Download Vendor Postcode Template</a>
 
       <form action="." method="POST" enctype="multipart/form-data">
             {{ form.as_p }}
             {% csrf_token %}
 
-                <input type="submit" class="btn btn-primary active" value="Upload Vendor zipcode csv">
+                <input type="submit" class="btn btn-primary active" value="Upload Vendor Postcode csv">
         </form>
     
      <div class="text-right">
