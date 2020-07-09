@@ -1,4 +1,49 @@
 /* COMMON CSS */
+.slick-slider .slick-arrow {
+    right: -10px;
+    border-radius: 4px 0 0 4px;
+}
+
+.slick-slider .slick-arrow.slick-disabled {
+    opacity: 0;
+}
+@media only screen {
+  .slick-prev, .slick-next {
+    display: -webkit-flex;
+    display: -ms-flexbox;
+    display: flex;
+    position: absolute;
+    
+    
+   
+   
+  }
+}
+@media only screen and (min-width: 700px) {
+  .slick-prev, .slick-next {
+    display: -webkit-flex;
+    display: -ms-flexbox;
+    display: flex;
+    position: absolute;
+    
+    
+  }
+}
+
+
+.slick-slide {
+    height: auto;
+}
+
+
+.slick-prev:before,
+.slick-next:before {
+    color: #212121;
+    font-size: 28px;
+    line-height: 0;
+}
+
+
 
 body {
     font-family: 'Poppins';
@@ -225,13 +270,21 @@ body {
 
 .product_img {
     width: auto;
-    /*height: 281px;*/
+    height: 281px;
     /* max-width: 301px;
     max-height: 281px; */
 }
 
 .product_card {
     /* height: 475px; */
+    filter: drop-shadow(0px 3px 3.5px rgba(0, 0, 0, 0.06));
+    background-color: #ffffff;
+}
+
+.list_product_card {
+    /* height: 475px; */
+    margin-left: -1px !important;
+    margin-right: 1px !important;
     filter: drop-shadow(0px 3px 3.5px rgba(0, 0, 0, 0.06));
     background-color: #ffffff;
 }
@@ -489,7 +542,38 @@ body {
     border-top-right-radius: 0%;
 }
 
+.list_view_img {
+    /* width: 100%; */
+    height: 100px;
+}
+
 /* END LANDING PAGE */
+
+
+/* LOGIN/REGISTER */
+
+.profile_dropdown {
+    margin-left: -53px !important;
+}
+
+.register_modal_content, .login_modal_content, .forgot_modal_content {
+    padding: 1rem !important;
+    border: none !important;
+    border-radius: unset !important;
+}
+
+.show_password, .hide_password {
+    color: gray;
+    position: absolute;
+    margin-top: -1.5rem;
+    margin-left: 13rem;
+}
+
+.checkbox_data_margin {
+    margin-top: 0.1rem !important;
+}
+
+/* END LOGIN/REGISTER */
 
 /*nav tabs*/
 .tabs-1 {
