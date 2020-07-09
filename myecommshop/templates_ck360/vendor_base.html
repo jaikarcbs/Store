@@ -6,8 +6,8 @@
 
 {% block nav %}
 
-	<ul class="nav navbar-nav navbar-right ">
 		 {% comment %}
+	<ul class="nav navbar-nav navbar-right ">
 		<li class="dropdown ">
 			{% search_box request %}
 		</li>
@@ -17,11 +17,11 @@
 		{% endif %}
 	 
 		<li class="dropdown messages-menu"> {% cart_box request %}</li>
+	</ul>
     {% endcomment %}
 
 		
 
-	</ul>
 
     {% comment %}
         <ul class="nav navbar-nav">

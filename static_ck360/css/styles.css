@@ -236,6 +236,10 @@ body {
     background-color: #ffffff;
 }
 
+.product_card:hover, .list_product_card:hover {
+    box-shadow: grey 0px 2px 5px;
+}
+
 .ck_input_group {
     border: 1px solid #f47920;
     border-radius: 4px;
