@@ -106,284 +106,323 @@ stretch;}
 
 
 {% block content_body %}
-<div class="container-fluid mt-5 mb-5">
-    <div class="row">
 
-        <div class="col-md-12 mt-3 mb-3">
-            <div class="container-fluid">
 
-                    <section style="">
-                        <form class="form-search-bar header-form-search" id="hc-search" action="{% url 'help_center' %}" method="POST">
-                            {% csrf_token %}
-                            <div class="row1">
-                                <div class="col-lg11-12">
-                                    <div class="search-input-div">
-                                        <input type="text" class="form-control search-input" name="q" placeholder="Search for topics or questions" id="q" maxlength="255">
-                                    </div>
+
+<div class="container mt-5 mb-5">
+    <div class="row mb-2 pr-3">
+        <span class="ml-auto">
+            <div class="input-group mb-3">
+                <form class="form-search-bar header-form-search" id="hc-search" action="{% url 'help_center' %}" method="POST">
+                    {% csrf_token %}
+                    <div class="row1">
+                        <div class="col-lg1-12">
+                            <div class="row mr-1">
+                                <div class="search-input-div ">
+                                    <input type="text" class="form-control search-input" name="q" placeholder="Search for topics or questions" id="q" maxlength="255">
                                 </div>
-                                <div class="col-lg1-12">
-                                    <button class="form-search-button" type="submit">
-                                        <i class="fa fa-search"></i>
-                                    </button>
-                                </div>
-                                <input type="hidden" name="new_search_request" value="yes" />
-                            </div>
-                        </form>
-                    </section>
-                <div class="help-topics ">
-                    <div class="hcg-area">
-                        <div class="hcg-area-inner">
-                            <div class="row">
-                                <div class="hcg-border-boxshadow hcg-col-4-3">
-                                    {% if recommended_topics and view is None %}
-                                    <div class="hcg-topics-root">
-                                        <span>Recommended Topics</span>
-                                    </div>
-                                    <div class="hcg-divider"></div>
-                                    {% endif %}
-                                    <span class="hcg-topics-header">Help Topics</span>
-                                    {% for root in roots %}
-                                    <div class="hcg-topics-root" data-id="{{ root.id }}">
-                                        <span>{{ root }}</span>
-                                    </div>
-                                    {% endfor %}
-                                </div>
-                                <div class="hcg-col-4-1">
-                                    <div class="hcg-border-boxshadow hcg-topics-area">
-                                        <div class="hcg-topics-navigate">
-                                            <div class="hcg-navigate-inner">
-                                                <a class="hcg-navigate-link" href="{% url 'help_center' %}">Help Centre</a>
-                                                <svg width="16" height="27" viewBox="0 0 16 27" xmlns="http://www.w3.org/2000/svg" class="hcg-navigate-svg">
-                                                    <path d="M16 23.207L6.11 13.161 16 3.093 12.955 0 0 13.161l12.955 13.161z" fill="#fff" class="hcg-navigate-path"></path>
-                                                </svg>
-                                            </div>
-                                        </div>
-                                        <div>
-                                            {% if recommended_topics and view is None %}
-                                            <div class="hcg-topic-Heading-area">
-                                                <div class="hcg-topHeading hcg-bottom-no-space">Recommended Topics</div>
-                                                <div>
-                                                    {% for question in recommended_topics %}
-                                                    <div class="hcg-topic-group">
-                                                        <div class="hcg-topic-question" data-id="{{ question.id }}">
-                                                            <span>{{ question.question }}</span>
-                                                            <span class="hcg-right-downarrow">
-                                                                <svg width="6" height="13" viewBox="0 0 16 27" xmlns="http://www.w3.org/2000/svg" class="hcg-down-arrow">
-                                                                    <path d="M16 23.207L6.11 13.161 16 3.093 12.955 0 0 13.161l12.955 13.161z" fill="#000" class=""></path>
-                                                                </svg>
-                                                            </span>
-                                                        </div>
-                                                        <div class="hcg-topic-answer" style="display: none;">
-                                                            <div class="hcg-topic-answer-text">
-                                                                <span>{{ question.answer }}</span>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                    {% endfor %}
-                                                </div>
-                                            </div>
-                                            {% endif %}
-                                        </div>
+                                <div class="input-group-append ">
+                                    <div class="col-lg1-3">
+                                        <button class="form-search-button" style="width: 40px;height: 37px;" type="submit">
+                                            <i class="fa fa-arrow-right"></i>
+                                        </button>
                                     </div>
                                 </div>
                             </div>
                         </div>
+                    </div>
+                    <input type="hidden" name="new_search_request" value="yes" />
+                </form>
+        </span>
+    </div>
+</div>
+<div class="container mt-3 mb-3 ml-3">
+    <div class="card font_size_14 bg-white mb-3">
+        <div class="card-header">
+            <a href="{% url 'help_center' %}" class="color_orange font_size_12 pull-right"><strong>HELP CENTER</strong></a>
+            <strong>HELP TOPICS</strong>
+        </div>
+        <div class="card-body row">
+            <div class="col-md-3 col-sm-3 border_right_dashed">
+                <ul class="nav flex-column tablist" role="tablist">
+                    <li class="nav-item">
+                        <div class="nav-link cursor_pointer active" data-toggle="tab">
+                            {% if recommended_topics and view is None %}
+                            <div class="hcg-topics-root">
+                                <span>RECOMMENDED TOPICS</span>
+                            </div>
+                            <div class="hcg-divider"></div>
+                            {% endif %}
+                            {% for root in roots %}
+                            <div class="hcg-topics-root" data-id="{{ root.id }}">
+                                <br>
+                                <span>{{ root }}</span>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </li>
+                </ul>
+            </div>
+            <div class="col-md-9 col-sm-9">
+                <div class="tab-content font_size_14">
+                    {% if recommended_topics and view is None %}
+                    <div id="accordion">
+                        <div class="hcg-topic-Heading-area">
+                            <div class="hcg-topHeading hcg-bottom-no-space"><strong class="text-dark"> RECOMMENDED TOPICS</strong></div>
+                            {% for question in recommended_topics %}
+                            <div class="hcg-topic-group card checkout_card">
+                                <div class="hcg-topic-question" data-id="{{ question.id }}">
+                                    <div class='card-header'>
+                                        <strong class='text-dark'>{{ question.question }}</strong>
+                                    </div>
+                                </div>
+                                <div class="hcg-topic-answer" style="display: none;">
+                                    <div class="hcg-topic-answer-text px-2 py-2 ml-3">
+                                        <span>{{ question.answer }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
                     </div>
                 </div>
-                <section>
-                    <div class="">
-                        <div style="width:800px; margin:0 auto;">
-                            <h3 class="text-center">Contact us</h3>
-                        </div>
-                        <div class="row " style="width:800px; margin:0 auto;">
-                            <div class="card mr-3">
-                                <div class="card-body">
-                                    <h5>Customer service:</h5><br />
-                                    {% if company_profile.phone_1 %}
-                                    <p class="font-13" style="margin-bottom: 5px;"><a href="tel:{{ company_profile.phone_1 }}">{{ company_profile.phone_1 }}</a>
-                                    </p>
-                                    {% endif %}
-                                    {% if company_profile.phone_2 %}
-                                    <p class="font-13" style="margin-bottom: 5px;"><a href="tel:{{ company_profile.phone_2 }}">{{ company_profile.phone_2 }}</a>
-                                    </p>
-                                    {% endif %}
-                                    {% if company_profile.phone_3 %}
-                                    <p class="font-13" style="margin-bottom: 5px;"><a href="tel:{{ company_profile.phone_3 }}">{{ company_profile.phone_3 }}</a>
-                                    </p>
-                                    {% endif %}
-                                    {% if company_profile.fax %}
-                                    <p class="font-13" style="margin-bottom: 5px;"><a href="fax:{{ company_profile.fax }}">{{ company_profile.fax }}</a>
-                                    </p>
-                                    {% endif %}
-                                    {% if company_profile.email %}
-                                    <p class="font-13" style="margin-bottom: 5px;"><a href="mailto:{{ company_profile.email }}">{{ company_profile.email }}</a>
-                                    </p>
-                                    {% endif %}
-                                </div>
-                            </div>
-                            <div class="card">
-                                <div class="card-body">
-                                    <h5>Registered Office address:</h5><br />
-                                    {% if company_profile.address_1 %}
-                                    <p class="font-13" style="margin-bottom: 5px;">{{ company_profile.address_1 }}</p>
-                                    {% endif %}
-                                    {% if company_profile.address_2 %}
-                                    <p class="font-13" style="margin-bottom: 5px;">{{ company_profile.address_2 }}</p>
-                                    {% endif %}
-                                    {% if company_profile.city %}
-                                    <p class="font-13" style="margin-bottom: 5px;">{{ company_profile.city }}
-                                        - {{ company_profile.zip }}</p>
-                                    {% endif %}
-                                    {% if company_profile.state %}
-                                    <p class="font-13" style="margin-bottom: 5px;">{{ company_profile.state }}</p>
-                                    {% endif %}
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </section>
-                <section class="bottom">
-                    <div class="">
-                        <div class="module   well support-availability">
-                            <div class="headline">
-                                <h4>Support Information</h4>
-                            </div>
-                            <div class="module-content">
-                                <div class="custom ">
-                                    <p style="font-size: 8pt;"><strong>Working hours</strong>: Typically we work Monday to Saturday,
-                                        10am to 7pm <a href="https://www.timeanddate.com/worldclock/india/bangalore">India timezone
-                                            (IST)</a>. Support is provided by the customer support team, all of
-                                        which live in India. We cannot respond outside of our working hours.</p>
-                                    <p style="font-size: 8pt;"><strong style="background-color: initial; font-size: 8pt;">Support
-                                            policy</strong><span style="background-color: initial; font-size: 8pt;">: </span><a href="/privacy_policy/" style="background-color: initial; font-size: 8pt;">Read the complete support policy
-                                            which is part of our Terms of Service</a><span style="background-color: initial; font-size: 8pt;">. We kindly remind our subscribers that they have already explicitly and unconditionally accepted the Terms of Service.</span>
-                                    </p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </section>
             </div>
         </div>
     </div>
-    {% endblock content_body %}
-    {% block nav_menu_shopAll %}
-    {% endblock nav_menu_shopAll %}
-    {% block scripts %}
-    {{ block.super }}
-    <script type="text/javascript">
-    function loadData(element, data, view) {
-        if (data.length === 0) {
-            errorLoad();
-        } else {
-            var div = $('<div/>');
-            var currentClass = element.attr('class');
-            if (view === 'CATALOG' || view === 'RECOMMENDED_TOPICS' || view === 'SEARCH') {
-                if (currentClass === "hcg-topics-root" || currentClass === "hcg-topics-root hcg-colorRed") {
-                    var rootEle = $('.hcg-topics-root');
-                    rootEle.filter(function() {
-                        return this !== element;
-                    }).removeClass("hcg-colorRed").children('span').find('.hcg-rightAngle').remove();
-                    rootEle.find('.hcg-topicChildGroup').remove();
-                    if (view === 'CATALOG') {
-                        element.addClass('hcg-topics-root').children('span').append("<span class='hcg-rightAngle'>" +
-                            "<svg width='6' height='13' viewBox='0 0 16 27' xmlns='http://www.w3.org/2000/svg' class='hcg-rightSvg'>" +
-                            "<path d='M16 23.207L6.11 13.161 16 3.093 12.955 0 0 13.161l12.955 13.161z' fill='#fff' class='hcg-fillRed'></path></svg></span>");
-                        element.addClass('hcg-colorRed');
-                    }
-                } else if (currentClass === "hcg-topic-child" || element.id === 'search') {
-                    $(".hcg-topic-child.hcg-colorRed").filter(function() {
-                        return this !== element;
-                    }).removeClass("hcg-colorRed");
+
+<!--     <h5>Customer service:</h5><br />
+    {% if company_profile.phone_1 %}
+    <p class="font-13" style="margin-bottom: 5px;"><a href="tel:{{ company_profile.phone_1 }}">{{ company_profile.phone_1 }}</a>
+    </p>
+    {% endif %}
+    {% if company_profile.phone_2 %}
+    <p class="font-13" style="margin-bottom: 5px;"><a href="tel:{{ company_profile.phone_2 }}">{{ company_profile.phone_2 }}</a>
+    </p>
+    {% endif %}
+    {% if company_profile.phone_3 %}
+    <p class="font-13" style="margin-bottom: 5px;"><a href="tel:{{ company_profile.phone_3 }}">{{ company_profile.phone_3 }}</a>
+    </p>
+    {% endif %}
+    {% if company_profile.fax %}
+    <p class="font-13" style="margin-bottom: 5px;"><a href="fax:{{ company_profile.fax }}">{{ company_profile.fax }}</a>
+    </p>
+    {% endif %}
+    {% if company_profile.email %}
+    <p class="font-13" style="margin-bottom: 5px;"><a href="mailto:{{ company_profile.email }}">{{ company_profile.email }}</a>
+    </p>
+    {% endif %}
+</div> -->
+
+
+
+
+
+<!-- <h5>Registered Office address:</h5><br />
+{% if company_profile.address_1 %}
+<p class="font-13" style="margin-bottom: 5px;">{{ company_profile.address_1 }}</p>
+{% endif %}
+{% if company_profile.address_2 %}
+<p class="font-13" style="margin-bottom: 5px;">{{ company_profile.address_2 }}</p>
+{% endif %}
+{% if company_profile.city %}
+<p class="font-13" style="margin-bottom: 5px;">{{ company_profile.city }}
+    - {{ company_profile.zip }}</p>
+{% endif %}
+{% if company_profile.state %}
+<p class="font-13" style="margin-bottom: 5px;">{{ company_profile.state }}</p>
+{% endif %} -->
+
+
+
+<div class="card font_size_14 bg-white">
+    <div class="card-header">
+        <strong>CONTACT US</strong>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-4 col-sm-4">
+                <p class="color_violet"><strong>REGISTERED OFFICE ADDRESS</strong></p>
+                {% if company_profile.address_1 %}
+                <p class="font-13" style="margin-bottom: 5px;">{{ company_profile.address_1 }}</p>
+                {% endif %}
+                {% if company_profile.address_2 %}
+                <p class="font-13" style="margin-bottom: 5px;">{{ company_profile.address_2 }}</p>
+                {% endif %}
+                {% if company_profile.city %}
+                <p class="font-13" style="margin-bottom: 5px;">{{ company_profile.city }}
+                    - {{ company_profile.zip }}</p>
+                {% endif %}
+                {% if company_profile.state %}
+                <p class="font-13" style="margin-bottom: 5px;">{{ company_profile.state }}</p>
+                {% endif %}
+                <!-- <hr class="hr_violet">
+                <p class="font_size_12" style="margin-bottom: 5px;">Clickdent32 Dental, #40, 2nd Main Road</p>
+                <p class="font_size_12" style="margin-bottom: 5px;">Pete Channappa Industrial Estate,
+                    Kamaksipalya
+                </p>
+                <p class="font_size_12" style="margin-bottom: 5px;">Bangalore - 560079</p>
+                <p class="font_size_12" style="margin-bottom: 5px;">Karnataka</p> -->
+            </div>
+            <div class="col-md-4 col-sm-4">
+                <p class="color_violet"><strong>CUSTOMER SERVICE:</strong></p>
+                <hr class="hr_violet">
+                {% if company_profile.phone_1 %}
+                <p class="font-13" style="margin-bottom: 5px;"><a href="tel:{{ company_profile.phone_1 }}">{{ company_profile.phone_1 }}</a>
+                </p>
+                {% endif %}
+                {% if company_profile.phone_2 %}
+                <p class="font-13" style="margin-bottom: 5px;"><a href="tel:{{ company_profile.phone_2 }}">{{ company_profile.phone_2 }}</a>
+                </p>
+                {% endif %}
+                {% if company_profile.phone_3 %}
+                <p class="font-13" style="margin-bottom: 5px;"><a href="tel:{{ company_profile.phone_3 }}">{{ company_profile.phone_3 }}</a>
+                </p>
+                {% endif %}
+                {% if company_profile.fax %}
+                <p class="font-13" style="margin-bottom: 5px;"><a href="fax:{{ company_profile.fax }}">{{ company_profile.fax }}</a>
+                </p>
+                {% endif %}
+                {% if company_profile.email %}
+                <p class="font-13" style="margin-bottom: 5px;"><a href="mailto:{{ company_profile.email }}">{{ company_profile.email }}</a>
+                </p>
+                {% endif %}
+            </div>
+            <div class="col-md-4 col-sm-4">
+                <p class="color_violet"><strong>SUPPORT INFO</strong></p>
+                <hr class="hr_violet">
+                <p class="font_size_12 text-justify">
+                    <strong>Working hours</strong>: Typically we work Monday to Saturday,
+                    10am to 7pm <a href="https://www.timeanddate.com/worldclock/india/bangalore">India timezone
+                        (IST)</a>. Support is provided by the customer support team, all of
+                    which live in India. We cannot respond outside of our working hours.</p>
+                <p class="font_size_12 text-justify"><strong>Support
+                        policy</strong><span>: </span><a href="/privacy_policy/">Read the complete support policy
+                        which is part of our Terms of Service</a><span>. We kindly remind our subscribers that they have already explicitly and unconditionally accepted the Terms of Service.</span>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+
+
+
+{% endblock content_body %}
+{% block nav_menu_shopAll %}
+{% endblock nav_menu_shopAll %}
+{% block scripts %}
+{{ block.super }}
+<script type="text/javascript">
+function loadData(element, data, view) {
+    if (data.length === 0) {
+        errorLoad();
+    } else {
+        var div = $('<div/>');
+        var currentClass = element.attr('class');
+        if (view === 'CATALOG' || view === 'RECOMMENDED_TOPICS' || view === 'SEARCH') {
+            if (currentClass === "hcg-topics-root" || currentClass === "hcg-topics-root hcg-colorRed") {
+                var rootEle = $('.hcg-topics-root');
+                rootEle.filter(function() {
+                    return this !== element;
+                }).removeClass("hcg-colorRed").children('span').find('.hcg-rightAngle').remove();
+                rootEle.find('.hcg-topicChildGroup').remove();
+                if (view === 'CATALOG') {
+                    element.addClass('hcg-topics-root').children('span').append("<span class='hcg-rightAngle'>" +
+                        "<svg width='6' height='13' viewBox='0 0 16 27' xmlns='http://www.w3.org/2000/svg' class='hcg-rightSvg'>" +
+                        "<path d='M16 23.207L6.11 13.161 16 3.093 12.955 0 0 13.161l12.955 13.161z' fill='#fff' class='hcg-fillRed'></path></svg></span>");
                     element.addClass('hcg-colorRed');
                 }
-                var children = JSON.parse(data['children']);
-                var question_list = JSON.parse(data['question_list']);
-                var root = data['root'];
-                if (question_list.length !== 0) {
-                    $('.hcg-topHeading').html(root);
-                    for (var i in question_list) {
-                        var question = question_list[i];
-                        div.append("<div class='hcg-topic-group'><div class='hcg-topic-question' data-id='" + question.pk.valueOf() + "'>" +
-                            "<span>" + question['fields'].question.valueOf() + "</span><span class='hcg-right-downarrow'>" +
-                            "<svg width='6' height='13' viewBox='0 0 16 27' xmlns='http://www.w3.org/2000/svg' class='hcg-down-arrow'>" +
-                            "<path d='M16 23.207L6.11 13.161 16 3.093 12.955 0 0 13.161l12.955 13.161z' fill='#000' class=''></path>" +
-                            "</svg></span></div><div class='hcg-topic-answer' style='display: none;'><div class='hcg-topic-answer-text'>" +
-                            "<span>" + question['fields'].answer.valueOf() + "</span></div></div></div>");
-                    }
-                    $('.hcg-topic-Heading-area div').eq(1).html(div.html());
-                }
-
-                if (children.length === 0) {
-                    element.append("<div class='hcg-topicChildGroup' style='height: 0;'></div>");
-                } else {
-                    element.append("<div class='hcg-topicChildGroup' style='height: " + (children.length * 35) + "px;'></div>");
-                    for (var i1 in children) {
-                        var child = children[i1];
-                        element.children('div').append("<div data-id='" + child.pk.valueOf() +
-                            "' class='hcg-topic-child' style='height: 35px;'><span>" +
-                            child['fields'].category.valueOf() + "</span></div>");
-                    }
-                }
+            } else if (currentClass === "hcg-topic-child" || element.id === 'search') {
+                $(".hcg-topic-child.hcg-colorRed").filter(function() {
+                    return this !== element;
+                }).removeClass("hcg-colorRed");
+                element.addClass('hcg-colorRed');
             }
-        }
-    }
+            var children = JSON.parse(data['children']);
+            var question_list = JSON.parse(data['question_list']);
+            var root = data['root'];
+            if (question_list.length !== 0) {
+                $('.hcg-topHeading').html(root);
+                for (var i in question_list) {
+                    var question = question_list[i];
+                    div.append("<div class='hcg-topic-group card checkout_card '><div class='hcg-topic-question' data-id='" + question.pk.valueOf() + "'><div class='card-header'>" +
+                        "<strong class='text-dark'>" + question['fields'].question.valueOf() + "</strong><i class='fa fa-angle-down pull-right'></i></div></div><div class='hcg-topic-answer' style='display: none;'><div class='hcg-topic-answer-text px-2 py-2 ml-3'>" +
+                        "<span>" + question['fields'].answer.valueOf() + "</span></div></div></div>");
+                }
+                $('.hcg-topic-Heading-area div').eq(1).html(div.html());
+            }
 
-    function errorLoad() {
-        $('.hcg-topics-area').html("<div class='hcg-error'><img src=''><div><div class='hcg-err-txt1'>Something\'s not right!</div><div class='hcg-err-txt2'>Please try again</div></div></div>");
-    }
-
-    $(document).on('click', '.hcg-topics-root, .hcg-topic-child, .hcg-topic-question', function(e) {
-        e.stopPropagation();
-        var data, catalog, view, currentClass;
-        var element = $(this);
-        currentClass = $(this).attr('class');
-        if (currentClass === "hcg-topics-root" || currentClass === "hcg-topics-root hcg-colorRed" || currentClass === "hcg-topic-child" || currentClass === "hcg-topic-child hcg-colorRed") {
-            catalog = $(this).attr('data-id');
-            if (catalog !== undefined && catalog !== '') {
-                view = 'CATALOG';
-                data = { 'catalog': catalog, 'view': view };
+            if (children.length === 0) {
+                element.append("<div class='hcg-topicChildGroup' style='height: 0;'></div>");
             } else {
-                view = 'RECOMMENDED_TOPICS';
-                data = { 'view': view };
+                element.append("<div class='hcg-topicChildGroup' style='height: " + (children.length * 35) + "px;'></div>");
+                for (var i1 in children) {
+                    var child = children[i1];
+                    element.children('div').append("<div data-id='" + child.pk.valueOf() +
+                        "' class='hcg-topic-child' style='height: 35px;'><span>" +
+                        child['fields'].category.valueOf() + "</span></div>");
+                }
             }
-            getData(element, data, view);
         }
-        if (currentClass === "hcg-topic-question") {
-            element.addClass('hcg-topic-selected');
-            element.next('.hcg-topic-answer').css({
-                'display': 'block'
-            });
-            getData(element, { 'faq': $(this).attr('data-id'), 'view': 'FAQ' }, 'FAQ');
-        } else if (currentClass === "hcg-topic-question hcg-topic-selected") {
-            element.removeClass('hcg-topic-selected');
-            element.next('.hcg-topic-answer').css({
-                'display': 'none'
-            });
-        }
-    });
+    }
+}
 
-    $('#hc-search').on('submit', function(e) {
-        e.preventDefault();
-        if ($(this).find('#q').val()) {
-            getData($(this), { 'search': $(this).find('#q').val(), 'view': 'SEARCH' }, 'SEARCH');
-        }
-    });
+function errorLoad() {
+    $('.hcg-topics-area').html("<div class='hcg-error'><img src=''><div><div class='hcg-err-txt1'>Something\'s not right!</div><div class='hcg-err-txt2'>Please try again</div></div></div>");
+}
 
-    function getData(element, data, view) {
-        $.ajax({
-            type: "GET",
-            url: "{% url 'help_center' %}",
-            data: data
-        }).done(function(data) {
-            if (view !== "FAQ")
-                loadData(element, data, view);
-        }).fail(function() {
-            if (view !== "FAQ")
-                errorLoad();
-        }).always(function() {
-            //$('.hcg-topics-area').children('div').eq(1).html("<div><div class='hcg-topic-loader'></div><div class='hcg-catalog-loader'></div><div class='hcg-catalog-loader'></div><div class='hcg-catalog-loader'></div><div class='hcg-catalog-loader'></div><div class='hcg-catalog-loader'></div></div>");
+$(document).on('click', '.hcg-topics-root, .hcg-topic-child, .hcg-topic-question', function(e) {
+    e.stopPropagation();
+    var data, catalog, view, currentClass;
+    var element = $(this);
+    currentClass = $(this).attr('class');
+    if (currentClass === "hcg-topics-root" || currentClass === "hcg-topics-root hcg-colorRed" || currentClass === "hcg-topic-child" || currentClass === "hcg-topic-child hcg-colorRed") {
+        catalog = $(this).attr('data-id');
+        if (catalog !== undefined && catalog !== '') {
+            view = 'CATALOG';
+            data = { 'catalog': catalog, 'view': view };
+        } else {
+            view = 'RECOMMENDED_TOPICS';
+            data = { 'view': view };
+        }
+        getData(element, data, view);
+    }
+    if (currentClass === "hcg-topic-question") {
+        element.addClass('hcg-topic-selected');
+        element.next('.hcg-topic-answer').css({
+            'display': 'block'
+        });
+        getData(element, { 'faq': $(this).attr('data-id'), 'view': 'FAQ' }, 'FAQ');
+    } else if (currentClass === "hcg-topic-question hcg-topic-selected") {
+        element.removeClass('hcg-topic-selected');
+        element.next('.hcg-topic-answer').css({
+            'display': 'none'
         });
     }
-    </script>
-    {% endblock %}
+});
+
+$('#hc-search').on('submit', function(e) {
+    e.preventDefault();
+    if ($(this).find('#q').val()) {
+        getData($(this), { 'search': $(this).find('#q').val(), 'view': 'SEARCH' }, 'SEARCH');
+    }
+});
+
+function getData(element, data, view) {
+    $.ajax({
+        type: "GET",
+        url: "{% url 'help_center' %}",
+        data: data
+    }).done(function(data) {
+        if (view !== "FAQ")
+            loadData(element, data, view);
+    }).fail(function() {
+        if (view !== "FAQ")
+            errorLoad();
+    }).always(function() {
+        //$('.hcg-topics-area').children('div').eq(1).html("<div><div class='hcg-topic-loader'></div><div class='hcg-catalog-loader'></div><div class='hcg-catalog-loader'></div><div class='hcg-catalog-loader'></div><div class='hcg-catalog-loader'></div><div class='hcg-catalog-loader'></div></div>");
+    });
+}
+</script>
+{% endblock %}

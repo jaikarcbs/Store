@@ -1,51 +1,25 @@
 {% load catalog_filters %}
-    <div class="vertical-col hidden-xs">
-            <div class="row"style="margin:5px;">
-                <div class="col-xs-2 col-xs-2">
-                  <a tabindex="-1" href="{% url 'catalog_product' product_slug=i.vendor_product.product.slug %}?vendor_slug={{i.vendor_product.vendor.slug}}"> 
-                 <div class="d-prod-thumb">
-                    <img alt="{{ i.vendor_product.product.title }}"
+{% load static %}
+
+            <div class="row list_product_card">
+                <div class="col-md-3 col-sm-3 absolute_center">
+                     <img alt="{{ i.vendor_product.product.title }}"
                                  src="{% if i.vendor_product.product.image and i.vendor_product.product.image_thumbnail %}{{ i.vendor_product.product.image_thumbnail.url }}{% else %}/static/dist/images/{{ no_image_placeholder_path }}{% endif %}"
-                                onError="this.onerror=null;this.src='/static/dist/images/{{ no_image_placeholder_path }}';"style="height:140px;width:100%;">
-                 </div>
-                    {% if i.vendor_product.product.is_base_product == False and stock == 0 %}
-                <div class="d-prod-outofstock"><span>Out Of Stock</span></div>
-                {% endif %}
-                <object>
-                    <a class="d-prod-fav" href="javascript:addToWishlist('{{i.vendor_product.product.slug}}', '{{i.vendor_product.vendor.id}}')" data-productslug="{{i.vendor_product.product.slug}}" data-vendorid="{{i.vendor_product.vendor.id}}">
-                        <div class="d-fav-icon">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
-                                 viewBox="0 0 10 18" preserveAspectRatio="xMinYMax meet" fill="#555">
-                                <path d="M7.695 15.35C3.06 11.14 0 8.356 0 4.958 0 2.172 2.178 0 4.95 0 6.516 0 9.164 1.764 9 2.91 9.164 1.763 11.484 0 13.05 0 15.822 0 18 2.172 18 4.958c0 3.398-3.06 6.183-7.695 10.392L9 16.54l-1.305-1.19z"></path>
-                            </svg>
-                        </div>
-                    </a>
-                </object>
-                </a>
+                                onError="this.onerror=null;this.src='/static/dist/images/{{ no_image_placeholder_path }}';"style="height:140px;width:100%;"  class="list_view_img">
+                    
+                    <img src="{% static 'images/veg_logo.svg' %}" class="bottom-left">
                 </div>
 
-                <div class="col-md-9 col-sm-9">
-                 
-                <a class="d-prod-title" title="{{i.vendor_product.product.title}}" href="{% url 'catalog_product' product_slug=i.vendor_product.product.slug %}?vendor_slug={{i.vendor_product.vendor.slug}}">
-                {{i.vendor_product.product.title|title}}</a>
-                
-            
+                <div class="col-md-9 col-sm-9 card-body recent_matches_card">
+
+                    <p class="card-text mb-0 font_size_12"><a class="d-prod-title" title="{{i.vendor_product.product.title}}" href="{% url 'catalog_product' product_slug=i.vendor_product.product.slug %}?vendor_slug={{i.vendor_product.vendor.slug}}">
+                {{i.vendor_product.product.title|title}}</a></p>
+                    <p class="card-text mb-0 limit_prod_name"><strong><a title="{{ i.vendor_product.vendor }}" href="{% url 'vendor_catalog' i.vendor_product.vendor.slug %}">{{ i.vendor_product.vendor|title }}</a></strong></p>
+                    
+                    <div class="d-prod-price">
+                          
             {% if not i.vendor_product.product.is_base_product %}
-            {% comment %}
-            {% if with_range_id %}
-                <!--<div id="rateit-vp-{{i.vendor_product.id}}-range-{{with_range_id}}" ></div>-->
-            <div class="">
-                <span id="" class="">
-                    <div class="">
-                        3.5 ★
-                    </div>
-                </span>
-                <span class="">(no.of customers)</span>
-            </div>
-            {% else %}
-                <!--<div id="rateit-vp-{{i.vendor_product.id}}" ></div>-->
-            {% endif %}
-            {% endcomment %}
+           
 
             <a class="d-prod-pricehlink" href="{% url 'catalog_product' product_slug=i.vendor_product.product.slug %}?vendor_slug={{i.vendor_product.vendor.slug}}">
                 <div class="d-prod-price">
@@ -73,87 +47,33 @@
             </a>
             {% endif %}
                 </div>
-            </div>
-       </div>
+                    <a  class="top-right bg_circular" href="javascript:addToWishlist('{{i.vendor_product.product.slug}}', '{{i.vendor_product.vendor.id}}')" data-productslug="{{i.vendor_product.product.slug}}" data-vendorid="{{i.vendor_product.vendor.id}}"><i
+                            class="fa fa-heart-o color_orange"></i></a>
+                              <a  class="top-right bg_circular hidden" href="javascript:addToWishlist('{{i.vendor_product.product.slug}}', '{{i.vendor_product.vendor.id}}')" data-productslug="{{i.vendor_product.product.slug}}" data-vendorid="{{i.vendor_product.vendor.id}}"><i
+                            class="fa fa-heart-o color_orange"></i></a>
+                    
+                    <span class="badge badge_pink bottom-right">{{i.vendor_product.get_discount_percent|floatformat}}%</span>
 
-<!-- product vertical for mobile app -->
-        <div class="vertical-col visible-sm visible-xs ">
-            <div class="row"style="margin:5px;">
-                <div class="col-sm-3 col-xs-3 visible-sm visible-xs">
-                  <a tabindex="-1" href="{% url 'catalog_product' product_slug=i.vendor_product.product.slug %}?vendor_slug={{i.vendor_product.vendor.slug}}"> 
-                 <div class="d-prod-thumb">
-                    <img alt="{{ i.vendor_product.product.title }}"
-                                 src="{% if i.vendor_product.product.image and i.vendor_product.product.image_thumbnail %}{{ i.vendor_product.product.image_thumbnail.url }}{% else %}/static/dist/images/{{ no_image_placeholder_path }}{% endif %}"
-                                onError="this.onerror=null;this.src='/static/dist/images/{{ no_image_placeholder_path }}';"style="height:83px;width:100%;">
-                 </div>
-                    {% if i.vendor_product.product.is_base_product == False and stock == 0 %}
-                <div class="d-prod-outofstock"><span>Out Of Stock</span></div>
-                {% endif %}
-                <object>
-                    <a class="d-prod-fav" href="javascript:addToWishlist('{{i.vendor_product.product.slug}}', '{{i.vendor_product.vendor.id}}')" data-productslug="{{i.vendor_product.product.slug}}" data-vendorid="{{i.vendor_product.vendor.id}}">
-                        <div class="d-fav-icon">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
-                                 viewBox="0 0 10 18" preserveAspectRatio="xMinYMax meet" fill="#555">
-                                <path d="M7.695 15.35C3.06 11.14 0 8.356 0 4.958 0 2.172 2.178 0 4.95 0 6.516 0 9.164 1.764 9 2.91 9.164 1.763 11.484 0 13.05 0 15.822 0 18 2.172 18 4.958c0 3.398-3.06 6.183-7.695 10.392L9 16.54l-1.305-1.19z"></path>
-                            </svg>
+<form method="post" action="." class=" add-prod-to-cart">
+                    {% csrf_token %}
+              {# {{ form.quantity.as_hidden }}#}
+              <input type="hidden" id="cart_product.slug" name="product" value="{{i.vendor_product.product.slug}}">
+              <input type="hidden" id="cart_vendor_id" name="vendor" value="{{i.vendor_product.vendor_id}}">
+                    <div class="row mt-3">
+                        <div class="col-md-4 col-sm-4 col-4">
+                            <div class="input-group input-group-sm ck_input_group">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text ck_input_group_text font_size_12">Qty</span>
+                                </div>
+                                <input type="number" class="form-control ck_form_control" id="cart_quantity" name="quantity" value="1"  min="1" max="10">
+                            </div>
                         </div>
-                    </a>
-                </object>
-                </a>
-                </div>
-
-                <div class="col-sm-9 col-xs-9 visible-sm visible-xs">
-                 
-                <a class="d-prod-title" title="{{i.vendor_product.product.title}}" href="{% url 'catalog_product' product_slug=i.vendor_product.product.slug %}?vendor_slug={{i.vendor_product.vendor.slug}}">
-                {{i.vendor_product.product.title|title}}</a>
-                
-            
-            {% if not i.vendor_product.product.is_base_product %}
-            {% comment %}
-            {% if with_range_id %}
-                <!--<div id="rateit-vp-{{i.vendor_product.id}}-range-{{with_range_id}}" ></div>-->
-            <div class="">
-                <span id="" class="">
-                    <div class="">
-                        3.5 ★
+                       <div class="col-md-4 col-sm-4 col-4 pl-0">
+        <input class="btn btn-small btn_orange btn-block font_size_12" type="submit" value="Add to Cart">
+        </div>
                     </div>
-                </span>
-                <span class="">(no.of customers)</span>
-            </div>
-            {% else %}
-                <!--<div id="rateit-vp-{{i.vendor_product.id}}" ></div>-->
-            {% endif %}
-            {% endcomment %}
-
-            <a class="d-prod-pricehlink" href="{% url 'catalog_product' product_slug=i.vendor_product.product.slug %}?vendor_slug={{i.vendor_product.vendor.slug}}">
-                <div class="d-prod-price">
-                    {% if i.vendor_product.get_discount_percent > 0 %}
-                    <div class="d-prod-priceoff">
-                        {{i.vendor_product.get_discounted_price_incl_tax|currency}}
-                    </div>
-                    <div class="d-prod-mainprice">
-                        {{i.vendor_product.get_price_incl_tax|currency}}
-                    </div>
-                    <div class="d-prod-discper">
-                        {{i.vendor_product.get_discount_percent|floatformat}}% off
-                    </div>
-                    {% else %}
-                    <div class="d-prod-priceoff">
-                        {{i.vendor_product.get_price_incl_tax|currency}}
-                    </div>
-                    {% endif %}
-                </div>
-            </a>
-                    <p><small>Price inclusive of taxes</small></p>
-            {% elif i.vendor_product.product.is_base_product %}
-            <a class="d-prod-variantlink" href="{% url 'catalog_product' product_slug=i.vendor_product.product.slug %}?vendor_slug={{i.vendor_product.vendor.slug}}">
-                Choose available choices
-            </a>
-            {% endif %}
-            <div class="d-prod-extrainfo">
-                <div class="">
+                       </form>
+                    
                 </div>
             </div>
-                </div>
-            </div>
-       </div>
+       

@@ -21,6 +21,9 @@ from django.core.mail import send_mail
 from myecommshop.settings import EMAIL_SUPERADMIN_USER, EMAIL_HOST_USER, DEFAULT_FALLBACK_CITY,ECOMM_COUNTRY
 from django.contrib.auth.forms import UserCreationForm, PasswordChangeForm
 
+from django.conf import settings
+import myutils.postcodes  as postcodes
+api  = postcodes.Api(debug_http=True)
 
 
 logger = logging.getLogger(__name__)
@@ -175,10 +178,10 @@ class UserProfileForm(forms.ModelForm):
         self.helper.form_tag = False
         self.fields['billing_city_name'].required = False
         self.fields['shipping_city_name'].required = False
-        self.fields['shipping_city'].required = True
-        self.fields['shipping_city'].required = True
-        self.fields['shipping_state'].required = True
-        self.fields['billing_state'].required= True
+        self.fields['shipping_city'].required = False
+        self.fields['shipping_city'].required = False
+        self.fields['shipping_state'].required = False
+        self.fields['billing_state'].required= False
         self.fields['shipping_county'].required= False
         self.fields['billing_county'].required= False
         self.fields['shipping_zip'].required= True
@@ -830,12 +833,13 @@ class VendorCreationForm(forms.ModelForm):
         import requests
         data = self.cleaned_data['zipcode']
         if not data:
-            self.add_error('data','This field is required')
+            self.add_error(data,'This field is required')
         if ECOMM_COUNTRY == 'UK':
-            r = requests.get('https://api.postcodes.io/postcodes/%s/validate' % (data,))
-            print(r.json())
-            is_valid = r.json().get('result')
-            if not is_valid:
+            postcode = api.is_postcode_valid(data)
+            # r = requests.get('https://api.postcodes.io/postcodes/%s/validate' % (data,))
+            print(postcode)
+            # is_valid = r.json().get('result')
+            if not postcode:
                 raise forms.ValidationError("Invalid Postcode")
         return data
    
@@ -2015,3 +2019,23 @@ class UserProfileAddressForm(forms.ModelForm):
             if not is_valid:
                 raise forms.ValidationError("Invalid Postcode")
         return data
+
+class ContactForm(forms.Form):
+    postcode = forms.CharField(max_length=10)
+    
+    def __init__(self, *args, **kwargs):
+        super(ContactForm, self).__init__(*args, **kwargs)
+
+    def clean(self):
+        import requests
+        postcode = self.cleaned_data.get('postcode')
+        if settings.ECOMM_COUNTRY == 'UK':
+            if not postcode:
+                self.add_error('postcode','This field is required')
+            r = requests.get('https://api.postcodes.io/postcodes/%s/validate' % (postcode,))
+            print(r.json())
+            is_valid = r.json().get('result')
+            if not is_valid:
+                raise forms.ValidationError("Invalid Postcode")
+        return postcode
+       

@@ -40,16 +40,18 @@
             <hr>
 
             <ul class="nav nav-tabs">
-              <li class="nav-item"><a class="nav-link active" href="{% url 'vendor_dashboard_order' vendor_slug=vendor_slug %}">Order Summary</a></li>
-              <li class="nav-item"><a class="nav-link" href="{% url 'vendor_dashboard_customer' vendor_slug=vendor_slug %}">Customer</a></li>
-              <li class="nav-item"><a class="nav-link" href="{% url 'vendor_dashboard_queries' vendor_slug=vendor_slug %}">Queries</a></li>
-              <li class="nav-item"><a class="nav-link" href="{% url 'vendor_dashboard_returns' vendor_slug=vendor_slug %}">Returns</a></li>
-              <li class="nav-item"><a class="nav-link" href="{% url 'vendor_dashboard_catalog' vendor_slug=vendor_slug %}">Catalog</a></li>
-              <li class="nav-item"><a class="nav-link" href="{% url 'vendor_dashboard_order_cancel' vendor_slug=vendor_slug %}">Order Cancel</a></li>
-              <li class="nav-item" ><a class="nav-link" href="{% url 'vendor_dashboard_catalog_setup' vendor_slug=vendor_slug %}">Catalog Setup</a></li>
-              <li class="nav-item" ><a class="nav-link" href="{% url 'vendor_dashboard_delivery_option' vendor_slug=vendor_slug %}">Delivery Option</a></li> 
-              <li class="nav-item"><a class="nav-link" href="{% url 'vendor_dashboard_payment_option' vendor_slug=vendor_slug %}">Payment Option</a></li>
-              <li class="nav-item"><a class="nav-link" href="{% url 'vendor_dashboard_freeshpordval' vendor_slug=vendor_slug %}">Free Shipping Order Value</a></li>
+              <li class="nav-item"><a class="nav-link active
+
+" href="{% url 'vendor_dashboard_order' vendor_slug=vendor_slug %}">Order Summary</a></li>
+              <li class="nav-item"><a class="nav-link " href="{% url 'vendor_dashboard_customer' vendor_slug=vendor_slug %}">Customer</a></li>
+              <li class="nav-item"><a class="nav-link " href="{% url 'vendor_dashboard_queries' vendor_slug=vendor_slug %}">Queries</a></li>
+              <li class="nav-item"><a class="nav-link " href="{% url 'vendor_dashboard_returns' vendor_slug=vendor_slug %}">Returns</a></li>
+              <li class="nav-item"><a class="nav-link " href="{% url 'vendor_dashboard_catalog' vendor_slug=vendor_slug %}">Catalog</a></li>
+              <li class="nav-item"><a class="nav-link " href="{% url 'vendor_dashboard_order_cancel' vendor_slug=vendor_slug %}">Order Cancel</a></li>
+              <li class="nav-item" ><a class="nav-link " href="{% url 'vendor_dashboard_catalog_setup' vendor_slug=vendor_slug %}">Catalog Setup</a></li>
+              <li class="nav-item" ><a class="nav-link " href="{% url 'vendor_dashboard_delivery_option' vendor_slug=vendor_slug %}">Delivery Option</a></li> 
+              <li class="nav-item"><a class="nav-link " href="{% url 'vendor_dashboard_payment_option' vendor_slug=vendor_slug %}">Payment Option</a></li>
+              <li class="nav-item"><a class="nav-link " href="{% url 'vendor_dashboard_freeshpordval' vendor_slug=vendor_slug %}">Free Shipping Order Value</a></li>
             </ul>
         </div>
 
@@ -61,7 +63,7 @@
 
     <div class="col-md-12" style="padding:15px;">
 
-          <a href="{% url 'pending_order_list' vendor_slug=vendor_slug %}" class="btn btn-primary">Edit Outstanding Orders </a>
+          <a style="background-color:darkorange; border:darkorange" href="{% url 'pending_order_list' vendor_slug=vendor_slug %}" class="btn btn-primary">Edit Outstanding Orders </a>
 
     </div>
 
@@ -79,8 +81,8 @@
     {% for summ in status_summ %}
       <div class="col-md-3">
           <div class="card mb-3" style="border-color: #bbdefb;">
-            <div class="card-heading">
-              <h3 class="text-center card-title">{{summ.status_name}}</h3>
+            <div class="card-heading" style="background-color: #bbdefb; ">
+              <h3 class="text-center card-title" style="color: #4682B4">{{summ.status_name}}</h3>
             </div>
             <div class="text-center card-body">
              <strong> {{summ.order_count}} </strong>
