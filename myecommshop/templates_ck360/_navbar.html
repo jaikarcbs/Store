@@ -39,14 +39,14 @@
         </li>
         <li class="nav-item ml-3 mt-2"><a href="{% url 'wishlist' %}"><img src="{% static '/images/favourite.svg' %}"></a></li>
         {% cart_box request %}
+          {% if '/vendor/' in request.path %}
         <li class="city-navbar fa fa-map-marker" style="font-size:24px">
           <p style="font-size:12px;">ZIP code</p>
-          {% if '/vendor/' in request.path or 'vendor_slug' in request.get_full_path %}
-          {% endif %}
           <a>
             <span class="city-location-title"></span>
           </a>
         </li>
+          {% endif %}
         <div class="pull-right">
           <li class="dropdown tab-user-account ">
             {% include '_account_bar.html' %}

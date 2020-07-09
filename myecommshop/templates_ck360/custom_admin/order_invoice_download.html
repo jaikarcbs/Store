@@ -186,7 +186,7 @@
 
                                                 {% if invoice.vendor_gst_registration_no %}
 
-                                                    GST Registration No. :  {{ invoice.vendor_gst_registration_no }}
+                                                    VAT Registration No. :  {{ invoice.vendor_gst_registration_no }}
                                                     <br>
 
                                                 {% else %}
@@ -234,7 +234,7 @@
                                                     <strong>Ph: </strong> {{ invoice.phone }}
                                                     {% if invoice.user.userprofile.gst_no %}
                                                         <br/>
-                                                        <strong>GST Registration No. : </strong>
+                                                        <strong>VAT Registration No. : </strong>
                                                         {{ invoice.user.userprofile.gst_no }}
                                                         <br/>
                                                     {% endif %}
