@@ -2,7 +2,7 @@
 <div class="card">
     <div class="card-body">
         <table>
-            <tbody>
+            <tbody class="profile_links">
                 <tr>
                     <td class="text-center"><img src="{% static '/images/avatar.png' %}" class="profile_pic"></td>
                     <td>
@@ -10,59 +10,63 @@
                         <p class="font_size_12 text-muted mb-0">{{request.user.email}}</p>
                     </td>
                 </tr>
-                <tr>
-                    <td class="text-center"><img src="{% static '/images//avatar_profile.svg' %}"></td>
+                <tr id="profile_info" onclick="show_hightlight(this)">
+                    <td class="text-center"><i class="far fa-user"></i></td>
                     <td class="font_size_14">
-                        <a href="{% url 'login_security' %}" class="text-dark no_decor"> Profile Info </a>
+                        <a href="{% url 'login_security' %}" class="no_decor"> Profile Info </a>
                     </td>
                 </tr>
-                <tr>
-                    <td class="text-center"><img src="{% static '/images/order_list.svg'%}"></td>
+                <tr id="order_list" onclick="show_hightlight(this)">
+                    <td class="text-center"><i class="fa fa-file-text-o"></td>
                     <td class="font_size_14">
-                        <a href="{% url 'your_orders' %}" class="text-dark no_decor">Order List</a>
+                        <a href="{% url 'your_orders' %}" class="no_decor">Order List</a>
                     </td>
                 </tr>
-                <tr>
-                                <td class="text-center"><img src="{% static '/images/Tracking.svg'%}"></td>
-                                <td class="font_size_14"> <a href="{% url 'order_tracking' %}" class="text-dark no_decor">Tracking</a></td>
-                            </tr>
-                <tr>
-                    <td class="text-center"><img class="color_orange" src="{% static '/images/Tracking.svg'%}"></td>
-                    <td class="font_size_14">
-                        <a href="{% url 'wishlist' %}" class="text-dark no_decor">Whish List</a></td>
+                <tr id="tracking" onclick="show_hightlight(this)">
+                    <td class="text-center"><i class="fas fa-map-signs"></i></td>
+                    <td class="font_size_14"> <a href="{% url 'order_tracking' %}" class="no_decor">Tracking</a></td>
                 </tr>
-                <tr>
-                    <td class="text-center"><img src="{% static '/images/Tracking.svg'%}"></td>
+                <tr id="wishlist" onclick="show_hightlight(this)">
+                    <td class="text-center"><i class="fa fa-heart-o"></td>
                     <td class="font_size_14">
-                        <a href="{% url 'your_addresses' %}" class="text-dark no_decor">Your Address</a></td>
+                        <a href="{% url 'wishlist' %}" class="no_decor">Whish List</a></td>
                 </tr>
-                <tr>
-                    <td class="text-center"><img src="{% static '/images/Tracking.svg'%}"></td>
+                <tr id="address" onclick="show_hightlight(this)">
+                    <td class="text-center"><i class="fa fa-home"></i></td>
                     <td class="font_size_14">
-                        <a href="{% url 'reward_points' %}" class="text-dark no_decor">Reward Points</a></td>
+                        <a href="{% url 'your_addresses' %}" class="no_decor">Your Address</a></td>
+                </tr>
+                <tr id="reward_points" onclick="show_hightlight(this)">
+                    <td class="text-center"><i class="fa fa-trophy"></i></td>
+                    <td class="font_size_14">
+                        <a href="{% url 'reward_points' %}" class="no_decor">Reward Points</a></td>
                 </tr>
                 {% comment %}
                 <tr>
                     <td class="text-center"><img src="{% static '/images/Tracking.svg'%}"></td>
                     <td class="font_size_14">
-                        <a href="{% url 'credits_usage' %}" class="text-dark no_decor">Credit Usage</a></td>
+                        <a href="{% url 'credits_usage' %}" class="no_decor">Credit Usage</a></td>
                 </tr>
                 {% endcomment %}
-                <tr>
-                    <td class="text-center"><img src="{% static '/images/Tracking.svg'%}"></td>
+                <tr id="support" onclick="show_hightlight(this)">
+                    <td class="text-center"><i class="fa fa-fax"></i></td>
                     <td class="font_size_14">
-                        <a href="{% url 'help_center' %}" class="text-dark no_decor">Support</a></td>
+                        <a href="{% url 'help_center' %}" class="no_decor">Support</a></td>
                 </tr>
             </tbody>
         </table>
     </div>
 </div>
-{% comment %}
-<a href="{% url 'your_orders' %}">
-    <a href="{% url 'login_security' %}">
-        <a href="{% url 'wishlist' %}">
-            <a href="{% url 'credits_usage' %}">
-                <a href="{% url 'your_addresses' %}">
-                    <a href="{% url 'help_center' %}">
-                        <a href="{% url 'reward_points' %}">
-                            {% endcomment %}
+
+<script>
+    function show_hightlight(this_val) {
+        localStorage.setItem("active_link", this_val.id);
+    }
+
+
+    window.addEventListener("load", function (event) { //waits for data to be loaded b4 performing operations
+        var link_id = localStorage.getItem("active_link");
+        document.getElementById(link_id).classList.remove('color_dark');
+        document.getElementById(link_id).classList.add('color_orange');
+    });
+</script>

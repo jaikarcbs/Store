@@ -36,16 +36,18 @@ table.dataTable tr th.select-checkbox.selected::after {
             <hr>
 
             <ul class="nav nav-tabs">
-              <li class="nav-item" ><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_order' vendor_slug=vendor_slug %}">Order Summary</a></li>
-              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_customer' vendor_slug=vendor_slug %}">Customer</a></li>
-              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_queries' vendor_slug=vendor_slug %}">Queries</a></li>
-              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_returns' vendor_slug=vendor_slug %}">Returns</a></li>
-              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_catalog' vendor_slug=vendor_slug %}">Catalog</a></li>
-              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_order_cancel' vendor_slug=vendor_slug %}">Order Cancel</a></li>
-              <li class="nav-item" ><a class="nav-link tabs-2" href="{% url 'vendor_dashboard_catalog_setup' vendor_slug=vendor_slug %}">Catalog Setup</a></li>
-              <li class="nav-item" ><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_delivery_option' vendor_slug=vendor_slug %}">Delivery Option</a></li> 
-                 <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_payment_option' vendor_slug=vendor_slug %}">Payment Option</a></li>
-                  <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_freeshpordval' vendor_slug=vendor_slug %}">Free Shipping Order Value</a></li>
+              <li class="nav-item" ><a class="nav-link " href="{% url 'vendor_dashboard_order' vendor_slug=vendor_slug %}">Order Summary</a></li>
+              <li class="nav-item"><a class="nav-link " href="{% url 'vendor_dashboard_customer' vendor_slug=vendor_slug %}">Customer</a></li>
+              <li class="nav-item"><a class="nav-link " href="{% url 'vendor_dashboard_queries' vendor_slug=vendor_slug %}">Queries</a></li>
+              <li class="nav-item"><a class="nav-link " href="{% url 'vendor_dashboard_returns' vendor_slug=vendor_slug %}">Returns</a></li>
+              <li class="nav-item"><a class="nav-link " href="{% url 'vendor_dashboard_catalog' vendor_slug=vendor_slug %}">Catalog</a></li>
+              <li class="nav-item"><a class="nav-link " href="{% url 'vendor_dashboard_order_cancel' vendor_slug=vendor_slug %}">Order Cancel</a></li>
+              <li class="nav-item" ><a class="nav-link active
+
+" href="{% url 'vendor_dashboard_catalog_setup' vendor_slug=vendor_slug %}">Catalog Setup</a></li>
+              <li class="nav-item" ><a class="nav-link " href="{% url 'vendor_dashboard_delivery_option' vendor_slug=vendor_slug %}">Delivery Option</a></li> 
+                 <li class="nav-item"><a class="nav-link " href="{% url 'vendor_dashboard_payment_option' vendor_slug=vendor_slug %}">Payment Option</a></li>
+                  <li class="nav-item"><a class="nav-link " href="{% url 'vendor_dashboard_freeshpordval' vendor_slug=vendor_slug %}">Free Shipping Order Value</a></li>
 
             </ul>
         </div>
@@ -58,15 +60,17 @@ table.dataTable tr th.select-checkbox.selected::after {
         <div class="row">
         <div class="col-md-10">
         <ul class="nav nav-tabs">
-              <li class="nav-item" ><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_catalog_setup' vendor_slug=vendor_slug %}">Category</a></li>
-              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_catalog_setup_taxclass' vendor_slug=vendor_slug %}">Tax classes</a></li>
-              <li class="nav-item"><a class="nav-link tabs-2" href="{% url 'vendor_dashboard_catalog_setup_hsncode' vendor_slug=vendor_slug %}">HsnCode</a></li>
-              <li class="nav-item" ><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_catalog_setup_attributeoption' vendor_slug=vendor_slug %}">Attribute options</a></li>
-              <li class="nav-item" ><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_catalog_setup_brand' vendor_slug=vendor_slug %}">Brand</a></li>
-              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_catalog_setup_product' vendor_slug=vendor_slug %}">Products</a></li>
-               <li class="nav-item" ><a class="nav-link tabs-1"  href="{% url 'vendor_dashboard_catalog_setup_vendor_product' vendor_slug=vendor_slug %}">Vendor Products</a></li>
-             <li class="nav-item" ><a  class="nav-link tabs-1" href="{% url 'vendor_dashboard_catalog_setup_vendor_product_stock' vendor_slug=vendor_slug %}">Vendor Products Stock</a></li>
-               <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_zipcodes' vendor_slug=vendor_slug %}">Vendor Postcode</a></li>
+              <li class="nav-item" ><a class="nav-link " href="{% url 'vendor_dashboard_catalog_setup' vendor_slug=vendor_slug %}">Category</a></li>
+              <li class="nav-item"><a class="nav-link " href="{% url 'vendor_dashboard_catalog_setup_taxclass' vendor_slug=vendor_slug %}">Tax classes</a></li>
+              <li class="nav-item"><a class="nav-link active
+
+" href="{% url 'vendor_dashboard_catalog_setup_hsncode' vendor_slug=vendor_slug %}">HsnCode</a></li>
+              <li class="nav-item" ><a class="nav-link " href="{% url 'vendor_dashboard_catalog_setup_attributeoption' vendor_slug=vendor_slug %}">Attribute options</a></li>
+              <li class="nav-item" ><a class="nav-link " href="{% url 'vendor_dashboard_catalog_setup_brand' vendor_slug=vendor_slug %}">Brand</a></li>
+              <li class="nav-item"><a class="nav-link " href="{% url 'vendor_dashboard_catalog_setup_product' vendor_slug=vendor_slug %}">Products</a></li>
+               <li class="nav-item" ><a class="nav-link "  href="{% url 'vendor_dashboard_catalog_setup_vendor_product' vendor_slug=vendor_slug %}">Vendor Products</a></li>
+             <li class="nav-item" ><a  class="nav-link " href="{% url 'vendor_dashboard_catalog_setup_vendor_product_stock' vendor_slug=vendor_slug %}">Vendor Products Stock</a></li>
+               <li class="nav-item"><a class="nav-link " href="{% url 'vendor_dashboard_zipcodes' vendor_slug=vendor_slug %}">Vendor Postcode</a></li>
             </ul>
     </div>
     </div>

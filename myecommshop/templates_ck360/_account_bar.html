@@ -6,6 +6,7 @@
         <span class="color_dark"> {{ request.user|get_user_fname_lname:request.user.username|title }}
         </span>
         <img src="{% static '/images/avatar.png' %}" class="profile_pic">
+
     </a>
 <ul class="dropdown-menu dropdown-menu-right">
     {% if not request.user.is_staff%}
