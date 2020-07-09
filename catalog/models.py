@@ -353,7 +353,7 @@ class Vendor(TimeStampedModel, TitleSlugDescriptionModel):
 
     status = StatusField(choices_name='VENDOR_STATUSES', blank=True)
 
-    locations = models.ManyToManyField(City, related_name='vendor_locations')
+    locations = models.ManyToManyField(City, related_name='vendor_locations',blank=True, null=True)
 
     brands = models.ManyToManyField('Brand', related_name='vendor_major_brands', blank=True)
 
