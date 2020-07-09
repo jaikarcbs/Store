@@ -36,22 +36,22 @@ table.dataTable tr th.select-checkbox.selected::after {
             <hr>
           <ul class="nav nav-tabs">
 
-              <li class="nav-item" ><a class="nav-link" href="{% url 'superadmin_dashboard_vendors' %}">Vendor Summary</a></li>
-              <li class="nav-item" ><a class="nav-link" href="{% url 'superadmin_dashboard_order' %}">Order Summary</a></li>
-              <li class="nav-item"><a class="nav-link" href="{% url 'superadmin_dashboard_customer' %}">Customer</a></li>
-              <li class="nav-item"><a class="nav-link" href="{% url 'superadmin_dashboard_queries' %}">Queries</a></li>
-              <li class="nav-item"><a class="nav-link" href="{% url 'superadmin_dashboard_returns' %}">Returns</a></li>
-              <li class="nav-item"><a class="nav-link" href="{% url 'superadmin_dashboard_catalog' %}">Catalog</a></li>
-              <li class="nav-item"><a class="nav-link" href="{% url 'superadmin_dashboard_order_cancel' %}">Order Cancel</a></li>
-              <li class="nav-item"><a class="nav-link" href="{% url 'custom_cart_view' %}">Custom Cart</a></li>
+              <li class="nav-item" ><a class="nav-link tabs-1" href="{% url 'superadmin_dashboard_vendors' %}">Vendor Summary</a></li>
+              <li class="nav-item" ><a class="nav-link tabs-1" href="{% url 'superadmin_dashboard_order' %}">Order Summary</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'superadmin_dashboard_customer' %}">Customer</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'superadmin_dashboard_queries' %}">Queries</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'superadmin_dashboard_returns' %}">Returns</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'superadmin_dashboard_catalog' %}">Catalog</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'superadmin_dashboard_order_cancel' %}">Order Cancel</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'custom_cart_view' %}">Custom Cart</a></li>
 
-              <li class="nav-item"><a class="nav-link" href="{% url 'superadmin_dashboard_catalog_download' %}">Catalog Download</a></li>
-              <li class="nav-item"><a class="nav-link" href="{% url 'page_config' %}">Page Configs</a></li>
-              <li class="nav-item"><a class="nav-link" href="{% url 'superadmin_dashboard_finance' %}">Finance</a></li>
-              <li class="nav-item" ><a class="nav-link" href="{% url 'superadmin_gmc_product_list'  %}">Google Merchant Center</a></li>
-              <li class="nav-item" ><a class="nav-link active" href="{% url 'dashboard_catalog_setup' %}">Catalog Setup</a></li>
-               <li class="nav-item" ><a class="nav-link " href="{% url 'super_admin_dashboard_delivery_option' %}">Delivery Option</a></li>
-              <li class="nav-item"><a class="nav-link" href="{% url 'super_admin_dashboard_free_shipping_ord_value' %}">Free Shipping Order Value</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'superadmin_dashboard_catalog_download' %}">Catalog Download</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'page_config' %}">Page Configs</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'superadmin_dashboard_finance' %}">Finance</a></li>
+              <li class="nav-item" ><a class="nav-link tabs-1" href="{% url 'superadmin_gmc_product_list'  %}">Google Merchant Center</a></li>
+              <li class="nav-item" ><a class="nav-link tabs-2" href="{% url 'dashboard_catalog_setup' %}">Catalog Setup</a></li>
+               <li class="nav-item" ><a class="nav-link tabs-1 " href="{% url 'super_admin_dashboard_delivery_option' %}">Delivery Option</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'super_admin_dashboard_free_shipping_ord_value' %}">Free Shipping Order Value</a></li>
             </ul>
 
         </div>
@@ -60,12 +60,12 @@ table.dataTable tr th.select-checkbox.selected::after {
         <div class="row">
         <div class="col-md-10">
         <ul class="nav nav-tabs">
-              <li class="nav-item" ><a class="nav-link" href="{% url 'dashboard_catalog_setup' %}">Category</a></li>
-              <li class="nav-item"><a class="nav-link" href="{% url 'dashboard_catalog_setup_taxclass' %}">Tax classes</a></li>
-              <li class="nav-item"><a class="nav-link" href="{% url 'dashboard_catalog_setup_hsncode' %}">HsnCode</a></li>
-              <li class="nav-item" ><a class="nav-link active" href="{% url 'dashboard_catalog_setup_attributeoption' %}">Attribute options</a></li>
-              <li class="nav-item"><a class="nav-link" href="{% url 'dashboard_catalog_setup_brand' %}">Brand</a></li>
-              <li class="nav-item"><a class="nav-link" href="{% url 'dashboard_catalog_setup_product' %}">Products</a></li>
+              <li class="nav-item" ><a class="nav-link tabs-1" href="{% url 'dashboard_catalog_setup' %}">Category</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'dashboard_catalog_setup_taxclass' %}">Tax classes</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'dashboard_catalog_setup_hsncode' %}">HsnCode</a></li>
+              <li class="nav-item" ><a class="nav-link tabs-2" href="{% url 'dashboard_catalog_setup_attributeoption' %}">Attribute options</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'dashboard_catalog_setup_brand' %}">Brand</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'dashboard_catalog_setup_product' %}">Products</a></li>
               
             </ul>
     </div>
@@ -77,7 +77,7 @@ table.dataTable tr th.select-checkbox.selected::after {
 
 <div class="container-fluid">
      <div class="text-right">
-      <a href="{% url 'dashboard_catalog_setup_add_attributeoption' %}" class="btn btn-primary active">Add attributeoption</a>
+      <a style="background-color:darkorange; border:darkorange;" href="{% url 'dashboard_catalog_setup_add_attributeoption' %}" class="btn btn-primary active">Add attributeoption</a>
     </div>
       <br>
 

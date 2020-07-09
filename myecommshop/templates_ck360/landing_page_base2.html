@@ -9,47 +9,7 @@
 
 
 {% block city %}
-<div class="d-popover-model modal fade" id="exampleModalLong" tabindex="-1" role="dialog" aria-labelledby="exampleModalLongTitle" aria-hidden="true">
-  <div class="modal-dialog modal-dialog-scrollable" role="document">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title" id="exampleModalLongTitle">Enter your Postcode</h5>
-        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-          <span aria-hidden="true">&times;</span>
-        </button>
-      </div>
-      <div class="modal-body">
-       <div class="form-row row1">
 
-          <div class="form-group-div col form-col-3-5">
-            <div>
-              <form role="search" action="." method="post" method="post" >
-                {% csrf_token %}
-                <div class="form-group">
-                  <label for="id_username">To see delivery options for your location</label>
-                  <input id="user_pref_pincode" name="user_pref_pincode" maxlength="10"
-                                            placeholder="Enter Postcode"
-                                           value="{{ request.session.user_pref_pincode }}" class="form-control" >
-                </div>
-
-
-
-                <input type="hidden" name="next" value="{{ next }}" />
-                <div class="form-btn-space-top text-center">
-                    <input type="submit" class="d-button-input" name="submit" value="Go">
-
-                </div>
-
-
-              </form>
-            </div>
-          </div>
-        </div>
-      </div>
-
-    </div>
-  </div>
-</div>
 
 
 

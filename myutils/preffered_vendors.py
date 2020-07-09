@@ -60,16 +60,21 @@ def get_pref_vendors(request):
             postdata = request.POST.copy()
             if "submit" in postdata and postdata['submit'] == 'Go':
                 postcode = postdata.get('user_pref_pincode', None)
+                vendor_slug = postdata.get('vendor', None)
             # print(pin,"fdffdfddf")
                 r = requests.get('https://api.postcodes.io/postcodes/%s/validate' % (postcode,))
-                print(r.json())
+                # print(r.json())
                 is_valid = r.json().get('result')
                 if not is_valid:
                     raise Http404("Invalid postcode %s" % postcode)
                 else:
                     postcodes_split = str(postcode).split(" ")
-                    outcode = postcodes_split[0]    
-                    v_zp = VendorZipCode.objects.filter(vendor_id=1,outward_code=outcode )
+                    outcode = postcodes_split[0]   
+
+                    # vendor = Vendor.objects.get(slug=vendor_slug)
+                    # v_zp = VendorZipCode.objects.filter(vendor__slug=str(vendor_slug),outward_code=outcode )
+                    v_zp = VendorZipCode.objects.filter(vendor__slug=vendor_slug, outward_code=outcode)
+                    # v_zp = VendorZipCode.objects.get(vendor__slug=str(vendor_slug),outward_code=outcode )
                     if not v_zp:
                         raise Http404("Service to  postcode  %s is not available" % postcode)
                     else:

@@ -38,20 +38,20 @@
             <h3>Vendor Dashboard - {{ vendor_title }}</h3>
             <hr>
             <ul class="nav nav-tabs">
-                <li class="nav-item"><a class="nav-link" href="{% url 'vendor_dashboard_order' vendor_slug=vendor_slug %}">Order
+                <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_order' vendor_slug=vendor_slug %}">Order
                         Summary</a></li>
-                <li class="nav-item"><a class="nav-link" href="{% url 'vendor_dashboard_customer' vendor_slug=vendor_slug %}">Customer</a>
+                <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_customer' vendor_slug=vendor_slug %}">Customer</a>
                 </li>
-                <li class="nav-item"><a class="nav-link" href="{% url 'vendor_dashboard_queries' vendor_slug=vendor_slug %}">Queries</a>
+                <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_queries' vendor_slug=vendor_slug %}">Queries</a>
                 </li>
-                <li class="nav-item"><a class="nav-link" href="{% url 'vendor_dashboard_returns' vendor_slug=vendor_slug %}">Returns</a>
+                <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_returns' vendor_slug=vendor_slug %}">Returns</a>
                 </li>
-                <li class="nav-item"><a class="nav-link" href="{% url 'vendor_dashboard_catalog' vendor_slug=vendor_slug %}">Catalog</a></li>
-                <li class="nav-item"><a class="nav-link" href="{% url 'vendor_dashboard_order_cancel' vendor_slug=vendor_slug %}">Order Cancel</a></li>
-                 <li class="nav-item"><a class="nav-link" href="{% url 'vendor_dashboard_catalog_setup' vendor_slug=vendor_slug %}">Catalog Setup</a></li>
-                 <li class="nav-item" ><a class="nav-link active" href="{% url 'vendor_dashboard_delivery_option' vendor_slug=vendor_slug %}">Delivery Option</a></li> 
-                 <li class="nav-item"><a class="nav-link" href="{% url 'vendor_dashboard_payment_option' vendor_slug=vendor_slug %}">Payment Option</a></li>
-                 <li class="nav-item"><a class="nav-link" href="{% url 'vendor_dashboard_freeshpordval' vendor_slug=vendor_slug %}">Free Shipping Order Value</a></li>
+                <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_catalog' vendor_slug=vendor_slug %}">Catalog</a></li>
+                <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_order_cancel' vendor_slug=vendor_slug %}">Order Cancel</a></li>
+                 <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_catalog_setup' vendor_slug=vendor_slug %}">Catalog Setup</a></li>
+                 <li class="nav-item" ><a class="nav-link tabs-2" href="{% url 'vendor_dashboard_delivery_option' vendor_slug=vendor_slug %}">Delivery Option</a></li> 
+                 <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_payment_option' vendor_slug=vendor_slug %}">Payment Option</a></li>
+                 <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_freeshpordval' vendor_slug=vendor_slug %}">Free Shipping Order Value</a></li>
             </ul>
         </div>
     </div>
@@ -60,7 +60,7 @@
   <br>
 	
      <div class="text-right">
-      <a href="{% url 'vendor_dashboard_delivery_option_add' vendor_slug=vendor_slug %}" class="btn btn-primary active">Add Delivery Option</a>
+      <a style="background-color:darkorange; border:darkorange;" href="{% url 'vendor_dashboard_delivery_option_add' vendor_slug=vendor_slug %}" class="btn btn-primary active">Add Delivery Option</a>
     </div>
       <br>
 
