@@ -21,6 +21,9 @@ from django.core.mail import send_mail
 from myecommshop.settings import EMAIL_SUPERADMIN_USER, EMAIL_HOST_USER, DEFAULT_FALLBACK_CITY,ECOMM_COUNTRY
 from django.contrib.auth.forms import UserCreationForm, PasswordChangeForm
 
+from django.conf import settings
+import myutils.postcodes  as postcodes
+api  = postcodes.Api(debug_http=True)
 
 
 logger = logging.getLogger(__name__)
@@ -830,12 +833,13 @@ class VendorCreationForm(forms.ModelForm):
         import requests
         data = self.cleaned_data['zipcode']
         if not data:
-            self.add_error('data','This field is required')
+            self.add_error(data,'This field is required')
         if ECOMM_COUNTRY == 'UK':
-            r = requests.get('https://api.postcodes.io/postcodes/%s/validate' % (data,))
-            print(r.json())
-            is_valid = r.json().get('result')
-            if not is_valid:
+            postcode = api.is_postcode_valid(data)
+            # r = requests.get('https://api.postcodes.io/postcodes/%s/validate' % (data,))
+            print(postcode)
+            # is_valid = r.json().get('result')
+            if not postcode:
                 raise forms.ValidationError("Invalid Postcode")
         return data
    
