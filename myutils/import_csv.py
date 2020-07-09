@@ -478,11 +478,12 @@ def import_products(file,app):
                 elif field == "brand_info":
                     value = slugify(force_text(value))
                     # print(value,brand_dict,'llllllllllll')
-                    if value in brand_dict:
-                        brand_info = brand_dict[value]
-                    else:
-                        error_in_row = True
-                        record_error += "Brand key -%s does not exist ! ;" % value
+                    if value:
+                        if value in brand_dict:
+                            brand_info = brand_dict[value]
+                        else:
+                            error_in_row = True
+                            record_error += "Brand key -%s does not exist ! ;" % value
 
                 elif field == "title":
                     name = value

@@ -179,7 +179,7 @@
 
                                                 {% if order.vendor_gst_registration_no %}
 
-                                                    GST No. :  {{ order.vendor_gst_registration_no }} <br>
+                                                    VAT No. :  {{ order.vendor_gst_registration_no }} <br>
 
                                                 {% else %}
 
@@ -209,7 +209,7 @@
                                                 Email: {{ order.email }}
                                                 <br/> Ph: {{ order.phone }}
                                                 {% if order.user.userprofile.gst_no %}
-                                                    <br/> GST Registration No. : {{ order.user.userprofile.gst_no }}
+                                                    <br/> VAT Registration No. : {{ order.user.userprofile.gst_no }}
                                                 {% endif %}
                                                 <br/>
                                             </p>

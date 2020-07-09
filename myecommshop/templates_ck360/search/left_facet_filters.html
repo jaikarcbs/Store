@@ -4,8 +4,8 @@
         {% include "search/left_facet_filter_categories.html" %}
         {% if discount_percent.max and discount_percent_facet and show_extra_filters == True %}
         <li class="nav-item">
-            <a class="nav-link border_bottom" href="#"><strong> Customer Ratings </strong></a>
-            <ul aria-labelledby="review_rating_facet" class="d-unordered-list d-nostyle d-vertical d-spacing-medium">
+            <a class="nav-link border_bottom mb-2" href="#"><strong> Customer Ratings </strong></a>
+            <ul aria-labelledby="review_rating_facet" class="nav flex-column ml-3 font_size_14">
                 {% with clear_rt_url=reset_urls_dict|get_item:'rt' %}
                 {% if clear_rt_url.enabled == True %}
                 <li class="d-spacing-micro s-list-item">
@@ -22,7 +22,7 @@
             </ul>
             {% for key, value in review_rating_facet.items %}
         <li id="{{ key }}">
-            <div class=" font_size_14 ">
+            <div class=" font_size_14 ml-3">
                 <span class="d-list-item">
                     <a data-routing="" class="d-link-normal s-navigation-item" href="{% url_replace search_url_full_path 'rt' key %}">
                         <div class="rating-box">
@@ -40,9 +40,13 @@
         {% endfor %}
         </li>
         {% endif %}
+
+
+
+
         {% if brand_list|length > 0 %}
         <li class="nav-item">
-            <a class="nav-link border_bottom" href="#"><strong> Brand </strong></a>
+            <a class="nav-link border_bottom mb-2" href="#"><strong> Brand </strong></a>
             {% with clear_brd_url=reset_urls_dict|get_item:'ref_rfb' %}
             {% if clear_brd_url.enabled == True %}
         <li class="d-spacing-micro s-list-item">
@@ -98,7 +102,7 @@
         {% endif %}
         {% if base_product %}
         <li class="nav-item">
-            <a class="nav-link border_bottom" href="#"><strong> Base Product </strong></a>
+            <a class="nav-link border_bottom mb-2" href="#"><strong> Base Product </strong></a>
             {% for base in base_product %}
             <div class=" font_size_14 ml-3 mt-3">
                 <input type="checkbox" id="baseCheck">
@@ -109,19 +113,20 @@
         {% endif %}
         {% if discount_percent.max and discount_percent_facet and show_extra_filters == True %}
         <li class="nav-item">
-            <a class="nav-link border_bottom" href="#"><strong> Discount </strong></a>
+            <a class="nav-link border_bottom mb-2" href="#"><strong> Discount </strong></a>
             {% with clear_dcp_url=reset_urls_dict|get_item:'dcp' %}
             {% if clear_dcp_url.enabled == True %}
-        <li class="d-spacing-micro s-list-item">
-            <span class="d-list-item">
-                <a class="d-link-normal s-navigation-item s-navigation-clear-link" href="{{ clear_dcp_url.url }}">
-                    <span class="inline-block">
-                        <i class="fa fa-arrow-left"></i>
-                    </span>
-                    <span class="d-size-base d-color-base">Clear</span>
-                </a>
-            </span>
-        </li>
+
+            <li class="d-spacing-micro s-list-item">
+                <span class="d-list-item">
+                    <a class="d-link-normal s-navigation-item s-navigation-clear-link" href="{{ clear_dcp_url.url }}">
+                        <span class="inline-block">
+                            <i class="fa fa-arrow-left"></i>
+                        </span>
+                        <span class="d-size-base d-color-base">Clear</span>
+                    </a>
+                </span>
+            </li>
         {% endif %}
         {% endwith %}
         {% for key, value in discount_percent_facet.items %}
@@ -147,7 +152,7 @@
         {% endif%}
         {% if vendor_list|length > 0 and show_extra_filters == True %}
         <li class="nav-item">
-            <a class="nav-link border_bottom"><strong>Seller</strong></a>
+            <a class="nav-link border_bottom mb-2"><strong>Seller</strong></a>
             <ul class="d-unordered-list d-nostyle d-vertical d-spacing-medium">
                 {% with clear_ven_url=reset_urls_dict|get_item:'ref_rfven' %}
                 {% if clear_ven_url.enabled == True %}
@@ -181,7 +186,7 @@
         {% endif%}
         {% if price_range_facet and show_extra_filters == True %}
         <li class="nav-item">
-            <a class="nav-link border_bottom"><strong>Price</strong></a>
+            <a class="nav-link border_bottom mb-2"><strong>Price</strong></a>
             {% with clear_prcrange_url=reset_urls_dict|get_item:'prcrange' %}
             {% if clear_prcrange_url.enabled == True %}
         <li class="d-spacing-micro s-list-item">
@@ -205,15 +210,13 @@
                 {% endif %}
                 {% endfor %}
                 <span class="d-color-base s-ref-small-padding-left s-ref-price-currency">₹</span>
-                <input type="text" maxlength="9" id="id_min-price" placeholder="Min" name="min-price" {% if price_range_facet.checked %} value="{{ price_range_facet|get_item:'min-price' }}" {% endif %} class="d-input-text d-spacing-top-mini s-ref-price-range s-ref-price-padding" style="width:80px;">
-                <span class="d-color-base s-ref-small-padding-left s-ref-price-currency">₹</span>
-                <input type="text" maxlength="9" id="id_max-price" placeholder="Max" name="max-price" {% if price_range_facet.checked %} value="{{ price_range_facet|get_item:'max-price' }}" {% endif %} class="d-input-text d-spacing-top-mini s-ref-price-range s-ref-price-padding" style="width:80px;">
+                <input type="text" maxlength="9" id="id_min-price" placeholder=" Min" name="min-price" {% if price_range_facet.checked %} value="{{ price_range_facet|get_item:'min-price' }}" {% endif %} class="d-input-text d-spacing-top-mini s-ref-price-range s-ref-price-padding" style="width:80px;"> &nbsp;
+                <span class="d-color-base s-ref-small-padding-left s-ref-price-currency">₹ </span>
+                <input type="text" maxlength="9" id="id_max-price" placeholder=" Max" name="max-price" {% if price_range_facet.checked %} value="{{ price_range_facet|get_item:'max-price' }}" {% endif %} class="d-input-text d-spacing-top-mini s-ref-price-range s-ref-price-padding" style="width:80px;">
                 <span class="d-button d-spacing-top-mini d-button-base s-small-margin-left">
                     <span class="d-button-inner">
-                        <input class="d-button-input" type="submit">
-                        <span class="d-button-text" aria-hidden="true">
-                            Go
-                        </span>
+                        <input class="d-button-input mt-2 ml-2" type="submit" >
+                       
                     </span>
                 </span>
             </form>
@@ -221,8 +224,8 @@
       </li>
         {% endif%}
         {% if availability_facet and show_extra_filters == True %}
-        <li class="nav-item">
-            <a class="nav-link border_bottom"><strong>Availability</strong></a>
+        <li class="nav-item mt-2">
+            <a class="nav-link border_bottom mb-2"><strong>Availability</strong></a>
             <ul class="d-unordered-list d-nostyle d-vertical d-spacing-medium">
                 {% with clear_instock_url=reset_urls_dict|get_item:'instock' %}
                 {% if clear_instock_url.enabled == True %}
@@ -258,7 +261,7 @@
         {% endif%}
         {% if new_arrivals_facet and show_extra_filters == True %}
         <li class="nav-item">
-            <a class="nav-link border_bottom"><strong> New Arrivals</strong></a>
+            <a class="nav-link border_bottom mb-2"><strong> New Arrivals</strong></a>
             <ul class="d-unordered-list d-nostyle d-vertical d-spacing-medium">
                 {% with clear_ar_url=reset_urls_dict|get_item:'ar' %}
                 {% if clear_ar_url.enabled == True %}
