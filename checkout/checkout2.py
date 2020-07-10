@@ -2,7 +2,7 @@ from catalog.models import Vendor, VendorAdminUser
 from cart import cart2
 from executive.views import calculate_commission_for_executive
 from .models import Order, OrderItem , OrderItemTax
-from .forms import CheckoutForm
+from .forms import CheckoutForm,PayPalCheckoutForm
 from myecommshop import settings
 from django.urls import reverse
 import urllib
@@ -529,7 +529,10 @@ def create_order_2(request, form_dict, transaction_id, cart):
         order = Order()
         # print form_dict
 
-        checkout_form = CheckoutForm(form_dict, instance=order)
+        if settings.ECOMM_COUNTRY == "UK":
+            checkout_form = PayPalCheckoutForm(form_dict, instance=order)
+        else:
+            checkout_form = CheckoutForm(form_dict, instance=order)
 
         if not checkout_form.is_valid():
             logger.error(checkout_form.errors)

@@ -5516,3 +5516,18 @@ def get_company_details(request):
     #     import traceback; traceback.print_exc();
     #     logger.exception("unexpected error!")
     #     raise e
+
+@api_view(['GET'])
+@permission_classes((IsAuthenticated,))
+@authentication_classes((TokenAuthentication,))
+def get_currency(request):
+    try:
+        data = ObjDict()
+        data.currency = settings.CURRENCY_SYMBOL
+        json_data = data.dumps()
+
+        return Response(json.loads(json_data))
+    except Exception as e:
+        import traceback; traceback.print_exc();
+        logger.exception("unexpected error!")
+        raise e
