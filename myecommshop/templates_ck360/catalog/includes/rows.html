@@ -1,22 +1,40 @@
 {% for conf in homepage_config.rows %}
     {% if conf.seq_no %}
-        <div class="row ">
+        <div class="row homepage-redesign">
             {% for rcon in conf.items %}
                 {% if rcon.page_chunk.chunk_type == 'banner' or rcon.page_chunk.chunk_type == 'custom-banner' %}
-                    <div class="row ">
+                   
                         {% if rcon.cols == '1-col' %}
-                          <div class="col-md-3 autoplay-1">
+                          <div class="col-md-3 ">
                         {% elif rcon.cols == '2-col'%}
-                          <div class="col-md-6 autoplay-1">
+                          <div class="col-md-6 ">
                         {% elif rcon.cols == '3-col'%}
-                          <div class="col-md-9 autoplay-1">
+                          <div class="col-md-9 ">
                         {% else %}
-                          <div class="col-md-12 autoplay-1">
+                          <div class="col-md-12 ">
                         {% endif %}
+                        <div class="row">
+                                    <div class="container mt-5">
                             {% include "catalog/includes/extra_banners.html" %}
                         </div>
                     </div>
-                    
+               
+                    </div>
+                    {% comment %}
+                    <div class="visible-xs">
+                        {% if rcon.cols == '1-col' %}
+                          <div class="col-md-3 autoplay-1"style="padding:0">
+                        {% elif rcon.cols == '2-col'%}
+                          <div class="col-md-6 autoplay-1"style="padding:0">
+                        {% elif rcon.cols == '3-col'%}
+                          <div class="col-md-9 autoplay-1"style="padding:0">
+                        {% else %}
+                          <div class="col-md-12 autoplay-1"style="padding:0">
+                        {% endif %}
+                            {% include "catalog/includes/extra_banners_mobile_view.html" %}
+                        </div>
+                    </div>
+                    {% endcomment %}
                 {% elif rcon.page_chunk.chunk_type == 'cat-range' %}
                     {% if rcon.cols == '1-col' %}
                       <div class="col-md-3"style="min-height:{{rcon.height}}px;">
@@ -43,7 +61,7 @@
                                <div class="row">
                                     <div class="container mt-5">
                                     <h6> {{ rcon.page_chunk.title|title }} </h6>
-                                    <div class="row mt-3 slider">
+                                    <div class="row mt-3 slider1">
                                    
                                         
 
