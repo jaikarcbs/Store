@@ -17,12 +17,19 @@
         <a href="javascript:addToWishlist('{{ p.product_slug }}', '{{ p.vendor_id }}')" data-productslug="{{ p.product_slug }}" data-vendorid="{{ p.vendor_id }}" id="{{ p.product_slug }}" class="top-right bg_circular" onclick="toggle_favourite('{{ p.product_slug }}','{{ p.product_slug }}')"><i class="fa fa-heart-o color_orange"></i></a>
         <a href="javascript:addToWishlist('{{ p.product_slug }}', '{{ p.vendor_id }}')" id="{{ p.product_slug }}" class="top-right bg_circular hidden" onclick="toggle_favourite('{{ p.product_slug }}','{{ p.product_slug }}')"><i class="fa fa-heart color_orange"></i></a>
         <img src="{% static 'images/veg_logo.svg' %}" class="bottom-left">
+            {% if p.discount_percent > 0 %}
+                   <span class="badge badge_pink bottom-right">
+              {{ p.discount_percent|floatformat }}%
+            </span>
+            {% endif %}
+
         <a class="d-prod-title" title="{{ p.product_title }}" href="{% url 'catalog_product' product_slug=p.product_slug %}?vendor_slug={{ p.vendor_slug }} ">
           <img class="card-img-top product_img  img-fluid" src="{%if p.image_thumbnail %}{{ MEDIA_URL }}{{ p.image_thumbnail }}{% else %}/static/dist/images/{{ no_image_placeholder_path }}{% endif %}" alt="Card image">
         </a>
       </div>
       <div class="card-body pl-1 pr-1">
-        <p class="card-text mb-0 font_size_12"><a title="{{ p.vendor }}" href="{% url 'vendor_catalog' p.vendor_slug %}">
+        <p class="card-text mb-0 font_size_12">
+          <a title="{{ p.vendor }}"  class="color_dark" href="{% url 'vendor_catalog' p.vendor_slug %}">
             {{ p.vendor|title }}</p>
         <a class="card-text color_mattgreen limit_prod_name d-prod-title" title="{{ p.product_title }}" href="{% url 'catalog_product' product_slug=p.product_slug %}?vendor_slug={{ p.vendor_slug }} "><strong style="color:black;">{{p.product_title}}</strong></a>
         {% if not p.product_is_base_product %}
@@ -36,17 +43,14 @@
         {% endfor %}
         </div>
         {% endif %}
-        <a class="card-text color_mattgreen limit_prod_name d-prod-pricehlink" href="{% url 'catalog_product' product_slug=p.product_slug %}?vendor_slug={{ p.vendor_slug }}">
-          <div class="p-1">
+        <a class="card-text color_dark limit_prod_name d-prod-pricehlink" href="{% url 'catalog_product' product_slug=p.product_slug %}?vendor_slug={{ p.vendor_slug }}">
+          <div class="p-1  mb-2">
             {% if p.discount_percent > 0 %}
             <span class="d-prod-priceoff">
-              {{ p.discounted_price|currency }}
+              <strong>{{ p.discounted_price|currency }} </strong>
             </span>
             <span class="d-prod-mainprice">
               <s>{{ p.price|currency }}</s>
-            </span>
-            <span class="d-prod-discper">
-              {{ p.discount_percent|floatformat }}% off
             </span>
             {% else %}
             <span class="d-prod-priceoff">
