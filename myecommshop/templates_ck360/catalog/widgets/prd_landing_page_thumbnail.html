@@ -53,17 +53,17 @@
                     <div class="d-prod-price">
                         {% if p.get_discount_percent > 0 %}
                             <div class="d-prod-priceoff">
-                                ₹{{ p.get_discounted_price_incl_tax|floatformat }}
+                                £{{ p.get_discounted_price_incl_tax|floatformat }}
                             </div>
                             <div class="d-prod-mainprice">
-                                ₹{{ p.get_price_incl_tax|floatformat }}
+                                £{{ p.get_price_incl_tax|floatformat }}
                             </div>
                             {#                            <div class="d-prod-discper">#}
                             {#                                {{ p.get_discount_percent|floatformat }}% off#}
                             {#                            </div>#}
                         {% else %}
                             <div class="d-prod-priceoff">
-                                ₹{{ p.get_price_incl_tax|floatformat }}
+                                £{{ p.get_price_incl_tax|floatformat }}
                             </div>
                         {% endif %}
                     </div>
