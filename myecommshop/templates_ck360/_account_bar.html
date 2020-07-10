@@ -11,7 +11,7 @@
 <ul class="dropdown-menu dropdown-menu-right">
     {% if not request.user.is_staff%}
     <li class="nav-item ml-2 my-2"><i class="fa fa-cog"></i>
-        <a href="{% url 'your_account' %}" class="no_decor">
+        <a href="{% url 'login_security' %}" class="no_decor">
             {% trans "Your Account" %}
         </a>
     </li>
