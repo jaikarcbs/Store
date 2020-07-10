@@ -36,97 +36,73 @@ margin-left: 0;
 {% endblock inline_css_style %}
 {% block content_body %}
 
-
 <div class="container-fluid">
-
-
   <nav aria-label="breadcrumb">
     <ol class="breadcrumb">
       <li class="breadcrumb-item"><a class="" href="{% url 'your_account' %}">Your Account</a></li>
       {% if not default %}
       <li class="breadcrumb-item"><a class="" href="{% url 'login_security' %}">Login &amp; Security</a></li>
-
       {% endif %}
       <li class="breadcrumb-item active" aria-current="page">{{ nav_link_root_name }}</li>
     </ol>
   </nav>
-
-    {% if messages %}
-    {% include 'tags/message.html' %}
-    {% endif %}
-
-    <h1 style="margin-bottom:10px !important">{{ nav_link_root_name }}</h1>
-
-{% if default %}
-    <form id="name_form" method="get" action="">
-      {% csrf_token %}
-      Name: {{ user.first_name }} {{ user.last_name }}
-      <input type="hidden" name="action" value="CNEPP_NAME">
-      <input id="auth-cnepp-edit-name-button" class="d-button-input" type="submit" aria-labelledby="d-autoid-0-announce" value="Edit">
-
-    </form>
-
-    <form id="email_form" method="get" action="">
-      {% csrf_token %}
-      <input type="hidden" name="action" value="CNEPP_EMAIL">
-
-      E-mail: {{ user.email }}
-      <input id="auth-cnepp-edit-name-button" class="d-button-input" type="submit" aria-labelledby="d-autoid-0-announce" value="Edit">
-
-    </form>
-
-    <form id="gst_form" method="get" action="">
-      {% csrf_token %}
-<input type="hidden" name="action" value="CNEPP_DOCTOR_GST">
-
-      GST No.: {{ user_profile.gst_no }}
-      <input id="auth-cnepp-edit-name-button" class="d-button-input" type="submit" aria-labelledby="d-autoid-0-announce" value="Edit">
-
-    </form>
-
-    <form id="mobile_phone_form" method="get" action="">
-      {% csrf_token %}
-<input type="hidden" name="action" value="CNEPP_MOBILE_PHONE">
-
-      Mobile Phone No.: IN +91 {{ user_profile.phone }}
-      <input id="auth-cnepp-edit-name-button" class="d-button-input" type="submit" aria-labelledby="d-autoid-0-announce" value="Edit">
-
-    </form>
-
-    <form id="mobile_phone_form" method="get" action="">
-      {% csrf_token %}
-      <input type="hidden" name="action" value="CNEPP_PASSWORD">
-
-      Password : ********************
-      <input id="auth-cnepp-edit-name-button" class="d-button-input" type="submit" aria-labelledby="d-autoid-0-announce" value="Edit">
-
-    </form>
-
-
-{% endif %}
+  {% if messages %}
+  {% include 'tags/message.html' %}
+  {% endif %}
+  <h1 style="margin-bottom:10px !important">{{ nav_link_root_name }}</h1>
+  {% if default %}
+  <form id="name_form" method="get" action="">
+    {% csrf_token %}
+    Name: {{ user.first_name }} {{ user.last_name }}
+    <input type="hidden" name="action" value="CNEPP_NAME">
+    <input id="auth-cnepp-edit-name-button" class="d-button-input" type="submit" aria-labelledby="d-autoid-0-announce" value="Edit">
+  </form>
+  <form id="email_form" method="get" action="">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="CNEPP_EMAIL">
+    E-mail: {{ user.email }}
+    <input id="auth-cnepp-edit-name-button" class="d-button-input" type="submit" aria-labelledby="d-autoid-0-announce" value="Edit">
+  </form>
+  <form id="gst_form" method="get" action="">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="CNEPP_DOCTOR_GST">
+    GST No.: {{ user_profile.gst_no }}
+    <input id="auth-cnepp-edit-name-button" class="d-button-input" type="submit" aria-labelledby="d-autoid-0-announce" value="Edit">
+  </form>
+  <form id="mobile_phone_form" method="get" action="">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="CNEPP_MOBILE_PHONE">
+    Mobile Phone No.: IN +91 {{ user_profile.phone }}
+    <input id="auth-cnepp-edit-name-button" class="d-button-input" type="submit" aria-labelledby="d-autoid-0-announce" value="Edit">
+  </form>
+  <form id="mobile_phone_form" method="get" action="">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="CNEPP_PASSWORD">
+    Password : ********************
+    <input id="auth-cnepp-edit-name-button" class="d-button-input" type="submit" aria-labelledby="d-autoid-0-announce" value="Edit">
+  </form>
+  {% endif %}
+  {% if is_name %}
+  <p class="">
+    If you want to change the name associated with your example-store customer account, you may do
+    so below. Be sure to click the <b>Save Changes</b> button when you are done.
+  </p>
+  <div class="row">
+    <div class="col-md-6">
+      <form method="post" action="">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="CNEPP_NAME_CHANGE">
+        {% crispy name_form %}
+        <input id="cnep_1C_submit_button" tabindex="3" class="d-button-input" type="submit" value="Save changes">
+      </form>
+    </div>
+  </div>
+  {% endif %}
 
 
-    {% if is_name %}
-        <p class="">
-          If you want to change the name associated with your example-store customer account, you may do
-          so below. Be sure to click the <b>Save Changes</b> button when you are done.
-        </p>
-        <div class="row">
 
-        <div class="col-md-6">
-          <form method="post" action="">
-            {% csrf_token %}
-            <input type="hidden" name="action" value="CNEPP_NAME_CHANGE">
-              {% crispy name_form %}
-                <input id="cnep_1C_submit_button" tabindex="3" class="d-button-input" type="submit" value="Save changes">
-          </form>
-        </div>
-        </div>
-
-    {% endif %}
 
 </div>
-
 
 
 
