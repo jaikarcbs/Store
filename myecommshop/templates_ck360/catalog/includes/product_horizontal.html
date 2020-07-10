@@ -201,7 +201,7 @@
                     <a title="{{ i.vendor_product.product_title }}"
 
                href="{% url 'catalog_product' product_slug=i.vendor_product.product.slug %}?vendor_slug={{ i.vendor_product.vendor.slug }} ">
-              <img class="card-img-top product_img  img-fluid" src="{%if i.vendor_product.product.image_thumbnail %}{{ MEDIA_URL }}{{ i.vendor_product.product.image_thumbnail }}{% else %}/static/dist/images/{{ no_image_placeholder_path }}{% endif %}"
+              <img class="card-img-top product_img  img-fluid" src="{%if i.vendor_product.image_thumbnail %}{{ MEDIA_URL }}{{ i.vendor_product.image_thumbnail }}{% else %}/static/dist/images/{{ no_image_placeholder_path }}{% endif %}"
                 alt="Card image">
               </a>
                     
@@ -224,7 +224,7 @@
                     {% endcomment %}
 
 
-      <form method="post" action="." class="add-prod-to-cart">
+      <form method="post" action="." class="form-inline add-prod-to-cart">
                     {% csrf_token %}
               {# {{ form.quantity.as_hidden }}#}
               <input type="hidden" id="cart_product.slug" name="product" value="{{i.vendor_product.product.slug}}">

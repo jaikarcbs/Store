@@ -95,27 +95,35 @@
             <div class="col-md-3 ">
                 {% include 'search/left_facet_filters.html' %}
             </div>
-            <div class="col-md-9 no-padding">
-                {% if page < 2 %} <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
-                    <div class="box box-default homepage-redesign">
-                        <div class="box-header with-border" style="padding:10px;">
-                            <h3 class="box-title">
-                                <span>{{ vendor.title }}</span><br> <small>{{ vendor.punch_line|default_if_none:"" }}</small>
-                            </h3>
-                        </div><!-- /.box-header -->
-                        <div class="box-body">
-                            <div class="col-md-4">
+            <div class="col-md-9">
+                {% if page < 2 %} 
+                <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
+
+
+
+                <div class="card text-left">
+                    <div class="card-body">
+                        <div class="d-flex">
+                            <span class="col-md-2">
                                 {% if vendor.logo %}
-                                <img src="{{ vendor.logo.url }}" class="" width="100%" height="150px" />
+                                <img src="{{ vendor.logo.url }}" class="banner_icon" />
                                 {% else %}
-                                <img src="/static/images/{{ no_image_placeholder_path }}" />
+                                <img src="/static/images/{{ no_image_placeholder_path }}" class="banner_icon" />
                                 {% endif %}
-                            </div>
-                            <div class="col-md-8">
-                                <div>{{ vendor.description }}</div>
-                            </div>
-                        </div><!-- /.box-body -->
-                    </div><!-- /.box -->
+                            </span>
+                            <span class="col-md-10">
+                                <strong>{{ vendor.title }}</strong>
+                                <p class="font_size_14">
+                                    {{ vendor.punch_line|default_if_none:"" }}
+                                </p>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+
+
+
                     {% if vendor_page_config %}
                     {% for conf in vendor_page_config.rows %}
                     {% if conf.seq_no %}
