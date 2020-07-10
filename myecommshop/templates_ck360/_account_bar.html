@@ -5,13 +5,13 @@
     <a href="#" class="no_decor" data-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false">
         <span class="color_dark"> {{ request.user|get_user_fname_lname:request.user.username|title }}
         </span>
-        <img src="{% static '/images/avatar.png' %}" class="profile_pic">
+        <img src="{% static '/images/avatar.png' %}" class="profile_pic mt-2">
 
     </a>
 <ul class="dropdown-menu dropdown-menu-right">
     {% if not request.user.is_staff%}
     <li class="nav-item ml-2 my-2"><i class="fa fa-cog"></i>
-        <a href="{% url 'your_account' %}" class="no_decor">
+        <a href="{% url 'login_security' %}" class="no_decor">
             {% trans "Your Account" %}
         </a>
     </li>
@@ -46,7 +46,7 @@
 </ul>
 {% else %}
     <a href="#" class="no_decor" data-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false"><span class="color_dark">Login</span>
-        <img src="{% static '/images/avatar.png' %}" class="profile_pic">
+        <img src="{% static '/images/avatar.png' %}" class="profile_pic mt-2">
     </a>
 <ul class="dropdown-menu dropdown-menu-right">
     <li class="nav-item ml-2 clk_FormReq" id="login" style="padding-top:10px;">
