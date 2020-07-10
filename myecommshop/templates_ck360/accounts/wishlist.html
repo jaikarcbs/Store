@@ -99,6 +99,11 @@
                                     <div>
                                         <div class="d-prod-thumb">
                                             <img class="card-img-top product_img  img-fluid" alt="{{ p.product.title }}" src="{% if p.product.image %}{{ p.product.image.url }}{% else %}/static/dist/images/{{ no_image_placeholder_path }}{% endif %}" onError="this.onerror=null;this.src='/static/dist/images/{{ no_image_placeholder_path }}';">
+                                            {% if p.discount_percent > 0 %}
+                                            <span class="badge badge_pink bottom-right">
+                                                {{ p.discount_percent|floatformat }}%
+                                            </span>
+                                            {% endif %}
                                         </div>
                                         {% if p.product.is_base_product == False and stock == 0 %}
                                         <div class="d-prod-outofstock">
@@ -152,9 +157,6 @@
                                                     <span class="d-prod-mainprice">
                                                         <s>{{ p.get_price_incl_tax|currency }}</s>
                                                     </span>
-                                                    <span class="d-prod-discper">
-                                                        {{ p.get_discount_percent|floatformat }}% off
-                                                    </span>
                                                     {% else %}
                                                     <span class="d-prod-priceoff">
                                                         {{ p.get_price_incl_tax|currency }}
@@ -181,8 +183,6 @@
     </div>
 </div>
 {% endblock content_body %}
-
-
 
 
 

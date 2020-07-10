@@ -14,11 +14,6 @@
 {% load site_helper_tags %}
 <nav class="navbar navbar-expand-lg navbar-light navbar_shadow">
     <!-- Brand -->
-    {% comment %}
-    <a class="navbar-brand" href="{% url 'new_home' %}">
-        {% get_comp_logo request %}
-    </a>
-    {% endcomment %}
     <a class="navbar-brand" href="{% url 'new_home' %}">
         <img src="{% static '/images/logo.svg' %}" alt="logo">
     </a>
@@ -27,41 +22,35 @@
     </button>
     <div class="collapse navbar-collapse" id="navbarSupportedContent">
         <ul class="navbar-nav cloudkart_navbar font_size_14 mt-2">
-            <li class="nav-item nav-shopbycat-btn">
-                {% category_list3 request %}
-            </li>
+            {% category_list3 request %}
+            <form class="form-inline my-2 my-lg-0" id="search" action="{% url 'search_products' %}" method="GET">
+                <input type="text" class="form-control product_searchbar font_size_14" name="q" placeholder="Search for Products here ..." id="id_q" maxlength="255" autocomplete="off" value="{{ q|default_if_none:"" }}">
+                <i class="fa fa-search product_search"></i>
+                <input type="hidden" name="di" />
+                <input type="hidden" name="new_search_request" value="yes" />
+                {% csrf_token %}
+            </form>
         </ul>
+        {% if '/vendor/' in request.path %}
         <ul class="navbar-nav cloudkart_navbar font_size_14 mt-2">
             <li class="nav-item">
-                <form class="form-inline my-2 my-lg-0" id="search" action="{% url 'search_products' %}" method="GET">
-                    <input type="text" class="form-control product_searchbar font_size_14" name="q" placeholder="Search for Products here ..." id="id_q" maxlength="255" autocomplete="off" value="{{ q|default_if_none:"" }}">
-                    <i class="fa fa-search product_search"></i>
-                    <input type="hidden" name="di" />
-                    <input type="hidden" name="new_search_request" value="yes" />
-                    {% csrf_token %}
-                </form>
-            </li>
-            {% if '/vendor/' in request.path %}
-            <li class="nav-item">
-                <a class="nav-link delivery_link font_size_14 ml-4">
+                <a class="nav-link delivery_link city-navbar font_size_14 ml-4">
                     <i class="fa fa-map-marker"></i>
-                    <span class="mb-0 ">
-                        <pre>ZIP code</pre>
-                    </span>
+                    <span class="mb-0 ">ZIP code</span>
                     <span class="mb-0 color_pink"></span>
                 </a>
             </li>
-            {% endif %}
         </ul>
+        {% endif %}
         <ul class="navbar-nav ml-auto font_size_14 d-flex justify-content-between">
-            <li class="nav-item ml-3 mt-2">
+            <li class="nav-item ml-3 mt-3">
                 <a href="{% url 'wishlist' %}">
                     <img src="{% static '/images/favourite.svg' %}">
                 </a>
             </li>
             <li class="nav-item ml-3 mt-2">
-            {% cart_box request %}
-          </li>
+                {% cart_box request %}
+            </li>
             <li class="dropdown tab-user-account ">
                 {% include '_account_bar.html' %}
             </li>
