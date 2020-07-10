@@ -91,7 +91,6 @@
         <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/font-awesome/4.6.1/css/font-awesome.min.css">
 
 
-        {% comment %}
             <!-- bootstrap css -->
             <link rel="stylesheet" type="text/css" href="/static/dist/bootstrap.min.css">
             <!-- slider css -->
@@ -107,8 +106,9 @@
             <link rel="stylesheet" href="/static/dist/yamm.css">
             <link rel="stylesheet" href="/static/dist/dataTables.bootstrap.min.css">
 
-        {% endcomment %}
+        {% comment %}
         <link rel="stylesheet" type="text/css" href="/static/dist/vendor.min.css"/>
+        {% endcomment %}
         {#            <link rel="stylesheet" type="text/css" href="/static/dist/vendor.min.css?{% cache_bust %}"/>#}
         <link rel="stylesheet" type="text/css" href="/static/dist/style.css"/>
         <link rel="stylesheet" type="text/css" href="/static/dist/easy-autocomplete.css"/>
@@ -534,7 +534,6 @@
     {% endcomment %}
 
 
-    {% comment %}
 
         <!-- jquery js -->
         <script src="/static/dist/jquery.min.js"></script>
@@ -556,10 +555,11 @@
         <script src="/static/dist/jquery.dataTables.min.js"></script>
         <script src="/static/dist/dataTables.bootstrap.min.js"></script>
 
-    {% endcomment %}
+    {% comment %}
 
 
     <script type="text/javascript" src="/static/dist/vendor.min.js"></script>
+    {% endcomment %}
     <script type="text/javascript" src="/static/dist/scripts.js"></script>
     <script type="text/javascript" src="/static/dist/jquery.easy-autocomplete.js"></script>
     {% if request.user.is_authenticated and not request.user.is_staff and  not request.user.is_superuser and username_is_phone == False %}
