@@ -281,6 +281,10 @@ body {
     background-color: #ffffff;
 }
 
+.product_card:hover, .list_product_card:hover {
+    box-shadow: grey 0px 2px 5px;
+}
+
 .list_product_card {
     /* height: 475px; */
     margin-left: -1px !important;

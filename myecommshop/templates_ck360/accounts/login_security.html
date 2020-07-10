@@ -36,103 +36,94 @@ margin-left: 0;
 {% endblock inline_css_style %}
 {% block content_body %}
 <div class="container-fluid mt-5 mb-5">
-<div class="row">
-  <div class="col-md-3">
-    {% include 'your_account_menu.html'%}
-  </div>
-  <div class="col-md-9">
-    <h5> Personal Information <i class="fa fa-edit font_size_12 color_orange"></i></h5>
-    {% if default %}
-      <div class="d-section">
-        
-        <form class="mt-5" id="name_form" method="get" action="">
-          {% csrf_token %}
-          <input type="hidden" name="action" value="CNEPP_NAME">
-          <div class="row" >
-            <div class="col form-group">
-              <input type="text" class="form-control textbox_ecom" placeholder="First Name" value="{{ user.first_name }}" required>
-            </div>
-            <div class="col form-group">
-              <input type="text" class="form-control textbox_ecom" placeholder="Last Name" value="{{ user.last_name }}" required>
-            </div>
-            <div class="col-md-1 form-group">
-              
-              
-              
-              <a href="javascript:$('#name_form').submit();" type="submit" id="auth-cnepp-edit-name-button" >
-              <i class="fa fa-edit font_size_12 color_orange"></i></a>
-              
-              
-              
-              
-            </div>
+  <div class="row">
+    <div class="col-md-3">
+      {% include 'your_account_menu.html'%}
+    </div>
+    <div class="col-md-9">
+      <h5> Personal Information <i class="fa fa-edit font_size_12 color_orange"></i></h5>
+      {% if default %}
+      <!-- <div class="d-section"> -->
+      <form class="mt-5" id="name_form" method="get" action="">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="CNEPP_NAME">
+        <div class="row" >
+          <div class="col-md-6 form-group">
+            <input type="text" class="form-control textbox_ecom" placeholder="First Name" value="{{ user.first_name }}" required>
           </div>
-        </form>
+          <div class="col form-group">
+            <input type="text" class="form-control textbox_ecom" placeholder="Last Name" value="{{ user.last_name }}" required>
+          </div>
+          <div class="col-md-1 form-group">
+            <a href="javascript:$('#name_form').submit();" type="submit" id="auth-cnepp-edit-name-button" >
+            <i class="fa fa-edit font_size_12 color_orange"></i></a> 
+          </div>
+        </div>
+      </form>
         <div class="row">
           <div class="col">
-        <form class="mt-5" id="email_form" method="get" action="">
-          {% csrf_token %}
-          <input type="hidden" name="action" value="CNEPP_EMAIL">
-          <div class="row" >
-            <div class="col-md-10 form-group">
-              <input type="text" class="form-control textbox_ecom" placeholder="Email Address" value="{{ user.email }}" required>
-            </div>
-            <div class="col-md-1 form-group">
-              <a href="javascript:$('#email_form').submit();" type="submit" id="auth-cnepp-edit-name-button" >
-              <i class="fa fa-edit font_size_12 color_orange"></i></a>
-            </div>
+            <form class="" id="email_form" method="get" action="">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="CNEPP_EMAIL">
+              <div class="row" >
+                <div class="col-md-10 form-group">
+                  <input type="text" class="form-control textbox_ecom" placeholder="Email Address" value="{{ user.email }}" required>
+                </div>
+                <div class="col-md-1 form-group">
+                  <a href="javascript:$('#email_form').submit();" type="submit" id="auth-cnepp-edit-name-button" >
+                  <i class="fa fa-edit font_size_12 color_orange"></i></a>
+                </div>
+              </div>
+            </form>
           </div>
-        </form>
-      </div>
-      <div class="col">
-        <form  class="mt-5" id="mobile_phone_form" method="get" action="">
-          {% csrf_token %}
-          <div class="row" >
-            <input type="hidden" name="action" value="CNEPP_MOBILE_PHONE">
-            <div class="col-md-10 form-group">
-              <input type="text" class="form-control textbox_ecom" placeholder="Phone Number" value="{{ user_profile.phone }}" required>
-            </div>
-            <div class="col-md-1 form-group">
-              <a href="javascript:$('#mobile_phone_form').submit();" type="submit" id="auth-cnepp-edit-name-button" >
-              <i class="fa fa-edit font_size_12 color_orange"></i></a>
-            </div>
-            
-          </div>
-        </form>
-      </div>
-    </div>
-    <div class="row">
           <div class="col">
-        <form class="mt-5" id="gst_form" method="get" action="">
-          {% csrf_token %}
-          <input type="hidden" name="action" value="CNEPP_DOCTOR_GST">
-          <div class="row" >
-            <div class="col-md-10 form-group">
-              <input type="text" class="form-control textbox_ecom" placeholder="VAT NO" value="{{ user_profile.gst_no }}" required>
-            </div>
-            <div class="col-md-1 form-group">
-              <a href="javascript:$('#gst_form').submit();" type="submit" id="auth-cnepp-edit-name-button" >
-              <i class="fa fa-edit font_size_12 color_orange"></i></a>
-            </div>
+            <form  class="" id="mobile_phone_form" method="get" action="">
+              {% csrf_token %}
+              <div class="row" >
+                <input type="hidden" name="action" value="CNEPP_MOBILE_PHONE">
+                <div class="col-md-10 form-group">
+                  <input type="text" class="form-control textbox_ecom" placeholder="Phone Number" value="{{ user_profile.phone }}" required>
+                </div>
+                <div class="col-md-1 form-group">
+                  <a href="javascript:$('#mobile_phone_form').submit();" type="submit" id="auth-cnepp-edit-name-button" >
+                  <i class="fa fa-edit font_size_12 color_orange"></i></a>
+                </div>
+              </div>
+            </form>
           </div>
-        </form>
-      </div>
-      <div class="col">
-        <form  class="mt-5" id="password_form" method="get" action="">
-          {% csrf_token %}
-          <input type="hidden" name="action" value="CNEPP_PASSWORD">
-          <div class="row" >
-            <div class="col-md-10 form-group">
-              <input type="text" class="form-control textbox_ecom" placeholder="PASSWORD" value="********" required>
-            </div>
-            <div class="col-md-1 form-group">
-              <a href="javascript:$('#password_form').submit();" type="submit" id="auth-cnepp-edit-name-button" >
-              <i class="fa fa-edit font_size_12 color_orange"></i></a>
-            </div>
-          </div>
-        </form>
         </div>
-      </div>
+        <div class="row">
+          <div class="col">
+            <form class="" id="gst_form" method="get" action="">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="CNEPP_DOCTOR_GST">
+              <div class="row" >
+                <div class="col-md-10 form-group">
+                  <input type="text" class="form-control textbox_ecom" placeholder="GST NO" value="{{ user_profile.gst_no }}" required>
+                </div>
+                <div class="col-md-1 form-group">
+                  <a href="javascript:$('#gst_form').submit();" type="submit" id="auth-cnepp-edit-name-button" >
+                  <i class="fa fa-edit font_size_12 color_orange"></i></a>
+                </div>
+              </div>
+            </form>
+          </div>
+          <div class="col">
+            <form  class="" id="password_form" method="get" action="">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="CNEPP_PASSWORD">
+              <div class="row" >
+                <div class="col-md-10 form-group">
+                  <input type="text" class="form-control textbox_ecom" placeholder="PASSWORD" value="********" required>
+                </div>
+                <div class="col-md-1 form-group">
+                  <a href="javascript:$('#password_form').submit();" type="submit" id="auth-cnepp-edit-name-button" >
+                  <i class="fa fa-edit font_size_12 color_orange"></i></a>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
         
         
         
@@ -184,7 +175,7 @@ margin-left: 0;
         </li>
       {% endcomment %}
       
-      <div class="d-section d-spacing-top-base d-padding-small">
+      <!-- <div class="d-section d-spacing-top-base d-padding-small">
         <div class="d-row">
           <div class="d-column d-span12 d-span-last">
             <span class="d-button d-button-primary" id="d-autoid-5">
@@ -195,7 +186,7 @@ margin-left: 0;
             </span>
           </div>
         </div>
-      </div>
+      </div> -->
     {% endif %}
     {% if is_name %}
       <div class="d-box">
@@ -410,7 +401,7 @@ margin-left: 0;
       <div class="d-box">
         <div class="d-box-inner">
           <div class="d-row">
-            If you want to change the VAT number associated with your example-store customer account,
+            If you want to change the GST number associated with your example-store customer account,
             you may do so below. Be sure to click the <b>Save Changes</b> button when you are done.
           </div>
           <div class="d-section d-spacing-top-large">
@@ -720,7 +711,7 @@ margin-left: 0;
                       style="padding-right:5%;float:left;">
                       <div class="d-row">
                         <span class="d-text-bold">
-                          VAT Number:
+                          GST Number:
                         </span>
                       </div>
                       <div class="d-row">
@@ -1070,7 +1061,7 @@ margin-left: 0;
 <div class="d-box">
 <div class="d-box-inner">
   <div class="d-row">
-    If you want to change the VAT number associated with your example-store customer account,
+    If you want to change the GST number associated with your example-store customer account,
     you may do so below. Be sure to click the <b>Save Changes</b> button when you are done.
   </div>
   <div class="d-section d-spacing-top-large">
