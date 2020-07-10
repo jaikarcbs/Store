@@ -1,6 +1,10 @@
 {% load i18n %}
 {% load site_helper_tags %}
 
+{# mobile #}
+{% comment %}
+
+
 {% if request.user.is_authenticated %}
     <li class="dropdown visible-xs">
         <a href="#" class="hidden visible-xs" style="padding-left: 26px;"><i class="fa fa-user" aria-hidden="true"></i>&nbsp
@@ -58,6 +62,9 @@
         </a>
     </li>
 {% endif %}
+{% endcomment %}
+
+{# desktop #}
 {% if request.user.is_authenticated %}
     <li class="dropdown tab-user-account pull-right hidden-xs">
         <a href="#" class="dropdown-toggle login-tab" data-toggle="dropdown" role="button" aria-haspopup="true"
