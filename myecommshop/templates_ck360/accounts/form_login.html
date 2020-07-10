@@ -14,9 +14,11 @@
 <div class="loginSignup-login modal" id="login_modal">
     <div class="modal-dialog modal-sm">
         <div class="modal-content login_modal_content">
-            <div class="border-0">
+          <div class="modal-header border-0">
+                <h5 class="modal-title" id="exampleModalLongTitle">Login</h5>
                 <button type="button" class="close" data-dismiss="modal">&times;</button>
             </div>
+            
             <form autocomplete="on" id="login_form" name="login_form" action="{% url 'login' %}" method="post" role="form">
                 {% csrf_token %}
                 <div class="modal-body">
