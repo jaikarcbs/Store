@@ -503,6 +503,10 @@ body {
     background-color: #17b739;
 }
 
+.profile_links tr td a {
+    color: inherit !important;
+}
+
 /* END PROFILE */
 
 /* LANDING PAGE */
