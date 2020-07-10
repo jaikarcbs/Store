@@ -19,8 +19,11 @@
     font-size: 18px !important;
     font-weight: 400 !important;
     }
-
 {% endblock inline_css_style %}
+
+
+
+
 {% block content_body %}
 <div class="container-fluid mt-5 mb-5">
     <div class="row">
@@ -28,7 +31,7 @@
             {% include 'your_account_menu.html'%}
         </div>
         <div class="col-md-9">
-            <div class="d-section wishlist">
+            <div class="d-section">
                 <div class="container-fluid d-spacing-medium" style="margin-top: 18px">
                     <div class="d-row d-col-padding">
                         {% if messages %}
@@ -85,99 +88,101 @@
                     </div>
                 </div>
                 <div class="container-fluid">
-                            {% if wishlist_items %}
-                            <h5>Wish list ({{ wishlist_items|length }}) items</h5><br>
+                    {% if wishlist_items %}
+                    <h5>Wish list ({{ wishlist_items|length }}) items</h5><br>
                     <div class="row">
-                            {% for item in wishlist_items %}
-                                <div class="col-md-4 mb-3">
+                        {% for item in wishlist_items %}
+                        <div class="col-md-3 mb-2">
+                            <div class="d-prod-col">
+                                <div class="card no_border product_card">
                                     {% with p=item.vendor_product %}
-                                                <div>
-                                                    <div class="d-prod-thumb" style="height: 180px; width: 180px;">
-                                                        <img class="d-prod-thumbnail-img d-img-op-show" alt="{{ p.product.title }}" src="{% if p.product.image %}{{ p.product.image.url }}{% else %}/static/dist/images/{{ no_image_placeholder_path }}{% endif %}" onError="this.onerror=null;this.src='/static/dist/images/{{ no_image_placeholder_path }}';">
-                                                    </div>
-                                                    {% if p.product.is_base_product == False and stock == 0 %}
-                                                    <div class="d-prod-outofstock">
-                                                        <span>Out Of Stock</span>
-                                                    </div>
-                                                    {% endif %}
-                                                    <div class="d-wishlist-prod-trash">
-                                                        <form method="post" id="delete-wishlist-item" action="{% url 'remove_wishlist_item' %}">
-                                                            <input type="hidden" name="wid" value="{{ item.wishlist_id }}">
-                                                            <input type="hidden" name="wi-id" value="{{ item.id }}">
-                                                            {% csrf_token %}
-                                                            <span class="d-declarative" data-action="item-delete">
-                                                                <span class="d-button d-button-base d-button-small" id="d-autoid-7">
-                                                                    <span class="d-button-inner">
-                                                                        <input name="submit.deleteItem" class="d-button-input d-declarative" type="submit" aria-labelledby="d-autoid-7-announce">
-                                                                        <span class="d-button-text" aria-hidden="true" id="d-autoid-7-announce">Delete</span>
-                                                                    </span>
-                                                                </span>
-                                                            </span>
-                                                        </form>
-                                                    </div>
-                                                </div>
-                                            <div class="d-column d-span9 d-span-last">
-                                                <div class="list-product-title clearfix">
-                                                    <h3>
-                                                        <a class="d-prod-title prodTitle" title="{{ p.product.title }}" href="{% url 'catalog_product' product_slug=p.product.slug %}?vendor_slug={{ p.vendor.slug }} ">
-                                                            {{ p.product.title }}
-                                                        </a>
-                                                    </h3>
-                                                </div>
-                                                <div class="product-details clearfix mt-3">
-                                                    <div class="d-row no-margin">
-                                                        <span class="d-prod-brandname">by {{ p.product.brand }}
+                                    <div>
+                                        <div class="d-prod-thumb">
+                                            <img class="card-img-top product_img  img-fluid" alt="{{ p.product.title }}" src="{% if p.product.image %}{{ p.product.image.url }}{% else %}/static/dist/images/{{ no_image_placeholder_path }}{% endif %}" onError="this.onerror=null;this.src='/static/dist/images/{{ no_image_placeholder_path }}';">
+                                            {% if p.discount_percent > 0 %}
+                                            <span class="badge badge_pink bottom-right">
+                                                {{ p.discount_percent|floatformat }}%
+                                            </span>
+                                            {% endif %}
+                                        </div>
+                                        {% if p.product.is_base_product == False and stock == 0 %}
+                                        <div class="d-prod-outofstock">
+                                            <span>Out Of Stock</span>
+                                        </div>
+                                        {% endif %}
+                                        <div class="d-wishlist-prod-trash pl-1 pr-1 mt-2">
+                                            <form method="post" id="delete-wishlist-item" action="{% url 'remove_wishlist_item' %}">
+                                                <input type="hidden" name="wid" value="{{ item.wishlist_id }}">
+                                                <input type="hidden" name="wi-id" value="{{ item.id }}">
+                                                {% csrf_token %}
+                                                <span class="d-declarative" data-action="item-delete">
+                                                    <span class="d-button d-button-base d-button-small" id="d-autoid-7">
+                                                        <span class="d-button-inner">
+                                                            <input name="submit.deleteItem" class="btn btn_orange btn-block font_size_12" type="submit" aria-labelledby="d-autoid-7-announce">
+                                                            <span class="d-button-text" aria-hidden="true" id="d-autoid-7-announce"></span>
                                                         </span>
-                                                    </div>
-                                                    <div class="d-row no-margin">
-                                                        <span class="d-prod-vendorname">seller
-                                                            <a title="{{ p.vendor.title }}" href="{% url 'vendor_catalog' p.vendor.slug %}">
-                                                                {{ p.vendor.title|title }}
-                                                            </a>
-                                                        </span>
-                                                    </div>
-                                                    <a class="d-prod-pricehlink" href="{% url 'catalog_product' product_slug=p.product.slug %}?vendor_slug={{ p.vendor.slug }}">
-                                                        <div class="-prod-price">
-                                                            {% if p.get_discount_percent > 0 %}
-                                                            <div class="d-prod-priceoff">
-                                                                {{ p.get_discounted_price_incl_tax|currency }}
-                                                            </div>
-                                                            <div class="d-prod-mainprice">
-                                                                {{ p.get_price_incl_tax|currency }}
-                                                            </div>
-                                                            <div class="d-prod-discper">
-                                                                {{ p.get_discount_percent|floatformat }}%off
-                                                            </div>
-                                                            {% else %}
-                                                            <div class="d-prod-priceoff">
-                                                                {{ p.get_price_incl_tax|currency }}
-                                                            </div>
-                                                            {% endif %}
-                                                        </div>
-                                                    </a>
-                                                </div>
+                                                    </span>
+                                                </span>
+                                            </form>
+                                        </div>
+                                    </div>
+                                    <div class="d-column d-span9 d-span-last pl-1 pr-1">
+                                        <div class="list-product-title clearfix">
+                                            <h3>
+                                                <a class="d-prod-title color_dark prodTitle" title="{{ p.product.title }}" href="{% url 'catalog_product' product_slug=p.product.slug %}?vendor_slug={{ p.vendor.slug }} ">
+                                                    {{ p.product.title }}
+                                                </a>
+                                            </h3>
+                                        </div>
+                                        <div class="product-details clearfix mt-1">
+                                            <div class="d-row no-margin">
+                                                <span class="d-prod-brandname">by {{ p.product.brand|default_if_none:"" }}
+                                                </span>
                                             </div>
+                                            <div class="d-row no-margin">
+                                                <span class="d-prod-vendorname">seller
+                                                    <a title="{{ p.vendor.title }}" class="color_dark" href="{% url 'vendor_catalog' p.vendor.slug %}">
+                                                        {{ p.vendor.title|title }}
+                                                    </a>
+                                                </span>
+                                            </div>
+                                            <a class="card-text color_dark limit_prod_name d-prod-pricehlink" href="{% url 'catalog_product' product_slug=p.product.slug %}?vendor_slug={{ p.vendor.slug }}">
+                                                <div class="p-1  mb-2">
+                                                    {% if p.get_discount_percent > 0 %}
+                                                    <span class="d-prod-priceoff">
+                                                        <strong>
+                                                            {{ p.get_discounted_price_incl_tax|currency }}
+                                                        </strong>
+                                                    </span>
+                                                    <span class="d-prod-mainprice">
+                                                        <s>{{ p.get_price_incl_tax|currency }}</s>
+                                                    </span>
+                                                    {% else %}
+                                                    <span class="d-prod-priceoff">
+                                                        {{ p.get_price_incl_tax|currency }}
+                                                    </span>
+                                                    {% endif %}
+                                                </div>
+                                            </a>
+                                        </div>
+                                    </div>
                                     {% endwith %}
                                 </div>
-                            {% endfor %}
+                            </div>
+                        </div>
+                        {% endfor %}
                     </div>
-                            {% else %}
-                            <h5>Wish list</h5>
-                            <h3>Empty Wishlist</h3>
-                            You have no items in your wishlist. Start adding!
-                            {% endif %}
+                    {% else %}
+                    <p class="mt-0 mb-3">Wish list</p>
+                    <h3>Empty Wishlist</h3>
+                    You have no items in your wishlist. Start adding!
+                    {% endif %}
                 </div>
             </div>
         </div>
     </div>
 </div>
 {% endblock content_body %}
-
-
-
-
-
-
 
 
 

@@ -3,19 +3,24 @@
         <div class="row homepage-redesign">
             {% for rcon in conf.items %}
                 {% if rcon.page_chunk.chunk_type == 'banner' or rcon.page_chunk.chunk_type == 'custom-banner' %}
-                    <div class="hidden-xs">
+                   
                         {% if rcon.cols == '1-col' %}
-                          <div class="col-md-3 autoplay-1">
+                          <div class="col-md-3 ">
                         {% elif rcon.cols == '2-col'%}
-                          <div class="col-md-6 autoplay-1">
+                          <div class="col-md-6 ">
                         {% elif rcon.cols == '3-col'%}
-                          <div class="col-md-9 autoplay-1">
+                          <div class="col-md-9 ">
                         {% else %}
-                          <div class="col-md-12 autoplay-1">
+                          <div class="col-md-12 ">
                         {% endif %}
+                        <div class="row">
+                                    <div class="container mt-5">
                             {% include "catalog/includes/extra_banners.html" %}
                         </div>
                     </div>
+               
+                    </div>
+                    {% comment %}
                     <div class="visible-xs">
                         {% if rcon.cols == '1-col' %}
                           <div class="col-md-3 autoplay-1"style="padding:0">
@@ -29,6 +34,7 @@
                             {% include "catalog/includes/extra_banners_mobile_view.html" %}
                         </div>
                     </div>
+                    {% endcomment %}
                 {% elif rcon.page_chunk.chunk_type == 'cat-range' %}
                     {% if rcon.cols == '1-col' %}
                       <div class="col-md-3"style="min-height:{{rcon.height}}px;">
@@ -55,7 +61,7 @@
                                <div class="row">
                                     <div class="container mt-5">
                                     <h6> {{ rcon.page_chunk.title|title }} </h6>
-                                    <div class="row mt-3 slider">
+                                    <div class="row mt-3 slider1">
                                    
                                         
 
@@ -79,15 +85,14 @@
                         {% else %}
                           <div class="col-md-12"style="min-height:{{rcon.height}}px;">
                         {% endif %}
-                            <div class="row">
-                                <div class="col-md-12 pull-center">
-                                    <h3>{{ rcon.page_chunk.title|title }}</h3>
-                                        <div class="line"></div>
-                                </div>
-                                <div class="col-md-12">
+                            <div class="container">
+                                 <h5 class="mt-5 heading"><strong>{{ rcon.page_chunk.title|title }}</strong></h5>
+                                 <div class="row">
+                                <div class="col-md-12 col-sm-6 mb-3">
                                 {% for i in rcon.page_chunk.items %}
                                     {% include 'catalog/includes/product_thumbnail_vertical.html'%}
                                 {%endfor%}
+                                </div>
                                 </div>
                             </div>
                         </div>

@@ -475,7 +475,7 @@ def make_tree(cats, stock_dict, cat_slugs_list = []):
     # dict of parent and child nodes
     parent_child_dict = collections.defaultdict(list)
     for c in cats:
-        
+
         parent_child_dict[c.parent_id].append(c)
     # identify root cats
     root_cats = [c for c in cats if not c.parent ]
@@ -521,7 +521,7 @@ def category_list3(request):
             vendor_slug = request.GET.get('vendor_slug')
         except Exception as e:
             pass
-    
+
     # print(vendor_slug, "vendor_slug")
     show_custom_cart = False
     if request.user.is_authenticated and (not request.user.is_superuser) and (not request.user.is_staff):
@@ -777,11 +777,12 @@ def category_list4(request, vendor_slug):
 
 
 
-
-
 from company.models import CompanyProfile
 
 @register.inclusion_tag("tags/logo.html")
 def get_comp_logo(request):
     company = CompanyProfile.objects.first()
     return locals()
+
+
+

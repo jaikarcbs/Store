@@ -24,7 +24,7 @@
         <li id="{{ key }}">
             <div class=" font_size_14 ml-3">
                 <span class="d-list-item">
-                    <a data-routing="" class="d-link-normal s-navigation-item" href="{% url_replace search_url_full_path 'rt' key %}">
+                    <a data-routing="" class="d-link-normal s-navigation-item color_dark" href="{% url_replace search_url_full_path 'rt' key %}">
                         <div class="rating-box">
                             <div class="rating" style="width:{{ value.width }}%;">
                                 <i class="d-icon d-icon-star-medium d-star-medium-{{ value.value }}">
@@ -65,7 +65,7 @@
         <a data-routing="" class="d-link-normal" rel="nofollow" tabindex="-1" href="{% if br.url %}{{ br.url }}{% endif %}">
             <div class=" font_size_14 ml-3">
                 <input type="checkbox" {% if br.checked %}checked="checked" {% endif%}>
-                <label class=" {% if br.checked == True %}d-text-bold{% endif %}" for="{{br.slug}}">{{br.title}}</label>
+                <label class=" {% if br.checked == True %}d-text-bold{% endif %} color_dark" for="{{br.slug}}">{{br.title}}</label>
             </div>
         </a>
         {% endfor %}
@@ -158,7 +158,7 @@
                 {% if clear_ven_url.enabled == True %}
                 <li class="d-spacing-micro s-list-item">
                     <span class="d-list-item">
-                        <a class="d-link-normal s-navigation-item s-navigation-clear-link" href="{{ clear_ven_url.url }}">
+                        <a class="d-link-normal  s-navigation-item s-navigation-clear-link" href="{{ clear_ven_url.url }}">
                             <span class="inline-block">
                                 <i class="fa fa-arrow-left"></i>
                             </span>
@@ -171,7 +171,7 @@
             </ul>
             {% for ven in vendor_list|slice:":5" %}
         <li>
-            <a data-routing="" class="d-link-normal s-navigation-item" rel="nofollow" tabindex="-1" href="{% if ven.url %}{{ ven.url }}{% endif %}">
+            <a data-routing="" class="d-link-normal color_dark s-navigation-item" rel="nofollow" tabindex="-1" href="{% if ven.url %}{{ ven.url }}{% endif %}">
                 <div class=" font_size_14 ml-3">
                     <input type="checkbox" {% if ven.checked %}checked="checked" {% endif%}>
                     <label class=" {% if ven.checked == True %}d-text-bold{% endif %}" for="{{ven.slug}}">{{ven.title}}</label>
@@ -209,9 +209,9 @@
                 <input type="hidden" name="{{ key }}" {% if value and value|length > 0 %}value="{{ value }}" {% endif %}>
                 {% endif %}
                 {% endfor %}
-                <span class="d-color-base s-ref-small-padding-left s-ref-price-currency">₹</span>
+                <span class="d-color-base s-ref-small-padding-left s-ref-price-currency">£</span>
                 <input type="text" maxlength="9" id="id_min-price" placeholder=" Min" name="min-price" {% if price_range_facet.checked %} value="{{ price_range_facet|get_item:'min-price' }}" {% endif %} class="d-input-text d-spacing-top-mini s-ref-price-range s-ref-price-padding" style="width:80px;"> &nbsp;
-                <span class="d-color-base s-ref-small-padding-left s-ref-price-currency">₹ </span>
+                <span class="d-color-base s-ref-small-padding-left s-ref-price-currency">£ </span>
                 <input type="text" maxlength="9" id="id_max-price" placeholder=" Max" name="max-price" {% if price_range_facet.checked %} value="{{ price_range_facet|get_item:'max-price' }}" {% endif %} class="d-input-text d-spacing-top-mini s-ref-price-range s-ref-price-padding" style="width:80px;">
                 <span class="d-button d-spacing-top-mini d-button-base s-small-margin-left">
                     <span class="d-button-inner">
@@ -246,7 +246,7 @@
             {% with availability=availability_facet|get_item:'availability' %}
         <li class="nav-item">
             <span class="d-list-item">
-                <a data-routing="" class="d-link-normal s-navigation-item" rel="nofollow" tabindex="-1" href="{% url_delete search_url_full_path 'instock' %}{% if instock == 'default' %}&instock=availability{% endif %}">
+                <a data-routing="" class="d-link-normal color_dark s-navigation-item" rel="nofollow" tabindex="-1" href="{% url_delete search_url_full_path 'instock' %}{% if instock == 'default' %}&instock=availability{% endif %}">
                     <div class=" font_size_14 ml-3">
                         <input type="checkbox" name="" value="" {% if instock == 'availability' %}checked="checked" {% endif %}>
                         <span class="d-size-base d-color-base {% if availability.checked == True %}d-text-bold{% endif %}">{{ availability.text }}</span>
@@ -281,7 +281,7 @@
             {% for key, value in new_arrivals_facet.items %}
         <li id="{{ key }}">
             <span class="d-list-item">
-                <a data-routing="" class="d-link-normal s-navigation-item" href="{% url_replace search_url_full_path 'ar' key %}">
+                <a data-routing="" class="d-link-normal color_dark s-navigation-item" href="{% url_replace search_url_full_path 'ar' key %}">
                     <span class="d-size-base d-color-base {% if value.checked == True %}d-text-bold{% endif %}">{{ value.text }}</span>
                 </a>
             </span>

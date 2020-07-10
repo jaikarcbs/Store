@@ -8,11 +8,11 @@
         <div class="col-md-12">
             <br>
             <div class="col-md-6 text-right">
-                <input class="btn btn-info" type="button" value="Add New Page" onclick="location.href='{{create_url}}'" />
+                <input class="btn btn-info" style="background-color:darkorange; border:darkorange;" type="button" value="Add New Page" onclick="location.href='{{create_url}}'" />
             </div>
             {% comment %}
             {% if not record %}
-            <div class="text-right"><a class="btn btn-primary" href="{{create_url}}"><i class="fa fa-plus">&nbsp; New Page </i></a></div>
+            <div class="text-right"><a class="btn btn-primary" style="background-color:darkorange; border:darkorange;" href="{{create_url}}"><i class="fa fa-plus">&nbsp; New Page </i></a></div>
             <br>
             {% else %}
             {% endcomment %}

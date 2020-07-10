@@ -1,10 +1,8 @@
 {% load static %}
 
- <li class="nav-item ml-3">
 <a href="{% url 'show_cart' %}" class="no_decor" >
 <img src="{% static '/images/cart.svg' %}">
 <span class="badge badge_orange" id="cartCount">{{ cart_item_count }}</span>
 </a>
-</li>
 
 
