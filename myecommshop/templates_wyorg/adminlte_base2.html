@@ -210,44 +210,48 @@
 
 
     <nav class="navbar navbar-expand-lg navbar-light bg-light">
-      <a class="navbar-brand" href="#">Navbar</a>
+     <a class="navbar-brand" href="{% url 'new_home' %}"> <img src="/static/dist/images/logo.png" style="width:200px;"></a>
+
       <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
         <span class="navbar-toggler-icon"></span>
       </button>
 
       <div class="collapse navbar-collapse" id="navbarSupportedContent">
-        <ul class="navbar-nav mr-auto">
-          <li class="nav-item active">
-            <a class="nav-link" href="#">Home <span class="sr-only">(current)</span></a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link" href="#">Link</a>
-          </li>
-          <li class="nav-item dropdown">
-            <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-              Dropdown
-            </a>
-            <div class="dropdown-menu" aria-labelledby="navbarDropdown">
-              <a class="dropdown-item" href="#">Action</a>
-              <a class="dropdown-item" href="#">Another action</a>
-              <div class="dropdown-divider"></div>
-              <a class="dropdown-item" href="#">Something else here</a>
-            </div>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link disabled" href="#" tabindex="-1" aria-disabled="true">Disabled</a>
-          </li>
-        </ul>
-        <form class="form-inline my-2 my-lg-0">
-          <input class="form-control mr-sm-2" type="search" placeholder="Search" aria-label="Search">
-          <button class="btn btn-outline-light my-2 my-sm-0" type="submit">Search</button>
+
+        <form class="form-inline " id="search" action="{% url 'search_products' %}" method="GET">
+          <input type="text" class="form-control search-input" name="q" placeholder="Search for Products here ..." id="id_q" maxlength="255" autocomplete="off" value="{{ q|default_if_none:"" }}">
+          <button class="" type="submit"> <i class="fa fa-search"></i> </button>
+          <input type="hidden" name="di" />
+          <input type="hidden" name="new_search_request" value="yes" />
+          {% csrf_token %}
+          </div>
+          <div class="ac_search" id="ac_search_div"></div>
         </form>
+
+        <ul class="navbar-nav mr-auto" id="navcity">
+            {% block cityicon %}
+            {% endblock cityicon %}
+            <!-- block city -->
+            <!-- endblock city -->
+
+        </ul>
+
+        <ul class="navbar-nav ml-auto">
+            {% cart_box request %}
+            {% include "_account_bar.html" %}
+        </ul>
+
+
       </div>
     </nav>
 
+    {% block menu %}
+    {% endblock menu %}
 
 
 
+{# secondary menu #}
+{% comment %}
     <nav class="navbar no-margin main-header navbar-top-main no-radius">
         <div class="nav-bar-second-main">
             <div class="container-fluid d-inline-flex">
@@ -355,6 +359,7 @@
   {% category_list3 request %}
 </div>
 <!-- header end -->
+{% endcomment %}
 
 <div class="hidden-xs empty-space-top"></div>
 <div class="visible-xs empty-space-mobile"></div>
@@ -396,139 +401,132 @@
 </script>
 
 {% block footer %}
-    <footer>
-        <section class="footer-section">
-
-            {% block description %}
-            {% endblock description %}
-
-            <div class="container-fluid">
-                <div class="row">
-                    <div class="col-lg-2 col-md-2 col-sm-6 col-xs-12 footer-col ftr-help-col" >
-                        <h4 class="bold-font d-spacing-small d-footer-label-text">Let Us Help You</h4>
-                        {% if not request.user.is_staff %}
-                            <a href="{% url 'your_account' %}">
-                                <p class="font-13" style="margin-bottom: 5px;">Your Account</p>
-                            </a>
-                        {% endif %}
-                        {#                        <a href="https://play.google.com/store/apps/details?id=com.example-store.deal" target="_blank">#}
-                        {#                        <a class="d-footer-link-text" href="{% url 'app_download' %}">#}
-                        {#                            <p class="font-13" style="margin-bottom: 5px;">example-store App Download</p>#}
-                        {#                        </a>#}
-                        <a class="d-footer-link-text" href="{% url 'help_center' %}">
-                            <p class="font-13" style="margin-bottom: 5px;">Help Center</p>
-                        </a>
-                    </div>
-                    <div class="col-lg-2 col-md-2 col-sm-6 col-xs-12 footer-col ftr-about-col"
-                         style="padding-right: 0;">
-                        <h4 class="bold-font d-spacing-small d-footer-label-text">Get to Know Us</h4>
-                        <a class="d-footer-link-text" href="{% url 'about_us' %}"><p class="font-13"
-                                                                                     style="margin-bottom: 5px;">About
-                            Us</p></a>
-                    </div>
-                    <div class="col-lg-2 col-md-2 col-sm-6 col-xs-12 footer-col ftr-offers-col">
-                        <h4 class="bold-font d-spacing-small d-footer-label-text">Offers</h4>
-                        <a class="d-footer-link-text subscribe" href="">
-                            <p class="font-13" style="margin-bottom: 5px;">Subscribe</p>
-                        </a>
-                        <a class="d-footer-link-text" href="{% url 'new_home' %}"><p class="font-13"
-                                                                                     style="margin-bottom: 5px;">
-                            Shop</p></a>
-                    </div>
-                    <div class="col-lg-3 col-md-3 col-sm-6 col-xs-12 footer-col ftr-connect-col">
-                        <h4 class="bold-font d-spacing-small d-footer-label-text">Connect with Us</h4>
-                        {% comment %}
-                            {% if company_profile.twitter_url %}
-                                <a href="{{ company_profile.twitter_url }}">
-                                    <i class="fa fa-twitter pull-right"></i>
-                                </a>
-                            {% endif %}
-                            {% if company_profile.linkedin_url %}
-                                <a href="{{ company_profile.linkedin_url }}">
-                                    <i class="fa fa-linkedin pull-right"></i>
-                                </a>
-                            {% endif %}
-                            {% if company_profile.facebook_url %}
-                                <a href="{{ company_profile.facebook_url }}">
-                                    <i class="fa fa-facebook pull-right"></i>
-                                </a>
-                            {% endif %}
-                        {% endcomment %}
-                        <a class="d-footer-link-text" href="https://www.facebook.com/"
-                           target="_blank">
-                            <p class="font-13" style="margin-bottom: 5px;">Facebook</p>
-                        </a>
-                        <a class="d-footer-link-text" href="https://twitter.com/" target="_blank">
-                            <p class="font-13" style="margin-bottom: 5px;">Twitter</p>
-                        </a>
-                        <a class="d-footer-link-text" href="https://www.instagram.com/"
-                           target="_blank">
-                            <p class="font-13" style="margin-bottom: 5px;">Instagram</p>
-                        </a>
-                        <a class="d-footer-link-text" href="https://in.pinterest.com/" target="_blank">
-                            <p class="font-13" style="margin-bottom: 5px;">Pinterest</p>
-                        </a>
-                    </div>
-                    <div class="col-lg-2 col-md-2 col-sm-6 col-xs-12 footer-col ftr-partner-col">
-                        <h4 class="bold-font d-spacing-small d-footer-label-text">Partnership</h4>
-                        <a class="d-footer-link-text" href="{% url 'register_vendor' %}">
-                            <p class="font-13" style="margin-bottom: 5px;">Become a Vendor</p>
-                        </a>
-                    </div>
-                        {% comment %}
-
-                    <div class="col-lg-3 col-md-3 col-sm-6 col-xs-12 footer-col ftr-vendors-col">
-                        <h6 class="bold-font d-spacing-small d-footer-label-text">Shop from Top Vendors in India</h6>
-                        <iframe style="border: 0" src="{% url 'snowflake_vendors' %}" width="265" height="120">
-                        </iframe>
-                    </div>
-                        {% endcomment %}
-
-                </div>
-            </div>
-            <div class="container-fluid">
-                <div class="row">
-                    <div class="col-lg-2 col-md-2 col-sm-6 col-xs-12 ftr-logo-col" style="padding-right: 5px;">
-                        <a class="" href="{% url 'new_home' %}">
-                            <img src="/static/dist/images/logo.png">
-                        </a>
-                        <h6 class="logo-caption">Logo caption</h6>
-                    </div>
-                    <div class="col-lg-4 col-md-4 col-sm-6 col-xs-12 payment ftr-payment-col">
-                        <div class="d-spacing-top-small">
-                            <i class="fa fa-cc-visa" aria-hidden="true" style="margin-right: 20px;font-size:30px"></i>
-                            <i class="fa fa-cc-amex" style="margin-right: 20px;font-size:30px"></i>
-                            <i class="fa fa-cc-mastercard" style="margin-right: 20px;font-size:30px"></i>
-                            <i class="fa fa-credit-card" style="margin-right: 20px;font-size:30px"></i>
-                            <i class="fa fa-cc-diners-club" style="margin-right: 20px;font-size:30px"></i>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-        <section class="main-footer-section">
-            <div class="container-fluid">
-                <div class="row">
-                    <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 d-text-center">
-                        <span class="no-margin copy-right" style="color: #878787">
-                            © 2020-{% now 'Y' %}, example-store.com, Example Store . &nbsp;
-                            <a href="{% url 'privacy_policy' %}" style="color: #fff">Privacy Policy &nbsp;</a>
-                            <a href="{% url 'terms_and_conditions' %}" style="color: #fff">Terms and Conditions</a>
-                        </span>
-                        {% comment %}
-                            <span id="siteseal">
-                                <script async type="text/javascript"
-                                        src="https://seal.godaddy.com/getSeal?sealID=0UZeZFvJwNm0eG0eocQcSoB24hkLVUva29NxneiCKzxj3buIp9UNctNEaNzH"></script>
-                            </span>
-                        {% endcomment %}
-                    </div>
-                </div>
-            </div>
-        </section>
-        <a href="javascript:" id="return-to-top"><i class="glyphicon glyphicon-menu-up"></i></a>
-    </footer>
-    <!-- footerend -->
-
+<footer>
+  <section class="footer-section">
+    {% block description %}
+    {% endblock description %}
+    <div class="container-fluid">
+      <div class="row">
+        <div class="col-lg-2 col-md-2 col-sm-6 col-xs-12 footer-col ftr-help-col">
+          <h4 class="bold-font d-spacing-small d-footer-label-text">Let Us Help You</h4>
+          {% if not request.user.is_staff %}
+          <a href="{% url 'your_account' %}">
+            <p class="font-13" style="margin-bottom: 5px;">Your Account</p>
+          </a>
+          {% endif %}
+          {# <a href="https://play.google.com/store/apps/details?id=com.example-store.deal" target="_blank">#}
+            {# <a class="d-footer-link-text" href="{% url 'app_download' %}">#}
+              {# <p class="font-13" style="margin-bottom: 5px;">example-store App Download</p>#}
+              {# </a>#}
+            <a class="d-footer-link-text" href="{% url 'help_center' %}">
+              <p class="font-13" style="margin-bottom: 5px;">Help Center</p>
+            </a>
+        </div>
+        <div class="col-lg-2 col-md-2 col-sm-6 col-xs-12 footer-col ftr-about-col" style="padding-right: 0;">
+          <h4 class="bold-font d-spacing-small d-footer-label-text">Get to Know Us</h4>
+          <a class="d-footer-link-text" href="{% url 'about_us' %}">
+            <p class="font-13" style="margin-bottom: 5px;">About
+              Us</p>
+          </a>
+        </div>
+        <div class="col-lg-2 col-md-2 col-sm-6 col-xs-12 footer-col ftr-offers-col">
+          <h4 class="bold-font d-spacing-small d-footer-label-text">Offers</h4>
+          <a class="d-footer-link-text subscribe" href="">
+            <p class="font-13" style="margin-bottom: 5px;">Subscribe</p>
+          </a>
+          <a class="d-footer-link-text" href="{% url 'new_home' %}">
+            <p class="font-13" style="margin-bottom: 5px;">
+              Shop</p>
+          </a>
+        </div>
+        <div class="col-lg-3 col-md-3 col-sm-6 col-xs-12 footer-col ftr-connect-col">
+          <h4 class="bold-font d-spacing-small d-footer-label-text">Connect with Us</h4>
+          {% comment %}
+          {% if company_profile.twitter_url %}
+          <a href="{{ company_profile.twitter_url }}">
+            <i class="fa fa-twitter pull-right"></i>
+          </a>
+          {% endif %}
+          {% if company_profile.linkedin_url %}
+          <a href="{{ company_profile.linkedin_url }}">
+            <i class="fa fa-linkedin pull-right"></i>
+          </a>
+          {% endif %}
+          {% if company_profile.facebook_url %}
+          <a href="{{ company_profile.facebook_url }}">
+            <i class="fa fa-facebook pull-right"></i>
+          </a>
+          {% endif %}
+          {% endcomment %}
+          <a class="d-footer-link-text" href="https://www.facebook.com/" target="_blank">
+            <p class="font-13" style="margin-bottom: 5px;">Facebook</p>
+          </a>
+          <a class="d-footer-link-text" href="https://twitter.com/" target="_blank">
+            <p class="font-13" style="margin-bottom: 5px;">Twitter</p>
+          </a>
+          <a class="d-footer-link-text" href="https://www.instagram.com/" target="_blank">
+            <p class="font-13" style="margin-bottom: 5px;">Instagram</p>
+          </a>
+          <a class="d-footer-link-text" href="https://in.pinterest.com/" target="_blank">
+            <p class="font-13" style="margin-bottom: 5px;">Pinterest</p>
+          </a>
+        </div>
+        <div class="col-lg-2 col-md-2 col-sm-6 col-xs-12 footer-col ftr-partner-col">
+          <h4 class="bold-font d-spacing-small d-footer-label-text">Partnership</h4>
+          <a class="d-footer-link-text" href="{% url 'register_vendor' %}">
+            <p class="font-13" style="margin-bottom: 5px;">Become a Vendor</p>
+          </a>
+        </div>
+        {% comment %}
+        <div class="col-lg-3 col-md-3 col-sm-6 col-xs-12 footer-col ftr-vendors-col">
+          <h6 class="bold-font d-spacing-small d-footer-label-text">Shop from Top Vendors in India</h6>
+          <iframe style="border: 0" src="{% url 'snowflake_vendors' %}" width="265" height="120">
+          </iframe>
+        </div>
+        {% endcomment %}
+      </div>
+    </div>
+    <div class="container-fluid">
+      <div class="row">
+        <div class="col-lg-2 col-md-2 col-sm-6 col-xs-12 ftr-logo-col" style="padding-right: 5px;">
+          <a class="" href="{% url 'new_home' %}">
+            <img src="/static/dist/images/logo.png" style="width:200px;">
+          </a>
+          <h6 class="logo-caption">Logo caption</h6>
+        </div>
+        <div class="col-lg-4 col-md-4 col-sm-6 col-xs-12 payment ftr-payment-col">
+          <div class="d-spacing-top-small">
+            <i class="fa fa-cc-visa" aria-hidden="true" style="margin-right: 20px;font-size:30px"></i>
+            <i class="fa fa-cc-amex" style="margin-right: 20px;font-size:30px"></i>
+            <i class="fa fa-cc-mastercard" style="margin-right: 20px;font-size:30px"></i>
+            <i class="fa fa-credit-card" style="margin-right: 20px;font-size:30px"></i>
+            <i class="fa fa-cc-diners-club" style="margin-right: 20px;font-size:30px"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="main-footer-section">
+    <div class="container-fluid">
+      <div class="row">
+        <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 d-text-center">
+          <span class="no-margin copy-right" style="color: #878787">
+            © 2020-{% now 'Y' %}, example-store.com, Example Store . &nbsp;
+            <a href="{% url 'privacy_policy' %}" style="color: #fff">Privacy Policy &nbsp;</a>
+            <a href="{% url 'terms_and_conditions' %}" style="color: #fff">Terms and Conditions</a>
+          </span>
+          {% comment %}
+          <span id="siteseal">
+            <script async type="text/javascript" src="https://seal.godaddy.com/getSeal?sealID=0UZeZFvJwNm0eG0eocQcSoB24hkLVUva29NxneiCKzxj3buIp9UNctNEaNzH"></script>
+          </span>
+          {% endcomment %}
+        </div>
+      </div>
+    </div>
+  </section>
+  <a href="javascript:" id="return-to-top"><i class="glyphicon glyphicon-menu-up"></i></a>
+</footer>
+<!-- footerend -->
 {% endblock %}
 
 
