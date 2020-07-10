@@ -35,14 +35,14 @@
 </script>
 <script >
 
-function place_order_payment_success(details,order_id) {
+function place_order_payment_success(details,transaction_id) {
     console.log(details,'details')
     // alert('akkkkk')
     // event.preventDefault();
     alert(details.purchase_units['0'].shipping.name.full_name)
     $.ajax({
        type : "POST", 
-       url: "{% url 'paypal_payment_success' %}?ord_id="+order_id, /* django ajax posting url  */
+       url: "{% url 'paypal_payment_success' %}?transaction_id="+transaction_id, /* django ajax posting url  */
        data: {
         'action':'Update',
         'delivery_option':'{{delivery_option}}',
@@ -65,7 +65,7 @@ function place_order_payment_success(details,order_id) {
        success: function(resp){
         console.log(resp)
          // window.location("checkout/payment_gateway_complete/");
-         window.location.href ="{% url 'paypal_payment_gateway_success' %}?ord_id="+order_id;
+         window.location.href ="{% url 'paypal_payment_gateway_success' %}?transaction_id="+transaction_id;
        },
        failure: function() {
        }
@@ -73,17 +73,17 @@ function place_order_payment_success(details,order_id) {
 
    };
 
-function place_order_payment_cancel(details,order_id) {
+function place_order_payment_cancel(details,transaction_id) {
     // alert('akkkkk')
     // event.preventDefault();
     $.ajax({
        type : "POST", 
-       url: "{% url 'paypal_payment_success' %}?ord_id="+order_id, /* django ajax posting url  */
+       url: "{% url 'paypal_payment_success' %}?transaction_id="+transaction_id, /* django ajax posting url  */
        data: {
         'action':'Cancel'
        },
        success: function(resp){
-         window.location.href ="{% url 'paypal_payment_gateway_cancel' %}?ord_id="+order_id;
+         window.location.href ="{% url 'paypal_payment_gateway_cancel' %}?transaction_id="+transaction_id;
 
         // console.log(resp)
        },
@@ -100,13 +100,13 @@ function place_order_payment_cancel(details,order_id) {
 
     <script>
 
-        var order_id= null;
+        var transaction_id= null;
         // Render the PayPal button into #paypal-button-container
         paypal.Buttons({
             // Set up the transaction
             createOrder: function(data, actions) {
                 order = place_order();
-                order_id = order.order_number;
+                transaction_id = order.transaction_id;
                 console.log(order,'--------')
                 console.log(order.order_number,'--------',order['order_number'])
                  
@@ -133,7 +133,7 @@ function place_order_payment_cancel(details,order_id) {
              onCancel: function (data) {
                 console.log(data)
                 console.log("Transaction canceled by user")
-                place_order_payment_cancel(data,order_id)
+                place_order_payment_cancel(data,transaction_id)
 
                 // Show a cancel page, or return to cart
               },
@@ -149,7 +149,7 @@ function place_order_payment_cancel(details,order_id) {
                     //     return actions.restart();
                     //   }
                     // else{
-                    place_order_payment_success(details,order_id)
+                    place_order_payment_success(details,transaction_id)
                     console.log(details)
                     console.log('Transaction completed by ' + details.payer.name.given_name + '!');
                 // }

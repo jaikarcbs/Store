@@ -2391,10 +2391,10 @@ from django.shortcuts import get_object_or_404
 
 # @csrf_exempt
 def paypal_payment_gateway_success(request,template_name='checkout/payment_gateway_complete.html'):
-    ord_id = request.GET.get('ord_id', '')
-    print(ord_id,'skkkkkakak')
-    # order = get_object_or_404(Order,id=int(ord_id))
-    orders = Order.objects.filter(id=int(ord_id))
+    transaction_id = request.GET.get('transaction_id', '')
+    print(transaction_id,'skkkkkakak')
+    # order = get_object_or_404(Order,id=int(transaction_id))
+    orders = Order.objects.filter(transaction_id=transaction_id)
     order_thank_you_obj= make_order_thank_you()
     # status = None
     # if request.method == 'POST' and request.is_ajax():
@@ -2432,10 +2432,10 @@ def paypal_payment_gateway_success(request,template_name='checkout/payment_gatew
 
 # @csrf_exempt
 def paypal_payment_gateway_cancel(request,template_name='checkout/payment_gateway_cancel.html'):
-    ord_id = request.GET.get('ord_id', '')
+    transaction_id = request.GET.get('transaction_id', '')
     # print(ord_id,'skkkkkakak')
     # order = get_object_or_404(Order,id=int(ord_id))
-    orders = Order.objects.filter(id=int(ord_id))
+    orders = Order.objects.filter(transaction_id=transaction_id)
     order_thank_you_obj= make_order_thank_you()
     status = None
 

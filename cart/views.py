@@ -527,31 +527,31 @@ from django.views.decorators.csrf import csrf_exempt
 
 @csrf_exempt
 def paypal_payment_success(request):
-    ord_id = request.GET.get('ord_id', '')
-    # print(ord_id,'skkkkkakak')
-    order = get_object_or_404(Order,id=int(ord_id))
-    orders = Order.objects.filter(id=int(ord_id))
+    transaction_id = request.GET.get('transaction_id', '')
+    # print(transaction_id,'skkkkkakak')
+    orders = Order.objects.filter(transaction_id=transaction_id)
     order_thank_you_obj= make_order_thank_you()
     status = None
     # if request.method == 'POST' and request.is_ajax():
     if request.POST['action'] == "Update":
-        order.shipping_name = request.POST.get('shipping_name',None)
-        order.shipping_address_1 = request.POST.get('shipping_address_1',None)
-        order.shipping_address_2 = request.POST.get('shipping_address_2',None)
-        order.shipping_city_name = request.POST.get('shipping_city_name',None)
-        order.shipping_state_name = request.POST.get('shipping_state_name',None)
-        order.shipping_county = request.POST.get('shipping_county',None)
-        order.shipping_zip = request.POST.get('shipping_zip',None)
-        order.billing_name = request.POST.get('billing_name',None)
-        order.billing_address_1 = request.POST.get('billing_address_1',None)
-        order.billing_address_2 = request.POST.get('billing_address_2',None)
-        order.billing_city_name = request.POST.get('billing_city_name',None)
-        order.billing_state_name = request.POST.get('billing_state_name',None)
-        order.billing_county = request.POST.get('billing_county',None)
-        order.billing_zip = request.POST.get('billing_zip',None)
-        order.payment_method = request.POST.get('payment_method',None)
-        order.status = Order.SUBMITTED
-        order.save() 
+        for order in orders:
+            order.shipping_name = request.POST.get('shipping_name',None)
+            order.shipping_address_1 = request.POST.get('shipping_address_1',None)
+            order.shipping_address_2 = request.POST.get('shipping_address_2',None)
+            order.shipping_city_name = request.POST.get('shipping_city_name',None)
+            order.shipping_state_name = request.POST.get('shipping_state_name',None)
+            order.shipping_county = request.POST.get('shipping_county',None)
+            order.shipping_zip = request.POST.get('shipping_zip',None)
+            order.billing_name = request.POST.get('billing_name',None)
+            order.billing_address_1 = request.POST.get('billing_address_1',None)
+            order.billing_address_2 = request.POST.get('billing_address_2',None)
+            order.billing_city_name = request.POST.get('billing_city_name',None)
+            order.billing_state_name = request.POST.get('billing_state_name',None)
+            order.billing_county = request.POST.get('billing_county',None)
+            order.billing_zip = request.POST.get('billing_zip',None)
+            order.payment_method = request.POST.get('payment_method',None)
+            order.status = Order.SUBMITTED
+            order.save() 
         status = "success"
         print("Payment is successful. Your order is placed. Now I can Empty the cart ")
         cart.empty_cart(request)
@@ -564,8 +564,10 @@ def paypal_payment_success(request):
         # print response
         return HttpResponse(response)
     elif request.POST['action'] == "Cancel":
-        order.status = Order.CANCELLED
-        order.save()
+        orders = Order.objects.filter(transaction_id=transaction_id).update(status = Order.CANCELLED)
+
+        # order.status = Order.CANCELLED
+        # order.save()
         # template = loader.get_template('checkout/payment_gateway_cancel.html')
         response = {'post_dict': request.POST.items(), 'data': orders,
                    'payment_gateway_url': None}
