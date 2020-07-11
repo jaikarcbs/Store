@@ -1,38 +1,32 @@
 {% extends "landing_page_base2.html" %}
 {% block content_body %}
 
-<div class="container-fluid">
-    <div class="row">
-        <div class="col-md-12">
-            <h3>Super admin Dashboard  - Custom Cart</h3>
-            <hr>
+<div class="container-fluid mt-5">
+    
+            <h5>Super admin Dashboard  - Custom Cart</h5>
+       <ul class="nav nav-tabs border-0 bg-light navbar_shadow mt-3">
 
-            <ul class="nav nav-tabs">
-
-              <li class="nav-item" ><a class="nav-link " href="{% url 'superadmin_dashboard_vendors' %}">Vendor Summary</a></li>
-              <li class="nav-item" ><a class="nav-link " href="{% url 'superadmin_dashboard_order' %}">Order Summary</a></li>
-              <li class="nav-item"><a class="nav-link " href="{% url 'superadmin_dashboard_customer' %}">Customer</a></li>
-              <li class="nav-item"><a class="nav-link " href="{% url 'superadmin_dashboard_queries' %}">Queries</a></li>
-              <li class="nav-item"><a class="nav-link " href="{% url 'superadmin_dashboard_returns' %}">Returns</a></li>
-              <li class="nav-item"><a class="nav-link " href="{% url 'superadmin_dashboard_catalog' %}">Catalog</a></li>
-              <li class="nav-item"><a class="nav-link " href="{% url 'superadmin_dashboard_order_cancel' %}">Order Cancel</a></li>
-              <li class="nav-item"><a class="nav-link " href="{% url 'custom_cart_view' %}">Custom Cart</a></li>
-              <li class="nav-item"><a class="nav-link active
-
-" href="{% url 'superadmin_dashboard_catalog_download' %}">Catalog Download</a></li>
-              <li class="nav-item"><a class="nav-link " href="{% url 'page_config' %}">Page Configs</a></li>
-              <li class="nav-item"><a class="nav-link " href="{% url 'superadmin_dashboard_finance' %}">Finance</a></li>
-               <li class="nav-item" ><a class="nav-link " href="{% url 'superadmin_gmc_product_list'  %}">Google Merchant Center</a></li>
-               <li class="nav-item"><a class="nav-link " href="{% url 'dashboard_catalog_setup' %}">Catalog Setup</a></li>
-               <li class="nav-item" class="active"><a class="nav-link  " href="{% url 'super_admin_dashboard_delivery_option' %}">Delivery Option</a></li>
-                <li class="nav-item"><a class="nav-link " href="{% url 'super_admin_dashboard_free_shipping_ord_value' %}">Free Shipping Order Value</a></li>
+              <li class="nav-item" ><a class="nav-link tabs-1 " href="{% url 'superadmin_dashboard_vendors' %}">Vendor Summary</a></li>
+              <li class="nav-item" ><a class="nav-link tabs-1 " href="{% url 'superadmin_dashboard_order' %}">Order Summary</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1 " href="{% url 'superadmin_dashboard_customer' %}">Customer</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1 " href="{% url 'superadmin_dashboard_queries' %}">Queries</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1 " href="{% url 'superadmin_dashboard_returns' %}">Returns</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1 " href="{% url 'superadmin_dashboard_catalog' %}">Catalog</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1 " href="{% url 'superadmin_dashboard_order_cancel' %}">Order Cancel</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1 " href="{% url 'custom_cart_view' %}">Custom Cart</a></li>
+              <li class="nav-item"><a class="nav-link tabs-2" href="{% url 'superadmin_dashboard_catalog_download' %}">Catalog Download</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1 " href="{% url 'page_config' %}">Page Configs</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1 " href="{% url 'superadmin_dashboard_finance' %}">Finance</a></li>
+               <li class="nav-item" ><a class="nav-link tabs-1 " href="{% url 'superadmin_gmc_product_list'  %}">Google Merchant Center</a></li>
+               <li class="nav-item"><a class="nav-link tabs-1 " href="{% url 'dashboard_catalog_setup' %}">Catalog Setup</a></li>
+               <li class="nav-item" class="active"><a class="nav-link tabs-1  " href="{% url 'super_admin_dashboard_delivery_option' %}">Delivery Option</a></li>
+                <li class="nav-item"><a class="nav-link tabs-1 " href="{% url 'super_admin_dashboard_free_shipping_ord_value' %}">Free Shipping Order Value</a></li>
             </ul>
-        </div>
-    </div>
-    <div class="col-md-12">
-        <div class="card " style="border-color: #bbdefb;">
-            <div class="card-heading" style="background-color: #bbdefb; ">
-                <h2 class="text-center" style="color: #4682B4">Filter</h2>
+       
+   
+        <div class="card mt-5 mb-3">
+            <div class="card-header font_size_14">
+               <strong>FILTER<strong>
             </div>
             <div style="padding:10px;">
              
@@ -52,7 +46,7 @@
                         <hr>
                     </div>
                   <div class="col-md-12"style="padding:5px;">
-                    <div class="col-md-12"style="padding:15px;"><input type="checkbox" id="ckbCheckAllvendors"name="vendors" value="all_vendors">All vendors</div>
+                    <div class="col-md-12 mr-3"style="padding:15px;"><input type="checkbox" id="ckbCheckAllvendors"name="vendors" value="all_vendors">All vendors</div>
                     <div class="row" style=" padding-left:15px; ">
                       {% for vendor in vendors_list%}  
                              <div class="col-md-3"> <input type="checkbox" class="vendors"name="vendors" value="{{vendor.slug}}">{{vendor.title}}</div>
@@ -60,7 +54,7 @@
                   </div>
                   </div>
                   </div>
-                  <input type="submit"value="Download"name="download"class="btn btn-primary">
+                  <input type="submit"value="Download"name="download"class="btn btn_outline_orange">
                  
 
                 </form>

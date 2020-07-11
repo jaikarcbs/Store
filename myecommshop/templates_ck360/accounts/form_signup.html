@@ -374,7 +374,7 @@
   $('.login-switch').on('click', function(e) {
     e.preventDefault();
     $('#login').trigger('click');
-    $(this).parents('.loginSignup-signup').remove();
+    $(this).parents('.loginSignup-signup').modal('hide');
   });
   $('.form-btn-close').on('click', function() {
     $('body').removeClass('model-visible');
