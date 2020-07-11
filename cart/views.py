@@ -34,6 +34,8 @@ from checkout.views import make_order_thank_you
 import uuid
 from django.template import RequestContext, loader
 from objdict import ObjDict
+from django.views.decorators.csrf import csrf_exempt
+from django.template.defaultfilters import striptags
 
 # from catalog.views import normalize_city
 
@@ -426,38 +428,7 @@ def validate_coupon_code(request):
             # print error_dict
             return HttpResponseBadRequest(json.dumps(error_dict))
 
-from django.template.defaultfilters import striptags
 
-def validate_del_opt(request):
-    currency = settings.CURRENCY_SYMBOL
-    print(request.POST,'request.POST')
-    if request.method == "POST" and request.is_ajax():
-        postdata = request.POST.copy()
-        delivery_form = CartDeliveryOptionForm(request.POST)
-        coupon_code = postdata.get('coupon_code', '')
-        if delivery_form.is_valid():
-            delivery_option = delivery_form.cleaned_data['delivery_option']
-            carts = cart.get_carts_for_checkout(request, shipping_state=None,
-                                                payment_method=None,delivery_option_id=delivery_option,
-                                                 avail_credit=None, coupon_code=coupon_code, redeem_reward_points=None)
-            # print(carts,'carts--------')
-            cart_info = {'currency':currency}
-            for c in carts.vendor_carts:
-                cart_info.update({'grand_total':float(c.grand_total),'shipping_charges':float(c.shipping_charges)})
-               
-            print(cart_info,'cart_info')
-            return HttpResponse(json.dumps(cart_info))
-
-        else:
-            errors_dict = {}
-            # print payment_method_form.errors
-            print(delivery_form.errors)
-            if delivery_form.errors:
-                for error in delivery_form.errors:
-                    e = delivery_form.errors[error]
-                    errors_dict[error] = str(striptags(e))
-
-            return HttpResponseBadRequest(json.dumps(errors_dict))
 
 
 def payal_place_order(request):
@@ -523,57 +494,54 @@ def payal_place_order(request):
 
         return HttpResponse(json.dumps(checkout_order_dict))
 
-from django.views.decorators.csrf import csrf_exempt
 
-@csrf_exempt
-def paypal_payment_success(request):
-    transaction_id = request.GET.get('transaction_id', '')
-    # print(transaction_id,'skkkkkakak')
-    orders = Order.objects.filter(transaction_id=transaction_id)
-    order_thank_you_obj= make_order_thank_you()
-    status = None
-    # if request.method == 'POST' and request.is_ajax():
-    if request.POST['action'] == "Update":
-        for order in orders:
-            order.shipping_name = request.POST.get('shipping_name',None)
-            order.shipping_address_1 = request.POST.get('shipping_address_1',None)
-            order.shipping_address_2 = request.POST.get('shipping_address_2',None)
-            order.shipping_city_name = request.POST.get('shipping_city_name',None)
-            order.shipping_state_name = request.POST.get('shipping_state_name',None)
-            order.shipping_county = request.POST.get('shipping_county',None)
-            order.shipping_zip = request.POST.get('shipping_zip',None)
-            order.billing_name = request.POST.get('billing_name',None)
-            order.billing_address_1 = request.POST.get('billing_address_1',None)
-            order.billing_address_2 = request.POST.get('billing_address_2',None)
-            order.billing_city_name = request.POST.get('billing_city_name',None)
-            order.billing_state_name = request.POST.get('billing_state_name',None)
-            order.billing_county = request.POST.get('billing_county',None)
-            order.billing_zip = request.POST.get('billing_zip',None)
-            order.payment_method = request.POST.get('payment_method',None)
-            order.status = Order.SUBMITTED
-            order.save() 
-        status = "success"
-        print("Payment is successful. Your order is placed. Now I can Empty the cart ")
-        cart.empty_cart(request)
+# @csrf_exempt
+# def paypal_payment_success(request):
+#     transaction_id = request.GET.get('transaction_id', '')
+#     # print(transaction_id,'skkkkkakak')
+#     orders = Order.objects.filter(transaction_id=transaction_id)
+#     order_thank_you_obj= make_order_thank_you()
+#     status = None
+#     # if request.method == 'POST' and request.is_ajax():
+#     if request.POST['action'] == "Update":
+#         for order in orders:
+#             order.shipping_name = request.POST.get('shipping_name',None)
+#             order.shipping_address_1 = request.POST.get('shipping_address_1',None)
+#             order.shipping_address_2 = request.POST.get('shipping_address_2',None)
+#             order.shipping_city_name = request.POST.get('shipping_city_name',None)
+#             order.shipping_state_name = request.POST.get('shipping_state_name',None)
+#             order.shipping_county = request.POST.get('shipping_county',None)
+#             order.shipping_zip = request.POST.get('shipping_zip',None)
+#             order.billing_name = request.POST.get('billing_name',None)
+#             order.billing_address_1 = request.POST.get('billing_address_1',None)
+#             order.billing_address_2 = request.POST.get('billing_address_2',None)
+#             order.billing_city_name = request.POST.get('billing_city_name',None)
+#             order.billing_state_name = request.POST.get('billing_state_name',None)
+#             order.billing_county = request.POST.get('billing_county',None)
+#             order.billing_zip = request.POST.get('billing_zip',None)
+#             order.payment_method = request.POST.get('payment_method',None)
+#             order.status = Order.SUBMITTED
+#             order.save() 
+#         status = "success"
+#         print("Payment is successful. Your order is placed. Now I can Empty the cart ")
+#         cart.empty_cart(request)
 
-        # template = loader.get_template(
-        #     'checkout/payment_gateway_complete.html')
-        response = {'post_dict': request.POST.items(), 'rewarded': None, 'order_thank_you': order_thank_you_obj, 'data': orders, 'status': status, 'error': None,
-                   'error_message': None, }
-        # response = template.render(context, request)
-        # print response
-        return HttpResponse(response)
-    elif request.POST['action'] == "Cancel":
-        orders = Order.objects.filter(transaction_id=transaction_id).update(status = Order.CANCELLED)
-
-        # order.status = Order.CANCELLED
-        # order.save()
-        # template = loader.get_template('checkout/payment_gateway_cancel.html')
-        response = {'post_dict': request.POST.items(), 'data': orders,
-                   'payment_gateway_url': None}
-        # response = template.render(context, request)
-        # print(response,'lllll')
-        return HttpResponse(response)
+#         # template = loader.get_template(
+#         #     'checkout/payment_gateway_complete.html')
+#         response = {'post_dict': request.POST.items(), 'rewarded': None, 'order_thank_you': order_thank_you_obj, 'data': orders, 'status': status, 'error': None,
+#                    'error_message': None, }
+#         # response = template.render(context, request)
+#         # print response
+#         return HttpResponse(response)
+#     elif request.POST['action'] == "Cancel":
+#         orders = Order.objects.filter(transaction_id=transaction_id).update(status = Order.CANCELLED)
+       
+#         # template = loader.get_template('checkout/payment_gateway_cancel.html')
+#         response = {'post_dict': request.POST.items(), 'data': orders,
+#                    'payment_gateway_url': None}
+#         # response = template.render(context, request)
+#         # print(response,'lllll')
+#         return HttpResponse(response)
 
 
 
