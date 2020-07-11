@@ -142,7 +142,7 @@
   $('.signup-switch').on('click', function(e) {
     e.preventDefault();
     $('#signup').trigger('click');
-    $(this).parents('.loginSignup-login').remove();
+    $(this).parents('.loginSignup-login').modal('hide');
   });
   $('.form-btn-close').on('click', function() {
     elBody.removeClass('model-visible');
