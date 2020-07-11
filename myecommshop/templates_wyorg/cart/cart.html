@@ -11,11 +11,11 @@
 <!-- cart start -->
 <section class="cart-section">
     <div class="container-fluid">
-        <div class="row">
+        <!-- <div class="row"> -->
             <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
-                <h4 class="cart-heading">Your Shopping Cart</h4>
+                <h5 class="cart-heading">Your Shopping Cart</h5>
             </div>
-        </div>
+        <!-- </div> -->
         <div class="row">
             <div class="col-xs-12 col-sm-12 col-md-12 col-lg-12">
                 {% if cart_update_errors %}
@@ -28,11 +28,13 @@
             </div>
         </div>
         <!-- desktop cart -->
-
-            <div class="row container-fluid">
-                <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 cart-box">
-                    <div class="row cart-col">
-                        <div class="col-md-9 col-xs-12 col-sm-12">
+        <style type="text/css">
+            div.solid{border-style: solid;}
+        </style>
+            <div class="container-fluid mt-2">
+                <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 solid">
+                    <div class="row">
+                        <div class="col-md-9 col-xs-12 col-sm-12 mt-4">
                             My Cart / Shopping Cart Order
                         </div>
                         <div class="col-md-3 col-xs-12 col-sm-12">
@@ -179,10 +181,10 @@
                                     {% endif %}
                                 {% endif %}
                             {%else%}
-                                <h4>Your cart is empty.</h4>
-                                <div class="keep-shopping-empty"style="width:200px;">
-                                    <a href="{% url 'new_home' %}"><i class="fa fa-chevron-left"></i>&nbsp; Keep Shopping</a>
-                                </div>
+                                <h5 class="mt-2">Your cart is empty.</h5>
+                                <div class="keep-shopping-empty">
+                                    <a href="{% url 'new_home' %}"><i class="fa fa-chevron-left btn btn-success btn-lg">&nbsp;Keep Shopping</i></a>
+                                </div></br/>
                             {% endif %}
                         </div>
 
@@ -291,7 +293,7 @@
                 </div>
             </div>
         </div>
-
+        <br/>
 {% endblock content_body %}
 
 
