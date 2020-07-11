@@ -14,48 +14,39 @@ color:#474747;
 }
 {% endblock inline_css_style %}
 {% block content_body %}
-<div class="container-fluid">
-    <div class="row">
-        <div class="col-md-12">
-            <h3>Super admin Dashboard - Finance</h3>
+<div class="container-fluid mt-5">
+    
+            <h5>Super admin Dashboard - Finance</h5>
             <hr>
-            <ul class="nav nav-tabs">
-                <li class="nav-item"><a class="nav-link " href="{% url 'superadmin_dashboard_vendors' %}">Vendor Summary</a></li>
-                <li class="nav-item"><a class="nav-link " href="{% url 'superadmin_dashboard_order' %}">Order Summary</a></li>
-                <li class="nav-item"><a class="nav-link " href="{% url 'superadmin_dashboard_customer' %}">Customer</a></li>
-                <li class="nav-item"><a class="nav-link " href="{% url 'superadmin_dashboard_queries' %}">Queries</a></li>
-                <li class="nav-item"><a class="nav-link " href="{% url 'superadmin_dashboard_returns' %}">Returns</a></li>
-                <li class="nav-item"><a class="nav-link " href="{% url 'superadmin_dashboard_catalog' %}">Catalog</a></li>
-                <li class="nav-item"><a class="nav-link " href="{% url 'superadmin_dashboard_order_cancel' %}">Order Cancel</a></li>
-                <li class="nav-item"><a class="nav-link " href="{% url 'custom_cart_view' %}">Custom Cart</a></li>
-                <li class="nav-item"><a class="nav-link " href="{% url 'superadmin_dashboard_catalog_download' %}">Catalog Download</a></li>
-                <li class="nav-item"><a class="nav-link " href="{% url 'page_config' %}">Page Configs</a></li>
-                <li class="nav-item"><a class="nav-link active
-
-" href="{% url 'superadmin_dashboard_finance' %}">Finance</a></li>
-                 <li class="nav-item" ><a class="nav-link " href="{% url 'superadmin_gmc_product_list'  %}">Google Merchant Center</a></li>
-                <li class="nav-item"><a class="nav-link " href="{% url 'dashboard_catalog_setup' %}">Catalog Setup</a></li>
-                 <li class="nav-item"><a class="nav-link  " href="{% url 'super_admin_dashboard_delivery_option' %}">Delivery Option</a></li>
-                  <li class="nav-item"><a class="nav-link " href="{% url 'super_admin_dashboard_free_shipping_ord_value' %}">Free Shipping Order Value</a></li>
+            <ul class="nav nav-tabs border-0 bg-light navbar_shadow mt-3">
+                <li class="nav-item"><a class="nav-link tabs-1 " href="{% url 'superadmin_dashboard_vendors' %}">Vendor Summary</a></li>
+                <li class="nav-item"><a class="nav-link tabs-1 " href="{% url 'superadmin_dashboard_order' %}">Order Summary</a></li>
+                <li class="nav-item"><a class="nav-link tabs-1 " href="{% url 'superadmin_dashboard_customer' %}">Customer</a></li>
+                <li class="nav-item"><a class="nav-link tabs-1 " href="{% url 'superadmin_dashboard_queries' %}">Queries</a></li>
+                <li class="nav-item"><a class="nav-link tabs-1 " href="{% url 'superadmin_dashboard_returns' %}">Returns</a></li>
+                <li class="nav-item"><a class="nav-link tabs-1 " href="{% url 'superadmin_dashboard_catalog' %}">Catalog</a></li>
+                <li class="nav-item"><a class="nav-link tabs-1 " href="{% url 'superadmin_dashboard_order_cancel' %}">Order Cancel</a></li>
+                <li class="nav-item"><a class="nav-link tabs-1 " href="{% url 'custom_cart_view' %}">Custom Cart</a></li>
+                <li class="nav-item"><a class="nav-link tabs-1 " href="{% url 'superadmin_dashboard_catalog_download' %}">Catalog Download</a></li>
+                <li class="nav-item"><a class="nav-link tabs-1 " href="{% url 'page_config' %}">Page Configs</a></li>
+                <li class="nav-item"><a class="nav-link tabs-2" href="{% url 'superadmin_dashboard_finance' %}">Finance</a></li>
+                 <li class="nav-item" ><a class="nav-link tabs-1 " href="{% url 'superadmin_gmc_product_list'  %}">Google Merchant Center</a></li>
+                <li class="nav-item"><a class="nav-link tabs-1 " href="{% url 'dashboard_catalog_setup' %}">Catalog Setup</a></li>
+                 <li class="nav-item"><a class="nav-link tabs-1  " href="{% url 'super_admin_dashboard_delivery_option' %}">Delivery Option</a></li>
+                  <li class="nav-item"><a class="nav-link tabs-1 " href="{% url 'super_admin_dashboard_free_shipping_ord_value' %}">Free Shipping Order Value</a></li>
             </ul>
-        </div>
-    </div>
-    <div class="container-fluid row" style="padding-top:10px; padding-bottom:10px;">
+    
         <div class="col-md-3 toolTip" style="background-color:#DCDCDC"><a href="{% url 'superadmin_dashboard_finance' %}">
             Payable to Vendors</div>
         </a>
          <div class="col-md-3 toolTip"><a href="{% url 'shipping_charges_reconciliation' %}">
            Shipping charges Reconciliation</div>
         </a>
-        </div>
-        </div>
     </div>
-    <div class="card mb-3" style="border-color: #bbdefb;">
-    <div class="row">
-      <div class="col-md-12">
-      
-              <div class="card-heading card text-primary text-center" style="background-color: #bbdefb; ">
-                <h2 style="color: #4682B4">Payable To Vendor and Commission</h3>
+    <div class="card mt-5 mb-3">
+
+              <div class="card-header font_size_14">
+               <strong>PAYABLE TO VENDOR AND COMMISSION</strong>
                 </div>
                 <div class="card-body">
                     <form action="." method="post">
@@ -67,7 +58,7 @@ color:#474747;
                         <div class="col-md-3"> {{ form.from_datewise| as_crispy_field }} </div>
                         <div class="col-md-3"> {{ form.thru_datewise| as_crispy_field }} </div>
                         <div class="col-md-3">
-                            <input type="submit" value="Apply Filter" class="btn btn-primary" style="margin-top: 30px;">
+                            <input type="submit" value="Apply Filter" class="btn btn_outline_orange" style="margin-top: 32px;">
                         </div>
                             <input type="hidden" name="filter_type" value="datewise">
                         </div>
@@ -113,12 +104,10 @@ color:#474747;
             </div>
         </div>
     </div>
-    <div class="card mb-3" style="border-color: #bbdefb;">
-    <div class="row">
-      <div class="col-md-12">
-      
-              <div class="card-heading card text-primary text-center" style="background-color: #bbdefb; ">
-                <h2 style="color: #4682B4">Payment Details</h3>
+    <div class="card mt-3 mb-3">
+    
+              <div class="card-header font_size_14">
+                <strong>PAYMENT DETAILS</strong>
                 </div>
                 <div class="card-body">
                     <div style="padding:10px;">
