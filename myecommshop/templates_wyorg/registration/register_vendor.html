@@ -1,591 +1,527 @@
 {% extends "landing_page_base2.html" %}
 {% load checkout_tags %}
 {% load crispy_forms_tags %}
-
 {% block styles %}
-    {{ block.super }}
-
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.3/css/select2.min.css" rel="stylesheet" />
-
+{{ block.super }}
+<link href="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.3/css/select2.min.css" rel="stylesheet" />
 {% endblock styles %}
-
 {% block content_body %}
-
-  <nav class="breadcrumb breadcrumb_ck360 font_size_12">
-    <a href="{% url 'new_home' %}" class="breadcrumb-item">Home </a>
-    <span class="breadcrumb-item active">Become a Vendor</span>
-  </nav>
-<hr>
-
-
-
+<nav class="breadcrumb font_size_12" style="background-color: transparent; ">
+    <a href="{% url 'new_home' %}" class="breadcrumb-item text-dark"><i class="fa fa-home mt-1"></i></a>
+    <span class="breadcrumb-item" style="color: #808080;">Become a Vendor</span>
+</nav>
 <!-- breadcrumb end -->
-<form action="." method="post" role="form" class="" enctype="multipart/form-data" id="vendor_signup_form"  novalidate="novalidate">
-  {% csrf_token %}
-
-        <section class="become-vendor-section signup-section">
-            <div class="container-fluid">
-                <div id="vendor_form_ajax_error" style="display:none;">
-                    <p>There were some errors in the information you entered. Please correct the errors.</p>
+<form action="." method="post" role="form" class="" enctype="multipart/form-data" id="vendor_signup_form" novalidate="novalidate">
+    {% csrf_token %}
+    <section class="become-vendor-section signup-section">
+        <div class="container-fluid">
+            <div id="vendor_form_ajax_error" style="display:none;">
+                <p>There were some errors in the information you entered. Please correct the errors.</p>
+            </div>
+            <h4>Vendor Details</h4>
+            <div class="row">
+                <div id="div_id_title" class="col-md-6 form-group mb-3 1">
+                    {{form.title|as_crispy_field}}
                 </div>
-
-                <h4>Vendor Details</h4>
-
-          <div class="row">
-              <div id="div_id_title" class="col-md-6 form-group mb-3 1">
-                      {{form.title|as_crispy_field}}
-              </div>
-              <div id="div_id_description" class="col-md-6 form-group mb-3 2">
-                      {{form.description|as_crispy_field}}
-              </div>
-          </div>
-
+                <div id="div_id_description" class="col-md-6 form-group mb-3 2">
+                    {{form.description|as_crispy_field}}
+                </div>
+            </div>
             <div class="row">
                 <div id="div_id_exact_business_name" class="col-md-6 form-group mb-3 3">
-                        {{form.exact_business_name|as_crispy_field}}
+                    {{form.exact_business_name|as_crispy_field}}
                 </div>
                 <div id="div_id_company_type" class="col-md-6 form-group mb-3 4">
-                        {{form.company_type|as_crispy_field}}
+                    {{form.company_type|as_crispy_field}}
                 </div>
             </div>
-
             <div class="row">
                 <div id="div_id_year_established" class="col-md-6 form-group mb-3 5">
-                        {{form.year_established|as_crispy_field}}
+                    {{form.year_established|as_crispy_field}}
                 </div>
                 <div id="div_id_no_of_employees" class="col-md-6 form-group mb-3 6">
-
-                       {{form.no_of_employees|as_crispy_field}}
+                    {{form.no_of_employees|as_crispy_field}}
                 </div>
             </div>
-
             <div class="row">
                 <div id="div_id_logo" class="col-md-6 form-group mb-3 7">
-                        {{form.logo|as_crispy_field}}
+                    {{form.logo|as_crispy_field}}
                 </div>
                 <div id="div_id_landing_page_banner" class="col-md-6 form-group mb-3 8">
-                        {{form.landing_page_banner|as_crispy_field}}
+                    {{form.landing_page_banner|as_crispy_field}}
                 </div>
             </div>
-
             <div class=" row">
                 <div id="div_id_signature_seal" class="col-md-6 form-group mb-3 9">
-                        {{form.signature_seal|as_crispy_field}}
+                    {{form.signature_seal|as_crispy_field}}
                 </div>
                 <div id="div_id_punch_line" class="col-md-6 form-group mb-3 10">
-                        {{form.punch_line|as_crispy_field}}
+                    {{form.punch_line|as_crispy_field}}
                 </div>
             </div>
-
             <div class="row">
                 <div id="div_id_pan_number" class="col-md-6 form-group mb-3 11">
-                        {{form.pan_number|as_crispy_field}}
+                    {{form.pan_number|as_crispy_field}}
                 </div>
                 <div id="div_id_gst_registration_no" class="col-md-6 form-group mb-3 12">
-                        {{form.gst_registration_no|as_crispy_field}}
+                    {{form.gst_registration_no|as_crispy_field}}
                 </div>
             </div>
-
             <div class="row">
                 <div id="div_id_bank_account_name" class="col-md-6 form-group mb-3 13">
-                        {{form.bank_account_name|as_crispy_field}}
+                    {{form.bank_account_name|as_crispy_field}}
                 </div>
                 <div id="div_id_bank_account_no" class="col-md-6 form-group mb-3 14">
-                        {{form.bank_account_no|as_crispy_field}}
+                    {{form.bank_account_no|as_crispy_field}}
                 </div>
-                    </div>
-
+            </div>
             <div class="row">
                 <div id="div_id_bank_ifsc_code" class="col-md-6 form-group mb-3 15">
-                        {{form.bank_ifsc_code|as_crispy_field}}
+                    {{form.bank_ifsc_code|as_crispy_field}}
                 </div>
                 <div id="div_id_addressline1" class="col-md-6 form-group mb-3 16">
-                        {{form.addressline1|as_crispy_field}}
+                    {{form.addressline1|as_crispy_field}}
                 </div>
             </div>
-
             <div class="row">
                 <div id="div_id_addressline2" class="col-md-6 form-group mb-3 17">
-                        {{form.addressline2|as_crispy_field}}
+                    {{form.addressline2|as_crispy_field}}
                 </div>
                 <div id="div_id_city" class="col-md-6 form-group mb-3 18">
-                      {% if ecomm_country == "UK" %}
-                        {{form.city_name|as_crispy_field}}
-                      {% else %}
-                        {{form.city|as_crispy_field}}
-                      {% endif %}
+                    {% if ecomm_country == "UK" %}
+                    {{form.city_name|as_crispy_field}}
+                    {% else %}
+                    {{form.city|as_crispy_field}}
+                    {% endif %}
                 </div>
             </div>
-
             <div class="row">
                 <div id="div_id_state" class="col-md-6 form-group mb-3 19">
-                      {% if ecomm_country == "UK" %}
-                        {{form.county|as_crispy_field}}
-                      {% else %}
-                        {{form.state|as_crispy_field}}
-                      {% endif %}
-
+                    {% if ecomm_country == "UK" %}
+                    {{form.county|as_crispy_field}}
+                    {% else %}
+                    {{form.state|as_crispy_field}}
+                    {% endif %}
                 </div>
                 <div id="div_id_zipcode" class="col-md-6 form-group mb-3 20">
-                        {{form.zipcode|as_crispy_field}}
+                    {{form.zipcode|as_crispy_field}}
                 </div>
             </div>
-
             <div class="row">
                 <div id="div_id_phone_number" class="col-md-6 form-group mb-3 21">
-                        {{form.phone_number|as_crispy_field}}
+                    {{form.phone_number|as_crispy_field}}
                 </div>
                 <div id="div_id_fax" class="col-md-6 form-group mb-3 22">
-                        {{form.fax|as_crispy_field}}
+                    {{form.fax|as_crispy_field}}
                 </div>
             </div>
-
             <div class="row">
                 <div id="div_id_email" class="col-md-6 form-group mb-3 23">
-                        {{form.email|as_crispy_field}}
+                    {{form.email|as_crispy_field}}
                 </div>
                 <div id="div_id_contact_person" class="col-md-6 form-group mb-3 24">
-                        {{form.contact_person|as_crispy_field}}
+                    {{form.contact_person|as_crispy_field}}
                 </div>
             </div>
-
             <div class="row">
                 <div id="div_id_contact_person_phone" class="col-md-6 form-group mb-3 25">
-                        {{form.contact_person_phone|as_crispy_field}}
+                    {{form.contact_person_phone|as_crispy_field}}
                 </div>
                 <div id="div_id_contact_person_email" class="col-md-6 form-group mb-3 26">
-                        {{form.contact_person_email|as_crispy_field}}
+                    {{form.contact_person_email|as_crispy_field}}
                 </div>
             </div>
-
-              <div class="row">
-                  <div id="div_id_locations" class="col-md-6 form-group mb-3 27">
-                          {{form.locations|as_crispy_field}}
-                  </div>
-                  <div id="div_id_brands" class="col-md-6 form-group mb-3 28">
-                           {{form.brands|as_crispy_field}}
-                  </div>
-              </div>
-
-              <div class="row">
-                  <div class="col-md-6 form-group mb-3 29">
-                             {{form.do_you_sell_online|as_crispy_field}}
-                  </div>
-                  <div id="div_id_no_of_outlets" class="col-md-6 form-group mb-3 30">
-                          {{form.no_of_outlets|as_crispy_field}}
-                  </div>
-              </div>
-
+            <div class="row">
+                <div id="div_id_locations" class="col-md-6 form-group mb-3 27">
+                    {{form.locations|as_crispy_field}}
+                </div>
+                <div id="div_id_brands" class="col-md-6 form-group mb-3 28">
+                    {{form.brands|as_crispy_field}}
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-6 form-group mb-3 29">
+                    {{form.do_you_sell_online|as_crispy_field}}
+                </div>
+                <div id="div_id_no_of_outlets" class="col-md-6 form-group mb-3 30">
+                    {{form.no_of_outlets|as_crispy_field}}
+                </div>
+            </div>
             <div class="row">
                 <div id="div_id_product_categories_interested_in" class="col-md-6 form-group mb-3 31">
-                        {{form.product_categories_interested_in|as_crispy_field}}
+                    {{form.product_categories_interested_in|as_crispy_field}}
                 </div>
                 <div id="div_id_website" class="col-md-6 form-group mb-3 32">
-                        {{form.website|as_crispy_field}}
+                    {{form.website|as_crispy_field}}
                 </div>
             </div>
-
             <h4>Vendor Admin Credentails</h4>
             <div class="mt-3 mb-5">
                 <div class="row">
                     <div id="div_id_username" class="col-md-6 form-group mb-3">
-                            {{vendoradmin_form.username|as_crispy_field}}
+                        {{vendoradmin_form.username|as_crispy_field}}
                     </div>
                     <div id="div_id_useremail" class="col-md-6 form-group mb-3">
-                            {{vendoradmin_form.useremail|as_crispy_field}}
+                        {{vendoradmin_form.useremail|as_crispy_field}}
                     </div>
                 </div>
-
                 <div class="row">
                     <div id="div_id_password" class="col-md-6 form-group mb-3">
-                           {{vendoradmin_form.password|as_crispy_field}}
+                        {{vendoradmin_form.password|as_crispy_field}}
                     </div>
                     <div id="div_id_password_confirmation" class="col-md-6 form-group mb-3">
-                            {{vendoradmin_form.password_confirmation|as_crispy_field}}
+                        {{vendoradmin_form.password_confirmation|as_crispy_field}}
                     </div>
                 </div>
-
-            <input type="submit" class="btn btn_orange" value="Submit">
-
-    </div>
-  </section>
-
-
-
-
-
-
-
-{% comment %}
-<!-- ------------------------------------------------------------------- -->
-<!-- breadcrumb start -->
-<section class="breadcrumb-section breadcrumb-section-xs">
-    <div class="container-fluid breadcrumb-container">
-        <div class="row"style="padding-left:5px;">
-            <div class="col-lg-6 col-md-6 col-sm-6 col-xs-12 breadcrumb-col">
-                <a href="{% url 'new_home' %}">Home </a> <i class="fa fa-chevron-right"></i> <span>Become a Vendor</span>
+                <input type="submit" class="btn btn_orange" value="Submit">
+            </div>
+    </section>
+    {% comment %}
+    <!-- ------------------------------------------------------------------- -->
+    <!-- breadcrumb start -->
+    <section class="breadcrumb-section breadcrumb-section-xs">
+        <div class="container-fluid breadcrumb-container">
+            <div class="row" style="padding-left:5px;">
+                <div class="col-lg-6 col-md-6 col-sm-6 col-xs-12 breadcrumb-col">
+                    <a href="{% url 'new_home' %}">Home </a> <i class="fa fa-chevron-right"></i> <span>Become a Vendor</span>
+                </div>
             </div>
         </div>
-    </div>
-</section>
-<!-- breadcrumb end -->
-<form action="." method="post" role="form" class="" enctype="multipart/form-data" id="vendor_signup_form">
-    {% csrf_token %}
-    <!-- content start -->
-    <section class="become-vendor-section signup-section">
-        <div class="container-fluid">
-            <div class="row">
-                <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 signup-col">
-                    <div class="panel-group" id="accordion" role="tablist" aria-multiselectable="true">
-                        <div class="panel panel-default">
-                            <div class="panel-heading" role="tab" id="headingOne">
-                                <a role="button" data-toggle="collapse" data-parent="#accordion" href="#collapseOne" aria-expanded="true" aria-controls="collapseOne">
-                                    <h4 class="panel-title bold-font">
-						          Vendor Details
-						      	</h4>
-                                </a>
-
-                                  <div id="vendor_form_ajax_error" style="display:none;">
-                                      <p>There were some errors in the information you entered. Please correct the errors.</p>
-                                  </div>
-
-                            </div>
-                            <div id="collapseOne" class="panel-collapse collapse in" role="tabpanel" aria-labelledby="headingOne">
-                                <div class="panel-body user-profile-col">
-                                    <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 no-padding vendor-detail-col">
-                                        <div class="col-lg-6 col-md-6 col-sm-6 col-xs-12 vendor-details no-left-padding no-padding-xs">
-
-                                            {{form.title|as_crispy_field}}
-                                            {{form.description|as_crispy_field}}
-                                            {{form.exact_business_name|as_crispy_field}}
-                                            {{form.company_type|as_crispy_field}}
-                                            {{form.year_established|as_crispy_field}}
-                                            {{form.no_of_employees|as_crispy_field}}
-                                            {{form.logo|as_crispy_field}}
-                                            {{form.landing_page_banner|as_crispy_field}}
-                                            {{form.signature_seal|as_crispy_field}}
-                                            {{form.punch_line|as_crispy_field}}
-                                            {{form.pan_number|as_crispy_field}}
-                                            {% endcomment %}
-
-
-                                            {% comment %}
-
-
-                                            {{form.tin|as_crispy_field}}
-                                            {{form.cst|as_crispy_field}}
-                                            {% endcomment %}
-                                            {% comment %}
-                                            
-
-                                            {{form.gst_registration_no|as_crispy_field}}
-
-                                            {{form.drug_license_number|as_crispy_field}}
-                                            {{form.drug_license_date|as_crispy_field}}
-                                            {% endcomment %}
-
-                                            {% comment %}
-
-                                            {{form.tan|as_crispy_field}}
-                                            {% endcomment %}
-                                            {% comment %}
-                                            {{form.bank_account_name|as_crispy_field}}
-                                            {{form.bank_account_no|as_crispy_field}}
-                                            {{form.bank_ifsc_code|as_crispy_field}}
-
-
+    </section>
+    <!-- breadcrumb end -->
+    <form action="." method="post" role="form" class="" enctype="multipart/form-data" id="vendor_signup_form">
+        {% csrf_token %}
+        <!-- content start -->
+        <section class="become-vendor-section signup-section">
+            <div class="container-fluid">
+                <div class="row">
+                    <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 signup-col">
+                        <div class="panel-group" id="accordion" role="tablist" aria-multiselectable="true">
+                            <div class="panel panel-default">
+                                <div class="panel-heading" role="tab" id="headingOne">
+                                    <a role="button" data-toggle="collapse" data-parent="#accordion" href="#collapseOne" aria-expanded="true" aria-controls="collapseOne">
+                                        <h4 class="panel-title bold-font">
+                                            Vendor Details
+                                        </h4>
+                                    </a>
+                                    <div id="vendor_form_ajax_error" style="display:none;">
+                                        <p>There were some errors in the information you entered. Please correct the errors.</p>
+                                    </div>
+                                </div>
+                                <div id="collapseOne" class="panel-collapse collapse in" role="tabpanel" aria-labelledby="headingOne">
+                                    <div class="panel-body user-profile-col">
+                                        <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 no-padding vendor-detail-col">
+                                            <div class="col-lg-6 col-md-6 col-sm-6 col-xs-12 vendor-details no-left-padding no-padding-xs">
+                                                {{form.title|as_crispy_field}}
+                                                {{form.description|as_crispy_field}}
+                                                {{form.exact_business_name|as_crispy_field}}
+                                                {{form.company_type|as_crispy_field}}
+                                                {{form.year_established|as_crispy_field}}
+                                                {{form.no_of_employees|as_crispy_field}}
+                                                {{form.logo|as_crispy_field}}
+                                                {{form.landing_page_banner|as_crispy_field}}
+                                                {{form.signature_seal|as_crispy_field}}
+                                                {{form.punch_line|as_crispy_field}}
+                                                {{form.pan_number|as_crispy_field}}
+                                                {% endcomment %}
+                                                {% comment %}
+                                                {{form.tin|as_crispy_field}}
+                                                {{form.cst|as_crispy_field}}
+                                                {% endcomment %}
+                                                {% comment %}
+                                                {{form.gst_registration_no|as_crispy_field}}
+                                                {{form.drug_license_number|as_crispy_field}}
+                                                {{form.drug_license_date|as_crispy_field}}
+                                                {% endcomment %}
+                                                {% comment %}
+                                                {{form.tan|as_crispy_field}}
+                                                {% endcomment %}
+                                                {% comment %}
+                                                {{form.bank_account_name|as_crispy_field}}
+                                                {{form.bank_account_no|as_crispy_field}}
+                                                {{form.bank_ifsc_code|as_crispy_field}}
+                                            </div>
+                                            <div class="col-lg-6 col-md-6 col-sm-6 col-xs-12 vendor-details no-left-padding no-padding-xs">
+                                                {{form.addressline1|as_crispy_field}}
+                                                {{form.addressline2|as_crispy_field}}
+                                                {{form.city|as_crispy_field}}
+                                                {{form.state|as_crispy_field}}
+                                                {{form.zipcode|as_crispy_field}}
+                                                {{form.phone_number|as_crispy_field}}
+                                                {{form.fax|as_crispy_field}}
+                                                {{form.email|as_crispy_field}}
+                                                {{form.contact_person|as_crispy_field}}
+                                                {{form.contact_person_phone|as_crispy_field}}
+                                                {{form.contact_person_email|as_crispy_field}}
+                                                {{form.locations|as_crispy_field}}
+                                                {{form.brands|as_crispy_field}}
+                                                {{form.do_you_sell_online|as_crispy_field}}
+                                                {{form.no_of_outlets|as_crispy_field}}
+                                                {{form.product_categories_interested_in|as_crispy_field}}
+                                                {{form.website|as_crispy_field}}
+                                                <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 text-right">
+                                                    <a class="btn red-btn" style="margin-bottom: 20px;" id="vendor_submit">Next</a>
+                                                </div>
+                                            </div>
                                         </div>
-                                        <div class="col-lg-6 col-md-6 col-sm-6 col-xs-12 vendor-details no-left-padding no-padding-xs">
-
-                                            {{form.addressline1|as_crispy_field}}
-                                            {{form.addressline2|as_crispy_field}}
-                                            {{form.city|as_crispy_field}}
-                                            {{form.state|as_crispy_field}}
-                                            {{form.zipcode|as_crispy_field}}
-                                            {{form.phone_number|as_crispy_field}}
-                                            {{form.fax|as_crispy_field}}
-                                            {{form.email|as_crispy_field}}
-                                            {{form.contact_person|as_crispy_field}}
-                                            {{form.contact_person_phone|as_crispy_field}}
-                                            {{form.contact_person_email|as_crispy_field}}
-
-                                            {{form.locations|as_crispy_field}}
-                                            {{form.brands|as_crispy_field}}
-
-
-                                            {{form.do_you_sell_online|as_crispy_field}}
-                                            {{form.no_of_outlets|as_crispy_field}}
-                                            {{form.product_categories_interested_in|as_crispy_field}}
-                                            {{form.website|as_crispy_field}}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="panel panel-default">
+                                <div class="panel-heading" role="tab" id="headingTwo">
+                                    <a class="collapsed" role="button" data-toggle="collapse" data-parent="#accordion" href="#collapseTwo" aria-expanded="false" aria-controls="collapseTwo">
+                                        <h4 class="panel-title">
+                                            Vendor Admin Details
+                                        </h4>
+                                    </a>
+                                    <div id="vendoradmin_form_ajax_error" style="display:none;">
+                                        <p>There were some errors in the information you entered. Please correct the errors.</p>
+                                    </div>
+                                </div>
+                                <div id="collapseTwo" class="panel-collapse collapse" role="tabpanel" aria-labelledby="headingTwo">
+                                    <div class="panel-body user-profile-col">
+                                        <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 no-padding vendor-detail-col">
+                                            <div class="col-lg-6 col-md-6 col-sm-6 col-xs-12 vendor-details">
+                                                {{vendoradmin_form.username|as_crispy_field}}
+                                                {{vendoradmin_form.useremail|as_crispy_field}}
+                                            </div>
+                                            <div class="col-lg-6 col-md-6 col-sm-6 col-xs-12 vendor-details">
+                                                {{vendoradmin_form.password|as_crispy_field}}
+                                                {{vendoradmin_form.password_confirmation|as_crispy_field}}
+                                            </div>
                                             <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 text-right">
-                                                <a class="btn red-btn" style="margin-bottom: 20px;" id="vendor_submit">Next</a>
+                                                <button class="btn red-btn" style="margin-bottom: 20px;" id="vendoradmin_submit">Sign Up</button>
                                             </div>
                                         </div>
                                     </div>
                                 </div>
                             </div>
                         </div>
-                        <div class="panel panel-default">
-                            <div class="panel-heading" role="tab" id="headingTwo">
-                                <a class="collapsed" role="button" data-toggle="collapse" data-parent="#accordion" href="#collapseTwo" aria-expanded="false" aria-controls="collapseTwo">
-                                    <h4 class="panel-title">
-						        Vendor Admin Details
-						      </h4>
-                                </a>
-                                  <div id="vendoradmin_form_ajax_error" style="display:none;">
-                                      <p>There were some errors in the information you entered. Please correct the errors.</p>
-                                  </div>
-                            </div>
-                            <div id="collapseTwo" class="panel-collapse collapse" role="tabpanel" aria-labelledby="headingTwo">
-                                <div class="panel-body user-profile-col">
-                                    <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 no-padding vendor-detail-col">
-                                        <div class="col-lg-6 col-md-6 col-sm-6 col-xs-12 vendor-details">
-
-                                            {{vendoradmin_form.username|as_crispy_field}}
-                                            {{vendoradmin_form.useremail|as_crispy_field}}
-                                        </div>
-                                        <div class="col-lg-6 col-md-6 col-sm-6 col-xs-12 vendor-details">
-
-                                            {{vendoradmin_form.password|as_crispy_field}}
-                                            {{vendoradmin_form.password_confirmation|as_crispy_field}}
-                                        </div>
-                                        <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 text-right">
-                                            <button class="btn red-btn" style="margin-bottom: 20px;" id="vendoradmin_submit">Sign Up</button>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <!-- content end -->
+    </form>
+    {% endcomment %}
+    {% comment %}
+    <section class="become-vendor-section signup-section">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 signup-col">
+                    {% if form.errors %}
+                    <!-- Error messaging -->
+                    <div id="errors">
+                        <div class="inner">
+                            <p>There were some errors in the information you entered. Please correct the following:</p>
+                            {{ form.non_field_errors }}
+                            <ul>
+                                {% for field in form %} {% if field.errors %}
+                                <li>{{ field.label }}: {{ field.errors|striptags }}</li>{% endif %} {% endfor %}
+                            </ul>
                         </div>
                     </div>
+                    <!-- /Error messaging -->
+                    {% endif %}
+                    <form action="." method="post" role="form" class="" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        <h4>Sign Up For Your Vendor Account</h4>
+                        <hr /> {% crispy form %}
+                    </form>
                 </div>
             </div>
         </div>
     </section>
-    <!-- content end -->
-</form>
-{% endcomment %}
+    {% endcomment %}
+    {% endblock %}
+    {% block scripts %} {{block.super}}
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.3/js/select2.min.js"></script>
+    <script type="text/javascript">
+    $(function() {
 
-{% comment %}
-<section class="become-vendor-section signup-section">
-    <div class="container">
-        <div class="row">
-            <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 signup-col">
-                {% if form.errors %}
-                <!-- Error messaging -->
-                <div id="errors">
-                    <div class="inner">
-                        <p>There were some errors in the information you entered. Please correct the following:</p>
-
-                        {{ form.non_field_errors }}
-                        <ul>
-                            {% for field in form %} {% if field.errors %}
-                            <li>{{ field.label }}: {{ field.errors|striptags }}</li>{% endif %} {% endfor %}
-                        </ul>
-                    </div>
-                </div>
-                <!-- /Error messaging -->
-                {% endif %}
-                <form action="." method="post" role="form" class="" enctype="multipart/form-data">
-                    {% csrf_token %}
-                    <h4>Sign Up For Your Vendor Account</h4>
-                    <hr/> {% crispy form %}
-                </form>
-            </div>
-        </div>
-    </div>
-</section>
-{% endcomment %}
-
-{% endblock %}
-
-
-{% block scripts %} {{block.super}}
-<script src="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.3/js/select2.min.js"></script>
-<script type="text/javascript">
-$(function() {
-
-    function block_form() {
-		$.loader({
-	        className:"blue-with-image",
-	        content:''
-	    });
-        // $("#loading").show();
-        // $('textarea').attr('disabled', 'disabled');
-        // $('input').attr('disabled', 'disabled');
-    }
-
-    function unblock_form() {
-    	$.loader('close');
-        // $('#loading').hide();
-        // $('textarea').removeAttr('disabled');
-        // $('input').removeAttr('disabled');
-        // $('.errorlist').remove();
-    }
-
-
-    // bind 'myForm' and provide a simple callback function
-    // $('#signup-form').ajaxForm(options);
-
-
-    $('#vendor_submit').on('click', function() {
-    	block_form();
-        $(".vendor_error").remove();
-        // prepare Options Object
-        var options = {
-            url: '{% url 'vendor_validate' %}',
-            success: function(responseText) {
-            	unblock_form();
-                // $('#preferred_vendors').html(responseText);
-
-                $('#collapseOne').collapse('hide');
-                $('#collapseTwo').collapse('show');
-
-            },
-
-            error: function(resp) {
-                unblock_form();
-                $("#vendor_form_ajax_error").show();
-                // render errors in form fields
-                var errors = JSON.parse(resp.responseText);
-                for (error in errors) {
-
-                    if ($('#div_id_' + error).hasClass('has-error')) {
-                        //
-                    } else {
-
-                        var id = '#id_' + error;
-                        $(id).parent('div').append("<p class='vendor_error' style='color:red'>" + errors[error] + "</p>");
-                    }
-                }
-                setTimeout(function() {
-                    $("#vendor_form_ajax_error").hide();
-                }, 5000);
-            },
-        };
-
-        $('#vendor_signup_form').ajaxSubmit(options);
-
-    });
-
-
-
-    $('#vendoradmin_submit').on('click', function() {
-    	block_form();
-        $(".vendoradmin_error").remove();
-        // prepare Options Object
-        var options = {
-            url: '{% url 'vendoradmin_validate' %}',
-            success: function(responseText) {
-            	unblock_form();
-                // $('#preferred_vendors').html(responseText);
-
-                // $('#collapseThree').collapse('hide');
-                // $('#collapseFour').collapse('show');
-
-                // do a normal form submit****
-                $("#vendor_signup_form").submit();
-            },
-
-            error: function(resp) {
-                unblock_form();
-                $("#vendoradmin_form_ajax_error").show();
-                // render errors in form fields
-                var errors = JSON.parse(resp.responseText);
-                for (error in errors) {
-
-                    if ($('#div_id_' + error).hasClass('has-error')) {
-                        //
-                    } else {
-
-                        var id = '#id_' + error;
-                        $(id).parent('div').append("<p class='vendoradmin_error' style='color:red'>" + errors[error] + "</p>");
-                    }
-                }
-                setTimeout(function() {
-                    $("#vendoradmin_form_ajax_error").hide();
-                }, 5000);
-            },
-        };
-
-        $('#vendor_signup_form').ajaxSubmit(options);
-
-        return false;
-
-    });
-
-
-
-    $('#vendor_signup_form').on('submit', function () {
-    	// body...
-    	block_form();
-    });
-
-
-     $('#id_locations').select2();
-     $('#id_brands').select2();
-
-});
-
-{% comment %}
-
-
-$(document).ready(function() {
-    function block_form() {
-        $("#loading").show();
-        $('textarea').attr('disabled', 'disabled');
-        $('input').attr('disabled', 'disabled');
-    }
-
-    function unblock_form() {
-        $('#loading').hide();
-        $('textarea').removeAttr('disabled');
-        $('input').removeAttr('disabled');
-        $('.errorlist').remove();
-    }
-
-    // prepare Options Object for plugin
-    var options = {
-        beforeSubmit: function(form, options) {
-
-
-            block_form();
-        },
-        success: function() {
-            unblock_form();
-            $("#form_ajax_error").hide();
-            $("#form_ajax").show();
-
-            setTimeout(function() {
-                $("#form_ajax").hide();
-            }, 5000);
-        },
-        error: function(resp) {
-            unblock_form();
-            $("#form_ajax_error").show();
-            // render errors in form fields
-            var errors = JSON.parse(resp.responseText);
-            for (error in errors) {
-                var id = '#id_' + error;
-                $(id).parent('div').prepend(errors[error]).attr("style", "color:red");
-            }
-            setTimeout(function() {
-                $("#form_ajax_error").hide();
-            }, 5000);
+        function block_form() {
+            $.loader({
+                className: "blue-with-image",
+                content: ''
+            });
+            // $("#loading").show();
+            // $('textarea').attr('disabled', 'disabled');
+            // $('input').attr('disabled', 'disabled');
         }
-    };
 
-    $('#transviewCreateForm').ajaxForm(options);
-});
+        function unblock_form() {
+            $.loader('close');
+            // $('#loading').hide();
+            // $('textarea').removeAttr('disabled');
+            // $('input').removeAttr('disabled');
+            // $('.errorlist').remove();
+        }
 
-{% endcomment %}
 
-$(function () {
+        // bind 'myForm' and provide a simple callback function
+        // $('#signup-form').ajaxForm(options);
 
-    // body...
 
-    $( "#id_drug_license_date" ).datepicker();
+        $('#vendor_submit').on('click', function() {
+            block_form();
+            $(".vendor_error").remove();
+            // prepare Options Object
+            var options = {
+                url: '{% url '
+                vendor_validate ' %}',
+                success: function(responseText) {
+                    unblock_form();
+                    // $('#preferred_vendors').html(responseText);
 
-});
+                    $('#collapseOne').collapse('hide');
+                    $('#collapseTwo').collapse('show');
 
-</script>
-{% endblock scripts %}
+                },
+
+                error: function(resp) {
+                    unblock_form();
+                    $("#vendor_form_ajax_error").show();
+                    // render errors in form fields
+                    var errors = JSON.parse(resp.responseText);
+                    for (error in errors) {
+
+                        if ($('#div_id_' + error).hasClass('has-error')) {
+                            //
+                        } else {
+
+                            var id = '#id_' + error;
+                            $(id).parent('div').append("<p class='vendor_error' style='color:red'>" + errors[error] + "</p>");
+                        }
+                    }
+                    setTimeout(function() {
+                        $("#vendor_form_ajax_error").hide();
+                    }, 5000);
+                },
+            };
+
+            $('#vendor_signup_form').ajaxSubmit(options);
+
+        });
+
+
+
+        $('#vendoradmin_submit').on('click', function() {
+            block_form();
+            $(".vendoradmin_error").remove();
+            // prepare Options Object
+            var options = {
+                url: '{% url '
+                vendoradmin_validate ' %}',
+                success: function(responseText) {
+                    unblock_form();
+                    // $('#preferred_vendors').html(responseText);
+
+                    // $('#collapseThree').collapse('hide');
+                    // $('#collapseFour').collapse('show');
+
+                    // do a normal form submit****
+                    $("#vendor_signup_form").submit();
+                },
+
+                error: function(resp) {
+                    unblock_form();
+                    $("#vendoradmin_form_ajax_error").show();
+                    // render errors in form fields
+                    var errors = JSON.parse(resp.responseText);
+                    for (error in errors) {
+
+                        if ($('#div_id_' + error).hasClass('has-error')) {
+                            //
+                        } else {
+
+                            var id = '#id_' + error;
+                            $(id).parent('div').append("<p class='vendoradmin_error' style='color:red'>" + errors[error] + "</p>");
+                        }
+                    }
+                    setTimeout(function() {
+                        $("#vendoradmin_form_ajax_error").hide();
+                    }, 5000);
+                },
+            };
+
+            $('#vendor_signup_form').ajaxSubmit(options);
+
+            return false;
+
+        });
+
+
+
+        $('#vendor_signup_form').on('submit', function() {
+            // body...
+            block_form();
+        });
+
+
+        $('#id_locations').select2();
+        $('#id_brands').select2();
+
+    });
+
+    { % comment % }
+
+
+    $(document).ready(function() {
+        function block_form() {
+            $("#loading").show();
+            $('textarea').attr('disabled', 'disabled');
+            $('input').attr('disabled', 'disabled');
+        }
+
+        function unblock_form() {
+            $('#loading').hide();
+            $('textarea').removeAttr('disabled');
+            $('input').removeAttr('disabled');
+            $('.errorlist').remove();
+        }
+
+        // prepare Options Object for plugin
+        var options = {
+            beforeSubmit: function(form, options) {
+
+
+                block_form();
+            },
+            success: function() {
+                unblock_form();
+                $("#form_ajax_error").hide();
+                $("#form_ajax").show();
+
+                setTimeout(function() {
+                    $("#form_ajax").hide();
+                }, 5000);
+            },
+            error: function(resp) {
+                unblock_form();
+                $("#form_ajax_error").show();
+                // render errors in form fields
+                var errors = JSON.parse(resp.responseText);
+                for (error in errors) {
+                    var id = '#id_' + error;
+                    $(id).parent('div').prepend(errors[error]).attr("style", "color:red");
+                }
+                setTimeout(function() {
+                    $("#form_ajax_error").hide();
+                }, 5000);
+            }
+        };
+
+        $('#transviewCreateForm').ajaxForm(options);
+    });
+
+    { % endcomment % }
+
+    $(function() {
+
+        // body...
+
+        $("#id_drug_license_date").datepicker();
+
+    });
+    </script>
+    {% endblock scripts %}

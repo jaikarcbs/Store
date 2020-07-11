@@ -100,21 +100,11 @@ stretch;}
 .bottom > div > div > div:last-child div {flex: 1;}
 {% endblock inline_css_style %}
 {% block head_title %} {% endblock %}
-
-
-
-
-
 {% block content_body %}
-
-<nav class="breadcrumb breadcrumb_ck360 font_size_12">
-<a href="{% url 'new_home' %}" class="breadcrumb-item">Home </a>
-<span class="breadcrumb-item active">Contact Us</span>
+<nav class="breadcrumb font_size_12" style="background-color: transparent; ">
+    <a href="{% url 'new_home' %}" class="breadcrumb-item text-dark"><i class="fa fa-home mt-1"></i></a>
+    <span class="breadcrumb-item" style="color: #808080;">Contact Us</span>
 </nav>
-<hr>
-
-
-
 <div class="container mt-5 mb-5">
     <div class="row mb-2 pr-3">
         <span class="ml-auto">
@@ -196,8 +186,7 @@ stretch;}
             </div>
         </div>
     </div>
-
-<!--     <h5>Customer service:</h5><br />
+    <!--     <h5>Customer service:</h5><br />
     {% if company_profile.phone_1 %}
     <p class="font-13" style="margin-bottom: 5px;"><a href="tel:{{ company_profile.phone_1 }}">{{ company_profile.phone_1 }}</a>
     </p>
@@ -219,12 +208,7 @@ stretch;}
     </p>
     {% endif %}
 </div> -->
-
-
-
-
-
-<!-- <h5>Registered Office address:</h5><br />
+    <!-- <h5>Registered Office address:</h5><br />
 {% if company_profile.address_1 %}
 <p class="font-13" style="margin-bottom: 5px;">{{ company_profile.address_1 }}</p>
 {% endif %}
@@ -238,343 +222,217 @@ stretch;}
 {% if company_profile.state %}
 <p class="font-13" style="margin-bottom: 5px;">{{ company_profile.state }}</p>
 {% endif %} -->
-
-
-
-<div class="card font_size_14 bg-white">
-    <div class="card-header">
-        <strong>CONTACT US</strong>
-    </div>
-    <div class="card-body">
-        <div class="row">
-            <div class="col-md-4 col-sm-4">
-                <p class="color_violet"><strong>REGISTERED OFFICE ADDRESS</strong></p>
-                {% if company_profile.address_1 %}
-                <p class="font-13" style="margin-bottom: 5px;">{{ company_profile.address_1 }}</p>
-                {% endif %}
-                {% if company_profile.address_2 %}
-                <p class="font-13" style="margin-bottom: 5px;">{{ company_profile.address_2 }}</p>
-                {% endif %}
-                {% if company_profile.city %}
-                <p class="font-13" style="margin-bottom: 5px;">{{ company_profile.city }}
-                    - {{ company_profile.zip }}</p>
-                {% endif %}
-                {% if company_profile.state %}
-                <p class="font-13" style="margin-bottom: 5px;">{{ company_profile.state }}</p>
-                {% endif %}
-                <!-- <hr class="hr_violet">
+    <div class="card font_size_14 bg-white">
+        <div class="card-header">
+            <strong>CONTACT US</strong>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-4 col-sm-4">
+                    <p class="color_violet"><strong>REGISTERED OFFICE ADDRESS</strong></p>
+                    {% if company_profile.address_1 %}
+                    <p class="font-13" style="margin-bottom: 5px;">{{ company_profile.address_1 }}</p>
+                    {% endif %}
+                    {% if company_profile.address_2 %}
+                    <p class="font-13" style="margin-bottom: 5px;">{{ company_profile.address_2 }}</p>
+                    {% endif %}
+                    {% if company_profile.city %}
+                    <p class="font-13" style="margin-bottom: 5px;">{{ company_profile.city }}
+                        - {{ company_profile.zip }}</p>
+                    {% endif %}
+                    {% if company_profile.state %}
+                    <p class="font-13" style="margin-bottom: 5px;">{{ company_profile.state }}</p>
+                    {% endif %}
+                    <!-- <hr class="hr_violet">
                 <p class="font_size_12" style="margin-bottom: 5px;">Clickdent32 Dental, #40, 2nd Main Road</p>
                 <p class="font_size_12" style="margin-bottom: 5px;">Pete Channappa Industrial Estate,
                     Kamaksipalya
                 </p>
                 <p class="font_size_12" style="margin-bottom: 5px;">Bangalore - 560079</p>
                 <p class="font_size_12" style="margin-bottom: 5px;">Karnataka</p> -->
-            </div>
-            <div class="col-md-4 col-sm-4">
-                <p class="color_violet"><strong>CUSTOMER SERVICE:</strong></p>
-                <hr class="hr_violet">
-                {% if company_profile.phone_1 %}
-                <p class="font-13" style="margin-bottom: 5px;"><a href="tel:{{ company_profile.phone_1 }}">{{ company_profile.phone_1 }}</a>
-                </p>
-                {% endif %}
-                {% if company_profile.phone_2 %}
-                <p class="font-13" style="margin-bottom: 5px;"><a href="tel:{{ company_profile.phone_2 }}">{{ company_profile.phone_2 }}</a>
-                </p>
-                {% endif %}
-                {% if company_profile.phone_3 %}
-                <p class="font-13" style="margin-bottom: 5px;"><a href="tel:{{ company_profile.phone_3 }}">{{ company_profile.phone_3 }}</a>
-                </p>
-                {% endif %}
-                {% if company_profile.fax %}
-                <p class="font-13" style="margin-bottom: 5px;"><a href="fax:{{ company_profile.fax }}">{{ company_profile.fax }}</a>
-                </p>
-                {% endif %}
-                {% if company_profile.email %}
-                <p class="font-13" style="margin-bottom: 5px;"><a href="mailto:{{ company_profile.email }}">{{ company_profile.email }}</a>
-                </p>
-                {% endif %}
-            </div>
-            <div class="col-md-4 col-sm-4">
-                <p class="color_violet"><strong>SUPPORT INFO</strong></p>
-                <hr class="hr_violet">
-                <p class="font_size_12 text-justify">
-                    <strong>Working hours</strong>: Typically we work Monday to Saturday,
-                    10am to 7pm <a href="https://www.timeanddate.com/worldclock/india/bangalore">India timezone
-                        (IST)</a>. Support is provided by the customer support team, all of
-                    which live in India. We cannot respond outside of our working hours.</p>
-                <p class="font_size_12 text-justify"><strong>Support
-                        policy</strong><span>: </span><a href="/privacy_policy/">Read the complete support policy
-                        which is part of our Terms of Service</a><span>. We kindly remind our subscribers that they have already explicitly and unconditionally accepted the Terms of Service.</span>
-                </p>
+                </div>
+                <div class="col-md-4 col-sm-4">
+                    <p class="color_violet"><strong>CUSTOMER SERVICE:</strong></p>
+                    <hr class="hr_violet">
+                    {% if company_profile.phone_1 %}
+                    <p class="font-13" style="margin-bottom: 5px;"><a href="tel:{{ company_profile.phone_1 }}">{{ company_profile.phone_1 }}</a>
+                    </p>
+                    {% endif %}
+                    {% if company_profile.phone_2 %}
+                    <p class="font-13" style="margin-bottom: 5px;"><a href="tel:{{ company_profile.phone_2 }}">{{ company_profile.phone_2 }}</a>
+                    </p>
+                    {% endif %}
+                    {% if company_profile.phone_3 %}
+                    <p class="font-13" style="margin-bottom: 5px;"><a href="tel:{{ company_profile.phone_3 }}">{{ company_profile.phone_3 }}</a>
+                    </p>
+                    {% endif %}
+                    {% if company_profile.fax %}
+                    <p class="font-13" style="margin-bottom: 5px;"><a href="fax:{{ company_profile.fax }}">{{ company_profile.fax }}</a>
+                    </p>
+                    {% endif %}
+                    {% if company_profile.email %}
+                    <p class="font-13" style="margin-bottom: 5px;"><a href="mailto:{{ company_profile.email }}">{{ company_profile.email }}</a>
+                    </p>
+                    {% endif %}
+                </div>
+                <div class="col-md-4 col-sm-4">
+                    <p class="color_violet"><strong>SUPPORT INFO</strong></p>
+                    <hr class="hr_violet">
+                    <p class="font_size_12 text-justify">
+                        <strong>Working hours</strong>: Typically we work Monday to Saturday,
+                        10am to 7pm <a href="https://www.timeanddate.com/worldclock/india/bangalore">India timezone
+                            (IST)</a>. Support is provided by the customer support team, all of
+                        which live in India. We cannot respond outside of our working hours.</p>
+                    <p class="font_size_12 text-justify"><strong>Support
+                            policy</strong><span>: </span><a href="/privacy_policy/">Read the complete support policy
+                            which is part of our Terms of Service</a><span>. We kindly remind our subscribers that they have already explicitly and unconditionally accepted the Terms of Service.</span>
+                    </p>
+                </div>
             </div>
         </div>
     </div>
 </div>
-</div>
-
-
-
-    {% comment %}
-        <div class="middle">
-            <div class="container-fluid">
-                <div class="row">
-                    <div class="col-md-12">
-                        <div class="content-wrapper">
-                            <div id="content-area">
-                                <div id="system-message-container-fluid">
-                                </div>
-                                <div id="d-render" class="page-support">
-                                    <div class="d-bootstrap">
-                                        <h3 class="ats-categories-title">Support and Documentation by Product</h3>
-                                        <h3 class="ats-categories-title">
-                                            TODO remove your queries from your account and add this template to help
-                                            center
-                                            and change title to customer support
-                                        </h3>
-                                        <div class="">
-                                            <div class="col-lg-4 col-sm-6 col-xs-12 category-box">
-                                                <a class="row-fluid ats-category"
-                                                   href="/support/pre-sales-requests/Tickets.html">
-                                                <span class="col-xs-3">
-                                                    <img src="//akeeba.com/images/logos/new/square-color/general-questions.png"
-                                                         alt="" class="ats-category-image">
-                                                </span>
-                                                    <span class="col-xs-9 category-title">
-                                                    <span class="h4">Pre-sales and Account Questions</span>
-                                                        <!-- span class="ats-category-desc">
-                                                        < /** ?php echo $cat->description; **/ ?>
-                                                        </span -->
-                                                </span>
-                                                    <span class="clearfix"></span>
-                                                </a>
-                                            </div>
-
-                                            <div class="col-lg-4 col-sm-6 col-xs-12 category-box">
-                                                <a class="row-fluid ats-category"
-                                                   href="/support/site-restoration/Tickets.html">
-                                                <span class="col-xs-3">
-                                                    <img src="//akeeba.com/images/logos/new/square-color/kickstart.png"
-                                                         alt="" class="ats-category-image">
-                                                </span>
-                                                    <span class="col-xs-9 category-title">
-                                                    <span class="h4">Akeeba Kickstart / Backup Restoration</span>
-                                                        <!-- span class="ats-category-desc">
-                                                        < /** ?php echo $cat->description; **/ ?>
-                                                        </span -->
-                                                </span>
-                                                    <span class="clearfix"></span>
-                                                </a>
-                                            </div>
-
-                                            <div class="col-lg-4 col-sm-6 col-xs-12 category-box">
-                                                <a class="row-fluid ats-category"
-                                                   href="/support/akeeba-backup-3x/Tickets.html">
-                                                <span class="col-xs-3">
-                                                    <img src="//akeeba.com/images/logos/new/square-color/akeeba_backup_j.png"
-                                                         alt="" class="ats-category-image">
-                                                </span>
-                                                    <span class="col-xs-9 category-title">
-                                                    <span class="h4">Akeeba Backup for Joomla!</span>
-                                                        <!-- span class="ats-category-desc">
-                                                        < /** ?php echo $cat->description; **/ ?>
-                                                        </span -->
-                                                </span>
-                                                    <span class="clearfix"></span>
-                                                </a>
-                                            </div>
-
-                                            <div class="col-lg-4 col-sm-6 col-xs-12 category-box">
-                                                <a class="row-fluid ats-category"
-                                                   href="/support/admin-tools/Tickets.html">
-                                                <span class="col-xs-3">
-                                                    <img src="//akeeba.com/images/logos/new/square-color/akeeba_admintools_j.png"
-                                                         alt="" class="ats-category-image">
-                                                </span>
-                                                    <span class="col-xs-9 category-title">
-                                                    <span class="h4">Akeeba Admin Tools</span>
-                                                        <!-- span class="ats-category-desc">
-                                                        < /** ?php echo $cat->description; **/ ?>
-                                                        </span -->
-                                                </span>
-                                                    <span class="clearfix"></span>
-                                                </a>
-                                            </div>
-
-                                            <div class="col-lg-4 col-sm-6 col-xs-12 category-box">
-                                                <a class="row-fluid ats-category"
-                                                   href="/support/akeeba-backup-wordpress/Tickets.html">
-                                                <span class="col-xs-3">
-                                                    <img src="//akeeba.com/images/logos/new/square-color/akeeba_backup_w.png"
-                                                         alt="" class="ats-category-image">
-                                                </span>
-                                                    <span class="col-xs-9 category-title">
-                                                    <span class="h4">Akeeba Backup for WordPress</span>
-                                                        <!-- span class="ats-category-desc">
-                                                        < /** ?php echo $cat->description; **/ ?>
-                                                        </span -->
-                                                </span>
-                                                    <span class="clearfix"></span>
-                                                </a>
-                                            </div>
-
-                                            <div class="col-lg-4 col-sm-6 col-xs-12 category-box">
-                                                <a class="row-fluid ats-category"
-                                                   href="/support/akeeba-solo/Tickets.html">
-                                                <span class="col-xs-3">
-                                                    <img src="//akeeba.com/images/logos/new/square-color/solo.png"
-                                                         alt="" class="ats-category-image">
-                                                </span>
-                                                    <span class="col-xs-9 category-title">
-                                                    <span class="h4">Akeeba Solo (standalone)</span>
-                                                        <!-- span class="ats-category-desc">
-                                                        < /** ?php echo $cat->description; **/ ?>
-                                                        </span -->
-                                                </span>
-                                                    <span class="clearfix"></span>
-                                                </a>
-                                            </div>
-
-                                            <div class="col-lg-4 col-sm-6 col-xs-12 category-box">
-                                                <a class="row-fluid ats-category"
-                                                   href="/support/akeebatickets/Tickets.html">
-                                                <span class="col-xs-3">
-                                                    <img src="//akeeba.com/images/logos/new/square-color/ats.png" alt=""
-                                                         class="ats-category-image">
-                                                </span>
-                                                    <span class="col-xs-9 category-title">
-                                                    <span class="h4">Akeeba Ticket System</span>
-                                                        <!-- span class="ats-category-desc">
-                                                        < /** ?php echo $cat->description; **/ ?>
-                                                        </span -->
-                                                </span>
-                                                    <span class="clearfix"></span>
-                                                </a>
-                                            </div>
-
-                                            <div class="col-lg-4 col-sm-6 col-xs-12 category-box">
-                                                <a class="row-fluid ats-category"
-                                                   href="/support/desktop-utilities/Tickets.html">
-                                                <span class="col-xs-3">
-                                                    <img src="//akeeba.com/images/logos/new/square-color/utilities.png"
-                                                         alt="" class="ats-category-image">
-                                                </span>
-                                                    <span class="col-xs-9 category-title">
-                                                    <span class="h4">UNiTE, Remote CLI, eXtract Wizard</span>
-                                                        <!-- span class="ats-category-desc">
-                                                        < /** ?php echo $cat->description; **/ ?>
-                                                        </span -->
-                                                </span>
-                                                    <span class="clearfix"></span>
-                                                </a>
-                                            </div>
-                                        </div>
-
-                                        <div class="custom ">
-                                            <div class="teal support-category-stillneed teal">
-                                                <h3>Still need support?</h3>
-                                                <p><a href="/login.html" class="btn btn-default btn-lg"> Login </a> or
-                                                    <a
-                                                            href="/subscribe/levels.html"
-                                                            class="btn btn-default btn-lg">
-                                                        Subscribe </a> to submit a new ticket.</p>
-                                                <p><em>(If filing a bug or you have a pre-sales request, please <a
-                                                        href="/contact-us.html?view=Item">contact us</a> directly.)</em>
-                                                </p>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
+{% comment %}
+<div class="middle">
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="content-wrapper">
+                    <div id="content-area">
+                        <div id="system-message-container-fluid">
                         </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    {% endcomment %}
-    {% comment %}
-    <section style="margin-top: -50px">
-        <div class="container-fluid">
-            <div class="d-row">
-                <div class="d-span12">
-                    <div class="d-spacing-top-mini d-padding-mini">
-                        <form class="form-search-bar header-form-search" id="hc-search" action="{% url 'help_center' %}"
-                              method="POST">
-                            {% csrf_token %}
-                            <div class="row1">
-                                <div class="col-lg11-12">
-                                    <div class="search-input-div">
-                                        <input type="text" class="form-control search-input" name="q"
-                                               placeholder="Search for topics or questions" id="q" maxlength="255">
+                        <div id="d-render" class="page-support">
+                            <div class="d-bootstrap">
+                                <h3 class="ats-categories-title">Support and Documentation by Product</h3>
+                                <h3 class="ats-categories-title">
+                                    TODO remove your queries from your account and add this template to help
+                                    center
+                                    and change title to customer support
+                                </h3>
+                                <div class="">
+                                    <div class="col-lg-4 col-sm-6 col-xs-12 category-box">
+                                        <a class="row-fluid ats-category" href="/support/pre-sales-requests/Tickets.html">
+                                            <span class="col-xs-3">
+                                                <img src="//akeeba.com/images/logos/new/square-color/general-questions.png" alt="" class="ats-category-image">
+                                            </span>
+                                            <span class="col-xs-9 category-title">
+                                                <span class="h4">Pre-sales and Account Questions</span>
+                                                <!-- span class="ats-category-desc">
+                                                        < /** ?php echo $cat->description; **/ ?>
+                                                        </span -->
+                                            </span>
+                                            <span class="clearfix"></span>
+                                        </a>
+                                    </div>
+                                    <div class="col-lg-4 col-sm-6 col-xs-12 category-box">
+                                        <a class="row-fluid ats-category" href="/support/site-restoration/Tickets.html">
+                                            <span class="col-xs-3">
+                                                <img src="//akeeba.com/images/logos/new/square-color/kickstart.png" alt="" class="ats-category-image">
+                                            </span>
+                                            <span class="col-xs-9 category-title">
+                                                <span class="h4">Akeeba Kickstart / Backup Restoration</span>
+                                                <!-- span class="ats-category-desc">
+                                                        < /** ?php echo $cat->description; **/ ?>
+                                                        </span -->
+                                            </span>
+                                            <span class="clearfix"></span>
+                                        </a>
+                                    </div>
+                                    <div class="col-lg-4 col-sm-6 col-xs-12 category-box">
+                                        <a class="row-fluid ats-category" href="/support/akeeba-backup-3x/Tickets.html">
+                                            <span class="col-xs-3">
+                                                <img src="//akeeba.com/images/logos/new/square-color/akeeba_backup_j.png" alt="" class="ats-category-image">
+                                            </span>
+                                            <span class="col-xs-9 category-title">
+                                                <span class="h4">Akeeba Backup for Joomla!</span>
+                                                <!-- span class="ats-category-desc">
+                                                        < /** ?php echo $cat->description; **/ ?>
+                                                        </span -->
+                                            </span>
+                                            <span class="clearfix"></span>
+                                        </a>
+                                    </div>
+                                    <div class="col-lg-4 col-sm-6 col-xs-12 category-box">
+                                        <a class="row-fluid ats-category" href="/support/admin-tools/Tickets.html">
+                                            <span class="col-xs-3">
+                                                <img src="//akeeba.com/images/logos/new/square-color/akeeba_admintools_j.png" alt="" class="ats-category-image">
+                                            </span>
+                                            <span class="col-xs-9 category-title">
+                                                <span class="h4">Akeeba Admin Tools</span>
+                                                <!-- span class="ats-category-desc">
+                                                        < /** ?php echo $cat->description; **/ ?>
+                                                        </span -->
+                                            </span>
+                                            <span class="clearfix"></span>
+                                        </a>
+                                    </div>
+                                    <div class="col-lg-4 col-sm-6 col-xs-12 category-box">
+                                        <a class="row-fluid ats-category" href="/support/akeeba-backup-wordpress/Tickets.html">
+                                            <span class="col-xs-3">
+                                                <img src="//akeeba.com/images/logos/new/square-color/akeeba_backup_w.png" alt="" class="ats-category-image">
+                                            </span>
+                                            <span class="col-xs-9 category-title">
+                                                <span class="h4">Akeeba Backup for WordPress</span>
+                                                <!-- span class="ats-category-desc">
+                                                        < /** ?php echo $cat->description; **/ ?>
+                                                        </span -->
+                                            </span>
+                                            <span class="clearfix"></span>
+                                        </a>
+                                    </div>
+                                    <div class="col-lg-4 col-sm-6 col-xs-12 category-box">
+                                        <a class="row-fluid ats-category" href="/support/akeeba-solo/Tickets.html">
+                                            <span class="col-xs-3">
+                                                <img src="//akeeba.com/images/logos/new/square-color/solo.png" alt="" class="ats-category-image">
+                                            </span>
+                                            <span class="col-xs-9 category-title">
+                                                <span class="h4">Akeeba Solo (standalone)</span>
+                                                <!-- span class="ats-category-desc">
+                                                        < /** ?php echo $cat->description; **/ ?>
+                                                        </span -->
+                                            </span>
+                                            <span class="clearfix"></span>
+                                        </a>
+                                    </div>
+                                    <div class="col-lg-4 col-sm-6 col-xs-12 category-box">
+                                        <a class="row-fluid ats-category" href="/support/akeebatickets/Tickets.html">
+                                            <span class="col-xs-3">
+                                                <img src="//akeeba.com/images/logos/new/square-color/ats.png" alt="" class="ats-category-image">
+                                            </span>
+                                            <span class="col-xs-9 category-title">
+                                                <span class="h4">Akeeba Ticket System</span>
+                                                <!-- span class="ats-category-desc">
+                                                        < /** ?php echo $cat->description; **/ ?>
+                                                        </span -->
+                                            </span>
+                                            <span class="clearfix"></span>
+                                        </a>
+                                    </div>
+                                    <div class="col-lg-4 col-sm-6 col-xs-12 category-box">
+                                        <a class="row-fluid ats-category" href="/support/desktop-utilities/Tickets.html">
+                                            <span class="col-xs-3">
+                                                <img src="//akeeba.com/images/logos/new/square-color/utilities.png" alt="" class="ats-category-image">
+                                            </span>
+                                            <span class="col-xs-9 category-title">
+                                                <span class="h4">UNiTE, Remote CLI, eXtract Wizard</span>
+                                                <!-- span class="ats-category-desc">
+                                                        < /** ?php echo $cat->description; **/ ?>
+                                                        </span -->
+                                            </span>
+                                            <span class="clearfix"></span>
+                                        </a>
                                     </div>
                                 </div>
-                                <div class="col-lg1-12">
-                                    <button class="form-search-button" type="submit">
-                                        <i class="fa fa-search"></i>
-                                    </button>
-                                </div>
-                                <input type="hidden" name="new_search_request" value="yes"/>
-                            </div>
-                        </form>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-    <div class="help-topics">
-        <div class="hcg-area">
-            <div class="container-fluid hcg-area-inner">
-                <div class="row">
-                    <div class="hcg-border-boxshadow hcg-col-4-3">
-                        {% if recommended_topics and view is None %}
-                            <div class="hcg-topics-root"><span>Recommended Topics</span>
-                            </div>
-                            <div class="hcg-divider"></div>
-                        {% endif %}
-                        <span class="hcg-topics-header">Help Topics</span>
-                        {% for root in roots %}
-                            <div class="hcg-topics-root" data-id="{{ root.id }}"><span>{{ root }}</span>
-                            </div>
-                        {% endfor %}
-                    </div>
-                    <div class="hcg-col-4-1">
-                        <div class="hcg-border-boxshadow hcg-topics-area">
-                            <div class="hcg-topics-navigate">
-                                <div class="hcg-navigate-inner">
-                                    <a class="hcg-navigate-link" href="{% url 'help_center' %}">Help Centre</a>
-                                    <svg width="16" height="27" viewBox="0 0 16 27" xmlns="http://www.w3.org/2000/svg"
-                                         class="hcg-navigate-svg">
-                                        <path d="M16 23.207L6.11 13.161 16 3.093 12.955 0 0 13.161l12.955 13.161z"
-                                              fill="#fff" class="hcg-navigate-path"></path>
-                                    </svg>
-                                </div>
-                            </div>
-                            <div>
-                                {% if recommended_topics and view is None %}
-                                    <div class="hcg-topic-Heading-area">
-                                        <div class="hcg-topHeading hcg-bottom-no-space">Recommended Topics</div>
-                                        <div>
-                                            {% for question in recommended_topics %}
-                                                <div class="hcg-topic-group">
-                                                    <div class="hcg-topic-question" data-id="{{ question.id }}">
-                                                        <span>{{ question.question }}</span>
-                                                        <span class="hcg-right-downarrow">
-                                                    <svg width="6" height="13" viewBox="0 0 16 27"
-                                                         xmlns="http://www.w3.org/2000/svg" class="hcg-down-arrow">
-                                                        <path d="M16 23.207L6.11 13.161 16 3.093 12.955 0 0 13.161l12.955 13.161z"
-                                                              fill="#000" class=""></path>
-                                                    </svg>
-                                                </span>
-                                                    </div>
-                                                    <div class="hcg-topic-answer" style="display: none;">
-                                                        <div class="hcg-topic-answer-text">
-                                                            <span>{{ question.answer }}</span>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            {% endfor %}
-                                        </div>
+                                <div class="custom ">
+                                    <div class="teal support-category-stillneed teal">
+                                        <h3>Still need support?</h3>
+                                        <p><a href="/login.html" class="btn btn-default btn-lg"> Login </a> or
+                                            <a href="/subscribe/levels.html" class="btn btn-default btn-lg">
+                                                Subscribe </a> to submit a new ticket.</p>
+                                        <p><em>(If filing a bug or you have a pre-sales request, please <a href="/contact-us.html?view=Item">contact us</a> directly.)</em>
+                                        </p>
                                     </div>
-                                {% endif %}
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -582,111 +440,179 @@ stretch;}
             </div>
         </div>
     </div>
-
-    <section>
-        <div class="container-fluid">
-            <div class="d-section d-spacing-base">
-
-                <h3 class="text-center">Contact us</h3><br/>
-
-                <div class="d-row d-spacing-micro" align="center">
-                    <div class="d-column d-span4 d-spacing-none d-spacing-top-mini">
-                        <div class="d-box d-spacing-none normal-desktop-tile">
-                            <div class="d-box-inner">
-                                <div class="d-section">
-                                    <div class="d-row">
-                                        <h5>Customer service:</h5><br/>
-                                        {% if company_profile.phone_1 %}
-                                            <p class="font-13" style="margin-bottom: 5px;"><a
-                                                    href="tel:{{ company_profile.phone_1 }}">{{ company_profile.phone_1 }}</a>
-                                            </p>
-                                        {% endif %}
-                                        {% if company_profile.phone_2 %}
-                                            <p class="font-13" style="margin-bottom: 5px;"><a
-                                                    href="tel:{{ company_profile.phone_2 }}">{{ company_profile.phone_2 }}</a>
-                                            </p>
-                                        {% endif %}
-                                        {% if company_profile.phone_3 %}
-                                            <p class="font-13" style="margin-bottom: 5px;"><a
-                                                    href="tel:{{ company_profile.phone_3 }}">{{ company_profile.phone_3 }}</a>
-                                            </p>
-                                        {% endif %}
-                                        {% if company_profile.fax %}
-                                            <p class="font-13" style="margin-bottom: 5px;"><a
-                                                    href="fax:{{ company_profile.fax }}">{{ company_profile.fax }}</a>
-                                            </p>
-                                        {% endif %}
-                                        {% if company_profile.email %}
-                                            <p class="font-13" style="margin-bottom: 5px;"><a
-                                                    href="mailto:{{ company_profile.email }}">{{ company_profile.email }}</a>
-                                            </p>
-                                        {% endif %}
+</div>
+{% endcomment %}
+{% comment %}
+<section style="margin-top: -50px">
+    <div class="container-fluid">
+        <div class="d-row">
+            <div class="d-span12">
+                <div class="d-spacing-top-mini d-padding-mini">
+                    <form class="form-search-bar header-form-search" id="hc-search" action="{% url 'help_center' %}" method="POST">
+                        {% csrf_token %}
+                        <div class="row1">
+                            <div class="col-lg11-12">
+                                <div class="search-input-div">
+                                    <input type="text" class="form-control search-input" name="q" placeholder="Search for topics or questions" id="q" maxlength="255">
+                                </div>
+                            </div>
+                            <div class="col-lg1-12">
+                                <button class="form-search-button" type="submit">
+                                    <i class="fa fa-search"></i>
+                                </button>
+                            </div>
+                            <input type="hidden" name="new_search_request" value="yes" />
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+<div class="help-topics">
+    <div class="hcg-area">
+        <div class="container-fluid hcg-area-inner">
+            <div class="row">
+                <div class="hcg-border-boxshadow hcg-col-4-3">
+                    {% if recommended_topics and view is None %}
+                    <div class="hcg-topics-root"><span>Recommended Topics</span>
+                    </div>
+                    <div class="hcg-divider"></div>
+                    {% endif %}
+                    <span class="hcg-topics-header">Help Topics</span>
+                    {% for root in roots %}
+                    <div class="hcg-topics-root" data-id="{{ root.id }}"><span>{{ root }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+                <div class="hcg-col-4-1">
+                    <div class="hcg-border-boxshadow hcg-topics-area">
+                        <div class="hcg-topics-navigate">
+                            <div class="hcg-navigate-inner">
+                                <a class="hcg-navigate-link" href="{% url 'help_center' %}">Help Centre</a>
+                                <svg width="16" height="27" viewBox="0 0 16 27" xmlns="http://www.w3.org/2000/svg" class="hcg-navigate-svg">
+                                    <path d="M16 23.207L6.11 13.161 16 3.093 12.955 0 0 13.161l12.955 13.161z" fill="#fff" class="hcg-navigate-path"></path>
+                                </svg>
+                            </div>
+                        </div>
+                        <div>
+                            {% if recommended_topics and view is None %}
+                            <div class="hcg-topic-Heading-area">
+                                <div class="hcg-topHeading hcg-bottom-no-space">Recommended Topics</div>
+                                <div>
+                                    {% for question in recommended_topics %}
+                                    <div class="hcg-topic-group">
+                                        <div class="hcg-topic-question" data-id="{{ question.id }}">
+                                            <span>{{ question.question }}</span>
+                                            <span class="hcg-right-downarrow">
+                                                <svg width="6" height="13" viewBox="0 0 16 27" xmlns="http://www.w3.org/2000/svg" class="hcg-down-arrow">
+                                                    <path d="M16 23.207L6.11 13.161 16 3.093 12.955 0 0 13.161l12.955 13.161z" fill="#000" class=""></path>
+                                                </svg>
+                                            </span>
+                                        </div>
+                                        <div class="hcg-topic-answer" style="display: none;">
+                                            <div class="hcg-topic-answer-text">
+                                                <span>{{ question.answer }}</span>
+                                            </div>
+                                        </div>
                                     </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<section>
+    <div class="container-fluid">
+        <div class="d-section d-spacing-base">
+            <h3 class="text-center">Contact us</h3><br />
+            <div class="d-row d-spacing-micro" align="center">
+                <div class="d-column d-span4 d-spacing-none d-spacing-top-mini">
+                    <div class="d-box d-spacing-none normal-desktop-tile">
+                        <div class="d-box-inner">
+                            <div class="d-section">
+                                <div class="d-row">
+                                    <h5>Customer service:</h5><br />
+                                    {% if company_profile.phone_1 %}
+                                    <p class="font-13" style="margin-bottom: 5px;"><a href="tel:{{ company_profile.phone_1 }}">{{ company_profile.phone_1 }}</a>
+                                    </p>
+                                    {% endif %}
+                                    {% if company_profile.phone_2 %}
+                                    <p class="font-13" style="margin-bottom: 5px;"><a href="tel:{{ company_profile.phone_2 }}">{{ company_profile.phone_2 }}</a>
+                                    </p>
+                                    {% endif %}
+                                    {% if company_profile.phone_3 %}
+                                    <p class="font-13" style="margin-bottom: 5px;"><a href="tel:{{ company_profile.phone_3 }}">{{ company_profile.phone_3 }}</a>
+                                    </p>
+                                    {% endif %}
+                                    {% if company_profile.fax %}
+                                    <p class="font-13" style="margin-bottom: 5px;"><a href="fax:{{ company_profile.fax }}">{{ company_profile.fax }}</a>
+                                    </p>
+                                    {% endif %}
+                                    {% if company_profile.email %}
+                                    <p class="font-13" style="margin-bottom: 5px;"><a href="mailto:{{ company_profile.email }}">{{ company_profile.email }}</a>
+                                    </p>
+                                    {% endif %}
                                 </div>
                             </div>
                         </div>
                     </div>
-                    <div class="d-column d-span4 d-spacing-none d-spacing-top-mini">
-                        <div class="d-box d-spacing-none normal-desktop-tile">
-                            <div class="d-box-inner">
-                                <div class="d-section">
-                                    <div class="d-row">
-                                        <h5>Registered Office address:</h5><br/>
-                                        {% if company_profile.address_1 %}
-                                            <p class="font-13"
-                                               style="margin-bottom: 5px;">{{ company_profile.address_1 }}</p>
-                                        {% endif %}
-                                        {% if company_profile.address_2 %}
-                                            <p class="font-13"
-                                               style="margin-bottom: 5px;">{{ company_profile.address_2 }}</p>
-                                        {% endif %}
-                                        {% if company_profile.city %}
-                                            <p class="font-13" style="margin-bottom: 5px;">{{ company_profile.city }}
-                                                - {{ company_profile.zip }}</p>
-                                        {% endif %}
-                                        {% if company_profile.state %}
-                                            <p class="font-13"
-                                               style="margin-bottom: 5px;">{{ company_profile.state }}</p>
-                                        {% endif %}
-                                    </div>
+                </div>
+                <div class="d-column d-span4 d-spacing-none d-spacing-top-mini">
+                    <div class="d-box d-spacing-none normal-desktop-tile">
+                        <div class="d-box-inner">
+                            <div class="d-section">
+                                <div class="d-row">
+                                    <h5>Registered Office address:</h5><br />
+                                    {% if company_profile.address_1 %}
+                                    <p class="font-13" style="margin-bottom: 5px;">{{ company_profile.address_1 }}</p>
+                                    {% endif %}
+                                    {% if company_profile.address_2 %}
+                                    <p class="font-13" style="margin-bottom: 5px;">{{ company_profile.address_2 }}</p>
+                                    {% endif %}
+                                    {% if company_profile.city %}
+                                    <p class="font-13" style="margin-bottom: 5px;">{{ company_profile.city }}
+                                        - {{ company_profile.zip }}</p>
+                                    {% endif %}
+                                    {% if company_profile.state %}
+                                    <p class="font-13" style="margin-bottom: 5px;">{{ company_profile.state }}</p>
+                                    {% endif %}
                                 </div>
                             </div>
                         </div>
                     </div>
                 </div>
-
             </div>
         </div>
-    </section>
-
-    <section class="bottom">
-        <div class="container-fluid">
-            <div class="module   well support-availability">
-                <div class="headline">
-                    <h4>Support Information</h4>
-                </div>
-                <div class="module-content">
-                    <div class="custom ">
-                        <p style="font-size: 8pt;"><strong>Working hours</strong>: Typically we work Monday to Saturday,
-                            10am to 7pm <a href="https://www.timeanddate.com/worldclock/india/bangalore">India timezone
-                                (IST)</a>. Support is provided by the customer support team, all of
-                            which live in India. We cannot respond outside of our working hours.</p>
-                        <p style="font-size: 8pt;"><strong style="background-color: initial; font-size: 8pt;">Support
-                            policy</strong><span style="background-color: initial; font-size: 8pt;">: </span><a
-                                href="/privacy_policy/"
-                                style="background-color: initial; font-size: 8pt;">Read the complete support policy
-                            which is part of our Terms of Service</a><span
-                                style="background-color: initial; font-size: 8pt;">. We kindly remind our subscribers that they have already explicitly and unconditionally accepted the Terms of Service.</span>
-                        </p></div>
+    </div>
+</section>
+<section class="bottom">
+    <div class="container-fluid">
+        <div class="module   well support-availability">
+            <div class="headline">
+                <h4>Support Information</h4>
+            </div>
+            <div class="module-content">
+                <div class="custom ">
+                    <p style="font-size: 8pt;"><strong>Working hours</strong>: Typically we work Monday to Saturday,
+                        10am to 7pm <a href="https://www.timeanddate.com/worldclock/india/bangalore">India timezone
+                            (IST)</a>. Support is provided by the customer support team, all of
+                        which live in India. We cannot respond outside of our working hours.</p>
+                    <p style="font-size: 8pt;"><strong style="background-color: initial; font-size: 8pt;">Support
+                            policy</strong><span style="background-color: initial; font-size: 8pt;">: </span><a href="/privacy_policy/" style="background-color: initial; font-size: 8pt;">Read the complete support policy
+                            which is part of our Terms of Service</a><span style="background-color: initial; font-size: 8pt;">. We kindly remind our subscribers that they have already explicitly and unconditionally accepted the Terms of Service.</span>
+                    </p>
                 </div>
             </div>
         </div>
-    </section>
-
-
-    {% endcomment %}
-
-
+    </div>
+</section>
+{% endcomment %}
 {% endblock content_body %}
 {% block nav_menu_shopAll %}
 {% endblock nav_menu_shopAll %}
@@ -805,4 +731,3 @@ function getData(element, data, view) {
 }
 </script>
 {% endblock %}
-    

@@ -2,162 +2,141 @@
 {% load catalog_tags %}
 {% load cache %}
 {% block menu %}
-	{% comment %}
-	{% cache 86400 site_wide_menu %}
+{% comment %}
+{% cache 86400 site_wide_menu %}
 {% endcache %}
 {% endcomment %}
-{% category_list3 request   %}
+{% category_list3 request %}
 {% endblock menu %}
 {% block content_body %}
 <!-- breadcrumb start -->
-  <nav class="breadcrumb breadcrumb_ck360 font_size_12">
-    <a href="{% url 'new_home' %}" class="breadcrumb-item">Home </a>
-    <span class="breadcrumb-item active">Terms and Conditions</span>
-  </nav>
-<hr>
-
-
-    <div class="container mt-5 mb-5">
-        <h5> Terms and Conditions </h5>
-        <div class="card mt-3">
-            <div class="card-body text-justify">
-                <span class="color_orange">PLEASE READ THE FOLLOWING TERMS AND CONDITIONS OF USE CAREFULLY BEFORE USING
-                    THIS WEBSITE.</span> All
-                users of this site agree that access to and use of this site are subject to the following terms
-                and conditions and other applicable law. If you do not agree to these terms and conditions,
-                please do not use this site.
-            </div>
+<nav class="breadcrumb font_size_12" style="background-color: transparent; ">
+    <a href="{% url 'new_home' %}" class="breadcrumb-item text-dark"><i class="fa fa-home mt-1"></i></a>
+    <span class="breadcrumb-item" style="color: #808080;">Terms and Conditions</span>
+</nav>
+<div class="container mt-5 mb-5">
+    <h5> Terms and Conditions </h5>
+    <div class="card mt-3">
+        <div class="card-body text-justify">
+            <span class="color_orange">PLEASE READ THE FOLLOWING TERMS AND CONDITIONS OF USE CAREFULLY BEFORE USING
+                THIS WEBSITE.</span> All
+            users of this site agree that access to and use of this site are subject to the following terms
+            and conditions and other applicable law. If you do not agree to these terms and conditions,
+            please do not use this site.
         </div>
-    
-        <button type="button" class="btn btn_outline_orange mt-3" data-toggle="collapse" data-target="#demo">
-            Warranty Disclaimer
-        </button>
-        <div id="demo" class="card collapse text-justify mt-3">
-            <div class="card-body">
-                Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor incididunt ut labore et
-                dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip
-                ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu
-                fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia
-                deserunt mollit anim id est laborum.
+    </div>
+    <button type="button" class="btn btn_outline_orange mt-3" data-toggle="collapse" data-target="#demo">
+        Warranty Disclaimer
+    </button>
+    <div id="demo" class="card collapse text-justify mt-3">
+        <div class="card-body">
+            Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor incididunt ut labore et
+            dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip
+            ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu
+            fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia
+            deserunt mollit anim id est laborum.
+        </div>
+    </div>
+</div>
+{% comment %}
+<section class="breadcrumb-section">
+    <div class="container breadcrumb-container">
+        <div class="row">
+            <div class="col-lg-6 col-md-6 col-sm-6 col-xs-12 breadcrumb-col">
+                <a href="{% url 'new_home' %}">Home </a> <i class="fa fa-chevron-right"></i> <span>Terms and Conditions</span>
             </div>
         </div>
     </div>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-{% comment %}
-
-
-<section class="breadcrumb-section">
-<div class="container breadcrumb-container">
-	<div class="row">
-		<div class="col-lg-6 col-md-6 col-sm-6 col-xs-12 breadcrumb-col">
-			<a href="{% url 'new_home' %}">Home </a> <i class="fa fa-chevron-right"></i> <span>Terms and Conditions</span>
-		</div>
-	</div>
-</div>
 </section>
 <section class="">
-<div class="container ">
-	<div class="row">
-		<div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 ">
-			<h4>
-			Terms and Conditions
-			</h4>
-			<p>
-				PLEASE READ THE FOLLOWING TERMS AND CONDITIONS OF USE CAREFULLY BEFORE USING THIS WEBSITE. All users of this site agree that access to and use of this site are subject to the following terms and conditions and other applicable law. If you do not agree to these terms and conditions, please do not use this site.
-			</p>
-		</div>
-	</div>
-</div>
+    <div class="container ">
+        <div class="row">
+            <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 ">
+                <h4>
+                    Terms and Conditions
+                </h4>
+                <p>
+                    PLEASE READ THE FOLLOWING TERMS AND CONDITIONS OF USE CAREFULLY BEFORE USING THIS WEBSITE. All users of this site agree that access to and use of this site are subject to the following terms and conditions and other applicable law. If you do not agree to these terms and conditions, please do not use this site.
+                </p>
+            </div>
+        </div>
+    </div>
 </section>
 <!-- breadcrumb end -->
 <!-- faq section start -->
 <section class="faq-section hidden-xs">
-<div class="container">
-	<div class="row">
-		<div class="col-lg-5 col-md-5 col-sm-6 col-xs-12 tabs-col">
-			<div>
-				<!-- Nav tabs -->
-				<ul class="nav nav-tabs" role="tablist">
-					<li role="presentation" class="active">
-						<a href="#ques1" aria-controls="ques1" role="tab" data-toggle="tab">Warranty Disclaimer
-						</a>
-						<div class="pull-right right-arrow">
-							<i class="fa fa-chevron-right"></i>
-						</div>
-					</li>
-				</ul>
-			</div>
-		</div>
-		<div class="col-lg-7 col-md-7 col-sm-6 col-xs-12 tab-content-col">
-			<!-- Tab panes -->
-			<div class="tab-content">
-				<div role="tabpanel" class="tab-pane fade in active" id="ques1">
-					<h3>Warranty Disclaimer</h3>
-					<p>Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod
-						tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam,
-						quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo
-						consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse
-						cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non
-					proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p>
-				</div>
-			</div>
-		</div>
-	</div>
-</div>
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-5 col-md-5 col-sm-6 col-xs-12 tabs-col">
+                <div>
+                    <!-- Nav tabs -->
+                    <ul class="nav nav-tabs" role="tablist">
+                        <li role="presentation" class="active">
+                            <a href="#ques1" aria-controls="ques1" role="tab" data-toggle="tab">Warranty Disclaimer
+                            </a>
+                            <div class="pull-right right-arrow">
+                                <i class="fa fa-chevron-right"></i>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            <div class="col-lg-7 col-md-7 col-sm-6 col-xs-12 tab-content-col">
+                <!-- Tab panes -->
+                <div class="tab-content">
+                    <div role="tabpanel" class="tab-pane fade in active" id="ques1">
+                        <h3>Warranty Disclaimer</h3>
+                        <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod
+                            tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam,
+                            quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo
+                            consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse
+                            cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non
+                            proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 </section>
 <!-- small devices -->
 <section class="faq-section-xs visible-xs">
-<div class="container">
-	<div class="row">
-		<div class="col-xs-12">
-			<div class="panel-group" id="accordion" role="tablist" aria-multiselectable="true">
-				<div class="panel-heading" role="tab" id="headingOne">
-					<h4 class="panel-title">
-					<a role="button" data-toggle="collapse" data-parent="#accordion" href="#collapseOne" aria-expanded="true" aria-controls="collapseOne"> Warranty Disclaimer
-						<i class="fa fa-chevron-down pull-right"></i>
-					</a>
-					</h4>
-				</div>
-				<div id="collapseOne" class="panel-collapse collapse in" role="tabpanel" aria-labelledby="headingOne">
-					<div class="panel-body">
-						<p> The electronic products on this site are provided with a 7 day warranty from the date of receipt for defects. Excluded from this warranty (express or implied) are products that are stated to have NO WARRANTY. Defective products should be returned to example-store.com for replacement with in the warranty period (15% of the goods cost will be collected from the customer for shipping & customs duty for sending back the defective pieces to the manufacturers). Shipping charges are not refundable. There is no warranty or return on any liquid. Should you have ANY problem with our products please contact us via email. Your satisfaction is our goal. example-store.com does not represent or warrant that the functions contained in the site will be uninterrupted or error-free, that the defects will be corrected, or that this site or the server that makes the site available are free of viruses or other harmful components. example-store.com does not make any warrantees or representations regarding the use of the materials in this site in terms of their correctness, accuracy, adequacy, usefulness, timeliness, reliability or otherwise. Some states do not permit limitations or exclusions on warranties, so the above limitations may not apply to you.</p>
-					</div>
-				</div>
-			</div>
-		</div>
-	</div>
-</div>
+    <div class="container">
+        <div class="row">
+            <div class="col-xs-12">
+                <div class="panel-group" id="accordion" role="tablist" aria-multiselectable="true">
+                    <div class="panel-heading" role="tab" id="headingOne">
+                        <h4 class="panel-title">
+                            <a role="button" data-toggle="collapse" data-parent="#accordion" href="#collapseOne" aria-expanded="true" aria-controls="collapseOne"> Warranty Disclaimer
+                                <i class="fa fa-chevron-down pull-right"></i>
+                            </a>
+                        </h4>
+                    </div>
+                    <div id="collapseOne" class="panel-collapse collapse in" role="tabpanel" aria-labelledby="headingOne">
+                        <div class="panel-body">
+                            <p> The electronic products on this site are provided with a 7 day warranty from the date of receipt for defects. Excluded from this warranty (express or implied) are products that are stated to have NO WARRANTY. Defective products should be returned to example-store.com for replacement with in the warranty period (15% of the goods cost will be collected from the customer for shipping & customs duty for sending back the defective pieces to the manufacturers). Shipping charges are not refundable. There is no warranty or return on any liquid. Should you have ANY problem with our products please contact us via email. Your satisfaction is our goal. example-store.com does not represent or warrant that the functions contained in the site will be uninterrupted or error-free, that the defects will be corrected, or that this site or the server that makes the site available are free of viruses or other harmful components. example-store.com does not make any warrantees or representations regarding the use of the materials in this site in terms of their correctness, accuracy, adequacy, usefulness, timeliness, reliability or otherwise. Some states do not permit limitations or exclusions on warranties, so the above limitations may not apply to you.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 </section>
 {% endcomment %}
-
 <!-- faq section end -->
 {% endblock content_body %}
 {% block scripts %}
 {{ block.super }}
 <script type="text/javascript">
-	$(document).ready(function(){
-		$('.about-slider').slick({
-			dots: false,
-			infinite: true,
-			speed: 300,
-			slidesToShow: 1,
-			slidesToScroll: 1,
-			autoplay: true,
-			autoplaySpeed: 3000
-		});
-	});
+$(document).ready(function() {
+    $('.about-slider').slick({
+        dots: false,
+        infinite: true,
+        speed: 300,
+        slidesToShow: 1,
+        slidesToScroll: 1,
+        autoplay: true,
+        autoplaySpeed: 3000
+    });
+});
 </script>
 {% endblock scripts %}
