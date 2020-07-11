@@ -34,7 +34,7 @@ table.dataTable tr th.select-checkbox.selected::after {
             <h5>Super admin Dashboard - Catalog Setup</h5>
                 
 
-            <ul class="nav nav-tabs border-0 bg-light navbar_shadow mt-3">
+            <ul class="nav nav-tabs border-0 bg-light navbar_shadow mt-3 mb-5">
 
               <li class="nav-item"><a class="nav-link tabs-1 " href="{% url 'superadmin_dashboard_vendors' %}">Vendor Summary</a></li>
               <li class="nav-item" ><a class="nav-link tabs-1" href="{% url 'superadmin_dashboard_order' %}">Order Summary</a></li>
@@ -56,8 +56,9 @@ table.dataTable tr th.select-checkbox.selected::after {
             </ul>
 
 {% include "messages.html" %}
- 
-      <a href="{% url 'super_admin_dashboard_free_shipping_ord_value_add' %}" class="btn btn_orange mt-5">Add Free Shipping Order Value</a>
+ <div class="container-fluid"> 
+  <div>
+      <a href="{% url 'super_admin_dashboard_free_shipping_ord_value_add' %}" class="btn btn_orange active col-md-3">Add Free Shipping Order Value</a>
     </div>
     
 
@@ -86,7 +87,7 @@ table.dataTable tr th.select-checkbox.selected::after {
                 <td>{{freeshpord.start}}</td>
                 <td>{{freeshpord.end}}</td>
                 <td>{{freeshpord.active}}</td>
-                <td><a class="btn btn-primary active" href="{% url 'super_admin_dashboard_free_shipping_ord_value_edit' pk=freeshpord.pk %}" > Edit</a> <a class="btn btn-primary" href="{% url 'super_admin_dashboard_free_shipping_ord_value_delete' pk=freeshpord.pk  %}"> Delete</a></td>
+                <td><a class="btn btn-outline-success" href="{% url 'super_admin_dashboard_free_shipping_ord_value_edit' pk=freeshpord.pk %}" > Edit</a> <a class="btn btn-outline-danger" href="{% url 'super_admin_dashboard_free_shipping_ord_value_delete' pk=freeshpord.pk  %}"> Delete</a></td>
                 </tr>
                {% endfor %}
               </tbody>

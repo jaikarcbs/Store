@@ -27,18 +27,18 @@
                 <li class="nav-item"><a class="nav-link tabs-1 tabs-1 " href="{% url 'dashboard_catalog_setup' %}">Catalog Setup</a></li>
                 <li class="nav-item"><a class="nav-link  tabs-1  " href="{% url 'super_admin_dashboard_delivery_option' %}">Delivery Option</a></li>
                  <li class="nav-item"><a class="nav-link tabs-1 " href="{% url 'super_admin_dashboard_free_shipping_ord_value' %}">Free Shipping Order Value</a></li>
-        
+        </ul>
 
     
       {% for status,count in cancel_summary.items %}
           
             <div class="card">
               <div class="card-header font_size_14">
-                <h5 class="card-title text-center">
+                <strong>
                   {{status}}
-                </h5>
+                </strong>
               </div>
-              <div class="card-body text-center">
+              <div class="card-body">
               {{count}}
               </div>
             </div>
@@ -46,6 +46,8 @@
 
       {% endfor %}
     </div>
+    <div class="container-fluid">
+
     <div class="card mt-5 mb-3">
               <div class="card-header font_size_14">
       <strong> ORDER CANCELS</strong>
