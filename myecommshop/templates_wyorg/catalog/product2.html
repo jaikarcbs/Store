@@ -446,10 +446,6 @@ height: 60px;
         <div id="featuredMultiWidgetProductsDiv">
         </div>
     </section>
-
-
-
-
     {% comment %}
     <section class="breadcrumb-section breadcrumb-section-xs">
         <div class="container-fluid breadcrumb-container no-bottom-margin">
@@ -642,25 +638,25 @@ height: 60px;
     {% endcomment %}
 
 
-    
-    {% endblock content_body %}
-    {% block scripts %}
+{% endblock content_body %}
+
+{% block scripts %}
     {{ block.super }}
     <script src="/static/dist/jquery.imgzoom.js" type="text/javascript"></script>
     <script type="text/javascript">
-    $(function() {
-        $('.main-image').imgZoom();
-        $(document).ready(function() {
-            $('.thumbnails').imgGallery({
-                mainImage: '.show-img'
+        $(function () {
+            $('.main-image').imgZoom();
+            $(document).ready(function () {
+                $('.thumbnails').imgGallery({
+                    mainImage: '.show-img'
+                });
             });
-        });
 
-        var pincodeInputId = $('#zipcode');
-        pincodeInputId.on('keydown', function(e) {
-            -1 !== $.inArray(e.keyCode, [46, 8, 9, 27, 13, 110, 190]) || /65|67|86|88/.test(e.keyCode) && (!0 === e.ctrlKey || !0 === e.metaKey) || 35 <= e.keyCode && 40 >= e.keyCode || (e.shiftKey || 48 > e.keyCode || 57 < e.keyCode) && (96 > e.keyCode || 105 < e.keyCode) && e.preventDefault()
-        });
-        $('.check-zip').on('click', function() {
+            var pincodeInputId = $('#zipcode');
+            pincodeInputId.on('keydown', function (e) {
+                -1 !== $.inArray(e.keyCode, [46, 8, 9, 27, 13, 110, 190]) || /65|67|86|88/.test(e.keyCode) && (!0 === e.ctrlKey || !0 === e.metaKey) || 35 <= e.keyCode && 40 >= e.keyCode || (e.shiftKey || 48 > e.keyCode || 57 < e.keyCode) && (96 > e.keyCode || 105 < e.keyCode) && e.preventDefault()
+            });
+            $('.check-zip').on('click', function () {
                 thisEl = this;
                 var pincode_loader = $('.loader.pincode-loader');
                 pincode_loader.removeClass('hidden');
@@ -670,314 +666,324 @@ height: 60px;
                     var options = {
                         url: "{% url 'delivery_zipcode' %}",
                         type: "POST",
-                        success: function(responseText, statusText, xhr) {
+                        success: function (responseText, statusText, xhr) {
                             pincode_loader.addClass('hidden');
-                            $('.delivery-text').remove(); {# $('.delivery-subtext').remove();# }
+                            $('.delivery-text').remove();
+                            {#$('.delivery-subtext').remove();#}
                             var jsonData = responseText;
                             if (jsonData['serviceable'] === true) {
                                 var days = jsonData['delivery_within_days'];
                                 var days1 = days - 1;
                                 if (jsonData['cash_on_delivery'] === true) {
-                                    $('.delivery-message-div').prepend("<div class='delivery-text'>Cash On Delivery Available.</div>"); {# "<div class='delivery-subtext text-success'>Expected Delivery " + days1 + "-" + days + " Days</div>");#
+                                    $('.delivery-message-div').prepend("<div class='delivery-text'>Cash On Delivery Available.</div>");
+                                    {#"<div class='delivery-subtext text-success'>Expected Delivery " + days1 + "-" + days + " Days</div>");#}
+                                } else {
+                                    $('.delivery-message-div').prepend("<div class='delivery-text'>Cash On Delivery Not Available.</div>");
+                                    {#"<div class='delivery-subtext text-success'>Expected Delivery " + days1 + "-" + days + " Days</div>");#}
                                 }
+                                $(thisEl).addClass('hidden');
+                                $('.change-zip').removeClass('hidden');
+                                pincodeInputId.attr('readonly', 'readonly');
                             } else {
-                                $('.delivery-message-div').prepend("<div class='delivery-text'>Cash On Delivery Not Available.</div>"); {# "<div class='delivery-subtext text-success'>Expected Delivery " + days1 + "-" + days + " Days</div>");#
+                                $('.delivery-message-div').prepend("<div class='delivery-text'>Currently our delivery partners has no service in this pincode.</div><div class='delivery-subtext'></div>");
                             }
-                        }
-                        $(thisEl).addClass('hidden');
-                        $('.change-zip').removeClass('hidden');
-                        pincodeInputId.attr('readonly', 'readonly');
-                    }
-                    else {
-                        $('.delivery-message-div').prepend("<div class='delivery-text'>Currently our delivery partners has no service in this pincode.</div><div class='delivery-subtext'></div>");
-                    }
-                },
+                        },
 
-                error: function(resp) {
+                        error: function (resp) {
+                            pincode_loader.addClass('hidden');
+                            $('.delivery-text').remove();
+                            // $('.delivery-subtext').remove();
+                            $('.delivery-subtext.err-msg-txt').text("Pincode Not Valid, Please enter valid.");
+                        }
+                    };
+
+                    $('.pincode-form').ajaxSubmit(options);
+                } else {
                     pincode_loader.addClass('hidden');
                     $('.delivery-text').remove();
                     // $('.delivery-subtext').remove();
                     $('.delivery-subtext.err-msg-txt').text("Pincode Not Valid, Please enter valid.");
                 }
-            };
-
-            $('.pincode-form').ajaxSubmit(options);
-        }
-        else {
-            pincode_loader.addClass('hidden');
-            $('.delivery-text').remove();
-            // $('.delivery-subtext').remove();
-            $('.delivery-subtext.err-msg-txt').text("Pincode Not Valid, Please enter valid.");
-        }
-    });
-    $('.pincode-form').keydown(function(event) {
-        // enter has keyCode = 13
-        if (event.keyCode === 13) {
-            $('.check-zip').trigger('click');
-            return false;
-        }
-    });
-    $('.change-zip').on('click', function() {
-        $('.loader.pincode-loader').addClass('hidden');
-        $(this).addClass('hidden');
-        $('.check-zip').removeClass('hidden');
-        pincodeInputId.removeAttr('readonly');
-        pincodeInputId.focus();
-    });
-
-    function addMessage(text, extra_tags, fadeOutMsg) {
-
-        var message = null;
-
-        if (extra_tags.indexOf("alert-dismissible") > 0) {
-
-            message = $('<li class="' + extra_tags + '"><button type="button" class="close" data-dismiss="alert" aria-label="Close"><span aria-hidden="true">&times;</span></button>' + text + '</li>').hide();
-        } else {
-            message = $('<li class="' + extra_tags + '">' + text + '</li>').hide();
-        }
-
-        $("#messages").append(message);
-        message.fadeIn(500);
-
-        if (fadeOutMsg) {
-
-            setTimeout(function() {
-                message.fadeOut(500, function() {
-                    message.remove();
-                });
-            }, 3000);
-        }
-    }
-
-    { % if product_review_summary % }
-    $('#rateit-vp-{{vendor_product.id}}').rateit({
-        max: 5,
-        step: 0.5,
-        value: { { product_rating } },
-        readonly: true
-    });
-
-    { %
-        else % }
-    $('#rateit-vp-{{vendor_product.id}}').rateit({
-        max: 5,
-        step: 0.5,
-        value: 0,
-        readonly: true
-    }); { % endif % }
-    $('#prod_variants_table').DataTable();
-
-    // other links to control tabs
-    $(".control-tabs").click(function() {
-        var url = $(this).attr('href');
-        // console.log('url', url);
-        if (url.match('#')) {
-            var tid = url.split('#')[1];
-            console.log('tid', tid);
-            $('.nav a[href$=#' + tid + ']').tab('show');
-            scrollTo(0, 0);
-        }
-    });
-
-    function block_form() {
-        $.loader({
-            className: "blue-with-image",
-            content: ''
-        });
-    }
-
-    function unblock_form() {
-        $.loader('close');
-    }
-
-    $('#submit_review').on('click', function(e) {
-        e.preventDefault();
-
-        $(".add_review_error").remove();
-        block_form();
-
-        var options = {
-            url: "/review/product/add/",
-            success: function(responseText, statusText, xhr, myform) {
-                unblock_form();
-                myform.clearForm();
-                $("#form_ajax").show();
-                setTimeout(function() {
-                    $("#form_ajax").hide();
-                }, 5000);
-            },
-
-            error: function(resp) {
-                unblock_form();
-
-                // render errors in form fields
-                var errors = JSON.parse(resp.responseText);
-                for (error in errors) {
-                    if ($('#div_id_' + error).hasClass('has-error')) {
-                        //
-                    } else {
-                        $("#form_ajax_error").show();
-
-                        var id = '#id_' + error;
-                        $(id).parent('div').append("<p class='add_review_error' style='color:red'>" + errors[error] + "</p>");
-                    }
-                }
-                setTimeout(function() {
-                    $("#form_ajax_error").hide();
-                }, 5000);
-            }
-        };
-
-        $('#add_review_form').ajaxSubmit(options);
-
-    });
-    $('.buy_now').on('click', "input[id='buy_now_one']", function(e) {
-        e.preventDefault();
-        $(".add_to_cart_error").remove();
-        block_form();
-
-        {# console.log($(this))# }
-        var product_slug = $('[id$=-product_slug]').val();
-        var vendor_id = $('[id$=-vendor_id]').val();
-        var quantity = $('[id$=-quantity]').val(); {# console.log(product_slug, vendor_id, quantity)# }
-        var next_url = "{{request.get_full_path|urlencode}}";
-        // console.log(next_url)
-
-        $.ajax({
-            url: "{% url 'buy_product_now' %}",
-            data: {
-                'product_slug': product_slug,
-                'vendor_id': vendor_id,
-                'quantity': quantity,
-                'next_url': next_url,
-            },
-            dataType: 'json',
-            success: function(data) {
-                window.location.href = data.success_url;
-            },
-            error: function() {
-                // href="{% url 'login' %}?next={{request.get_full_path|urlencode}}"
-                // window.location.href = href;
-                // $.loader('close')
-                alert("some error occured")
-
-            }
-        });
-    });
-
-    $('.add-prod-to-cart').on('submit', function(e) {
-    e.preventDefault();
-    $(".add_to_cart_error").remove();
-    block_form();
-
-    // prepare Options Object
-    var options = {
-        url: "/cart/product/add/",
-        success: function(responseText, statusText, xhr, myform) {
-            // alert(responseText.messages);
-            resp = $.parseJSON(responseText);
-            jQuery.post("/cart/get/", {}, function(response) {
-                $("a #cartCount").html(response.cart_item_count);
             });
-            unblock_form();
+            $('.pincode-form').keydown(function (event) {
+                // enter has keyCode = 13
+                if (event.keyCode === 13) {
+                    $('.check-zip').trigger('click');
+                    return false;
+                }
+            });
+            $('.change-zip').on('click', function () {
+                $('.loader.pincode-loader').addClass('hidden');
+                $(this).addClass('hidden');
+                $('.check-zip').removeClass('hidden');
+                pincodeInputId.removeAttr('readonly');
+                pincodeInputId.focus();
+            });
 
-            $.each(resp.messages, function(i, item) {
-                //addMessage(item.message, item.extra_tags + " alert alert-success alert-dismissible ", true);
-                console.log(item.extra_tags)
-                if (item.extra_tags == 'info') {
-                    $().toastmessage('showSuccessToast', item.message);
-                } else if (item.extra_tags == 'error') {
-                    $().toastmessage('showErrorToast', item.message);
+            function addMessage(text, extra_tags, fadeOutMsg) {
+
+                var message = null;
+
+                if (extra_tags.indexOf("alert-dismissible") > 0) {
+
+                    message = $('<li class="' + extra_tags + '"><button type="button" class="close" data-dismiss="alert" aria-label="Close"><span aria-hidden="true">&times;</span></button>' + text + '</li>').hide();
                 } else {
-                    $().toastmessage('showWarningToast', item.message);
+                    message = $('<li class="' + extra_tags + '">' + text + '</li>').hide();
                 }
 
-            });
-        },
+                $("#messages").append(message);
+                message.fadeIn(500);
 
-        error: function(resp) {
-            unblock_form();
+                if (fadeOutMsg) {
 
-            // alert(resp);
-            // alert(resp.responseText);
-            // render errors in form fields
-            var errors = JSON.parse(resp.responseText);
-            for (error in errors) {
-                if ($('#div_id_' + error).hasClass('has-error')) {} else {
-                    $("#form_ajax_error").show();
-
-                    var id = '#id_' + error;
-                    $(id).parent('div').append("<p class='add_to_cart_error' style='color:red'>" + errors[error] + "</p>");
+                    setTimeout(function () {
+                        message.fadeOut(500, function () {
+                            message.remove();
+                        });
+                    }, 3000);
                 }
             }
-            setTimeout(function() {
-                $("#form_ajax_error").hide();
-            }, 5000);
-        }
-    };
-    $(this).ajaxSubmit(options);
-    });
-    });
+
+            {% if product_review_summary %}
+                $('#rateit-vp-{{vendor_product.id}}').rateit({
+                    max: 5,
+                    step: 0.5,
+                    value: {{product_rating }},
+                    readonly: true
+                });
+
+            {% else %}
+                $('#rateit-vp-{{vendor_product.id}}').rateit({
+                    max: 5,
+                    step: 0.5,
+                    value: 0,
+                    readonly: true
+                });
+            {% endif %}
+            $('#prod_variants_table').DataTable();
+
+            // other links to control tabs
+            $(".control-tabs").click(function () {
+                var url = $(this).attr('href');
+                // console.log('url', url);
+                if (url.match('#')) {
+                    var tid = url.split('#')[1];
+                    console.log('tid', tid);
+                    $('.nav a[href$=#' + tid + ']').tab('show');
+                    scrollTo(0, 0);
+                }
+            });
+
+            function block_form() {
+                $.loader({
+                    className: "blue-with-image",
+                    content: ''
+                });
+            }
+
+            function unblock_form() {
+                $.loader('close');
+            }
+
+            $('#submit_review').on('click', function (e) {
+                e.preventDefault();
+
+                $(".add_review_error").remove();
+                block_form();
+
+                var options = {
+                    url: "/review/product/add/",
+                    success: function (responseText, statusText, xhr, myform) {
+                        unblock_form();
+                        myform.clearForm();
+                        $("#form_ajax").show();
+                        setTimeout(function () {
+                            $("#form_ajax").hide();
+                        }, 5000);
+                    },
+
+                    error: function (resp) {
+                        unblock_form();
+
+                        // render errors in form fields
+                        var errors = JSON.parse(resp.responseText);
+                        for (error in errors) {
+                            if ($('#div_id_' + error).hasClass('has-error')) {
+                                //
+                            } else {
+                                $("#form_ajax_error").show();
+
+                                var id = '#id_' + error;
+                                $(id).parent('div').append("<p class='add_review_error' style='color:red'>" + errors[error] + "</p>");
+                            }
+                        }
+                        setTimeout(function () {
+                            $("#form_ajax_error").hide();
+                        }, 5000);
+                    }
+                };
+
+                $('#add_review_form').ajaxSubmit(options);
+
+            });
+            $('.buy_now').on('click', "input[id='buy_now_one']", function (e) {
+                e.preventDefault();
+                $(".add_to_cart_error").remove();
+                block_form();
+
+                {#console.log($(this))#}
+                var product_slug = $('[id$=-product_slug]').val();
+                var vendor_id = $('[id$=-vendor_id]').val();
+                var quantity = $('[id$=-quantity]').val();
+                {#console.log(product_slug,vendor_id,  quantity)#}
+                var next_url = "{{request.get_full_path|urlencode}}";
+                // console.log(next_url)
+
+                $.ajax({
+                    url: "{% url 'buy_product_now' %}",
+                    data: {
+                        'product_slug': product_slug,
+                        'vendor_id': vendor_id,
+                        'quantity': quantity,
+                        'next_url': next_url,
+                    },
+                    dataType: 'json',
+                    success: function (data) {
+                        window.location.href = data.success_url;
+                    },
+                    error: function () {
+                        // href="{% url 'login' %}?next={{request.get_full_path|urlencode}}"
+                        // window.location.href = href;
+                        // $.loader('close')
+                        alert("some error occured")
+
+                    }
+                });
+            });
+
+            $('.add-prod-to-cart').on('submit', function (e) {
+                e.preventDefault();
+                $(".add_to_cart_error").remove();
+                block_form();
+
+                // prepare Options Object
+                var options = {
+                    url: "/cart/product/add/",
+                    success: function (responseText, statusText, xhr, myform) {
+                        // alert(responseText.messages);
+                        resp = $.parseJSON(responseText);
+                        jQuery.post("/cart/get/", {}, function (response) {
+                            $("a #cartCount").html(response.cart_item_count);
+                        });
+                        unblock_form();
+
+                        $.each(resp.messages, function (i, item) {
+                            //addMessage(item.message, item.extra_tags + " alert alert-success alert-dismissible ", true);
+                            console.log(item.extra_tags)
+                            if (item.extra_tags == 'info') {
+                                $().toastmessage('showSuccessToast', item.message);
+                            } else if (item.extra_tags == 'error') {
+                                $().toastmessage('showErrorToast', item.message);
+                            } else {
+                                $().toastmessage('showWarningToast', item.message);
+                            }
+
+                        });
+                    },
+
+                    error: function (resp) {
+                        unblock_form();
+
+                        // alert(resp);
+                        // alert(resp.responseText);
+                        // render errors in form fields
+                        var errors = JSON.parse(resp.responseText);
+                        for (error in errors) {
+                            if ($('#div_id_' + error).hasClass('has-error')) {
+                            } else {
+                                $("#form_ajax_error").show();
+
+                                var id = '#id_' + error;
+                                $(id).parent('div').append("<p class='add_to_cart_error' style='color:red'>" + errors[error] + "</p>");
+                            }
+                        }
+                        setTimeout(function () {
+                            $("#form_ajax_error").hide();
+                        }, 5000);
+                    }
+                };
+                $(this).ajaxSubmit(options);
+            });
+        });
     </script>
+
     <!-- Google Code for Remarketing Tag -->
     <!--
     Remarketing tags may not be associated with personally identifiable information or placed on pages related to sensitive categories. See more information and instructions on how to setup the tag on: http://google.com/ads/remarketingsetup
     -->
     <script type="text/javascript">
-    /* <![CDATA[ */
-    var google_conversion_id = null;
-    var google_custom_params = window.google_tag_params;
-    var google_remarketing_only = true;
-    /* ]]> */
+        /* <![CDATA[ */
+        var google_conversion_id = null;
+        var google_custom_params = window.google_tag_params;
+        var google_remarketing_only = true;
+        /* ]]> */
     </script>
     <script type="text/javascript" src="//www.googleadservices.com/pagead/conversion.js">
     </script>
     <noscript>
         <div style="display:inline;">
-            <img height="1" width="1" style="border-style:none;" alt="" src="//googleads.g.doubleclick.net/pagead/viewthroughconversion/000000000/?guid=ON&amp;script=0" />
+            <img height="1" width="1" style="border-style:none;" alt=""
+                 src="//googleads.g.doubleclick.net/pagead/viewthroughconversion/000000000/?guid=ON&amp;script=0"/>
         </div>
     </noscript>
+
+
     <script src="/static/toastr/js/jquery.toastmessage.js"></script>
     <script type="text/javascript">
-    // $().toastmessage('showSuccessToast', "Hello there! Message is shown.");
+        // $().toastmessage('showSuccessToast', "Hello there! Message is shown.");
     </script>
     {% include "toastmessages_fragment.html" %}
+
     <script type="text/javascript">
-    $(document).ready(function() { { % if vendor_product % }
-        $.ajax({
-            url: "{% url 'load_carousel_products' %}?vpid={{ vendor_product.id }}&products=related",
-            type: 'GET',
-            success: function(data) {
-                console.log(data, 'ssssssssssssss')
-                $('body').find('#featuredMultiWidgetProductsDiv').append(data);
-            }
+        $(document).ready(function () {
+            {% if vendor_product %}
+                $.ajax({
+                    url: "{% url 'load_carousel_products' %}?vpid={{ vendor_product.id }}&products=related",
+                    type: 'GET',
+                    success: function (data) {
+                      console.log(data, 'ssssssssssssss')
+                        $('body').find('#featuredMultiWidgetProductsDiv').append(data);
+                    }
+                });
+                $.ajax({
+                    url: "{% url 'load_carousel_products' %}?vpid={{ vendor_product.id }}&products=similar",
+                    type: 'GET',
+                    success: function (data) {
+                        $('body').find('#featuredMultiWidgetProductsDiv').append(data);
+                    }
+                });
+            {% endif %}
         });
-        $.ajax({
-            url: "{% url 'load_carousel_products' %}?vpid={{ vendor_product.id }}&products=similar",
-            type: 'GET',
-            success: function(data) {
-                $('body').find('#featuredMultiWidgetProductsDiv').append(data);
-            }
-        }); { % endif % }
-    });
-    $("a.d-popover-trigger.d-declarative.value").popover({
-        content: function() {
-            return $(this).parent("[data-action=d-popover]").attr("data-d-popover")
-        },
-        html: true,
-        trigger: 'click',
-        placement: 'bottom'
-    });
-    $(".icon-container").popover({
-        content: function() {
-            return $(this).find(">:first-child").attr("data-d-popover")
-        },
-        html: true,
-        trigger: 'click',
-        placement: 'bottom'
-    });
-    $(document).on("click", ".popover .d-button-close", function() {
-        $(this).parents(".popover").popover('hide');
-    });
+        $("a.d-popover-trigger.d-declarative.value").popover({
+            content: function () {
+                return $(this).parent("[data-action=d-popover]").attr("data-d-popover")
+            },
+            html: true,
+            trigger: 'click',
+            placement: 'bottom'
+        });
+        $(".icon-container").popover({
+            content: function () {
+                return $(this).find(">:first-child").attr("data-d-popover")
+            },
+            html: true,
+            trigger: 'click',
+            placement: 'bottom'
+        });
+        $(document).on("click", ".popover .d-button-close", function () {
+            $(this).parents(".popover").popover('hide');
+        });
+
     </script>
-    {% endblock scripts %}
+
+{% endblock scripts %}
