@@ -1,115 +1,319 @@
 {% extends "landing_page_base2.html" %}
-
 {% load search_tags %}
 {% load crispy_forms_tags %}
 {% load catalog_tags %}
 {% load catalog_filters %}
 {% load static %}
 {% load cache %}
-
-
 {% block meta_seo %}
-    <meta name="description" content="{{ company_profile.meta_description }}">
-    <meta name="keywords" content="{{ company_profile.meta_keywords }}">
+<meta name="description" content="{{ company_profile.meta_description }}">
+<meta name="keywords" content="{{ company_profile.meta_keywords }}">
 {% endblock meta_seo %}
-
 {% block inline_css_style %}
-    .normal-desktop-tile {
-    height: 166px;
-    }
-
-
-    h3.ats-categories-title {text-align: center;color: #40b5b8;margin: 30px 0;}
-    .page-support .middle {margin-bottom: 30px;}
-    .page-support .category-box {border-bottom: 1px solid #e2e2e2;border-right: 1px solid #e2e2e2;}
-    .page-support .category-box:last-child {border-bottom: 0;}
-    .page-support .category-box:last-child:after {display: none;}
-    .page-support .category-box:after {content: '';display: block;width: 1px;height: 1px;border: 7px solid
-    #e2e2e2;border-radius: 50%;position: absolute;right: -7px;bottom: -7px;}
-    @media only screen and (min-width: 1200px) {
-    .page-support .category-box a {height: 104px;}
-    .page-support .category-box:nth-last-child(2) {border-bottom: 0;}
-    .page-support .category-box:nth-last-child(2):after {display: none;}
-    .page-support .category-box:nth-child(3n) {border-right: 0;}
-    .page-support .category-box:nth-child(3n):after {display: none;}}
-    @media only screen and (min-width: 1025x) and (max-width: 1199px) {
-    .page-support .category-box a {height: 125px;}
-    .page-support .category-box:nth-child(2n) {border-right: 0;clear: right;}
-    .page-support .category-box:nth-child(2n):after {display: none;}
-    .page-support .category-box:nth-last-child(2) {border-bottom: 0;}
-    .page-support .category-box:nth-last-child(2):after {display: none;}}
-    @media only screen and (min-width: 768px) and (max-width: 1024px) {
-    .page-support .category-box:nth-child(2n) {border-right: 0;}
-    .page-support .category-box:nth-child(2n):after {display: none;}
-    .page-support .category-box:nth-last-child(2) {border-bottom: 0;}
-    .page-support .category-box:nth-last-child(2):after {display: none;}}
-    @media only screen and (max-width: 767px) {
-    .page-support .category-box {border-right: 0;}
-    .page-support .category-box:after {display: none;}}
-    .page-support .bottom > div > div > div:last-child {-webkit-align-content: stretch;-ms-align-content:
-    stretch;align-content: stretch;}
-    .page-support .bottom > div > div > div:last-child div {flex: 1;}
-    .page-support .view-all-link {width: 50%;float: left;margin: 30px 0;}
-    @media only screen and (max-width: 767px) {
-    .page-support .view-all-link {width: 100%;float: none;margin: 10px 0;}}
-    .page-support .view-all-link p {margin: 0;}
-    .page-support .view-all-link a {display: block;color: #ffffff;background: #514f50;text-align: center;padding:
-    30px;border-radius: 0px;}
-    @media only screen and (max-width: 767px) {
-    .page-support .view-all-link a {padding: 20px;}}
-    .page-support .view-all-link a .h3 {display: block;margin-top: 5px;}
-    .page-support .view-all-link a .h3 .glyphicon {top: 3px;padding-right: 8px;}
-    .page-support .view-all-link a:hover {background: #40b5b8;}
-    .page-support .view-all-link:first-child {padding-right: 15px;}
-    @media only screen and (max-width: 767px) {
-    .page-support .view-all-link:first-child {padding: 0;}}
-    .page-support .view-all-link:nth-child(2) {padding-left: 15px;}
-    @media only screen and (max-width: 767px) {
-    .page-support .view-all-link:nth-child(2) {padding: 0;}}
-    a.ats-category {padding: 30px;margin: 15px 0;display: flex;color: #514f50;}
-    a {color:#40b5b8;text-decoration:none!important;}
-    a img {opacity: 1;max-width: 100%;}
-    img {max-width:100%;}
-    a.ats-category .category-title {display: -webkit-flex;display: -ms-flexbox;display: -ms-flex;display:
-    flex;-webkit-align-items: center;-ms-align-items: center;align-items: center;}
-    a.ats-category .h4 {margin: 0;}
-    .row {display: -webkit-flex;display: -ms-flexbox;display: -ms-flex;display: flex;-webkit-align-items:
-    stretch;-ms-align-items: stretch;align-items: stretch;position: relative;}
-    .row > div {-webkit-flex: none;-ms-flex: none;flex: none;}
-    .page-support .view-all-link:first-child {padding-right: 15px;}
-    .page-support .view-all-link {width: 50%;float: left;margin: 30px 0;}
-    .page-support .view-all-link p {margin: 0;}
-    .page-support .view-all-link a {display: block;color: #ffffff;background: #514f50;text-align: center;padding:
-    30px;border-radius: 0px;}
-    .page-support .view-all-link a .h3 {display: block;margin-top: 5px;}
-    .page-support .view-all-link a .h3 .glyphicon {top: 3px;padding-right: 8px;}
-    .custom > .teal{background: #ff0009
-    url(/static/dist/images/background_banner.png);background-attachment:
-    scroll;background-attachment: fixed;color: #ffffff;text-align: center;}
-    .support-category-stillneed {clear: left;margin-top: 30px;width: 100%;padding: 40px;}
-    .support-category-stillneed h3 {margin-bottom: 20px;}
-    .btn-white, .btn-default, .btn-core, .btn-download {background-color: #ffffff;border: 1px solid
-    transparent;border-radius: 0px;padding: 10px 20px;margin: 0 5px;font-family: 'Ridley';transition: background-color
-    0.3s ease-in-out, color 0.3s ease-in-out, border-color 0.3s ease-in-out;color: #514f50;text-decoration: none;border:
-    1px solid #40b5b8;}
-    .support-category-stillneed p:last-child {color: #efefef;}
-    .support-category-stillneed p:last-child a {color: #ffffff;text-decoration:underline!important;}
-    .middle {margin-bottom: 30px;}
-    .support-availability {margin-top: 30px;}
-    .well{background: transparent;border: 1px solid #40b5b8;box-shadow: none;line-height: 1.6em;padding:
-    20px;border-radius: 0px;}
-    .headline {text-transform: lowercase;}
-    .headline h4 {display: inline-block;color: #514f50;border-bottom: 3px solid #40b5b8;padding-right: 25px;}
-    .bottom > div > div > div:last-child {-webkit-align-content: stretch;-ms-align-content: stretch;align-content:
-    stretch;}
-    .bottom > div > div > div:last-child {display: -webkit-flex;display: -ms-flexbox;display: -ms-flex;display: flex;}
-    .bottom > div > div > div:last-child div {flex: 1;}
-
+.normal-desktop-tile {
+height: 166px;
+}
+h3.ats-categories-title {text-align: center;color: #40b5b8;margin: 30px 0;}
+.page-support .middle {margin-bottom: 30px;}
+.page-support .category-box {border-bottom: 1px solid #e2e2e2;border-right: 1px solid #e2e2e2;}
+.page-support .category-box:last-child {border-bottom: 0;}
+.page-support .category-box:last-child:after {display: none;}
+.page-support .category-box:after {content: '';display: block;width: 1px;height: 1px;border: 7px solid
+#e2e2e2;border-radius: 50%;position: absolute;right: -7px;bottom: -7px;}
+@media only screen and (min-width: 1200px) {
+.page-support .category-box a {height: 104px;}
+.page-support .category-box:nth-last-child(2) {border-bottom: 0;}
+.page-support .category-box:nth-last-child(2):after {display: none;}
+.page-support .category-box:nth-child(3n) {border-right: 0;}
+.page-support .category-box:nth-child(3n):after {display: none;}}
+@media only screen and (min-width: 1025x) and (max-width: 1199px) {
+.page-support .category-box a {height: 125px;}
+.page-support .category-box:nth-child(2n) {border-right: 0;clear: right;}
+.page-support .category-box:nth-child(2n):after {display: none;}
+.page-support .category-box:nth-last-child(2) {border-bottom: 0;}
+.page-support .category-box:nth-last-child(2):after {display: none;}}
+@media only screen and (min-width: 768px) and (max-width: 1024px) {
+.page-support .category-box:nth-child(2n) {border-right: 0;}
+.page-support .category-box:nth-child(2n):after {display: none;}
+.page-support .category-box:nth-last-child(2) {border-bottom: 0;}
+.page-support .category-box:nth-last-child(2):after {display: none;}}
+@media only screen and (max-width: 767px) {
+.page-support .category-box {border-right: 0;}
+.page-support .category-box:after {display: none;}}
+.page-support .bottom > div > div > div:last-child {-webkit-align-content: stretch;-ms-align-content:
+stretch;align-content: stretch;}
+.page-support .bottom > div > div > div:last-child div {flex: 1;}
+.page-support .view-all-link {width: 50%;float: left;margin: 30px 0;}
+@media only screen and (max-width: 767px) {
+.page-support .view-all-link {width: 100%;float: none;margin: 10px 0;}}
+.page-support .view-all-link p {margin: 0;}
+.page-support .view-all-link a {display: block;color: #ffffff;background: #514f50;text-align: center;padding:
+30px;border-radius: 0px;}
+@media only screen and (max-width: 767px) {
+.page-support .view-all-link a {padding: 20px;}}
+.page-support .view-all-link a .h3 {display: block;margin-top: 5px;}
+.page-support .view-all-link a .h3 .glyphicon {top: 3px;padding-right: 8px;}
+.page-support .view-all-link a:hover {background: #40b5b8;}
+.page-support .view-all-link:first-child {padding-right: 15px;}
+@media only screen and (max-width: 767px) {
+.page-support .view-all-link:first-child {padding: 0;}}
+.page-support .view-all-link:nth-child(2) {padding-left: 15px;}
+@media only screen and (max-width: 767px) {
+.page-support .view-all-link:nth-child(2) {padding: 0;}}
+a.ats-category {padding: 30px;margin: 15px 0;display: flex;color: #514f50;}
+a {color:#40b5b8;text-decoration:none!important;}
+a img {opacity: 1;max-width: 100%;}
+img {max-width:100%;}
+a.ats-category .category-title {display: -webkit-flex;display: -ms-flexbox;display: -ms-flex;display:
+flex;-webkit-align-items: center;-ms-align-items: center;align-items: center;}
+a.ats-category .h4 {margin: 0;}
+.row {display: -webkit-flex;display: -ms-flexbox;display: -ms-flex;display: flex;-webkit-align-items:
+stretch;-ms-align-items: stretch;align-items: stretch;position: relative;}
+.row > div {-webkit-flex: none;-ms-flex: none;flex: none;}
+.page-support .view-all-link:first-child {padding-right: 15px;}
+.page-support .view-all-link {width: 50%;float: left;margin: 30px 0;}
+.page-support .view-all-link p {margin: 0;}
+.page-support .view-all-link a {display: block;color: #ffffff;background: #514f50;text-align: center;padding:
+30px;border-radius: 0px;}
+.page-support .view-all-link a .h3 {display: block;margin-top: 5px;}
+.page-support .view-all-link a .h3 .glyphicon {top: 3px;padding-right: 8px;}
+.custom > .teal{background: #ff0009
+url(/static/dist/images/background_banner.png);background-attachment:
+scroll;background-attachment: fixed;color: #ffffff;text-align: center;}
+.support-category-stillneed {clear: left;margin-top: 30px;width: 100%;padding: 40px;}
+.support-category-stillneed h3 {margin-bottom: 20px;}
+.btn-white, .btn-default, .btn-core, .btn-download {background-color: #ffffff;border: 1px solid
+transparent;border-radius: 0px;padding: 10px 20px;margin: 0 5px;font-family: 'Ridley';transition: background-color
+0.3s ease-in-out, color 0.3s ease-in-out, border-color 0.3s ease-in-out;color: #514f50;text-decoration: none;border:
+1px solid #40b5b8;}
+.support-category-stillneed p:last-child {color: #efefef;}
+.support-category-stillneed p:last-child a {color: #ffffff;text-decoration:underline!important;}
+.middle {margin-bottom: 30px;}
+.support-availability {margin-top: 30px;}
+.well{background: transparent;border: 1px solid #40b5b8;box-shadow: none;line-height: 1.6em;padding:
+20px;border-radius: 0px;}
+.headline {text-transform: lowercase;}
+.headline h4 {display: inline-block;color: #514f50;border-bottom: 3px solid #40b5b8;padding-right: 25px;}
+.bottom > div > div > div:last-child {-webkit-align-content: stretch;-ms-align-content: stretch;align-content:
+stretch;}
+.bottom > div > div > div:last-child {display: -webkit-flex;display: -ms-flexbox;display: -ms-flex;display: flex;}
+.bottom > div > div > div:last-child div {flex: 1;}
 {% endblock inline_css_style %}
-
 {% block head_title %} {% endblock %}
 
+
+
+
+
 {% block content_body %}
+
+<nav class="breadcrumb breadcrumb_ck360 font_size_12">
+<a href="{% url 'new_home' %}" class="breadcrumb-item">Home </a>
+<span class="breadcrumb-item active">Contact Us</span>
+</nav>
+<hr>
+
+
+
+<div class="container mt-5 mb-5">
+    <div class="row mb-2 pr-3">
+        <span class="ml-auto">
+            <div class="input-group mb-3">
+                <form class="form-search-bar header-form-search" id="hc-search" action="{% url 'help_center' %}" method="POST">
+                    {% csrf_token %}
+                    <div class="row1">
+                        <div class="col-lg1-12">
+                            <div class="row mr-1">
+                                <div class="search-input-div ">
+                                    <input type="text" class="form-control search-input" name="q" placeholder="Search for topics or questions" id="q" maxlength="255">
+                                </div>
+                                <div class="input-group-append ">
+                                    <div class="col-lg1-3">
+                                        <button class="form-search-button" style="width: 40px;height: 37px;" type="submit">
+                                            <i class="fa fa-arrow-right"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <input type="hidden" name="new_search_request" value="yes" />
+                </form>
+        </span>
+    </div>
+</div>
+<div class="container mt-3 mb-3 ml-3">
+    <div class="card font_size_14 bg-white mb-3">
+        <div class="card-header">
+            <a href="{% url 'help_center' %}" class="color_orange font_size_12 pull-right"><strong>HELP CENTER</strong></a>
+            <strong>HELP TOPICS</strong>
+        </div>
+        <div class="card-body row">
+            <div class="col-md-3 col-sm-3 border_right_dashed">
+                <ul class="nav flex-column tablist" role="tablist">
+                    <li class="nav-item">
+                        <div class="nav-link cursor_pointer active" data-toggle="tab">
+                            {% if recommended_topics and view is None %}
+                            <div class="hcg-topics-root">
+                                <span>RECOMMENDED TOPICS</span>
+                            </div>
+                            <div class="hcg-divider"></div>
+                            {% endif %}
+                            {% for root in roots %}
+                            <div class="hcg-topics-root" data-id="{{ root.id }}">
+                                <br>
+                                <span>{{ root }}</span>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </li>
+                </ul>
+            </div>
+            <div class="col-md-9 col-sm-9">
+                <div class="tab-content font_size_14">
+                    {% if recommended_topics and view is None %}
+                    <div id="accordion">
+                        <div class="hcg-topic-Heading-area">
+                            <div class="hcg-topHeading hcg-bottom-no-space"><strong class="text-dark"> RECOMMENDED TOPICS</strong></div>
+                            {% for question in recommended_topics %}
+                            <div class="hcg-topic-group card checkout_card">
+                                <div class="hcg-topic-question" data-id="{{ question.id }}">
+                                    <div class='card-header'>
+                                        <strong class='text-dark'>{{ question.question }}</strong><i class='fa fa-angle-down pull-right'></i>
+                                    </div>
+                                </div>
+                                <div class="hcg-topic-answer" style="display: none;">
+                                    <div class="hcg-topic-answer-text px-2 py-2 ml-3">
+                                        <span>{{ question.answer }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<!--     <h5>Customer service:</h5><br />
+    {% if company_profile.phone_1 %}
+    <p class="font-13" style="margin-bottom: 5px;"><a href="tel:{{ company_profile.phone_1 }}">{{ company_profile.phone_1 }}</a>
+    </p>
+    {% endif %}
+    {% if company_profile.phone_2 %}
+    <p class="font-13" style="margin-bottom: 5px;"><a href="tel:{{ company_profile.phone_2 }}">{{ company_profile.phone_2 }}</a>
+    </p>
+    {% endif %}
+    {% if company_profile.phone_3 %}
+    <p class="font-13" style="margin-bottom: 5px;"><a href="tel:{{ company_profile.phone_3 }}">{{ company_profile.phone_3 }}</a>
+    </p>
+    {% endif %}
+    {% if company_profile.fax %}
+    <p class="font-13" style="margin-bottom: 5px;"><a href="fax:{{ company_profile.fax }}">{{ company_profile.fax }}</a>
+    </p>
+    {% endif %}
+    {% if company_profile.email %}
+    <p class="font-13" style="margin-bottom: 5px;"><a href="mailto:{{ company_profile.email }}">{{ company_profile.email }}</a>
+    </p>
+    {% endif %}
+</div> -->
+
+
+
+
+
+<!-- <h5>Registered Office address:</h5><br />
+{% if company_profile.address_1 %}
+<p class="font-13" style="margin-bottom: 5px;">{{ company_profile.address_1 }}</p>
+{% endif %}
+{% if company_profile.address_2 %}
+<p class="font-13" style="margin-bottom: 5px;">{{ company_profile.address_2 }}</p>
+{% endif %}
+{% if company_profile.city %}
+<p class="font-13" style="margin-bottom: 5px;">{{ company_profile.city }}
+    - {{ company_profile.zip }}</p>
+{% endif %}
+{% if company_profile.state %}
+<p class="font-13" style="margin-bottom: 5px;">{{ company_profile.state }}</p>
+{% endif %} -->
+
+
+
+<div class="card font_size_14 bg-white">
+    <div class="card-header">
+        <strong>CONTACT US</strong>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-4 col-sm-4">
+                <p class="color_violet"><strong>REGISTERED OFFICE ADDRESS</strong></p>
+                {% if company_profile.address_1 %}
+                <p class="font-13" style="margin-bottom: 5px;">{{ company_profile.address_1 }}</p>
+                {% endif %}
+                {% if company_profile.address_2 %}
+                <p class="font-13" style="margin-bottom: 5px;">{{ company_profile.address_2 }}</p>
+                {% endif %}
+                {% if company_profile.city %}
+                <p class="font-13" style="margin-bottom: 5px;">{{ company_profile.city }}
+                    - {{ company_profile.zip }}</p>
+                {% endif %}
+                {% if company_profile.state %}
+                <p class="font-13" style="margin-bottom: 5px;">{{ company_profile.state }}</p>
+                {% endif %}
+                <!-- <hr class="hr_violet">
+                <p class="font_size_12" style="margin-bottom: 5px;">Clickdent32 Dental, #40, 2nd Main Road</p>
+                <p class="font_size_12" style="margin-bottom: 5px;">Pete Channappa Industrial Estate,
+                    Kamaksipalya
+                </p>
+                <p class="font_size_12" style="margin-bottom: 5px;">Bangalore - 560079</p>
+                <p class="font_size_12" style="margin-bottom: 5px;">Karnataka</p> -->
+            </div>
+            <div class="col-md-4 col-sm-4">
+                <p class="color_violet"><strong>CUSTOMER SERVICE:</strong></p>
+                <hr class="hr_violet">
+                {% if company_profile.phone_1 %}
+                <p class="font-13" style="margin-bottom: 5px;"><a href="tel:{{ company_profile.phone_1 }}">{{ company_profile.phone_1 }}</a>
+                </p>
+                {% endif %}
+                {% if company_profile.phone_2 %}
+                <p class="font-13" style="margin-bottom: 5px;"><a href="tel:{{ company_profile.phone_2 }}">{{ company_profile.phone_2 }}</a>
+                </p>
+                {% endif %}
+                {% if company_profile.phone_3 %}
+                <p class="font-13" style="margin-bottom: 5px;"><a href="tel:{{ company_profile.phone_3 }}">{{ company_profile.phone_3 }}</a>
+                </p>
+                {% endif %}
+                {% if company_profile.fax %}
+                <p class="font-13" style="margin-bottom: 5px;"><a href="fax:{{ company_profile.fax }}">{{ company_profile.fax }}</a>
+                </p>
+                {% endif %}
+                {% if company_profile.email %}
+                <p class="font-13" style="margin-bottom: 5px;"><a href="mailto:{{ company_profile.email }}">{{ company_profile.email }}</a>
+                </p>
+                {% endif %}
+            </div>
+            <div class="col-md-4 col-sm-4">
+                <p class="color_violet"><strong>SUPPORT INFO</strong></p>
+                <hr class="hr_violet">
+                <p class="font_size_12 text-justify">
+                    <strong>Working hours</strong>: Typically we work Monday to Saturday,
+                    10am to 7pm <a href="https://www.timeanddate.com/worldclock/india/bangalore">India timezone
+                        (IST)</a>. Support is provided by the customer support team, all of
+                    which live in India. We cannot respond outside of our working hours.</p>
+                <p class="font_size_12 text-justify"><strong>Support
+                        policy</strong><span>: </span><a href="/privacy_policy/">Read the complete support policy
+                        which is part of our Terms of Service</a><span>. We kindly remind our subscribers that they have already explicitly and unconditionally accepted the Terms of Service.</span>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+
+
+
     {% comment %}
         <div class="middle">
             <div class="container-fluid">
@@ -287,6 +491,7 @@
             </div>
         </div>
     {% endcomment %}
+    {% comment %}
     <section style="margin-top: -50px">
         <div class="container-fluid">
             <div class="d-row">
@@ -478,129 +683,126 @@
         </div>
     </section>
 
-{% endblock content_body %}
 
+    {% endcomment %}
+
+
+{% endblock content_body %}
 {% block nav_menu_shopAll %}
 {% endblock nav_menu_shopAll %}
-
 {% block scripts %}
+{{ block.super }}
+<script type="text/javascript">
+function loadData(element, data, view) {
+    if (data.length === 0) {
+        errorLoad();
+    } else {
+        var div = $('<div/>');
+        var currentClass = element.attr('class');
+        if (view === 'CATALOG' || view === 'RECOMMENDED_TOPICS' || view === 'SEARCH') {
+            if (currentClass === "hcg-topics-root" || currentClass === "hcg-topics-root hcg-colorRed") {
+                var rootEle = $('.hcg-topics-root');
+                rootEle.filter(function() {
+                    return this !== element;
+                }).removeClass("hcg-colorRed").children('span').find('.hcg-rightAngle').remove();
+                rootEle.find('.hcg-topicChildGroup').remove();
+                if (view === 'CATALOG') {
+                    element.addClass('hcg-topics-root').children('span').append("<span class='hcg-rightAngle'>" +
+                        "<svg width='6' height='13' viewBox='0 0 16 27' xmlns='http://www.w3.org/2000/svg' class='hcg-rightSvg'>" +
+                        "<path d='M16 23.207L6.11 13.161 16 3.093 12.955 0 0 13.161l12.955 13.161z' fill='#fff' class='hcg-fillRed'></path></svg></span>");
+                    element.addClass('hcg-colorRed');
+                }
+            } else if (currentClass === "hcg-topic-child" || element.id === 'search') {
+                $(".hcg-topic-child.hcg-colorRed").filter(function() {
+                    return this !== element;
+                }).removeClass("hcg-colorRed");
+                element.addClass('hcg-colorRed');
+            }
+            var children = JSON.parse(data['children']);
+            var question_list = JSON.parse(data['question_list']);
+            var root = data['root'];
+            if (question_list.length !== 0) {
+                $('.hcg-topHeading').html(root);
+                for (var i in question_list) {
+                    var question = question_list[i];
+                    div.append("<div class='hcg-topic-group card checkout_card '><div class='hcg-topic-question' data-id='" + question.pk.valueOf() + "'><div class='card-header'>" +
+                        "<strong class='text-dark'>" + question['fields'].question.valueOf() + "</strong><i class='fa fa-angle-down pull-right'></i></div></div><div class='hcg-topic-answer' style='display: none;'><div class='hcg-topic-answer-text px-2 py-2 ml-3'>" +
+                        "<span>" + question['fields'].answer.valueOf() + "</span></div></div></div>");
+                }
+                $('.hcg-topic-Heading-area div').eq(1).html(div.html());
+            }
 
-    {{ block.super }}
-
-    <script type="text/javascript">
-
-        function loadData(element, data, view) {
-            if (data.length === 0) {
-                errorLoad();
+            if (children.length === 0) {
+                element.append("<div class='hcg-topicChildGroup' style='height: 0;'></div>");
             } else {
-                var div = $('<div/>');
-                var currentClass = element.attr('class');
-                if (view === 'CATALOG' || view === 'RECOMMENDED_TOPICS' || view === 'SEARCH') {
-                    if (currentClass === "hcg-topics-root" || currentClass === "hcg-topics-root hcg-colorRed") {
-                        var rootEle = $('.hcg-topics-root');
-                        rootEle.filter(function () {
-                            return this !== element;
-                        }).removeClass("hcg-colorRed").children('span').find('.hcg-rightAngle').remove();
-                        rootEle.find('.hcg-topicChildGroup').remove();
-                        if (view === 'CATALOG') {
-                            element.addClass('hcg-topics-root').children('span').append("<span class='hcg-rightAngle'>"
-                                + "<svg width='6' height='13' viewBox='0 0 16 27' xmlns='http://www.w3.org/2000/svg' class='hcg-rightSvg'>"
-                                + "<path d='M16 23.207L6.11 13.161 16 3.093 12.955 0 0 13.161l12.955 13.161z' fill='#fff' class='hcg-fillRed'></path></svg></span>");
-                            element.addClass('hcg-colorRed');
-                        }
-                    } else if (currentClass === "hcg-topic-child" || element.id === 'search') {
-                        $(".hcg-topic-child.hcg-colorRed").filter(function () {
-                            return this !== element;
-                        }).removeClass("hcg-colorRed");
-                        element.addClass('hcg-colorRed');
-                    }
-                    var children = JSON.parse(data['children']);
-                    var question_list = JSON.parse(data['question_list']);
-                    var root = data['root'];
-                    if (question_list.length !== 0) {
-                        $('.hcg-topHeading').html(root);
-                        for (var i in question_list) {
-                            var question = question_list[i];
-                            div.append("<div class='hcg-topic-group'><div class='hcg-topic-question' data-id='" + question.pk.valueOf() + "'>"
-                                + "<span>" + question['fields'].question.valueOf() + "</span><span class='hcg-right-downarrow'>"
-                                + "<svg width='6' height='13' viewBox='0 0 16 27' xmlns='http://www.w3.org/2000/svg' class='hcg-down-arrow'>"
-                                + "<path d='M16 23.207L6.11 13.161 16 3.093 12.955 0 0 13.161l12.955 13.161z' fill='#000' class=''></path>"
-                                + "</svg></span></div><div class='hcg-topic-answer' style='display: none;'><div class='hcg-topic-answer-text'>"
-                                + "<span>" + question['fields'].answer.valueOf() + "</span></div></div></div>");
-                        }
-                        $('.hcg-topic-Heading-area div').eq(1).html(div.html());
-                    }
-
-                    if (children.length === 0) {
-                        element.append("<div class='hcg-topicChildGroup' style='height: 0;'></div>");
-                    } else {
-                        element.append("<div class='hcg-topicChildGroup' style='height: " + (children.length * 35) + "px;'></div>");
-                        for (var i1 in children) {
-                            var child = children[i1];
-                            element.children('div').append("<div data-id='" + child.pk.valueOf()
-                                + "' class='hcg-topic-child' style='height: 35px;'><span>"
-                                + child['fields'].category.valueOf() + "</span></div>");
-                        }
-                    }
+                element.append("<div class='hcg-topicChildGroup' style='height: " + (children.length * 35) + "px;'></div>");
+                for (var i1 in children) {
+                    var child = children[i1];
+                    element.children('div').append("<div data-id='" + child.pk.valueOf() +
+                        "' class='hcg-topic-child' style='height: 35px;'><span>" +
+                        child['fields'].category.valueOf() + "</span></div>");
                 }
             }
         }
+    }
+}
 
-        function errorLoad() {
-            $('.hcg-topics-area').html("<div class='hcg-error'><img src=''><div><div class='hcg-err-txt1'>Something\'s not right!</div><div class='hcg-err-txt2'>Please try again</div></div></div>");
+function errorLoad() {
+    $('.hcg-topics-area').html("<div class='hcg-error'><img src=''><div><div class='hcg-err-txt1'>Something\'s not right!</div><div class='hcg-err-txt2'>Please try again</div></div></div>");
+}
+
+$(document).on('click', '.hcg-topics-root, .hcg-topic-child, .hcg-topic-question', function(e) {
+    e.stopPropagation();
+    var data, catalog, view, currentClass;
+    var element = $(this);
+    currentClass = $(this).attr('class');
+    if (currentClass === "hcg-topics-root" || currentClass === "hcg-topics-root hcg-colorRed" || currentClass === "hcg-topic-child" || currentClass === "hcg-topic-child hcg-colorRed") {
+        catalog = $(this).attr('data-id');
+        if (catalog !== undefined && catalog !== '') {
+            view = 'CATALOG';
+            data = { 'catalog': catalog, 'view': view };
+        } else {
+            view = 'RECOMMENDED_TOPICS';
+            data = { 'view': view };
         }
-
-        $(document).on('click', '.hcg-topics-root, .hcg-topic-child, .hcg-topic-question', function (e) {
-            e.stopPropagation();
-            var data, catalog, view, currentClass;
-            var element = $(this);
-            currentClass = $(this).attr('class');
-            if (currentClass === "hcg-topics-root" || currentClass === "hcg-topics-root hcg-colorRed" || currentClass === "hcg-topic-child" || currentClass === "hcg-topic-child hcg-colorRed") {
-                catalog = $(this).attr('data-id');
-                if (catalog !== undefined && catalog !== '') {
-                    view = 'CATALOG';
-                    data = {'catalog': catalog, 'view': view};
-                } else {
-                    view = 'RECOMMENDED_TOPICS';
-                    data = {'view': view};
-                }
-                getData(element, data, view);
-            }
-            if (currentClass === "hcg-topic-question") {
-                element.addClass('hcg-topic-selected');
-                element.next('.hcg-topic-answer').css({
-                    'display': 'block'
-                });
-                getData(element, {'faq': $(this).attr('data-id'), 'view': 'FAQ'}, 'FAQ');
-            } else if (currentClass === "hcg-topic-question hcg-topic-selected") {
-                element.removeClass('hcg-topic-selected');
-                element.next('.hcg-topic-answer').css({
-                    'display': 'none'
-                });
-            }
+        getData(element, data, view);
+    }
+    if (currentClass === "hcg-topic-question") {
+        element.addClass('hcg-topic-selected');
+        element.next('.hcg-topic-answer').css({
+            'display': 'block'
         });
-
-        $('#hc-search').on('submit', function (e) {
-            e.preventDefault();
-            if ($(this).find('#q').val()) {
-                getData($(this), {'search': $(this).find('#q').val(), 'view': 'SEARCH'}, 'SEARCH');
-            }
+        getData(element, { 'faq': $(this).attr('data-id'), 'view': 'FAQ' }, 'FAQ');
+    } else if (currentClass === "hcg-topic-question hcg-topic-selected") {
+        element.removeClass('hcg-topic-selected');
+        element.next('.hcg-topic-answer').css({
+            'display': 'none'
         });
+    }
+});
 
-        function getData(element, data, view) {
-            $.ajax({
-                type: "GET",
-                url: "{% url 'help_center' %}",
-                data: data
-            }).done(function (data) {
-                if (view !== "FAQ")
-                    loadData(element, data, view);
-            }).fail(function () {
-                if (view !== "FAQ")
-                    errorLoad();
-            }).always(function () {
-                //$('.hcg-topics-area').children('div').eq(1).html("<div><div class='hcg-topic-loader'></div><div class='hcg-catalog-loader'></div><div class='hcg-catalog-loader'></div><div class='hcg-catalog-loader'></div><div class='hcg-catalog-loader'></div><div class='hcg-catalog-loader'></div></div>");
-            });
-        }
-    </script>
+$('#hc-search').on('submit', function(e) {
+    e.preventDefault();
+    if ($(this).find('#q').val()) {
+        getData($(this), { 'search': $(this).find('#q').val(), 'view': 'SEARCH' }, 'SEARCH');
+    }
+});
+
+function getData(element, data, view) {
+    $.ajax({
+        type: "GET",
+        url: "{% url 'help_center' %}",
+        data: data
+    }).done(function(data) {
+        if (view !== "FAQ")
+            loadData(element, data, view);
+    }).fail(function() {
+        if (view !== "FAQ")
+            errorLoad();
+    }).always(function() {
+        //$('.hcg-topics-area').children('div').eq(1).html("<div><div class='hcg-topic-loader'></div><div class='hcg-catalog-loader'></div><div class='hcg-catalog-loader'></div><div class='hcg-catalog-loader'></div><div class='hcg-catalog-loader'></div><div class='hcg-catalog-loader'></div></div>");
+    });
+}
+</script>
 {% endblock %}
+    
