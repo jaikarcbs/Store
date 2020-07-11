@@ -4,16 +4,112 @@
          <p class="text-center">OR</p>
              <div class="col-md-12 pr-0 pl-1 text-center">
               <a href="{% url 'new_home' %}" class="btn btn_outline_orange "><strong> Continue Shopping</strong></a>
+              {# <p>{{paypal_dict}}</p> #}
             </div>
+            
+
+
+<script >
+
+  function place_order() {
+    // console.log('dddmsmsms')
+    // event.preventDefault();
+    var order;
+    $.ajax({
+       type : "POST", 
+       url: "{% url 'payal_place_order' %}", /* django ajax posting url  */
+       data: {'delivery_option':'{{delivery_option}}' },
+       async: false,
+       success: function(resp){
+        // console.log(resp)
+        var response = JSON.parse(resp);
+         order = response;
+       },
+       failure: function() {
+       }
+   });
+    console.log(order)
+    return order
+
+   };
+</script>
+<script >
+
+function place_order_payment_success(details,transaction_id) {
+    console.log(details,'details')
+    // alert('akkkkk')
+    // event.preventDefault();
+    alert(details.purchase_units['0'].shipping.name.full_name)
+    $.ajax({
+       type : "POST", 
+       url: "{% url 'paypal_payment_success' %}?transaction_id="+transaction_id, /* django ajax posting url  */
+       data: {
+        'action':'Update',
+        'delivery_option':'{{delivery_option}}',
+    'shipping_name':details.purchase_units['0'].shipping.name.full_name,
+'shipping_address_1':details.purchase_units['0'].shipping.address.address_line_1,
+'shipping_address_2':details.purchase_units['0'].shipping.address.address_line_2,
+'shipping_city_name':details.purchase_units['0'].shipping.address.admin_area_2,
+'shipping_state_name':details.purchase_units['0'].shipping.address.admin_area_2,
+'shipping_county':details.purchase_units['0'].shipping.address.admin_area_1,
+'shipping_zip':details.purchase_units['0'].shipping.address.postal_code,
+'billing_name':details.purchase_units['0'].shipping.name.full_name,
+'billing_address_1':details.purchase_units['0'].shipping.address.address_line_1,
+'billing_address_2':details.purchase_units['0'].shipping.address.address_line_2,
+'billing_city_name':details.purchase_units['0'].shipping.address.admin_area_2,
+'billing_state_name':details.purchase_units['0'].shipping.address.admin_area_2,
+'billing_county':details.purchase_units['0'].shipping.address.admin_area_1,
+'billing_zip':details.purchase_units['0'].shipping.address.postal_code,
+ 
+    },
+       success: function(resp){
+        console.log(resp)
+         // window.location("checkout/payment_gateway_complete/");
+         window.location.href ="{% url 'paypal_payment_gateway_success' %}?transaction_id="+transaction_id;
+       },
+       failure: function() {
+       }
+   });
+
+   };
+
+function place_order_payment_cancel(details,transaction_id) {
+    // alert('akkkkk')
+    // event.preventDefault();
+    $.ajax({
+       type : "POST", 
+       url: "{% url 'paypal_payment_success' %}?transaction_id="+transaction_id, /* django ajax posting url  */
+       data: {
+        'action':'Cancel'
+       },
+       success: function(resp){
+         window.location.href ="{% url 'paypal_payment_gateway_cancel' %}?transaction_id="+transaction_id;
+
+        // console.log(resp)
+       },
+       failure: function() {
+       }
+   });
+
+   };
+
+</script>
+
     <!-- Include the PayPal JavaScript SDK -->
     <script src="https://www.paypal.com/sdk/js?client-id=sb&currency=USD"></script>
 
     <script>
+
+        var transaction_id= null;
         // Render the PayPal button into #paypal-button-container
         paypal.Buttons({
-
             // Set up the transaction
             createOrder: function(data, actions) {
+                order = place_order();
+                transaction_id = order.transaction_id;
+                console.log(order,'--------')
+                console.log(order.order_number,'--------',order['order_number'])
+                 
                 return actions.order.create({
                     purchase_units: [{
                     amount: {
@@ -27,22 +123,41 @@
                     items: [{name:"product 1",tax:{currency_code:"USD", value:"1.00"}, quantity:"1", unit_amount:{currency_code:"USD", value:"1.00"}}]
                     }],
                     redirect_urls: {
-                    return_url: 'http://127.0.0.1:8000/cart/',
-                    cancel_url: 'http://127.0.0.1:8000/cart/'
+                    return_url: '{{paypal_surl}}',
+                    cancel_url: '{{paypal_curl}}'
                     }
                 });
-            },
 
+
+            },
+             onCancel: function (data) {
+                console.log(data)
+                console.log("Transaction canceled by user")
+                place_order_payment_cancel(data,transaction_id)
+
+                // Show a cancel page, or return to cart
+              },
+              onError: function (err) {
+            // Show an error page here, when an error occurs
+                alert(err)
+              },
             // Finalize the transaction
             onApprove: function(data, actions) {
                 return actions.order.capture().then(function(details) {
                     // Show a success message to the buyer
+                    // if (details.error === 'INSTRUMENT_DECLINED') {
+                    //     return actions.restart();
+                    //   }
+                    // else{
+                    place_order_payment_success(details,transaction_id)
                     console.log(details)
-                    alert('Transaction completed by ' + details.payer.name.given_name + '!');
+                    console.log('Transaction completed by ' + details.payer.name.given_name + '!');
+                // }
                 });
             }
 
 
         }).render('#paypal-button-container');
-    </script>
+
+</script>
     

@@ -572,3 +572,10 @@ TIME_FMT = '%H:%M'  # 24 hrs
 DATETIME_FMT = '%d/%m/%Y %H:%M'
 
 USE_CACHE = True # False 
+
+#--PAYPAL ---
+PAYPAL_CURRENCY = "INR"
+PAYPAL_RETURN_SUCCESS_URL = "http://127.0.0.1/checkout/payment_gateway/complete"
+PAYPAL_RETURN_FAILURE_URL = "http://127.0.0.1/checkout/payment_gateway/failure"
+PAYPAL_RETURN_CANCEL_URL = "http://127.0.0.1/checkout/payment_gateway/cancel"
+

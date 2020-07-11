@@ -2385,3 +2385,67 @@ def get_pending_reward_points(request, order_items):
         earned_reward_points = p_reward_point * order_item.quantity
         available_reward_points += int(earned_reward_points)
     return available_reward_points
+
+from django.shortcuts import get_object_or_404
+
+
+# @csrf_exempt
+def paypal_payment_gateway_success(request,template_name='checkout/payment_gateway_complete.html'):
+    transaction_id = request.GET.get('transaction_id', '')
+    print(transaction_id,'skkkkkakak')
+    # order = get_object_or_404(Order,id=int(transaction_id))
+    orders = Order.objects.filter(transaction_id=transaction_id)
+    order_thank_you_obj= make_order_thank_you()
+    # status = None
+    # if request.method == 'POST' and request.is_ajax():
+    # if request.POST['action'] == "Update":
+    #     order.shipping_name = request.POST.get('shipping_name',None)
+    #     order.shipping_address_1 = request.POST.get('shipping_address_1',None)
+    #     order.shipping_address_2 = request.POST.get('shipping_address_2',None)
+    #     order.shipping_city_name = request.POST.get('shipping_city_name',None)
+    #     order.shipping_state_name = request.POST.get('shipping_state_name',None)
+    #     order.shipping_county = request.POST.get('shipping_county',None)
+    #     order.shipping_zip = request.POST.get('shipping_zip',None)
+    #     order.billing_name = request.POST.get('billing_name',None)
+    #     order.billing_address_1 = request.POST.get('billing_address_1',None)
+    #     order.billing_address_2 = request.POST.get('billing_address_2',None)
+    #     order.billing_city_name = request.POST.get('billing_city_name',None)
+    #     order.billing_state_name = request.POST.get('billing_state_name',None)
+    #     order.billing_county = request.POST.get('billing_county',None)
+    #     order.billing_zip = request.POST.get('billing_zip',None)
+    #     order.payment_method = request.POST.get('payment_method',None)
+    #     order.status = Order.SUBMITTED
+    #     order.save() 
+    status = "success"
+    print("Payment is successful. Your order is placed. Now I can Empty the cart ")
+    # cart.empty_cart(request)
+
+    # template = loader.get_template(
+    #     'checkout/payment_gateway_complete.html')
+    context = {'rewarded': None, 'order_thank_you': order_thank_you_obj, 'data': orders, 'status': status, 'error': None,
+               'error_message': None, }
+    # response = template.render(context, request)
+    # print response
+    return render(request,template_name,context)
+    # return HttpResponse(response)
+    
+
+# @csrf_exempt
+def paypal_payment_gateway_cancel(request,template_name='checkout/payment_gateway_cancel.html'):
+    transaction_id = request.GET.get('transaction_id', '')
+    # print(ord_id,'skkkkkakak')
+    # order = get_object_or_404(Order,id=int(ord_id))
+    orders = Order.objects.filter(transaction_id=transaction_id)
+    order_thank_you_obj= make_order_thank_you()
+    status = None
+
+    # if request.POST['action'] == "Cancel":
+    #     order.status = Order.CANCELLED
+    #     order.save()
+    template = loader.get_template('checkout/payment_gateway_cancel.html')
+    context = {'data': orders,
+               'payment_gateway_url': None}
+    response = template.render(context, request)
+    message = "Payment Cancelled"
+    # print(response,'lllll')
+    return render(request,template_name,context)
