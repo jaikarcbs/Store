@@ -4,67 +4,65 @@
 {% load catalog_filters %}
 {% load flatpages %}
 {% load crispy_forms_tags %}
-
-
 <!-- products start -->
 <!-- filter start -->
-
 <div class="container-fluid">
-    <div class="row">
-        {% include 'search/left_facet_filters.html' %}
+  <div class="row">
+    {% include 'search/left_facet_filters.html' %}
+    <div class="col-md-9 no-padding">
 
-        <div class="col-lg-10 col-md-10 col-sm-9 col-xs-12 no-padding">
-            <div class="col-lg-10 col-md-9 col-sm-8 col-xs-6">
-                <div class="filter-heading bold-font no-border" style="font-size: 16px;">
-                    <i class="fa fa-tags"></i>&nbsp;
-                    Products
-                </div>
-            </div>
-            <div class="col-lg-2 col-md-3 col-sm-4 col-xs-6">
-                <ul class="list-unstyled">
-                    <div id="div_id_sort_order" class="form-group">
-                        <div class="controls ">
-                            <form method="GET" action="{% url 'search_products' %}" id="sort_form">
-                                {% for key, value in request.GET.items %}
-                                    {% if key == 'sort_order' or key == 'page' %}
-                                    {% else %}
-                                        <input type="hidden" name="{{ key }}"
-                                               {% if value and value != '' %}value="{{ value }}"{% endif %}>
-                                    {% endif %}
-                                {% endfor %}
-                                <select name="sort_order" class="select form-control" id="id_sort_order">
-                                    {% for key, value in sort_facet.items %}
-                                        <option value="{{ key }}">{{ value.text }}{% endfor %}
-                                </select>
-                            </form>
-                        </div>
-                    </div>
-                </ul>
-            </div>
-            <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 devider"></div>
+      <div class="row">
 
-            <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 " id="facetednav_products">
-                {% if q %}
-                    <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 products-col">
-                        <h4>Search Results for: '{{ q }}'</h4>
-                    </div>
-                {% endif %}
 
-                {% for p in products %}
-                    {% include 'search/product_thumbnail.html' %}
-                    {% empty %}
-                    <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 products-col">
-                        <h4>No products were found matching those search terms</h4>
-                    </div>
-                {% endfor %}
-            </div>
-            <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 devider"></div>
-            <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 ">
-                <div class="d-row">
-                    <div class="d-paginator"></div>
-                </div>
-            </div>
-            <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 devider"></div>
+        <div class="col-md-9 col-xs-6">
+          <div class="filter-heading bold-font no-border" style="font-size: 16px;">
+            <i class="fa fa-tags"></i>&nbsp;
+            Products
+          </div>
         </div>
+        <div class="col-md-3 col-xs-6">
+          <ul class="list-unstyled">
+            <div id="div_id_sort_order" class="form-group">
+              <div class="controls ">
+                <form method="GET" action="{% url 'search_products' %}" id="sort_form">
+                  {% for key, value in request.GET.items %}
+                    {% if key == 'sort_order' or key == 'page' %}
+                    {% else %}
+                      <input type="hidden" name="{{ key }}" {% if value and value != '' %}value="{{ value }}" {% endif %}>
+                    {% endif %}
+                  {% endfor %}
+                  <select name="sort_order" class="select form-control" id="id_sort_order">
+                    {% for key, value in sort_facet.items %}
+                      <option value="{{ key }}">{{ value.text }}
+                    {% endfor %}
+                  </select>
+                </form>
+              </div>
+            </div>
+          </ul>
+        </div>
+      </div>
+      <div class="col-md-12 " id="facetednav_products">
+        <div class="row">
+          {% if q %}
+            <div class="col-md-12 products-col">
+              <h4>Search Results for: '{{ q }}'</h4>
+            </div>
+          {% endif %}
+          {% for p in products %}
+            {% include 'search/product_thumbnail.html' %}
+          {% empty %}
+            <div class="col-md-12 products-col">
+              <h4>No products were found matching those search terms</h4>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+      <div class="col-md-12 ">
+        <div class="d-row">
+          <div class="d-paginator"></div>
+        </div>
+      </div>
     </div>
+  </div>
 </div>

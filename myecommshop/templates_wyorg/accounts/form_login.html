@@ -1,18 +1,77 @@
 {% load checkout_tags %}
 {% load crispy_forms_tags %}
-{% if not request.user.is_authenticated %}
-<div class="loginSignup-login">
-  <div class="form-tab-div form-tab-pointer" tabindex="-1">
-    <div class="form-tab-inner">
-      <button class="form-btn-default form-btn-close">✕</button>
-      <div class="form-container">
-        <div class="form-row row1">
-          <div class="form-lbl col form-col-2-5 form-left-col-bgimg hidden-xs">
-            <span class="form-lbl-txt">
-              <span>
-                <span>Login</span>
-              </span>
-            </span>
+<div class="modal loginSignup-login " id="login_modal">
+  <div class="modal-dialog">
+    <div class="modal-content">
+
+      <!-- Modal Header -->
+      <div class="modal-header">
+        <h4 class="modal-title"></h4>
+        <button type="button" class="close" data-dismiss="modal loginSignup-login ">&times;</button>
+      </div>
+
+      <!-- Modal body -->
+      <div class="modal-body">
+      <form autocomplete="on" id="login_form" name="login_form" action="{% url 'login' %}" method="post" role="form">
+           {% csrf_token %}
+
+      <div class="modal-body">
+          <div class="form-group">
+            <input id="id_username" name="username" type="text" class="form-control textbox_ecom form-control-sm"
+              placeholder="Enter Email-ID / Mobile No." required>
+          </div>
+          <div class="form-group">
+            <input id="id_password" name="password" id="id_password" type="password" class="form-control textbox_ecom form-control-sm"
+              placeholder="Enter Password*" required>
+            <a id="log_show_pwd" href="#" onclick="show_password('id_password','log_show_pwd','log_hide_pwd')"><i
+                class="fa fa-eye-slash show_password"></i></a>
+            <a id="log_hide_pwd" href="#" onclick="hide_password('id_password','log_show_pwd','log_hide_pwd')"
+              class="hidden"><i class="fa fa-eye hide_password "></i></a>
+            <a href="#" data-toggle="modal" data-target="#forgot_pwd_modal" data-dismiss="modal"
+              class="pull-right font_size_12 color_orange mt-2">Forgot password?</a>
+          </div>
+          {% comment %}
+          <div class="form-check mt-2">
+            <label class="form-check-label font_size_12 color_dark cursor_pointer">
+              <input type="checkbox" class="form-check-input checkbox_data_margin" value="">Old Username
+            </label>
+          </div>
+          {% endcomment %}
+      </div>
+      <div class="modal-footer border-0 pt-0">
+        <button  class="btn btn_orange btn-block form-btn-default form-button form-submit-btn" type="submit">LOGIN</button>
+        <a href="" data-toggle="modal" data-target="#loginSignup-signup" data-dismiss="modal"
+          class="font_size_12 color_orange mt-2 signup-switch" >New Here? <u class="color_dark" >REGISTER</u></a>
+      </div>
+        </form>
+      </div>
+
+      <!-- Modal footer -->
+      <div class="modal-footer">
+        <button type="button" class="btn btn-danger" data-dismiss="modal">Close</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+
+<div class="loginSignup-login1 modal fade" id="exampleModalLong" tabindex="-1" role="dialog" aria-labelledby="exampleModalLongTitle" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable|modal-dialog-centered modal-sm|modal-lg|modal-xl" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="exampleModalLongTitle">Login</h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+       <div class="form-row row1">
+          <div class="form-lbl col form-col-2-5 form-left-col-bgimg  d-none d-sm-block">
             <p class="form-lbl-desc">
               <span>
                 <span>Get access to your Account, Orders, wishlist and Recommendations</span>
@@ -23,11 +82,28 @@
             <div>
               <form autocomplete="on" id="login_form" name="login_form" action="{% url 'login' %}" method="post" role="form">
                 {% csrf_token %}
+                <div class="form-group">
+                  <input id="id_username" name="username" type="text" value="" autocomplete="off" class="form-control" >
+                  <label for="id_username">Enter Mobile No. / Email</label>
+                </div>
+                {% comment %}
                 <div class="form-input-div">
                   <input id="id_username" name="username" type="text" value="" autocomplete="off" class="form-input-fld">
                   <span class="empty-span"></span>
                   <label class="fld-lbl-placehold"><span>Enter Mobile No. / Email</span></label>
                 </div>
+                {% endcomment %}
+                <div class="form-group">
+                  <input id="id_password" name="password" type="password" value="" autocomplete="off" class="form-control" >
+                  <label for="id_password">Enter Password</label>
+
+                  <a class="align-right input-right-link" tabindex="-1" id="reset_password" href="{% url 'reset_password' %}?action=reset_password">
+                  <label >Forgot?</label>
+                   
+                  </a>
+                </div>
+                {% comment %}
+
                 <div class="form-input-div">
                   <input id="id_password" name="password" type="password" value="" autocomplete="off" class="form-input-fld input-fld-password">
                   <span class="empty-span"></span>
@@ -38,11 +114,12 @@
                     </span>
                   </a>
                 </div>
+                {% endcomment %}
                 <input type="hidden" name="next" value="{{ next }}" />
                 <div class="form-btn-space-top">
                   <button class="form-btn-default form-button form-submit-btn" type="submit">
                     <span>
-                      <span class="loader signin-loader hidden">
+                      <span class="loader signin-loader d-none">
                         <svg class="circular" viewBox="25 25 50 50">
                           <circle stroke="#fff" class="path" cx="50" cy="50" r="10" fill="none" stroke-width="3" stroke-miterlimit="10"></circle>
                         </svg>
@@ -52,18 +129,23 @@
                   </button>
                 </div>
                 <a class="form-btn-default form-button signup-switch">
-                  <span>
-                    <span>New to example-store? Sign up</span>
-                  </span>
+                  <label >New to example-store? Sign up</label>
+                 
                 </a>
-               
+
               </form>
             </div>
           </div>
         </div>
       </div>
+     
     </div>
   </div>
+</div>
+
+
+
+
   <script type="text/javascript" id="loginScript">
   var elUserName = $('#id_username');
   var formField = $('.form-input-fld');
@@ -127,8 +209,8 @@
         divFirst.append("<span class='msg-error'><span>Please enter valid Details</span></span>");
         elUserName.addClass('form-fld-error');
       }
-    } 
-   
+    }
+
     else if ($.trim(elPassword.val()) < 1) {
       if (!divNotFirst.find('span').hasClass('msg-error')) {
         elPassword.addClass('form-fld-error');
@@ -151,10 +233,10 @@
             elUserName.addClass('form-fld-error');
             divFirst.append("<span class='msg-error'><span>User Details is not correct</span></span>");
           }
-          $('.loader.signin-loader').addClass('hidden');
+          $('.loader.signin-loader').addClass('d-none');
         },
         beforeSend: function() {
-          $('.loader.signin-loader.hidden').removeClass('hidden');
+          $('.loader.signin-loader.d-none').removeClass('d-none');
         }
       });
     }
@@ -180,6 +262,20 @@
       }
     });
   });
+
+
+
+  function show_password(input_id, show_pwd_id, hide_pwd_id) {
+    document.getElementById(input_id).type = "text";
+    document.getElementById(show_pwd_id).classList.add('hidden');
+    document.getElementById(hide_pwd_id).classList.remove('hidden');
+  }
+
+  function hide_password(input_id, show_pwd_id, hide_pwd_id) {
+      document.getElementById(input_id).type = "password";
+      document.getElementById(show_pwd_id).classList.remove('hidden');
+      document.getElementById(hide_pwd_id).classList.add('hidden');
+  }
   </script>
 </div>
-{% endif %}
+
