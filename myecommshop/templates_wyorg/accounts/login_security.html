@@ -36,7 +36,7 @@ margin-left: 0;
 {% endblock inline_css_style %}
 {% block content_body %}
 
-<div class="container-fluid">
+<div class="container-fluid mt-2 mb-2">
   <nav aria-label="breadcrumb">
     <ol class="breadcrumb">
       <li class="breadcrumb-item"><a class="" href="{% url 'your_account' %}">Your Account</a></li>
@@ -49,7 +49,10 @@ margin-left: 0;
   {% if messages %}
   {% include 'tags/message.html' %}
   {% endif %}
+  {% comment %}
+    
   <h1 style="margin-bottom:10px !important">{{ nav_link_root_name }}</h1>
+  {% endcomment %}
   {% if default %}
   <form id="name_form" method="get" action="">
     {% csrf_token %}
@@ -102,9 +105,9 @@ margin-left: 0;
 
 
 
-</div>
 
-
+{% comment %}
+  
 
 <div class="d-section">
   <div class="auth-pagelet-desktop-wide-container">
@@ -373,6 +376,9 @@ margin-left: 0;
       </div>
     </div>
     {% endif %}
+
+
+
     {% if is_name %}
     <div class="d-box">
       <div class="d-box-inner">
@@ -400,6 +406,16 @@ margin-left: 0;
       </div>
     </div>
     {% endif %}
+
+
+
+{% endcomment %}
+
+
+
+
+
+
     {% if is_email %}
     <div class="d-box">
       <div class="d-box-inner">
@@ -448,10 +464,8 @@ margin-left: 0;
             <div class="d-section d-spacing-large">
               <span class="d-button d-button-primary" id="d-autoid-0">
                 <span class="d-button-inner">
-                  <input id="cnep_1B_submit_button" tabindex="5" class="d-button-input" type="submit">
-                  <span class="d-button-text" aria-hidden="true">
-                    Save changes
-                  </span>
+                  <input id="cnep_1B_submit_button" tabindex="5" class="d-button-input mt-1" type="submit" value="Save changes">
+               
                 </span>
               </span>
             </div>
@@ -543,10 +557,8 @@ margin-left: 0;
             </div>
             <span class="d-button d-button-primary" id="d-autoid-0">
               <span class="d-button-inner">
-                <input id="cnep_1A_submit_button" tabindex="3" class="d-button-input" type="submit">
-                <span class="d-button-text" aria-hidden="true" id="d-autoid-0-announce">
-                  Save changes
-                </span>
+                <input id="cnep_1A_submit_button" tabindex="3" class="d-button-input" type="submit" value="Save changes">
+               
               </span>
             </span>
           </form>
@@ -570,10 +582,8 @@ margin-left: 0;
             </div>
             <span class="d-button d-button-primary" id="d-autoid-0">
               <span class="d-button-inner">
-                <input id="cnep_1F_submit_button" tabindex="3" class="d-button-input" type="submit">
-                <span class="d-button-text" aria-hidden="true">
-                  Save changes
-                </span>
+                <input id="cnep_1F_submit_button" tabindex="3" class="d-button-input" type="submit" value="Save changes">
+                
               </span>
             </span>
           </form>
@@ -624,10 +634,8 @@ margin-left: 0;
             <div class="d-section d-spacing-large">
               <span class="d-button d-button-primary" id="d-autoid-0">
                 <span class="d-button-inner">
-                  <input id="cnep_1D_submit_button" tabindex="5" class="d-button-input" type="submit" aria-labelledby="d-autoid-0-announce" >
-                  <span class="d-button-text" aria-hidden="true" id="d-autoid-0-announce">
-                    Save changes
-                  </span>
+                  <input id="cnep_1D_submit_button" tabindex="5" class="d-button-input" type="submit" aria-labelledby="d-autoid-0-announce" value="Save changes">
+                  
                 </span>
               </span>
             </div>

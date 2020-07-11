@@ -60,14 +60,18 @@
 {% block content_body %}
     <div id="yourOrders" role="main">
         <section id="yourOrderContent">
-            <div class="container-fluid d-spacing-medium" style="margin-top: 18px">
+            <div class="container-fluid">
                 <div class="d-row">
-                    <div class="d-spa6 col-xs-12 breadcrumb-col">
-                        <a href="{% url 'your_account' %}">Your Account </a>
-                        <i class="fa fa-chevron-right"></i>
-                        <span>Your Orders</span>
-                    </div>
+
+  <nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a class="" href="{% url 'your_account' %}">Your Account</a></li>
+      <li class="breadcrumb-item active" aria-current="page">Your Orders</li>
+    </ol>
+  </nav>
+
                 </div>
+
             </div>
             <div class="container-fluid">
                 <div class="d-row">
@@ -874,7 +878,18 @@
         </div>
         <!-- order return detail modal end -->
     </div>
-{% endblock %}
+{% endblock content_body %}
+
+
+
+
+
+
+
+
+
+
+
 
 {% block support %}
 {% endblock support %}
