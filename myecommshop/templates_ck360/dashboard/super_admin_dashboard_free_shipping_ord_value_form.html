@@ -16,17 +16,17 @@ color:#474747;
 {% endblock inline_css_style %}
 {% block content_body %}
 
-<div class="container-fluid" >
-    <div class="row">
-<div class="col-md-12">
-            <h3>Super admin Dashboard - Free Shipping Order Value</h3>
-            <hr>
+<div class="container-fluid mt-3" >
+  
+            <h5>Super admin Dashboard - Free Shipping Order Value</h5>
+           
 
 <br>
 
 {% include "messages.html" %}
-      <h2 class="text-center">{{title}}</h2>
-      <hr>
+<div class="card-header ">
+      <h4 class="text-center">{{title}}</h4>
+      </div>
 <form method="post" action="" enctype="multipart/form-data" >
            {% csrf_token %}
            <div class="container">
@@ -36,7 +36,7 @@ color:#474747;
             {{ form.active|as_crispy_field }}
 
       <br>
-<input type="submit"value="Save" class="btn btn-primary" style="background-color:darkorange; border:darkorange;" >
+<input type="submit"value="Save" class="btn btn_orange">
 <a href="{% url 'super_admin_dashboard_free_shipping_ord_value'   %}" class="btn btn-defult" style="width: 97px;">Cancel</a>
 </div>
 </form>

@@ -16,16 +16,15 @@ color:#474747;
 {% endblock inline_css_style %}
 {% block content_body %}
 
-<div class="container-fluid" >
-    <div class="row">
-<div class="col-md-12">
-            <h3>Vendor Dashboard - Delivery Option</h3>
-            <hr>
-
+<div class="container-fluid mt-3" >
+   <div class="card-header">
+            <h5>Vendor Dashboard - Delivery Option</h5>
+            </div>
 <br>
 
 {% include "messages.html" %}
-      <h2 class="text-center">{{title}}</h2>
+
+      <h4 class="text-center">{{title}}</h4>
       <hr>
 <form method="post" action="" enctype="multipart/form-data" >
            {% csrf_token %}
@@ -34,7 +33,7 @@ color:#474747;
                {{ form.percent|as_crispy_field}}<br>
 
       <br>
-<input type="submit"value="Save" class="btn btn-primary" style="background-color:darkorange; border:darkorange;">
+<input type="submit"value="Save" class="btn btn_orange">
 <a href="{% url 'vendor_dashboard_delivery_option' vendor_slug=vendor_slug   %}" class="btn btn-defult" style="width: 97px;">Cancel</a>
 </div>
 </form>
