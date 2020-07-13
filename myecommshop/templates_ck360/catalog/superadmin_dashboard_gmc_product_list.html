@@ -40,7 +40,7 @@ table.dataTable tr th.select-checkbox.selected::after {
               <li class="nav-item"><a class="nav-link tabs-1 " href="{% url 'superadmin_dashboard_customer' %}">Customer</a></li>
               <li class="nav-item"><a class="nav-link tabs-1 " href="{% url 'superadmin_dashboard_queries' %}">Queries</a></li>
               <li class="nav-item"><a class="nav-link tabs-1 " href="{% url 'superadmin_dashboard_returns' %}">Returns</a></li>
-              <li class="nav-item"><a  class="nav-link "href="{% url 'superadmin_dashboard_catalog' %}">Catalog</a></li>
+              <li class="nav-item"><a  class="nav-link tabs-1"href="{% url 'superadmin_dashboard_catalog' %}">Catalog</a></li>
               <li class="nav-item"><a class="nav-link tabs-1 " href="{% url 'superadmin_dashboard_order_cancel' %}">Order Cancel</a></li>
               <li class="nav-item"><a class="nav-link tabs-1 " href="{% url 'custom_cart_view' %}">Custom Cart</a></li>
 
@@ -55,11 +55,11 @@ table.dataTable tr th.select-checkbox.selected::after {
         
 {% include "messages.html" %}
  
-
-     	<a href="{% url 'gmc_insert'   %}?action=publish" class="btn btn btn_orange mt-5">Sync To Gmc</a>&nbsp;&nbsp;
-
-      <a href="{% url 'gmc_list'   %}" class="btn btn btn_orange mt-5">GMC List</a>
-           
+<div class="row ml-1">
+     	<a href="{% url 'gmc_insert'   %}?action=publish" class="btn btn_orange btn-block active col-md-3 mt-5">Sync To Gmc</a>
+&nbsp;&nbsp;&nbsp;
+      <a href="{% url 'gmc_list'   %}" class="btn btn_orange btn-block active col-md-3 mt-5">GMC List</a>
+     </div>      
         <div class="card mt-3 mb-3">
         <div class="card-header font_size_14">
                 <strong>GOOGLE MERCHANT CENTER PRODUCTS</strong>
@@ -142,7 +142,7 @@ table.dataTable tr th.select-checkbox.selected::after {
 
                 <input type="submit" name="filter_type" value="Publish"  class="btn btn_outline_orange" style="margin-top:  20px;" > &nbsp;&nbsp;
 
-                <input type="submit" name="filter_type" value="Delete"  class="btn btn_outline_orange" style="margin-top:  20px;" > &nbsp;&nbsp;
+                <input type="submit" name="filter_type" value="Delete"  class="btn btn-outline-danger" style="margin-top:  20px;" > &nbsp;&nbsp;
                </div>
               
               <table class="table table-bordered " id="courier_list" class="display" cellspacing="0" width="100%">

@@ -33,7 +33,7 @@ table.dataTable tr th.select-checkbox.selected::after {
 
             <h5>Super admin Dashboard - Catalog Setup</h5>
            
-          <ul class="nav nav-tabs order-0 bg-light navbar_shadow mt-3">
+          <ul class="nav nav-tabs order-0 bg-light navbar_shadow mt-3 mb-5">
               <li class="nav-item" ><a class="nav-link tabs-1" href="{% url 'superadmin_dashboard_vendors' %}">Vendor Summary</a></li>
               <li class="nav-item" ><a class="nav-link tabs-1" href="{% url 'superadmin_dashboard_order' %}">Order Summary</a></li>
               <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'superadmin_dashboard_customer' %}">Customer</a></li>
@@ -54,7 +54,7 @@ table.dataTable tr th.select-checkbox.selected::after {
 
 {% include "messages.html" %}
  
-      <a href="{% url 'super_admin_dashboard_delivery_option_add' %}" class="btn btn_orange mt-5">Add Delivery Option</a>
+      <a href="{% url 'super_admin_dashboard_delivery_option_add' %}" class="btn btn_orange active col-md-3">Add Delivery Option</a>
 
         <div class="card mt-3 mb-3">
         <div class="card-header font_size_14">
