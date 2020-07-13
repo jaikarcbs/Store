@@ -1703,6 +1703,9 @@ class OrderPayment(TimeStampedModel):
         verbose_name = "OrderPayment"
         verbose_name_plural = "OrderPayments"
 
+    def __str__(self):
+        return "%s-%s" % (self.order,self.payment_method)
+
    
 
 class PaymentGateway(TimeStampedModel):
@@ -1710,16 +1713,19 @@ class PaymentGateway(TimeStampedModel):
  
     ENV_TYPES = (('production', 'Production'),('test', 'Test'))
     environment = models.CharField(choices=ENV_TYPES, max_length=50)
+    payment_method = models.CharField(choices=OrderPayment.PAYMENT_METHODS, max_length=50)
     vendor = models.ForeignKey(Vendor, related_name='+', on_delete=models.CASCADE,blank=True,null=True)
     is_platform = models.BooleanField(default=False)
     is_active = models.BooleanField(default=False)
+
 
 
     class Meta:
         verbose_name = "PaymentGateway"
         verbose_name_plural = "PaymentGateways"
 
-   
+    def __str__(self):
+        return "%s-%s" % (self.environment,self.payment_method)
 
 class PaymentGatewayParam(TimeStampedModel):
     """docstring for PaymentGatewayParam"""
@@ -1731,6 +1737,12 @@ class PaymentGatewayParam(TimeStampedModel):
     class Meta:
         verbose_name = "PaymentGatewayParam"
         verbose_name_plural = "PaymentGatewayParams"
+
+
+    def __str__(self):
+        return "%s-%s" % (self.payment_gateway,self.key)
+
+   
 
    
         

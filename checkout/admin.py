@@ -13,7 +13,7 @@ from .models import Cash_On_Delivery_Charges, Order, OrderItem, ProductStockIssu
     TrackingOrWayBillNumber, Shipment, NonDeliveryReportData, FetchWayBills, \
     ShipmentCancelReason, CourierPartnerZipCode, CourierPartnerUser, OrderReturnPolicy, ShippingChargeReconciliation,VendorProductOrderReturnPolicy
 from .models import Invoice, OrderPickupRequest, OrderConversation, OrderReturnReason, OrderReturnItem, \
-    OrderCancelReason, OrderCancel, Refund
+    OrderCancelReason, OrderCancel, Refund,OrderPayment,PaymentGateway,PaymentGatewayParam
 
 
 class CashOnDeliveryChargesAdminForm(NonSuperUserSavePermissionDeniedAdminMixin, forms.ModelForm):
@@ -1080,3 +1080,6 @@ admin.site.register(Refund)
 admin.site.register(OrderReturnItem)
 admin.site.register(OrderReturnPolicy)
 admin.site.register(ShippingChargeReconciliation)
+admin.site.register(OrderPayment)
+admin.site.register(PaymentGateway)
+admin.site.register(PaymentGatewayParam)

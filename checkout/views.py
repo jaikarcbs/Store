@@ -58,7 +58,7 @@ from .forms import (CheckoutAddressForm, CheckoutConfirmationForm,
 from .forms import get_payment_methods
 from .models import (Cash_On_Delivery_Charges, NoStockError, Order, OrderItem,
                      PaytmPaymentHistory, PayuMoneyPaymentHistory,
-                     ProductStockIssue, UserRewardPoint)
+                     ProductStockIssue, UserRewardPoint,OrderPayment)
 
 # from checkout.checkout2 import update_reward_points
 logger = logging.getLogger(__name__)
@@ -2396,6 +2396,10 @@ def paypal_payment_gateway_response(request):
     postdata = request.POST.copy()
  
     status = None
+    name = postdata.get('paypal_res[payer][name][given_name]')
+    surname = postdata.get('paypal_res[payer][name][surname]')
+    billing_name ='%s %s' %(name,surname)
+
     form_dict = {
     'shipping_name':postdata.get('address[shipping][name][full_name]',None),
     'shipping_address_1':postdata.get('address[shipping][address][address_line_1]',None),
@@ -2404,31 +2408,55 @@ def paypal_payment_gateway_response(request):
     'shipping_state_name':postdata.get('address[shipping][address][admin_area_2]',None),
     'shipping_county':postdata.get('address[shipping][address][admin_area_1]',None),
     'shipping_zip':postdata.get('address[shipping][address][postal_code]',None),
-    'billing_name':postdata.get('address[shipping][name][full_name]',None),
-    'billing_address_1':postdata.get('address[shipping][address][address_line_1]',None),
-    'billing_address_2':postdata.get('address[shipping][address][address_line_2]',None),
-    'billing_city_name':postdata.get('address[shipping][address][admin_area_2]',None),
-    'billing_state_name':postdata.get('address[shipping][address][admin_area_2]',None),
-    'billing_county':postdata.get('address[shipping][address][admin_area_1]',None),
-    'billing_zip':postdata.get('address[shipping][address][postal_code]',None),
+    'billing_name':billing_name,
+    'billing_address_1':postdata.get('paypal_res[payer][address][address_line_1]',None),
+    'billing_address_2':postdata.get('paypal_res[payer][address][address_line_2]',None),
+    'billing_city_name':postdata.get('paypal_res[payer][address][admin_area_2]',None),
+    'billing_state_name':postdata.get('paypal_res[payer][address][admin_area_1]',None),
+    'billing_county':postdata.get('paypal_res[payer][address][country_code]',None),
+    'billing_zip':postdata.get('paypal_res[payer][address][postal_code]',None),
+    'payment_method':Order.PAYPAL_CHECKOUT,
     'status' :Order.SUBMITTED
  
     }
-    if postdata['paypal_res[purchase_units][0][payments][captures][0][status]'] == 'COMPLETED':
-        status = "success"
 
-    orders = Order.objects.filter(transaction_id=transaction_id).update(**form_dict)
+    payment_dict = {
+    'payment_method':OrderPayment.PAYPAL,
+    'online_pay_type':None,
+    'transaction_id':transaction_id,
+    'status':postdata.get('paypal_res[status]',None),
+    'payment_gateway_ref_id':postdata.get('paypal_res[purchase_units][0][payments][captures][0][id]',None),
+    'payment_gateway_status':postdata.get('paypal_res[purchase_units][0][payments][captures][0][status]',None),
+    'payment_gateway_err_code':None,
+    'payment_gateway_err_description':None,
+    'payment_gateway_tx_ts':None,
+    'payment_gateway_attrs':{
+    'created_time':postdata.get('paypal_res[create_time]'),
+    'updated_time':postdata.get('paypal_res[update_time]'),
+    'updated_time':postdata.get('paypal_res[id]'),
+    'intent':postdata.get('paypal_res[intent]'),
+    'status':postdata.get('paypal_res[status]'),
+    'payer_id':postdata.get('paypal_res[payer][payer_id]'),
+    'email_address':postdata.get('paypal_res[payer][email_address]'),
+    'phone_number':postdata.get('paypal_res[payer][phone][phone_number][national_number]'),
+    'payee_email_address':postdata.get('paypal_res[purchase_units][0][payee][email_address]'),
+    'payee_merchant_id':postdata.get('paypal_res[purchase_units][0][payee][merchant_id]'),
+    'refund_url':postdata.get('paypal_res[purchase_units][0][payments][captures][0][links][1][href]',None),
+    postdata.get("paypal_res[purchase_units][0][payments][captures][0][links][2][rel]",None):postdata.get('paypal_res[purchase_units][0][payments][captures][0][links][2][href]',None),
+    },
+    }
+    if transaction_id:
+        orders = Order.objects.filter(transaction_id=transaction_id).update(**form_dict)
+        orders = Order.objects.filter(transaction_id=transaction_id)
+        for order in orders:
+            ord_payment = OrderPayment.objects.create(order=order,**payment_dict)
 
-    print("Payment is successful. Your order is placed. Now I can Empty the cart ")
-    cart2.empty_cart(request)
-    # orders = Order.objects.filter(transaction_id=transaction_id)
-    # # template = loader.get_template(
-    # #     'checkout/payment_gateway_complete.html')
-    # context = {'post_dict':request.POST.items(),'rewarded': None, 'order_thank_you': order_thank_you_obj, 'data': orders, 'status': status, 'error': None,
-    #            'error_message': None, }
-    # response = template.render(context, request)
-    # print(context)
-    # return render(request,template_name,context)
+        print("Payment is successful. Your order is placed. Now I can Empty the cart ")
+        cart2.empty_cart(request)
+    else:
+        logger.exception("Unable to Place Order")
+
+        
     return HttpResponse(form_dict)
 
 
