@@ -116,7 +116,7 @@ table.dataTable tr th.select-checkbox.selected::after {
                   {% endfor %}
                   </td>
                 <td>{{brand.is_top_brand}}</td>
-                <td><a class="btn btn-primary active" href="{% url 'dashboard_catalog_setup_edit_brand' pk=brand.pk %}" > Edit</a> <a class="btn btn-primary" href="{% url 'dashboard_catalog_setup_delete_brand' pk=brand.pk  %}"> Delete</a></td>
+                <td><a class="btn btn-outline-success" href="{% url 'dashboard_catalog_setup_edit_brand' pk=brand.pk %}" > Edit</a> <a class="btn btn-outline-danger" href="{% url 'dashboard_catalog_setup_delete_brand' pk=brand.pk  %}"> Delete</a></td>
                 </tr>
                {% endfor %}
               </tbody>
