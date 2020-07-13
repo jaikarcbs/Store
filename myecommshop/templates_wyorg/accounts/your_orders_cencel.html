@@ -61,14 +61,16 @@
 {% block content_body %}
     <div id="yourOrders" role="main">
         <section id="yourOrderContent">
-            <div class="container-fluid d-spacing-medium" style="margin-top: 18px">
-                <div class="d-row">
-                    <div class="d-spa6 col-xs-12 breadcrumb-col">
-                        <a href="{% url 'your_account' %}">Your Account </a>
-                        <i class="fa fa-chevron-right"></i>
-                        <span>Your Order Cancel Requests</span>
-                    </div>
-                </div>
+            <div class="container-fluid">
+
+  <nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a class="" href="{% url 'your_account' %}">Your Account</a></li>
+      <li class="breadcrumb-item active" aria-current="page">Your Order Cancel Requests</li>
+    </ol>
+  </nav>
+
+
             </div>
             <div class="container-fluid">
                 <div class="row container-fluid">
@@ -151,7 +153,7 @@
                         </div>
                     {% endif %}
                 {% endif %}
-                <div class="d-row d-spacing-medium">
+                <div class="d-row d-spacing-medium mb-2">
                     {% if search %}
                         <div class="d-row d-spacing-extra-large d-col-padding">
                             <label for="orderFilter" class="d-form-label  aok-inline-block d-text-normal">
