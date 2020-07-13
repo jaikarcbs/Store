@@ -29,52 +29,40 @@ table.dataTable tr th.select-checkbox.selected::after {
 <script src="https://cdn.datatables.net/1.10.20/css/jquery.dataTables.min.css"></script>
 <script src="https://cdn.datatables.net/select/1.3.1/css/select.dataTables.min.css"></script>
 
-<div class="container-fluid" >
-    <div class="row">
-        <div class="col-md-12">
-            <h3>Super admin Dashboard -Google Merchant Center </h3>
-            <hr>
-            <ul class="nav nav-tabs">
+<div class="container-fluid mt-5" >
+    
+            <h5>Super admin Dashboard -Google Merchant Center </h5>
+          
+            <ul class="nav nav-tabs border-0 bg-light navbar_shadow mt-3">
 
-              <li class="nav-item" ><a class="nav-link " href="{% url 'superadmin_dashboard_vendors' %}">Vendor Summary</a></li>
-              <li class="nav-item"><a class="nav-link " href="{% url 'superadmin_dashboard_order' %}">Order Summary</a></li>
-              <li class="nav-item"><a class="nav-link " href="{% url 'superadmin_dashboard_customer' %}">Customer</a></li>
-              <li class="nav-item"><a class="nav-link " href="{% url 'superadmin_dashboard_queries' %}">Queries</a></li>
-              <li class="nav-item"><a class="nav-link " href="{% url 'superadmin_dashboard_returns' %}">Returns</a></li>
-              <li class="nav-item"><a  class="nav-link "href="{% url 'superadmin_dashboard_catalog' %}">Catalog</a></li>
-              <li class="nav-item"><a class="nav-link " href="{% url 'superadmin_dashboard_order_cancel' %}">Order Cancel</a></li>
-              <li class="nav-item"><a class="nav-link " href="{% url 'custom_cart_view' %}">Custom Cart</a></li>
+              <li class="nav-item" ><a class="nav-link tabs-1 " href="{% url 'superadmin_dashboard_vendors' %}">Vendor Summary</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1 " href="{% url 'superadmin_dashboard_order' %}">Order Summary</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1 " href="{% url 'superadmin_dashboard_customer' %}">Customer</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1 " href="{% url 'superadmin_dashboard_queries' %}">Queries</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1 " href="{% url 'superadmin_dashboard_returns' %}">Returns</a></li>
+              <li class="nav-item"><a  class="nav-link tabs-1"href="{% url 'superadmin_dashboard_catalog' %}">Catalog</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1 " href="{% url 'superadmin_dashboard_order_cancel' %}">Order Cancel</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1 " href="{% url 'custom_cart_view' %}">Custom Cart</a></li>
 
-              <li class="nav-item"><a class="nav-link " href="{% url 'superadmin_dashboard_catalog_download' %}">Catalog Download</a></li>
-              <li class="nav-item"><a class="nav-link " href="{% url 'page_config' %}">Page Configs</a></li>
-              <li class="nav-item"><a class="nav-link " href="{% url 'superadmin_dashboard_finance' %}">Finance</a></li>
-              <li  class="nav-item"><a class="nav-link active
-
-" href="{% url 'superadmin_gmc_product_list'  %}">Google Merchant Center</a></li>
-              <li class="nav-item"><a class="nav-link " href="{% url 'dashboard_catalog_setup' %}">Catalog Setup</a></li>
-               <li class="nav-item"><a class="nav-link  " href="{% url 'super_admin_dashboard_delivery_option' %}">Delivery Option</a></li>
-                <li class="nav-item"><a class="nav-link " href="{% url 'super_admin_dashboard_free_shipping_ord_value' %}">Free Shipping Order Value</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1 " href="{% url 'superadmin_dashboard_catalog_download' %}">Catalog Download</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1 " href="{% url 'page_config' %}">Page Configs</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1 " href="{% url 'superadmin_dashboard_finance' %}">Finance</a></li>
+              <li  class="nav-item"><a class="nav-link tabs-2" href="{% url 'superadmin_gmc_product_list'  %}">Google Merchant Center</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1 " href="{% url 'dashboard_catalog_setup' %}">Catalog Setup</a></li>
+               <li class="nav-item"><a class="nav-link tabs-1  " href="{% url 'super_admin_dashboard_delivery_option' %}">Delivery Option</a></li>
+                <li class="nav-item"><a class="nav-link tabs-1 " href="{% url 'super_admin_dashboard_free_shipping_ord_value' %}">Free Shipping Order Value</a></li>
             </ul>
-        </div>
-    </div>
-<br>
-
+        
 {% include "messages.html" %}
  
-
-<div class="container-fluid">
-     <div class="text-right">
-   
-     	<a style="background-color:darkorange; border:darkorange;" href="{% url 'gmc_insert'   %}?action=publish" class="btn btn-primary active">Sync To Gmc</a>&nbsp;&nbsp;
-
-      <a style="background-color:darkorange; border:darkorange;" href="{% url 'gmc_list'   %}" class="btn btn-primary active">GMC List</a>
-            </div>
-      <br>
-
-      <div class="col-md-12">
-        <div class="card " style="border-color: #bbdefb;">
-        <div class="card-heading" style="background-color: #bbdefb; ">
-                <h2 class="text-center" style="color: #4682B4">Google merchant center products </h3>
+<div class="row ml-1">
+     	<a href="{% url 'gmc_insert'   %}?action=publish" class="btn btn_orange btn-block active col-md-3 mt-5">Sync To Gmc</a>
+&nbsp;&nbsp;&nbsp;
+      <a href="{% url 'gmc_list'   %}" class="btn btn_orange btn-block active col-md-3 mt-5">GMC List</a>
+     </div>      
+        <div class="card mt-3 mb-3">
+        <div class="card-header font_size_14">
+                <strong>GOOGLE MERCHANT CENTER PRODUCTS</strong>
           </div>
             <div style="padding:10px;">
               <div class="card-body">
@@ -101,7 +89,7 @@ table.dataTable tr th.select-checkbox.selected::after {
 
                    <div class="row">
                   
-                    <div class="col-md-12" style="padding:10px;">
+                    <div class="col-md-12">
                       <h5>select vendors</h5>
                         <hr>
                     <div class="col-md-12"style="padding:10px;">
@@ -128,8 +116,8 @@ table.dataTable tr th.select-checkbox.selected::after {
                 </div>
                 </div>
               <br>
-              <div style="padding:10px;">
-              <h4 style="padding:10px;">Enter Price Range</h4>
+              <div >
+              <h5>Enter Price Range</h5>
               <div class="row">
                   <div class="col-md-3" >
                     {{form.price_range_start|as_crispy_field}}
@@ -139,29 +127,25 @@ table.dataTable tr th.select-checkbox.selected::after {
                     {{form.price_range_end|as_crispy_field}}
                   </div>
                 <div class="col-md-6"  style="padding-top:30px;">
-                  <input type="submit"value="Add Product" name="download"class="btn btn-primary active" >
-                  <a href="{% url 'superadmin_gmc_product_apply_cust_labels' %}" class="btn btn-primary active">Apply Custom Labels</a>
+                  <input type="submit"value="Add Product" name="download"class="btn btn_outline_orange" >
+                  <a href="{% url 'superadmin_gmc_product_apply_cust_labels' %}" class="btn btn_outline_orange">Apply Custom Labels</a>
                  </div>
                 </div>
-                
-                
                 </form>
               </div>
                   <hr>
-
-
             <form id="toggle-form" action="{% url 'gmc_batch_select_product' %}" method="post">
                  {% csrf_token %}
                  
-                 
-                <input type="submit" name="filter_type" value="Unpublish"  class="btn btn-primary active" style="margin-top:  20px;"> &nbsp;&nbsp;
+                 <div class="mb-3">
+                <input type="submit" name="filter_type" value="Unpublish"  class="btn btn_outline_orange" style="margin-top:  20px;"> &nbsp;&nbsp;
 
-                <input type="submit" name="filter_type" value="Publish"  class="btn btn-primary active" style="margin-top:  20px;" > &nbsp;&nbsp;
+                <input type="submit" name="filter_type" value="Publish"  class="btn btn_outline_orange" style="margin-top:  20px;" > &nbsp;&nbsp;
 
-                <input type="submit" name="filter_type" value="Delete"  class="btn btn-primary active" style="margin-top:  20px;" > &nbsp;&nbsp;
-               
+                <input type="submit" name="filter_type" value="Delete"  class="btn btn-outline-danger" style="margin-top:  20px;" > &nbsp;&nbsp;
+               </div>
               
-              <table class="table table-bordered" id="courier_list" class="display" cellspacing="0" width="100%">
+              <table class="table table-bordered " id="courier_list" class="display" cellspacing="0" width="100%">
               
             	<thead>
             		<tr>

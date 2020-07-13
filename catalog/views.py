@@ -32,7 +32,7 @@ from catalog.models import (Brand, Category, City, GmcOldProduct, GmcProduct,
                             ProductReviewSummary, ProductStockRecord,
                             ProductStockSummary, ProductVariationAttribute,
                             RowChunk, ShopByBrandBanner, ShopByVendorBanner,
-                            StateProvince, Vendor, VendorProduct,DeliveryOption, ZipCode)
+                            StateProvince, Vendor, VendorProduct,DeliveryOption, ZipCode, VendorZipCode)
 from myutils.mail_utils import send_mail_util
 from catalog.templatetags.catalog_filters import url_delete
 from checkout import checkout2
@@ -4847,4 +4847,70 @@ def back_to_notified(request):
 
 
 
+def service_zipcode(request):
+    postcode = request.POST.get('user_pref_pincode', None)
+    vendor_slug = request.POST.get('vendor', None)
+    if settings.ECOMM_COUNTRY == "UK":
+        if request.method == 'POST':
+            import requests
+            data = {}
+            postdata = request.POST.copy()
+            # if "submit" in postdata and postdata['submit'] == 'Go':
+            postcode = postdata.get('user_pref_pincode', None)
+            vendor_slug = postdata.get('vendor', None)
+        # print(pin,"fdffdfddf")
+            r = requests.get('https://api.postcodes.io/postcodes/%s/validate' % (postcode,))
+            is_valid = r.json().get('result')
+            if not is_valid:
+                data['success'] = False
+                data['city'] = ""
+                request.session['city'] = ""
 
+                data['message'] = "Invalid postcode  %s" % postcode
+                return JsonResponse(data)
+
+                # raise Http404("Invalid postcode %s" % postcode)
+            else:
+                postcodes_split = str(postcode).split(" ")
+                outcode = postcodes_split[0]   
+
+                # vendor = Vendor.objects.get(slug=vendor_slug)
+                # v_zp = VendorZipCode.objects.filter(vendor__slug=str(vendor_slug),outward_code=outcode )
+                v_zp = VendorZipCode.objects.filter(vendor__slug=vendor_slug, outward_code=outcode)
+                # v_zp = VendorZipCode.objects.get(vendor__slug=str(vendor_slug),outward_code=outcode )
+                if not v_zp:
+                    request.session['user_pref_pincode'] = postcode
+                    data['success'] = False
+                    data['city'] = ""
+                    request.session['city'] = ""
+
+                    data['message'] = "Service to  postcode  %s is not available" % postcode
+                    return JsonResponse(data)
+                    # raise Http404("Service to  postcode  %s is not available" % postcode)
+                else:
+                    request.session['user_pref_pincode'] = postcode
+                    request.session['city'] = "Bengaluru"
+                    data['city'] = "Bengaluru"
+
+                    data['success'] = True
+                    data['message'] = "Service to  postcode  %s is available" % postcode
+                    return JsonResponse(data)
+
+
+    else:
+        v_zp = VendorZipCode.objects.filter(vendor__slug=vendor_slug, zipcode__zipcode=postcode)
+        data = {}
+        if not v_zp:
+            request.session['user_pref_pincode'] = postcode
+            data['success'] = False
+            data['city'] = ""
+            request.session['city'] = ""
+            data['message'] = "Service to  pincode  %s is not available" % postcode
+            return JsonResponse(data)
+            # raise Http404("Service to  postcode  %s is not available" % postcode)
+        else:
+            request.session['user_pref_pincode'] = postcode
+            request.session['city'] = "Bengaluru"
+            data['success'] = True
+            data['message'] = "Service to  pincode  %s is available" % postcode
+            return JsonResponse(data)
