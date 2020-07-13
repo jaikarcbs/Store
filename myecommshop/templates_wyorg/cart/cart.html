@@ -82,47 +82,35 @@
                                                     <div class="col-md-12 col-xs-12 col-sm-12 cart-price">
                                                        <strong> {{ item.get_price|currency }}</strong>
                                                     </div>
-                                                    {% if cart_id %}
-                                                        <form method="post" action="{% url 'show_cart' %}?cart_id={{ cart_id|urlencode }}" class="form-inline">
-                                                    {% else %}
-                                                        <form method="post" action="." class="form-inline">
-                                                    {% endif %}
-                                                    {% csrf_token %}
-                                                    <div class="col-md-12 col-xs-12 col-sm-12 text-right">
-                                                        <form method="post" action="{% url 'show_cart' %}?cart_id={{ cart_id|urlencode }}" >
+                                    {% if cart_id %}
+                                        <form method="post" action="{% url 'show_cart' %}?cart_id={{ cart_id|urlencode }}" class="form-inline">
+                                    {% else %}
+                                        <form method="post" action="." class="form-inline">
+                                    {% endif %}
+                                    {% csrf_token %}
+                                    <div class="col-md-12 col-xs-12 col-sm-12 text-right">
+                                    <form method="post" action="{% url 'show_cart' %}?cart_id={{ cart_id|urlencode }}" >
 
-                                                            {% csrf_token %}
-                                                            <div class="form-group">
-                                                                <lable>Quantity:</lable>
-                                                                <div class="input-group">
-                                                                      <span class="input-group-btn">
-                                                                          <button type="button" id="{{ item.id }}" class="btn btn-default btn-number quantity"data-type="minus" data-field="{{ item.id }}">
-                                                                              <span class="glyphicon glyphicon-minus"></span>
-                                                                          </button>
-                                                                      </span>
-                                                                      <input type="text" name="quantity" date-name="{{ item.id }}" class="form-control input-number" value="{{ item.quantity }}" id="{{ item.id }}-quantity"min="1" max="100">
-                                                                      <span class="input-group-btn">
-                                                                          <button type="button" class="btn btn-default btn-number quantity" id="{{ item.id }}" data-type="plus" data-field="{{ item.id }}">
-                                                                              <span class="glyphicon glyphicon-plus"></span>
-                                                                          </button>
-                                                                      </span>
-                                                                </div>
-                                                            </div>
-
-                                                    <input type="hidden" name="item_id" value="{{ item.id }}" />
-                                                                {% if cart_id %}
-                                                    <input type="hidden" name="cust_cart_id" value="{{ cart_id}}" />
-                                                                {% else %}
-                                                                     <input type="hidden" name="cust_cart_id" value="" />
-                                                                {% endif %}
-
-
-                                                <button type="submit" name="submit_cart" class="btn btn-default update-save"data-type='save'value="Update" save-field="{{ item.id }}">
-                                                    <span class="glyphicon glyphicon-floppy-disk" aria-hidden="true">Update</span>
-                                                </button>
-                                            </form>
+                                    {% csrf_token %}
+                                    <div class="input-group ck_input_group">
+                                        <div class="input-group-prepend">
+                                            <span class="input-group-text ck_input_group_text font_size_12">Qty</span>
                                         </div>
+                                        <input type="number" name="quantity" value="{{item.quantity}}" date_name="{{item.id}}" id="{{item.id}}-quantity" class="form-control ck_form_control">
+                                          
+                                    </div>
+
+                                     <input type="hidden" name="item_id" value="{{ item.id }}" />
+                                    {% if cart_id %}
+                                        <input type="hidden" name="cust_cart_id" value="{{ cart_id}}" />
+                                    {% else %}
+                                        <input type="hidden" name="cust_cart_id" value="" />
+                                    {% endif %}
+
+                                    <button type="submit" name="submit_cart" class="mt-2" data-type='save' value="Update" save-field="{{ item.id }}">Update<span aria-hidden="true"></span></button>
                                     </form>
+                                </div>
+                            </form>
                                                     <div class="col-md-12 cart-col-sp">
                                                         <span class="glyphicon glyphicon-home"></span>&nbsp;Standard Delivery Shipping from {{ cart.vendor.city}}&nbsp;{{ cart.vendor.zipcode}}
                                                         Delivered in {{ item.vendor_product.usualshippingtime.from_days }}-{{ item.vendor_product.usualshippingtime.to_days }} days
