@@ -253,4 +253,5 @@ urlpatterns = [
 
     url(r'^ajax/send_notify_vendor_stock/$', views.pro_notify_to_vendor, name='pro_notify_to_vendor'),
     url(r'^ajax/back_to_notified/$', views.back_to_notified, name='back_to_notified'),
+    url(r'^ajax/service_zipcode/$', views.service_zipcode, name='service_zipcode'),
 ]
