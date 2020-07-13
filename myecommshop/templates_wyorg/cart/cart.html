@@ -11,11 +11,11 @@
 <!-- cart start -->
 <section class="cart-section">
     <div class="container-fluid">
-        <div class="row">
+        <!-- <div class="row"> -->
             <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
-                <h4 class="cart-heading">Your Shopping Cart</h4>
+                <h5 class="cart-heading">Your Shopping Cart</h5>
             </div>
-        </div>
+        <!-- </div> -->
         <div class="row">
             <div class="col-xs-12 col-sm-12 col-md-12 col-lg-12">
                 {% if cart_update_errors %}
@@ -28,18 +28,20 @@
             </div>
         </div>
         <!-- desktop cart -->
-
-            <div class="row container-fluid">
-                <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 cart-box">
-                    <div class="row cart-col">
-                        <div class="col-md-9 col-xs-12 col-sm-12">
+        <style type="text/css">
+            div.solid{border-style: solid;}
+        </style>
+            <div class="container-fluid mt-2">
+                <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 solid">
+                    <div class="row">
+                        <div class="col-md-9 col-xs-12 col-sm-12 mt-4">
                             My Cart / Shopping Cart Order
                         </div>
-                        <div class="col-md-3 col-xs-12 col-sm-12">
+                        <div class="col-md-3 col-xs-12 col-sm-12 mt-4">
                             {% if cart_items %}
-                            <div class="col-md-4 col-xs-4 col-sm-4 col-lg-4">Summary</div>
-                            <div class="col-md-3 col-xs-4 col-sm-4 col-lg-3">{{cart_summary}}</div>
-                            <div class="col-md-5 col-xs-4 col-sm-4 col-lg-5">Items</div>
+                            <p class="">Summary&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{{cart_summary}}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Items</p>
+                            <!-- <p class="">{{cart_summary}}</p> -->
+                            <!-- <p class="">Items</p> -->
                             {% endif %}
                         </div>
                     </div>
@@ -47,8 +49,8 @@
                         <div class="col-md-9">
                             {% if cart_items %}
                                 {% for cart in vendor_carts %}
-                                <div class="row">
-                                    <h4 class="seller-heading">{{ forloop.counter }}</h4></div>
+                                <!-- <div class="row">
+                                    <h6 class="seller-heading">{{ forloop.counter }}</h6></div> -->
                                     {% for item in cart.cart_items %}
                                     <div class="row">
                                         <div class="col-md-3"style="padding-bottom:10px;">
@@ -80,47 +82,35 @@
                                                     <div class="col-md-12 col-xs-12 col-sm-12 cart-price">
                                                        <strong> {{ item.get_price|currency }}</strong>
                                                     </div>
-                                                    {% if cart_id %}
-                                                        <form method="post" action="{% url 'show_cart' %}?cart_id={{ cart_id|urlencode }}" class="form-inline">
-                                                    {% else %}
-                                                        <form method="post" action="." class="form-inline">
-                                                    {% endif %}
-                                                    {% csrf_token %}
-                                                    <div class="col-md-12 col-xs-12 col-sm-12 text-right">
-                                                        <form method="post" action="{% url 'show_cart' %}?cart_id={{ cart_id|urlencode }}" >
+                                    {% if cart_id %}
+                                        <form method="post" action="{% url 'show_cart' %}?cart_id={{ cart_id|urlencode }}" class="form-inline">
+                                    {% else %}
+                                        <form method="post" action="." class="form-inline">
+                                    {% endif %}
+                                    {% csrf_token %}
+                                    <div class="col-md-12 col-xs-12 col-sm-12 text-right">
+                                    <form method="post" action="{% url 'show_cart' %}?cart_id={{ cart_id|urlencode }}" >
 
-                                                            {% csrf_token %}
-                                                            <div class="form-group">
-                                                                    <lable>Quantity:</lable>
-                                                                <div class="input-group">
-                                                                      <span class="input-group-btn">
-                                                                          <button type="button" id="{{ item.id }}" class="btn btn-default btn-number quantity"data-type="minus" data-field="{{ item.id }}">
-                                                                              <span class="glyphicon glyphicon-minus"></span>
-                                                                          </button>
-                                                                      </span>
-                                                                      <input type="text" name="quantity" date-name="{{ item.id }}" class="form-control input-number" value="{{ item.quantity }}" id="{{ item.id }}-quantity"min="1" max="100">
-                                                                      <span class="input-group-btn">
-                                                                          <button type="button" class="btn btn-default btn-number quantity" id="{{ item.id }}" data-type="plus" data-field="{{ item.id }}">
-                                                                              <span class="glyphicon glyphicon-plus"></span>
-                                                                          </button>
-                                                                      </span>
-                                                                </div>
-                                                            </div>
+                                    {% csrf_token %}
+                                    <div class="input-group ck_input_group">
+                                        <div class="input-group-prepend">
+                                            <span class="input-group-text ck_input_group_text font_size_12">Qty</span>
+                                        </div>
+                                        <input type="number" name="quantity" value="{{item.quantity}}" date_name="{{item.id}}" id="{{item.id}}-quantity" class="form-control ck_form_control">
+                                          
+                                    </div>
 
-                                                                <input type="hidden" name="item_id" value="{{ item.id }}" />
-                                                                {% if cart_id %}
-                                                                <input type="hidden" name="cust_cart_id" value="{{ cart_id}}" />
-                                                                {% else %}
-                                                                     <input type="hidden" name="cust_cart_id" value="" />
-                                                                {% endif %}
+                                     <input type="hidden" name="item_id" value="{{ item.id }}" />
+                                    {% if cart_id %}
+                                        <input type="hidden" name="cust_cart_id" value="{{ cart_id}}" />
+                                    {% else %}
+                                        <input type="hidden" name="cust_cart_id" value="" />
+                                    {% endif %}
 
-
-                                                            <button type="submit" name="submit_cart" class="btn btn-default update-save"data-type='save'value="Update" save-field="{{ item.id }}">
-                                                                <span class="glyphicon glyphicon-floppy-disk" aria-hidden="true"></span>
-                                                            </button>
-                                                        </form>
-                                                    </div>
-                                                </form>
+                                    <button type="submit" name="submit_cart" class="mt-2" data-type='save' value="Update" save-field="{{ item.id }}">Update<span aria-hidden="true"></span></button>
+                                    </form>
+                                </div>
+                            </form>
                                                     <div class="col-md-12 cart-col-sp">
                                                         <span class="glyphicon glyphicon-home"></span>&nbsp;Standard Delivery Shipping from {{ cart.vendor.city}}&nbsp;{{ cart.vendor.zipcode}}
                                                         Delivered in {{ item.vendor_product.usualshippingtime.from_days }}-{{ item.vendor_product.usualshippingtime.to_days }} days
@@ -173,16 +163,16 @@
                                 {% endfor %}
                                 {% if cart_items %}
                                     {% if not request.user.is_authenticated and request.user.is_staff == False %}
-                                        <div class="keep-shopping-empty"style="width:200px;">
+                                        <!-- <div class="keep-shopping-empty"style="width:200px;">
                                             <a href="{% url 'new_home' %}"><i class="fa fa-chevron-left"></i>&nbsp; Keep Shopping</a>
-                                        </div>
+                                        </div> -->
                                     {% endif %}
                                 {% endif %}
                             {%else%}
-                                <h4>Your cart is empty.</h4>
-                                <div class="keep-shopping-empty"style="width:200px;">
-                                    <a href="{% url 'new_home' %}"><i class="fa fa-chevron-left"></i>&nbsp; Keep Shopping</a>
-                                </div>
+                                <h5 class="mt-2">Your cart is empty.</h5>
+                                <div class="keep-shopping-empty">
+                                    <a href="{% url 'new_home' %}"><i class="fa fa-chevron-left btn btn-success btn-lg">&nbsp;Keep Shopping</i></a>
+                                </div></br/>
                             {% endif %}
                         </div>
 
@@ -223,7 +213,7 @@
                             <div class="cart-col-total">
                                 <div class="row">
                                     <div class="col-md-12">
-                                        <div class="pull-center">Total:{{cart_total|currency}}</div>
+                                        <div class="pull-center"><span>Total</span><span class="pull-right">{{cart_total|currency}}</span></div>
                                     </div>
                                 </div>
                             </div>
@@ -278,8 +268,10 @@
                                             You are not signed in.You need to be signed in to checkout.
                                                 <br>
                                             <ul>
-                                                <li class="clk_FormReq inline-block" id="login"><a href="{% url 'login' %}?next={{ request.path }}" class="btn">Login</a></li> or
-                                                <li class="clk_FormReq inline-block" id="signup"><a href="{% url 'register' %}?next={{ request.path }}" class="btn">Register</a></li>
+                                                <li class="clk_FormReq inline-block" id="login" style="padding-top:10px;"><a href="{% url 'login' %}?next={{ request.path }}" class="btn-primary">Login</a></li> 
+                                                or
+                                                <li class="clk_FormReq inline-block" id="signup"style="padding-top:10px;"><a href="{% url 'register' %}?next={{ request.path }}" class="btn-primary">Register</a>
+                                                </li>
                                             </ul>
                                         {% endif %}
                                     {% endif %}
@@ -291,7 +283,7 @@
                 </div>
             </div>
         </div>
-
+        <br/>
 {% endblock content_body %}
 
 
