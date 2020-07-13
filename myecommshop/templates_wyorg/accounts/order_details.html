@@ -57,6 +57,18 @@ padding-bottom : 10px !important;
     <div class="container-fluid d-spacing-medium d-col-padding" style="margin-top: 18px">
       <div class="d-row">
         <div id="orderDetails" class="">
+         
+
+  <nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a class="" href="{% url 'your_account' %}">Your Account</a></li>
+      <li class="breadcrumb-item"><a class="" href="{% url 'your_orders' %}">Your Orders</a></li>
+      <li class="breadcrumb-item active" aria-current="page">Order Details</li>
+    </ol>
+  </nav>
+
+{% comment %}
+  
           <div class="d-section d-spacing-large d-spacing-top-small d-subheader d-breadcrumb">
             <ul class="d-unordered-list d-nostyle d-horizontal">
               <li>
@@ -87,6 +99,13 @@ padding-bottom : 10px !important;
           <h1>
             Order Details
           </h1>
+{% endcomment %}
+
+
+
+
+
+
           <div class="row">
             <div class="col-md-9 col-xs-12 col-sm-12 d-spacing-top-mini">
               <div class="d-row d-spacing-none">
