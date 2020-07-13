@@ -59,6 +59,7 @@ from .forms import get_payment_methods
 from .models import (Cash_On_Delivery_Charges, NoStockError, Order, OrderItem,
                      PaytmPaymentHistory, PayuMoneyPaymentHistory,
                      ProductStockIssue, UserRewardPoint,OrderPayment)
+from django.contrib.auth.decorators import login_required
 
 # from checkout.checkout2 import update_reward_points
 logger = logging.getLogger(__name__)
@@ -2388,7 +2389,7 @@ def get_pending_reward_points(request, order_items):
 
 from django.shortcuts import get_object_or_404
 
-
+@login_required
 @csrf_exempt
 def paypal_payment_gateway_response(request):
     transaction_id = request.POST.get('transaction_id', '')
@@ -2459,7 +2460,7 @@ def paypal_payment_gateway_response(request):
         
     return HttpResponse(form_dict)
 
-
+@login_required
 def paypal_payment_gateway_success(request,template_name='checkout/paypal_payment_complete.html'):
     transaction_id = request.GET.get('transaction_id', '')
     # print(transaction_id,'skkkkkakak')
@@ -2470,6 +2471,7 @@ def paypal_payment_gateway_success(request,template_name='checkout/paypal_paymen
     # print(data,'data')
     return render(request,template_name,locals())
 
+@login_required
 @csrf_exempt
 def paypal_payment_gateway_cancel(request,template_name='checkout/payment_gateway_cancel.html'):
     transaction_id = request.POST.get('transaction_id', '')
@@ -2480,3 +2482,20 @@ def paypal_payment_gateway_cancel(request,template_name='checkout/payment_gatewa
     context = {'post_dict':request.POST.items(),'data': orders}
     message = "Payment Cancelled"
     return render(request,template_name,context)
+
+
+@login_required
+@csrf_exempt
+def paypal_payment_gateway_failure(request,template_name='checkout/payment_gateway_failure.html'):
+    transaction_id = request.POST.get('transaction_id', '')
+    error = request.POST.get('error', '')
+    status="FAILED"
+    print(error)
+    orders = Order.objects.filter(transaction_id=transaction_id).update(status = Order.CANCELLED)
+    orders = Order.objects.filter(transaction_id=transaction_id)
+    for order in orders:
+        ord_payment = OrderPayment.objects.create(order=order,transaction_id=transaction_id,payment_gateway_status=status,payment_gateway_err_code=error,payment_gateway_err_description=error)
+
+    context = {'post_dict':request.POST.items(),'data': orders}
+    message = "Sorry, your payment failed Try After Some time"
+    return render(request,template_name,locals())

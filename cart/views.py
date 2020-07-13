@@ -36,6 +36,7 @@ from django.template import RequestContext, loader
 from objdict import ObjDict
 from django.views.decorators.csrf import csrf_exempt
 from django.template.defaultfilters import striptags
+from django.contrib.auth.decorators import login_required
 
 # from catalog.views import normalize_city
 
@@ -225,26 +226,40 @@ def show_cart(request, template_name="cart/cart.html"):
                 shipping_charges = 0
                 item_total = 0
                 tax_total = 0
+                paypal_items = []
                 for c in carts.vendor_carts:
                     cart_total += c.grand_total
                     shipping_charges += c.shipping_charges
                     for item in c.cart_items:
                         item_total +=item.get_item_total()
                         tax_total +=item.get_tax_amount()
-                        paypal_dict.paypal_items.append({'name':item.vendor_product.product.title,'tax':{'currency_code':paypal_currency, 'value':str(item.get_tax_amount_per_item())}, 'quantity':item.quantity, 'unit_amount':{'currency_code':paypal_currency, 'value':str(item.get_price())}})
+                        # paypal_dict.paypal_items.append({'name':item.vendor_product.product.title,'tax':{'currency_code':paypal_currency, 'value':str(item.get_tax_amount_per_item())}, 'quantity':item.quantity, 'unit_amount':{'currency_code':paypal_currency, 'value':str(item.get_price())}})
+                        paypal_dict.paypal_items.append({'name':item.vendor_product.product.title, 'quantity':item.quantity, 'unit_amount':{'currency_code':paypal_currency, 'value':str(item.get_price())}})
+                        paypal_items.append({'name':item.vendor_product.product.title, 'quantity':item.quantity, 'unit_amount':{'currency_code':paypal_currency, 'value':str(item.get_price())}})
 
                         # tax_total += item.get_tax_amount()
-                paypal_dict.amount ={
+                total_amount ={
                     'currency_code': paypal_currency,
                     'value':str(cart_total),
 
                     'breakdown': {
                     'item_total': {'currency_code':paypal_currency, 'value':str(item_total)},
-                    'tax_total': {'currency_code':paypal_currency, 'value':str(tax_total)},
+                    # 'tax_total': {'currency_code':paypal_currency, 'value':str(tax_total)},
                     'shipping': {'currency_code':paypal_currency, 'value':str(shipping_charges)}
                     }
                     }
-                paypal_data = json.dumps(paypal_dict)
+
+                purchase_units = {
+                'purchase_units': [{
+                    'amount':total_amount,
+                    'items':paypal_items
+                    }],
+                    'redirect_urls': {
+                    'return_url': paypal_surl,
+                    'cancel_url': paypal_curl
+                    }
+                    }
+                paypal_data = json.dumps(purchase_units)
 
             else:
                 errors_dict = {}
@@ -446,7 +461,7 @@ def validate_coupon_code(request):
 
 
 
-
+@login_required
 def payal_place_order(request):
     user = request.user
     userprofile_ins = UserProfile.objects.get(user__username=user)

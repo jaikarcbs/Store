@@ -4,8 +4,7 @@
          <p class="text-center">OR</p>
              <div class="col-md-12 pr-0 pl-1 text-center">
               <a href="{% url 'new_home' %}" class="btn btn_outline_orange "><strong> Continue Shopping</strong></a>
-              <p>{{paypal_dict.paypal_items}}</p>
-              <p>{{paypal_dict.amount}}</p>
+              <p>{{paypal_data}}</p>
             </div>
             
 
@@ -95,6 +94,26 @@ function order_payment_cancel(details,transaction_id) {
 
    };
 
+function order_payment_failure(err,transaction_id) {
+    // alert('akkkkk')
+    // event.preventDefault();
+    $.ajax({
+       type : "POST", 
+       url: "{% url 'paypal_payment_gateway_failure' %}", /* django ajax posting url  */
+       data: {
+        'transaction_id':transaction_id,
+        'error':err
+       },
+       success: function(resp){
+         window.location.href ="{% url 'paypal_payment_gateway_failure' %}";
+
+       },
+       failure: function() {
+       }
+   });
+
+   };
+
 </script>
 
     <!-- Include the PayPal JavaScript SDK -->
@@ -119,26 +138,25 @@ function order_payment_cancel(details,transaction_id) {
                 console.log(order,'--------')
                 console.log(order.order_number,'--------',order.transaction_id)
 
+                // return actions.order.create(data);
                 return actions.order.create({
                     purchase_units: [{
-                    amount: {
-                    currency_code: "USD",
-                    value: "2.0",
-                    breakdown: {
-                    item_total: {currency_code:"USD", value:"1.00"},
-                    // tax_total: {currency_code:"USD", value:"1.00"},
-                    shipping: {currency_code:"USD", value:"1.00"}
-                    }
-                    },
+                                      amount: {
+                                      currency_code: "USD",
+                                      value: "2.0",
+                                      breakdown: {
+                                      item_total: {currency_code:"USD", value:"1.00"},
+                                      shipping: {currency_code:"USD", value:"1.00"}
+                                      }
+                                      },
 
-                    items: [{name:"product 1", quantity:"1", unit_amount:{currency_code:"USD", value:"1.00"}}]
-                    }],
-                    redirect_urls: {
-                    return_url: '{{paypal_surl}}',
-                    cancel_url: '{{paypal_curl}}'
-                    }
-                });
-                console.log(purchase_units)
+                                      items: [{name:"product 1", quantity:"1", unit_amount:{currency_code:"USD", value:"1.00"}}]
+                                      }],
+                                      redirect_urls: {
+                                      return_url: '{{paypal_surl}}',
+                                      cancel_url: '{{paypal_curl}}'
+                                      }
+                                  });
 
             },
              onCancel: function (data) {
@@ -151,6 +169,7 @@ function order_payment_cancel(details,transaction_id) {
               onError: function (err) {
             // Show an error page here, when an error occurs
                 alert(err)
+                order_payment_failure(err,transaction_id)
               },
             // Finalize the transaction
             onApprove: function(data, actions) {

@@ -48,6 +48,7 @@ urlpatterns = [
     url(r'^paytm_payment_gateway/response/$', paytm_payment_gateway_response, name='paytm_payment_gateway_response'),
     
     url(r'^paypal_payment_gateway_response/$', views.paypal_payment_gateway_response, name='paypal_payment_gateway_response'),
-    url(r'^paypal_payment_gateway_cancel/$', views.paypal_payment_gateway_cancel, name='paypal_payment_gateway_cancel'),
     url(r'^paypal_payment_gateway_success/$', views.paypal_payment_gateway_success, name='paypal_payment_gateway_success'),
+    url(r'^paypal_payment_gateway_cancel/$', views.paypal_payment_gateway_cancel, name='paypal_payment_gateway_cancel'),
+    url(r'^paypal_payment_gateway_failure/$', views.paypal_payment_gateway_failure, name='paypal_payment_gateway_failure'),
 ]
