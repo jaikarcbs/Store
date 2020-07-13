@@ -1696,7 +1696,7 @@ class OrderPayment(TimeStampedModel):
     payment_gateway_status = models.CharField(max_length=30, blank=True, null=True)
     payment_gateway_err_code = models.CharField(max_length=255,blank=True,null=True)
     payment_gateway_err_description = models.TextField(blank=True,null=True)
-    payment_gateway_txpayment_gateway_tx_ts_ts = models.CharField(max_length=255,blank=True,null=True)
+    payment_gateway_tx_ts = models.CharField(max_length=255,blank=True,null=True)
     payment_gateway_attrs = models.TextField(blank=True,null=True)
     
     class Meta:
@@ -1732,3 +1732,8 @@ class PaymentGatewayParam(TimeStampedModel):
         verbose_name = "PaymentGatewayParam"
         verbose_name_plural = "PaymentGatewayParams"
 
+   
+        
+
+    
+        
