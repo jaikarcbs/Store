@@ -20,15 +20,15 @@
 {% block content_body %}
 
 	<!-- breadcrumb start -->
-	<section class="breadcrumb-section breadcrumb-section-xs">
+	<div class="card">
 		<div class="container-fluid breadcrumb-container">
-			<div class="row"style="padding-left:5px;">
+			<div class="row"style="padding-left:5px;" >
 				<div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 breadcrumb-col">
-					<a href="{% url 'new_home' %}">Home </a> <i class="fa fa-chevron-right"></i> <a href="{% url 'show_cart' %}">Cart </a> <i class="fa fa-chevron-right"></i> <span>Checkout</span>
+					<a href="{% url 'new_home' %}">Home</a><i class="fa fa-chevron-right"></i> <a href="{% url 'show_cart' %}">Cart </a> <i class="fa fa-chevron-right"></i> <span>Checkout</span>
 				</div>
 			</div>
 		</div>
-	</section>
+	</div>
 	<!-- breadcrumb end -->
 
 
@@ -186,11 +186,11 @@
                             </div>
                         </div>
                     {%endif%}
-                        <div class="panel panel-default">
+                        <div class="container-fluid mt-3 card">
                             <div class="panel-heading" role="tab" id="headingTwo">
                                 <a class="collapsed" role="button" data-toggle="collapse" data-parent="#accordion" href="#collapseTwo" aria-expanded="false" aria-controls="collapseTwo">
-                                <h4 class="panel-title">
-                                    Billing and Shipping Address
+                                <h4 class="head">
+                                    Billing and Shipping Address 
                                 </h4>
                                 </a>
                             </div>
@@ -240,7 +240,7 @@
 								</div>
 							</div>
 						</div> -->
-						<div class="panel panel-default">
+						<div class="panel panel-default card px-6 mt-3">
 							<div class="panel-heading" role="tab" id="headingFour">
 								<a class="collapsed" role="button" data-toggle="collapse" data-parent="#accordion" href="#collapseFour" aria-expanded="false" aria-controls="collapseFour">
 									<h4 class="panel-title">
@@ -268,7 +268,7 @@
 								</div>
 							</div>
 						</div>
-						<div class="panel panel-default place-order-panel">
+						<div class="panel panel-default place-order-panel card mt-3 px-6">
 							<div class="panel-heading" role="tab" id="headingFive">
 								<a class="collapsed" role="button" data-toggle="collapse" data-parent="#accordion" href="#collapseFive" aria-expanded="false" aria-controls="collapseFive">
 									<h4 class="panel-title">
@@ -282,7 +282,7 @@
 								</div>
 
 							</div>
-						</div>
+						</div><br/>
 					</div>
 				</div>
 			</div>
