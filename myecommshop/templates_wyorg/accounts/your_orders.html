@@ -62,13 +62,20 @@
         <section id="yourOrderContent">
             <div class="container-fluid">
                 <div class="d-row">
-
+{% comment %}
   <nav aria-label="breadcrumb">
     <ol class="breadcrumb">
       <li class="breadcrumb-item"><a class="" href="{% url 'your_account' %}">Your Account</a></li>
       <li class="breadcrumb-item active" aria-current="page">Your Orders</li>
     </ol>
   </nav>
+
+{% endcomment %}
+            <nav class="breadcrumb font_size_12" style="background-color: transparent; ">
+            <a href="{% url 'new_home' %}" class="breadcrumb-item text-dark"><i class="fa fa-home mt-1"></i></a>
+            <a href="{% url 'your_account' %}" class="breadcrumb-item text-dark"><span>Your Account</span> </a>
+            <span class="breadcrumb-item" style="color: #808080;">Your Orders</span>
+            </nav>
 
                 </div>
 
@@ -85,7 +92,7 @@
                             <form id="orderSearchForm" method="get" action="." class="form-container">
                                 <input type="hidden" name="next" value="/"/>
                                 <div class="d-row field-container">
-                                    <label for="searchOrdersInput" class="d-form-label label">Search Your
+                                    <label for="searchOrdersInput" class="d-form-label label d-flex flex-row-reverse">Search Your
                                         Orders:</label>
                                     <div class="d-search d-flex flex-row-reverse">
                                         <i class="fa fa-search d-icon d-icon-search"></i>
