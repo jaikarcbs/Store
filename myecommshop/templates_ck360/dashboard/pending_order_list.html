@@ -20,7 +20,7 @@
 
     <!-- breadcrumb start -->
 <section class="breadcrumb-section">
-    <div class="container-fluid breadcrumb-container">
+    <div class="container-fluid breadcrumb-container mt-3">
         <div class="row">
             <div class="col-lg-6 col-md-6 col-sm-6 col-xs-12 breadcrumb-col">
                 <a href="{% url 'new_home' %}">Home </a> <i class="fa fa-chevron-right"></i> <span>Pending Orders</span>
@@ -64,7 +64,7 @@
             <div class="col-md-9">
                 <form action="." method="post">
                 {% csrf_token %}
-                    <div class="fieldWrapper">
+                    <div class="fieldWrapper mt-3">
                         {{ form.order_status.errors }}
                         <table style="padding: 10px;">
                             <tbody>
@@ -72,7 +72,7 @@
                                     <td> {{ form.order_status.label_tag }} </td>
                                     <td> {{ form.order_status }} </td>
                                     <td style ="padding: 10px;">
-                                        <input type="submit" value="Filter" class="btn btn-primary"> </td>
+                                        <input type="submit" value="Filter" class="btn btn_outline_orange"> </td>
                                 </tr>
                             </tbody>
                         </table>
@@ -80,8 +80,8 @@
                 </form>
             </div>
              {% if request.user.is_superuser %}
-            <div class="col-md-3 text-right">
-                <a class="btn btn-primary " href="{% url 'updated_order_list' vendor_slug=vendor_slug %}">Updated Orders</a>
+            <div class="col-md-3 text-right mt-2">
+                <a class="btn btn_orange " href="{% url 'updated_order_list' vendor_slug=vendor_slug %}">Updated Orders</a>
             </div>
             {% endif %}
         </div>

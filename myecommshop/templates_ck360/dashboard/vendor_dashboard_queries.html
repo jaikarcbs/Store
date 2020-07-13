@@ -3,13 +3,12 @@
 {% block content_body %}
 
 
-<div class="container-fluid">
-    <div class="row">
-        <div class="col-md-12">
-            <h3>Vendor Dashboard - {{vendor_title}}</h3>
-            <hr>
+<div class="container-fluid mt-5">
+    
+            <h5>Vendor Dashboard - {{vendor_title}}</h5>
+  
 
-            <ul class="nav nav-tabs">
+            <ul class="nav nav-tabs bg-light mt-3 mb-3">
               <li class="nav-item" ><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_order' vendor_slug=vendor_slug %}">Order Summary</a></li>
               <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_customer' vendor_slug=vendor_slug %}">Customer</a></li>
               <li class="nav-item"><a class="nav-link tabs-2" href="{% url 'vendor_dashboard_queries' vendor_slug=vendor_slug %}">Queries</a></li>
@@ -21,38 +20,30 @@
                  <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_payment_option' vendor_slug=vendor_slug %}">Payment Option</a></li>
                  <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_freeshpordval' vendor_slug=vendor_slug %}">Free Shipping Order Value</a></li>
             </ul>
-        </div>
-    </div>
-
-
-    <div class="row">
-
-
-
+        
       {% for summ in query_summ %}
-        <div class="col-md-4">
 
-        <div class="card card-info">
-            <div class="card-heading">
-              <h3 class="card-title text-center">{{summ.status_name}} Queries</h3>
+<div class="container-fluid">
+        <div class="card mb-3 mt-3">
+            <div class="card-header">
+              <strong>{{summ.status_name}} Queries</strong>
             </div>
-            <div class="card-body text-center">
+            <div class="card-body">
             {{summ.status_count}}
             </div>
           </div>
 
-        </div>
+      
 
       {% endfor %}
 
-    </div>
+    
 
-    <div class="row">
-      <div class="col-md-12">
-
-
-
-        <caption><h4 class="text-center">Open Queries</h4></caption>
+    <div class="card mb-3">
+        <div class="card-header">
+          <strong>OPEN QUERIES</strong>
+        </div>
+         <div class="card-body">
         <table class="table">
           <thead>
             <tr>
@@ -78,8 +69,12 @@
             </tr>
           </tbody>
         </table>
-
-        <caption><h4 class="text-center">Closed Queries</h4></caption>
+</div></div>
+<div class="card mb-3">
+        <div class="card-header">
+          <strong>CLOSED QUERIES</strong>
+        </div>
+         <div class="card-body">
         <table class="table">
           <thead>
             <tr>
@@ -105,9 +100,12 @@
             </tr>
           </tbody>
         </table>
-
-        <caption><h4 class="text-center">Cancelled Queries</h4></caption>
-        
+      </div></div>
+<div class="card mb-3">
+        <div class="card-header">
+          <strong>CANCELLED QUERIES</strong>
+        </div>
+        <div class="card-body">
         <table class="table">
           <thead>
             <tr>
@@ -136,10 +134,10 @@
         </table>
 
 
-
+</div>
       </div>
     </div>
-
+</div>
 </div>
 
 {% endblock content_body %}

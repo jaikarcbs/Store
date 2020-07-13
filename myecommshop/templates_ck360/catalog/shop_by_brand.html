@@ -128,82 +128,47 @@
         </div>
       {% endif %}
   </div>
-  <div class="container-fluid">
-     <!-- <img  src="/static/images/{{banner6.png}}" class="img-fluid banner_size mx-auto d-block" />
-  -->
-      <h5 class="mt-5">All Brands</h5> 
-        <div class="card mt-3">
-          <div class="card-body">
-
-            <table class="table">
-              {% for char in shop_by_brand.groups %}
-                  <tr>
-                    <td class="alpha_td border-0" width="5%">
-                      <div class="card border-0 absolute_center">
-                        <span class="badge badge_orange_square">  
-                        {{char.starting_letter}}</span>
-                      </div>
-    
-                    </td>
-                  <td>
-                    <div class="flex-container">
-                      {% for brand in char.brands %}
-                      <div>
-                            {% if brand.img_url %}
-                              <div class="flex_container no_border">
-                                  <div class="card no_border mr-2 ml-2 mb-2">
-                                      <div class="brand_card_body absolute_center">
-                                      <a href="{% url 'browse_site_brand_catalog_land' brand_slug=brand.brand_slug  %}"><img  class="img-fluid " src="{{ MEDIA_URL }}{{ brand.img_url }}"
-                                      alt="{{ brand.brand_title }}"/><p class="text-center">{{brand.brand_title}}</p></a>
-                                    </div>
-                                  </div>
-                                </div>
-                            {%else%}
-                              <div class="flex_container no_border">
-                                  <div class="card no_border mr-2 ml-2 mb-2">
-                                      <div class="brand_card_body absolute_center">
-                                      <a href="{% url 'browse_site_brand_catalog_land' brand_slug=brand.brand_slug  %}"><img class="" src="/static/dist/images/brand-no-image-176x63.png"
-                                      alt="{{ pv.brand_title }}"/><p class="text-center">{{brand.brand_title}}</p></a>
-                                    </div>
-                                  </div>
-                                </div>
-                            {% endif %}
-                            </div>
-                      {% endfor %}
-                    </div>
-                    </td>
-                    <td class="flex_container border-0">                                             
-                      {% for brand in char.brands %}
-                      <div class="card border-0 mr-2 ml-2 mb-2">
+<div class="container-fluid">
+  <h5 class="mt-5">All Brands</h5>
+    <div class="card mt-3">
+      <div class="card-body">
+        <table class="table">
+          <tbody>
+            {% for char in shop_by_brand.groups %}
+              <tr>
+                <td class="alpha_td border-0" width="5%">
+                  <div class="badge badge_orange_square">{{char.starting_letter}}</div>
+                </td>
+                <td class="flex_container border-0">
+                  {% for brand in char.brands %}
+                    <div class="card border-0 mr-0 ml-2 mb-2">
                       {% if brand.img_url %}
-                                
+                      
                         <div class="brand_card_body absolute_center">
-                          <a href="{% url 'browse_site_brand_catalog_land' brand_slug=brand.brand_slug  %}"><img  class="img-responsive " src="{{ MEDIA_URL }}{{ brand.img_url }}"
-                          alt="{{ brand.brand_title }}"/><p class="text-center">{{brand.brand_title}}</p></a>
-                        </div>
+                        <a href="{% url 'browse_site_brand_catalog_land' brand_slug=brand.brand_slug  %}"><img  class="img-fluid " src="{{ MEDIA_URL }}{{ brand.img_url }}"
+                        alt="{{ brand.brand_title }}"/><p class="text-center">{{brand.brand_title}}</p></a>
                       </div>
-                                
+                    <!-- </div> -->
                     {%else%}
                     <div class="flex_container no_border">
-                        <div class="card no_border mr-2 ml-2 mb-2">
-                            <div class="brand_card_body absolute_center">
-                            <a href="{% url 'browse_site_brand_catalog_land' brand_slug=brand.brand_slug  %}"><img class="" src="/static/dist/images/brand-no-image-176x63.png"
-                            alt="{{ pv.brand_title }}"/><p class="text-center">{{brand.brand_title}}</p></a>
-                          </div>
+                      <div class="card no_border mr-0 ml-2 mb-2">
+                          <div class="brand_card_body absolute_center">
+                          <a href="{% url 'browse_site_brand_catalog_land' brand_slug=brand.brand_slug  %}"><img class="" src="/static/dist/images/brand-no-image-176x63.png"
+                          alt="{{ pv.brand_title }}"/><p class="text-center">{{brand.brand_title}}</p></a>
                         </div>
                       </div>
-                  {% endif %}
+                    </div>
+                    {% endif %}
                   </div>
-            {% endfor %}
-          </div>
-          </td>
-      </tr>
-  {% endfor %}
-</table>
+                {% endfor %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
 </div>
-</div>
-</div>
-
 
   {% comment %}
 

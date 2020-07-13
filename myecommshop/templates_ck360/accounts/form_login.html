@@ -3,92 +3,42 @@
 
 
 <!-- Button trigger modal -->
+{% comment %}
+  
 <button type="button" class="btn btn-primary|secondary|success|danger|warning|info|light|dark" data-toggle="modal" data-target="#exampleModalLong">
   Launch demo modal
 </button>
+{% endcomment %}
 
 <!-- Modal -->
-<div class="loginSignup-login modal fade" id="exampleModalLong" tabindex="-1" role="dialog" aria-labelledby="exampleModalLongTitle" aria-hidden="true">
-  <div class="modal-dialog modal-dialog-scrollable|modal-dialog-centered modal-sm|modal-lg|modal-xl" role="document">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title" id="exampleModalLongTitle">Login</h5>
-        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-          <span aria-hidden="true">&times;</span>
-        </button>
-      </div>
-      <div class="modal-body">
-       <div class="form-row row1">
-          <div class="form-lbl col form-col-2-5 form-left-col-bgimg  d-none d-sm-block">
-            <p class="form-lbl-desc">
-              <span>
-                <span>Get access to your Account, Orders, wishlist and Recommendations</span>
-              </span>
-            </p>
-          </div>
-          <div class="form-group-div col form-col-3-5">
-            <div>
-              <form autocomplete="on" id="login_form" name="login_form" action="{% url 'login' %}" method="post" role="form">
-                {% csrf_token %}
-                <div class="form-group">
-                  <input id="id_username" name="username" type="text" value="" autocomplete="off" class="form-control" >
-                  <label for="id_username">Enter Mobile No. / Email</label>
-                </div>
-                {% comment %}
-                <div class="form-input-div">
-                  <input id="id_username" name="username" type="text" value="" autocomplete="off" class="form-input-fld">
-                  <span class="empty-span"></span>
-                  <label class="fld-lbl-placehold"><span>Enter Mobile No. / Email</span></label>
-                </div>
-                {% endcomment %}
-                <div class="form-group">
-                  <input id="id_password" name="password" type="password" value="" autocomplete="off" class="form-control" >
-                  <label for="id_password">Enter Password</label>
-
-                  <a class="align-right input-right-link" tabindex="-1" id="reset_password" href="{% url 'reset_password' %}?action=reset_password">
-                  <label >Forgot?</label>
-                   
-                  </a>
-                </div>
-                {% comment %}
-
-                <div class="form-input-div">
-                  <input id="id_password" name="password" type="password" value="" autocomplete="off" class="form-input-fld input-fld-password">
-                  <span class="empty-span"></span>
-                  <label class="fld-lbl-placehold"><span>Enter Password</span></label>
-                  <a class="align-right input-right-link" tabindex="-1" id="reset_password" href="{% url 'reset_password' %}?action=reset_password">
-                    <span>
-                      <span>Forgot?</span>
-                    </span>
-                  </a>
-                </div>
-                {% endcomment %}
-                <input type="hidden" name="next" value="{{ next }}" />
-                <div class="form-btn-space-top">
-                  <button class="form-btn-default form-button form-submit-btn" type="submit">
-                    <span>
-                      <span class="loader signin-loader d-none">
-                        <svg class="circular" viewBox="25 25 50 50">
-                          <circle stroke="#fff" class="path" cx="50" cy="50" r="10" fill="none" stroke-width="3" stroke-miterlimit="10"></circle>
-                        </svg>
-                      </span>
-                      <span>Login</span>
-                    </span>
-                  </button>
-                </div>
-                <a class="form-btn-default form-button signup-switch">
-                  <label >New to example-store? Sign up</label>
-                 
-                </a>
-
-              </form>
+<div class="loginSignup-login modal" id="login_modal">
+    <div class="modal-dialog modal-sm">
+        <div class="modal-content login_modal_content">
+          <div class="modal-header border-0">
+                <h5 class="modal-title" id="exampleModalLongTitle">Login</h5>
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
             </div>
-          </div>
+            
+            <form autocomplete="on" id="login_form" name="login_form" action="{% url 'login' %}" method="post" role="form">
+                {% csrf_token %}
+                <div class="modal-body">
+                    <div class="form-group">
+                        <input id="id_username" name="username" type="text" class="form-control textbox_ecom form-control-sm" placeholder="Enter Email-ID / Mobile No." required>
+                    </div>
+                    <div class="form-group">
+                        <input id="id_password" name="password" id="id_password" type="password" class="form-control textbox_ecom form-control-sm" placeholder="Enter Password*" required>
+                        <a id="log_show_pwd" href="#" onclick="show_password('id_password','log_show_pwd','log_hide_pwd')"><i class="fa fa-eye-slash show_password"></i></a>
+                        <a id="log_hide_pwd" href="#" onclick="hide_password('id_password','log_show_pwd','log_hide_pwd')" class="hidden"><i class="fa fa-eye hide_password "></i></a>
+                        <a  tabindex="-1" id="reset_password" data-dismiss="modal" href="{% url 'reset_password' %}?action=reset_password" class="pull-right font_size_12 color_orange mt-2">Forgot password?</a>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 pt-0">
+                    <button class="btn btn_orange btn-block form-btn-default form-button form-submit-btn" type="submit">LOGIN</button>
+                    <a href="" data-toggle="modal" data-target="#loginSignup-signup" data-dismiss="modal" class="font_size_12 color_orange mt-2 signup-switch">New Here? <u class="color_dark">REGISTER</u></a>
+                </div>
+            </form>
         </div>
-      </div>
-     
     </div>
-  </div>
 </div>
 
 
@@ -192,7 +142,7 @@
   $('.signup-switch').on('click', function(e) {
     e.preventDefault();
     $('#signup').trigger('click');
-    $(this).parents('.loginSignup-login').remove();
+    $(this).parents('.loginSignup-login').modal('hide');
   });
   $('.form-btn-close').on('click', function() {
     elBody.removeClass('model-visible');
@@ -205,11 +155,30 @@
       url: $(this).attr('href'),
       data: login_form.serialize(),
       success: function(data) {
+        // console.log(elBody)
+        // console.log(data)
+         // elBody.addClass('model-visible');
+         // alert(false)
         elBody.append($(data));
+        $('.loginSignup-reset-password').modal('show');
         $('.loginSignup-login').remove();
       }
     });
   });
+
+
+
+  function show_password(input_id, show_pwd_id, hide_pwd_id) {
+    document.getElementById(input_id).type = "text";
+    document.getElementById(show_pwd_id).classList.add('hidden');
+    document.getElementById(hide_pwd_id).classList.remove('hidden');
+  }
+
+  function hide_password(input_id, show_pwd_id, hide_pwd_id) {
+      document.getElementById(input_id).type = "password";
+      document.getElementById(show_pwd_id).classList.remove('hidden');
+      document.getElementById(hide_pwd_id).classList.add('hidden');
+  }
   </script>
-</div>
+
 

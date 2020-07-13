@@ -160,7 +160,7 @@
   </div>
   <div class="col-md-4">
     <div class="card card_summary">
-      <div class="card-body">
+      <div class="card-body" >
         {% if cart_items %}
         {% if cart_items %}
         <h5>Summary</h5>
@@ -182,6 +182,10 @@
             </tbody>
           </tr>
           {% endif %}
+        </table>
+        <div id="cart_update_total">
+        <table class="table mt-4 font_size_14" >
+
           <tr>
             <tbody>
               <td>Shipping Charge</td>
@@ -237,6 +241,7 @@
         {% endif %}
       </div>
 
+    </div>
     </div>
         
   </div>
@@ -566,23 +571,20 @@ $(document).ready(function() {
 
 $(document).ready(function() {
   $('#delivery_form').load('submit', function(e){
-    console.log('skkkkkkk')
+    // console.log('skkkkkkk')
 
     // event.preventDefault();
     data = $(this).serializeArray()
     data.push({name:'submit_cart',value:'delivery_option'})
-    console.log(data,'$(this).serialize()')
     $.ajax({
        type : "POST", 
        url: "{% url 'show_cart' %}", /* django ajax posting url  */
        data: $.param(data),
        
-       success: function(resp){
-        console.log(resp)
-          var response = JSON.parse(resp);
-          $('#cart_total').replaceWith('<td class="text-right" id="cart_total">' + response.currency + response.grand_total + '</td>')
-
-          $('#shipping_charges').replaceWith('<td class="text-right" id="shipping_charges">' + response.currency + response.shipping_charges + '</td>') /* response message */
+       success: function(data){
+        // console.log(data)
+          // var response = JSON.parse(resp);
+           $('#cart_update_total').html($(data).find('#cart_update_total').html());
        },
 
        failure: function() {
@@ -610,7 +612,6 @@ $(function () {
 
 
 
-
 $('input[name="delivery_option"]:radio').change(function() {
     // debugger;
         block_form();
@@ -620,14 +621,12 @@ $('input[name="delivery_option"]:radio').change(function() {
         var options = {
             url: "{% url 'show_cart' %}",
             data: data,
-            success: function(resp) {
+            success: function(data) {
                 unblock_form();
-                var response = JSON.parse(resp);
-                console.log(resp,'sssssssss')
-                $('#cart_total').replaceWith('<td class="text-right" id="cart_total">' + response.currency + response.grand_total + '</td>')
+                // var response = JSON.parse(resp);
+                // console.log(data,'datasssss')
+               $('#cart_update_total').html($(data).find('#cart_update_total').html());
 
-                $('#shipping_charges').replaceWith('<td class="text-right" id="shipping_charges">' + response.currency + response.shipping_charges + '</td>')
-              
             },
 
             error: function(resp) {

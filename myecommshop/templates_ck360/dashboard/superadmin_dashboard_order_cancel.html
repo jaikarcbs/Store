@@ -6,44 +6,39 @@
 {% block content_body %}
 
 
-<div class="container-fluid">
-    <div class="row">
-        <div class="col-md-12">
-            <h3>Super admin Dashboard  - Order Cancel</h3>
-            <hr>
+<div class="container-fluid mt-5">
+    
+            <h5>Super admin Dashboard  - Order Cancel</h5>
+           
+            <ul class="nav nav-tabs border-0 bg-light navbar_shadow mt-3">
 
-            <ul class="nav nav-tabs">
-
-              <li class="nav-item" ><a class="nav-link tabs-1" href="{% url 'superadmin_dashboard_vendors' %}">Vendor Summary</a></li>
-              <li class="nav-item" ><a class="nav-link tabs-1" href="{% url 'superadmin_dashboard_order' %}">Order Summary</a></li>
-              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'superadmin_dashboard_customer' %}">Customer</a></li>
-              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'superadmin_dashboard_queries' %}">Queries</a></li>
-              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'superadmin_dashboard_returns' %}">Returns</a></li>
-              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'superadmin_dashboard_catalog' %}">Catalog</a></li>
+              <li class="nav-item" ><a class="nav-link tabs-1  " href="{% url 'superadmin_dashboard_vendors' %}">Vendor Summary</a></li>
+              <li class="nav-item" ><a class="nav-link  tabs-1 " href="{% url 'superadmin_dashboard_order' %}">Order Summary</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1  " href="{% url 'superadmin_dashboard_customer' %}">Customer</a></li>
+              <li class="nav-item"><a class="nav-link  tabs-1 " href="{% url 'superadmin_dashboard_queries' %}">Queries</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1  " href="{% url 'superadmin_dashboard_returns' %}">Returns</a></li>
+              <li class="nav-item"><a class="nav-link  tabs-1 " href="{% url 'superadmin_dashboard_catalog' %}">Catalog</a></li>
               <li class="nav-item"><a class="nav-link tabs-2" href="{% url 'superadmin_dashboard_order_cancel' %}">Order Cancel</a></li>
-              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'custom_cart_view' %}">Custom Cart</a></li>
-              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'superadmin_dashboard_catalog_download' %}">Catalog Download</a></li>
-              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'page_config' %}">Page Configs</a></li>
-              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'superadmin_dashboard_finance' %}">Finance</a></li>
-                <li class="nav-item" ><a class="nav-link tabs-1" href="{% url 'superadmin_gmc_product_list'  %}">Google Merchant Center</a></li>
-                <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'dashboard_catalog_setup' %}">Catalog Setup</a></li>
-                <li class="nav-item"><a class="nav-link tabs-1 " href="{% url 'super_admin_dashboard_delivery_option' %}">Delivery Option</a></li>
-                 <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'super_admin_dashboard_free_shipping_ord_value' %}">Free Shipping Order Value</a></li>
-            </ul>
-        </div>
-    </div>
-    <div class="row">
+              <li class="nav-item"><a class="nav-link  tabs-1 " href="{% url 'custom_cart_view' %}">Custom Cart</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1  " href="{% url 'superadmin_dashboard_catalog_download' %}">Catalog Download</a></li>
+              <li class="nav-item"><a class="nav-link  tabs-1 " href="{% url 'page_config' %}">Page Configs</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1 tabs-1 " href="{% url 'superadmin_dashboard_finance' %}">Finance</a></li>
+                <li class="nav-item" ><a class="nav-link tabs-1 " href="{% url 'superadmin_gmc_product_list'  %}">Google Merchant Center</a></li>
+                <li class="nav-item"><a class="nav-link tabs-1 tabs-1 " href="{% url 'dashboard_catalog_setup' %}">Catalog Setup</a></li>
+                <li class="nav-item"><a class="nav-link  tabs-1  " href="{% url 'super_admin_dashboard_delivery_option' %}">Delivery Option</a></li>
+                 <li class="nav-item"><a class="nav-link tabs-1 " href="{% url 'super_admin_dashboard_free_shipping_ord_value' %}">Free Shipping Order Value</a></li>
+        </ul>
 
+    
       {% for status,count in cancel_summary.items %}
-          <div class="col-md-4">
-
-            <div class="panel panel-info">
-              <div class="panel-heading">
-                <h3 class="panel-title text-center">
+          
+            <div class="card">
+              <div class="card-header font_size_14">
+                <strong>
                   {{status}}
-                </h3>
+                </strong>
               </div>
-              <div class="panel-body text-center">
+              <div class="card-body">
               {{count}}
               </div>
             </div>
@@ -51,10 +46,13 @@
 
       {% endfor %}
     </div>
-    <div class="row">
-      <div class="col-md-12">
-        <div ></div>
-      <h4 class="text-center">Order Cancels</h4>
+    <div class="container-fluid">
+
+    <div class="card mt-5 mb-3">
+              <div class="card-header font_size_14">
+      <strong> ORDER CANCELS</strong>
+    </div>
+    <div class="card-body">
       <table class="table table-bordered" id="cancel_orders">
         <thead>
           <tr>
@@ -83,7 +81,7 @@
 
         </tbody>
       </table>
-
+</div>
       </div>
     </div>
 </div>

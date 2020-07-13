@@ -1,4 +1,49 @@
 /* COMMON CSS */
+.slick-slider .slick-arrow {
+    right: -10px;
+    border-radius: 4px 0 0 4px;
+}
+
+.slick-slider .slick-arrow.slick-disabled {
+    opacity: 0;
+}
+@media only screen {
+  .slick-prev, .slick-next {
+    display: -webkit-flex;
+    display: -ms-flexbox;
+    display: flex;
+    position: absolute;
+
+
+
+
+  }
+}
+@media only screen and (min-width: 700px) {
+  .slick-prev, .slick-next {
+    display: -webkit-flex;
+    display: -ms-flexbox;
+    display: flex;
+    position: absolute;
+
+
+  }
+}
+
+
+.slick-slide {
+    height: auto;
+}
+
+
+.slick-prev:before,
+.slick-next:before {
+    color: #212121;
+    font-size: 28px;
+    line-height: 0;
+}
+
+
 
 body {
     font-family: 'Poppins';
@@ -236,6 +281,18 @@ body {
     background-color: #ffffff;
 }
 
+.product_card:hover, .list_product_card:hover {
+    box-shadow: grey 0px 2px 5px;
+}
+
+.list_product_card {
+    /* height: 475px; */
+    margin-left: -1px !important;
+    margin-right: 1px !important;
+    filter: drop-shadow(0px 3px 3.5px rgba(0, 0, 0, 0.06));
+    background-color: #ffffff;
+}
+
 .ck_input_group {
     border: 1px solid #f47920;
     border-radius: 4px;
@@ -450,6 +507,10 @@ body {
     background-color: #17b739;
 }
 
+.profile_links tr td a {
+    color: inherit !important;
+}
+
 /* END PROFILE */
 
 /* LANDING PAGE */
@@ -489,19 +550,83 @@ body {
     border-top-right-radius: 0%;
 }
 
+.list_view_img {
+    /* width: 100%; */
+    height: 100px;
+}
+
 /* END LANDING PAGE */
 
-/*nav tabs*/
-.tabs-1 {
-    border-radius: 15px;
-    color: #ff9100 !important;
-    margin-top: 5px;
+
+/* LOGIN/REGISTER */
+
+.profile_dropdown {
+    margin-left: -53px !important;
 }
-.tabs-2 {
-    background-color:#ff9100 ;
-    color: white !important;
-    margin-top: 5px;
-    margin-right: 2px;
-    border-radius: 15px;
+
+.register_modal_content, .login_modal_content, .forgot_modal_content {
+    padding: 1rem !important;
+    border: none !important;
+    border-radius: unset !important;
 }
-/*end nav tabs*/
+
+.show_password, .hide_password {
+    color: gray;
+    position: absolute;
+    margin-top: -1.5rem;
+    margin-left: 13rem;
+}
+
+.checkbox_data_margin {
+    margin-top: 0.1rem !important;
+}
+
+/* END LOGIN/REGISTER */
+
+/* NEW STYLES HERE */
+
+    .navbar_shadow {
+      box-shadow: 0px 3px 8.5px rgba(0, 0, 0, 0.07);
+    }
+
+    /*nav tabs*/
+    .nav .nav-link.tabs-1 {
+      border-radius: 0px;
+      color: inherit !important;
+      
+    }
+
+    .nav .nav-link.tabs-2 {
+      color: #ff9100 !important;
+      font-weight: bold;
+      border-radius: 0px;
+    }
+
+    /*end nav tabs*/
+.axis .domain {
+      display: none;
+    }
+
+    /* set the CSS */
+    .bar {
+      fill: steelblue;
+    }
+
+    .bar:hover {
+      fill: brown;
+    }
+
+    .axis--x path {
+      display: none;
+    }
+
+    .toolTip {
+      position: absolute;
+      display: none;
+      min-width: 80px;
+      height: auto;
+      background: none repeat scroll 0 0 #ffffff;
+      border: 1px solid #6F257F;
+      padding: 14px;
+      text-align: center;
+    }

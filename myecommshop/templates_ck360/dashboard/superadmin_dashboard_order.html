@@ -39,51 +39,37 @@
 {% block content_body %}
 
 
-<div class="container-fluid">
-    <div class="row">
-        <div class="col-md-12">
-            <h3>Super admin Dashboard  - Order Summary</h3>
-            <hr>
+<div class="container-fluid mt-5">
+    
+            <h5>Super admin Dashboard  - Order Summary</h5>
+          
 
-            <ul class="nav nav-tabs">
+            <ul class="nav nav-tabs border-0 bg-light navbar_shadow mt-3 mb-5">
 
               <li class="nav-item" ><a class="nav-link tabs-1" href="{% url 'superadmin_dashboard_vendors' %}">Vendor Summary</a></li>
               <li class="nav-item"><a class="nav-link tabs-2" href="{% url 'superadmin_dashboard_order' %}">Order Summary</a></li>
-              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'superadmin_dashboard_customer' %}">Customer</a></li>
-              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'superadmin_dashboard_queries' %}">Queries</a></li>
-              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'superadmin_dashboard_returns' %}">Returns</a></li>
-              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'superadmin_dashboard_catalog' %}">Catalog</a></li>
-              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'superadmin_dashboard_order_cancel' %}">Order Cancel</a></li>
-              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'custom_cart_view' %}">Custom Cart</a></li>
-              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'superadmin_dashboard_catalog_download' %}">Catalog Download</a></li>
-              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'page_config' %}">Page Configs</a></li>
-              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'superadmin_dashboard_finance' %}">Finance</a></li>
-              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'superadmin_gmc_product_list'  %}">Google Merchant Center</a></li>
-              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'dashboard_catalog_setup' %}">Catalog Setup</a></li>
-              <li class="nav-item"><a class="nav-link tabs-1 " href="{% url 'super_admin_dashboard_delivery_option' %}">Delivery Option</a></li>
-               <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'super_admin_dashboard_free_shipping_ord_value' %}">Free Shipping Order Value</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1 " href="{% url 'superadmin_dashboard_customer' %}">Customer</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1 " href="{% url 'superadmin_dashboard_queries' %}">Queries</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1 " href="{% url 'superadmin_dashboard_returns' %}">Returns</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1 " href="{% url 'superadmin_dashboard_catalog' %}">Catalog</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1 " href="{% url 'superadmin_dashboard_order_cancel' %}">Order Cancel</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1 " href="{% url 'custom_cart_view' %}">Custom Cart</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1 " href="{% url 'superadmin_dashboard_catalog_download' %}">Catalog Download</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1 " href="{% url 'page_config' %}">Page Configs</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1 " href="{% url 'superadmin_dashboard_finance' %}">Finance</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1 " href="{% url 'superadmin_gmc_product_list'  %}">Google Merchant Center</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1 " href="{% url 'dashboard_catalog_setup' %}">Catalog Setup</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1  " href="{% url 'super_admin_dashboard_delivery_option' %}">Delivery Option</a></li>
+               <li class="nav-item"><a class="nav-link tabs-1 " href="{% url 'super_admin_dashboard_free_shipping_ord_value' %}">Free Shipping Order Value</a></li>
             </ul>
-        </div>
-    </div>
-
-        <div class="row">
-            <div class="col-md-12" >
-                <span class="pull-right"><a href="{% url 'pending_order_list_all' %}" class="btn btn-primary" style="background-color:darkorange; border:darkorange";>View Pending Orders </a></span>
-              
-            </div>
-            {% comment %}
-
-            <div class="col-md-12" id="order_status_summ_div"></div>
-            {% endcomment %}
-        </div>
-
-
-      <div class="card mb-3" style="border-color: #bbdefb;">
-    <div class="row">
-      <div class="col-md-12">
       
-              <div class="card-heading card text-primary text-center" style="background-color: #bbdefb; ">
-                <h2 style="color: #4682B4" >order Value</h3>
+         <a href="{% url 'pending_order_list_all' %}" class="btn btn_orange active col-md-3">View Pending Orders </a>
+              
+
+      <div class="card mb-3 mt-3">
+      
+          <div class="card-header font_size_14">
+                <strong>ORDER VALUE</strong>
             </div>
             <div class="card-body">
                     <form action="." method="post">
@@ -97,7 +83,7 @@
                       <div class="col-md-3"> {{  order_value_form.thru_datewise| as_crispy_field }} </div>
                       <div class="col-md-3"> {{  order_value_form.order_status| as_crispy_field }} </div>
                       <div class="col-md-3">
-                          <input type="submit" value="Apply Filter"  class="btn btn-primary" style="margin-top: 23px;" />
+                          <input type="submit" value="Apply Filter"  class="btn btn_outline_orange" style="margin-top: 32px;">
                           <input type="hidden" name="filter_type" value="datewise">
                         </div>
                         </div>
@@ -131,15 +117,12 @@
                   {% endif %}
                     </table>
                 </div>
-              </div>
-            </div>
           </div>
-      <div class="card mb-3" style="border-color: #bbdefb;">
-    <div class="row">
-      <div class="col-md-12">
+      <div class="card mb-3">
+    
       
-              <div class="card-heading card text-primary text-center" style="background-color: #bbdefb; ">
-                <h2 style="color: #4682B4">Download Orders</h3>
+              <div class="card-header font_size_14">
+                <strong>DOWNLOAD ORDERS</strong>
             </div>
             <div class="card-body">
               <form action="." method="post">
@@ -159,7 +142,7 @@
                     <div class="row" style="padding-left:15px;">
                       {% for vendor in vendors_list%}
                         <div class="col-md-3">
-                            <input type="checkbox" name="vendors" class="vendors"value="{{vendor.slug}}">{{vendor.title}}
+                            <input type="checkbox" name="vendors" class="vendors mr-1"value="{{vendor.slug}}">{{vendor.title}}
                         </div>
                       {%endfor%}
                         </div>
@@ -170,11 +153,11 @@
                     <div class="col-md-12"class="col-md-12"style="padding-top:10px;padding-bottom:10px;"><input type="checkbox"id="ckbCheckAllStates" name="all_vendors"/> All States<br/></div>
                       {% for state in states_list%}
                         <div class="col-md-3">
-                            <input type="checkbox" name="states" class="states"value="{{state.iso_code}}">{{state.name}}
+                            <input type="checkbox" name="states" class="states mr-1" value="{{state.iso_code}}">{{state.name}}
                         </div>
                       {%endfor%}
                     <div class="col-md-12" style="padding-top:20px;">
-                        <input type="submit" name="submit" value="Download" class="btn btn-primary">
+                        <input type="submit" name="submit" value="Download" class="btn btn_outline_orange">
                          <input type="hidden" name="filter_type" value="orders_download">
                     </div>
                 </form>

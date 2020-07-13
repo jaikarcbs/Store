@@ -63,7 +63,7 @@
 
 {% endcomment %}
 
-                <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 heading-col order-detail-heading">
+                <div class="col-lg-12 heading-col order-detail-heading">
                     <h4>Order Details for #{{ order.id }} </h4>
                     <p>Ordered on {{order.order_date}} </p>
 
@@ -107,13 +107,13 @@
 
             <!-- content start -->
             {% include "messages.html" %}
-
+<div class="col-md-12 mt-3">
             <form method="post" action="{% url 'admin_update_courier_partner' vendor_slug=vendor_slug order_id=order_id %}" id="order_status_form"   >
-                {% crispy update_order_courier_partner_form %}
+                <strong>{% crispy update_order_courier_partner_form %}</strong>
                 <div class="col-md-12"style="padding-top:10px;">
-                    <input type="submit" value="Update" class="btn btn-primary ">
+                    <input type="submit" value="Update" class="btn btn_orange">
                 </div>
-
+</div>
             </form>
 
             <!-- content end -->

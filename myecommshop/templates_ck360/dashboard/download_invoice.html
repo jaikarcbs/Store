@@ -74,7 +74,9 @@
                             <a class="nav-link tabs-1" href="{% url 'admin_update_courier_partner' vendor_slug=vendor_slug order_id=order_id %}" aria-controls="upload_ship_dispatch_doc" >Update Courier Partner</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link tabs-2" href="{% url 'admin_download_invoice'  vendor_slug=vendor_slug order_id=order_id %}" aria-controls="download_invoice" >Download Invoice</a>
+                            <a class="nav-link tabs-2
+
+" href="{% url 'admin_download_invoice'  vendor_slug=vendor_slug order_id=order_id %}" aria-controls="download_invoice" >Download Invoice</a>
                         </li>
 
                         <li class="nav-item">
@@ -113,14 +115,14 @@
 
                     
                 
-                 <input type="submit" class="btn btn-primary  active" role="button" aria-pressed="true" value="Download Invoice for Order# {{order_id}}">
+                 <input type="submit" class="btn btn_orange  active" role="button" aria-pressed="true" value="Download Invoice for Order# {{order_id}}">
                  </form>
             {% endif %}
         </div>
 
             {% if not order_completed and not invoice  %}
 
-                <div class="alert alert-danger"> Invoice does not yet exist for order# {{order_id}}</div>
+                <div class="alert alert-danger mt-3"> Invoice does not yet exist for order# {{order_id}}</div>
             {% endif %}
             </div>
             <!-- content end -->

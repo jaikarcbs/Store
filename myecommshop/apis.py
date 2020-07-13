@@ -26,7 +26,7 @@ from catalog.viewsets import (CityList, RetrieveBrandView,
                               vendor_list_by_city, vendor_menu,
                               vendor_menu_shop_by_brand,
                               vendor_menu_shop_by_cat, vendor_profile,
-                              wish_list,get_company_details)
+                              wish_list,get_company_details,get_currency)
 from checkout.viewsets import (RetrieveCouponView, RetrieveDeliveryOptionView,
                                RetrieveEntryTaxView, create_order,
                                get_checkout_info, get_delivery_options,
@@ -160,6 +160,7 @@ urlpatterns = [
     url(r'^brand/(?P<pk>.*)/offers/$', landing_page_brand_rows, name='landing-page-brand-rows'),
 
     url(r'^search/$', search_products, name='api-search-products'),
+    url(r'^currency/$', get_currency, name='api-currency-symbol'),
     # url(r', name='api-search-products'),
     # url(r'^vendor/(?P<pk>.*)/facetednav/$', get_facetednav_by_vendor, name='api-faceted-nav-vendor'),
     # url(r'^brand/(?P<pk>.*)/facetednav/$', get_facetednav_by_brand, name='api-faceted-nav-brand'),

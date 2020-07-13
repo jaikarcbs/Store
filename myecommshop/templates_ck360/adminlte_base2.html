@@ -124,7 +124,7 @@
 
 <body>
 {% block header %}
-<div class="container-fluid p-0 m-0">
+<div class="container-fluid p-0 m-0 mb-2">
   {% include "_navbar.html" %}
 </div>
 {% endblock header %}
@@ -566,12 +566,12 @@ $(document).ready(function() {
   function switch_form(ele_id) {
     if (ele_id === "login" && elBody.children('.loginSignup-login').length) {
       // elBody.children('.loginSignup-login').show();
+      elBody.children('.loginSignup-signup').length ? $('.loginSignup-signup'). modal('hide') : null;
       elBody.children('.loginSignup-login').modal('show');
-      // elBody.children('.loginSignup-signup').length ? elBody.children('.loginSignup-signup').hide() : null;
     }
     if (ele_id === "signup" && elBody.children('.loginSignup-signup').length) {
       elBody.children('.loginSignup-signup').show();
-      elBody.children('.loginSignup-login').length ? elBody.children('.loginSignup-login').hide() : null;
+      elBody.children('.loginSignup-login').length ? $('.loginSignup-login'). modal('hide') : null;
       elBody.children('.loginSignup-signup').modal('show');
       $(".loginSignup-signup").find(".fldSet1").hide();
      // $('.loginSignup-signup #signup-form .fldSet0').show();

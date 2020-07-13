@@ -53,7 +53,9 @@
                             <a class="nav-link tabs-1" href="{% url 'admin_update_airway_bill_no' vendor_slug=vendor_slug order_id=order_id %}" aria-controls="update_airway_bill_no" >Update Airway Bill No.</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link tabs-2" href="{% url 'admin_upload_ship_dispatch_doc' vendor_slug=vendor_slug order_id=order_id %}" aria-controls="upload_ship_dispatch_doc" >Upload Shipment Dispatch Document</a>
+                            <a class="nav-link tabs-2
+
+" href="{% url 'admin_upload_ship_dispatch_doc' vendor_slug=vendor_slug order_id=order_id %}" aria-controls="upload_ship_dispatch_doc" >Upload Shipment Dispatch Document</a>
                         </li>
                         <li class="nav-item">
                             <a class="nav-link tabs-1" href="{% url 'admin_update_order_status' vendor_slug=vendor_slug order_id=order_id %}" aria-controls="update_order_status" >Update Order Status</a>
@@ -87,10 +89,10 @@
 
             <form method="post" action="{% url 'admin_upload_ship_dispatch_doc' vendor_slug=vendor_slug order_id=order_id %}" id="order_status_form"  enctype="multipart/form-data" >
 
-                <div class="col-xs-6 col-sm-6 col-md-6 col-lg-6">
+                <div class="col-lg-12 mt-3">
 
-                            {% crispy ship_doc_upload_form %}
-                        <input type="submit" value="Update" class="btn btn-primary ">
+                         <strong>{% crispy ship_doc_upload_form %}</strong>
+                        <input type="submit" value="Update" class="btn btn_orange">
                 </div>
 
             </form>

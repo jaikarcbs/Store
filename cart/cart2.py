@@ -1349,9 +1349,14 @@ class CartsForCheckout(object):
 def get_carts_for_checkout(request, shipping_state=None, delivery_option_id=None, payment_method=None, avail_credit=None, coupon_code=None, cart_id=None, redeem_reward_points=None):
 
     # cust cat ***
-    cust=UserProfile.objects.select_related('customer_cat').get(user=request.user)
-    customer_cat=cust.customer_cat
-
+    customer_cat = None
+    vendorwise_wallet_balance_dict = {}
+    available_reward_points = 0
+    if request.user.is_authenticated:
+        cust=UserProfile.objects.select_related('customer_cat').get(user=request.user)
+        customer_cat=cust.customer_cat
+        vendorwise_wallet_balance_dict  = get_available_credit_for_order(request.user)
+        available_reward_points = get_customer_available_reward_point(request.user)
     # fetch delivery option
     delivery_option=None
     if delivery_option_id and delivery_option_id !='-1' and delivery_option_id !='-2':
@@ -1387,12 +1392,10 @@ def get_carts_for_checkout(request, shipping_state=None, delivery_option_id=None
         cart_items = get_cart_items(request)
 
     # ashwin updates
-    vendorwise_wallet_balance_dict  = get_available_credit_for_order(request.user)
     # ashwin updates end
     cod_applicable = check_cod_applicablity(cart_items)
     # print("cod_applicable", cod_applicable)
 
-    available_reward_points = get_customer_available_reward_point(request.user)
     # print(available_reward_points,"---------------")
     coupon=None
     if coupon_code:
