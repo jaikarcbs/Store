@@ -76,28 +76,28 @@
                             {{ heading_text }}
                         </h1>
                     </div>
-                    <div class="col-xs-12 col-md-6 d-column d-span-last d-col-padding">
+                    <div class="col-xs-12 col-md-12">
                         <div class="d-row d-spacing-medium search-bar">
                             <form id="orderSearchForm" method="get" action="." class="form-container">
                                 <input type="hidden" name="next" value="/"/>
                                 <div class="d-row field-container">
                                     <label for="searchOrdersInput" class="d-form-label label">Search Your
                                         Orders:</label>
-                                    <div class="d-search">
+                                    <div class="d-search d-flex flex-row-reverse">
                                         <i class="fa fa-search d-icon d-icon-search"></i>
                                         <input type="search" id="searchOrdersInput" placeholder="Search all orders"
                                                name="search" class="d-input-text field"
                                                {% if search %}value="{{ search_text }}" {% endif %}>
                                     </div>
                                 </div>
-                                <div class="d-row button-container">
+                                <div class="d-row button-container d-flex flex-row-reverse">
                                 <span class="d-button d-button-search search-order-input" id="d-autoid-0">
                                     <span class="d-button-inner">
-                                        <input class="d-button-input" type="submit"
+                                        <input class="d-button-input" type="submit" value="Search Orders" 
                                                aria-labelledby="d-autoid-0-announce">
-                                        <span class="d-button-text" aria-hidden="true" id="d-autoid-0-announce">
+<!--                                         <span class="d-button-text" aria-hidden="true" id="d-autoid-0-announce">
                                             Search Orders
-                                        </span>
+                                        </span>  -->
                                     </span>
                                 </span>
                                 </div>
@@ -118,7 +118,9 @@
                                         </a>
                                     </li>
                                 {% endfor %}
+                                <div class="col-5">
                                 <li role="tab"><a href="{% url 'your_orders_cencel' %}">Cancel Requests</a></li>
+                                </div>
                             </ul>
                         </div>
                     </div>
@@ -162,7 +164,7 @@
                         </div>
                         {% for oi in orders_items %}
                             <div class="d-fixed-left-grid d-spacing-double-large d-col-padding">
-                                <div class="d-fixed-left-grid-inner" style="padding-left:120px">
+                                <div class="d-fixed-left-grid-inner  card" style="padding-left:120px">
                                     <div class="d-text-center d-fixed-left-grid-col d-col-left"
                                          style="width:120px;margin-left:-120px;float:left;">
                                         <a class="d-link-normal"
@@ -204,15 +206,15 @@
                     {% elif orders_qs|length %}
                         <div class="col-md-12 col-xs-12 col-sm-12 d-col-padding">
                             {% for order in order_list %}
-                                <div class="d-box-group d-spacing-base order">
+                                <div class="d-box-group d-spacing-base order mb-3 card">
                                     <div class="d-box d-color-offset-background order-info">
                                         <div class="d-box-inner">
                                             <div class="d-fixed-right-grid">
-                                                <div class="d-fixed-right-grid-inner">
+                                                <div class="d-fixed-right-grid-inner card-header">
                                                     <div class="d-fixed-right-grid-col d-col-left">
                                                         <div class="row">
                                                             <div class="col-md-2 col-xs-12 col-sm-12">
-                                                                <div class="d-size-mini">
+                                                                <div class="d-size-mini ">
                                                                     <span class="d-color-secondary label">
                                                                         Order placed
                                                                     </span>
@@ -530,11 +532,12 @@
                                                                                                     <span class="d-button-inner">
                                                                                                         <input class="d-button-input"
                                                                                                                type="submit"
+                                                                                                               value="Buy it again" 
                                                                                                                aria-labelledby="d-autoid-4-announce">
-                                                                                                        <span class="d-button-text-tri"
+                                                                                                       <!--  <span class="d-button-text-tri"
                                                                                                               aria-hidden="true">
                                                                                                             Buy it again
-                                                                                                        </span>
+                                                                                                        </span> -->
                                                                                                     </span>
                                                                                                 </span>
                                                                                             </span>

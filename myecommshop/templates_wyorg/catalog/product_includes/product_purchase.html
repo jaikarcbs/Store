@@ -52,10 +52,16 @@
 </div>
 {% endif %}
 {% endcomment %}
+
+
+
+
+
 {% if stocksummary and stocksummary.quantity > 0 %}
-<div>
+<br>
+<div class="card">
     <div class="col-md-12 row d-spacing-top-base">
-        <div class="col-md-3 pl-0 pr-0">
+        <div class="col-md-6 pl-0 pr-0">
             <form method="post" action="." class="form-inline add-prod-to-cart">
                 {% csrf_token %} {{ form.product_slug }} {{ form.vendor_id }}
                 {# {{ form.quantity.as_hidden }}#}
@@ -69,7 +75,7 @@
                 <input class="btn btn_orange btn-block mt-3" type="submit" id="add-prod-to-cart" value="Add to Cart">
             </form>
         </div>
-        <div class="col-md-4 pr-0 mt-5">
+        <div class="col-md-6 pr-0 mt-2">
             <form method="post" action="." class="form-inline buy_now">
                 {% csrf_token %} {{ vendor_product.product.slug.as_hidden }} {{ vendor_product.vendor_id.as_hidden }}
                 {{ form.quantity.as_hidden }}
@@ -80,3 +86,4 @@
     </div>
 </div>
 {% endif %}
+
