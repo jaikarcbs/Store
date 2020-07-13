@@ -7,9 +7,10 @@
 <div class="loginSignup-signup modal" id="register_modal">
   <div class="modal-dialog modal-sm register_modal_pos">
     <div class="modal-content register_modal_content">
-      <div class="border-0">
-        <button type="button" class="close" data-dismiss="modal">&times;</button>
-      </div>
+      <div class="modal-header border-0">
+                <h5 class="modal-title" id="exampleModalLongTitle">Signup</h5>
+                <button type="button" class="form-btn-default form-btn-close" data-dismiss="modal">&times;</button>
+            </div>
       <div class="modal-body">
         <form autocomplete="off" id="signup-form" name="signup-form" action="{% url 'register' %}" method="post" role="form">
                 {% csrf_token %}
@@ -84,21 +85,7 @@
                     <label class="fld-lbl-placehold"><span>Enter Password</span></label>
                   </div>
                   {% endcomment %}   
-                  <input type="hidden" name="next" value="{{ next }}" />
-                  <div class="form-btn-space-top">
-                    <button class="btn btn_orange btn-block form-btn-next" data-valid="0" type="button">
-                      <span>
-                        <span class="loader signup-loader d-none">
-                          <svg class="circular" viewBox="25 25 50 50">
-                            <circle stroke="#fff" class="path" cx="50" cy="50" r="10" fill="none" stroke-width="3" stroke-miterlimit="10"></circle>
-                          </svg>
-                        </span>
-                        <span>Continue</span>
-                      </span>
-                    </button>
-                  </div>
-                  <a href="#" data-toggle="modal" data-target="#login_modal" data-dismiss="modal"
-                  class="font_size_12 color_orange mt-2 login-switch">Existing User? <u class="color_dark">LOGIN</u></a>
+
                   {% comment %}
                     
                   <a class="form-btn-default form-button login-switch">
@@ -146,7 +133,24 @@
                     <label class="fld-lbl-placehold"><span>Enter Email</span></label>
                   </div>
                   {% endcomment %}
-
+                  <input type="hidden" name="next" value="{{ next }}" />
+                  {% comment %}
+                  <div class="form-btn-space-top">
+                    <button class="btn btn_orange btn-block form-btn-next" data-valid="0" type="button">
+                      <span>
+                        <span class="loader signup-loader d-none">
+                          <svg class="circular" viewBox="25 25 50 50">
+                            <circle stroke="#fff" class="path" cx="50" cy="50" r="10" fill="none" stroke-width="3" stroke-miterlimit="10"></circle>
+                          </svg>
+                        </span>
+                        <span>Continue</span>
+                      </span>
+                    </button>
+                  </div>
+                  {% endcomment %}
+                  <a href="#" data-toggle="modal" data-target="#login_modal" data-dismiss="modal"
+                  class="font_size_12 color_orange mt-2 login-switch">Existing User? <u class="color_dark">LOGIN</u></a>
+                </fieldset>
                   <input type="hidden" name="next" value="{{ next }}" />
                   <div class="form-btn-space-top">
                     <button class="btn btn_orange btn-block form-btn-next" type="button">
