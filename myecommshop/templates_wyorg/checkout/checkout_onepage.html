@@ -20,15 +20,13 @@
 {% block content_body %}
 
 	<!-- breadcrumb start -->
-	<div class="card">
-		<div class="container-fluid breadcrumb-container">
-			<div class="row"style="padding-left:5px;" >
-				<div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 breadcrumb-col">
-					<a href="{% url 'new_home' %}">Home</a><i class="fa fa-chevron-right"></i> <a href="{% url 'show_cart' %}">Cart </a> <i class="fa fa-chevron-right"></i> <span>Checkout</span>
-				</div>
-			</div>
-		</div>
-	</div>
+	<nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'new_home' %}">Home</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'show_cart' %}">Cart</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Checkout</li>
+        </ol>
+	</nav>
 	<!-- breadcrumb end -->
 
 
@@ -44,7 +42,7 @@
                         <div class="panel panel-default">
                             <div class="panel-heading" role="tab" id="headingone">
                                 <a role="button" data-toggle="collapse" data-parent="#accordion" href="#collapseOne" aria-expanded="true" aria-controls="collapseOne">
-                                    <h4 class="panel-title">
+                                    <h4>
                                         Checkout Info
                                     </h4>
                                 </a>
@@ -186,16 +184,16 @@
                             </div>
                         </div>
                     {%endif%}
-                        <div class="container-fluid mt-3 card">
-                            <div class="panel-heading" role="tab" id="headingTwo">
-                                <a class="collapsed" role="button" data-toggle="collapse" data-parent="#accordion" href="#collapseTwo" aria-expanded="false" aria-controls="collapseTwo">
-                                <h4 class="head">
-                                    Billing and Shipping Address 
+                        <div class="accordion mt-3" id="accordionExample">
+                            <div class="card">
+                              <div class="card-header" id="headingTwo">
+                                <h4 class="mb-0">
+                                   <button class="btn btn-link" type="button" data-toggle="collapse" data-target="#collapseTwo" aria-expanded="true" aria-controls="collapseTwo">Billing and Shipping Address</button> 
                                 </h4>
-                                </a>
                             </div>
-                            <div id="collapseTwo" class="panel-collapse collapse" role="tabpanel" aria-labelledby="headingTwo">
-                                <div class="panel-body user-profile-col">  
+                            <div id="collapseTwo" class="collapse show" aria-labelledby="headingTwo" data-parent="#accordionExample">
+                                <div class="card-body">
+                             
                                     <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 no-padding" id="address_charges_div">
                                     </div>
 
@@ -207,6 +205,7 @@
 								</div>
 							</div>
 						</div>
+                    </div>
 
 					
 						<!-- <div class="panel panel-default">
@@ -240,20 +239,20 @@
 								</div>
 							</div>
 						</div> -->
-						<div class="panel panel-default card px-6 mt-3">
-							<div class="panel-heading" role="tab" id="headingFour">
-								<a class="collapsed" role="button" data-toggle="collapse" data-parent="#accordion" href="#collapseFour" aria-expanded="false" aria-controls="collapseFour">
-									<h4 class="panel-title">
-										Payment
-									</h4>
-								 </a>
+						<div class="accordion mt-3" id="accordionExample">
+							<div class="card">
+                              <div class="card-header" id="headingThree">
+							     <h4 class="mb-0">
+								    <button class="btn btn-link" type="button" data-toggle="collapse" data-target="#collapseThree" aria-expanded="true" aria-controls="collapseThree">Payment</button>		
+								 </h4>
+								 
 		 	                    <div id="paytype_form_ajax_error" style="display:none;">
 			                        <p>There were some errors in the information you entered. Please correct the errors.</p>
 			                    </div>
 
 							</div>
-							<div id="collapseFour" class="panel-collapse collapse" role="tabpanel" aria-labelledby="headingFour">
-								<div class="panel-body user-profile-col">
+							<div id="collapseThree" class="collapse show" aria-labelledby="headingThree" data-parent="#accordionExample">
+                                <div class="card-body">
 									<div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 preferred-vendor-body no-padding" id="payment_method_div">
 
 									</div>
@@ -262,27 +261,28 @@
 										<a type="submit" class="btn red-btn pull-right" href="#" id="payment_method_submit" >Next</a>
 										{% comment %}
 
-										<button data-toggle="collapse" data-parent="#accordion" href="#collapseFive" aria-expanded="false" aria-controls="collapseFive"><a href="" class="button">Save & Continue</a></button>
+										<button data-toggle="collapse" data-parent="#accordion" href="#collapseThree" aria-expanded="false" aria-controls="collapseThree"><a href="" class="button">Save & Continue</a></button>
 										{% endcomment %}
 									</div>
 								</div>
 							</div>
 						</div>
-						<div class="panel panel-default place-order-panel card mt-3 px-6">
-							<div class="panel-heading" role="tab" id="headingFive">
-								<a class="collapsed" role="button" data-toggle="collapse" data-parent="#accordion" href="#collapseFive" aria-expanded="false" aria-controls="collapseFive">
-									<h4 class="panel-title">
-										Confirmation
+                    </div>
+						<div class="accordion mt-3" id="accordionExample">
+							<div class="card">
+                              <div class="card-header" id="headingFour">
+									<h4 class="mb-0">
+										<button class="btn btn-link" type="button" data-toggle="collapse" data-target="#collapseFour" aria-expanded="true" aria-controls="collapseFour">Confirmation
+                                        </button>
 									</h4>
-								 </a>
-							</div>
-							<div id="collapseFive" class="panel-collapse collapse" role="tabpanel" aria-labelledby="headingFive">
-								<div class="panel-body user-profile-col place-order-body" id="confirmation_div">
+							  </div>
+							  <div id="collapseFour" class="collapse show" aria-labelledby="headingFour" data-parent="#accordionExample">
+                                <div class="card-body">
 
 								</div>
 
 							</div>
-						</div><br/>
+						</div>
 					</div>
 				</div>
 			</div>
