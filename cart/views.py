@@ -19,7 +19,7 @@ from accounts.models import UserPreferredVendor,UserProfile
 
 from company.models import CompanyProfile
 from .models import CartItem
-from checkout.models import Order
+from checkout.models import Order,NoStockError
 from coupon.models import Coupon, CouponUser
 from catalog.templatetags import catalog_filters
 from checkout.forms import CheckoutAddressForm
@@ -36,6 +36,7 @@ from django.template import RequestContext, loader
 from objdict import ObjDict
 from django.views.decorators.csrf import csrf_exempt
 from django.template.defaultfilters import striptags
+from django.contrib.auth.decorators import login_required
 
 # from catalog.views import normalize_city
 
@@ -219,16 +220,46 @@ def show_cart(request, template_name="cart/cart.html"):
                                                      avail_credit=None, coupon_code=coupon_code, redeem_reward_points=None)
                
                 # cart_total = cart.get_vendor_carts_total(carts.vendor_carts)
+
+
                 cart_total = 0
                 shipping_charges = 0
+                item_total = 0
+                tax_total = 0
+                paypal_items = []
                 for c in carts.vendor_carts:
                     cart_total += c.grand_total
                     shipping_charges += c.shipping_charges
                     for item in c.cart_items:
-                        paypal_dict.paypal_items.append({'name':item.vendor_product,'tax':{'currency_code':paypal_currency, 'value':item.get_tax_amount()}, 'quantity':item.quantity, 'unit_amount':{'currency_code':paypal_currency, 'value':item.get_price()}})
+                        item_total +=item.get_item_total()
+                        tax_total +=item.get_tax_amount()
+                        # paypal_dict.paypal_items.append({'name':item.vendor_product.product.title,'tax':{'currency_code':paypal_currency, 'value':str(item.get_tax_amount_per_item())}, 'quantity':item.quantity, 'unit_amount':{'currency_code':paypal_currency, 'value':str(item.get_price())}})
+                        paypal_dict.paypal_items.append({'name':item.vendor_product.product.title, 'quantity':item.quantity, 'unit_amount':{'currency_code':paypal_currency, 'value':str(item.get_price())}})
+                        paypal_items.append({'name':item.vendor_product.product.title, 'quantity':item.quantity, 'unit_amount':{'currency_code':paypal_currency, 'value':str(item.get_price())}})
 
                         # tax_total += item.get_tax_amount()
-                    
+                total_amount ={
+                    'currency_code': paypal_currency,
+                    'value':str(cart_total),
+
+                    'breakdown': {
+                    'item_total': {'currency_code':paypal_currency, 'value':str(item_total)},
+                    # 'tax_total': {'currency_code':paypal_currency, 'value':str(tax_total)},
+                    'shipping': {'currency_code':paypal_currency, 'value':str(shipping_charges)}
+                    }
+                    }
+
+                purchase_units = {
+                'purchase_units': [{
+                    'amount':total_amount,
+                    'items':paypal_items
+                    }],
+                    'redirect_urls': {
+                    'return_url': paypal_surl,
+                    'cancel_url': paypal_curl
+                    }
+                    }
+                paypal_data = json.dumps(purchase_units)
 
             else:
                 errors_dict = {}
@@ -430,7 +461,7 @@ def validate_coupon_code(request):
 
 
 
-
+@login_required
 def payal_place_order(request):
     user = request.user
     userprofile_ins = UserProfile.objects.get(user__username=user)
@@ -486,12 +517,22 @@ def payal_place_order(request):
         # print(form_dict,'form_dict')
         order_number = None
         # same payment transaction_id for all orders in same  cart***
-        transaction_id = uuid.uuid1()
-        for c in carts.vendor_carts:
-            order, order_items = create_order_2(request, form_dict, transaction_id, c)
-            order_number = order.id
-            checkout_order_dict.update({'order_number': order.id, 'message': '', 'transaction_id': str(transaction_id) })
+        try:
+            transaction_id = uuid.uuid1()
+            for c in carts.vendor_carts:
+                order, order_items = create_order_2(request, form_dict, transaction_id, c)
+                order_number = order.id
+                checkout_order_dict.update({'order_number': order.id, 'message': '', 'transaction_id': str(transaction_id) })
+        # except NoStockError as e2:
+        #     logger.exception("error while processing order.")
+        #     checkout_errors.append(
+        #         "Unable to place order. Product -%s does not have sufficient stock." % (e2))
+        #     return render(request, 'checkout/error.html', locals())
 
+        except Exception as e3:
+            logger.exception("error while processing order.")
+            # return render(request, 'checkout/error.html', locals())
+        
         return HttpResponse(json.dumps(checkout_order_dict))
 
 

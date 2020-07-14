@@ -78,10 +78,11 @@
 
             <!-- content start -->
             {% include "messages.html" %}
+    
 <div class="col-md-12 mt-3">
             <form method="post" action="{% url 'admin_update_order_status' vendor_slug=vendor_slug order_id=order_id %}" id="order_status_form"   >
 
-                <div class="col-md-12">
+                <div>
 
                            <strong> {% crispy update_order_status_form %}</strong>
 
@@ -91,7 +92,7 @@
             </form>
 
             <!-- content end -->
-        </div>
+        </div></div>
     </div>
 </section>
 {% endblock content_body %}

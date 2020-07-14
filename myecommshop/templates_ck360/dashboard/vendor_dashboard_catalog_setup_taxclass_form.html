@@ -18,14 +18,12 @@ color:#474747;
 
 <div class="container-fluid mt-3" >
   
-            <h3>Vendor Dashboard - Catalog Setup</h3>
-          
-<br>
+            <h5>Vendor Dashboard - Catalog Setup</h5>
 
 {% include "messages.html" %}
-<div class="card-header">
-      <h2 class="text-center">{{title}}</h2>
-      </div>
+
+      <h4 class="text-center">{{title}}</h4>
+      <hr>
 <form method="post" action="" enctype="multipart/form-data" >
            {% csrf_token %}
           <div class="container">
