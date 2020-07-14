@@ -4,17 +4,16 @@
 {{ajax_error}}
 <form action="." method="post" class="" role="form" id="edit_form">{% csrf_token %}
   <section class="signup-section">
-    <div class="container-fluid">
-      <div class="panel panel-default">
-        <div class="panel-heading" role="tab" id="headingTwo">
-          <h4 class="panel-title">
-          Billing and Shipping Address
-          </h4>
+    <div class="container-fluid mt-3">
+      <div class="card">
+        <div class="card-header" role="tab" id="headingTwo">
+          <h5><strong>
+          Billing and Shipping Address</strong>
+          </h5>
         </a>
       </div>
-      <div class="panel-body user-profile-col">
-        <div class="col-md-12 no-padding">
-          <div class="col-md-6 no-left-padding no-padding-xs tab-content-col">
+      <div class="card-body user-profile-col">
+          <div class="col-md-6">
             <div class="head">
               <h4>Contact Info</h4>
             </div>
@@ -32,15 +31,15 @@
             {{form.phone|as_crispy_field }}
           </div>
         </div>
-        <div class="col-md-12 no-padding">
-          <div class="col-md-6 no-left-padding no-padding-xs tab-content-col">
+        <div class="col-md-12 ">
+          <div class="col-md-6">
           </div>
-          <div class="col-md-6 no-left-padding no-padding-xs tab-content-col">
+          <div class="col-md-6">
             {{form.billing_address_same_as_shipping_address|as_crispy_field }}
           </div>
         </div>
-        <div class="col-md-12 no-padding">
-          <div class="col-md-6 no-left-padding no-padding-xs tab-content-col">
+        <div class="col-md-12 row mb-1">
+          <div class="col-md-6">
             <div class="head">
               <h4>Shipping Info</h4>
             </div>
@@ -64,8 +63,8 @@
             {{form.billing_country|as_crispy_field }}
             {{form.billing_zip|as_crispy_field }}
           </div>
-          <div class="col-md-12 no-padding">
-            <div class="col-md-6 no-left-padding no-padding-xs tab-content-col">
+          <div class="col-md-12 ">
+            <div class="col-md-6">
               <div class="head">
                 <h4>Payment Info</h4>
               </div>
@@ -85,15 +84,16 @@
         </div>
       </div>
     </div>
-    <div class="panel panel-default">
-      <div class="panel-heading" role="tab" id="headingTwo">
+    <div class="col-md-12 mt-3">
+    <div class="card ">
+      <div class="card-header" role="tab" id="headingTwo">
         <a role="button" data-toggle="collapse" data-parent="#accordion" href="#collapseThree" aria-expanded="true" aria-controls="collapseThree">
-          <h4 class="panel-title">
+          <h5 ><strong>
           Item Details
-          </h4>
+          </strong></h5>
         </a>
       </div>
-      <div class="panel-body">
+      <div class="card-body">
         {% if messages %}
         <div class="col-md-12"> 
         <font style="color:red;">{{messages}}</font>
@@ -102,8 +102,8 @@
         {% endif %}
         {{ item_formset.management_form }}
         {% for ff in item_formset %}
-          <div class="col-md-12 no-padding"  id="extra_form">
-            <div class="col-md-12 no-padding" >
+          <div  id="extra_form">
+            <div class="row" >
               <div class=" col-md-5 no-left-padding no-padding-xs tab-content-col" >
                 {{ ff.vendor_product_name|as_crispy_field }} {{ ff.vendor_product_id.as_hidden }}
                 {{ff.quantity|as_crispy_field}}
@@ -126,12 +126,13 @@
           </div>
         {% endfor%}
       </div>
-    </div>
-    <div class="panel  panel-default" style="" >
-      <div class=" panel-heading">
-        <h4>Order Summary : </h4>
+    </div></div>
+    <div class="col-md-12 mt-3">
+    <div class="card">
+      <div class=" card-header">
+        <h5><strong> Order Summary : </strong></h5>
       </div>
-      <div class="panel-body">
+      <div class="card-body">
         {{ summ_formset.management_form }}
         {%for ff2 in summ_formset%}
         <div class=" col-md-4 no-left-padding no-padding-xs tab-content-col">
@@ -150,14 +151,15 @@
         </div>
       {% endfor %}
     </div>
-  </div>
-  <div class="panel panel-default">
-    <div class="panel-heading">
+  </div></div>
+  <div class="col-md-12 mt-3">
+  <div class="card">
+    <div class="card-header">
       <div class="head">
         <h5>Grand Total</h5>
       </div>
     </div>
-    <div class="panel-body">
+    <div class="card-body">
       <div class="row " style="margin-top: 20px;">
         <div class=" col-md-6 no-left-padding no-padding-xs tab-content-col">
           <table class="table">
@@ -185,13 +187,13 @@
         </div>
       </div>
     </div>
-  </div>
+  </div></div>
 
-  <div class="row">
+  <div class="row mt-3">
     <div class="col-md-12 no-padding text-center">
       {# <input type="submit" value="Save" class="btn btn-info" name="save" /> #}
-      <input type="submit" value="Save" class="btn btn-primary" />
-      <input type='button' value='Cancel' class='btn btn-secondary' onclick=location.href="{% url 'pending_order_list' vendor_slug=order.vendor.slug%}";>
+      <input type="submit" value="Save" class="btn btn_orange" />
+      <input type='button' value='Cancel' class='btn btn-defult' onclick=location.href="{% url 'pending_order_list' vendor_slug=order.vendor.slug%}";>
     </div></div>
   </div>
 </section>
