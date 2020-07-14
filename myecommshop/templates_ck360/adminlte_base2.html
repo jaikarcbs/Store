@@ -162,6 +162,7 @@
 {% block scripts %}
 
 <!-- jquery js -->
+<script src="/static/dist/jquery-2.2.4.min.js"></script>
 <script src="/static/dist/jquery.min.js"></script>
 <!-- bootstrap js -->
 <script src="/static/dist/popper.min.js"></script>
@@ -1032,6 +1033,33 @@ $(".sub-vertical h4").click(function() {
     $('.plus', this).html('-');
   }
 });
+</script>
+<script type="text/javascript">
+/// some script
+
+// jquery ready start
+$(document).ready(function() {
+  // jQuery code
+  //////////////////////// Prevent closing from click inside dropdown
+    $(document).on('click', '.dropdown-menu', function (e) {
+      e.stopPropagation();
+    });
+
+    if ($(window).width() < 992) {
+
+      $('.has-submenu a').click(function(e){
+        e.preventDefault();
+          $(this).next('.megasubmenu').toggle();
+
+          $('.dropdown').on('hide.bs.dropdown', function () {
+         $(this).find('.megasubmenu').hide();
+      })
+      });
+
+  }
+
+  
+}); // jquery end
 </script>
 {% endblock scripts %}
 
