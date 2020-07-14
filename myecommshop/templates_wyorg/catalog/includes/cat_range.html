@@ -9,7 +9,7 @@
             <div class="col-lg-2 col-md-2 category-col ">
                 <a tabindex="-1" href="{% url 'browse_site_category_catalog_land' category_slug=i.category.slug %}">
                     {% if i.category.image %}
-                    <img class="img-responsive" src="{{ i.category.image.url }}" />
+                    <img class="img-responsive" style="width:200px;" src="{{ i.category.image.url }}" />
                     {% else %}
                     <img class="img-responsive" src="/static/dist/images/{{ no_image_placeholder_path }}" />
                     {% endif %}
