@@ -1,5 +1,5 @@
 {% load catalog_filters %}
-    <div class="vertical-col hidden-xs">
+    <div class="vertical-col d-none d-sm-block">
             <div class="row"style="margin:5px;">
                 <div class="col-xs-2 col-xs-2">
                   <a tabindex="-1" href="{% url 'catalog_product' product_slug=i.vendor_product.product.slug %}?vendor_slug={{i.vendor_product.vendor.slug}}"> 
@@ -77,7 +77,7 @@
        </div>
 
 <!-- product vertical for mobile app -->
-        <div class="vertical-col visible-sm visible-xs ">
+        <div class="vertical-col visible-sm visible-xs d-xl-none ">
             <div class="row"style="margin:5px;">
                 <div class="col-sm-3 col-xs-3 visible-sm visible-xs">
                   <a tabindex="-1" href="{% url 'catalog_product' product_slug=i.vendor_product.product.slug %}?vendor_slug={{i.vendor_product.vendor.slug}}"> 
