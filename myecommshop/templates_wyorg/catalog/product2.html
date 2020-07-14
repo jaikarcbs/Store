@@ -235,6 +235,16 @@ height: 60px;
     </div>
     <!-- /Error messaging -->
     {% endif %}
+
+
+
+
+
+
+  {% comment %}
+
+
+
     <!-- product detail start -->
     <section class="">
         <div class="container-fluid">
@@ -251,6 +261,9 @@ height: 60px;
             </div>
         </div>
     </section>
+
+
+
     <section class="product-detail-section">
         <div class="container-fluid">
             <div class="d-spacing-top-base">
@@ -446,7 +459,23 @@ height: 60px;
         <div id="featuredMultiWidgetProductsDiv">
         </div>
     </section>
-    {% comment %}
+
+
+
+{% endcomment %}
+ 
+
+<!-- __________________________________________________________________________________________________ -->
+
+
+
+
+
+
+
+
+{% comment%}
+
     <section class="breadcrumb-section breadcrumb-section-xs">
         <div class="container-fluid breadcrumb-container no-bottom-margin">
             <div class="row" style="padding-left:5px;">
@@ -460,6 +489,8 @@ height: 60px;
                     {% endif %}
                     <i class="fa fa-chevron-right"></i> <span>{{ vendor_product.product.title }}</span>
                 </div>
+
+
                 <div class="col-lg-6 col-md-6 col-sm-6 col-xs-12 breadcrumb-col text-right">
                     <a href="{% url 'vendor_catalog' vendor_product.vendor.slug %}"><i class="fa fa-chevron-left"></i>
                         Continue Shopping on Seller Page </a>
@@ -467,6 +498,8 @@ height: 60px;
             </div>
         </div>
     </section>
+{% endcomment%}
+
     <!-- breadcrumb end -->
     {% if form.errors %}
     <!-- Error messaging -->
@@ -501,16 +534,76 @@ height: 60px;
             </div>
         </div>
     </section>
-    <section class="product-detail-section">
-        <div class="container-fluid">
-            <div class="d-spacing-top-base">
+
+
+ <section class="product-detail-section">
+    <div class="container-fluid">
+        <div class="d-spacing-top-base">
+            <div class="row">
+                <div>
+                    <div class="">
+                        <div class="d-text-center d-fixed-left-grid-col d-col-right" style="padding-left:1%;float:left;">
+                            <ul class="d-unordered-list list-unstyled d-button-list d-vertical thumbnails">
+                                <li>
+                                    <div class="d-flex d-vertical thumbnails" >
+                                        <div class="absolute_center border mb-3"  >
+                                            {% if vendor_product.product.image %}
+                                            <a href="{{ vendor_product.product.image.url }}">
+                                                <img src="{{ vendor_product.product.image_thumbnail.url }}" class="dtls_sample_img" style="height: 40px; width: 40px;" alt="{{ vendor_product.product.title }}" data-origin="{{ vendor_product.product.image.url }}" data-zoom-image="{{ vendor_product.product.image.url }}" />
+                                            </a>
+                                            {% endif %}
+                                        </div>
+                                </li>
+                                <li>
+                                    <div class="absolute_center border mb-3">
+                                        {% if vendor_product.product.image2 %}
+                                        <a href="{{ vendor_product.product.image2.url }}">
+                                            <img src="{{ vendor_product.product.image_thumbnail2.url }}" class="dtls_sample_img" style="height: 40px; width: 40px;" alt="{{ vendor_product.product.title }}" data-origin="{{ vendor_product.product.image2.url }}" data-zoom-image="{{ vendor_product.product.image2.url }}" />
+                                        </a>
+                                        {% endif %}
+                                    </div>
+                                </li>
+                                <li>
+                                    <div class="absolute_center border mb-3">
+                                        {% if vendor_product.product.image3 %}
+                                        <a href="{{ vendor_product.product.image3.url }}">
+                                            <img src="{{ vendor_product.product.image_thumbnail3.url }}" class="dtls_sample_img" style="height: 40px; width: 40px;" alt="{{ vendor_product.product.title }}" data-origin="{{ vendor_product.product.image3.url }}" data-zoom-image="{{ vendor_product.product.image3.url }}" />
+                                        </a>
+                                        {% endif %}
+                                    </div>
+                                </li>
+                                <li>
+                                    <div class="absolute_center border mb-3">
+                                        {% if vendor_product.product.image4 %}
+                                        <a href="{{ vendor_product.product.image4.url }}">
+                                            <img src="{{ vendor_product.product.image_thumbnail4.url }}" class="dtls_sample_img" style="height: 40px; width: 40px;" alt="{{ vendor_product.product.title }}" data-origin="{{ vendor_product.product.image4.url }}" data-zoom-image="{{ vendor_product.product.image4.url }}" />
+                                        </a>
+                                        {% endif %}
+                                    </div>
+                                </li>
+                        </div>
+                    </div>
+                </div>
                 <div class="col-lg-4 col-md-4 col-sm-12 col-xs-12 img-col">
+                    <div class="d-row d-spacing-none d-grid-vertical-align d-grid-center canvas ie7-width-96" style="opacity: 1;">
+                        <div class="main-image">
+                            {% if vendor_product.product.image %}
+                            <img class="show-img col-12 mb-2" src="{{ vendor_product.product.image.url }}" alt="{{ vendor_product.product.title }}" data-origin="{{ vendor_product.product.image.url }}" data-zoom-image="{{ vendor_product.product.image.url }}" />
+                            {% else %}
+                            <img class="show-img col-12" src="/static/dist/images/{{ no_image_placeholder_path }}" alt="{{ vendor_product.product.title }}" />
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-4 col-md-4 col-sm-12 col-xs-12 img-col">
+
                     <div class="d-fixed-left-grid-inner" style="padding-left:40px">
-                        {% if vendor_product.is_product_on_offer == True %}
+                      {% if vendor_product.is_product_on_offer == True %}
                         <div class="d-prod-off">ON OFFER</div>
                         {% endif %}
                         <object>
-                            <a class="d-prod-fav" href="javascript:addToWishlist('{{ product_slug }}', '{{ p.vendor.id }}')" data-productslug="{{ product_slug }}" data-vendorid="{{ vendor_id }}">
+                            <a class="d-prod-fav" href="javascript:addToWishlist('{{ product_slug }}', '{{ vendor_id }}')" data-productslug="{{ product_slug }}" data-vendorid="{{ vendor_id }}">
                                 <div class="d-fav-icon">
                                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 10 18" preserveAspectRatio="xMinYMax meet" fill="#555">
                                         <path d="M7.695 15.35C3.06 11.14 0 8.356 0 4.958 0 2.172 2.178 0 4.95 0 6.516 0 9.164 1.764 9 2.91 9.164 1.763 11.484 0 13.05 0 15.822 0 18 2.172 18 4.958c0 3.398-3.06 6.183-7.695 10.392L9 16.54l-1.305-1.19z"></path>
@@ -518,53 +611,9 @@ height: 60px;
                                 </div>
                             </a>
                         </object>
-                        {% include "catalog/product_includes/product_outof_stock.html" %}
-                        <div id="altImages" class="d-fixed-left-grid-col d-col-left" style="width:40px;margin-left:-40px;float:left;">
-                            <ul class="d-unordered-list d-nostyle d-button-list d-vertical thumbnails">
-                                <li>
-                                    {% if vendor_product.product.image %}
-                                    <a href="{{ vendor_product.product.image.url }}">
-                                        <img src="{{ vendor_product.product.image_thumbnail.url }}" alt="{{ vendor_product.product.title }}" data-origin="{{ vendor_product.product.image.url }}" data-zoom-image="{{ vendor_product.product.image.url }}" />
-                                    </a>
-                                    {% endif %}
-                                </li>
-                                <li>
-                                    {% if vendor_product.product.image2 %}
-                                    <a href="{{ vendor_product.product.image2.url }}">
-                                        <img src="{{ vendor_product.product.image_thumbnail2.url }}" alt="{{ vendor_product.product.title }}" data-origin="{{ vendor_product.product.image2.url }}" data-zoom-image="{{ vendor_product.product.image2.url }}" />
-                                    </a>
-                                    {% endif %}
-                                </li>
-                                <li>
-                                    {% if vendor_product.product.image3 %}
-                                    <a href="{{ vendor_product.product.image3.url }}">
-                                        <img src="{{ vendor_product.product.image_thumbnail3.url }}" alt="{{ vendor_product.product.title }}" data-origin="{{ vendor_product.product.image3.url }}" data-zoom-image="{{ vendor_product.product.image3.url }}" />
-                                    </a>
-                                    {% endif %}
-                                </li>
-                                <li>
-                                    {% if vendor_product.product.image4 %}
-                                    <a href="{{ vendor_product.product.image4.url }}">
-                                        <img src="{{ vendor_product.product.image_thumbnail4.url }}" alt="{{ vendor_product.product.title }}" data-origin="{{ vendor_product.product.image4.url }}" data-zoom-image="{{ vendor_product.product.image4.url }}" />
-                                    </a>
-                                    {% endif %}
-                                </li>
-                            </ul>
-                        </div>
-                        <div class="d-text-center d-fixed-left-grid-col d-col-right" style="padding-left:1%;float:left;">
-                            <div class="d-row d-spacing-none d-grid-vertical-align d-grid-center canvas ie7-width-96" style="opacity: 1;">
-                                <div class="main-image">
-                                    {% if vendor_product.product.image %}
-                                    <img class="show-img" src="{{ vendor_product.product.image.url }}" alt="{{ vendor_product.product.title }}" data-origin="{{ vendor_product.product.image.url }}" data-zoom-image="{{ vendor_product.product.image.url }}" />
-                                    {% else %}
-                                    <img class="show-img" src="/static/dist/images/{{ no_image_placeholder_path }}" alt="{{ vendor_product.product.title }}" />
-                                    {% endif %}
-                                </div>
-                            </div>
-                        </div>
                     </div>
-                </div>
-                <div class="col-lg-5 col-md-5 col-sm-12 col-xs-12 detail-col">
+                        {% include "catalog/product_includes/product_outof_stock.html" %}
+
                     {% include "catalog/product_includes/product_attribs.html" %}
                     <div class="availability-div">
                         {% include "catalog/product_includes/product_availability.html" %}
@@ -589,8 +638,12 @@ height: 60px;
                         {# {% include "catalog/product_includes/product_delivery.html" %}#}
                     </div>
                     {% endif %}
-                </div>
-                <div class="col-lg-3 col-md-3 col-sm-12 col-xs-12 detail-col d-spacing-none">
+            </div>
+                <!-- </ul> -->
+                <!-- </div> -->
+
+
+                <div class="col-lg-3 col-md-3 col-sm-12 col-xs-12 detail-col">
                     <div class="row1">
                         {% include "catalog/product_includes/product_social_share.html" %}
                     </div>
@@ -603,6 +656,7 @@ height: 60px;
                     <div class="flex-container d-spacing-top-base">
                         {% include "catalog/product_includes/product_purchase.html" %}
                     </div>
+                    <br>
                     {% if other_vps %}
                     <div class="d-spacing-top-base">
                         {% include "catalog/product_includes/product_other_vps.html" %}
@@ -614,9 +668,11 @@ height: 60px;
             <div class="row hidden-xs">
                 {% include "catalog/product_includes/product_variants_hidden.html" %}
             </div>
+            {% comment %}
             <div class="row visible-xs">
                 {% include "catalog/product_includes/product_variants_vissible.html" %}
             </div>
+            {% endcomment %}
             {% endif %}
             <!-- tabs start -->
             <div class="row">
@@ -635,7 +691,6 @@ height: 60px;
         <div id="featuredMultiWidgetProductsDiv">
         </div>
     </section>
-    {% endcomment %}
 
 
 {% endblock content_body %}

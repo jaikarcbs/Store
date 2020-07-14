@@ -37,6 +37,7 @@ margin-left: 0;
 {% block content_body %}
 
 <div class="container-fluid mt-2 mb-2">
+  {% comment %}
   <nav aria-label="breadcrumb">
     <ol class="breadcrumb">
       <li class="breadcrumb-item"><a class="" href="{% url 'your_account' %}">Your Account</a></li>
@@ -46,6 +47,20 @@ margin-left: 0;
       <li class="breadcrumb-item active" aria-current="page">{{ nav_link_root_name }}</li>
     </ol>
   </nav>
+  {% endcomment %}
+
+<nav class="breadcrumb font_size_12" style="background-color: transparent; ">
+<a href="{% url 'new_home' %}" class="breadcrumb-item text-dark"><i class="fa fa-home mt-1"></i></a>
+<a href="{% url 'your_account' %}" class="breadcrumb-item text-dark"><span>Your Account</span> </a>
+    {% if not default %}
+  <a href="{% url 'login_security' %}"class="breadcrumb-item text-dark" ><span>Login &amp; Security</span></a>
+      {% endif %}
+      <span class="breadcrumb-item "  style="color: #808080;">{{ nav_link_root_name }}</span>
+</nav>
+
+
+
+
   {% if messages %}
   {% include 'tags/message.html' %}
   {% endif %}
@@ -474,6 +489,11 @@ margin-left: 0;
       </div>
     </div>
     {% endif %}
+
+
+
+
+    <!-- dxfcgvhbjnkmkjhvcxxchjkjhv -->
     {% if is_mobile_phone %}
     <div class="d-box">
       <div class="d-box-inner">
@@ -514,13 +534,13 @@ margin-left: 0;
                         <input type="tel" maxlength="50" id="id_mobile_phone" name="mobile_phone" tabindex="1" class="d-input-text d-span12 d-spacing-base auth-required-field auth-require-phone-validation" data-validation-id="phoneNumber">
                       </div>
                     </div>
-                    <div class="d-row d-spacing-top-small">
+                    <div class="d-row d-spacing-top-large">
                       <span class="d-button d-button-span12 d-button-primary auth-requires-verify-modal" id="d-autoid-1">
                         <span class="d-button-inner">
-                          <input id="auth-continue" tabindex="2" name="changeMobilePhone" class="d-button-input" type="submit" aria-labelledby="d-autoid-1-announce">
-                          <span class="d-button-text" aria-hidden="true" id="d-autoid-1-announce">
+                          <input id="auth-continue" tabindex="2" name="changeMobilePhone" class="d-button-input" type="submit" value="Continue" aria-labelledby="d-autoid-1-announce">
+                   <!--        <span class="d-button-text" aria-hidden="true" id="d-autoid-1-announce">
                             Continue
-                          </span>
+                          </span> -->
                         </span>
                       </span>
                     </div>
@@ -540,6 +560,16 @@ margin-left: 0;
       </div>
     </div>
     {% endif %}
+    <br>
+    <br>
+    <br>
+    <br>
+    <br>
+    <br>
+    <br>
+    <br>
+    <br>
+    <br>
     {% if is_registration_no %}
     <div class="d-box">
       <div class="d-box-inner">
