@@ -219,7 +219,7 @@
   {% if request.user.is_authenticated or request.user.is_staff == False or city %}
   <div class="homepage-wrapper">
     {% if homepage_config.main_banner %}
-    <div class="row homepage-redesign hidden-xs">
+    <div class="row homepage-redesign d-none d-sm-block">
       <!-- home page banner -->
       <div class="autoplay_main_banner homepage-col
               {% if homepage_config.main_banner_cols == '1-col' %}
@@ -261,7 +261,7 @@
         </div>
       </div>
     </div>
-    <div class="row homepage-redesign visible-xs">
+    <div class="row homepage-redesign  d-xl-none">
       <!-- home page banner -->
       <div class="autoplay_main_banner homepage-col
               {% if homepage_config.main_banner_cols == '1-col' %}
