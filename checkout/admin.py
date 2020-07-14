@@ -220,6 +220,32 @@ class OrderItemInline(admin.TabularInline):
         return fields
 
 
+class OrderPaymentInline(admin.TabularInline):
+    # form = OrderPaymentForm
+
+    model = OrderPayment
+    extra = 0
+    list_display = (
+        u'id',
+        'created',
+        'modified',
+        'order',
+        'payment_method',
+        'online_pay_type',
+        'transaction_id',
+        'status',
+        'payment_gateway_ref_id',
+        'payment_gateway_status',
+        'payment_gateway_err_code',
+        'payment_gateway_err_description',
+        'payment_gateway_tx_ts',
+        'payment_gateway_attrs',
+       
+
+    )
+    list_filter = ('order',)
+
+
 # TODO: add new fields to fieldsets
 class OrderAdmin(admin.ModelAdmin):
     list_select_related = ('shipping_city', 'shipping_state', 'billing_city',
@@ -370,7 +396,7 @@ class OrderAdmin(admin.ModelAdmin):
     # )
     search_fields = (
         'user__username', 'email', 'shipping_name', 'billing_name', 'id', 'transaction_id')
-    inlines = [OrderItemInline, OrderConversationInline, OrderPickupRequestInline, ]
+    inlines = [OrderItemInline,OrderPaymentInline, OrderConversationInline, OrderPickupRequestInline, ]
 
     # fields = (
 
@@ -1080,6 +1106,69 @@ admin.site.register(Refund)
 admin.site.register(OrderReturnItem)
 admin.site.register(OrderReturnPolicy)
 admin.site.register(ShippingChargeReconciliation)
-admin.site.register(OrderPayment)
-admin.site.register(PaymentGateway)
-admin.site.register(PaymentGatewayParam)
+
+
+
+
+
+class OrderPaymentAdmin(admin.ModelAdmin):
+
+    model = OrderPayment
+    list_display = (
+        u'id',
+        'created',
+        'modified',
+        'order',
+        'payment_method',
+        'online_pay_type',
+        'transaction_id',
+        'status',
+        'payment_gateway_ref_id',
+        'payment_gateway_status',
+        'payment_gateway_err_code',
+        'payment_gateway_err_description',
+        'payment_gateway_tx_ts',
+        'payment_gateway_attrs',
+       
+
+    )
+    list_filter = ('order',)
+    search_fields = ('order', 'payment_method', 'status')
+
+
+admin.site.register(OrderPayment,OrderPaymentAdmin)
+
+
+
+class PaymentGatewayAdmin(admin.ModelAdmin):
+
+    model = PaymentGateway
+    list_display = (
+        u'id',
+        'created',
+        'modified',
+        'environment',
+        'payment_method',
+        'vendor',
+        'is_platform',
+        'is_active',
+    )
+    list_filter = ('payment_method',)
+    search_fields = ('environment', 'payment_method', 'vendor')
+admin.site.register(PaymentGateway,PaymentGatewayAdmin)
+
+class PaymentGatewayParamAdmin(admin.ModelAdmin):
+
+    model = PaymentGatewayParam
+    list_display = (
+        u'id',
+        'created',
+        'modified',
+        'payment_gateway',
+        'key',
+        'value',
+        
+    )
+    list_filter = ('payment_gateway','key',)
+    search_fields = ('payment_gateway', 'key')
+admin.site.register(PaymentGatewayParam,PaymentGatewayParamAdmin)
