@@ -72,43 +72,46 @@
 
 
             </div>
+
             <div class="container-fluid">
-                <div class="row container-fluid">
-                    <div class="col-md-6 col-xs-12 col-sm-12 d-column d-col-padding">
+                <div class="d-row">
+                    <div class="col-xs-12 col-md-6 d-column d-col-padding">
                         <h1 class="d-spacing-medium">
                             {{ heading_text }}
                         </h1>
                     </div>
-                    <div class="col-md-6 col-xs-12 col-sm-12 d-column d-span-last d-col-padding">
+                    <div class="col-xs-12 col-md-12">
                         <div class="d-row d-spacing-medium search-bar">
-                            <form id="orderSearchForm" method="get" action="" class="form-container">
+                            <form id="orderSearchForm" method="get" action="." class="form-container">
                                 <input type="hidden" name="next" value="/"/>
                                 <div class="d-row field-container">
-                                    <label for="searchOrdersInput" class="d-form-label label">Search Your
-                                        Orders:</label>
-                                    <div class="d-search">
-                                        <i class="fa fa-search d-icon d-icon-search"></i>
+                                    <div class="d-search d-flex flex-row-reverse">
+                                    <!-- <label for="searchOrdersInput" class="d-form-label label d-flex flex-row-reverse">Search Your
+                                        Orders:</label> -->
+                                    <!-- <div class="d-search d-flex flex-row-reverse"> -->
+                                <span class="d-button d-button-search search-order-input ml-3" id="d-autoid-0">
+                                    <span class="d-button-inner">
+                                        <input class="d-button-input" type="submit" value="Search Orders" 
+                                               aria-labelledby="d-autoid-0-announce">
+<!--                                         <span class="d-button-text" aria-hidden="true" id="d-autoid-0-announce">
+                                            Search Orders
+                                        </span>  -->
+                                    </span>
+                                </span>
                                         <input type="search" id="searchOrdersInput" placeholder="Search all orders"
                                                name="search" class="d-input-text field"
                                                {% if search %}value="{{ search_text }}" {% endif %}>
-                                    </div>
+                                    <!-- </div> -->
+                                <!-- <div class="d-row button-container d-flex flex-row-reverse"> -->
+                                        <i class="fa fa-search d-icon d-icon-search ml-5"></i>
+                                <!-- </div> -->
                                 </div>
-                                <div class="d-row button-container">
-                                <span class="d-button d-button-search search-order-input" id="d-autoid-0">
-                                    <span class="d-button-inner">
-                                        <input class="d-button-input" type="submit"
-                                               aria-labelledby="d-autoid-0-announce">
-                                        <span class="d-button-text" aria-hidden="true" id="d-autoid-0-announce">
-                                            Search Orders
-                                        </span>
-                                    </span>
-                                </span>
                                 </div>
                                 {% csrf_token %}
                             </form>
                         </div>
                     </div>
-                </div>
+                </div>  
                 {% if not search %}
                     <div class="d-row d-spacing-medium">
                         <div class="d-column d-span12 d-col-padding">
@@ -117,7 +120,7 @@
                                     <li role="tab">
                                         <a {% if not order_filter == filter.filter %}
                                             href="{% url 'your_orders' %}?orderFilter={{ filter.filter }}"{% endif %}>
-                                            {{ filter.text }}
+                                            {{ filter.text }} &nbsp;
                                         </a>
                                     </li>
                                 {% endfor %}
@@ -494,7 +497,7 @@
                         </div>
                     {% else %}
                         <div class="d-row d-spacing-double-large d-spacing-top-extra-large">
-                            <div class="d-section d-spacing-top-large d-text-center">
+                            <div class="section d-spacing-top-large text-center py-5">
                                 {% if search %}
                                     <div class="d-row d-spacing-base">
                                         <span class="d-text-bold">No results found. Please try another search.</span>
@@ -524,7 +527,7 @@
                     {% endif %}
                 </div>
             </div>
-            
+
             <style>
                 .ui-widget-overlay {
                     z-index: 1008;
