@@ -50,7 +50,7 @@ font-weight: 400 !important;
     {% for item in wishlist_items %}
     {% with p=item.vendor_product %}
     <div class="col-md-3">
-      <div class="card bg-light ">
+      <div class="card bg-light mb-2">
         <img class="img-fluid card-img-top"  alt="{{ p.product.title }}" src="{% if p.product.image %}{{ p.product.image.url }}{% else %}/static/dist/images/{{ no_image_placeholder_path }}{% endif %}" onError="this.onerror=null;this.src='/static/dist/images/{{ no_image_placeholder_path }}';" />
         <div class="card-body">
           <h5 class="card-title"><a class="" title="{{ p.product.title }}" href="{% url 'catalog_product' product_slug=p.product.slug %}?vendor_slug={{ p.vendor.slug }} ">

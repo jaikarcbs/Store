@@ -58,6 +58,39 @@
 
 {% endblock inline_css_style %}
 {% block content_body %}
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css"> 
+<style> 
+.input-icons i { 
+position: absolute; 
+height: 50px;
+} 
+
+.input-icons { 
+margin-top: 17px;
+margin-left: 8px;
+width: 100%; 
+margin-bottom: 10px; 
+} 
+
+.icon { 
+padding: 10px; 
+color: green; 
+min-width: 50px; 
+/*text-align: center; */
+} 
+
+.input-field { 
+width: 100%; 
+height: 121%;
+padding: 10px; 
+
+} 
+
+h2 { 
+color: green; 
+} 
+</style> 
     <div id="yourOrders" role="main">
         <section id="yourOrderContent">
             <div class="container-fluid">
@@ -105,8 +138,8 @@
                                         </span>  -->
                                     </span>
                                 </span>
-                                                <div class="input-icons" style="height: -16px;width: 326px;height: 30px;margin-top: 11px;margin-bottom: 27px;"> 
-                                                    <i class="fa fa-search" style="margin-top: 14px; margin-left: 8px;"> 
+                                                <div class="input-icons" style="height: -16px;width: 326px;height: 25px;margin-top: 17px;margin-bottom: 17px;"> 
+                                                    <i class="fa fa-search" style="margin-top: 6px; margin-left: 8px;"> 
                                                   </i> 
                                                     <input type="search" id="searchOrdersInput" placeholder="Search all orders"
                                                name="search" class="d-input-text field input-field " style="
@@ -151,36 +184,6 @@
                     </div>
 
 
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css"> 
-<style> 
-.input-icons i { 
-position: absolute; 
-} 
-
-.input-icons { 
-margin-top: 17px;
-margin-left: 8px;
-width: 100%; 
-margin-bottom: 10px; 
-} 
-
-.icon { 
-padding: 10px; 
-color: green; 
-min-width: 50px; 
-/*text-align: center; */
-} 
-
-.input-field { 
-width: 100%; 
-padding: 10px; 
-
-} 
-
-h2 { 
-color: green; 
-} 
-</style> 
 
 
 
@@ -225,18 +228,20 @@ color: green;
                         {% for oi in orders_items %}
                             <div class="d-fixed-left-grid d-spacing-double-large d-col-padding">
                                 <div class="d-fixed-left-grid-inner  card" style="padding-left:120px">
-                                    <div class="d-text-center d-fixed-left-grid-col d-col-left"
-                                         style="width:120px;margin-left:-120px;float:left;">
+                                    <div class="d-text-center d-fixed-left-grid-col d-col-left mt-4"
+                                         style="width:120px;margin-left:-95px;float:left;">
                                         <a class="d-link-normal"
                                            href="{% url 'catalog_product' product_slug=oi.vendor_product.product.slug %}?vendor_slug={{ oi.vendor_product.vendor.slug }}">
                                             <img alt="{{ oi.title }}" aria-hidden="true" class="yo-critical-feature"
                                                  title="{{ oi.title }}" width="90" height="68"
                                                  src="{% if oi.vendor_product.product.image and oi.vendor_product.product.image_thumbnail %}{{ oi.vendor_product.product.image_thumbnail.url }}{% else %}/static/dist/images/{{ no_image_placeholder_path }}{% endif %}"
-                                                 onError="this.onerror=null;this.src='/static/dist/images/{{ no_image_placeholder_path }}';">
+                                                 onError="this.onerror=null;this.src='/static/dist/images/{{ no_image_placeholder_path }}';" style="
+    margin-bottom: -120px; 
+">
                                         </a>
                                     </div>
-                                    <div class="d-fixed-left-grid-col d-col-right"
-                                         style="padding-left:1.5%;float:left;">
+                                    <div class="d-fixed-left-grid-col d-col-right py-2"
+                                         style="padding-left:5.5%;float:left;">
                                         <div class="d-row d-spacing-base">
                                             <a class="d-link-normal"
                                                href="{% url 'account_order_details' %}?orderId={{ oi.order_id }}">
