@@ -19,7 +19,7 @@ from accounts.models import UserPreferredVendor,UserProfile
 
 from company.models import CompanyProfile
 from .models import CartItem
-from checkout.models import Order,NoStockError
+from checkout.models import Order,NoStockError,PaymentGateway,PaymentGatewayParam,OrderPayment
 from coupon.models import Coupon, CouponUser
 from catalog.templatetags import catalog_filters
 from checkout.forms import CheckoutAddressForm
@@ -30,18 +30,36 @@ from .forms import CartDeliveryOptionForm
 from django.shortcuts import get_object_or_404
 
 from checkout.checkout2 import create_order_2
-from checkout.views import make_order_thank_you
+from checkout.views import make_order_thank_you,get_payment_gateway_credential
 import uuid
 from django.template import RequestContext, loader
 from objdict import ObjDict
 from django.views.decorators.csrf import csrf_exempt
 from django.template.defaultfilters import striptags
+from django.contrib.auth.decorators import login_required
 
 # from catalog.views import normalize_city
 
 
 import logging
 logger = logging.getLogger(__name__)
+
+def get_cart_vendors(request,cart_id,vendor_dict):
+    is_single_vendor_cart = None
+    current_vendor = None
+    cart_items = cart.get_cart_items(request, cart_id)
+    vendor_carts = cart.group_cart_by_vendor(cart_items, vendor_dict)
+
+    if vendor_carts:
+        is_single_vendor_cart = None
+        current_vendor = None
+        if len(vendor_carts) == 1:
+            is_single_vendor_cart = True
+            current_vendor = vendor_carts[0].vendor_id
+        elif len(vendor_carts) > 1:
+            is_single_vendor_cart = False
+
+    return is_single_vendor_cart,current_vendor
 
 
 def show_cart(request, template_name="cart/cart.html"):
@@ -68,8 +86,7 @@ def show_cart(request, template_name="cart/cart.html"):
     delivery_option = 0
     tax_total = 0
     cust_cart_id = None
-    paypal_dict = ObjDict()
-    paypal_dict.paypal_items = []
+    payment_gateway_credential = {}
 
     if request.GET.get('cart_id'):
         cart_id = request.GET.get('cart_id')
@@ -202,58 +219,63 @@ def show_cart(request, template_name="cart/cart.html"):
             delivery_form = CartDeliveryOptionForm(request.POST)
             coupon_code = postdata.get('coupon_code', '')
             currency = settings.CURRENCY_SYMBOL
-            # if settings.ECOMM_COUNTRY == "UK":
-            paypal_currency = settings.PAYPAL_CURRENCY
-            paypal_surl = settings.PAYPAL_RETURN_SUCCESS_URL
-            paypal_furl = settings.PAYPAL_RETURN_FAILURE_URL
-            paypal_curl = settings.PAYPAL_RETURN_CANCEL_URL
-            paypal_dict.currency_code = paypal_currency
-            paypal_dict.delivery_option = delivery_option
-            paypal_dict.tax_total = tax_total
-            paypal_dict.return_url = paypal_surl
-            paypal_dict.cancel_url = paypal_curl
+            cart_total = 0
+            shipping_charges = 0
+            item_total = 0
+            tax_total = 0
+            paypal_items = []
+            pay_method = OrderPayment.PAYPAL
+
+            is_single_vendor_cart,current_vendor=get_cart_vendors(request,cart_id,vendor_dict)
+            if is_single_vendor_cart:
+                payment_gateway_credential = get_payment_gateway_credential(request,pay_method,current_vendor)
+            else:
+                payment_gateway_credential = get_payment_gateway_credential(request,pay_method)
+            
+            paypal_currency = payment_gateway_credential.get('currency')
+
             if delivery_form.is_valid():
                 delivery_option = delivery_form.cleaned_data['delivery_option']
                 carts = cart.get_carts_for_checkout(request, shipping_state=None,
                                                     payment_method=None,delivery_option_id=delivery_option,
                                                      avail_credit=None, coupon_code=coupon_code, redeem_reward_points=None)
                
-                # cart_total = cart.get_vendor_carts_total(carts.vendor_carts)
 
-
-                cart_total = 0
-                shipping_charges = 0
-                item_total = 0
-                tax_total = 0
                 for c in carts.vendor_carts:
                     cart_total += c.grand_total
                     shipping_charges += c.shipping_charges
                     for item in c.cart_items:
                         item_total +=item.get_item_total()
                         tax_total +=item.get_tax_amount()
-                        paypal_dict.paypal_items.append({'name':item.vendor_product.product.title,'tax':{'currency_code':paypal_currency, 'value':str(item.get_tax_amount_per_item())}, 'quantity':item.quantity, 'unit_amount':{'currency_code':paypal_currency, 'value':str(item.get_price())}})
+                        # paypal_dict.paypal_items.append({'name':item.vendor_product.product.title,'tax':{'currency_code':paypal_currency, 'value':str(item.get_tax_amount_per_item())}, 'quantity':item.quantity, 'unit_amount':{'currency_code':paypal_currency, 'value':str(item.get_price())}})
+                        paypal_items.append({'name':item.vendor_product.product.title, 'quantity':item.quantity, 'unit_amount':{'currency_code':paypal_currency, 'value':str(item.get_price())}})
 
-                        # tax_total += item.get_tax_amount()
-                paypal_dict.amount ={
+                total_amount ={
                     'currency_code': paypal_currency,
                     'value':str(cart_total),
-
                     'breakdown': {
                     'item_total': {'currency_code':paypal_currency, 'value':str(item_total)},
-                    'tax_total': {'currency_code':paypal_currency, 'value':str(tax_total)},
+                    # 'tax_total': {'currency_code':paypal_currency, 'value':str(tax_total)},
                     'shipping': {'currency_code':paypal_currency, 'value':str(shipping_charges)}
                     }
                     }
-                paypal_data = json.dumps(paypal_dict)
+
+                purchase_units = {
+                'purchase_units': [{
+                    'amount':total_amount,
+                    'items':paypal_items
+                    }]
+                    # 'redirect_urls': {
+                    # 'return_url': paypal_surl,
+                    # 'cancel_url': paypal_curl
+                    # }
+                    }
+                paypal_data = json.dumps(purchase_units)
 
             else:
                 errors_dict = {}
                 print(delivery_form.errors)
-                if delivery_form.errors:
-                    for error in delivery_form.errors:
-                        e = delivery_form.errors[error]
-                        errors_dict[error] = str(striptags(e))
-
+                
                 return HttpResponseBadRequest(json.dumps(errors_dict))
     else:
         delivery_form = CartDeliveryOptionForm()
@@ -296,7 +318,10 @@ def show_cart(request, template_name="cart/cart.html"):
         # for comparison *******************
         item_qty = 0
         cart_item_summary_dict = {}
+        
+        payment_method = OrderPayment.PAYPAL
 
+        # payment_gateway_credential = get_payment_gateway_credential()
         if request.user.is_authenticated and request.user.is_staff == False:
             pref_vendors = []
             # print request.user
@@ -309,6 +334,8 @@ def show_cart(request, template_name="cart/cart.html"):
                 # pref_vendors = UserPreferredVendor.objects.select_related('vendor').filter(user_profile__user=request.user).exclude(vendor_id=current_vendor)
                 pref_vendors = get_pref_vendors(request)
                 pref_vendors = pref_vendors.exclude(id=current_vendor)
+               
+                payment_gateway_credential = get_payment_gateway_credential(request,payment_method,current_vendor)
 
                 # for vendor in preferred_vendors:
                 #     if not vendor.id == current_vendor:
@@ -317,6 +344,7 @@ def show_cart(request, template_name="cart/cart.html"):
             else:
                 # # pref_vendors = get_preferred_vendors(request)
                 pref_vendors = get_pref_vendors(request)
+                payment_gateway_credential = get_payment_gateway_credential(request,payment_method)
                 # if city:
                 #     pref_vendors = Vendor.objects.filter(
                 #         locations__name__iexact=city, status='approved')
@@ -351,7 +379,7 @@ def show_cart(request, template_name="cart/cart.html"):
                 #
                 #     # except Exception as e:
                 #     #     raise e
-
+    # print(payment_gateway_credential)
     # *****************************************************
     # print "sys carts" , system_carts
     if cust_cart_id:
@@ -446,7 +474,7 @@ def validate_coupon_code(request):
 
 
 
-
+@login_required
 def payal_place_order(request):
     user = request.user
     userprofile_ins = UserProfile.objects.get(user__username=user)
@@ -476,6 +504,7 @@ def payal_place_order(request):
             'phone':userprofile_ins.phone,
             'delivery_option':delivery_option,
             'shipping_name':request.POST.get('shipping_name',None),
+            'shipping_phone_no':userprofile_ins.phone,
             'shipping_address_1':request.POST.get('shipping_address_1',None),
             'shipping_address_2':request.POST.get('shipping_address_2',None),
             'shipping_city_name':request.POST.get('shipping_city_name',None),
@@ -483,6 +512,7 @@ def payal_place_order(request):
             'shipping_county':request.POST.get('shipping_county',None),
             'shipping_zip':request.POST.get('shipping_zip',None),
             'billing_name':request.POST.get('billing_name',None),
+            'billing_phone_no':request.POST.get('billing_phone_no',None),
             'billing_address_1':request.POST.get('billing_address_1',None),
             'billing_address_2':request.POST.get('billing_address_2',None),
             'billing_city_name':request.POST.get('billing_city_name',None),

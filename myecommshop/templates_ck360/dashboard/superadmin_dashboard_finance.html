@@ -87,7 +87,7 @@ color:#474747;
                             <td>
                             <form action="." method="post">
                                 {% csrf_token %}
-                                <input type="submit" value="Pay Vendor Amount" class="btn btn-primary" style="margin-top: 23px;" />
+                                <input type="submit" value="Pay Vendor Amount" class="btn btn_outline_orange" style="margin-top: 23px;" />
                                 <input type="hidden" name="filter_type" value="vendor">
                                 <input type="hidden" name="vendor_name" value="{{payable.vendor.id}}">
                                 <input type="hidden" name="vendor_total" value="{{payable.payable_amount}}">
