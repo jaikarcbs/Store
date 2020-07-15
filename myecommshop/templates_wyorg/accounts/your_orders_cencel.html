@@ -147,9 +147,11 @@ color: green;
                     </div>
                 </div>  
                 {% if not search %}
-                    <div class="d-row d-spacing-medium">
+                    <div class="d-row d-spacing-medium py-4">
                         <div class="d-column d-span12 d-col-padding">
-                            <ul class="nav nav-tabs tab-pane d-unordered-list d-nostyle d-horizontal">
+                            <ul class="nav nav-tabs tab-pane d-unordered-list d-nostyle d-horizontal ml-3" style="
+    width: 1221px;
+">
                                 {% for filter in order_filters %}
                                     <li role="tab">
                                         <a {% if not order_filter == filter.filter %}
@@ -194,15 +196,15 @@ color: green;
                     {% if search %}
                         <div class="d-row d-spacing-extra-large d-col-padding">
                             <label for="orderFilter" class="d-form-label  aok-inline-block d-text-normal">
-                                {{ found_orders_count }} orders matching "<span
+                                {{ found_orders_count }} orders matching  "<span
                                     class="d-text-bold">{{ search_text }}</span>"
                             </label>
                         </div>
                         {% for oi in orders_items %}
-                            <div class="d-fixed-left-grid d-spacing-double-large d-col-padding">
+                            <div class="d-fixed-left-grid d-spacing-double-large d-col-padding row align-items-start">
                                 <div class="d-fixed-left-grid-inner" style="padding-left:120px">
                                     <div class="d-text-center d-fixed-left-grid-col d-col-left"
-                                         style="width:120px;margin-left:-120px;float:left;">
+                                         style="width:120px;margin-left: -83px;margin-top: 43px;float:left;">
                                         <a class="d-link-normal"
                                            href="{% url 'catalog_product' product_slug=oi.vendor_product.product.slug %}?vendor_slug={{ oi.vendor_product.vendor.slug }}">
                                             <img alt="{{ oi.title }}" aria-hidden="true" class="yo-critical-feature"
@@ -211,8 +213,8 @@ color: green;
                                                  onError="this.onerror=null;this.src='/static/dist/images/{{ no_image_placeholder_path }}';">
                                         </a>
                                     </div>
-                                    <div class="d-fixed-left-grid-col d-col-right"
-                                         style="padding-left:1.5%;float:left;">
+                                    <div class="d-fixed-left-grid-col d-col-right  py-5 "
+                                         style="padding-left: 6.5%;margin-top: -27%;float:left;">
                                         <div class="d-row d-spacing-base">
                                             <a class="d-link-normal"
                                                href="{% url 'account_order_details' %}?orderId={{ oi.order_id }}">
@@ -238,12 +240,13 @@ color: green;
                                     </div>
                                 </div>
                             </div>
+                            <br>
                         {% endfor %}
                     {% elif orders_qs|length %}
                         <div class="col-md-12 col-xs-12 col-sm-12 d-col-padding">
                             {% for order in order_cancel_qs %}
-                                <div class="d-box-group d-spacing-base order">
-                                    <div class="d-box d-color-offset-background order-info">
+                                <div class="d-box-group d-spacing-base order card">
+                                    <div class="d-box d-color-offset-background order-info card-header">
                                         <div class="d-box-inner">
                                             <div class="d-fixed-right-grid">
                                                 <div class="d-fixed-right-grid-inner">
@@ -397,7 +400,7 @@ color: green;
                                                 </div>
                                             </div>
                                         </div>
-                                    </div>
+                                    </div> 
                                     {% for oi in order.order.order_items.all %}
                                         {% with order_return_item=oi.orderreturnitem_set.all|first %}
                                             <div class="d-box shipment">
@@ -410,8 +413,8 @@ color: green;
                                                                     <div class="d-fixed-left-grid d-spacing-none">
                                                                         <div class="d-fixed-left-grid-inner"
                                                                              style="padding-left:100px">
-                                                                            <div class="d-text-center d-fixed-left-grid-col d-col-left"
-                                                                                 style="width:100px;margin-left:-100px;float:left;">
+                                                                            <div class="d-text-center d-fixed-left-grid-col d-col-left py-5 px-2"
+                                                                                 style="width:100px;margin-left:-100px;float:left: -105px;">
                                                                                 <div class="item-view-left-col-inner">
                                                                                     <a class="d-link-normal"
                                                                                        href="{% url 'catalog_product' product_slug=oi.vendor_product.product.slug %}?vendor_slug={{ oi.vendor_product.vendor.slug }}">
@@ -425,8 +428,8 @@ color: green;
                                                                                     </a>
                                                                                 </div>
                                                                             </div>
-                                                                            <div class="d-fixed-left-grid-col d-col-right"
-                                                                                 style="padding-left:1.5%;float:left;">
+                                                                            <div class="d-fixed-left-grid-col d-col-right px-5 py-2"
+                                                                                 style="padding-left:1.5%;margin-top: -58%;float:left;">
                                                                                 <div class="d-row">
                                                                                     <a class="d-link-normal"
                                                                                        href="{% url 'catalog_product' product_slug=oi.vendor_product.product.slug %}?vendor_slug={{ oi.vendor_product.vendor.slug }}">
@@ -480,11 +483,11 @@ color: green;
                                                                                                     <span class="d-button-inner">
                                                                                                         <input class="d-button-input"
                                                                                                                type="submit"
-                                                                                                               aria-labelledby="d-autoid-4-announce">
-                                                                                                        <span class="d-button-text-tri"
+                                                                                                               aria-labelledby="d-autoid-4-announce" value="Buy it again">
+                                                                                                      <!--   <span class="d-button-text-tri"
                                                                                                               aria-hidden="true">
                                                                                                             Buy it again
-                                                                                                        </span>
+                                                                                                        </span> -->
                                                                                                     </span>
                                                                                                 </span>
                                                                                             </span>
@@ -499,6 +502,12 @@ color: green;
                                                             
                                                         </div>
                                                     </div>
+                                                    <br>
+                                                    <br>
+                                                    <br>
+                                                    <br>
+                                                    <br>
+                                                    <br>
                                                     {% if order.cancel_status == 'cancelled' %}
                                                         <div class="d-row shipment-top-row js-shipment-info-container"style="margin-top:10px;">
                                                             <table class="table table-bordered">
