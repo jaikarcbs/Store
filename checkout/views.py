@@ -58,7 +58,7 @@ from .forms import (CheckoutAddressForm, CheckoutConfirmationForm,
 from .forms import get_payment_methods
 from .models import (Cash_On_Delivery_Charges, NoStockError, Order, OrderItem,
                      PaytmPaymentHistory, PayuMoneyPaymentHistory,
-                     ProductStockIssue, UserRewardPoint,OrderPayment)
+                     ProductStockIssue, UserRewardPoint,OrderPayment,PaymentGateway,PaymentGatewayParam)
 from django.contrib.auth.decorators import login_required
 
 # from checkout.checkout2 import update_reward_points
@@ -2389,6 +2389,24 @@ def get_pending_reward_points(request, order_items):
 
 from django.shortcuts import get_object_or_404
 
+def get_payment_gateway_credential(request,vendor_id=None):
+    payment_gateway_credential = {}
+
+    if vendor_id:
+        pg = PaymentGateway.objects.filter(vendor__id=vendor_id,is_active=True).first()
+        if not pg:
+            pg = PaymentGateway.objects.filter(is_platform=True,is_active=True).first()
+    else:
+        pg = PaymentGateway.objects.filter(is_platform=True,is_active=True).first()
+
+    pg_param = PaymentGatewayParam.objects.filter(payment_gateway=pg)
+    for param in pg_param:
+        payment_gateway_credential.update({param.key:param.value})
+
+    return payment_gateway_credential
+
+
+
 @login_required
 @csrf_exempt
 def paypal_payment_gateway_response(request):
@@ -2406,15 +2424,17 @@ def paypal_payment_gateway_response(request):
     'shipping_address_1':postdata.get('address[shipping][address][address_line_1]',None),
     'shipping_address_2':postdata.get('address[shipping][address][address_line_2]',None),
     'shipping_city_name':postdata.get('address[shipping][address][admin_area_2]',None),
-    'shipping_state_name':postdata.get('address[shipping][address][admin_area_2]',None),
+    'shipping_state_name':postdata.get('address[shipping][address][admin_area_1]',None),
     'shipping_county':postdata.get('address[shipping][address][admin_area_1]',None),
+    'shipping_country':postdata.get('address[shipping][address][country_code]',None),
     'shipping_zip':postdata.get('address[shipping][address][postal_code]',None),
     'billing_name':billing_name,
     'billing_address_1':postdata.get('paypal_res[payer][address][address_line_1]',None),
     'billing_address_2':postdata.get('paypal_res[payer][address][address_line_2]',None),
     'billing_city_name':postdata.get('paypal_res[payer][address][admin_area_2]',None),
     'billing_state_name':postdata.get('paypal_res[payer][address][admin_area_1]',None),
-    'billing_county':postdata.get('paypal_res[payer][address][country_code]',None),
+    'billing_county':postdata.get('paypal_res[payer][address][admin_area_1]',None),
+    'billing_country':postdata.get('paypal_res[payer][address][country_code]',None),
     'billing_zip':postdata.get('paypal_res[payer][address][postal_code]',None),
     'payment_method':Order.PAYPAL_CHECKOUT,
     'status' :Order.SUBMITTED
@@ -2446,14 +2466,22 @@ def paypal_payment_gateway_response(request):
     postdata.get("paypal_res[purchase_units][0][payments][captures][0][links][2][rel]",None):postdata.get('paypal_res[purchase_units][0][payments][captures][0][links][2][href]',None),
     },
     }
+
+    checkout_order_list = []
     if transaction_id:
         orders = Order.objects.filter(transaction_id=transaction_id).update(**form_dict)
         orders = Order.objects.filter(transaction_id=transaction_id)
         for order in orders:
             ord_payment = OrderPayment.objects.create(order=order,**payment_dict)
+            checkout_order_list.append({'order_number': order.id, 'message': '', 'transaction_id': transaction_id, 'order': order})
+
 
         print("Payment is successful. Your order is placed. Now I can Empty the cart ")
         cart2.empty_cart(request)
+        checkout2.send_order_notification(request, checkout_order_list)
+        # checkout2.OrderNotifyThread(self.request, response).start()
+        send_sms_response_for_orders(request, "success", orders)
+
     else:
         logger.exception("Unable to Place Order")
 
@@ -2479,6 +2507,7 @@ def paypal_payment_gateway_cancel(request,template_name='checkout/payment_gatewa
     orders = Order.objects.filter(transaction_id=transaction_id).update(status = Order.CANCELLED)
     orders = Order.objects.filter(transaction_id=transaction_id)
     
+    # send_sms_response_for_orders(request, "cancel", orders)
     context = {'post_dict':request.POST.items(),'data': orders}
     message = "Payment Cancelled"
     return render(request,template_name,context)
@@ -2494,7 +2523,9 @@ def paypal_payment_gateway_failure(request,template_name='checkout/payment_gatew
     orders = Order.objects.filter(transaction_id=transaction_id).update(status = Order.CANCELLED)
     orders = Order.objects.filter(transaction_id=transaction_id)
     for order in orders:
-        ord_payment = OrderPayment.objects.create(order=order,transaction_id=transaction_id,payment_gateway_status=status,payment_gateway_err_code=error,payment_gateway_err_description=error)
+        ord_payment = OrderPayment.objects.create(order=order,payment_method=OrderPayment.PAYPAL,transaction_id=transaction_id,payment_gateway_status=status,payment_gateway_err_code=error,payment_gateway_err_description=error)
+    
+    send_sms_response_for_orders(request, "failure", orders)
 
     context = {'post_dict':request.POST.items(),'data': orders}
     message = "Sorry, your payment failed Try After Some time"
