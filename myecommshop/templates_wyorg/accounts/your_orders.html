@@ -92,17 +92,11 @@
                             <form id="orderSearchForm" method="get" action="." class="form-container">
                                 <input type="hidden" name="next" value="/"/>
                                 <div class="d-row field-container">
-                                    <label for="searchOrdersInput" class="d-form-label label d-flex flex-row-reverse">Search Your
-                                        Orders:</label>
                                     <div class="d-search d-flex flex-row-reverse">
-                                        <i class="fa fa-search d-icon d-icon-search"></i>
-                                        <input type="search" id="searchOrdersInput" placeholder="Search all orders"
-                                               name="search" class="d-input-text field"
-                                               {% if search %}value="{{ search_text }}" {% endif %}>
-                                    </div>
-                                </div>
-                                <div class="d-row button-container d-flex flex-row-reverse">
-                                <span class="d-button d-button-search search-order-input" id="d-autoid-0">
+                                    <!-- <label for="searchOrdersInput" class="d-form-label label d-flex flex-row-reverse">Search Your
+                                        Orders:</label> -->
+                                    <!-- <div class="d-search d-flex flex-row-reverse"> -->
+                                <span class="d-button d-button-search search-order-input ml-3 mt-3" id="d-autoid-0">
                                     <span class="d-button-inner">
                                         <input class="d-button-input" type="submit" value="Search Orders" 
                                                aria-labelledby="d-autoid-0-announce">
@@ -111,6 +105,26 @@
                                         </span>  -->
                                     </span>
                                 </span>
+                                                <div class="input-icons" style="height: -16px;width: 326px;height: 30px;margin-top: 11px;margin-bottom: 27px;"> 
+                                                    <i class="fa fa-search" style="margin-top: 14px; margin-left: 8px;"> 
+                                                  </i> 
+                                                    <input type="search" id="searchOrdersInput" placeholder="Search all orders"
+                                               name="search" class="d-input-text field input-field " style="
+    padding-left: 22px;
+" 
+                                               {% if search %}value="{{ search_text }}" {% endif %}>
+                                                </div> 
+
+
+                                        <!-- <input type="search" id="searchOrdersInput" placeholder="Search all orders"
+                                               name="search" class="input-field"
+                                               {% if search %}value="{{ search_text }}" {% endif %}>
+                                        <i class="fa fa-search d-icon d-icon-search mt-1"></i> -->
+
+                                    <!-- </div> -->
+                                <!-- <div class="d-row button-container d-flex flex-row-reverse"> -->
+                                <!-- </div> -->
+                                </div>
                                 </div>
                                 {% csrf_token %}
                             </form>
@@ -135,6 +149,41 @@
                             </ul>
                         </div>
                     </div>
+
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css"> 
+<style> 
+.input-icons i { 
+position: absolute; 
+} 
+
+.input-icons { 
+margin-top: 17px;
+margin-left: 8px;
+width: 100%; 
+margin-bottom: 10px; 
+} 
+
+.icon { 
+padding: 10px; 
+color: green; 
+min-width: 50px; 
+/*text-align: center; */
+} 
+
+.input-field { 
+width: 100%; 
+padding: 10px; 
+
+} 
+
+h2 { 
+color: green; 
+} 
+</style> 
+
+
+
                     {% if time_filter %}
                     <div class="d-row">
                         <div class="col-md-12 col-xs-12 col-sm-12 d-spacing-base top-controls d-col-padding">
@@ -304,6 +353,8 @@
                                                                         </span>
                                                                     </span>
                                                                 {% endif %}
+
+
                                                                 {% if order.order.status == cancelled  %}
                                                                     <div class="d-row d-size-mini">
                                                                         <span class="d-color-secondary label">
@@ -393,7 +444,7 @@
                                     </div>
                                     {% for oi in order.order_item_list %}
                                         {% with order_return_item=oi.order_item.orderreturnitem_set.all|first %}
-                                            <div class="d-box shipment">
+                                            <div class="d-box shipment py-3 px-3">
                                                 <div class="d-box-inner">
                                                     {% if order.status != submitted %}
                                                         <div class="row shipment-top-row js-shipment-info-container">
