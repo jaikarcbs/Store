@@ -58,16 +58,60 @@
 
 {% endblock inline_css_style %}
 {% block content_body %}
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css"> 
+<style> 
+.input-icons i { 
+position: absolute; 
+height: 50px;
+} 
+
+.input-icons { 
+margin-top: 17px;
+margin-left: 8px;
+width: 100%; 
+margin-bottom: 10px; 
+} 
+
+.icon { 
+padding: 10px; 
+color: green; 
+min-width: 50px; 
+/*text-align: center; */
+} 
+
+.input-field { 
+width: 100%; 
+height: 121%;
+padding: 10px; 
+
+} 
+
+h2 { 
+color: green; 
+} 
+</style> 
     <div id="yourOrders" role="main">
         <section id="yourOrderContent">
-            <div class="container-fluid d-spacing-medium" style="margin-top: 18px">
+            <div class="container-fluid">
                 <div class="d-row">
-                    <div class="d-spa6 col-xs-12 breadcrumb-col">
-                        <a href="{% url 'your_account' %}">Your Account </a>
-                        <i class="fa fa-chevron-right"></i>
-                        <span>Your Orders</span>
-                    </div>
+{% comment %}
+  <nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a class="" href="{% url 'your_account' %}">Your Account</a></li>
+      <li class="breadcrumb-item active" aria-current="page">Your Orders</li>
+    </ol>
+  </nav>
+
+{% endcomment %}
+            <nav class="breadcrumb font_size_12" style="background-color: transparent; ">
+            <a href="{% url 'new_home' %}" class="breadcrumb-item text-dark"><i class="fa fa-home mt-1"></i></a>
+            <a href="{% url 'your_account' %}" class="breadcrumb-item text-dark"><span>Your Account</span> </a>
+            <span class="breadcrumb-item" style="color: #808080;">Your Orders</span>
+            </nav>
+
                 </div>
+
             </div>
             <div class="container-fluid">
                 <div class="d-row">
@@ -76,30 +120,44 @@
                             {{ heading_text }}
                         </h1>
                     </div>
-                    <div class="col-xs-12 col-md-6 d-column d-span-last d-col-padding">
+                    <div class="col-xs-12 col-md-12">
                         <div class="d-row d-spacing-medium search-bar">
                             <form id="orderSearchForm" method="get" action="." class="form-container">
                                 <input type="hidden" name="next" value="/"/>
                                 <div class="d-row field-container">
-                                    <label for="searchOrdersInput" class="d-form-label label">Search Your
-                                        Orders:</label>
-                                    <div class="d-search">
-                                        <i class="fa fa-search d-icon d-icon-search"></i>
-                                        <input type="search" id="searchOrdersInput" placeholder="Search all orders"
-                                               name="search" class="d-input-text field"
-                                               {% if search %}value="{{ search_text }}" {% endif %}>
-                                    </div>
-                                </div>
-                                <div class="d-row button-container">
-                                <span class="d-button d-button-search search-order-input" id="d-autoid-0">
+                                    <div class="d-search d-flex flex-row-reverse">
+                                    <!-- <label for="searchOrdersInput" class="d-form-label label d-flex flex-row-reverse">Search Your
+                                        Orders:</label> -->
+                                    <!-- <div class="d-search d-flex flex-row-reverse"> -->
+                                <span class="d-button d-button-search search-order-input ml-3 mt-3" id="d-autoid-0">
                                     <span class="d-button-inner">
-                                        <input class="d-button-input" type="submit"
+                                        <input class="d-button-input" type="submit" value="Search Orders" 
                                                aria-labelledby="d-autoid-0-announce">
-                                        <span class="d-button-text" aria-hidden="true" id="d-autoid-0-announce">
+<!--                                         <span class="d-button-text" aria-hidden="true" id="d-autoid-0-announce">
                                             Search Orders
-                                        </span>
+                                        </span>  -->
                                     </span>
                                 </span>
+                                                <div class="input-icons" style="height: -16px;width: 326px;height: 25px;margin-top: 17px;margin-bottom: 17px;"> 
+                                                    <i class="fa fa-search" style="margin-top: 6px; margin-left: 8px;"> 
+                                                  </i> 
+                                                    <input type="search" id="searchOrdersInput" placeholder="Search all orders"
+                                               name="search" class="d-input-text field input-field " style="
+    padding-left: 22px;
+" 
+                                               {% if search %}value="{{ search_text }}" {% endif %}>
+                                                </div> 
+
+
+                                        <!-- <input type="search" id="searchOrdersInput" placeholder="Search all orders"
+                                               name="search" class="input-field"
+                                               {% if search %}value="{{ search_text }}" {% endif %}>
+                                        <i class="fa fa-search d-icon d-icon-search mt-1"></i> -->
+
+                                    <!-- </div> -->
+                                <!-- <div class="d-row button-container d-flex flex-row-reverse"> -->
+                                <!-- </div> -->
+                                </div>
                                 </div>
                                 {% csrf_token %}
                             </form>
@@ -118,10 +176,17 @@
                                         </a>
                                     </li>
                                 {% endfor %}
+                                <div class="col-5">
                                 <li role="tab"><a href="{% url 'your_orders_cencel' %}">Cancel Requests</a></li>
+                                </div>
                             </ul>
                         </div>
                     </div>
+
+
+
+
+
                     {% if time_filter %}
                     <div class="d-row">
                         <div class="col-md-12 col-xs-12 col-sm-12 d-spacing-base top-controls d-col-padding">
@@ -162,19 +227,21 @@
                         </div>
                         {% for oi in orders_items %}
                             <div class="d-fixed-left-grid d-spacing-double-large d-col-padding">
-                                <div class="d-fixed-left-grid-inner" style="padding-left:120px">
-                                    <div class="d-text-center d-fixed-left-grid-col d-col-left"
-                                         style="width:120px;margin-left:-120px;float:left;">
+                                <div class="d-fixed-left-grid-inner  card" style="padding-left:120px">
+                                    <div class="d-text-center d-fixed-left-grid-col d-col-left mt-4"
+                                         style="width:120px;margin-left:-95px;float:left;">
                                         <a class="d-link-normal"
                                            href="{% url 'catalog_product' product_slug=oi.vendor_product.product.slug %}?vendor_slug={{ oi.vendor_product.vendor.slug }}">
                                             <img alt="{{ oi.title }}" aria-hidden="true" class="yo-critical-feature"
                                                  title="{{ oi.title }}" width="90" height="68"
                                                  src="{% if oi.vendor_product.product.image and oi.vendor_product.product.image_thumbnail %}{{ oi.vendor_product.product.image_thumbnail.url }}{% else %}/static/dist/images/{{ no_image_placeholder_path }}{% endif %}"
-                                                 onError="this.onerror=null;this.src='/static/dist/images/{{ no_image_placeholder_path }}';">
+                                                 onError="this.onerror=null;this.src='/static/dist/images/{{ no_image_placeholder_path }}';" style="
+    margin-bottom: -120px; 
+">
                                         </a>
                                     </div>
-                                    <div class="d-fixed-left-grid-col d-col-right"
-                                         style="padding-left:1.5%;float:left;">
+                                    <div class="d-fixed-left-grid-col d-col-right py-2"
+                                         style="padding-left:5.5%;float:left;">
                                         <div class="d-row d-spacing-base">
                                             <a class="d-link-normal"
                                                href="{% url 'account_order_details' %}?orderId={{ oi.order_id }}">
@@ -204,15 +271,15 @@
                     {% elif orders_qs|length %}
                         <div class="col-md-12 col-xs-12 col-sm-12 d-col-padding">
                             {% for order in order_list %}
-                                <div class="d-box-group d-spacing-base order">
+                                <div class="d-box-group d-spacing-base order mb-3 card">
                                     <div class="d-box d-color-offset-background order-info">
                                         <div class="d-box-inner">
                                             <div class="d-fixed-right-grid">
-                                                <div class="d-fixed-right-grid-inner">
+                                                <div class="d-fixed-right-grid-inner card-header">
                                                     <div class="d-fixed-right-grid-col d-col-left">
                                                         <div class="row">
                                                             <div class="col-md-2 col-xs-12 col-sm-12">
-                                                                <div class="d-size-mini">
+                                                                <div class="d-size-mini ">
                                                                     <span class="d-color-secondary label">
                                                                         Order placed
                                                                     </span>
@@ -291,6 +358,8 @@
                                                                         </span>
                                                                     </span>
                                                                 {% endif %}
+
+
                                                                 {% if order.order.status == cancelled  %}
                                                                     <div class="d-row d-size-mini">
                                                                         <span class="d-color-secondary label">
@@ -380,7 +449,7 @@
                                     </div>
                                     {% for oi in order.order_item_list %}
                                         {% with order_return_item=oi.order_item.orderreturnitem_set.all|first %}
-                                            <div class="d-box shipment">
+                                            <div class="d-box shipment py-3 px-3">
                                                 <div class="d-box-inner">
                                                     {% if order.status != submitted %}
                                                         <div class="row shipment-top-row js-shipment-info-container">
@@ -530,11 +599,12 @@
                                                                                                     <span class="d-button-inner">
                                                                                                         <input class="d-button-input"
                                                                                                                type="submit"
+                                                                                                               value="Buy it again" 
                                                                                                                aria-labelledby="d-autoid-4-announce">
-                                                                                                        <span class="d-button-text-tri"
+                                                                                                       <!--  <span class="d-button-text-tri"
                                                                                                               aria-hidden="true">
                                                                                                             Buy it again
-                                                                                                        </span>
+                                                                                                        </span> -->
                                                                                                     </span>
                                                                                                 </span>
                                                                                             </span>
@@ -874,7 +944,18 @@
         </div>
         <!-- order return detail modal end -->
     </div>
-{% endblock %}
+{% endblock content_body %}
+
+
+
+
+
+
+
+
+
+
+
 
 {% block support %}
 {% endblock support %}
