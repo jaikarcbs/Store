@@ -32,15 +32,16 @@
             </form>
         </ul>
         {% if '/vendor/' in request.path %}
-        <ul class="navbar-nav cloudkart_navbar font_size_14 mt-2">
+       
             <li class="nav-item">
-                <a class="nav-link delivery_link city-navbar font_size_14 ml-4">
-                    <i class="fa fa-map-marker"></i>
-                    <span class="mb-0 ">ZIP code</span>
-                    <span class="mb-0 color_pink"></span>
-                </a>
+                <a href="#" class="nav-link delivery_link city-navbar font_size_14 ml-4" >
+                    <i class="fa fa-map-marker"></i>&nbsp;
+                    <span class="mb-0">Deliver to</span>
+                    <span class="mb-0 color_pink">{{ request.session.user_pref_pincode }}</span>
+                  </a>
+               
             </li>
-        </ul>
+        
         {% endif %}
         <ul class="navbar-nav ml-auto font_size_14 d-flex justify-content-between">
             <li class="nav-item ml-3 mt-3">

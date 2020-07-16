@@ -14,9 +14,11 @@
 <div class="loginSignup-login modal" id="login_modal">
     <div class="modal-dialog modal-sm">
         <div class="modal-content login_modal_content">
-            <div class="border-0">
+          <div class="modal-header border-0">
+                <h5 class="modal-title" id="exampleModalLongTitle">Login</h5>
                 <button type="button" class="close" data-dismiss="modal">&times;</button>
             </div>
+            
             <form autocomplete="on" id="login_form" name="login_form" action="{% url 'login' %}" method="post" role="form">
                 {% csrf_token %}
                 <div class="modal-body">
@@ -27,7 +29,7 @@
                         <input id="id_password" name="password" id="id_password" type="password" class="form-control textbox_ecom form-control-sm" placeholder="Enter Password*" required>
                         <a id="log_show_pwd" href="#" onclick="show_password('id_password','log_show_pwd','log_hide_pwd')"><i class="fa fa-eye-slash show_password"></i></a>
                         <a id="log_hide_pwd" href="#" onclick="hide_password('id_password','log_show_pwd','log_hide_pwd')" class="hidden"><i class="fa fa-eye hide_password "></i></a>
-                        <a href="#" data-toggle="modal" data-target="#forgot_pwd_modal" data-dismiss="modal" class="pull-right font_size_12 color_orange mt-2">Forgot password?</a>
+                        <a  tabindex="-1" id="reset_password" data-dismiss="modal" href="{% url 'reset_password' %}?action=reset_password" class="pull-right font_size_12 color_orange mt-2">Forgot password?</a>
                     </div>
                 </div>
                 <div class="modal-footer border-0 pt-0">
@@ -140,7 +142,7 @@
   $('.signup-switch').on('click', function(e) {
     e.preventDefault();
     $('#signup').trigger('click');
-    $(this).parents('.loginSignup-login').remove();
+    $(this).parents('.loginSignup-login').modal('hide');
   });
   $('.form-btn-close').on('click', function() {
     elBody.removeClass('model-visible');
@@ -153,7 +155,12 @@
       url: $(this).attr('href'),
       data: login_form.serialize(),
       success: function(data) {
+        // console.log(elBody)
+        // console.log(data)
+         // elBody.addClass('model-visible');
+         // alert(false)
         elBody.append($(data));
+        $('.loginSignup-reset-password').modal('show');
         $('.loginSignup-login').remove();
       }
     });

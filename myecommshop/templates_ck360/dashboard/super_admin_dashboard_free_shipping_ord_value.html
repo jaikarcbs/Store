@@ -29,52 +29,42 @@ table.dataTable tr th.select-checkbox.selected::after {
 <script src="https://cdn.datatables.net/1.10.20/css/jquery.dataTables.min.css"></script>
 <script src="https://cdn.datatables.net/select/1.3.1/css/select.dataTables.min.css"></script>
 
-<div class="container-fluid" >
-    <div class="row">
-<div class="col-md-12">
-            <h3>Super admin Dashboard - Catalog Setup</h3>
-                    <hr>
+<div class="container-fluid mt-5">
+    
+            <h5>Super admin Dashboard - Catalog Setup</h5>
+                
 
-            <ul class="nav nav-tabs">
+            <ul class="nav nav-tabs border-0 bg-light navbar_shadow mt-3 mb-5">
 
-              <li class="nav-item"><a class="nav-link  " href="{% url 'superadmin_dashboard_vendors' %}">Vendor Summary</a></li>
-              <li class="nav-item" ><a class="nav-link " href="{% url 'superadmin_dashboard_order' %}">Order Summary</a></li>
-              <li class="nav-item"><a class="nav-link " href="{% url 'superadmin_dashboard_customer' %}">Customer</a></li>
-              <li class="nav-item"><a class="nav-link " href="{% url 'superadmin_dashboard_queries' %}">Queries</a></li>
-              <li class="nav-item"><a class="nav-link " href="{% url 'superadmin_dashboard_returns' %}">Returns</a></li>
-              <li class="nav-item"><a class="nav-link " href="{% url 'superadmin_dashboard_catalog' %}">Catalog</a></li>
-              <li class="nav-item"><a class="nav-link " href="{% url 'superadmin_dashboard_order_cancel' %}">Order Cancel</a></li>
-              <li class="nav-item"><a class="nav-link " href="{% url 'custom_cart_view' %}">Custom Cart</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1 " href="{% url 'superadmin_dashboard_vendors' %}">Vendor Summary</a></li>
+              <li class="nav-item" ><a class="nav-link tabs-1" href="{% url 'superadmin_dashboard_order' %}">Order Summary</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'superadmin_dashboard_customer' %}">Customer</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'superadmin_dashboard_queries' %}">Queries</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'superadmin_dashboard_returns' %}">Returns</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'superadmin_dashboard_catalog' %}">Catalog</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'superadmin_dashboard_order_cancel' %}">Order Cancel</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'custom_cart_view' %}">Custom Cart</a></li>
 
-              <li class="nav-item"><a class="nav-link " href="{% url 'superadmin_dashboard_catalog_download' %}">Catalog Download</a></li>
-              <li class="nav-item"><a class="nav-link " href="{% url 'page_config' %}">Page Configs</a></li>
-              <li class="nav-item"><a class="nav-link " href="{% url 'superadmin_dashboard_finance' %}">Finance</a></li> 
-              <li class="nav-item"><a class="nav-link " href="{% url 'superadmin_gmc_product_list' %}">Google Merchant Center</a></li>
-               <li class="nav-item"><a class="nav-link " href="{% url 'dashboard_catalog_setup' %}">Catalog Setup</a></li>
-               <li class="nav-item"><a class="nav-link " href="{% url 'super_admin_dashboard_delivery_option' %}">Delivery Option</a></li>
-            <li class="nav-item"><a class="nav-link active
-
-" href="{% url 'super_admin_dashboard_free_shipping_ord_value' %}">Free Shipping Order Value</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'superadmin_dashboard_catalog_download' %}">Catalog Download</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'page_config' %}">Page Configs</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'superadmin_dashboard_finance' %}">Finance</a></li> 
+              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'superadmin_gmc_product_list' %}">Google Merchant Center</a></li>
+               <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'dashboard_catalog_setup' %}">Catalog Setup</a></li>
+               <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'super_admin_dashboard_delivery_option' %}">Delivery Option</a></li>
+            <li class="nav-item"><a class="nav-link tabs-2" href="{% url 'super_admin_dashboard_free_shipping_ord_value' %}">Free Shipping Order Value</a></li>
             
             </ul>
-        </div>
-        </div>
-        
-<br>
 
 {% include "messages.html" %}
  
-
-<div class="container-fluid">
-     <div class="text-right">
-      <a style="background-color:darkorange; border:darkorange;" href="{% url 'super_admin_dashboard_free_shipping_ord_value_add' %}" class="btn btn-primary active">Add Free Shipping Order Value</a>
+  <div>
+      <a href="{% url 'super_admin_dashboard_free_shipping_ord_value_add' %}" class="btn btn_orange active col-md-3">Add Free Shipping Order Value</a>
     </div>
-      <br>
+    
 
-      <div class="col-md-12">
-        <div class="card " style="border-color: #bbdefb;">
-        <div class="card-heading" style="background-color: #bbdefb; ">
-                <h2 class="text-center" style="color: #4682B4">Free Shipping Order Value List<h3>
+        <div class="card mt-3 mb-3">
+        <div class="card-header font_size_14">
+                <strong>FREE SHIPPING ORDER VALUE LIST</strong>
           </div>
             <div style="padding:10px;">
               <div class="card-body">
@@ -97,7 +87,7 @@ table.dataTable tr th.select-checkbox.selected::after {
                 <td>{{freeshpord.start}}</td>
                 <td>{{freeshpord.end}}</td>
                 <td>{{freeshpord.active}}</td>
-                <td><a class="btn btn-primary active" href="{% url 'super_admin_dashboard_free_shipping_ord_value_edit' pk=freeshpord.pk %}" > Edit</a> <a class="btn btn-primary" href="{% url 'super_admin_dashboard_free_shipping_ord_value_delete' pk=freeshpord.pk  %}"> Delete</a></td>
+                <td><a class="btn btn-outline-success" href="{% url 'super_admin_dashboard_free_shipping_ord_value_edit' pk=freeshpord.pk %}" > Edit</a> <a class="btn btn-outline-danger" href="{% url 'super_admin_dashboard_free_shipping_ord_value_delete' pk=freeshpord.pk  %}"> Delete</a></td>
                 </tr>
                {% endfor %}
               </tbody>
@@ -108,7 +98,7 @@ table.dataTable tr th.select-checkbox.selected::after {
       </div>
     </div>
   </div>
-</div>
+
 
 
 

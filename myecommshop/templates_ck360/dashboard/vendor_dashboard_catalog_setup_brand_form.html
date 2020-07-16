@@ -16,16 +16,13 @@ color:#474747;
 {% endblock inline_css_style %}
 {% block content_body %}
 
-<div class="container-fluid" >
-    <div class="row">
-<div class="col-md-12">
-            <h3>Vendor Dashboard - Catalog Setup</h3>
-            <hr>
-
-<br>
-
+<div class="container-fluid mt-3" >
+    
+            <h5>Vendor Dashboard - Catalog Setup</h5>    
+            
 {% include "messages.html" %}
-      <h2 class="text-center">{{title}}</h2>
+
+      <h4 class="text-center">{{title}}</h4>
       <hr>
 <form method="post" action="" enctype="multipart/form-data" >
            {% csrf_token %}
@@ -36,7 +33,7 @@ color:#474747;
             {{ form.image|as_crispy_field}}<br>
             {{ form.is_top_brand|as_crispy_field}}
       <br>
-<input type="submit"value="Save" class="btn btn-primary " style="background-color:darkorange; border:darkorange;" >&nbsp;&nbsp;
+<input type="submit"value="Save" class="btn btn_orange">&nbsp;&nbsp;
 <a href="{% url 'vendor_dashboard_catalog_setup_brand' vendor_slug=vendor_slug   %}" class="btn btn-defult" style="width:97px;">Cancel</a>
 </div>
 </form>

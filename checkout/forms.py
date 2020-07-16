@@ -49,6 +49,97 @@ def get_payment_methods():
 
     return choices
 
+
+class PayPalCheckoutForm(forms.ModelForm):
+
+    def __init__(self, *args, **kwargs):
+        self.cart = kwargs.get('cart', {})
+        super(PayPalCheckoutForm, self).__init__(*args, **kwargs)
+        self.fields['shipping_zip'].widget.attrs['size'] = '6'
+        self.fields['billing_zip'].widget.attrs['size'] = '6'
+
+        self.fields['shipping_country'].required = False
+        self.fields['billing_country'].required = False
+        self.fields['billing_name'].required = False
+        self.fields['billing_zip'].required = False
+        self.fields['billing_address_1'].required = False
+        self.fields['shipping_name'].required = False
+        self.fields['shipping_zip'].required = False
+        self.fields['shipping_address_1'].required = False
+
+
+    class Meta:
+        model = Order
+        # exclude = ('status', 'ip_address', 'user', 'transaction_id',)
+
+        fields = (
+            u'id',
+            # 'created',
+            # 'modified',
+            'email',
+            'phone',
+            'gst_no',
+            'shipping_name',
+            'shipping_phone_no',
+            'shipping_address_1',
+            'shipping_address_2',
+            'shipping_city',
+            'shipping_city_name',
+            'shipping_state_name',
+            'shipping_state',
+            'shipping_country',
+            'shipping_zip',
+            'billing_name',
+            'billing_phone_no',
+            'billing_address_1',
+            'billing_address_2',
+            'billing_city',
+            'billing_city_name',
+            'billing_state_name',
+            'billing_state',
+            'billing_country',
+            'billing_zip',
+            'shipping_county',
+            'billing_county',
+            # 'order_date',
+            # 'status',
+            # 'ip_address',
+            # 'user',
+            # 'transaction_id',
+            'vendor',
+            'vendor_title',
+            'vendor_state_id',
+            'payment_method',
+            'delivery_instructions',
+            'cash_on_delivery_percent',
+            'cash_on_delivery_charges',
+            'shipping_charges_slab_from_gms',
+            'shipping_charges_slab_to_gms',
+            'shipping_charges',
+            'delivery_option',
+            'delivery_option_title',
+            'delivery_option_percent',
+            'delivery_option_charges',
+            'avail_credit',
+            'availed_credit_amount',
+            'redeem_reward_points',
+            'redeemed_reward_points',
+            'entry_tax_percent',
+            'entry_tax',
+            'balance_payable_by_payment_method',
+            'order_total',
+
+            # 'coupon_code',
+            # 'coupon_discount_percent',
+            # 'coupon_discount_amount',
+        )
+
+
+
+
+
+
+
 class CheckoutForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):

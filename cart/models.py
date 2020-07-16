@@ -18,11 +18,11 @@ class CartItem(TimeStampedModel):
     class Meta:
         db_table = 'cart_items'
 
-    # def get_intra_state_tax_strategy(self):
-    #     if self.intra_state_tax_strategy == None:
-    #         self.intra_state_tax_strategy = True
+    def get_intra_state_tax_strategy(self):
+        if self.intra_state_tax_strategy == None:
+            self.intra_state_tax_strategy = True
 
-    #     return self.intra_state_tax_strategy
+        return self.intra_state_tax_strategy
 
     def set_intra_state_tax_strategy(self, value):
         # self.intra_state_tax_strategy = value
@@ -66,11 +66,11 @@ class CartItem(TimeStampedModel):
     def get_discount_percent(self):
         return self.vendor_product.get_discount_percent()
 
-    # def get_tax_classes(self):
-    #     if self.get_intra_state_tax_strategy():
-    #         return self.vendor_product.product.intra_state_taxes.all()
-    #     else:
-    #         return self.vendor_product.product.inter_state_taxes.all()
+    def get_tax_classes(self):
+        if self.get_intra_state_tax_strategy():
+            return self.vendor_product.product.intra_state_taxes.all()
+        else:
+            return self.vendor_product.product.inter_state_taxes.all()
 
     def get_price(self):
 

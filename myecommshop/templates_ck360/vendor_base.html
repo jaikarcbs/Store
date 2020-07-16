@@ -127,9 +127,11 @@
             }
             divFirst.append("<span class='msg-error' id='msg_id'><span>"+data.message+"</span></span>");
           }
-          // setTimeout(function() {
-          //   $('.d-popover-model').remove();
-          // }, 1500);
+          setTimeout(function() {
+            $('.d-popover-model'). modal('hide');
+            // $('.d-popover-model').hide();
+            // $('body').removeClass('model-visible');
+          }, 1500);
         },
         error: function(xhr, data, error) {
           removeError();

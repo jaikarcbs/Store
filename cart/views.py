@@ -15,11 +15,11 @@ from django.conf import settings
 from myecommshop.settings import DEFAULT_FALLBACK_CITY
 import json as simplejson
 from catalog.models import Vendor, FreeShippingOrderValue
-from accounts.models import UserPreferredVendor
+from accounts.models import UserPreferredVendor,UserProfile
 
 from company.models import CompanyProfile
 from .models import CartItem
-
+from checkout.models import Order,NoStockError,PaymentGateway,PaymentGatewayParam
 from coupon.models import Coupon, CouponUser
 from catalog.templatetags import catalog_filters
 from checkout.forms import CheckoutAddressForm
@@ -27,6 +27,17 @@ from coupon.forms import CouponForm
 from myutils.preffered_vendors import get_pref_vendors
 import urllib
 from .forms import CartDeliveryOptionForm
+from django.shortcuts import get_object_or_404
+
+from checkout.checkout2 import create_order_2
+from checkout.views import make_order_thank_you,get_payment_gateway_credential
+import uuid
+from django.template import RequestContext, loader
+from objdict import ObjDict
+from django.views.decorators.csrf import csrf_exempt
+from django.template.defaultfilters import striptags
+from django.contrib.auth.decorators import login_required
+
 # from catalog.views import normalize_city
 
 
@@ -52,11 +63,14 @@ def show_cart(request, template_name="cart/cart.html"):
     # pref_vendors = None
     # url encoding
     ecomm_country = settings.ECOMM_COUNTRY
-    currency = settings.PAYPAL_CURRENCY
     cart_id = None
     shipping_charges = 0
     cart_total = 0
+    delivery_option = 0
+    tax_total = 0
     cust_cart_id = None
+    payment_gateway_credential = {}
+
     if request.GET.get('cart_id'):
         cart_id = request.GET.get('cart_id')
     cust_cart_id = cart_id
@@ -65,7 +79,6 @@ def show_cart(request, template_name="cart/cart.html"):
     vendor_dict = dict([(str(v.id), v) for v in vendor_qs])
     cart_update_errors = []
     #company_profile = CompanyProfile.objects.first()
-    print(request.POST,'request.POST')
     if request.method == 'POST':
         postdata = request.POST.copy()
         delivery_form = CartDeliveryOptionForm()
@@ -189,26 +202,54 @@ def show_cart(request, template_name="cart/cart.html"):
             delivery_form = CartDeliveryOptionForm(request.POST)
             coupon_code = postdata.get('coupon_code', '')
             currency = settings.CURRENCY_SYMBOL
+            paypal_currency = settings.PAYPAL_CURRENCY
+            cart_total = 0
+            shipping_charges = 0
+            item_total = 0
+            tax_total = 0
+            paypal_items = []
             if delivery_form.is_valid():
                 delivery_option = delivery_form.cleaned_data['delivery_option']
                 carts = cart.get_carts_for_checkout(request, shipping_state=None,
                                                     payment_method=None,delivery_option_id=delivery_option,
                                                      avail_credit=None, coupon_code=coupon_code, redeem_reward_points=None)
-                cart_info = {'currency':currency}
+               
+
                 for c in carts.vendor_carts:
-                    cart_info.update({'grand_total':float(c.grand_total),'shipping_charges':float(c.shipping_charges)})
-                   
-                print(cart_info,'cart_info')
-                return HttpResponse(json.dumps(cart_info))
+                    cart_total += c.grand_total
+                    shipping_charges += c.shipping_charges
+                    for item in c.cart_items:
+                        item_total +=item.get_item_total()
+                        tax_total +=item.get_tax_amount()
+                        # paypal_dict.paypal_items.append({'name':item.vendor_product.product.title,'tax':{'currency_code':paypal_currency, 'value':str(item.get_tax_amount_per_item())}, 'quantity':item.quantity, 'unit_amount':{'currency_code':paypal_currency, 'value':str(item.get_price())}})
+                        paypal_items.append({'name':item.vendor_product.product.title, 'quantity':item.quantity, 'unit_amount':{'currency_code':paypal_currency, 'value':str(item.get_price())}})
+
+                total_amount ={
+                    'currency_code': paypal_currency,
+                    'value':str(cart_total),
+                    'breakdown': {
+                    'item_total': {'currency_code':paypal_currency, 'value':str(item_total)},
+                    # 'tax_total': {'currency_code':paypal_currency, 'value':str(tax_total)},
+                    'shipping': {'currency_code':paypal_currency, 'value':str(shipping_charges)}
+                    }
+                    }
+
+                purchase_units = {
+                'purchase_units': [{
+                    'amount':total_amount,
+                    'items':paypal_items
+                    }]
+                    # 'redirect_urls': {
+                    # 'return_url': paypal_surl,
+                    # 'cancel_url': paypal_curl
+                    # }
+                    }
+                paypal_data = json.dumps(purchase_units)
 
             else:
                 errors_dict = {}
                 print(delivery_form.errors)
-                if delivery_form.errors:
-                    for error in delivery_form.errors:
-                        e = delivery_form.errors[error]
-                        errors_dict[error] = str(striptags(e))
-
+                
                 return HttpResponseBadRequest(json.dumps(errors_dict))
     else:
         delivery_form = CartDeliveryOptionForm()
@@ -216,6 +257,7 @@ def show_cart(request, template_name="cart/cart.html"):
     page_title = 'Shopping Cart'
     # user cart ******************************
     # shipping_charges = 0
+
     cart_items = cart.get_cart_items(request, cart_id)
     cart_summary = 0
     for i in cart_items:
@@ -234,10 +276,6 @@ def show_cart(request, template_name="cart/cart.html"):
         cart_total = cart.get_vendor_carts_total(vendor_carts)
     cart_item_count = cart.cart_distinct_item_count(cart_items)
 
-   
-
-    print(cart_total,shipping_charges,'shipping_charges cart')
-
     system_cart_errors = []
     system_carts = []
     if vendor_carts:
@@ -255,6 +293,7 @@ def show_cart(request, template_name="cart/cart.html"):
         item_qty = 0
         cart_item_summary_dict = {}
 
+        # payment_gateway_credential = get_payment_gateway_credential()
         if request.user.is_authenticated and request.user.is_staff == False:
             pref_vendors = []
             # print request.user
@@ -267,6 +306,8 @@ def show_cart(request, template_name="cart/cart.html"):
                 # pref_vendors = UserPreferredVendor.objects.select_related('vendor').filter(user_profile__user=request.user).exclude(vendor_id=current_vendor)
                 pref_vendors = get_pref_vendors(request)
                 pref_vendors = pref_vendors.exclude(id=current_vendor)
+               
+                payment_gateway_credential = get_payment_gateway_credential(request,current_vendor)
 
                 # for vendor in preferred_vendors:
                 #     if not vendor.id == current_vendor:
@@ -275,6 +316,8 @@ def show_cart(request, template_name="cart/cart.html"):
             else:
                 # # pref_vendors = get_preferred_vendors(request)
                 pref_vendors = get_pref_vendors(request)
+                payment_gateway_credential = get_payment_gateway_credential(request,current_vendor)
+                
                 # if city:
                 #     pref_vendors = Vendor.objects.filter(
                 #         locations__name__iexact=city, status='approved')
@@ -309,7 +352,7 @@ def show_cart(request, template_name="cart/cart.html"):
                 #
                 #     # except Exception as e:
                 #     #     raise e
-
+    # print(payment_gateway_credential)
     # *****************************************************
     # print "sys carts" , system_carts
     if cust_cart_id:
@@ -319,6 +362,12 @@ def show_cart(request, template_name="cart/cart.html"):
         request.GET._mutable = False
         cart_id = cust_cart_id
 
+    
+        # for c in vendor_carts:
+        #     for item in c.cart_items:
+        #         print(item.vendor_product)
+        #         paypal_dict.paypal_items.append({'name':item.vendor_product,'tax':{'currency_code':paypal_currency, 'value':'10'}, 'quantity':item.quantity, 'unit_amount':{'currency_code':paypal_currency, 'value':item.get_price()}})
+                
     return render(request, template_name, locals())
 
 
@@ -396,35 +445,136 @@ def validate_coupon_code(request):
             # print error_dict
             return HttpResponseBadRequest(json.dumps(error_dict))
 
-from django.template.defaultfilters import striptags
 
-def validate_del_opt(request):
-    currency = settings.CURRENCY_SYMBOL
-    print(request.POST,'request.POST')
-    if request.method == "POST" and request.is_ajax():
-        postdata = request.POST.copy()
-        delivery_form = CartDeliveryOptionForm(request.POST)
-        coupon_code = postdata.get('coupon_code', '')
-        if delivery_form.is_valid():
-            delivery_option = delivery_form.cleaned_data['delivery_option']
-            carts = cart.get_carts_for_checkout(request, shipping_state=None,
-                                                payment_method=None,delivery_option_id=delivery_option,
-                                                 avail_credit=None, coupon_code=coupon_code, redeem_reward_points=None)
-            # print(carts,'carts--------')
-            cart_info = {'currency':currency}
-            for c in carts.vendor_carts:
-                cart_info.update({'grand_total':float(c.grand_total),'shipping_charges':float(c.shipping_charges)})
-               
-            print(cart_info,'cart_info')
-            return HttpResponse(json.dumps(cart_info))
 
+@login_required
+def payal_place_order(request):
+    user = request.user
+    userprofile_ins = UserProfile.objects.get(user__username=user)
+    vendor_qs = Vendor.objects.filter(status='approved')
+    vendor_dict = dict([(str(v.id), v) for v in vendor_qs])
+    ecomm_country = settings.ECOMM_COUNTRY
+    shipping_state = None
+    payment_method = None
+    redeem_reward_points = None
+    avail_credit = False
+  
+    if request.method == 'POST' and request.is_ajax():
+        form_dict = {}
+
+        coupon_code = request.POST.get('coupon_code', '')
+        delivery_option = request.POST.get('delivery_option', '')
+        if coupon_code:
+            carts = cart.get_carts_for_checkout(request, shipping_state=shipping_state, delivery_option_id=delivery_option, avail_credit=avail_credit, payment_method=payment_method, coupon_code=coupon_code, redeem_reward_points=redeem_reward_points)
         else:
-            errors_dict = {}
-            # print payment_method_form.errors
-            print(delivery_form.errors)
-            if delivery_form.errors:
-                for error in delivery_form.errors:
-                    e = delivery_form.errors[error]
-                    errors_dict[error] = str(striptags(e))
+            carts = cart.get_carts_for_checkout(request, shipping_state=shipping_state, delivery_option_id=delivery_option, avail_credit=avail_credit, payment_method=payment_method, coupon_code=coupon_code, redeem_reward_points=redeem_reward_points)
 
-            return HttpResponseBadRequest(json.dumps(errors_dict))
+        order = None
+        checkout_order_dict ={}
+        order_items = []
+        form_dict.update({
+            'email':userprofile_ins.email,
+            'phone':userprofile_ins.phone,
+            'delivery_option':delivery_option,
+            'shipping_name':request.POST.get('shipping_name',None),
+            'shipping_address_1':request.POST.get('shipping_address_1',None),
+            'shipping_address_2':request.POST.get('shipping_address_2',None),
+            'shipping_city_name':request.POST.get('shipping_city_name',None),
+            'shipping_state_name':request.POST.get('shipping_state_name',None),
+            'shipping_county':request.POST.get('shipping_county',None),
+            'shipping_zip':request.POST.get('shipping_zip',None),
+            'billing_name':request.POST.get('billing_name',None),
+            'billing_address_1':request.POST.get('billing_address_1',None),
+            'billing_address_2':request.POST.get('billing_address_2',None),
+            'billing_city_name':request.POST.get('billing_city_name',None),
+            'billing_state_name':request.POST.get('billing_state_name',None),
+            'billing_county':request.POST.get('billing_county',None),
+            'billing_zip':request.POST.get('billing_zip',None),
+            'avail_credit':avail_credit,
+            'payment_method':payment_method,
+            'coupon_code':coupon_code,
+            'redeem_reward_points':redeem_reward_points,
+            })
+
+
+        if delivery_option and delivery_option == '-1' or delivery_option == '-2' :
+                form_dict['delivery_option'] = None
+        
+        # print(form_dict,'form_dict')
+        order_number = None
+        # same payment transaction_id for all orders in same  cart***
+        try:
+            transaction_id = uuid.uuid1()
+            for c in carts.vendor_carts:
+                order, order_items = create_order_2(request, form_dict, transaction_id, c)
+                order_number = order.id
+                checkout_order_dict.update({'order_number': order.id, 'message': '', 'transaction_id': str(transaction_id) })
+        # except NoStockError as e2:
+        #     logger.exception("error while processing order.")
+        #     checkout_errors.append(
+        #         "Unable to place order. Product -%s does not have sufficient stock." % (e2))
+        #     return render(request, 'checkout/error.html', locals())
+
+        except Exception as e3:
+            logger.exception("error while processing order.")
+            # return render(request, 'checkout/error.html', locals())
+        
+        return HttpResponse(json.dumps(checkout_order_dict))
+
+
+# @csrf_exempt
+# def paypal_payment_success(request):
+#     transaction_id = request.GET.get('transaction_id', '')
+#     # print(transaction_id,'skkkkkakak')
+#     orders = Order.objects.filter(transaction_id=transaction_id)
+#     order_thank_you_obj= make_order_thank_you()
+#     status = None
+#     # if request.method == 'POST' and request.is_ajax():
+#     if request.POST['action'] == "Update":
+#         for order in orders:
+#             order.shipping_name = request.POST.get('shipping_name',None)
+#             order.shipping_address_1 = request.POST.get('shipping_address_1',None)
+#             order.shipping_address_2 = request.POST.get('shipping_address_2',None)
+#             order.shipping_city_name = request.POST.get('shipping_city_name',None)
+#             order.shipping_state_name = request.POST.get('shipping_state_name',None)
+#             order.shipping_county = request.POST.get('shipping_county',None)
+#             order.shipping_zip = request.POST.get('shipping_zip',None)
+#             order.billing_name = request.POST.get('billing_name',None)
+#             order.billing_address_1 = request.POST.get('billing_address_1',None)
+#             order.billing_address_2 = request.POST.get('billing_address_2',None)
+#             order.billing_city_name = request.POST.get('billing_city_name',None)
+#             order.billing_state_name = request.POST.get('billing_state_name',None)
+#             order.billing_county = request.POST.get('billing_county',None)
+#             order.billing_zip = request.POST.get('billing_zip',None)
+#             order.payment_method = request.POST.get('payment_method',None)
+#             order.status = Order.SUBMITTED
+#             order.save() 
+#         status = "success"
+#         print("Payment is successful. Your order is placed. Now I can Empty the cart ")
+#         cart.empty_cart(request)
+
+#         # template = loader.get_template(
+#         #     'checkout/payment_gateway_complete.html')
+#         response = {'post_dict': request.POST.items(), 'rewarded': None, 'order_thank_you': order_thank_you_obj, 'data': orders, 'status': status, 'error': None,
+#                    'error_message': None, }
+#         # response = template.render(context, request)
+#         # print response
+#         return HttpResponse(response)
+#     elif request.POST['action'] == "Cancel":
+#         orders = Order.objects.filter(transaction_id=transaction_id).update(status = Order.CANCELLED)
+       
+#         # template = loader.get_template('checkout/payment_gateway_cancel.html')
+#         response = {'post_dict': request.POST.items(), 'data': orders,
+#                    'payment_gateway_url': None}
+#         # response = template.render(context, request)
+#         # print(response,'lllll')
+#         return HttpResponse(response)
+
+
+
+
+
+
+
+
+

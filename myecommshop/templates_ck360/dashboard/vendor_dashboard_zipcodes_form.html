@@ -16,24 +16,24 @@ color:#474747;
 {% endblock inline_css_style %}
 {% block content_body %}
 
-<div class="container-fluid" >
-    <div class="row">
-<div class="col-md-12">
-            <h3>Vendor Dashboard - Catalog Setup</h3>
-            <hr>
+<div class="container-fluid mt-3" >
+   
+            <h5>Vendor Dashboard - Catalog Setup</h5>
+            
 
 <br>
 
 {% include "messages.html" %}
-      <h2 class="text-center">{{title}}</h2>
-      <hr>
+<div class="card-header">
+      <h4 class="text-center">{{title}}</h4>
+      </div>
 <form method="post" action="" enctype="multipart/form-data" >
            {% csrf_token %}
            <div class="container">
             {% crispy form %}
            
       <br>
-<input type="submit"value="Save" class="btn btn-primary" style="background-color:darkorange; border:darkorange;" >&nbsp;&nbsp;
+<input type="submit"value="Save" class="btn btn_orange">&nbsp;&nbsp;
 <a href="{% url 'vendor_dashboard_zipcodes' vendor_slug=vendor_slug   %}" class="btn btn-defult" style="width:97px;">Cancel</a>
 </div>
 </form>
