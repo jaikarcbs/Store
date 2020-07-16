@@ -3,6 +3,7 @@
 {% load catalog_tags %}
 {% load catalog_filters %}
 {% load toastmessage %}
+{% load static %}
 {% load crispy_forms_tags %}
 {% load site_helper_tags %}
 
@@ -47,6 +48,7 @@
     {% block styles %}
     <link rel="stylesheet" href="/static/toastr/css/jquery.toastmessage.css">
     <link type="text/css" rel="stylesheet" href="/static/dist/dPagination.css"/>
+    <link rel="stylesheet" type="text/css" href="{% static 'css/style.css' %}">
 
         {% comment %}
             <!-- fonts -->
@@ -59,7 +61,6 @@
             <link rel="stylesheet" type="text/css" href="/static/new_theme/css/slick-theme.css">
             <!-- bootstrap css -->
             <link rel="stylesheet" type="text/css" href="/static/new_theme/bower_components/bootstrap.min.css">
-            <link rel="stylesheet" type="text/css" href="/static/new_theme/css/style.css">
 
             <!-- Ionicons -->
             <link rel="stylesheet" href="/static/ionicons-2.0.1/css/ionicons.min.css">
