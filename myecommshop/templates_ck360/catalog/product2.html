@@ -221,21 +221,20 @@
 <!-- breadcrumb start -->
 <section class="breadcrumb-section breadcrumb-section-xs">
   <div class="container-fluid breadcrumb-container no-bottom-margin">
-    <nav class="breadcrumb breadcrumb_ck360 font_size_12">
-    </nav>
-  </div>
-</section>
-<!-- breadcrumb end -->
-<div class="container-fluid ">
-  <nav class="breadcrumb breadcrumb_ck360 font_size_12">
-    <a href="{% url 'new_home' %}" class="breadcrumb-item">Home </a>
+    <nav class="breadcrumb breadcrumb_ck360 ">
+      <a href="{% url 'new_home' %}" class="breadcrumb-item">Home </a>
     {% if vendor_product.product.categories.all.first %}
     {% for c in vendor_product.product.categories.all.first.get_ancestors_qs %}
     <a class="breadcrumb-item" href="{% url 'browse_site_category_catalog_land' category_slug=c.slug %}">{{ c.name }}</a>
     {% endfor %}
     {% endif %}
     <span class="breadcrumb-item active">{{ vendor_product.product.title }}</span>
-  </nav>
+    </nav>
+  </div>
+</section>
+<!-- breadcrumb end -->
+<div class="container-fluid ">
+  
   <!--
             <div class="col-lg-4 col-md-4 col-sm-4 breadcrumb-col pull-right">
                 <a href="{% url 'vendor_catalog' vendor_product.vendor.slug %}"><i class="fa fa-chevron-left"></i>
@@ -279,7 +278,7 @@
       <div class="d-spacing-top-base">
         <div class="row">
           <div class="col-lg-6 col-md-6 col-sm-12 col-xs-12 img-col">
-            <div class="" style="padding-left:40px">
+            <div class="" style="padding-left:100px">
                 <div class="d-text-center d-fixed-left-grid-col d-col-right" style="padding-left:1%;float:left;">
                   <div class="d-row d-spacing-none d-grid-vertical-align d-grid-center canvas ie7-width-96" style="opacity: 1;">
                     <div class="main-image">
