@@ -14,8 +14,11 @@
                 
             </div>
             <div class="col-md-12 {{ products_type }}-suggest-slider">
+                    
                 {% for p in products %}
+                    <div class="ml-2 ">
                      {% include 'search/product_thumbnail.html' %}
+                    </div>
                 {% endfor %}
             </div>
         

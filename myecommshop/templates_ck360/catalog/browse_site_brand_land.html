@@ -161,7 +161,9 @@
 
         <div class="row mt-3">
           {% for p in products %}
+          <div class="col-md-3 mb-2 ">
           {% include 'search/product_thumbnail.html' %}
+          </div>
           {% empty %}
           {% endfor %}
         </div>
