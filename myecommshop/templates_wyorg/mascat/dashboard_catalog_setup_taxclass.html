@@ -53,8 +53,6 @@ table.dataTable tr th.select-checkbox.selected::after {
               <li class="nav-item" ><a class="nav-link" class="nav-link" href="{% url 'super_admin_dashboard_free_shipping_ord_value' %}">Free Shipping Order Value</a></li>
             </ul>
         
-        <div class="row">
-        <div class="col-md-10">
         <ul class="nav nav-tabs">
               <li class="nav-item" ><a class="nav-link" href="{% url 'dashboard_catalog_setup' %}">Category</a></li>
               <li class="nav-item"><a class="nav-link active" href="{% url 'dashboard_catalog_setup_taxclass' %}">Tax classes</a></li>
@@ -64,26 +62,24 @@ table.dataTable tr th.select-checkbox.selected::after {
               <li class="nav-item"><a class="nav-link" href="{% url 'dashboard_catalog_setup_product' %}">Products</a></li>
               
             </ul>
-    </div>
-    </div>
+   
 <br>
 
 {% include "messages.html" %}
  
 
 <div class="container-fluid">
-     <div class="text-right">
-      <a href="{% url 'dashboard_catalog_setup_add_taxclass' %}" class="btn btn-primary active">Add Taxclass</a>
+     <div>
+      <a href="{% url 'dashboard_catalog_setup_add_taxclass' %}" class="btn btn-primary btn-block active col-md-4">Add Taxclass</a>
     </div>
       <br>
 
-      <div class="col-md-12">
-        <div class="panel panel-info">
-          <div class="panel-heading">
-              <h3 class="panel-title text-center">Taxclass List<h3>
+      <div class="card mb-3">
+              <div class="card-header">
+                <strong>Taxclass List</strong>
           </div>
             <div style="padding:10px;">
-              <div class="panel-body">
+              <div class="card-body">
                   
               <table class="table table-bordered" id="courier_list" class="display" cellspacing="0" width="100%">
               <thead>
@@ -101,7 +97,7 @@ table.dataTable tr th.select-checkbox.selected::after {
                 <td>{{tax.title}}</td>
                 <td>{{tax.description}}</td>
                 <td>{{tax.tax_percent}}</td>
-                <td><a class="btn btn-primary active" href="{% url 'dashboard_catalog_setup_edit_taxclass' pk=tax.pk %}" > Edit</a> <a class="btn btn-primary" href="{% url 'dashboard_catalog_setup_delete_taxclass' pk=tax.pk  %}"> Delete</a></td>
+                <td><a class="btn btn-outline-success" href="{% url 'dashboard_catalog_setup_edit_taxclass' pk=tax.pk %}" > Edit</a> <a class="btn btn-outline-danger" href="{% url 'dashboard_catalog_setup_delete_taxclass' pk=tax.pk  %}"> Delete</a></td>
                 </tr>
                {% endfor %}
               </tbody>
