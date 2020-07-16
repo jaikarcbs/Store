@@ -2,44 +2,36 @@
 
 {% block content_body %}
 
-<div class="container-fluid">
+<div class="container-fluid mt-5">
 
-    <div class="row">
-        <div class="col-md-12">
-            <h3>Super admin Dashboard  - Queries</h3>
-            <hr>
+            <h5>Super admin Dashboard  - Queries</h5>
+           
+            <ul class="nav nav-tabs bg-light navbar_shadow mt-3">
 
-            <ul class="nav nav-tabs">
-
-              <li role="presentation" ><a href="{% url 'superadmin_dashboard_vendors' %}">Vendor Summary</a></li>
-              <li role="presentation" ><a href="{% url 'superadmin_dashboard_order' %}">Order Summary</a></li>
-              <li role="presentation"><a href="{% url 'superadmin_dashboard_customer' %}">Customer</a></li>
-              <li role="presentation" class="active"><a href="{% url 'superadmin_dashboard_queries' %}">Queries</a></li>
-              <li role="presentation"><a href="{% url 'superadmin_dashboard_returns' %}">Returns</a></li>
-              <li role="presentation"><a href="{% url 'superadmin_dashboard_catalog' %}">Catalog</a></li>
-              <li role="presentation"><a href="{% url 'superadmin_dashboard_order_cancel' %}">Order Cancel</a></li>
-              <li role="presentation"><a href="{% url 'custom_cart_view' %}">Custom Cart</a></li>
-              <li role="presentation"><a href="{% url 'superadmin_dashboard_catalog_download' %}">Catalog Download</a></li>
-              <li role="presentation"><a href="{% url 'page_config' %}">Page Configs</a></li>
-              <li role="presentation"><a href="{% url 'superadmin_dashboard_finance' %}">Finance</a></li>
-               <li role="presentation" ><a href="{% url 'superadmin_gmc_product_list'  %}">Google Merchant Center</a></li>
-               <li role="presentation" ><a href="{% url 'dashboard_catalog_setup' %}">Catalog Setup</a></li>
-              <li role="presentation" ><a href="{% url 'super_admin_dashboard_delivery_option' %}">Delivery Option</a></li>
+              <li class="nav-item" ><a class="nav-link" href="{% url 'superadmin_dashboard_vendors' %}">Vendor Summary</a></li>
+              <li class="nav-item" ><a class="nav-link" href="{% url 'superadmin_dashboard_order' %}">Order Summary</a></li>
+              <li class="nav-item"><a class="nav-link" href="{% url 'superadmin_dashboard_customer' %}">Customer</a></li>
+              <li class="nav-item" ><a class="nav-link active" href="{% url 'superadmin_dashboard_queries' %}">Queries</a></li>
+              <li class="nav-item"><a class="nav-link" href="{% url 'superadmin_dashboard_returns' %}">Returns</a></li>
+              <li class="nav-item"><a class="nav-link" href="{% url 'superadmin_dashboard_catalog' %}">Catalog</a></li>
+              <li class="nav-item"><a class="nav-link" href="{% url 'superadmin_dashboard_order_cancel' %}">Order Cancel</a></li>
+              <li class="nav-item"><a class="nav-link" href="{% url 'custom_cart_view' %}">Custom Cart</a></li>
+              <li class="nav-item"><a class="nav-link" href="{% url 'superadmin_dashboard_catalog_download' %}">Catalog Download</a></li>
+              <li class="nav-item"><a class="nav-link" href="{% url 'page_config' %}">Page Configs</a></li>
+              <li class="nav-item"><a class="nav-link" href="{% url 'superadmin_dashboard_finance' %}">Finance</a></li>
+               <li class="nav-item" ><a class="nav-link" href="{% url 'superadmin_gmc_product_list'  %}">Google Merchant Center</a></li>
+               <li class="nav-item" ><a class="nav-link" href="{% url 'dashboard_catalog_setup' %}">Catalog Setup</a></li>
+              <li class="nav-item" ><a class="nav-link" href="{% url 'super_admin_dashboard_delivery_option' %}">Delivery Option</a></li>
               
-              <li role="presentation" ><a href="{% url 'super_admin_dashboard_free_shipping_ord_value' %}">Free Shipping Order Value</a></li>
+              <li class="nav-item" ><a class="nav-link" href="{% url 'super_admin_dashboard_free_shipping_ord_value' %}">Free Shipping Order Value</a></li>
             </ul>
-        </div>
 
-    </div>
-
-    <div class="row">
-      <div class="col-md-12">
-
-        <div class="panel panel-info">
-          <div class="panel-heading">
-            <h3 class="panel-title text-center">Query status by Location</h3>
+     <div class="card mb-3 mt-5">
+      
+              <div class="card-header font_size_14">
+                <strong>QUERY STATUS BY LOCATION</strong>
           </div>
-          <div class="panel-body">
+          <div class="card-body pb-25">
 
                 {% for shipping_city_name, status_list in query_summ_list %}
 
@@ -52,11 +44,11 @@
                             {% for s in status_list %}
                             <div class="col-md-3">
 
-                                <div class="panel panel-info">
-                                  <div class="panel-heading">
-                                    <h3 class="panel-title text-center">{{s.status_name}}</h3>
+                                <div class="card card-info">
+                                  <div class="card-heading">
+                                    <h3 class="card-title text-center">{{s.status_name}}</h3>
                                   </div>
-                                  <div class="panel-body text-center">
+                                  <div class="card-body text-center">
                                   {{s.status_count}}
                                   </div>
                                 </div>
@@ -75,15 +67,12 @@
       </div>
     </div>
 
-
-    <div class="row">
-      <div class="col-md-12">
-
-          <div class="panel panel-info">
-            <div class="panel-heading">
-              <h3 class="panel-title text-center">Open Queries by Location</h3>
+<div class="container-fluid">
+    <div class="card mb-3">
+              <div class="card-header font_size_14">
+                <strong>OPEN QUERIES BY LOCATION</strong>
             </div>
-            <div class="panel-body">
+            <div class="card-body">
 
                 <table class="table">
                   <thead>
@@ -146,4 +135,3 @@
 
 </div>
 {% endblock content_body %}
-
