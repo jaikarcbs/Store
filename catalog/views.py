@@ -4876,7 +4876,11 @@ def service_zipcode(request):
 
                 # vendor = Vendor.objects.get(slug=vendor_slug)
                 # v_zp = VendorZipCode.objects.filter(vendor__slug=str(vendor_slug),outward_code=outcode )
-                v_zp = VendorZipCode.objects.filter(vendor__slug=vendor_slug, outward_code=outcode)
+                if not vendor_slug:
+                    v_zp = VendorZipCode.objects.filter(outward_code=outcode)
+                else:
+                    v_zp = VendorZipCode.objects.filter(vendor__slug=vendor_slug, outward_code=outcode)
+                    
                 # v_zp = VendorZipCode.objects.get(vendor__slug=str(vendor_slug),outward_code=outcode )
                 if not v_zp:
                     request.session['user_pref_pincode'] = postcode
@@ -4898,7 +4902,10 @@ def service_zipcode(request):
 
 
     else:
-        v_zp = VendorZipCode.objects.filter(vendor__slug=vendor_slug, zipcode__zipcode=postcode)
+        if not vendor_slug:
+            v_zp = VendorZipCode.objects.filter(zipcode__zipcode=postcode)
+        else:
+            v_zp = VendorZipCode.objects.filter(vendor__slug=vendor_slug, zipcode__zipcode=postcode)
         data = {}
         if not v_zp:
             request.session['user_pref_pincode'] = postcode
