@@ -29,8 +29,12 @@
                 
             <li class="nav-item" style="list-style: none ">
                 <form class="form-inline my-2 my-lg-0" id="search" action="{% url 'search_products' %}" method="GET">
-                    <input type="text" class="form-control product_searchbar font_size_12" name="q" placeholder="Search for Products here..." id="id_q" maxlength="255" autocomplete="off" value="{{ q|default_if_none:"" }}">
-                    <i class="fa fa-search product_search"></i>
+                    <div class="input-group mb-3">
+                        <input ype="text" class="form-control product_searchbar font_size_12" name="q" placeholder="Search for Products here..." id="id_q" maxlength="255" autocomplete="off" value="{{ q|default_if_none:"" }}">
+                        <div class="input-group-append">
+                          <button class="input-group-text product fa fa-search font_size_12" type="submit" style="background:white;"></button>
+                        </div>
+                    </div>
                     <input type="hidden" name="di" />
                     <input type="hidden" name="new_search_request" value="yes" />
                     {% csrf_token %}
