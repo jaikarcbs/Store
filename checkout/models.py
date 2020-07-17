@@ -1725,7 +1725,10 @@ class PaymentGateway(TimeStampedModel):
         verbose_name_plural = "PaymentGateways"
 
     def __str__(self):
-        return "%s-%s" % (self.environment,self.payment_method)
+        if self.vendor:
+            return "%s-%s-%s" % (self.environment,self.payment_method,self.vendor)
+        else:
+            return "%s-%s" % (self.environment,self.payment_method)
 
 class PaymentGatewayParam(TimeStampedModel):
     """docstring for PaymentGatewayParam"""

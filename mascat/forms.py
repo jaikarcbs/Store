@@ -3,7 +3,7 @@ from django.utils.encoding import force_text
 from django.utils.text import slugify
 from crispy_forms.helper import FormHelper
 from django.forms.models import inlineformset_factory
-from crispy_forms.layout import Layout, Fieldset, ButtonHolder, Submit,Button, Div
+from crispy_forms.layout import Layout,Field, Fieldset, ButtonHolder, Submit,Button, Div
 from . import models
 
 
@@ -18,34 +18,58 @@ class CategoryForm(forms.ModelForm):
         self.helper.disable_csrf = True
         self.helper.layout = Layout(
             Div(
-                Div('name', css_class="col-md-6"),
-                Div('description', css_class="col-md-6"),
-
+                Div(Field('name'), css_class="col-md-6"),
+                css_class='row'
+            ),  
+            Div(
+                Div(Field('description'), css_class="col-md-6"),
                 css_class='row'
             ), 
             Div(
-                Div('meta_keywords', css_class="col-md-3"),
-                Div('meta_description', css_class="col-md-3"),
-                Div('commission_percent', css_class="col-md-2"),
-                Div('show_in_main_menu', css_class="col-md-2"),
-                Div('is_active', css_class="col-md-2"),
-
+                Div(Field('is_active'), css_class="col-md-6"),
                 css_class='row'
             ),
-             Div(
-                Div('menu_order', css_class="col-md-2"),
-                Div('show_in_faceted_nav', css_class="col-md-2"),
-                Div('parent', css_class="col-md-3"),
-                Div('image', css_class="col-md-2"),
-
+            Div(
+                Div(Field('meta_keywords'), css_class="col-md-6"),
                 css_class='row'
             ),
+            Div(
+                Div(Field('meta_description'), css_class="col-md-6"),
+                css_class='row'
+            ),
+
+            Div(
+                Div(Field('commission_percent'), css_class="col-md-6"),
+                css_class='row'
+            ),
+            Div(
+                Div(Field('show_in_main_menu'), css_class="col-md-6"),
+                css_class='row'
+            ),
+            Div(
+                Div(Field('menu_order'), css_class="col-md-6"),
+                css_class='row'
+            ),
+            Div(
+                Div(Field('show_in_faceted_nav'), css_class="col-md-6"),
+                css_class='row'
+            ),
+            Div(
+                Div(Field('parent'), css_class="col-md-6"),
+                css_class='row'
+            ),
+            Div(
+                Div(Field('image'), css_class="col-md-6"),
+                css_class='row'
+            ),
+          
         )
 
  
     class Meta:
         model = models.Category
-        fields =('name',
+        fields =(
+        'name',
         'description',
         'is_active',
         'meta_keywords',
@@ -84,16 +108,19 @@ class TaxclassForm(forms.ModelForm):
         self.helper.form_tag = False
         self.helper.disable_csrf = True
         self.helper.layout = Layout(
-            Div(
-                Div('title', css_class="col-md-6"),
-                Div('description', css_class="col-md-6"),
+           Div(
+                Div(Field('title'), css_class="col-md-6"),
 
                 css_class='row'
             ), 
-            Div(
-                Div('tax_percent', css_class="col-md-3"),
+             Div(
+                Div(Field('description'), css_class="col-md-6"),
                 css_class='row'
-            ),
+            ), 
+            Div(
+                Div(Field('tax_percent'), css_class="col-md-6"),
+                css_class='row'
+            ),        
         )
 
     class Meta:
@@ -116,17 +143,26 @@ class AttributeoptionForm(forms.ModelForm):
         self.helper.disable_csrf = True
         self.helper.layout = Layout(
             Div(
-                Div('title', css_class="col-md-6"),
-                Div('description', css_class="col-md-6"),
+                Div(Field('title'), css_class="col-md-6"),
 
                 css_class='row'
             ), 
+             Div(
+                Div(Field('description'), css_class="col-md-6"),
+                css_class='row'
+            ), 
             Div(
-                Div('show_in_right_nav', css_class="col-md-3"),
-                Div('show_in_filter', css_class="col-md-3"),
+                Div(Field('show_in_right_nav'), css_class="col-md-6"),
                 css_class='row'
             ),
+            Div(
+
+                Div(Field('show_in_filter'), css_class="col-md-6"),
+                css_class='row'
+            ),
+         
         )
+
 
     class Meta:
         model = models.AttributeOption
@@ -150,15 +186,25 @@ class BrandForm(forms.ModelForm):
         self.helper.disable_csrf = True
         self.helper.layout = Layout(
             Div(
-                Div('title', css_class="col-md-6"),
-                Div('description', css_class="col-md-6"),
+                Div(Field('title'), css_class="col-md-6"),
 
                 css_class='row'
             ), 
+             Div(
+                Div(Field('description'), css_class="col-md-6"),
+                css_class='row'
+            ), 
             Div(
-                Div('categories', css_class="col-md-3"),
-                Div('image', css_class="col-md-3"),
-                Div('is_top_brand', css_class="col-md-3"),
+                Div(Field('categories'), css_class="col-md-6"),
+                css_class='row'
+            ),
+            Div(
+
+                Div(Field('image'), css_class="col-md-6"),
+                css_class='row'
+            ),
+            Div(
+                Div(Field('is_top_brand'), css_class="col-md-6"),
                 css_class='row'
             ),
         )
@@ -181,14 +227,17 @@ class HsnCodeForm(forms.ModelForm):
         self.helper.form_tag = False
         self.helper.disable_csrf = True
         self.helper.layout = Layout(
+             Div(
+                Div(Field('title'), css_class="col-md-6"),
+                css_class='row'
+            ), 
             Div(
-                Div('title', css_class="col-md-6"),
-                Div('description', css_class="col-md-6"),
+                Div(Field('description'), css_class="col-md-6"),
 
                 css_class='row'
             ), 
             Div(
-                Div('chapter', css_class="col-md-3"),
+                Div(Field('chapter'), css_class="col-md-3"),
                 css_class='row'
             ),
         )
@@ -229,14 +278,118 @@ class ProductForm(forms.ModelForm):
         self.helper.form_tag = False
         self.helper.disable_csrf = True
         self.helper.layout = Layout(
+           Div(
+                Div(Field('title'), css_class="col-md-6"),
+                css_class='row'
+            ),  
             Div(
-                Div('title', css_class="col-md-6"),
-                Div('description', css_class="col-md-6"),
-
+                Div(Field('description'), css_class="col-md-6"),
                 css_class='row'
             ), 
             Div(
-                Div('brand_info', css_class="col-md-4"),
+                Div(Field('manufacturer'), css_class="col-md-6"),
+                css_class='row'
+            ),
+            Div(
+                Div(Field('brand_info'), css_class="col-md-6"),
+                css_class='row'
+            ),
+            Div(
+                Div(Field('sku'), css_class="col-md-6"),
+                css_class='row'
+            ),
+
+            Div(
+                Div(Field('is_active'), css_class="col-md-6"),
+                css_class='row'
+            ),
+            Div(
+                Div(Field('is_bestseller'), css_class="col-md-6"),
+                css_class='row'
+            ),
+            Div(
+                Div(Field('is_featured'), css_class="col-md-6"),
+                css_class='row'
+            ),
+            Div(
+                Div(Field('quantity'), css_class="col-md-6"),
+                css_class='row'
+            ),
+            Div(
+                Div(Field('detail_description'), css_class="col-md-6"),
+                css_class='row'
+            ),
+            Div(
+                Div(Field('meta_keywords'), css_class="col-md-6"),
+                css_class='row'
+            ),
+            Div(
+                Div(Field('meta_description'), css_class="col-md-6"),
+                css_class='row'
+            ),
+            Div(
+                Div(Field('image'), css_class="col-md-6"),
+                css_class='row'
+            ),
+              Div(
+                Div(Field('image2'), css_class="col-md-6"),
+                css_class='row'
+            ), 
+
+              Div(
+                Div(Field('image3'), css_class="col-md-6"),
+                css_class='row'
+            ),
+              Div(
+                Div(Field('image4'), css_class="col-md-6"),
+                css_class='row'
+            ),
+              Div(
+                Div(Field('image_caption'), css_class="col-md-6"),
+                css_class='row'
+            ),
+              Div(
+                Div(Field('weight_in_grams'), css_class="col-md-6"),
+                css_class='row'
+            ),
+              Div(
+                Div(Field('technical_sheet_filepath'), css_class="col-md-6"),
+                css_class='row'
+            ),
+              Div(
+                Div(Field('brochure_url'), css_class="col-md-6"),
+                css_class='row'
+            ),
+              Div(
+                Div(Field('directions_for_use_url'), css_class="col-md-6"),
+                css_class='row'
+            ),
+              Div(
+                Div(Field('stock_alert_threshold_qty'), css_class="col-md-6"),
+                css_class='row'
+            ),
+              Div(
+                Div(Field('is_base_product'), css_class="col-md-6"),
+                css_class='row'
+            ),
+              Div(
+                Div(Field('cod_not_applicable'), css_class="col-md-6"),
+                css_class='row'
+            ),
+              Div(
+                Div(Field('is_a_product_variant'), css_class="col-md-6"),
+                css_class='row'
+            ),
+              Div(
+                Div(Field('base_product'), css_class="col-md-6"),
+                css_class='row'
+            ),
+              Div(
+                Div(Field('hsn_code'), css_class="col-md-6"),
+                css_class='row'
+            ),
+              Div(
+                Div(Field('reward_points'), css_class="col-md-6"),
                 css_class='row'
             ),
         )

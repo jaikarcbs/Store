@@ -1,0 +1,189 @@
+
+    <!-- Set up a container element for the button -->
+    <div id="paypal-button-container"></div>
+         <p class="text-center">OR</p>
+             <div class="col-md-12 pr-0 pl-1 text-center">
+              <a href="{% url 'new_home' %}" class="btn btn_outline_orange "><strong> Continue Shopping</strong></a>
+              {# <p>{{payment_gateway_credential}}</p> #}
+             
+            </div>
+            
+
+
+{% block scripts %}
+
+<script >
+
+  function place_order() {
+    // console.log('dddmsmsms')
+    // event.preventDefault();
+    var order;
+    $.ajax({
+       type : "POST", 
+       url: "{% url 'payal_place_order' %}", /* django ajax posting url  */
+       data: {'delivery_option':'{{delivery_option}}' },
+       async: false,
+       success: function(resp){
+        // console.log(resp)
+        var response = JSON.parse(resp);
+         order = response;
+       },
+       failure: function() {
+       }
+   });
+    // console.log(order)
+    return order
+
+   };
+</script>
+<script >
+
+function block_form() {
+    $.loader({
+        className:"blue-with-image",
+        content:'Processing Your Order...'
+    });
+   
+}
+
+function unblock_form() {
+    $.loader('close');
+   
+}
+
+
+function order_payment_success(details,transaction_id) {
+    // console.log(details,'details')
+    // event.preventDefault();
+    block_form();
+
+    $.ajax({
+       type : "POST", 
+       url: "{% url 'paypal_payment_gateway_response' %}",/* django ajax posting url  */
+       data: {
+        'transaction_id':transaction_id,
+        'address':details.purchase_units['0'],
+        'paypal_res':details,
+        },
+       success: function(resp){
+         window.location.href ="{% url 'paypal_payment_gateway_success' %}?transaction_id="+transaction_id;
+        unblock_form();
+       },
+       failure: function() {
+            unblock_form();
+       }
+   });
+
+   };
+
+function order_payment_cancel(details,transaction_id) {
+    // event.preventDefault();
+    $.ajax({
+       type : "POST", 
+       url: "{% url 'paypal_payment_gateway_cancel' %}", /* django ajax posting url  */
+       data: {
+        'transaction_id':transaction_id
+       },
+       success: function(resp){
+         window.location.href ="{% url 'paypal_payment_gateway_cancel' %}";
+
+       },
+       failure: function() {
+       }
+   });
+
+   };
+
+function order_payment_failure(err,transaction_id) {
+    // event.preventDefault();
+    $.ajax({
+       type : "POST", 
+       url: "{% url 'paypal_payment_gateway_failure' %}", /* django ajax posting url  */
+       data: {
+        'transaction_id':transaction_id,
+        'error':err
+       },
+       success: function(resp){
+         window.location.href ="{% url 'paypal_payment_gateway_failure' %}";
+
+       },
+       failure: function() {
+       }
+   });
+
+   };
+
+</script>
+
+    <!-- Include the PayPal JavaScript SDK -->
+    <script src="https://www.paypal.com/sdk/js?client-id={{payment_gateway_credential.client_id}}&currency={{payment_gateway_credential.currency}}"></script>
+
+{% autoescape off %}
+    <script>
+
+        var transaction_id= null;
+        var cart_data = {{ paypal_data }};
+        // console.log(cart_data)
+        // Render the PayPal button into #paypal-button-container
+        paypal.Buttons({
+            // Set up the transaction
+            createOrder: function(data, actions) {
+                order = place_order();
+                transaction_id = order.transaction_id;
+                console.log(order,'--------')
+
+                return actions.order.create(cart_data);
+                // return actions.order.create({
+                //     purchase_units: [{
+                //                       amount: {
+                //                       currency_code: "USD",
+                //                       value: "2.0",
+                //                       breakdown: {
+                //                       item_total: {currency_code:"USD", value:"1.00"},
+                //                       shipping: {currency_code:"USD", value:"1.00"}
+                //                       }
+                //                       },
+
+                //                       items: [{name:"product 1", quantity:"1", unit_amount:{currency_code:"USD", value:"1.00"}}]
+                //                       }],
+                //                       redirect_urls: {
+                //                       return_url: '{{paypal_surl}}',
+                //                       cancel_url: '{{paypal_curl}}'
+                //                       }
+                //                   });
+
+            },
+             onCancel: function (data) {
+                // console.log(data)
+                console.log("Transaction canceled by user")
+                // Show a cancel page, or return to cart
+                order_payment_cancel(data,transaction_id)
+
+              },
+              onError: function (err) {
+            // Show an error page here, when an error occurs
+                alert(err)
+                order_payment_failure(err,transaction_id)
+              },
+            // Finalize the transaction
+            onApprove: function(data, actions) {
+                return actions.order.capture().then(function(details) {
+                    // Show a success message to the buyer
+                    // if (details.error === 'INSTRUMENT_DECLINED') {
+                    //     return actions.restart();
+                    //   }
+                    // else{
+                    order_payment_success(details,transaction_id)
+                    console.log(details)
+                    console.log('Transaction completed by ' + details.payer.name.given_name + '!');
+                // }
+                });
+            }
+
+
+        }).render('#paypal-button-container');
+
+</script>
+{% endautoescape %}
+
+{% endblock scripts %}

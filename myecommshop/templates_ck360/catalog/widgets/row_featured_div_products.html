@@ -5,26 +5,28 @@
 
 {% if products|length > 0 %}
     <div class="container-fluid">
-        <div class="row">
+       
             <div class="col-md-12 d-flex justify-content-between">
-                <div class="">
-                    <h2 class="">{{ row_title }}</h2>
-                </div>
-                <div class="">
-                    <span class=" {{ products_type }}PagingInfo"></span>
-                </div>
+               
+                    <h5 class="mt-5 pl-3">{{ row_title }}</h5>
+                
+                    <span class="mt-5 {{ products_type }}PagingInfo"></span>
+                
             </div>
             <div class="col-md-12 {{ products_type }}-suggest-slider">
+                    
                 {% for p in products %}
-                    {% include 'catalog/widgets/prd_featured_show_thumbnail.html' %}
+                    <div class="ml-2 ">
+                     {% include 'search/product_thumbnail.html' %}
+                    </div>
                 {% endfor %}
             </div>
-        </div>
+        
     </div>
     <script type="text/javascript">
         let $status = $('.{{ products_type }}PagingInfo');
         let $slickElement = $('.{{ products_type }}-suggest-slider');
-        let slidesPerPage = 7;
+        let slidesPerPage = 6;
 
         $slickElement.on('init reInit afterChange', function (event, slick, currentSlide, nextSlide) {
             //currentSlide is undefined on init -- set it to 0 in this case (currentSlide is 0 based)

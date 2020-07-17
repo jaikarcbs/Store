@@ -19,7 +19,7 @@ from accounts.models import UserPreferredVendor,UserProfile
 
 from company.models import CompanyProfile
 from .models import CartItem
-from checkout.models import Order,NoStockError,PaymentGateway,PaymentGatewayParam
+from checkout.models import Order,NoStockError,PaymentGateway,PaymentGatewayParam,OrderPayment
 from coupon.models import Coupon, CouponUser
 from catalog.templatetags import catalog_filters
 from checkout.forms import CheckoutAddressForm
@@ -43,6 +43,23 @@ from django.contrib.auth.decorators import login_required
 
 import logging
 logger = logging.getLogger(__name__)
+
+def get_cart_vendors(request,cart_id,vendor_dict):
+    is_single_vendor_cart = None
+    current_vendor = None
+    cart_items = cart.get_cart_items(request, cart_id)
+    vendor_carts = cart.group_cart_by_vendor(cart_items, vendor_dict)
+
+    if vendor_carts:
+        is_single_vendor_cart = None
+        current_vendor = None
+        if len(vendor_carts) == 1:
+            is_single_vendor_cart = True
+            current_vendor = vendor_carts[0].vendor_id
+        elif len(vendor_carts) > 1:
+            is_single_vendor_cart = False
+
+    return is_single_vendor_cart,current_vendor
 
 
 def show_cart(request, template_name="cart/cart.html"):
@@ -202,12 +219,21 @@ def show_cart(request, template_name="cart/cart.html"):
             delivery_form = CartDeliveryOptionForm(request.POST)
             coupon_code = postdata.get('coupon_code', '')
             currency = settings.CURRENCY_SYMBOL
-            paypal_currency = settings.PAYPAL_CURRENCY
             cart_total = 0
             shipping_charges = 0
             item_total = 0
             tax_total = 0
             paypal_items = []
+            pay_method = OrderPayment.PAYPAL
+
+            is_single_vendor_cart,current_vendor=get_cart_vendors(request,cart_id,vendor_dict)
+            if is_single_vendor_cart:
+                payment_gateway_credential = get_payment_gateway_credential(request,pay_method,current_vendor)
+            else:
+                payment_gateway_credential = get_payment_gateway_credential(request,pay_method)
+            
+            paypal_currency = payment_gateway_credential.get('currency')
+
             if delivery_form.is_valid():
                 delivery_option = delivery_form.cleaned_data['delivery_option']
                 carts = cart.get_carts_for_checkout(request, shipping_state=None,
@@ -292,6 +318,8 @@ def show_cart(request, template_name="cart/cart.html"):
         # for comparison *******************
         item_qty = 0
         cart_item_summary_dict = {}
+        
+        payment_method = OrderPayment.PAYPAL
 
         # payment_gateway_credential = get_payment_gateway_credential()
         if request.user.is_authenticated and request.user.is_staff == False:
@@ -307,7 +335,7 @@ def show_cart(request, template_name="cart/cart.html"):
                 pref_vendors = get_pref_vendors(request)
                 pref_vendors = pref_vendors.exclude(id=current_vendor)
                
-                payment_gateway_credential = get_payment_gateway_credential(request,current_vendor)
+                payment_gateway_credential = get_payment_gateway_credential(request,payment_method,current_vendor)
 
                 # for vendor in preferred_vendors:
                 #     if not vendor.id == current_vendor:
@@ -316,8 +344,7 @@ def show_cart(request, template_name="cart/cart.html"):
             else:
                 # # pref_vendors = get_preferred_vendors(request)
                 pref_vendors = get_pref_vendors(request)
-                payment_gateway_credential = get_payment_gateway_credential(request,current_vendor)
-                
+                payment_gateway_credential = get_payment_gateway_credential(request,payment_method)
                 # if city:
                 #     pref_vendors = Vendor.objects.filter(
                 #         locations__name__iexact=city, status='approved')
@@ -477,6 +504,7 @@ def payal_place_order(request):
             'phone':userprofile_ins.phone,
             'delivery_option':delivery_option,
             'shipping_name':request.POST.get('shipping_name',None),
+            'shipping_phone_no':userprofile_ins.phone,
             'shipping_address_1':request.POST.get('shipping_address_1',None),
             'shipping_address_2':request.POST.get('shipping_address_2',None),
             'shipping_city_name':request.POST.get('shipping_city_name',None),
@@ -484,6 +512,7 @@ def payal_place_order(request):
             'shipping_county':request.POST.get('shipping_county',None),
             'shipping_zip':request.POST.get('shipping_zip',None),
             'billing_name':request.POST.get('billing_name',None),
+            'billing_phone_no':request.POST.get('billing_phone_no',None),
             'billing_address_1':request.POST.get('billing_address_1',None),
             'billing_address_2':request.POST.get('billing_address_2',None),
             'billing_city_name':request.POST.get('billing_city_name',None),

@@ -4,7 +4,8 @@
 
 <!-- Bootstrap files (jQuery first, then Popper.js, then Bootstrap JS) -->
 
-
+{% comment %}
+    
 <li class="nav-item  dropdown ">
     <a class="nav-link dropdown-toggle" href="#" data-toggle="dropdown"><span>Shop By Category <i class="fa fa-chevron-down"></i></span></a>
     <ul class="dropdown-menu">
@@ -45,7 +46,11 @@
          {% endfor %}
     </ul>
 </li>
+{% endcomment %}
 
+<li class="nav-item ">
+    <a href="{% url 'new_home'%}" class="nav-link"><span>Shop All</span></a>
+</li>
 <li class="nav-item ">
     <a href="{% url 'shop_by_brand'%}" class="nav-link"><span>Shop By Brand</span></a>
 </li>

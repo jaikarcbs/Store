@@ -1,7 +1,7 @@
 from catalog.models import Vendor, VendorAdminUser
 from cart import cart2
 from executive.views import calculate_commission_for_executive
-from .models import Order, OrderItem , OrderItemTax
+from .models import Order, OrderItem , OrderItemTax,OrderPayment
 from .forms import CheckoutForm,PayPalCheckoutForm
 from myecommshop import settings
 from django.urls import reverse
@@ -95,11 +95,27 @@ def process_2(request, form_dict):
         used_buy_now_option = True
     # print("cart id is", buy_now_cart_id)
 
+    payment_dict = {
+            'payment_method':None,
+            'online_pay_type':None,
+            'transaction_id':transaction_id,
+            'status':None,
+            'payment_gateway_ref_id':None,
+            'payment_gateway_status':None,
+            'payment_gateway_err_code':None,
+            'payment_gateway_err_description':None,
+            'payment_gateway_tx_ts':transaction_id,
+            'payment_gateway_attrs':None,
+        }
+                
     if not used_buy_now_option:
         if (selected_payment_method == 'net_banking' or selected_payment_method == 'credit_or_debit_card') and selected_payment_done == True:
+            # payment_dict.update({'payment_method':OrderPayment.PAYUMONEY,'status':'COMPLETED','payment_gateway_status':'COMPLETED'})
             print("Payment is successful. Your order is placed. Now I can Empty the cart ")
             cart2.empty_cart(request)
         elif selected_payment_method=='cod':
+            payment_dict.update({'payment_method':OrderPayment.CASH_ON_DELIVERY,'status':'COMPLETED','payment_gateway_status':'COMPLETED'})
+            ord_payment = OrderPayment.objects.create(order=order,**payment_dict)
             print("Payment method is Cash On Delivery. Your order is placed. Now I can Empty the cart ")
             cart2.empty_cart(request)
         elif selected_payment_method not in ['net_banking', 'cod', 'credit_or_debit_card'] and balance_payable_by_payment_method == 0:
@@ -107,7 +123,6 @@ def process_2(request, form_dict):
             cart2.empty_cart(request)
         else:
             print("I can not empty the cart unless payment is successful or user discard the cart item.")
-
 
 
     # save profile info for future orders

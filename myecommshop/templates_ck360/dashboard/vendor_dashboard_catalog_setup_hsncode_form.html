@@ -27,9 +27,7 @@ color:#474747;
 <form method="post" action="" enctype="multipart/form-data" >
            {% csrf_token %}
            <div class="container">
-            {{ form.title|as_crispy_field}}<br>
-            {{ form.description|as_crispy_field}}<br>
-            {{ form.chapter|as_crispy_field}}
+         {% crispy form %}
       <br>
 <input type="submit"value="Save" class="btn btn_orange">
 <a href="{% url 'vendor_dashboard_catalog_setup_hsncode' vendor_slug=vendor_slug   %}" class="btn btn-defult" style="width: 97px;">Cancel</a>
