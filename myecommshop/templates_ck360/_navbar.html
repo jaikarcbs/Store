@@ -24,23 +24,29 @@
     <div class="collapse navbar-collapse" id="navbarSupportedContent">
         <ul class="navbar-nav cloudkart_navbar font_size_14 mt-2">
             {% category_list3 request %}
-            <form class="form-inline my-2 my-lg-0" id="search" action="{% url 'search_products' %}" method="GET">
-                <input type="text" class="form-control product_searchbar font_size_14" name="q" placeholder="Search for Products here ..." id="id_q" maxlength="255" autocomplete="off" value="{{ q|default_if_none:"" }}">
-                <i class="fa fa-search product_search"></i>
-                <input type="hidden" name="di" />
-                <input type="hidden" name="new_search_request" value="yes" />
-                {% csrf_token %}
-            </form>
+            </ul>
+            <ul class="navbar-nav cloudkart_navbar ml-4 mt-2">
+                
+            <li class="nav-item" style="list-style: none ">
+                <form class="form-inline my-2 my-lg-0" id="search" action="{% url 'search_products' %}" method="GET">
+                    <input type="text" class="form-control product_searchbar font_size_12" name="q" placeholder="Search for Products here..." id="id_q" maxlength="255" autocomplete="off" value="{{ q|default_if_none:"" }}">
+                    <i class="fa fa-search product_search"></i>
+                    <input type="hidden" name="di" />
+                    <input type="hidden" name="new_search_request" value="yes" />
+                    {% csrf_token %}
+                </form>
+            </li>
+            </ul>
+            <ul class="navbar-nav cloudkart_navbar mt-2">
+                
+            <li class="nav-item" style="list-style: none ">
+                <a href="#" class="nav-link delivery_link city-navbar font_size_14 ml-4" >
+                    <i class="fa fa-map-marker"></i>&nbsp;
+                    <span class="mb-0">Deliver to</span>
+                    <span class="mb-0 color_pink">{{ request.session.user_pref_pincode }}</span>
+                  </a>
+            </li>
         </ul>
-       
-        <li class="nav-item" style="list-style: none ">
-            <a href="#" class="nav-link delivery_link city-navbar font_size_14 ml-4" >
-                <i class="fa fa-map-marker"></i>&nbsp;
-                <span class="mb-0">Deliver to</span>
-                <span class="mb-0 color_pink">{{ request.session.user_pref_pincode }}</span>
-              </a>
-           
-        </li>
         
         
         <ul class="navbar-nav ml-auto font_size_14 d-flex justify-content-between">
