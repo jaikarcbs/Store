@@ -1,3 +1,8 @@
+/*used-file*/
+.color_pink {
+    color: #f86975;
+}
+
 /* COMMON CSS */
 .slick-slider .slick-arrow {
     right: -10px;
@@ -163,6 +168,10 @@ body {
 
 .product_searchbar {
     width: 360px !important;
+    font-style: normal !important;
+    border: 1px solid #ced4da !important;
+    /*font-family: 'Poppins' !important;*/
+    border-radius: 5px !important;
 }
 
 .vertical_navbar .nav-item .nav-link {
@@ -630,3 +639,4 @@ body {
       padding: 14px;
       text-align: center;
     }
+
