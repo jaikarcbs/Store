@@ -171,9 +171,17 @@ body {
     font-style: normal !important;
     border: 1px solid #ced4da !important;
     /*font-family: 'Poppins' !important;*/
-    border-radius: 5px !important;
+    /*border-right:none !important;*/
+    border-right-style: none !important;
+    /*border-left-radius: 5px !important;*/
+    border-top-left-radius :5px !important;
+    border-bottom-left-radius :5px !important;
 }
 
+.pr-search-btn{
+    border-left-style: none !important;
+    
+}
 .vertical_navbar .nav-item .nav-link {
     color: #3a3c4b;
 }
