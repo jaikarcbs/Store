@@ -3206,7 +3206,11 @@ def search_products(request, template_name="search/search.html"):
         request, search_url_full_path, data, show_extra_filters, categories, brands, vendors)
 
     if not category:
-        search_categories_tree = category_tree_left_facet([cat.get('id') for cat in categories_list])
+        cat_count_dict = {}
+        for cat in categories_list:
+            cat_count_dict[cat.get('id')]=cat.get('product_count')
+        print(cat_count_dict)
+        search_categories_tree = category_tree_left_facet([cat.get('id') for cat in categories_list], cat_count_dict)
 
     products = build_products(request, cust_category, data)
 
@@ -3539,8 +3543,11 @@ def browse_brand_landing(request, brand_slug=None, template_name="catalog/browse
         request, search_url_full_path, data, show_extra_filters, [], brands, [])
 
     products = build_products(request, cust_category, data)
-
-    search_categories_tree = category_tree_left_facet([cat.get('id') for cat in categories_list])
+    cat_count_dict = {}
+    for cat in categories_list:
+        cat_count_dict[cat.get('id')]=cat.get('product_count')
+    print(cat_count_dict)
+    search_categories_tree = category_tree_left_facet([cat.get('id') for cat in categories_list], cat_count_dict)
 
     if page < 2 and brand:
         brand_page_config = make_page_config('brand-home-page', None, None, brand.slug)
