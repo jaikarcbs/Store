@@ -6,7 +6,32 @@
 {% load toastmessage %}
 {% load crispy_forms_tags %}
 {% load site_helper_tags %}
+<!-- post code availability modal -->
+<div class="d-popover-model modal font_size_14" id="delivery_modal">
+  <div class="modal-dialog modal-sm delivery_modal_pos">
+    <div class="modal-content delivery_modal_content">
+      <div class="border-0">
+        <button type="button" class="close" data-dismiss="modal">&times;</button>
+      </div>
+      <form role="search" action="{% url 'service_zipcode' %}" method="post" method="post" id="post_code_form">
+          {% csrf_token %}
+      <div class="modal-body">
+        <p>To see delivery options for your location</p>
+        <div class="form-group">
+         
+          <input type="text" id="user_pref_pincode" name="user_pref_pincode" maxlength="10" class="form-control textbox_ecom form-control-sm" placeholder="Enter your Pincode" value="{{ request.session.user_pref_pincode }}">
+          <input type="hidden" name="vendor" value="{{ vendor_slug }}" />
+        </div>
+      </div>
 
+      <div class="modal-footer border-0 pt-0">
+        <p class="mx-auto" id="city_name"><strong>{{request.session.city}}</strong></p>
+        <button type="submit" type="submit" value="Go" class="btn btn_orange btn-block" >DELIVER?</button>
+      </div>
+      </form>
+    </div>
+  </div>
+</div>
 
 <!DOCTYPE html>
 <html lang="{{ LANGUAGE_CODE }}">
@@ -1061,6 +1086,94 @@ $(document).ready(function() {
   
 }); // jquery end
 </script>
+
+
+
+
+<script type="text/javascript">
+      $('.city-navbar').on('click', function () {
+          // $('.d-popover-model').show();
+          // alert(true);
+          $('body').children('.d-popover-model').modal('show');
+          // $('body').addClass('model-visible');
+      });
+      $('.form-btn-close').on('click', function () {
+          $('.d-popover-model').hide();
+          $('body').removeClass('model-visible');
+      });
+      $(document).ready(function () {
+          {% if not request.session.user_pref_pincode %}
+
+          //    $('.city-navbar').trigger("click");
+          {% endif %}
+      });
+      function removeError() {
+        $("form :input").each(function() {
+          if ($(this).hasClass('form-fld-error')) {
+            $(this).removeClass('form-fld-error');
+            $(this).siblings('.msg-error').remove();
+          }
+        });
+      }
+    var elPincode = $('#user_pref_pincode');
+    var post_code_form = $('#post_code_form');
+    post_code_form.on('submit', function(e) {
+    e.preventDefault();
+    var login_formEl = $('#post_code_form');
+    var divFirst = login_formEl.find('div:first');
+    var divNotFirst = login_formEl.find('div:eq(1)');
+  
+      $.ajax({
+        type: "POST",
+        url: post_code_form.attr('action'),
+        data: post_code_form.serialize(),
+        success: function(data) {
+          // location.href = data;
+          // alert(data.success)
+          removeError();
+          if (data.success){
+              elPincode.addClass('form-fld-error');
+              // elPincode.removeClass('form-fld-error');
+              element = document.getElementById("msg_id")
+              if (element){
+                element.parentNode.removeChild(element);
+              }
+              // document.getElementById("city_name").value = data.city
+              divFirst.append("<span class='msg-error' id='msg_id'><span class='color_dark'>"+data.message+"</span></span>");
+          }else{
+            elPincode.addClass('form-fld-error');
+            // elPincode.removeClass('form-fld-error');
+            // alert(true)
+            element = document.getElementById("msg_id")
+            // document.getElementById("city_name").value = data.city
+            if (element){
+              element.parentNode.removeChild(element);
+            }
+            divFirst.append("<span class='msg-error' id='msg_id'><span>"+data.message+"</span></span>");
+          }
+          setTimeout(function() {
+            $('.d-popover-model'). modal('hide');
+            // $('.d-popover-model').hide();
+            // $('body').removeClass('model-visible');
+          }, 1500);
+        },
+        error: function(xhr, data, error) {
+          removeError();
+          if (!divFirst.find('span').hasClass('msg-error')) {
+            elPincode.addClass('form-fld-error');
+            divFirst.append("<span class='msg-error'><span>Some error occurred</span></span>");
+          }
+          // $('.loader.signin-loader').addClass('d-none');
+        },
+        beforeSend: function() {
+          // $('.loader.signin-loader.d-none').removeClass('d-none');
+        }
+      });
+    
+  });
+    </script>
+
+
 {% endblock scripts %}
 
 {% block theme_script %} {% endblock %}
