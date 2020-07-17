@@ -17,10 +17,9 @@ color:#474747;
 {% block content_body %}
 
 <div class="container-fluid mt-3" >
-   <div class="card-header">
+  
             <h5>Vendor Dashboard - Delivery Option</h5>
             </div>
-<br>
 
 {% include "messages.html" %}
 
@@ -33,8 +32,10 @@ color:#474747;
 
                {{ form.del_opt|as_crispy_field}}<br>
                {{ form.percent|as_crispy_field}}<br>
-</div>
-      <br>
+
+            </div>
+            <br>
+
 <input type="submit"value="Save" class="btn btn_orange">
 <a href="{% url 'vendor_dashboard_delivery_option' vendor_slug=vendor_slug   %}" class="btn btn-defult" style="width: 97px;">Cancel</a>
 </div>
