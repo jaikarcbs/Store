@@ -54,7 +54,9 @@
                     <li class="d-spacing-micro">
                         <span class="d-list-item">
                             <a data-routing="off" class="d-link-normal s-navigation-item" href="{% url_replace url=search_url_full_path key='ref_rfcid' value=child_node.cat.id %}">
-                                <span class="d-size-base d-color-base">{{ child_node.cat.name }} ({{child_node.product_count }})</span>
+                                <span class="d-size-base d-color-base">{{ child_node.cat.name }} {% if child_node.product_count %}
+                                 ({{child_node.product_count }})   
+                                {% endif %}</span>
                             </a>
                         </span>
                     </li>
