@@ -52,9 +52,7 @@ table.dataTable tr th.select-checkbox.selected::after {
               <li class="nav-item" ><a class="nav-link" class="nav-link" href="{% url 'super_admin_dashboard_delivery_option' %}">Delivery Option</a></li>
               <li class="nav-item" ><a class="nav-link" class="nav-link" href="{% url 'super_admin_dashboard_free_shipping_ord_value' %}">Free Shipping Order Value</a></li>
             </ul>
-        
-        <div class="row">
-        <div class="col-md-10">
+      
         <ul class="nav nav-tabs">
               <li class="nav-item" ><a class="nav-link" href="{% url 'dashboard_catalog_setup' %}">Category</a></li>
               <li class="nav-item"><a class="nav-link" href="{% url 'dashboard_catalog_setup_taxclass' %}">Tax classes</a></li>
@@ -64,32 +62,34 @@ table.dataTable tr th.select-checkbox.selected::after {
               <li class="nav-item"><a class="nav-link" href="{% url 'dashboard_catalog_setup_product' %}">Products</a></li>
               
             </ul>
-    </div>
-    </div>
+  
 <br>
 
 {% include "messages.html" %}
  
 
 <div class="container-fluid">
-   <form action="." method="POST" enctype="multipart/form-data">
+  <div class="row">
+        <div class="col-md-4">
+  <form action="." method="POST" enctype="multipart/form-data">
             {{ form.as_p }}
             {% csrf_token %}
 
-                <input type="submit" class="btn btn-primary active" value="Upload Hsncode csv">
+                <input type="submit" class="btn btn-primary btn-block active" value="Upload HsnCode csv">
         </form>
-     <div class="text-right">
-      <a href="{% url 'dashboard_catalog_setup_add_hsncode' %}" class="btn btn-primary active">Add Hsncode</a>
-    </div>
+      </div>
+
+     <div class="col-md-4 mt-auto">
+      <a href="{% url 'dashboard_catalog_setup_add_hsncode' %}" class="btn btn-primary btn-block active">Add Hsncode</a>
+    </div></div>
       <br>
 
-      <div class="col-md-12">
-        <div class="panel panel-info">
-          <div class="panel-heading">
-              <h3 class="panel-title text-center">Hsncodes List<h3>
+      <div class="card mb-3">
+              <div class="card-header" >
+                <strong>HSNCODES LIST</strong>
           </div>
             <div style="padding:10px;">
-              <div class="panel-body">
+              <div class="card-body">
                   
               <table class="table table-bordered" id="courier_list" class="display" cellspacing="0" width="100%">
               <thead>
@@ -106,7 +106,7 @@ table.dataTable tr th.select-checkbox.selected::after {
                 <td>{{hsncode.title}}</td>
                 <td>{{hsncode.description}}</td>
                 <td>{{hsncode.chapter}}</td>
-                <td><a class="btn btn-primary active" href="{% url 'dashboard_catalog_setup_edit_hsncode' pk=hsncode.pk %}" > Edit</a> <a class="btn btn-primary" href="{% url 'dashboard_catalog_setup_delete_hsncode' pk=hsncode.pk  %}"> Delete</a></td>
+                <td><a class="btn btn-outline-success" href="{% url 'dashboard_catalog_setup_edit_hsncode' pk=hsncode.pk %}" > Edit</a> <a class="btn btn-outline-danger" href="{% url 'dashboard_catalog_setup_delete_hsncode' pk=hsncode.pk  %}"> Delete</a></td>
                 </tr>
                {% endfor %}
               </tbody>
@@ -122,7 +122,6 @@ table.dataTable tr th.select-checkbox.selected::after {
 
 
 {% endblock content_body %}
-
 {% block scripts %}
 
 {{ block.super }}
