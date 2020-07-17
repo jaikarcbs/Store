@@ -1621,7 +1621,7 @@ def show_product(request, product_slug, template_name="catalog/product2.html"):
             if variant.product_id in variant_attributes_dict:
                 attrs = variant_attributes_dict[variant.product_id]
 
-                print("attrs",attrs)
+                # print("attrs",attrs)
 
             stock = None
             if variant.id in variants_stocksummary_dict:
@@ -1636,7 +1636,7 @@ def show_product(request, product_slug, template_name="catalog/product2.html"):
                         'value'] = variant.vendor_id
                     variant_products.append(VariantProduct(
                         variant, attrs, stock, prod_variant_form))
-    print(variant_products)
+    # print(variant_products)
 
     # is this a variant *************
 
@@ -3280,7 +3280,7 @@ class PCat(object):
 
 def make_tree(cats, stock_dict, cat_count_dict={}):
     # dict of parent and child nodes
-    print(cat_count_dict,"make tree")
+    # print(cat_count_dict,"make tree")
     parent_child_dict = collections.defaultdict(list)
     for c in cats:
         parent_child_dict[c.parent_id].append(c)
@@ -3291,7 +3291,7 @@ def make_tree(cats, stock_dict, cat_count_dict={}):
 
 def build_tree(root_cats, parent_child_dict, stock_dict, cat_count_dict={}):
     tree = []
-    print(cat_count_dict,"build tree")
+    # print(cat_count_dict,"build tree")
     for root_cat in root_cats:
         product_count = Product.objects.filter(categories__id=root_cat.id).count()
         if root_cat.id not in parent_child_dict:
@@ -3313,7 +3313,7 @@ def build_tree(root_cats, parent_child_dict, stock_dict, cat_count_dict={}):
 
 def category_tree_left_facet(category_ids, cat_count_dict={}):
     stock_dict = {}
-    print(category_ids,cat_count_dict,"category_tree_left_facet")
+    # print(category_ids,cat_count_dict,"category_tree_left_facet")
 
     if category_ids:
         preserved = Case(*[When(pk=pk, then=pos) for pos, pk in enumerate(category_ids)])
@@ -3580,7 +3580,7 @@ def browse_vendor_landing(request, vendor_slug=None, template_name="catalog/vend
     min_price = "1"
     max_price = "*"
     kwargs = {}
-    print("called")
+    # print("called")
     # Customer category related discount
     if request.user.is_authenticated and not request.user.is_staff and not request.user.is_superuser:
         cust = UserProfile.objects.select_related('customer_cat').get(user=request.user)
@@ -3647,7 +3647,7 @@ def browse_vendor_landing(request, vendor_slug=None, template_name="catalog/vend
     })
     # print(kwargs)
     data = search.get_products_solr("*:*", **kwargs)
-    print(data)
+    # print(data)
     response = data.get('response')
 
     # print("v response",response)
@@ -3660,11 +3660,11 @@ def browse_vendor_landing(request, vendor_slug=None, template_name="catalog/vend
         request, search_url_full_path, data, show_extra_filters, [], [], vendors)
 
     products = build_products(request, cust_category, data)
-    print(categories_list,"categories_list")
+    # print(categories_list,"categories_list")
     cat_count_dict = {}
     for cat in categories_list:
         cat_count_dict[cat.get('id')]=cat.get('product_count')
-    print(cat_count_dict)
+    # print(cat_count_dict)
     search_categories_tree = category_tree_left_facet([cat.get('id') for cat in categories_list], cat_count_dict)
 
     if page < 2:

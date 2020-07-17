@@ -26,11 +26,7 @@ color:#474747;
 <form method="post" action="" enctype="multipart/form-data" >
            {% csrf_token %}
            <div class="container">
-               {{ form.title|as_crispy_field }}<br>
-               {{ form.description|as_crispy_field }}<br>
-               {{ form.categories|as_crispy_field }}<br>
-               {{ form.image|as_crispy_field }}
-               {{ form.is_top_brand|as_crispy_field }}<br>
+             {% crispy form %}
 
       <br>
 <input type="submit"value="Save" class="btn btn_orange">
