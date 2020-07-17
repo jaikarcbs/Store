@@ -19,19 +19,16 @@ color:#474747;
 <div class="container-fluid mt" >
     
             <h5>Vendor Dashboard - Payment Option</h5>
-            
-<br>
 
 {% include "messages.html" %}
-<div class="card-header">
-      <h2 class="text-center">{{title}}</h2>
-      </div>
+
+      <h4 class="text-center">{{title}}</h4>
+      <hr>
 <form method="post" action="" enctype="multipart/form-data" >
            {% csrf_token %}
            <div class="container">
               {{form.payment_method|as_crispy_field}}<br>
 
-      <br>
 <input type="submit"value="Save" class="btn btn_orange">
 <a href="{% url 'vendor_dashboard_payment_option' vendor_slug=vendor_slug   %}" class="btn btn-defult" style="width: 97px;">Cancel</a>
 </div>
