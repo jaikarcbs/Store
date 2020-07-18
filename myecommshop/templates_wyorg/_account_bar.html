@@ -106,8 +106,13 @@
     <li class="dropdown tab-user-account pull-right hidden-xs">
         <a class="dropdown-toggle login-tab" data-toggle="dropdown" role="button" aria-haspopup="true"
            aria-expanded="false">
+           {% comment %}
+            <a href="#/" class="no_decor" data-toggle="dropdown">
             <span class="profile-username">Log In </span>
             <span class="tab-user-icon fa fa-user"></span>
+           {% endcomment %}
+           <img src="/static/dist/images/profile.svg" class="profile_pic">
+
         </a>
         <ul class="dropdown-menu ldropdownmenu">
             <li class="clk_FormReq" id="login"><a href="{% url 'login' %}">

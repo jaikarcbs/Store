@@ -1,9 +1,9 @@
 {% load catalog_filters %}
 
 
-<div class="col-lg-3 col-md-4 col-sm-6 col-xs-12 thumbnail-widget" 1style="height:{{rcon.height}}px;border:1px solid red;">
+<div class="col-lg-3 col-1 col-sm-6 col-xs-12 thumbnail-widget" 1style="height:{{rcon.height}}px;border:1px solid red;">
     <div class="d-prod-col">
-        <div class="d-prod-group">
+        <div class="d-prod-group ">
         <a tabindex="-1" href="{% url 'catalog_product' product_slug=i.vendor_product.product.slug %}?vendor_slug={{i.vendor_product.vendor.slug}}"> <div class="d-prod-thumb" style="height: 180px; width: 180px;">
                             <img class="d-prod-thumbnail-img d-img-op-show" alt="{{ i.vendor_productproduct.title }}"
                                  src="{% if i.vendor_product.product.image and i.vendor_product.product.image_thumbnail %}{{ i.vendor_product.product.image_thumbnail.url }}{% else %}/static/dist/images/{{ no_image_placeholder_path }}{% endif %}"
