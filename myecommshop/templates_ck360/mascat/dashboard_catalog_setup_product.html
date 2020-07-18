@@ -23,11 +23,7 @@ table.dataTable tr th.select-checkbox.selected::after {
 {% block content_body %}
 
   
-<script src="https://cdn.datatables.net/select/1.3.1/js/dataTables.select.min.js"></script>
 
-<script src="https://cdn.datatables.net/1.10.20/js/jquery.dataTables.min.js"></script>
-<script src="https://cdn.datatables.net/1.10.20/css/jquery.dataTables.min.css"></script>
-<script src="https://cdn.datatables.net/select/1.3.1/css/select.dataTables.min.css"></script>
 
 <div class="container-fluid mt-5">
     
@@ -77,7 +73,7 @@ table.dataTable tr th.select-checkbox.selected::after {
       <br>
       <div class="row">
         <div class="col-md-4"> 
-      <form action="." method="POST" enctype="multipart/form-data">
+      <form action="." method="POST" id="csv_form" enctype="multipart/form-data">
             {{ form.as_p }}
             {% csrf_token %}
 
@@ -100,12 +96,11 @@ table.dataTable tr th.select-checkbox.selected::after {
             <div style="padding:10px;">
               <div class="card-body">
                   
-              <table class="table table-bordered" class="display" cellspacing="0" width="100%">
+              <table class="table table-bordered" id="product_list" class="display" cellspacing="0" width="100%">
               <thead>
                 <tr>
                   <th>Name</th>
                   <th>Brand</th>
-                  <th>Tax Class</th>
                   <th>Image</th>
                   <th>Actions</th>
                 </tr>
@@ -114,9 +109,13 @@ table.dataTable tr th.select-checkbox.selected::after {
                 {% for product in filter_qs.qs %}
                 <tr>
                 <td>{{product.title}}</td>
-                <td>{{product.brand_info}}</td>
-                <td>{{product.tax_class}}</td>
-                <td>{{product.image}}</td>
+                <td>{{product.brand_info|default_if_none:""}}</td>
+                <td>{% if product.image_thumbnail %}
+                  <img src="{{product.image_thumbnail.url}}" style="width:auto;height:60px">
+                {% else %}
+                  <img src="{{product.image_thumbnail}}">
+                {% endif %}
+                 </td>
                  <td><a class="btn btn-outline-success" href="{% url 'dashboard_catalog_setup_edit_product' pk=product.pk %}" > Edit</a> <a class="btn btn-outline-danger" href="{% url 'dashboard_catalog_setup_delete_product' pk=product.pk %}"> Delete</a></td>
                 </tr>
                {% endfor %}
@@ -138,28 +137,39 @@ table.dataTable tr th.select-checkbox.selected::after {
 
 {{ block.super }}
 
-  
+<script>
+  $(function () {
+    function block_form() {
+        $.loader({
+            className:"blue-with-image",
+            content:'processing...'
+        });
+       
+    }
 
-<script type="text/javascript" src="https://cdn.datatables.net/1.10.20/js/jquery.dataTables.min.js"></script>
-<script type="text/javascript" src="https://cdn.datatables.net/1.10.20/js/jquery.dataTables.min.js"></script>
+    function unblock_form() {
+        $.loader('close');
+        
+    }
 
+
+$('#csv_form').submit(function(e){
+    block_form();
+    
+});
+
+
+
+});
+</script>
 <script type="text/javascript">
 $(document).ready(function () { 
-    var oTable = $('#courier_list').dataTable({
+    var oTable = $('#product_list').dataTable({
         "lengthMenu": [[10, 25, 50,100,500,1000, -1], [10, 25, 50,100,500,1000, "All"]]
 
     });
 
-    var allPages = oTable.fnGetNodes();
-
-    $('body').on('click', '#selectAll', function () {
-        if ($(this).hasClass('allChecked')) {
-            $('input[type="checkbox"]', allPages).prop('checked', false);
-        } else {
-            $('input[type="checkbox"]', allPages).prop('checked', true);
-        }
-        $(this).toggleClass('allChecked');
-    })
+  
 });
 </script>
 

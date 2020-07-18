@@ -1,3 +1,8 @@
+/*used-file*/
+.color_pink {
+    color: #f86975;
+}
+
 /* COMMON CSS */
 .slick-slider .slick-arrow {
     right: -10px;
@@ -163,8 +168,20 @@ body {
 
 .product_searchbar {
     width: 360px !important;
+    font-style: normal !important;
+    border: 1px solid #ced4da !important;
+    /*font-family: 'Poppins' !important;*/
+    /*border-right:none !important;*/
+    border-right-style: none !important;
+    /*border-left-radius: 5px !important;*/
+    border-top-left-radius :5px !important;
+    border-bottom-left-radius :5px !important;
 }
 
+.pr-search-btn{
+    border-left-style: none !important;
+    
+}
 .vertical_navbar .nav-item .nav-link {
     color: #3a3c4b;
 }
@@ -630,3 +647,29 @@ body {
       padding: 14px;
       text-align: center;
     }
+
+.rating-box {
+    position: relative;
+    vertical-align: middle;
+    font-size: 1em;
+    font-family: FontAwesome;
+    display: inline-block;
+    color: #F68127;
+}
+
+.rating-box:before {
+    content: "\f006 \f006 \f006 \f006 \f006";
+}
+
+.rating-box .rating {
+    position: absolute;
+    left: 0;
+    top: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    color: #F68127;
+}
+
+.rating-box .rating:before {
+    content: "\f005 \f005 \f005 \f005 \f005";
+}

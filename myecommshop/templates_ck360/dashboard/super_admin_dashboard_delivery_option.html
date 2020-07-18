@@ -23,11 +23,7 @@ table.dataTable tr th.select-checkbox.selected::after {
 {% block content_body %}
 
   
-<script src="https://cdn.datatables.net/select/1.3.1/js/dataTables.select.min.js"></script>
 
-<script src="https://cdn.datatables.net/1.10.20/js/jquery.dataTables.min.js"></script>
-<script src="https://cdn.datatables.net/1.10.20/css/jquery.dataTables.min.css"></script>
-<script src="https://cdn.datatables.net/select/1.3.1/css/select.dataTables.min.css"></script>
 
 <div class="container-fluid mt-5">
 
@@ -77,7 +73,7 @@ table.dataTable tr th.select-checkbox.selected::after {
                 <tr>
                 <td>{{delivery.title}}</td>
                 <td>{{delivery.percent}}</td>
-                <td><a class="btn btn-primary active" href="{% url 'super_admin_dashboard_delivery_option_edit' pk=delivery.pk %}" > Edit</a> <a class="btn btn-primary" href="{% url 'super_admin_dashboard_delivery_option_delete' pk=delivery.pk  %}"> Delete</a></td>
+                <td><a  class="btn btn-outline-success" href="{% url 'super_admin_dashboard_delivery_option_edit' pk=delivery.pk %}" > Edit</a> <a class="btn btn-outline-danger" href="{% url 'super_admin_dashboard_delivery_option_delete' pk=delivery.pk  %}"> Delete</a></td>
                 </tr>
                {% endfor %}
               </tbody>
@@ -99,51 +95,14 @@ table.dataTable tr th.select-checkbox.selected::after {
 {{ block.super }}
 
 <script type="text/javascript">
-$(document).ready(function () {
-    $("#ckbCheckAllvendors").click(function () {
-        $(".vendors").prop('checked', $(this).prop('checked'));
-    });
-});
-</script>
-
-<script type="text/javascript">
-$(document).ready(function () {
-    $("#ckbCheckAllbrands").click(function () {
-        $(".brands").prop('checked', $(this).prop('checked'));
-    });
-});
-</script>
-  
-
-<script type="text/javascript" src="https://cdn.datatables.net/1.10.20/js/jquery.dataTables.min.js"></script>
-<script type="text/javascript" src="https://cdn.datatables.net/1.10.20/js/jquery.dataTables.min.js"></script>
-
-<script type="text/javascript">
 $(document).ready(function () { 
     var oTable = $('#courier_list').dataTable({
         "lengthMenu": [[10, 25, 50,100,500,1000, -1], [10, 25, 50,100,500,1000, "All"]]
 
     });
 
-    var allPages = oTable.fnGetNodes();
-
-    $('body').on('click', '#selectAll', function () {
-        if ($(this).hasClass('allChecked')) {
-            $('input[type="checkbox"]', allPages).prop('checked', false);
-        } else {
-            $('input[type="checkbox"]', allPages).prop('checked', true);
-        }
-        $(this).toggleClass('allChecked');
-    })
 });
 </script>
-<!-- <script type="text/javascript">
-  $(document).ready(function() {
-    $('#courier_list').DataTable( {
-        "lengthMenu": [[10, 25, 50,100,500,1000, -1], [10, 25, 50,100,500,1000, "All"]]
-    } );
-} );
-</script -->>
 
 
 {% endblock scripts %}

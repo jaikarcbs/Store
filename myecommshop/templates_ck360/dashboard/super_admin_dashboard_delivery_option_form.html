@@ -28,9 +28,11 @@ color:#474747;
 <form method="post" action="" enctype="multipart/form-data" >
            {% csrf_token %}
            <div class="container">
+           	<div class="col-md-6">
             {{ form.title|as_crispy_field}}<br>
             {{ form.description|as_crispy_field}}<br>
             {{ form.percent|as_crispy_field}}<br>
+        </div>
       <br>
 <input type="submit"value="Save" class="btn btn_orange">
 <a href="{% url 'super_admin_dashboard_delivery_option'   %}" class="btn btn-defult" style="width: 97px;">Cancel</a>

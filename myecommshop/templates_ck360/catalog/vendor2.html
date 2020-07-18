@@ -26,8 +26,7 @@
 
 {% block styles %}
     {{ block.super }}
-    <link rel="stylesheet" href="/static/toastr/css/jquery.toastmessage.css">
-    <link type="text/css" rel="stylesheet" href="/static/dist/dPagination.css"/>
+ 
 {% endblock %}
 
 {% block inline_css_style %}
@@ -285,7 +284,9 @@
         <div class="col-md-12 " id="facetednav_products">
             <div class="row mt-3">
                 {% for p in products %}
+                <div class="col-md-3 mb-2 ">
                 {% include 'search/product_thumbnail.html' %}
+                </div>
                 {% empty %}
                 {% endfor %}
             </div>
@@ -303,39 +304,10 @@
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 {% block scripts %}
 
     {{ block.super }}
 
-    <script type="text/javascript" src="/static/dist/jquery.dPagination.js"></script>
 
     <script type="text/javascript">
     // function block_form() {
