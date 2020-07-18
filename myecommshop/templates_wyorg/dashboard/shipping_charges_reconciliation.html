@@ -39,6 +39,7 @@
               <li class="nav-item" ><a class="nav-link" href="{% url 'super_admin_dashboard_delivery_option' %}">Delivery Option</a></li>
              <li class="nav-item" ><a class="nav-link" href="{% url 'super_admin_dashboard_free_shipping_ord_value' %}">Free Shipping Order Value</a></li>
             </ul>
+          </div>
       <div class="row mt-3 ml-2"> 
      <div class="col-md-3 toolTip"><a class="stretched-link" href="{% url 'superadmin_dashboard_finance' %}">Payable to Vendors</a></div>
         
@@ -48,7 +49,7 @@
     <div class="card mt-3 mb-3">
       
               <div class="card-header font_size_14">
-                <strong> Shipping Charges By Courier Partner</strong>
+                <strong> SHIPPING CHARGES BY COURIER PARTNER</strong>
             </div>
             <div class="card-body">
                     <form action="." method="post">
@@ -112,7 +113,7 @@
     <div class="card mt-3 mb-3">
     
               <div class="card-header font_size_14">
-                <strong>Shipping Charges Reconciliation</strong>
+                <strong>SHIPPING CHARGES RECONCILIATION</strong>
           </div>
           <div class="card-body">
             <div style="padding:10px;">
@@ -167,7 +168,7 @@
 
   {{ block.super }}
 
-  <script type="text/javascript">
+  <!-- <script type="text/javascript">
 
     $(document).ready(function() {
         $('#courier_list').DataTable({
@@ -175,4 +176,18 @@
         });
     });
 </script>
+ -->
+<script type="text/javascript" src="https://cdn.datatables.net/1.10.20/js/jquery.dataTables.min.js"></script>
+<script type="text/javascript" src="https://cdn.datatables.net/1.10.20/js/jquery.dataTables.min.js"></script>
+
+<script type="text/javascript">
+$(document).ready(function () { 
+    var oTable = $('#courier_list').dataTable({
+        "lengthMenu": [[10, 25, 50,100,500,1000, -1], [10, 25, 50,100,500,1000, "All"]]
+
+    });
+
+});
+</script>
+
 {% endblock scripts %}
