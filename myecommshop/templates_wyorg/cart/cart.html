@@ -8,287 +8,543 @@
 
 {% endblock menu %}
 {% block content_body %}
+<style type="text/css">
+    /* COMMON CSS */
+
+body {
+    font-family: 'Cera' !important;
+}
+
+.font_size_12 {
+    font-size: 12px;
+}
+
+.font_size_14 {
+    font-size: 14px;
+}
+
+.font_size_18 {
+    font-size: 18px !important;
+}
+
+.color_light {
+    color: #afb1b8;
+}
+
+.color_brown {
+    color: #4b2614;
+}
+
+.color_maroon {
+    color: #d6241c;
+}
+
+.color_green {
+    color: #499142;
+}
+
+.bg_green {
+    background-color: #499142;
+}
+
+.top-left {
+    position: absolute;
+    top: 0px;
+    left: 0px;
+}
+
+.top-right {
+    position: absolute;
+    top: 8px;
+    right: 16px;
+}
+
+.product_img {
+    width: auto;
+    height: 180px;
+}
+
+.btn_green, .btn_outline_green:hover {
+    background-color: #499142;
+    color: white;
+    font-weight: bold;
+}
+
+.btn_outline_green, .btn_green:hover {
+    background-color: #ffffff;
+    border: 1px solid #499142;
+    color: #499142;
+    font-weight: bold;
+}
+
+.badge_pink {
+    background-color: #ff555c;
+    color: #ffffff;
+    padding-left: 10px;
+    padding-top: 10px;
+    padding-bottom: 10px;
+    padding-right: 10px;
+    border-radius: 0px;
+}
+
+.textbox_ecom {
+    border: unset !important;
+    border-radius: unset !important;
+    border-bottom: 1px solid #ced4da !important;
+    padding-left: unset !important;
+}
+
+.textbox_icon_part {
+    border-top: 0px;
+    border-left: 0px;
+    border-right: 0px;
+    background-color: #ffffff;
+    border-radius: 0px;
+    margin-top: -28px;
+    padding: 0px;
+}
+
+.no_decor:hover {
+    text-decoration: none;
+}
+
+.breadcrumb_ecom {
+    background-color: transparent !important;
+}
+
+.breadcrumb_ecom .breadcrumb-item {
+    color: #313131;
+}
+
+.breadcrumb_ecom .breadcrumb-item.active {
+    color: #808080;
+}
+
+.border_radius {
+    border-radius: 20px;
+}
+
+.qty_form_control {
+    border: unset !important;
+    width: 40px !important;
+    font-size: 14px !important;
+}
+
+.qty_input_group_text {
+    border: unset !important;
+    border-radius: .2rem !important;
+    background-color: #499142;
+}
+
+.qty_input_group_text a {
+    color: #ffffff;
+    font-size: 16px;
+}
+
+.hidden {
+    display: none;
+}
+
+.product_card:hover {
+    border: none;
+    box-shadow: grey 0px 3px 6px;
+}
+
+.toast_bg_green {
+    background-color: #e2eed8;
+}
+
+/* END COMMON CSS */
+
+/* NAVBAR */
+
+.delivery_link {
+    color: #d6241c !important;
+}
+
+.product_searchbar {
+    border: 0px;
+    border-radius: 19.5px;
+    background-color: #f3f3f3;
+}
+
+.search_icon_part {
+    border: 0px;
+    border-radius: 19.5px;
+    background-color: #f3f3f3;
+    padding: 0px 3px;
+}
+
+.border_bottom {
+    border-bottom: 1px solid #e8e8e8;
+}
+
+.second_nav .nav-item a {
+    color: #494d5a;
+}
+
+.category .card {
+    border: none;
+    border-radius: 50%;
+    background-color: #f3f3f3;
+    margin-right: 30px;
+    margin-bottom: 10px;
+    font-size: 14px;
+}
+
+.category .card:hover, .category_mob .card:hover {
+    background-color: white;
+    border: 1px solid #43b855;
+}
+
+.category_mob .card {
+    border: none;
+    border-radius: 50%;
+    background-color: #f3f3f3;
+    font-size: 14px;
+}
+
+.category_img {
+    background-color: #f3f3f3;
+    border-radius: 50%;
+    padding: 45px 22px;
+}
+
+.category .card-body {
+    padding: 2.25rem !important;
+}
+
+.category h7 {
+    margin-right: 30px;
+}
+
+.badge_red {
+    color: white;
+    background-color: #ff555c;
+    border-radius: 50% !important;
+    width: 30px;
+    height: 30px;
+    overflow: hidden;
+    padding: 1.0em .4em !important;
+    font-size: 10px;
+    position: absolute;
+    margin-top: -10%;
+    margin-left: -2%;
+}
+
+.small_banner_img {
+    width: 355px;
+    height: 185px;
+}
+
+.badge_cart {
+    color: white;
+    background-color: #ff555c;
+    border: 2px solid #ffffff;
+    border-radius: 50% !important;
+    width: 25px;
+    height: 25px;
+    overflow: hidden;
+    padding: 0.6em .4em !important;
+    position: absolute;
+    margin-left: -13px;
+    margin-top: -10px;
+}
+
+/* END NAVBAR */
+
+/* HOME PAGE */
+
+.adds_banner {
+    width: auto;
+    height: 300px;
+}
+
+.sm_banner {
+    width: auto;
+    height: 220px;
+}
+
+.medium_banner {
+    position: relative;
+    opacity: .8;
+    width: auto;
+    height: 415px;
+}
+
+.floating_cards {
+    /* position: absolute; */
+    margin-top: -200px;
+}
+
+.floating_cards .card:hover {
+    box-shadow: none !important;
+    border: 1px solid #ced4da !important;
+}
+
+.float_card_img {
+    width: auto;
+    height: 150px;
+}
+
+/* END HOME PAGE */
+
+/* PRODUCT LIST PAGE */
+
+.vertical_navbar li a, .popular_searches a {
+    color: inherit;
+}
+
+.brand_input_radius {
+    border: 0px;
+    border-radius: 17px;
+}
+
+.brand_search_icon_part {
+    border: 0px;
+    border-radius: 19.5px;
+    background-color: #ffffff;
+    padding: 0px 3px;
+}
+
+.product_list_banner {
+    width: auto;
+    height: 185px;
+}
+
+.custom_select_width {
+    width: 20%;
+}
+
+/* END PRODUCT LIST PAGE */
+
+/* PRODUCT DETAILS PAGE */
+
+.product_dtls_img {
+    width: auto;
+    height: 419px;
+}
+
+.hr_green {
+    border-top: 1px solid #499142 !important;
+}
+
+.dtls_sample_img {
+    cursor: pointer;
+    width: 70px;
+    height: 70px;
+}
+
+.hightlight_border {
+    border: 2px solid #499142;
+}
+
+.nav_product_dtls {
+    border-bottom: 1px solid #c8c8c8 !important;
+}
+
+.nav_product_dtls .nav-link.active {
+    font-weight: bold;
+    border-radius: 0px;
+    border-top: transparent !important;
+    border-left: transparent !important;
+    border-right: transparent !important;
+    border-bottom: 2px solid #499142 !important;
+}
+
+/* END PRODUCT DETAILS PAGE */
+
+/* MY CART */
+
+.cart_product_img {
+    width: auto;
+    height: 146px;
+}
+
+.qty_width {
+    width: 50%;
+}
+
+/* MY CART */
+
+/* CHECKOUT PAGE */
+
+.delivery_addr_header {
+    border-bottom: none !important;
+    background-color: transparent !important;
+}
+
+/* END CHECKOUT PAGE */
+
+/* FOOTER */
+
+.bg_footer {
+    background-color: #382b25;
+}
+
+.bg_footer_darker {
+    background-color: #23140d;
+}
+
+.list_no_style {
+    list-style-type: none;
+    padding-left: 0%;
+}
+
+.footer_links li a {
+    color: #afb1b8;
+}
+
+/* END FOOTER */
+</style>
+
 <!-- cart start -->
 <section class="cart-section">
-    <div class="container-fluid">
-        <!-- <div class="row"> -->
-            <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
-                <h5 class="cart-heading">Your Shopping Cart</h5>
-            </div>
-        <!-- </div> -->
-        <div class="row">
-            <div class="col-xs-12 col-sm-12 col-md-12 col-lg-12">
-                {% if cart_update_errors %}
-                <p>There were some errors while modifying your cart.</p>
-
-                    {% for error in cart_update_errors %}
-                    <div class="alert alert-danger">{{error}}</div>
-                    {% endfor %}
-                {% endif %}
-            </div>
-        </div>
-        <!-- desktop cart -->
-        <style type="text/css">
-            div.solid{border-style: solid;}
-        </style>
-            <div class="container-fluid mt-2">
-                <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 solid">
-                    <div class="row">
-                        <div class="col-md-9 col-xs-12 col-sm-12 mt-4">
-                            My Cart / Shopping Cart Order
-                        </div>
-                        <div class="col-md-3 col-xs-12 col-sm-12 mt-4">
-                            {% if cart_items %}
-                            <p class="">Summary&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{{cart_summary}}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Items</p>
-                            <!-- <p class="">{{cart_summary}}</p> -->
-                            <!-- <p class="">Items</p> -->
-                            {% endif %}
-                        </div>
-                    </div>
-                    <div class="row">
-                        <div class="col-md-9">
-                            {% if cart_items %}
-                                {% for cart in vendor_carts %}
-                                <!-- <div class="row">
-                                    <h6 class="seller-heading">{{ forloop.counter }}</h6></div> -->
-                                    {% for item in cart.cart_items %}
-                                    <div class="row">
-                                        <div class="col-md-3"style="padding-bottom:10px;">
-                                            <div class="img-div">
-                                                {% if item.get_product.image_thumbnail %}
-                                                <img class="img-responsive"src="{{ item.get_product.image_thumbnail.url }}">
-                                                {% else %}
-                                                <img src="">
-                                                {% endif %}
-                                            </div>
-                                        </div>
-                                        <div class="col-md-9"style="padding-bottom:10px;">
-                                            <div class="row">
-                                                    <div class="col-md-12">
-                                                        <span class="product-name">
-
-                                                            {{ item.get_title }}
-{#                                                            Not required currently #}
-{#                                                            {% if not item.is_item_cod_applicable %}#}
-{#                                                                <br>#}
-{#                                                                <font color="brown" size="2px"><strong> * Cash on Delivery Not Available</strong></font> #}
-{#                                                            {% endif %}#}
-
-                                                        </span>
-                                                    </div>
-                                                    <div class="col-md-12">
-                                                        <div class="seller-heading"><strong>BY</strong> {{ cart.vendor.title}}</div>
-                                                    </div>
-                                                    <div class="col-md-12 col-xs-12 col-sm-12 cart-price">
-                                                       <strong> {{ item.get_price|currency }}</strong>
-                                                    </div>
-                                    {% if cart_id %}
-                                        <form method="post" action="{% url 'show_cart' %}?cart_id={{ cart_id|urlencode }}" class="form-inline">
-                                    {% else %}
-                                        <form method="post" action="." class="form-inline">
-                                    {% endif %}
-                                    {% csrf_token %}
-                                    <div class="col-md-12 col-xs-12 col-sm-12 text-right">
-                                    <form method="post" action="{% url 'show_cart' %}?cart_id={{ cart_id|urlencode }}" >
-
-                                    {% csrf_token %}
-                                    <div class="input-group ck_input_group">
-                                        <div class="input-group-prepend">
-                                            <span class="input-group-text ck_input_group_text font_size_12">Qty</span>
-                                        </div>
-                                        <input type="number" name="quantity" value="{{item.quantity}}" date_name="{{item.id}}" id="{{item.id}}-quantity" class="form-control ck_form_control">
-                                          
-                                    </div>
-
-                                     <input type="hidden" name="item_id" value="{{ item.id }}" />
-                                    {% if cart_id %}
-                                        <input type="hidden" name="cust_cart_id" value="{{ cart_id}}" />
-                                    {% else %}
-                                        <input type="hidden" name="cust_cart_id" value="" />
-                                    {% endif %}
-
-                                    <button type="submit" name="submit_cart" class="mt-2" data-type='save' value="Update" save-field="{{ item.id }}">Update<span aria-hidden="true"></span></button>
-                                    </form>
-                                </div>
-                            </form>
-                                                    <div class="col-md-12 cart-col-sp">
-                                                        <span class="glyphicon glyphicon-home"></span>&nbsp;Standard Delivery Shipping from {{ cart.vendor.city}}&nbsp;{{ cart.vendor.zipcode}}
-                                                        Delivered in {{ item.vendor_product.usualshippingtime.from_days }}-{{ item.vendor_product.usualshippingtime.to_days }} days
-                                                    </div>
-
-                                                    <div class="col-md-4 cart-col-sp">
-                                                        {% if cart_id %}
-                                                            <form method="post" action="{% url 'show_cart' %}?cart_id={{ cart_id|urlencode }}" class="form-inline">
-                                                        {% else %}
-                                                            <form method="post" action="." class="form-inline">
-                                                        {% endif %}
-                                                            {% csrf_token %}
-
-                                                            <input type="hidden" name="cust_cart_id" value="{{ cart_id}}" />
-                                                            <input type="hidden" name="item_id" value="{{ item.id }}" />
-                                                            {% if cart_id %}
-                                                            <input type="hidden" name="cust_cart_id" value="{{ cart_id}}" />
-                                                            {% else %}
-                                                                 <input type="hidden" name="cust_cart_id" value="" />
-                                                            {% endif %}
-                                                            <input type="submit" name="submit_cart" value="Remove">
-                                                        </form>
-                                                    </div>
-                                                    <div class="col-md-8 cart-col-sp text-right">
-                                                        {% if cart_id %}
-                                                            <form method="post" action="{% url 'show_cart' %}?cart_id={{ cart_id|urlencode }}" class="form-inline">
-                                                        {% else %}
-                                                            <form method="post" action="." class="form-inline">
-                                                        {% endif %}
-                                                            {% csrf_token %}
-
-                                                            <input type="hidden" name="cust_cart_id" value="{{ cart_id}}" />
-                                                            <input type="hidden" name="item_id" value="{{ item.id }}" />
-                                                            {% if cart_id %}
-                                                            <input type="hidden" name="cust_cart_id" value="{{ cart_id}}" />
-                                                            {% else %}
-                                                                 <input type="hidden" name="cust_cart_id" value="" />
-                                                            {% endif %}
-                                                            <input type="hidden" name="vendor_id" value="{{ cart.vendor.id }}" />
-                                                            <input type="hidden" name="vendor_product_slug" value="{{ item.vendor_product.product.slug }}" />
-                                                            <input type="submit" name="submit_cart" value="Move to wishlist">
-                                                        </form>
-
-                                                    </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <hr>
-                                    {% endfor %}
-                                {% endfor %}
-                                {% if cart_items %}
-                                    {% if not request.user.is_authenticated and request.user.is_staff == False %}
-                                        <!-- <div class="keep-shopping-empty"style="width:200px;">
-                                            <a href="{% url 'new_home' %}"><i class="fa fa-chevron-left"></i>&nbsp; Keep Shopping</a>
-                                        </div> -->
-                                    {% endif %}
-                                {% endif %}
-                            {%else%}
-                                <h5 class="mt-2">Your cart is empty.</h5>
-                                <div class="keep-shopping-empty">
-                                    <a href="{% url 'new_home' %}"><i class="fa fa-chevron-left btn btn-success btn-lg">&nbsp;Keep Shopping</i></a>
-                                </div></br/>
-                            {% endif %}
-                        </div>
-
-                        <div class="col-md-3">
+   <div class="container mb-5">
+        <div class="container">
+            <h5 class="mt-5 heading"><strong>My Cart</strong> ({{cart_summary}} items)</h5>
+            <hr class="hr_violet">
+            <div class="container_fluid">
+                <div class="row">
+                    <div class="col-md-9 col-sm-9">
                         {% if cart_items %}
-                            {% if cart_items %}
-                                {% if request.user.is_authenticated and request.user.is_staff == False %}
-                                    <div class="cart-col-right">
-                                        <div class="row">
-                                            <div class="col-xs-12 col-sm-12 col-md-12 col-lg-12">
-                                                <a href="#" id="show_coupon">Got a Coupon ?</a>
-                                            </div>
-                                            <div class="col-xs-12 col-sm-12 col-md-3 col-lg-3 pull-right">
-                                                <div id="coupon_div">
-                                                    <form action="{% url  'validate_coupon_code' %}" class="form-inline pull-right" method="post" id="coupon_code_form">{% csrf_token %}
-                                                        <div class="form-group " >
-                                                            <input type="text" class="form-control" id="id_coupon_code" maxlength="6" size="10" name="coupon_code" placeholder="">
-                                                        </div>
-                                                        <button type="submit" class="btn btn-default" id="apply_coupon" >Apply</button>
-                                                    </form>
-                                                </div>
+                                {% for cart in vendor_carts %}
+                                {% for item in cart.cart_items %}
+                        <div class="row border_bottom pb-3 pt-3">
+                            <div class="col-md-4 col-sm-4 absolute_center">
+                                {% if item.get_product.image_thumbnail %}
+                                                <img class="cart_product_img" src="{{ item.get_product.image_thumbnail.url }}">
+                                                {% else %}
+                                                <img src="" class="cart_product_img">
+                                                {% endif %}
+                               
+                            </div>
+                            <div class="col-md-4 col-sm-4 col-8 card-body">
+                                <p class="card-text mb-0"><strong>{{ item.get_title }}</strong></p>
+                                <p class="card-text text-secondary"> 250gm </p>
+
+                                <div class="d-flex">
+                                    {% if cart_id %}
+                          
+                    <form method="post" action="{% url 'show_cart' %}?cart_id={{ cart_id|urlencode }}" class="input-group input-group-sm qty_width">
+                      {% else %}
+                      <form method="post" action="." class="input-group input-group-sm qty_width">
+                        {% endif %}
+                        {% csrf_token %}
+                        <form method="post" action="{% url 'show_cart' %}?cart_id={{ cart_id|urlencode }}" class="input-group input-group-sm qty_width">
+                          {% csrf_token %}
+                                        <div class="input-group-prepend">
+                                            <div class="input-group-text qty_input_group_text" onclick=check_qty(-1)>
+                                                <a href="javascript: submitform()" onclick="$('#update_id').click();" class="no_decor"><strong class="color_dark">-</strong></a>
                                             </div>
                                         </div>
-                                    </div>
-                                {% endif %}
-                            {% endif %}
-                            <div class="cart-col-right">
-                                <div class="row">
-                                    <div class="col-md-12">
-                                        <span>Total Price</span><span class="pull-right">{{total_price|currency}}</span>
-                                    </div>
-                                    <div class="col-md-12">
-                                        <span>Shipping Charges</span><span class="pull-right">{{shipping_charges|currency}}</span>
-                                    </div>
-                                </div>
-
-                            </div>
-                            <div class="cart-col-total">
-                                <div class="row">
-                                    <div class="col-md-12">
-                                        <div class="pull-center"><span>Total</span><span class="pull-right">{{cart_total|currency}}</span></div>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="cart-col-coupon"style="display:none;" id="coupon_discount_tr">
-                                <div class="row">
-                                    <div class="col-md-12">
-                                        <span>Coupon Discount</span><span class="pull-right"id="coupon_discount_td"></span>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="cart-col-total"style="display:none;" id="discounted_total_tr">
-                                <div class="row">
-                                    <div class="col-md-12 pull-center">
-                                        Discounted Total:<span id="discounted_total_td">{{total_price|currency}}</span>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="row button-row">
-                                <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 checkout-btn-col">
-                                    {% if cart_items %}
-                                        {% if request.user.is_authenticated and request.user.is_staff == False %}
-
-                                            <form method="post" action="{% url 'show_cart' %}?cart_id={{request.GET.cart_id|urlencode}}" id="checkout_form">
-                                                {% csrf_token %}
-
-                                                <input type="hidden" name="coupon_code" value="" id="checkout_coupon_code" />
-                                                <input type="hidden" name="submit_cart" value="Checkout" />
-                                            </form>
-                                            <div class="pull-center">
-                                            <button  id="do_checkout"  class="button">
-                                                <a href="">Checkout &nbsp; <i class="fa fa-chevron-right"></i></a>
-                                            </button></div>
-                                            <div class="keep-shopping">
-                                                <a href="{% url 'new_home' %}"><i class="fa fa-chevron-left"></i>&nbsp; Keep Shopping</a>
+                                        <input  type="text" name="quantity" value="{{item.quantity}}" date_name="{{item.id}}" id="{{item.id}}-quantity" pattern="[0-9]"
+                                            class="form-control qty_form_control" placeholder="QTY">
+                                        <div class="input-group-append">
+                                            <div class="input-group-text qty_input_group_text" onclick=check_qty(1)>
+                                                <a href="javascript: submitform()" onclick="$('#update_id').click();" class="no_decor"><strong class="color_dark ">+</strong></a>
                                             </div>
-                                            <!-- <table width="100%" cellspacing="0" cellpadding="0" border="0">
-                                                <tbody>
-                                                    <tr>
-                                                        <td align="left">
-                                                            <map name="Trust_Right">
-                                                                <area shape="rect" coords="0,0,244,70" alt="100% PP" target="_blank" href="#">
-                                                            </map>
-                                                            <img src="/static/dist/images/example-store_purchase_protection.jpg" usemap="#Trust_Right" alt="100% PP" border="0" align="left">
-                                                        </td>
-                                                    </tr>
-                                                    <tr>
-                                                        <th colspan="2" style="padding-top:15px;"class="text-center"><a href="{% url 'help_center' %}">Help </a>| Returns & Exchange |Contact Shipping Policy |Accept Payment Method</th>
-                                                    </tr>
-                                                </tbody>
-                                            </table> -->
-                                        {% else %}
-                                            You are not signed in.You need to be signed in to checkout.
-                                                <br>
-                                            <ul>
-                                                <li class="clk_FormReq inline-block" id="login" style="padding-top:10px;"><a href="{% url 'login' %}?next={{ request.path }}" class="btn-primary">Login</a></li> 
-                                                or
-                                                <li class="clk_FormReq inline-block" id="signup"style="padding-top:10px;"><a href="{% url 'register' %}?next={{ request.path }}" class="btn-primary">Register</a>
-                                                </li>
-                                            </ul>
-                                        {% endif %}
-                                    {% endif %}
+                                        </div>
+                          <input type="hidden" name="item_id" value="{{ item.id }}" />
+                          {% if cart_id %}
+                          <input type="hidden" name="cust_cart_id" value="{{ cart_id}}" />
+                          {% else %}
+                          <input type="hidden" name="cust_cart_id" value="" />
+                          {% endif %}
+                          <button type="submit" name="submit_cart" id="update_id" class="btn btn_outline_orange btn-sm btn-block mt-3" data-type='save'style="display:none;" value="Update" save-field="{{ item.id }}">Update<span aria-hidden="true"></span>
+                          </button>
+                        </form>
+                                    
+         
+          </form>
+                                    
+                                    <span class="ml-3 mt-1">x{{ item.get_price}} </span>
+                                    <strike class="text-muted ml-3 mt-1">
+                                        <strong>{{ item.get_price_incl_tax|currency }}</strong>
+                                    </strike>
                                 </div>
                             </div>
-                            {% endif %}
+                            <div class="col-md-4 col-sm-4 col-4 card-body text-right">
+                                {% if cart_id %}
+                      <form method="post" action="{% url 'show_cart' %}?cart_id={{ cart_id|urlencode }}" >
+                        {% else %}
+                        <form id="myform" method="post" action="." >
+                          {% endif %}
+                          {% csrf_token %}
+                          <input type="hidden" name="cust_cart_id" value="{{ cart_id}}" />
+                          <input type="hidden" name="item_id" value="{{ item.id }}" />
+                          {% if cart_id %}
+                          <input type="hidden" name="cust_cart_id" value="{{ cart_id}}" />
+                          {% else %}
+                          <input type="hidden" name="cust_cart_id" value="" />
+                          {% endif %}
+                          <input type="submit" name="submit_cart" id="submitBtn" style="display:none;" value="Remove">
+                                <a href="javascript: submitform()" name="submit_cart" value="Remove" class="color_maroon" onclick="$('#submitBtn').click();"> Remove </a>
+                    
+                    </form>
+                </form>
+                                <p class="card-text mt-5"><strong>{{ item.get_item_total|currency }}</strong></p>
+                            </div>
+                        </div>
+                        {% endfor %}
+                        {% endfor %}
+                        {% endif %}
+                    </div>
+                    <div class="col-md-3 col-sm-3 font_14">
+                        <div class="card mt-3">
+                            <div class="card-body">
+                                <table class="table table-borderless">
+                                    <tbody>
+                                        <tr>
+                                            <td>Price({{cart_summary}} items)</td>
+                                            <td class="text-right"><strong>{{total_price|currency}}</strong></td>
+                                        </tr>
+                                        <tr class="cart_border_bottom">
+                                            <td>Shipping Charges:</td>
+                                            <td class="text-right"></i><strong>{{shipping_charges|currency}}</strong></td>
+                                        </tr>
+                                        <tr>
+                                            <td>Total Price</td>
+                                            <td class="text-right"><strong>{{cart_total|currency}}</strong></td>
+                                        </tr>
+                                        <tr>
+                                            <td colspan="2"><a href="{% url 'checkout' %}"><button class="btn btn_green btn-block border_radius"
+                                                    >CHECKOUT</button></a></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
+    </div>
         <br/>
 {% endblock content_body %}
 
 
 {% block scripts %}
     {{ block.super }}
+    <script type="text/javascript"> 
+            $(document).ready(function() {
+            $('.minus').click(function () {
+                var $input = $(this).parent().find('input');
+                var count = parseInt($input.val()) - 1;
+                count = count < 1 ? 1 : count;
+                $input.val(count);
+                $input.change();
+                return false;
+            });
+            $('.no_decor').click(function () {
+                console.log("jjjjjjjjjjj")
+                var $input = $(this).parent().find('qty_form_control');
+                $input.val(parseInt($input.val()) + 1);
+                $input.change();
+                return false;
+            });
+        });
+   </script> 
  <script type="text/javascript">
     $('.btn-number').click(function(e){
         e.preventDefault();
