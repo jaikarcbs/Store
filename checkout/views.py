@@ -41,14 +41,13 @@ from django.utils.translation import get_language
 from django.views.decorators.csrf import csrf_exempt
 # from django.contrib.formtools.wizard.views import SessionWizardView
 from formtools.wizard.views import SessionWizardView
-from myecommshop.settings import (HASH_SEQUENCE, PAYMENT_GATEWAY_PROD_URL,
-                                  PAYMENT_GATEWAY_RETURN_CANCEL_URL,
-                                  PAYMENT_GATEWAY_RETURN_FAILURE_URL,
-                                  PAYMENT_GATEWAY_RETURN_SUCCESS_URL,
-                                  PAYMENT_GATEWAY_TEST_URL, PROD_MERCHANT_KEY,
-                                  PROD_MERCHANT_SALT, RETURN_HASH_SEQUENCE,
-                                  TEST_MERCHANT_KEY, TEST_MERCHANT_SALT,
-                                  USE_TEST_PAYMENT_GATEWAY,ECOMM_COUNTRY)
+# from myecommshop.settings import (HASH_SEQUENCE, PAYMENT_GATEWAY_PROD_URL,
+#                                   PAYMENT_GATEWAY_RETURN_CANCEL_URL,
+#                                   PAYMENT_GATEWAY_RETURN_FAILURE_URL,
+#                                   PAYMENT_GATEWAY_RETURN_SUCCESS_URL,
+#                                   PAYMENT_GATEWAY_TEST_URL,RETURN_HASH_SEQUENCE,
+#                                   USE_TEST_PAYMENT_GATEWAY,ECOMM_COUNTRY)
+from myecommshop.settings import (USE_TEST_PAYMENT_GATEWAY,ECOMM_COUNTRY)
 from myutils.msg91 import SendMessage, send_sms_response_for_orders
 
 from . import checkout2
@@ -58,10 +57,13 @@ from .forms import (CheckoutAddressForm, CheckoutConfirmationForm,
 from .forms import get_payment_methods
 from .models import (Cash_On_Delivery_Charges, NoStockError, Order, OrderItem,
                      PaytmPaymentHistory, PayuMoneyPaymentHistory,
-                     ProductStockIssue, UserRewardPoint)
+                     ProductStockIssue, UserRewardPoint,OrderPayment,PaymentGateway,PaymentGatewayParam)
+from django.contrib.auth.decorators import login_required
+from django.shortcuts import get_object_or_404
 
 # from checkout.checkout2 import update_reward_points
 logger = logging.getLogger(__name__)
+
 
 FORMS = [("address", CheckoutAddressForm),
          ("shipping_charges", CheckoutShippingChargesForm),
@@ -168,6 +170,32 @@ payment_gateway_error_dict = {
 
 }
 
+
+def get_payment_gateway_credential(request,payment_method,vendor_id=None):
+    payment_gateway_credential = {}
+    if USE_TEST_PAYMENT_GATEWAY:
+        if vendor_id:
+            pg = PaymentGateway.objects.filter(vendor__id=vendor_id,environment='test',payment_method=payment_method,is_active=True).first()
+            if not pg:
+                pg = PaymentGateway.objects.filter(is_platform=True,environment='test',payment_method=payment_method,is_active=True).first()
+        else:
+            pg = PaymentGateway.objects.filter(is_platform=True,environment='test',payment_method=payment_method,is_active=True).first()
+    else:
+        if vendor_id:
+            pg = PaymentGateway.objects.filter(vendor__id=vendor_id,environment='production',payment_method=payment_method,is_active=True).first()
+            if not pg:
+                pg = PaymentGateway.objects.filter(is_platform=True,environment='production',payment_method=payment_method,is_active=True).first()
+        else:
+            pg = PaymentGateway.objects.filter(is_platform=True,environment='production',payment_method=payment_method,is_active=True).first()
+
+    pg_param = PaymentGatewayParam.objects.filter(payment_gateway=pg)
+    for param in pg_param:
+        key = param.key
+        param_key = key.replace(" ", "_")
+        payment_gateway_credential.update({param_key.lower():param.value})
+
+    # print(payment_gateway_credential,'payment_gateway_credential')
+    return payment_gateway_credential
 
 def show_checkout(request, template_name='checkout/checkout.html'):
     # company_profile = CompanyProfile.objects.first()
@@ -526,21 +554,29 @@ class CheckoutWizard(SessionWizardView):
             # 23 service_provider   ; Compulsory payu_paisa
 
             # get settings based on test or prod
-
+            pay_method = OrderPayment.PAYUMONEY
+            payment_gateway_credential = get_payment_gateway_credential(request,pay_method)
             if USE_TEST_PAYMENT_GATEWAY:
-
-                salt = TEST_MERCHANT_SALT
-                key = TEST_MERCHANT_KEY
-                payment_gateway_url = PAYMENT_GATEWAY_TEST_URL
+                # salt = TEST_MERCHANT_SALT
+                # key = TEST_MERCHANT_KEY
+                salt = payment_gateway_credential.get('salt',None)
+                key = payment_gateway_credential.get('key',None)   
+                # payment_gateway_url = PAYMENT_GATEWAY_TEST_URL
+                payment_gateway_url =  payment_gateway_credential.get('payment_gateway_url',None)
             else:
+                # salt = PROD_MERCHANT_SALT
+                # key = PROD_MERCHANT_KEY
+                salt = payment_gateway_credential.get('salt',None)
+                key = payment_gateway_credential.get('key',None)
+                # payment_gateway_url = PAYMENT_GATEWAY_PROD_URL
+                payment_gateway_url =  payment_gateway_credential.get('payment_gateway_url',None)
 
-                salt = PROD_MERCHANT_SALT
-                key = PROD_MERCHANT_KEY
-                payment_gateway_url = PAYMENT_GATEWAY_PROD_URL
-
-            success_url = PAYMENT_GATEWAY_RETURN_SUCCESS_URL
-            failure_url = PAYMENT_GATEWAY_RETURN_FAILURE_URL
-            cancel_url = PAYMENT_GATEWAY_RETURN_CANCEL_URL
+            # success_url = PAYMENT_GATEWAY_RETURN_SUCCESS_URL
+            # failure_url = PAYMENT_GATEWAY_RETURN_FAILURE_URL
+            # cancel_url = PAYMENT_GATEWAY_RETURN_CANCEL_URL
+            success_url = payment_gateway_credential.get('success_url',None)
+            failure_url = payment_gateway_credential.get('failure_url',None)
+            cancel_url = payment_gateway_credential.get('cancel_url',None)
 
             txnid = transaction_id
             amount = form_dict["balance_payable_by_payment_method"]
@@ -626,7 +662,9 @@ class CheckoutWizard(SessionWizardView):
             hash_dict["key"] = key
             hash_dict["salt"] = salt
 
-            string_to_hash = HASH_SEQUENCE % hash_dict
+            # string_to_hash = HASH_SEQUENCE % hash_dict
+            hash_sequence = payment_gateway_credential.get('hash_sequence')
+            string_to_hash = hash_sequence % hash_dict
             string_to_hash = string_to_hash.encode('utf-8')
             # print HASH_SEQUENCE
             # print hash_dict
@@ -763,13 +801,19 @@ def payment_gateway_complete(request, template_name='checkout/payment_gateway_co
             # print key,  " not in response"
 
     salt = None
+    pay_method = OrderPayment.PAYUMONEY
+    payment_gateway_credential = get_payment_gateway_credential(request,pay_method)
     if USE_TEST_PAYMENT_GATEWAY:
-        salt = TEST_MERCHANT_SALT
+    #     salt = TEST_MERCHANT_SALT
+        salt = payment_gateway_credential.get('salt',None)
     else:
-        salt = PROD_MERCHANT_SALT
+    #     salt = PROD_MERCHANT_SALT
+        salt = payment_gateway_credential.get('salt',None)
 
     hash_dict["salt"] = salt
-    string_to_hash = RETURN_HASH_SEQUENCE % hash_dict
+    return_hash_sequence = payment_gateway_credential.get('return_hash_sequence')
+    string_to_hash = return_hash_sequence % hash_dict
+    # string_to_hash = RETURN_HASH_SEQUENCE % hash_dict
     string_to_hash = string_to_hash.encode('utf-8')
     # print RETURN_HASH_SEQUENCE
     # print hash_dict
@@ -850,6 +894,24 @@ def payment_gateway_complete(request, template_name='checkout/payment_gateway_co
                         bankcode=request.POST[
                             'bankcode'], mode=mode, payu_money_id=payu_money_id, mihpayid=mihpayid,
                         error_message=error_message, status=status, unmapped_status=request.POST['unmappedstatus'])
+                    
+                    payment_dict = {
+                        'payment_method':OrderPayment.PAYUMONEY,
+                        'online_pay_type':None,
+                        'transaction_id':transaction_id,
+                        'status':status,
+                        'payment_gateway_ref_id':payu_money_id,
+                        'payment_gateway_status':None,
+                        'payment_gateway_err_code':error,
+                        'payment_gateway_err_description':error_message,
+                        'payment_gateway_tx_ts':transaction_id,
+                        'payment_gateway_attrs':{"payment_gateway_type":pg_type,"bank_ref_num":bank_ref_num,
+                        'mihpayid':mihpayid,'unmapped_status':request.POST['unmappedstatus'],
+                        'amount':request.POST['amount'], 'bankcode':request.POST['bankcode'], 
+                        'mode':mode,
+                        },
+                    }
+                    
                     for order in orders:
                         order.mihpayid = mihpayid
                         order.payment_gateway_mode = mode
@@ -862,17 +924,21 @@ def payment_gateway_complete(request, template_name='checkout/payment_gateway_co
 
                         if status == "success" and error.lower() == "e000":
                             order.is_payment_done = True
-
+                            payment_dict.update({payment_gateway_status:"Success"})
                             checkout_order_list.append(
                                 {'order_number': order.id, })
 
                         else:
                             # need to log here
                             order.is_payment_done = False
+                            payment_dict.update({payment_gateway_status:"Failed"})
 
                         order.save()
                         payu_instance.orders.add(order)
-
+                        # try:
+                        #     ord_payment = OrderPayment.objects.get(order=order)
+                        # except OrderPayment.DoesNotExist:
+                        ord_payment = OrderPayment.objects.create(order=order,**payment_dict)
                         ordr = Order.objects.select_related().filter(
                         id=order.id)[0]
                         order_items = OrderItem.objects.select_related().filter(
@@ -994,13 +1060,20 @@ def payment_gateway_failure(request, template_name='checkout/payment_gateway_fai
             # print key,  " not in response"
 
     salt = None
+    pay_method = OrderPayment.PAYUMONEY
+    payment_gateway_credential = get_payment_gateway_credential(request,pay_method)
     if USE_TEST_PAYMENT_GATEWAY:
-        salt = TEST_MERCHANT_SALT
+    #     salt = TEST_MERCHANT_SALT
+        salt = payment_gateway_credential.get('salt',None)
     else:
-        salt = PROD_MERCHANT_SALT
+    #     salt = PROD_MERCHANT_SALT
+        salt = payment_gateway_credential.get('salt',None)
+
 
     hash_dict["salt"] = salt
-    string_to_hash = RETURN_HASH_SEQUENCE % hash_dict
+    return_hash_sequence = payment_gateway_credential.get('return_hash_sequence')
+    string_to_hash = return_hash_sequence % hash_dict
+    # string_to_hash = RETURN_HASH_SEQUENCE % hash_dict
     string_to_hash = string_to_hash.encode('utf-8')
     # print RETURN_HASH_SEQUENCE
     # print hash_dict
@@ -1571,6 +1644,176 @@ def payment_method_validate(request):
         raise RuntimeError("should always be a post")
 
 
+
+def payumoney_handler(request,transaction_id,form_dict):
+        # ***********payment gateway  integration************
+        # 1 key ; Compulsory Merchant Key provided by PayUMoney
+        # 2 txnid   ; Compulsory
+        # 3 amount  ; Compulsory Payment amount (Type cast the amount to float)
+        # 4 productinfo ; Compulsory Product Description
+        # 5 firstname   ; Compulsory (only alphabets a-z are allowed)
+        # 6 lastname    ; (only alphabets a-z are allowed)
+        # 7 address1    ; (Length of address1 and address2 must not more than 100 characters each
+        #                   and the allowed characters are only) A TO Z, a to z, 0 to 9,
+        #                   @, - (Minus), _ (Underscore), / (Backslash), (Space), (Dot)
+        # 8 address2    ; (allowed characters are same as for address1)
+        # 9 city    ; (allowed characters are same as for address1)
+        # 10 state  ; (allowed characters are same as for address1)
+        # 11 country    ; (allowed characters are same as for address1)
+        # 12 zipcode    ; Numeric value only
+        # 13 email  ; Compulsory Customer's email Id
+        # 14 phone  ; Compulsory mobile number or landline number (numeric value only)
+        # 15 udf1   ; user defined field 1
+        # 16 udf2   ; user defined field 2
+        # 17 udf3   ; user defined field 3
+        # 18 udf4   ; user defined field 4
+        # 19 udf5   ; user defined field 5
+        # 20 surl   ; Compulsory Success URL where PayUMoney will redirect after successful payment.
+        # 21 furl   ; Compulsory Failure URL where PayUMoney will redirect after failed payment.
+        # 22 hash   ;(Checksum) Compulsory Hash or
+        #               Checksum =sha512(key|txnid|amount|productinfo|firstname|email|udf1|udf2|udf3|udf4|udf5||||||salt)
+        #               (SALT will be provided by PayUMoney)
+        # 23 service_provider   ; Compulsory payu_paisa
+
+        # get settings based on test or prod
+
+        pay_method = OrderPayment.PAYUMONEY
+        payment_gateway_credential = get_payment_gateway_credential(request,pay_method)
+        if USE_TEST_PAYMENT_GATEWAY:
+            # salt = TEST_MERCHANT_SALT
+            # key = TEST_MERCHANT_KEY
+            salt = payment_gateway_credential.get('salt',None)
+            key = payment_gateway_credential.get('key',None)   
+            # payment_gateway_url = PAYMENT_GATEWAY_TEST_URL
+            payment_gateway_url =  payment_gateway_credential.get('payment_gateway_url',None)
+        else:
+            # salt = PROD_MERCHANT_SALT
+            # key = PROD_MERCHANT_KEY
+            salt = payment_gateway_credential.get('salt',None)
+            key = payment_gateway_credential.get('key',None)
+            # payment_gateway_url = PAYMENT_GATEWAY_PROD_URL
+            payment_gateway_url =  payment_gateway_credential.get('payment_gateway_url',None)
+
+        # success_url = PAYMENT_GATEWAY_RETURN_SUCCESS_URL
+        # failure_url = PAYMENT_GATEWAY_RETURN_FAILURE_URL
+        # cancel_url = PAYMENT_GATEWAY_RETURN_CANCEL_URL
+        success_url = payment_gateway_credential.get('success_url',None)
+        failure_url = payment_gateway_credential.get('failure_url',None)
+        cancel_url = payment_gateway_credential.get('cancel_url',None)
+
+        txnid = transaction_id
+        amount = form_dict["balance_payable_by_payment_method"]
+        # build product info****
+        productinfo = "products"
+
+        first_name = form_dict["billing_name"]
+        phone = form_dict["phone"]
+        email = form_dict["email"]
+        gst_no = form_dict["gst_no"]
+        address1 = form_dict["billing_address_1"]
+        address2 = form_dict["billing_address_2"]
+        city = form_dict["billing_city_name"]
+        state = form_dict["billing_state"]
+        country = form_dict["billing_country"]
+        zipcode = form_dict["billing_zip"]
+
+        # ('delivery_option', u'-1'),
+        # ('payment_method', u'credit_or_debit_card'),
+        # ('billing_name', u'k'),465
+        # ('availed_credit_amount', Decimal('0.00'), ),
+        # ('billing_address_same_as_shipping_address', False),
+        # ('billing_address_1', u'#8,2nd main,1st cross'),
+        # ('total', Decimal('388.00'), ),
+        # ('billing_country', u'India'),
+        # ('can_avail_credit', False),
+        # ('total_cash_on_delivery_charges', Decimal('0.00'), ),
+        # ('email', u'hemanthkumarc@gmail.com'),
+        # ('shipping_name', u'k'),
+        # ('shipping_charges', Decimal('0.00'), ),
+        # ('shipping_city', ),
+        # ('delivery_instructions', u''),
+        # ('phone', u'1234567890'),
+        # ('billing_address_2', u'balajinagar, s.g.palya,'),
+        # ('shipping_state', u'KA'),
+        # ('shipping_address_1', u'#8,2nd main,1st cross'),
+        # ('shipping_address_2', u'balajinagar, s.g.palya,'),
+        # ('billing_city', ),
+        # ('shipping_zip', u'560029'),
+        # ('balance_payable_by_payment_method', Decimal('388.00'), ),
+        # ('billing_zip', u'560029'),
+        # ('avail_credit', False),
+        # ('shipping_country', u'India'),
+        # ('billing_state', ),
+
+        # prepare post params *************
+        post_dict = {}
+
+        post_dict["txnid"] = txnid
+
+        post_dict["key"] = key
+        post_dict["udf1"] = ""
+        post_dict["udf2"] = ""
+        post_dict["udf3"] = ""
+        post_dict["udf4"] = ""
+        post_dict["udf5"] = ""
+        post_dict["udf6"] = ""
+        post_dict["udf7"] = ""
+        post_dict["udf8"] = ""
+        post_dict["udf9"] = ""
+        post_dict["udf10"] = ""
+        post_dict["amount"] = amount
+
+        post_dict["productinfo"] = productinfo
+        post_dict["phone"] = phone
+        post_dict["firstname"] = first_name
+
+        post_dict["email"] = email
+
+        post_dict["address1"] = address1
+        post_dict["address2"] = address2
+        post_dict["city"] = city
+        post_dict["country"] = country
+        post_dict["state"] = state
+        post_dict["zipcode"] = zipcode
+
+        post_dict["surl"] = success_url
+        post_dict["furl"] = failure_url
+        post_dict["service_provider"] = "payu_paisa"
+
+        # hashing *********************
+        hash_dict = dict(post_dict)
+        hash_dict["key"] = key
+        hash_dict["salt"] = salt
+
+        # string_to_hash = HASH_SEQUENCE % hash_dict
+        hash_sequence = payment_gateway_credential.get('hash_sequence')
+        string_to_hash = hash_sequence % hash_dict
+        string_to_hash = string_to_hash.encode('utf-8')
+        # print HASH_SEQUENCE
+        # print hash_dict
+        # print(string_to_hash)
+
+        hash_object = hashlib.sha512(string_to_hash)
+        hex_dig = hash_object.hexdigest()
+        # print(hex_dig)
+
+        # add hash to post params ***********
+        post_dict["hash"] = hex_dig
+
+        # print post_dict
+
+        template = loader.get_template('checkout/payment_gateway.html')
+        context = {'post_dict': post_dict.items(
+        ), 'payment_gateway_url': payment_gateway_url}
+        response = template.render(context, request)
+        # print response
+        return HttpResponse(response)
+
+        # return render(request, 'checkout/payment_gateway.html', { 'post_dict': post_dict.items(), 'payment_gateway_url': PAYMENT_GATEWAY_TEST_URL })
+        # **********************************************************************
+
+
+
 def show_onepage_checkout(request,  template_name="checkout/checkout_onepage.html"):
     if not request.user.is_authenticated:
         raise Exception("you need to be logged in to checkout !")
@@ -1747,7 +1990,7 @@ def show_onepage_checkout(request,  template_name="checkout/checkout_onepage.htm
 
         if form_dict["payment_method"] == "credit_or_debit_card" or \
                 form_dict["payment_method"] == "net_banking":
-
+            # payumoney = payumoney_handler(request,transaction_id,form_dict)
             # ***********payment gateway  integration************
             # 1 key ; Compulsory Merchant Key provided by PayUMoney
             # 2 txnid   ; Compulsory
@@ -1779,20 +2022,29 @@ def show_onepage_checkout(request,  template_name="checkout/checkout_onepage.htm
 
             # get settings based on test or prod
 
+            pay_method = OrderPayment.PAYUMONEY
+            payment_gateway_credential = get_payment_gateway_credential(request,pay_method)
             if USE_TEST_PAYMENT_GATEWAY:
-
-                salt = TEST_MERCHANT_SALT
-                key = TEST_MERCHANT_KEY
-                payment_gateway_url = PAYMENT_GATEWAY_TEST_URL
+                # salt = TEST_MERCHANT_SALT
+                # key = TEST_MERCHANT_KEY
+                salt = payment_gateway_credential.get('salt',None)
+                key = payment_gateway_credential.get('key',None)   
+                # payment_gateway_url = PAYMENT_GATEWAY_TEST_URL
+                payment_gateway_url =  payment_gateway_credential.get('payment_gateway_url',None)
             else:
+                # salt = PROD_MERCHANT_SALT
+                # key = PROD_MERCHANT_KEY
+                salt = payment_gateway_credential.get('salt',None)
+                key = payment_gateway_credential.get('key',None)
+                # payment_gateway_url = PAYMENT_GATEWAY_PROD_URL
+                payment_gateway_url =  payment_gateway_credential.get('payment_gateway_url',None)
 
-                salt = PROD_MERCHANT_SALT
-                key = PROD_MERCHANT_KEY
-                payment_gateway_url = PAYMENT_GATEWAY_PROD_URL
-
-            success_url = PAYMENT_GATEWAY_RETURN_SUCCESS_URL
-            failure_url = PAYMENT_GATEWAY_RETURN_FAILURE_URL
-            cancel_url = PAYMENT_GATEWAY_RETURN_CANCEL_URL
+            # success_url = PAYMENT_GATEWAY_RETURN_SUCCESS_URL
+            # failure_url = PAYMENT_GATEWAY_RETURN_FAILURE_URL
+            # cancel_url = PAYMENT_GATEWAY_RETURN_CANCEL_URL
+            success_url = payment_gateway_credential.get('success_url',None)
+            failure_url = payment_gateway_credential.get('failure_url',None)
+            cancel_url = payment_gateway_credential.get('cancel_url',None)
 
             txnid = transaction_id
             amount = form_dict["balance_payable_by_payment_method"]
@@ -1878,7 +2130,9 @@ def show_onepage_checkout(request,  template_name="checkout/checkout_onepage.htm
             hash_dict["key"] = key
             hash_dict["salt"] = salt
 
-            string_to_hash = HASH_SEQUENCE % hash_dict
+            # string_to_hash = HASH_SEQUENCE % hash_dict
+            hash_sequence = payment_gateway_credential.get('hash_sequence')
+            string_to_hash = hash_sequence % hash_dict
             string_to_hash = string_to_hash.encode('utf-8')
             # print HASH_SEQUENCE
             # print hash_dict
@@ -1903,17 +2157,20 @@ def show_onepage_checkout(request,  template_name="checkout/checkout_onepage.htm
             # return render(request, 'checkout/payment_gateway.html', { 'post_dict': post_dict.items(), 'payment_gateway_url': PAYMENT_GATEWAY_TEST_URL })
             # **********************************************************************
 
+            
         elif form_dict["payment_method"] == "paytm_wallet":
+            pay_method = OrderPayment.PAYTM
+            payment_gateway_credential = get_payment_gateway_credential(request,pay_method)
+          
+            MERCHANT_KEY = payment_gateway_credential.get('merchant_key')
+            MERCHANT_ID = payment_gateway_credential.get('merchant_id')
+            CALLBACK_URL = payment_gateway_credential.get('callback_url')
+            PAYTM_PAYMENT_GATEWAY_URL = payment_gateway_credential.get('payment_gateway_url')
+            PAYTM_TRANSACTION_STATUS_URL = payment_gateway_credential.get('transaction_status_url')
+            PAYTM_INDUSTRY_TYPE_ID = payment_gateway_credential.get('industry_type_id')
+            PAYTM_WEBSITE = payment_gateway_credential.get('website')
+            PAYTM_CHANNEL_ID = payment_gateway_credential.get('channel_id')
 
-            MERCHANT_KEY = settings.PAYTM_MERCHANT_KEY
-            MERCHANT_ID = settings.PAYTM_MERCHANT_ID
-            CALLBACK_URL = settings.PAYTM_CALLBACK_URL
-
-            PAYTM_PAYMENT_GATEWAY_URL = settings.PAYTM_PAYMENT_GATEWAY_URL
-            PAYTM_TRANSACTION_STATUS_URL = settings.PAYTM_TRANSACTION_STATUS_URL
-            PAYTM_INDUSTRY_TYPE_ID = settings.PAYTM_INDUSTRY_TYPE_ID
-            PAYTM_WEBSITE = settings.PAYTM_WEBSITE
-            PAYTM_CHANNEL_ID = settings.PAYTM_CHANNEL_ID
 
             txnid = transaction_id
             amount = form_dict["balance_payable_by_payment_method"]
@@ -2203,7 +2460,11 @@ def paytm_payment_gateway_response(request, template_name="checkout/paytm_gatewa
     # TXNAMOUNT = 1000.00
 
     if request.method == "POST":
-        MERCHANT_KEY = settings.PAYTM_MERCHANT_KEY
+        pay_method = OrderPayment.PAYTM
+        payment_gateway_credential = get_payment_gateway_credential(request,pay_method)
+          
+        MERCHANT_KEY = payment_gateway_credential.get('merchant_key')
+        # MERCHANT_KEY = settings.PAYTM_MERCHANT_KEY
         data_dict = {}
         for key in request.POST:
             data_dict[key] = request.POST[key]
@@ -2248,6 +2509,18 @@ def paytm_payment_gateway_response(request, template_name="checkout/paytm_gatewa
                     with transaction.atomic():
                         paytm_instance = PaytmPaymentHistory.objects.create(
                             **data_obj)
+                        payment_dict = {
+                            'payment_method':OrderPayment.PAYTM,
+                            'online_pay_type':None,
+                            'transaction_id':data_obj['transaction_id'],
+                            'status':data_obj['status'],
+                            'payment_gateway_ref_id':data_obj['txnid'],
+                            'payment_gateway_status':data_obj['status'],
+                            'payment_gateway_err_code':None,
+                            'payment_gateway_err_description':None,
+                            'payment_gateway_tx_ts':data_obj['txnid'],
+                            'payment_gateway_attrs':data_obj,
+                        }
                         for order in orders:
                             order.paytm_payment_status = data_obj['status']
                             order.paytm_payment_txnid = data_obj['txnid']
@@ -2276,7 +2549,7 @@ def paytm_payment_gateway_response(request, template_name="checkout/paytm_gatewa
                                 order.status = Order.CANCELLED
 
                             order.save()
-
+                            order_payment = OrderPayment.objects.create(order=order,**payment_dict)
                             data.append({'order': order, })
 
                     if data_obj['status'] == "success" and str(data_obj['respcode']) == "01":
@@ -2386,9 +2659,10 @@ def get_pending_reward_points(request, order_items):
         available_reward_points += int(earned_reward_points)
     return available_reward_points
 
-from django.shortcuts import get_object_or_404
 
 
+
+@login_required
 @csrf_exempt
 def paypal_payment_gateway_response(request):
     transaction_id = request.POST.get('transaction_id', '')
@@ -2396,42 +2670,80 @@ def paypal_payment_gateway_response(request):
     postdata = request.POST.copy()
  
     status = None
+    name = postdata.get('paypal_res[payer][name][given_name]')
+    surname = postdata.get('paypal_res[payer][name][surname]')
+    billing_name ='%s %s' %(name,surname)
+
     form_dict = {
     'shipping_name':postdata.get('address[shipping][name][full_name]',None),
     'shipping_address_1':postdata.get('address[shipping][address][address_line_1]',None),
     'shipping_address_2':postdata.get('address[shipping][address][address_line_2]',None),
     'shipping_city_name':postdata.get('address[shipping][address][admin_area_2]',None),
-    'shipping_state_name':postdata.get('address[shipping][address][admin_area_2]',None),
+    'shipping_state_name':postdata.get('address[shipping][address][admin_area_1]',None),
     'shipping_county':postdata.get('address[shipping][address][admin_area_1]',None),
+    'shipping_country':postdata.get('address[shipping][address][country_code]',None),
     'shipping_zip':postdata.get('address[shipping][address][postal_code]',None),
-    'billing_name':postdata.get('address[shipping][name][full_name]',None),
-    'billing_address_1':postdata.get('address[shipping][address][address_line_1]',None),
-    'billing_address_2':postdata.get('address[shipping][address][address_line_2]',None),
-    'billing_city_name':postdata.get('address[shipping][address][admin_area_2]',None),
-    'billing_state_name':postdata.get('address[shipping][address][admin_area_2]',None),
-    'billing_county':postdata.get('address[shipping][address][admin_area_1]',None),
-    'billing_zip':postdata.get('address[shipping][address][postal_code]',None),
+    'billing_name':billing_name,
+    'billing_address_1':postdata.get('paypal_res[payer][address][address_line_1]',None),
+    'billing_address_2':postdata.get('paypal_res[payer][address][address_line_2]',None),
+    'billing_city_name':postdata.get('paypal_res[payer][address][admin_area_2]',None),
+    'billing_state_name':postdata.get('paypal_res[payer][address][admin_area_1]',None),
+    'billing_county':postdata.get('paypal_res[payer][address][admin_area_1]',None),
+    'billing_country':postdata.get('paypal_res[payer][address][country_code]',None),
+    'billing_zip':postdata.get('paypal_res[payer][address][postal_code]',None),
+    'payment_method':Order.PAYPAL_CHECKOUT,
     'status' :Order.SUBMITTED
  
     }
-    if postdata['paypal_res[purchase_units][0][payments][captures][0][status]'] == 'COMPLETED':
-        status = "success"
 
-    orders = Order.objects.filter(transaction_id=transaction_id).update(**form_dict)
+    payment_dict = {
+    'payment_method':OrderPayment.PAYPAL,
+    'online_pay_type':None,
+    'transaction_id':transaction_id,
+    'status':postdata.get('paypal_res[status]',None),
+    'payment_gateway_ref_id':postdata.get('paypal_res[purchase_units][0][payments][captures][0][id]',None),
+    'payment_gateway_status':postdata.get('paypal_res[purchase_units][0][payments][captures][0][status]',None),
+    'payment_gateway_err_code':None,
+    'payment_gateway_err_description':None,
+    'payment_gateway_tx_ts':None,
+    'payment_gateway_attrs':{
+    'created_time':postdata.get('paypal_res[create_time]'),
+    'updated_time':postdata.get('paypal_res[update_time]'),
+    'updated_time':postdata.get('paypal_res[id]'),
+    'intent':postdata.get('paypal_res[intent]'),
+    'status':postdata.get('paypal_res[status]'),
+    'payer_id':postdata.get('paypal_res[payer][payer_id]'),
+    'email_address':postdata.get('paypal_res[payer][email_address]'),
+    'phone_number':postdata.get('paypal_res[payer][phone][phone_number][national_number]'),
+    'payee_email_address':postdata.get('paypal_res[purchase_units][0][payee][email_address]'),
+    'payee_merchant_id':postdata.get('paypal_res[purchase_units][0][payee][merchant_id]'),
+    'refund_url':postdata.get('paypal_res[purchase_units][0][payments][captures][0][links][1][href]',None),
+    postdata.get("paypal_res[purchase_units][0][payments][captures][0][links][2][rel]",None):postdata.get('paypal_res[purchase_units][0][payments][captures][0][links][2][href]',None),
+    },
+    }
 
-    print("Payment is successful. Your order is placed. Now I can Empty the cart ")
-    cart2.empty_cart(request)
-    # orders = Order.objects.filter(transaction_id=transaction_id)
-    # # template = loader.get_template(
-    # #     'checkout/payment_gateway_complete.html')
-    # context = {'post_dict':request.POST.items(),'rewarded': None, 'order_thank_you': order_thank_you_obj, 'data': orders, 'status': status, 'error': None,
-    #            'error_message': None, }
-    # response = template.render(context, request)
-    # print(context)
-    # return render(request,template_name,context)
+    checkout_order_list = []
+    if transaction_id:
+        orders = Order.objects.filter(transaction_id=transaction_id).update(**form_dict)
+        orders = Order.objects.filter(transaction_id=transaction_id)
+        for order in orders:
+            ord_payment = OrderPayment.objects.create(order=order,**payment_dict)
+            checkout_order_list.append({'order_number': order.id, 'message': '', 'transaction_id': transaction_id, 'order': order})
+
+
+        print("Payment is successful. Your order is placed. Now I can Empty the cart ")
+        cart2.empty_cart(request)
+        checkout2.send_order_notification(request, checkout_order_list)
+        # checkout2.OrderNotifyThread(self.request, response).start()
+        send_sms_response_for_orders(request, "success", orders)
+
+    else:
+        logger.exception("Unable to Place Order")
+
+        
     return HttpResponse(form_dict)
 
-
+@login_required
 def paypal_payment_gateway_success(request,template_name='checkout/paypal_payment_complete.html'):
     transaction_id = request.GET.get('transaction_id', '')
     # print(transaction_id,'skkkkkakak')
@@ -2442,6 +2754,7 @@ def paypal_payment_gateway_success(request,template_name='checkout/paypal_paymen
     # print(data,'data')
     return render(request,template_name,locals())
 
+@login_required
 @csrf_exempt
 def paypal_payment_gateway_cancel(request,template_name='checkout/payment_gateway_cancel.html'):
     transaction_id = request.POST.get('transaction_id', '')
@@ -2449,6 +2762,26 @@ def paypal_payment_gateway_cancel(request,template_name='checkout/payment_gatewa
     orders = Order.objects.filter(transaction_id=transaction_id).update(status = Order.CANCELLED)
     orders = Order.objects.filter(transaction_id=transaction_id)
     
+    # send_sms_response_for_orders(request, "cancel", orders)
     context = {'post_dict':request.POST.items(),'data': orders}
     message = "Payment Cancelled"
     return render(request,template_name,context)
+
+
+@login_required
+@csrf_exempt
+def paypal_payment_gateway_failure(request,template_name='checkout/payment_gateway_failure.html'):
+    transaction_id = request.POST.get('transaction_id', '')
+    error = request.POST.get('error', '')
+    status="FAILED"
+    print(error)
+    orders = Order.objects.filter(transaction_id=transaction_id).update(status = Order.CANCELLED)
+    orders = Order.objects.filter(transaction_id=transaction_id)
+    for order in orders:
+        ord_payment = OrderPayment.objects.create(order=order,payment_method=OrderPayment.PAYPAL,transaction_id=transaction_id,payment_gateway_status=status,payment_gateway_err_code=error,payment_gateway_err_description=error)
+    
+    send_sms_response_for_orders(request, "failure", orders)
+
+    context = {'post_dict':request.POST.items(),'data': orders}
+    message = "There was a error while doing Payment Try After Some time"
+    return render(request,template_name,locals())

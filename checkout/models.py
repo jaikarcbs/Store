@@ -1661,3 +1661,94 @@ class VendorPayOpt(TimeStampedModel):
     class Meta:
         verbose_name = "VendorPayOpt"
         verbose_name_plural = "VendorPayOpts"
+
+
+
+class OrderPayment(TimeStampedModel):
+    """docstring for OrderPayment"""
+    NET_BANKING_PAYMENT = 'net_banking'
+    CREDIT_DEBIT_CARD_PAYMENT = 'credit_or_debit_card'
+    CREDIT_CARD_PAYMENT = 'credit_card'
+    DEBIT_CARD_PAYMENT = 'debit_card'
+    UPI = 'upi'
+    CASH_ON_DELIVERY = 'cod'
+    # STORE_CREDIT = 'store_credit'
+    PAYTM_WALLET = 'paytm_wallet'
+    PAYTM = 'paytm'
+    PAYUMONEY = 'payumoney'
+    PAYPAL='paypal'
+    PAYPAL_CREDIT_DEBIT_CARD= 'paypal_debit_or_credit'
+
+    # set of possible payment methods
+    PAYMENT_METHODS = ((CASH_ON_DELIVERY, 'Cash on Delivery'),(PAYPAL, 'Paypal'),
+                        (PAYUMONEY, 'Payumoney'),(PAYTM, 'Paytm'),)
+
+    PAYMENT_TYPES = ((NET_BANKING_PAYMENT, 'Net Banking'),
+                   (CREDIT_CARD_PAYMENT, 'Credit Card'),(DEBIT_CARD_PAYMENT, 'Debit Card'),
+                   (UPI,'Upi'),
+                   )
+    order = models.ForeignKey(Order, related_name='order_payments', on_delete=models.CASCADE)
+    payment_method = models.CharField(choices=PAYMENT_METHODS, max_length=50)
+    online_pay_type  = models.CharField(choices=PAYMENT_TYPES, max_length=50,null=True,blank=True)
+    transaction_id = models.CharField(max_length=255)
+    status = models.CharField(max_length=30, blank=True, null=True)
+    payment_gateway_ref_id = models.CharField(max_length=255,blank=True,null=True)
+    payment_gateway_status = models.CharField(max_length=30, blank=True, null=True)
+    payment_gateway_err_code = models.CharField(max_length=255,blank=True,null=True)
+    payment_gateway_err_description = models.TextField(blank=True,null=True)
+    payment_gateway_tx_ts = models.CharField(max_length=255,blank=True,null=True)
+    payment_gateway_attrs = models.TextField(blank=True,null=True)
+    
+    class Meta:
+        verbose_name = "OrderPayment"
+        verbose_name_plural = "OrderPayments"
+
+    def __str__(self):
+        return "%s-%s" % (self.order,self.payment_method)
+
+   
+
+class PaymentGateway(TimeStampedModel):
+    """docstring for PaymentGateway"""
+ 
+    ENV_TYPES = (('production', 'Production'),('test', 'Test'))
+    environment = models.CharField(choices=ENV_TYPES, max_length=50)
+    payment_method = models.CharField(choices=OrderPayment.PAYMENT_METHODS, max_length=50)
+    vendor = models.ForeignKey(Vendor, related_name='+', on_delete=models.CASCADE,blank=True,null=True)
+    is_platform = models.BooleanField(default=False)
+    is_active = models.BooleanField(default=False)
+
+
+
+    class Meta:
+        verbose_name = "PaymentGateway"
+        verbose_name_plural = "PaymentGateways"
+
+    def __str__(self):
+        if self.vendor:
+            return "%s-%s-%s" % (self.environment,self.payment_method,self.vendor)
+        else:
+            return "%s-%s" % (self.environment,self.payment_method)
+
+class PaymentGatewayParam(TimeStampedModel):
+    """docstring for PaymentGatewayParam"""
+    payment_gateway = models.ForeignKey(PaymentGateway, related_name='+', on_delete=models.CASCADE)
+    key = models.CharField(max_length=255,blank=True,null=True)
+    value = models.CharField(max_length=255,blank=True,null=True)
+
+
+    class Meta:
+        verbose_name = "PaymentGatewayParam"
+        verbose_name_plural = "PaymentGatewayParams"
+
+
+    def __str__(self):
+        return "%s-%s" % (self.payment_gateway,self.key)
+
+   
+
+   
+        
+
+    
+        

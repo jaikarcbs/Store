@@ -5320,6 +5320,27 @@ class ProductFilter(django_filters.FilterSet):
             },
         }
 
+# def ajax_upload_product(request):
+#     if request.method == 'POST':
+#         form = CsvImportForm(request.POST,request.FILES)
+#         print(form)
+#         if form.is_valid():
+#             csvfile = form.cleaned_data.get("csv_file")
+#             vendor = form.cleaned_data.get("vendor_slug")
+#             # app = mascat_models
+#             errors, message = myutils.vendor_import_products(csvfile,vendor)
+#             print(errors,'akkk',message)
+#             # success_url = reverse('vendor_dashboard_catalog_setup_product',kwargs={"vendor_slug":vendor_slug})
+#             return JsonResponse({'error': False, 'message': 'Uploaded Successfully'})
+#         else:
+#             return JsonResponse({'error': True, 'errors': form.errors})
+
+#     else:
+#         form = CsvImportForm()
+#         print(form.errors,'ffff')
+#         context = {'form':form,}
+#         return render(request, 'dashboard/vendor_dashboard_catalog_setup_product.html',locals() )
+
 def vendor_dashboard_catalog_setup_product(request,vendor_slug, template_name='dashboard/vendor_dashboard_catalog_setup_product.html'):
 
     assert vendor_slug
@@ -5331,7 +5352,7 @@ def vendor_dashboard_catalog_setup_product(request,vendor_slug, template_name='d
 
     product_qs = Product.objects.filter(vendor=vendor)
     filter_qs = ProductFilter(request.GET, queryset=product_qs)
-    if request.method == 'POST' :
+    if request.method == 'POST':
         form = CsvImportForm(request.POST,request.FILES)
         if form.is_valid():
             csvfile = form.cleaned_data.get("csv_file")
@@ -5344,6 +5365,7 @@ def vendor_dashboard_catalog_setup_product(request,vendor_slug, template_name='d
 
     else:
         form = CsvImportForm()
+        print(form.errors,'ffff')
         context = {'form':form,}
         return render(request, template_name,locals() )
     # context ={'filter':filter_qs,'vendor_slug':vendor_slug,'vendor_title':vendor_title,}

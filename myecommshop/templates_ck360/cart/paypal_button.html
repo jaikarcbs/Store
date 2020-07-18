@@ -4,6 +4,7 @@
          <p class="text-center">OR</p>
              <div class="col-md-12 pr-0 pl-1 text-center">
               <a href="{% url 'new_home' %}" class="btn btn_outline_orange "><strong> Continue Shopping</strong></a>
+             
             </div>
             
 
@@ -75,7 +76,6 @@ function order_payment_success(details,transaction_id) {
    };
 
 function order_payment_cancel(details,transaction_id) {
-    // alert('akkkkk')
     // event.preventDefault();
     $.ajax({
        type : "POST", 
@@ -93,14 +93,37 @@ function order_payment_cancel(details,transaction_id) {
 
    };
 
+function order_payment_failure(err,transaction_id) {
+    // event.preventDefault();
+    $.ajax({
+       type : "POST", 
+       url: "{% url 'paypal_payment_gateway_failure' %}", /* django ajax posting url  */
+       data: {
+        'transaction_id':transaction_id,
+        'error':err
+       },
+       success: function(resp){
+         window.location.href ="{% url 'paypal_payment_gateway_failure' %}";
+
+       },
+       failure: function() {
+       }
+   });
+
+   };
+
 </script>
 
     <!-- Include the PayPal JavaScript SDK -->
-    <script src="https://www.paypal.com/sdk/js?client-id=sb&currency=USD"></script>
+<script src="https://www.paypal.com/sdk/js?client-id={{payment_gateway_credential.client_id}}&currency={{payment_gateway_credential.currency}}"></script>
+{# <script src="https://www.paypal.com/sdk/js?client-id=sb&currency=USD"></script> #}
 
+{% autoescape off %}
     <script>
 
         var transaction_id= null;
+        var cart_data = {{ paypal_data }};
+        // console.log(cart_data)
         // Render the PayPal button into #paypal-button-container
         paypal.Buttons({
             // Set up the transaction
@@ -108,38 +131,39 @@ function order_payment_cancel(details,transaction_id) {
                 order = place_order();
                 transaction_id = order.transaction_id;
                 console.log(order,'--------')
-                console.log(order.order_number,'--------',order.transaction_id)
-                 
-                return actions.order.create({
-                    purchase_units: [{
-                    amount: {
-                    currency_code: "USD",
-                    value: "2.0",
-                    breakdown: {
-                    item_total: {currency_code:"USD", value:"1.00"},
-                    tax_total: {currency_code:"USD", value:"1.00"}
-                    }
-                    },
-                    items: [{name:"product 1",tax:{currency_code:"USD", value:"1.00"}, quantity:"1", unit_amount:{currency_code:"USD", value:"1.00"}}]
-                    }],
-                    redirect_urls: {
-                    return_url: '{{paypal_surl}}',
-                    cancel_url: '{{paypal_curl}}'
-                    }
-                });
 
+                return actions.order.create(cart_data);
+                // return actions.order.create({
+                //     purchase_units: [{
+                //                       amount: {
+                //                       currency_code: "USD",
+                //                       value: "2.0",
+                //                       breakdown: {
+                //                       item_total: {currency_code:"USD", value:"1.00"},
+                //                       shipping: {currency_code:"USD", value:"1.00"}
+                //                       }
+                //                       },
+
+                //                       items: [{name:"product 1", quantity:"1", unit_amount:{currency_code:"USD", value:"1.00"}}]
+                //                       }],
+                //                       redirect_urls: {
+                //                       return_url: '{{paypal_surl}}',
+                //                       cancel_url: '{{paypal_curl}}'
+                //                       }
+                //                   });
 
             },
              onCancel: function (data) {
                 // console.log(data)
                 console.log("Transaction canceled by user")
+                // Show a cancel page, or return to cart
                 order_payment_cancel(data,transaction_id)
 
-                // Show a cancel page, or return to cart
               },
               onError: function (err) {
             // Show an error page here, when an error occurs
                 alert(err)
+                order_payment_failure(err,transaction_id)
               },
             // Finalize the transaction
             onApprove: function(data, actions) {
@@ -160,4 +184,6 @@ function order_payment_cancel(details,transaction_id) {
         }).render('#paypal-button-container');
 
 </script>
+{% endautoescape %}
+
 {% endblock scripts %}
