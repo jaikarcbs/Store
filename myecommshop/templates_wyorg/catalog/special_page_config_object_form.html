@@ -4,11 +4,13 @@
 <div class="container">
     <form action="" method="post" id="myForm">
         {% csrf_token %}
+        <div class="row">
         <div class="col-md-3">
             {{form.height|as_crispy_field}}
         </div>
         <div class="col-md-3">
             {{form.mobile_view_height|as_crispy_field}}
+        </div>
         </div>
         <div class="col-md-12">
             <br>

@@ -57,12 +57,11 @@ table.dataTable tr th.select-checkbox.selected::after {
  
 
 <div class="container-fluid">
-     <div class="text-right">
-   
-     	<a href="{% url 'gmc_insert'   %}?action=publish" class="btn btn-primary active">Sync To Gmc</a>&nbsp;&nbsp;
-
-      <a href="{% url 'gmc_list'   %}" class="btn btn-primary active">GMC List</a>
-            </div>
+     <div class="row ml-1">
+      <a href="{% url 'gmc_insert'%}?action=publish" class="btn btn-primary btn-block active col-md-3 mt-3">Sync To Gmc</a>
+&nbsp;&nbsp;&nbsp;
+      <a href="{% url 'gmc_list'%}" class="btn btn-primary btn-block active col-md-3 mt-3">GMC List</a>
+     </div>   
       <br>
 
      <div class="card mt-3 mb-3">

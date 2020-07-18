@@ -69,11 +69,13 @@
   </div>
 </section>
 <!-- breadcrumb end -->
-<section style="margin-top: 10px;" id="facetednav_whole">
+<section class="mt-2 mb-2" id="facetednav_whole">
   <div class="container-fluid">
     <div class="row">
+            <div class="col-md-2 ">
       {% include 'search/left_facet_filters.html' %}
-      <div class="col-md-9 no-padding">
+          </div>
+      <div class="col-md-10 no-padding">
         {# show offers only in 1st page of prod listing #}
         {% if page < 2 %}
 
