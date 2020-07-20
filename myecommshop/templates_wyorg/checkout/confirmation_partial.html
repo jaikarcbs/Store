@@ -1,35 +1,77 @@
 
 {% load catalog_filters %}
+<div class="row"> 
+<div class="col-md-6">
+<div class="card ">
+                    <div class="card-header ">
+                                            
+                                                <label >
+                                                    
+                                                    Shipping Address
+                                                </label>
+                                           
+                                            
+                                            
+                                        </div>
+                                        <div class="card-body">
+                                            <p><strong> ADDRESS </strong></p>
+                                            <p class="mb-0"><strong>{{address_dict.shipping_name}} </strong></p>
+                                            <p  class="mb-0"> {{address_dict.shipping_address_1}} </p>
+                                            {% if ua.address_2 %}
+                                            <p  class="mb-0"> {{address_dict.shipping_address_2}} </p>
+                                            {% endif %}
+                                            <p  class="mb-0"> {{address_dict.shipping_city_name}}, {{address_dict.shipping_state}} {{address_dict.shipping_country}} </p>
+                                            <p  class="mb-0"> {{address_dict.shipping_zip}} </p>
+                                            <p  class="mb-0">{{address_dict.shipping_phone_no}} </p>
+                                        </div>
+      
+                </div>
+            </div>
 
-    <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 summary-col">
-        <div class="col-lg-4 col-md-4 col-sm-4 col-xs-12 checkout-summary-col">
-            <h6>Shipping Address</h6>
-            <p>
-              {{address_dict.shipping_name}}<br/>
-              {{address_dict.shipping_address_1}}<br/>
-              {{address_dict.shipping_address_2}}<br/>
-              {{address_dict.shipping_city_name}}<br/>
-              {{address_dict.shipping_state}}<br/>
-              {{address_dict.shipping_country}}<br/>
-              {{address_dict.shipping_zip}}<br/>
-              <strong>Phone No:</strong>{{address_dict.shipping_phone_no}}<br/>
-            </p>
+<div class="col-md-6">
+                <div class="card ">
+                    <div class="card-header ">
+                                            
+                                                <label>
+                                                    
+                                                    Billing Address
+                                                </label>
+                                            
+                                            
+                                            
+                                        </div>
+                                        <div class="card-body">
+                                            <p><strong> ADDRESS </strong></p>
+                                            <p class="mb-0"><strong>{{address_dict.billing_name}} </strong></p>
+                                            <p  class="mb-0"> {{address_dict.billing_address_1}} </p>
+                                            {% if ua.address_2 %}
+                                            <p  class="mb-0"> {{address_dict.billing_address_2}} </p>
+                                            {% endif %}
+                                            <p  class="mb-0"> {{address_dict.billing_city_name}}, {{address_dict.billing_state}} {{address_dict.billing_country}} </p>
+                                            <p  class="mb-0"> {{address_dict.billing_zip}} </p>
+                                            <p  class="mb-0">{{address_dict.billing_phone_no}} </p>
+                                        </div>
+      
+                </div>
+            </div>
         </div>
-        <div class="col-lg-4 col-md-4 col-sm-4 col-xs-12 checkout-summary-col">
-            <h6>Billing Address</h6>
-            <p> {{address_dict.billing_name}}<br/>
-              {{address_dict.billing_address_1}}<br/>
-              {{address_dict.billing_address_2}}<br/>
-              {{address_dict.billing_city_name}}<br/>
-              {{address_dict.billing_state}}<br/>
-              {{address_dict.billing_country}}<br/>
-              {{address_dict.billing_zip}}<br/>
-              <strong>Phone No:</strong>{{address_dict.billing_phone_no}}<br/>
-            </p>
-        </div>
-        <div class="col-lg-4 col-md-4 col-sm-4 col-xs-12">
+    </br>
+   
+   <div class="row"> 
+    
+<div class="col-md-6">
+   
+
+<div class="card ">
 			{% if  paytype_dict.payment_method %}
-            <h6>Payment Method</h6>
+            <div class="card-header ">
+                                            
+                                                <label>
+                                                    
+                                                   Payment Method
+                                                </label>
+                                            </div>
+          <div class="card-body">
 
 				{% if paytype_dict.payment_method == "cod" %}
 		            <p>Cash on Delivery</p>
@@ -50,6 +92,7 @@
                 {% if paytype_dict.payment_method == "paypal_debit_or_credit" %}
                     <p>Paypal Credit / Debit Card</p>
                 {% endif %}
+            </div>
                 {% comment %}
 
             {% else %}
@@ -57,27 +100,65 @@
                 {% endcomment %}
 
 			{% endif %}
-			<br/>
+			</div>
+        </div>
             {% if paytype_dict.can_avail_credit %}
+       <div class="col-md-6">
+<div class="card ">
 
                 {% if paytype_dict.avail_credit %}
-                <h6>Availed credit</h6>
+                <div class="card-header ">
+                                            
+                                                <label>
+                                                    
+                                                  Availed credit
+                                                </label>
+                                            </div>
+                <div class="card-body">
                 <p> {{paytype_dict.avail_credit}} </p>
-
+</div>
                 {% endif %}
+                 </div>
+    </div>
+
             {% endif %}
              {% if paytype_dict.can_redeem_reward_points %}
+              <div class="col-md-6">
+<div class="card ">
 
                 {% if paytype_dict.redeem_reward_points %}
-                <h6>Redeemed Reward Points(example-store Cash)</h6>
+                <div class="card-header ">
+                                            
+                                                <label>
+                                                    
+                                                 Redeemed Reward Points(example-store Cash)
+                                                </label>
+                                            </div>
+                <div class="card-body">
+              
                 <p> {{paytype_dict.redeem_reward_points}} </p>
+            </div>
 
                 {% endif %}
+            </div>
+        </div>
+       
             {% endif %}
+     
+<div class="col-md-6">
+   
+<div class="card ">
       {% for cart in carts.vendor_carts  %}
       {% if  forloop.first %}
-    <h6>Delivery option</h6>
-
+      <div class="card-header ">
+                                            
+                                                <label>
+                                                    
+                                                  Delivery option
+                                                </label>
+                                            </div>
+    
+<div class="card-body">
     {% if paytype_dict.delivery_option == '-1' %}
        <p> Standard Delivery</p>
     {% elif paytype_dict.delivery_option == '-2' %}
@@ -89,24 +170,37 @@
    <p>Delivery Parcent: <span>{{cart.delivery_option_percent|currency}}</span></p>
     {% endcomment %}
     {% endif %}
+</div>
     {% endif %}
     {% endfor %}
 
         </div>
     </div>
 
-    <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 ">
+</div>
+
 
      {% if shipping_charges_dict.delivery_instructions %}
+    <div class="col-md-6">
+   
+<div class="card ">
+     <div class="card-header ">
+                                            
+                                                <label>
+                                                    
+                                                 Delivery Instructions
+                                                </label>
+                                            </div>
+                <div class="card-body">
 
-        <h6>Delivery Instructions</h6>
+       
         <p>{{shipping_charges_dict.delivery_instructions}}</p>
+    </div>
+</div>
+</div>
     {% endif %}
-	</div>
+    &nbsp;
       {% for cart in carts.vendor_carts  %}
-
-
-
     {% for item in cart.cart_items %}
 
     <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 order-detail-col">
@@ -240,7 +334,7 @@
 
 
 <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 no-padding checkout-btn-col text-right">
-	<a type="submit" class="btn red-btn pull-right" href="#" id="confirmation_submit" >Place Order</a>
+	<a type="submit" class="btn red-btn pull-right" href="#"  >Next</a>
 </div>
 
 <script type="text/javascript">

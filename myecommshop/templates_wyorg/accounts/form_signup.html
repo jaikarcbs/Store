@@ -5,7 +5,7 @@
 
 <!-- Modal -->
 <div class="loginSignup-signup modal" id="register_modal">
-  <div class="modal-dialog modal-sm register_modal_pos">
+  <div class="modal-dialog register_modal_pos">
     <div class="modal-content register_modal_content">
       <div class="modal-header border-0">
                 <h5 class="modal-title" id="exampleModalLongTitle">Signup</h5>
@@ -37,7 +37,7 @@
                   {% endcomment %}   
                   <div class="form-group">
                     <input type="number" id="id_otp" name="otp" class="form-control textbox_ecom form-control-sm" placeholder="Enter OTP*" required>
-                    <a id="reg_resend_otp" href="#" class="pull-right font_size_12 color_orange mt-2 mb-2"
+                    <a id="reg_resend_otp" href="#" class="pull-right font_size_14 color_green mt-2 mb-2"
                       onclick="show_voicecall('reg_resend_otp','reg_voice_call')">Resend OTP?</a>
                     <a id="reg_voice_call" href="#" class="pull-right font_size_12 color_orange mt-2 mb-2 hidden">Voice
                       Call</a>
@@ -65,6 +65,24 @@
                     </a>
                   </div>
                   {% endcomment %} 
+
+                    <div class="form-group">
+                      <input type="email" id="id_email" name="email" class="form-control textbox_ecom form-control-sm" placeholder="Enter Email-ID*"
+                        required>
+                    </div>
+                   {% comment %}
+                   <div class="form-group form-input-div ">
+                      <input id="id_email" name="email" type="text" value="" autocomplete="off" class="form-control form-input-fld" >
+                      <span class="empty-span"></span>
+                      <label for="id_email">Enter Email</label>
+                  </div> 
+                  <div class="form-input-div">
+                    <input id="id_email" name="email" type="text" value="" autocomplete="off" class="form-input-fld">
+                    <span class="empty-span"></span>
+                    <label class="fld-lbl-placehold"><span>Enter Email</span></label>
+                  </div>
+                  {% endcomment %}
+
                   <div class="form-group">
                     <input id="id_password" name="password" type="password" class="form-control textbox_ecom form-control-sm"
                       placeholder="Enter Password*" required>
@@ -88,7 +106,7 @@
 
                   {% comment %}
                     
-                  <a class="form-btn-default form-button login-switch">
+                  <a class=" form-button login-switch">
                     <span>
                       <span>Existing User? Log in</span>
                     </span>
@@ -117,22 +135,7 @@
                     <label class="fld-lbl-placehold"><span>Enter Your Pincode</span></label>
                   </div>
                   {% endcomment %}
-                   <div class="form-group">
-                      <input type="email" id="id_email" name="email" class="form-control textbox_ecom form-control-sm" placeholder="Enter Email-ID*"
-                        required>
-                    </div>
-                   {% comment %}
-                   <div class="form-group form-input-div ">
-                      <input id="id_email" name="email" type="text" value="" autocomplete="off" class="form-control form-input-fld" >
-                      <span class="empty-span"></span>
-                      <label for="id_email">Enter Email</label>
-                  </div> 
-                  <div class="form-input-div">
-                    <input id="id_email" name="email" type="text" value="" autocomplete="off" class="form-input-fld">
-                    <span class="empty-span"></span>
-                    <label class="fld-lbl-placehold"><span>Enter Email</span></label>
-                  </div>
-                  {% endcomment %}
+                  
                   <input type="hidden" name="next" value="{{ next }}" />
                   {% comment %}
                   <div class="form-btn-space-top">
@@ -148,12 +151,11 @@
                     </button>
                   </div>
                   {% endcomment %}
-                  <a href="#" data-toggle="modal" data-target="#login_modal" data-dismiss="modal"
-                  class="font_size_12 color_orange mt-2 login-switch">Existing User? <u class="color_dark">LOGIN</u></a>
+                  
                 </fieldset>
                   <input type="hidden" name="next" value="{{ next }}" />
-                  <div class="form-btn-space-top">
-                    <button class="btn btn_orange btn-block form-btn-next" type="button">
+                  <div class="form-btn-space-top mb-3 mt-3">
+                    <button class="btn btn_green btn-block form-btn-next" type="button">
                       <span>
                         <span class="loader signup-loader d-none">
                           <svg class="circular" viewBox="25 25 50 50">
@@ -164,6 +166,10 @@
                       </span>
                     </button>
                   </div>
+                  <div class="pull-right">
+                  <a href="#" data-toggle="modal" data-target="#login_modal" data-dismiss="modal"
+                  class="font_size_14 text-dark  mt-4 login-switch">Existing User? <u class="color_green">LOGIN</u></a>
+                </div>
                   {% comment %}
                     
                   <button class="form-btn-default form-button form-btn-prev" type="button">
