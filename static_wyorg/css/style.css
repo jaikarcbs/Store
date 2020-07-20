@@ -7530,9 +7530,9 @@ body {
 }
 
 .btn_green, .btn_outline_green:hover {
-    background-color: #499142;
-    color: white;
-    font-weight: bold;
+    background-color: #499142 !important;
+    color: white !important;
+    font-weight: bold !important;
 }
 
 .btn_outline_green, .btn_green:hover {
@@ -7590,7 +7590,7 @@ body {
 }
 
 .border_radius {
-    border-radius: 20px;
+    border-radius: 20px  !important;
 }
 
 .qty_form_control {
