@@ -1,34 +1,31 @@
  {% load crispy_forms_tags %}
 
 
-<div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 " >
-<div class="col-lg-6 col-md-6 col-sm-6 col-xs-12 no-left-padding no-padding-xs tab-content-col">
+
     <div class="head">
-        <h4>Delivery Option</h4>
+        <h5> Delivery Options </h5>
 
     </div>
+
     {{form.delivery_option|as_crispy_field}}
     
-	<div class="head">
-		<h4>Total Amount</h4>
+	
+		<h5>Total Amount</h5>
 
-	</div>
+	
 	{{form.total|as_crispy_field}}
-</div>
-	</div>
+
 
 	{% if form.can_avail_credit.value == True %}
 
-<div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 " >
-<div class="col-lg-6 col-md-6 col-sm-6 col-xs-12 no-left-padding no-padding-xs tab-content-col">
-	<div class="head">
-		<h4>Customer Credit</h4>
 
-	</div>
+	
+		<h5>Customer Credit</h5>
+
+	
 	{{form.avail_credit|as_crispy_field}}
 	{{form.availed_credit_amount|as_crispy_field}}
-</div>
-	</div>
+
 	{% else %}
 	{{form.avail_credit|as_crispy_field}}
 	{{form.availed_credit_amount|as_crispy_field}}
@@ -37,54 +34,41 @@
 
     {% if form.can_redeem_reward_points.value == True %}
 
-<div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 " >
-<div class="col-lg-6 col-md-6 col-sm-6 col-xs-12 no-left-padding no-padding-xs tab-content-col">
-    <div class="head">
-        <h4>Reward Points(example-store Cash)</h4>
 
-    </div>
+    
+        <h5>Reward Points(example-store Cash)</h5>
+
+    
     {{form.redeem_reward_points|as_crispy_field}}
     {{form.redeemed_reward_points|as_crispy_field}}
-</div>
-    </div>
+
     {% else %}
     {{form.redeem_reward_points|as_crispy_field}}
     {{form.redeemed_reward_points|as_crispy_field}}
 
     {% endif %}
-<div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 " >
 
-<div class="col-lg-6 col-md-6 col-sm-6 col-xs-12 no-left-padding no-padding-xs tab-content-col">
+        <h5>Payment Method</h5>
+
     
-	
-    <div class="head">
-        <h4>Payment Method</h4>
-
-    </div>
 	{{form.payment_method|as_crispy_field}}
-</div>
-	</div>
+
     {% if form.cod_applicable.value == True %}
 
-        <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 " >
-        <div class="col-lg-6 col-md-6 col-sm-6 col-xs-12 no-left-padding no-padding-xs tab-content-col">
-        	<div class="head">
-        		<h4>Cash on delivery charges</h4>
+       
+        	
+        		<h5>Cash on delivery charges</h5>
 
-        	</div>
+        	
         	{{form.total_cash_on_delivery_charges|as_crispy_field}}
-        </div>
-        	</div>
+        
     {% endif %}
-<div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 " >
-<div class="col-lg-6 col-md-6 col-sm-6 col-xs-12 no-left-padding no-padding-xs tab-content-col">
-	<div class="head">
-		<h4>Balance Payable</h4>
 
-	</div>
+		<h5>Balance Payable</h5>
+
+	
 	{{form.balance_payable_by_payment_method|as_crispy_field}}
-</div>
-	</div>
+
 
 {{form.can_avail_credit|as_crispy_field}}
 {{form.can_redeem_reward_points|as_crispy_field}}

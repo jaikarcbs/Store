@@ -421,7 +421,7 @@ body {
                             </div>
                             <div class="col-md-4 col-sm-4 col-8 card-body">
                                 <p class="card-text mb-0"><strong>{{ item.get_title }}</strong></p>
-                                <p class="card-text text-secondary"> 250gm </p>
+                                <p class="card-text text-secondary">  </p>
 
                                 <div class="d-flex">
                                     {% if cart_id %}
@@ -434,15 +434,14 @@ body {
                         <form method="post" action="{% url 'show_cart' %}?cart_id={{ cart_id|urlencode }}" class="input-group input-group-sm qty_width">
                           {% csrf_token %}
                                         <div class="input-group-prepend">
-                                            <div class="input-group-text qty_input_group_text" onclick=check_qty(-1)>
-                                                <a href="javascript: submitform()" onclick="$('#update_id').click();" class="no_decor"><strong class="color_dark">-</strong></a>
+                                            <div class="input-group-text qty_input_group_text" id="subs{{ item.id }}">
+                                                <a  class="no_decor"><strong class="color_dark">-</strong></a>
                                             </div>
                                         </div>
-                                        <input  type="text" name="quantity" value="{{item.quantity}}" date_name="{{item.id}}" id="{{item.id}}-quantity" pattern="[0-9]"
-                                            class="form-control qty_form_control" placeholder="QTY">
+                                        <input type="text"  id="noOfRoom{{item.id}}-quantity" name="quantity" value="{{item.quantity}}" date_name="{{item.id}}" class="form-control qty_form_control">
                                         <div class="input-group-append">
-                                            <div class="input-group-text qty_input_group_text" onclick=check_qty(1)>
-                                                <a href="javascript: submitform()" onclick="$('#update_id').click();" class="no_decor"><strong class="color_dark ">+</strong></a>
+                                            <div class="input-group-text qty_input_group_text" id="adds{{ item.id }}">
+                                                <a  class="no_decor"><strong class="color_dark ">+</strong></a>
                                             </div>
                                         </div>
                           <input type="hidden" name="item_id" value="{{ item.id }}" />
@@ -451,7 +450,7 @@ body {
                           {% else %}
                           <input type="hidden" name="cust_cart_id" value="" />
                           {% endif %}
-                          <button type="submit" name="submit_cart" id="update_id" class="btn btn_outline_orange btn-sm btn-block mt-3" data-type='save'style="display:none;" value="Update" save-field="{{ item.id }}">Update<span aria-hidden="true"></span>
+                          <button type="submit" name="submit_cart" id="update_id" class="btn btn_outline_orange btn-sm btn-block mt-3" data-type='save' value="Update" save-field="{{ item.id }}">Update<span aria-hidden="true"></span>
                           </button>
                         </form>
                                     
@@ -526,24 +525,35 @@ body {
 
 {% block scripts %}
     {{ block.super }}
+
     <script type="text/javascript"> 
-            $(document).ready(function() {
-            $('.minus').click(function () {
-                var $input = $(this).parent().find('input');
-                var count = parseInt($input.val()) - 1;
-                count = count < 1 ? 1 : count;
-                $input.val(count);
-                $input.change();
-                return false;
-            });
-            $('.no_decor').click(function () {
-                console.log("jjjjjjjjjjj")
-                var $input = $(this).parent().find('qty_form_control');
-                $input.val(parseInt($input.val()) + 1);
-                $input.change();
-                return false;
-            });
-        });
+{% for cart in vendor_carts %}
+                                {% for item in cart.cart_items %}
+    $('#adds{{ item.id }}').click(function add() {
+        console.log("gggggggggg")
+    var $rooms = $("#noOfRoom{{item.id}}-quantity");
+    var a = $rooms.val();
+    
+    a++;
+    $("#subs{{ item.id }}").prop("disabled", !a);
+    $rooms.val(a);
+});
+$("#subs{{ item.id }}").prop("disabled", !$("#noOfRoom{{item.id}}-quantity").val());
+
+$('#subs{{ item.id }}').click(function subst() {
+    var $rooms = $("#noOfRoom{{item.id}}-quantity");
+    var b = $rooms.val();
+    if (b >= 1) {
+        b--;
+        $rooms.val(b);
+    }
+    else {
+        $("#subs{{ item.id }}").prop("disabled", true);
+    }
+});
+{% endfor %}
+{% endfor %}
+           
    </script> 
  <script type="text/javascript">
     $('.btn-number').click(function(e){
