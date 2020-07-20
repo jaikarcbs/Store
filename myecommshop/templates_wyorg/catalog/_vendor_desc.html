@@ -1,0 +1,20 @@
+{# vendor desc #}
+          <div class="box box-default homepage-redesign">
+            <div class="box-header with-border" style="padding:10px;">
+              <h3 class="box-title">
+                <span>{{ vendor.title }}</span><br> <small>{{ vendor.punch_line }}</small>
+              </h3>
+            </div><!-- /.box-header -->
+            <div class="box-body">
+              <div class="col-md-4">
+                {% if vendor.logo %}
+                <img src="{{ vendor.logo.url }}" class="" width="100%" height="150px" />
+                {% else %}
+                <img src="/static/images/{{ no_image_placeholder_path }}" />
+                {% endif %}
+              </div>
+              <div class="col-md-8">
+                <div>{{ vendor.description }}</div>
+              </div>
+            </div><!-- /.box-body -->
+          </div><!-- /.box -->
