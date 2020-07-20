@@ -1265,6 +1265,10 @@ button.dim:active:before {
 .fc-state-highlight {
   background: none repeat scroll 0 0 #FCF8E3;
 }
+.color_green {
+    color: #499142;
+}
+
 .external-event {
   padding: 5px 10px;
   border-radius: 2px;
