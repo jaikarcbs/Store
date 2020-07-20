@@ -50,6 +50,7 @@
     {% endif %}
 
     <!-- breadcrumb start -->
+    {% comment %}
     <section class="breadcrumb-section breadcrumb-section-xs">
         <div class="container-fluid breadcrumb-container no-bottom-margin">
             <div class="row" style="padding-left:5px;">
@@ -67,6 +68,17 @@
             </div>
         </div>
     </section>
+    {% endcomment %}
+<nav class="breadcrumb breadcrumb_ecom font_size_12">
+    <a class="breadcrumb-item" href="{% url 'new_home' %}"><img src="/static/dist/images/icon_home.svg"></a>
+    {% for c in category.get_ancestors_qs %}
+    {% if forloop.last %}
+    <a class="breadcrumb-item">{{ c.name }}</a>
+    {% else %}
+    <a href="{% url 'browse_site_category_catalog_land' category_slug=c.slug %}"> {{ c.name }}</a>
+    {% endif %}
+    {% endfor %}
+</nav>
     <!-- breadcrumb end -->
     <section id="facetednav_whole">
         <div class="container-fluid">
