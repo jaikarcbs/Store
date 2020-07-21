@@ -17,7 +17,7 @@
         </a>
         {% else %}
         {% if homepage_config.side_banner2.vendor__slug  %}
-            <a href="{% url 'browse_vendor_category_catalog_land' vendor_slug=homepage_config.side_banner2.vendor__slug category_slug=i.category.slug %}">
+            <a href="#">
         {% else %}
             <a href="{% url 'browse_site_category_catalog_land' category_slug=i.category.slug %}">
         {% endif %}

@@ -59,6 +59,13 @@
     {% if is_default_view %}
         <div class="d-section">
             <div class="d-section d-spacing-medium d-text-left container-fluid"style="padding-left:25px;padding-top:20px;">
+
+            <nav class="breadcrumb font_size_12" style="background-color: transparent; ">
+            <a href="{% url 'new_home' %}" class="breadcrumb-item text-dark"><i class="fa fa-home mt-1"></i></a>
+            <a href="{% url 'your_account' %}" class="breadcrumb-item text-dark"><span>Your Account</span> </a>
+            <span class="breadcrumb-item" style="color: #808080;">Your Addresses</span>
+            </nav>
+{% comment %}
                 <div class="d-section d-spacing-medium">
                     <div class="d-subheader d-breadcrumb d-spacing-small">
                         <ul class="d-nostyle d-horizontal">
@@ -73,12 +80,13 @@
                             <li class="d-breadcrumb-divider">›</li>
                             <li>
                                 <span class="d-list-item">
-                                    <span class="d-color-state"> Your Addresses </span>
+                                    <span class="d-color-state"> Your Addresseshhh </span>
                                 </span>
                             </li>
                         </ul>
                     </div>
                 </div>
+{% endcomment %}
                 <h1 class="d-spacing-medium">Your Addresses</h1>
                 <div class="d-section d-spacing-double-large">
                     <div class="d-column d-span4 d-spacing-none d-spacing-top-mini address-column">
@@ -278,10 +286,21 @@
         <div class="d-section"style="padding-top:10px;">
             <div class="col-xs-12 col-md-6 col-sm-12">
                 <div class="d-section d-spacing-medium">
+            <nav class="breadcrumb font_size_12" style="background-color: transparent; ">
+            <a href="{% url 'new_home' %}" class="breadcrumb-item text-dark"><i class="fa fa-home mt-1"></i></a>
+            <a href="{% url 'your_addresses' %}" class="breadcrumb-item text-dark"><span>Your Addresses</span> </a>
+            <span class="breadcrumb-item" style="color: #808080;">New Address </span>
+            </nav>
                     <div class="d-subheader d-breadcrumb d-spacing-small">
+            {% comment %}
                         <ul class="d-nostyle d-horizontal">
                             <li>
                                 <span class="d-list-item">
+
+
+
+
+
                                     <a class="d-spacing-large d-link-normal" href="{% url 'your_account' %}">
                                         <span> Your Account </span>
                                     </a>
@@ -304,6 +323,7 @@
                         </ul>
                     </div>
                 </div>
+            {% endcomment %}
                 {% if messages %}
                     <div class="d-span12">
                         <ul class="messages list-unstyled" id="messages">

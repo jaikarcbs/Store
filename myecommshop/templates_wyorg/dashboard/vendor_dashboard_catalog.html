@@ -32,49 +32,56 @@
 </style>
 {% endblock inline_css_style %}
 {% block content_body %}
-<div class="container-fluid">
-    <div class="row">
-        <div class="col-md-12">
-            <h3>Vendor Dashboard - {{ vendor_title }}</h3>
-            <hr>
-            <ul class="nav nav-tabs">
-                <li role="presentation"><a href="{% url 'vendor_dashboard_order' vendor_slug=vendor_slug %}">Order
-                        Summary</a></li>
-                <li role="presentation"><a href="{% url 'vendor_dashboard_customer' vendor_slug=vendor_slug %}">Customer</a>
+<div class="container-fluid mt-5">
+    
+            <h5>Vendor Dashboard - {{ vendor_title }}</h5>
+            
+            <ul class="nav nav-tabs bg-light mt-3">
+                <li class="nav-item"><a class="nav-link " href="{% url 'vendor_dashboard_order' vendor_slug=vendor_slug %}">Order Summary</a></li>
+                <li class="nav-item"><a class="nav-link " href="{% url 'vendor_dashboard_customer' vendor_slug=vendor_slug %}">Customer</a>
                 </li>
-                <li role="presentation"><a href="{% url 'vendor_dashboard_queries' vendor_slug=vendor_slug %}">Queries</a>
+                <li class="nav-item"><a class="nav-link " href="{% url 'vendor_dashboard_queries' vendor_slug=vendor_slug %}">Queries</a>
                 </li>
-                <li role="presentation"><a href="{% url 'vendor_dashboard_returns' vendor_slug=vendor_slug %}">Returns</a>
+                <li class="nav-item"><a class="nav-link " href="{% url 'vendor_dashboard_returns' vendor_slug=vendor_slug %}">Returns</a>
                 </li>
-                <li role="presentation" class="active"><a href="{% url 'vendor_dashboard_catalog' vendor_slug=vendor_slug %}">Catalog</a></li>
-                <li role="presentation"><a href="{% url 'vendor_dashboard_order_cancel' vendor_slug=vendor_slug %}">Order Cancel</a></li>
-                 <li role="presentation" ><a href="{% url 'vendor_dashboard_catalog_setup' vendor_slug=vendor_slug %}">Catalog Setup</a></li>
-                   <li role="presentation" ><a href="{% url 'vendor_dashboard_delivery_option' vendor_slug=vendor_slug %}">Delivery Option</a></li>
-                 <li role="presentation" ><a href="{% url 'vendor_dashboard_payment_option' vendor_slug=vendor_slug %}">Payment Option</a></li>
-                  <li role="presentation" ><a href="{% url 'vendor_dashboard_freeshpordval' vendor_slug=vendor_slug %}">Free Shipping Order Value</a></li>
+                <li class="nav-item" ><a class="nav-link active" href="{% url 'vendor_dashboard_catalog' vendor_slug=vendor_slug %}">Catalog</a>
+                </li>
+                <li class="nav-item"><a class="nav-link " href="{% url 'vendor_dashboard_order_cancel' vendor_slug=vendor_slug %}">Order Cancel</a>
+                </li>
+                <li class="nav-item" ><a class="nav-link " href="{% url 'vendor_dashboard_catalog_setup' vendor_slug=vendor_slug %}">Catalog Setup</a>
+                </li>
+                <li class="nav-item" ><a class="nav-link " href="{% url 'vendor_dashboard_delivery_option' vendor_slug=vendor_slug %}">Delivery Option</a>
+                </li> 
+                 <li class="nav-item"><a class="nav-link " href="{% url 'vendor_dashboard_payment_option' vendor_slug=vendor_slug %}">Payment Option</a>
+                 </li>
+                  <li class="nav-item"><a class="nav-link " href="{% url 'vendor_dashboard_freeshpordval' vendor_slug=vendor_slug %}">Free Shipping Order Value</a>
+                  </li>
+
             </ul>
-        </div>
-    </div>
+    
     <div class="row">
         <br>
         <div class="col-md-12">
-            <div class="panel panel-info">
-                <div class="panel-heading">
-                    <h3 class="panel-title text-center">Products Stock Update</h3>
+            <div class="card mt-3 mb-3">
+        <div class="card-header">
+                <strong> PRODUCTS STOCK UPDATE</strong>
                 </div>
-                <div class="panel-body">
-                    <form action="." method="post" class="" role="form">{% csrf_token %}
-                        <div class="col-md-2">
+                <div class="card-body">
+                    <form action="." method="post" class="" role="form">
+                        <div class="row">
+                        {% csrf_token %}
+                        <div class="col-md-2 ml-3">
                             {{stock_range_form.from_range|as_crispy_field}}
                         </div>
                         <div class="col-md-2">
                             {{stock_range_form.to_range|as_crispy_field}}
                         </div>
-                        <div class="col-md-3" style="padding-top:5px;">
+                        <div class="col-md-3" style="padding-top:10px;">
                             <br>
                             <input type="submit" value="Apply Filter" name="search" class="btn btn-primary" />
                         </div>
                         {{ productstock_formset.management_form }}
+                        </div>
                         <div class="col-md-12">
                             <br>
                             <div class="table-responsive">
@@ -101,7 +108,7 @@
                                 </table>
                             </div>
                             <div class="text-right">
-                                <input type="submit" value="update" name="update" class="btn btn-primary" />
+                                <input type="submit" value="update" name="update" class="btn btn-primary" >
                             </div>
                         </div>
                     </form>
@@ -111,22 +118,22 @@
     </div>
     <div class="row">
         <div class="col-md-12">
-            <div class="panel panel-info">
-                <div class="panel-heading">
-                    <h3 class="panel-title text-center">Brands and Products</h3>
+            <div class="card mb-3">
+        <div class="card-header">
+                <strong> BRANDS AND PRODUCTS</strong>
                 </div>
-                <div class="panel-body">
-                    <div class="row">
-                        <div class="col-md-2 "><strong>Brand</strong></div>
-                        <div class="col-md-1 text-center"><strong>Product Count</strong></div>
-                        <div class="col-md-9 text-center"><strong>Products</strong></div>
+                <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-md-1 mr-2 "><strong>Brand</strong></div>
+                        <div class="col-md-2 pl-2"><strong>Product Count</strong></div>
+                        <div class="col-md-8 text-center"><strong>Products</strong></div>
                     </div>
                     {% for prod_brand in prod_brand_list %}
                     <div class="row">
-                        <div class="col-md-2">
+                        <div class="col-md-1">
                             {{ prod_brand.brand }}
                         </div>
-                        <div class="col-md-1 text-center">
+                        <div class="col-md-2">
                             {{prod_brand.prod_count}}
                         </div>
                         <div class="col-md-9">

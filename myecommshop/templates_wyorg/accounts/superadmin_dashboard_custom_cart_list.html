@@ -3,43 +3,36 @@
 {% load catalog_tags %}
 {% block content_body %}
 
-<div class="container-fluid">
-    <div class="row">
-        <div class="col-md-12">
-            <h3>Super admin Dashboard  - Custom Cart</h3>
-            <hr>
+<div class="container-fluid mt-5">
+    
+            <h5>Super admin Dashboard  - Custom Cart</h5>
+           
 
-            <ul class="nav nav-tabs">
+            <ul class="nav nav-tabs bg-light navbar_shadow mt-3">
 
-              <li role="presentation" ><a href="{% url 'superadmin_dashboard_vendors' %}">Vendor Summary</a></li>
-              <li role="presentation" ><a href="{% url 'superadmin_dashboard_order' %}">Order Summary</a></li>
-              <li role="presentation"><a href="{% url 'superadmin_dashboard_customer' %}">Customer</a></li>
-              <li role="presentation"><a href="{% url 'superadmin_dashboard_queries' %}">Queries</a></li>
-              <li role="presentation"><a href="{% url 'superadmin_dashboard_returns' %}">Returns</a></li>
-              <li role="presentation"><a href="{% url 'superadmin_dashboard_catalog' %}">Catalog</a></li>
-              <li role="presentation"><a href="{% url 'superadmin_dashboard_order_cancel' %}">Order Cancel</a></li>
-              <li role="presentation" class="active"><a href="{% url 'custom_cart_view' %}">Custom Cart</a></li>
-              <li role="presentation"><a href="{% url 'superadmin_dashboard_catalog_download' %}">Catalog Download</a></li>
-              <li role="presentation"><a href="{% url 'page_config' %}">Page Configs</a></li>
-              <li role="presentation"><a href="{% url 'superadmin_dashboard_finance' %}">Finance</a></li>
-              <li role="presentation" ><a href="{% url 'superadmin_gmc_product_list'  %}">Google Merchant Center</a></li>
-              <li role="presentation" ><a href="{% url 'dashboard_catalog_setup' %}">Catalog Setup</a></li>
-              <li role="presentation" ><a href="{% url 'super_admin_dashboard_delivery_option' %}">Delivery Option</a></li>
-              
+              <li  class="nav-item" ><a class="nav-link" href="{% url 'superadmin_dashboard_vendors' %}">Vendor Summary</a></li>
+              <li  class="nav-item" ><a class="nav-link" href="{% url 'superadmin_dashboard_order' %}">Order Summary</a></li>
+              <li  class="nav-item"><a class="nav-link" href="{% url 'superadmin_dashboard_customer' %}">Customer</a></li>
+              <li  class="nav-item"><a class="nav-link" href="{% url 'superadmin_dashboard_queries' %}">Queries</a></li>
+              <li  class="nav-item"><a class="nav-link" href="{% url 'superadmin_dashboard_returns' %}">Returns</a></li>
+              <li  class="nav-item"><a class="nav-link" href="{% url 'superadmin_dashboard_catalog' %}">Catalog</a></li>
+              <li  class="nav-item"><a class="nav-link" href="{% url 'superadmin_dashboard_order_cancel' %}">Order Cancel</a></li>
+              <li  class="nav-item"><a class="nav-link active" href="{% url 'custom_cart_view' %}">Custom Cart</a></li>
+              <li  class="nav-item"><a class="nav-link" href="{% url 'superadmin_dashboard_catalog_download' %}">Catalog Download</a></li>
+              <li  class="nav-item"><a class="nav-link" href="{% url 'page_config' %}">Page Configs</a></li>
+              <li  class="nav-item"><a class="nav-link" href="{% url 'superadmin_dashboard_finance' %}">Finance</a></li>
+              <li  class="nav-item" ><a class="nav-link" href="{% url 'superadmin_gmc_product_list'  %}">Google Merchant Center</a></li>
+              <li  class="nav-item" ><a class="nav-link" href="{% url 'dashboard_catalog_setup' %}">Catalog Setup</a></li>
+              <li  class="nav-item" ><a class="nav-link" href="{% url 'super_admin_dashboard_delivery_option' %}">Delivery Option</a></li>
+               <li class="nav-item" ><a class="nav-link" href="{% url 'super_admin_dashboard_free_shipping_ord_value' %}">Free Shipping Order Value</a></li>
             </ul>
-        </div>
-
-    </div>
-
-        <div class="row">
-            <div class="col-lg-12 ">
-                <div class="col-lg-6 ">
-                  <div class="panel panel-info">
-                    <div class="panel-heading">
-                      <h3 class="panel-title text-center">Custom Cart Option 1</h3>
+       
+       <div class="card mt-5 mb-3">
+      <div class="card-header font_size_14">
+        <strong>CUSTOM CART OPTION 1</strong>
                     </div>
-                  </div>
-                    <table class="table ">
+                     <div class="card-body">
+                    <table class="table">
                         <thead>
                             <th>User</th>
                            
@@ -63,13 +56,12 @@
                             {%endfor%}
                         </tbody>
                     </table >
-                </div>
-                <div class="col-lg-6 ">
-                  <div class="panel panel-info">
-                    <div class="panel-heading">
-                      <h3 class="panel-title text-center">Custom Cart Option 2</h3>
-                    </div>
-                  </div>
+               </div></div>
+             <div class="card mb-3">
+            <div class="card-header font_size_14">
+            <strong>CUSTOM CART OPTION 2</strong>
+          </div>
+                  <div class="card-body">
                     <table class="table ">
                         <thead>
                             <th>User</th>
@@ -112,5 +104,5 @@
             </div>
         </div>
   </div>
-
+</div>
 {% endblock %}

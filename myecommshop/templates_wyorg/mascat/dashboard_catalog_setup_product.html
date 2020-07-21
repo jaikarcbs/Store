@@ -29,77 +29,75 @@ table.dataTable tr th.select-checkbox.selected::after {
 <script src="https://cdn.datatables.net/1.10.20/css/jquery.dataTables.min.css"></script>
 <script src="https://cdn.datatables.net/select/1.3.1/css/select.dataTables.min.css"></script>
 
-<div class="container-fluid" >
-    <div class="row">
-<div class="col-md-12">
-            <h3>Super admin Dashboard - Catalog Setup</h3>
-            <hr>
-          <ul class="nav nav-tabs">
+<div class="container-fluid mt-5" >
+   
+            <h5>Super admin Dashboard - Catalog Setup</h5>
+          
+          <ul class="nav nav-tabs  bg-light mt-3">
 
-              <li role="presentation" ><a href="{% url 'superadmin_dashboard_vendors' %}">Vendor Summary</a></li>
-              <li role="presentation" ><a href="{% url 'superadmin_dashboard_order' %}">Order Summary</a></li>
-              <li role="presentation"><a href="{% url 'superadmin_dashboard_customer' %}">Customer</a></li>
-              <li role="presentation"><a href="{% url 'superadmin_dashboard_queries' %}">Queries</a></li>
-              <li role="presentation"><a href="{% url 'superadmin_dashboard_returns' %}">Returns</a></li>
-              <li role="presentation"><a href="{% url 'superadmin_dashboard_catalog' %}">Catalog</a></li>
-              <li role="presentation"><a href="{% url 'superadmin_dashboard_order_cancel' %}">Order Cancel</a></li>
-              <li role="presentation"><a href="{% url 'custom_cart_view' %}">Custom Cart</a></li>
+              <li class="nav-item" ><a class="nav-link" href="{% url 'superadmin_dashboard_vendors' %}">Vendor Summary</a></li>
+              <li class="nav-item" ><a class="nav-link" href="{% url 'superadmin_dashboard_order' %}">Order Summary</a></li>
+              <li class="nav-item"><a class="nav-link" href="{% url 'superadmin_dashboard_customer' %}">Customer</a></li>
+              <li class="nav-item"><a class="nav-link" href="{% url 'superadmin_dashboard_queries' %}">Queries</a></li>
+              <li class="nav-item"><a class="nav-link" href="{% url 'superadmin_dashboard_returns' %}">Returns</a></li>
+              <li class="nav-item"><a class="nav-link" href="{% url 'superadmin_dashboard_catalog' %}">Catalog</a></li>
+              <li class="nav-item"><a class="nav-link" href="{% url 'superadmin_dashboard_order_cancel' %}">Order Cancel</a></li>
+              <li class="nav-item"><a class="nav-link" href="{% url 'custom_cart_view' %}">Custom Cart</a></li>
 
-              <li role="presentation"><a href="{% url 'superadmin_dashboard_catalog_download' %}">Catalog Download</a></li>
-              <li role="presentation"><a href="{% url 'page_config' %}">Page Configs</a></li>
-              <li role="presentation"><a href="{% url 'superadmin_dashboard_finance' %}">Finance</a></li>
-              <li role="presentation" ><a href="{% url 'superadmin_gmc_product_list'  %}">Google Merchant Center</a></li>
-              <li role="presentation" class="active"><a href="{% url 'dashboard_catalog_setup' %}">Catalog Setup</a></li>
+              <li class="nav-item"><a class="nav-link" href="{% url 'superadmin_dashboard_catalog_download' %}">Catalog Download</a></li>
+              <li class="nav-item"><a class="nav-link" href="{% url 'page_config' %}">Page Configs</a></li>
+              <li class="nav-item"><a class="nav-link" href="{% url 'superadmin_dashboard_finance' %}">Finance</a></li>
+              <li class="nav-item" ><a class="nav-link" href="{% url 'superadmin_gmc_product_list'  %}">Google Merchant Center</a></li>
+              <li class="nav-item"><a class="nav-link active" href="{% url 'dashboard_catalog_setup' %}">Catalog Setup</a></li>
+              <li class="nav-item" ><a class="nav-link" class="nav-link" href="{% url 'super_admin_dashboard_delivery_option' %}">Delivery Option</a></li>
+              <li class="nav-item" ><a class="nav-link" class="nav-link" href="{% url 'super_admin_dashboard_free_shipping_ord_value' %}">Free Shipping Order Value</a></li>
             </ul>
-        </div>
-        </div>
-        <hr>
-        <div class="row">
-        <div class="col-md-10">
+        
         <ul class="nav nav-tabs">
-              <li role="presentation" ><a href="{% url 'dashboard_catalog_setup' %}">Category</a></li>
-              <li role="presentation"><a href="{% url 'dashboard_catalog_setup_taxclass' %}">Tax classes</a></li>
-              <li role="presentation" ><a href="{% url 'dashboard_catalog_setup_hsncode' %}">HsnCode</a></li>
-              <li role="presentation" ><a href="{% url 'dashboard_catalog_setup_attributeoption' %}">Attribute options</a></li>
-              <li role="presentation" ><a href="{% url 'dashboard_catalog_setup_brand' %}">Brand</a></li>
-              <li role="presentation" class="active"><a href="{% url 'dashboard_catalog_setup_product' %}">Products</a></li>
+              <li class="nav-item" ><a class="nav-link" href="{% url 'dashboard_catalog_setup' %}">Category</a></li>
+              <li class="nav-item"><a class="nav-link" href="{% url 'dashboard_catalog_setup_taxclass' %}">Tax classes</a></li>
+              <li class="nav-item" ><a class="nav-link" href="{% url 'dashboard_catalog_setup_hsncode' %}">HsnCode</a></li>
+              <li class="nav-item" ><a class="nav-link" href="{% url 'dashboard_catalog_setup_attributeoption' %}">Attribute options</a></li>
+              <li class="nav-item" ><a class="nav-link" href="{% url 'dashboard_catalog_setup_brand' %}">Brand</a></li>
+              <li class="nav-item"><a class="nav-link active" href="{% url 'dashboard_catalog_setup_product' %}">Products</a></li>
               
             </ul>
-    </div>
-    </div>
+  
 <br>
 
 {% include "messages.html" %}
  
-
 <div class="container-fluid">
-    <form action="" method="get">
+   <form action="" method="get">
         {% crispy filter_qs.form %}
-        <br>
-        <input type="submit" value="Search" class="btn btn-primary active " />
+       
+        <input type="submit" value="Search" class="btn btn-primary">
       </form>
       <br>
-       <a href="{% url 'super_admin_dashboard_product_download_csvfile' %}" class="btn btn-primary active">Download Csv Template</a>
-<br>
-       <form action="." method="POST" enctype="multipart/form-data">
+      <div class="row">
+        <div class="col-md-4"> 
+      <form action="." method="POST" enctype="multipart/form-data">
             {{ form.as_p }}
             {% csrf_token %}
 
-                <input type="submit" class="btn btn-primary active" value="Upload Product csv">
+                <input type="submit" class="btn btn-primary btn-block active" value="Upload Product csv">
         </form>
-
-     <div class="text-right">
-      <a href="{% url 'dashboard_catalog_setup_add_product' %}" class="btn btn-primary active">Add Product</a>
-    </div>
+      </div>
+    <div class="col-md-4 mt-auto">
+    <a href="{% url 'super_admin_dashboard_product_download_csvfile' %}" class="btn btn-primary btn-block active">Download Csv Template</a>
+  </div>
+     <div class="col-md-4 mt-auto">
+      <a href="{% url 'dashboard_catalog_setup_add_product' %}" class="btn btn-primary btn-block active">Add Product</a>
+    </div></div>
       <br>
 
-      <div class="col-md-12">
-        <div class="panel panel-info">
-          <div class="panel-heading">
-              <h3 class="panel-title text-center">Products List<h3>
+      <div class="card mb-3">
+    
+              <div class="card-header">
+                <strong>PRODUCTS LIST</strong>
           </div>
             <div style="padding:10px;">
-              <div class="panel-body">
+              <div class="card-body">
                   
               <table class="table table-bordered" class="display" cellspacing="0" width="100%">
               <thead>
@@ -107,6 +105,7 @@ table.dataTable tr th.select-checkbox.selected::after {
                   <th>Name</th>
                   <th>Brand</th>
                   <th>Tax Class</th>
+                  <th>Image</th>
                   <th>Actions</th>
                 </tr>
               </thead>
@@ -116,7 +115,8 @@ table.dataTable tr th.select-checkbox.selected::after {
                 <td>{{product.title}}</td>
                 <td>{{product.brand_info}}</td>
                 <td>{{product.tax_class}}</td>
-                <td><a class="btn btn-primary active" href="{% url 'dashboard_catalog_setup_edit_product' pk=product.pk %}" > Edit</a> <a class="btn btn-primary" href="{% url 'dashboard_catalog_setup_delete_product' pk=product.pk %}"> Delete</a></td>
+                <td>{{product.image}}</td>
+                 <td><a class="btn btn-outline-success" href="{% url 'dashboard_catalog_setup_edit_product' pk=product.pk %}" > Edit</a> <a class="btn btn-outline-danger" href="{% url 'dashboard_catalog_setup_delete_product' pk=product.pk %}"> Delete</a></td>
                 </tr>
                {% endfor %}
               </tbody>
@@ -132,7 +132,6 @@ table.dataTable tr th.select-checkbox.selected::after {
 
 
 {% endblock content_body %}
-
 {% block scripts %}
 
 {{ block.super }}
