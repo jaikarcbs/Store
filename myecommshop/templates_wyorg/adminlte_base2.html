@@ -488,6 +488,7 @@
                     <li class="pt-1 pb-1">
                         <span class="text-white"><strong>Follow Us</strong></span>
                         <span class="ml-3">
+                            
                             <a href="https://twitter.com/"><img src="/static/dist/images/logo_twitter.svg"></a>
                             <a href="https://www.facebook.com/" class="ml-2"><img src="/static/dist/images/logo_facebook.svg"></a>
                         
@@ -521,7 +522,7 @@
             <div class="col-md-2 col-lg-2">
                 <ul class="list_no_style footer_links">
                     <li class="text-white pt-1 pb-1"><strong>Help</strong></li>
-                    <li class="pt-1 pb-1"> <a href="#" class="no_decor"><span>FAQs</span></a></li>
+                    <!-- <li class="pt-1 pb-1"> <a href="#" class="no_decor"><span>FAQs</span></a></li> -->
                     <li class="pt-1 pb-1"> <a href="{% url 'privacy_policy' %}" class="no_decor"><span>Privacy Policy</span></a></li>
                     <!-- <li class="pt-1 pb-1"> <a href="#" class="no_decor"><span>Shipping Policy</span></a></li> -->
                     <!-- <li class="pt-1 pb-1"> <a href="#" class="no_decor"><span>Returns & Refunds</span></a></li> -->
@@ -532,15 +533,22 @@
                 <ul class="list_no_style footer_links">
                     <li class="text-white pt-1 pb-1"><strong>Order</strong></li>
                     <li><a href="{% url 'new_home' %}">Shop</a></li>
-                    <li><a href="#">Subscription</a></li>
-                    <!-- <li><a href="#">Payments</a></li> -->
+                    <li class="pt-1 pb-1"><a class="d-footer-link-text subscribe" href="">
+                            <p class="font-13" style="margin-bottom: 5px;">Subscribe</p>
+                        </a></li>                    <!-- <li><a href="#">Payments</a></li> -->
                 </ul>
             </div>
             <div class="col-md-2 col-lg-2">
                 <ul class="list_no_style footer_links">
                     <li class="text-white pt-1 pb-1"><strong>Contact Us</strong></li>
-                    <li><a href="#" class="no_decor"><span>website.com</span></a></li>
-                    <li><a href="#" class="no_decor"><span>Contact: 9876543210</span></a></li>
+                    <!-- <li><a href="#" class="no_decor"><span>website.com</span></a></li> -->
+                    {% if company_profile.phone_1 %}
+                            <li>
+                                <a href="#">
+                                    <i class="fa fa-phone" aria-hidden="true"></i>&nbsp;{{ company_profile.phone_1 }}
+                                </a>
+                            </li>
+                        {% endif %}
                 </ul>
             </div>
         </div>
@@ -548,11 +556,11 @@
 </div>
 <div class="container-fluid bg_footer_darker">
     <div class="container text-center pt-4 pb-4">
-        <img src="/static/dist/images/logo_visa.svg">
+        <!-- <img src="/static/dist/images/logo_visa.svg">
         <img src="/static/dist/images/logo_mastercard.svg">
         <img src="/static/dist/images/logo_mastreo.svg">
         <img src="/static/dist/images/logo_paypal.svg">
-        <img src="/static/dist/images/logo_american_express.svg">
+        <img src="/static/dist/images/logo_american_express.svg"> -->
         <span class="color_light font_size_14">
             © 2019-2021 wayanadanorganics.com, All rights reserved
         </span>
