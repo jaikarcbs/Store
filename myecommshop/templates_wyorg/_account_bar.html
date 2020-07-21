@@ -64,7 +64,7 @@
 
 {# desktop #}
 {% if request.user.is_authenticated %}
-    <li class="dropdown tab-user-account pull-right hidden-xs ml-3">
+    <li class="dropdown tab-user-account  hidden-xs ml-3">
         <a href="#" class="dropdown login-tab" data-toggle="dropdown" role="button" aria-haspopup="true"
            aria-expanded="false">
             <img src="{% static 'dist/images/profile.svg' %}" class="profile_pic">
@@ -98,7 +98,7 @@
         </ul>
     </li>
 {% else %}
-    <li class="dropdown tab-user-account pull-right hidden-xs ml-3">
+    <li class="dropdown tab-user-account  hidden-xs ml-3">
         <a class="dropdown login-tab" data-toggle="dropdown" role="button" aria-haspopup="true"
            aria-expanded="false">
 
@@ -128,4 +128,3 @@
 
 
     
-        <div class="col-md-3 mr-5"></div>

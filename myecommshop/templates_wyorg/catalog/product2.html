@@ -100,7 +100,10 @@ height: 60px;
 }
 {% endblock inline_css_style %}
 {% block menu %}
+{% comment %}
+    
 {% category_list3 request %}
+{% endcomment %}
 {% endblock menu %}
 {% block head_title_base %}
 {% block head_title %}{{ vendor_product.product.title }}:{% if categories %}{% for c in categories %} {{ c.name }}:{% endfor %}{% endif %}{% endblock %} {{ site_name|default_if_none:"example-store" }}.com
