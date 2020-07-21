@@ -32,44 +32,38 @@
 </style>
 {% endblock inline_css_style %}
 {% block content_body %}
-<div class="container-fluid">
-    <div class="row">
-        <div class="col-md-12">
-            <h3>Vendor Dashboard - {{ vendor_title }}</h3>
-            <hr>
-            <ul class="nav nav-tabs">
-                <li role="presentation"><a href="{% url 'vendor_dashboard_order' vendor_slug=vendor_slug %}">Order
-                        Summary</a></li>
-                <li role="presentation"><a href="{% url 'vendor_dashboard_customer' vendor_slug=vendor_slug %}">Customer</a>
-                </li>
-                <li role="presentation"><a href="{% url 'vendor_dashboard_queries' vendor_slug=vendor_slug %}">Queries</a>
-                </li>
-                <li role="presentation"><a href="{% url 'vendor_dashboard_returns' vendor_slug=vendor_slug %}">Returns</a>
-                </li>
-                <li role="presentation" ><a href="{% url 'vendor_dashboard_catalog' vendor_slug=vendor_slug %}">Catalog</a></li>
-                <li role="presentation"><a href="{% url 'vendor_dashboard_order_cancel' vendor_slug=vendor_slug %}">Order Cancel</a></li>
-                 <li role="presentation" ><a href="{% url 'vendor_dashboard_catalog_setup' vendor_slug=vendor_slug %}">Catalog Setup</a></li>
-                 <li role="presentation" ><a href="{% url 'vendor_dashboard_delivery_option' vendor_slug=vendor_slug %}">Delivery Option</a></li> 
-                 <li role="presentation" class="active"><a href="{% url 'vendor_dashboard_payment_option' vendor_slug=vendor_slug %}">Payment Option</a></li>
-                  <li role="presentation" ><a href="{% url 'vendor_dashboard_freeshpordval' vendor_slug=vendor_slug %}">Free Shipping Order Value</a></li>
-            </ul>
-        </div>
-    </div>
+<div class="container-fluid mt-5">
    
-<div class="container-fluid">
+            <h5>Vendor Dashboard - {{ vendor_title }}</h5>
+            
+            <ul class="nav nav-tabs bg-light mt-3">
+                <li class="nav-item"><a class="nav-link " href="{% url 'vendor_dashboard_order' vendor_slug=vendor_slug %}">Order
+                        Summary</a></li>
+                <li class="nav-item"><a class="nav-link " href="{% url 'vendor_dashboard_customer' vendor_slug=vendor_slug %}">Customer</a>
+                </li>
+                <li class="nav-item"><a class="nav-link " href="{% url 'vendor_dashboard_queries' vendor_slug=vendor_slug %}">Queries</a>
+                </li>
+                <li class="nav-item"><a class="nav-link " href="{% url 'vendor_dashboard_returns' vendor_slug=vendor_slug %}">Returns</a>
+                </li>
+                <li class="nav-item" ><a class="nav-link " href="{% url 'vendor_dashboard_catalog' vendor_slug=vendor_slug %}">Catalog</a></li>
+                <li class="nav-item"><a class="nav-link " href="{% url 'vendor_dashboard_order_cancel' vendor_slug=vendor_slug %}">Order Cancel</a></li>
+                 <li class="nav-item" ><a class="nav-link " href="{% url 'vendor_dashboard_catalog_setup' vendor_slug=vendor_slug %}">Catalog Setup</a></li>
+                 <li class="nav-item" ><a class="nav-link " href="{% url 'vendor_dashboard_delivery_option' vendor_slug=vendor_slug %}">Delivery Option</a></li> 
+                 <li class="nav-item"><a class="nav-link active" href="{% url 'vendor_dashboard_payment_option' vendor_slug=vendor_slug %}">Payment Option</a></li>
+                 <li class="nav-item"><a class="nav-link " href="{% url 'vendor_dashboard_freeshpordval' vendor_slug=vendor_slug %}">Free Shipping Order Value</a></li>
+            </ul>   
   <br>
-     <div class="text-right">
-      <a href="{% url 'vendor_dashboard_payment_option_add' vendor_slug=vendor_slug %}" class="btn btn-primary active">Add Payment Option</a>
+     <div>
+      <a href="{% url 'vendor_dashboard_payment_option_add' vendor_slug=vendor_slug %}" class="btn btn-primary btn-block active col-md-3">Add Payment Option</a>
     </div>
       <br>
 
-      <div class="col-md-12">
-        <div class="panel panel-info">
-          <div class="panel-heading">
-              <h3 class="panel-title text-center">Payment Option List<h3>
+        <div class="card mb-3">
+            <div class="card-header" >
+                <span>PAYMENT OPTION LIST</span>
           </div>
             <div style="padding:10px;">
-              <div class="panel-body">
+              <div class="card-body">
                   
               <table class="table table-bordered" id="courier_list" class="display" cellspacing="0" width="100%">
               <thead>
@@ -85,7 +79,7 @@
                 <tr>
                 <td>{{payment.pay_opt}}</td>
                 <td>{{payment.vendor}}</td>
-                <td><a class="btn btn-primary active" href="{% url 'vendor_dashboard_payment_option_edit' vendor_slug=vendor_slug pk=payment.pk %}" > Edit</a> <a class="btn btn-primary" href="{% url 'vendor_dashboard_payment_option_delete' vendor_slug=vendor_slug pk=payment.pk  %}"> Delete</a></td>
+                <td><a class="btn btn-outline-success" href="{% url 'vendor_dashboard_payment_option_edit' vendor_slug=vendor_slug pk=payment.pk %}" > Edit</a> <a class="btn btn-outline-danger" href="{% url 'vendor_dashboard_payment_option_delete' vendor_slug=vendor_slug pk=payment.pk  %}"> Delete</a></td>
                 </tr>
                {% endfor %}
               </tbody>

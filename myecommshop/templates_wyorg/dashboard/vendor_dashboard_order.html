@@ -33,45 +33,37 @@
 
 {% block content_body %}
 
-<div class="container-fluid">
-    <div class="row">
-        <div class="col-md-12">
-            <h3>Vendor Dashboard  -  {{vendor_title}}</h3>
-            <hr>
+<div class="container-fluid mt-5">
 
-            <ul class="nav nav-tabs">
-              <li role="presentation" class="active"><a href="{% url 'vendor_dashboard_order' vendor_slug=vendor_slug %}">Order Summary</a></li>
-              <li role="presentation"><a href="{% url 'vendor_dashboard_customer' vendor_slug=vendor_slug %}">Customer</a></li>
-              <li role="presentation"><a href="{% url 'vendor_dashboard_queries' vendor_slug=vendor_slug %}">Queries</a></li>
-              <li role="presentation"><a href="{% url 'vendor_dashboard_returns' vendor_slug=vendor_slug %}">Returns</a></li>
-              <li role="presentation"><a href="{% url 'vendor_dashboard_catalog' vendor_slug=vendor_slug %}">Catalog</a></li>
-              <li role="presentation"><a href="{% url 'vendor_dashboard_order_cancel' vendor_slug=vendor_slug %}">Order Cancel</a></li>
-               <li role="presentation" ><a href="{% url 'vendor_dashboard_catalog_setup' vendor_slug=vendor_slug %}">Catalog Setup</a></li>
-                <li role="presentation" ><a href="{% url 'vendor_dashboard_delivery_option' vendor_slug=vendor_slug %}">Delivery Option</a></li>
-                 <li role="presentation" ><a href="{% url 'vendor_dashboard_payment_option' vendor_slug=vendor_slug %}">Payment Option</a></li>
-                 <li role="presentation" ><a href="{% url 'vendor_dashboard_freeshpordval' vendor_slug=vendor_slug %}">Free Shipping Order Value</a></li>
+            <h5>Vendor Dashboard  -  {{vendor_title}}</h5>
             
+            <ul class="nav nav-tabs bg-light mt-3">
+              <li class="nav-item"><a class="nav-link active" href="{% url 'vendor_dashboard_order' vendor_slug=vendor_slug %}">Order Summary</a></li>
+              <li class="nav-item"><a class="nav-link" href="{% url 'vendor_dashboard_customer' vendor_slug=vendor_slug %}">Customer</a></li>
+              <li class="nav-item"><a class="nav-link" href="{% url 'vendor_dashboard_queries' vendor_slug=vendor_slug %}">Queries</a></li>
+              <li class="nav-item"><a class="nav-link" href="{% url 'vendor_dashboard_returns' vendor_slug=vendor_slug %}">Returns</a></li>
+              <li class="nav-item"><a class="nav-link" href="{% url 'vendor_dashboard_catalog' vendor_slug=vendor_slug %}">Catalog</a></li>
+              <li class="nav-item"><a class="nav-link" href="{% url 'vendor_dashboard_order_cancel' vendor_slug=vendor_slug %}">Order Cancel</a></li>
+              <li class="nav-item" ><a class="nav-link" href="{% url 'vendor_dashboard_catalog_setup' vendor_slug=vendor_slug %}">Catalog Setup</a></li>
+              <li class="nav-item" ><a class="nav-link" href="{% url 'vendor_dashboard_delivery_option' vendor_slug=vendor_slug %}">Delivery Option</a></li> 
+              <li class="nav-item"><a class="nav-link" href="{% url 'vendor_dashboard_payment_option' vendor_slug=vendor_slug %}">Payment Option</a></li>
+              <li class="nav-item"><a class="nav-link" href="{% url 'vendor_dashboard_freeshpordval' vendor_slug=vendor_slug %}">Free Shipping Order Value</a></li>
             </ul>
-        </div>
-
-    </div>
-
-
-<div class="row">
-
-
+  
+<div class="container-fluid">
+  <div class="row">
     <div class="col-md-12" style="padding:15px;">
 
-          <a href="{% url 'pending_order_list' vendor_slug=vendor_slug %}" class="btn btn-primary">Edit Outstanding Orders </a>
+          <a href="{% url 'pending_order_list' vendor_slug=vendor_slug %}" class="btn btn-primary active col-md-3">Edit Outstanding Orders </a>
 
     </div>
 
     <div class="col-md-3">
-      <div class="panel panel-info">
-        <div class="panel-heading">
-          <h3 class="panel-title text-center">Total Pending Orders</h3>
+      <div class="card mb-3">
+        <div class="card-header">
+                <strong>Total Pending Orders</strong>
         </div>
-        <div class="text-center panel-body">
+        <div class="text-center card-body">
           <strong  > {{pending_order_count}} </strong > <br>
         </div>
       </div>
@@ -79,11 +71,11 @@
 
     {% for summ in status_summ %}
       <div class="col-md-3">
-          <div class="panel panel-info">
-            <div class="panel-heading">
-              <h3 class="text-center panel-title">{{summ.status_name}}</h3>
+          <div class="card mb-3">
+            <div class="card-header">
+               <strong  >{{summ.status_name}}</strong>
             </div>
-            <div class="text-center panel-body">
+            <div class="text-center card-body">
              <strong> {{summ.order_count}} </strong>
             </div>
           </div>
@@ -99,14 +91,14 @@
   <div class="row">
 
     <div class="col-md-3">
-        <div class="panel panel-info">
-            <div class="panel-heading">
-              <h3 class="panel-title text-center">
+        <div class="card mb-3">
+            <div class="card-header">
+                <strong>
                   Total Orders till date
 
-              </h3>
+              </strong>
             </div>
-            <div class="panel-body text-center">
+            <div class="card-body text-center">
                 Count : <strong>{{till_date_c}} </strong>,  Value : <strong>Rs. {{till_date_v }}</strong>
 
             </div>
@@ -114,14 +106,14 @@
     </div>
 
     <div class="col-md-3">
-        <div class="panel panel-info">
-            <div class="panel-heading">
-              <h3 class="panel-title text-center">
+        <div class="card mb-3">
+            <div class="card-header">
+                <strong>
                   Orders Today
 
-              </h3>
+              </strong>
             </div>
-            <div class="panel-body text-center">
+            <div class="card-body text-center">
                 Count : <strong>{{today_c}} </strong>,  Value : <strong>Rs. {{today_v }}</strong>
 
             </div>
@@ -129,14 +121,14 @@
 
     </div>
     <div class="col-md-3">
-        <div class="panel panel-info">
-            <div class="panel-heading">
-              <h3 class="panel-title text-center">
+        <div class="card mb-3">
+            <div class="card-header">
+                <strong>
                   Orders Yesterday
 
-              </h3>
+              </strong>
             </div>
-            <div class="panel-body text-center">
+            <div class="card-body text-center">
                 Count : <strong>{{yest_c}} </strong>,  Value : <strong>Rs. {{yest_v }}</strong>
 
             </div>
@@ -144,14 +136,14 @@
 
     </div>
     <div class="col-md-3">
-        <div class="panel panel-info">
-            <div class="panel-heading">
-              <h3 class="panel-title text-center">
+            <div class="card mb-3" >
+            <div class="card-header">
+                <strong>
                   Orders this week
 
-              </h3>
+              </strong>
             </div>
-            <div class="panel-body text-center">
+            <div class="card-body text-center">
                 Count : <strong>{{this_week_c}} </strong>,  Value : <strong>Rs. {{this_week_v }}</strong>
 
             </div>
@@ -159,14 +151,14 @@
 
     </div>
     <div class="col-md-3">
-        <div class="panel panel-info">
-            <div class="panel-heading">
-              <h3 class="panel-title text-center">
+        <div class="card mb-3">
+            <div class="card-header">
+                <strong>
                   Orders this Month
 
-              </h3>
+              </strong>
             </div>
-            <div class="panel-body text-center">
+            <div class="card-body text-center">
                 Count : <strong>{{this_month_c}} </strong>,  Value : <strong>Rs. {{this_month_v }}</strong>
 
             </div>
@@ -175,14 +167,14 @@
     </div>
 
     <div class="col-md-3">
-        <div class="panel panel-info">
-            <div class="panel-heading">
-              <h3 class="panel-title text-center">
+        <div class="card mb-3">
+            <div class="card-header">
+                <strong>
                   Orders in the past month
 
-              </h3>
+              </strong>
             </div>
-            <div class="panel-body text-center">
+            <div class="card-body text-center">
                 Count : <strong>{{last_month_c}} </strong>,  Value : <strong>Rs. {{last_month_v }}</strong>
 
             </div>
@@ -199,22 +191,23 @@
 
                     <div class="col-md-12">
 
-                        <h4>Download Orders</h4>
+                        <h5><strong>Download Orders</strong></h5>
                         <hr>
-
                         {% if download_form.errors %}
 
                         <p style="color:red;">{{download_form.non_field_errors | striptags }}</p>
                         {% endif %}
 
                     </div>
+                        <div class="row">
 
-                    <div class="col-md-3"> {{  download_form.from_date| as_crispy_field }} </div>
+                    <div class="col-md-3 ml-3"> {{  download_form.from_date| as_crispy_field }} </div>
                     <div class="col-md-3"> {{  download_form.thru_date| as_crispy_field }} </div>
                     <div class="col-md-3">
-                        <input type="submit" value="Download"  class="btn btn-primary" style="margin-top: 23px;" />
+                        <input type="submit" value="Download"  class="btn btn-primary" style="margin-top: 32px;" /></div>
                         <input type="hidden" name="filter_type" value="download" >
                       </div>
+
 
                       <div class="col-md-12">
                         <hr>
@@ -233,7 +226,7 @@
 
                 <div class="col-md-12">
 
-                    <h4>Daywise Date Range filter</h4>
+                    <h5><strong> Daywise Date Range filter</strong></h5>
                     <hr>
 
                     {% if daywise_form.errors %}
@@ -241,14 +234,14 @@
                     <p style="color:red;">{{daywise_form.non_field_errors | striptags }}</p>
                     {% endif %}
                 </div>
-
-                <div class="col-md-3"> {{  daywise_form.daywise_from_date| as_crispy_field }} </div>
+                  <div class="row">
+                <div class="col-md-3 ml-3"> {{  daywise_form.daywise_from_date| as_crispy_field }} </div>
                 <div class="col-md-3"> {{  daywise_form.daywise_thru_date| as_crispy_field }} </div>
                 <div class="col-md-3">
-                    <input type="submit" value="Apply Filter"  class="btn btn-primary" style="margin-top: 23px;" />
+                    <input type="submit" value="Apply Filter"  class="btn btn-primary" style="margin-top: 32px;" />
                     <input type="hidden" name="filter_type" value="daywise" >
                   </div>
-
+                  </div>
                   <div class="col-md-12">
 
                   <hr>
@@ -258,9 +251,9 @@
 
         </div>
 
-      <div class="col-md-12 text-center"> <h4>Daily Order count chart</h4> </div>
+      <div class="col-md-12 text-center"><strong> <h4>Daily Order count chart</strong></h4> </div>
       <div class="col-md-12" id="daywise_div_order_count"> </div>
-      <div class="col-md-12 text-center"> <h4>Daily Order value Chart</h4> </div>
+      <div class="col-md-12 text-center"> <h4><strong>Daily Order value Chart</h4> </strong></div>
       <div class="col-md-12" id="daywise_div_order_value"> </div>
     </div>
     <div class="row">
@@ -269,8 +262,8 @@
             <form action="." method="post">
                 {% csrf_token %}
 
-                <div class="col-md-12">
-                    <h4>Monthwise Date Range filter</h4>
+                <div class="col-md-12 mt-3">
+                    <h4><strong>Monthwise Date Range filter</strong></h4>
                     <hr>
                     {% if monthwise_form.errors %}
 
@@ -278,14 +271,14 @@
 
                     {% endif %}
                 </div>
-
-                <div class="col-md-3"> {{  monthwise_form.monthwise_from_date| as_crispy_field }} </div>
+                <div class="row">
+                <div class="col-md-3 ml-3"> {{  monthwise_form.monthwise_from_date| as_crispy_field }} </div>
                 <div class="col-md-3"> {{  monthwise_form.monthwise_thru_date| as_crispy_field }} </div>
                 <div class="col-md-3">
-                    <input type="submit" value="Apply Filter"  class="btn btn-primary" style="margin-top: 23px;" />
+                    <input type="submit" value="Apply Filter"  class="btn btn-primary" style="margin-top: 32px;" />
                     <input type="hidden" name="filter_type" value="monthwise">
                   </div>
-
+                  </div>
                   <div class="col-md-12">
                       <hr>
                   </div>
@@ -293,8 +286,8 @@
         </div>
 
 
-      <div class="col-md-6 text-center"> <h4>Monthly Order count chart</h4> </div>
-      <div class="col-md-6 text-center"> <h4>Monthly Order value chart</h4> </div>
+      <div class="col-md-6 text-center"> <h4><strong>Monthly Order count chart</strong></h4> </div>
+      <div class="col-md-6 text-center"> <h4><strong>Monthly Order value chart</strong></h4> </div>
       <div class="col-md-6" id="monthwise_div_order_count"> </div>
       <div class="col-md-6" id="monthwise_div_order_value"> </div>
 
@@ -302,8 +295,8 @@
 
     <div class="row">
 
-      <div class="col-md-6 text-center"> <h4>Quarterly Order count chart</h4> </div>
-      <div class="col-md-6 text-center"> <h4>Quarterly Order value chart</h4> </div>
+      <div class="col-md-6 text-center"> <h4><strong>Quarterly Order count chart</strong></h4> </div>
+      <div class="col-md-6 text-center"> <h4><strong>Quarterly Order value chart</strong></h4> </div>
       <div class="col-md-6" id="quarterwise_div_order_count"> </div>
       <div class="col-md-6" id="quarterwise_div_order_value"> </div>
 
@@ -317,11 +310,11 @@
     {% for summ in daywise_summ %}
       <div class="col-md-3">
 
-        <div class="panel panel-info">
-          <div class="panel-heading">
-            <h3 class="panel-title"> {{summ.ordered_on}} </h3>
+        <div class="card card-info">
+          <div class="card-heading">
+            <h3 class="card-title"> {{summ.ordered_on}} </h3>
           </div>
-          <div class="panel-body">
+          <div class="card-body">
               Order count :  {{summ.order_count}}
 
               Order value :  {{summ.order_value}}

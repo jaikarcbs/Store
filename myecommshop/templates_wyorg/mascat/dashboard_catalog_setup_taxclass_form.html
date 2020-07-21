@@ -16,25 +16,22 @@ color:#474747;
 {% endblock inline_css_style %}
 {% block content_body %}
 
-<div class="container-fluid" >
-    <div class="row">
-<div class="col-md-12">
-            <h3>Super admin Dashboard - Catalog Setup</h3>
-            <hr>
-
-<br>
-
+<div class="container-fluid mt-3" >
+ 
+            <h5>Super admin Dashboard - Catalog Setup</h5>
+           
 {% include "messages.html" %}
-      <h2 class="text-center">{{title}}</h2>
+      <h4 class="text-center">{{title}}</h4>
       <hr>
 <form method="post" action="" enctype="multipart/form-data" >
            {% csrf_token %}
-          <div class="container">
-            {{ form.as_p }}
-
+          <div class="container mb-3">
+            {{ form.title|as_crispy_field }}<br>
+            {{ form.description|as_crispy_field }}<br>
+            {{ form.tax_percent|as_crispy_field }}
       <br>
-<input type="submit"value="{{title}}" class="btn btn-primary active" >&nbsp;&nbsp;
-<a href="{% url 'dashboard_catalog_setup_taxclass'   %}" class="btn btn-primary" style="width: 97px;">Cancel</a>
+<input type="submit"value="Save" class="btn btn-primary">
+<a href="{% url 'dashboard_catalog_setup_taxclass'   %}" class="btn btn-secondary" style="width: 97px;">Cancel</a>
 </div>
 </form>
 
