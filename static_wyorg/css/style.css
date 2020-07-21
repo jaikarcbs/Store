@@ -7690,6 +7690,20 @@ body {
     margin-left: -2%;
 }
 
+.badge_cart {
+    color: white;
+    background-color: #ff555c;
+    border: 2px solid #ffffff;
+    border-radius: 50% !important;
+    width: 25px;
+    height: 25px;
+    overflow: hidden;
+    padding: 0.6em .4em !important;
+    position: absolute;
+    margin-left: -13px;
+    margin-top: -10px;
+}
+
 .small_banner_img {
     width: 355px;
     height: 185px;
