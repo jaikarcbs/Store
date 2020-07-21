@@ -28,34 +28,18 @@
                 <ul class="navbar-nav ml-auto font_size_14 d-flex justify-content-between ">
                     <li class="nav-item">
                         <div class="input-group d-none d-lg-flex">
-                         <form class="form-inline my-2 my-lg-0" id="search" action="{% url 'search_products' %}" method="GET">
-                            <div class="input-group mb-3">
-                                <input ype="text" class="form-control product_searchbar font_size_14" name="q" placeholder="Search for Products here..." id="id_q" maxlength="255" autocomplete="off" value="{{ q|default_if_none:"" }}">
-                                <div class="input-group-append">
-                                  <button class="input-group-text product  font_size_14 pr-search-btn" type="submit" ><img src="/static/dist/images/search_glass.svg" class="font_size_14"></button>
-                                </div>
-                            </div>
-                            <input type="hidden" name="di" />
-                            <input type="hidden" name="new_search_request" value="yes" />
-                            {% csrf_token %}
-                        </form>
-
-{% comment %}
-    
-
-
-                            <form class="form-inline " id="search" action="{% url 'search_products' %}" method="GET">
-                                <input type="text" class="form-control product_searchbar 
-                            font_size_14" name="q" placeholder="Search for organics" id="id_q" maxlength="255" autocomplete="off" value="{{ q|default_if_none:"" }}">
-                                <div class="input-group-append">
-                                    <span class="input-group-text search_icon_part"><img src="/static/dist/images/search_glass.svg"></span>
+                            <form class="form-inline my-2 my-lg-0" id="search" action="{% url 'search_products' %}" method="GET">
+                                <div class="input-group mb-3">
+                                    <input ype="text" class="form-control product_searchbar font_size_14" name="q" placeholder="Search for Products here..." id="id_q" maxlength="255" autocomplete="off" value="{{ q|default_if_none:"" }}">
+                                    <div class="input-group-append">
+                                      <button class="input-group-text product  font_size_14 pr-search-btn" type="submit" ><img src="/static/dist/images/search_glass.svg" class="font_size_14"></button>
+                                    </div>
                                 </div>
                                 <input type="hidden" name="di" />
                                 <input type="hidden" name="new_search_request" value="yes" />
-{% endcomment %}
                                 {% csrf_token %}
-                               
-                            </form>
+                            </form> 
+
                         </div>
                     </li>
 
@@ -109,15 +93,18 @@
                                 <img src="/static/dist/images/delivery.svg">
                             </div>
                             <div class="col-md-9">
+                                <form role="search" action="{% url 'service_zipcode' %}" method="post" method="post" id="post_code_form">
+                                  {% csrf_token %}
                                 <h4><strong> Where do you want the delivery? </strong></h4>
                                 <p>Select a delivery location to see product availability and delivery options</p>
                                 <div class="row">
                                     <div class="form-group col-md-4">
-                                        <input type="email" class="form-control textbox_ecom" placeholder="Enter your Pincode">
+                                        <input type="text" name="user_pref_pincode" class="form-control textbox_ecom" placeholder="Enter your Pincode">
                                     </div>
-                                    <div class="form-group col-md-2"><button class="btn btn_green border_radius"> Apply
+                                    <div class="form-group col-md-2"><button class="btn btn_green border_radius" type="submit"> Apply
                                         </button>
                                     </div>
+                                    
                                 </div>
                                 <div class="mt-3 mb-5">
                                     <a href="#/" class="no_decor">
@@ -125,6 +112,8 @@
                                         <span class="text-secondary">Use current location</span>
                                     </a>
                                 </div>
+                            </form>
+
                             </div>
                         </div>
                     </div>
