@@ -4,9 +4,11 @@
 
 <!-- Bootstrap files (jQuery first, then Popper.js, then Bootstrap JS) -->
 
-<div class="row">
-<li class="nav-item col-4  dropdown list-unstyled">
-    <a class="nav-link dropdown-toggle" href="#" data-toggle="dropdown"><span style="margin-left: 3%;">Shop By Category <i class="fa fa-chevron-down"></i></span></a>
+<li class="nav-item col-1  dropdown list-unstyled mr-5">
+    
+</li>
+<li class="nav-item col-2  dropdown list-unstyled ml-1">
+    <a class="nav-link dropdown-toggle" href="#" data-toggle="dropdown"><span>Shop By Category</span></a>
     <ul class="dropdown-menu">
         {% for node in cats_tree %}
         {% if node.has_stock %}
@@ -33,7 +35,7 @@
                             {% else %}
                              <h6 class="title"><a href="{% url 'browse_site_category_catalog_land' category_slug=child_n.cat.slug %}"> {{child_n.cat.name}}</a></h6>
                         {% endif %}
-                        <!-- end col-3 -->
+                        <!-- end col-2 -->
                             </div>
                  </div>
              </li>
@@ -46,18 +48,18 @@
     </ul>
 </li>
 
-<li class="nav-item col-4 list-unstyled">
-    <a href="{% url 'shop_by_brand'%}" class="nav-link"><span style="margin-left: 32%;">Shop By Brand</span></a>
+<li class="nav-item col-2 list-unstyled">
+    <a href="{% url 'shop_by_brand'%}" class="nav-link"><span >Shop By Brand</span></a>
 </li>
-<li class="nav-item col-4 list-unstyled">
-    <a href="{% url 'shop_by_vendor'%}" class="nav-link"><span style="margin-left: 67%;">Shop By Vendor</span></a>
+<li class="nav-item col-2 list-unstyled">
+    <a href="{% url 'shop_by_vendor'%}" class="nav-link"><span>Shop By Vendor</span></a>
 </li>
 {% if show_custom_cart %}
 <li class="nav-item ">
     <a href="{% url 'custom_cart_opt1'%}" class="nav-link" role="button"><span>My Custom Cart</span></a>
 </li>
 {% endif %}
-</div>
+
 
 
 
