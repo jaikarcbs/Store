@@ -685,10 +685,10 @@ body {
     font-weight: 400;
     font-size: 15px;
     line-height: 15px;
-    position: relative;
+    position: absolute;
     padding: 0 0 0 4px;
     margin: 0;
-    /*background-color: grey;*/
+   
     border: 1px solid grey;
 }
 .menu a, .menu a:link, .menu a:visited, .menu a:focus, span {
@@ -724,12 +724,13 @@ body {
     list-style: none;
     top: 0px;
     left: 153px;
-    width: 800px;
+    width: 600px;
     min-height: 100%;
     text-align: left;
     margin-top:30px;
     padding: 0;
     z-index: 99;
+    background-color: #f8f9fa;
     /*border-bottom-left-radius: 5px;*/
     /*border-bottom-right-radius: 5px;*/
     overflow: hidden;
