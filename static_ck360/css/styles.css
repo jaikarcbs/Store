@@ -676,20 +676,21 @@ body {
 .menu-container {
     width:100%;
     margin: 0 auto;
-    padding: 20px 0;
+    /*padding: 20px 0;*/
     
 }
 .menu {
-    width: 150px;
-    font-family: Verdana, Geneva, sans-serif;
+    /*width: 150px;*/
+    /*font-family: Verdana, Geneva, sans-serif;*/
     font-weight: 400;
     font-size: 15px;
-    line-height: 15px;
-    position: absolute;
+    /*line-height: 15px;*/
+    position: relative;
     padding: 0 0 0 4px;
     margin: 0;
+    height: auto;
    
-    border: 1px solid grey;
+    /*border: 1px solid grey;*/
 }
 .menu a, .menu a:link, .menu a:visited, .menu a:focus, span {
     color: black;
@@ -723,7 +724,7 @@ body {
     position: absolute;
     list-style: none;
     top: 0px;
-    left: 153px;
+    left: 160px;
     width: 600px;
     min-height: 100%;
     text-align: left;
