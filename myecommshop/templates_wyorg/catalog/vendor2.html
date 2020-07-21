@@ -19,7 +19,10 @@
 {% endblock %}
 
 {% block menu %}
+{% comment %}
+    
     {% category_list3 request %}
+{% endcomment %}
 {% endblock menu %}
 
 {% block content_header %}
@@ -69,7 +72,6 @@
     </div>
   </div>
 </section>
-{% endcomment%}
 
 
 <nav class="breadcrumb breadcrumb_ecom font_size_12">
@@ -82,6 +84,7 @@
     {% endif %}
     {% endfor %}
 </nav>
+{% endcomment%}
 <!-- breadcrumb end -->
 <section class="mt-2 mb-2" id="facetednav_whole">
   <div class="container-fluid">
@@ -90,6 +93,16 @@
       {% include 'search/left_facet_filters.html' %}
           </div>
       <div class="col-md-10 no-padding">
+    <nav class="breadcrumb breadcrumb_ecom font_size_12">
+    <a class="breadcrumb-item" href="{% url 'new_home' %}"><img src="/static/dist/images/icon_home.svg"></a>
+    {% for c in category.get_ancestors_qs %}
+    {% if forloop.last %}
+    <a class="breadcrumb-item">{{ c.name }}</a>
+    {% else %}
+    <a href="{% url 'browse_site_category_catalog_land' category_slug=c.slug %}"> {{ c.name }}</a>
+    {% endif %}
+    {% endfor %}
+</nav>
         {# show offers only in 1st page of prod listing #}
         {% if page < 2 %}
 
@@ -101,6 +114,7 @@
         {% endif %}
         {# prod listing #}
         <div class="col-md-12 " id="facetednav_products">
+<!-- breadcrumb end -->
           <div class="row">
 
           {% for p in products %}

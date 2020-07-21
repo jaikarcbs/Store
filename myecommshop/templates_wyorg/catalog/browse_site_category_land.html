@@ -17,7 +17,10 @@
 {% endblock %}
 
 {% block menu %}
+{% comment %}
+    
     {% category_list3 request %}
+{% endcomment %}
 {% endblock menu %}
 
 {% block content_header %}
@@ -67,7 +70,6 @@
             </div>
         </div>
     </section>
-    {% endcomment %}
 <nav class="breadcrumb breadcrumb_ecom font_size_12">
     <a class="breadcrumb-item" href="{% url 'new_home' %}"><img src="/static/dist/images/icon_home.svg"></a>
     {% for c in category.get_ancestors_qs %}
@@ -81,6 +83,7 @@
     <!-- <i class="fa fa-chevron-right"></i><span>Search Result</span> -->
     {% endfor %}
 </nav>
+    {% endcomment %}
     <!-- breadcrumb end -->
     <section id="facetednav_whole">
         <div class="container-fluid">
@@ -90,8 +93,21 @@
                 </div>
 
                 <div class="col-lg-10 col-md-10 col-sm-9 col-xs-12 no-padding">
+            <nav class="breadcrumb breadcrumb_ecom font_size_12">
+                <a class="breadcrumb-item" href="{% url 'new_home' %}"><img src="/static/dist/images/icon_home.svg"></a>
+                {% for c in category.get_ancestors_qs %}
+                {% if forloop.last %}
+                <a class="breadcrumb-item">{{ c.name }}</a>
+                {% else %}
+                <a href="{% url 'browse_site_category_catalog_land' category_slug=c.slug %}"> {{ c.name }}</a>
+                {% endif %}
+                {% empty %}
+                <span class="breadcrumb-item">Search Result</span>
+                <!-- <i class="fa fa-chevron-right"></i><span>Search Result</span> -->
+                {% endfor %}
+            </nav>
                     {% if page < 2 %}
-                        <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
+                        <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12" style="margin-left: 1.5%;">
                             <div class="row homepage-redesign">
                                 <section class="vendor-detail-section">
                                     <div class="row wrapper_landing_page">

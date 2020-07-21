@@ -212,150 +212,9 @@
         {% block body_attributes %} {% endblock body_attributes %} >
 <!-- header start -->
 <header>
-<div class="container-fluid p-0 shadow">
-  <div class="container">
 
-    <nav class="navbar navbar-expand-lg navbar-light navbar_shadow">
-        <a class="navbar-brand" href="{% url 'new_home' %}"> <img src="/static/dist/images/logo.svg" style="width:200px;"></a>
-        
-       <a href="" class="nav-link delivery_link font_size_14 ml-4" data-toggle="modal"
-           data-target="#delivery_modal">
-          <img src="/static/dist/images/location_pin.svg">&nbsp;
-          <span class="mb-0">Select your Location</span>
-       </a>
-       <!-- <div class="collapse navbar-collapse" id="navbarSupportedContent">
+    {% include "_navbar.html" %}
 
-        <form class="form-inline " id="search" action="{% url 'search_products' %}" method="GET">
-          <input type="text" class="form-control search-input" name="q" placeholder="Search for Products here ..." id="id_q" maxlength="255" autocomplete="off" value="{{ q|default_if_none:"" }}">
-          <button class="" type="submit"> <i class="fa fa-search"></i> </button>
-          <input type="hidden" name="di" />
-          <input type="hidden" name="new_search_request" value="yes" />
-          {% csrf_token %}
-          <div class="ac_search" id="ac_search_div"></div>
-        </form>
-    </div> -->
-       <button class="navbar-toggler ml-auto mt-2" type="button" data-toggle="collapse"
-            data-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false"
-            aria-label="Toggle navigation">
-            <span class="navbar-toggler-icon"></span>
-        </button>
-        <div class="collapse navbar-collapse mt-3" id="navbarSupportedContent">
-            <ul class="navbar-nav ml-auto font_size_14 d-flex justify-content-between ">
-                <li class="nav-item">
-                    <div class="input-group d-none d-lg-flex">
-                     <form class="form-inline " id="search" action="{% url 'search_products' %}" method="GET">
-                      <input type="text" class="form-control product_searchbar 
-                            font_size_14" name="q" placeholder="Search for organics"id="id_q" maxlength="255" autocomplete="off" value="{{ q|default_if_none:"" }}">
-
-                        <div class="input-group-append">
-                            <span class="input-group-text search_icon_part"><img
-                                    src="/static/dist/images/search_glass.svg"></span>
-                        </div>
-                        <input type="hidden" name="di" />
-                        <input type="hidden" name="new_search_request" value="yes" />
-                        {% csrf_token %}
-                        <div class="ac_search" id="ac_search_div"></div>
-                    </form>
-                    </div>
-                </li>
-                <li class="nav-item ml-3 mt-1" onclick="show_hightlight('wishlist')"><a href="#/"><img src="/static/dist/images/wishlist.svg"></a></li>
-                <li class="nav-item ml-3 mt-1">
-                        
-                            <div class="dropdown-menu profile_dropdown">
-                                {% include "_account_bar.html" %}
-                                
-                            </div>
-                    </li>
-                    <li class="nav-item ml-3 mt-1">
-                        <a href="#/" class="no_decor">
-                            <img src="/static/dist/images/bag.svg">
-                        </a>
-                    </li>
-            </ul>
-        </div>
-        <!-- <ul class="navbar-nav mr-auto" id="navcity">
-            {% block cityicon %}
-            {% endblock cityicon %}
-             block city -
-            <endblock city --
-
-        </ul> -->
-            <!-- {% include "_account_bar.html" %} -->
-
-        <!-- <ul class="navbar-nav ml-auto">
-            {% cart_box request %}
-            {% include "_account_bar.html" %}
-        </ul> -->
-    </nav>
-    <div class="modal fade" id="delivery_modal">
-            <div class="modal-dialog modal-lg">
-                <div class="modal-content">
-
-                    <!-- Modal Header -->
-                    <div class="modal-header border-0">
-                        <button type="button" class="close" data-dismiss="modal">&times;</button>
-                    </div>
-
-                    <!-- Modal body -->
-                    <div class="modal-body">
-                        <div class="row">
-                            <div class="col-md-3 text-center">
-                                <img src="/static/dist/images/delivery.svg">
-                            </div>
-                            <div class="col-md-9">
-                                <h4><strong> Where do you want the delivery? </strong></h4>
-                                <p>Select a delivery location to see product availability and delivery options</p>
-                                <div class="row">
-                                    <div class="form-group col-md-4">
-                                        <input type="email" class="form-control textbox_ecom"
-                                            placeholder="Enter your Pincode">
-                                    </div>
-                                    <div class="form-group col-md-2"><button class="btn btn_green border_radius"> Apply
-                                        </button>
-                                    </div>
-                                </div>
-                                <div class="mt-3 mb-5">
-                                    <a href="#/" class="no_decor">
-                                        <img src="static/dist/images/icon_my_location.svg">
-                                        <span class="text-secondary">Use current location</span>
-                                    </a>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                </div>
-            </div>
-        </div>
-   </div>
-   <hr class="mt-0">
-    <div class="container ">
-        <ul class="nav second_nav">
-            <li class="nav-item">
-                <a class="nav-link text-dark" href="#"><strong>Offers</strong></a>
-            </li>
-            <li class="nav-item">
-                <a class="nav-link text-dark" href="#"><strong>Fruits & Vegetables</strong></a>
-            </li>
-            <li class="nav-item">
-                <a class="nav-link text-dark" href="#"><strong>Grocery</strong></a>
-            </li>
-            <li class="nav-item">
-                <a class="nav-link text-dark" href="#"><strong>Packaged Foods</strong></a>
-            </li>
-            <li class="nav-item">
-                <a class="nav-link text-dark" href="#"><strong>Beauty & Personal Care</strong></a>
-            </li>
-            <li class="nav-item">
-                <a class="nav-link text-dark" href="#"><strong>Home Care</strong></a>
-            </li>
-            <li class="nav-item">
-                <a class="nav-link text-dark" href="#"><strong>More</strong></a>
-            </li>
-        </ul>
-    </div>
-    <hr class="mb-0">
-</div>
 
     
     {% block menu %}
@@ -1337,15 +1196,21 @@ function mycloseNav() {
 
             function switch_form(ele_id) {
                 if (ele_id === "login" && elBody.children('.loginSignup-login').length) {
-                    elBody.children('.loginSignup-login').show();
-                    elBody.children('.loginSignup-signup').length ? elBody.children('.loginSignup-signup').hide() : null;
+                  // elBody.children('.loginSignup-login').show();
+                  elBody.children('.loginSignup-signup').length ? $('.loginSignup-signup'). modal('hide') : null;
+                  elBody.children('.loginSignup-login').modal('show');
                 }
                 if (ele_id === "signup" && elBody.children('.loginSignup-signup').length) {
-                    elBody.children('.loginSignup-signup').show();
-                    elBody.children('.loginSignup-login').length ? elBody.children('.loginSignup-login').hide() : null;
-                    $('.loginSignup-signup #signup-form .fldSet0').show();
+                  elBody.children('.loginSignup-signup').show();
+                  elBody.children('.loginSignup-login').length ? $('.loginSignup-login'). modal('hide') : null;
+                  elBody.children('.loginSignup-signup').modal('show');
+                  $(".loginSignup-signup").find(".fldSet1").hide();
+                 // $('.loginSignup-signup #signup-form .fldSet0').show();
+                  // elBody.children('.loginSignup-signup').show();
+                  // elBody.children('.loginSignup-login').length ? elBody.children('.loginSignup-login').hide() : null;
+                  // $('.loginSignup-signup #signup-form .fldSet0').show();
                 }
-            }
+              }
 
             {% block nav_menu_shopAll %}
                 $(window).scroll(function () {

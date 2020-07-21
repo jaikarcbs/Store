@@ -1265,6 +1265,10 @@ button.dim:active:before {
 .fc-state-highlight {
   background: none repeat scroll 0 0 #FCF8E3;
 }
+.color_green {
+    color: #499142;
+}
+
 .external-event {
   padding: 5px 10px;
   border-radius: 2px;
@@ -7526,9 +7530,9 @@ body {
 }
 
 .btn_green, .btn_outline_green:hover {
-    background-color: #499142;
-    color: white;
-    font-weight: bold;
+    background-color: #499142 !important;
+    color: white !important;
+    font-weight: bold !important;
 }
 
 .btn_outline_green, .btn_green:hover {
@@ -7586,7 +7590,7 @@ body {
 }
 
 .border_radius {
-    border-radius: 20px;
+    border-radius: 20px  !important;
 }
 
 .qty_form_control {
@@ -7616,12 +7620,37 @@ body {
     color: #d6241c !important;
 }
 
-.product_searchbar {
+/*.product_searchbar {
     border: 0px;
     border-radius: 19.5px;
     background-color: #f3f3f3;
 }
+*/
+.product_searchbar {
+    width: 220px !important;
+    font-style: normal !important;
+    /*border: 1px solid #ced4da !important;*/
+    /*font-family: 'Poppins' !important;*/
+    /*border-right:none !important;*/
+    background-color: #f3f3f3 !important;
+    border-right-style: none !important;
+    border-right-color: #f3f3f3 !important;
+    border-top-right-radius: 0 !important;
+    border-bottom-right-radius: 0 !important;
+    /*border-left-radius: 5px !important;*/
+    border-top-left-radius :19.5px !important;
+    border-bottom-left-radius :19.5px !important;
+}
 
+.pr-search-btn{
+    border-left-style: none !important;
+    border-top-right-radius :19.5px !important;
+    border-bottom-right-radius :19.5px !important;
+    height: 35px;
+    background-color: #f3f3f3 !important;
+
+    
+}
 .search_icon_part {
     border: 0px;
     border-radius: 19.5px;
@@ -7684,6 +7713,20 @@ body {
     position: absolute;
     margin-top: -10%;
     margin-left: -2%;
+}
+
+.badge_cart {
+    color: white;
+    background-color: #ff555c;
+    border: 2px solid #ffffff;
+    border-radius: 50% !important;
+    width: 25px;
+    height: 25px;
+    overflow: hidden;
+    padding: 0.6em .4em !important;
+    position: absolute;
+    margin-left: -13px;
+    margin-top: -10px;
 }
 
 .small_banner_img {
