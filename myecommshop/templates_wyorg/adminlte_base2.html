@@ -411,6 +411,72 @@
 </style>
 {% block footer %}
 <footer>
+    <div class="container-fluid text-center text-white bg_green mt-5">
+        <div class="container pt-5 pb-5">
+            <h1><strong> Our Promises </strong></h1>
+
+            <div class="row mt-5">
+                <div class="col-md-4">
+                    <img src="/static/dist/images/wheat.svg">
+                    <h5 class="mt-3"><strong> We Serve Organic </strong></h5>
+                    <p class="text-justify">
+                        Maecenas sed nulla diam. Curabitur porttitor, dolor et interdum condimentum, sapien orci
+                        convallis
+                        magna, quis hendrerit erat ante id est.
+                    </p>
+                </div>
+                <div class="col-md-4">
+                    <img src="/static/dist/images/medal.svg">
+                    <h5 class="mt-3"><strong> High quality products </strong></h5>
+                    <p class="text-justify">
+                        Maecenas sed nulla diam. Curabitur porttitor, dolor et interdum condimentum, sapien orci
+                        convallis
+                        magna, quis hendrerit erat ante id est.
+                    </p>
+                </div>
+                <div class="col-md-4">
+                    <img src="/static/dist/images/hand_washing.svg">
+                    <h5 class="mt-3"><strong> Hygienically Delivered </strong></h5>
+                    <p class="text-justify">
+                        Maecenas sed nulla diam. Curabitur porttitor, dolor et interdum condimentum, sapien orci
+                        convallis
+                        magna, quis hendrerit erat ante id est.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="container mt-5 mb-5">
+        <div class="row">
+            <div class="col-md-6">
+                <h5><strong> About Wayanad Organics </strong></h5>
+                <p class="text-justify mt-3">
+                    Fusce eget magna sem. Aliquam tempor sagittis lacinia. Donec at luctus est, semper egestas risus. Ut
+                    viverra, metus eu commodo sodales, ante enim maximus lacus, at convallis ligula leo id dui. Fusce
+                    faucibus vehicula augue efficitur rutrum. Nullam vitae aliquet mi. Proin in nisl tempor, elementum
+                    enim ac, efficitur augue.
+                    <br>
+                    Vestibulum felis mi, finibus at erat sed, ornare congue erat. Vivamus
+                    eleifend egestas neque, vitae congue massa aliquam in. Curabitur ut molestie elit, at lobortis arcu.
+                </p>
+            </div>
+            <div class="col-md-4 offset-md-2">
+                <h1><strong> Stay tuned to all our latest news </strong></h1>
+                <h5 class="mt-3"><i> Join Our Weekly Mailing List </i></h5>
+
+                <div class="input-group">
+                    <input type="email" class="form-control textbox_ecom font_size_14" placeholder="Your email">
+
+                    <div class="input-group-append">
+                        <span class="input-group-text textbox_icon_part"><img
+                                src="/static/dist/images/icon_right_arrow.svg"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
   <!-- <section class="modal-footer"> -->
     <div class="container-fluid bg_footer">
     <div class="container pt-5 pb-5">
@@ -435,31 +501,39 @@
                     <li class="text-white pt-1 pb-1"><strong>Wayanad Organics</strong></li>
                     <li class="pt-1 pb-1"> <a href="{% url 'about_us' %}" class="no_decor"><span>About
                                 Us</span></a></li>
-                    <li class="pt-1 pb-1"> <a href="#" class="no_decor"><span>Store
-                                locations</span></a>
+                    {% if not request.user.is_staff %}
+                    <li class="pt-1 pb-1"> <a href="{% url 'your_account' %}" class="no_decor"><span>Your account</span></a>
                     </li>
-                    <li class="pt-1 pb-1"> <a href="#" class="no_decor"><span>Events</span></a></li>
-                    <li class="pt-1 pb-1"> <a href="#" class="no_decor"><span>Our Farms</span></a>
+                    {% endif %}
+                    <li class="pt-1 pb-1"> <a href="{% url 'help_center' %}" class="no_decor"><span>Help center</span></a></li>
+                    <li class="pt-1 pb-1"> <a href="{% url 'register_vendor' %}" class="no_decor"><span>Become a Vendor</span></a>
                     </li>
-                    <li class="pt-1 pb-1"> <a href="#" class="no_decor"><span>Careers</span></a></li>
+                    <!-- <li class="pt-1 pb-1"> <a href="#" class="no_decor"><span>Careers</span></a></li> -->
                 </ul>
             </div>
+            <!-- <div class="col-md-3 col-lg-3">
+                <ul class="list_no_style footer_links">
+                    <li class="text-white pt-1 pb-1"><strong>Patnership</strong></li>
+                    <li class="pt-1 pb-1"> <a href="{% url 'register_vendor' %}" class="no_decor"><span>Become a Vendor</span></a></li>
+                    
+                </ul>
+            </div -->
             <div class="col-md-2 col-lg-2">
                 <ul class="list_no_style footer_links">
                     <li class="text-white pt-1 pb-1"><strong>Help</strong></li>
                     <li class="pt-1 pb-1"> <a href="#" class="no_decor"><span>FAQs</span></a></li>
                     <li class="pt-1 pb-1"> <a href="{% url 'privacy_policy' %}" class="no_decor"><span>Privacy Policy</span></a></li>
-                    <li class="pt-1 pb-1"> <a href="#" class="no_decor"><span>Shipping Policy</span></a></li>
-                    <li class="pt-1 pb-1"> <a href="#" class="no_decor"><span>Returns & Refunds</span></a></li>
+                    <!-- <li class="pt-1 pb-1"> <a href="#" class="no_decor"><span>Shipping Policy</span></a></li> -->
+                    <!-- <li class="pt-1 pb-1"> <a href="#" class="no_decor"><span>Returns & Refunds</span></a></li> -->
                     <li class="pt-1 pb-1"> <a href="{% url 'terms_and_conditions' %}" class="no_decor"><span>Terms & Conditions</span></a></li>
                 </ul>
             </div>
             <div class="col-md-2 col-lg-2">
                 <ul class="list_no_style footer_links">
                     <li class="text-white pt-1 pb-1"><strong>Order</strong></li>
-                    <li><a href="#">Order Tracking</a></li>
+                    <li><a href="{% url 'new_home' %}">Shop</a></li>
                     <li><a href="#">Subscription</a></li>
-                    <li><a href="#">Payments</a></li>
+                    <!-- <li><a href="#">Payments</a></li> -->
                 </ul>
             </div>
             <div class="col-md-2 col-lg-2">
