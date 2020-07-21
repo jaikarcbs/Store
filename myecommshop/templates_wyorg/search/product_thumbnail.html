@@ -332,6 +332,12 @@ body {
                     {{ p.vendor|title }}
                 </a>
             </p>
+            {% for key,value in p.attributes.items %}
+
+        {% for keys,values in value.items %}
+         {{keys}}={{values}} 
+        {% endfor %}
+        {% endfor %}
             <div class="pl-3 pr-3">
                 <a href="{% url 'catalog_product' product_slug=p.product_slug %}?vendor_slug={{ p.vendor_slug }}" class="text-dark">
                   <div class="row">

@@ -11,8 +11,8 @@
     {% cache 86400 site_wide_menu %}
 
     {% endcache %}
-{% endcomment %}
     {% category_list3 request   %}
+{% endcomment %}
 
 
 {% endblock menu %}
@@ -421,7 +421,7 @@ body {
     <div class="container-fluid pt-5 pb-5 bg-light">
         <div class="container">
             <div class="row">
-                <div class="col-md-8">
+                <div class="col-md-12">
 
 <form action="{% url 'checkout' %}?{{request.GET.urlencode}}" method="post" class="" role="form" id="checkout_form">{% csrf_token %}
     <section class="signup-section">
@@ -580,7 +580,7 @@ body {
                     <div class="card border-0 shadow">
                         <div class="card-body">
                             <div class="row">
-                        <div class="panel panel-default" style="width:690px">
+                        <div class="panel panel-default" style="width:1070px">
                             <div class="panel-heading" role="tab" id="headingTwo">
                                 <a class="collapsed" role="button" data-toggle="collapse" data-parent="#accordion" href="#collapseTwo" aria-expanded="false" aria-controls="collapseTwo">
                                 <h5 style="color: black;">
@@ -696,51 +696,7 @@ body {
                 </div>
             </div>
         </div>
-                  <div class="col-md-4 pl-0">
-                    <div class="card border-0 shadow">
-                        <div class="card-body">
-                            <h5><strong>My Cart</strong>(2 items)</h5>
-                            <table class="table mt-4">
-                                {% for item in cart_items %}
-                                <tr>
-                                    <tbody>
-                                        <td>
-                                            <li> {{item.get_title}} </li>
-                                            
-                                        </td>
-                                        <td>
-                                            <div id="qty_inputbox_1" class="input-group input-group-sm">
-                                                <div class="input-group-prepend">
-                                                    <div class="input-group-text qty_input_group_text"
-                                                        onclick=check_qty(-1)>
-                                                        <a href="#/" class="no_decor"><strong
-                                                                class="color_dark">-</strong></a>
-                                                    </div>
-                                                </div>
-                                                <input id="prod_qty_dtls" value="{{item.quantity}}" type="text" pattern="[0-9]"
-                                                    class="form-control qty_form_control" placeholder="QTY">
-                                                <div class="input-group-append">
-                                                    <div class="input-group-text qty_input_group_text"
-                                                        onclick=check_qty(1)>
-                                                        <a href="#/" class="no_decor"><strong
-                                                                class="color_dark">+</strong></a>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </td>
-                                        <td> <i class="fa fa-inr"></i> {{item.get_price}}</td>
-                                    </tbody>
-                                </tr>
-                                {% endfor %}
-                                
-                            </table>
-
-
-                            <a type="submit" class="btn btn_green btn-block border_radius" href="#" id="confirmation_submit" >Place Order</a>
-
-                        </div>
-                    </div>
-                </div>
+                  
         
    
 
