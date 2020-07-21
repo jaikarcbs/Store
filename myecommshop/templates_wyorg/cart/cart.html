@@ -3,83 +3,70 @@
 {% load catalog_tags %}
 {% load cache %}
 {% block menu %}
+
 {% comment %}
     
     {% category_list3 request   %}
 {% endcomment %}
 
+
 {% endblock menu %}
 {% block content_body %}
-<style type="text/css">
+    <style type="text/css">
     /* COMMON CSS */
-
-body {
+    body {
     font-family: 'Cera' !important;
-}
-
-.font_size_12 {
+    }
+    .font_size_12 {
     font-size: 12px;
-}
-
-.font_size_14 {
+    }
+    .font_size_14 {
     font-size: 14px;
-}
-
-.font_size_18 {
+    }
+    .font_size_18 {
     font-size: 18px !important;
-}
-
-.color_light {
+    }
+    .color_light {
     color: #afb1b8;
-}
-
-.color_brown {
+    }
+    .color_brown {
     color: #4b2614;
-}
-
-.color_maroon {
+    }
+    .color_maroon {
     color: #d6241c;
-}
-
-.color_green {
+    }
+    .color_green {
     color: #499142;
-}
-
-.bg_green {
+    }
+    .bg_green {
     background-color: #499142;
-}
-
-.top-left {
+    }
+    .top-left {
     position: absolute;
     top: 0px;
     left: 0px;
-}
-
-.top-right {
+    }
+    .top-right {
     position: absolute;
     top: 8px;
     right: 16px;
-}
-
-.product_img {
+    }
+    .product_img {
     width: auto;
     height: 180px;
-}
-
-.btn_green, .btn_outline_green:hover {
+    }
+    .btn_green, .btn_outline_green:hover {
     background-color: #499142;
     color: white;
     font-weight: bold;
-}
-
-.btn_outline_green, .btn_green:hover {
+    }
+    .btn_outline_green, .btn_green:hover {
     background-color: #ffffff;
     border: 1px solid #499142;
     color: #499142;
     font-weight: bold;
-}
-
-.badge_pink {
+    }
+    .badge_pink {
     background-color: #ff555c;
     color: #ffffff;
     padding-left: 10px;
@@ -87,16 +74,14 @@ body {
     padding-bottom: 10px;
     padding-right: 10px;
     border-radius: 0px;
-}
-
-.textbox_ecom {
+    }
+    .textbox_ecom {
     border: unset !important;
     border-radius: unset !important;
     border-bottom: 1px solid #ced4da !important;
     padding-left: unset !important;
-}
-
-.textbox_icon_part {
+    }
+    .textbox_icon_part {
     border-top: 0px;
     border-left: 0px;
     border-right: 0px;
@@ -104,123 +89,98 @@ body {
     border-radius: 0px;
     margin-top: -28px;
     padding: 0px;
-}
-
-.no_decor:hover {
+    }
+    .no_decor:hover {
     text-decoration: none;
-}
-
-.breadcrumb_ecom {
+    }
+    .breadcrumb_ecom {
     background-color: transparent !important;
-}
-
-.breadcrumb_ecom .breadcrumb-item {
+    }
+    .breadcrumb_ecom .breadcrumb-item {
     color: #313131;
-}
-
-.breadcrumb_ecom .breadcrumb-item.active {
+    }
+    .breadcrumb_ecom .breadcrumb-item.active {
     color: #808080;
-}
-
-.border_radius {
+    }
+    .border_radius {
     border-radius: 20px;
-}
-
-.qty_form_control {
+    }
+    .qty_form_control {
     border: unset !important;
     width: 40px !important;
     font-size: 14px !important;
-}
-
-.qty_input_group_text {
+    }
+    .qty_input_group_text {
     border: unset !important;
     border-radius: .2rem !important;
     background-color: #499142;
-}
-
-.qty_input_group_text a {
+    }
+    .qty_input_group_text a {
     color: #ffffff;
     font-size: 16px;
-}
-
-.hidden {
+    }
+    .hidden {
     display: none;
-}
-
-.product_card:hover {
+    }
+    .product_card:hover {
     border: none;
     box-shadow: grey 0px 3px 6px;
-}
-
-.toast_bg_green {
+    }
+    .toast_bg_green {
     background-color: #e2eed8;
-}
-
-/* END COMMON CSS */
-
-/* NAVBAR */
-
-.delivery_link {
+    }
+    /* END COMMON CSS */
+    /* NAVBAR */
+    .delivery_link {
     color: #d6241c !important;
-}
-
-.product_searchbar {
+    }
+    .product_searchbar {
     border: 0px;
     border-radius: 19.5px;
     background-color: #f3f3f3;
-}
-
-.search_icon_part {
+    }
+    .search_icon_part {
     border: 0px;
     border-radius: 19.5px;
     background-color: #f3f3f3;
     padding: 0px 3px;
-}
-
-.border_bottom {
+    }
+    .border_bottom {
     border-bottom: 1px solid #e8e8e8;
-}
-
-.second_nav .nav-item a {
+    }
+    .second_nav .nav-item a {
     color: #494d5a;
-}
-
-.category .card {
+    }
+    .category .card {
     border: none;
     border-radius: 50%;
     background-color: #f3f3f3;
     margin-right: 30px;
     margin-bottom: 10px;
     font-size: 14px;
-}
-
-.category .card:hover, .category_mob .card:hover {
+    }
+    .category .card:hover, .category_mob .card:hover {
     background-color: white;
     border: 1px solid #43b855;
-}
-
-.category_mob .card {
+    }
+    .category_mob .card {
     border: none;
     border-radius: 50%;
     background-color: #f3f3f3;
     font-size: 14px;
-}
-
-.category_img {
+    }
+    .category_img {
     background-color: #f3f3f3;
     border-radius: 50%;
     padding: 45px 22px;
-}
-
-.category .card-body {
+    }
+    .category .card-body {
     padding: 2.25rem !important;
-}
-
-.category h7 {
+    }
+    .category h7 {
     margin-right: 30px;
-}
-
-.badge_red {
+    }
+    .badge_red {
     color: white;
     background-color: #ff555c;
     border-radius: 50% !important;
@@ -232,14 +192,12 @@ body {
     position: absolute;
     margin-top: -10%;
     margin-left: -2%;
-}
-
-.small_banner_img {
+    }
+    .small_banner_img {
     width: 355px;
     height: 185px;
-}
-
-.badge_cart {
+    }
+    .badge_cart {
     color: white;
     background-color: #ff555c;
     border: 2px solid #ffffff;
@@ -251,412 +209,410 @@ body {
     position: absolute;
     margin-left: -13px;
     margin-top: -10px;
-}
-
-/* END NAVBAR */
-
-/* HOME PAGE */
-
-.adds_banner {
+    }
+    /* END NAVBAR */
+    /* HOME PAGE */
+    .adds_banner {
     width: auto;
     height: 300px;
-}
-
-.sm_banner {
+    }
+    .sm_banner {
     width: auto;
     height: 220px;
-}
-
-.medium_banner {
+    }
+    .medium_banner {
     position: relative;
     opacity: .8;
     width: auto;
     height: 415px;
-}
-
-.floating_cards {
+    }
+    .floating_cards {
     /* position: absolute; */
     margin-top: -200px;
-}
-
-.floating_cards .card:hover {
+    }
+    .floating_cards .card:hover {
     box-shadow: none !important;
     border: 1px solid #ced4da !important;
-}
-
-.float_card_img {
+    }
+    .float_card_img {
     width: auto;
     height: 150px;
-}
-
-/* END HOME PAGE */
-
-/* PRODUCT LIST PAGE */
-
-.vertical_navbar li a, .popular_searches a {
+    }
+    /* END HOME PAGE */
+    /* PRODUCT LIST PAGE */
+    .vertical_navbar li a, .popular_searches a {
     color: inherit;
-}
-
-.brand_input_radius {
+    }
+    .brand_input_radius {
     border: 0px;
     border-radius: 17px;
-}
-
-.brand_search_icon_part {
+    }
+    .brand_search_icon_part {
     border: 0px;
     border-radius: 19.5px;
     background-color: #ffffff;
     padding: 0px 3px;
-}
-
-.product_list_banner {
+    }
+    .product_list_banner {
     width: auto;
     height: 185px;
-}
-
-.custom_select_width {
+    }
+    .custom_select_width {
     width: 20%;
-}
-
-/* END PRODUCT LIST PAGE */
-
-/* PRODUCT DETAILS PAGE */
-
-.product_dtls_img {
+    }
+    /* END PRODUCT LIST PAGE */
+    /* PRODUCT DETAILS PAGE */
+    .product_dtls_img {
     width: auto;
     height: 419px;
-}
-
-.hr_green {
+    }
+    .hr_green {
     border-top: 1px solid #499142 !important;
-}
-
-.dtls_sample_img {
+    }
+    .dtls_sample_img {
     cursor: pointer;
     width: 70px;
     height: 70px;
-}
-
-.hightlight_border {
+    }
+    .hightlight_border {
     border: 2px solid #499142;
-}
-
-.nav_product_dtls {
+    }
+    .nav_product_dtls {
     border-bottom: 1px solid #c8c8c8 !important;
-}
-
-.nav_product_dtls .nav-link.active {
+    }
+    .nav_product_dtls .nav-link.active {
     font-weight: bold;
     border-radius: 0px;
     border-top: transparent !important;
     border-left: transparent !important;
     border-right: transparent !important;
     border-bottom: 2px solid #499142 !important;
-}
-
-/* END PRODUCT DETAILS PAGE */
-
-/* MY CART */
-
-.cart_product_img {
+    }
+    /* END PRODUCT DETAILS PAGE */
+    /* MY CART */
+    .cart_product_img {
     width: auto;
     height: 146px;
-}
-
-.qty_width {
+    }
+    .qty_width {
     width: 50%;
-}
-
-/* MY CART */
-
-/* CHECKOUT PAGE */
-
-.delivery_addr_header {
+    }
+    /* MY CART */
+    /* CHECKOUT PAGE */
+    .delivery_addr_header {
     border-bottom: none !important;
     background-color: transparent !important;
-}
-
-/* END CHECKOUT PAGE */
-
-/* FOOTER */
-
-.bg_footer {
+    }
+    /* END CHECKOUT PAGE */
+    /* FOOTER */
+    .bg_footer {
     background-color: #382b25;
-}
-
-.bg_footer_darker {
+    }
+    .bg_footer_darker {
     background-color: #23140d;
-}
-
-.list_no_style {
+    }
+    .list_no_style {
     list-style-type: none;
     padding-left: 0%;
-}
-
-.footer_links li a {
+    }
+    .footer_links li a {
     color: #afb1b8;
-}
-
-/* END FOOTER */
-</style>
-
-<!-- cart start -->
-<section class="cart-section">
-   <div class="container mb-5">
-        <div class="container">
-            <h5 class="mt-5 heading"><strong>My Cart</strong> ({{cart_summary}} items)</h5>
-            <hr class="hr_violet">
-            <div class="container_fluid">
+    }
+    /* END FOOTER */
+    </style>
+    <!-- cart start -->
+    <section class="cart-section">
+        <div class="container mb-5">
+            <div class="container">
+                            {% if cart_items %}
+                <h5 class="mt-5 heading"><strong>My Cart</strong> ({{cart_summary}} items)</h5>
                 <div class="row">
-                    <div class="col-md-9 col-sm-9">
-                        {% if cart_items %}
-                                {% for cart in vendor_carts %}
-                                {% for item in cart.cart_items %}
-                        <div class="row border_bottom pb-3 pt-3">
-                            <div class="col-md-4 col-sm-4 absolute_center">
-                                {% if item.get_product.image_thumbnail %}
-                                                <img class="cart_product_img" src="{{ item.get_product.image_thumbnail.url }}">
-                                                {% else %}
-                                                <img src="" class="cart_product_img">
-                                                {% endif %}
-                               
-                            </div>
-                            <div class="col-md-4 col-sm-4 col-8 card-body">
-                                <p class="card-text mb-0"><strong>{{ item.get_title }}</strong></p>
-                                <p class="card-text text-secondary">  </p>
-
-                                <div class="d-flex">
-                                    {% if cart_id %}
-                          
-                    <form method="post" action="{% url 'show_cart' %}?cart_id={{ cart_id|urlencode }}" class="input-group input-group-sm qty_width">
-                      {% else %}
-                      <form method="post" action="." class="input-group input-group-sm qty_width">
-                        {% endif %}
-                        {% csrf_token %}
-                        <form method="post" action="{% url 'show_cart' %}?cart_id={{ cart_id|urlencode }}" class="input-group input-group-sm qty_width">
-                          {% csrf_token %}
-                                        <div class="input-group-prepend">
-                                            <div class="input-group-text qty_input_group_text" id="subs{{ item.id }}">
-                                                <a  class="no_decor"><strong class="color_dark">-</strong></a>
-                                            </div>
-                                        </div>
-                                        <input type="text"  id="noOfRoom{{item.id}}-quantity" name="quantity" value="{{item.quantity}}" date_name="{{item.id}}" class="form-control qty_form_control">
-                                        <div class="input-group-append">
-                                            <div class="input-group-text qty_input_group_text" id="adds{{ item.id }}">
-                                                <a  class="no_decor"><strong class="color_dark ">+</strong></a>
-                                            </div>
-                                        </div>
-                          <input type="hidden" name="item_id" value="{{ item.id }}" />
-                          {% if cart_id %}
-                          <input type="hidden" name="cust_cart_id" value="{{ cart_id}}" />
-                          {% else %}
-                          <input type="hidden" name="cust_cart_id" value="" />
-                          {% endif %}
-                          <button type="submit" name="submit_cart" id="update_id" class="btn btn_outline_orange btn-sm btn-block mt-3" data-type='save' value="Update" save-field="{{ item.id }}">Update<span aria-hidden="true"></span>
-                          </button>
-                        </form>
-                                    
-         
-          </form>
-                                    
-                                    <span class="ml-3 mt-1">x{{ item.get_price}} </span>
-                                    <strike class="text-muted ml-3 mt-1">
-                                        <strong>{{ item.get_price_incl_tax|currency }}</strong>
-                                    </strike>
-                                </div>
-                            </div>
-                            <div class="col-md-4 col-sm-4 col-4 card-body text-right">
-                                {% if cart_id %}
-                      <form method="post" action="{% url 'show_cart' %}?cart_id={{ cart_id|urlencode }}" >
-                        {% else %}
-                        <form id="myform" method="post" action="." >
-                          {% endif %}
-                          {% csrf_token %}
-                          <input type="hidden" name="cust_cart_id" value="{{ cart_id}}" />
-                          <input type="hidden" name="item_id" value="{{ item.id }}" />
-                          {% if cart_id %}
-                          <input type="hidden" name="cust_cart_id" value="{{ cart_id}}" />
-                          {% else %}
-                          <input type="hidden" name="cust_cart_id" value="" />
-                          {% endif %}
-                          <input type="submit" name="submit_cart" id="submitBtn" style="display:none;" value="Remove">
-                                <a href="javascript: submitform()" name="submit_cart" value="Remove" class="color_maroon" onclick="$('#submitBtn').click();"> Remove </a>
-                    
-                    </form>
-                </form>
-                                <p class="card-text mt-5"><strong>{{ item.get_item_total|currency }}</strong></p>
-                            </div>
-                        </div>
-                        {% endfor %}
-                        {% endfor %}
+                    <div class="col-xs-12 col-sm-12 col-md-12 col-lg-12">
+                        {% if cart_update_errors %}
+                            <p>There were some errors while modifying your cart.</p>
+                            {% for error in cart_update_errors %}
+                                <div class="alert alert-danger">{{error}}</div>
+                            {% endfor %}
                         {% endif %}
                     </div>
-                    <div class="col-md-3 col-sm-3 font_14">
-                        <div class="card mt-3">
-                            <div class="card-body">
-                                <table class="table table-borderless">
-                                    <tbody>
-                                        <tr>
-                                            <td>Price({{cart_summary}} items)</td>
-                                            <td class="text-right"><strong>{{total_price|currency}}</strong></td>
-                                        </tr>
-                                        <tr class="cart_border_bottom">
-                                            <td>Shipping Charges:</td>
-                                            <td class="text-right"></i><strong>{{shipping_charges|currency}}</strong></td>
-                                        </tr>
-                                        <tr>
-                                            <td>Total Price</td>
-                                            <td class="text-right"><strong>{{cart_total|currency}}</strong></td>
-                                        </tr>
-                                        <tr>
-                                            <td colspan="2"><a href="{% url 'checkout' %}"><button class="btn btn_green btn-block border_radius"
-                                                    >CHECKOUT</button></a></td>
-                                        </tr>
-                                    </tbody>
-                                </table>
+                </div>
+                <hr class="hr_violet">
+                <div class="container_fluid">
+                    <div class="row">
+                        <div class="col-md-9 col-sm-9">
+                                {% for cart in vendor_carts %}
+                                    {% for item in cart.cart_items %}
+                                        <div class="row border_bottom pb-3 pt-3">
+                                            <div class="col-md-4 col-sm-4 absolute_center">
+                                                {% if item.get_product.image_thumbnail %}
+                                                    <img class="cart_product_img" src="{{ item.get_product.image_thumbnail.url }}">
+                                                {% else %}
+                                                    <img src="" class="cart_product_img">
+                                                {% endif %}
+                                                
+                                            </div>
+                                            <div class="col-md-4 col-sm-4 col-8 card-body">
+                                                <p class="card-text mb-0"><strong>{{ item.vendor_product.product.title }}</strong></p>
+                                                <p class="card-text text-secondary">  </p>
+                                                <div class="d-flex">
+                                                    {% if cart_id %}
+                                                        
+                                                        <form method="post" action="{% url 'show_cart' %}?cart_id={{ cart_id|urlencode }}" class="input-group input-group-sm qty_width">
+                                                        {% else %}
+                                                            <form method="post" action="." class="input-group input-group-sm qty_width">
+                                                            {% endif %}
+                                                            {% csrf_token %}
+                                                            <form method="post" action="{% url 'show_cart' %}?cart_id={{ cart_id|urlencode }}" class="input-group input-group-sm qty_width">
+                                                                {% csrf_token %}
+                                                                <div class="input-group-prepend">
+                                                                    <div class="input-group-text qty_input_group_text" id="subs{{ item.id }}">
+                                                                        <a  class="no_decor"><strong class="color_dark">-</strong></a>
+                                                                    </div>
+                                                                </div>
+                                                                <input type="text"  id="noOfRoom{{item.id}}-quantity" name="quantity" value="{{item.quantity}}" date_name="{{item.id}}" class="form-control qty_form_control">
+                                                                <div class="input-group-append">
+                                                                    <div class="input-group-text qty_input_group_text" id="adds{{ item.id }}">
+                                                                        <a  class="no_decor"><strong class="color_dark ">+</strong></a>
+                                                                    </div>
+                                                                </div>
+                                                                <input type="hidden" name="item_id" value="{{ item.id }}" />
+                                                                {% if cart_id %}
+                                                                    <input type="hidden" name="cust_cart_id" value="{{ cart_id}}" />
+                                                                {% else %}
+                                                                    <input type="hidden" name="cust_cart_id" value="" />
+                                                                {% endif %}
+                                                                <button type="submit" name="submit_cart" id="update_id" class="btn btn_outline_orange btn-sm btn-block mt-3" data-type='save' value="Update" save-field="{{ item.id }}">Update<span aria-hidden="true"></span>
+                                                                </button>
+                                                            </form>
+                                                            
+                                                            
+                                                        </form>
+                                                        
+                                                        <span class="ml-3 mt-1">x{{ item.get_price}} </span>
+                                                        <strike class="text-muted ml-3 mt-1">
+                                                        <strong>{{ item.get_price_incl_tax|currency }}</strong>
+                                                        </strike>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-4 col-sm-4 col-4 card-body text-right">
+                                                    {% if cart_id %}
+                                                        <form method="post" action="{% url 'show_cart' %}?cart_id={{ cart_id|urlencode }}" >
+                                                        {% else %}
+                                                            <form id="myform" method="post" action="." >
+                                                            {% endif %}
+                                                            {% csrf_token %}
+                                                            <input type="hidden" name="cust_cart_id" value="{{ cart_id}}" />
+                                                            <input type="hidden" name="item_id" value="{{ item.id }}" />
+                                                            {% if cart_id %}
+                                                                <input type="hidden" name="cust_cart_id" value="{{ cart_id}}" />
+                                                            {% else %}
+                                                                <input type="hidden" name="cust_cart_id" value="" />
+                                                            {% endif %}
+                                                            <input type="submit" name="submit_cart" id="submitBtn" style="display:none;" value="Remove">
+                                                            <a href="javascript: submitform()" name="submit_cart" value="Remove" class="color_maroon" onclick="$('#submitBtn').click();"> Remove </a>
+                                                            
+                                                        </form>
+                                                    </form>
+                                                    <p class="card-text mt-5"><strong>{{ item.get_item_total|currency }}</strong></p>
+                                                </div>
+                                            </div>
+                                        {% endfor %}
+                                    {% endfor %}
+                                    {% if cart_items %}
+                                    {% if not request.user.is_authenticated and request.user.is_staff == False %}
+                                        <div class="keep-shopping-empty"style="width:200px;">
+                                            <a class="btn btn_green " href="{% url 'new_home' %}"><i class="fa fa-chevron-left"></i>&nbsp; Keep Shopping</a>
+                                        </div>
+                                    {% endif %}
+                                {% endif %}
+                                {%else%}
+                                <h4>Your cart is empty.</h4>
+                                <div class="keep-shopping-empty"style="width:200px;">
+                                    <a class="btn btn_green " href="{% url 'new_home' %}"><i class="fa fa-chevron-left"></i>&nbsp; Keep Shopping</a>
+                                </div>
+                                {% endif %}
                             </div>
+                            {% if cart_items %}
+                            <div class="col-md-3 col-sm-3 font_14">
+                                <div class="card mt-3">
+                                    <div class="card-body">
+                                        <table class="table table-borderless">
+                                            <tbody>
+                                                <tr>
+                                                    <td>Price({{cart_summary}} items)</td>
+                                                    <td class="text-right"><strong>{{total_price|currency}}</strong></td>
+                                                </tr>
+                                                <tr class="cart_border_bottom">
+                                                    <td>Shipping Charges:</td>
+                                                    <td class="text-right"></i><strong>{{shipping_charges|currency}}</strong></td>
+                                                </tr>
+                                                {% if ecomm_country == "UK" %}
+          <tr>
+            <tbody>
+              <form method="post" action="{% url 'show_cart' %}" class="form-inline" id="delivery_form">
+              <td>Delivery Option</td>
+              <td>
+                {{delivery_form.delivery_option}}</td>
+                </form>
+            </tbody>
+          </tr>
+          {% endif %}
+                                                <tr>
+                                                    <td>Total Price</td>
+                                                    {% if ecomm_country == "UK" %}
+
+              <td class="text-right" id="cart_total">{{cart_total|currency}}</strong></td>
+              {% else %}
+                                                    <td class="text-right"><strong>{{cart_total|currency}}</strong></td>
+                                                    {% endif %}
+                                                </tr>
+                                                <tr>
+                                                    {% if request.user.is_authenticated and request.user.is_staff == False %}
+                                                    <td colspan="2"><a href="{% url 'checkout' %}"><button class="btn btn_green btn-block border_radius"
+                                                    >CHECKOUT</button></a></td>
+                                                    {% else %} 
+               You are not signed in.You need to be signed in to checkout.
+          
+              
+              
+                    <a class="btn btn_green btn-block border_radius "href="{% url 'login' %}" class="clk_FormReq btn btn_outline_orange">
+                         Login
+                    </a>
+               
+                or
+                
+                    <a class="btn btn_green btn-block border_radius" href="{% url 'register' %}" class="clk_FormReq btn btn_outline_orange">
+                        Signup
+                    </a>
+                
+        
+        {% endif %}
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endif %}
                         </div>
                     </div>
                 </div>
             </div>
-        </div>
-    </div>
-        <br/>
-{% endblock content_body %}
-
-
-{% block scripts %}
-    {{ block.super }}
-
-    <script type="text/javascript"> 
-{% for cart in vendor_carts %}
-                                {% for item in cart.cart_items %}
-    $('#adds{{ item.id }}').click(function add() {
-        console.log("gggggggggg")
-    var $rooms = $("#noOfRoom{{item.id}}-quantity");
-    var a = $rooms.val();
-    
-    a++;
-    $("#subs{{ item.id }}").prop("disabled", !a);
-    $rooms.val(a);
-});
-$("#subs{{ item.id }}").prop("disabled", !$("#noOfRoom{{item.id}}-quantity").val());
-
-$('#subs{{ item.id }}').click(function subst() {
-    var $rooms = $("#noOfRoom{{item.id}}-quantity");
-    var b = $rooms.val();
-    if (b >= 1) {
-        b--;
-        $rooms.val(b);
-    }
-    else {
-        $("#subs{{ item.id }}").prop("disabled", true);
-    }
-});
-{% endfor %}
-{% endfor %}
-           
-   </script> 
- <script type="text/javascript">
-    $('.btn-number').click(function(e){
-        e.preventDefault();
-
-        fieldName = $(this).attr('data-field');
-        type      = $(this).attr('data-type');
-        var input = $("input[date-name='"+fieldName+"']");
-        var currentVal = parseInt(input.val());
-        if (!isNaN(currentVal)) {
+            <br/>
+        {% endblock content_body %}
+        {% block scripts %}
+            {{ block.super }}
+            <script type="text/javascript">
+            {% for cart in vendor_carts %}
+                {% for item in cart.cart_items %}
+                    $('#adds{{ item.id }}').click(function add() {
+                    console.log("gggggggggg")
+                    var $rooms = $("#noOfRoom{{item.id}}-quantity");
+                    var a = $rooms.val();
+                    
+                    a++;
+                    $("#subs{{ item.id }}").prop("disabled", !a);
+                    $rooms.val(a);
+                    });
+                    $("#subs{{ item.id }}").prop("disabled", !$("#noOfRoom{{item.id}}-quantity").val());
+                    $('#subs{{ item.id }}').click(function subst() {
+                    var $rooms = $("#noOfRoom{{item.id}}-quantity");
+                    var b = $rooms.val();
+                    if (b >= 1) {
+                    b--;
+                    $rooms.val(b);
+                    }
+                    else {
+                    $("#subs{{ item.id }}").prop("disabled", true);
+                    }
+                    });
+                {% endfor %}
+            {% endfor %}
+            
+            </script>
+            <script type="text/javascript">
+            $('.btn-number').click(function(e){
+            e.preventDefault();
+            fieldName = $(this).attr('data-field');
+            type      = $(this).attr('data-type');
+            var input = $("input[date-name='"+fieldName+"']");
+            var currentVal = parseInt(input.val());
+            if (!isNaN(currentVal)) {
             if(type == 'minus') {
-
-                if(currentVal > input.attr('min')) {
-                    input.val(currentVal - 1).change();
-                }
-                if(parseInt(input.val()) == input.attr('min')) {
-                    $(this).attr('disabled', true);
-                }
-
-            } else if(type == 'plus') {
-
-                if(currentVal < input.attr('max')) {
-                    input.val(currentVal + 1).change();
-                }
-                if(parseInt(input.val()) == input.attr('max')) {
-                    $(this).attr('disabled', true);
-                }
-
+            if(currentVal > input.attr('min')) {
+            input.val(currentVal - 1).change();
             }
-        } else {
+            if(parseInt(input.val()) == input.attr('min')) {
+            $(this).attr('disabled', true);
+            }
+            } else if(type == 'plus') {
+            if(currentVal < input.attr('max')) {
+            input.val(currentVal + 1).change();
+            }
+            if(parseInt(input.val()) == input.attr('max')) {
+            $(this).attr('disabled', true);
+            }
+            }
+            } else {
             input.val(0);
-        }
-    });
-    $('.input-number').focusin(function(){
-       $(this).data('oldValue', $(this).val());
-    });
-    $('.input-number').change(function() {
-
-        minValue =  parseInt($(this).attr('min'));
-        maxValue =  parseInt($(this).attr('max'));
-        valueCurrent = parseInt($(this).val());
-
-        name = $(this).attr('date-name');
-        if(valueCurrent >= minValue) {
+            }
+            });
+            $('.input-number').focusin(function(){
+            $(this).data('oldValue', $(this).val());
+            });
+            $('.input-number').change(function() {
+            minValue =  parseInt($(this).attr('min'));
+            maxValue =  parseInt($(this).attr('max'));
+            valueCurrent = parseInt($(this).val());
+            name = $(this).attr('date-name');
+            if(valueCurrent >= minValue) {
             $(".btn-number[data-type='minus'][data-field='"+name+"']").removeAttr('disabled')
             $(".update-save[data-type='save'][save-field='"+name+"']").show();
-        } else {
+            } else {
             alert('Sorry, the minimum value was reached');
             $(this).val($(this).data('oldValue'));
-        }
-        if(valueCurrent <= maxValue) {
+            }
+            if(valueCurrent <= maxValue) {
             $(".btn-number[data-type='plus'][data-field='"+name+"']").removeAttr('disabled')
             $(".update-save[data-type='save'][save-field='"+name+"']").show();
-        } else {
+            } else {
             alert('Sorry, the maximum value was reached');
             $(this).val($(this).data('oldValue'));
-        }
-
-
-    });
-    $(".input-number").keydown(function (e) {
+            }
+            });
+            $(".input-number").keydown(function (e) {
             // Allow: backspace, delete, tab, escape, enter and .
             if ($.inArray(e.keyCode, [46, 8, 9, 27, 13, 190]) !== -1 ||
-                 // Allow: Ctrl+A
-                (e.keyCode == 65 && e.ctrlKey === true) ||
-                 // Allow: home, end, left, right
-                (e.keyCode >= 35 && e.keyCode <= 39)) {
-                     // let it happen, don't do anything
-                     return;
+            // Allow: Ctrl+A
+            (e.keyCode == 65 && e.ctrlKey === true) ||
+            // Allow: home, end, left, right
+            (e.keyCode >= 35 && e.keyCode <= 39)) {
+            // let it happen, don't do anything
+            return;
             }
             // Ensure that it is a number and stop the keypress
             if ((e.shiftKey || (e.keyCode < 48 || e.keyCode > 57)) && (e.keyCode < 96 || e.keyCode > 105)) {
-                e.preventDefault();
+            e.preventDefault();
             }
-        });
-    $(".update-save").hide();
-
-    // $("input[id$='-quantity']").click(function(e) {
-    //     // console.log("checked",$(this).is(":checked"))
-    //     var idClicked = e.target.id;
-    //     if (idClicked) {
-    //         console.log(idClicked)
-    //         $(".update-save[data-type='save'][save-field='"+idClicked+"']").show();
-    //     }
-    // });
-
-
-    $(function () {
-
-        $('#coupon_div').hide();
-
-        // body...
-        $('#show_coupon').on('click', function (event) {
+            });
+            $(".update-save").hide();
+            // $("input[id$='-quantity']").click(function(e) {
+            //     // console.log("checked",$(this).is(":checked"))
+            //     var idClicked = e.target.id;
+            //     if (idClicked) {
+            //         console.log(idClicked)
+            //         $(".update-save[data-type='save'][save-field='"+idClicked+"']").show();
+            //     }
+            // });
+            $(function () {
+            $('#coupon_div').hide();
+            // body...
+            $('#show_coupon').on('click', function (event) {
             event.preventDefault();
-
             $('#coupon_div').show();
-        });
-
-
-        // pre-submit callback
-        function showRequest(formData, jqForm, options) {
+            });
+            // pre-submit callback
+            function showRequest(formData, jqForm, options) {
             // formData is an array; here we use $.param to convert it to a string to display it
             // but the form plugin does this for you automatically when it submits the data
             var queryString = $.param(formData);
@@ -664,110 +620,85 @@ $('#subs{{ item.id }}').click(function subst() {
             // jqForm is a jQuery object encapsulating the form element.  To access the
             // DOM element for the form do this:
             // var formElement = jqForm[0];
-
             // alert('About to submit: \n\n' + queryString);
-
             // here we could return false to prevent the form from being submitted;
             // returning anything other than false will allow the form submit to continue
             return true;
-        }
-
-        // post-submit callback
-        function showResponse(responseText, statusText, xhr, $form) {
+            }
+            // post-submit callback
+            function showResponse(responseText, statusText, xhr, $form) {
             // for normal html responses, the first argument to the success callback
             // is the XMLHttpRequest object's responseText property
-
             // if the ajaxForm method was passed an Options Object with the dataType
             // property set to 'xml' then the first argument to the success callback
             // is the XMLHttpRequest object's responseXML property
-
             // if the ajaxForm method was passed an Options Object with the dataType
             // property set to 'json' then the first argument to the success callback
             // is the json data object returned by the server
-
             // alert('status: ' + statusText + '\n\nresponseText: \n' + responseText +
             //     '\n\nThe output div should have already been updated with the responseText.');
             $('#checkout_form').submit();
-        }
-
-        $('#do_checkout').click(function (event) {
+            }
+            $('#do_checkout').click(function (event) {
             $.loader({className: "blue-with-image", content: ''});
             event.preventDefault();
             $('.coupon_code_error').remove();
             var options = {
-                beforeSubmit: showRequest,  // pre-submit callback
-                success: showResponse, // post-submit callback
-                error: function (resp) {
-                    $.loader('close');
-                    errors = JSON.parse(resp.responseText);
-
-                    for (var err in errors) {
-                        $('#coupon_div').append('<p style="color:red;" class="coupon_code_error">' + errors[err] + '</p>');
-
-                    }
-
-                }
-
-                // other available options:
-                //url:       url         // override for form's 'action' attribute
-                //type:      type        // 'get' or 'post', override for form's 'method' attribute
-                //dataType:  null        // 'xml', 'script', or 'json' (expected server response type)
-                //clearForm: true        // clear all form fields after successful submit
-                //resetForm: true        // reset the form after successful submit
-
-                // $.ajax options can be used here too, for example:
-                //timeout:   3000
+            beforeSubmit: showRequest,  // pre-submit callback
+            success: showResponse, // post-submit callback
+            error: function (resp) {
+            $.loader('close');
+            errors = JSON.parse(resp.responseText);
+            for (var err in errors) {
+            $('#coupon_div').append('<p style="color:red;" class="coupon_code_error">' + errors[err] + '</p>');
+            }
+            }
+            // other available options:
+            //url:       url         // override for form's 'action' attribute
+            //type:      type        // 'get' or 'post', override for form's 'method' attribute
+            //dataType:  null        // 'xml', 'script', or 'json' (expected server response type)
+            //clearForm: true        // clear all form fields after successful submit
+            //resetForm: true        // reset the form after successful submit
+            // $.ajax options can be used here too, for example:
+            //timeout:   3000
             };
-
             var coupon_code = $('#id_coupon_code').val();
             if (coupon_code) {
-                $('#checkout_coupon_code').val(coupon_code);
-                $('#coupon_code_form').ajaxSubmit(options);
+            $('#checkout_coupon_code').val(coupon_code);
+            $('#coupon_code_form').ajaxSubmit(options);
             } else {
-                $('#checkout_coupon_code').val("");
-                $('#checkout_form').submit();
-
+            $('#checkout_coupon_code').val("");
+            $('#checkout_form').submit();
             }
-
-        });
-
-        // post-submit callback
-        function showDiscount(responseText, statusText, xhr, $form) {
+            });
+            // post-submit callback
+            function showDiscount(responseText, statusText, xhr, $form) {
             $.loader('close');
-
             // for normal html responses, the first argument to the success callback
             // is the XMLHttpRequest object's responseText property
-
             // if the ajaxForm method was passed an Options Object with the dataType
             // property set to 'xml' then the first argument to the success callback
             // is the XMLHttpRequest object's responseXML property
-
             // if the ajaxForm method was passed an Options Object with the dataType
             // property set to 'json' then the first argument to the success callback
             // is the json data object returned by the server
-
             // alert('status: ' + statusText + '\n\nresponseText: \n' + responseText +
             //     '\n\nThe output div should have already been updated with the responseText.');
-
             // debugger;
-
             coupon_dict = JSON.parse(responseText);
             if (coupon_dict) {
-
-                $('#coupon_discount_tr').show();
-                $('#discounted_total_tr').show();
-                $('#coupon_discount_td').html(coupon_dict['coupon_discount']);
-                $('#discounted_total_td').html(coupon_dict['cart_total']);
-                $('#coupon_discount_div').show();
-                $('#discounted_total_div').show();
-                $('#coupon_discount_span').html(coupon_dict['coupon_discount']);
-                var coupon_discount_total_ch = parseFloat($('#discounted_total_span').text().replace(/[^\d\.]/g, '')) - parseFloat(coupon_dict['coupon_discount'].replace(/[^\d\.]/g, '')) - parseFloat($('#shipping_charges_span').text().replace(/[^\d\.]/g, ''));
-                $('#discounted_total_span').html(coupon_discount_total_ch.toFixed(2));
+            $('#coupon_discount_tr').show();
+            $('#discounted_total_tr').show();
+            $('#coupon_discount_td').html(coupon_dict['coupon_discount']);
+            $('#discounted_total_td').html(coupon_dict['cart_total']);
+            $('#coupon_discount_div').show();
+            $('#discounted_total_div').show();
+            $('#coupon_discount_span').html(coupon_dict['coupon_discount']);
+            var coupon_discount_total_ch = parseFloat($('#discounted_total_span').text().replace(/[^\d\.]/g, '')) - parseFloat(coupon_dict['coupon_discount'].replace(/[^\d\.]/g, '')) - parseFloat($('#shipping_charges_span').text().replace(/[^\d\.]/g, ''));
+            $('#discounted_total_span').html(coupon_discount_total_ch.toFixed(2));
             }
-
-        }
-
-        $('#apply_coupon').click(function (e) {
+            }
+            $('#apply_coupon').click(function (e) {
             e.preventDefault();
             $('#coupon_discount_td').html('');
             $('#discounted_total_td').html('');
@@ -781,35 +712,29 @@ $('#subs{{ item.id }}').click(function subst() {
             $('.coupon_code_error_ch').remove();
             $.loader({className: "blue-with-image", content: ''});
             var options = {
-                // beforeSubmit: showRequest,  // pre-submit callback
-                success: showDiscount, // post-submit callback
-                error: function (resp) {
-                    $.loader('close');
-                    errors = JSON.parse(resp.responseText);
-
-                    for (var err in errors) {
-                        $('#coupon_div').append('<p style="color:red;" class="coupon_code_error_ch">' + errors[err] + '</p>');
-
-                    }
-
-                }
-
-                // other available options:
-                //url:       url         // override for form's 'action' attribute
-                //type:      type        // 'get' or 'post', override for form's 'method' attribute
-                //dataType:  null        // 'xml', 'script', or 'json' (expected server response type)
-                //clearForm: true        // clear all form fields after successful submit
-                //resetForm: true        // reset the form after successful submit
-
-                // $.ajax options can be used here too, for example:
-                //timeout:   3000
+            // beforeSubmit: showRequest,  // pre-submit callback
+            success: showDiscount, // post-submit callback
+            error: function (resp) {
+            $.loader('close');
+            errors = JSON.parse(resp.responseText);
+            for (var err in errors) {
+            $('#coupon_div').append('<p style="color:red;" class="coupon_code_error_ch">' + errors[err] + '</p>');
+            }
+            }
+            // other available options:
+            //url:       url         // override for form's 'action' attribute
+            //type:      type        // 'get' or 'post', override for form's 'method' attribute
+            //dataType:  null        // 'xml', 'script', or 'json' (expected server response type)
+            //clearForm: true        // clear all form fields after successful submit
+            //resetForm: true        // reset the form after successful submit
+            // $.ajax options can be used here too, for example:
+            //timeout:   3000
             };
             var coupon_code = $('#id_coupon_code').val();
             $('#coupon_code_form').ajaxSubmit(options);
-
             // body...
-        })
-        // body...
-    });
-    </script>
-{% endblock scripts %}
+            })
+            // body...
+            });
+            </script>
+        {% endblock scripts %}
