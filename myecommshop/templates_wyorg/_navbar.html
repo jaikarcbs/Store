@@ -42,16 +42,21 @@
                         </div>
                     </li>
                     <li class="nav-item ml-3 mt-1" onclick="show_hightlight('wishlist')"><a href="#/"><img src="/static/dist/images/wishlist.svg"></a></li>
-                    <li class="nav-item ml-3 mt-1">
+                    <li class="nav-item ml-3">
                         <div class="dropdown-menu profile_dropdown">
                             {% include "_account_bar.html" %}
                         </div>
                     </li>
-                    <li class="nav-item ml-3 mt-1">
+                    <li class="nav-item  ml-3 mt-1 list-unstyled">
                         {% include "tags/cart_box.html" %}
                     </li>
                 </ul>
             </div>
+            <hr class="mt-0">
+        <ul class="nav second_nav">
+            {% category_list3 request %}
+        </ul>
+    </div>
             <!-- <ul class="navbar-nav mr-auto" id="navcity">
             {% block cityicon %}
             {% endblock cityicon %}
@@ -101,11 +106,10 @@
                 </div>
             </div>
         </div>
-    </div>
-    <hr class="mt-0">
+    
+
     <div class="container ">
-        <ul class="nav second_nav">
-            {% category_list3 request %}
+      
     {% comment %}
             <li class="nav-item">
                 <a class="nav-link text-dark" href="#"><strong>Offers</strong></a>
@@ -129,7 +133,7 @@
                 <a class="nav-link text-dark" href="#"><strong>More</strong></a>
             </li>
     {% endcomment %}
-        </ul>
+       
     </div>
-    <hr class="mb-0">
+    
 </div>

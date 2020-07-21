@@ -4,8 +4,10 @@
 
 <!-- Bootstrap files (jQuery first, then Popper.js, then Bootstrap JS) -->
 
-
-<li class="nav-item col-3  dropdown list-unstyled">
+<li class="nav-item col-1  dropdown list-unstyled mr-5">
+    
+</li>
+<li class="nav-item col-2  dropdown list-unstyled ml-1">
     <a class="nav-link dropdown-toggle" href="#" data-toggle="dropdown"><span>Shop By Category <i class="fa fa-chevron-down"></i></span></a>
     <ul class="dropdown-menu">
         {% for node in cats_tree %}
@@ -33,7 +35,7 @@
                             {% else %}
                              <h6 class="title"><a href="{% url 'browse_site_category_catalog_land' category_slug=child_n.cat.slug %}"> {{child_n.cat.name}}</a></h6>
                         {% endif %}
-                        <!-- end col-3 -->
+                        <!-- end col-2 -->
                             </div>
                  </div>
              </li>
@@ -46,10 +48,10 @@
     </ul>
 </li>
 
-<li class="nav-item col-3 list-unstyled">
+<li class="nav-item col-2 list-unstyled">
     <a href="{% url 'shop_by_brand'%}" class="nav-link"><span >Shop By Brand</span></a>
 </li>
-<li class="nav-item col-3 list-unstyled">
+<li class="nav-item col-2 list-unstyled">
     <a href="{% url 'shop_by_vendor'%}" class="nav-link"><span>Shop By Vendor</span></a>
 </li>
 {% if show_custom_cart %}
