@@ -5,29 +5,25 @@
 
 {% if products|length > 0 %}
     <div class="container-fluid">
-       
-            <div class="col-md-12 d-flex justify-content-between">
-               
-                    <h5 class="mt-5 pl-3">{{ row_title }}</h5>
-                
-                    <span class="mt-5 {{ products_type }}PagingInfo"></span>
-                
+        <div class=" d-flex justify-content-between">
+            <h5 class="mt-5 pl-3">{{ row_title }}</h5>
+            <span class="mt-5 {{ products_type }}PagingInfo"></span>
+        </div>
+        <section class=" {{ products_type }}-slider">
+            {% for p in products %}
+            <div class="ml-2 ">
+                {% include 'search/product_thumbnail.html' %}
             </div>
-            <div class="col-md-12 {{ products_type }}-suggest-slider">
-                    
-                {% for p in products %}
-                    <div class="ml-2 ">
-                     {% include 'search/product_thumbnail.html' %}
-                    </div>
-                {% endfor %}
-            </div>
-        
+            {% endfor %}
+        </section>
     </div>
+    
     <script type="text/javascript">
-        let $status = $('.{{ products_type }}PagingInfo');
-        let $slickElement = $('.{{ products_type }}-suggest-slider');
-        let slidesPerPage = 6;
 
+    $(document).ready(function(){
+        let $status = $('.{{ products_type }}PagingInfo');
+        let $slickElement = $('.{{ products_type }}-slider');
+        let slidesPerPage = 6;
         $slickElement.on('init reInit afterChange', function (event, slick, currentSlide, nextSlide) {
             //currentSlide is undefined on init -- set it to 0 in this case (currentSlide is 0 based)
             let maxPages = Math.ceil(slick.slideCount/slidesPerPage);
@@ -35,46 +31,26 @@
             let currentPage = Math.ceil(i/slidesPerPage);
             $status.text(currentPage + '/' + maxPages);
         });
-        $slickElement.slick({
-            lazyLoad: 'ondemand',
-            infinite: false,
-            speed: 600,
-            slidesToShow: slidesPerPage,
-            slidesToScroll: slidesPerPage,
+        $('.{{ products_type }}-slider').slick({
+            slidesToShow: 6,
+            slidesToScroll: 6,
+            // autoplay: true,
+            // autoplaySpeed: 1500,
+            arrows: true,
             dots: false,
-            responsive: [
-                {
-                    breakpoint: 1024,
-                    settings: {
-                        slidesToShow: 5,
-                        slidesToScroll: 5
-                    }
-                },
-                {
-                    breakpoint: 800,
-                    settings: {
-                        slidesToShow: 4,
-                        slidesToScroll: 4
-                    }
-                },
-                {
-                    breakpoint: 680,
-                    settings: {
-                        slidesToShow: 3,
-                        slidesToScroll: 3
-                    }
-                },
-                {
-                    breakpoint: 480,
-                    settings: {
-                        slidesToShow: 2,
-                        slidesToScroll: 2
-                    }
+            pauseOnHover: false,
+            responsive: [{
+                breakpoint: 768,
+                settings: {
+                    slidesToShow: 4
                 }
-                // You can unslick at a given breakpoint now by adding:
-                // settings: "unslick"
-                // instead of a settings object
-            ]
+            }, {
+                breakpoint: 520,
+                settings: {
+                    slidesToShow: 3
+                }
+            }]
         });
+    });
     </script>
 {% endif %}

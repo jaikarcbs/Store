@@ -9,7 +9,7 @@
 {% load cache %}
 {% load toastmessage %}
 {% load site_helper_tags %}
-
+{% comment %}
 {% if stocksummary and stocksummary.quantity > 0 %}
 <div class="d-box d-text-center" style="width: 100%">
     <div class="d-box-inner d-padding-small" style="width: 100%">
@@ -22,7 +22,7 @@
                 <span class="d-button d-button-primary d-spacing-top-base productFormButton">
                     <span class="d-button-inner">
                         {# <i class="d-icon d-icon-cart"></i>#}
-                        <input class="d-button-input" type="submit">
+                        <input class="d-button-input" type="submit" value="Add to Cart">
                         <span class="d-button-text" aria-hidden="true">
                             Add to Cart
                         </span>
@@ -37,10 +37,13 @@
                 <span class="d-button d-button-oneclick productFormButton">
                     <span class="d-button-inner">
                         {# <i class="d-icon d-icon-buynow"></i>#}
-                        <input class="d-button-input" id="buy_now_one" type="submit">
+                        <input class="d-button-input" id="buy_now_one" type="submit" value="Buy Now">
+                        {% comment %}
                         <span class="d-button-text" aria-hidden="true">
                             Buy Now
                         </span>
+                        {% endcomment%}
+                        {% comment %}
                     </span>
                 </span>
             </form>
@@ -48,3 +51,39 @@
     </div>
 </div>
 {% endif %}
+{% endcomment %}
+
+
+
+
+
+{% if stocksummary and stocksummary.quantity > 0 %}
+<br>
+<div class="card">
+    <div class="col-md-12 row d-spacing-top-base">
+        <div class="col-md-6 pl-0 pr-0">
+            <form method="post" action="." class="form-inline add-prod-to-cart">
+                {% csrf_token %} {{ form.product_slug }} {{ form.vendor_id }}
+                {# {{ form.quantity.as_hidden }}#}
+                <div class="input-group ck_input_group">
+                    <div class="input-group-prepend">
+                        <span class="input-group-text ck_input_group_text font_size_12">Qty</span>
+                    </div>
+                    <div class="qty-input">{{ form.quantity|add_class:"form-control" }}</div>
+                </div>
+                {# <i class="d-icon d-icon-cart"></i>#}
+                <input class="btn btn_orange btn-block mt-3" type="submit" id="add-prod-to-cart" value="Add to Cart">
+            </form>
+        </div>
+        <div class="col-md-6 pr-0 mt-2">
+            <form method="post" action="." class="form-inline buy_now">
+                {% csrf_token %} {{ vendor_product.product.slug.as_hidden }} {{ vendor_product.vendor_id.as_hidden }}
+                {{ form.quantity.as_hidden }}
+                {# <i class="d-icon d-icon-buynow"></i>#}
+                <input class="btn btn-outline-secondary btn-block" id="buy_now_one" type="submit" value=" Buy Now">
+            </form>
+        </div>
+    </div>
+</div>
+{% endif %}
+
