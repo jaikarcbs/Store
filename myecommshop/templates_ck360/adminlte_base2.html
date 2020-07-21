@@ -237,13 +237,13 @@
 <link href="/static/datetimepicker/css/bootstrap-datetimepicker.min.css" rel="stylesheet" media="screen">
 <script type="text/javascript" src="/static/datetimepicker/js/bootstrap-datetimepicker.js" charset="UTF-8"></script>
  <script src="/static/dist/jquery-migrate-3.0.0.min.js"></script>
+<script src="/static/dist/dataTables.bootstrap4.min.js"></script>
+<script src="/static/dist/dataTables.select.min.js"></script>
 {% endcomment %}
 
 <script type="text/javascript" src="/static/dist/vendor.min.js"></script>
 
  <script src="/static/toastr/js/jquery.toastmessage.js"></script>
-<script src="/static/dist/dataTables.bootstrap4.min.js"></script>
-<script src="/static/dist/dataTables.select.min.js"></script>
  <script type="text/javascript" src="/static/dist/scripts.js"></script>
 
 {% if request.user.is_authenticated and not request.user.is_staff and not request.user.is_superuser and username_is_phone == False %}

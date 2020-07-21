@@ -1,5 +1,6 @@
 {% extends "landing_page_base2.html" %}
 {% load crispy_forms_tags %}
+{% load static %}
 {% block inline_css_style %}
 /* set the CSS */
 .toolTip {
@@ -18,6 +19,15 @@ table.dataTable tr th.select-checkbox.selected::after {
     margin-left: -4px;
     text-align: center;
     text-shadow: rgb(176, 190, 217) 1px 1px, rgb(176, 190, 217) -1px -1px, rgb(176, 190, 217) 1px -1px, rgb(176, 190, 217) -1px 1px;
+}
+#jquery-loader.blue-with-image {
+    border: 2px #008587 solid;
+    padding-top: 35px;
+    background-color: #fff;
+    text-align: center;
+    background-image: url(images/ajax-loader.gif);
+    background-position: center center;
+    background-repeat: no-repeat;
 }
 {% endblock inline_css_style %}
 {% block content_body %}
@@ -125,6 +135,7 @@ table.dataTable tr th.select-checkbox.selected::after {
 
 {{ block.super }}
 
+
 <script>
   $(function () {
     function block_form() {
@@ -152,8 +163,26 @@ $('#clone_catalog').click(function(e){
 });
 $('#update_index').click(function(e){
     block_form();
+       $.ajax({
+       type : "GET", 
+       url: "{% url 'vendor_dashboard_update_index' vendor_slug=vendor_slug %}", /* django ajax posting url  */
+       // data: {},
+       success: function(data){
+        unblock_form()
+        console.log(data)
+          // var response = JSON.parse(resp);
+           // $('#cart_update_total').html($(data).find('#cart_update_total').html());
+       },
+
+       failure: function() {
+        unblock_form()
+           
+       }
+   });
+
 
 });
+
 
 
 });

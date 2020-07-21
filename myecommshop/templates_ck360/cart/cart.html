@@ -185,6 +185,12 @@
         </table>
         <div id="cart_update_total">
         <table class="table mt-4 font_size_14" >
+          <form name="formName">
+            <input type=hidden id="delivery_option" name="delivery_option"
+                            value="{{delivery_option}}"/>
+
+          </form>
+
 
           <tr>
             <tbody>
@@ -206,20 +212,19 @@
         </table>
         <div class="d-flex mt-3">
         {% if request.user.is_authenticated and request.user.is_staff == False %}
-          {% if ecomm_country == "UK" %}
+          {% if ecomm_country == "UK" and show_paypal == "show" %}
             <div class="col-md-12 pr-0">
                 {% include 'cart/paypal_button.html' %}
             </div>
-        
-            {% else %}
+          {% else %}
              <div class="col-md-6 pr-0 pl-0">
-              <a href="{% url 'new_home' %}" class="btn btn_outline_orange "><strong> Continue Shopping</strong></a>
+                <a href="{% url 'new_home' %}" class="btn btn_outline_orange "><strong> Continue Shopping</strong></a>
             </div>
             <div class="col-md-6 pr-0">
               <a href="{% url 'checkout' %}" class="btn btn_orange btn-block"><strong> Checkout</strong></a>
             </div>
-            {% endif %} 
-            {% else %} 
+          {% endif %} 
+        {% else %} 
                You are not signed in.You need to be signed in to checkout.
           
               <ul style="list-style: none;">
@@ -242,9 +247,9 @@
       </div>
 
     </div>
-    </div>
         
   </div>
+      </div>
 
 </div>
 
@@ -584,6 +589,7 @@ $(document).ready(function() {
        success: function(data){
         // console.log(data)
           // var response = JSON.parse(resp);
+           // $("#cart_update_total").load(" #cart_update_total");
            $('#cart_update_total').html($(data).find('#cart_update_total').html());
        },
 
