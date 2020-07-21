@@ -69,7 +69,7 @@
            aria-expanded="false">
             <img src="{% static 'dist/images/profile.svg' %}" class="profile_pic">
         </a>
-        <ul class="dropdown-menu ldropdownmenu">
+        <ul class="dropdown-menu">
             {% if not request.user.is_staff %}
                 <li><a class="dropdown-item" href="{% url 'your_account' %}">{% trans "Your Account" %}</a></li>
             {% endif %}
@@ -111,14 +111,18 @@
 
 
         </a>
-        <ul class="dropdown-menu ldropdownmenu">
-            <li class="clk_FormReq" id="login"><a class="dropdown-item" href="{% url 'login' %}">
+   <ul class="dropdown-menu dropdown-menu-center">
+     <li class="nav-item ml-2 clk_FormReq" id="login" style="padding-top:10px;">
+       <a href="{% url 'login' %}">
                 {% trans "Log in" %}
-            </a></li>
-            <li class="clk_FormReq" id="signup"><a class="dropdown-item" href="{% url 'register' %}">
+       </a>
+     </li>      
+     <li class="nav-item ml-2 clk_FormReq" id="signup" style="padding-top:10px;">
+        <a href="{% url 'register' %}">
                 {% trans "Register" %}
-            </a></li>
-        </ul>
+        </a>
+      </li>
+   </ul>
     
     </li>
 
