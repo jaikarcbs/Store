@@ -13,14 +13,13 @@
 
 {% block scripts %}
 
-  <!-- Include the PayPal JavaScript SDK -->
-  <script src="https://www.paypal.com/sdk/js?client-id={{payment_gateway.client_id}}&currency={{payment_gateway.currency}}" data-namespace="paypal_sdk"></script>
+
 
 
 <script >
 
-  function paypal_place_order() {
-    // console.log('dddmsmsms')
+  function place_order() {
+    console.log('dddmsmsms')
     // event.preventDefault();
     var order_dict = null;
     delivery_option =$('#delivery_option').val();
@@ -122,18 +121,19 @@ function order_payment_failure(err,transaction_id) {
 
 </script>
  
-
+  <!-- Include the PayPal JavaScript SDK -->
+  <script src="https://www.paypal.com/sdk/js?client-id={{payment_gateway_credential.client_id}}&currency={{payment_gateway_credential.currency}}" data-namespace="paypal_sdk"></script>
 {% autoescape off %}
 <script>
 
         var transaction_id= null;
-        var cart_data = {{paypal_data}};
-        console.log(paypal.Buttons(),'skskssksk');
+        var cart_data = {{paypal_data}}
+        // console.log(paypal.Buttons(),'skskssksk');
         // Render the PayPal button into #paypal-button-container
         paypal.Buttons({
             // Set up the transaction
             createOrder: function(data, actions) {
-                order_dict = paypal_place_order();
+                order_dict = place_order();
                 transaction_id = order_dict.transaction_id;
                 console.log(order_dict,'--------')
                 return actions.order.create(cart_data);
