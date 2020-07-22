@@ -17,7 +17,7 @@
                     <fieldset class="fldSet0">
                         <div class="errorlist"></div>
                         <div class="form-group form-input-div">
-                            <input type="tel" id="id_phone" name="phone" class="form-control textbox_ecom form-control-sm" placeholder="Enter Mobile Number*" required>
+                            <input type="tel" id="id_phone" name="phone" class="ml-2 form-control textbox_ecom form-control-sm" placeholder="Enter Mobile Number*" required>
 
                         </div>
                         <div class="form-group form-input-div d-none">
@@ -91,7 +91,7 @@
     if ($(this).is('#id_phone')) {
       var len = this.value.length;
       if ((len > 0 && len < 11) && !$(this).siblings('.country-code').length) {
-        $(this).parent().append("<span class='country-code'>+91</span>");
+        $(this).parent().append("<span class='country-code ml-3'>+91</span>");
         $(this).addClass('input-left-padding');
       } else if ((len === 11 || len === 0) && $(this).siblings('.country-code').length) {
         $(this).siblings('.country-code').remove();

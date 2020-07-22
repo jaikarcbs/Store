@@ -13,6 +13,8 @@ h5,
 h6 {
   font-weight: 100;
 }
+
+
 h1 {
   font-size: 30px;
 }
@@ -7560,7 +7562,7 @@ body {
     border: unset !important;
     border-radius: unset !important;
     border-bottom: 1px solid #ced4da !important;
-    padding-left: unset !important;
+    /*padding-left: unset !important;*/
 }
 
 .textbox_icon_part {
@@ -7932,4 +7934,18 @@ body {
 
 .color_dark {
     color: #3a3c4b;
+}
+
+.country-code {
+    position: absolute;
+    display: inline-block;
+    left: 0;
+    padding-right: 2px;
+    border-right: 1px solid #c2c2c2;
+    top: 21px;
+   font-size: 12px !important;
+}
+.input-left-padding{
+     padding-left: 23px !important;
+
 }
