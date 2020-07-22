@@ -385,18 +385,21 @@
                     <li class="pt-1 pb-1">
                         <span class="text-white"><strong>Follow Us</strong></span>
                         <span class="ml-3">
-
-                            <a href="https://twitter.com/" target="_blank">
-                            <img src="/static/dist/images/logo_twitter.svg"></a>
+                            
+                           <a href="https://twitter.com/" target="_blank">
+                               <img src="/static/dist/images/logo_twitter.svg">
+                           </a>
                             <a class="ml-2" href="
                                     https://www.facebook.com/"
-                                    target="_blank"><img src="/static/dist/images/logo_facebook.svg">
+                                    target="_blank">
+
+                                <img src="/static/dist/images/logo_facebook.svg">
                             
                              </a>
                         
                             <a class="ml-2" href="https://www.instagram.com/"
                            target="_blank">
-                            <img src="/static/dist/images/logo_instagram.svg"></a>
+                              <img src="/static/dist/images/logo_instagram.svg"></a>
                         </span>
                     </li>
                 </ul>
@@ -404,14 +407,14 @@
             <div class="col-md-3 col-lg-3">
                 <ul class="list_no_style footer_links">
                     <li class="text-white pt-1 pb-1"><strong>Wayanad Organics</strong></li>
-                    <li class="pt-1 pb-1"> <a href="{% url 'about_us' %}" class="no_decor"><span>About
-                                Us</span></a></li>
+                    <li class="pt-1 pb-1"> <a href="{% url 'about_us' %}">About
+                                Us</a></li>
                     {% if not request.user.is_staff %}
-                    <li class="pt-1 pb-1"> <a href="{% url 'your_account' %}" class="no_decor"><span>Your account</span></a>
+                    <li class="pt-1 pb-1"> <a href="{% url 'your_account' %}">Your account</a>
                     </li>
                     {% endif %}
-                    <li class="pt-1 pb-1"> <a href="{% url 'help_center' %}" class="no_decor"><span>Help center</span></a></li>
-                    <li class="pt-1 pb-1"> <a href="{% url 'register_vendor' %}" class="no_decor"><span>Become a Vendor</span></a>
+                    <li class="pt-1 pb-1"> <a href="{% url 'help_center' %}">Help center</a></li>
+                    <li class="pt-1 pb-1"> <a href="{% url 'register_vendor' %}" >Become a Vendor</a>
                     </li>
                     <!-- <li class="pt-1 pb-1"> <a href="#" class="no_decor"><span>Careers</span></a></li> -->
                 </ul>
@@ -427,10 +430,10 @@
                 <ul class="list_no_style footer_links">
                     <li class="text-white pt-1 pb-1"><strong>Help</strong></li>
                     <!-- <li class="pt-1 pb-1"> <a href="#" class="no_decor"><span>FAQs</span></a></li> -->
-                    <li class="pt-1 pb-1"> <a href="{% url 'privacy_policy' %}" class="no_decor"><span>Privacy Policy</span></a></li>
+                    <li class="pt-1 pb-1"> <a href="{% url 'privacy_policy' %}">Privacy Policy</a></li>
                     <!-- <li class="pt-1 pb-1"> <a href="#" class="no_decor"><span>Shipping Policy</span></a></li> -->
                     <!-- <li class="pt-1 pb-1"> <a href="#" class="no_decor"><span>Returns & Refunds</span></a></li> -->
-                    <li class="pt-1 pb-1"> <a href="{% url 'terms_and_conditions' %}" class="no_decor"><span>Terms & Conditions</span></a></li>
+                    <li class="pt-1 pb-1"> <a href="{% url 'terms_and_conditions' %}">Terms & Conditions</a></li>
                 </ul>
             </div>
             <div class="col-md-2 col-lg-2">
