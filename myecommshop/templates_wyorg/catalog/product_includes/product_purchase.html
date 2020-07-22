@@ -57,6 +57,7 @@
 
 
 
+{% comment %}
 {% if stocksummary and stocksummary.quantity > 0 %}
 <br>
 <div class="card">
@@ -86,4 +87,41 @@
     </div>
 </div>
 {% endif %}
+{% endcomment %}
+
+{% comment %}
+        <div class="col-md-6 pr-0 mt-2">
+            <form method="post" action="." class="form-inline buy_now">
+                {% csrf_token %} {{ vendor_product.product.slug.as_hidden }} {{ vendor_product.vendor_id.as_hidden }}
+                {{ form.quantity.as_hidden }}
+                {# <i class="d-icon d-icon-buynow"></i>#}
+                <input class="btn btn-outline-secondary btn-block" id="buy_now_one" type="submit" value=" Buy Now">
+            </form>
+        </div>
+{% endcomment %}
+
+
+
+
+{% if stocksummary and stocksummary.quantity > 0 %}
+<br>
+    <div class="col-md-12 row d-spacing-top-base">
+        <div class="col-md-6 pl-0 pr-0">
+            <form method="post" action="." class="form-inline add-prod-to-cart">
+                {% csrf_token %} {{ form.product_slug }} {{ form.vendor_id }}
+                {# {{ form.quantity.as_hidden }}#}
+                <div class="input-group ck_input_group">
+                    <div class="input-group-prepend">
+                        <span class="input-group-text font_size_12">QTY</span>
+                    </div>
+                    <div class="qty-input form-control qty_form_control">{{ form.quantity|add_class:"form-control" }}</div>
+                </div>
+                {# <i class="d-icon d-icon-cart"></i>#}
+                <input class="btn btn_green" type="submit" id="add-prod-to-cart" value="+ Add to Cart" style="margin-left: 62%;margin-top: -15%;">
+            </form>
+        </div>
+    </div>
+{% endif %}
+
+
 
