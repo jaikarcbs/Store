@@ -13,7 +13,6 @@
 
 {% block styles %}
     {{ block.super }}
-    <link rel="stylesheet" href="/static/toastr/css/jquery.toastmessage.css">
 {% endblock styles %}
 
 {% block inline_css_style %}
@@ -506,7 +505,7 @@
 
 {% block scripts %}
     {{ block.super }}
-    <script src="/static/dist/jquery.imgzoom.js" type="text/javascript"></script>
+
     <script type="text/javascript">
     $.fn.stars = function() {
     return $(this).each(function() {
@@ -818,7 +817,6 @@ $(function() {
         </div>
     </noscript>
 
-    <script src="/static/toastr/js/jquery.toastmessage.js"></script>
     <script type="text/javascript">
         // $().toastmessage('showSuccessToast', "Hello there! Message is shown.");
     </script>

@@ -8,246 +8,257 @@
 {% load cache %}
 {% block menu %}
 {% comment %}
-
 {% cache 86400 site_wide_menu %}
 {% endcache %}
-{% endcomment %}
 {% category_list3 request %}
+{% endcomment %}
 {% endblock menu %}
 {% block inline_css_style %}
 <style type="text/css">
 .ya-personalized {
-    margin: 0 auto 0;
+  margin: 0 auto 0;
 }
 
 .ya-card-row {
-    display: table;
-    height: 100%;
-    margin-bottom: 20px;
-    width: 100%;
+  display: table;
+  height: 100%;
+  margin-bottom: 20px;
+  width: 100%;
 }
 
 .ya-card-cell:first-child {
-    padding-left: 0;
-    width: 320px;
+  padding-left: 0;
+  width: 320px;
 }
 
 .ya-card-cell {
-    display: table-cell;
-    height: 100%;
-    padding-left: 20px;
-    width: 340px;
+  display: table-cell;
+  height: 100%;
+  padding-left: 20px;
+  width: 340px;
 }
 
 
 .ya-card__whole-card-link {
-    height: 100%;
-    display: block;
+  height: 100%;
+  display: block;
 }
 
 .ya-card--rich {
-    height: 100%;
+  height: 100%;
 }
 
 .ya-card__heading--rich {
-    color: #111;
-    font-size: 17px;
+  color: #111;
+  font-size: 17px;
 }
 </style>
 {% endblock inline_css_style %}
 {% block content_body %}
 <section class="d-section application">
-    <div class="container-fluid d-spacing-medium" style="margin-top: 18px">
-        <div class="d-row">
-            <div class="d-spa6 col-xs-12 breadcrumb-col">
-                <a href="{% url 'your_account' %}">Your Account </a>
-                <i class="fa fa-chevron-right"></i>
-                <span>Reward Points(example-store Cash)</span>
-            </div>
-        </div>
-    </div>
-    <div class="container-fluid d-spacing-medium d-col-padding" style="margin-top: 18px">
-        <div class="d-row">
-            {% if messages %}
-            <div class="d-span12">
-                <ul class="messages list-unstyled" id="messages">
-                    {% for message in messages %}
-                    {% if message.tags == "info" or message.tags == "debug" %}
-                    <div class="d-box d-alert d-alert-info d-spacing-small">
-                        <div class="d-box-inner d-alert-container">
-                            <h4 class="d-alert-heading">{{ message }}</h4>
-                            <i class="d-icon d-icon-alert fa fa-info-circle" style="font-size: 22px; line-height: 1.1;"></i>
-                            <div class="d-alert-content"></div>
-                        </div>
-                    </div>
-                    {% endif %}
-                    {% if message.tags == "error" %}
-                    <div class="d-box d-alert d-alert-error d-spacing-small">
-                        <div class="d-box-inner d-alert-container">
-                            <h4 class="d-alert-heading">{{ message }}</h4>
-                            <i class="d-icon d-icon-alert fa fa-warning" style="font-size: 22px; line-height: 1.1; color: red"></i>
-                            <div class="d-alert-content"></div>
-                        </div>
-                    </div>
-                    {% endif %}
-                    {% if message.tags == "warning" %}
-                    <div class="d-box d-alert d-alert-warning d-spacing-small">
-                        <div class="d-box-inner d-alert-container">
-                            <h4 class="d-alert-heading">{{ message }}</h4>
-                            <i class="d-icon d-icon-alert fa fa-warning" style="font-size: 22px; line-height: 1.1"></i>
-                            <div class="d-alert-content"></div>
-                        </div>
-                    </div>
-                    {% endif %}
-                    {% if message.tags == "success" %}
-                    <div class="d-box d-alert d-alert-success d-spacing-small">
-                        <div class="d-box-inner d-alert-container">
-                            <h4 class="d-alert-heading">{{ message }}</h4>
-                            <i class="d-icon d-icon-alert fa fa-check" style="font-size: 22px; line-height: 1.1"></i>
-                            <div class="d-alert-content"></div>
-                        </div>
-                    </div>
-                    {% endif %}
-                    {% endfor %}
-                </ul>
-                <div id="message">
-                </div>
-            </div>
-            {% else %}
-            <div class="d-span12">
-                <ul class="messages list-unstyled" id="messages">
-                </ul>
-            </div>
-            {% endif %}
-        </div>
-    </div>
-    <div class="container-fluid">
-        <div class="d-row">
-            <div class="d-section d-span12 d-col-padding">
-                <div class="d-section ya-personalized">
-                    <div class="d-row d-spacing-base">
-                        <h1>
-                            Your Reward Points(example-store Cash)
-                        </h1>
-                    </div>
-                    <div class="ya-card-row">
-                        <div class="ya-card-cell">
-                            <div class="d-box ya-card--rich">
-                                <div class="d-box-inner">
-                                    <div class="d-row">
-                                        <div class="d-column d-span3">
-                                            <img class="d-img6" alt="Your Orders" src="/static/dist/images/account/earn_reward_points.png">
-                                        </div>
-                                        <div class="d-column d-span9 d-span-last">
-                                            <h2 class="d-spacing-none ya-card__heading--rich d-text-normal">
-                                                Earned
-                                            </h2>
-                                            <div><span class="d-color-secondary">
-                                                    <h1>{{earned_reward_points|currency}}</h1>
-                                                </span>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="ya-card-cell">
-                            <div class="d-box ya-card--rich">
-                                <div class="d-box-inner">
-                                    <div class="d-row">
-                                        <div class="d-column d-span3">
-                                            <img class="d-img6" alt="Login &amp; security" src="/static/dist/images/account/redeem_reward_points.png">
-                                        </div>
-                                        <div class="d-column d-span9 d-span-last">
-                                            <h2 class="d-spacing-none ya-card__heading--rich d-text-normal">
-                                                Redeemed
-                                            </h2>
-                                            <div>
-                                                <span class="d-color-secondary">
-                                                    <h1>{{redeemed_reward_points|currency}}</h1>
-                                                </span>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="ya-card-cell">
-                            <div class="d-box ya-card--rich">
-                                <div class="d-box-inner">
-                                    <div class="d-row">
-                                        <div class="d-column d-span3">
-                                            <img class="d-img6" alt="Wish list" src="/static/dist/images/account/reward_points.png">
-                                        </div>
-                                        <div class="d-column d-span9 d-span-last">
-                                            <h2 class="d-spacing-none ya-card__heading--rich d-text-normal">
-                                                Available
-                                            </h2>
-                                            <div><span class="d-color-secondary">
-                                                <h1>{{available_reward_points|currency}}</h1>
-                                                </span>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            </div>
-                            <div class="ya-card-cell">
-                            <div class="d-box ya-card--rich">
-                                <div class="d-box-inner">
-                                    <div class="d-row">
-                                        <div class="d-column d-span3">
-                                            <img class="d-img6" alt="Wish list" src="/static/dist/images/account/pending_reward_point.png">
-                                        </div>
-                                        <div class="d-column d-span9 d-span-last">
-                                            <h2 class="d-spacing-none ya-card__heading--rich d-text-normal">
-                                                Pending
+  <div class="container-fluid d-spacing-medium" style="margin-top: 18px">
+    <div class="d-row">
 
-                                            </h2>
-                                            <div><span class="d-color-secondary">
-                                                <h1>{{pending_reward_points|currency}}</h1>
-                                                </span>
-                                                * Will get active post delivery of the product.
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="table-responsive">
-                    <table id="pending_orders" class="table table-bordered table-hover">
-                        <thead>
-                            <tr>
-                                <th style="text-align:right">Order #</th>
-                                <th>{{'order status'|capfirst}}</th>
-                                <th>{{'order date'|capfirst}}</th>
-                                <th style="text-align:right">{{'order total'|capfirst}}</th>
-                                <th style="text-align:right">{{'earned reward points(example-store Cash)'|capfirst}}</th>
-                                <th style="text-align:right">{{'redeemed reward points(example-store Cash)'|capfirst}}</th>
-                                <th style="text-align:right">{{'pending reward points(example-store Cash)'|capfirst}}</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {% for reward in rewards_list %}
-                            <tr>
-                                <td style="text-align:right">{{reward.order_id}}</td>
-                                <td>{{reward.order_status}}</td>
-                                <td>{{reward.order_date}}</td>
-                                <td style="text-align:right">{{reward.order_total|currency}}</td>
-                                <td style="text-align:right">{{reward.earned_reward_point|currency}}</td>
-                                <td style="text-align:right">{{reward.redeemed_reward_point|currency}}</td>
-                                <td style="text-align:right">{{reward.pending_reward_points|currency}}</td>
-                            </tr>
-                            {% endfor %}
-                        </tbody>
-                    </table>
-                </div>
-                <hr class="d-spacing-extra-large d-spacing-top-extra-large d-divider-normal">
+
+
+
+      {% comment %}
+      <div class="d-spa6 col-xs-12 breadcrumb-col">
+        <a href="{% url 'your_account' %}">Your Account </a>
+        <i class="fa fa-chevron-right"></i>
+        <span>Reward Points(example-store Cash)</span>
+      </div>
+      {% endcomment %}
+  <nav class="breadcrumb font_size_12" style="background-color: transparent; ">
+  <a href="{% url 'new_home' %}" class="breadcrumb-item text-dark"><i class="fa fa-home mt-1"></i></a>
+  <a href="{% url 'your_account' %}" class="breadcrumb-item text-dark"><span>Your Account</span> </a>
+  <span class="breadcrumb-item" style="color: #808080;">Reward Points(example-store Cash)</span>
+  </nav>
+
+
+    </div>
+  </div>
+  <div class="container-fluid d-spacing-medium d-col-padding" style="margin-top: 18px">
+    <div class="d-row">
+      {% if messages %}
+      <div class="d-span12">
+        <ul class="messages list-unstyled" id="messages">
+          {% for message in messages %}
+          {% if message.tags == "info" or message.tags == "debug" %}
+          <div class="d-box d-alert d-alert-info d-spacing-small">
+            <div class="d-box-inner d-alert-container">
+              <h4 class="d-alert-heading">{{ message }}</h4>
+              <i class="d-icon d-icon-alert fa fa-info-circle" style="font-size: 22px; line-height: 1.1;"></i>
+              <div class="d-alert-content"></div>
             </div>
+          </div>
+          {% endif %}
+          {% if message.tags == "error" %}
+          <div class="d-box d-alert d-alert-error d-spacing-small">
+            <div class="d-box-inner d-alert-container">
+              <h4 class="d-alert-heading">{{ message }}</h4>
+              <i class="d-icon d-icon-alert fa fa-warning" style="font-size: 22px; line-height: 1.1; color: red"></i>
+              <div class="d-alert-content"></div>
+            </div>
+          </div>
+          {% endif %}
+          {% if message.tags == "warning" %}
+          <div class="d-box d-alert d-alert-warning d-spacing-small">
+            <div class="d-box-inner d-alert-container">
+              <h4 class="d-alert-heading">{{ message }}</h4>
+              <i class="d-icon d-icon-alert fa fa-warning" style="font-size: 22px; line-height: 1.1"></i>
+              <div class="d-alert-content"></div>
+            </div>
+          </div>
+          {% endif %}
+          {% if message.tags == "success" %}
+          <div class="d-box d-alert d-alert-success d-spacing-small">
+            <div class="d-box-inner d-alert-container">
+              <h4 class="d-alert-heading">{{ message }}</h4>
+              <i class="d-icon d-icon-alert fa fa-check" style="font-size: 22px; line-height: 1.1"></i>
+              <div class="d-alert-content"></div>
+            </div>
+          </div>
+          {% endif %}
+          {% endfor %}
+        </ul>
+        <div id="message">
         </div>
+      </div>
+      {% else %}
+      <div class="d-span12">
+        <ul class="messages list-unstyled" id="messages">
+        </ul>
+      </div>
+      {% endif %}
     </div>
+  </div>
+  <div class="container-fluid">
+    <div class="d-row">
+      <div class="d-section d-span12 d-col-padding">
+        <div class="d-section ya-personalized">
+          <div class="d-row d-spacing-base">
+            <h1>
+              Your Reward Points(example-store Cash)
+            </h1>
+          </div>
+          <div class="ya-card-row">
+            <div class="ya-card-cell">
+              <div class="d-box ya-card--rich">
+                <div class="d-box-inner">
+                  <div class="d-row">
+                    <div class="d-column d-span3">
+                      <img class="img-fluid" style="width:50px;" alt="Your Orders" src="/static/dist/images/account/earn_reward_points.png">
+                    </div>
+                    <div class="d-column d-span9 d-span-last">
+                      <h2 class="d-spacing-none ya-card__heading--rich d-text-normal">
+                        Earned
+                      </h2>
+                      <div><span class="d-color-secondary">
+                          <h1>{{earned_reward_points|currency}}</h1>
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="ya-card-cell">
+              <div class="d-box ya-card--rich">
+                <div class="d-box-inner">
+                  <div class="d-row">
+                    <div class="d-column d-span3">
+                      <img class="img-fluid" style="width:50px;" alt="Login &amp; security" src="/static/dist/images/account/redeem_reward_points.png">
+                    </div>
+                    <div class="d-column d-span9 d-span-last">
+                      <h2 class="d-spacing-none ya-card__heading--rich d-text-normal">
+                        Redeemed
+                      </h2>
+                      <div>
+                        <span class="d-color-secondary">
+                          <h1>{{redeemed_reward_points|currency}}</h1>
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="ya-card-cell">
+              <div class="d-box ya-card--rich">
+                <div class="d-box-inner">
+                  <div class="d-row">
+                    <div class="d-column d-span3">
+                      <img class="img-fluid" style="width:50px;" alt="Wish list" src="/static/dist/images/account/reward_points.png">
+                    </div>
+                    <div class="d-column d-span9 d-span-last">
+                      <h2 class="d-spacing-none ya-card__heading--rich d-text-normal">
+                        Available
+                      </h2>
+                      <div><span class="d-color-secondary">
+                          <h1>{{available_reward_points|currency}}</h1>
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="ya-card-cell">
+              <div class="d-box ya-card--rich">
+                <div class="d-box-inner">
+                  <div class="d-row">
+                    <div class="d-column d-span3">
+                      <img class="img-fluid" style="width:50px;" alt="Wish list" src="/static/dist/images/account/pending_reward_point.png">
+                    </div>
+                    <div class="d-column d-span9 d-span-last">
+                      <h2 class="d-spacing-none ya-card__heading--rich d-text-normal">
+                        Pending
+                      </h2>
+                      <div><span class="d-color-secondary">
+                          <h1>{{pending_reward_points|currency}}</h1>
+                        </span>
+                        * Will get active post delivery of the product.
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="table-responsive">
+          <table id="pending_orders" class="table table-bordered table-hover">
+            <thead>
+              <tr>
+                <th style="text-align:right">Order #</th>
+                <th>{{'order status'|capfirst}}</th>
+                <th>{{'order date'|capfirst}}</th>
+                <th style="text-align:right">{{'order total'|capfirst}}</th>
+                <th style="text-align:right">{{'earned reward points(example-store Cash)'|capfirst}}</th>
+                <th style="text-align:right">{{'redeemed reward points(example-store Cash)'|capfirst}}</th>
+                <th style="text-align:right">{{'pending reward points(example-store Cash)'|capfirst}}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for reward in rewards_list %}
+              <tr>
+                <td style="text-align:right">{{reward.order_id}}</td>
+                <td>{{reward.order_status}}</td>
+                <td>{{reward.order_date}}</td>
+                <td style="text-align:right">{{reward.order_total|currency}}</td>
+                <td style="text-align:right">{{reward.earned_reward_point|currency}}</td>
+                <td style="text-align:right">{{reward.redeemed_reward_point|currency}}</td>
+                <td style="text-align:right">{{reward.pending_reward_points|currency}}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        <hr class="d-spacing-extra-large d-spacing-top-extra-large d-divider-normal">
+      </div>
     </div>
+  </div>
+  </div>
 </section>
 {% endblock content_body %}

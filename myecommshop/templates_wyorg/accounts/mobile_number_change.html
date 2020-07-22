@@ -12,8 +12,8 @@
 
     {% cache 86400 site_wide_menu %}
     {% endcache %}
-{% endcomment %}
     {% category_list3 request %}
+{% endcomment %}
 {% endblock menu %}
 
 {% block inline_css_style %}
@@ -91,15 +91,17 @@
         <div class="d-section d-spacing-top-base">
             <div class="d-section auth-pagelet-desktop-wide-container">
                 <div id="ap_cnepp_account_conflict_warning_page" class="d-section d-spacing-double-large">
-                    <div id="ap_cnepp_account_conflict_warning_page_message_box" class="d-section d-spacing-large">
+                    <div id="ap_cnepp_account_conflict_warning_page_message_box" class="d-section d-spacing-large card py-2 px-2">
                         <div class="d-box d-alert d-alert-warning d-spacing-base">
                             <div class="d-box-inner d-alert-container">
                                 <h4 class="d-alert-heading">
-                                    Mobile number already in use
+                                   <i class="d-icon d-icon-alert fa fa-warning"
+                                  style="font-size: 22px;line-height: 2.1;margin-right: 3%;"></i> Mobile number already in use
                                 </h4>
-                                <i class="d-icon d-icon-alert fa fa-warning"
-                                   style="font-size: 22px; line-height: 1.1;"></i>
-                                <div class="d-alert-content">
+
+                                <div class="d-alert-content" style="
+    margin-left: 8%;
+">
                                     <p>
                                         There is another example-store account with the mobile number +91 {{ mobile_phone }}.
                                     </p>
@@ -113,7 +115,9 @@
                         </div>
                     </div>
                     <div class="d-section">
-                        <h4 class="d-spacing-mini">
+                        <h4 class="d-spacing-mini" style="
+    margin-top: 4%;
+">
                             Are you sure you want to use +91 {{ mobile_phone }}?
                         </h4>
                         <form id="ap_cnepp_account_conflict_warning_customer_actions" method="post"
@@ -122,19 +126,21 @@
                             {% csrf_token %}
                             <input type="hidden" name="action" value="CHANGE_MOBILE_PHONE_CONFLICT_WARNED_VERIFY">
                             <input type="hidden" name="mobile_phone" value="{{ mobile_phone }}">
-                            <a id="auth-account-conflict-continue-verify-url" class="d-link-normal"
+                            <a id="auth-account-conflict-continue-verify-url" class="d-link-normal text-dark"
                                href="{% site_url %}{% url 'login_security' %}?csrfmiddlewaretoken={{ csrf_token }}&action=CHANGE_MOBILE_PHONE_CONFLICT_WARNED_VERIFY&mobile_phone={{ mobile_phone }}">
                                 Yes, verify +91 {{ mobile_phone }}
                             </a>
                         </form>
                         <div class="d-section d-spacing-mini">
-                            <a id="auth-account-conflict-use-different-mobile-number-url" class="d-link-normal"
+                            <a id="auth-account-conflict-use-different-mobile-number-url" class="d-link-normal text-dark"
                                href="{% site_url %}{% url 'login_security' %}?csrfmiddlewaretoken={{ csrf_token }}&action=CNEPP_MOBILE_PHONE&mobile_phone={{ mobile_phone }}">
                                 No, use a different mobile number
                             </a>
                         </div>
-                        <div class="d-section d-spacing-mini">
-                            <a id="auth-account-conflict-cancel-url" class="d-link-normal"
+                        <div class="d-section d-spacing-mini" style="
+    margin-bottom: 12%;
+">
+                            <a id="auth-account-conflict-cancel-url" class="d-link-normal text-dark"
                                href="{% site_url %}{% url 'login_security' %}">
                                 Cancel
                             </a>
@@ -188,7 +194,7 @@
                             </div>
                         </div>
                     </div>
-                    <div class="d-box d-spacing-extra-large">
+                    <div class="d-box d-spacing-extra-large py-5">
                         <div class="d-box-inner">
                             <p>
                             </p>
@@ -237,10 +243,10 @@
                                     <span class="d-button-inner">
                                         <input id="auth-verify-button" name="pvSubmit" class="d-button-input"
                                                type="submit"
-                                               aria-labelledby="d-autoid-0-announce">
-                                        <span class="d-button-text" aria-hidden="true" id="d-autoid-0-announce">
+                                               aria-labelledby="d-autoid-0-announce" value="Verify">
+                                      <!--   <span class="d-button-text" aria-hidden="true" id="d-autoid-0-announce">
                                             Verify
-                                        </span>
+                                        </span> -->
                                     </span>
                                 </span>
                             </form>

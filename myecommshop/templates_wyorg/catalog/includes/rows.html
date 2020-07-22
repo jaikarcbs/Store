@@ -1,5 +1,7 @@
+ 
 {% for conf in homepage_config.rows %}
     {% if conf.seq_no %}
+      
         <div class="row homepage-redesign">
             {% for rcon in conf.items %}
                 {% if rcon.page_chunk.chunk_type == 'banner' or rcon.page_chunk.chunk_type == 'custom-banner' %}
@@ -190,4 +192,4 @@
                 </div>
             </section>
         {% endfor %}
-    {% endif %}-->
+    {% endif %}

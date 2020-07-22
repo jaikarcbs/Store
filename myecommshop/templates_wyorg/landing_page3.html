@@ -13,7 +13,6 @@
 {% load mathfilters %}
 
 
-
 {% block meta_seo %}
   <meta name="description" content="{{ company_profile.meta_description }}">
   <meta name="keywords" content="{{ company_profile.meta_keywords }}">
@@ -22,6 +21,70 @@
 
 
 {% block inline_css_style %}
+.slick-slider .slick-arrow {
+    right: 0;
+    border-radius: 4px 0 0 4px;
+}
+
+.slick-slider .slick-arrow.slick-disabled {
+    opacity: 0;
+}
+
+@media only screen {
+  .slick-prev, .slick-next {
+    display: -webkit-flex;
+    display: -ms-flexbox;
+    display: flex;
+    position: absolute;
+    -webkit-align-self: center;
+    -ms-flex-item-align: center;
+    align-self: center;
+    padding: 20px 1px;
+    box-shadow: 1px 2px 10px -1px rgba(0, 0, 0, .3);
+    background-color: hsla(0, 0%, 100%, .98);
+    cursor: pointer;
+  }
+}
+@media only screen and (min-width: 700px) {
+  .slick-prev, .slick-next {
+    display: -webkit-flex;
+    display: -ms-flexbox;
+    display: flex;
+    position: absolute;
+    -webkit-align-self: center;
+    -ms-flex-item-align: center;
+    align-self: center;
+    padding: 52px 22px;
+    box-shadow: 1px 2px 10px -1px rgba(0, 0, 0, .3);
+    background-color: hsla(0, 0%, 100%, .98);
+    cursor: pointer;
+  }
+}
+
+
+.slick-slide {
+    height: auto;
+}
+
+hr {
+    background-color: transparent;
+    display: block;
+    height: 1px;
+    border-width: 0;
+    border-top: 1px solid #e7e7e7;
+    line-height: 19px;
+    margin-top: 0;
+    margin-bottom: 14px;
+}
+
+.d-border-boxshadow {
+    background-color: #ffff;
+    border-radius: 2px;
+    box-shadow: 0 2px 4px 0 rgba(0, 0, 0, .08);
+}
+
+/* COMMON CSS */
+
 .flex-container {
   /* We first create a flex layout context */
   display: flex;
@@ -101,11 +164,14 @@
   margin-right: 0px;
   margin-top:10px;
   margin-bottom:10px;
+
+
 }
   </style>
 {% endblock styles %}
 {% endcomment %}
 {% block head %}
+
   <link href="https://www.example-store.com" rel="canonical"/>
   <meta name="google-site-verification" content="wQ_oScXJj-3IND6RNa4_chGipmtQzOuzCOwY_nGbhac"/>
 
@@ -144,8 +210,8 @@
 
     {% cache 86400 site_wide_menu %}
     {% endcache %}
-    {% endcomment %}
       {% category_list3 request %}
+    {% endcomment %}
 
 
   {% endif %}
@@ -206,6 +272,7 @@
     </section>
   {% endif %}
 
+    <!-- <link type="text/css" rel="stylesheet" href="/static/dist/style.css"/> -->
 
 {% endblock carousel %}
 
@@ -214,22 +281,22 @@
 
 {% block content_body %}
 
-<div class="container-fluid">
+ <div class="container-fluid">
   <!-- vendors start -->
   {% if request.user.is_authenticated or request.user.is_staff == False or city %}
   <div class="homepage-wrapper">
     {% if homepage_config.main_banner %}
-    <div class="row homepage-redesign hidden-xs">
+    <div class="row homepage-redesign d-none d-sm-block">
       <!-- home page banner -->
       <div class="autoplay_main_banner homepage-col
               {% if homepage_config.main_banner_cols == '1-col' %}
-                col-md-3
+                col-md-5
               {% elif homepage_config.main_banner_cols == '2-col' %}
-                col-md-6
+                col-md-10
               {% elif homepage_config.main_banner_cols == '3-col' %}
-                col-md-9
+                col-md-15
               {% elif homepage_config.main_banner_cols == '4-col' %}
-                col-md-12
+                col-md-20
               {% endif %}
                   ">
         {% include "catalog/includes/homepage_banner.html" %}
@@ -245,23 +312,10 @@
                 col-md-12
               {% endif %}
                   ">
-        <div class="row">
-          <!-- sidebanner 1-->
-          {% if homepage_config.side_banner1 %}
-          <div class="col-md-12 autoplay_side_banner homepage-col-side">
-            {% include "catalog/includes/sidebanner1.html" %}
-          </div>
-          {% endif %}
-          <!-- sidebanner 2-->
-          {% if homepage_config.side_banner2 %}
-          <div class="col-md-12 autoplay_side_banner homepage-col-side">
-            {% include "catalog/includes/sidebanner2.html" %}
-          </div>
-          {% endif %}
-        </div>
       </div>
     </div>
-    <div class="row homepage-redesign visible-xs">
+
+    <div class="row homepage-redesign  d-xl-none">
       <!-- home page banner -->
       <div class="autoplay_main_banner homepage-col
               {% if homepage_config.main_banner_cols == '1-col' %}
@@ -285,6 +339,8 @@
               {% elif homepage_config.sub_banner_cols == '4-col' %}
                 col-md-12
               {% endif %} ">
+
+
         <div class="row">
           <!-- sidebanner 1-->
           {% if homepage_config.side_banner1 %}
@@ -303,7 +359,7 @@
       {% endif %}
     </div>
     <!-- vendors -->
-    {% include "catalog/includes/vendors.html" %}
+    <!-- {% include "catalog/includes/vendors.html" %} -->
     <!-- top brands-->
     {% include "catalog/includes/top_brands.html" %}
     <!-- rows-->
@@ -369,7 +425,81 @@
   </section>
   {% endcomment %}
 
-  <section class="features-section hidden-xs">
+<!-- <style>
+  .bg_green {
+    background-color: #499142;
+}
+</style> -->
+  <section>
+    <div class="container-fluid text-center text-white bg_green mt-5">
+        <div class="container pt-5 pb-5">
+            <h1><strong> Our Promises </strong></h1>
+
+            <div class="row mt-5">
+                <div class="col-md-4">
+                    <img src="/static/dist/images/wheat.svg">
+                    <h5 class="mt-3"><strong> We Serve Organic </strong></h5>
+                    <p class="text-justify">
+                        Maecenas sed nulla diam. Curabitur porttitor, dolor et interdum condimentum, sapien orci
+                        convallis
+                        magna, quis hendrerit erat ante id est.
+                    </p>
+                </div>
+                <div class="col-md-4">
+                    <img src="/static/dist/images/medal.svg">
+                    <h5 class="mt-3"><strong> High quality products </strong></h5>
+                    <p class="text-justify">
+                        Maecenas sed nulla diam. Curabitur porttitor, dolor et interdum condimentum, sapien orci
+                        convallis
+                        magna, quis hendrerit erat ante id est.
+                    </p>
+                </div>
+                <div class="col-md-4">
+                    <img src="/static/dist/images/hand_washing.svg">
+                    <h5 class="mt-3"><strong> Hygienically Delivered </strong></h5>
+                    <p class="text-justify">
+                        Maecenas sed nulla diam. Curabitur porttitor, dolor et interdum condimentum, sapien orci
+                        convallis
+                        magna, quis hendrerit erat ante id est.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+  </section>
+<section>
+  <div class="container mt-5 mb-5">
+        <div class="row">
+            <div class="col-md-6">
+                <h5><strong> About Wayanad Organics </strong></h5>
+                <p class="text-justify mt-3">
+                    Fusce eget magna sem. Aliquam tempor sagittis lacinia. Donec at luctus est, semper egestas risus. Ut
+                    viverra, metus eu commodo sodales, ante enim maximus lacus, at convallis ligula leo id dui. Fusce
+                    faucibus vehicula augue efficitur rutrum. Nullam vitae aliquet mi. Proin in nisl tempor, elementum
+                    enim ac, efficitur augue.
+                    <br>
+                    Vestibulum felis mi, finibus at erat sed, ornare congue erat. Vivamus
+                    eleifend egestas neque, vitae congue massa aliquam in. Curabitur ut molestie elit, at lobortis arcu.
+                </p>
+            </div>
+            <div class="col-md-4 offset-md-2">
+                <h1><strong> Stay tuned to all our latest news </strong></h1>
+                <h5 class="mt-3"><i> Join Our Weekly Mailing List </i></h5>
+
+                <div class="input-group">
+                    <input type="email" class="form-control textbox_ecom font_size_14" placeholder="Your email">
+
+                    <div class="input-group-append">
+                        <span class="input-group-text textbox_icon_part"><img
+                                src="/static/dist/images/icon_right_arrow.svg"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+  <!-- <section class="features-section hidden-xs">
     <div class="container-fluid">
       <div class="row">
         <div class="col-lg-2 col-md-2 col-sm-4 col-xs-12 features-col easy">
@@ -437,7 +567,7 @@
       </div>
     </div>
   </section>
-
+ -->
 {% endblock support %}
 
 

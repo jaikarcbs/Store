@@ -3,16 +3,44 @@
 {% load cache %}
 {% block menu %}
 {% comment %}
-
-    {% cache 86400 site_wide_menu %}
-
-
-    {% endcache %}
-
+{% cache 86400 site_wide_menu %}
+{% endcache %}
+{% category_list3 request %}
 {% endcomment %}
-    {% category_list3 request   %}
 {% endblock menu %}
 {% block content_body %}
+<nav class="breadcrumb font_size_12" style="background-color: transparent; ">
+    <a href="{% url 'new_home' %}" class="breadcrumb-item text-dark"><i class="fa fa-home mt-1"></i></a>
+    <span class="breadcrumb-item" style="color: #808080;">Privacy Policy</span>
+</nav>
+<!-- <section class="breadcrumb-section breadcrumb-section-xs">
+  <div class="container-fluid breadcrumb-container">
+    <div class="row" style="padding-left:5px;">
+      <div class="col-lg-6 col-md-6 col-sm-6 col-xs-12 breadcrumb-col">
+        <a href="{% url 'new_home' %}">Home </a> <i class="fa fa-chevron-right">
+        </i> <span>Privacy Policy</span>
+      </div>
+    </div>
+  </div>
+</section> -->
+<!-- breadcrumb end -->
+<!-- faq section start -->
+<div class="container mt-5 mb-5">
+    <button type="button" class="btn btn_outline_orange" data-toggle="collapse" data-target="#demo">
+        What information do we collect?
+    </button>
+    <div id="demo" class="card collapse text-justify mt-3">
+        <div class="card-body">
+            Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod
+            tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam,
+            quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo
+            consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse
+            cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non
+            proident, sunt in culpa qui officia deserunt mollit anim id est laborum.
+        </div>
+    </div>
+</div>
+{% comment %}
 <!-- breadcrumb start -->
 <section class="breadcrumb-section">
     <div class="container breadcrumb-container">
@@ -34,12 +62,11 @@
                     <ul class="nav nav-tabs" role="tablist">
                         <li role="presentation" class="active">
                             <a href="#ques1" aria-controls="ques1" role="tab" data-toggle="tab">What information do we collect?
-					    	</a>
+                            </a>
                             <div class="pull-right right-arrow">
                                 <i class="fa fa-chevron-right"></i>
                             </div>
                         </li>
-
                     </ul>
                 </div>
             </div>
@@ -49,11 +76,11 @@
                     <div role="tabpanel" class="tab-pane fade in active" id="ques1">
                         <h3> What information do we collect?</h3>
                         <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod
-                        tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam,
-                        quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo
-                        consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse
-                        cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non
-                        proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p>
+                            tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam,
+                            quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo
+                            consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse
+                            cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non
+                            proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p>
                     </div>
                 </div>
             </div>
@@ -69,21 +96,20 @@
                     <div class="panel panel-default">
                         <div class="panel-heading" role="tab" id="headingOne">
                             <h4 class="panel-title">
-					        <a role="button" data-toggle="collapse" data-parent="#accordion" href="#collapseOne" aria-expanded="true" aria-controls="collapseOne">
-
-What information do we collect?
-					          <i class="fa fa-chevron-down pull-right"></i>
-					        </a>
-					      </h4>
+                                <a role="button" data-toggle="collapse" data-parent="#accordion" href="#collapseOne" aria-expanded="true" aria-controls="collapseOne">
+                                    What information do we collect?
+                                    <i class="fa fa-chevron-down pull-right"></i>
+                                </a>
+                            </h4>
                         </div>
                         <div id="collapseOne" class="panel-collapse collapse in" role="tabpanel" aria-labelledby="headingOne">
                             <div class="panel-body">
                                 <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod
-                                tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam,
-                                quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo
-                                consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse
-                                cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non
-                                proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p>
+                                    tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam,
+                                    quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo
+                                    consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse
+                                    cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non
+                                    proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p>
                             </div>
                         </div>
                     </div>
@@ -92,5 +118,6 @@ What information do we collect?
         </div>
     </div>
 </section>
+{% endcomment %}
 <!-- faq section end -->
 {% endblock content_body %}

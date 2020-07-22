@@ -1,7 +1,7 @@
 {% extends "landing_page_base2.html" %}
 
 {% load crispy_forms_tags %}
-
+{% load static %}
 {% block inline_css_style %}
 
 .axis .domain {
@@ -252,8 +252,7 @@
 {% block scripts %}
 
 {{ block.super }}
-<script src="https://d3js.org/d3.v4.min.js"></script>
-
+<script src="{% static 'dist/d3.v4.min.js' %}"></script>
 
  <script type="text/javascript">
 $(document).ready(function () {
