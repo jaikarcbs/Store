@@ -385,21 +385,36 @@
                     <li class="pt-1 pb-1">
                         <span class="text-white"><strong>Follow Us</strong></span>
                         <span class="ml-3">
-                            
-                           <a href="https://twitter.com/" target="_blank">
+                           {% if company_profile.twitter_url %} 
+                           <a href="{{ company_profile.twitter_url }}" target="_blank">
                                <img src="/static/dist/images/logo_twitter.svg">
                            </a>
-                            <a class="ml-2" href="
-                                    https://www.facebook.com/"
-                                    target="_blank">
+                           {% else %}
+                            <a href="https://www.twitter.com/" target="_blank">
+                               <img src="/static/dist/images/logo_twitter.svg">
+                           </a>
+                           {% endif %}
+                           {% if company_profile.facebook_url %}
+                           <a class="ml-2" href="{{company_profile.facebook_url }}"target="_blank">
 
                                 <img src="/static/dist/images/logo_facebook.svg">
                             
                              </a>
-                        
-                            <a class="ml-2" href="https://www.instagram.com/"
-                           target="_blank">
-                              <img src="/static/dist/images/logo_instagram.svg"></a>
+                             {% else %}
+                            <a class="ml-2" href="https://www.facebook.com/" target="_blank">
+                               <img src="/static/dist/images/logo_facebook.svg">
+                           </a>
+                             {% endif %}
+                            {% if company_profile.instagram_url %}
+                            <a class="ml-2" href="{{ company_profile.instagram_url }}"
+                                target="_blank">
+                               <img src="/static/dist/images/logo_instagram.svg">
+                            </a>
+                            {% else %}
+                            <a class="ml-2" href="https://www.facebook.com/" target="_blank">
+                               <img src="/static/dist/images/logo_instagram.svg">
+                           </a>
+                            {% endif %}
                         </span>
                     </li>
                 </ul>
