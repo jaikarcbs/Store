@@ -31,7 +31,7 @@
         <p class="card-text mb-0 font_size_12">
           <a title="{{ p.vendor }}"  class="color_dark" href="{% url 'vendor_catalog' p.vendor_slug %}">
             {{ p.vendor|title }}</p>
-        <a class="card-text color_mattgreen limit_prod_name d-prod-title" title="{{ p.product_title }}" href="{% url 'catalog_product' product_slug=p.product_slug %}?vendor_slug={{ p.vendor_slug }} "><strong style="color:black;">{{p.product_title}}</strong></a>
+        <a class="card-text color_mattgreen limit_prod_name d-prod-title" title="{{ p.product_title }}" href="{% url 'catalog_product' product_slug=p.product_slug %}?vendor_slug={{ p.vendor_slug }} "><strong style="color:black;">{{p.product_title|truncatechars:15}}</strong></a>
         {% if not p.product_is_base_product %}
         <div class="p-1">
 
