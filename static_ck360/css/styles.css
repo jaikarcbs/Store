@@ -725,7 +725,7 @@ body {
     list-style: none;
     top: 0px;
     left: 160px;
-    width: 600px;
+    width: auto;
     min-height: 100%;
     text-align: left;
     margin-top:30px;
