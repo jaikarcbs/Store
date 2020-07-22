@@ -64,61 +64,56 @@
 
 {# desktop #}
 {% if request.user.is_authenticated %}
-    <li class="dropdown tab-user-account pull-right hidden-xs ml-3">
+    <li class="dropdown tab-user-account  hidden-xs ml-3">
         <a href="#" class="dropdown login-tab" data-toggle="dropdown" role="button" aria-haspopup="true"
            aria-expanded="false">
             <img src="{% static 'dist/images/profile.svg' %}" class="profile_pic">
         </a>
-        <ul class="dropdown-menu ldropdownmenu">
+        <ul class="dropdown-menu">
             {% if not request.user.is_staff %}
-                <li><a class="dropdown-item" href="{% url 'your_account' %}">{% trans "Your Account" %}</a></li>
+                <li class="nav-item ml-2 my-2"><a href="{% url 'your_account' %}">{% trans "Your Account" %}</a></li>
             {% endif %}
             {% if request.user.is_staff and not request.user.is_superuser %}
-                <li><a class="dropdown-item" href="{% url THEME_ADMIN_URL|default:"admin:index" %}">
+                <li class="nav-item ml-2"><a href="{% url THEME_ADMIN_URL|default:"admin:index" %}">
                      {% trans "Admin" %}
                 </a></li>
-                <li><a class="dropdown-item" href="{% url 'vendor_dashboard_redirect' %}">
+                <li class="nav-item ml-2"><a href="{% url 'vendor_dashboard_redirect' %}">
                     {% trans "Dashboard" %}
                 </a></li>
             {% endif %}
             {% if request.user.is_superuser %}
-                <li><a class="dropdown-item" href="{% url THEME_ADMIN_URL|default:"admin:index" %}">
+                <li class="nav-item ml-2"><a href="{% url THEME_ADMIN_URL|default:"admin:index" %}">
                      {% trans "Admin" %}
                 </a></li>
-                <li><a class="dropdown-item" href="{% url 'superadmin_dashboard_vendors' %}">
+                <li class="nav-item ml-2"><a href="{% url 'superadmin_dashboard_vendors' %}">
                     {% trans "Dashboard" %}
                 </a></li>
             {% endif %}
+            <div class="dropdown-divider"></div>   
             <li class="divider"></li>
-            <li>
-                <a class="dropdown-item" id="account_logout" href="{% url 'ajax_logout' %}">
+            <li class="nav-item ml-2">
+                <a id="account_logout" href="{% url 'ajax_logout' %}">
                     {% trans "Log out" %}
                 </a>
             </li>
         </ul>
     </li>
 {% else %}
-    <li class="dropdown tab-user-account pull-right hidden-xs ml-3">
-        <a class="dropdown login-tab" data-toggle="dropdown" role="button" aria-haspopup="true"
-           aria-expanded="false">
-
-           {% comment %}
-            <a href="#/" class="no_decor" data-toggle="dropdown">
-            <span class="profile-username">Log In </span>
-            <span class="tab-user-icon fa fa-user"></span>
-           {% endcomment %}
+    <li class="nav-item ml-3 mt-1  hidden-xs ml-3">
+      <div class="dropdown">
+        <a href="#/" class="no_decor" data-toggle="dropdown">        
            <img src="/static/dist/images/profile.svg" class="profile_pic">
-
-
         </a>
-        <ul class="dropdown-menu ldropdownmenu">
-            <li class="clk_FormReq" id="login"><a class="dropdown-item" href="{% url 'login' %}">
-                {% trans "Log in" %}
-            </a></li>
-            <li class="clk_FormReq" id="signup"><a class="dropdown-item" href="{% url 'register' %}">
-                {% trans "Register" %}
-            </a></li>
-        </ul>
+           <div class="dropdown-menu profile_dropdown">
+               <a class="clk_FormReq dropdown-item" id="login" href="{% url 'login' %}">
+                        Login
+               </a>
+                <a class="clk_FormReq dropdown-item" id="signup" href="{% url 'register' %}">
+                        Register
+                </a>
+           </div>
+
+        </div>
     
     </li>
 
@@ -128,4 +123,3 @@
 
 
     
-        <div class="col-md-3 mr-5"></div>

@@ -332,6 +332,12 @@ body {
                     {{ p.vendor|title }}
                 </a>
             </p>
+            {% for key,value in p.attributes.items %}
+
+        {% for keys,values in value.items %}
+         {{keys}}={{values}} 
+        {% endfor %}
+        {% endfor %}
             <div class="pl-3 pr-3">
                 <a href="{% url 'catalog_product' product_slug=p.product_slug %}?vendor_slug={{ p.vendor_slug }}" class="text-dark">
                   <div class="row">
@@ -359,7 +365,7 @@ body {
                         <input type="hidden" id="cart_product_slug" name="product" value="{{p.product_slug}}">
                         <input type="hidden" id="cart_vendor_id" name="vendor" value="{{p.vendor_id}}">
                         <input type="number" class="form-control" id="cart_quantity" name="quantity" value="1" min="1" max="10" style="margin-top: 42%;margin-left: -3%;height: 32px;">
-                    </div>
+                    </div> 
                     <div cl[ass="col-md-6 col-sm-6 col-6 pl-0">
                         <input type="submit" class="btn btn_green btn-block font_size_12" value="+ADD" style="margin-top: 33%;margin-left: 8%;height: 32px;width: 100px;">
                     </div>
