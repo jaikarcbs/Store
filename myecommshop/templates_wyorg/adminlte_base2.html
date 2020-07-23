@@ -115,9 +115,12 @@
             <link href='/static/dist/rateit.css' type="text/css" rel="stylesheet"/>
             <link rel="stylesheet" href="/static/dist/jquery.loader.min.css">
             <link rel="stylesheet" href="/static/dist/yamm.css">
-            <link rel="stylesheet" href="/static/dist/dataTables.bootstrap.min.css">
+            <link rel="stylesheet" href="/static/bs4_datatables/datatables.min.css">
+
 
         {% comment %}
+            <link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/v/dt/dt-1.10.21/datatables.min.css"/>
+            <link rel="stylesheet" href="/static/dist/dataTables.bootstrap.min.css">
         <link rel="stylesheet" type="text/css" href="/static/dist/vendor.min.css"/>
         {% endcomment %}
         {#            <link rel="stylesheet" type="text/css" href="/static/dist/vendor.min.css?{% cache_bust %}"/>#}
@@ -385,21 +388,36 @@
                     <li class="pt-1 pb-1">
                         <span class="text-white"><strong>Follow Us</strong></span>
                         <span class="ml-3">
-                            
-                           <a href="https://twitter.com/" target="_blank">
+                           {% if company_profile.twitter_url %} 
+                           <a href="{{ company_profile.twitter_url }}" target="_blank">
                                <img src="/static/dist/images/logo_twitter.svg">
                            </a>
-                            <a class="ml-2" href="
-                                    https://www.facebook.com/"
-                                    target="_blank">
+                           {% else %}
+                            <a href="https://www.twitter.com/" target="_blank">
+                               <img src="/static/dist/images/logo_twitter.svg">
+                           </a>
+                           {% endif %}
+                           {% if company_profile.facebook_url %}
+                           <a class="ml-2" href="{{company_profile.facebook_url }}"target="_blank">
 
                                 <img src="/static/dist/images/logo_facebook.svg">
                             
                              </a>
-                        
-                            <a class="ml-2" href="https://www.instagram.com/"
-                           target="_blank">
-                              <img src="/static/dist/images/logo_instagram.svg"></a>
+                             {% else %}
+                            <a class="ml-2" href="https://www.facebook.com/" target="_blank">
+                               <img src="/static/dist/images/logo_facebook.svg">
+                           </a>
+                             {% endif %}
+                            {% if company_profile.instagram_url %}
+                            <a class="ml-2" href="{{ company_profile.instagram_url }}"
+                                target="_blank">
+                               <img src="/static/dist/images/logo_instagram.svg">
+                            </a>
+                            {% else %}
+                            <a class="ml-2" href="https://www.facebook.com/" target="_blank">
+                               <img src="/static/dist/images/logo_instagram.svg">
+                           </a>
+                            {% endif %}
                         </span>
                     </li>
                 </ul>
@@ -573,10 +591,14 @@
         <!-- slider js -->
         <script src="/static/dist/slick.min.js"></script>
 
-        <script src="/static/dist/jquery.dataTables.min.js"></script>
-        <script src="/static/dist/dataTables.bootstrap.min.js"></script>
+        <script src="/static/bs4_datatables/datatables.min.js"></script>
+
+ 
 
     {% comment %}
+<script type="text/javascript" src="https://cdn.datatables.net/v/dt/dt-1.10.21/datatables.min.js"
+        // <script src="/static/dist/jquery.dataTables.min.js"></script>
+        // <script src="/static/dist/dataTables.bootstrap.min.js"></script>
 
 
     <script type="text/javascript" src="/static/dist/vendor.min.js"></script>

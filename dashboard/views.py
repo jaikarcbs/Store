@@ -23,7 +23,7 @@ from catalog.models import (AttributeOption, Brand, Category, HsnCode,
                             PayableToVendorDetail, Product, ProductAttribute,
                             ProductCategories, ProductVariationAttribute,
                             StateProvince, Taxclass, Vendor, VendorAdminUser,
-                            VendorProduct,DeliveryOption,VendorZipCode,FreeShippingOrderValue,VenFreeShpOrdVal)
+                            VendorProduct,DeliveryOption,VendorZipCode,FreeShippingOrderValue,VenFreeShpOrdVal,Picture)
 # from django.core.context_processors import csrf
 from catalog.views import get_product_reward_points
 from checkout.models import (Invoice, InvoiceLineItem, InvoiceSetupException,
@@ -4922,7 +4922,11 @@ def vendor_dashboard_catalog_setup(request,vendor_slug, template_name='dashboard
             # app = mascat_models
             errors, message =myutils.import_categories(csvfile,catalog_models,vendor)
             success_url = reverse('vendor_dashboard_catalog_setup',kwargs={"vendor_slug":vendor_slug})
-            messages.success(request,message)
+            # messages.success(request,message)
+            if errors:
+                messages.error(request,errors)
+            else:
+                messages.success(request,message)
             return HttpResponseRedirect(success_url)
 
     else:
@@ -5148,7 +5152,11 @@ def vendor_dashboard_catalog_setup_brand(request, vendor_slug,template_name='das
             errors, message = myutils.import_brands(csvfile,catalog_models,vendor)
             # print(errors,'akkk')
             success_url = reverse('vendor_dashboard_catalog_setup_brand',kwargs={"vendor_slug":vendor_slug})
-            messages.success(request,message)
+            # messages.success(request,message)
+            if errors:
+                messages.error(request,errors)
+            else:
+                messages.success(request,message)
             return HttpResponseRedirect(success_url)
 
     else:
@@ -5238,7 +5246,11 @@ def vendor_dashboard_catalog_setup_hsncode(request,vendor_slug, template_name='d
             errors, message = myutils.import_hsn_codes(csvfile)
             # print(errors,'akkk')
             success_url = reverse('vendor_dashboard_catalog_setup_hsncode',kwargs={"vendor_slug":vendor_slug})
-            messages.success(request,message)
+            # messages.success(request,message)
+            if errors:
+                messages.error(request,errors)
+            else:
+                messages.success(request,message)
             return HttpResponseRedirect(success_url)
 
     else:
@@ -5358,9 +5370,13 @@ def vendor_dashboard_catalog_setup_product(request,vendor_slug, template_name='d
             csvfile = form.cleaned_data.get("csv_file")
             # app = mascat_models
             errors, message = myutils.vendor_import_products(csvfile,vendor)
-            print(errors,'akkk',message)
+            # print(errors,'akkk',message)
             success_url = reverse('vendor_dashboard_catalog_setup_product',kwargs={"vendor_slug":vendor_slug})
-            messages.success(request,message)
+            # messages.success(request,message)
+            if errors:
+                messages.error(request,errors)
+            else:
+                messages.success(request,message)
             return HttpResponseRedirect(success_url)
 
     else:
@@ -6816,3 +6832,105 @@ def delete_vendor_zipcodes(request,pk,vendor_slug):
     messages.error(request,"Successfully Deleted Free Shipping Order Value ")
     return HttpResponseRedirect(success_url)
 
+
+import os
+import json
+
+def vendor_dashboard_upload_image(request,vendor_slug,template_name='dashboard/vendor_dashboard_catalog_setup_image_upload.html'):
+    assert vendor_slug
+
+    allow_admin_users_only(request)
+    vendor = get_object_or_404(Vendor, slug=vendor_slug)
+    vendor_slug, vendor_title, vendor_admin = get_vendor_slug_and_title(request, vendor_slug)
+    success_url = reverse('vendor_dashboard_upload_image',kwargs={"vendor_slug":vendor_slug})
+    if request.method == 'POST':
+        response = {'files': []}
+        # Loop through our files in the files list uploaded
+        with transaction.atomic():
+            for image in request.FILES.getlist('file'):
+                # Create a new entry in our database
+                new_image = Picture(title=image.name,vendor=vendor)
+                # Save the image using the model's ImageField settings
+                # print image.name, image.file, image.size
+
+                filename, ext = os.path.splitext(image.name)
+                new_image.file.save(
+                    "%s-%s%s" % (image.name, datetime.now(), ext), image)
+                new_image.save()
+                # Save output for return as JSON
+                picture_qs =Picture.objects.filter(vendor=vendor)
+                response['files'].append({
+                    'name': '%s' % image.name,
+                    'size': '%d' % image.size,
+                    'url': '%s' % new_image.file.url,
+                    'thumbnailUrl': '%s' % new_image.file.url,
+                    'deleteUrl': '\/image\/delete\/%s' % image.name,
+                    "deleteType": 'DELETE',
+                    "picture_qs": list(picture_qs.values()),
+                })
+            # return render(request, template_name,locals() )
+        return HttpResponse(json.dumps(response), content_type='application/json')
+
+    picture_qs =Picture.objects.filter(vendor=vendor)
+    return render(request, template_name,locals() )
+
+
+def delete_vendor_dashboard_upload_image(request,pk,vendor_slug):
+    assert vendor_slug
+
+    allow_admin_users_only(request)
+    vendor = get_object_or_404(Vendor, slug=vendor_slug)
+    vendor_slug, vendor_title, vendor_admin = get_vendor_slug_and_title(request, vendor_slug)
+
+    success_url = reverse('vendor_dashboard_upload_image',kwargs={"vendor_slug":vendor_slug})
+    dl =Picture.objects.get(pk=pk)
+    dl.delete()
+    messages.error(request,"Successfully Deleted Picture")
+    return HttpResponseRedirect(success_url)
+
+
+def super_admin_dashboard_upload_image(request,template_name='dashboard/super_admin_dashboard_catalog_setup_image_upload.html'):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+    success_url = reverse('super_admin_dashboard_upload_image')
+    picture_qs =Picture.objects.all()
+
+    if request.method == 'POST':
+        response = {'files': []}
+        # Loop through our files in the files list uploaded
+        with transaction.atomic():
+            for image in request.FILES.getlist('file'):
+                # Create a new entry in our database
+                new_image = Picture(title=image.name)
+                # Save the image using the model's ImageField settings
+                # print image.name, image.file, image.size
+
+                filename, ext = os.path.splitext(image.name)
+                new_image.file.save(
+                    "%s-%s%s" % (image.name, datetime.now(), ext), image)
+                new_image.save()
+                # Save output for return as JSON
+                response['files'].append({
+                    'name': '%s' % image.name,
+                    'size': '%d' % image.size,
+                    'url': '%s' % new_image.file.url,
+                    'thumbnailUrl': '%s' % new_image.file.url,
+                    'deleteUrl': '\/image\/delete\/%s' % image.name,
+                    "deleteType": 'DELETE',
+                    "picture_qs": list(picture_qs.values()),
+                })
+            # return render(request, template_name,locals() )
+        return HttpResponse(json.dumps(response), content_type='application/json')
+
+    return render(request, template_name,locals() )
+
+
+def delete_super_admin_dashboard_upload_image(request,pk):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+
+    success_url = reverse('super_admin_dashboard_upload_image')
+    dl =Picture.objects.get(pk=pk)
+    dl.delete()
+    messages.error(request,"Successfully Deleted Picture")
+    return HttpResponseRedirect(success_url)

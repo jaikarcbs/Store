@@ -1549,6 +1549,7 @@ class Picture(models.Model):
     and a self-managed "slug" field that populates from the title.
     """
     slug = AutoSlugField('slug', populate_from='title', max_length=255)
+    vendor = models.ForeignKey(Vendor,related_name='vendor_images', on_delete=models.CASCADE,blank=True, null=True)
 
     def __str__(self):
         return self.title
