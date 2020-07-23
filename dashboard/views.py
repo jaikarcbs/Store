@@ -4922,7 +4922,11 @@ def vendor_dashboard_catalog_setup(request,vendor_slug, template_name='dashboard
             # app = mascat_models
             errors, message =myutils.import_categories(csvfile,catalog_models,vendor)
             success_url = reverse('vendor_dashboard_catalog_setup',kwargs={"vendor_slug":vendor_slug})
-            messages.success(request,message)
+            # messages.success(request,message)
+            if errors:
+                messages.error(request,errors)
+            else:
+                messages.success(request,message)
             return HttpResponseRedirect(success_url)
 
     else:
@@ -5148,7 +5152,11 @@ def vendor_dashboard_catalog_setup_brand(request, vendor_slug,template_name='das
             errors, message = myutils.import_brands(csvfile,catalog_models,vendor)
             # print(errors,'akkk')
             success_url = reverse('vendor_dashboard_catalog_setup_brand',kwargs={"vendor_slug":vendor_slug})
-            messages.success(request,message)
+            # messages.success(request,message)
+            if errors:
+                messages.error(request,errors)
+            else:
+                messages.success(request,message)
             return HttpResponseRedirect(success_url)
 
     else:
@@ -5238,7 +5246,11 @@ def vendor_dashboard_catalog_setup_hsncode(request,vendor_slug, template_name='d
             errors, message = myutils.import_hsn_codes(csvfile)
             # print(errors,'akkk')
             success_url = reverse('vendor_dashboard_catalog_setup_hsncode',kwargs={"vendor_slug":vendor_slug})
-            messages.success(request,message)
+            # messages.success(request,message)
+            if errors:
+                messages.error(request,errors)
+            else:
+                messages.success(request,message)
             return HttpResponseRedirect(success_url)
 
     else:
@@ -5358,9 +5370,13 @@ def vendor_dashboard_catalog_setup_product(request,vendor_slug, template_name='d
             csvfile = form.cleaned_data.get("csv_file")
             # app = mascat_models
             errors, message = myutils.vendor_import_products(csvfile,vendor)
-            print(errors,'akkk',message)
+            # print(errors,'akkk',message)
             success_url = reverse('vendor_dashboard_catalog_setup_product',kwargs={"vendor_slug":vendor_slug})
-            messages.success(request,message)
+            # messages.success(request,message)
+            if errors:
+                messages.error(request,errors)
+            else:
+                messages.success(request,message)
             return HttpResponseRedirect(success_url)
 
     else:
