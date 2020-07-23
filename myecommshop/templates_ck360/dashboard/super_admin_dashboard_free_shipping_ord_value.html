@@ -82,7 +82,7 @@ table.dataTable tr th.select-checkbox.selected::after {
                 <td>{{freeshpord.free_shipping_ordervalue}}</td>
                 <td>{{freeshpord.start}}</td>
                 <td>{{freeshpord.end}}</td>
-                <td>{{freeshpord.active}}</td>
+                <td>{{freeshpord.active|yesno:"Yes,No"}}</td>
                 <td><a class="btn btn-outline-success" href="{% url 'super_admin_dashboard_free_shipping_ord_value_edit' pk=freeshpord.pk %}" > Edit</a> <a class="btn btn-outline-danger" href="{% url 'super_admin_dashboard_free_shipping_ord_value_delete' pk=freeshpord.pk  %}"> Delete</a></td>
                 </tr>
                {% endfor %}

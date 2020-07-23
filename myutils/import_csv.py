@@ -330,10 +330,10 @@ def import_products(file,app):
     cat_qs = app.Category.objects.all()
     my_category_cache = dict([(str(cat.slug), cat) for cat in cat_qs])
 
-    tax_class_qs = Taxclass.objects.all()
+    tax_class_qs = app.Taxclass.objects.all()
     tax_class_cache = dict([(tax_cls.slug, tax_cls) for tax_cls in tax_class_qs])
 
-    hsn_code_qs = HsnCode.objects.all()
+    hsn_code_qs = app.HsnCode.objects.all()
     hsn_code_cache = dict([(code.slug, code) for code in hsn_code_qs])
 
     attr_opt_qs = app.AttributeOption.objects.all()

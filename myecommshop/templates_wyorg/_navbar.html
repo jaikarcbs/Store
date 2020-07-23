@@ -30,10 +30,15 @@
                         <div class="input-group d-none d-lg-flex">
                             <form class="form-inline my-2 my-lg-0" id="search" action="{% url 'search_products' %}" method="GET">
                                 <div class="input-group mb-3">
-                                    <input ype="text" class="form-control product_searchbar font_size_14" name="q" placeholder="Search for Products here..." id="id_q" maxlength="255" autocomplete="off" value="{{ q|default_if_none:"" }}">
+                                    <input ype="text" class="form-control product_searchbar font_size_14" name="q" placeholder="Search for organics" id="id_q" maxlength="255" autocomplete="off" value="{{ q|default_if_none:"" }}" style="width: 50px;height: 38px;">
                                     <div class="input-group-append">
-                                      <button class="input-group-text product  font_size_14 pr-search-btn" type="submit"
-                                       ><img src="/static/dist/images/search_glass.svg" class="font_size_14"></button>
+                                       <div class="col-lg1-3">
+                                         <button class="input-group-text   
+                                           product  font_size_14 pr-search-btn" 
+                                           style="width: 50px;height: 38px;" type="submit"
+                                            ><img src="/static/dist/images/search_glass.svg" class="font_size_14">
+                                        </button>
+                                       </div>
                                     </div>
                                 </div>
                                 <input type="hidden" name="di" />
@@ -43,9 +48,6 @@
 
                         </div>
                     </li>
-
-
-
                      <li class="nav-item ml-3 mt-1">
                         <a href="{% url 'wishlist' %}">
                             <img src="{% static '/dist/images/wishlist.svg' %}">
