@@ -11,6 +11,8 @@
 {% load site_helper_tags %}
 <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 content-col prod-var-content">
     <h4 class="prod-var-head">Product Variants</h4>
+    {% comment %}
+        
     <div class="table-responsive">
         <div style="padding: 10px 10px 0 10px;">
             <ul class="messages list-unstyled" id="messages">
@@ -21,6 +23,7 @@
                 {% endif %}
             </ul>
         </div>
+    {% endcomment %}
         <table class="table " id="prod_variants_table">
             <thead>
                 <tr>
@@ -78,4 +81,7 @@
             </tbody>
         </table>
     </div>
+    {% comment %}
+        
 </div>
+    {% endcomment %}
