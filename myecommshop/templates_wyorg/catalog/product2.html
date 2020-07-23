@@ -233,7 +233,16 @@ height: 60px;
     </div>
     <!-- /Error messaging -->
     {% endif %}
-    <div class="row">
+    <div style="padding: 10px 10px 0 10px;">
+            <ul class="messages list-unstyled" id="messages">
+                {% if messages %}
+                {% for message in messages %}
+                <li {% if message.tags %} class="{{ message.tags }}" {% endif %}>{{ message }}</li>
+                {% endfor %}
+                {% endif %}
+            </ul>
+        </div>
+    <div class="row" id="row_start">
         <div class="col-md-6 text-center">
             <div class="" style="padding-left:40px">
                 <div class="d-text-center d-fixed-left-grid-col d-col-right" style="padding-left:1%;float:left;">
@@ -325,7 +334,8 @@ height: 60px;
                 <hr class="hr_green">
                 <span>Delivery by 01 Jan, Tuesday</span><img src="/static/dist/images/icon_help.svg" class="ml-3">
             </div>
-            <a href="/checkout/">
+
+            <a href="/cart/">
                 <button class="btn btn_green btn-block border_radius mt-5"> GO TO CART </button>
             </a>
         </div>
@@ -340,9 +350,6 @@ height: 60px;
                 </p>
             </div>
             </div>
-        <div class="mt-5">
-                {% include "catalog/product_includes/product_navtabs.html" %}
-</div>
 
             {% if variant_products %}
             <div class="row hidden-xs">
@@ -355,10 +362,10 @@ height: 60px;
             </div>
             {% endif %}
             <!-- tabs start -->
-            <div class="row">
-                {% include "catalog/product_includes/product_navtabs.html" %}
-            </div>
             {% endcomment %}
+        <div class="row">
+                {% include "catalog/product_includes/product_navtabs.html" %}
+</div>
             <!-- tabs end -->
     <!-- product detail end -->
     <!-- product variant modal start -->

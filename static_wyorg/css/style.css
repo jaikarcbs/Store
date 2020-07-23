@@ -13,6 +13,8 @@ h5,
 h6 {
   font-weight: 100;
 }
+
+
 h1 {
   font-size: 30px;
 }
@@ -7560,7 +7562,7 @@ body {
     border: unset !important;
     border-radius: unset !important;
     border-bottom: 1px solid #ced4da !important;
-    padding-left: unset !important;
+    /*padding-left: unset !important;*/
 }
 
 .textbox_icon_part {
@@ -7820,10 +7822,12 @@ body {
     width:100%;
     margin: 0 auto;
     /*padding: 20px 0;*/
+    display: flex;
     
 }
 .menu {
-    /*width: 150px;*/
+    width: 180px;
+    flex: 1;
     /*font-family: Verdana, Geneva, sans-serif;*/
     font-weight: 400;
     font-size: 15px;
@@ -7851,7 +7855,9 @@ body {
     box-shadow: -1px 0 0 rgba(0, 0, 0, 0.1);
 }
 .menu > li > a {
-    padding:20px 18px;
+    /*padding:20px 18px;*/
+    text-align: left;
+    padding-left: 10px;
     display: block;
 }
 .menu > li:hover > a {
@@ -7867,8 +7873,9 @@ body {
     position: absolute;
     list-style: none;
     top: 0px;
-    left: 160px;
-    width: auto;
+    left: 190px;
+    
+    /*width: auto;*/
     min-height: 100%;
     text-align: left;
     margin-top:30px;
@@ -7932,4 +7939,18 @@ body {
 
 .color_dark {
     color: #3a3c4b;
+}
+
+.country-code {
+    position: absolute;
+    display: inline-block;
+    left: 0;
+    padding-right: 2px;
+    border-right: 1px solid #c2c2c2;
+    top: 21px;
+   font-size: 12px !important;
+}
+.input-left-padding{
+     padding-left: 23px !important;
+
 }

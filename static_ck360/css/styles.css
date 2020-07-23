@@ -469,7 +469,7 @@ body {
     border: unset !important;
     border-radius: unset !important;
     border-bottom: 1px solid #efe5ef !important;
-    padding-left: unset !important;
+    /*padding-left: unset !important;*/
     font-size: 12px !important;
 }
 
@@ -598,6 +598,25 @@ body {
     margin-top: 0.1rem !important;
 }
 
+.country-code {
+    position: absolute;
+    display: inline-block;
+    left: 0;
+    padding-right: 5px;
+    border-right: 1px solid #c2c2c2;
+    top: 21px;
+   font-size: 12px !important;
+}
+.input-left-padding{
+     padding-right: 22px !important;
+
+}
+.spinner-border-sm {
+    width: 1rem;
+    height: 1rem;
+    border-width: .2em;
+    margin-bottom: 3px !important;
+    }
 /* END LOGIN/REGISTER */
 
 /* NEW STYLES HERE */
@@ -677,10 +696,12 @@ body {
     width:100%;
     margin: 0 auto;
     /*padding: 20px 0;*/
+    display: flex;
     
 }
 .menu {
-    /*width: 150px;*/
+    width: 180px;
+    flex: 1;
     /*font-family: Verdana, Geneva, sans-serif;*/
     font-weight: 400;
     font-size: 15px;
@@ -708,7 +729,9 @@ body {
     box-shadow: -1px 0 0 rgba(0, 0, 0, 0.1);
 }
 .menu > li > a {
-    padding:20px 18px;
+    /*padding:20px 18px;*/
+    text-align: left;
+    padding-left: 10px;
     display: block;
 }
 .menu > li:hover > a {
@@ -724,8 +747,9 @@ body {
     position: absolute;
     list-style: none;
     top: 0px;
-    left: 160px;
-    width: auto;
+    left: 185px;
+    
+    /*width: auto;*/
     min-height: 100%;
     text-align: left;
     margin-top:30px;
