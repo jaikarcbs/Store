@@ -7954,3 +7954,10 @@ body {
      padding-left: 23px !important;
 
 }
+
+.show_password, .hide_password {
+    color: gray;
+    position: absolute;
+    margin-top: -1.5rem;
+    margin-left: 27rem;
+}
