@@ -64,39 +64,36 @@
 
 {# desktop #}
 {% if request.user.is_authenticated %}
-    <li class="dropdown tab-user-account  hidden-xs ml-3">
-        <a href="#" class="dropdown login-tab" data-toggle="dropdown" role="button" aria-haspopup="true"
-           aria-expanded="false">
+    <li class="nav-item ml-3 mt-1  hidden-xs ml-3">
+      <div class="dropdown">
+        <a href="#/" class="no_decor" data-toggle="dropdown">
             <img src="{% static 'dist/images/profile.svg' %}" class="profile_pic">
         </a>
-        <ul class="dropdown-menu">
+        <div class="dropdown-menu profile_dropdown">
             {% if not request.user.is_staff %}
-                <li class="nav-item ml-2 my-2"><a href="{% url 'your_account' %}">{% trans "Your Account" %}</a></li>
+                <a class="dropdown-item" href="{% url 'your_account' %}">Your account</a>
             {% endif %}
             {% if request.user.is_staff and not request.user.is_superuser %}
-                <li class="nav-item ml-2"><a href="{% url THEME_ADMIN_URL|default:"admin:index" %}">
-                     {% trans "Admin" %}
-                </a></li>
-                <li class="nav-item ml-2"><a href="{% url 'vendor_dashboard_redirect' %}">
-                    {% trans "Dashboard" %}
-                </a></li>
+                <a class="dropdown-item" href="{% url THEME_ADMIN_URL|default:"admin:index" %}">
+                     Admin
+                </a>
+                <a class="dropdown-item" href="{% url 'vendor_dashboard_redirect' %}">
+                    Dashboard
+                </a>
             {% endif %}
             {% if request.user.is_superuser %}
-                <li class="nav-item ml-2"><a href="{% url THEME_ADMIN_URL|default:"admin:index" %}">
-                     {% trans "Admin" %}
-                </a></li>
-                <li class="nav-item ml-2"><a href="{% url 'superadmin_dashboard_vendors' %}">
-                    {% trans "Dashboard" %}
-                </a></li>
-            {% endif %}
-            <div class="dropdown-divider"></div>   
-            <li class="divider"></li>
-            <li class="nav-item ml-2">
-                <a id="account_logout" href="{% url 'ajax_logout' %}">
-                    {% trans "Log out" %}
+                <a class="dropdown-item" href="{% url THEME_ADMIN_URL|default:"admin:index" %}">
+                     Admin
                 </a>
-            </li>
-        </ul>
+                <a class="dropdown-item" href="{% url 'superadmin_dashboard_vendors' %}">
+                    Dashboard
+                </a>
+            {% endif %}
+                <a class="dropdown-item" id="account_logout" href="{% url 'ajax_logout' %}">
+                    Logout
+                </a>
+        </div>
+     </div>
     </li>
 {% else %}
     <li class="nav-item ml-3 mt-1  hidden-xs ml-3">

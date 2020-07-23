@@ -20,17 +20,10 @@ table.dataTable tr th.select-checkbox.selected::after {
     text-align: center;
     text-shadow: rgb(176, 190, 217) 1px 1px, rgb(176, 190, 217) -1px -1px, rgb(176, 190, 217) 1px -1px, rgb(176, 190, 217) -1px 1px;
 }
-#jquery-loader.blue-with-image {
-    border: 2px #008587 solid;
-    padding-top: 35px;
-    background-color: #fff;
-    text-align: center;
-    background-image: url(images/ajax-loader.gif);
-    background-position: center center;
-    background-repeat: no-repeat;
-}
+
 {% endblock inline_css_style %}
 {% block content_body %}
+    <link rel="stylesheet" href="{% static 'dist/jquery.loader.min.css' %}">
 
 
 <div class="container-fluid mt-5">
