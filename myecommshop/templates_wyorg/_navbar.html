@@ -32,7 +32,8 @@
                                 <div class="input-group mb-3">
                                     <input ype="text" class="form-control product_searchbar font_size_14" name="q" placeholder="Search for Products here..." id="id_q" maxlength="255" autocomplete="off" value="{{ q|default_if_none:"" }}">
                                     <div class="input-group-append">
-                                      <button class="input-group-text product  font_size_14 pr-search-btn" type="submit" ><img src="/static/dist/images/search_glass.svg" class="font_size_14"></button>
+                                      <button class="input-group-text product  font_size_14 pr-search-btn" type="submit"
+                                       ><img src="/static/dist/images/search_glass.svg" class="font_size_14"></button>
                                     </div>
                                 </div>
                                 <input type="hidden" name="di" />
@@ -51,12 +52,12 @@
                         </a>
                     </li>
                     
-                    <li class="nav-item ml-3 mt-1">
+                    <li class="nav-item ml-1 mt-0">
                         <div class="dropdown-menu profile_dropdown">
                             {% include "_account_bar.html" %}
                         </div>
                     </li>
-                    <li class="nav-item  ml-3 mt-1 list-unstyled">
+                    <li class="nav-item  ml-4 mt-0 list-unstyled">
                         {% include "tags/cart_box.html" %}
                     </li>
                 </ul>
@@ -65,6 +66,7 @@
         <ul class="nav second_nav">
             {% category_list3 request %}
         </ul>
+      </nav>
     </div>
             <!-- <ul class="navbar-nav mr-auto" id="navcity">
             {% block cityicon %}
@@ -78,7 +80,7 @@
             {% cart_box request %}
             {% include "_account_bar.html" %}
         </ul> -->
-        </nav>
+        <!-- </nav> -->
         <div class="modal fade" id="delivery_modal">
             <div class="modal-dialog modal-lg">
                 <div class="modal-content">
@@ -106,12 +108,15 @@
                                     </div>
                                     
                                 </div>
+                                {% comment %}
+                                    
                                 <div class="mt-3 mb-5">
                                     <a href="#/" class="no_decor">
                                         <img src="static/dist/images/icon_my_location.svg">
                                         <span class="text-secondary">Use current location</span>
                                     </a>
                                 </div>
+                                {% endcomment %}
                             </form>
 
                             </div>
