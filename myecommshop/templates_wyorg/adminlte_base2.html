@@ -115,9 +115,12 @@
             <link href='/static/dist/rateit.css' type="text/css" rel="stylesheet"/>
             <link rel="stylesheet" href="/static/dist/jquery.loader.min.css">
             <link rel="stylesheet" href="/static/dist/yamm.css">
-            <link rel="stylesheet" href="/static/dist/dataTables.bootstrap.min.css">
+            <link rel="stylesheet" href="/static/bs4_datatables/datatables.min.css">
+
 
         {% comment %}
+            <link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/v/dt/dt-1.10.21/datatables.min.css"/>
+            <link rel="stylesheet" href="/static/dist/dataTables.bootstrap.min.css">
         <link rel="stylesheet" type="text/css" href="/static/dist/vendor.min.css"/>
         {% endcomment %}
         {#            <link rel="stylesheet" type="text/css" href="/static/dist/vendor.min.css?{% cache_bust %}"/>#}
@@ -588,10 +591,14 @@
         <!-- slider js -->
         <script src="/static/dist/slick.min.js"></script>
 
-        <script src="/static/dist/jquery.dataTables.min.js"></script>
-        <script src="/static/dist/dataTables.bootstrap.min.js"></script>
+        <script src="/static/bs4_datatables/datatables.min.js"></script>
+
+ 
 
     {% comment %}
+<script type="text/javascript" src="https://cdn.datatables.net/v/dt/dt-1.10.21/datatables.min.js"
+        // <script src="/static/dist/jquery.dataTables.min.js"></script>
+        // <script src="/static/dist/dataTables.bootstrap.min.js"></script>
 
 
     <script type="text/javascript" src="/static/dist/vendor.min.js"></script>
