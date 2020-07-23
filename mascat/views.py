@@ -35,7 +35,10 @@ def dashboard_catalog_setup(request, template_name='mascat/dashboard_catalog_set
             
             errors, message = myutils.import_categories(csvfile,mascat_models,vendor=None)
             success_url = reverse('dashboard_catalog_setup')
-            messages.success(request,message)
+            if errors:
+                messages.error(request,errors)
+            else:
+                messages.success(request,message)
             return HttpResponseRedirect(success_url)
 
     else:
@@ -240,7 +243,10 @@ def dashboard_catalog_setup_brand(request, template_name='mascat/dashboard_catal
             errors, message = myutils.import_brands(csvfile,mascat_models,vendor=None)
             # print(errors,'akkk')
             success_url = reverse('dashboard_catalog_setup_brand')
-            messages.success(request,message)
+            if errors:
+                messages.error(request,errors)
+            else:
+                messages.success(request,message)
             return HttpResponseRedirect(success_url)
 
     else:
@@ -316,8 +322,12 @@ def dashboard_catalog_setup_hsncode(request, template_name='mascat/dashboard_cat
             # app = mascat_models
             errors, message = myutils.import_hsn_codes(csvfile)
             success_url = reverse('dashboard_catalog_setup_hsncode')
-            print(errors,'hsn')
-            messages.success(request,message)
+            # print(errors,'hsn')
+            if errors:
+                messages.error(request,errors)
+            else:
+                messages.success(request,message)
+            # messages.success(request,message)
             return HttpResponseRedirect(success_url)
 
     else:
@@ -411,9 +421,12 @@ def dashboard_catalog_setup_product(request, template_name='mascat/dashboard_cat
             csvfile = form.cleaned_data.get("csv_file")
             # app = mascat_models
             errors, message = myutils.import_products(csvfile,mascat_models)
-            print(errors,'skjjjjjjjj')
+            # print(errors,'skjjjjjjjj')
             success_url = reverse('dashboard_catalog_setup_product')
-            messages.success(request,message)
+            if errors:
+                messages.error(request,errors)
+            else:
+                messages.success(request,message)
             return HttpResponseRedirect(success_url)
 
     else:

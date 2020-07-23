@@ -14,18 +14,17 @@
 {% endcomment %}
 
 
+    
 <div class="col-md-2 mb-3">
     <!-- <div class="card bg-light border-light" > -->
     <div class="card product_card">
         <div class="text-center" style="position:relative;">
-            <object>
-                <a class="" href="javascript:addToWishlist('{{ p.product_slug }}', '{{ p.vendor_id }}')" data-productslug="{{ p.product_slug }}" data-vendorid="{{ p.vendor_id }}">
-                    <div class="top-right">
+                <a href="javascript:addToWishlist('{{ p.product_slug }}', '{{ p.vendor_id }}')" data-productslug="{{ p.product_slug }}" data-vendorid="{{ p.vendor_id }}">
+                    <div class="top-right" style="margin-right:-15px;">
                         <i class="fa fa-heart-o color_light"></i>
                     </div>
                 </a>
-            </object>
-
+            
             <span class="badge badge_pink top-left">{{ p.discount_percent|floatformat }}% off</span>
             <a href="{% url 'catalog_product' product_slug=p.product_slug %}?vendor_slug={{ p.vendor_slug }}">
                 <img class="card-img-top product_img  img-fluid text-dark" alt="{{ p.product_title }}"  src="{%if p.image_thumbnail %}{{ MEDIA_URL }}{{ p.image_thumbnail }}{% else %}/static/dist/images/{{ no_image_placeholder_path }}{% endif %}" />
@@ -39,55 +38,60 @@
             <p class="card-text color_mattgreen limit_prod_name mb-1"><strong><a class="card-title text-dark" title="{{ p.product_title }}" href="{% url 'catalog_product' product_slug=p.product_slug %}?vendor_slug={{ p.vendor_slug }} ">
                         {{ p.product_title }}</a></strong>
             </p>
+
             <p class="card-text font_size_12 text-muted mb-1">seller
                 <a title="{{ p.vendor }}" href="{% url 'vendor_catalog' p.vendor_slug %}" class="text-dark">
                     {{ p.vendor|title }}
                 </a>
             </p>
+            <div class="row">
+            <div class="col">
             {% for key,value in p.attributes.items %}
-
-        {% for keys,values in value.items %}
-         {{keys}} : {{values}} &nbsp;
-        {% endfor %}
-        {% endfor %}
-            <div class="pl-3 pr-3">
-                <a href="{% url 'catalog_product' product_slug=p.product_slug %}?vendor_slug={{ p.vendor_slug }}" class="text-dark">
-                  <div class="row">
-                    {% if p.discount_percent > 0 %}
-                    <div  class="col-6" style="margin-left: -8%;">
-                    <p class="card-text mr-2 "><strong>{{ p.discounted_price|currency }}</strong></p>
-                    </div>
-                    <div class="col-6" style="margin-left: -17%;">
-                    <strike class="text-muted">
-                        <p class="card-text"><strong>{{ p.price|currency }}</strong></p>
-                    </strike>
-                    </div>
-                    {% else %}
-                    <div class="col-6">
-                    <p class="card-text"><strong>{{ p.price|currency }}</strong></p>
-                    </div>
-                    {% endif %}
-                    </div>
-                </a>
+           {% for keys,values in value.items %}
+            {{keys}}:{{values}} &nbsp;
+            {% endfor %}
+            {% endfor %}
             </div>
-            <div class="row" style="margin-top: -10%;">
+            </div>
+           
+             <div class="row">
+                <a href="{% url 'catalog_product' product_slug=p.product_slug %}?vendor_slug={{ p.vendor_slug }}" class="text-dark">
+              
+                    {% if p.discount_percent > 0 %}
+                    
+                   <strong class="card-text col" style="margin-left:-8px;">{{ p.discounted_price|currency }}</strong>
+                    
+                    
+                    <strike class="text-muted">
+                        <p ><strong class="card-text col" style="margin-left:-15px;">{{ p.price|currency }}</strong>
+                    </strike>
+                    
+                    {% else %}
+                    
+                    <strong class="card-text col">{{ p.price|currency }}</strong>
+                    
+                    {% endif %}  
+                </a>
+           </div>
+            
+            <div class="row">
+            <div class="ml-1" style="margin-left:-5px;">        
                 <form method="post" action="." class="form-inline add-prod-to-cart">
-                    <div class="mt-3">
+                    
                         {% csrf_token %}
                         <input type="hidden" id="cart_product_slug" name="product" value="{{p.product_slug}}">
                         <input type="hidden" id="cart_vendor_id" name="vendor" value="{{p.vendor_id}}">
-
-                        <div class=" row mt-4 ml-3">
-                        <input type="number" class="form-control mr-3" id="cart_quantity" name="quantity" value="1" min="1" max="10" size="2">
-                        <input type="submit" class="btn btn_green font_size_12 mr-1" value="+ADD">
-                    </div></div>
+                        <div class=" mr-2">
+                        <input type="number" class="form-control" id="cart_quantity" name="quantity" value="1" min="1" max="10" size="1.5">
+                        </div>
+                        <div class="mt-1"> 
+                        <input type="submit" class="btn btn_green btn-block font_size_14" value="+ADD">
+                    </div>
                 </form>
             </div>
-        </div>
+        </div></div>
     </div>
 </div>
-
-
 
              
 

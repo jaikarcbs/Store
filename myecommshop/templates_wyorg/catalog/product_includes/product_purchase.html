@@ -48,6 +48,7 @@
                 </span>
             </form>
         </div>
+
     </div>
 </div>
 {% endif %}
@@ -120,6 +121,19 @@
                 <input class="btn btn_green" type="submit" id="add-prod-to-cart" value="+ Add to Cart" style="margin-left: 62%;margin-top: -15%;">
             </form>
         </div>
+<!-- <div class="row">
+                    <form method="post" action="." class="form-inline add-prod-to-cart">
+                    <div class="col-md-6 col-sm-6 col-6">
+                        {% csrf_token %}
+                        <input type="hidden" id="cart_product_slug" name="product" value="{{form.product_slug}}">
+                        <input type="hidden" id="cart_vendor_id" name="vendor" value="{{form.vendor_id}}">
+                        <input type="number" class="form-control" id="cart_quantity" name="quantity" value="1" min="1" max="10" >
+                    </div> 
+                    <div cl[ass="col-md-6 col-sm-6 col-6 pl-0">
+                        <input type="submit" class="btn btn_green btn-block font_size_12" id="add-prod-to-cart" value="+ADD" >
+                    </div>
+                </form>
+</div> -->
     </div>
 {% endif %}
 

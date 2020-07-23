@@ -226,14 +226,14 @@ def show_cart(request, template_name="cart/cart.html"):
             paypal_items = []
             show_paypal = 'show'
             pay_method = OrderPayment.PAYPAL
-            payment_gateway= {}
+            payment_gateway_credential= {}
             is_single_vendor_cart,current_vendor=get_cart_vendors(request,cart_id,vendor_dict)
             if is_single_vendor_cart:
-                payment_gateway= get_payment_gateway_credential(request,pay_method,current_vendor)
+                payment_gateway_credential= get_payment_gateway_credential(request,pay_method,current_vendor)
             else:
-                payment_gateway = get_payment_gateway_credential(request,pay_method)
+                payment_gateway_credential = get_payment_gateway_credential(request,pay_method)
             
-            paypal_currency = payment_gateway.get('currency')
+            paypal_currency = payment_gateway_credential.get('currency')
 
             if delivery_form.is_valid():
                 delivery_option = delivery_form.cleaned_data['delivery_option']

@@ -20,17 +20,10 @@ table.dataTable tr th.select-checkbox.selected::after {
     text-align: center;
     text-shadow: rgb(176, 190, 217) 1px 1px, rgb(176, 190, 217) -1px -1px, rgb(176, 190, 217) 1px -1px, rgb(176, 190, 217) -1px 1px;
 }
-#jquery-loader.blue-with-image {
-    border: 2px #008587 solid;
-    padding-top: 35px;
-    background-color: #fff;
-    text-align: center;
-    background-image: url(images/ajax-loader.gif);
-    background-position: center center;
-    background-repeat: no-repeat;
-}
+
 {% endblock inline_css_style %}
 {% block content_body %}
+    <link rel="stylesheet" href="{% static 'dist/jquery.loader.min.css' %}">
 
 
 <div class="container-fluid mt-5">
@@ -56,12 +49,12 @@ table.dataTable tr th.select-checkbox.selected::after {
         
         <ul class="nav nav-tabs mt-2">
               <li class="nav-item" ><a class="nav-link tabs-2" href="{% url 'vendor_dashboard_catalog_setup' vendor_slug=vendor_slug %}">Category</a></li>
-              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_catalog_setup_taxclass' vendor_slug=vendor_slug %}">Tax classes</a></li> 
-              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_catalog_setup_hsncode' vendor_slug=vendor_slug %}">HsnCode</a></li>
-              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_catalog_setup_attributeoption' vendor_slug=vendor_slug %}">Attribute options</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_catalog_setup_taxclass' vendor_slug=vendor_slug %}">Tax Class</a></li> 
+              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_catalog_setup_hsncode' vendor_slug=vendor_slug %}">Hsn Code</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_catalog_setup_attributeoption' vendor_slug=vendor_slug %}">Attribute Option</a></li>
               <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_catalog_setup_brand' vendor_slug=vendor_slug %}">Brand</a></li>
-              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_catalog_setup_product' vendor_slug=vendor_slug %}">Products</a></li>
-               <li class="nav-item" ><a class="nav-link tabs-1"  href="{% url 'vendor_dashboard_catalog_setup_vendor_product' vendor_slug=vendor_slug %}">Vendor Products</a></li>        <li class="nav-item" ><a  class="nav-link tabs-1" href="{% url 'vendor_dashboard_catalog_setup_vendor_product_stock' vendor_slug=vendor_slug %}">Vendor Products Stock</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_catalog_setup_product' vendor_slug=vendor_slug %}">Product</a></li>
+               <li class="nav-item" ><a class="nav-link tabs-1"  href="{% url 'vendor_dashboard_catalog_setup_vendor_product' vendor_slug=vendor_slug %}">Vendor Product</a></li>        <li class="nav-item" ><a  class="nav-link tabs-1" href="{% url 'vendor_dashboard_catalog_setup_vendor_product_stock' vendor_slug=vendor_slug %}">Vendor Products Stock</a></li>
                <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_zipcodes' vendor_slug=vendor_slug %}">Vendor Postcode</a></li>     
             </ul>
 <br>
@@ -76,7 +69,7 @@ table.dataTable tr th.select-checkbox.selected::after {
             {{ form.as_p }}
             {% csrf_token %}
 
-                <input type="submit" class="btn btn_outline_orange btn-block active" value="Upload Category csv">
+                <input type="submit" class="btn btn_outline_orange btn-block active upload-btn" value="Upload Category Csv">
         </form>
       </div>
   <div class="col-md-4 mt-auto">
@@ -101,7 +94,6 @@ table.dataTable tr th.select-checkbox.selected::after {
                   <th>Parent</th>
                   <th>Vendor</th>
                   <th>Active</th>
-                  <th>description</th>
                   <th>Actions</th>
                   
                 </tr>
@@ -110,10 +102,9 @@ table.dataTable tr th.select-checkbox.selected::after {
                 {% for category in category_qs %}
                 <tr>
                 <td>{{category.name}}</td>
-                <td>{{category.parent}}</td>
+                 <td>{{category.parent|default_if_none:""}}</td>
                 <td>{{category.vendor}}</td>
-                <td>{{category.is_active}}</td>
-                <td>{{category.description}}</td>
+                <td>{{category.is_active|yesno:"Yes,No"}}</td>
                 <td><a class="btn btn-outline-success" href="{% url 'vendor_dashboard_catalog_setup_edit_category' vendor_slug=vendor_slug pk=category.pk %}" > Edit</a> <a class="btn btn-outline-danger" href="{% url 'vendor_dashboard_catalog_setup_delete_category' vendor_slug=vendor_slug pk=category.pk  %}"> Delete</a></td>
                 </tr>
                {% endfor %}
