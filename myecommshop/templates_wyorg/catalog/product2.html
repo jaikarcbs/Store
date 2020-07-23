@@ -256,34 +256,34 @@ height: 60px;
                         </div>
                     </div>
                     <div class="d-flex d-vertical thumbnails">
-                        <div class="absolute_center border ml-2 ">
                             {% if vendor_product.product.image %}
+                        <div class="absolute_center border ml-2 ">
                             <a href="{{ vendor_product.product.image.url }}">
                                 <img src="{{ vendor_product.product.image.url }}" class="dtls_sample_img" alt="{{ vendor_product.product.title }}" data-origin="{{ vendor_product.product.image.url }}" data-zoom-image="{{ vendor_product.product.image.url }}" />
                             </a>
-                            {% endif %}
                         </div>
-                        <div class="absolute_center border  ml-2">
+                            {% endif %}
                             {% if vendor_product.product.image2 %}
+                        <div class="absolute_center border  ml-2">
                             <a href="{{ vendor_product.product.image2.url }}">
                                 <img src="{{ vendor_product.product.image2.url }}" class="dtls_sample_img" alt="{{ vendor_product.product.title }}" data-origin="{{ vendor_product.product.image2.url }}" data-zoom-image="{{ vendor_product.product.image2.url }}" />
                             </a>
-                            {% endif %}
                         </div>
-                        <div class="absolute_center border  ml-2">
+                            {% endif %}
                             {% if vendor_product.product.image3 %}
+                        <div class="absolute_center border  ml-2">
                             <a href="{{ vendor_product.product.image3.url }}">
                                 <img src="{{ vendor_product.product.image3.url }}" class="dtls_sample_img" alt="{{ vendor_product.product.title }}" data-origin="{{ vendor_product.product.image3.url }}" data-zoom-image="{{ vendor_product.product.image3.url }}" />
                             </a>
-                            {% endif %}
                         </div>
-                        <div class="absolute_center border  ml-2">
+                            {% endif %}
                             {% if vendor_product.product.image4 %}
+                        <div class="absolute_center border  ml-2">
                             <a href="{{ vendor_product.product.image4.url }}">
                                 <img src="{{ vendor_product.product.image4.url }}" class="dtls_sample_img" alt="{{ vendor_product.product.title }}" data-origin="{{ vendor_product.product.image4.url }}" data-zoom-image="{{ vendor_product.product.image4.url }}" />
                             </a>
-                            {% endif %}
                         </div>
+                            {% endif %}
                     </div>
                     <!-- </ul> -->
                     <!-- </div> -->
@@ -330,14 +330,21 @@ height: 60px;
                 <img src="/static/dist/images/location_pin.svg">
                 <!-- <span class="text-secondary" >5600043, Hennur</span> -->
                 <span>{{request.session.user_pref_pincode}}, &nbsp; {{request.session.city}}</span>
+
+            {% comment %}
                 <span class="pull-right"><a href="#/" class="color_maroon no_decor"> Change </a></span>
+            {% endcomment %}
+
                 <hr class="hr_green">
                 <span>Delivery by 01 Jan, Tuesday</span><img src="/static/dist/images/icon_help.svg" class="ml-3">
             </div>
 
+            {% comment %}
             <a href="/cart/">
                 <button class="btn btn_green btn-block border_radius mt-5"> GO TO CART </button>
             </a>
+            {% endcomment %}
+            
         </div>
         </div>
         <div class="row mt-5">
