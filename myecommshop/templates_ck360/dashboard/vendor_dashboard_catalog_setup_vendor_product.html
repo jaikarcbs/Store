@@ -43,9 +43,9 @@ table.dataTable tr th.select-checkbox.selected::after {
 
             </ul>
 
-         <a href="{% url 'vendor_dashboard_clone_catalog_data' vendor_slug=vendor_slug %}" id="clone_catalog"  class="btn btn_orange  active col-md-3">Clone Catalog</a>
+         <a href="{% url 'vendor_dashboard_clone_catalog_data' vendor_slug=vendor_slug %}" id="clone_catalog"  class="btn btn_outline_orange  active col-md-3">Clone Catalog</a>
          
-          <a href="{% url 'vendor_dashboard_update_index' vendor_slug=vendor_slug %}" id="update_index"  class="btn btn_orange  active col-md-3">Update Index</a>
+          <a href="{% url 'vendor_dashboard_update_index' vendor_slug=vendor_slug %}" id="update_index"  class="btn btn_outline_orange  active col-md-3">Update Index</a>
          
         <ul class="nav nav-tabs mt-2">
               <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_catalog_setup' vendor_slug=vendor_slug %}">Category</a></li>
@@ -99,7 +99,7 @@ table.dataTable tr th.select-checkbox.selected::after {
                   <th>Product</th>
                   <th>Vendor</th>
                   <th>Price</th>
-                  <th>Discounted Price</th>
+                  <th>Discount Percent</th>
                   <th>Threshold Quantity </th>
                   <th>Actions</th>
                 </tr>

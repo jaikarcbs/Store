@@ -76,18 +76,18 @@
                 <div class="show-more-div">
                     <div class="heading-div">
                         <!-- <div class="heading">Brand</div> -->
-                        <input id="brand-filter-area" type="text" placeholder="Search Brand">
+                        <input id="brand-filter-area" type="text" placeholder="Search Brand" style="width: 240px;margin-left: -1%;">
                         <div class="close" data-toggle="collapse" data-target="#brand">✕
                         </div>
                     </div>
                     <div class="content-div" id="br_content_div">
-                        <ul>
+                        <ul style="list-style: none;margin-left: -15%;margin-top: 5%;">
                             {% for br in brand_list|slice:"5:" %}
                             <li class="nav-item">
                                 <a data-routing="" class="d-link-normal" rel="nofollow" tabindex="-1" href="{% if br.url %}{{ br.url }}{% endif %}">
                                     <div class=" font_size_14 ml-3">
                                         <input type="checkbox" {% if br.checked %}checked="checked" {% endif%}>
-                                        <label class=" {% if br.checked == True %}d-text-bold{% endif %}" for="{{br.slug}}">{{br.title}}</label>
+                                        <label class=" {% if br.checked == True %}d-text-bold{% endif %} color_dark" for="{{br.slug}}">{{br.title}}</label>
                                     </div>
                                 </a>
                             </li>
