@@ -260,15 +260,15 @@ body {
 }
 
 .custom-control-input:checked~.custom-control-label::before {
-    color: #ffffff !important;
+    /*color: #ffffff !important;*/
     border-color: #f47920 !important;
-    background-color: #ffffff !important;
+    background-color: #f47920 !important;
     box-shadow: none;
 }
 
-.custom-checkbox .custom-control-input:checked~.custom-control-label::after {
+/*.custom-checkbox .custom-control-input:checked~.custom-control-label::after {
     background-image: none !important;
-}
+}*/
 
 .custom-control-label::after {
     /* background-color: #ffffff; */
@@ -809,4 +809,9 @@ body {
     -webkit-transition: all 0.2s ease-in-out;
     -ms-transition: all 0.2s ease-in-out;
     -o-transition: all 0.2s ease-in-outs;
+}
+
+
+.upload-btn{
+    margin-bottom: -17px;
 }
