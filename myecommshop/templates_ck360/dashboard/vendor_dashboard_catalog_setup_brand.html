@@ -44,14 +44,15 @@ table.dataTable tr th.select-checkbox.selected::after {
          
         <ul class="nav nav-tabs mt-2">
               <li class="nav-item" ><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_catalog_setup' vendor_slug=vendor_slug %}">Category</a></li>
-              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_catalog_setup_taxclass' vendor_slug=vendor_slug %}">Tax classes</a></li>
-              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_catalog_setup_hsncode' vendor_slug=vendor_slug %}">HsnCode</a></li>
-              <li class="nav-item" ><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_catalog_setup_attributeoption' vendor_slug=vendor_slug %}">Attribute options</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_catalog_setup_taxclass' vendor_slug=vendor_slug %}">Tax Class</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_catalog_setup_hsncode' vendor_slug=vendor_slug %}">Hsn Code</a></li>
+              <li class="nav-item" ><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_catalog_setup_attributeoption' vendor_slug=vendor_slug %}">Attribute Option</a></li>
               <li class="nav-item" ><a class="nav-link tabs-2" href="{% url 'vendor_dashboard_catalog_setup_brand' vendor_slug=vendor_slug %}">Brand</a></li>
-              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_catalog_setup_product' vendor_slug=vendor_slug %}">Products</a></li>
-               <li class="nav-item" ><a class="nav-link tabs-1"  href="{% url 'vendor_dashboard_catalog_setup_vendor_product' vendor_slug=vendor_slug %}">Vendor Products</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_catalog_setup_product' vendor_slug=vendor_slug %}">Product</a></li>
+               <li class="nav-item" ><a class="nav-link tabs-1"  href="{% url 'vendor_dashboard_catalog_setup_vendor_product' vendor_slug=vendor_slug %}">Vendor Product</a></li>
              <li class="nav-item" ><a  class="nav-link tabs-1" href="{% url 'vendor_dashboard_catalog_setup_vendor_product_stock' vendor_slug=vendor_slug %}">Vendor Products Stock</a></li>
                <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_zipcodes' vendor_slug=vendor_slug %}">Vendor Postcode</a></li>
+                <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_upload_image' vendor_slug=vendor_slug %}">Upload Image</a></li>    
             </ul>
     
 <br>
@@ -66,7 +67,7 @@ table.dataTable tr th.select-checkbox.selected::after {
             {{ form.as_p }}
             {% csrf_token %}
 
-                <input type="submit" class="btn btn_outline_orange btn-block active" value="Upload Brand csv">
+                <input type="submit" class="btn btn_outline_orange btn-block active upload-btn" value="Upload Brand Csv">
         </form>
       </div>
       <div class="col-md-4 mt-auto">
@@ -88,9 +89,9 @@ table.dataTable tr th.select-checkbox.selected::after {
               <thead>
                 <tr>
                   <th>Title</th>
-                  <th>vendor</th>
-                  <th>categories</th>
-                  <th>is_top_brand</th>
+                  <th>Vendor</th>
+                  <th>Categories</th>
+                  <th>Top Brand</th>
                   <th>Actions</th>
                 </tr>
               </thead>
