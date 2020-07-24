@@ -232,6 +232,15 @@
     }
 
     if (index === 2) {
+      if (!re_pincode.test(elShippingZip.val())) {
+          if (elShippingZip.hasClass('form-fld-error')) {
+            elShippingZip.removeClass('form-fld-error');
+            elShippingZip.siblings('.msg-error').remove();
+          }
+      if ($.trim(elShippingZip.val()) === "") {
+            elShippingZip.parents('.form-input-div').append("<span class='msg-error'>Please enter Postcode</span>");
+          }
+        }
       if (!re_email.test(elEmail.val())) {
         if (!elEmail.parents('.form-input-div').find('span').hasClass('msg-error')) {
           elEmail.addClass('form-fld-error');
