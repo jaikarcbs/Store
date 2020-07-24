@@ -64,7 +64,7 @@
                                     <span>SignUp</span>
                                 </span>
                             </button>
-                             <button class="btn btn_orange btn-block form-btn-next" type="button"><span>BACK</span></button>
+                             <a href="#" class="form-btn-prev" ><span>BACK</span></a>
                         </div>
                     </fieldset>
                 </form>
@@ -232,19 +232,15 @@
     }
 
     if (index === 2) {
-      if (!re_pincode.test(elShippingZip.val())) {
-          if (elShippingZip.hasClass('form-fld-error')) {
-            elShippingZip.removeClass('form-fld-error');
-            elShippingZip.siblings('.msg-error').remove();
-          }
-      if ($.trim(elShippingZip.val()) === "") {
-            elShippingZip.parents('.form-input-div').append("<span class='msg-error'>Please enter Postcode</span>");
-          }
+     if (!re_pincode.test(elShippingZip.val())) {
+        if (!elShippingZip.parents('.form-input-div').find('span').hasClass('msg-error')) {
+          elShippingZip.addClass('form-fld-error');
+          elShippingZip.parents('.form-input-div').append("<span class='msg-error'><span class='msg-error'>Please Enter valid pincode</span></span>");
         }
-      if (!re_email.test(elEmail.val())) {
+      } else if (!re_email.test(elEmail.val())) {
         if (!elEmail.parents('.form-input-div').find('span').hasClass('msg-error')) {
           elEmail.addClass('form-fld-error');
-          elEmail.parents('.form-input-div').append("<span class='msg-error'>Please enter valid Email ID</span>");
+          elEmail.parents('.form-input-div').append("<span class='msg-error'><span class='msg-error'>Please enter valid Email ID</span></span>");
         }
       } else {
         $.ajax({
