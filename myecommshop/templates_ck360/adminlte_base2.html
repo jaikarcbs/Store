@@ -1179,7 +1179,10 @@ $(document).ready(function() {
             divFirst.append("<span class='msg-error' id='msg_id'><span>"+data.message+"</span></span>");
           }
           setTimeout(function() {
+
             $('.d-popover-model'). modal('hide');
+            location.reload()
+
             // $('.d-popover-model').hide();
             // $('body').removeClass('model-visible');
           }, 1500);
