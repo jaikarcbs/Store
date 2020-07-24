@@ -71,7 +71,7 @@
         </a>
         <div class="dropdown-menu profile_dropdown">
             {% if not request.user.is_staff %}
-                <a class="dropdown-item" href="{% url 'your_account' %}">Your account</a>
+                <a class="dropdown-item" href="{% url 'login_security' %}">Your account</a>
             {% endif %}
             {% if request.user.is_staff and not request.user.is_superuser %}
                 <a class="dropdown-item" href="{% url THEME_ADMIN_URL|default:"admin:index" %}">

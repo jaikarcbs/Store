@@ -361,7 +361,9 @@ hr {
     <!-- vendors -->
     <!-- {% include "catalog/includes/vendors.html" %} -->
     <!-- top brands-->
+    {% if top_brands %}
     {% include "catalog/includes/top_brands.html" %}
+    {% endif %}
     <!-- rows-->
     {% include "catalog/includes/rows.html" %}
   </div>
