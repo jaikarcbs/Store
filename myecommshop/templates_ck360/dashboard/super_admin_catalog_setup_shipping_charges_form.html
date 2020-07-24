@@ -1,0 +1,109 @@
+{% extends "landing_page_base2.html" %}
+{% load crispy_forms_tags %}
+{% block inline_css_style %}
+/* set the CSS */
+.toolTip {
+position: absolute;
+min-width: 80px;
+border: 1px solid grey;
+padding: 14px;
+margin-left:10px;
+text-align: center;
+border-radius:5px;
+color:#474747;
+}
+label.requiredField{
+    display: None;
+}
+
+
+{% endblock inline_css_style %}
+{% block content_body %}
+
+<div class="container-fluid mt-3" >
+   
+            <h5>Super admin Dashboard - Catalog Setup</h5>
+
+{% include "messages.html" %}
+
+      <h4 class="text-center">{{title}}</h4>
+      <hr>
+<form method="post" action="" enctype="multipart/form-data" >
+           {% csrf_token %}
+          <div class="container">
+         <p>Charges apply type*</p>
+         {{ form.charges_apply_type|as_crispy_field }}
+         {{ form.vendor|as_crispy_field }}
+         {{ form.is_active|as_crispy_field }}
+           <br>
+    <h4 class=" mb-2">Shipping Charges Slab</h4>
+    <hr>
+    {{ slab_formset.management_form }}
+    {{ slab_formset.non_form_errors.as_ul }}
+      <table id="formset" class="form">
+       <thead><tr>
+        <th>Shipping charge type*</th>
+        <th>From grams*</th>
+        <th>To grams*</th>
+        <th>From price*</th>
+        <th>To price*</th>
+        <th>Amount*</th>
+        </tr></thead>
+      {% for form in slab_formset %}
+          <tbody class="slab_formset">
+        <tr >
+        {% for field in form.visible_fields %}
+          <td>
+            {{ field|as_crispy_field }}
+          </td>
+        {% endfor %}
+        </tr>
+    </tbody>
+      {% endfor %}
+      </table>
+      <hr>
+		 <input type="button"  value="Add More" id="add_more_attr">
+
+      <br>
+      <br>
+      <input type="submit"value="Save" class="btn btn_orange">
+<a href="{% url 'super_admin_catalog_setup_shipping_charges'  %}" class="btn btn-defult" style="width: 97px;">Cancel</a>
+</div>
+
+</form>
+
+
+{% endblock content_body %}
+
+{% block scripts %}
+
+{{ block.super }}
+<script>
+
+function cloneMore(selector, type) {
+    var newElement = $(selector).clone(true);
+    var total = $('#id_' + type + '-TOTAL_FORMS').val();
+    newElement.find(':input').each(function() {
+        var name = $(this).attr('name').replace('-' + (total-1) + '-','-' + total + '-');
+        var id = 'id_' + name;
+        $(this).attr({'name': name, 'id': id}).val('').removeAttr('checked');
+    });
+    newElement.find('label').each(function() {
+        var newFor = $(this).attr('for').replace('-' + (total-1) + '-','-' + total + '-');
+        $(this).attr('for', newFor);
+    });
+    total++;
+    $('#id_' + type + '-TOTAL_FORMS').val(total);
+    $(selector).after(newElement);
+}
+
+
+    $('#add_more_attr').click(function() {
+        cloneMore('tbody.slab_formset:last', 'slab');
+    });
+     
+</script>
+
+{% endblock scripts %}
+               
+                   

@@ -654,13 +654,12 @@ def calc_shp_chargs(vendor,tot_amt,tot_wt_gms):
     vendor_ship_charge_groups = VendorShippingChargesGroup.objects.filter(vendor=vendor, is_active=True)
     # if not --get shp grp across all vendors
     if not vendor_ship_charge_groups:
-        vendor_ship_charge_groups = VendorShippingChargesGroup.objects.filter(
-            vendor__isnull=True, is_active=True)
+        vendor_ship_charge_groups = VendorShippingChargesGroup.objects.filter(vendor__isnull=True, is_active=True)
     assert vendor_ship_charge_groups, "shipping charges need to be setup !"
     vendor_ship_charge_group = vendor_ship_charge_groups.first()
     # calculate shp charges
-    shipping_charges_slabs = ShippingChargesSlab.objects.filter(
-        vendor_shipping_charges_group=vendor_ship_charge_group)
+    shipping_charges_slabs = ShippingChargesSlab.objects.filter(vendor_shipping_charges_group=vendor_ship_charge_group)
+    
     if vendor_ship_charge_group.charges_apply_type == VendorShippingChargesGroup.PRICE:
         for slab in shipping_charges_slabs:
             if slab.from_price <= tot_amt <= slab.to_price:
@@ -1327,8 +1326,7 @@ class CartsForCheckout(object):
                 if vendor_ship_charge_groups.count() > 0:
                     pass
                 else:
-                    vendor_ship_charge_groups = VendorShippingChargesGroup.objects.filter(
-                        vendor__isnull=True, is_active=True)
+                    vendor_ship_charge_groups = VendorShippingChargesGroup.objects.filter(vendor__isnull=True, is_active=True)
 
                 vendor_ship_charge_group = None
                 if vendor_ship_charge_groups.count() > 0:
@@ -1336,8 +1334,7 @@ class CartsForCheckout(object):
                         vendor_ship_charge_group = vsg
                         break
 
-                shipping_charges_slabs = ShippingChargesSlab.objects.filter(
-                    vendor_shipping_charges_group=vendor_ship_charge_group)
+                shipping_charges_slabs = ShippingChargesSlab.objects.filter(vendor_shipping_charges_group=vendor_ship_charge_group)
             except Exception as e:
                 raise e
 

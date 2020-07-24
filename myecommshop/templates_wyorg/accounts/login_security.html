@@ -48,14 +48,14 @@ margin-left: 0;
     </ol>
   </nav>
   {% endcomment %}
-
-<nav class="breadcrumb font_size_12" style="background-color: transparent; ">
-<a href="{% url 'new_home' %}" class="breadcrumb-item text-dark"><i class="fa fa-home mt-1"></i></a>
-<a href="{% url 'your_account' %}" class="breadcrumb-item text-dark"><span>Your Account</span> </a>
+  
+ <nav class="breadcrumb breadcrumb_ecom font_size_12 mt-3" style="margin-left: 5.5%;">
+    <a class="breadcrumb-item" href="{% url 'new_home' %}"><img src="/static/dist/images/icon_home.svg"></a>
+    <a class="breadcrumb-item" href="{% url 'your_account' %}"><span>Your Account</span></a>
     {% if not default %}
-  <a href="{% url 'login_security' %}"class="breadcrumb-item text-dark" ><span>Login &amp; Security</span></a>
+    <a class="breadcrumb-item"  href="{% url 'login_security' %}"><span>Login &amp; Security</span></a>
       {% endif %}
-      <span class="breadcrumb-item "  style="color: #808080;">{{ nav_link_root_name }}</span>
+    <span class="breadcrumb-item active">{{ nav_link_root_name }}</span>
 </nav>
 
 
