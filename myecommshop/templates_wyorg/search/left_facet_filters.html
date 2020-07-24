@@ -29,14 +29,13 @@
                 <span class="d-list-item">
                     <a data-routing="" class="d-link-normal s-navigation-item color_dark" href="{% url_replace search_url_full_path 'rt' key %}">
                         <div class="rating-box">
-                            <div class="rating">
-                            <!-- <div class="rating" style="width:{{ value.width }}%;"> -->
+                            <div class="rating" style="width:{{ value.width }}%;">
                                 <i class="d-icon d-icon-star-medium d-star-medium-{{ value.value }}">
-                                    <span class="d-icon-alt text-dark">{{ value.text }} &amp; Up</span>
+                                    <span class="d-icon-alt">{{ value.text }}</span>
                                 </i>
                             </div>
                         </div>
-                        <!-- <span class="d-size-small d-color-base {% if value.checked == True %}d-text-bold{% endif %}">&amp; Up </span> -->
+                        <span class="d-size-small d-color-base {% if value.checked == True %}d-text-bold{% endif %}">&amp; Up</span>
                     </a>
                 </span>
             </div>
