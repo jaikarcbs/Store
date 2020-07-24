@@ -7961,6 +7961,33 @@ body {
     margin-top: -1.5rem;
     margin-left: 27rem;
 }
+
+/* PROFILE PAGE */
+
+.profile_links li a {
+    color: inherit;
+}
+
+.profile_links .nav-item .nav-link.active {
+    background-color: #ffffff;
+    border-left: 3px solid #499142;
+}
+
+.list_view_img {
+    width: auto;
+    height: 65px;
+}
+
+.ship_address_card, .bill_address_card {
+    height: 15rem !important;
+}
+
+.ship_address_card.selected, .bill_address_card.selected {
+    border: 1px solid #499142;
+}
+
+/* END PROFILE PAGE */
+
 .rating-box {
     position: relative;
     vertical-align: middle;
@@ -7986,3 +8013,4 @@ body {
 .rating-box .rating:before {
     content: "\f005 \f005 \f005 \f005 \f005";
 }
+
