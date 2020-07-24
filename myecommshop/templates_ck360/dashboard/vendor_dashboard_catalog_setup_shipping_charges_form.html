@@ -42,6 +42,7 @@ label.requiredField{
     {{ slab_formset.non_form_errors.as_ul }}
       <table id="formset" class="form">
         <thead><tr>
+        <th></th>
         <th>Shipping charge type*</th>
         <th>From grams*</th>
         <th>To grams*</th>
@@ -53,6 +54,7 @@ label.requiredField{
       {% for form in slab_formset %}
           <tbody class="slab_formset">
         <tr class="formset_row">
+          <td>{{form.id.as_hidden}}</td>
         {% for field in form.visible_fields %}
           <td>
             {{ field|as_crispy_field }}

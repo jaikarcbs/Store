@@ -6999,8 +6999,8 @@ def vendor_dashboard_catalog_setup_edit_shipping_charges(request,pk,vendor_slug,
     instance = VendorShippingChargesGroup.objects.get(pk=pk)
     vendor = get_object_or_404(Vendor, slug=vendor_slug)
     slab_insance = ShippingChargesSlab.objects.filter(vendor_shipping_charges_group=instance)
-    
-    ShippingChargesSlabFormset= modelformset_factory(ShippingChargesSlab,form=ShippingChargesSlabForm,can_delete=True, extra=len(slab_insance)+1)
+    print(slab_insance.count())
+    ShippingChargesSlabFormset= modelformset_factory(ShippingChargesSlab,form=ShippingChargesSlabForm,can_delete=True, extra=1)
     # ShippingChargesSlabFormset = ShippingChargesSlabFormset(queryset=slab_insance)
     slab_initial = [{
     "id":slb.id,
@@ -7013,34 +7013,35 @@ def vendor_dashboard_catalog_setup_edit_shipping_charges(request,pk,vendor_slug,
     "amount":slb.amount} for slb in slab_insance]
     
     if request.method == 'POST':
-        form = VendorShippingChargesGroupForm(request.POST,instance=instance)
-        slab_formset =ShippingChargesSlabFormset(request.POST,prefix='slab',initial=slab_initial)
+        form = VendorShippingChargesGroupForm(request.POST)
+        slab_formset =ShippingChargesSlabFormset(request.POST,prefix='slab')
    
         if form.is_valid() and slab_formset.is_valid():
             with transaction.atomic():
-                shp_chrg_group = form.save(commit=False)
-                shp_chrg_group.vendor=vendor
-                shp_chrg_group.save()
-                # print(slab_formset,'skkkkkkkkk')
-                slab_formset_instance = slab_formset.save(commit=False)
-                # # print(slab_formset_instance,'deleted_forms')
-                # print(slab_formset.deleted_objects,'deleted_objects')
-                # # print(slab_formset.deleted_forms,'deleted_forms')
-                # for obj in slab_formset.deleted_objects:
-                #     obj.delete()
-                # slab_formset.save()
-                for slab_form in slab_formset_instance:
-                    # shp_chrg_slab = slab_form.save(commit=False)
-                    print(slab_form)
-                    slab_form.vendor_shipping_charges_group = shp_chrg_group
-                    slab_form.save()
-                # slab_formset.save()
-
+                shp_chrg_group = VendorShippingChargesGroup.objects.filter(id=pk).update(**form.cleaned_data)
+                for s_form in slab_formset:
+                    if s_form.cleaned_data.get('id'):
+                        if not s_form.cleaned_data.get('DELETE'):
+                            s_up_dict= s_form.cleaned_data.copy()
+                            s_up_dict['id']=s_form.cleaned_data.get('id').id
+                            s_up_dict.pop('DELETE')
+                            ShippingChargesSlab.objects.filter(id=s_form.cleaned_data.get('id').id).update(**s_up_dict)
+                        else:
+                            ShippingChargesSlab.objects.filter(id=s_form.cleaned_data.get('id').id).delete()
+                    else:
+                        # pass
+                        if s_form.cleaned_data.get('shipping_charge_type'):
+                            # print(s_form.cleaned_data, instance)
+                            s_insta = s_form.save(commit=False)
+                            s_insta.vendor_shipping_charges_group_id = instance.id
+                            s_insta.save()
             return HttpResponseRedirect(success_url)
+        else:
+            print(slab_formset.errors)
 
     else:
         form = VendorShippingChargesGroupForm(instance=instance)
-        slab_formset =ShippingChargesSlabFormset(prefix='slab',initial=slab_initial)
+        slab_formset =ShippingChargesSlabFormset(prefix='slab',queryset=slab_insance)
     context = {'instance':instance,'vendor_slug':vendor_slug,'form':form,'slab_formset':slab_formset,'title':"Update Shipping Charges Group"}
     return render(request, template_name,context )
 
