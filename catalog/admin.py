@@ -357,6 +357,8 @@ class ShippingChargesSlabAdmin(AdminFormWithRequestMixin, AdminFormNonSuperUserS
 
 admin.site.register(ShippingChargesSlab, ShippingChargesSlabAdmin)
 
+admin.site.register(VendorAdminUser)
+
 
 # making  vendor admin user inline to vendoradmin *****************************
 
