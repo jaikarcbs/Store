@@ -104,18 +104,56 @@ color: green;
   </nav>
 
 {% endcomment %}
-            <nav class="breadcrumb font_size_12" style="background-color: transparent; ">
-            <a href="{% url 'new_home' %}" class="breadcrumb-item text-dark"><i class="fa fa-home mt-1"></i></a>
-            <a href="{% url 'your_account' %}" class="breadcrumb-item text-dark"><span>Your Account</span> </a>
-            <span class="breadcrumb-item" style="color: #808080;">Your Orders</span>
-            </nav>
+
+
+<nav class="breadcrumb breadcrumb_ecom font_size_12 mt-3" style="margin-left: 5.5%;">
+<a class="breadcrumb-item" href="{% url 'new_home' %}"><img src="/static/dist/images/icon_home.svg"></a>
+<a class="breadcrumb-item" href="{% url 'your_account' %}"><span>Your Account</span> </a>
+<span class="breadcrumb-item active">Your Orders</span>
+</nav>
+
 
                 </div>
 
             </div>
             <div class="container mt-5 mb-5">
         <div class="row">
-          {% include 'account_menu.html' %}
+          <div class="col-md-3 col-sm-3">
+                <ul class="nav flex-column profile_links tablist bg-light" role="tablist">
+                    <li class="nav-item">
+                        <a id="profile_my_info" class="nav-link font_size_14"  href="{% url 'login_security' %}"><img
+                                src="/static/dist/images/icon_user.svg">&nbsp;&nbsp;
+                            PROFILE</a>
+                    </li>
+                    <li class="nav-item">
+                        <a id="profile_my_orders" class="nav-link font_size_14 active"  href="{% url 'your_orders' %}">
+                            <img class="profile_icon" src="/static/dist/images/icon_orders.svg">&nbsp;&nbsp; ORDERS
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a id="profile_my_address" class="nav-link font_size_14" href="{% url 'your_addresses' %}">
+                            <img src="/static/dist/images/icon_address.svg">&nbsp;&nbsp; ADDRESS
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a id="profile_cards_n_subs" class="nav-link font_size_14" 
+                            href="{% url 'wishlist' %}" >
+                            <img src="/static/dist/images/icon_wishlist.svg">&nbsp;&nbsp; WISHLIST
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a id="profile_cards_n_subs" class="nav-link font_size_14" 
+                            href="{% url 'reward_points' %}" >
+                            <img src="/static/dist/images/icon_wallet.svg">&nbsp;&nbsp; REWARD POINTS
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a id="profile_follow" class="nav-link font_size_14"  href="{% url 'help_center' %}">
+                            <img src="/static/dist/images/icon_support.svg">&nbsp;&nbsp; SUPPORT
+                        </a>
+                    </li>
+                </ul>
+            </div>
               <div class="col-md-9 col-sm-9 shadow">
                 <div class="tab-content pt-3 pb-5">
 
@@ -145,13 +183,9 @@ color: green;
                                         </span>  -->
                                     </span>
                                 </span>
-                                                <div class="input-icons" style="height: -16px;width: 326px;height: 25px;margin-top: 17px;margin-bottom: 17px;"> 
-                                                    <i class="fa fa-search" style="margin-top: 6px; margin-left: 8px;"> 
-                                                  </i> 
-                                                    <input type="search" id="searchOrdersInput" placeholder="Search all orders"
-                                               name="search" class="d-input-text field input-field " style="
-    padding-left: 22px;
-" 
+                             <div class="input-icons" style="height: -16px;width: 326px;height: 25px;margin-top: 17px;margin-bottom: 17px;"> 
+                                <i class="fa fa-search" style="margin-top: 6px; margin-left: 8px;"></i> 
+                                                    <input type="search" id="searchOrdersInput" placeholder="Search all orders" name="search" class="d-input-text field input-field " style="padding-left: 22px;" 
                                                {% if search %}value="{{ search_text }}" {% endif %}>
                                                 </div> 
 
