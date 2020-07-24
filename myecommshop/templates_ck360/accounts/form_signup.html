@@ -90,7 +90,7 @@
     if ($(this).is('#id_phone')) {
       var len = this.value.length;
       if ((len > 0 && len < 11) && !$(this).siblings('.country-code').length) {
-        $(this).parent().append("<span class='country-code'>+91</span>");
+        $(this).parent().append("<span class='country-code'>+44</span>");
         $(this).addClass('input-left-padding');
       } else if ((len === 11 || len === 0) && $(this).siblings('.country-code').length) {
         $(this).siblings('.country-code').remove();
@@ -134,7 +134,7 @@
       if (!re_phone.test(elPhone.val())) {
         if (!elPhone.parents('.form-input-div').find('span').hasClass('msg-error')) {
           elPhone.addClass('form-fld-error');
-          elPhone.parents('.form-input-div').append("<span class='msg-error'><span>Please enter valid Mobile Number</span></span>");
+          elPhone.parents('.form-input-div').append("<span class='msg-error'>Please enter valid Mobile Number</span>");
         }
         error = true;
       }
@@ -142,7 +142,7 @@
         if (!/[0-9]/.test(elOTP.val()) && !(elOTP.val().length > 3 && elOTP.val().length < 10)) {
           if (!elOTP.parents('.form-input-div').find('span').hasClass('msg-error')) {
             elOTP.addClass('form-fld-error');
-            elOTP.parents('.form-input-div').append("<span class='msg-error'><span>Please enter valid One-Time password (OTP)</span></span>");
+            elOTP.parents('.form-input-div').append("<span class='msg-error'>Please enter valid One-Time password (OTP)</span>");
           }
           error = true;
         }
@@ -152,11 +152,11 @@
             elPass1.siblings('.msg-error').remove();
           }
           if ($.trim(elPass1.val()) === "") {
-            elPass1.parents('.form-input-div').append("<span class='msg-error'><span>Please enter the password</span></span>");
+            elPass1.parents('.form-input-div').append("<span class='msg-error'>Please enter the password</span>");
           } else if ($.trim(elPass1.val()).length < 6) {
-            elPass1.parents('.form-input-div').append("<span class='msg-error'><span>password is too weak </span></span>");
+            elPass1.parents('.form-input-div').append("<span class='msg-error'>password is too weak </span>");
           } else {
-            elPass1.parents('.form-input-div').append("<span class='msg-error'><span>Letters, numbers, and _ - + . @ only please </span></span>");
+            elPass1.parents('.form-input-div').append("<span class='msg-error'>Letters, numbers, and _ - + . @ only please </span>");
           }
           elPass1.addClass('form-fld-error');
           error = true;
@@ -185,7 +185,7 @@
               if ($(id).hasClass('form-fld-error')) {
               } else {
                 $(id).addClass('form-fld-error');
-                $(id).parents('.form-input-div').append("<span class='msg-error'><span>" + errors[error] + "</span></span>");
+                $(id).parents('.form-input-div').append("<span class='msg-error'>" + errors[error] + "</span>");
               }
             }
             if (errors["type"] === "error") {
@@ -214,7 +214,7 @@
                 //
               } else {
                 $(id).addClass('form-fld-error');
-                $(id).parents('.form-input-div').append("<span class='msg-error'><span>" + errors[error] + "</span></span>");
+                $(id).parents('.form-input-div').append("<span class='msg-error'>" + errors[error] + "</span>");
               }
             }
             if (errors["type"] === "error") {
@@ -235,7 +235,7 @@
       if (!re_email.test(elEmail.val())) {
         if (!elEmail.parents('.form-input-div').find('span').hasClass('msg-error')) {
           elEmail.addClass('form-fld-error');
-          elEmail.parents('.form-input-div').append("<span class='msg-error'><span>Please enter valid Email ID</span></span>");
+          elEmail.parents('.form-input-div').append("<span class='msg-error'>Please enter valid Email ID</span>");
         }
       } else {
         $.ajax({
@@ -256,7 +256,7 @@
                 var id = '#id_' + error;
                 if (!$(id).parents('.form-input-div').find('span').hasClass('msg-error')) {
                   $(id).addClass('form-fld-error');
-                  $(id).parents('.form-input-div').append("<span class='msg-error'><span>" + errors[error] + "</span></span>");
+                  $(id).parents('.form-input-div').append("<span class='msg-error'>" + errors[error] + "</span>");
                 }
               }
             }
@@ -296,7 +296,7 @@
             var id = '#id_' + error;
             if (!$(id).parents('.form-input-div').find('span').hasClass('msg-error')) {
               $(id).addClass('form-fld-error');
-              $(id).parents('.form-input-div').append("<span class='msg-error'><span>" + errors[error] + "</span></span>");
+              $(id).parents('.form-input-div').append("<span class='msg-error'>" + errors[error] + "</span>");
             }
           }
         }
@@ -316,7 +316,7 @@
     if (!re_phone.test(elPhone.val())) {
       if (!elPhone.parents('.form-input-div').find('span').hasClass('msg-error')) {
         elPhone.addClass('form-fld-error');
-        elPhone.parents('.form-input-div').append("<span class='msg-error'><span>Please enter valid Mobile Number</span></span>");
+        elPhone.parents('.form-input-div').append("<span class='msg-error'>Please enter valid Mobile Number</span>");
       }
       error = true;
     }
