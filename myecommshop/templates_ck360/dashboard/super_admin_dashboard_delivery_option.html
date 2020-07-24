@@ -63,7 +63,7 @@ table.dataTable tr th.select-checkbox.selected::after {
               <thead>
                 <tr>
                   <th>Name</th>
-                  <th>Parcent</th>
+                  <th>Percent</th>
                   <th>Actions</th>
                   
                 </tr>
@@ -72,7 +72,7 @@ table.dataTable tr th.select-checkbox.selected::after {
                 {% for delivery in delivery_qs %}
                 <tr>
                 <td>{{delivery.title}}</td>
-                <td>{{delivery.percent}}</td>
+                <td>{{delivery.percent|default_if_none:""}}</td>
                 <td><a  class="btn btn-outline-success" href="{% url 'super_admin_dashboard_delivery_option_edit' pk=delivery.pk %}" > Edit</a> <a class="btn btn-outline-danger" href="{% url 'super_admin_dashboard_delivery_option_delete' pk=delivery.pk  %}"> Delete</a></td>
                 </tr>
                {% endfor %}

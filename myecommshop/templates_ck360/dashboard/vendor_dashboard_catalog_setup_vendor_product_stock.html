@@ -67,20 +67,21 @@ table.dataTable tr th.select-checkbox.selected::after {
 
             </ul>
 
-         <a href="{% url 'vendor_dashboard_clone_catalog_data' vendor_slug=vendor_slug %}" id="clone_catalog"  class="btn btn_orange  active col-md-3">Clone Catalog</a>
+         <a href="{% url 'vendor_dashboard_clone_catalog_data' vendor_slug=vendor_slug %}" id="clone_catalog"  class="btn btn_outline_orange  active col-md-3">Clone Catalog</a>
          
-          <a href="{% url 'vendor_dashboard_update_index' vendor_slug=vendor_slug %}" id="update_index"  class="btn btn_orange  active col-md-3">Update Index</a>
+          <a href="{% url 'vendor_dashboard_update_index' vendor_slug=vendor_slug %}" id="update_index"  class="btn btn_outline_orange  active col-md-3">Update Index</a>
       
         <ul class="nav nav-tabs mt-2">
               <li class="nav-item" ><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_catalog_setup' vendor_slug=vendor_slug %}">Category</a></li>
-              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_catalog_setup_taxclass' vendor_slug=vendor_slug %}">Tax classes</a></li>
-              <li class="nav-item" ><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_catalog_setup_hsncode' vendor_slug=vendor_slug %}">HsnCode</a></li>
-              <li class="nav-item" ><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_catalog_setup_attributeoption' vendor_slug=vendor_slug %}">Attribute options</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_catalog_setup_taxclass' vendor_slug=vendor_slug %}">Tax Class</a></li>
+              <li class="nav-item" ><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_catalog_setup_hsncode' vendor_slug=vendor_slug %}">Hsn Code</a></li>
+              <li class="nav-item" ><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_catalog_setup_attributeoption' vendor_slug=vendor_slug %}">Attribute Option</a></li>
               <li class="nav-item" ><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_catalog_setup_brand' vendor_slug=vendor_slug %}">Brand</a></li>
-              <li class="nav-item" ><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_catalog_setup_product' vendor_slug=vendor_slug %}">Products</a></li>
-               <li class="nav-item" ><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_catalog_setup_vendor_product' vendor_slug=vendor_slug %}">Vendor Products</a></li>
+              <li class="nav-item" ><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_catalog_setup_product' vendor_slug=vendor_slug %}">Product</a></li>
+               <li class="nav-item" ><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_catalog_setup_vendor_product' vendor_slug=vendor_slug %}">Vendor Product</a></li>
              <li class="nav-item"><a class="nav-link tabs-2" href="{% url 'vendor_dashboard_catalog_setup_vendor_product_stock' vendor_slug=vendor_slug %}">Vendor Products Stock</a></li>
                 <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_zipcodes' vendor_slug=vendor_slug %}">Vendor Postcode</a></li>
+                 <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_upload_image' vendor_slug=vendor_slug %}">Upload Image</a></li>    
             </ul>
 <br>
 
@@ -94,7 +95,7 @@ table.dataTable tr th.select-checkbox.selected::after {
             {{ csv_form.as_p }}
             {% csrf_token %}
 
-                <input type="submit" class="btn btn_outline_orange btn-block active" name="csv" value="Upload Vendor Price csv">
+                <input type="submit" class="btn btn_outline_orange btn-block active upload-btn" name="csv" value="Upload Stock Csv">
         </form>
       </div>
       <div class="col-md-4 mt-auto">
@@ -124,7 +125,7 @@ table.dataTable tr th.select-checkbox.selected::after {
                         <div class="col-md-12">
                             <br>
                             <div class="table-responsive">
-                                <table id="order_details" class="table table-bordered table-hover">
+                                <table id="order_details" id="courier_list" cellspacing="0" width="100%" class="table table-bordered table-hover">
                                     <thead>
                                         <tr>
                                             <th width="60%">Product</th>

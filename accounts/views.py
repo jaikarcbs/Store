@@ -831,7 +831,8 @@ def register_vendor(request, template_name="registration/register_vendor.html"):
                 try:
                     group = Group.objects.get(name='vendoradmin')
                 except ObjectDoesNotExist:
-                    raise VendorAdminRoleDoesNotExistError('vendoradmin')
+                    group = Group.objects.create(name='vendoradmin')
+                    # raise VendorAdminRoleDoesNotExistError('vendoradmin')
 
                 user.groups.add(group)
                 user.save()

@@ -71,23 +71,23 @@
         {% endfor %}
         {% if brand_list|length > 5 %}
         <div class="form-group no-padding show-more">
-            <a class="no_decor font_size_14 ml-3" data-toggle="collapse" data-target="#brand"><span class="color_orange">View all</span></a>
+            <a style='cursor:pointer' class="no_decor font_size_14 ml-3" data-toggle="collapse" data-target="#brand"><span class="color_orange">View all</span></a>
             <div class="more-div collapse" id="brand">
                 <div class="show-more-div">
                     <div class="heading-div">
                         <!-- <div class="heading">Brand</div> -->
-                        <input id="brand-filter-area" type="text" placeholder="Search Brand">
-                        <div class="close" data-toggle="collapse" data-target="#brand">✕
-                        </div>
+                        <input id="brand-filter-area" type="text" placeholder="Search Brand" style="width: 240px;margin-left: -1%;">
+                        <a style='cursor:pointer'><div class="close" data-toggle="collapse" data-target="#brand">✕
+                        </div></a>
                     </div>
                     <div class="content-div" id="br_content_div">
-                        <ul>
+                        <ul style="list-style: none;margin-left: -15%;margin-top: 5%;">
                             {% for br in brand_list|slice:"5:" %}
                             <li class="nav-item">
                                 <a data-routing="" class="d-link-normal" rel="nofollow" tabindex="-1" href="{% if br.url %}{{ br.url }}{% endif %}">
                                     <div class=" font_size_14 ml-3">
                                         <input type="checkbox" {% if br.checked %}checked="checked" {% endif%}>
-                                        <label class=" {% if br.checked == True %}d-text-bold{% endif %}" for="{{br.slug}}">{{br.title}}</label>
+                                        <label class=" {% if br.checked == True %}d-text-bold{% endif %} color_dark" for="{{br.slug}}">{{br.title}}</label>
                                     </div>
                                 </a>
                             </li>
@@ -147,7 +147,7 @@
                 <label class="" for="discountCheck_01">{{size}}</label>
             </div>
             {% endfor %}
-            <a href="#/" class="no_decor font_size_14 ml-3"><span class="color_orange">View all</span></a>
+            <a  class="no_decor font_size_14 ml-3"><span class="color_orange">View all</span></a>
         </li>
         {% endif%}
         {% if vendor_list|length > 0 and show_extra_filters == True %}

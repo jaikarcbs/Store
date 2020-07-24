@@ -51,11 +51,12 @@ table.dataTable tr th.select-checkbox.selected::after {
         
         <ul class="nav nav-tabs">
               <li class="nav-item" ><a class="nav-link tabs-1" href="{% url 'dashboard_catalog_setup' %}">Category</a></li>
-              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'dashboard_catalog_setup_taxclass' %}">Tax classes</a></li>
-              <li class="nav-item" ><a class="nav-link tabs-1" href="{% url 'dashboard_catalog_setup_hsncode' %}">HsnCode</a></li>
-              <li class="nav-item" ><a class="nav-link tabs-1" href="{% url 'dashboard_catalog_setup_attributeoption' %}">Attribute options</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'dashboard_catalog_setup_taxclass' %}">Tax Class</a></li>
+              <li class="nav-item" ><a class="nav-link tabs-1" href="{% url 'dashboard_catalog_setup_hsncode' %}">Hsn Code</a></li>
+              <li class="nav-item" ><a class="nav-link tabs-1" href="{% url 'dashboard_catalog_setup_attributeoption' %}">Attribute Option</a></li>
               <li class="nav-item" ><a class="nav-link tabs-1" href="{% url 'dashboard_catalog_setup_brand' %}">Brand</a></li>
-              <li class="nav-item" ><a class="nav-link tabs-2" href="{% url 'dashboard_catalog_setup_product' %}">Products</a></li>
+              <li class="nav-item" ><a class="nav-link tabs-2" href="{% url 'dashboard_catalog_setup_product' %}">Product</a></li>
+               <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'super_admin_dashboard_upload_image' %}">Upload Image</a></li>
               
             </ul>
     
@@ -77,7 +78,7 @@ table.dataTable tr th.select-checkbox.selected::after {
             {{ form.as_p }}
             {% csrf_token %}
 
-                <input type="submit" class="btn btn_outline_orange btn-block active" value="Upload Product csv">
+                <input type="submit" class="btn btn_outline_orange btn-block active upload-btn" value="Upload Product Csv">
         </form>
       </div>
     <div class="col-md-4 mt-auto">

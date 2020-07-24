@@ -50,11 +50,12 @@ table.dataTable tr th.select-checkbox.selected::after {
         
         <ul class="nav nav-tabs">
               <li class="nav-item" ><a class="nav-link tabs-2" href="{% url 'dashboard_catalog_setup' %}">Category</a></li>
-              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'dashboard_catalog_setup_taxclass' %}">Tax classes</a></li> 
-              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'dashboard_catalog_setup_hsncode' %}">HsnCode</a></li>
-              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'dashboard_catalog_setup_attributeoption' %}">Attribute options</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'dashboard_catalog_setup_taxclass' %}">Tax Class</a></li> 
+              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'dashboard_catalog_setup_hsncode' %}">Hsn Code</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'dashboard_catalog_setup_attributeoption' %}">Attribute Option</a></li>
               <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'dashboard_catalog_setup_brand' %}">Brand</a></li>
-              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'dashboard_catalog_setup_product' %}">Products</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'dashboard_catalog_setup_product' %}">Product</a></li>
+               <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'super_admin_dashboard_upload_image' %}">Upload Image</a></li>
               
             </ul>
     
@@ -65,12 +66,12 @@ table.dataTable tr th.select-checkbox.selected::after {
 
 <div class="container-fluid">
    <div class="row">
-        <div class="col-md-4">
-  <form action="." method="POST" id="csv_form" enctype="multipart/form-data">
+        <div class="col-md-4  mt-auto">
+      <form action="." method="POST" id="csv_form" enctype="multipart/form-data">
             {{ form.as_p }}
             {% csrf_token %}
 
-                <input type="submit" class="btn btn_outline_orange btn-block active" value="Upload Category csv">
+      <input type="submit" class="btn btn_outline_orange btn-block active upload-btn" value="Upload Category Csv">
        </form>
        </div>
     <div class="col-md-4 mt-auto">
@@ -96,7 +97,6 @@ table.dataTable tr th.select-checkbox.selected::after {
                   <th>Name</th>
                   <th>Parent</th>
                   <th>Active</th>
-                  <th>description</th>
                   <th>Actions</th>
                   
                 </tr>
@@ -105,9 +105,8 @@ table.dataTable tr th.select-checkbox.selected::after {
                 {% for category in category_qs %}
                 <tr>
                 <td>{{category.name}}</td>
-                <td>{{category.parent}}</td>
-                <td>{{category.is_active}}</td>
-                <td>{{category.description}}</td>
+                <td>{{category.parent|default_if_none:""}}</td>
+                <td>{{category.is_active|yesno:"Yes,No"}}</td>
                 <td><a class="btn btn-outline-success" href="{% url 'dashboard_catalog_setup_edit_category' pk=category.pk %}" > Edit</a> <a class="btn btn-outline-danger" href="{% url 'dashboard_catalog_setup_delete_category' pk=category.pk  %}"> Delete</a></td>
                 </tr>
                {% endfor %}
