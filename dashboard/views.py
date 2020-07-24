@@ -23,7 +23,7 @@ from catalog.models import (AttributeOption, Brand, Category, HsnCode,
                             PayableToVendorDetail, Product, ProductAttribute,
                             ProductCategories, ProductVariationAttribute,
                             StateProvince, Taxclass, Vendor, VendorAdminUser,
-                            VendorProduct,DeliveryOption,VendorZipCode,FreeShippingOrderValue,VenFreeShpOrdVal,Picture)
+                            VendorProduct,DeliveryOption,VendorZipCode,VendorShippingChargesGroup,ShippingChargesSlab,FreeShippingOrderValue,VenFreeShpOrdVal,Picture)
 # from django.core.context_processors import csrf
 from catalog.views import get_product_reward_points
 from checkout.models import (Invoice, InvoiceLineItem, InvoiceSetupException,
@@ -45,7 +45,7 @@ from django.db import connection
 from django.db import models as django_models
 from django.db import transaction
 from django.db.models import Count, Max, Min, Q, Sum
-from django.forms import modelformset_factory
+from django.forms import modelformset_factory,formset_factory
 from django.forms.models import inlineformset_factory, model_to_dict
 from django.http import (Http404, HttpResponse, HttpResponseRedirect,
                          JsonResponse)
@@ -5864,7 +5864,12 @@ def vendor_dashboard_product_download_csvfile(request,vendor_slug):
         'cod_not_applicable',
         'is_a_product_variant',
         'is_base_product',
-        'base_product'])  
+        'base_product',
+        'intra_state_taxes',
+        'hsn_code'
+        ])  
+        # 'inter_state_taxes',
+        # 'sku'
     # for prod in product_qs:
     #     writer.writerow([
     #     '',
@@ -6933,4 +6938,226 @@ def delete_super_admin_dashboard_upload_image(request,pk):
     dl =Picture.objects.get(pk=pk)
     dl.delete()
     messages.error(request,"Successfully Deleted Picture")
+    return HttpResponseRedirect(success_url)
+
+
+from .forms import VendorShippingChargesGroupForm,ShippingChargesSlabForm,SuperVendorShippingChargesGroupForm
+
+def vendor_dashboard_catalog_setup_shipping_charges(request,vendor_slug, template_name='dashboard/vendor_dashboard_catalog_setup_shipping_charges.html'):
+
+    assert vendor_slug
+    allow_admin_users_only(request)
+    vendor = get_object_or_404(Vendor, slug=vendor_slug)
+    vendor_slug, vendor_title, vendor_admin = get_vendor_slug_and_title(request, vendor_slug)
+
+    ven_shipping_charges = VendorShippingChargesGroup.objects.filter(vendor=vendor)
+    return render(request, template_name, locals())
+
+
+
+ShippingChargesSlabFormset= inlineformset_factory(VendorShippingChargesGroup,ShippingChargesSlab,form=ShippingChargesSlabForm,can_delete=True,fields='__all__', extra=1)
+
+
+def vendor_dashboard_catalog_setup_add_shipping_charges(request,vendor_slug,template_name='dashboard/vendor_dashboard_catalog_setup_shipping_charges_form.html'):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+    success_url = reverse('vendor_dashboard_catalog_setup_shipping_charges',kwargs={"vendor_slug":vendor_slug})
+    vendor = get_object_or_404(Vendor, slug=vendor_slug)
+    ven_shipping_charges = VendorShippingChargesGroup.objects.filter(vendor=vendor)
+
+    if request.method == 'POST':
+        form = VendorShippingChargesGroupForm(request.POST)
+        slab_formset =ShippingChargesSlabFormset(request.POST,prefix='slab')
+        
+        if form.is_valid() and slab_formset.is_valid():
+            with transaction.atomic():
+                shp_chrg_group = form.save(commit=False)
+                shp_chrg_group.vendor=vendor
+                shp_chrg_group.save()
+                for slab_form in slab_formset:
+                    slab = slab_form.cleaned_data
+                    if slab:
+                        shp_chrg_slab = slab_form.save(commit=False)
+                        shp_chrg_slab.vendor_shipping_charges_group = shp_chrg_group
+                        shp_chrg_slab.save()
+
+            return HttpResponseRedirect(success_url)
+
+    else:
+        form = VendorShippingChargesGroupForm()
+        slab_formset =ShippingChargesSlabFormset(prefix='slab')
+    
+    context = {'ven_shipping_charges':ven_shipping_charges,'vendor_slug':vendor_slug,'form':form,'slab_formset':slab_formset,'title':"Add Shipping Charges Group"}
+    return render(request, template_name,context )
+
+
+
+def vendor_dashboard_catalog_setup_edit_shipping_charges(request,pk,vendor_slug,template_name='dashboard/vendor_dashboard_catalog_setup_shipping_charges_form.html'):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+    success_url = reverse('vendor_dashboard_catalog_setup_shipping_charges',kwargs={"vendor_slug":vendor_slug})
+    instance = VendorShippingChargesGroup.objects.get(pk=pk)
+    vendor = get_object_or_404(Vendor, slug=vendor_slug)
+    slab_insance = ShippingChargesSlab.objects.filter(vendor_shipping_charges_group=instance)
+    
+    ShippingChargesSlabFormset= modelformset_factory(ShippingChargesSlab,form=ShippingChargesSlabForm,can_delete=True, extra=len(slab_insance)+1)
+    # ShippingChargesSlabFormset = ShippingChargesSlabFormset(queryset=slab_insance)
+    slab_initial = [{
+    "id":slb.id,
+    "vendor_shipping_charges_group":slb.vendor_shipping_charges_group,
+    "shipping_charge_type":slb.shipping_charge_type,
+    "from_grams":slb.from_grams,
+    "to_grams":slb.to_grams,
+    "from_price":slb.from_price,
+    "to_price":slb.to_price,
+    "amount":slb.amount} for slb in slab_insance]
+    
+    if request.method == 'POST':
+        form = VendorShippingChargesGroupForm(request.POST,instance=instance)
+        slab_formset =ShippingChargesSlabFormset(request.POST,prefix='slab',initial=slab_initial)
+   
+        if form.is_valid() and slab_formset.is_valid():
+            with transaction.atomic():
+                shp_chrg_group = form.save(commit=False)
+                shp_chrg_group.vendor=vendor
+                shp_chrg_group.save()
+                # print(slab_formset,'skkkkkkkkk')
+                slab_formset_instance = slab_formset.save(commit=False)
+                # # print(slab_formset_instance,'deleted_forms')
+                # print(slab_formset.deleted_objects,'deleted_objects')
+                # # print(slab_formset.deleted_forms,'deleted_forms')
+                # for obj in slab_formset.deleted_objects:
+                #     obj.delete()
+                # slab_formset.save()
+                for slab_form in slab_formset_instance:
+                    # shp_chrg_slab = slab_form.save(commit=False)
+                    print(slab_form)
+                    slab_form.vendor_shipping_charges_group = shp_chrg_group
+                    slab_form.save()
+                # slab_formset.save()
+
+            return HttpResponseRedirect(success_url)
+
+    else:
+        form = VendorShippingChargesGroupForm(instance=instance)
+        slab_formset =ShippingChargesSlabFormset(prefix='slab',initial=slab_initial)
+    context = {'instance':instance,'vendor_slug':vendor_slug,'form':form,'slab_formset':slab_formset,'title':"Update Shipping Charges Group"}
+    return render(request, template_name,context )
+
+
+
+def delete_vendor_dashboard_catalog_setup_shipping_charges(request,pk,vendor_slug):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+    success_url = reverse('vendor_dashboard_catalog_setup_shipping_charges',kwargs={"vendor_slug":vendor_slug})
+    instance = VendorShippingChargesGroup.objects.get(pk=pk)
+    vendor = get_object_or_404(Vendor, slug=vendor_slug)
+
+    dl =VendorShippingChargesGroup.objects.get(pk=pk)
+    dl.delete()
+    messages.success(request,"Successfully Deleted Shipping Charges Group")
+    return HttpResponseRedirect(success_url)
+
+
+
+def super_admin_catalog_setup_shipping_charges(request, template_name='dashboard/super_admin_catalog_setup_shipping_charges.html'):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+
+    ven_shipping_charges = VendorShippingChargesGroup.objects.all()
+    return render(request, template_name, locals())
+
+ShippingChargesSlabFormset= inlineformset_factory(VendorShippingChargesGroup,ShippingChargesSlab,can_delete=True,fields='__all__', extra=1)
+
+def super_admin_catalog_setup_add_shipping_charges(request,template_name='dashboard/super_admin_catalog_setup_shipping_charges_form.html'):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+    success_url = reverse('super_admin_catalog_setup_shipping_charges')
+    ven_shipping_charges = VendorShippingChargesGroup.objects.all()
+    if request.method == 'POST':
+        form = SuperVendorShippingChargesGroupForm(request.POST)
+        slab_formset =ShippingChargesSlabFormset(request.POST,prefix='slab')
+        
+        if form.is_valid() and slab_formset.is_valid():
+            with transaction.atomic():
+                shp_chrg_group = form.save()
+                for slab_form in slab_formset:
+                    slab = slab_form.cleaned_data
+                    if slab:
+                        shp_chrg_slab = slab_form.save(commit=False)
+                        shp_chrg_slab.vendor_shipping_charges_group = shp_chrg_group
+                        shp_chrg_slab.save()
+
+            return HttpResponseRedirect(success_url)
+
+    else:
+        form = SuperVendorShippingChargesGroupForm()
+        slab_formset =ShippingChargesSlabFormset(prefix='slab')
+    
+    context = {'ven_shipping_charges':ven_shipping_charges,'form':form,'slab_formset':slab_formset,'title':"Add Shipping Charges Group"}
+    return render(request, template_name,context )
+
+
+
+def super_admin_catalog_setup_edit_shipping_charges(request,pk,template_name='dashboard/super_admin_catalog_setup_shipping_charges_form.html'):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+    success_url = reverse('super_admin_catalog_setup_shipping_charges')
+    instance = VendorShippingChargesGroup.objects.get(pk=pk)
+    slab_insance = ShippingChargesSlab.objects.filter(vendor_shipping_charges_group=instance)
+    
+    ShippingChargesSlabFormset= inlineformset_factory(VendorShippingChargesGroup,ShippingChargesSlab,can_delete=True,fields='__all__', extra=len(slab_insance)+1)
+    
+    slab_initial = [{
+    "id":slb.id,
+    "vendor_shipping_charges_group":slb.vendor_shipping_charges_group,
+    "shipping_charge_type":slb.shipping_charge_type,
+    "from_grams":slb.from_grams,
+    "to_grams":slb.to_grams,
+    "from_price":slb.from_price,
+    "to_price":slb.to_price,
+    "amount":slb.amount} for slb in slab_insance]
+    
+    if request.method == 'POST':
+        form = SuperVendorShippingChargesGroupForm(request.POST,instance=instance)
+        slab_formset =ShippingChargesSlabFormset(request.POST,prefix='slab',initial=slab_initial)
+   
+        if form.is_valid() and slab_formset.is_valid():
+            with transaction.atomic():
+                shp_chrg_group = form.save()
+                
+                # slab_formset.save(commit=False)
+                # print(slab_formset.deleted_forms,'deleted_forms')
+                # for obj in slab_formset.deleted_objects:
+                #     obj.delete()
+                # slab_formset.save()
+                for slab_form in slab_formset:
+                    slab = slab_form.cleaned_data
+                    # print(slab)
+                    if slab:
+                        if slab["DELETE"]:
+                            slab_id = slab['vendor_shipping_charges_group']
+                            # slab_id.delete()
+                        else:
+                            shp_chrg_slab = slab_form.save(commit=False)
+                            shp_chrg_slab.vendor_shipping_charges_group = shp_chrg_group
+                            shp_chrg_slab.save()
+
+            return HttpResponseRedirect(success_url)
+
+    else:
+        form = SuperVendorShippingChargesGroupForm(instance=instance)
+        slab_formset =ShippingChargesSlabFormset(prefix='slab',initial=slab_initial)
+    context = {'instance':instance,'form':form,'slab_formset':slab_formset,'title':"Update Shipping Charges Group"}
+    return render(request, template_name,context )
+
+
+
+def delete_super_admin_catalog_setup_shipping_charges(request,pk):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+    success_url = reverse('super_admin_catalog_setup_shipping_charges')
+    dl =VendorShippingChargesGroup.objects.get(pk=pk)
+    dl.delete()
+    messages.success(request,"Successfully Deleted Shipping Charges Group")
     return HttpResponseRedirect(success_url)
