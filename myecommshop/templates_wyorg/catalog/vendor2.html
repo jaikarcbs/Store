@@ -78,9 +78,9 @@
     <a class="breadcrumb-item" href="{% url 'new_home' %}"><img src="/static/dist/images/icon_home.svg"></a>
     {% for c in category.get_ancestors_qs %}
     {% if forloop.last %}
-    <a class="breadcrumb-item">{{ c.name }}</a>
+    <a class="breadcrumb-item active">{{ c.name }}</a>
     {% else %}
-    <a href="{% url 'browse_site_category_catalog_land' category_slug=c.slug %}"> {{ c.name }}</a>
+    <a class="breadcrumb-item" href="{% url 'browse_site_category_catalog_land' category_slug=c.slug %}"> {{ c.name }}</a>
     {% endif %}
     {% endfor %}
 </nav>
@@ -89,17 +89,17 @@
 <section class="mt-2 mb-2" id="facetednav_whole">
   <div class="container-fluid">
     <div class="row mt-4">
-            <div class="col-md-2 ">
+            <div class="col-md-3 ">
       {% include 'search/left_facet_filters.html' %}
           </div>
-      <div class="col-md-10 no-padding">
+      <div class="col-md-9 no-padding">
     <nav class="breadcrumb breadcrumb_ecom font_size_12">
     <a class="breadcrumb-item" href="{% url 'new_home' %}"><img src="/static/dist/images/icon_home.svg"></a>
     {% for c in category.get_ancestors_qs %}
     {% if forloop.last %}
-    <a class="breadcrumb-item">{{ c.name }}</a>
+    <a class="breadcrumb-item active">{{ c.name }}</a>
     {% else %}
-    <a href="{% url 'browse_site_category_catalog_land' category_slug=c.slug %}"> {{ c.name }}</a>
+    <a class="breadcrumb-item" href="{% url 'browse_site_category_catalog_land' category_slug=c.slug %}"> {{ c.name }}</a>
     {% endif %}
     {% endfor %}
 </nav>

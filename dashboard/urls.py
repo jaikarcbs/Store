@@ -164,6 +164,12 @@ urlpatterns = [
     
     url(r'^(?P<vendor_slug>[\w-]+)/catalog_setup/zipcode/download_csv/$', views.vendor_dashboard_zipcode_download_csvfile, {}, 'vendor_dashboard_zipcodes_csv_template'),
     
+    url(r'^(?P<vendor_slug>[\w-]+)/catalog_setup/images/upload/$', views.vendor_dashboard_upload_image, {}, 'vendor_dashboard_upload_image'),
+    url(r'^(?P<vendor_slug>[\w-]+)/catalog_setup/images/upload/(?P<pk>\d+)/delete/$', views.delete_vendor_dashboard_upload_image, {}, 'delete_vendor_dashboard_upload_image'),
+    
+    url(r'^catalog_setup/images/upload/$', views.super_admin_dashboard_upload_image, {}, 'super_admin_dashboard_upload_image'),
+    url(r'^catalog_setup/images/upload/(?P<pk>\d+)/delete/$', views.delete_super_admin_dashboard_upload_image, {}, 'delete_super_admin_dashboard_upload_image'),
+    
     
     
 ]

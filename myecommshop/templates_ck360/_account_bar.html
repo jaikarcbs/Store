@@ -3,7 +3,7 @@
 {% load site_helper_tags %}
 {% if request.user.is_authenticated %}
     <a href="#" class="no_decor" data-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false">
-        <span class="color_dark"> {{ request.user|get_user_fname_lname:request.user.username|title }}
+        <span class="color_dark"> {{ request.user|get_user_fname_lname:request.user.username|title|truncatechars:10 }}
         </span>
         <img src="{% static '/images/avatar.png' %}" class="profile_pic mt-2">
 
@@ -21,7 +21,6 @@
         <a href="{% url 'vendor_dashboard_redirect' %}">
             <i class="fa fa-tachometer"></i> {% trans "Dashboard" %}
         </a>
-        <div class="dropdown-divider"></div>
     </li>
     {% endif %}
     {% if request.user.is_superuser %}
