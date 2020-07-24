@@ -29,14 +29,13 @@
                 <span class="d-list-item">
                     <a data-routing="" class="d-link-normal s-navigation-item color_dark" href="{% url_replace search_url_full_path 'rt' key %}">
                         <div class="rating-box">
-                            <div class="rating">
-                            <!-- <div class="rating" style="width:{{ value.width }}%;"> -->
+                            <div class="rating" style="width:{{ value.width }}%;">
                                 <i class="d-icon d-icon-star-medium d-star-medium-{{ value.value }}">
-                                    <span class="d-icon-alt text-dark">{{ value.text }} &amp; Up</span>
+                                    <span class="d-icon-alt">{{ value.text }}</span>
                                 </i>
                             </div>
                         </div>
-                        <!-- <span class="d-size-small d-color-base {% if value.checked == True %}d-text-bold{% endif %}">&amp; Up </span> -->
+                        <span class="d-size-small d-color-base {% if value.checked == True %}d-text-bold{% endif %}">&amp; Up</span>
                     </a>
                 </span>
             </div>
@@ -230,9 +229,9 @@
                 <input type="hidden" name="{{ key }}" {% if value and value|length > 0 %}value="{{ value }}" {% endif %}>
                 {% endif %}
                 {% endfor %}
-                <span class="d-color-base s-ref-small-padding-left s-ref-price-currency">£</span>
+                <span class="d-color-base s-ref-small-padding-left s-ref-price-currency">₹</span>
                 <input type="text" maxlength="9" id="id_min-price" placeholder=" Min" name="min-price" {% if price_range_facet.checked %} value="{{ price_range_facet|get_item:'min-price' }}" {% endif %} class="d-input-text d-spacing-top-mini s-ref-price-range s-ref-price-padding" style="margin-bottom: 4%;width:80px;"> &nbsp; &nbsp;
-                <span class="d-color-base s-ref-small-padding-left s-ref-price-currency" style="margin-left:-5%;">£ </span>
+                <span class="d-color-base s-ref-small-padding-left s-ref-price-currency" style="margin-left:-5%;">₹ </span>
                 <input type="text" maxlength="9" id="id_max-price" placeholder=" Max" name="max-price" {% if price_range_facet.checked %} value="{{ price_range_facet|get_item:'max-price' }}" {% endif %} class="d-input-text d-spacing-top-mini s-ref-price-range s-ref-price-padding" style=" width:80px;">
                 <span class="d-button d-spacing-top-mini d-button-base s-small-margin-left" style="margin-left: 3%;">
                     <span class="d-button-inner">
