@@ -38,9 +38,9 @@
 
                                         <a href="{% url 'vendor_catalog' vendor_slug=vendor.vendor_slug %}">
                                             <img class="img-fluid" src="{{ MEDIA_URL }}{{ vendor.img_url }}" alt="{{ vendor.vendor_title }}" />
+                                        </div>
                                             <p class="text-center">{{vendor.vendor_title}}</p>
                                         </a>
-                                        </div>
                                     </div>
                                 </div>
                                 {%else%}
@@ -49,9 +49,9 @@
                                             <div class="brand_card_body absolute_center">
                                                 <a href="{% url 'vendor_catalog' vendor_slug=vendor.vendor_slug %}">
                                                     <img class="" src="/static/dist/images/vendor-no-image-375x179.png" alt="{{ vendor.vendor_title }}" />
+                                                </div>
                                                     <p class="text-center">{{vendor.vendor_title}}</p>
                                                 </a>
-                                                </div>
                                             </div>
                                         </div>
                                     {% endif %}
