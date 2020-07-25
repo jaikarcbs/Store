@@ -1,0 +1,132 @@
+{% extends "landing_page_base2.html" %}
+{% load crispy_forms_tags %}
+{% block inline_css_style %}
+/* set the CSS */
+.toolTip {
+position: absolute;
+min-width: 80px;
+border: 1px solid grey;
+padding: 14px;
+margin-left:10px;
+text-align: center;
+border-radius:5px;
+color:#474747;
+}
+table.dataTable tr th.select-checkbox.selected::after {
+    content: "✔";
+    margin-top: -11px;
+    margin-left: -4px;
+    text-align: center;
+    text-shadow: rgb(176, 190, 217) 1px 1px, rgb(176, 190, 217) -1px -1px, rgb(176, 190, 217) 1px -1px, rgb(176, 190, 217) -1px 1px;
+}
+{% endblock inline_css_style %}
+{% block content_body %}
+
+  
+
+<div class="container-fluid mt-5">
+  
+            <h5>Super admin Dashboard - Catalog Setup</h5>
+           
+          <ul class="nav nav-tabs bg-light mt-3">
+
+              <li class="nav-item" ><a class="nav-link tabs-1" href="{% url 'superadmin_dashboard_vendors' %}">Vendor Summary</a></li>
+              <li class="nav-item" ><a class="nav-link tabs-1" href="{% url 'superadmin_dashboard_order' %}">Order Summary</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'superadmin_dashboard_customer' %}">Customer</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'superadmin_dashboard_queries' %}">Queries</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'superadmin_dashboard_returns' %}">Returns</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'superadmin_dashboard_catalog' %}">Catalog</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'superadmin_dashboard_order_cancel' %}">Order Cancel</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'custom_cart_view' %}">Custom Cart</a></li>
+
+              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'superadmin_dashboard_catalog_download' %}">Catalog Download</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'page_config' %}">Page Configs</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'superadmin_dashboard_finance' %}">Finance</a></li>
+              <li class="nav-item" ><a class="nav-link tabs-1" href="{% url 'superadmin_gmc_product_list'  %}">Google Merchant Center</a></li>
+              <li class="nav-item" ><a class="nav-link tabs-2" href="{% url 'dashboard_catalog_setup' %}">Catalog Setup</a></li>
+              <li class="nav-item" ><a class="nav-link tabs-1 " href="{% url 'super_admin_dashboard_delivery_option' %}">Delivery Option</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'super_admin_dashboard_free_shipping_ord_value' %}">Free Shipping Order Value</a></li>
+            </ul>
+        
+        <ul class="nav nav-tabs">
+              <li class="nav-item" ><a class="nav-link tabs-1" href="{% url 'dashboard_catalog_setup' %}">Category</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'dashboard_catalog_setup_taxclass' %}">Tax Class</a></li> 
+              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'dashboard_catalog_setup_hsncode' %}">Hsn Code</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'dashboard_catalog_setup_attributeoption' %}">Attribute Option</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'dashboard_catalog_setup_brand' %}">Brand</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'dashboard_catalog_setup_product' %}">Product</a></li>
+                <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'super_admin_dashboard_upload_image' %}">Upload Image</a></li>
+                 <li class="nav-item"><a class="nav-link tabs-2" href="{% url 'super_admin_catalog_setup_shipping_charges' %}">Shipping Charges Group</a></li>
+            </ul>
+    
+<br>
+
+{% include "messages.html" %}
+
+<div class="container-fluid">
+ 
+     <div class="col-md-4 mt-auto">
+      <a style="background-color:darkorange; border:darkorange;" href="{% url 'super_admin_catalog_setup_add_shipping_charges' %}" class="btn btn_orange btn-block active">Add Shipping Charges Group</a>
+    </div></div>
+      <br>
+
+
+       <div class="card mb-3">
+              <div class="card-header">
+          <strong>SHIPPING CHARGES GROUP LIST</strong>
+          </div>
+            <div style="padding:10px;">
+              <div class="card-body">
+                  
+              <table class="table table-bordered" id="product_list" class="display" cellspacing="0" width="100%">
+              <thead>
+                <tr>
+                  <th>Charges Apply Type</th>
+                  <th>Vendor</th>
+                  <th>Active</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for shipping in ven_shipping_charges %}
+                <tr>
+                <td>{{shipping.charges_apply_type|default_if_none:""}}</td>
+                <td>{{shipping.vendor|default:""}}</td>
+                <td>{{shipping.is_active|yesno:"Enabled,Desabled"}}</td>
+                <td><a class="btn btn-outline-success" href="{% url 'super_admin_catalog_setup_edit_shipping_charges' pk=shipping.pk %}" > Edit</a> <a class="btn btn-outline-danger" href="{% url 'delete_super_admin_catalog_setup_shipping_charges' pk=shipping.pk %}"> Delete</a></td>
+                </tr>
+               {% endfor %}
+              </tbody>
+
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+
+{% endblock content_body %}
+
+{% block scripts %}
+
+{{ block.super }}
+
+<script type="text/javascript">
+$(document).ready(function () { 
+    var oTable = $('#courier_list').dataTable({
+        "lengthMenu": [[10, 25, 50,100,500,1000, -1], [10, 25, 50,100,500,1000, "All"]]
+
+    });
+});
+</script>
+
+    
+
+{% endblock scripts %}
+
+
+    
+   
