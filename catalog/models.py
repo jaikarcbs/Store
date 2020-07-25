@@ -2062,6 +2062,7 @@ class VendorShippingChargesGroup(TimeStampedModel):
     charges_apply_type = models.CharField(choices=SHIPPING_METHODS, max_length=20)
     vendor = models.ForeignKey(Vendor, blank=True, null=True, related_name='vendor_shipping_charges_groups', on_delete=models.CASCADE)
     is_active = models.BooleanField(choices=BOOLEAN_CHOICES, default=ENABLED, blank=True)
+    history = HistoricalRecords()
 
     class Meta:
         verbose_name = 'VendorShippingChargesGroup'
@@ -2087,6 +2088,8 @@ class ShippingChargesSlab(TimeStampedModel):
     from_price = models.DecimalField(max_digits=9, decimal_places=2)
     to_price = models.DecimalField(max_digits=9, decimal_places=2)
     amount = models.DecimalField(max_digits=9, decimal_places=2)
+    history = HistoricalRecords()
+
     # timestamp
 
 
