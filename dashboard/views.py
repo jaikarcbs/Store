@@ -95,7 +95,7 @@ from myutils.decimal_utils import round_decimal
 from mascat import models as mascat_models
 from catalog import models as catalog_models
 from myutils import import_csv as myutils
-
+from . import forms
 # Get an instance of a logger
 logger = logging.getLogger(__name__)
 
@@ -5389,12 +5389,11 @@ def vendor_dashboard_catalog_setup_product(request,vendor_slug, template_name='d
 
 
 
-
-ProductAttributeFormset= inlineformset_factory(Product,ProductAttribute,can_delete=True,fields='__all__', extra=1)
-ProductVariationAttributeFormset= inlineformset_factory(Product,ProductVariationAttribute,can_delete=True,fields='__all__', extra=1)
-ProductCategoriesFormset = inlineformset_factory(Product, ProductCategories, fields='__all__', extra=1)
-IntraStateTaxFormset = inlineformset_factory(Product, IntraStateTax,can_delete=True, fields='__all__', extra=1)
-InterStateTaxFormset = inlineformset_factory(Product, InterStateTax,can_delete=True, fields='__all__', extra=1)
+ProductAttributeFormset= modelformset_factory(ProductAttribute,form=forms.ProductAttributeForm,can_delete=True, extra=1)
+ProductVariationAttributeFormset= modelformset_factory(ProductVariationAttribute,form=forms.ProductVariationAttributeForm,can_delete=True, extra=1)
+ProductCategoriesFormset = modelformset_factory(ProductCategories,form=forms.ProductCategoriesForm, can_delete=True, extra=1)
+IntraStateTaxFormset = modelformset_factory(IntraStateTax,form=forms.IntraStateTaxForm,can_delete=True,  extra=1)
+InterStateTaxFormset = modelformset_factory(InterStateTax,form=forms.InterStateTaxForm,can_delete=True,  extra=1)
 
 def add_product(request,vendor_slug,template_name='dashboard/vendor_dashboard_catalog_setup_product_form.html'):
     if not (request.user.is_authenticated and request.user.is_superuser == True):
@@ -5455,15 +5454,13 @@ def add_product(request,vendor_slug,template_name='dashboard/vendor_dashboard_ca
 
     else:
         form = ProductForm()
-        attr_formset =ProductAttributeFormset(prefix='attr')
-        variation_att_formset =ProductVariationAttributeFormset(prefix='varattr')
-        categories_formset =ProductCategoriesFormset(prefix='cat')
-        intra_formset =IntraStateTaxFormset(prefix='intra')
-        inter_formset =InterStateTaxFormset(prefix='inter')
+        attr_formset =ProductAttributeFormset(prefix='attr',queryset=ProductAttribute.objects.none())
+        variation_att_formset =ProductVariationAttributeFormset(prefix='varattr',queryset=ProductVariationAttribute.objects.none())
+        categories_formset =ProductCategoriesFormset(prefix='cat',queryset=ProductCategories.objects.none())
+        intra_formset =IntraStateTaxFormset(prefix='intra',queryset=IntraStateTax.objects.none())
+        inter_formset =InterStateTaxFormset(prefix='inter',queryset=InterStateTax.objects.none())
     context = {'product_qs':product_qs,'vendor_slug':vendor_slug,'form':form,'attr_formset':attr_formset,'intra_formset':intra_formset,'inter_formset':inter_formset,'variation_att_formset':variation_att_formset,'categories_formset':categories_formset,'title':"Add Product"}
     return render(request, template_name,context )
-
-
 
 
 def edit_product(request,pk,vendor_slug,template_name='dashboard/vendor_dashboard_catalog_setup_product_form.html'):
@@ -5478,25 +5475,13 @@ def edit_product(request,pk,vendor_slug,template_name='dashboard/vendor_dashboar
     intra_instance=IntraStateTax.objects.filter(product=instance)
     inter_instance=InterStateTax.objects.filter(product=instance)
 
-    ProductAttributeFormset= inlineformset_factory(Product,ProductAttribute,fields='__all__',can_delete=True, extra=len(att_insance)+1)
-    ProductVariationAttributeFormset= inlineformset_factory(Product,ProductVariationAttribute,fields='__all__',can_delete=True, extra=len(var_instance)+1)
-    ProductCategoriesFormset = inlineformset_factory(Product, ProductCategories, fields='__all__',can_delete=True, extra=len(cat_instance)+1)
-    IntraStateTaxFormset = inlineformset_factory(Product, IntraStateTax,can_delete=True, fields='__all__', extra=len(intra_instance)+1)
-    InterStateTaxFormset = inlineformset_factory(Product, InterStateTax,can_delete=True, fields='__all__', extra=len(inter_instance)+1)
-
-    att_initial = [{"id":att.id,"product":att.product,"attribute":att.attribute,"value":att.value } for att in att_insance]
-    var_initial = [{"id":var.id,"product":var.product,"attribute":var.attribute } for var in var_instance]
-    cat_initial = [{"id":cat.id,"product":cat.product,"category":cat.category} for cat in cat_instance]
-    intra_initial = [{"id":intra.id,"product":intra.product,"tax_class":intra.tax_class} for intra in intra_instance]
-    inter_initial = [{"id":inter.id,"product":inter.product,"tax_class":inter.tax_class} for inter in inter_instance]
-
     if request.method == 'POST':
         form = ProductForm(request.POST,request.FILES,instance=instance)
-        attr_formset =ProductAttributeFormset(request.POST,prefix='attr',initial=att_initial)
-        variation_att_formset =ProductVariationAttributeFormset(request.POST,prefix='varattr',initial=var_initial)
-        categories_formset =ProductCategoriesFormset(request.POST,prefix='cat',initial=cat_initial)
-        intra_formset =IntraStateTaxFormset(request.POST,prefix='intra',initial=intra_initial)
-        inter_formset =InterStateTaxFormset(request.POST,prefix='inter',initial=inter_initial)
+        attr_formset =ProductAttributeFormset(request.POST,prefix='attr')
+        variation_att_formset =ProductVariationAttributeFormset(request.POST,prefix='varattr')
+        categories_formset =ProductCategoriesFormset(request.POST,prefix='cat')
+        intra_formset =IntraStateTaxFormset(request.POST,prefix='intra')
+        inter_formset =InterStateTaxFormset(request.POST,prefix='inter')
 
         if form.is_valid() and attr_formset.is_valid() and variation_att_formset.is_valid() and categories_formset.is_valid() and intra_formset.is_valid() and inter_formset.is_valid():
             with transaction.atomic():
@@ -5504,62 +5489,86 @@ def edit_product(request,pk,vendor_slug,template_name='dashboard/vendor_dashboar
                 product.vendor=vendor
                 product.save()
 
-                attr_formset.save(commit=False)
                 for attr_form in attr_formset:
                     attr = attr_form.cleaned_data
-                    if attr:
-                        if attr["DELETE"]:
-                            att_id = attr['id']
-                            att_id.delete()
+                    if attr.get('id'):
+                        if not attr.get('DELETE'):
+                            attr_up_dict= attr.copy()
+                            attr_up_dict['id']=attr.get('id').id
+                            attr_up_dict.pop('DELETE')
+                            ProductAttribute.objects.filter(id=attr.get('id').id).update(**attr_up_dict)
                         else:
+                            ProductAttribute.objects.filter(id=attr.get('id').id).delete()
+                    else:
+                        if attr.get('attribute'):
                             attribute = attr_form.save(commit=False)
                             attribute.product = product
                             attribute.save()
 
-                variation_att_formset.save(commit=False)
                 for var_form in variation_att_formset:
                     var = var_form.cleaned_data
-                    if var:
-                        if var["DELETE"]:
-                            var_id = var['id']
-                            var_id.delete()
+                    if var.get('id'):
+                        if not var.get('DELETE'):
+                            var_up_dict= var.copy()
+                            var_up_dict['id']=var.get('id').id
+                            var_up_dict.pop('DELETE')
+                            ProductVariationAttribute.objects.filter(id=var.get('id').id).update(**var_up_dict)
                         else:
+                            ProductVariationAttribute.objects.filter(id=var.get('id').id).delete()
+                    
+                    else:
+                        if var.get('attribute'):
                             var_attribute = var_form.save(commit=False)
                             var_attribute.product = product
                             var_attribute.save()
 
-                categories_formset.save(commit=False)
                 for cat_form in categories_formset:
                     cat = cat_form.cleaned_data
-                    if cat:
-                        if cat["DELETE"]:
-                            cat_id = cat['id']
-                            cat_id.delete()
+                    if cat.get('id'):
+                        if not cat.get('DELETE'):
+                            cat_up_dict= cat.copy()
+                            cat_up_dict['id']=cat.get('id').id
+                            cat_up_dict.pop('DELETE')
+                            ProductCategories.objects.filter(id=cat.get('id').id).update(**cat_up_dict)
                         else:
+                            ProductCategories.objects.filter(id=cat.get('id').id).delete()
+                    
+                    else:
+                        if cat.get('category'):
                             categories = cat_form.save(commit=False)
                             categories.product = product
                             categories.save()
 
-                intra_formset.save(commit=False)
                 for intra_form in intra_formset:
                     intra = intra_form.cleaned_data
-                    if intra:
-                        if intra["DELETE"]:
-                            intra_id = intra['id']
-                            intra_id.delete()
+                    if intra.get('id'):
+                        if not intra.get('DELETE'):
+                            intra_up_dict= intra.copy()
+                            intra_up_dict['id']=intra.get('id').id
+                            intra_up_dict.pop('DELETE')
+                            IntraStateTax.objects.filter(id=intra.get('id').id).update(**intra_up_dict)
                         else:
+                            IntraStateTax.objects.filter(id=intra.get('id').id).delete()
+                    
+                    else:
+                        if intra.get('tax_class'):
                             intra = intra_form.save(commit=False)
                             intra.product = product
                             intra.save()
 
-                inter_formset.save(commit=False)
                 for inter_form in inter_formset:
                     inter = inter_form.cleaned_data
-                    if inter:
-                        if inter["DELETE"]:
-                            inter_id = inter['id']
-                            inter_id.delete()
+                    if inter.get('id'):
+                        if not inter.get('DELETE'):
+                            inter_up_dict= inter.copy()
+                            inter_up_dict['id']=inter.get('id').id
+                            inter_up_dict.pop('DELETE')
+                            InterStateTax.objects.filter(id=inter.get('id').id).update(**inter_up_dict)
                         else:
+                            InterStateTax.objects.filter(id=inter.get('id').id).delete()
+                    
+                    else:
+                        if inter.get('tax_class'):
                             inter = inter_form.save(commit=False)
                             inter.product = product
                             inter.save()
@@ -5568,11 +5577,11 @@ def edit_product(request,pk,vendor_slug,template_name='dashboard/vendor_dashboar
 
     else:
         form = ProductForm(instance=instance)
-        attr_formset =ProductAttributeFormset(prefix='attr',initial=att_initial)
-        variation_att_formset =ProductVariationAttributeFormset(prefix='varattr',initial=var_initial)
-        categories_formset =ProductCategoriesFormset(prefix='cat',initial=cat_initial)
-        intra_formset =IntraStateTaxFormset(prefix='intra',initial=intra_initial)
-        inter_formset =InterStateTaxFormset(prefix='inter',initial=inter_initial)
+        attr_formset =ProductAttributeFormset(prefix='attr',queryset=att_insance)
+        variation_att_formset =ProductVariationAttributeFormset(prefix='varattr',queryset=var_instance)
+        categories_formset =ProductCategoriesFormset(prefix='cat',queryset=cat_instance)
+        intra_formset =IntraStateTaxFormset(prefix='intra',queryset=intra_instance)
+        inter_formset =InterStateTaxFormset(prefix='inter',queryset=inter_instance)
     context = {'instance':instance,'vendor_slug':vendor_slug,'form':form,'attr_formset':attr_formset,'intra_formset':intra_formset,'inter_formset':inter_formset,'variation_att_formset':variation_att_formset,'categories_formset':categories_formset,'title':"Update Product"}
     return render(request, template_name,context )
 
@@ -6955,7 +6964,8 @@ def vendor_dashboard_catalog_setup_shipping_charges(request,vendor_slug, templat
 
 
 
-ShippingChargesSlabFormset= inlineformset_factory(VendorShippingChargesGroup,ShippingChargesSlab,form=ShippingChargesSlabForm,can_delete=True,fields='__all__', extra=1)
+# ShippingChargesSlabFormset= inlineformset_factory(VendorShippingChargesGroup,ShippingChargesSlab,form=ShippingChargesSlabForm,can_delete=True,fields='__all__', extra=1)
+ShippingChargesSlabFormset= modelformset_factory(ShippingChargesSlab,form=ShippingChargesSlabForm,can_delete=True, extra=1)
 
 
 def vendor_dashboard_catalog_setup_add_shipping_charges(request,vendor_slug,template_name='dashboard/vendor_dashboard_catalog_setup_shipping_charges_form.html'):
@@ -6966,7 +6976,7 @@ def vendor_dashboard_catalog_setup_add_shipping_charges(request,vendor_slug,temp
     ven_shipping_charges = VendorShippingChargesGroup.objects.filter(vendor=vendor)
 
     if request.method == 'POST':
-        form = VendorShippingChargesGroupForm(request.POST)
+        form = VendorShippingChargesGroupForm(request.POST,vendor_slug=vendor_slug)
         slab_formset =ShippingChargesSlabFormset(request.POST,prefix='slab')
         
         if form.is_valid() and slab_formset.is_valid():
@@ -6984,8 +6994,8 @@ def vendor_dashboard_catalog_setup_add_shipping_charges(request,vendor_slug,temp
             return HttpResponseRedirect(success_url)
 
     else:
-        form = VendorShippingChargesGroupForm()
-        slab_formset =ShippingChargesSlabFormset(prefix='slab')
+        form = VendorShippingChargesGroupForm(vendor_slug=vendor_slug)
+        slab_formset =ShippingChargesSlabFormset(prefix='slab',queryset=ShippingChargesSlab.objects.none())
     
     context = {'ven_shipping_charges':ven_shipping_charges,'vendor_slug':vendor_slug,'form':form,'slab_formset':slab_formset,'title':"Add Shipping Charges Group"}
     return render(request, template_name,context )
@@ -6999,11 +7009,10 @@ def vendor_dashboard_catalog_setup_edit_shipping_charges(request,pk,vendor_slug,
     instance = VendorShippingChargesGroup.objects.get(pk=pk)
     vendor = get_object_or_404(Vendor, slug=vendor_slug)
     slab_insance = ShippingChargesSlab.objects.filter(vendor_shipping_charges_group=instance)
-    print(slab_insance.count())
-    ShippingChargesSlabFormset= modelformset_factory(ShippingChargesSlab,form=ShippingChargesSlabForm,can_delete=True, extra=1)
+    # print(slab_insance.count())
     
     if request.method == 'POST':
-        form = VendorShippingChargesGroupForm(request.POST)
+        form = VendorShippingChargesGroupForm(request.POST,vendor_slug=vendor_slug)
         slab_formset =ShippingChargesSlabFormset(request.POST,prefix='slab')
    
         if form.is_valid() and slab_formset.is_valid():
@@ -7030,7 +7039,7 @@ def vendor_dashboard_catalog_setup_edit_shipping_charges(request,pk,vendor_slug,
             print(slab_formset.errors)
 
     else:
-        form = VendorShippingChargesGroupForm(instance=instance)
+        form = VendorShippingChargesGroupForm(vendor_slug=vendor_slug,instance=instance)
         slab_formset =ShippingChargesSlabFormset(prefix='slab',queryset=slab_insance)
     context = {'instance':instance,'vendor_slug':vendor_slug,'form':form,'slab_formset':slab_formset,'title':"Update Shipping Charges Group"}
     return render(request, template_name,context )
@@ -7058,7 +7067,7 @@ def super_admin_catalog_setup_shipping_charges(request, template_name='dashboard
     ven_shipping_charges = VendorShippingChargesGroup.objects.all()
     return render(request, template_name, locals())
 
-ShippingChargesSlabFormset= inlineformset_factory(VendorShippingChargesGroup,ShippingChargesSlab,can_delete=True,fields='__all__', extra=1)
+ShippingChargesSlabFormset= modelformset_factory(ShippingChargesSlab,form=ShippingChargesSlabForm,can_delete=True, extra=1)
 
 def super_admin_catalog_setup_add_shipping_charges(request,template_name='dashboard/super_admin_catalog_setup_shipping_charges_form.html'):
     if not (request.user.is_authenticated and request.user.is_superuser == True):
@@ -7083,7 +7092,7 @@ def super_admin_catalog_setup_add_shipping_charges(request,template_name='dashbo
 
     else:
         form = SuperVendorShippingChargesGroupForm()
-        slab_formset =ShippingChargesSlabFormset(prefix='slab')
+        slab_formset =ShippingChargesSlabFormset(prefix='slab',queryset=ShippingChargesSlab.objects.none())
     
     context = {'ven_shipping_charges':ven_shipping_charges,'form':form,'slab_formset':slab_formset,'title':"Add Shipping Charges Group"}
     return render(request, template_name,context )
@@ -7096,7 +7105,6 @@ def super_admin_catalog_setup_edit_shipping_charges(request,pk,template_name='da
     success_url = reverse('super_admin_catalog_setup_shipping_charges')
     instance = VendorShippingChargesGroup.objects.get(pk=pk)
     slab_insance = ShippingChargesSlab.objects.filter(vendor_shipping_charges_group=instance)
-    ShippingChargesSlabFormset= modelformset_factory(ShippingChargesSlab,form=ShippingChargesSlabForm,can_delete=True, extra=1)
     
     if request.method == 'POST':
         form = SuperVendorShippingChargesGroupForm(request.POST)
