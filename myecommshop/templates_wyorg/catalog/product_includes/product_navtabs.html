@@ -9,7 +9,8 @@
 {% load cache %}
 {% load toastmessage %}
 {% load site_helper_tags %}
-<div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 no-padding setting-col vendor-detail-tabs-col">
+<!-- <div class="row py-4"> -->
+  <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 no-padding setting-col vendor-detail-tabs-col">
     <div id="prod_details_tab">
         <!-- Nav tabs -->
         <ul class="nav nav-tabs" role="tablist">
@@ -82,13 +83,16 @@
             {% endif %}
             <!-- description tab end -->
             <!-- review tab start -->
-            <div role="tabpanel" class="tab-pane fade in" id="prod_reviews">
+            <div role="tabpanel" class="px-2 tab-pane fade in" id="prod_reviews">
                 <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 review-tab">
-                    <div class="col-lg-2 col-md-2 col-sm-4 col-xs-12 total-rating-col">
+                    <!-- <div class="col-lg-2 col-md-2 col-sm-4 col-xs-12 total-rating-col"> -->
+                     {% if product_rating %}
+
                         <h4>{{ product_rating }} / 5.0</h4>
                         <div class="rateit" data-rateit-value="{{ product_rating }}" data-rateit-ispreset="true" data-rateit-readonly="true"></div>
                         <a href="#write-review" class="btn btn-default secondary-btn">Write a Review</a>
-                    </div>
+                      {% endif %}
+                    <!-- </div> -->
                 </div>
                 <!-- user reviews start -->
                 <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 reviewer-col">
@@ -115,8 +119,8 @@
                 </div>
                 <!-- user reviews end -->
                 <!-- write a review col start -->
-                <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 write-review-col" id="write-review">
-                    <div class="col-lg-8 col-md-10 col-sm-10 col-xs-12 inner-col">
+                <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 write-review-col py-4" id="write-review">
+                    <!-- <div class="col-lg-8 col-md-10 col-sm-10 col-xs-12 inner-col"> -->
                         {% if request.user.is_authenticated %}
                         <div id="review_errors"></div>
                         <div id="form_ajax" style="display:none;">
@@ -140,11 +144,12 @@
                             </a>
                         </li>
                         {% endif %}
-                    </div>
+                    <!-- </div> -->
                 </div>
                 <!-- write a review col end -->
             </div>
             <!-- review tab end -->
         </div>
     </div>
-</div>
+ </div>
+<!-- </div> -->

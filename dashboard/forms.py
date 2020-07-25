@@ -7,7 +7,7 @@ import re
 
 from checkout.models import Order, OrderConversation,VendorDelOpt,VendorPayOpt, OrderPickupRequest,ShippingChargeReconciliation, OrderReturn,Refund, OrderReturnItem, OrderEdit, OrderCancel, Invoice
 from .models import SuperAdminDashboardPref, VendorAdminDashboardPref
-from catalog.models import Vendor,Category,DeliveryOption,VenFreeShpOrdVal,VendorZipCode,FreeShippingOrderValue,VendorProduct,Taxclass,AttributeOption,Brand,HsnCode, ProductStockSummary, StateProvince, Country, District, Product, City, PayableToVendor
+from catalog.models import Vendor,Category,ProductAttribute,ProductVariationAttribute,ProductCategories,IntraStateTax,InterStateTax,DeliveryOption,VenFreeShpOrdVal,VendorShippingChargesGroup,ShippingChargesSlab,VendorZipCode,FreeShippingOrderValue,VendorProduct,Taxclass,AttributeOption,Brand,HsnCode, ProductStockSummary, StateProvince, Country, District, Product, City, PayableToVendor
 from accounts.models import UserProfile
 from checkout.forms import get_delivery_options,get_payment_methods
 
@@ -1819,3 +1819,111 @@ class VendorZipCodeForm(forms.ModelForm):
         return self.cleaned_data
 
         
+
+class VendorShippingChargesGroupForm(forms.ModelForm):
+
+    def __init__(self, *args, **kwargs):
+        self.vendor_slug = kwargs.pop('vendor_slug')
+        super(VendorShippingChargesGroupForm, self).__init__(*args, **kwargs)
+        self.helper = FormHelper()
+        self.helper.form_show_labels = False 
+ 
+    class Meta:
+        model = VendorShippingChargesGroup
+        fields = ('charges_apply_type','is_active')
+
+    def clean(self):
+        charges_apply_type =self.cleaned_data.get('charges_apply_type')
+        if charges_apply_type:
+            venshp = VendorShippingChargesGroup.objects.filter(vendor__slug=self.vendor_slug,charges_apply_type=charges_apply_type)
+            if venshp:
+                raise forms.ValidationError('Vendor Shipping Charges Group Already Exist')
+        return self.cleaned_data
+
+            
+class SuperVendorShippingChargesGroupForm(forms.ModelForm):
+    def __init__(self, *args, **kwargs):
+        super(SuperVendorShippingChargesGroupForm, self).__init__(*args, **kwargs)
+        self.helper = FormHelper()
+        self.helper.form_show_labels = False 
+
+    def clean(self):
+        charges_apply_type =self.cleaned_data.get('charges_apply_type')
+        vendor =self.cleaned_data.get('vendor')
+        if charges_apply_type and vendor:
+            venshp = VendorShippingChargesGroup.objects.filter(vendor=vendor,charges_apply_type=charges_apply_type)
+            if venshp:
+                raise forms.ValidationError('Vendor Shipping Charges Group Already Exist')
+        return self.cleaned_data
+ 
+    class Meta:
+        model = VendorShippingChargesGroup
+        fields = ('charges_apply_type','vendor','is_active')
+            
+
+class ShippingChargesSlabForm(forms.ModelForm):
+    def __init__(self, *args, **kwargs):
+        super(ShippingChargesSlabForm, self).__init__(*args, **kwargs)
+        self.helper = FormHelper()
+        self.helper.form_show_labels = False 
+ 
+    class Meta:
+        model = ShippingChargesSlab
+        fields = ('shipping_charge_type','from_grams','to_grams','from_price','to_price','amount')
+     
+ 
+class ProductAttributeForm(forms.ModelForm):
+    def __init__(self, *args, **kwargs):
+        super(ProductAttributeForm, self).__init__(*args, **kwargs)
+        self.helper = FormHelper()
+        self.helper.form_show_labels = False 
+ 
+    class Meta:
+        model = ProductAttribute
+        fields = ('attribute','value')
+     
+ 
+class ProductVariationAttributeForm(forms.ModelForm):
+    def __init__(self, *args, **kwargs):
+        super(ProductVariationAttributeForm, self).__init__(*args, **kwargs)
+        self.helper = FormHelper()
+        self.helper.form_show_labels = False 
+ 
+    class Meta:
+        model = ProductVariationAttribute
+        fields = ('attribute',)
+     
+ 
+class ProductCategoriesForm(forms.ModelForm):
+    def __init__(self, *args, **kwargs):
+        super(ProductCategoriesForm, self).__init__(*args, **kwargs)
+        self.helper = FormHelper()
+        self.helper.form_show_labels = False 
+ 
+    class Meta:
+        model = ProductCategories
+        fields = ('category',)
+     
+ 
+class IntraStateTaxForm(forms.ModelForm):
+    def __init__(self, *args, **kwargs):
+        super(IntraStateTaxForm, self).__init__(*args, **kwargs)
+        self.helper = FormHelper()
+        self.helper.form_show_labels = False 
+ 
+    class Meta:
+        model = IntraStateTax
+        fields = ('tax_class',)
+     
+ 
+class InterStateTaxForm(forms.ModelForm):
+    def __init__(self, *args, **kwargs):
+        super(InterStateTaxForm, self).__init__(*args, **kwargs)
+        self.helper = FormHelper()
+        self.helper.form_show_labels = False 
+ 
+    class Meta:
+        model = InterStateTax
+        fields = ('tax_class',)
+     
+ 
