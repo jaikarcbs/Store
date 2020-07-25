@@ -42,7 +42,7 @@ class SendMessage:
             self.data = response.content
             # self.data = json.loads(response.content)
         except Exception as e:
-            logger.exception(e.message)
+            logger.exception(e)
 
     def send_bulk(self, mobiles_list, message_list):
         self.SENDER = "DEALNM"
