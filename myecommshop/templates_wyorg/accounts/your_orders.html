@@ -111,12 +111,10 @@ color: green;
 <a class="breadcrumb-item" href="{% url 'your_account' %}"><span>Your Account</span> </a>
 <span class="breadcrumb-item active">Your Orders</span>
 </nav>
+</div>
+</div>
 
-
-                </div>
-
-            </div>
-            <div class="container mt-5 mb-5">
+    <div class="container mt-5 mb-5">
         <div class="row">
           <div class="col-md-3 col-sm-3">
                 <ul class="nav flex-column profile_links tablist bg-light" role="tablist">
@@ -157,14 +155,13 @@ color: green;
               <div class="col-md-9 col-sm-9 shadow">
                 <div class="tab-content pt-3 pb-5">
 
-  <div  class="container "><br>
-            <div class="container-fluid">
-                <div class="d-row">
-                    <div class="col-xs-12 col-md-6 d-column d-col-padding">
-                        <h1 class="d-spacing-medium">
-                            {{ heading_text }}
-                        </h1>
-                    </div>
+  
+            <div class="container">
+                <br>
+                        <h5 class="d-spacing-medium"><strong>
+                            {{ heading_text }}</strong>
+                        </h5>
+                    
                     <div class="col-xs-12 col-md-12">
                         <div class="d-row d-spacing-medium search-bar">
                             <form id="orderSearchForm" method="get" action="." class="form-container">
@@ -203,7 +200,7 @@ color: green;
                                 {% csrf_token %}
                             </form>
                         </div>
-                    </div>
+                    
                 </div>
                 {% if not search %}
                     <div class="d-row">
@@ -217,9 +214,7 @@ color: green;
                                         </a>
                                     </li>
                                 {% endfor %}
-                                <div class="col-5">
                                 <li role="tab"><a href="{% url 'your_orders_cencel' %}">Cancel Requests</a></li>
-                                </div>
                             </ul>
                         </div>
                     </div>
@@ -230,7 +225,7 @@ color: green;
 
                     {% if time_filter %}
                     <div class="d-row">
-                        <div class="col-md-12 col-xs-12 col-sm-12 d-spacing-base top-controls d-col-padding">
+                        <div class="col-md-12 col-xs-12 col-sm-12 d-spacing-base top-controls d-col-padding my-3">
                             <label for="orderFilter"
                                    class="d-form-label num-orders-for-orders-by-date aok-inline-block d-text-normal">
                                 <span class="num-orders">{{ orders_qs|length }} orders</span> placed in
@@ -258,14 +253,14 @@ color: green;
                     </div>
                     {% endif %}
                 {% endif %}
-                <div class="d-row d-spacing-medium">
+                
                     {% if search %}
                         <div class="d-row d-spacing-extra-large d-col-padding">
                             <label for="orderFilter" class="d-form-label  aok-inline-block d-text-normal">
                                 {{ found_orders_count }} orders matching "<span
                                     class="d-text-bold">{{ search_text }}</span>"
                             </label>
-                        </div>
+                      
                         {% for oi in orders_items %}
                             <div class="d-fixed-left-grid d-spacing-double-large d-col-padding">
                                 <div class="d-fixed-left-grid-inner  card" style="padding-left:120px">
@@ -276,9 +271,7 @@ color: green;
                                             <img alt="{{ oi.title }}" aria-hidden="true" class="yo-critical-feature"
                                                  title="{{ oi.title }}" width="90" height="68"
                                                  src="{% if oi.vendor_product.product.image and oi.vendor_product.product.image_thumbnail %}{{ oi.vendor_product.product.image_thumbnail.url }}{% else %}/static/dist/images/{{ no_image_placeholder_path }}{% endif %}"
-                                                 onError="this.onerror=null;this.src='/static/dist/images/{{ no_image_placeholder_path }}';" style="
-    margin-bottom: -120px; 
-">
+                                                 onError="this.onerror=null;this.src='/static/dist/images/{{ no_image_placeholder_path }}';" style="margin-bottom: -120px;">
                                         </a>
                                     </div>
                                     <div class="d-fixed-left-grid-col d-col-right py-2"
@@ -310,7 +303,7 @@ color: green;
                             </div>
                         {% endfor %}
                     {% elif orders_qs|length %}
-                        <div class="col-md-12 col-xs-12 col-sm-12 d-col-padding">
+                        
                             {% for order in order_list %}
                                 <div class="d-box-group d-spacing-base order mb-3 card">
                                     <div class="d-box d-color-offset-background order-info">
@@ -830,7 +823,6 @@ color: green;
                                                         </div>
                                                     </div>
                                                 </div>
-
                                             </div>
                                         {% endwith %}
                                     {% endfor %}
@@ -873,7 +865,7 @@ color: green;
     </div>
 </div>
 </div>
-</div>
+
             {% comment %}
                 
             <div id="customer_helline"
