@@ -1,10 +1,7 @@
 {% load mptt_tags %}
 {% load catalog_filters %}
 <!-- submenu start -->
-
-
 <!-- Bootstrap files (jQuery first, then Popper.js, then Bootstrap JS) -->
-
 <div class="dropdown">
     <li class="nav-item  mt-1 ml-5">
         <a class="dropdown-toggle nav-link" data-toggle="dropdown"><span><b>Categories</b></span></a>
@@ -13,35 +10,30 @@
                 {% for node in cats_tree %}
                 {% if node.has_stock %}
                 <li><a href="{% url 'browse_site_category_catalog_land' category_slug=node.cat.slug %}">{{node.cat.name|truncatechars:20}}{% if node.children %} <i class="fa fa-caret-right"></i>{% endif %}</a>
-
-                {% if node.children %}
-                <div class="megadrop">
-                     <div class="row">
-                        {% for child_n in node.children %}
-                        {% if child_n.has_stock %}
+                    {% if node.children %}
+                    <div class="megadrop">
+                        <div class="row">
+                            {% for child_n in node.children %}
+                            {% if child_n.has_stock %}
                             <div class="col-md-3">
-                                <h6 class="mt-2"> 
+                                <h6 class="mt-2">
                                     <a href="{% url 'browse_site_category_catalog_land' category_slug=child_n.cat.slug %}"> {{child_n.cat.name|truncatechars:20}}</a>
                                 </h6>
                                 {% if child_n.children %}
-                                    <ul>
-                                        {% for sub_child in child_n.children%}
-                                        {% if sub_child.has_stock %}
-                                            <li ><a href="{% url 'browse_site_category_catalog_land' category_slug=sub_child.cat.slug %}"> {{sub_child.cat.name|truncatechars:20}}</a></li>
-                                        {% endif %}
-                                        {% endfor %}
-                                    </ul>
+                                <ul>
+                                    {% for sub_child in child_n.children%}
+                                    {% if sub_child.has_stock %}
+                                    <li><a href="{% url 'browse_site_category_catalog_land' category_slug=sub_child.cat.slug %}"> {{sub_child.cat.name|truncatechars:20}}</a></li>
+                                    {% endif %}
+                                    {% endfor %}
+                                </ul>
                                 {% endif %}
-
-
                             </div>
-                        {% endif %}
-                        {% endfor %}
+                            {% endif %}
+                            {% endfor %}
+                        </div>
                     </div>
-                </div>
-
-
-                {% endif %}
+                    {% endif %}
                 </li>
                 {% endif %}
                 {% endfor %}
@@ -49,25 +41,29 @@
         </div>
     </li>
 </div>
-<li class="nav-item ml-2">
-    <a href="{% url 'shop_by_brand'%}" class="nav-link"><span class="color_dark" >Shop By Brand</span></a>
+
+
+<li class="nav-item ">
+    <a href="{% url 'new_home'%}" class=" text-decoration-none mr-2 ">
+        <span class="color_dark dropdown-toggle">
+            Shop All
+        </span>
+    </a>
 </li>
 <li class="nav-item ">
-    <a href="{% url 'shop_by_vendor'%}" class="nav-link"><span class="color_dark" >Shop By Vendor</span></a>
+    <a href="{% url 'shop_by_brand'%}" class=" text-decoration-none mr-2"><span class="color_dark">Shop By Brand</span></a>
+</li>
+<li class="nav-item ">
+    <a href="{% url 'shop_by_vendor'%}" class=" text-decoration-none mr-3"><span class="color_dark">Shop By Vendor</span></a>
 </li>
 {% if show_custom_cart %}
 <li class="nav-item ">
-    <a href="{% url 'custom_cart_opt1'%}" class="nav-link" role="button"><span>My Custom Cart</span></a>
+    <a href="{% url 'custom_cart_opt1'%}" class=" text-decoration-none mr-2" role="button"><span class="color_dark">My Custom Cart</span></a>
 </li>
 {% endif %}
-
-
 {% block content_body %}
-
-    
 {% endblock content_body %}
 {% comment %}
-    
 
 <div class=" d-none d-sm-block">
     <div id="nav-flyout-shopAll" class="nav-catFlyout nav-flyout" style="display: none; position: absolute; z-index: 9; top: 135px; left: auto;">
