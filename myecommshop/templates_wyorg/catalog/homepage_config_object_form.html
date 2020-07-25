@@ -1,7 +1,7 @@
 {% extends "landing_page_base2.html" %}
 {% load crispy_forms_tags %}
 {% block content_body %}
-<div class="container-fluid">
+<div class="container mt-3">
     <form action="" method="post">{% csrf_token %}
         <div class="col-md-12">
             <a href="{% url 'new_home' %}">Home </a> <i class="fa fa-chevron-right"></i>
@@ -199,13 +199,13 @@
                 </div>
             </div>
                 <div class="card my-3">
-                 <div class="row">
-                 <div class="col-md-12">
+                 
+                 
                <div class="card-header"><strong>Rows </strong>
                         </div>
-                    </div>
+                    
                 </div></div>
-                <div>
+                <div class="col-md-3">
                     <input class="btn btn-info" type="button" value="Add New Row" onclick="location.href='{{row_create_url}}'" />
                     {% comment %}
                     <a class="btn btn-secondary" href="{{row_create_url}}">Add New Row </a>
@@ -289,13 +289,13 @@
                     {% endfor %}
                 </div>
                 {% endif %}
+            </div></div>
             </div>
-            <div class="col-md-12 mb-3">
+            <div class="col-md-12 mb-5">
                 <br>
-                <div class="text-center">
+                <div class="text-center  mb-3">
                     <input style="width:100px;" type="submit" value="Save" class="btn btn-primary" >
-                </div>
-            </div>
+                
         </div></div>
     </form>
 </div>
