@@ -38,7 +38,7 @@
 $(document).ready(function() {
     let $status = $('.{{ products_type }}PagingInfo');
     let $slickElement = $('.{{ products_type }}-suggest-slider');
-    let slidesPerPage = 7;
+    let slidesPerPage = 5;
 
     $slickElement.on('init reInit afterChange', function(event, slick, currentSlide, nextSlide) {
         //currentSlide is undefined on init -- set it to 0 in this case (currentSlide is 0 based)
@@ -90,8 +90,8 @@ $(document).ready(function() {
     //     ]
     // });
     $slickElement.slick({
-            slidesToShow: 6,
-            slidesToScroll: 6,
+            slidesToShow: 5,
+            slidesToScroll: 5,
             // autoplay: true,
             // autoplaySpeed: 1500,
             arrows: true,
