@@ -1,4 +1,4 @@
-{% extends "landing_page_base2.html" %}
+ <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'super_admin_catalog_setup_shipping_charges' %}">Shipping Charges Group</a></li>{% extends "landing_page_base2.html" %}
 {% load crispy_forms_tags %}
 {% block inline_css_style %}
 /* set the CSS */
@@ -56,7 +56,7 @@ table.dataTable tr th.select-checkbox.selected::after {
               <li class="nav-item" ><a class="nav-link tabs-2" href="{% url 'dashboard_catalog_setup_brand' %}">Brand</a></li>
               <li class="nav-item"><a  class="nav-link tabs-1" href="{% url 'dashboard_catalog_setup_product' %}">Product</a></li>
                <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'super_admin_dashboard_upload_image' %}">Upload Image</a></li>
-              
+               <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'super_admin_catalog_setup_shipping_charges' %}">Shipping Charges Group</a></li>
             </ul>
     
 <br>

@@ -108,6 +108,13 @@ color:#474747;
 {% block scripts %}
 
 {{ block.super }}
+<script type="text/javascript">
+    $('.formset_row').formset({
+        addText: 'Add More',
+        deleteText: 'Remove',
+        prefix: 'slab'
+    });
+</script>
 <script>
 
 function cloneMore(selector, type) {
