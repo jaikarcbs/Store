@@ -9,8 +9,8 @@
 {% comment %}
 {% cache 86400 site_wide_menu %}
 {% endcache %}
-{% endcomment %}
 {% category_list3 request %}
+{% endcomment %}
 {% endblock menu %}
 {% block inline_css_style %}
 <style type="text/css">
@@ -116,177 +116,46 @@
       {% endif %}
     </div>
   </div>
-  <div class="container-fluid">
-    <div class="d-row">
-      <div class="d-section d-span12 d-col-padding">
-        <div class="d-section ya-personalized">
-          <div class="d-row d-spacing-base">
-            <h1>
-              Your Account
-            </h1>
-          </div>
-          <div class="row ya-card-row">
-            <div class="col-md-4 col-xs-12 col-sm-12 your_acc_box">
-              <a href="{% url 'your_orders' %}" class="ya-card__whole-card-link">
-                <div class="d-box ya-card--rich">
-                  <div class="d-box-inner px-1 card">
-                    <div class="d-row">
-                      <div class="d-column d-span3 mt-1">
-                        <img class="img-fluid" style="width:50px; height: 50px;" alt="Your Orders" src="/static/dist/images/account/orders.png">
-                      </div>
-                      <div class="d-column d-span9 d-span-last">
-                        <h2 class="d-spacing-none ya-card__heading--rich d-text-normal">
-                          Your Orders
-                        </h2>
-                        <div><span class="d-color-secondary">
-                            Track, return, or buy products again
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </a>
-            </div>
-            <div class="col-md-4 col-xs-12 col-sm-12 your_acc_box">
-              <a href="{% url 'login_security' %}" class="ya-card__whole-card-link">
-                <div class="d-box ya-card--rich">
-                  <div class="d-box-inner px-1 card">
-                    <div class="d-row">
-                      <div class="d-column d-span3">
-                        <img class="img-fluid" style="width:50px;" alt="Login &amp; security" src="/static/dist/images/account/login_security.png">
-                      </div>
-                      <div class="d-column d-span9 d-span-last">
-                        <h2 class="d-spacing-none ya-card__heading--rich d-text-normal">
-                          Login &amp; security
-                        </h2>
-                        <div>
-                          <span class="d-color-secondary">
-                            Edit login, name, and mobile number
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </a>
-            </div>
-            <div class="col-md-4 col-xs-12 col-sm-12 your_acc_box">
-              <a href="{% url 'wishlist' %}" class="ya-card__whole-card-link">
-                <div class="d-box ya-card--rich">
-                  <div class="d-box-inner px-1 card">
-                    <div class="d-row">
-                      <div class="d-column d-span3">
-                        <img class="img-fluid" style="width:50px;" alt="Wish list" src="/static/dist/images/account/wishlist.png">
-                      </div>
-                      <div class="d-column d-span9 d-span-last">
-                        <h2 class="d-spacing-none ya-card__heading--rich d-text-normal">
-                          Wish list
-                        </h2>
-                        <div><span class="d-color-secondary">View saved product list</span>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </a>
+  <div class="container mt-5 mb-5">
+        <div class="row">
+  <div class="col-md-3 col-sm-3">
+                <ul class="nav flex-column profile_links tablist bg-light" role="tablist">
+                    <li class="nav-item">
+                        <a id="profile_my_info" class="nav-link font_size_14"  href="{% url 'login_security' %}"><img
+                                src="/static/dist/images/icon_user.svg">&nbsp;&nbsp;
+                            PROFILE</a>
+                    </li>
+                    <li class="nav-item">
+                        <a id="profile_my_orders" class="nav-link font_size_14"  href="{% url 'your_orders' %}">
+                            <img class="profile_icon" src="/static/dist/images/icon_orders.svg">&nbsp;&nbsp; ORDERS
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a id="profile_my_address" class="nav-link font_size_14" href="{% url 'your_addresses' %}">
+                            <img src="/static/dist/images/icon_address.svg">&nbsp;&nbsp; ADDRESS
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a id="profile_cards_n_subs" class="nav-link font_size_14" 
+                            href="{% url 'wishlist' %}" >
+                            <img src="/static/dist/images/icon_wishlist.svg">&nbsp;&nbsp; WISHLIST
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a id="profile_cards_n_subs" class="nav-link font_size_14" 
+                            href="{% url 'reward_points' %}" >
+                            <img src="/static/dist/images/icon_wallet.svg">&nbsp;&nbsp; REWARD POINTS
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a id="profile_follow" class="nav-link font_size_14"  href="{% url 'help_center' %}">
+                            <img src="/static/dist/images/icon_support.svg">&nbsp;&nbsp; SUPPORT
+                        </a>
+                    </li>
+                </ul>
             </div>
           </div>
-          <div class="row ya-card-row">
-            <div class="col-md-4 col-xs-12 col-sm-12 your_acc_box">
-              <a href="{% url 'credits_usage' %}" class="ya-card__whole-card-link">
-                <div class="d-box ya-card--rich">
-                  <div class="d-box-inner px-1 py-1 mt-3 card">
-                    <div class="d-row">
-                      <div class="d-column d-span3 mt-1">
-                        <img class="img-fluid" style="width:50px;" alt="Credit Usage" src="/static/dist/images/account/credit_points.png">
-                      </div>
-                      <div class="d-column d-span9 d-span-last">
-                        <h2 class="d-spacing-none ya-card__heading--rich d-text-normal">
-                          Credit Usage
-                        </h2>
-                        <div><span class="d-color-secondary">
-                            View available credit points and usage
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </a>
-            </div>
-            <div class="col-md-4 col-xs-12 col-sm-12 your_acc_box">
-              <a href="{% url 'your_addresses' %}" class="ya-card__whole-card-link">
-                <div class="d-box ya-card--rich">
-                  <div class="d-box-inner px-1 py-1 card mt-3">
-                    <div class="d-row">
-                      <div class="d-column d-span3">
-                        <img class="img-fluid" style="width:50px;" alt="Your Addresses" src="/static/dist/images/account/addresses.png">
-                      </div>
-                      <div class="d-column d-span9 d-span-last">
-                        <h2 class="d-spacing-none ya-card__heading--rich d-text-normal">
-                          Your Addresses
-                        </h2>
-                        <div>
-                          <span class="d-color-secondary">Edit addresses for orders</span>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </a>
-            </div>
-            <div class="col-md-4 col-xs-12 col-sm-12 your_acc_box">
-              <a href="{% url 'help_center' %}" class="ya-card__whole-card-link">
-                <div class="d-box ya-card--rich">
-                  <div class="d-box-inner px-1 py-1 card mt-3">
-                    <div class="d-row">
-                      <div class="d-column d-span3">
-                        <img class="img-fluid" style="width:50px;" alt="Your Queries" src="/static/dist/images/account/queries.png">
-                      </div>
-                      <div class="d-column d-span9 d-span-last">
-                        <h2 class="d-spacing-none ya-card__heading--rich d-text-normal">
-                          Support
-                        </h2>
-                        <div>
-                          <span class="d-color-secondary">Need more help?</span>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </a>
-            </div>
-          </div>
-          <div class="row ya-card-row">
-            <div class="col-md-4 col-xs-12 col-sm-12">
-              <a href="{% url 'reward_points' %}" class="ya-card__whole-card-link">
-                <div class="d-box ya-card--rich">
-                  <div class="d-box-inner px-1 py-1 card mt-5">
-                    <div class="d-row">
-                      <div class="d-column d-span3">
-                        <img class="img-fluid" style="width:50px;" alt="Credit Usage" src="/static/dist/images/account/reward_points.png">
-                      </div>
-                      <div class="d-column d-span9 d-span-last">
-                        <h2 class="d-spacing-none ya-card__heading--rich d-text-normal">
-                          Reward Points(example-store Cash)
-                        </h2>
-                        <div><span class="d-color-secondary">
-                            View available reward points and usage
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </a>
-            </div>
-          </div>
-          <hr class="d-spacing-extra-large d-spacing-top-extra-large d-divider-normal">
         </div>
-      </div>
-    </div>
-  </div>
 </section>
 {% endblock %}
 {% block support %}

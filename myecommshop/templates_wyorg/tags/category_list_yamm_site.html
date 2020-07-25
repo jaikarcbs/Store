@@ -4,60 +4,66 @@
 
 <!-- Bootstrap files (jQuery first, then Popper.js, then Bootstrap JS) -->
 
-<div class="row">
-<li class="nav-item col-4  dropdown list-unstyled">
-    <a class="nav-link dropdown-toggle" href="#" data-toggle="dropdown"><span style="margin-left: 3%;">Shop By Category <i class="fa fa-chevron-down"></i></span></a>
-    <ul class="dropdown-menu">
-        {% for node in cats_tree %}
-        {% if node.has_stock %}
-        {% if node.children %}
-            {% for child_n in node.children  %}
-            <li class="has-submenu ">
+<li class="nav-item col-md-1  dropdown list-unstyled mr-5">
+    
+</li>
 
-            <a class="dropdown-item dropdown-toggle " href="#"> {{node.cat.name}} </a>
-            <div class="megasubmenu dropdown-menu top-auto" >
-                            <div>
-                            {% if child_n.has_stock %}
-                            {% if child_n.children %}
-                                <h6 class="title">{{child_n.cat.name}}</h6>
-                                {% for sub_child_n  in  child_n.children %}
-                                    {% if sub_child_n.has_stock %}
-                                    <ul class="list-unstyled">
-                                        <li><a href="{% url 'browse_site_category_catalog_land' category_slug=sub_child_n.cat.slug %}">{{sub_child_n.cat.name}}</a></li>
+<div class="dropdown">
+    <li class="nav-item  mt-1 ml-5">
+        <a class="dropdown-toggle nav-link" data-toggle="dropdown"><span><b>Categories</b></span></a>
+        <div class="dropdown-menu" style="padding-top: 0px; padding-bottom: 0px; display: block;">
+            <ul class="dropdown-item menu" style="padding-left:0.30em; padding-right:0.1em;">
+                {% for node in cats_tree %}
+                {% if node.has_stock %}
+                <li><a href="{% url 'browse_site_category_catalog_land' category_slug=node.cat.slug %}">{{node.cat.name|truncatechars:20}} {% if node.children %} <i class="fa fa-caret-right"></i>{% endif %}</a>
+
+                {% if node.children %}
+                <div class="megadrop">
+                     <div class="row">
+                        {% for child_n in node.children %}
+                        {% if child_n.has_stock %}
+                            <div class="col-md-3">
+                                <h6 class="mt-2"> 
+                                    <a href="{% url 'browse_site_category_catalog_land' category_slug=child_n.cat.slug %}"> {{child_n.cat.name|truncatechars:20}}</a>
+                                </h6>
+                                {% if child_n.children %}
+                                    <ul>
+                                        {% for sub_child in child_n.children%}
+                                        {% if sub_child.has_stock %}
+                                            <li ><a href="{% url 'browse_site_category_catalog_land' category_slug=sub_child.cat.slug %}"> {{sub_child.cat.name|truncatechars:20}}</a></li>
+                                        {% endif %}
+                                        {% endfor %}
                                     </ul>
-                                    {% endif %}
-                                {% endfor %}
-                            {% else %}
-                            <h6 class="title"><a href="{% url 'browse_site_category_catalog_land' category_slug=child_n.cat.slug %}">{{child_n.cat.name}}</a></h6>
-                            {% endif %}
-                            {% else %}
-                             <h6 class="title"><a href="{% url 'browse_site_category_catalog_land' category_slug=child_n.cat.slug %}"> {{child_n.cat.name}}</a></h6>
-                        {% endif %}
-                        <!-- end col-3 -->
-                            </div>
-                 </div>
-             </li>
-            {% endfor %}
-        {% else %}
-            <li><a class="dropdown-item" href="{% url 'browse_site_category_catalog_land' category_slug=node.cat.slug %}"> {{node.cat.name}} </a></li>
-        {% endif %}
-        {% endif %}
-         {% endfor %}
-    </ul>
-</li>
+                                {% endif %}
+                                
 
-<li class="nav-item col-4 list-unstyled">
-    <a href="{% url 'shop_by_brand'%}" class="nav-link"><span style="margin-left: 32%;">Shop By Brand</span></a>
+                            </div>
+                        {% endif %}
+                        {% endfor %}
+                    </div>
+                </div>
+
+
+                {% endif %}
+                </li>
+                {% endif %}
+                {% endfor %}
+            </ul>
+        </div>
+    </li>
+</div>
+<li class="nav-item list-unstyled ml-2">
+    <a href="{% url 'shop_by_brand'%}" class="nav-link"><span >Brands</span></a>
 </li>
-<li class="nav-item col-4 list-unstyled">
-    <a href="{% url 'shop_by_vendor'%}" class="nav-link"><span style="margin-left: 67%;">Shop By Vendor</span></a>
+<li class="nav-item list-unstyled">
+    <a href="{% url 'shop_by_vendor'%}" class="nav-link"><span>Vendors</span></a>
 </li>
 {% if show_custom_cart %}
 <li class="nav-item ">
     <a href="{% url 'custom_cart_opt1'%}" class="nav-link" role="button"><span>My Custom Cart</span></a>
 </li>
 {% endif %}
-</div>
+
 
 
 

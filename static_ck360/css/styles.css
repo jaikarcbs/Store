@@ -260,15 +260,15 @@ body {
 }
 
 .custom-control-input:checked~.custom-control-label::before {
-    color: #ffffff !important;
+    /*color: #ffffff !important;*/
     border-color: #f47920 !important;
-    background-color: #ffffff !important;
+    background-color: #f47920 !important;
     box-shadow: none;
 }
 
-.custom-checkbox .custom-control-input:checked~.custom-control-label::after {
+/*.custom-checkbox .custom-control-input:checked~.custom-control-label::after {
     background-image: none !important;
-}
+}*/
 
 .custom-control-label::after {
     /* background-color: #ffffff; */
@@ -469,7 +469,7 @@ body {
     border: unset !important;
     border-radius: unset !important;
     border-bottom: 1px solid #efe5ef !important;
-    padding-left: unset !important;
+    /*padding-left: unset !important;*/
     font-size: 12px !important;
 }
 
@@ -598,6 +598,25 @@ body {
     margin-top: 0.1rem !important;
 }
 
+.country-code {
+    position: absolute;
+    display: inline-block;
+    left: 0;
+    padding-right: 1px;
+    border-right: 1px solid #c2c2c2;
+    top: 21px;
+   font-size: 12px !important;
+}
+.input-left-padding{
+     padding-right: 24px !important;
+     margin-left: 5px;
+}
+.spinner-border-sm {
+    width: 1rem;
+    height: 1rem;
+    border-width: .2em;
+    margin-bottom: 3px !important;
+    }
 /* END LOGIN/REGISTER */
 
 /* NEW STYLES HERE */
@@ -673,3 +692,130 @@ body {
 .rating-box .rating:before {
     content: "\f005 \f005 \f005 \f005 \f005";
 }
+.menu-container {
+    width:100%;
+    margin: 0 auto;
+    /*padding: 20px 0;*/
+    display: flex;
+    
+}
+.menu {
+    width: 180px;
+    flex: 1;
+    /*font-family: Verdana, Geneva, sans-serif;*/
+    font-weight: 400;
+    font-size: 15px;
+    /*line-height: 15px;*/
+    position: relative;
+    padding: 0 0 0 4px;
+    margin: 0;
+    height: auto;
+   
+    /*border: 1px solid grey;*/
+}
+.menu a, .menu a:link, .menu a:visited, .menu a:focus, span {
+    color: black;
+    text-decoration: none;
+}
+.menu a:hover {
+    color: #227087;
+    text-decoration: none;
+}
+.menu > li {
+    display: block;
+    text-align: center;
+    margin-left: -4px;
+    border-left: 1px solid rgba(255, 255, 255, 0.11);
+    box-shadow: -1px 0 0 rgba(0, 0, 0, 0.1);
+}
+.menu > li > a {
+    /*padding:20px 18px;*/
+    text-align: left;
+    padding-left: 10px;
+    display: block;
+}
+.menu > li:hover > a {
+    color: #227087;
+}
+.menu > li:hover {
+    background-color: #fff;
+}
+/* Megadrop width dropdown */
+ .menu > li > .megadrop {
+    opacity: 0;
+    visibility: hidden;
+    position: absolute;
+    list-style: none;
+    top: 0px;
+    left: 185px;
+    
+    width: 55rem;
+    min-height: 100%;
+    text-align: left;
+    margin-top:30px;
+    padding: 0;
+    z-index: 99;
+    background-color: #f8f9fa;
+    /*border-bottom-left-radius: 5px;*/
+    /*border-bottom-right-radius: 5px;*/
+    overflow: hidden;
+    border-top: 1px solid #227087;
+    border-right: 1px solid #227087;
+    border-bottom: 1px solid #227087;
+}
+.menu > li:hover .megadrop {
+    opacity: 1;
+    visibility: visible;
+    margin-top: 0px;
+}
+.menu ul li:hover:after {
+    color: #227087;
+}
+.menu .col {
+    width: 14.1%;
+    float: left;
+    color:white;
+    margin: 0 0 0 2.2%;
+}
+.menu .col ul {
+    padding: 0;
+    margin: 0;
+}
+.menu .col ul li {
+    padding: 0;
+    list-style: none;
+    font-size: 11px;
+}
+.menu .col h3 {
+    font-size: 16px;
+    padding: 10px 0;
+    font-weight: bold;
+    margin: 5px 0 5px 0;
+    color: #227087;
+    background: #eee;
+}
+.menu .col ul li a {
+    display: block;
+    padding: 0 0 15px 0;
+    color: #227087;
+}
+.menu .col ul li a:hover {
+    color: #111;
+    text-decoration: underline;
+}
+.menu > li > ul li ul, .menu li >ul li, .menu > li > .megadrop, .menu > li > ul, .menu > li {
+    transition: all 0.2s ease-in-out;
+    -moz-transition: all 0.2s ease-in-out;
+    -webkit-transition: all 0.2s ease-in-out;
+    -ms-transition: all 0.2s ease-in-out;
+    -o-transition: all 0.2s ease-in-outs;
+}
+
+
+.upload-btn{
+    margin-bottom: -17px;
+}
+.msg-error{
+    
+    color: #f00;
+}                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          ror{

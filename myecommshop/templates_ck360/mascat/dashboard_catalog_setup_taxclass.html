@@ -51,12 +51,13 @@ table.dataTable tr th.select-checkbox.selected::after {
         
         <ul class="nav nav-tabs">
               <li class="nav-item" ><a class="nav-link tabs-1" href="{% url 'dashboard_catalog_setup' %}">Category</a></li>
-              <li class="nav-item" ><a class="nav-link tabs-2" href="{% url 'dashboard_catalog_setup_taxclass' %}">Tax classes</a></li>
-              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'dashboard_catalog_setup_hsncode' %}">HsnCode</a></li>
-              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'dashboard_catalog_setup_attributeoption' %}">Attribute options</a></li>
+              <li class="nav-item" ><a class="nav-link tabs-2" href="{% url 'dashboard_catalog_setup_taxclass' %}">Tax Class</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'dashboard_catalog_setup_hsncode' %}">Hsn Code</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'dashboard_catalog_setup_attributeoption' %}">Attribute Option</a></li>
               <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'dashboard_catalog_setup_brand' %}">Brand</a></li>
-              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'dashboard_catalog_setup_product' %}">Products</a></li>
-              
+              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'dashboard_catalog_setup_product' %}">Product</a></li>
+               <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'super_admin_dashboard_upload_image' %}">Upload Image</a></li>
+               <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'super_admin_catalog_setup_shipping_charges' %}">Shipping Charges Group</a></li>
             </ul>
     
 <br>
@@ -72,7 +73,7 @@ table.dataTable tr th.select-checkbox.selected::after {
 
       <div class="card mb-3">
               <div class="card-header">
-                <strong>Taxclass List</strong>
+                <strong>TAXCLASS LIST</strong>
           </div>
             <div style="padding:10px;">
               <div class="card-body">
@@ -81,8 +82,8 @@ table.dataTable tr th.select-checkbox.selected::after {
               <thead>
                 <tr>
                   <th>Title</th>
-                  <th>description</th>
-                  <th>Tax Parcent</th>
+                  <th>Description</th>
+                  <th>Tax Percent</th>
                   <th>Actions</th>
                   
                 </tr>
@@ -91,7 +92,7 @@ table.dataTable tr th.select-checkbox.selected::after {
                 {% for tax in tax_qs %}
                 <tr>
                 <td>{{tax.title}}</td>
-                <td>{{tax.description}}</td>
+                <td>{{tax.description|default_if_none:""}}</td>
                 <td>{{tax.tax_percent}}</td>
                 <td><a class="btn btn-outline-success" href="{% url 'dashboard_catalog_setup_edit_taxclass' pk=tax.pk %}" > Edit</a> <a class="btn btn-outline-danger" href="{% url 'dashboard_catalog_setup_delete_taxclass' pk=tax.pk  %}"> Delete</a></td>
                 </tr>

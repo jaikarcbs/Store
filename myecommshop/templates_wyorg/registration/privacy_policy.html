@@ -5,13 +5,14 @@
 {% comment %}
 {% cache 86400 site_wide_menu %}
 {% endcache %}
-{% endcomment %}
 {% category_list3 request %}
+{% endcomment %}
 {% endblock menu %}
 {% block content_body %}
-<nav class="breadcrumb font_size_12" style="background-color: transparent; ">
-    <a href="{% url 'new_home' %}" class="breadcrumb-item text-dark"><i class="fa fa-home mt-1"></i></a>
-    <span class="breadcrumb-item" style="color: #808080;">Privacy Policy</span>
+
+ <nav class="breadcrumb breadcrumb_ecom font_size_12 mt-3" style="margin-left: 5.5%;">
+    <a class="breadcrumb-item" href="{% url 'new_home' %}"><img src="/static/dist/images/icon_home.svg"></a>
+    <span class="breadcrumb-item active">Privacy Policy</span>
 </nav>
 <!-- <section class="breadcrumb-section breadcrumb-section-xs">
   <div class="container-fluid breadcrumb-container">

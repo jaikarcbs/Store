@@ -7,7 +7,7 @@ import re
 
 from checkout.models import Order, OrderConversation,VendorDelOpt,VendorPayOpt, OrderPickupRequest,ShippingChargeReconciliation, OrderReturn,Refund, OrderReturnItem, OrderEdit, OrderCancel, Invoice
 from .models import SuperAdminDashboardPref, VendorAdminDashboardPref
-from catalog.models import Vendor,Category,DeliveryOption,VenFreeShpOrdVal,VendorZipCode,FreeShippingOrderValue,VendorProduct,Taxclass,AttributeOption,Brand,HsnCode, ProductStockSummary, StateProvince, Country, District, Product, City, PayableToVendor
+from catalog.models import Vendor,Category,DeliveryOption,VenFreeShpOrdVal,VendorShippingChargesGroup,ShippingChargesSlab,VendorZipCode,FreeShippingOrderValue,VendorProduct,Taxclass,AttributeOption,Brand,HsnCode, ProductStockSummary, StateProvince, Country, District, Product, City, PayableToVendor
 from accounts.models import UserProfile
 from checkout.forms import get_delivery_options,get_payment_methods
 
@@ -1819,3 +1819,30 @@ class VendorZipCodeForm(forms.ModelForm):
         return self.cleaned_data
 
         
+
+class VendorShippingChargesGroupForm(forms.ModelForm):
+    class Meta:
+        model = VendorShippingChargesGroup
+        fields = ('charges_apply_type','is_active')
+            
+class SuperVendorShippingChargesGroupForm(forms.ModelForm):
+    class Meta:
+        model = VendorShippingChargesGroup
+        fields = ('charges_apply_type','vendor','is_active')
+            
+
+class ShippingChargesSlabForm(forms.ModelForm):
+    def __init__(self, *args, **kwargs):
+        super(ShippingChargesSlabForm, self).__init__(*args, **kwargs)
+        self.helper = FormHelper()
+        self.helper.form_show_labels = False 
+
+        # self.fields['vendor_shipping_charges_group'].widget = forms.HiddenInput()
+        # self.fields['vendor_shipping_charges_group'].initial = self.vendor_shipping_charges_group
+ 
+ 
+    class Meta:
+        model = ShippingChargesSlab
+        fields = ('shipping_charge_type','from_grams','to_grams','from_price','to_price','amount')
+     
+ 

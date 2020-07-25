@@ -224,11 +224,12 @@ def show_cart(request, template_name="cart/cart.html"):
             item_total = 0
             tax_total = 0
             paypal_items = []
+            show_paypal = 'show'
             pay_method = OrderPayment.PAYPAL
-
+            payment_gateway_credential= {}
             is_single_vendor_cart,current_vendor=get_cart_vendors(request,cart_id,vendor_dict)
             if is_single_vendor_cart:
-                payment_gateway_credential = get_payment_gateway_credential(request,pay_method,current_vendor)
+                payment_gateway_credential= get_payment_gateway_credential(request,pay_method,current_vendor)
             else:
                 payment_gateway_credential = get_payment_gateway_credential(request,pay_method)
             

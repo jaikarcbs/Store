@@ -357,7 +357,7 @@ class CheckoutCouponForm(forms.Form):
 
 # checkout wizard
 class CheckoutAddressForm(forms.ModelForm):
-    billing_address_same_as_shipping_address = forms.BooleanField(required=False,initial='True')
+    billing_address_same_as_shipping_address = forms.BooleanField(required=False,initial=True)
     coupon_code = forms.CharField(max_length=20,required=False)
     shipping_address_id = forms.CharField(max_length=20,required=False)
     billing_address_id = forms.CharField(max_length=20,required=False)
@@ -444,7 +444,7 @@ class CheckoutAddressForm(forms.ModelForm):
             self.fields['billing_address_1'].required = False
 
             self.fields['shipping_state'].required = True
-            self.fields['billing_state'].required = True
+            self.fields['billing_state'].required = False
             
             self.fields['shipping_city'].required = False
             self.fields['billing_city'].required = False
@@ -533,7 +533,6 @@ class CheckoutAddressForm(forms.ModelForm):
 
         billing_address_same_as_shipping_address = cleaned_data.get(
             'billing_address_same_as_shipping_address')
-
         shipping_name = cleaned_data.get('shipping_name')
         shipping_phone_no = cleaned_data.get('shipping_phone_no')
         shipping_address_1 = cleaned_data.get('shipping_address_1')
@@ -589,7 +588,6 @@ class CheckoutAddressForm(forms.ModelForm):
             cleaned_data['billing_country'] = shipping_country
             cleaned_data['billing_zip'] = shipping_zip
             cleaned_data['billing_address_id'] = None
-
             # if not billing_name:
             #     self.add_error('billing_name', 'This field is required.')
             # if not billing_address_1:
@@ -644,11 +642,11 @@ class CheckoutAddressForm(forms.ModelForm):
         if ECOMM_COUNTRY == 'UK':
             if not shipping_data:
                 self.add_error('shipping_data','This field is required')
-                r = requests.get('https://api.postcodes.io/postcodes/%s/validate' % (shipping_data,))
-                print(r.json())
-                is_valid = r.json().get('result')
-                if not is_valid:
-                    raise forms.ValidationError("Invalid Postcode")
+            r = requests.get('https://api.postcodes.io/postcodes/%s/validate' % (shipping_data,))
+            print(r.json())
+            is_valid = r.json().get('result')
+            if not is_valid:
+                raise forms.ValidationError("Invalid Postcode")
         return shipping_data
    
 
@@ -656,9 +654,9 @@ class CheckoutAddressForm(forms.ModelForm):
     def clean_billing_zip(self):
         import requests
         data = self.cleaned_data['billing_zip']
-        if not data:
-            self.add_error('data','This field is required')
         if ECOMM_COUNTRY == 'UK':
+            if not data:
+                self.add_error('data','This field is required')
             r = requests.get('https://api.postcodes.io/postcodes/%s/validate' % (data,))
             print(r.json())
             is_valid = r.json().get('result')

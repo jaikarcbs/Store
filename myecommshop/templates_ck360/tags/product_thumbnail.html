@@ -45,7 +45,7 @@
             </a>
             <a class="d-prod-title" title="{{ p.product.title }}"
                href="{% url 'catalog_product' product_slug=p.product.slug %}?vendor_slug={{ p.vendor.slug }} ">
-                {{ p.product.title }}</a>
+                {{ p.product.title|truncatechars:15 }}</a>
             {#            <div class="d-row no-margin">#}
             {#                <span class="d-prod-brandname">by {{ p.product.brand }}#}
             {#                </span>#}

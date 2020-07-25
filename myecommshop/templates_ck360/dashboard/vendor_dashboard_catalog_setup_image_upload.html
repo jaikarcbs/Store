@@ -1,0 +1,209 @@
+{% extends "landing_page_base2.html" %}
+{% load crispy_forms_tags %}
+{% block inline_css_style %}
+/* set the CSS */
+.toolTip {
+position: absolute;
+min-width: 80px;
+border: 1px solid grey;
+padding: 14px;
+margin-left:10px;
+text-align: center;
+border-radius:5px;
+color:#474747;
+}
+table.dataTable tr th.select-checkbox.selected::after {
+    content: "✔";
+    margin-top: -11px;
+    margin-left: -4px;
+    text-align: center;
+    text-shadow: rgb(176, 190, 217) 1px 1px, rgb(176, 190, 217) -1px -1px, rgb(176, 190, 217) 1px -1px, rgb(176, 190, 217) -1px 1px;
+}
+{% endblock inline_css_style %}
+{% block content_body %}
+
+
+
+<div class="container-fluid mt-5">
+   
+             <h5>Vendor Dashboar  -  {{vendor_title}}</h5>
+          
+
+            <ul class="nav nav-tabs bg-light mt-3 mb-3">
+              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_order' vendor_slug=vendor_slug %}">Order Summary</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_customer' vendor_slug=vendor_slug %}">Customer</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_queries' vendor_slug=vendor_slug %}">Queries</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_returns' vendor_slug=vendor_slug %}">Returns</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_catalog' vendor_slug=vendor_slug %}">Catalog</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_order_cancel' vendor_slug=vendor_slug %}">Order Cancel</a></li>
+              <li class="nav-item"><a class="nav-link tabs-2" href="{% url 'vendor_dashboard_catalog_setup' vendor_slug=vendor_slug %}">Catalog Setup</a></li>
+              <li class="nav-item" ><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_delivery_option' vendor_slug=vendor_slug %}">Delivery Option</a></li> 
+                 <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_payment_option' vendor_slug=vendor_slug %}">Payment Option</a></li>
+                  <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_freeshpordval' vendor_slug=vendor_slug %}">Free Shipping Order Value</a></li>
+
+            </ul>
+         <a href="{% url 'vendor_dashboard_clone_catalog_data' vendor_slug=vendor_slug %}" id="clone_catalog"  class="btn btn_outline_orange  active col-md-3">Clone Catalog</a>
+          <a href="{% url 'vendor_dashboard_update_index' vendor_slug=vendor_slug %}" id="update_index"  class="btn btn_outline_orange  active col-md-3">Update Index</a>
+         
+        <ul class="nav nav-tabs mt-2">
+              <li class="nav-item" ><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_catalog_setup' vendor_slug=vendor_slug %}">Category</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_catalog_setup_taxclass' vendor_slug=vendor_slug %}">Tax Class</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_catalog_setup_hsncode' vendor_slug=vendor_slug %}">Hsn Code</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_catalog_setup_attributeoption' vendor_slug=vendor_slug %}">Attribute Option</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_catalog_setup_brand' vendor_slug=vendor_slug %}">Brand</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_catalog_setup_product' vendor_slug=vendor_slug %}">Product</a></li>
+               <li class="nav-item" ><a class="nav-link tabs-1"  href="{% url 'vendor_dashboard_catalog_setup_vendor_product' vendor_slug=vendor_slug %}">Vendor Product</a></li>
+             <li class="nav-item" ><a  class="nav-link tabs-1" href="{% url 'vendor_dashboard_catalog_setup_vendor_product_stock' vendor_slug=vendor_slug %}">Vendor Products Stock</a></li>
+               <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_zipcodes' vendor_slug=vendor_slug %}">Vendor Postcode</a></li>
+               <li class="nav-item"><a class="nav-link tabs-2" href="{% url 'vendor_dashboard_upload_image' vendor_slug=vendor_slug %}">Upload Image</a></li>
+                <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_catalog_setup_shipping_charges' vendor_slug=vendor_slug %}">Shipping Charges Group</a></li>   
+
+            </ul>
+    
+<br>
+
+{% include "messages.html" %}
+ 
+
+<div class="container-fluid">
+  <div>
+    <input id="fileupload" type="file" name="file" multiple>
+    <!-- The global progress bar -->
+    <br>
+    <div id="progress" class="progress">
+        <div class="progress-bar progress-bar-success"></div>
+    </div>
+    <div id="files"></div>
+
+  </div>
+  <br>
+        <div class="card mb-3">
+              <div class="card-header">
+          <strong>PICTURES LIST</strong>
+          </div>
+            <div style="padding:10px;">
+              <div class="card-body">
+                  
+              <table class="table table-bordered" id="courier_list" class="display" cellspacing="0" width="100%">
+              <thead>
+                <tr>
+                  <th>Title</th>
+                  <th>Vendor</th>
+                  <th>Slug</th>
+                  <th>Actions</th>
+                  
+                </tr>
+              </thead>
+              <tbody class="picture_list">
+                {% for picture in picture_qs %}
+                <tr>
+                <td>{{picture.title}}</td>
+                <td>{{picture.vendor}}</td>
+                <td>{{picture.slug}}</td>
+                <td> <a class="btn btn-outline-danger" href="{% url 'delete_vendor_dashboard_upload_image' vendor_slug=vendor_slug pk=picture.pk %}"> Delete</a></td>
+                </tr>
+               {% endfor %}
+              </tbody>
+
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+
+{% endblock content_body %}
+
+{% block scripts %}
+
+{{ block.super }}
+<script>
+  $(function () {
+    function block_form() {
+        $.loader({
+            className:"blue-with-image",
+            content:'processing...'
+        });
+       
+    }
+
+    function unblock_form() {
+        $.loader('close');
+        
+    }
+
+
+$('#clone_catalog').click(function(e){
+    block_form();
+
+});
+$('#update_index').click(function(e){
+    block_form();
+
+});
+
+
+});
+</script>
+
+<script type="text/javascript">
+$(document).ready(function () { 
+    var oTable = $('#courier_list').dataTable({
+        "lengthMenu": [[10, 25, 50,100,500,1000, -1], [10, 25, 50,100,500,1000, "All"]]
+
+    });
+});
+</script>
+
+    
+    <script>
+    /*jslint unparam: true */
+    /*global window, $ */
+    function csrfSafeMethod(method) {
+        // these HTTP methods do not require CSRF protection
+        return (/^(GET|HEAD|OPTIONS|TRACE)$/.test(method));
+    }
+    $(function () {
+        'use strict';
+        // Change this to the location of your server-side upload handler:
+        var url ="{% url 'vendor_dashboard_upload_image' vendor_slug=vendor_slug %}";
+        var csrftoken = $.cookie('csrftoken');
+        $('#fileupload').fileupload({
+            url: url,
+            crossDomain: false,
+            beforeSend: function(xhr, settings) {
+                if (!csrfSafeMethod(settings.type)) {
+                    xhr.setRequestHeader("X-CSRFToken", csrftoken);
+                }
+            },
+            dataType: 'json',
+            done: function (e, data) {
+                $.each(data.result.files, function (index, file) {
+                    $('<p/>').text(file.name).appendTo('#files');
+               // $('.picture_list').html($(file.picture_qs).find('.picture_list').html());
+
+                });
+            },
+            progressall: function (e, data) {
+                var progress = parseInt(data.loaded / data.total * 100, 10);
+                $('#progress .progress-bar').css(
+                    'width',
+                    progress + '%'
+                );
+            }
+        }).prop('disabled', !$.support.fileInput)
+            .parent().addClass($.support.fileInput ? undefined : 'disabled');
+    });
+    </script>
+</body> 
+</html>
+
+
+{% endblock scripts %}
+
+
+    
+   

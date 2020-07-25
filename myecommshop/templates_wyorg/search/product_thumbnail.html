@@ -12,309 +12,21 @@
 {% load site_helper_tags %}
 {% comment %}
 {% endcomment %}
-<style type="text/css">
+
+
+    
+<div class="col-lg-3 col-md-4 col-sm-6 col-xs-12 mb-3 ">
   
-/* COMMON CSS */
-
-body {
-    font-family: 'Cera' !important;
-}
-
-.font_size_12 {
-    font-size: 12px;
-}
-
-.font_size_14 {
-    font-size: 14px;
-}
-
-.color_light {
-    color: #afb1b8;
-}
-
-.color_brown {
-    color: #4b2614;
-}
-
-.bg_green {
-    background-color: #499142;
-}
-
-.top-left {
-    position: absolute;
-    top: 0px;
-    left: 0px;
-}
-
-.top-right {
-    position: absolute;
-    top: 8px;
-    right: 16px;
-}
-
-.product_img {
-    width: auto;
-    height: 180px;
-}
-
-.btn_green, .btn_outline_green:hover {
-    background-color: #499142;
-    color: white;
-    font-weight: bold;
-}
-
-.btn_outline_green, .btn_green:hover {
-    background-color: #ffffff;
-    border: 1px solid #499142;
-    color: #499142;
-    font-weight: bold;
-}
-
-.badge_pink {
-    background-color: #ff555c;
-    color: #ffffff;
-    padding-left: 10px;
-    padding-top: 10px;
-    padding-bottom: 10px;
-    padding-right: 10px;
-    border-radius: 0px;
-}
-
-.textbox_ecom {
-    border: unset !important;
-    border-radius: unset !important;
-    border-bottom: 1px solid #ced4da !important;
-    padding-left: unset !important;
-}
-
-.textbox_icon_part {
-    border-top: 0px;
-    border-left: 0px;
-    border-right: 0px;
-    background-color: #ffffff;
-    border-radius: 0px;
-    margin-top: -28px;
-    padding: 0px;
-}
-
-.no_decor:hover {
-    text-decoration: none;
-}
-
-.breadcrumb_ecom {
-    background-color: transparent !important;
-}
-
-.breadcrumb_ecom .breadcrumb-item {
-    color: #313131;
-}
-
-.breadcrumb_ecom .breadcrumb-item.active {
-    color: #808080;
-}
-
-.border_radius {
-    border-radius: 20px;
-}
-
-.qty_form_control {
-    border: unset !important;
-}
-
-.qty_input_group_text {
-    border: unset !important;
-    border-radius: .2rem !important;
-    background-color: #499142;
-}
-
-.qty_input_group_text a {
-    color: #ffffff;
-    font-size: 16px;
-}
-
-.hidden {
-    display: none;
-}
-
-/* END COMMON CSS */
-
-/* NAVBAR */
-
-.delivery_link {
-    color: #d6241c !important;
-}
-
-.product_searchbar {
-    border: 0px;
-    border-radius: 19.5px;
-    background-color: #f3f3f3;
-}
-
-.search_icon_part {
-    border: 0px;
-    border-radius: 19.5px;
-    background-color: #f3f3f3;
-    padding: 0px 3px;
-}
-
-.border_bottom {
-    border-bottom: 1px solid #e8e8e8;
-}
-
-.second_nav .nav-item a {
-    color: #494d5a;
-}
-
-.category .card {
-    border: none;
-    border-radius: 50%;
-    background-color: #f3f3f3;
-    margin-right: 30px;
-    margin-bottom: 10px;
-    font-size: 14px;
-}
-
-.category .card:hover, .category_mob .card:hover {
-    background-color: white;
-    border: 1px solid #43b855;
-}
-
-.category_mob .card {
-    border: none;
-    border-radius: 50%;
-    background-color: #f3f3f3;
-    font-size: 14px;
-}
-
-.category_img {
-    background-color: #f3f3f3;
-    border-radius: 50%;
-    padding: 45px 22px;
-}
-
-.category .card-body {
-    padding: 2.25rem !important;
-}
-
-.category h7 {
-    margin-right: 30px;
-}
-
-.badge_red {
-    color: white;
-    background-color: #ff555c;
-    border-radius: 50% !important;
-    width: 30px;
-    height: 30px;
-    overflow: hidden;
-    padding: 1.0em .4em !important;
-    font-size: 10px;
-    position: absolute;
-    margin-top: -10%;
-    margin-left: -2%;
-}
-
-.small_banner_img {
-    width: 355px;
-    height: 185px;
-}
-
-/* END NAVBAR */
-
-/* HOME PAGE */
-
-.adds_banner {
-    width: auto;
-    height: 300px;
-}
-
-.sm_banner {
-    width: auto;
-    height: 220px;
-}
-
-.medium_banner {
-    position: relative;
-    opacity: .8;
-    width: auto;
-    height: 415px;
-}
-
-.floating_cards {
-    /* position: absolute; */
-    margin-top: -200px;
-}
-
-.float_card_img {
-    width: auto;
-    height: 150px;
-}
-
-/* END HOME PAGE */
-
-/* PRODUCT LIST PAGE */
-
-.vertical_navbar li a, .popular_searches a {
-    color: inherit;
-}
-
-.brand_input_radius {
-    border: 0px;
-    border-radius: 17px;
-}
-
-.brand_search_icon_part {
-    border: 0px;
-    border-radius: 19.5px;
-    background-color: #ffffff;
-    padding: 0px 3px;
-}
-
-.product_list_banner {
-    width: auto;
-    height: 185px;
-}
-
-.custom_select_width {
-    width: 20%;
-}
-
-/* END PRODUCT LIST PAGE */
-
-/* FOOTER */
-
-.bg_footer {
-    background-color: #382b25;
-}
-
-.bg_footer_darker {
-    background-color: #23140d;
-}
-
-.list_no_style {
-    list-style-type: none;
-    padding-left: 0%;
-}
-
-.footer_links li a {
-    color: #afb1b8;
-}
-
-/* END FOOTER */
-</style>
-<div class="col-md-3 mb-3">
     <!-- <div class="card bg-light border-light" > -->
     <div class="card product_card">
         <div class="text-center" style="position:relative;">
-            <object>
-                <a class="" href="javascript:addToWishlist('{{ p.product_slug }}', '{{ p.vendor_id }}')" data-productslug="{{ p.product_slug }}" data-vendorid="{{ p.vendor_id }}">
-                    <div class="top-right">
+                <a href="javascript:addToWishlist('{{ p.product_slug }}', '{{ p.vendor_id }}')" data-productslug="{{ p.product_slug }}" data-vendorid="{{ p.vendor_id }}">
+                    <div class="top-right" style="margin-right:-5px;">
                         <i class="fa fa-heart-o color_light"></i>
                     </div>
                 </a>
-            </object>
-
-            <span class="badge badge_pink top-left">{{ p.discount_percent|floatformat }}% off</span>
+            
+            <span class="badge badge_pink top-left" style="margin-left:5px;">{{ p.discount_percent|floatformat }}% off</span>
             <a href="{% url 'catalog_product' product_slug=p.product_slug %}?vendor_slug={{ p.vendor_slug }}">
                 <img class="card-img-top product_img  img-fluid text-dark" alt="{{ p.product_title }}"  src="{%if p.image_thumbnail %}{{ MEDIA_URL }}{{ p.image_thumbnail }}{% else %}/static/dist/images/{{ no_image_placeholder_path }}{% endif %}" />
                 {% if p.instock == False %}
@@ -324,51 +36,62 @@ body {
             </a>
         </div>
         <div class="card-body">
-            <p class="card-text color_mattgreen limit_prod_name mb-1"><strong><a class="card-title text-dark" title="{{ p.product_title }}" href="{% url 'catalog_product' product_slug=p.product_slug %}?vendor_slug={{ p.vendor_slug }} ">
+            <strong class="card-text color_mattgreen limit_prod_name mb-1"><a class="card-title text-dark" title="{{ p.product_title }}" href="{% url 'catalog_product' product_slug=p.product_slug %}?vendor_slug={{ p.vendor_slug }} ">
                         {{ p.product_title }}</a></strong>
-            </p>
+            
+
             <p class="card-text font_size_12 text-muted mb-1">seller
                 <a title="{{ p.vendor }}" href="{% url 'vendor_catalog' p.vendor_slug %}" class="text-dark">
                     {{ p.vendor|title }}
                 </a>
             </p>
-            <div class="pl-3 pr-3">
+           
+            <div class="col-md-12 pl-0">
+              
+            {% for key,value in p.attributes.items %}
+           {% for keys,values in value.items %}
+            {{values}}
+            {% endfor %}
+            {% endfor %}
+           </div>
+              <div class="col-xl-12 pl-0 mt-2">
+             
                 <a href="{% url 'catalog_product' product_slug=p.product_slug %}?vendor_slug={{ p.vendor_slug }}" class="text-dark">
-                  <div class="row">
+              
                     {% if p.discount_percent > 0 %}
-                    <div  class="col-6" style="margin-left: -8%;">
-                    <p class="card-text mr-2 "><strong>{{ p.discounted_price|currency }}</strong></p>
-                    </div>
-                    <div class="col-6" style="margin-left: -17%;">
+                    
+                   <strong class="card-text">{{ p.discounted_price|currency }}</strong>
+                    
+                    
                     <strike class="text-muted">
-                        <p class="card-text"><strong>{{ p.price|currency }}</strong></p>
+                        <strong class="card-text">{{ p.price|currency }}</strong>
                     </strike>
-                    </div>
+                    
                     {% else %}
-                    <div class="col-6">
-                    <p class="card-text"><strong>{{ p.price|currency }}</strong></p>
-                    </div>
-                    {% endif %}
-                    </div>
+                    
+                    <strong class="card-text">{{ p.price|currency }}</strong>
+                    
+                    {% endif %}  
                 </a>
+           
             </div>
-            <div class="row" style="margin-top: -10%;">
+            
+            <div class="ml-1 mt-3">        
                 <form method="post" action="." class="form-inline add-prod-to-cart">
-                    <div class="col-md-6 col-sm-6 col-6">
+                    
                         {% csrf_token %}
                         <input type="hidden" id="cart_product_slug" name="product" value="{{p.product_slug}}">
                         <input type="hidden" id="cart_vendor_id" name="vendor" value="{{p.vendor_id}}">
-                        <input type="number" class="form-control" id="cart_quantity" name="quantity" value="1" min="1" max="10" style="margin-top: 42%;margin-left: -3%;height: 32px;">
-                    </div>
-                    <div cl[ass="col-md-6 col-sm-6 col-6 pl-0">
-                        <input type="submit" class="btn btn_green btn-block font_size_12" value="+ADD" style="margin-top: 33%;margin-left: 8%;height: 32px;width: 100px;">
+                        <div class=" mr-2 mb-1">
+                        <input type="number" class="form-control" id="cart_quantity" name="quantity" value="1" min="1" max="10" size="1.5">
+                        </div>
+                        <div class="col-xl-6 col-lg-12 col-sm-12 px-0"> 
+                        <input type="submit" class="btn btn_green btn-block font_size_14" value="+ADD">
                     </div>
                 </form>
             </div>
-        </div>
+        </div></div>
     </div>
-</div>
-
 
 
              

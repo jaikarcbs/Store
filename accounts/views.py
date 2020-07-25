@@ -831,7 +831,8 @@ def register_vendor(request, template_name="registration/register_vendor.html"):
                 try:
                     group = Group.objects.get(name='vendoradmin')
                 except ObjectDoesNotExist:
-                    raise VendorAdminRoleDoesNotExistError('vendoradmin')
+                    group = Group.objects.create(name='vendoradmin')
+                    # raise VendorAdminRoleDoesNotExistError('vendoradmin')
 
                 user.groups.add(group)
                 user.save()
@@ -3461,7 +3462,7 @@ def ajax_reset_password(request, template_name='accounts/reset_password.html'):
                             else:
                                 status_code = status.HTTP_400_BAD_REQUEST
 
-                                for key, value in json.loads(reset_password_form.errors.as_json()).iteritems():
+                                for key, value in json.loads(reset_password_form.errors.as_json()).items():
                                     errors_dict["password"] = errors_dict.get("password", "") + str(value[0]['message'])
                         else:
                             errors_dict["otp"] = "Enter" + settings.MSG91_OTP_LENGTH + " digit valid otp."

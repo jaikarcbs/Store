@@ -49,10 +49,13 @@ module.exports = function(grunt) {
                     'static_ck360/dist/jquery.dPagination.js',
                     'static_ck360/dist/jquery.toastmessage.js',
                     'static_ck360/dist/jquery.imgzoom.js',
+                    'static_ck360/dist/jquery.iframe-transport.js',
+                    'static_ck360/dist/jquery.fileupload.js',
+                    'static_ck360/dist/jquery.cookie.js',
                     'static_ck360/datetimepicker/js/bootstrap-datetimepicker.js',
+                    'static_ck360/dist/dataTables.bootstrap4.min.js',
+                    'static_ck360/dist/dataTables.select.min.js',
                     'static_ck360/dist/bootstrap.min.js',
-                    // 'static_ck360/dist/dataTables.bootstrap4.min.js',
-                    // 'static_ck360/dist/dataTables.select.min.js',
                 ],
                 dest: 'static_ck360/dist/vendor.min.js'
             }

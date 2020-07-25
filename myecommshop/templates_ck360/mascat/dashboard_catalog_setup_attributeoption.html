@@ -51,11 +51,13 @@ table.dataTable tr th.select-checkbox.selected::after {
 
         <ul class="nav nav-tabs">
               <li class="nav-item" ><a class="nav-link tabs-1" href="{% url 'dashboard_catalog_setup' %}">Category</a></li>
-              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'dashboard_catalog_setup_taxclass' %}">Tax classes</a></li>
-              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'dashboard_catalog_setup_hsncode' %}">HsnCode</a></li>
-              <li class="nav-item" ><a class="nav-link tabs-2" href="{% url 'dashboard_catalog_setup_attributeoption' %}">Attribute options</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'dashboard_catalog_setup_taxclass' %}">Tax Class</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'dashboard_catalog_setup_hsncode' %}">Hsn Code</a></li>
+              <li class="nav-item" ><a class="nav-link tabs-2" href="{% url 'dashboard_catalog_setup_attributeoption' %}">Attribute Option</a></li>
               <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'dashboard_catalog_setup_brand' %}">Brand</a></li>
-              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'dashboard_catalog_setup_product' %}">Products</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'dashboard_catalog_setup_product' %}">Product</a></li>
+               <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'super_admin_dashboard_upload_image' %}">Upload Image</a></li>
+               <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'super_admin_catalog_setup_shipping_charges' %}">Shipping Charges Group</a></li>
               
             </ul>
     
@@ -66,7 +68,7 @@ table.dataTable tr th.select-checkbox.selected::after {
 
 <div class="container-fluid">
   <div>
-      <a href="{% url 'dashboard_catalog_setup_add_attributeoption' %}" class="btn btn_orange btn-block active col-md-4">Add attributeoption</a>
+      <a href="{% url 'dashboard_catalog_setup_add_attributeoption' %}" class="btn btn_orange btn-block active col-md-4">Add Attributeoption</a>
     </div>
       <br>
 
@@ -82,8 +84,8 @@ table.dataTable tr th.select-checkbox.selected::after {
               <thead>
                 <tr>
                   <th>Title</th>
-                  <th>show in filter</th>
-                  <th>show in right_nav</th>
+                  <th>Show In Filter</th>
+                  <th>Show In Right Nav</th>
                   <th>Actions</th>
                   
                 </tr>
@@ -92,8 +94,8 @@ table.dataTable tr th.select-checkbox.selected::after {
                 {% for att in att_opt %}
                 <tr>
                 <td>{{att.title}}</td>
-                <td>{{att.show_in_filter}}</td>
-                <td>{{att.show_in_right_nav}}</td>
+                <td>{{att.show_in_filter|yesno:"Yes,No"}}</td>
+                <td>{{att.show_in_right_nav|yesno:"Yes,No"}}</td>
                 <td><a class="btn btn-outline-success" href="{% url 'dashboard_catalog_setup_edit_attributeoption' pk=att.pk %}" > Edit</a> <a class="btn btn-outline-danger" href="{% url 'dashboard_catalog_setup_delete_attributeoption' pk=att.pk  %}"> Delete</a></td>
                 </tr>
                {% endfor %}

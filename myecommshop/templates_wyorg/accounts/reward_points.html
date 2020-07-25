@@ -10,8 +10,8 @@
 {% comment %}
 {% cache 86400 site_wide_menu %}
 {% endcache %}
-{% endcomment %}
 {% category_list3 request %}
+{% endcomment %}
 {% endblock menu %}
 {% block inline_css_style %}
 <style type="text/css">
@@ -69,12 +69,17 @@
         <span>Reward Points(example-store Cash)</span>
       </div>
       {% endcomment %}
-  <nav class="breadcrumb font_size_12" style="background-color: transparent; ">
+<!--   <nav class="breadcrumb font_size_12" style="background-color: transparent; ">
   <a href="{% url 'new_home' %}" class="breadcrumb-item text-dark"><i class="fa fa-home mt-1"></i></a>
   <a href="{% url 'your_account' %}" class="breadcrumb-item text-dark"><span>Your Account</span> </a>
   <span class="breadcrumb-item" style="color: #808080;">Reward Points(example-store Cash)</span>
-  </nav>
-
+  </nav> -->
+  
+<nav class="breadcrumb breadcrumb_ecom font_size_12 mt-3" style="margin-left: 5.5%;">
+<a class="breadcrumb-item" href="{% url 'new_home' %}"><img src="/static/dist/images/icon_home.svg"></a>
+<a class="breadcrumb-item" href="{% url 'your_account' %}"><span>Your Account</span> </a>
+<span class="breadcrumb-item active">Reward Points(example-store Cash)</span>
+</nav>
 
     </div>
   </div>

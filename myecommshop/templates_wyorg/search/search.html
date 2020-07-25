@@ -22,7 +22,10 @@
 {% endblock cityicon %}
 
 {% block menu %}
+{% comment %}
+    
     {% category_list3 request %}
+{% endcomment %}
 {% endblock menu %}
 
 {% block content_body %}
@@ -51,7 +54,6 @@
             </div>
         </div>
     </section>
-{% endcomment %}
 
 <nav class="breadcrumb breadcrumb_ecom font_size_12">
     <a class="breadcrumb-item" href="{% url 'new_home' %}"><img src="/static/dist/images/icon_home.svg"></a>
@@ -66,6 +68,7 @@
     <!-- <i class="fa fa-chevron-right"></i><span>Search Result</span> -->
     {% endfor %}
 </nav>
+{% endcomment %}
 
     <!-- breadcrumb end -->
     <section id="facetednav_whole">

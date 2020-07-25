@@ -210,8 +210,8 @@ hr {
 
     {% cache 86400 site_wide_menu %}
     {% endcache %}
-    {% endcomment %}
       {% category_list3 request %}
+    {% endcomment %}
 
 
   {% endif %}
@@ -280,73 +280,7 @@ hr {
 {% endblock content_header %}
 
 {% block content_body %}
-<!-- <style>
-  .badge_red {
-    color: white;
-    background-color: #ff555c;
-    border-radius: 50% !important;
-    width: 30px;
-    height: 30px;
-    overflow: hidden;
-    padding: 1.0em .4em !important;
-    font-size: 10px;
-    position: absolute;
-    margin-top: -10%;
-    margin-left: -2%;
-}
 
-</style>
- -->
-
- <style>
-   
-   .category .card {
-    border: none;
-    border-radius: 50%;
-    background-color: #f3f3f3;
-    margin-right: 30px;
-    margin-bottom: 10px;
-    font-size: 14px;
-}
-
-.category .card:hover, .category_mob .card:hover {
-    background-color: white;
-    border: 1px solid #43b855;
-}
-
-.category_img {
-    background-color: #f3f3f3;
-    border-radius: 50%;
-    padding: 45px 22px;
-}
-
-.category .card-body {
-    padding: 2.25rem !important;
-}
-
-.category h7 {
-    margin-right: 30px;
-}
-
-.badge_red {
-    color: white;
-    background-color: #ff555c;
-    border-radius: 50% !important;
-    width: 30px;
-    height: 30px;
-    overflow: hidden;
-    padding: 1.0em .4em !important;
-    font-size: 10px;
-    position: absolute;
-    margin-top: -10%;
-    margin-left: -2%;
-}
-.small_banner_img {
-    width: 355px;
-    height: 185px;
-}
-
- </style>    
  <div class="container-fluid">
   <!-- vendors start -->
   {% if request.user.is_authenticated or request.user.is_staff == False or city %}
@@ -427,55 +361,14 @@ hr {
     <!-- vendors -->
     <!-- {% include "catalog/includes/vendors.html" %} -->
     <!-- top brands-->
+    {% if top_brands %}
     {% include "catalog/includes/top_brands.html" %}
+    {% endif %}
     <!-- rows-->
     {% include "catalog/includes/rows.html" %}
   </div>
   {%endif%}
 </div>
-<style>
-  .bg_green {
-    background-color: #499142;
-}
-</style>
-
-<div class="container-fluid text-center text-white bg_green mt-5">
-        <div class="container pt-5 pb-5">
-            <h1><strong> Our Promises </strong></h1>
-
-            <div class="row mt-5">
-                <div class="col-md-4">
-                    <img src="/static/dist/images/wheat.svg">
-                    <h5 class="mt-3"><strong> We Serve Organic </strong></h5>
-                    <p class="text-justify">
-                        Maecenas sed nulla diam. Curabitur porttitor, dolor et interdum condimentum, sapien orci
-                        convallis
-                        magna, quis hendrerit erat ante id est.
-                    </p>
-                </div>
-                <div class="col-md-4">
-                    <img src="/static/dist/images/medal.svg">
-                    <h5 class="mt-3"><strong> High quality products </strong></h5>
-                    <p class="text-justify">
-                        Maecenas sed nulla diam. Curabitur porttitor, dolor et interdum condimentum, sapien orci
-                        convallis
-                        magna, quis hendrerit erat ante id est.
-                    </p>
-                </div>
-                <div class="col-md-4">
-                    <img src="/static/dist/images/hand_washing.svg">
-                    <h5 class="mt-3"><strong> Hygienically Delivered </strong></h5>
-                    <p class="text-justify">
-                        Maecenas sed nulla diam. Curabitur porttitor, dolor et interdum condimentum, sapien orci
-                        convallis
-                        magna, quis hendrerit erat ante id est.
-                    </p>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    
 {% endblock content_body %}
 
 
@@ -534,6 +427,49 @@ hr {
   </section>
   {% endcomment %}
 
+<!-- <style>
+  .bg_green {
+    background-color: #499142;
+}
+</style> -->
+  <section style="margin: -20px">
+    <div class="container-fluid text-center text-white bg_green mt-5">
+        <div class="container pt-5 pb-5">
+            <h1><strong> Our Promises </strong></h1>
+
+            <div class="row mt-5">
+                <div class="col-md-4">
+                    <img src="/static/dist/images/wheat.svg">
+                    <h5 class="mt-3"><strong> We Serve Organic </strong></h5>
+                    <p class="text-justify">
+                        Maecenas sed nulla diam. Curabitur porttitor, dolor et interdum condimentum, sapien orci
+                        convallis
+                        magna, quis hendrerit erat ante id est.
+                    </p>
+                </div>
+                <div class="col-md-4">
+                    <img src="/static/dist/images/medal.svg">
+                    <h5 class="mt-3"><strong> High quality products </strong></h5>
+                    <p class="text-justify">
+                        Maecenas sed nulla diam. Curabitur porttitor, dolor et interdum condimentum, sapien orci
+                        convallis
+                        magna, quis hendrerit erat ante id est.
+                    </p>
+                </div>
+                <div class="col-md-4">
+                    <img src="/static/dist/images/hand_washing.svg">
+                    <h5 class="mt-3"><strong> Hygienically Delivered </strong></h5>
+                    <p class="text-justify">
+                        Maecenas sed nulla diam. Curabitur porttitor, dolor et interdum condimentum, sapien orci
+                        convallis
+                        magna, quis hendrerit erat ante id est.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+  </section>
+<section>
   <div class="container mt-5 mb-5">
         <div class="row">
             <div class="col-md-6">
@@ -563,7 +499,7 @@ hr {
             </div>
         </div>
     </div>
-
+</section>
 
   <!-- <section class="features-section hidden-xs">
     <div class="container-fluid">

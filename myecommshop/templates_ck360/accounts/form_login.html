@@ -74,7 +74,7 @@
     if ($(this).is('#id_username')) {
       var len = this.value.length;
       if ((/[6789][0-9]/.test(elUserName.val())) && ((len > 0 && len < 11) && !$(this).siblings('.country-code').length)) {
-        $(this).parent().append("<span class='country-code'>+91</span>");
+        $(this).parent().append("<span class='country-code'>+44</span>");
         $(this).addClass('input-left-padding');
       } else if (!(/[6789][0-9]/.test(elUserName.val())) || ((len === 11 || len === 0) && $(this).siblings('.country-code').length)) {
         $(this).siblings('.country-code').remove();
@@ -104,7 +104,7 @@
     var divNotFirst = login_formEl.find('div:eq(1)');
     if ($.trim(elUserName.val()) < 1 && $.trim(elPassword.val()) < 1) {
       if (!divFirst.find('span').hasClass('msg-error')) {
-        divFirst.append("<span class='msg-error'><span>Please enter valid Details</span></span>");
+        divFirst.append("<span class='msg-error'>Please enter valid Details</span>");
         elUserName.addClass('form-fld-error');
       }
     }
@@ -112,7 +112,7 @@
     else if ($.trim(elPassword.val()) < 1) {
       if (!divNotFirst.find('span').hasClass('msg-error')) {
         elPassword.addClass('form-fld-error');
-        divNotFirst.append("<span class='msg-error'><span>Please enter Password</span></span>");
+        divNotFirst.append("<span class='msg-error'>Please enter Password</span>");
       }
     } else {
       $.ajax({
@@ -129,7 +129,7 @@
           removeError();
           if (!divFirst.find('span').hasClass('msg-error')) {
             elUserName.addClass('form-fld-error');
-            divFirst.append("<span class='msg-error'><span>User Details is not correct</span></span>");
+            divFirst.append("<span class='msg-error'>User Details is not correct</span>");
           }
           $('.loader.signin-loader').addClass('d-none');
         },
