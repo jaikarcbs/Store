@@ -60,14 +60,23 @@
 
 {% block content_body %}
     {% if is_default_view %}
-        <div class="d-section">
-            <div class="d-section d-spacing-medium d-text-left container-fluid"style="padding-left:25px;padding-top:20px;">
 
-            <nav class="breadcrumb font_size_12" style="background-color: transparent; ">
+        <div class="d-section">
+            <div class="d-section d-spacing-medium d-text-left container-fluid">
+
+<!--             <nav class="breadcrumb font_size_12" style="background-color: transparent; ">
             <a href="{% url 'new_home' %}" class="breadcrumb-item text-dark"><i class="fa fa-home mt-1"></i></a>
             <a href="{% url 'your_account' %}" class="breadcrumb-item text-dark"><span>Your Account</span> </a>
             <span class="breadcrumb-item" style="color: #808080;">Your Addresses</span>
-            </nav>
+            </nav> -->
+
+
+<nav class="breadcrumb breadcrumb_ecom font_size_12 mt-3" style="margin-left: 5.5%;">
+<a class="breadcrumb-item" href="{% url 'new_home' %}"><img src="/static/dist/images/icon_home.svg"></a>
+<a class="breadcrumb-item" href="{% url 'your_account' %}"><span>Your Account</span> </a>
+<span class="breadcrumb-item active">Your Addresses</span>
+</nav>
+
 {% comment %}
                 <div class="d-section d-spacing-medium">
                     <div class="d-subheader d-breadcrumb d-spacing-small">
@@ -90,93 +99,122 @@
                     </div>
                 </div>
 {% endcomment %}
-                <h1 class="d-spacing-medium">Your Addresses</h1>
+
+<div class="container mt-5 mb-5">
+        <div class="row">
+                <div class="col-md-3 col-sm-3">
+                <ul class="nav flex-column profile_links tablist bg-light" role="tablist">
+                    <li class="nav-item">
+                        <a id="profile_my_info" class="nav-link font_size_14 "  href="{% url 'login_security' %}"><img
+                                src="/static/dist/images/icon_user.svg">&nbsp;&nbsp;
+                            PROFILE</a>
+                    </li>
+                    <li class="nav-item">
+                        <a id="profile_my_orders" class="nav-link font_size_14"  href="{% url 'your_orders' %}">
+                            <img class="profile_icon" src="/static/dist/images/icon_orders.svg">&nbsp;&nbsp; ORDERS
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a id="profile_my_address" class="nav-link font_size_14 active" href="{% url 'your_addresses' %}">
+                            <img src="/static/dist/images/icon_address.svg">&nbsp;&nbsp; ADDRESS
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a id="profile_cards_n_subs" class="nav-link font_size_14" 
+                            href="{% url 'wishlist' %}" >
+                            <img src="/static/dist/images/icon_wishlist.svg">&nbsp;&nbsp; WISHLIST
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a id="profile_cards_n_subs" class="nav-link font_size_14" 
+                            href="{% url 'reward_points' %}" >
+                            <img src="/static/dist/images/icon_wallet.svg">&nbsp;&nbsp; REWARD POINTS
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a id="profile_follow" class="nav-link font_size_14"  href="{% url 'help_center' %}">
+                            <img src="/static/dist/images/icon_support.svg">&nbsp;&nbsp; SUPPORT
+                        </a>
+                    </li>
+                </ul>
+            </div>
+  <div class="col-md-9 col-sm-9 shadow">
+                <div class="tab-content pt-3 pb-5">
+
+  <div  class="container "><br>
+                <h5 class="mb-3"><strong> Your Addresses</strong></h5>
                 <div class="d-section d-spacing-double-large">
-                    <div class="d-column d-span4 d-spacing-none d-spacing-top-mini address-column">
-                        <a class=""
-                       href="{% url 'your_addresses' %}?csrfmiddlewaretoken={{ csrf_token }}&action=NEW_ADDRESS">
-                        <div class="first-desktop-address-tile text-muted">
-                            <i class="fa fa-plus" aria-hidden="true"style="font-size:40px;"></i>
-                            <h2>Add address</h2>
-                        </div>
-                        </a>        
-                    </div>
+                    
                         
-                    <div class="d-row d-spacing-micro">
+                    <div class="row d-spacing-micro ml-5">
                         {% for user_def in user_addressess_default %}
-                        <div class="d-column d-span4 d-spacing-none d-spacing-top-mini address-column">
+                        <div class="d-column d-span4 d-spacing-none d-spacing-top-mini address-column mb-3 mr-5">
                             <div id="ya-myab-display-address-block-0"
-                                 class="d-box d-spacing-none normal-desktop-address-tile">
+                                 class="card normal-desktop-address-tile">
                                 <div class="d-box-inner d-padding-none">
-                                    <div class="d-section d-spacing-none default-section">
-                                        <span class="d-size-small d-color-secondary default-line-item">
-                                            <h6 style="color:blue;">Default:
+                                    <div class="card-header">
+                                    
+                                            <strong style="color:blue;">Default:
                                                 {% if user_def.address_type == "shipping_information" %}
                                                     Shipping Information
                                                 {% else %}
                                                     Billing Information
-                                                {% endif %}</h6>
-                                        </span>
+                                                {% endif %}</strong>
+                                    
                                     </div>
-                                    <div class="d-section address-section-with-default">
-                                        <div class="d-row d-spacing-small">
-                                            <ul class="d-unordered-list d-nostyle d-vertical">
+                                   
+                                        <div class="row mt-2">
+                                            <ul class="d-unordered-list d-nostyle d-vertical" style="list-style-type: none;">
                                                 <li>
-                                                    <span class="d-list-item">
+                                                    
                                                         <h5 id="FullName"
                                                             class="id-addr-ux-search-text d-text-bold">
                                                             {{ user_def.name }}
                                                         </h5>
-                                                    </span>
+                                                   
                                                 </li>
                                                 <li>
-                                                    <span class="d-list-item">
+                                                    
                                                         <span id="AddressLineOne"
                                                               class="id-addr-ux-search-text">
                                                             {{ user_def.address_1 }}
                                                         </span>
-                                                    </span>
+                                                    
                                                 </li>
                                                 <li>
                                                     {% if user_def.address_2 %}
                                                         
-                                                    <span class="d-list-item">
+                                                    
                                                         <span id="AddressLineTwo"
                                                               class="id-addr-ux-search-text">
                                                             {{ user_def.address_2 }}
                                                         </span>
-                                                    </span>
+                                                    
                                                     {% endif %}
                                                 </li>
                                                 <li>
-                                                    <span class="d-list-item">
                                                         <span id="CityStatePostalCode"
                                                               class="id-addr-ux-search-text">
                                                             {{ user_def.city }}, {{ user_def.state }} {{ user_def.pincode }}
                                                         </span>
-                                                    </span>
                                                 </li>
                                                 <li>
-                                                    <span class="d-list-item">
                                                         <span id="Country"
                                                               class="id-addr-ux-search-text">
                                                             {{ user_def.country }}
                                                         </span>
-                                                    </span>
                                                 </li>
                                                 <li>
-                                                    <span class="d-list-item">
                                                         <span id="PhoneNumber"
                                                               class="id-addr-ux-search-text">
                                                             Phone number: {{ user_def.phone_no }}
                                                         </span>
-                                                    </span>
                                                 </li>
                                             </ul>
                                         </div>
                                     </div>
                                 </div>
-                            </div>
+                            
                             <div class="d-row edit-address-desktop-link">
                                 <a class="d-link-normal"
                                    href="{% url 'your_address_update' address_id=user_def.id %}">
@@ -205,7 +243,7 @@
                                     </div>
                                     <div class="d-section address-section-with-default">
                                         <div class="d-row d-spacing-small">
-                                            <ul class="d-unordered-list d-nostyle d-vertical">
+                                            <ul class="d-unordered-list d-nostyle d-vertical" style="list-style-type: none;">
                                                 <li>
                                                     <span class="d-list-item">
                                                         <h5 id="FullName"
@@ -279,9 +317,14 @@
                         </div>
                     {% endfor %}
                     </div>
+                    <div class="address-column my-2">
+                        <a class="btn btn_outline_green btn-block btn-sm" role="button"
+                       href="{% url 'your_addresses' %}?csrfmiddlewaretoken={{ csrf_token }}&action=NEW_ADDRESS">
+                         <strong> ADD ADDRESS</strong></a>        
+                    </div>
                 </div>
             </div>
-        </div>
+        </div></div></div></div>
     {% endif %}
 
 {% if new_address_form %}
@@ -289,11 +332,17 @@
         <div class="d-section"style="padding-top:10px;">
             <div class="col-xs-12 col-md-6 col-sm-12">
                 <div class="d-section d-spacing-medium">
-            <nav class="breadcrumb font_size_12" style="background-color: transparent; ">
+<!--             <nav class="breadcrumb font_size_12" style="background-color: transparent; ">
             <a href="{% url 'new_home' %}" class="breadcrumb-item text-dark"><i class="fa fa-home mt-1"></i></a>
             <a href="{% url 'your_addresses' %}" class="breadcrumb-item text-dark"><span>Your Addresses</span> </a>
             <span class="breadcrumb-item" style="color: #808080;">New Address </span>
-            </nav>
+            </nav> -->
+
+<nav class="breadcrumb breadcrumb_ecom font_size_12 mt-3" style="margin-left: 5.5%;">
+<a class="breadcrumb-item" href="{% url 'new_home' %}"><img src="/static/dist/images/icon_home.svg"></a>
+<a class="breadcrumb-item" href="{% url 'your_addresses' %}"><span>Your Addresses</span> </a>
+<span class="breadcrumb-item active">New Addresses</span>
+</nav>
                     <div class="d-subheader d-breadcrumb d-spacing-small">
             {% comment %}
                         <ul class="d-nostyle d-horizontal">
@@ -377,7 +426,7 @@
                         </div>
                     </div>
                 {% endif %}
-                <div class="">
+                <div class="mb-5">
                     <form method="post"
                           action="{% url 'your_addresses' %}?csrfmiddlewaretoken={{ csrf_token }}&action=NEW_ADDRESS">
                         {% csrf_token %}
@@ -392,6 +441,10 @@
             </div>
         </div>
     </div>
+    </div>
+    </div>
+</div></div>
+
 {% endif %}
 
 {% endblock content_body %}

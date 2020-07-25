@@ -25,7 +25,7 @@
       </div>
 
       <div class="modal-footer border-0 pt-0">
-        <p class="mx-auto" id="city_name"><strong>{{request.session.city}}</strong></p>
+        <!--<p class="mx-auto" id="city_name"><strong>{{request.session.city}}</strong></p>-->
         <button type="submit" type="submit" value="Go" class="btn btn_orange btn-block" >DELIVER?</button>
       </div>
       </form>
@@ -242,6 +242,7 @@
 {% endcomment %}
 
 <script type="text/javascript" src="/static/dist/vendor.min.js"></script>
+<script type="text/javascript" src="/static/dist/jquery.formset.js"></script>
 
  <script src="/static/toastr/js/jquery.toastmessage.js"></script>
  <script type="text/javascript" src="/static/dist/scripts.js"></script>
@@ -1179,7 +1180,10 @@ $(document).ready(function() {
             divFirst.append("<span class='msg-error' id='msg_id'><span>"+data.message+"</span></span>");
           }
           setTimeout(function() {
+
             $('.d-popover-model'). modal('hide');
+            location.reload()
+
             // $('.d-popover-model').hide();
             // $('body').removeClass('model-visible');
           }, 1500);

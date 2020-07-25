@@ -15,17 +15,18 @@
 
 
     
-<div class="col-md-2 mb-3">
+<div class="col-lg-3 col-md-4 col-sm-6 col-xs-12 mb-3 ">
+  
     <!-- <div class="card bg-light border-light" > -->
     <div class="card product_card">
         <div class="text-center" style="position:relative;">
                 <a href="javascript:addToWishlist('{{ p.product_slug }}', '{{ p.vendor_id }}')" data-productslug="{{ p.product_slug }}" data-vendorid="{{ p.vendor_id }}">
-                    <div class="top-right" style="margin-right:-15px;">
+                    <div class="top-right" style="margin-right:-5px;">
                         <i class="fa fa-heart-o color_light"></i>
                     </div>
                 </a>
             
-            <span class="badge badge_pink top-left">{{ p.discount_percent|floatformat }}% off</span>
+            <span class="badge badge_pink top-left" style="margin-left:5px;">{{ p.discount_percent|floatformat }}% off</span>
             <a href="{% url 'catalog_product' product_slug=p.product_slug %}?vendor_slug={{ p.vendor_slug }}">
                 <img class="card-img-top product_img  img-fluid text-dark" alt="{{ p.product_title }}"  src="{%if p.image_thumbnail %}{{ MEDIA_URL }}{{ p.image_thumbnail }}{% else %}/static/dist/images/{{ no_image_placeholder_path }}{% endif %}" />
                 {% if p.instock == False %}
@@ -35,63 +36,63 @@
             </a>
         </div>
         <div class="card-body">
-            <p class="card-text color_mattgreen limit_prod_name mb-1"><strong><a class="card-title text-dark" title="{{ p.product_title }}" href="{% url 'catalog_product' product_slug=p.product_slug %}?vendor_slug={{ p.vendor_slug }} ">
-                        {{ p.product_title }}</a></strong>
-            </p>
+            <strong class="card-text color_mattgreen limit_prod_name mb-1"><a class="card-title text-dark" title="{{ p.product_title }}" href="{% url 'catalog_product' product_slug=p.product_slug %}?vendor_slug={{ p.vendor_slug }} ">
+                        {{ p.product_title|truncatechars:15 }}</a></strong>
+            
 
             <p class="card-text font_size_12 text-muted mb-1">seller
                 <a title="{{ p.vendor }}" href="{% url 'vendor_catalog' p.vendor_slug %}" class="text-dark">
                     {{ p.vendor|title }}
                 </a>
             </p>
-            <div class="row">
-            <div class="col">
+           
+            <div class="col-md-12 pl-0">
+              
             {% for key,value in p.attributes.items %}
            {% for keys,values in value.items %}
-            {{keys}}:{{values}} &nbsp;
+            {{values}}
             {% endfor %}
             {% endfor %}
-            </div>
-            </div>
-           
-             <div class="row">
+           </div>
+              <div class="col-xl-12 pl-0 mt-2">
+             
                 <a href="{% url 'catalog_product' product_slug=p.product_slug %}?vendor_slug={{ p.vendor_slug }}" class="text-dark">
               
                     {% if p.discount_percent > 0 %}
                     
-                   <strong class="card-text col" style="margin-left:-8px;">{{ p.discounted_price|currency }}</strong>
+                   <strong class="card-text">{{ p.discounted_price|currency }}</strong>
                     
                     
                     <strike class="text-muted">
-                        <p ><strong class="card-text col" style="margin-left:-15px;">{{ p.price|currency }}</strong>
+                        <strong class="card-text">{{ p.price|currency }}</strong>
                     </strike>
                     
                     {% else %}
                     
-                    <strong class="card-text col">{{ p.price|currency }}</strong>
+                    <strong class="card-text">{{ p.price|currency }}</strong>
                     
                     {% endif %}  
                 </a>
-           </div>
+           
+            </div>
             
-            <div class="row">
-            <div class="ml-1" style="margin-left:-5px;">        
+            <div class="ml-1 mt-3">        
                 <form method="post" action="." class="form-inline add-prod-to-cart">
                     
                         {% csrf_token %}
                         <input type="hidden" id="cart_product_slug" name="product" value="{{p.product_slug}}">
                         <input type="hidden" id="cart_vendor_id" name="vendor" value="{{p.vendor_id}}">
-                        <div class=" mr-2">
+                        <div class=" mr-2 mb-1">
                         <input type="number" class="form-control" id="cart_quantity" name="quantity" value="1" min="1" max="10" size="1.5">
                         </div>
-                        <div class="mt-1"> 
+                        <div class="col-xl-6 col-lg-12 col-sm-12 px-0"> 
                         <input type="submit" class="btn btn_green btn-block font_size_14" value="+ADD">
                     </div>
                 </form>
             </div>
         </div></div>
     </div>
-</div>
+
 
              
 

@@ -376,7 +376,7 @@
 </script>
 
 {% block footer %}
-<footer>
+<footer style="margin: -20px">
     
     <div class="container-fluid bg_footer">
     <div class="container pt-5 pb-5">
@@ -456,19 +456,19 @@
             </div>
             <div class="col-md-2 col-lg-2">
                 <ul class="list_no_style footer_links">
-                    <li class="text-white pt-1 pb-1"><strong>Order</strong></li>
-                    <li><a href="{% url 'new_home' %}">Shop</a></li>
-                    <li class="pt-1 pb-1"><a class="d-footer-link-text subscribe" href="">
+                    <li class="text-white pt-1 pb-1 px-4"><strong>Order</strong></li>
+                    <li class="px-4"><a href="{% url 'new_home' %}">Shop</a></li>
+                    <li class="pt-1 pb-1 px-4"><a class="d-footer-link-text subscribe" href="">
                             <p class="font-13" style="margin-bottom: 5px;">Subscribe</p>
                         </a></li>                    <!-- <li><a href="#">Payments</a></li> -->
                 </ul>
             </div>
             <div class="col-md-2 col-lg-2">
                 <ul class="list_no_style footer_links">
-                    <li class="text-white pt-1 pb-1"><strong>Contact Us</strong></li>
+                    <li class="text-white pt-1 pb-1 px-4"><strong>Contact Us</strong></li>
                     <!-- <li><a href="#" class="no_decor"><span>website.com</span></a></li> -->
                         {% if company_profile.phone_1 %}
-                            <li>
+                            <li class="px-4">
                                 <a href="#">
                                     <i class="fa fa-phone" aria-hidden="true"></i>&nbsp;{{ company_profile.phone_1 }}
                                 </a>
@@ -907,9 +907,13 @@ function mycloseNav() {
             });
         });
     </script>
-
+{% comment %}
+    
+{% endcomment %}
     <script type="text/javascript">
     // js/img_err_handler.js
+    {% comment %}
+        
         $(document).on({
             load: function () {
                 if (!this.complete || (!$.browser.msie && (typeof this.naturalWidth === "undefined" ||
@@ -932,6 +936,7 @@ function mycloseNav() {
                 }
             });
         }
+    {% endcomment %}
 
         // what is this section ?
         $(document).ready(function () {
@@ -949,7 +954,7 @@ function mycloseNav() {
                 htmlBody = $('html,body'),
                 hideTimer;
 
-            loadDefaultImage();
+            // loadDefaultImage();
 
             $('#slide-submenu').on('click', function () {
                 $(this).closest('.list-group').fadeOut('slow', function () {

@@ -48,19 +48,59 @@ margin-left: 0;
     </ol>
   </nav>
   {% endcomment %}
-
-<nav class="breadcrumb font_size_12" style="background-color: transparent; ">
-<a href="{% url 'new_home' %}" class="breadcrumb-item text-dark"><i class="fa fa-home mt-1"></i></a>
-<a href="{% url 'your_account' %}" class="breadcrumb-item text-dark"><span>Your Account</span> </a>
+  
+ <nav class="breadcrumb breadcrumb_ecom font_size_12 mt-3" style="margin-left: 5.5%;">
+    <a class="breadcrumb-item" href="{% url 'new_home' %}"><img src="/static/dist/images/icon_home.svg"></a>
+    <a class="breadcrumb-item" href="{% url 'your_account' %}"><span>Your Account</span></a>
     {% if not default %}
-  <a href="{% url 'login_security' %}"class="breadcrumb-item text-dark" ><span>Login &amp; Security</span></a>
+    <a class="breadcrumb-item"  href="{% url 'login_security' %}"><span>Login &amp; Security</span></a>
       {% endif %}
-      <span class="breadcrumb-item "  style="color: #808080;">{{ nav_link_root_name }}</span>
+    <span class="breadcrumb-item active">{{ nav_link_root_name }}</span>
 </nav>
 
 
+<div class="container mt-5 mb-5">
+        <div class="row">
+          <div class="col-md-3 col-sm-3">
+                <ul class="nav flex-column profile_links tablist bg-light" role="tablist">
+                    <li class="nav-item">
+                        <a id="profile_my_info" class="nav-link font_size_14 active"  href="{% url 'login_security' %}"><img
+                                src="/static/dist/images/icon_user.svg">&nbsp;&nbsp;
+                            PROFILE</a>
+                    </li>
+                    <li class="nav-item">
+                        <a id="profile_my_orders" class="nav-link font_size_14"  href="{% url 'your_orders' %}">
+                            <img class="profile_icon" src="/static/dist/images/icon_orders.svg">&nbsp;&nbsp; ORDERS
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a id="profile_my_address" class="nav-link font_size_14" href="{% url 'your_addresses' %}">
+                            <img src="/static/dist/images/icon_address.svg">&nbsp;&nbsp; ADDRESS
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a id="profile_cards_n_subs" class="nav-link font_size_14" 
+                            href="{% url 'wishlist' %}" >
+                            <img src="/static/dist/images/icon_wishlist.svg">&nbsp;&nbsp; WISHLIST
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a id="profile_cards_n_subs" class="nav-link font_size_14" 
+                            href="{% url 'reward_points' %}" >
+                            <img src="/static/dist/images/icon_wallet.svg">&nbsp;&nbsp; REWARD POINTS
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a id="profile_follow" class="nav-link font_size_14"  href="{% url 'help_center' %}">
+                            <img src="/static/dist/images/icon_support.svg">&nbsp;&nbsp; SUPPORT
+                        </a>
+                    </li>
+                </ul>
+            </div>
+              <div class="col-md-9 col-sm-9 shadow">
+                <div class="tab-content pt-3 pb-5">
 
-
+  <div  class="container "><br>
   {% if messages %}
   {% include 'tags/message.html' %}
   {% endif %}
@@ -69,38 +109,94 @@ margin-left: 0;
   <h1 style="margin-bottom:10px !important">{{ nav_link_root_name }}</h1>
   {% endcomment %}
   {% if default %}
-  <form id="name_form" method="get" action="">
+                        <h5><strong> Personal Information </strong></h5>
+                        <p> Please provide your personal details</p>
+  <form id="name_form" method="get" action="" class="mt-5">
     {% csrf_token %}
-    Name: {{ user.first_name }} {{ user.last_name }}
-    <input type="hidden" name="action" value="CNEPP_NAME">
-    <input id="auth-cnepp-edit-name-button" class="d-button-input" type="submit" aria-labelledby="d-autoid-0-announce" value="Edit">
+     <input type="hidden" name="action" value="CNEPP_NAME">
+   <div class="row">
+                                <div class="col-md-6 form-group">
+                                    <label for="firstname" class="mb-0"><strong> First Name </strong></label>
+                                    <input type="text" class="form-control textbox_ecom" value="{{ user.first_name }}" id="firstname" required>
+                                </div>
+                                <div class="col-md-5 form-group">
+                                    <label for="lastname" class="mb-0"><strong> Last Name </strong></label>
+                                    <input type="text" class="form-control textbox_ecom" value="{{ user.last_name }}" id="lastname" required>
+                                </div>
+                                <div class="col-md-1 form-group">
+                                   <a href="javascript:$('#email_form').submit();" type="submit" id="auth-cnepp-edit-name-button"class="color_green" >
+                                    <i class="fa fa-edit"></i></a>
+                                </div>
+                            </div>
+   
   </form>
-  <form id="email_form" method="get" action="" style="
-    margin-top: 1%;
-">
-    {% csrf_token %}
-    <input type="hidden" name="action" value="CNEPP_EMAIL">
-    E-mail: {{ user.email }}
-    <input id="auth-cnepp-edit-name-button" class="d-button-input" type="submit" aria-labelledby="d-autoid-0-announce" value="Edit">
-  </form>
-  <form id="gst_form" method="get" action="">
-    {% csrf_token %}
-    <input type="hidden" name="action" value="CNEPP_DOCTOR_GST">
-    GST No.: {{ user_profile.gst_no }}
-    <input id="auth-cnepp-edit-name-button" class="d-button-input" type="submit" aria-labelledby="d-autoid-0-announce" value="Edit">
-  </form>
-  <form id="mobile_phone_form" method="get" action="">
-    {% csrf_token %}
-    <input type="hidden" name="action" value="CNEPP_MOBILE_PHONE">
-    Mobile Phone No.: IN +91 {{ user_profile.phone }}
-    <input id="auth-cnepp-edit-name-button" class="d-button-input" type="submit" aria-labelledby="d-autoid-0-announce" value="Edit">
-  </form>
-  <form id="mobile_phone_form" method="get" action="">
-    {% csrf_token %}
-    <input type="hidden" name="action" value="CNEPP_PASSWORD">
-    Password : ********************
-    <input id="auth-cnepp-edit-name-button" class="d-button-input" type="submit" aria-labelledby="d-autoid-0-announce" value="Edit">
-  </form>
+  <div class="row">
+          <div class="col">
+            <form class="" id="email_form" method="get" action="">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="CNEPP_EMAIL">
+              <div class="row" >
+                
+                <div class="col-md-10 form-group">
+                   <label for="emailId" class="mb-0"><strong> E-Mail Address </strong></label>
+                  <input type="text" class="form-control textbox_ecom"  value="{{ user.email }}" required>
+                </div>
+                <div class="col-md-1 form-group">
+                  <a href="javascript:$('#email_form').submit();" type="submit" id="auth-cnepp-edit-name-button" class="color_green"><i class="fa fa-edit"></i></a>
+                </div>
+              </div>
+            </form>
+          </div>
+          <div class="col">
+            <form  class="" id="mobile_phone_form" method="get" action="">
+              {% csrf_token %}
+              <div class="row" >
+                <input type="hidden" name="action" value="CNEPP_MOBILE_PHONE">
+                <div class="col-md-10 form-group">
+                  <label for="mobileNo" class="mb-0"><strong> Mobile Number </strong></label>
+                  <input type="text" class="form-control textbox_ecom"  value="{{ user_profile.phone }}" required>
+                </div>
+                <div class="col-md-1 form-group">
+                  <a href="javascript:$('#mobile_phone_form').submit();" type="submit" id="auth-cnepp-edit-name-button" class="color_green"><i class="fa fa-edit"></i></a>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+  
+  <div class="row">
+          <div class="col">
+            <form class="" id="gst_form" method="get" action="">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="CNEPP_DOCTOR_GST">
+              <div class="row" >
+                <div class="col-md-10 form-group">
+                   <label for="label" class="mb-0"><strong> GST Number </strong></label>
+                  <input type="text" class="form-control textbox_ecom" value="{{ user_profile.gst_no }}" required>
+                </div>
+                <div class="col-md-1 form-group">
+                  <a href="javascript:$('#gst_form').submit();" type="submit" id="auth-cnepp-edit-name-button"  class="color_green"><i class="fa fa-edit"></i></a>
+                </div>
+              </div>
+            </form>
+          </div>
+          <div class="col">
+            <form  class="" id="password_form" method="get" action="">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="CNEPP_PASSWORD">
+              <div class="row" >
+                <div class="col-md-10 form-group">
+                  <label for="password" class="mb-0"><strong> Password </strong></label>
+                  <input type="text" class="form-control textbox_ecom"  value="********" required>
+                </div>
+                <div class="col-md-1 form-group">
+                  <a href="javascript:$('#password_form').submit();" type="submit" id="auth-cnepp-edit-name-button" class="color_green"><i class="fa fa-edit"></i></a>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+
   {% endif %}
   {% if is_name %}
   <p class="">
@@ -547,13 +643,7 @@ margin-left: 0;
                       </span>
                     </div>
                   </form>
-                  <div class="d-row d-spacing-top-small">
-                    <span class="d-button d-button-groupfirst d-button-span12 d-button-base" id="d-autoid-2">
-                      <span class="d-button-inner">
-                        <a id="auth-change-phone-cancel" tabindex="4" href="{% site_url %}{% url 'your_account' %}" name="returnToButton" class="d-button-text" role="button">Cancel</a>
-                      </span>
-                    </span>
-                  </div>
+                  
                 </div>
               </div>
             </div>
@@ -669,6 +759,11 @@ margin-left: 0;
     </div>
     {% endif %}
   </div>
+</div>
+</div>
+</div>
+</div>
+</div>
 </div>
 
 

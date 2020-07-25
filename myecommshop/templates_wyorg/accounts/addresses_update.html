@@ -61,7 +61,7 @@
 
 {% if new_address_form %}
         <div class="container-fluid d-section" style="padding-top:10px;">
-            <div class="col-xs-12 col-md-6 col-sm-12 d-section d-spacing-medium d-text-left container-fluid">
+            <div class="col-xs-12 col-md-6 col-sm-12 d-section d-spacing-medium d-text-left">
             <nav class="breadcrumb font_size_12" style="background-color: transparent; ">
             <a href="{% url 'new_home' %}" class="breadcrumb-item text-dark"><i class="fa fa-home mt-1"></i></a>
             <a href="{% url 'your_addresses' %}" class="breadcrumb-item text-dark"><span>Your Addresses</span> </a>
@@ -147,7 +147,7 @@
                         </div>
                     </div>
                 {% endif %}
-                <div class="d-section">
+                <div class="d-section mb-5">
                     <form method="post"
                           action="{% url 'your_address_update' address_id=address_id %}">
                         {% csrf_token %}

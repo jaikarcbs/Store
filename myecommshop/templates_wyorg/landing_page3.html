@@ -361,7 +361,9 @@ hr {
     <!-- vendors -->
     <!-- {% include "catalog/includes/vendors.html" %} -->
     <!-- top brands-->
+    {% if top_brands %}
     {% include "catalog/includes/top_brands.html" %}
+    {% endif %}
     <!-- rows-->
     {% include "catalog/includes/rows.html" %}
   </div>
@@ -430,7 +432,7 @@ hr {
     background-color: #499142;
 }
 </style> -->
-  <section>
+  <section style="margin: -20px">
     <div class="container-fluid text-center text-white bg_green mt-5">
         <div class="container pt-5 pb-5">
             <h1><strong> Our Promises </strong></h1>
