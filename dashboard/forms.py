@@ -1832,11 +1832,13 @@ class SuperVendorShippingChargesGroupForm(forms.ModelForm):
             
 
 class ShippingChargesSlabForm(forms.ModelForm):
-    # def __init__(self, *args, **kwargs):
-    #     self.vendor_shipping_charges_group = kwargs.pop('vendor_shipping_charges_group')
-    #     super(ShippingChargesSlabForm, self).__init__(*args, **kwargs)
-    #     self.fields['vendor_shipping_charges_group'].widget = forms.HiddenInput()
-    #     self.fields['vendor_shipping_charges_group'].initial = self.vendor_shipping_charges_group
+    def __init__(self, *args, **kwargs):
+        super(ShippingChargesSlabForm, self).__init__(*args, **kwargs)
+        self.helper = FormHelper()
+        self.helper.form_show_labels = False 
+
+        # self.fields['vendor_shipping_charges_group'].widget = forms.HiddenInput()
+        # self.fields['vendor_shipping_charges_group'].initial = self.vendor_shipping_charges_group
  
  
     class Meta:
