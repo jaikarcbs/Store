@@ -15,7 +15,7 @@
             <ul class="dropdown-item menu" style="padding-left:0.30em; padding-right:0.1em;">
                 {% for node in cats_tree %}
                 {% if node.has_stock %}
-                <li><a href="{% url 'browse_site_category_catalog_land' category_slug=node.cat.slug %}">{{node.cat.name|truncatechars:20}} <i class="fa fa-caret-right"></i></a>
+                <li><a href="{% url 'browse_site_category_catalog_land' category_slug=node.cat.slug %}">{{node.cat.name|truncatechars:20}} {% if node.children %} <i class="fa fa-caret-right"></i>{% endif %}</a>
 
                 {% if node.children %}
                 <div class="megadrop">
