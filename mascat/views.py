@@ -675,7 +675,9 @@ def super_admin_dashboard_product_download_csvfile(request):
         'cod_not_applicable',
         'is_a_product_variant',
         'is_base_product',
-        'base_product'])  
+        'base_product',
+        'intra_state_taxes',
+        'hsn_code'])  
     # for prod in product_qs:
     #     writer.writerow([
     #     '',

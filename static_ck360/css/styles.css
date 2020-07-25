@@ -602,14 +602,14 @@ body {
     position: absolute;
     display: inline-block;
     left: 0;
-    padding-right: 5px;
+    padding-right: 1px;
     border-right: 1px solid #c2c2c2;
     top: 21px;
    font-size: 12px !important;
 }
 .input-left-padding{
-     padding-right: 22px !important;
-
+     padding-right: 24px !important;
+     margin-left: 5px;
 }
 .spinner-border-sm {
     width: 1rem;
@@ -749,7 +749,7 @@ body {
     top: 0px;
     left: 185px;
     
-    /*width: auto;*/
+    width: 55rem;
     min-height: 100%;
     text-align: left;
     margin-top:30px;
@@ -815,3 +815,7 @@ body {
 .upload-btn{
     margin-bottom: -17px;
 }
+.msg-error{
+    
+    color: #f00;
+}                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          ror{

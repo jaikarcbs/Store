@@ -170,6 +170,16 @@ urlpatterns = [
     url(r'^catalog_setup/images/upload/$', views.super_admin_dashboard_upload_image, {}, 'super_admin_dashboard_upload_image'),
     url(r'^catalog_setup/images/upload/(?P<pk>\d+)/delete/$', views.delete_super_admin_dashboard_upload_image, {}, 'delete_super_admin_dashboard_upload_image'),
     
+    url(r'^(?P<vendor_slug>[\w-]+)/catalog_setup/shipping_charges_group/$', views.vendor_dashboard_catalog_setup_shipping_charges, {}, 'vendor_dashboard_catalog_setup_shipping_charges'),
+    url(r'^(?P<vendor_slug>[\w-]+)/catalog_setup/shipping_charges_group/add/$', views.vendor_dashboard_catalog_setup_add_shipping_charges, {}, 'vendor_dashboard_catalog_setup_add_shipping_charges'),
+    url(r'^(?P<vendor_slug>[\w-]+)/catalog_setup/shipping_charges_group/(?P<pk>\d+)/$', views.vendor_dashboard_catalog_setup_edit_shipping_charges, {}, 'vendor_dashboard_catalog_setup_edit_shipping_charges'),
+    url(r'^(?P<vendor_slug>[\w-]+)/catalog_setup/shipping_charges_group/(?P<pk>\d+)/delete/$', views.delete_vendor_dashboard_catalog_setup_shipping_charges, {}, 'delete_vendor_dashboard_catalog_setup_shipping_charges'),
+    
+       
+    url(r'^catalog_setup/shipping_charges_group/$', views.super_admin_catalog_setup_shipping_charges, {}, 'super_admin_catalog_setup_shipping_charges'),
+    url(r'^catalog_setup/shipping_charges_group/add/$', views.super_admin_catalog_setup_add_shipping_charges, {}, 'super_admin_catalog_setup_add_shipping_charges'),
+    url(r'^catalog_setup/shipping_charges_group/(?P<pk>\d+)/$', views.super_admin_catalog_setup_edit_shipping_charges, {}, 'super_admin_catalog_setup_edit_shipping_charges'),
+    url(r'^catalog_setup/shipping_charges_group/(?P<pk>\d+)/delete/$', views.delete_super_admin_catalog_setup_shipping_charges, {}, 'delete_super_admin_catalog_setup_shipping_charges'),
     
     
 ]

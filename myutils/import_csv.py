@@ -435,6 +435,7 @@ def import_products(file,app):
             hsn_code = None
             intra_state_taxes = []
             inter_state_taxes = []
+            product_attr_list = []
 
             meta_keywords = None
             meta_description = None
@@ -775,8 +776,9 @@ def import_products(file,app):
                         attr_cache[attr_slug] = attr
 
                     if value and attr:
-                        prod_attr = ProductAttribute(attribute=attr, value=value)
+                        prod_attr = app.ProductAttribute(attribute=attr, value=value)
                         product_attributes.append(prod_attr)
+                        product_attr_list.append({'attr':attr,'value':value})
 
             if name and not error_in_row:
                 try:
@@ -933,6 +935,34 @@ def import_products(file,app):
                                     app.InterStateTax.objects.create(product=product, tax_class=t)
                                     inter_state_taxes_updated = True
 
+                            if len(product_attr_list) > 0:
+                                eattr = []
+                                noneattr = []
+                                notexistattrs = None
+                                for c in product_attr_list:
+                                    objs = app.ProductAttribute.objects.filter(product=product,attribute=c.get('attr'))
+                                    if objs:
+                                        if objs.filter(attribute=c.get('attr')).exists():
+                                            objs.update(value=c.get('value'))
+                                            eattr.append(c)
+                                        else:
+                                            noneattr.append(c)
+                                    else:
+                                        noneattr.append(c)
+                                # print "Existing product_attributes : ", eattr
+
+                                    notexistattrs =app.ProductAttribute.objects.filter(product=product).filter(
+                                        ~Q(attribute=c.get('attr')))
+                                if notexistattrs:
+                                    # print "Not-Exist in product_attr_list : ", notexistattrs
+                                    notexistattrs.delete()
+                                    attribute_updated = True
+                                # print(noneattr,'noneattr')
+                                for c in noneattr:
+                                    # print "Non-Exist attribute : ", c
+                                    app.ProductAttribute.objects.create(product=product, attribute=c.get('attr'),value=c.get('value'))
+                                    attribute_updated = True
+
                             if image_url and img_temp:
                                 product.image.save(
                                     "image.jpg", File(img_temp), save=True)
@@ -991,6 +1021,7 @@ def import_products(file,app):
                             for t in inter_state_taxes:
                                 app.InterStateTax.objects.create(product=product, tax_class=t)
 
+
                             if image_url and img_temp:
                                 product.image.save(
                                     "image.jpg", File(img_temp), save=True)
@@ -1015,6 +1046,7 @@ def import_products(file,app):
                             if len(product_attributes) > 0:
                                 for prodattr in product_attributes:
                                     # print product
+                               
                                     product.attributes.add(prodattr, bulk=False)
                                     # product.productattribute_set.add(prodattr, bulk=False)
 
@@ -3113,7 +3145,7 @@ def vendor_import_products(file,vendor):
             hsn_code = None
             intra_state_taxes = []
             inter_state_taxes = []
-
+            product_attr_list = []
             meta_keywords = None
             meta_description = None
 
@@ -3443,6 +3475,8 @@ def vendor_import_products(file,vendor):
                     if value and attr:
                         prod_attr = ProductAttribute(attribute=attr, value=value)
                         product_attributes.append(prod_attr)
+                        product_attr_list.append({'attr':attr,'value':value})
+
             if name and not error_in_row:
                 try:
 
@@ -3597,6 +3631,34 @@ def vendor_import_products(file,vendor):
                                     # print "Non-Exist Category : ", t
                                     InterStateTax.objects.create(product=product, tax_class=t)
                                     inter_state_taxes_updated = True
+
+                            if len(product_attr_list) > 0:
+                                eattr = []
+                                noneattr = []
+                                notexistattrs = None
+                                for c in product_attr_list:
+                                    objs = ProductAttribute.objects.filter(product=product,attribute=c.get('attr'))
+                                    if objs:
+                                        if objs.filter(attribute=c.get('attr')).exists():
+                                            objs.update(value=c.get('value'))
+                                            eattr.append(c)
+                                        else:
+                                            noneattr.append(c)
+                                    else:
+                                        noneattr.append(c)
+                                # print "Existing product_attributes : ", eattr
+
+                                    notexistattrs =ProductAttribute.objects.filter(product=product).filter(
+                                        ~Q(attribute=c.get('attr')))
+                                if notexistattrs:
+                                    # print "Not-Exist in product_attr_list : ", notexistattrs
+                                    notexistattrs.delete()
+                                    attribute_updated = True
+                                # print(noneattr,'noneattr')
+                                for c in noneattr:
+                                    # print "Non-Exist attribute : ", c
+                                    ProductAttribute.objects.create(product=product, attribute=c.get('attr'),value=c.get('value'))
+                                    attribute_updated = True
 
                             if image_url and img_temp:
                                 product.image.save(

@@ -78,14 +78,19 @@
     <a class="breadcrumb-item" href="{% url 'new_home' %}"><img src="/static/dist/images/icon_home.svg"></a>
     {% for c in category.get_ancestors_qs %}
     {% if forloop.last %}
-    <a class="breadcrumb-item active">{{ c.name }}</a>
+    <a class="breadcrumb-item">{{ c.name }}</a>
     {% else %}
-    <a class="breadcrumb-item" href="{% url 'browse_site_category_catalog_land' category_slug=c.slug %}"> {{ c.name }}</a>
+    <a href="{% url 'browse_site_category_catalog_land' category_slug=c.slug %}"> {{ c.name }}</a>
     {% endif %}
     {% endfor %}
 </nav>
 {% endcomment%}
 <!-- breadcrumb end -->
+
+
+
+
+
 <section class="mt-2 mb-2" id="facetednav_whole">
   <div class="container-fluid">
     <div class="row mt-4">
@@ -93,20 +98,29 @@
       {% include 'search/left_facet_filters.html' %}
           </div>
       <div class="col-md-9 no-padding">
+    <div style="padding: 10px 10px 0 10px;">
+            <ul class="messages list-unstyled" id="messages">
+                {% if messages %}
+                {% for message in messages %}
+                <li {% if message.tags %} class="{{ message.tags }}" {% endif %}>{{ message }}</li>
+                {% endfor %}
+                {% endif %}
+            </ul>
+        </div>
     <nav class="breadcrumb breadcrumb_ecom font_size_12">
     <a class="breadcrumb-item" href="{% url 'new_home' %}"><img src="/static/dist/images/icon_home.svg"></a>
     {% for c in category.get_ancestors_qs %}
     {% if forloop.last %}
-    <a class="breadcrumb-item active">{{ c.name }}</a>
+    <a class="breadcrumb-item">{{ c.name }}</a>
     {% else %}
-    <a class="breadcrumb-item" href="{% url 'browse_site_category_catalog_land' category_slug=c.slug %}"> {{ c.name }}</a>
+    <a href="{% url 'browse_site_category_catalog_land' category_slug=c.slug %}"> {{ c.name }}</a>
     {% endif %}
     {% endfor %}
 </nav>
         {# show offers only in 1st page of prod listing #}
         {% if page < 2 %}
 
-        <div class="col-md-12" style="margin-top:-20px;">
+        <div class="col-md-12">
           {# vendor desc card #}
           {% include "catalog/_vendor_desc.html" %}
           {% include "catalog/_offers.html" %}
