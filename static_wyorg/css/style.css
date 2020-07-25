@@ -7873,9 +7873,9 @@ body {
     position: absolute;
     list-style: none;
     top: 0px;
-    left: 190px;
+    left: 185px;
     
-    /*width: auto;*/
+    width: 55rem;
     min-height: 100%;
     text-align: left;
     margin-top:30px;
