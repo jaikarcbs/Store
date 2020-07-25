@@ -3,8 +3,8 @@
 <!-- submenu start -->
 <!-- Bootstrap files (jQuery first, then Popper.js, then Bootstrap JS) -->
 <div class="dropdown">
-    <li class="nav-item  mt-1 ml-5">
-        <a class="dropdown-toggle nav-link" data-toggle="dropdown"><span><b>Categories</b></span></a>
+    <li class="nav-item">
+        <a class="dropdown-toggle nav-link" data-toggle="dropdown"><span  class="color_dark"><b>Shop All</b></span></a>
         <div class="dropdown-menu" style="padding-top: 0px; padding-bottom: 0px;">
             <ul class="dropdown-item menu" style="padding-left:0.30em; padding-right:0.1em;">
                 {% for node in cats_tree %}
@@ -42,7 +42,8 @@
     </li>
 </div>
 
-
+{% comment %}
+    
 <li class="nav-item ">
     <a href="{% url 'new_home'%}" class=" text-decoration-none mr-2 ">
         <span class="color_dark dropdown-toggle">
@@ -50,14 +51,15 @@
         </span>
     </a>
 </li>
-<li class="nav-item ">
+{% endcomment %}
+<li class="nav-item mt-2">
     <a href="{% url 'shop_by_brand'%}" class=" text-decoration-none mr-2"><span class="color_dark">Shop By Brand</span></a>
 </li>
-<li class="nav-item ">
+<li class="nav-item mt-2">
     <a href="{% url 'shop_by_vendor'%}" class=" text-decoration-none mr-3"><span class="color_dark">Shop By Vendor</span></a>
 </li>
 {% if show_custom_cart %}
-<li class="nav-item ">
+<li class="nav-item mt-2">
     <a href="{% url 'custom_cart_opt1'%}" class=" text-decoration-none mr-2" role="button"><span class="color_dark">My Custom Cart</span></a>
 </li>
 {% endif %}
