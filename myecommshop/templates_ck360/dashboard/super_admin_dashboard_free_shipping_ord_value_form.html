@@ -48,10 +48,28 @@ color:#474747;
 
 {{ block.super }}
 
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/flatpickr/4.2.3/flatpickr.css">
+{% comment %}
+  
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/flatpickr/4.2.3/themes/dark.css">
+{% endcomment %}
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/flatpickr/4.2.3/flatpickr.js" charset="UTF-8"></script>
+<script type="text/javascript">
+
+    $(".datetimepicker").flatpickr({
+        enableTime: true,
+        dateFormat: "Y-m-d H:i",
+    });
+
+
+{% comment %}
 <link href="/static/datetimepicker/css/bootstrap-datetimepicker.min.css" rel="stylesheet" media="screen">
+
 <script type="text/javascript" src="/static/datetimepicker/js/bootstrap-datetimepicker.js" charset="UTF-8"></script>
 <script type="text/javascript">
-    $('.datetimepicker').datetimepicker({
+      $('.datetimepicker').datetimepicker({
         language:  'en',
         weekStart: 1,
         todayBtn:  1,
@@ -61,7 +79,7 @@ color:#474747;
         forceParse: 0,
         showMeridian: 1
     });
-
+{% endcomment %}
 </script>
 
 {% endblock scripts %}
