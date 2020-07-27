@@ -10,14 +10,19 @@
 {% load toastmessage %}
 {% load site_helper_tags %}
 <div id="test_div" style="padding: 15px;">
-    <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 no-padding review-tab">
-        <div class="col-lg-2 col-md-2 col-sm-4 col-xs-12 total-rating-col">
-            <h4>{{ product_rating }} / 5.0</h4>
-            <div class="rating-div">
+
+<div class="pull-right font_size_12">
+                        <p class="font_size_13 color_violet mb-0"> <strong> USER REVIEWS </strong></p>
+                        <hr class="hr_violet mt-0">
+                        <p class="mb-0">{{ product_rating }} / 5.0</p>
+                        <div class="rating-div">
                 <div id="rateit-vp-{{ vendor_product.id }}"></div>
             <div class="rateit" data-rateit-value="{{ product_rating }}" data-rateit-ispreset="true" data-rateit-readonly="true"></div></div>
-        </div>
-    </div>
+
+                    </div>
+
+
+   
     <!-- user reviews start -->
     <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 reviewer-col">
         <h4>User Reviews</h4>
@@ -47,11 +52,11 @@
     <input name="slug" type="hidden" id="id_slug" value="{{ vendor_product.product.slug }}" /> 
     <input name="order_id" type="hidden" id="order_id" value="{{ order_id }}" /> 
     {% crispy review_form %}
-    <div class="pull-right" style="padding-top:10px;">
-    <button type="submit" id="submit_review" class="btn red-btn">
-        Submit
+    
+    <button type="submit" id="submit_review" class="btn btn_green border_radius btn-block">
+        RATE & REVIEW
     </button>
-    </div>
+  
 </form>
 </div>
 </div>
