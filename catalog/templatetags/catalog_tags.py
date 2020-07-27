@@ -502,6 +502,136 @@ def build_tree(root_cats, parent_child_dict, stock_dict, cat_slugs_list=[]):
     return tree
 
 #used need to change
+# @register.inclusion_tag("tags/category_list_yamm_site.html")
+# def category_list3(request):
+#     # print("ahassh")
+#     vendor_slug = None
+#     if 'vendor' in request.path:
+#         print(request.path)
+#         req_splits = request.path.split('/')
+#         try:
+#             # pass
+#             v_indx = req_splits.index("vendor")
+#             vendor_slug = req_splits[v_indx+1]
+#             print(vendor_slug)
+#         except Exception as e:
+#             pass
+#     if not vendor_slug:
+#         try:
+#             vendor_slug = request.GET.get('vendor_slug')
+#         except Exception as e:
+#             pass
+
+#     # print(vendor_slug, "vendor_slug")
+#     show_custom_cart = False
+#     if request.user.is_authenticated and (not request.user.is_superuser) and (not request.user.is_staff):
+
+#         prof = UserProfile.objects.get(user=request.user)
+
+#         if prof.customer_cat:
+#             show_custom_cart = prof.customer_cat.show_custom_cart
+
+#     #remove if not required
+#     preferred_vendors = get_pref_vendors(request)
+#     preferred_vendors_slug = [v.slug for v in preferred_vendors]
+#     if vendor_slug:
+#         preferred_vendors_slug = [vendor_slug]
+#     else:
+#         preferred_vendors_slug = [v.slug for v in preferred_vendors]
+#     # print(preferred_vendors_slug, 'preferred_vendors')
+#     on_stock_prod_ids = ProductStockSummary.objects.filter(quantity__gt=0, vendor_product__vendor__slug__in=preferred_vendors_slug).values_list('vendor_product__product_id', flat=True)
+
+#     # on_stock_prod_ids = ProductStockSummary.objects.filter(quantity__gt=0).values_list('vendor_product__product_id', flat=True)
+
+#     on_stock_prod_ids = set(on_stock_prod_ids)
+
+#     prod_sum_cat_dict = collections.defaultdict(list)
+#     # category ******** prod ids **********************
+#     summ_qs = CategorySummary.objects.filter(vendor__status='approved', product_count__gt=0, vendor__slug__in=preferred_vendors_slug)
+#     for summ in summ_qs:
+#         prod_ids = [int(prod_id) for prod_id in summ.product_ids.split(',') if prod_id and int(prod_id) in on_stock_prod_ids]
+
+#         prod_sum_cat_dict[summ] = set(prod_ids)
+#     summs_list = []
+#     for summ, list_prod_ids in prod_sum_cat_dict.items():
+#         if len(list_prod_ids) > 0:
+#             summs_list.append(summ)
+
+#     category_slugs = [summ.category_slug for summ in summs_list]
+#     # print(category_slugs, "category_slugs")
+
+#     stock_dict = {}
+#     all_categories_qs = Category.objects.filter(is_active=True).select_related('parent')
+#     for cat in all_categories_qs:
+#         if cat.slug in category_slugs:
+#             stock_dict[cat.id]=True
+#         else:
+#             stock_dict[cat.id]=False
+#     cats_tree_key = "cats_tree"
+#     # cache.delete(cats_tree_key)
+#     if settings.USE_CACHE:
+#         print("used cache", )
+#         cats_tree = cache.get(cats_tree_key)
+#         # print(cats_tree)
+#     else:
+#         cats_tree = None
+#     if cats_tree:
+#         logger.debug("getting category tree from cache")
+#         print("getting category tree from cache")
+
+#     if not cats_tree:
+#         logger.debug("constructing category tree")
+#         print("constructing category tree")
+#         # store for ever or until cache invalidation(any change in category, we shd delete the cache)
+#         # we shd also give option of manually  clearing the cache either as a whole
+#         # or individual chunks
+#         cats_tree = make_tree(all_categories_qs, stock_dict, category_slugs)
+#         # print(cats_tree)
+#         if settings.USE_CACHE:
+#             cache.set(cats_tree_key, cats_tree, timeout=None)
+
+#             # print(sets)
+
+
+#     cat_qs = Category.objects.filter(is_active=True, slug__in=category_slugs).select_related('parent')
+
+#     attr_summ_qs = ProductAttributeSummary.objects.filter(attribute_slug='product_manufacturer', vendor__status='approved', product_count__gt=0)
+
+#     cat_and_desc = Category.objects.get_queryset_descendants(cat_qs, True)
+
+#     cat_family = Category.objects.get_queryset_ancestors(cat_and_desc, True)
+
+
+#     shop_by_cat_hier = build_cat_hier(request, cat_family)
+#     cat_columns = split_seq(shop_by_cat_hier, 4)
+
+#     other_cat_list = []
+
+#     show_in_main_menu = False
+
+#     for k, cat_hier_list in shop_by_cat_hier:
+#         show_in_main_menu = False
+
+#         for tup in cat_hier_list:
+#             c, _, _ = tup
+#             if c.show_in_main_menu == True:
+#                 show_in_main_menu = True
+#                 break
+#         if show_in_main_menu:
+#             other_cat_list.append((cat_hier_list[0][0], cat_hier_list))
+#     # print(cats_tree,"cats_tree")
+#     return {
+#         'other_cats': other_cat_list,
+#         'cat_columns': cat_columns,
+#         'show_custom_cart': show_custom_cart,
+#         'cats_tree':cats_tree,
+#     }
+
+#-------
+from catalog import views as catalog_views
+from search import search
+from django.urls import reverse
+
 @register.inclusion_tag("tags/category_list_yamm_site.html")
 def category_list3(request):
     # print("ahassh")
@@ -547,19 +677,52 @@ def category_list3(request):
 
     prod_sum_cat_dict = collections.defaultdict(list)
     # category ******** prod ids **********************
-    summ_qs = CategorySummary.objects.filter(vendor__status='approved', product_count__gt=0, vendor__slug__in=preferred_vendors_slug)
-    for summ in summ_qs:
-        prod_ids = [int(prod_id) for prod_id in summ.product_ids.split(',') if prod_id and int(prod_id) in on_stock_prod_ids]
+    page = 1
+    no_of_products = settings.PRODUCTS_PER_PAGE
+    products_found = 0
+    cust_category = None
+    show_paginator = False
+    show_extra_filters = True
+    search_url_full_path = catalog_views.replace_url_path(request.get_full_path(), reverse('search_products'))
+    search_url_full_path = catalog_views.replace_or_delete_query_param(search_url_full_path, {'page': ''}, replace=False, delete=True)
+    show_extra_filters_url = "&exf"
+    sort_order = "popularrank"
+    instock = "default"
+    min_price = "1"
+    max_price = "*"
+    kwargs = {}
 
-        prod_sum_cat_dict[summ] = set(prod_ids)
-    summs_list = []
-    for summ, list_prod_ids in prod_sum_cat_dict.items():
-        if len(list_prod_ids) > 0:
-            summs_list.append(summ)
+    req_get_data = {}
 
-    category_slugs = [summ.category_slug for summ in summs_list]
-    # print(category_slugs, "category_slugs")
+    price_min = 0
+    # price_max = ceil_max(float(price.get('max')))
+    # discount_percent_facet = catalog_views.build_discount_percent_facet()
+    availability_facet = catalog_views.build_availability_facet()
+    # new_arrivals_facet = catalog_views.build_new_arrivals_facet()
+    sort_facet = catalog_views.build_sort_facet()
+  
+    # page = catalog_views.check_and_convert_int(page)
 
+    catalog_rank_sort_order = catalog_views.catalog_ranking_sort_order()
+    sorting_list = sort_facet.get(sort_order).get('sort')
+    sorting_list.insert(0, catalog_rank_sort_order.get('brand'))
+
+    kwargs.update({
+        "page": page,
+        "products_per_page": no_of_products,
+        "instock": availability_facet.get(instock).get('instock'),
+        "sort": sorting_list,
+        "min-price": min_price,
+        "max-price": max_price,
+        "for_api": 'all_products'
+    })
+
+    data = search.get_products_solr("*:*", **kwargs)
+
+    vendor_list, categories_list, brand_list, price, discount_percent = catalog_views.build_facet(
+        request, search_url_full_path, data, show_extra_filters, [], [], [])
+
+    category_slugs = [cat.get('slug') for cat in categories_list]
     stock_dict = {}
     all_categories_qs = Category.objects.filter(is_active=True).select_related('parent')
     for cat in all_categories_qs:
@@ -581,7 +744,7 @@ def category_list3(request):
 
     if not cats_tree:
         logger.debug("constructing category tree")
-        print("constructing category tree")
+        print("constructing category tree from solr")
         # store for ever or until cache invalidation(any change in category, we shd delete the cache)
         # we shd also give option of manually  clearing the cache either as a whole
         # or individual chunks
@@ -589,9 +752,6 @@ def category_list3(request):
         # print(cats_tree)
         if settings.USE_CACHE:
             cache.set(cats_tree_key, cats_tree, timeout=None)
-
-            # print(sets)
-
 
     cat_qs = Category.objects.filter(is_active=True, slug__in=category_slugs).select_related('parent')
 
@@ -620,6 +780,7 @@ def category_list3(request):
         if show_in_main_menu:
             other_cat_list.append((cat_hier_list[0][0], cat_hier_list))
     # print(cats_tree,"cats_tree")
+
     return {
         'other_cats': other_cat_list,
         'cat_columns': cat_columns,

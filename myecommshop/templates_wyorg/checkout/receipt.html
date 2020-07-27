@@ -43,10 +43,13 @@
                     {% for a in data %}
                         {% with a.order as order %}
                             <p>Order Placed Successfully! Your order number is: <strong ><a class="color_green" href="{% url 'order_details' order.id %}"> Order #{{ order.id }}. </a></strong></p>
+                            {% comment %}
+                                
                             <div class="">
                                 <p> Congratz! You have earned <strong><i class="fa fa-inr"></i>50 </strong>Cashback.</p>
                                 <p>You can redeem the amount for your next purchase after you received the ordered product.</p>
                             </div>
+                            {% endcomment %}
                            <a href="" class="btn btn_green border_radius mt-3"> CONTINUE SHOPPING </a>
                         {% endwith %}
                     {% endfor %}
