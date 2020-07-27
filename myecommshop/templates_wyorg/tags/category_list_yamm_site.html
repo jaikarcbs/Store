@@ -14,7 +14,7 @@ list-style: none;
     <li class="nav-item  mt-1 ml-5">
         <a class="dropdown-toggle nav-link" data-toggle="dropdown"><span><b>Categories</b></span></a>
         <div class="dropdown-menu" style="padding-top: 0px; padding-bottom: 0px;">
-            <ul class="dropdown-item menu  d-nostyle" style="padding-left:0.30em; padding-right:0.1em;background-color: transparent">
+            <ul class="dropdown-item menu  d-nostyle" style="padding-left:0.30em; padding-right:0.1em;background-color: transparent;">
                 {% for node in cats_tree %}
                     {% if node.has_stock %}
                         <li><a href="{% url 'browse_site_category_catalog_land' category_slug=node.cat.slug %}">{{node.cat.name}} {% if node.children %} <i class="fa fa-caret-right"></i>{% endif %}</a>
