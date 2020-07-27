@@ -138,12 +138,49 @@ table.dataTable tr th.select-checkbox.selected::after {
 
 $('#clone_catalog').click(function(e){
     block_form();
+    e.preventDefault();
+        $.ajax({
+            url: "{% url 'vendor_dashboard_clone_catalog_data' vendor_slug=vendor_slug %}",
+            type: 'GET',
+            async: true,
+            cache: false,
+            processData: false,
+            contentType: false,
+            success: function(data) {
+              unblock_form()
+              window.location.href ="{% url 'vendor_dashboard_upload_image' vendor_slug=vendor_slug %}";
+               
+            },
+             failure: function() {
+              unblock_form()
+           console.log('failure')
+          },
+        });
 
 });
 $('#update_index').click(function(e){
     block_form();
+     e.preventDefault();
+        $.ajax({
+            url: "{% url 'vendor_dashboard_update_index' vendor_slug=vendor_slug %}",
+            type: 'GET',
+            async: true,
+            cache: false,
+            processData: false,
+            contentType: false,
+            success: function(data) {
+              unblock_form()
+              window.location.href ="{% url 'vendor_dashboard_upload_image' vendor_slug=vendor_slug %}";
+               
+            },
+             failure: function() {
+              unblock_form()
+           console.log('failure')
+          },
+        });
 
 });
+
 
 
 });
