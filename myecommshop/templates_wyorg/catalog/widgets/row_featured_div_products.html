@@ -2,7 +2,20 @@
 {% load catalog_filters %}
 {% load search_tags %}
 {% load catalog_tags %}
-
+<style>
+ 
+.slick-arrow{
+    position: absolute;
+    height: 20px;
+    background: #000;
+    
+}
+/*.slick-arrow:hover{
+    position: absolute;
+    height: 20px;
+    background: #000;
+}*/
+</style>
 {% if products|length > 0 %}
     <div class="container-fluid">
         <div class=" d-flex justify-content-between">
