@@ -1,5 +1,12 @@
 {% load mptt_tags %}
 {% load catalog_filters %}
+<style type="text/css">
+
+.d-ordered-list.d-nostyle li, .d-unordered-list.d-nostyle li, ol.d-nostyle li, ul.d-nostyle li {
+    list-style: none;
+}
+
+</style>
 <!-- submenu start -->
 
 <!-- Bootstrap files (jQuery first, then Popper.js, then Bootstrap JS) -->
@@ -11,8 +18,8 @@
 <div class="dropdown">
     <li class="nav-item  mt-1 ml-5">
         <a class="dropdown-toggle nav-link" data-toggle="dropdown"><span><b>Categories</b></span></a>
-        <div class="dropdown-menu" style="padding-top: 0px; padding-bottom: 0px; display: block;">
-            <ul class="dropdown-item menu" style="padding-left:0.30em; padding-right:0.1em;">
+        <div class="dropdown-menu" style="padding-top: 0px; padding-bottom: 0px;">
+            <ul class="dropdown-item menu  d-nostyle" style="padding-left:0.30em; padding-right:0.1em;">
                 {% for node in cats_tree %}
                 {% if node.has_stock %}
                 <li><a href="{% url 'browse_site_category_catalog_land' category_slug=node.cat.slug %}">{{node.cat.name|truncatechars:20}} {% if node.children %} <i class="fa fa-caret-right"></i>{% endif %}</a>
@@ -27,7 +34,7 @@
                                     <a href="{% url 'browse_site_category_catalog_land' category_slug=child_n.cat.slug %}"> {{child_n.cat.name|truncatechars:20}}</a>
                                 </h6>
                                 {% if child_n.children %}
-                                    <ul>
+                                    <ul class="d-nostyle">
                                         {% for sub_child in child_n.children%}
                                         {% if sub_child.has_stock %}
                                             <li ><a href="{% url 'browse_site_category_catalog_land' category_slug=sub_child.cat.slug %}"> {{sub_child.cat.name|truncatechars:20}}</a></li>

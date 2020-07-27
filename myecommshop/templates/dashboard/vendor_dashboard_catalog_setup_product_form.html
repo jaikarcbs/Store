@@ -12,101 +12,190 @@ text-align: center;
 border-radius:5px;
 color:#474747;
 }
+label.requiredField{
+    display: None;
+}
+.form-check {
+    display: none !important;
+  }
 
 {% endblock inline_css_style %}
 {% block content_body %}
 
-<div class="container-fluid" >
-    <div class="row">
-<div class="col-md-12">
-            <h3>Vendor Dashboard - Catalog Setup</h3>
-            <hr>
-
-<br>
+<div class="container-fluid mt-3" >
+   
+            <h5>Vendor Dashboard - Catalog Setup</h5>
 
 {% include "messages.html" %}
-      <h2 class="text-center">{{title}}</h2>
+
+      <h4 class="text-center">{{title}}</h4>
       <hr>
 <form method="post" action="" enctype="multipart/form-data" >
            {% csrf_token %}
           <div class="container">
-           
-    {{ form.as_p }}
-      <hr>
-    <h2 style="background-color: aliceblue;">Product Attributes</h2>
+         {% crispy form %}
+           <br>
+      
+    <h4 class=" mb-2">Product Attributes</h4>
+    <hr>
      {{ attr_formset.management_form }}
-        {% for form in attr_formset %}
-		    <div class='attr_formset'>
-		    <table class='no_error'>
-		        {{ form.as_table }}
-		        <hr>
-
-		    </table>
-		    </div>
-		  {% endfor %}
-		 <input type="button"  value="Add More" id="add_more_attr">
+    {{ attr_formset.non_form_errors.as_ul }}
+    <table id="formset" class="form">
+    {% for form in attr_formset.forms %}
+      {% if forloop.first %}
+      <thead><tr>
+        {% for field in form.visible_fields %}
+        <th>{{ field.label|capfirst }}</th>
+        {% endfor %}
+      </tr></thead>
+      {% endif %}
+      <tr class="{% cycle row1 row2 %} attr_formset">
+      {% for field in form.visible_fields %}
+        <td>
+        {# Include the hidden fields in the form #}
+        {% if forloop.first %}
+          {% for hidden in form.hidden_fields %}
+          {{ hidden }}
+          {% endfor %}
+        {% endif %}
+          {{ field.errors.as_ul }}
+          {{ field|as_crispy_field  }}
+        </td>
+      {% endfor %}
+      </tr>
+    {% endfor %}
+    </table>
       <hr>
+
       <br>
-     <h2 style="background-color: aliceblue;">Product Variation Attributes</h2>
+     <h4 class=" mb-2">Product Variation Attributes</h4>
+     <hr>
      {{ variation_att_formset.management_form }}
-        {% for form in variation_att_formset %}
-		    <div class='variation_att_formset'>
-		    <table class='no_error'>
-		        {{ form.as_table }}
-		        <hr>
-		    </table>
-		    </div>
-		  {% endfor %}
-		 <input type="button"  value="Add More" id="add_more_var">
+   {{ variation_att_formset.non_form_errors.as_ul }}
+    <table id="formset" class="form">
+    {% for form in variation_att_formset.forms %}
+      {% if forloop.first %}
+      <thead><tr>
+        {% for field in form.visible_fields %}
+        <th>{{ field.label|capfirst }}</th>
+        {% endfor %}
+      </tr></thead>
+      {% endif %}
+      <tr class="{% cycle row1 row2 %} variation_att_formset">
+      {% for field in form.visible_fields %}
+        <td>
+        {# Include the hidden fields in the form #}
+        {% if forloop.first %}
+          {% for hidden in form.hidden_fields %}
+          {{ hidden }}
+          {% endfor %}
+        {% endif %}
+          {{ field.errors.as_ul }}
+          {{ field|as_crispy_field  }}
+        </td>
+      {% endfor %}
+      </tr>
+    {% endfor %}
+    </table>
       <hr>
       <br>
-    <h2 style="background-color: aliceblue;">Product Categories</h2>
+    <h4 class=" mb-2">Product Categories</h4>
+    <hr>
      {{ categories_formset.management_form }}
-        {% for form in categories_formset %}
-        <div class='categories_formset'>
-        <table class='no_error'>
-            {{ form.as_table }}
-            <hr>
-
-        </table>
-        </div>
+    {{ categories_formset.non_form_errors.as_ul }}
+    <table id="formset" class="form">
+    {% for form in categories_formset.forms %}
+      {% if forloop.first %}
+      <thead><tr>
+        {% for field in form.visible_fields %}
+        <th>{{ field.label|capfirst }}</th>
+        {% endfor %}
+      </tr></thead>
+      {% endif %}
+      <tr class="{% cycle row1 row2 %} categories_formset">
+      {% for field in form.visible_fields %}
+        <td>
+        {# Include the hidden fields in the form #}
+        {% if forloop.first %}
+          {% for hidden in form.hidden_fields %}
+          {{ hidden }}
+          {% endfor %}
+        {% endif %}
+          {{ field.errors.as_ul }}
+          {{ field|as_crispy_field  }}
+        </td>
       {% endfor %}
-     <input type="button"  value="Add More" id="add_more_cat">
-
+      </tr>
+    {% endfor %}
+    </table>
       <hr>
-      <br>
-   <h2 style="background-color: aliceblue;">IntraStateTaxclass</h2>
-     {{ intra_formset.management_form }}
-        {% for form in intra_formset %}
-        <div class='intra_formset'>
-        <table class='no_error'>
-            {{ form.as_table }}
-            <hr>
-
-        </table>
-        </div>
-      {% endfor %}
-     <input type="button"  value="Add More" id="add_more_intra">
-
+       <br>
+   <h4 class=" mb-2">Intra State Taxclass</h4>
    <hr>
-      <br>
-   <h2 style="background-color: aliceblue;">InterStateTaxclass</h2>
-     {{ inter_formset.management_form }}
-        {% for form in inter_formset %}
-        <div class='inter_formset'>
-        <table class='no_error'>
-            {{ form.as_table }}
-            <hr>
-
-        </table>
-        </div>
+     {{ intra_formset.management_form }}
+        {{ intra_formset.non_form_errors.as_ul }}
+    <table id="formset" class="form">
+    {% for form in intra_formset.forms %}
+      {% if forloop.first %}
+      <thead><tr>
+        {% for field in form.visible_fields %}
+        <th>{{ field.label|capfirst }}</th>
+        {% endfor %}
+      </tr></thead>
+      {% endif %}
+      <tr class="{% cycle row1 row2 %} intra_formset">
+      {% for field in form.visible_fields %}
+        <td>
+        {# Include the hidden fields in the form #}
+        {% if forloop.first %}
+          {% for hidden in form.hidden_fields %}
+          {{ hidden }}
+          {% endfor %}
+        {% endif %}
+          {{ field.errors.as_ul }}
+          {{ field|as_crispy_field  }}
+        </td>
       {% endfor %}
-     <input type="button"  value="Add More" id="add_more_inter">
+      </tr>
+    {% endfor %}
+    </table>
+      <hr>
+
+     <br>
+   <h4 class=" mb-2">Inter State Taxclass</h4>
+   <hr>
+     {{ inter_formset.management_form }}
+      {{ inter_formset.non_form_errors.as_ul }}
+    <table id="formset" class="form">
+    {% for form in inter_formset.forms %}
+      {% if forloop.first %}
+      <thead><tr>
+        {% for field in form.visible_fields %}
+        <th>{{ field.label|capfirst }}</th>
+        {% endfor %}
+      </tr></thead>
+      {% endif %}
+      <tr class="{% cycle row1 row2 %} inter_formset">
+      {% for field in form.visible_fields %}
+        <td>
+        {# Include the hidden fields in the form #}
+        {% if forloop.first %}
+          {% for hidden in form.hidden_fields %}
+          {{ hidden }}
+          {% endfor %}
+        {% endif %}
+          {{ field.errors.as_ul }}
+          {{ field|as_crispy_field  }}
+        </td>
+      {% endfor %}
+      </tr>
+    {% endfor %}
+    </table>
+      <hr>
 
       <br>
-      <br>
-<input type="submit"value="{{title}}" class="btn btn-primary active" >&nbsp;&nbsp;
-<a href="{% url 'vendor_dashboard_catalog_setup_product' vendor_slug=vendor_slug   %}" class="btn btn-primary" style="width: 97px;">Cancel</a>
+      <input type="submit"value="Save" class="btn btn_orange">
+<a href="{% url 'vendor_dashboard_catalog_setup_product' vendor_slug=vendor_slug   %}" class="btn btn-defult" style="width: 97px;">Cancel</a>
 </div>
 
 </form>
@@ -117,6 +206,47 @@ color:#474747;
 {% block scripts %}
 
 {{ block.super }}
+<script type="text/javascript">
+    $('.attr_formset').formset({
+        addText: 'Add More',
+        deleteText: 'Remove',
+        prefix: 'attr'
+    });
+</script>
+
+<script type="text/javascript">
+    $('.variation_att_formset').formset({
+        addText: 'Add More',
+        deleteText: 'Remove',
+        prefix: 'varattr'
+    });
+</script>
+
+<script type="text/javascript">
+    $('.categories_formset').formset({
+        addText: 'Add More',
+        deleteText: 'Remove',
+        prefix: 'cat'
+    });
+</script>
+
+<script type="text/javascript">
+    $('.intra_formset').formset({
+        addText: 'Add More',
+        deleteText: 'Remove',
+        prefix: 'intra'
+    });
+</script>
+
+<script type="text/javascript">
+    $('.inter_formset').formset({
+        addText: 'Add More',
+        deleteText: 'Remove',
+        prefix: 'inter'
+    });
+</script>
+
+
 <script>
 
 function cloneMore(selector, type) {
