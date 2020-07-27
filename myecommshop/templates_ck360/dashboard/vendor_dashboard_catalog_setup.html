@@ -21,6 +21,16 @@ table.dataTable tr th.select-checkbox.selected::after {
     text-shadow: rgb(176, 190, 217) 1px 1px, rgb(176, 190, 217) -1px -1px, rgb(176, 190, 217) 1px -1px, rgb(176, 190, 217) -1px 1px;
 }
 
+{# #jquery-loader.blue-with-image {
+    border: 2px #008587 solid !important;
+    padding-top: 35px !important;
+    background-color: #fff !important;
+    text-align: center !important;
+    background-image: none !important;
+    background-position: center center !important;
+    background-repeat: no-repeat !important;
+  } #}
+
 {% endblock inline_css_style %}
 {% block content_body %}
     <link rel="stylesheet" href="{% static 'dist/jquery.loader.min.css' %}">
@@ -62,7 +72,6 @@ table.dataTable tr th.select-checkbox.selected::after {
 <br>
 
 {% include "messages.html" %}
- 
 
 <div class="container-fluid">
    <div class="row">
@@ -145,37 +154,82 @@ table.dataTable tr th.select-checkbox.selected::after {
     }
 
 
-$('#csv_form').submit(function(e){
-    block_form();
-    
-});
 
 $('#clone_catalog').click(function(e){
     block_form();
+       e.preventDefault();
+        $.ajax({
+            url: "{% url 'vendor_dashboard_clone_catalog_data' vendor_slug=vendor_slug %}",
+            type: 'GET',
+            async: true,
+            cache: false,
+            processData: false,
+            contentType: false,
+            success: function(data) {
+              unblock_form()
+              window.location.href ="{% url 'vendor_dashboard_catalog_setup' vendor_slug=vendor_slug %}";
+               
+            },
+             failure: function() {
+              unblock_form()
+           console.log('failure')
+          },
+        });
+
 
 });
+
 $('#update_index').click(function(e){
     block_form();
-       $.ajax({
-       type : "GET", 
-       url: "{% url 'vendor_dashboard_update_index' vendor_slug=vendor_slug %}", /* django ajax posting url  */
-       // data: {},
-       success: function(data){
-        unblock_form()
-        console.log(data)
-          // var response = JSON.parse(resp);
-           // $('#cart_update_total').html($(data).find('#cart_update_total').html());
-       },
-
-       failure: function() {
-        unblock_form()
-           
-       }
-   });
-
+     e.preventDefault();
+        $.ajax({
+            url: "{% url 'vendor_dashboard_update_index' vendor_slug=vendor_slug %}",
+            type: 'GET',
+            async: true,
+            cache: false,
+            processData: false,
+            contentType: false,
+            success: function(data) {
+              unblock_form()
+              window.location.href ="{% url 'vendor_dashboard_catalog_setup' vendor_slug=vendor_slug %}";
+               
+            },
+             failure: function() {
+              unblock_form()
+           console.log('failure')
+          },
+        });
 
 });
 
+$('#csv_form').submit(function(e){
+    block_form();
+
+        e.preventDefault();
+        var data = new FormData(this);
+        $.ajax({
+            enctype: 'multipart/form-data',
+            processData: false,
+            url: '',
+            type: 'POST',
+            dataType: 'html',
+            data: data,
+            async: true,
+            cache: false,
+            processData: false,
+            contentType: false,
+            success: function(data) {
+                  unblock_form()
+                  window.location.href ="{% url 'vendor_dashboard_catalog_setup' vendor_slug=vendor_slug %}";
+                 
+               
+            },
+             failure: function() {
+              unblock_form()
+           console.log('failure')
+          },
+        });
+    });
 
 
 });
