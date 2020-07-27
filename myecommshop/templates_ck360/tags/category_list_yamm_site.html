@@ -27,7 +27,7 @@
                                     <a href="{% url 'browse_site_category_catalog_land' category_slug=child_n.cat.slug %}"> {{child_n.cat.name}}</a>
                                 </h6>
                                 {% if child_n.children %}
-                                <ul class="d-nostyle">
+                                <ul class="d-nostyle" style="padding-left: 11px;">
                                     {% for sub_child in child_n.children%}
                                     {% if sub_child.has_stock %}
                                     <li><a href="{% url 'browse_site_category_catalog_land' category_slug=sub_child.cat.slug %}"> {{sub_child.cat.name}}</a></li>
