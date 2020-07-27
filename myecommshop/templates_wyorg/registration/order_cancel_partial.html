@@ -9,47 +9,22 @@
 </style>
 
 <div id="test_div" style="padding: 15px;">
+    <div class="mb-3 font_size_13 text-right">
+                        <p class="mb-0">{{order.vendor.title}} <strong> - SOLD BY </strong></p>
+                        <p class="mb-0">{{order.order_total}}<strong> - ORDER VALUE </strong></p>
+                    </div>
+                     <div class="mb-3 font_size_13">
+                        <p class="mb-0"> <strong> ORDER NO: </strong> {{ order.id }} </p>
+                        <p> <strong> ORDERED ON: </strong>{{order.order_date}}</p>
+                        {% if order.avail_credit %}
+                        <p> <strong> Availed Credit Amount: </strong>{{order.availed_credit_amount|currency}}</p>
 
-    <div class="row">
-        <div class="col-md-12">
-
-                    <h4>Cancel Form for Order# {{ order.id }} </h4>
-
-        </div>
-
-        <div class="col-md-3">
-            <p>Ordered on : {{order.order_date}} </p>
-
-        </div>
-
-        {% if order.avail_credit %}
-        <div class="col-md-3">
-            <p>Availed Credit Amount  : {{order.availed_credit_amount|currency}} </p>
-        </div>
         {% endif %}
+                        <p class="mb-0"> <strong> PAYMENT METHOD: </strong>{{order.get_payment_method_display}}</p>
+                        <p> <strong> ORDER STATUS: </strong>{{order.get_status_display}}</p>
+                    </div>
 
-            {% if order.balance_payable_by_payment_method > 0 %}
-            <div class="col-md-3">
 
-            <p>Payment Method :  {{order.get_payment_method_display}} </p>
-            </div>
-            {% endif %}
-
-        <div class="col-md-3">
-            <p>Order Status :  {{order.get_status_display}} </p>
-
-        </div>
-    </div>
-
-    <div class="row">
-        <div class="col-md-4">
-        <p><strong>Sold by:</strong> {{order.vendor.title}}</p>
-        </div>
-
-        <div class="col-md-4">
-            <p><strong>Order Value :</strong> {{order.order_total}} </p>
-        </div>
-    </div>
     <form method="post" action="{% url 'order_cancel_partial' order_id %}" id="order_return_form">
             {% csrf_token %}
             {% if order.payment_method == 'cod'  %}
@@ -94,7 +69,7 @@
             {% endif %}
 
             <div class="col-md-12 col-xs-12 col-sm-12"style="padding-top:10px;padding-left:0px;">
-        <input type="submit" value="Submit" class="btn btn-primary"></div>  
+        <input type="submit" value="CANCEL ORDER" class="btn btn_green border_radius btn-block"></div>  
     </form>
 </div>
 
