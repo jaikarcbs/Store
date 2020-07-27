@@ -292,7 +292,7 @@ height: 60px;
         </div>
         <div class="col-md-6">
             {% if vendor_product.product.is_base_product == False %}
-            {% if stocksummary and stocksummary.quantity > 0 %}
+            {% if stocksummary and stocksummary.quantity < 0 %}
             {% include "catalog/product_includes/product_attribs.html" %}
             {% include "catalog/product_includes/product_price.html" %}
             {% include "catalog/product_includes/product_purchase.html" %}
@@ -315,6 +315,8 @@ height: 60px;
                 {% include "catalog/product_includes/product_price.html" %}
                 <div hidden>
                 </div>
+              <input type="text" value="{{ vendor_product.id }}" id="variant_product" hidden>
+
                 <div class="mt-3">
                     <p>Out of Stock</p>
                     <button class="btn btn-warning" id="notify" onclick="notify_drop()">
@@ -979,7 +981,7 @@ height: 60px;
 
 
 function notify_drop(){
-  $("<br><br><input id='email' type='email' placeholder = 'Enter Email'><br><br><button class='btn btn_orange' onclick='on_notify_submit()'>submit</button>").insertAfter("#notify")
+  $("<br><br><input id='email' type='email' placeholder = 'Enter Email'><br><br><button class='btn btn_green' onclick='on_notify_submit()'>submit</button>").insertAfter("#notify")
   $("#notify").prop('disabled',true)
 
 }
