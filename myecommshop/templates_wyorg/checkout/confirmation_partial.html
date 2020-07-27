@@ -1,346 +1,302 @@
 
 {% load catalog_filters %}
-<div class="row"> 
-<div class="col-md-6">
-<div class="card ">
-                    <div class="card-header ">
-                                            
-                                                <label >
-                                                    
-                                                    Shipping Address
-                                                </label>
-                                           
-                                            
-                                            
-                                        </div>
-                                        <div class="card-body">
-                                            <p><strong> ADDRESS </strong></p>
-                                            <p class="mb-0"><strong>{{address_dict.shipping_name}} </strong></p>
-                                            <p  class="mb-0"> {{address_dict.shipping_address_1}} </p>
-                                            {% if ua.address_2 %}
-                                            <p  class="mb-0"> {{address_dict.shipping_address_2}} </p>
-                                            {% endif %}
-                                            <p  class="mb-0"> {{address_dict.shipping_city_name}}, {{address_dict.shipping_state}} {{address_dict.shipping_country}} </p>
-                                            <p  class="mb-0"> {{address_dict.shipping_zip}} </p>
-                                            <p  class="mb-0">{{address_dict.shipping_phone_no}} </p>
-                                        </div>
-      
-                </div>
-            </div>
-
-<div class="col-md-6">
-                <div class="card ">
-                    <div class="card-header ">
-                                            
-                                                <label>
-                                                    
-                                                    Billing Address
-                                                </label>
-                                            
-                                            
-                                            
-                                        </div>
-                                        <div class="card-body">
-                                            <p><strong> ADDRESS </strong></p>
-                                            <p class="mb-0"><strong>{{address_dict.billing_name}} </strong></p>
-                                            <p  class="mb-0"> {{address_dict.billing_address_1}} </p>
-                                            {% if ua.address_2 %}
-                                            <p  class="mb-0"> {{address_dict.billing_address_2}} </p>
-                                            {% endif %}
-                                            <p  class="mb-0"> {{address_dict.billing_city_name}}, {{address_dict.billing_state}} {{address_dict.billing_country}} </p>
-                                            <p  class="mb-0"> {{address_dict.billing_zip}} </p>
-                                            <p  class="mb-0">{{address_dict.billing_phone_no}} </p>
-                                        </div>
-      
-                </div>
-            </div>
-        </div>
-    </br>
-   
-   <div class="row"> 
-    
-<div class="col-md-6">
-   
-
-<div class="card ">
-			{% if  paytype_dict.payment_method %}
-            <div class="card-header ">
-                                            
-                                                <label>
-                                                    
-                                                   Payment Method
-                                                </label>
-                                            </div>
-          <div class="card-body">
-
-				{% if paytype_dict.payment_method == "cod" %}
-		            <p>Cash on Delivery</p>
-				{% endif %}
-				{% if paytype_dict.payment_method == "credit_or_debit_card" %}
-		            <p>Credit / Debit Card</p>
-				{% endif %}
-				{% if paytype_dict.payment_method == "net_banking" %}
-		            <p>Net Banking</p>
-				{% endif %}
-				{% if paytype_dict.payment_method == "paytm_wallet" %}
-		            <p>Paytm Wallet</p>
-				{% endif %}
-
-                {% if paytype_dict.payment_method == "paypal_checkout" %}
-                    <p>Paypal Checkout</p>
-                {% endif %}
-                {% if paytype_dict.payment_method == "paypal_debit_or_credit" %}
-                    <p>Paypal Credit / Debit Card</p>
-                {% endif %}
-            </div>
-                {% comment %}
-
-            {% else %}
-                None
-                {% endcomment %}
-
-			{% endif %}
-			</div>
-        </div>
-            {% if paytype_dict.can_avail_credit %}
-       <div class="col-md-6">
-<div class="card ">
-
-                {% if paytype_dict.avail_credit %}
-                <div class="card-header ">
-                                            
-                                                <label>
-                                                    
-                                                  Availed credit
-                                                </label>
-                                            </div>
-                <div class="card-body">
-                <p> {{paytype_dict.avail_credit}} </p>
-</div>
-                {% endif %}
-                 </div>
-    </div>
-
+<div class="row mb-1 mt-2">
+        <div class="col-md-4">
+            <p class="color_brown">
+                <strong> Shipping Address </strong>
+            </p>
+            <hr>
+            <p class="mb-0">
+                <strong>{{address_dict.shipping_name}} </strong>
+            </p>
+            <p class="mb-0">
+                <strong>{{address_dict.shipping_phone_no}}</strong>
+            </p>
+            <p class="mb-0">
+                {{address_dict.shipping_address_1}}
+            </p>
+            {% if ua.address_2 %}
+            <p class="mb-0">
+                {{address_dict.shipping_address_2}}
+            </p>
             {% endif %}
-             {% if paytype_dict.can_redeem_reward_points %}
-              <div class="col-md-6">
-<div class="card ">
+            <p class="mb-0">
+                {{address_dict.shipping_city_name}}, {{address_dict.shipping_state}} {{address_dict.shipping_country}}
+            </p>
+            <p class="mb-0">
+                {{address_dict.shipping_zip}}
+            </p>
+        </div>
+        <div class="col-md-4">
+            <p class="color_brown">
+                <strong> Billing Address </strong>
+            </p>
+            <hr>
+            <p class="mb-0">
+                <strong>{{address_dict.billing_name}} </strong>
+            </p>
+            <p class="mb-0">
+                <strong>{{address_dict.billing_phone_no}}</strong>
+            </p>
+            <p class="mb-0">
+                {{address_dict.billing_address_1}}
+            </p>
+            {% if ua.address_2 %}
+            <p class="mb-0">
+                {{address_dict.billing_address_2}}
+            </p>
+            {% endif %}
+            <p class="mb-0">
+                {{address_dict.billing_city_name}}, {{address_dict.billing_state}} {{address_dict.billing_country}}
+            </p>
+            <p class="mb-0">
+                {{address_dict.billing_zip}}
+            </p>
+        </div>
+        <div class="col-md-4 ">
+            {% if paytype_dict.payment_method %}
+            <p class=" color_brown"> <strong> Payment Method </strong></p>
+            <hr>
+            {% if paytype_dict.payment_method == "cod" %}
+            <p>Cash on Delivery</p>
+            {% endif %}
+            {% if paytype_dict.payment_method == "credit_or_debit_card" %}
+            <p>Credit / Debit Card</p>
+            {% endif %}
+            {% if paytype_dict.payment_method == "net_banking" %}
+            <p>Net Banking</p>
+            {% endif %}
+            {% if paytype_dict.payment_method == "paytm_wallet" %}
+            <p>Paytm Wallet</p>
+            {% endif %}
+            {% if paytype_dict.payment_method == "paypal_checkout" %}
+            <p>Paypal Checkout</p>
+            {% endif %}
+            {% if paytype_dict.payment_method == "paypal_debit_or_credit" %}
+            <p>Paypal Credit / Debit Card</p>
+            {% endif %}
+            {% endif %}
+            {% for cart in carts.vendor_carts %}
+            {% if forloop.first %}
+            <p class=" color_brown"> <strong> Delivery Option </strong></p>
+            <hr>
+            {% if paytype_dict.delivery_option == '-1' %}
+            <p> Standard Delivery</p>
+            {% elif paytype_dict.delivery_option == '-2' %}
+            <p> Click and Collect</p>
+            {% else %}
+            <p>{{cart.delivery_option_title}}</p>
+            {% comment %}
+            <p>Delivery Parcent: <span>{{cart.delivery_option_percent|currency}}</span></p>
+            {% endcomment %}
+            {% endif %}
+        </div>
+        {% endif %}
+        {% endfor %}
+</div>
 
-                {% if paytype_dict.redeem_reward_points %}
-                <div class="card-header ">
-                                            
-                                                <label>
-                                                    
-                                                 Redeemed Reward Points(example-store Cash)
-                                                </label>
-                                            </div>
-                <div class="card-body">
-              
+<hr>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div>
+    {% if paytype_dict.can_avail_credit %}
+    <div class="col-md-6">
+        <div class="card ">
+            {% if paytype_dict.avail_credit %}
+            <div class="card-header ">
+                <label>
+                    Availed credit
+                </label>
+            </div>
+            <div class="card-body">
+                <p> {{paytype_dict.avail_credit}} </p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+    {% if paytype_dict.can_redeem_reward_points %}
+    <div class="col-md-6">
+        <div class="card ">
+            {% if paytype_dict.redeem_reward_points %}
+            <div class="card-header ">
+                <label>
+                    Redeemed Reward Points(example-store Cash)
+                </label>
+            </div>
+            <div class="card-body">
                 <p> {{paytype_dict.redeem_reward_points}} </p>
             </div>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+</div>
 
+
+
+
+{% if shipping_charges_dict.delivery_instructions %}
+<div class="col-md-6">
+    <div class="card ">
+        <div class="card-header ">
+            <label>
+                Delivery Instructions
+            </label>
+        </div>
+        <div class="card-body">
+            <p>{{shipping_charges_dict.delivery_instructions}}</p>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+
+    &nbsp;
+
+
+<div class="card">
+    <div class="card-body border-0">
+        <div class="row">
+            {% for cart in carts.vendor_carts %}
+            {% for item in cart.cart_items %}
+            <div class="col-md-4 absolute_center">
+                {% if item.vendor_product.product.image_thumbnail %}
+                <img src="{{ item.vendor_product.product.image_thumbnail.url}}" class="cart_product_img">
+                {% else %}
+                <img src="/static/dist/images/200x100-imagenotfound.png">
+                {% endif %}
+                <br>
+                <a href="{% url 'catalog_product' product_slug=item.vendor_product.product.slug %}?vendor_slug={{item.vendor_product.vendor.slug}}">
+                    <p>
+                        <strong>{{ item.vendor_product.product.title }} </strong>
+                    </p>
+                </a>
+            </div>
+            <div class="col-md-4">
+                <p>by {{cart.vendor.title}} </p>
+                <p>Quantity: {{ item.quantity }}</p>
+                <p>Price: {{ item.get_price_excl_tax|currency }}</p>
+                {% if item.get_discount_percent %}
+                <p>Discount Percent: {{ item.get_discount_percent }}</p>
+                <p>Discount Price: {{ item.get_discounted_price|currency }}</p>
                 {% endif %}
             </div>
-        </div>
-       
-            {% endif %}
-     
-<div class="col-md-6">
-   
-<div class="card ">
-      {% for cart in carts.vendor_carts  %}
-      {% if  forloop.first %}
-      <div class="card-header ">
-                                            
-                                                <label>
-                                                    
-                                                  Delivery option
-                                                </label>
-                                            </div>
-    
-<div class="card-body">
-    {% if paytype_dict.delivery_option == '-1' %}
-       <p> Standard Delivery</p>
-    {% elif paytype_dict.delivery_option == '-2' %}
-       <p> Click and Collect</p>
-    {% else %}
-    <p>{{cart.delivery_option_title}}
-    </p>
-    {% comment %}
-   <p>Delivery Parcent: <span>{{cart.delivery_option_percent|currency}}</span></p>
-    {% endcomment %}
-    {% endif %}
-</div>
-    {% endif %}
-    {% endfor %}
-
-        </div>
-    </div>
-
-</div>
-
-
-     {% if shipping_charges_dict.delivery_instructions %}
-    <div class="col-md-6">
-   
-<div class="card ">
-     <div class="card-header ">
-                                            
-                                                <label>
-                                                    
-                                                 Delivery Instructions
-                                                </label>
-                                            </div>
-                <div class="card-body">
-
-       
-        <p>{{shipping_charges_dict.delivery_instructions}}</p>
-    </div>
-</div>
-</div>
-    {% endif %}
-    &nbsp;
-      {% for cart in carts.vendor_carts  %}
-    <div class="card">
-    {% for item in cart.cart_items %}
-     <table class="table mt-9">
-                                <tr>
-                                    <tbody>
-                                       <td>
-                                        {% if item.vendor_product.product.image_thumbnail %}
-                                           <img src="{{ item.vendor_product.product.image_thumbnail.url}}" class="cart_product_img">
-                                             {% else %}
-
-                <img src="">
-
-            {% endif %}
-                            
-                                       </td>
-                                        <td>
-                                           
-                                <a href="{% url 'catalog_product' product_slug=item.vendor_product.product.slug %}?vendor_slug={{item.vendor_product.vendor.slug}}">
-                                            <li style="color:black;">{{ item.vendor_product.product.title }} </li></a>
-                                           <li>by <span> {{cart.vendor.title}} </span></li>
-                                           <li>Quantity: <span> {{ item.quantity }}</span></li>
-                                           <li>Price: {{ item.get_price_excl_tax|currency }}</li>
-                                            {% if item.get_discount_percent %}
-
-                <li>Discount Percent: <span >{{ item.get_discount_percent }}</span></li>
-                <li>Discount Price: <span >{{ item.get_discounted_price|currency }}</span></li>
-            {% endif %}
-
-            
-                                        </td>
-
-                                        <td>
-                                            <label>Tax:</label>
-
-            {% if item.get_tax_amount %}
+            <div class="col-md-4">
+                <p><strong>Tax</strong></p>
+                {% if item.get_tax_amount %}
                 {% for tax_class, tax_amount in item.get_tax_amount_split %}
-
-                    <li> {{ tax_class.get_tax_class_title }}  at {{ tax_class.get_tax_percent }}%  <span >{{ tax_amount|currency }}</span></li>
-
+                <p> {{ tax_class.get_tax_class_title }} at {{ tax_class.get_tax_percent }}% <span>{{ tax_amount|currency }}</span></p>
                 {% endfor %}
-
-
-                <li>Total Tax amount: <span >{{ item.get_tax_amount|currency }}</span></li>
-
-            {% endif %}
-
-
-                <li >Total Price: <span > {{ item.get_item_total|currency }}</span></li>
-                                        </td>
-                                       
-                                    </tbody>
-                                </tr>
-                                
-                            </table>
-                           
-
-   
+                <p>Total Tax amount: {{ item.get_tax_amount|currency }}</p>
+                {% endif %}
+                <p>Total Price:  {{ item.get_item_total|currency }}</p>
+            </div>
             {% endfor %}
+            <div class="col-md-4">
+            </div>
+            <div class="col-md-4">
+                <p> <strong>Total</strong></p>
+                <p>Shipping Charges: {{ cart.shipping_charges|currency }}</p>
+                {% if cart.entry_tax %}
+                <p>Entry Tax: {{ cart.entry_tax_amount|currency }}</p>
+                {% endif %}
+                {% if paytype_dict.payment_method == "cod" %}
+                <p>Cash on Delivery: {{ cart.cash_on_delivery_charges|currency }}</p>
+                {% endif %}
+                {% if cart.coupon %}
+                {% comment %}
+                <p>Coupon Code: {{ cart.coupon.coupon_code }}</p>
+                <p>Coupon discount percent: {{ cart.coupon.discount_percent }}</p>
+                {% endcomment %}
+                <p>Coupon discount amount: {{ cart.coupon_discount_amount|currency }}</p>
+                {% endif %}
+                <p>Total: {{cart.grand_total|currency}}</p>
+            {% if cart.can_avail_credit and cart.avail_credit == True %}
+            <h6>Customer credit</h6>
+            <p>Availed credit amount: <span>{{cart.availed_credit_amount|currency }}</span></p>
+            <p>Balance Payable by payment method: <span>{{cart.balance_payable_by_payment_method|currency}}</span></p>
+            {% endif %}
+            {% if cart.can_redeem_reward_points and cart.redeem_reward_points == True %}
+            <h6>Reward Points(example-store Cash)</h6>
+            <p>Redeemed Reward Points(example-store Cash): <span>{{cart.redeemed_reward_points|currency }}</span></p>
+            <p>Balance Payable by payment method: <span>{{cart.balance_payable_by_payment_method|currency}}</span></p>
+            {% endif %}
+        </div>
+        {% endfor %}
+        <div class="col-md-4">
+            <h6> <strong>Grand Total</strong></h6>
+            <p>Total: {{carts.total|currency}} </p>
+        </div>
+    </div>
 
 <div class="row">
-    <div class="col-md-4">
-
-
-            <h6>Total</h6>
-            <ul>
-                <li>Shipping Charges: <span>{{ cart.shipping_charges|currency }}</span></li>
-
-
-                {% if cart.entry_tax %}
-                <li>Entry Tax: <span>{{ cart.entry_tax_amount|currency }}</span></li>
-
-                {% endif %}
-
-                {% if paytype_dict.payment_method == "cod" %}
-                <li>Cash on Delivery: <span> {{ cart.cash_on_delivery_charges|currency }}</span></li>
-
-                {% endif %}
-				{% if cart.coupon  %}
-                {% comment %}
-
-                <li>Coupon Code: <span> {{ cart.coupon.coupon_code }}</span></li>
-                <li>Coupon discount percent: <span> {{ cart.coupon.discount_percent }}</span></li>
-                {% endcomment %}
-                <li>Coupon discount amount: <span> {{ cart.coupon_discount_amount|currency }}</span></li>
-
-                {% endif %}
-
-                <li>Total: <span>{{cart.grand_total|currency}}</span></li>
-            </ul>
-       
+    <a type="submit" class="btn btn_green border_radius btn-block mt-3" href="#" id="confirmation_submit">PLACE ORDER</a>
 </div>
 
- {% if cart.can_avail_credit and cart.avail_credit == True %}
-<div class="col-md-4">
-    
-            <h6>Customer credit</h6>
-            <ul>
-
-
-                <li>Availed credit amount: <span>{{cart.availed_credit_amount|currency }}</span></li>
-                <li>Balance Payable by payment method: <span>{{cart.balance_payable_by_payment_method|currency}}</span></li>
-            </ul>
-     
-</div>
-{% endif %}
- {% if cart.can_redeem_reward_points and cart.redeem_reward_points == True %}
-<div class="col-md-4">
-    
-            <h6>Reward Points(example-store Cash)</h6>
-            <ul>
-
-
-                <li>Redeemed Reward Points(example-store Cash): <span>{{cart.redeemed_reward_points|currency }}</span></li>
-                <li>Balance Payable by payment method: <span>{{cart.balance_payable_by_payment_method|currency}}</span></li>
-            </ul>
-        
-
-</div>
-{% endif %}
-</div>
-
-    </div>
-</br>
-    {% endfor %}
-
-            <h6>Grand Total</h6>
-            <ul>
-
-
-                <li>Total: <span>{{carts.total|currency}}</span></li>
-            </ul>
-        
 
 
 
 
 
-<div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 no-padding checkout-btn-col text-right">
-	<a type="submit" class="btn btn_green border_radius" href="#" id="confirmation_submit" >PLACE ORDER</a>
-</div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 <script type="text/javascript">
 

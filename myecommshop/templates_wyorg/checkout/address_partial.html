@@ -1,92 +1,63 @@
 {% load crispy_forms_tags %}
-<div class="row">
-                                <div class="col-md-6">
-
-                <h5>Contact Info</h5>
-           
-            <div id="loading" style="display:none;">
-                <span id="load_text">loading...</span>
-            </div>
-            <div id="form_ajax" style="display:none;">
-                <span>Form submit successfully.</span>
-            </div>
-            <div id="addr_form_ajax_error" style="display:none;">
-                <p>There were some errors in the information you entered. Please correct the errors.</p>
-            </div>
-            <!-- {{coupon_form}} -->
-            {{address_form.email|as_crispy_field }}
-            {{address_form.phone|as_crispy_field }}
-            {{address_form.gst_no|as_crispy_field }}
-            {{address_form.coupon_code.as_hidden }}
-        
-      
-    
-                            
+<div class="row mx-1 mb-2">
+    <div class="col-md-6">
+        <h5>Contact Info</h5>
+        <div id="loading" style="display:none;">
+            <span id="load_text">loading...</span>
+        </div>
+        <div id="form_ajax" style="display:none;">
+            <span>Form submit successfully.</span>
+        </div>
+        <div id="addr_form_ajax_error" style="display:none;">
+            <p>There were some errors in the information you entered. Please correct the errors.</p>
+        </div>
+        <div class="card">
+        <div class="card-body">
+            
+        <!-- {{coupon_form}} -->
+        {{address_form.email|as_crispy_field }}
+        {{address_form.phone|as_crispy_field }}
+        {{address_form.gst_no|as_crispy_field }}
+        {{address_form.coupon_code.as_hidden }}
+        </div>
+        </div>
     </div>
-      </div>
-    <div class="row">
-                                <div class="col-md-6">
-    
-        
-            
-                
-                    <h5>Shipping Info
-                    </h5>
-                
-            
-           
-            
-            <div id="shipping_address_div">
-                {% if user_address_default %}
-                {% for ua in user_address_default %}
-                {% if ua.address_type == 'shipping_information' %}
-                <div class="card first-desktop-address-view">
-                    <div class="card-header delivery_addr_header d-flex">
-                                            <span class="form-check">
-                                                <label class="form-check-label">
-                                                    <input type="radio" class="form-check-input" name="optShipRadio"
-                                                        checked>
-                                                    Shipping Address
-                                                </label>
-                                            </span>
-                                            <span class="ml-auto">
-                                               
-                                                        <button style="display:none;" type="submit" class="checkout_edit text-dark no_decor" id="edit_address_shipping"value="{{ua.id}}"><i
-                                                        class="fa fa-edit"></i>Edit</button>
-                                                         <a href="javascript: submitform()" class="text-dark no_decor"
-                                                    onclick="$('#edit_address_shipping').click();"><i
-                                                        class="fa fa-edit"></i>Edit</a>
-                                               
-                                            </span>
-                                            
-                                        </div>
-                                        <div class="card-body">
-                                            <p><strong> ADDRESS </strong></p>
-                                            <p id="FullName" class="mb-0"><strong>{{ ua.name }} </strong></p>
-                                            <p id="AddressLineOne" class="mb-0"> {{ ua.address_1 }} </p>
-                                            {% if ua.address_2 %}
-                                            <p id="AddressLineTwo" class="mb-0"> {{ ua.address_2 }} </p>
-                                            {% endif %}
-                                            <p id="CityStatePostalCode" class="mb-0"> {{ ua.city }}, {{ ua.state }} {{ ua.pincode }} </p>
-                                            <p id="Country" class="mb-0"> {{ ua.country }} </p>
-                                            <p id="PhoneNumber" class="mb-0">{{ ua.phone_no }} </p>
-                                        </div>
-      
+</div>
+
+<div class="row ml-1 mr-1">
+    <div class="col-md-6">
+        <h5>Shipping Info
+        </h5>
+        <div id="shipping_address_div">
+            {% if user_address_default %}
+            {% for ua in user_address_default %}
+            {% if ua.address_type == 'shipping_information' %}
+            <div class="card first-desktop-address-view">
+                <div class="card-header delivery_addr_header d-flex">
+                    <span class="form-check">
+                        <label class="form-check-label">
+                            <input type="radio" class="form-check-input" name="optShipRadio" checked>
+                            Shipping Address
+                        </label>
+                    </span>
+                    <span class="ml-auto">
+                        <button style="display:none;" type="submit" class="checkout_edit text-dark no_decor" id="edit_address_shipping" value="{{ua.id}}"><i class="fa fa-edit"></i>Edit</button>
+                        <a href="javascript: submitform()" class="text-dark no_decor" onclick="$('#edit_address_shipping').click();"><i class="fa fa-edit"></i>Edit</a>
+                    </span>
                 </div>
-                <div style="display:None">
-                    {{address_form.shipping_name|as_crispy_field }}
-                    {{address_form.shipping_phone_no|as_crispy_field }}
-                    {{address_form.shipping_address_1|as_crispy_field }}
-                    {{address_form.shipping_address_2|as_crispy_field }}
-                    {{address_form.shipping_city_name|as_crispy_field }}
-                    {{address_form.shipping_state|as_crispy_field }}
-                    {{address_form.shipping_country|as_crispy_field }}
-                    {{address_form.shipping_zip|as_crispy_field }}
-                    {{address_form.shipping_address_id.as_hidden }}
+                <div class="card-body">
+                    <p><strong> ADDRESS </strong></p>
+                    <p id="FullName" class="mb-0"><strong>{{ ua.name }} </strong></p>
+                    <p id="AddressLineOne" class="mb-0"> {{ ua.address_1 }} </p>
+                    {% if ua.address_2 %}
+                    <p id="AddressLineTwo" class="mb-0"> {{ ua.address_2 }} </p>
+                    {% endif %}
+                    <p id="CityStatePostalCode" class="mb-0"> {{ ua.city }}, {{ ua.state }} {{ ua.pincode }} </p>
+                    <p id="Country" class="mb-0"> {{ ua.country }} </p>
+                    <p id="PhoneNumber" class="mb-0">{{ ua.phone_no }} </p>
                 </div>
-                {%endif%}
-                {% endfor %}
-                {%else%}
+            </div>
+            <div style="display:None">
                 {{address_form.shipping_name|as_crispy_field }}
                 {{address_form.shipping_phone_no|as_crispy_field }}
                 {{address_form.shipping_address_1|as_crispy_field }}
@@ -96,87 +67,69 @@
                 {{address_form.shipping_country|as_crispy_field }}
                 {{address_form.shipping_zip|as_crispy_field }}
                 {{address_form.shipping_address_id.as_hidden }}
-                {% endif %}
             </div>
-                 {% if shipping_addresses %}   
-           
-                    <select id="shipping_address_list" class="custom-select mt-3">
-                        <option selected>New Shipping
-                                        Address</option>
-                        {% for addr in shipping_addresses  %}   
-                            <option value="{{addr.id}}">{{addr.name}}<br>{{addr.address_1}}</option>
-                        {% endfor %}
-                    </select>
-                    <button type="submit" class="btn btn_outline_green btn-block mt-3" id="new_address_shipping"> New Shipping Address</button>
-               
+            {%endif%}
+            {% endfor %}
+            {%else%}
+            {{address_form.shipping_name|as_crispy_field }}
+            {{address_form.shipping_phone_no|as_crispy_field }}
+            {{address_form.shipping_address_1|as_crispy_field }}
+            {{address_form.shipping_address_2|as_crispy_field }}
+            {{address_form.shipping_city_name|as_crispy_field }}
+            {{address_form.shipping_state|as_crispy_field }}
+            {{address_form.shipping_country|as_crispy_field }}
+            {{address_form.shipping_zip|as_crispy_field }}
+            {{address_form.shipping_address_id.as_hidden }}
+            {% endif %}
+        </div>
+        {% if shipping_addresses %}
+        <select id="shipping_address_list" class="custom-select mt-3">
+            <option selected>New Shipping
+                Address</option>
+            {% for addr in shipping_addresses %}
+            <option value="{{addr.id}}">{{addr.name}}<br>{{addr.address_1}}</option>
+            {% endfor %}
+        </select>
+        <button type="submit" class="btn btn_outline_green btn-block mt-3" id="new_address_shipping"> New Shipping Address</button>
         {% endif %}
-     
-       <div class="form-group mt-3 ml-3">
-                                  
-   
-    <div class="">
-        {{address_form.billing_address_same_as_shipping_address|as_crispy_field }}
+        <div class="form-group mt-3 ml-3">
+            <div class="">
+                {{address_form.billing_address_same_as_shipping_address|as_crispy_field }}
+            </div>
+        </div>
     </div>
-
-                                </div>
-    </div>
-
-                                <div class="col-md-6" id="blg_address_fldset">
-        
-                    <h4>Billing Info</h4>
-                
-            <div id="billing_address_div">
-                {% if user_address_default %}
-                {% for ua in user_address_default %}
-                {% if ua.address_type == 'billing_information' %}
-                <div class="card first-desktop-address-view">
-                    <div class="card-header delivery_addr_header d-flex">
-                                            <span class="form-check">
-                                                <label class="form-check-label">
-                                                    <input type="radio" class="form-check-input" name="optShipRadio"
-                                                        checked>
-                                                    Billing Address
-                                                </label>
-                                            </span>
-                                            <span class="ml-auto">
-                                               
-                                                        <button type="submit" style="display:none;" class="checkout_edit btn btn-default pull-right"id="edit_address_billing"value="{{ua.id}}"><i
-                                                        class="fa fa-edit"></i>Edit</button>
-                                                        <a href="javascript: submitform()" class="text-dark no_decor"
-                                                    onclick="$('#edit_address_billing').click();"><i
-                                                        class="fa fa-edit"></i>Edit</a>
-                                               
-                                            </span>
-                                        </div>
-                                        <div class="card-body">
-                                            <p><strong> ADDRESS </strong></p>
-                                            <p id="FullName" class="mb-0"><strong>{{ ua.name }} </strong></p>
-                                            <p id="AddressLineOne" class="mb-0"> {{ ua.address_1 }} </p>
-                                            {% if ua.address_2 %}
-                                            <p id="AddressLineTwo" class="mb-0"> {{ ua.address_2 }} </p>
-                                            {% endif %}
-                                            <p id="CityStatePostalCode" class="mb-0"> {{ ua.city }}, {{ ua.state }} {{ ua.pincode }} </p>
-                                            <p id="Country" class="mb-0"> {{ ua.country }} </p>
-                                            <p id="PhoneNumber" class="mb-0">{{ ua.phone_no }} </p>
-                                        </div>
-      
+    <div class="col-md-6" id="blg_address_fldset">
+        <h4>Billing Info</h4>
+        <div id="billing_address_div">
+            {% if user_address_default %}
+            {% for ua in user_address_default %}
+            {% if ua.address_type == 'billing_information' %}
+            <div class="card first-desktop-address-view">
+                <div class="card-header delivery_addr_header d-flex">
+                    <span class="form-check">
+                        <label class="form-check-label">
+                            <input type="radio" class="form-check-input" name="optShipRadio" checked>
+                            Billing Address
+                        </label>
+                    </span>
+                    <span class="ml-auto">
+                        <button type="submit" style="display:none;" class="checkout_edit btn btn-default pull-right" id="edit_address_billing" value="{{ua.id}}"><i class="fa fa-edit"></i>Edit</button>
+                        <a href="javascript: submitform()" class="text-dark no_decor" onclick="$('#edit_address_billing').click();"><i class="fa fa-edit"></i>Edit</a>
+                    </span>
                 </div>
-                
-                <div style="display:None">
-                    {{address_form.billing_name|as_crispy_field }}
-                    {{address_form.billing_phone_no|as_crispy_field }}
-                    {{address_form.billing_address_1|as_crispy_field }}
-                    {{address_form.billing_address_2|as_crispy_field }}
-                    {{address_form.billing_city_name|as_crispy_field }}
-                    {{address_form.billing_state|as_crispy_field }}
-                    {{address_form.billing_country|as_crispy_field }}
-                    {{address_form.billing_zip|as_crispy_field }}
-                    {{address_form.billing_address_id.as_hidden }}
+                <div class="card-body">
+                    <p><strong> ADDRESS </strong></p>
+                    <p id="FullName" class="mb-0"><strong>{{ ua.name }} </strong></p>
+                    <p id="AddressLineOne" class="mb-0"> {{ ua.address_1 }} </p>
+                    {% if ua.address_2 %}
+                    <p id="AddressLineTwo" class="mb-0"> {{ ua.address_2 }} </p>
+                    {% endif %}
+                    <p id="CityStatePostalCode" class="mb-0"> {{ ua.city }}, {{ ua.state }} {{ ua.pincode }} </p>
+                    <p id="Country" class="mb-0"> {{ ua.country }} </p>
+                    <p id="PhoneNumber" class="mb-0">{{ ua.phone_no }} </p>
                 </div>
-                {%endif%}
-
-                {% endfor %}
-                {%else%}
+            </div>
+            <div style="display:None">
                 {{address_form.billing_name|as_crispy_field }}
                 {{address_form.billing_phone_no|as_crispy_field }}
                 {{address_form.billing_address_1|as_crispy_field }}
@@ -186,25 +139,69 @@
                 {{address_form.billing_country|as_crispy_field }}
                 {{address_form.billing_zip|as_crispy_field }}
                 {{address_form.billing_address_id.as_hidden }}
-                {% endif %}
             </div>
-            {% if billing_addresses %}
-            <select name="cars" id="billing_address_list" class="custom-select mt-3">
-                                        <option selected>Change Billing Address</option>
-                                       {% for addr in billing_addresses  %}   
-                            <option value="{{addr.id}}">{{addr.name}},{{addr.address_1}}</option>
-                        {% endfor %}
-                                    </select>
-                                    <button  class="btn btn_outline_green btn-block mt-3"
-                                        id="new_address_billing">New Billing
-                                        Address</button>
-                                        {% endif %}
-    
-     
+            {%endif%}
+            {% endfor %}
+            {%else%}
+            {{address_form.billing_name|as_crispy_field }}
+            {{address_form.billing_phone_no|as_crispy_field }}
+            {{address_form.billing_address_1|as_crispy_field }}
+            {{address_form.billing_address_2|as_crispy_field }}
+            {{address_form.billing_city_name|as_crispy_field }}
+            {{address_form.billing_state|as_crispy_field }}
+            {{address_form.billing_country|as_crispy_field }}
+            {{address_form.billing_zip|as_crispy_field }}
+            {{address_form.billing_address_id.as_hidden }}
+            {% endif %}
+        </div>
+        {% if billing_addresses %}
+        <select name="cars" id="billing_address_list" class="custom-select mt-3">
+            <option selected>Change Billing Address</option>
+            {% for addr in billing_addresses %}
+            <option value="{{addr.id}}">{{addr.name}},{{addr.address_1}}</option>
+            {% endfor %}
+        </select>
+        <button class="btn btn_outline_green btn-block mt-3" id="new_address_billing">New Billing
+            Address</button>
+        {% endif %}
     </div>
 </div>
-</div>
-</div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 <script type="text/javascript">
 $(document).ready(function() {
     $("#blg_address_fldset").hide();
