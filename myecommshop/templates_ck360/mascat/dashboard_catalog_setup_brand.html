@@ -1,4 +1,4 @@
- <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'super_admin_catalog_setup_shipping_charges' %}">Shipping Charges Group</a></li>{% extends "landing_page_base2.html" %}
+{% extends "landing_page_base2.html" %}
 {% load crispy_forms_tags %}
 {% block inline_css_style %}
 /* set the CSS */
@@ -150,8 +150,33 @@ table.dataTable tr th.select-checkbox.selected::after {
 
 $('#csv_form').submit(function(e){
     block_form();
-    
-});
+        e.preventDefault();
+        var data = new FormData(this);
+        // console.log(data)
+        $.ajax({
+            enctype: 'multipart/form-data',
+            processData: false,
+            url: '',
+            type: 'POST',
+            dataType: 'html',
+            data: data,
+            async: true,
+            cache: false,
+            processData: false,
+            contentType: false,
+            success: function(data) {
+                  // console.log(data,'wwwwwwwww')
+                  unblock_form()
+                  window.location.href ="{% url 'dashboard_catalog_setup_brand' %}";
+                  // $('#messages').html(data.messages);
+               
+            },
+             failure: function() {
+                unblock_form()
+              
+          },
+        });
+    });
 
 
 
