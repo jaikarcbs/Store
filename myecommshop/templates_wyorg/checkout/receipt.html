@@ -25,7 +25,7 @@
 {% endblock inline_css_style %}
 {% block content_body %}
     <!-- breadcrumb start -->
-    <section class="breadcrumb-section breadcrumb-section-xs">
+    <section class="breadcrumb-section breadcrumb-section-xs mt-3">
         <div class="container-fluid breadcrumb-container no-bottom-margin">
             <div class="row">
                 <div class="col-lg-6 col-md-6 col-sm-6 col-xs-12 breadcrumb-col">
@@ -37,13 +37,17 @@
     </section>
     <!-- breadcrumb end -->
     <section class="product-detail-section">
-        <div class="container-fluid">
+        <div class="container-fluid mt-4 mb-3">
             <div class="row">
                 <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12" style="text-align:center;">
                     {% for a in data %}
                         {% with a.order as order %}
-                            <p>Your Order has been placed. Your Order Number is: <a
-                                    href="{% url 'order_details' order.id %}"> Order #{{ order.id }}. </a></p>
+                            <p>Order Placed Successfully! Your order number is: <strong ><a class="color_green" href="{% url 'order_details' order.id %}"> Order #{{ order.id }}. </a></strong></p>
+                            <div class="">
+                                <p> Congratz! You have earned <strong><i class="fa fa-inr"></i>50 </strong>Cashback.</p>
+                                <p>You can redeem the amount for your next purchase after you received the ordered product.</p>
+                            </div>
+                           <a href="" class="btn btn_green border_radius mt-3"> CONTINUE SHOPPING </a>
                         {% endwith %}
                     {% endfor %}
                     {% if rewarded %}
