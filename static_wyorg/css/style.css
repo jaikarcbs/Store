@@ -7978,12 +7978,31 @@ body {
     height: 65px;
 }
 
+.wishlist_prod_img {
+    height: 120px;
+}
+
+.absolute_center {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+
 .ship_address_card, .bill_address_card {
     height: 15rem !important;
 }
 
 .ship_address_card.selected, .bill_address_card.selected {
     border: 1px solid #499142;
+}
+
+.reward_card {
+    height: 140px;
+}
+
+.support_card a {
+    color: #4b2614;
 }
 
 /* END PROFILE PAGE */
