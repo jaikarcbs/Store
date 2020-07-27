@@ -52,6 +52,8 @@
         </select> </strong></p>
     </div>
     <div class="col-md-5 col-sm-5 card-body">
+        {% comment %}
+            
         <form method="POST" action="{% url 'bia_add_to_cart' %}"
             class="d-spacing-small bia-buy-now">
             {% csrf_token %}
@@ -70,7 +72,7 @@
                     </span> -->
                 </span>
             </span>
-        </form>
+        </form>{% endcomment %}
         
         <form method="POST" action="{% url 'bia_add_to_cart' %}" class="bia-add-to-cart">
             {% csrf_token %}
