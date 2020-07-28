@@ -290,13 +290,13 @@ hr {
       <!-- home page banner -->
       <div class="autoplay_main_banner homepage-col
               {% if homepage_config.main_banner_cols == '1-col' %}
-                col-md-5
+                col-md-3
               {% elif homepage_config.main_banner_cols == '2-col' %}
-                col-md-10
+                col-md-6
               {% elif homepage_config.main_banner_cols == '3-col' %}
-                col-md-15
+                col-md-9
               {% elif homepage_config.main_banner_cols == '4-col' %}
-                col-md-20
+                col-md-12
               {% endif %}
                   ">
         {% include "catalog/includes/homepage_banner.html" %}
@@ -324,6 +324,7 @@ hr {
               {% include "catalog/includes/sidebanner2.html" %}
             </div>
             {% endif %}
+          </div>
       </div>
     </div>
 

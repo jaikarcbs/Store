@@ -1,5 +1,6 @@
 {% extends "landing_page_base2.html" %}
 {% load crispy_forms_tags %}
+{% load static %}
 {% block inline_css_style %}
 /* set the CSS */
 .toolTip {
@@ -111,6 +112,7 @@ label.requiredField{
 {% block scripts %}
 
 {{ block.super }}
+<script type="text/javascript" src="/static/dist/jquery.formset.js"></script>
 
 <script type="text/javascript">
     $('.formset_row').formset({
