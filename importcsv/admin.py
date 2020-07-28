@@ -115,7 +115,7 @@ class ImportHsnCodesAdmin(admin.ModelAdmin):
         errors = None
         message = None
         try:
-            errors, message = import_hsn_codes(obj.csvfile)
+            errors, message = import_hsn_codes(obj.csvfile,catalog_models)
             obj.status = 'success'
         except Exception as e:
             obj.status = 'failed'

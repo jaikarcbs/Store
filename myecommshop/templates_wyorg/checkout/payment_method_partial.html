@@ -1,73 +1,106 @@
- {% load crispy_forms_tags %}
-
-
-
-    <div class="head">
-        <h5> Delivery Options </h5>
-
+{% load crispy_forms_tags %}
+<div class="mb-2">
+    <div class="card">
+        <div class="card-body">
+            {{form.delivery_option|as_crispy_field}}
+            {{form.total|as_crispy_field}}
+            {% if form.can_avail_credit.value == True %}
+                {{form.avail_credit|as_crispy_field}}
+                {{form.availed_credit_amount|as_crispy_field}}
+            {% endif %}
+            {% if form.can_redeem_reward_points.value == True %}
+                {{form.redeem_reward_points|as_crispy_field}}
+                {{form.redeemed_reward_points|as_crispy_field}}
+            {% endif %}
+            {{form.payment_method|as_crispy_field}}
+            {% if form.cod_applicable.value == True %}
+                {{form.total_cash_on_delivery_charges|as_crispy_field}}
+            {% endif %}
+            {{form.balance_payable_by_payment_method|as_crispy_field}}
+        </div>
     </div>
-
-    {{form.delivery_option|as_crispy_field}}
+</div>
+{% comment %}
     
-	
-		<h5>Total Amount</h5>
-
-	
-	{{form.total|as_crispy_field}}
-
-
-	{% if form.can_avail_credit.value == True %}
-
-
-	
-		<h5>Customer Credit</h5>
-
-	
-	{{form.avail_credit|as_crispy_field}}
-	{{form.availed_credit_amount|as_crispy_field}}
-
-	{% else %}
-	{{form.avail_credit|as_crispy_field}}
-	{{form.availed_credit_amount|as_crispy_field}}
-
-	{% endif %}
-
-    {% if form.can_redeem_reward_points.value == True %}
+<div class="mb-2">
+    <h5>Total Amount</h5>
+    <div class="card">
+        <div class="card-body">
+        </div>
+    </div>
+</div>
 
 
+<div class="mb-2">
+    <h5>Customer Credit</h5>
+    <div class="card">
+        <div class="card-body">
+        </div>
+    </div>
+</div>
+{% endcomment %}
+{% comment %}
     
-        <h5>Reward Points(example-store Cash)</h5>
+{% else %}
+<div class="card">
+    <div class="card-body">
+        {{form.avail_credit|as_crispy_field}}
+        {{form.availed_credit_amount|as_crispy_field}}
+    </div>
+</div>
+{% endcomment %}
 
+
+{% comment %}
+<div class="mb-2">
+    <h5>Reward Points(example-store Cash)</h5>
+    <div class="card">
+        <div class="card-body">
+        </div>
+    </div>
+</div>
+{% else %}
     
-    {{form.redeem_reward_points|as_crispy_field}}
-    {{form.redeemed_reward_points|as_crispy_field}}
+<div class="card">
+    <div class="card-body">
+        {{form.redeem_reward_points|as_crispy_field}}
+        {{form.redeemed_reward_points|as_crispy_field}}
+    </div>
+</div>
+{% endif %}
 
-    {% else %}
-    {{form.redeem_reward_points|as_crispy_field}}
-    {{form.redeemed_reward_points|as_crispy_field}}
 
-    {% endif %}
+<div class="mb-2">
+    <h5>Payment Method</h5>
+    <div class="card">
+        <div class="card-body">
+           
+        </div>
+    </div>
+</div>
 
-        <h5>Payment Method</h5>
 
-    
-	{{form.payment_method|as_crispy_field}}
+<div class="mb-2">
+    <h5>Cash on delivery charges</h5>
+    <div class="card">
+        <div class="card-body">
+           
+        </div>
+    </div>
+</div>
 
-    {% if form.cod_applicable.value == True %}
 
-       
-        	
-        		<h5>Cash on delivery charges</h5>
 
-        	
-        	{{form.total_cash_on_delivery_charges|as_crispy_field}}
-        
-    {% endif %}
 
-		<h5>Balance Payable</h5>
-
-	
-	{{form.balance_payable_by_payment_method|as_crispy_field}}
+<div class="mb-2">
+    <h5>Balance Payable</h5>
+    <div class="card">
+        <div class="card-body">
+            {{form.balance_payable_by_payment_method|as_crispy_field}}
+        </div>
+    </div>
+</div>
+{% endcomment %}
 
 
 {{form.can_avail_credit|as_crispy_field}}

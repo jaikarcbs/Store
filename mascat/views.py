@@ -4,7 +4,8 @@ from django.utils.encoding import force_text
 from django.utils.text import slugify
 from django.db import transaction
 from django.contrib import messages
-from django.http import HttpResponse, HttpResponseRedirect
+from django.http import (Http404, HttpResponse, HttpResponseRedirect,
+                         JsonResponse)
 from dashboard.views import allow_admin_users_only,get_vendor_slug_and_title
 from catalog.models import Vendor
 from . import models
@@ -30,18 +31,21 @@ def dashboard_catalog_setup(request, template_name='mascat/dashboard_catalog_set
         return render(request, '404.html')
 
     category_qs = models.Category.objects.all()
-    if request.method == 'POST' :
+    if request.method == 'POST' and request.is_ajax():
         form = CsvImportForm(request.POST,request.FILES)
         if form.is_valid():
             csvfile = form.cleaned_data.get("csv_file")
             
             errors, message = myutils.import_categories(csvfile,mascat_models,vendor=None)
-            success_url = reverse('dashboard_catalog_setup')
+            data ={
+                'message':None
+                }
             if errors:
-                messages.error(request,errors)
+                data.update({'message':messages.error(request,errors)})
             else:
-                messages.success(request,message)
-            return HttpResponseRedirect(success_url)
+                data.update({'message':messages.success(request,message)})
+
+            return JsonResponse(data)
 
     else:
         form = CsvImportForm()
@@ -238,18 +242,21 @@ def dashboard_catalog_setup_brand(request, template_name='mascat/dashboard_catal
         return render(request, '404.html')
 
     brand_qs = models.Brand.objects.all()
-    if request.method == 'POST' :
+    if request.method == 'POST' and request.is_ajax():
         form = CsvImportForm(request.POST,request.FILES)
         if form.is_valid():
             csvfile = form.cleaned_data.get("csv_file")
             errors, message = myutils.import_brands(csvfile,mascat_models,vendor=None)
             # print(errors,'akkk')
-            success_url = reverse('dashboard_catalog_setup_brand')
+            data ={
+                'message':None
+                }
             if errors:
-                messages.error(request,errors)
+                data.update({'message':messages.error(request,errors)})
             else:
-                messages.success(request,message)
-            return HttpResponseRedirect(success_url)
+                data.update({'message':messages.success(request,message)})
+
+            return JsonResponse(data)
 
     else:
         form = CsvImportForm()
@@ -317,20 +324,21 @@ def dashboard_catalog_setup_hsncode(request, template_name='mascat/dashboard_cat
         return render(request, '404.html')
 
     hsncode_qs = models.HsnCode.objects.all()
-    if request.method == 'POST' :
+    if request.method == 'POST' and request.is_ajax() :
         form = CsvImportForm(request.POST,request.FILES)
         if form.is_valid():
             csvfile = form.cleaned_data.get("csv_file")
             # app = mascat_models
-            errors, message = myutils.import_hsn_codes(csvfile)
-            success_url = reverse('dashboard_catalog_setup_hsncode')
-            # print(errors,'hsn')
+            errors, message = myutils.import_hsn_codes(csvfile,mascat_models)
+            data ={
+                'message':None
+                }
             if errors:
-                messages.error(request,errors)
+                data.update({'message':messages.error(request,errors)})
             else:
-                messages.success(request,message)
-            # messages.success(request,message)
-            return HttpResponseRedirect(success_url)
+                data.update({'message':messages.success(request,message)})
+
+            return JsonResponse(data)
 
     else:
         form = CsvImportForm()
@@ -417,19 +425,21 @@ def dashboard_catalog_setup_product(request, template_name='mascat/dashboard_cat
 
     product_qs = models.Product.objects.all()
     filter_qs = ProductFilter(request.GET, queryset=product_qs)
-    if request.method == 'POST' :
+    if request.method == 'POST' and request.is_ajax():
         form = CsvImportForm(request.POST,request.FILES)
         if form.is_valid():
             csvfile = form.cleaned_data.get("csv_file")
             # app = mascat_models
             errors, message = myutils.import_products(csvfile,mascat_models)
-            # print(errors,'skjjjjjjjj')
-            success_url = reverse('dashboard_catalog_setup_product')
+            data ={
+                'message':None
+                }
             if errors:
-                messages.error(request,errors)
+                data.update({'message':messages.error(request,errors)})
             else:
-                messages.success(request,message)
-            return HttpResponseRedirect(success_url)
+                data.update({'message':messages.success(request,message)})
+
+            return JsonResponse(data)
 
     else:
         form = CsvImportForm()
@@ -655,6 +665,18 @@ def super_admin_dashboard_category_download_csvfile(request):
     cat_qs = models.Category.objects.all() 
     writer = csv.writer(response)  
     writer.writerow(['header_row','category1','category2','category3'])  
+   
+    return response  
+
+
+def super_admin_dashboard_hsncode_download_csvfile(request):
+    response = HttpResponse(content_type='text/csv')  
+    response['Content-Disposition'] = 'attachment;filename="hsncode.csv"'  
+    hsn_qs = models.HsnCode.objects.all() 
+    writer = csv.writer(response)  
+    writer.writerow(['header_row','chapter','title','description'])  
+    for hsn in hsn_qs:
+            writer.writerow(['',hsn.chapter,hsn.title,hsn.description]) 
    
     return response  
 
