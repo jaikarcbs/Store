@@ -62,6 +62,10 @@
           setTimeout(function() {
             $('.d-popover-model'). modal('hide');
             location.reload();
+            // alert($('#check_user_pref_zip').val())
+             if(!$('#check_user_pref_zip').val()){
+                $("#delivery_modal").modal('show');
+            }
             // $('.d-popover-model').hide();
             // $('body').removeClass('model-visible');
           }, 1500);

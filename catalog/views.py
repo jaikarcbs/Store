@@ -4915,7 +4915,7 @@ def service_zipcode(request):
             v_zp = VendorZipCode.objects.filter(vendor__slug=vendor_slug, zipcode__zipcode=postcode)
         data = {}
         if not v_zp:
-            request.session['user_pref_pincode'] = postcode
+            # request.session['user_pref_pincode'] = postcode
             data['success'] = False
             data['city'] = ""
             request.session['city'] = ""
