@@ -1464,6 +1464,21 @@ function mycloseNav() {
             }
         });
 </script>
+<script type="text/javascript">
+//force user to enter pincode
+    $( document ).ready(function() {
+    if(! $('#check_user_pref_zip').val()){
+        // alert( "ready!" );
+        $("#delivery_modal").modal("show")
+    }
+    $('#closeZipModal').on('click', function() {
+        if($('#check_user_pref_zip').val()){
+            $("#delivery_modal").modal('hide');
+        }
+    });
+});
+
+</script>
 
 {% endblock %}
 
