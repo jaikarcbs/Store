@@ -664,7 +664,7 @@ function mycloseNav() {
         <div class="modal-dialog modal-sm" role="document">
             <div class="modal-content">
                 <div class="modal-body">
-                    <h3 class="text-secondary">Newsletter</h3>
+                    <h5 class="text-secondary">Newsletter</h5>
                     <p class="text-muted">
                         <small>Signup to receive offers & coupons</small>
                     </p>
@@ -672,12 +672,12 @@ function mycloseNav() {
                         <form id="subscribe-form" method="get" action="{% url 'subscribe_for_news_letter' %}">
                             {% csrf_token %}
                             <div class="input-group inline-block">
-                                <div class="form-input-div">
+                                <div class="form-input-div mb-2">
+                                    <label class="fld-lbl-placehold"><strong>Enter Email</strong></label>
                                     <input id="subscribe_email" name="subscribe_email" type="text" value=""
                                            autocomplete="off"
                                            class="form-input-fld">
                                     <span class="empty-span"></span>
-                                    <label class="fld-lbl-placehold"><span>Enter Email</span></label>
                                 </div>
                                 <input type="hidden" name="next" value="{{ next }}"/>
                                 <div class="form-btn-space-top">
@@ -1463,6 +1463,21 @@ function mycloseNav() {
                 $('.plus',this).html('-');
             }
         });
+</script>
+<script type="text/javascript">
+//force user to enter pincode
+    $( document ).ready(function() {
+    if(! $('#check_user_pref_zip').val()){
+        // alert( "ready!" );
+        $("#delivery_modal").modal("show")
+    }
+    $('#closeZipModal').on('click', function() {
+        if($('#check_user_pref_zip').val()){
+            $("#delivery_modal").modal('hide');
+        }
+    });
+});
+
 </script>
 
 {% endblock %}
