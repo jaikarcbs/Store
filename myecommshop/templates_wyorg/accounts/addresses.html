@@ -155,13 +155,16 @@
                                 <hr>
                             </div>
 
+                        <div class="col-md-6 col-sm-6">
                         {% for ua in user_addressess_default %}
                  {% if ua.address_type == "shipping_information" %}
-                        <div class="col-md-6 col-sm-6">
                         
                                 <div id="saved_profile_ship_addr"
                                     class="card ship_address_card mb-3 selected font_size_14">
                                     <div class="card-body">
+                                        <div>
+                                            <h6><strong>Default: Shipping Information </strong></h6>
+                                        </div>
                                         <div class="row pl-3 pr-3">
                                             <p class="mb-0"><strong> {{ ua.name }}</strong></p>
                                             <span id="active_profile_ship_1" class="active_ship ml-auto color_green">
@@ -187,13 +190,19 @@
                                         </a>
                                     </div>
                                 </div>
+                          {% endif %}
+                    {% endfor %}
                     </div>
-                          {% else %}
                           <div class="col-md-6 col-sm-6">
+                             {% for ua in user_addressess_default %}
+                 {% if not ua.address_type == "shipping_information" %}
                         
                                 <div id="saved_profile_ship_addr"
                                     class="card ship_address_card mb-3 selected font_size_14">
                                     <div class="card-body">
+                                        <div>
+                                            <h6><strong>Default: Billing Information </strong></h6>
+                                        </div>
                                         <div class="row pl-3 pr-3">
                                             <p class="mb-0"><strong> {{ ua.name }}</strong></p>
                                             <span id="active_profile_ship_1" class="active_ship ml-auto color_green">
@@ -219,9 +228,9 @@
                                         </a>
                                     </div>
                                 </div>
-                    </div>
                         {% endif %}
                     {% endfor %}
+                    </div>
             <div class="col-md-6 col-sm-6">
                     {% for ua in user_addressess %}
                     {% if ua.address_type == "shipping_information" %}
@@ -257,11 +266,7 @@
                         {% endif %}
                     {% endfor %}
                    
-                    <div class="card selected" style="height:31px;">
-                        <a class="btn btn_outline_green btn-block btn-sm mb-3" role="button"
-                       href="{% url 'your_addresses' %}?csrfmiddlewaretoken={{ csrf_token }}&action=NEW_ADDRESS">
-                        NEW SHIPPING ADDRESS</a>        
-                    </div>
+                    
                 </div>
                 <div class="col-md-6 col-sm-6">
                     {% for ua in user_addressess %}
@@ -298,13 +303,22 @@
                         {% endif %}
                     {% endfor %}
                    
-                     <div class="card selected"  style="height:31px;">
+                     
+                </div>
+                <div class="col-md-3">
+                    
+                </div>
+                <div class="col-md-6">
+                <div class="card selected"  style="height:31px;">
                         <a class="btn btn_outline_green btn-block btn-sm" role="button"
                        href="{% url 'your_addresses' %}?csrfmiddlewaretoken={{ csrf_token }}&action=NEW_ADDRESS">
-                         NEW BILLING ADDRRESS</a>        
+                        ADD NEW ADDRRESS</a>        
                     </div>
                 </div>
+                <div class="col-md-3">
+                    
                 </div>
+            </div>
             </div>
         </div></div></div></div>
     </div>
@@ -312,22 +326,22 @@
     {% endif %}
 
 {% if new_address_form %}
-    <div class="container-fluid">
-        <div class="d-section"style="padding-top:10px;">
-            <div class="col-xs-12 col-md-6 col-sm-12">
-                <div class="d-section d-spacing-medium">
+    <div class="d-section">
+            <div class="d-section d-spacing-medium d-text-left container-fluid">
+
 <!--             <nav class="breadcrumb font_size_12" style="background-color: transparent; ">
             <a href="{% url 'new_home' %}" class="breadcrumb-item text-dark"><i class="fa fa-home mt-1"></i></a>
-            <a href="{% url 'your_addresses' %}" class="breadcrumb-item text-dark"><span>Your Addresses</span> </a>
-            <span class="breadcrumb-item" style="color: #808080;">New Address </span>
+            <a href="{% url 'your_account' %}" class="breadcrumb-item text-dark"><span>Your Account</span> </a>
+            <span class="breadcrumb-item" style="color: #808080;">Your Addresses</span>
             </nav> -->
+
 
 <nav class="breadcrumb breadcrumb_ecom font_size_12 mt-3" style="margin-left: 5.5%;">
 <a class="breadcrumb-item" href="{% url 'new_home' %}"><img src="/static/dist/images/icon_home.svg"></a>
-<a class="breadcrumb-item" href="{% url 'your_addresses' %}"><span>Your Addresses</span> </a>
-<span class="breadcrumb-item active">New Addresses</span>
+<a class="breadcrumb-item" href="{% url 'your_account' %}"><span>Your Account</span> </a>
+<span class="breadcrumb-item active">Your Addresses</span>
 </nav>
-                    <div class="d-subheader d-breadcrumb d-spacing-small">
+                    
             {% comment %}
                         <ul class="d-nostyle d-horizontal">
                             <li>
@@ -410,7 +424,11 @@
                         </div>
                     </div>
                 {% endif %}
-                <div class="mb-5">
+               <div class="container mt-5 mb-5">
+        <h5><strong> Shipping & Billing Form </strong></h5>
+        <hr>
+        <div class="card border-0 shadow col-md-8 col-sm-8 offset-md-2 offset-2">
+            <div class="card-body">
                     <form method="post"
                           action="{% url 'your_addresses' %}?csrfmiddlewaretoken={{ csrf_token }}&action=NEW_ADDRESS">
                         {% csrf_token %}
@@ -418,16 +436,17 @@
                         <div class="">
                             {% crispy new_address_form %}
                         </div>
-                       <input type="submit"class="btn btn-info" value="Submit">
-                    <a href="{{cancel_url}}"class="btn btn">Cancel</a>
+                       <input type="submit"class="btn btn_green border_radius btn-block" value="SAVE ADDRESS">
+                    {% comment %}
+                        <a href="{{cancel_url}}"class="btn btn">Cancel</a>
+                    {% endcomment %}
                     </form>
                 </div>
             </div>
         </div>
     </div>
     </div>
-    </div>
-</div></div>
+    
 
 {% endif %}
 
