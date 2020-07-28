@@ -90,8 +90,8 @@
                                                         {% else %}
                                                             <input type="hidden" name="cust_cart_id" value="" />
                                                         {% endif %}
-                                                        <input type="submit" name="submit_cart" id="submitBtn" style="display:none;" value="Remove">
-                                                        <a href="javascript: submitform()" name="submit_cart" value="Remove" class="color_maroon" onclick="$('#submitBtn').click();"> Remove </a>
+                                                        <input type="submit" name="submit_cart" id="{{ item.id }}" style="display:none;" value="Remove">
+                                                        <a href="javascript: submitform()" name="submit_cart" value="Remove" class="color_maroon" onclick="$('#{{ item.id }}').click();"> Remove </a>
                                                         
                                                     </form>
                                                 </form>
