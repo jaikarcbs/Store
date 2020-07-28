@@ -43,9 +43,12 @@ label.requiredField{
 <form method="post" action="" enctype="multipart/form-data" >
            {% csrf_token %}
           <div class="container">
-         <p>Charges apply type*</p>
+          <div class="col-md-6">
+         <p>Charges Apply Type*</p>
          {{ form.charges_apply_type|as_crispy_field }}
+         <p>Active</p>
          {{ form.is_active|as_crispy_field }}
+       </div>
            <br>
     <h4 class=" mb-2">Shipping Charges Slab</h4>
     <hr>
