@@ -2239,7 +2239,7 @@ class PageChunkItem(models.Model):
     vendor_product = models.ForeignKey(VendorProduct,related_name='+', blank=True,null=True, on_delete=models.CASCADE)
     # banner item
     banner_type = models.CharField(choices=BANNER_TYPES, max_length=50, blank=True, null=True)
-    image = models.ImageField(upload_to='page_chunk/banner',blank=True,null=True)
+    image = models.FileField(upload_to='page_chunk/banner',blank=True,null=True)
     vendor = models.ForeignKey(Vendor, related_name='+',blank=True,null=True, on_delete=models.CASCADE)
     category = models.ForeignKey(Category, related_name='+',blank=True,null=True, on_delete=models.CASCADE)
     brand = models.ForeignKey(Brand, related_name='+',blank=True,null=True, on_delete=models.CASCADE)

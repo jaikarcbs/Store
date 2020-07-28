@@ -1,5 +1,6 @@
 {% extends "landing_page_base2.html" %}
 {% load crispy_forms_tags %}
+{% load static %}
 {% block inline_css_style %}
 /* set the CSS */
 .toolTip {
@@ -20,6 +21,8 @@ table.dataTable tr th.select-checkbox.selected::after {
     text-shadow: rgb(176, 190, 217) 1px 1px, rgb(176, 190, 217) -1px -1px, rgb(176, 190, 217) 1px -1px, rgb(176, 190, 217) -1px 1px;
 }
 {% endblock inline_css_style %}
+    <link rel="stylesheet" href="/static/dist/jquery.fileupload.css" >
+
 {% block content_body %}
 
 
@@ -138,12 +141,49 @@ table.dataTable tr th.select-checkbox.selected::after {
 
 $('#clone_catalog').click(function(e){
     block_form();
+    e.preventDefault();
+        $.ajax({
+            url: "{% url 'vendor_dashboard_clone_catalog_data' vendor_slug=vendor_slug %}",
+            type: 'GET',
+            async: true,
+            cache: false,
+            processData: false,
+            contentType: false,
+            success: function(data) {
+              unblock_form()
+              window.location.href ="{% url 'vendor_dashboard_upload_image' vendor_slug=vendor_slug %}";
+               
+            },
+             failure: function() {
+              unblock_form()
+           console.log('failure')
+          },
+        });
 
 });
 $('#update_index').click(function(e){
     block_form();
+     e.preventDefault();
+        $.ajax({
+            url: "{% url 'vendor_dashboard_update_index' vendor_slug=vendor_slug %}",
+            type: 'GET',
+            async: true,
+            cache: false,
+            processData: false,
+            contentType: false,
+            success: function(data) {
+              unblock_form()
+              window.location.href ="{% url 'vendor_dashboard_upload_image' vendor_slug=vendor_slug %}";
+               
+            },
+             failure: function() {
+              unblock_form()
+           console.log('failure')
+          },
+        });
 
 });
+
 
 
 });
@@ -157,6 +197,9 @@ $(document).ready(function () {
     });
 });
 </script>
+ <script src="/static/dist/jquery.iframe-transport.js"></script>
+<script src="/static/dist/jquery.fileupload.js"></script>
+<script src="/static/dist/jquery.cookie.js"></script>
 
     
     <script>

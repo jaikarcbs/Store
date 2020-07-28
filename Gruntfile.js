@@ -4,8 +4,6 @@ module.exports = function(grunt) {
         concat: {
             css: {
                 src: [
-                    'static_ck360/css/all.css',
-                    'static_ck360/dist/font-awesome.min.css',
                     'static_ck360/dist/dPagination.css',
                     'static_ck360/dist/bootstrap.min.css',
                     'static_ck360/dist/ionicons.min.css',
@@ -20,8 +18,6 @@ module.exports = function(grunt) {
                     'static_ck360/dist/easy-autocomplete.themes.css',
                     'static_ck360/dist/select2.css',
                     'static_ck360/dist/select2.min.css',
-                    'static_ck360/toastr/css/jquery.toastmessage.css',
-                    'static_ck360/datetimepicker/css/bootstrap-datetimepicker.min.css',
                   
                 ],
     
@@ -45,14 +41,7 @@ module.exports = function(grunt) {
                     'static_ck360/dist/jquery.loader.min.js',
                     'static_ck360/dist/jquery.easy-autocomplete.js',
                     'static_ck360/dist/jquery.easy-autocomplete.min.js',
-                    'static_ck360/dist/loadingoverlay.min.js',
                     'static_ck360/dist/jquery.dPagination.js',
-                    'static_ck360/dist/jquery.toastmessage.js',
-                    'static_ck360/dist/jquery.imgzoom.js',
-                    'static_ck360/dist/jquery.iframe-transport.js',
-                    'static_ck360/dist/jquery.fileupload.js',
-                    'static_ck360/dist/jquery.cookie.js',
-                    'static_ck360/datetimepicker/js/bootstrap-datetimepicker.js',
                     'static_ck360/dist/dataTables.bootstrap4.min.js',
                     'static_ck360/dist/dataTables.select.min.js',
                     'static_ck360/dist/bootstrap.min.js',

@@ -13,7 +13,7 @@
     <li class="nav-item">
         <a class="dropdown-toggle nav-link" data-toggle="dropdown"><span  class="color_dark"><b>Shop All</b></span></a>
         <div class="dropdown-menu" style="padding-top: 0px; padding-bottom: 0px;">
-            <ul class="dropdown-item menu d-nostyle" style="padding-left:0.30em; padding-right:0.1em;">
+            <ul class="dropdown-item menu d-nostyle" style="padding-left:0.30em; padding-right:0.1em;background-color: transparent;">
                 {% for node in cats_tree %}
                 {% if node.has_stock %}
                 <li><a href="{% url 'browse_site_category_catalog_land' category_slug=node.cat.slug %}">{{node.cat.name}}{% if node.children %} <i class="fa fa-caret-right"></i>{% endif %}</a>

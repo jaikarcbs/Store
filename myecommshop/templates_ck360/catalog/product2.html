@@ -8,6 +8,7 @@
 {% load search_tags %}
 {% load catalog_tags %}
 {% load cache %}
+{% load static %}
 {% load toastmessage %}
 {% load site_helper_tags %}
 
@@ -514,6 +515,8 @@
 
 {% block scripts %}
     {{ block.super }}
+
+    <script src="/static/dist/jquery.imgzoom.js" type="text/javascript"></script>
 
     <script type="text/javascript">
     $.fn.stars = function() {

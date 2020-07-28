@@ -22,6 +22,9 @@ from accounts.models import UserProfile
 from checkout.models import ProductStockSummary
 from myutils.preffered_vendors import get_pref_vendors
 from django.conf import settings
+from catalog import views as catalog_views
+from search import search
+from django.urls import reverse
 
 
 @register.inclusion_tag("tags/cart_box.html")
@@ -501,7 +504,9 @@ def build_tree(root_cats, parent_child_dict, stock_dict, cat_slugs_list=[]):
                 tree.append(PCat(root_cat, child_tree  ))
     return tree
 
-#used need to change
+
+#used need to change ----old category menu --from category summery
+
 # @register.inclusion_tag("tags/category_list_yamm_site.html")
 # def category_list3(request):
 #     # print("ahassh")
@@ -627,11 +632,8 @@ def build_tree(root_cats, parent_child_dict, stock_dict, cat_slugs_list=[]):
 #         'cats_tree':cats_tree,
 #     }
 
-#-------
-from catalog import views as catalog_views
-from search import search
-from django.urls import reverse
 
+#---category menu from solr----
 @register.inclusion_tag("tags/category_list_yamm_site.html")
 def category_list3(request):
     # print("ahassh")

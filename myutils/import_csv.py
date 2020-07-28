@@ -1629,7 +1629,7 @@ class HsnCodeForm(forms.ModelForm):
         self.fields['description'].required = False
 
 
-def import_hsn_codes(file):
+def import_hsn_codes(file,app):
     # this tuple will be returned
     errors = []
     objects_added_modified = 0
@@ -1640,7 +1640,7 @@ def import_hsn_codes(file):
     csvfile = file.read().decode('utf-8')
     reader = csv.reader(io.StringIO(csvfile), delimiter=',')
 
-    hsns = HsnCode.objects.all()
+    hsns = app.HsnCode.objects.all()
     hsn_code_dict = dict([(h.slug, h) for h in hsns])
 
     errors_present = False
@@ -1711,7 +1711,7 @@ def import_hsn_codes(file):
                         hsn_code.save()
                         objects_added_modified += 1
                     else:
-                        HsnCode.objects.create(title=title,slug=slug,chapter=chapter,description=description)
+                        app.HsnCode.objects.create(title=title,slug=slug,chapter=chapter,description=description)
                         objects_added_modified += 1
                         # pass
                 except Exception as e:
@@ -1720,8 +1720,8 @@ def import_hsn_codes(file):
                     record_error += "error -%s while importing record-%s" % (e, row)
                     errors.append(record_error)
 
-            if errors_present:
-                raise Exception("Errors present in uploaded data.")
+            # if errors_present:
+            #     raise Exception("Errors present in uploaded data.")
 
             else:
                 errors.append("not able to import record- %s" % (row))

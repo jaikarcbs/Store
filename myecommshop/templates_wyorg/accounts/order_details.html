@@ -305,16 +305,8 @@ padding-bottom : 10px !important;
                             {# {% if order.status == completed %}#}
                             <div class="d-row">
                               <div class="d-row d-spacing-top-mini">
-                                <span class="d-declarative" data-action="d-modal" data-modal-url="{% url 'd_modal_template' %}" data-d-modal='{"padding":"none", "dataStrategy":"ajax", "url":"{% url "get_reorder_modal" %}?orderId={{ order.id }}&vpId={{ oi.vendor_product_id }}", "footer":"<div class=\"d-row reorder-modal-footer\"><span class=\"d-declarative\" data-action=\"reorder-modal-cancel\" data-reorder-modal-cancel=\"{}\" id=\"reorder-modal-cancel\"><span class=\"d-button d-button-base\"><span class=\"d-button-inner\"><input name=\"reorderCancelButton\" class=\"d-button-input\" type=\"submit\"><span class=\"d-button-text\" aria-hidden=\"true\">Cancel</span></span></span></span></div>", "header":"Buy it again"}'>
-                                  <span class="d-button d-button-primary bia-button">
-                                    <span class="d-button-inner">
-                                      <input class="d-button-input" type="submit" aria-labelledby="d-autoid-4-announce" value="Buy it again">
-<!--                                       <span class="d-button-text-tri" aria-hidden="true">
-                                        Buy it again
-                                      </span> -->
-                                    </span>
-                                  </span>
-                                </span>
+                                <a id="Cancel_order_1__1" href="" class="d-button-text" data-toggle="modal" data-target="#myModal2" data-url="{% url 'get_reorder_modal' %}?orderId={{ order.id }}&vpId={{ oi.vendor_product_id }}" role="button" style="width:250px;"><button class="btn btn_green border_radius btn-block"> BUY IT AGAIN</button></a>
+                                
                               </div>
                             </div>
                             {# {% endif %}#}

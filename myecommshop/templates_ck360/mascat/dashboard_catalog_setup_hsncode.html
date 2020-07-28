@@ -75,8 +75,13 @@ table.dataTable tr th.select-checkbox.selected::after {
       </div>
 
      <div class="col-md-4 mt-auto">
+      <a href="{% url 'super_admin_dashboard_hsncode_download_csvfile' %}" class="btn btn_outline_orange btn-block active">Download Csv Template</a>
+    </div>
+     <div class="col-md-4 mt-auto">
       <a href="{% url 'dashboard_catalog_setup_add_hsncode' %}" class="btn btn_orange btn-block active">Add Hsn code</a>
-    </div></div>
+    </div>
+
+  </div>
       <br>
 
       <div class="card mb-3">
@@ -140,8 +145,33 @@ table.dataTable tr th.select-checkbox.selected::after {
 
 $('#csv_form').submit(function(e){
     block_form();
-    
-});
+        e.preventDefault();
+        var data = new FormData(this);
+        // console.log(data)
+        $.ajax({
+            enctype: 'multipart/form-data',
+            processData: false,
+            url: '',
+            type: 'POST',
+            dataType: 'html',
+            data: data,
+            async: true,
+            cache: false,
+            processData: false,
+            contentType: false,
+            success: function(data) {
+                // console.log(data,'wwwwwwwww')
+                unblock_form()
+                window.location.href ="{% url 'dashboard_catalog_setup_hsncode' %}";
+                $('#messages').html(data.messages);
+               
+            },
+             failure: function() {
+              unblock_form()
+
+          },
+        });
+    });
 
 
 
