@@ -7,8 +7,8 @@
 <!-- products start -->
 <!-- filter start -->
 <div class="container-fluid">
-  <div class="row mt-4">
-    <div class="col-md-3 mb-5">
+  <div class="row mt-3">
+    <div class="col-md-3 mb-3">
     {% include 'search/left_facet_filters.html' %}
   </div>
     <div class="col-md-9 no-padding">
@@ -35,16 +35,8 @@
     {% endfor %}
 </nav>
 
-      <div class="row">
-
-
-        <div class="col-md-9 col-xs-6">
-          <div class="filter-heading bold-font no-border" style="font-size: 16px;">
-            <i class="fa fa-tags"></i>&nbsp;
-            Products
-          </div>
-        </div>
-        <div class="col-md-3 col-xs-6" style="margin-left: -1.5%;">
+      <div class="d-flex justify-content-end">
+        <div class="col-md-3 col-xs-6">
           <ul class="list-unstyled">
             <div id="div_id_sort_order" class="form-group">
               <div class="controls ">
@@ -57,7 +49,7 @@
                   {% endfor %}
                   <select name="sort_order" class="select form-control" id="id_sort_order">
                     {% for key, value in sort_facet.items %}
-                      <option value="{{ key }}">{{ value.text }}
+                      <option value="{{ key }}">{{ value.text }}</option>
                     {% endfor %}
                   </select>
                 </form>
