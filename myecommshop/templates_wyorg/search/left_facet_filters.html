@@ -1,4 +1,25 @@
 {% load catalog_filters %}
+<style type="text/css">
+/* COMMON CSS */
+
+body 
+/* END FOOTER */
+.brand_input_radius {
+    border: 0px;
+    border-radius: 17px;
+}
+.font_size_14 {
+    font-size: 14px;
+}
+
+.brand_search_icon_part {
+    border: 0px;
+    border-radius: 19.5px;
+    background-color: #ffffff;
+    padding: 0px 3px;
+}
+</style>
+
 <nav class="navbar bg-light">
     <ul class="navbar-nav vertical_navbar">
         {% include "search/left_facet_filter_categories.html" %}
@@ -79,10 +100,16 @@
             <div class="more-div collapse" id="brand">
                 <div class="show-more-div">
                     <div class="heading-div">
+                        <div class="input-group">
+
                         <!-- <div class="heading">Brand</div> -->
-                        <input id="brand-filter-area" type="text" placeholder="Search Brand" style="width: 240px;margin-left: -1%;">
-                        <a style='cursor:pointer'><div class="close" data-toggle="collapse" data-target="#brand">✕
-                        </div></a>
+                        <input id="brand-filter-area" class="form-control brand_input_radius font_size_14" type="text" placeholder="Search Brand">
+                        <div class="input-group-append">
+                            <span class="input-group-text brand_search_icon_part"><img src="/static/dist/images/search_glass.svg"></span>
+                        </div>
+                        </div>
+                        <!-- <a style='cursor:pointer'><div class="close" data-toggle="collapse" data-target="#brand">✕
+                        </div></a> -->
                     </div>
                     <div class="content-div" id="br_content_div">
                         <ul style="list-style: none;margin-left: -15%;margin-top: 5%;">
