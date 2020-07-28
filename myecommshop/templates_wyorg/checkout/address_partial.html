@@ -1,7 +1,9 @@
 {% load crispy_forms_tags %}
 <div class="row mx-1 mb-2">
     <div class="col-md-6">
-        <h5>Contact Info</h5>
+       <h6  style="color: black;">
+            <strong>Contact Info</strong>
+        </h6>
         <div id="loading" style="display:none;">
             <span id="load_text">loading...</span>
         </div>
@@ -13,7 +15,7 @@
         </div>
         <div class="card">
         <div class="card-body">
-            
+        
         <!-- {{coupon_form}} -->
         {{address_form.email|as_crispy_field }}
         {{address_form.phone|as_crispy_field }}
@@ -26,8 +28,9 @@
 
 <div class="row ml-1 mr-1">
     <div class="col-md-6">
-        <h5>Shipping Info
-        </h5>
+        <h6  style="color: black;">
+            <strong>Shipping Info</strong>
+        </h6>
         <div id="shipping_address_div">
             {% if user_address_default %}
             {% for ua in user_address_default %}
@@ -99,7 +102,9 @@
         </div>
     </div>
     <div class="col-md-6" id="blg_address_fldset">
-        <h4>Billing Info</h4>
+       <h6  style="color: black;">
+            <strong>Billing Info</strong>
+        </h6>
         <div id="billing_address_div">
             {% if user_address_default %}
             {% for ua in user_address_default %}
