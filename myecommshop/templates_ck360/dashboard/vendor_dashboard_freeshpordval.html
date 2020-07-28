@@ -82,7 +82,7 @@
                 <td>{{freeshpord.vendor}}</td>
                 <td>{{freeshpord.start}}</td>
                 <td>{{freeshpord.end}}</td>
-                <td>{{freeshpord.active}}</td>
+                <td>{{freeshpord.active|yesno:"Yes,No"}}</td>
                 <td><a class="btn btn-outline-success" href="{% url 'vendor_dashboard_freeshpordval_edit' vendor_slug=vendor_slug pk=freeshpord.pk %}" > Edit</a> <a class="btn btn-outline-danger" href="{% url 'vendor_dashboard_freeshpordval_delete' vendor_slug=vendor_slug pk=freeshpord.pk  %}"> Delete</a></td>
                 </tr>
                {% endfor %}
