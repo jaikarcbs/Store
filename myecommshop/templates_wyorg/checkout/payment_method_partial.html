@@ -1,32 +1,46 @@
 {% load crispy_forms_tags %}
 <div class="mb-2">
-    <h5> Delivery Options </h5>
     <div class="card">
         <div class="card-body">
             {{form.delivery_option|as_crispy_field}}
+            {{form.total|as_crispy_field}}
+            {% if form.can_avail_credit.value == True %}
+                {{form.avail_credit|as_crispy_field}}
+                {{form.availed_credit_amount|as_crispy_field}}
+            {% endif %}
+            {% if form.can_redeem_reward_points.value == True %}
+                {{form.redeem_reward_points|as_crispy_field}}
+                {{form.redeemed_reward_points|as_crispy_field}}
+            {% endif %}
+            {{form.payment_method|as_crispy_field}}
+            {% if form.cod_applicable.value == True %}
+                {{form.total_cash_on_delivery_charges|as_crispy_field}}
+            {% endif %}
+            {{form.balance_payable_by_payment_method|as_crispy_field}}
         </div>
     </div>
 </div>
+{% comment %}
+    
 <div class="mb-2">
     <h5>Total Amount</h5>
     <div class="card">
         <div class="card-body">
-            {{form.total|as_crispy_field}}
         </div>
     </div>
 </div>
 
 
-{% if form.can_avail_credit.value == True %}
 <div class="mb-2">
     <h5>Customer Credit</h5>
     <div class="card">
         <div class="card-body">
-            {{form.avail_credit|as_crispy_field}}
-            {{form.availed_credit_amount|as_crispy_field}}
         </div>
     </div>
 </div>
+{% endcomment %}
+{% comment %}
+    
 {% else %}
 <div class="card">
     <div class="card-body">
@@ -34,20 +48,19 @@
         {{form.availed_credit_amount|as_crispy_field}}
     </div>
 </div>
-{% endif %}
+{% endcomment %}
 
 
-{% if form.can_redeem_reward_points.value == True %}
+{% comment %}
 <div class="mb-2">
     <h5>Reward Points(example-store Cash)</h5>
     <div class="card">
         <div class="card-body">
-            {{form.redeem_reward_points|as_crispy_field}}
-            {{form.redeemed_reward_points|as_crispy_field}}
         </div>
     </div>
 </div>
 {% else %}
+    
 <div class="card">
     <div class="card-body">
         {{form.redeem_reward_points|as_crispy_field}}
@@ -61,21 +74,21 @@
     <h5>Payment Method</h5>
     <div class="card">
         <div class="card-body">
-            {{form.payment_method|as_crispy_field}}
+           
         </div>
     </div>
 </div>
 
-{% if form.cod_applicable.value == True %}
+
 <div class="mb-2">
     <h5>Cash on delivery charges</h5>
     <div class="card">
         <div class="card-body">
-            {{form.total_cash_on_delivery_charges|as_crispy_field}}
+           
         </div>
     </div>
 </div>
-{% endif %}
+
 
 
 
@@ -87,6 +100,7 @@
         </div>
     </div>
 </div>
+{% endcomment %}
 
 
 {{form.can_avail_credit|as_crispy_field}}
