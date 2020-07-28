@@ -12,13 +12,18 @@
 {% load cache %}
 {% load mathfilters %}
 {% load site_helper_tags %}
+<style type="text/css">
+.delivery_link {
+    color: #d6241c !important;
+}
+</style>
 <div class="container-fluid p-0 shadow">
     <div class="container">
         <nav class="navbar navbar-expand-lg navbar-light navbar_shadow">
             <a class="navbar-brand" href="{% url 'new_home' %}"> <img src="/static/dist/images/logo.svg" style="width:200px;"></a>
             <a href="" class="nav-link delivery_link font_size_14 ml-4" data-toggle="modal" data-target="#delivery_modal">
                 <img src="/static/dist/images/location_pin.svg">&nbsp;
-                <span class="mb-0">Select your Location</span>
+                <span class="mb-0 delivery_link">Select your Location</span>
             </a>
 
             <button class="navbar-toggler ml-auto mt-2" type="button" data-toggle="collapse" data-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
@@ -65,7 +70,7 @@
                         </div>
                     </li>
                     <li class="nav-item  ml-4 mt-0 list-unstyled">
-                        {% include "tags/cart_box.html" %}
+                        {% cart_box request %}
                     </li>
                 </ul>
             </div>

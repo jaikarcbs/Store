@@ -195,7 +195,7 @@ class  PageChunkItemForm(forms.Form):
     vendor_product_name = forms.CharField(max_length=255, required=False)
     vendor_product_id = forms.CharField(max_length=50, required=False)
     banner_type = forms.CharField(max_length=255, required=False)
-    image = forms.ImageField(required=False)
+    image = forms.FileField(required=False)
     image_url = forms.CharField(max_length=255, required=False)
     custom_url = forms.CharField(max_length=255, required=False)
     # category = forms.CharField()

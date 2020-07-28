@@ -2645,7 +2645,7 @@ def build_facet(request, search_url_full_path, data, show_extra_filters, categor
             # ordering = 'FIELD(`id`, %s)' % ','.join(str(id) for id in pk_list)
             # queryset = Category.objects.filter(pk__in=[pk_list]).extra(
             #            select={'ordering': ordering}, order_by=('ordering',))
-            print(product_categories_ids)
+            # print(product_categories_ids)
             # ordering = 'FIELD(`id`, %s)' % ','.join(str(cid) for cid in product_categories_ids)
             clauses = ' '.join(['WHEN id=%s THEN %s' % (pk, i) for i, pk in enumerate(product_categories_ids)])
             ordering = 'CASE %s END' % clauses
@@ -2657,7 +2657,7 @@ def build_facet(request, search_url_full_path, data, show_extra_filters, categor
             # preserved = Case(*[When(pk=pk, then=pos) for pos, pk in enumerate(product_categories_ids)])
             # categories_qs = Category.objects.filter(pk__in=product_categories_ids).order_by(preserved).values(
             #     'id', 'name', 'slug')
-            print(product_categories_ids_count_dict)
+            # print(product_categories_ids_count_dict)
 
             for cat in categories_qs:
                 cat["checked"] = False
@@ -3209,7 +3209,7 @@ def search_products(request, template_name="search/search.html"):
         cat_count_dict = {}
         for cat in categories_list:
             cat_count_dict[cat.get('id')]=cat.get('product_count')
-        print(cat_count_dict)
+        # print(cat_count_dict)
         search_categories_tree = category_tree_left_facet([cat.get('id') for cat in categories_list], cat_count_dict)
 
     products = build_products(request, cust_category, data)
@@ -3546,7 +3546,7 @@ def browse_brand_landing(request, brand_slug=None, template_name="catalog/browse
     cat_count_dict = {}
     for cat in categories_list:
         cat_count_dict[cat.get('id')]=cat.get('product_count')
-    print(cat_count_dict)
+    # print(cat_count_dict)
     search_categories_tree = category_tree_left_facet([cat.get('id') for cat in categories_list], cat_count_dict)
 
     if page < 2 and brand:

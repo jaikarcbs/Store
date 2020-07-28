@@ -37,7 +37,7 @@
         </div>
         <div class="card-body">
             <strong class="card-text color_mattgreen limit_prod_name mb-1"><a class="card-title text-dark" title="{{ p.product_title }}" href="{% url 'catalog_product' product_slug=p.product_slug %}?vendor_slug={{ p.vendor_slug }} ">
-                        {{ p.product_title }}</a></strong>
+                        {{ p.product_title|truncatechars:15 }}</a></strong>
             
 
             <p class="card-text font_size_12 text-muted mb-1">seller
@@ -50,7 +50,7 @@
               
             {% for key,value in p.attributes.items %}
            {% for keys,values in value.items %}
-            {{keys}}:{{values}}
+            {{values}}
             {% endfor %}
             {% endfor %}
            </div>

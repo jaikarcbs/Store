@@ -105,316 +105,80 @@ padding-bottom : 10px !important;
 <a href="{% url 'your_orders' %}" class="breadcrumb-item text-dark"><span>Your Orders</span> </a>
 <span class="breadcrumb-item" style="color: #808080;">Order Details</span>
 </nav>
-
-
-
-          <h1>
-            Order Details
-          </h1>
-
-
-
-
-
-
-          <div class="row">
-            <div class="col-md-9 col-xs-12 col-sm-12 d-spacing-top-mini">
-              <div class="d-row d-spacing-none">
-                <span class="order-date-invoice-item">
-                  Ordered on {{ order.order_date }}
-                  <i class="d-icon d-icon-text-separator" role="img"></i>
-                </span>
-                <span class="order-date-invoice-item">
-                  Order# {{ order.id }}
-                </span>
-              </div>
-            </div>
-            {% if order.status == completed %}
-            <div class="col-md-3 col-xs-12 col-sm-12 text-right">
-              <div class="d-row d-spacing-none">
-                <div class="d-popover-preload" id="d-popover-invoiceLinks">
-                  <ul class="d-unordered-list d-vertical d-nowrap">
-                    <li><span class="d-list-item">
-                        <a class="d-link-normal" href="{% url 'render_pdf_view' order_id=order.id %}">
-                          invoice
-                        </a>
-                      </span></li>
-                    <li><span class="d-list-item">
-                        <a class="d-link-normal" href="{% url 'printable_order_summary' %}?orderId={{ order.id }}">
-                          Printable Order Summary
-                        </a>
-                      </span></li>
-                  </ul>
+<div class="container mt-5 mb-5">
+        <h5><strong>Order Details</strong></h5>
+        <hr>
+        <div class="card font_size_14 border-0 shadow">
+            <div class="card-header border-0">
+                <div class="row pl-3 pr-3">
+                    <p class="mb-0"><span>ORDER NO: </span> <strong>{{ order.id }}</strong></p>
+                    <p class="mb-0 ml-auto"><span>ORDERED ON: </span> <strong>{{ order.order_date }}</strong>
+                    </p>
                 </div>
-                <span class="d-declarative" data-action="d-popover" data-d-popover="">
-                  <a href="javascript:void(0)" class="d-popover-trigger d-declarative">
-                    <span class="d-size-medium">Invoice</span>
-                    <i class="fa fa-caret-down"></i>
-                  </a>
-                </span>
-              </div>
             </div>
-            {% else %}
-            <div class="col-md-3 col-xs-12 col-sm-12 text-right">
-              <div class="d-row d-spacing-none">
-                <span class="d-button d-button-base" id="d-autoid-0">
-                  <span class="d-button-inner">
-                    <a href="{% url 'printable_order_summary' %}?orderId={{ order.id }}" class="d-button-text" role="button" id="d-autoid-0-announce">
-                      Printable Order Summary
-                    </a>
-                  </span>
-                </span>
-              </div>
-            </div>
-            {% endif %}
-          </div>
-          <div class="d-box d-spacing-base card">
-            <div class="d-box-inner">
-              <div class="d-fixed-right-grid">
-                <div>
-                  <div class="row py-3 px-3">
-                    <div class="col-md-4 col-xs-12 col-sm-12">
-                      <div class="d-section d-spacing-none od-shipping-address-container">
-                        <h5 class="d-spacing-micro">
-                          Shipping Address
-                        </h5>
-                        <div class="d-row d-spacing-micro">
-                          <div class="displayAddressDiv">
-                            <ul class="displayAddressUL">
-                              <li class="displayAddressLI displayAddressFullName">
-                                {{ order.shipping_name }}
-                              </li>
-                              <li class="displayAddressLI displayAddressAddressLine1">
-                                {{ order.shipping_address_1 }}
-                              </li>
-                              <li class="displayAddressLI displayAddressAddressLine2">
-                                {{ order.shipping_address_2 }}
-                              </li>
-                              <li class="displayAddressLI displayAddressCityStateOrRegionPostalCode">
-                                {{ order.shipping_city_name }}, {{ order.shipping_state }}
-                                - {{ order.shipping_zip }}
-                              </li>
-                              <li class="displayAddressLI displayAddressCountryName">
-                                {{ order.shipping_country }}
-                              </li>
-                            </ul>
-                          </div>
-                        </div>
-                      </div>
-                      <div class="d-section d-spacing-top-medium">
-                      </div>
+      
+            <div class="card-body border-0">
+                <div class="row mb-3">
+                    <div class="col-md-4">
+                        <p class="font_13 color_brown"> <strong> SHIPPING ADDRESS </strong></p>
+                        <hr>
+                        <p class="mb-0"><strong>{{ order.shipping_name }}</strong></p>
+                       
+                        <p class="mb-0">{{ order.shipping_address_1 }}</p>
+                        <p class="mb-0">{{ order.shipping_address_2 }}</p>
+                        <p class="mb-0">{{ order.shipping_city_name }}, {{ order.shipping_state }}- {{ order.shipping_zip }}</p>
+                        <p class="mb-0">{{ order.shipping_country }}</p>
                     </div>
-                    <div class="col-md-5 col-xs-12 col-sm-12">
-                      <div class="d-section d-spacing-base">
-                        <div class="d-section d-spacing-none">
-                          <h5 class="d-spacing-micro">
-                            Payment Method
-                          </h5>
-                          <div class="d-row">
-                            {{ payment_method }}
-                          </div>
-                        </div>
-                      </div>
-                      <div class="d-section d-spacing-none">
-                      </div>
+                    <div class="col-md-4">
+                        <p class="font_13 color_brown"> <strong> PAYMENT METHOD </strong></p>
+                        <hr>
+                        <p>{{ payment_method }}</p>
                     </div>
-                    <div class="col-md-3 col-sm-12 col-xs-12">
-                      <h5 class="d-text-left">
-                        Order Summary
-                      </h5>
-                      <div class="row">
-                        <div class="col-md-6 col-xs-6">
-                          <span class="d-color-base">
-                            Item(s) Subtotal:
-                          </span>
-                        </div>
-                        <div class="col-md-6 col-xs-6 text-right">
-                          <span class="d-color-base">
-                            <span style="text-decoration: inherit; white-space: nowrap;"><span class="currencyINR">&nbsp;&nbsp;</span><span class="currencyINRFallback" style="display:none">Rs. </span>{{ order_items_sub_total }}</span>
-                          </span>
-                        </div>
-                      </div>
-                      <div class="row">
-                        <div class="col-md-6 col-xs-6">
-                          <span class="d-color-base">
-                            shipping:
-                          </span>
-                        </div>
-                        <div class="col-md-6 col-xs-6 text-right">
-                          <span class="d-color-base">
-                            <span style="text-decoration: inherit; white-space: nowrap;"><span class="currencyINR">&nbsp;&nbsp;</span><span class="currencyINRFallback" style="display:none">Rs. </span>{{ order.shipping_charges }}</span>
-                          </span>
-                        </div>
-                      </div>
-                      {% comment %}
-                      <div class="d-row">
-                        <div class="d-column d-span7 d-text-left">
-                          <span class="d-color-base">
-                            Shipping:
-                          </span>
-                        </div>
-                        <div class="d-column d-span5 d-text-right d-span-last">
-                          <span class="d-color-base">
-                            <span style="text-decoration: inherit; white-space: nowrap;">
-                              <span class="currencyINR">&nbsp;&nbsp;</span>
-                              <span class="currencyINRFallback" style="display:none">Rs. </span>
-                              {{ order.shipping_charges }}
-                            </span>
-                          </span>
-                        </div>
-                      </div>
-                      {% endcomment %}
+                    <div class="col-md-4">
+                        <p class="font_13 color_brown"> <strong> INVOICE </strong></p>
+                        <hr>
+                        <p> Items Sub Total: <span class="pull-right"><i class="fa fa-inr"></i> {{ order_items_sub_total }}
+                            </span></p>
+                        <p> Shipping Charges: <span class="pull-right"> <i class="fa fa-inr"></i>{{ order.shipping_charges }} </span></p>
 
+                    
                       {% if is_cod %}
-                      <div class="row">
-                        <div class="col-md-6 col-xs-6">
-                          <span class="d-color-base">
-                            Cash on delivery charges:
-                          </span>
-                        </div>
-                        <div class="col-md-6 col-xs-6 text-right">
-                          <span class="d-color-base">
-                            <span style="text-decoration: inherit; white-space: nowrap;"><span class="currencyINR">&nbsp;&nbsp;</span><span class="currencyINRFallback" style="display:none">Rs. </span>{{ cod_amt }}</span>
-                          </span>
-                        </div>
-                      </div>
-                      {% endif %}
 
-                      {% comment %}
-                      {% if is_cod %}
-                      <div class="d-row">
-                        <div class="d-column d-span7 d-text-left">
-                          <span class="d-color-base">
-                            Cash on delivery charges:
-                          </span>
-                        </div>
-                        <div class="d-column d-span5 d-text-right d-span-last">
-                          <span class="d-color-base">
-                            <span style="text-decoration: inherit; white-space: nowrap;">
-                              <span class="currencyINR">&nbsp;&nbsp;</span>
-                              <span class="currencyINRFallback" style="display:none">Rs. </span>
-                              {{ cod_amt }}
-                            </span>
-                          </span>
-                        </div>
-                      </div>
-                      {% endif %}
-                      {% endcomment %}
+                        <p> COD Charges: <span class="pull-right"> <i class="fa fa-inr"></i> {{ cod_amt }}
+                            </span></p> {% endif %}
+                             
 
-                      <div class="row">
-                        <div class="col-md-6 col-xs-6">
-                          <span class="d-color-base">
-                            Total:
-                          </span>
-                        </div>
-                        <div class="col-md-6 col-xs-6 text-right">
-                          <span class="d-color-base">
-                            <span style="text-decoration: inherit; white-space: nowrap;"><span class="currencyINR">&nbsp;&nbsp;</span><span class="currencyINRFallback" style="display:none">Rs. </span>{{ order_total }}</span>
-                          </span>
-                        </div>
-                      </div>
+                        <p> TOTAL: <span class="pull-right"> <i class="fa fa-inr"></i> {{ order_total }}
+                            </span></p> 
+                            {% if order.redeem_reward_points and order.redeemed_reward_points %}
+                     
 
-
-                      {% comment %}
-                      <div class="d-row d-spacing-mini">
-                      </div>
-                      <div class="d-row">
-                        <div class="d-column d-span7 d-text-left">
-                          <span class="d-color-base">
-                            Total:
-                          </span>
-                        </div>
-                        <div class="d-column d-span5 d-text-right d-span-last">
-                          <span class="d-color-base">
-                            <span style="text-decoration: inherit; white-space: nowrap;">
-                              <span class="currencyINR">&nbsp;&nbsp;</span>
-                              <span class="currencyINRFallback" style="display:none">Rs. </span>
-                              {{ order_total }}
-                            </span>
-                          </span>
-                        </div>
-                      </div>
-                      {% endcomment %}
-
-                      {% if order.redeem_reward_points and order.redeemed_reward_points %}
-                      <div class="row">
-                        <div class="col-md-6 col-xs-6">
-                          <span class="d-color-base">
-                            Redeemed Reward Points:
-                          </span>
-                        </div>
-                        <div class="col-md-6 col-xs-6 text-right">
-                          <span class="d-color-base">
-                            <span style="text-decoration: inherit; white-space: nowrap;"><span class="currencyINR">&nbsp;&nbsp;</span><span class="currencyINRFallback" style="display:none">Rs. </span>{{ order.redeemed_reward_points }}</span>
-                          </span>
-                        </div>
-                      </div>
-                      {% endif %}
-
-                      {% comment %}
-                      {% if order.redeem_reward_points and order.redeemed_reward_points %}
-                      <div class="d-row">
-                        <div class="d-column d-span7 d-text-left">
-                          <span class="d-color-base">
-                            Redeemed Reward Points:
-                          </span>
-                        </div>
-                        <div class="d-column d-span5 d-text-right d-span-last">
-                          <span class="d-color-base">
-                            <span style="text-decoration: inherit; white-space: nowrap;">
-                              <span class="currencyINR">&nbsp;&nbsp;</span>
-                              <span class="currencyINRFallback" style="display:none">Rs. </span>
-                              {{ order.redeemed_reward_points }}
-                            </span>
-                          </span>
-                        </div>
-                      </div>
-                      {% endif %}
-                      {% endcomment %}
-
-                      <div class="row">
-                        <div class="col-md-6 col-xs-6">
-                          <span class="d-color-base">
-                             Grand Total:
-                          </span>
-                        </div>
-                        <div class="col-md-6 col-xs-6 text-right">
-                          <span class="d-color-base">
-                            <span style="text-decoration: inherit; white-space: nowrap;"><span class="currencyINR">&nbsp;&nbsp;</span><span class="currencyINRFallback" style="display:none">Rs. </span>{{ order.balance_payable_by_payment_method }}</span>
-                          </span>
-                        </div>
-                      </div>
-
-                      {% comment %}
-                      <div class="d-row d-spacing-mini">
-                      </div>
-                      <div class="d-row">
-                        <div class="d-column d-span7 d-text-left">
-                          <span class="d-color-base d-text-bold">
-                            Grand Total:
-                          </span>
-                        </div>
-                        <div class="d-column d-span5 d-text-right d-span-last">
-                          <span class="d-color-base d-text-bold">
-                            <span style="text-decoration: inherit; white-space: nowrap;">
-                              <span class="currencyINR">&nbsp;&nbsp;</span>
-                              <span class="currencyINRFallback" style="display:none">Rs. </span>
-                              {{ order.balance_payable_by_payment_method }}
-                            </span>
-                          </span>
-                        </div>
-                      </div>
-                      {% endcomment %}
+                        <p>   Redeemed Reward Points: <span class="pull-right"> <i class="fa fa-inr"></i> {{ order.redeemed_reward_points }}
+                            </span></p> {% endif %}
+                        <p><strong>Grand Total: <span class="pull-right"> <i class="fa fa-inr"></i>{{ order.balance_payable_by_payment_method }}
+                                </span></strong></p>
                     </div>
-                  </div>
                 </div>
-              </div>
+<a href="{% url 'printable_order_summary' %}?orderId={{ order.id }}">
+                <button class="btn btn_green border_radius btn-block" onclick="check_payment_mode()">
+                    PRINT INVOICE
+                </button></a>
             </div>
-          </div>
+        </div>
+   
 
 
-          <br>
-          <div class="d-box-group od-shipments card">
+         
+
+
+
+
+
+   
+
+<br>
+         
+          <div class="card font_size_14 border-0 shadow d-box-group od-shipments ">
             {% if order.status != completed and order.status != cancelled %}
             <div class="d-box shipment center card-header" style="
     text-align: center;
@@ -541,16 +305,8 @@ padding-bottom : 10px !important;
                             {# {% if order.status == completed %}#}
                             <div class="d-row">
                               <div class="d-row d-spacing-top-mini">
-                                <span class="d-declarative" data-action="d-modal" data-modal-url="{% url 'd_modal_template' %}" data-d-modal='{"padding":"none", "dataStrategy":"ajax", "url":"{% url "get_reorder_modal" %}?orderId={{ order.id }}&vpId={{ oi.vendor_product_id }}", "footer":"<div class=\"d-row reorder-modal-footer\"><span class=\"d-declarative\" data-action=\"reorder-modal-cancel\" data-reorder-modal-cancel=\"{}\" id=\"reorder-modal-cancel\"><span class=\"d-button d-button-base\"><span class=\"d-button-inner\"><input name=\"reorderCancelButton\" class=\"d-button-input\" type=\"submit\"><span class=\"d-button-text\" aria-hidden=\"true\">Cancel</span></span></span></span></div>", "header":"Buy it again"}'>
-                                  <span class="d-button d-button-primary bia-button">
-                                    <span class="d-button-inner">
-                                      <input class="d-button-input" type="submit" aria-labelledby="d-autoid-4-announce" value="Buy it again">
-<!--                                       <span class="d-button-text-tri" aria-hidden="true">
-                                        Buy it again
-                                      </span> -->
-                                    </span>
-                                  </span>
-                                </span>
+                                <a id="Cancel_order_1__1" href="" class="d-button-text" data-toggle="modal" data-target="#myModal2" data-url="{% url 'get_reorder_modal' %}?orderId={{ order.id }}&vpId={{ oi.vendor_product_id }}" role="button" style="width:250px;"><button class="btn btn_green border_radius btn-block"> BUY IT AGAIN</button></a>
+                                
                               </div>
                             </div>
                             {# {% endif %}#}
@@ -636,6 +392,8 @@ padding-bottom : 10px !important;
           {% endwith %}
           {% endfor %}
         </div>
+         </div>
+
         {% for order_return in order.orderreturn_set.all %}
         <div id="od-returns-panel" class="d-section d-spacing-top-base">
           <div class="d-box">
@@ -675,6 +433,39 @@ padding-bottom : 10px !important;
   </div>
 </div>
 </div>
+<div class="modal" id="cancel_order_modal">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header border-0">
+                    <button type="button" class="close ml-auto" data-dismiss="modal">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3 font_size_13 text-right">
+                        <p class="mb-0"> Seller <strong> - SOLD BY </strong></p>
+                        <p class="mb-0"> 434 <strong> - ORDER VALUE </strong></p>
+                    </div>
+                    <div class="mb-3 font_size_13">
+                        <p class="mb-0"> <strong> ORDER NO: </strong> 1234 </p>
+                        <p> <strong> ORDERED ON: </strong>JAN 30, 2020, 12:04 PM </p>
+                        <p class="mb-0"> <strong> PAYMENT METHOD: </strong>Online Payment</p>
+                        <p> <strong> ORDER STATUS: </strong> Delivered</p>
+                    </div>
+
+                    <div class="form-group mt-5">
+                        <textarea class="form-control textarea_ecom form-control-sm" rows="5"
+                            placeholder="Type your reason..."></textarea>
+                    </div>
+                </div>
+
+                <div class="modal-footer border-0 pb-4">
+                    <button type="button" class="btn btn_green border_radius btn-block" data-dismiss="modal"> CANCEL
+                        ORDER</button>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
 <div class="modal fade order-return" id="myModal2" tabindex="-1" role="dialog" aria-labelledby="myModalLabel">
   <div class="modal-dialog modal-lg" role="document">
     <div class="modal-content">

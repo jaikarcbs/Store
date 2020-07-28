@@ -2062,6 +2062,7 @@ class VendorShippingChargesGroup(TimeStampedModel):
     charges_apply_type = models.CharField(choices=SHIPPING_METHODS, max_length=20)
     vendor = models.ForeignKey(Vendor, blank=True, null=True, related_name='vendor_shipping_charges_groups', on_delete=models.CASCADE)
     is_active = models.BooleanField(choices=BOOLEAN_CHOICES, default=ENABLED, blank=True)
+    history = HistoricalRecords()
 
     class Meta:
         verbose_name = 'VendorShippingChargesGroup'
@@ -2087,6 +2088,8 @@ class ShippingChargesSlab(TimeStampedModel):
     from_price = models.DecimalField(max_digits=9, decimal_places=2)
     to_price = models.DecimalField(max_digits=9, decimal_places=2)
     amount = models.DecimalField(max_digits=9, decimal_places=2)
+    history = HistoricalRecords()
+
     # timestamp
 
 
@@ -2236,7 +2239,7 @@ class PageChunkItem(models.Model):
     vendor_product = models.ForeignKey(VendorProduct,related_name='+', blank=True,null=True, on_delete=models.CASCADE)
     # banner item
     banner_type = models.CharField(choices=BANNER_TYPES, max_length=50, blank=True, null=True)
-    image = models.ImageField(upload_to='page_chunk/banner',blank=True,null=True)
+    image = models.FileField(upload_to='page_chunk/banner',blank=True,null=True)
     vendor = models.ForeignKey(Vendor, related_name='+',blank=True,null=True, on_delete=models.CASCADE)
     category = models.ForeignKey(Category, related_name='+',blank=True,null=True, on_delete=models.CASCADE)
     brand = models.ForeignKey(Brand, related_name='+',blank=True,null=True, on_delete=models.CASCADE)

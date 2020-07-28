@@ -312,6 +312,18 @@ hr {
                 col-md-12
               {% endif %}
                   ">
+         <div class="row">
+            <!-- side Banner1 -->
+            {% if homepage_config.side_banner1 %}
+            <div class="col-md-12 autoplay_side_banner homepage-col-side">
+              {% include "catalog/includes/sidebanner1.html" %}
+            </div>
+            {% endif %}
+            {% if homepage_config.side_banner2 %}
+            <div class="col-md-12 autoplay_side_banner homepage-col-side">
+              {% include "catalog/includes/sidebanner2.html" %}
+            </div>
+            {% endif %}
       </div>
     </div>
 

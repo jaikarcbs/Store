@@ -16,7 +16,18 @@ color:#474747;
 label.requiredField{
     display: None;
 }
+.custom-checkbox{
+  display: none !important;
+  }
+.form-check {
+    display: none !important;
+  }
+.delete-row {
+    position: relative;
+    bottom: 20px;
+    left: 2px;
 
+}
 
 {% endblock inline_css_style %}
 {% block content_body %}
@@ -39,32 +50,34 @@ label.requiredField{
     <h4 class=" mb-2">Shipping Charges Slab</h4>
     <hr>
     {{ slab_formset.management_form }}
-    {{ slab_formset.non_form_errors.as_ul }}
-      <table id="formset" class="form">
-        <thead><tr>
-        <th>Shipping charge type*</th>
-        <th>From grams*</th>
-        <th>To grams*</th>
-        <th>From price*</th>
-        <th>To price*</th>
-        <th>Amount*</th>
-        </tr>
-        </thead>
-      {% for form in slab_formset %}
-          <tbody class="slab_formset">
-        <tr class="formset_row">
+       {{ slab_formset.non_form_errors.as_ul }}
+    <table id="formset" class="form">
+    {% for form in slab_formset.forms %}
+      {% if forloop.first %}
+      <thead><tr>
         {% for field in form.visible_fields %}
-          <td>
-            {{ field|as_crispy_field }}
-          </td>
+        <th>{{ field.label|capfirst }}</th>
         {% endfor %}
-        </tr>
-    </tbody>
+      </tr></thead>
+      {% endif %}
+      <tr class="{% cycle row1 row2 %} formset_row">
+      {% for field in form.visible_fields %}
+        <td>
+        {# Include the hidden fields in the form #}
+        {% if forloop.first %}
+          {% for hidden in form.hidden_fields %}
+          {{ hidden }}
+          {% endfor %}
+        {% endif %}
+          {{ field.errors.as_ul }}
+          {{ field|as_crispy_field  }}
+        </td>
       {% endfor %}
-      </table>
+      </tr>
+    {% endfor %}
+    </table>
       <hr>
-		 <input type="button" class="btn btn-primary"   value="Add More" id="add_more_attr">
-
+		
       <br>
       <br>
       <input type="submit"value="Save" class="btn btn_orange">
@@ -79,38 +92,13 @@ label.requiredField{
 {% block scripts %}
 
 {{ block.super }}
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.formset/1.2.2/jquery.formset.js"></script>
+
 <script type="text/javascript">
     $('.formset_row').formset({
         addText: 'Add More',
         deleteText: 'Remove',
         prefix: 'slab'
     });
-</script>
-<script>
-
-function cloneMore(selector, type) {
-    var newElement = $(selector).clone(true);
-    var total = $('#id_' + type + '-TOTAL_FORMS').val();
-    newElement.find(':input').each(function() {
-        var name = $(this).attr('name').replace('-' + (total-1) + '-','-' + total + '-');
-        var id = 'id_' + name;
-        $(this).attr({'name': name, 'id': id}).val('').removeAttr('checked');
-    });
-    newElement.find('label').each(function() {
-        var newFor = $(this).attr('for').replace('-' + (total-1) + '-','-' + total + '-');
-        $(this).attr('for', newFor);
-    });
-    total++;
-    $('#id_' + type + '-TOTAL_FORMS').val(total);
-    $(selector).after(newElement);
-}
-
-
-    $('#add_more_attr').click(function() {
-        cloneMore('tbody.slab_formset:last', 'slab');
-    });
-     
 </script>
 
 {% endblock scripts %}

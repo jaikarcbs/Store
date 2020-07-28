@@ -448,10 +448,58 @@ class ProductForm(forms.ModelForm):
                 "Please de select base product. A base product cannot have a base product !" )
         return self.cleaned_data
 
-# ProductAttribute
-# ProductVariationAttribute
 
  
-ProductAttributeFormset= inlineformset_factory(models.Product,models.ProductAttribute,fields='__all__', extra=1)
-ProductVariationAttributeFormset= inlineformset_factory(models.Product,models.ProductVariationAttribute,fields='__all__', extra=1)
-ProductCategoriesFormset = inlineformset_factory(models.Product, models.ProductCategories, fields='__all__', extra=1)
+class ProductAttributeForm(forms.ModelForm):
+    def __init__(self, *args, **kwargs):
+        super(ProductAttributeForm, self).__init__(*args, **kwargs)
+        self.helper = FormHelper()
+        self.helper.form_show_labels = False 
+ 
+    class Meta:
+        model = models.ProductAttribute
+        fields = ('attribute','value')
+     
+ 
+class ProductVariationAttributeForm(forms.ModelForm):
+    def __init__(self, *args, **kwargs):
+        super(ProductVariationAttributeForm, self).__init__(*args, **kwargs)
+        self.helper = FormHelper()
+        self.helper.form_show_labels = False 
+ 
+    class Meta:
+        model = models.ProductVariationAttribute
+        fields = ('attribute',)
+     
+ 
+class ProductCategoriesForm(forms.ModelForm):
+    def __init__(self, *args, **kwargs):
+        super(ProductCategoriesForm, self).__init__(*args, **kwargs)
+        self.helper = FormHelper()
+        self.helper.form_show_labels = False 
+ 
+    class Meta:
+        model = models.ProductCategories
+        fields = ('category',)
+     
+ 
+class IntraStateTaxForm(forms.ModelForm):
+    def __init__(self, *args, **kwargs):
+        super(IntraStateTaxForm, self).__init__(*args, **kwargs)
+        self.helper = FormHelper()
+        self.helper.form_show_labels = False 
+ 
+    class Meta:
+        model = models.IntraStateTax
+        fields = ('tax_class',)
+     
+ 
+class InterStateTaxForm(forms.ModelForm):
+    def __init__(self, *args, **kwargs):
+        super(InterStateTaxForm, self).__init__(*args, **kwargs)
+        self.helper = FormHelper()
+        self.helper.form_show_labels = False 
+ 
+    class Meta:
+        model = models.InterStateTax
+        fields = ('tax_class',)
