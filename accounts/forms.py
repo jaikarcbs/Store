@@ -1947,7 +1947,7 @@ class UserProfileAddressForm(forms.ModelForm):
             )
         else:   
             self.helper.layout = Layout(
-                HTML('<h2 class="d-spacing-none">Add New Address</h2>'),
+                HTML('<h2 class="d-spacing-none">Edit Address</h2>'),
                 Div(
                     Div(
                         Div(Field('country', css_class='d-input-text'), css_class='d-row d-spacing-large'),
