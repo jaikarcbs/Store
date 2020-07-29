@@ -1,6 +1,7 @@
 <div class="row homepage-redesign hidden-xs d-none d-sm-block">
     <div class="row">
         <div class="col-md-12 categories-head-col pull-center mt-3">
+
             <h3>Top Brands</h3>
             <div class="line"></div>
         </div>
@@ -10,7 +11,7 @@
         <div class="top-brand flex-top">
             <a tabindex="-1" href="{% url 'browse_site_brand_catalog_land' brand_slug=item.slug %}">
                     {% if item.image %}
-                    <img class="img-responsive" src="{{ item.image.url }}" />
+                    <img class="img-responsive" style="width: 400px;height: 200px;" src="{{ item.image.url }}" />
                     {% else %}
                     <img class="img-responsive" src="/static/dist/images/brand-no-image-176x63.png" />
                     {% endif %}

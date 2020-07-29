@@ -75,7 +75,8 @@
                 </a>
            
             </div>
-            
+            {% comment %}
+              
             <div class="ml-1 mt-3">        
                 <form method="post" action="." class="form-inline add-prod-to-cart">
                     
@@ -85,11 +86,12 @@
                         <div class=" mr-2 mb-1">
                         <input type="number" class="form-control" id="cart_quantity" name="quantity" value="1" min="1" max="10" size="1.5">
                         </div>
-                        <div class="col-xl-6 col-lg-12 col-sm-12 px-0"> 
+                        <div class="col-xl-6 col-lg-6 col-sm-6 px-0"> 
                         <input type="submit" class="btn btn_green btn-block font_size_14" value="+ADD">
                     </div>
                 </form>
             </div>
+            {% endcomment %}
         </div></div>
     </div>
 
@@ -171,7 +173,7 @@
 
               <input type="hidden" id="cart_product_slug" name="product" value="{{p.product_slug}}">
               <input type="hidden" id="cart_vendor_id" name="vendor" value="{{p.vendor_id}}">
-              Qty.<input type="number" class="form-control" id="cart_quantity" name="quantity" value="1" min="1" max="10" >
+              Qty.<input type="number" class="form-control" id="cart_quantity" name="quantity" value="1" min="1" max="10" size="1.5">
 
               <input type="submit" value="Add to Cart">
 

@@ -124,7 +124,7 @@ margin-left: 0;
                                     <input type="text" class="form-control textbox_ecom" value="{{ user.last_name }}" id="lastname" required>
                                 </div>
                                 <div class="col-md-1 form-group">
-                                   <a href="javascript:$('#email_form').submit();" type="submit" id="auth-cnepp-edit-name-button"class="color_green" >
+                                   <a href="javascript:$('#name_form').submit();" type="submit" id="auth-cnepp-edit-name-button"class="color_green" >
                                     <i class="fa fa-edit"></i></a>
                                 </div>
                             </div>
@@ -209,7 +209,7 @@ margin-left: 0;
         {% csrf_token %}
         <input type="hidden" name="action" value="CNEPP_NAME_CHANGE">
         {% crispy name_form %}
-        <input id="cnep_1C_submit_button" tabindex="3" class="d-button-input" type="submit" value="Save changes">
+        <input id="cnep_1C_submit_button" tabindex="3" class="btn btn_outline_green btn-block btn-sm" type="submit" value="Save changes">
       </form>
     </div>
   </div>
@@ -574,10 +574,12 @@ margin-left: 0;
               </div>
             </div>
             {{ captcha_form }}
+
+            <br><br>
             <div class="d-section d-spacing-large">
               <span class="d-button d-button-primary" id="d-autoid-0">
                 <span class="d-button-inner">
-                  <input id="cnep_1B_submit_button" tabindex="5" class="d-button-input mt-1" type="submit" value="Save changes">
+                  <input id="cnep_1B_submit_button" tabindex="5" class="btn btn_outline_green btn-block btn-sm" type="submit" value="Save changes">
                
                 </span>
               </span>
@@ -632,10 +634,11 @@ margin-left: 0;
                         <input type="tel" maxlength="50" id="id_mobile_phone" name="mobile_phone" tabindex="1" class="d-input-text d-span12 d-spacing-base auth-required-field auth-require-phone-validation" data-validation-id="phoneNumber">
                       </div>
                     </div>
+                    <br>
                     <div class="d-row d-spacing-top-large">
                       <span class="d-button d-button-span12 d-button-primary auth-requires-verify-modal" id="d-autoid-1">
                         <span class="d-button-inner">
-                          <input id="auth-continue" tabindex="2" name="changeMobilePhone" class="d-button-input" type="submit" value="Continue" aria-labelledby="d-autoid-1-announce">
+                          <input id="auth-continue" tabindex="2" name="changeMobilePhone" class="btn btn_outline_green btn-block btn-sm" type="submit" value="Continue" aria-labelledby="d-autoid-1-announce">
                    <!--        <span class="d-button-text" aria-hidden="true" id="d-autoid-1-announce">
                             Continue
                           </span> -->
@@ -696,7 +699,7 @@ margin-left: 0;
             </div>
             <span class="d-button d-button-primary" id="d-autoid-0">
               <span class="d-button-inner">
-                <input id="cnep_1F_submit_button" tabindex="3" class="d-button-input" type="submit" value="Save changes">
+                <input id="cnep_1F_submit_button" tabindex="3" class="btn btn_outline_green btn-block btn-sm" type="submit" value="Save changes">
                 
               </span>
             </span>
@@ -745,10 +748,11 @@ margin-left: 0;
                 <input type="password" maxlength="1024" id="id_new_password2" name="new_password2" tabindex="1" class="d-input-text" autocomplete="off" />
               </div>
             </div>
+            <br>
             <div class="d-section d-spacing-large">
               <span class="d-button d-button-primary" id="d-autoid-0">
                 <span class="d-button-inner">
-                  <input id="cnep_1D_submit_button" tabindex="5" class="d-button-input" type="submit" aria-labelledby="d-autoid-0-announce" value="Save changes">
+                  <input id="cnep_1D_submit_button" tabindex="5" class="btn btn_outline_green btn-block btn-sm" type="submit" aria-labelledby="d-autoid-0-announce" value="Save changes">
                   
                 </span>
               </span>

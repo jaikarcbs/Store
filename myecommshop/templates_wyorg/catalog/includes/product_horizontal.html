@@ -94,8 +94,10 @@
 
 
 </style> -->
-<div class="col-md-3 mb-2">
-    <div class="card product_card">
+<!-- <div class="container mt-5"> -->
+  <!-- <div class="row mt-3"> -->
+    <div class="col-md-3 mb-2">
+      <div class="card product_card">
         <div class="text-center" style="position:relative;">
             <object>
                     <a class="d-prod-fav" href="javascript:addToWishlist('{{i.vendor_product.product.slug}}', '{{i.vendor_product.vendor.id}}')" data-productslug="{{i.vendor_product.product.slug}}" data-vendorid="{{i.vendor_product.vendor.id}}">
@@ -110,12 +112,12 @@
                         
                     </a>
                 </object>
-            <span class="badge badge_pink top-left">{{i.vendor_product.get_discount_percent|floatformat}}% off</span>
-            <a tabindex="-1" href="{% url 'catalog_product' product_slug=i.vendor_product.product.slug %}?vendor_slug={{i.vendor_product.vendor.slug}}">
-                            <img class="d-prod-thumbnail-img d-img-op-show" alt="{{ i.vendor_productproduct.title }}"
+            <span class="badge badge_pink top-left" style="margin-left:5px;">{{i.vendor_product.get_discount_percent|floatformat}}% off</span>
+            <a tabindex="-1" href="{% url 'catalog_product' product_slug=i.vendor_product.product.slug %}?vendor_slug={{i.vendor_product.vendor.slug}}"> 
+                            <img class="d-prod-thumbnail-img d-img-op-show" style="margin-left: 50px;"alt="{{ i.vendor_productproduct.title }}"
                                  src="{% if i.vendor_product.product.image and i.vendor_product.product.image_thumbnail %}{{ i.vendor_product.product.image_thumbnail.url }}{% else %}/static/dist/images/{{ no_image_placeholder_path }}{% endif %}"
                                 onError="this.onerror=null;this.src='/static/dist/images/{{ no_image_placeholder_path }}';">
-                    
+                        
                 {% if i.vendor_product.product.is_base_product == False and stock == 0 %}
                 <div class="d-prod-outofstock"><span>Out Of Stock</span></div>
                 {% endif %}
@@ -172,22 +174,24 @@
             </strike> -->
         </div>
         {% endif %}
-        <div class="row" style="margin-top: -10%;">
+        <div class="row" >
                 <form method="post" action="." class="form-inline add-prod-to-cart">
                     <div class="col-md-6 col-sm-6 col-6">
                         {% csrf_token %}
                         <input type="hidden" id="cart_product_slug" name="product" value="{{i.vendor_product.product.slug}}">
                         <input type="hidden" id="cart_vendor_id" name="vendor" value="{{i.vendor_product.vendor.id}}">
-                        <input type="number" class="form-control" id="cart_quantity" name="quantity" value="1" min="1" max="10" style="margin-top: 42%;margin-left: -3%;height: 32px;">
+                        <input type="number" class="form-control" id="cart_quantity" name="quantity" value="1" min="1" max="10" >
                     </div>
                     <div cl[ass="col-md-6 col-sm-6 col-6 pl-0">
-                        <input type="submit" class="btn_green btn-block font_size_12" value="+ADD" style="margin-top: 33%;margin-left: 8%;height: 32px;width: 100px;">
+                        <input type="submit" class="btn btn_green btn-block font_size_12" value="+ADD" style="height: 32px;width: 100px;">
                     </div>
                 </form>
             </div>
         </div>
+      </div>
     </div>
-</div>
+  <!-- </div> -->
+<!-- </div> -->
 
 
 
