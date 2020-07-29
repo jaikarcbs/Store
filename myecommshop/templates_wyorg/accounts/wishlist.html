@@ -54,8 +54,7 @@
 <span class="breadcrumb-item active">Wish List</span>
 </nav>
 
-    </div>
-  </div>
+    
 <div class="container mt-5 mb-5">
         <div class="row">
             <div class="col-md-3 col-sm-3">
@@ -95,8 +94,7 @@
                 </ul>
             </div>
             <div class="col-md-9 col-sm-9 shadow">
-<div class="container-fluid mt-5 mb-5">
-    <div class="row">
+
             <div class="d-section">
                 <div class="container-fluid d-spacing-medium" style="margin-top: 18px">
                     <div class="d-row d-col-padding">
@@ -153,13 +151,13 @@
                         {% endif %}
                     </div>
                 </div>
-                <div class="container-fluid">
+                
                     {% if wishlist_items %}
                     <h5>Wish list ({{ wishlist_items|length }}) items</h5><br>
                     <div class="row">
                         {% for item in wishlist_items %}
                         <div class="col-md-3 mb-2">
-                            <div class="d-prod-col">
+                            
                                 <div class="card no_border product_card">
                                     {% with p=item.vendor_product %}
                                     <div>
@@ -242,7 +240,7 @@
                                     {% endwith %}
                                 </div>
                             </div>
-                        </div>
+                        
                         {% endfor %}
                     </div>
                     {% else %}
@@ -250,14 +248,13 @@
                     <h3>Empty Wishlist</h3>
                     You have no items in your wishlist. Start adding!
                     {% endif %}
-                </div>
+                
             </div>
         </div>
     </div>
 </div>
 </div>
-    </div>
-</div>
+  </div>
 {% endblock content_body %}
 
 
