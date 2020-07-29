@@ -659,46 +659,60 @@ function mycloseNav() {
 }
 </script>
 
-    <div class="modal fade" id="subscribeModal" tabindex="-1" role="dialog"
+    <div class="modal" id="subscribeModal" tabindex="-1" 
          aria-labelledby="subscribeModalLabel" aria-hidden="true">
-        <div class="modal-dialog modal-sm" role="document">
+        <div class="modal-dialog">
             <div class="modal-content">
+                <div class="modal-header border-0">
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+            </div>
                 <div class="modal-body">
-                    <h5 class="text-secondary">Newsletter</h5>
-                    <p class="text-muted">
-                        <small>Signup to receive offers & coupons</small>
-                    </p>
+                    <p>Signup to receive offers & coupons.</p>
                     <div>
                         <form id="subscribe-form" method="get" action="{% url 'subscribe_for_news_letter' %}">
                             {% csrf_token %}
-                            <div class="input-group inline-block">
-                                <div class="form-input-div mb-2">
-                                    <label class="fld-lbl-placehold"><strong>Enter Email</strong></label>
-                                    <input id="subscribe_email" name="subscribe_email" type="text" value=""
-                                           autocomplete="off"
-                                           class="form-input-fld">
-                                    <span class="empty-span"></span>
+                            <div class="input-group">
+                                <div class="form-input-div col">
+                                    <input id="subscribe_email" name="subscribe_email" type="text"
+                                           autocomplete="off" placeholder="Enter your Email-Id"
+                                           class="form-control textbox_ecom form-control-sm">
                                 </div>
                                 <input type="hidden" name="next" value="{{ next }}"/>
-                                <div class="form-btn-space-top">
-                                    <button class="form-btn-default form-button form-submit-btn" type="submit">
-                                        <span>
-                                            <span class="loader inline-loader hidden">
-                                                <svg class="circular" viewBox="25 25 50 50">
-                                                    <circle stroke="#fff" class="path" cx="50" cy="50" r="10"
-                                                            fill="none" stroke-width="3"
-                                                            stroke-miterlimit="10"></circle>
-                                                </svg>
-                                            </span>
-                                            <span>Subscribe</span>
-                                        </span>
-                                    </button>
-                                </div>
                             </div>
+                                <div class="mt-4 mb-2">
+
+                                   <button type="submit" class="btn btn_green border_radius btn-block">SUBSCRIBE</button>
+                                </div>
                         </form>
                     </div>
-                    <p class="text-muted">
-                        <small>Your email is safe with us. We won't spam.</small>
+
+
+
+<!-- <div class="modal" id="subscribeModal">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header border-0">
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>SignUp to receive offers and coupons. </p>
+                <div class="form-group">
+                    <input type="text" class="form-control textbox_ecom form-control-sm"
+                        placeholder="Enter your Email-Id">
+                </div>
+            </div>
+
+            <div class="modal-footer border-0 pb-4">
+                <button type="button" class="btn btn_green border_radius btn-block"
+                    data-dismiss="modal">SUBSCRIBE</button>
+                <p class="mr-auto font_size_12">Your e-mail is safe with us. We will not spam.</p>
+            </div>
+        </div>
+    </div>
+</div>
+ -->
+                    <p class="mr-auto font_size_12">
+                        Your e-mail is safe with us. We will not spam.
                     </p>
                 </div>
             </div>
