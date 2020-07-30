@@ -71,6 +71,15 @@
   padding:.5rem;
   margin: 1rem;
   }
+  .homepage-col-side {
+    padding-right: 5px;
+    padding-left: 5px;
+    margin: 0px;
+    overflow: hidden;
+}
+.slick-slider {
+    margin-bottom: 1px !important;
+}
 {% endblock inline_css_style %}
 {% block head_title %} {% endblock %}
 {% comment %}
@@ -174,21 +183,41 @@
 {% if request.user.is_authenticated or request.user.is_staff == False or city %}
 <div class="homepage-wrapper">
 {% if homepage_config.main_banner %}
-  <div class="row  d-none d-sm-block">
+<div class="d-none d-sm-block">
+  <div class="row">
     <!-- home page banner -->
-    {% if homepage_config.main_banner_cols == '1-col' %}
-      <div class="col-md-3 autoplay_main_banner homepage-col">
-        {% elif homepage_config.main_banner_cols == '2-col'%}
-        <div class="col-md-6 autoplay_main_banner homepage-col">
-          {% elif homepage_config.main_banner_cols == '3-col'%}
-          <div class="col-md-9 autoplay_main_banner homepage-col">
-          {% else %}
-            <div class="col-md-12 autoplay_main_banner homepage-col">
-            {% endif %}
+        <div class="{% if homepage_config.main_banner_cols == '1-col' %}col-md-3
+          {% elif homepage_config.main_banner_cols == '2-col'%}col-md-6 
+          {% elif homepage_config.main_banner_cols == '3-col'%}col-md-9
+          {% else %}col-md-12 
+          {% endif %}autoplay_main_banner">
             {% include "catalog/includes/homepage_banner.html" %}
-          </div>
         </div>
-        <div class="row  d-block d-sm-none">
+          
+        <div class="{% if homepage_config.sub_banner_cols == '1-col' %}col-md-3
+          {% elif homepage_config.sub_banner_cols == '2-col'%}col-md-6 
+          {% elif homepage_config.sub_banner_cols == '3-col'%}col-md-9
+          {% else %}col-md-12 
+          {% endif %}">
+          <div class="row">
+            <!-- sidebanner 1-->
+            {% if homepage_config.side_banner1 %}
+            <div class="col-md-12 autoplay_side_banner homepage-col-side">
+                {% include "catalog/includes/sidebanner1.html" %}
+            </div>
+            {% endif %}
+            <!-- sidebanner 2-->
+            {% if homepage_config.side_banner2 %}
+            <div class="col-md-12 autoplay_side_banner homepage-col-side">
+                {% include "catalog/includes/sidebanner2.html" %}
+            </div>
+            {% endif %}
+        </div>
+      </div>
+    </div>
+    </div>
+
+      <div class="row  d-block d-sm-none">
           <!-- home page banner -->
           {% if homepage_config.main_banner_cols == '1-col' %}
             <div class="col-md-3 autoplay_main_banner homepage-col"style="padding:0">
@@ -201,6 +230,7 @@
                   {% endif %}
                   {% include "catalog/includes/homepage_banner_mobile_view.html" %}
                 </div>
+
                 {% if homepage_config.sub_banner_cols == '1-col' %}
                   <div class="col-md-3">
                     {% elif homepage_config.sub_banner_cols == '2-col'%}
@@ -238,14 +268,15 @@
                 </div>
                 {%endif%}
               </div>
-            {% endblock content_body %}
-            {% block support %}
-            {% endblock support %}
-            {% block description %}
-              <section class="story_main">
-                {% seo_categories as sts %}
-                {% if sts %}
-                  <div class="container-fluid brand-line">
+
+{% endblock content_body %}
+{% block support %}
+{% endblock support %}
+{% block description %}
+<section class="story_main">
+  {% seo_categories as sts %}
+  {% if sts %}
+    <div class="container-fluid brand-line">
                     <div class="row">
                       <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
                         {% for cat , items in sts.categories %}
