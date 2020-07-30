@@ -10,7 +10,7 @@ import logging
 import math
 import os
 import uuid
-import schedule
+# import schedule
 import time
 from decimal import *
 from urllib.parse import urlparse, urlunparse
