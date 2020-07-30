@@ -1387,8 +1387,10 @@ class UserMobilPhoneAsUsernameForm(UserCreationForm):
 
 
 class UserFirstNameLastNameForm(forms.ModelForm):
-    first_name = forms.CharField(max_length=30, required=True)
-    last_name = forms.CharField(max_length=30, required=True)
+    first_name = forms.CharField(max_length=30, required=True,widget= forms.TextInput
+                           (attrs={'placeholder':'Enter your first name'}))
+    last_name = forms.CharField(max_length=30, required=True,widget= forms.TextInput
+                           (attrs={'placeholder':'Enter your Last name'}))
 
     class Meta:
         model = User
