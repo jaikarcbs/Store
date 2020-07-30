@@ -1,8 +1,6 @@
 {% load static %}
 <div class=" vendor-slider">
 {% for i in rcon.page_chunk.items %}
-<div class="">
-<div class="">
     <div class="card-body">
     {% if i.banner_type == 'link_to_brand_catalog' %}
     	{% if rcon.page_chunk.vendor__slug  %}
@@ -10,22 +8,22 @@
         {% else %}
     	    <a tabindex="-1" href="{% url 'browse_site_brand_catalog_land' brand_slug=i.brand.slug %}">
     	{% endif %}
-        <img class="brand_img_size" src="{% get_media_prefix %}{{ i.image }}" alt="banner_01"  height="{{homepage_config.height}}px;">
+        <img class="img-fluid-size " src="{% get_media_prefix %}{{ i.image }}" alt="banner_01"  height="{{homepage_config.height}}px;">
         
         </a>
     {% elif i.banner_type == 'link_to_vendor_catalog' %}
         <a tabindex="-1" href="{% url  'vendor_catalog' vendor_slug=i.vendor.slug %}">
-               <img class="brand_img_size" src="{% get_media_prefix %}{{ i.image }}" alt="banner_01"  height="{{homepage_config.height}}px;">
+               <img class="img-fluid-size " src="{% get_media_prefix %}{{ i.image }}" alt="banner_01"  height="{{homepage_config.height}}px;">
             </a>
     {% elif i.banner_type == 'link_to_product' %}
     
         <a tabindex="-1" href="{% url  'catalog_product' product_slug=i.vendor_product.product.slug %}?vendor_slug={{i.vendor_product.vendor.slug }}">
-           <img class="brand_img_size" src="{% get_media_prefix %}{{ i.image }}" alt="banner_01" height="{{homepage_config.height}}px;">
+           <img class="img-fluid-size " src="{% get_media_prefix %}{{ i.image }}" alt="banner_01" height="{{homepage_config.height}}px;">
         </a>
    
     {% elif i.banner_type == 'link_to_custom' %}
         <a tabindex="-1" href="{{i.custom_url}}">
-            <img class="brand_img_size" src="{% get_media_prefix %}{{ i.image }}" alt="banner_01" height="{{homepage_config.height}}px;">
+            <img class="img-fluid-size " src="{% get_media_prefix %}{{ i.image }}" alt="banner_01" height="{{homepage_config.height}}px;">
         </a>
     {% else %}
     	{% if rcon.page_chunk.vendor__slug  %}
@@ -33,11 +31,9 @@
         {% else %}
     	    <a tabindex="-1" href="{% url 'browse_site_category_catalog_land' category_slug=i.category.slug %}">
         {% endif %}
-            <img class="brand_img_size" src="{% get_media_prefix %}{{ i.image }}" alt="banner_01" height="{{homepage_config.height}}px;">
+            <img class="img-fluid-size " src="{% get_media_prefix %}{{ i.image }}" alt="banner_01" height="{{homepage_config.height}}px;">
         </a>
     {% endif %}
-</div>
-</div>
 </div>
 
 {%endfor%}
