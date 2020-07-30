@@ -13,8 +13,7 @@ module.exports = function(grunt) {
                     'static_ck360/dist/slick-theme.css',
                     'static_ck360/dist/easy-autocomplete.css',
                     'static_ck360/dist/easy-autocomplete.themes.css',
-                    'static_ck360/dist/select2.css',
-                    'static_ck360/dist/select2.min.css',
+
                   
                 ],
     
@@ -29,7 +28,6 @@ module.exports = function(grunt) {
                     'static_ck360/dist/jquery.min.js',
                     'static_ck360/dist/jquery-migrate-3.0.0.min.js',
                     'static_ck360/dist/popper.min.js',
-                    'static_ck360/dist/ie10-viewport-bug-workaround.js',
                     'static_ck360/dist/jquery.dataTables.min.js',
                     'static_ck360/dist/slick.min.js',
                     'static_ck360/dist/jquery.form.min.js',

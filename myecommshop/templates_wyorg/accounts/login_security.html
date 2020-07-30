@@ -204,11 +204,18 @@ margin-left: 0;
     so below. Be sure to click the <b>Save Changes</b> button when you are done.
   </p>
   <div class="row">
-    <div class="col-md-6">
+    <div class="col-md-12">
       <form method="post" action="">
         {% csrf_token %}
         <input type="hidden" name="action" value="CNEPP_NAME_CHANGE">
-        {% crispy name_form %}
+        <div class="form-group">
+          {{name_form.first_name|add_class:"form-control textbox_ecom form-control-sm"}}
+        </div>
+        <div class="form-group">
+          {{name_form.last_name|add_class:"form-control textbox_ecom form-control-sm"}}
+        </div>
+                        
+       
         <input id="cnep_1C_submit_button" tabindex="3" class="btn btn_outline_green btn-block btn-sm" type="submit" value="Save changes">
       </form>
     </div>
@@ -541,48 +548,47 @@ margin-left: 0;
             {% csrf_token %}
             <input type="hidden" name="action" value="CNEPP_EMAIL_CHANGE">
             <div class="d-section">
-              <div class="d-row">
+              <div class="d-row" style="display:none;">
                 <label class="d-form-label">Old e-mail:</label>
               </div>
-              <div class="d-row">
-                <div id="id_email_old" class="d-section d-padding-mini">{{ user.email }}</div>
+              <div class="form-group">
+                 <input type="text" id="id_email_old" class="form-control textbox_ecom form-control-sm"
+                                value="{{ user.email }}" disabled>
+               
               </div>
             </div>
+
             <div class="d-section d-spacing-large">
-              <div class="d-row">
-                <label for="id_email" class="d-form-label">New e-mail:</label>
-              </div>
-              <div class="d-row d-spacing-large">
-                <input type="email" id="id_email" autocomplete="off" name="email" tabindex="2" class="d-input-text d-width-large">
+              
+              <div class="form-group d-spacing-large">
+                <input type="email" id="id_email" autocomplete="off" name="email" tabindex="2" class="form-control textbox_ecom form-control-sm" placeholder="Enter New E-mail Id*">
               </div>
             </div>
+         
             <div class="d-section d-spacing-large">
-              <div class="d-row">
-                <label for="id_email_new_check" class="d-form-label">Re-enter new
-                  e-mail:</label>
-              </div>
-              <div class="d-row d-spacing-large">
-                <input type="email" id="id_email_2" autocomplete="off" name="email_2" tabindex="2" class="d-input-text d-width-large">
+             
+              <div class="form-group d-spacing-large">
+                <input type="email" id="id_email_2" autocomplete="off" name="email_2" tabindex="2" class="form-control textbox_ecom form-control-sm"
+                                placeholder="Re-Enter New E-mail Id*">
               </div>
             </div>
+           
             <div class="d-section d-spacing-large">
-              <div class="d-row">
-                <label for="id_password" class="d-form-label">Password:</label>
-              </div>
-              <div class="d-row">
-                <input type="password" maxlength="1024" id="id_password" name="password" tabindex="1" class="d-input-text d-width-large" autocomplete="off" />
+              
+              <div class="form-group">
+                <input type="password" maxlength="1024" id="id_password" name="password" tabindex="1" class="form-control textbox_ecom form-control-sm"
+                                placeholder="Enter Password*" autocomplete="off" />
               </div>
             </div>
+            
             {{ captcha_form }}
 
-            <br><br>
-            <div class="d-section d-spacing-large">
-              <span class="d-button d-button-primary" id="d-autoid-0">
-                <span class="d-button-inner">
-                  <input id="cnep_1B_submit_button" tabindex="5" class="btn btn_outline_green btn-block btn-sm" type="submit" value="Save changes">
+           
+            <div class="modal-footer border-0 pb-4">
+             
+                  <input id="cnep_1B_submit_button" tabindex="5" class="btn btn_outline_green btn-block btn-sm" type="submit" value="UPDATE E-MAIL ID">
                
-                </span>
-              </span>
+             
             </div>
           </form>
         </div>
@@ -595,11 +601,7 @@ margin-left: 0;
 
     <!-- dxfcgvhbjnkmkjhvcxxchjkjhv -->
     {% if is_mobile_phone %}
-    <div class="d-box">
-      <div class="d-box-inner">
-        <div class="d-fixed-right-grid">
-          <div class="d-fixed-right-grid-inner" style="padding-right: 0px">
-            <div class="d-fixed-right-grid-col" style="float: left;margin-right: 82%;">
+    
               <div class="d-section">
                 <div class="d-row d-spacing-base">
                   <div class="d-row">
@@ -607,31 +609,27 @@ margin-left: 0;
                       Old mobile number:
                     </label>
                   </div>
+                 
                   <div class="d-row">
                     <div class="d-column d-span12">
-                      <div id="id_old_phone_number" class="d-section d-padding-mini">
-                        IN +91 {{ user_profile.phone }}
-                      </div>
+                      <input type="tel" id="id_old_phone_number" class="form-control textbox_ecom form-control-sm" value="IN +91 {{ user_profile.phone }}"
+                                disabled>
+                      
                     </div>
                   </div>
                   <form id="auth_phone_change" method="post" style="margin-bottom: 20px;" action="">
                     {% csrf_token %}
                     <input type="hidden" name="action" value="CNEPP_MOBILE_PHONE_CHANGE">
-                    <div class="d-row">
+                    <div class="d-row" style="display:none;">
                       <label for="id_phone_number" class="d-form-label auth-mobile-label">
                         Mobile number
                       </label>
                     </div>
+                    <br>
                     <div class="d-row">
-                      <div class="d-column d-span5">
-                        <span class="d-dropdown-container">
-                          <select name="countryCode" autocomplete="off" id="auth-country-picker" tabindex="-1" class="d-native-dropdown">
-                            <option data-calling-code="91" data-country-code="IN" value="IN" data-d-html-content="India +91" selected="">IN +91</option>
-                          </select>
-                        </span>
-                      </div>
-                      <div class="d-column d-span7 d-span-last">
-                        <input type="tel" maxlength="50" id="id_mobile_phone" name="mobile_phone" tabindex="1" class="d-input-text d-span12 d-spacing-base auth-required-field auth-require-phone-validation" data-validation-id="phoneNumber">
+                      
+                      <div class="">
+                        <input type="tel" maxlength="50" id="id_mobile_phone" name="mobile_phone" tabindex="1" class="form-control textbox_ecom form-control-sm auth-required-field auth-require-phone-validation" data-validation-id="phoneNumber" placeholder="Enter New Mobile Number*">
                       </div>
                     </div>
                     <br>
@@ -690,19 +688,23 @@ margin-left: 0;
           If you want to change the GST number associated with your example-store customer account,
           you may do so below. Be sure to click the <b>Save Changes</b> button when you are done.
         </div>
+        <br>
         <div class="d-section d-spacing-top-large">
           <form method="post" action="">
             {% csrf_token %}
             <input type="hidden" name="action" value="CNEPP_DOCTOR_GST_CHANGE">
             <div class="d-row">
-              {% crispy doc_gst_form %}
+              <div class="form-group">
+              {{ doc_gst_form.registered_under_gst|add_class:"form-control textbox_ecom form-control-sm" }}
+              </div>
+               <div class="form-group">
+              {{ doc_gst_form.gst_no|add_class:"form-control textbox_ecom form-control-sm" }}
             </div>
-            <span class="d-button d-button-primary" id="d-autoid-0">
-              <span class="d-button-inner">
-                <input id="cnep_1F_submit_button" tabindex="3" class="btn btn_outline_green btn-block btn-sm" type="submit" value="Save changes">
+            </div>
+             <div class="modal-footer border-0 pb-4">
+                <input id="cnep_1F_submit_button" tabindex="3" class="btn btn_outline_green btn-block btn-sm" type="submit" value="UPDATE GST-NO">
                 
-              </span>
-            </span>
+              </div>
           </form>
         </div>
       </div>
@@ -715,47 +717,50 @@ margin-left: 0;
           <div class="d-row d-row-small-space">Use the form below to change the password for your
             example-store account
           </div>
+          
           <form method="post" action="">
             {% csrf_token %}
             <input type="hidden" name="action" value="CNEPP_PASSWORD_CHANGE">
+            <br>
             <div class="d-section d-spacing-large">
-              <div class="d-row">
+              <div class="d-row" style="display:none;">
                 <label for="id_old_password" class="d-form-label">
                   Current password:
                 </label>
               </div>
-              <div class="d-row">
-                <input type="password" maxlength="1024" id="id_old_password" name="old_password" tabindex="1" class="d-input-text" autocomplete="off" />
+              <div class="form-group">
+                <input type="password" maxlength="1024" id="id_old_password" name="old_password" tabindex="1" class="form-control textbox_ecom form-control-sm" placeholder="Enter Current Password*" autocomplete="off" />
               </div>
             </div>
-            <div class="d-section d-spacing-large">
-              <div class="d-row">
+            <div class="d-section d-spacing-large" >
+              <div class="d-row" style="display:none;">
                 <label for="id_new_password1" class="d-form-label">
                   New password:
                 </label>
               </div>
-              <div class="d-row">
-                <input type="password" maxlength="1024" id="id_new_password1" name="new_password1" tabindex="1" class="d-input-text" autocomplete="off" />
+              <div class="form-group">
+                <input type="password" maxlength="1024" id="id_new_password1" name="new_password1" tabindex="1" class="form-control textbox_ecom form-control-sm"
+                                placeholder="Enter New Password*" autocomplete="off" />
               </div>
             </div>
             <div class="d-section d-spacing-large">
-              <div class="d-row">
+              <div class="d-row" style="display:none;">
                 <label for="id_password_2" class="d-form-label">
                   Re-enter new password:
                 </label>
               </div>
-              <div class="d-row">
-                <input type="password" maxlength="1024" id="id_new_password2" name="new_password2" tabindex="1" class="d-input-text" autocomplete="off" />
+              <div class="form-group">
+                <input type="password" maxlength="1024" id="id_new_password2" name="new_password2" tabindex="1" class="form-control textbox_ecom form-control-sm"
+                                placeholder="Re-Enter New Password*" autocomplete="off" />
               </div>
             </div>
             <br>
-            <div class="d-section d-spacing-large">
-              <span class="d-button d-button-primary" id="d-autoid-0">
-                <span class="d-button-inner">
-                  <input id="cnep_1D_submit_button" tabindex="5" class="btn btn_outline_green btn-block btn-sm" type="submit" aria-labelledby="d-autoid-0-announce" value="Save changes">
+            <div class="modal-footer border-0 pb-4">
+              
+               
+                  <input id="cnep_1D_submit_button" tabindex="5" class="btn btn_outline_green btn-block btn-sm" type="submit" aria-labelledby="d-autoid-0-announce" value="UPDATE PASSWORD">
                   
-                </span>
-              </span>
+               
             </div>
           </form>
         </div>
