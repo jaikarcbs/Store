@@ -374,21 +374,27 @@ height: 60px;
             {% endcomment %}
         <div class="row">
                 {% include "catalog/product_includes/product_navtabs.html" %}
-</div>
+        </div>
             <!-- tabs end -->
     <!-- product detail end -->
     <!-- product variant modal start -->
-    <div class="modal fade order-return product-variant-modal" id="myModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel">
-        {% include "catalog/product_includes/product_variant_modal.html" %}
-    </div>
+    
     <!-- product variant modal end -->
-    <section>
-        <div id="featuredMultiWidgetProductsDiv">
-        </div>
-    </section>
+   
 
 
-        </div>
+</div>
+<div class="modal fade order-return product-variant-modal" id="myModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel">
+    {% include "catalog/product_includes/product_variant_modal.html" %}
+</div>
+<!-- product variant modal end -->
+<section>
+    <div id="featuredMultiWidgetProductsDiv">
+    </div>
+</section>
+
+
+{% endblock content_body %}
 
 
 
@@ -622,17 +628,7 @@ height: 60px;
             {% endcomment %}
     <!-- product detail end -->
     <!-- product variant modal start -->
-    <div class="modal fade order-return product-variant-modal" id="myModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel">
-        {% include "catalog/product_includes/product_variant_modal.html" %}
-    </div>
-    <!-- product variant modal end -->
-    <section>
-        <div id="featuredMultiWidgetProductsDiv">
-        </div>
-    </section>
 
-
-{% endblock content_body %}
 
 {% block scripts %}
     {{ block.super }}
