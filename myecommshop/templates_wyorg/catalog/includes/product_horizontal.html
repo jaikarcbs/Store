@@ -96,41 +96,24 @@
 </style> -->
 <!-- <div class="container mt-5"> -->
   <!-- <div class="row mt-3"> -->
-    <div class="col-md-3 mb-2">
+    <div class=" col-sm-3 col-md-4 col-xs-12 mb-3 ">
       <div class="card product_card">
         <div class="text-center" style="position:relative;">
-            <object>
+            
                     <a class="d-prod-fav" href="javascript:addToWishlist('{{i.vendor_product.product.slug}}', '{{i.vendor_product.vendor.id}}')" data-productslug="{{i.vendor_product.product.slug}}" data-vendorid="{{i.vendor_product.vendor.id}}">
-                        <div class="top-right">
-                            <i class="fa fa-heart-o color_light">
-                                <path d="M7.695 15.35C3.06 11.14 0 8.356 0 4.958 0 2.172 2.178 0 4.95 0 6.516 0 9.164 1.764 9 2.91 9.164 1.763 11.484 0 13.05 0 15.822 0 18 2.172 18 4.958c0 3.398-3.06 6.183-7.695 10.392L9 16.54l-1.305-1.19z"></path>
-                            </i>
+                <div class="top-right" style="margin-right:-5px;">
+                            <i class="fa fa-heart-o color_light"></i>
                         </div>
-                        <!-- <div class="top-right">
-                           <i class="fa fa-heart-o color_light"></i>
-                        </div> -->
-                        
-                    </a>
-                </object>
+                     </a>
+                
             <span class="badge badge_pink top-left" style="margin-left:5px;">{{i.vendor_product.get_discount_percent|floatformat}}% off</span>
             <a tabindex="-1" href="{% url 'catalog_product' product_slug=i.vendor_product.product.slug %}?vendor_slug={{i.vendor_product.vendor.slug}}"> 
-                            <img class="d-prod-thumbnail-img d-img-op-show" style="margin-left: 50px;"alt="{{ i.vendor_productproduct.title }}"
-                                 src="{% if i.vendor_product.product.image and i.vendor_product.product.image_thumbnail %}{{ i.vendor_product.product.image_thumbnail.url }}{% else %}/static/dist/images/{{ no_image_placeholder_path }}{% endif %}"
-                                onError="this.onerror=null;this.src='/static/dist/images/{{ no_image_placeholder_path }}';">
+                 <img class="card-img-top product_img  img-fluid text-dark" alt="{{ i.vendor_productproduct.title }}" src="{% if i.vendor_product.product.image and i.vendor_product.product.image_thumbnail %}{{ i.vendor_product.product.image_thumbnail.url }}{% else %}/static/dist/images/{{ no_image_placeholder_path }}{% endif %}" onError="this.onerror=null;this.src='/static/dist/images/{{ no_image_placeholder_path }}';">
                         
                 {% if i.vendor_product.product.is_base_product == False and stock == 0 %}
                 <div class="d-prod-outofstock"><span>Out Of Stock</span></div>
                 {% endif %}
-                <!-- <object>
-                    <a class="d-prod-fav" href="javascript:addToWishlist('{{i.vendor_product.product.slug}}', '{{i.vendor_product.vendor.id}}')" data-productslug="{{i.vendor_product.product.slug}}" data-vendorid="{{i.vendor_product.vendor.id}}">
-                        <div class="d-fav-icon">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
-                                 viewBox="0 0 10 18" preserveAspectRatio="xMinYMax meet" fill="#555">
-                                <path d="M7.695 15.35C3.06 11.14 0 8.356 0 4.958 0 2.172 2.178 0 4.95 0 6.516 0 9.164 1.764 9 2.91 9.164 1.763 11.484 0 13.05 0 15.822 0 18 2.172 18 4.958c0 3.398-3.06 6.183-7.695 10.392L9 16.54l-1.305-1.19z"></path>
-                            </svg>
-                        </div>
-                    </a>
-                </object> -->
+                
             </a>
         </div>
         <div class="card-body">
@@ -141,49 +124,39 @@
                     {{i.vendor_product.vendor.title|title}}
                     </a></p>
         {% if not i.vendor_product.product.is_base_product %}
-        <div class="row pl-3 pr-3">
+        <div class="col-xl-12 pl-0 mt-2">
             <a class="d-prod-pricehlink" href="{% url 'catalog_product' product_slug=i.vendor_product.product.slug %}?vendor_slug={{i.vendor_product.vendor.slug}}">
                 <!-- <div class="row"> -->
                     {% if i.vendor_product.get_discount_percent > 0 %}
-                    <!-- <div  class="col-6" > -->
-                    <p class="card-text text-dark mr-3"><strong>
+                    
+                    <strong class="card-text text-dark">
                         {{i.vendor_product.get_discounted_price_incl_tax|currency}}</strong>
-                    </p>
-                  <!-- </div> -->
-                  <!-- <div class="col-8" > -->
+                    
                     <strike class="text-muted">
-                        <p class="card-text"><strong><i class="fa fa-inr"></i>{{i.vendor_product.get_price_incl_tax}}</strong></p>
+                        <strong class="card-text"><i class="fa fa-inr"></i>{{i.vendor_product.get_price_incl_tax}}</strong>
                     </strike>
-                <!-- </div> -->
-                    <!-- <p class="card-text mr-3"><strike class="text-muted"><strong>
-                        {{i.vendor_product.get_price_incl_tax|currency}}</strong>
-                    </p> -->
-                    <!-- <p class="card-text mr-3">
-                        {{i.vendor_product.get_discount_percent|floatformat}}% off
-                    </p> -->
+                
                     {% else %}
-                    <div class="card-text mr-3">
+                    <strong class="card-text">
                         {{i.vendor_product.get_price_incl_tax|currency}}
-                    </div>
+                    </strong>
                     {% endif %}
-                <!-- </div> -->
+                
             </a>
-            <!-- <p class="card-text mr-3"><strong><i class="fa fa-inr"></i>200</strong></p>
-            <strike class="text-muted">
-                <p class="card-text"><strong><i class="fa fa-inr"></i>350</strong></p>
-            </strike> -->
+            
         </div>
         {% endif %}
-        <div class="row" >
+        <div class="ml-1 mt-3" >
                 <form method="post" action="." class="form-inline add-prod-to-cart">
-                    <div class="col-md-6 col-sm-6 col-6">
+                    
                         {% csrf_token %}
                         <input type="hidden" id="cart_product_slug" name="product" value="{{i.vendor_product.product.slug}}">
                         <input type="hidden" id="cart_vendor_id" name="vendor" value="{{i.vendor_product.vendor.id}}">
-                        <input type="number" class="form-control" id="cart_quantity" name="quantity" value="1" min="1" max="10" >
+                        <div class=" mr-2 mb-1">
+                        <input type="number" class="form-control" id="cart_quantity" name="quantity" value="1" min="1" max="10" size="1.5" >
                     </div>
-                    <div cl[ass="col-md-6 col-sm-6 col-6 pl-0">
-                        <input type="submit" class="btn btn_green btn-block font_size_12" value="+ADD" style="height: 32px;width: 100px;">
+                    <div class="col-xl-6 px-0">
+                        <input type="submit" class="btn btn_green btn-block font_size_12" value="+ADD">
                     </div>
                 </form>
             </div>
