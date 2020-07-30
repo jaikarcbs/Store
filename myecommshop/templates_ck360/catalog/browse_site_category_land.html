@@ -97,6 +97,70 @@
     <!-- MAIN PRODUCT SECTION -->
     <div class="col-md-9 " id="facetednav_products">
 
+{% for cat_page_config in cat_page_config_list %}
+    
+          {% for conf in cat_page_config.rows %}
+          {% if conf.seq_no %}
+          <div class="row homepage-redesign">
+            {% for rcon in conf.items %}
+            {% if rcon.page_chunk.chunk_type == 'cat-banner' or rcon.page_chunk.chunk_type == 'custom-banner' %}
+            <div class="hidden-xs {{ rcon.cols|get_css_class }} autoplay-1">
+                {% include "catalog/includes/extra_banners.html" %}
+            </div>
+            <div class="visible-xs">
+              <div class="{{ rcon.cols|get_css_class }} autoplay-1">
+                {% include "catalog/includes/extra_banners_mobile_view.html" %}
+              </div>
+            </div>
+            {% comment %}
+                
+            {% elif rcon.page_chunk.chunk_type == 'brand-prod-range' %}
+            {% if rcon.align == 'horizontal' %}
+            <div class="{{ rcon.cols|get_css_class }}" style="min-height:{{ rcon.height }}px;">
+              <section class="categories-section">
+                <div class="container-fluid">
+                  <div class="row">
+                    <div class="col-md-12 categories-head-col pull-center">
+                      <h3>{{ rcon.page_chunk.title|title }}</h3>
+                      <div class="line"></div>
+                    </div>
+                    <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 slider">
+                      {% for i in rcon.page_chunk.items %}
+                      {% include 'catalog/includes/product_horizontal.html' %}
+                      {% endfor %}
+                    </div>
+                  </div>
+                </div>
+              </section>
+            </div>
+            {% else %}
+            <div class="{{ rcon.cols|get_css_class }} homepage-col" style="min-height:{{ rcon.height }}px;">
+              <div class="row">
+                <div class="col-md-12 pull-center">
+                  <h3>{{ rcon.page_chunk.title|title }}</h3>
+                  <div class="line"></div>
+                </div>
+                <div class="col-md-12">
+                  {% for i in rcon.page_chunk.items %}
+                  {% include 'catalog/includes/product_thumbnail_vertical.html' %}
+                  {% endfor %}
+                </div>
+              </div>
+            </div>
+            {% endif %}
+            {% else %}
+            <div class="{{ rcon.cols|get_css_class }}" style="min-height:{{ rcon.height }}px;">
+              {% include "catalog/includes/cat_range.html" %}
+            </div>
+            {% endcomment %}
+            {% endif %}
+            {% endfor %}
+          </div>
+          {% endif %}
+          {% endfor %}
+
+{% endfor %}
+
 
         <div class="row mt-3">
           {% for p in products %}

@@ -822,4 +822,11 @@ body {
 .msg-error{
     
     color: #f00;
-}                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          ror{
+} 
+.thumb-img-fluid{
+  display: block !important;
+  margin-left: auto !important;
+  margin-right:auto !important;
+  height:200px !important;
+  width:auto !important;
+}                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         ror{
