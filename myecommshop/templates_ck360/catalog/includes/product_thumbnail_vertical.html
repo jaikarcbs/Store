@@ -5,9 +5,9 @@
                 <div class="col-md-3 col-sm-3 absolute_center">
                      <img alt="{{ i.vendor_product.product.title }}"
                                  src="{% if i.vendor_product.product.image and i.vendor_product.product.image_thumbnail %}{{ i.vendor_product.product.image_thumbnail.url }}{% else %}/static/dist/images/{{ no_image_placeholder_path }}{% endif %}"
-                                onError="this.onerror=null;this.src='/static/dist/images/{{ no_image_placeholder_path }}';"style="height:140px;width:100%;"  class="list_view_img">
+                                onError="this.onerror=null;this.src='/static/dist/images/{{ no_image_placeholder_path }}';"  class="img-fluid " >
                     
-                    <img src="{% static 'images/veg_logo.svg' %}" class="bottom-left">
+                    <img src="{% static 'images/veg_logo.svg' %}" class="img-fluid bottom-left">
                 </div>
 
                 <div class="col-md-9 col-sm-9 card-body recent_matches_card">

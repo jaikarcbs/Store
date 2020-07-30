@@ -100,10 +100,8 @@
           <div class="row homepage-redesign">
             {% for rcon in conf.items %}
             {% if rcon.page_chunk.chunk_type == 'brand-banner' or rcon.page_chunk.chunk_type == 'custom-banner' %}
-            <div class="hidden-xs">
-              <div class="{{ rcon.cols|get_css_class }} autoplay-1">
+            <div class="hidden-xs {{ rcon.cols|get_css_class }} autoplay-1">
                 {% include "catalog/includes/extra_banners.html" %}
-              </div>
             </div>
             <div class="visible-xs">
               <div class="{{ rcon.cols|get_css_class }} autoplay-1">

@@ -138,20 +138,20 @@
                     <div class="row homepage-redesign">
                         {% for rcon in conf.items %}
                         {% if rcon.page_chunk.chunk_type == 'vendor-banner' or rcon.page_chunk.chunk_type == 'custom-banner' %}
-                        <div class="hidden-xs">
-                            <div class="autoplay-1
+                        
+                            <div class="hidden-xs autoplay-1
                             {% if rcon.cols == '1-col' %}
-                            col-md-3
+                            col-3
                             {% elif rcon.cols == '2-col'%}
-                            col-md-6
+                            col-6
                             {% elif rcon.cols == '3-col'%}
-                            col-md-9
+                            col-9
                             {% else %}
-                            col-md-12
+                            col-12
                             {% endif %}">
                                 {% include "catalog/includes/extra_banners.html" %}
                             </div>
-                        </div>
+                        
                         <div class="visible-xs">
                             <div class="autoplay-1
                             {% if rcon.cols == '1-col' %}

@@ -38,9 +38,9 @@
                 </div>
                 <div class="card-body p-0 absolute_center">
                     {% if i.category.image %}
-                    <img class="brand_img_size" src="{{ i.category.image.url }}" />
+                    <img class="img-fluid-size" src="{{ i.category.image.url }}" />
                     {% else %}
-                    <img class="brand_img_size" src="/static/dist/images/{{ no_image_placeholder_path }}" />
+                    <img class="img-fluid-size" src="/static/dist/images/{{ no_image_placeholder_path }}" />
                     {% endif %}
                 </div>
             </div>
