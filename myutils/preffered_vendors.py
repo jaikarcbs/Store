@@ -203,7 +203,7 @@ def get_pref_vendors(request):
         # city, pincode = get_city_object(city, pincode)
         vs = get_vendors_from_city(city, pincode)
         if vs:
-            request.session['user_pref_pincode'] = pincode
+            # request.session['user_pref_pincode'] = pincode
             city_name = normalize_city(city.name)
             # city_name = get_city_name(city)
             request.session['user_pref_city'] = city_name
@@ -218,7 +218,7 @@ def get_pref_vendors(request):
             city_name = normalize_city(city.name)
             request.session['user_city_by_ipaddress'] = city_name
             # pin = get_pincode_from_city(city)
-            request.session['user_pref_pincode'] = pin
+            # request.session['user_pref_pincode'] = pin
             # review: update pincode
 
     if not vs:
@@ -226,7 +226,7 @@ def get_pref_vendors(request):
         request.session['user_pref_city'] = city
         city, pin = get_city_object(city)
         # pin = get_pincode_from_city(city)
-        request.session['user_pref_pincode'] = pin
+        # request.session['user_pref_pincode'] = pin
         # review: update pincode
         vs = get_vendors_from_city(city)
 

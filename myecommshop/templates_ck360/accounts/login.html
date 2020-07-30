@@ -11,28 +11,36 @@
 {% endcomment %}
 
 {% endblock menu %}
+{% block inline_css_style %}
+
+.show_password, .hide_password {
+    margin-left: 16rem !important;
+}
+{% endblock inline_css_style %}
+
 {% block content_body %}
+
 <!-- breadcrumb start -->
 <section class="breadcrumb-section breadcrumb-section-xs">
-  <div class="container breadcrumb-container">
-    <div class="row">
-      <div class="col-lg-6 col-md-6 col-sm-6 col-xs-12 breadcrumb-col">
-        <a href="{% url 'new_home' %}">Home </a> <i class="fa fa-chevron-right"></i> <span>Login</span>
-      </div>
-    </div>
+  <div class="container-fluid breadcrumb-container no-bottom-margin">
+    <nav class="breadcrumb breadcrumb_ck360 ">
+      <a href="{% url 'new_home' %}" class="breadcrumb-item">Home </a>
+    <span class="breadcrumb-item active">Login</span>
+    </nav>
   </div>
 </section>
 <!-- breadcrumb end -->
-<div class="form-row row1">
+
+<div class="form-row row1 text-center">
   <div class="form-lbl col form-col-2-5 form-left-col-bgimg hidden-xs">
     <span class="form-lbl-txt">
       <span>
         <span>Login</span>
       </span>
     </span>
-    <p class="form-lbl-desc">
+    <p class="form-lbl-desc ">
       <span>
-        <span>Get access to your Account, Orders, wishlist and Recommendations</span>
+        <span >Get access to your Account, Orders, wishlist and Recommendations</span>
       </span>
     </p>
   </div>
@@ -103,9 +111,9 @@
                             placeholder="Enter Password*" >
                         <a id="log_show_pwd" href="#"
                             onclick="show_password('id_password','log_show_pwd','log_hide_pwd')"><i
-                                class="fa fa-eye-slash show_password_onPage"></i></a>
+                                class="fa fa-eye-slash show_password"></i></a>
                         <a id="log_hide_pwd" href="#" onclick="hide_password('id_password','log_show_pwd','log_hide_pwd')"
-                            class="hidden"><i class="fa fa-eye hide_password_onPage "></i></a>
+                            class="hidden"><i class="fa fa-eye hide_password"></i></a>
                         <a href="{% url 'reset_password' %}"
                             class="pull-right font_size_12 color_orange mt-2">Forgot
                             password?</a>

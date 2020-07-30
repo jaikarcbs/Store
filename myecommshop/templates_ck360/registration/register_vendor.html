@@ -1,9 +1,11 @@
 {% extends "landing_page_base2.html" %}
 {% load checkout_tags %}
 {% load crispy_forms_tags %}
-
+{% load static %}
 {% block styles %}
     {{ block.super }}
+ <link rel="stylesheet" href="{% static 'dist/select2.css' %}">
+ <link rel="stylesheet" href="{% static 'dist/select2.min.css' %}">
 
 {% endblock styles %}
 
@@ -482,7 +484,7 @@
 {% block scripts %}
 
 {{block.super}}
-
+<script type="text/javascript" src="{% static 'dist/select2.min.js' %}"></script>
 
 <script type="text/javascript">
 

@@ -449,7 +449,29 @@
     
 
 {% endif %}
+ <div class="modal" id="confirm_default_addrs">
+        <div class="modal-dialog">
+            <div class="modal-content address_modal_content">
 
+                <div class="modal-header border-0">
+                    <button type="button" class="close" data-dismiss="modal">&times;</button>
+                </div>
+
+                <div class="modal-body font_size_14">
+                    <p class="text-justify"> Setting <strong>Infotribo(say)</strong> as default address. Please confirm.
+                    </p>
+                </div>
+
+                <div class="modal-footer border-0 pb-4">
+                    <button type="button" class="btn btn_outline_green border_radius" data-dismiss="modal"
+                        onclick="set_as_default()">CANCEL</button>
+                    <button type="button" class="btn btn_green border_radius ml-1" data-dismiss="modal"
+                        onclick="set_as_default()">SET
+                        DEFAULT</button>
+                </div>
+            </div>
+        </div>
+    </div>
 {% endblock content_body %}
 
 {% block support %}
