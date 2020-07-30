@@ -183,7 +183,7 @@
 
 
 
-
+  
         <div class="col-md-3 mb-2">
             <div class="card border-0 product_card">
                 <div class="text-center" style="position:relative;">
@@ -201,13 +201,12 @@
                     <a title="{{ i.vendor_product.product_title }}"
 
                href="{% url 'catalog_product' product_slug=i.vendor_product.product.slug %}?vendor_slug={{ i.vendor_product.vendor.slug }} ">
-              <img class="card-img-top product_img  img-fluid" src="{%if i.vendor_product.image_thumbnail %}{{ MEDIA_URL }}{{ i.vendor_product.image_thumbnail }}{% else %}/static/dist/images/{{ no_image_placeholder_path }}{% endif %}"
+              <img class="img-fluid card-img-top " src="{%if i.vendor_product.product.image_thumbnail %}{{ MEDIA_URL }}{{ i.vendor_product.product.image_thumbnail }}{% else %}/static/dist/images/{{ no_image_placeholder_path }}{% endif %}"
                 alt="Card image">
               </a>
                     
                 </div>
                 <div class="card-body pl-1 pr-1">
-              
                     <p class="card-text mb-0 font_size_12"><a title="{{ i.vendor_product.vendor }}" href="{% url 'vendor_catalog' i.vendor_product.vendor.slug %}">{{ i.vendor_product.vendor|title }}</a></p>
                     
                <a class="card-text color_mattgreen limit_prod_name " title="{{ i.vendor_product.product_title }}"
