@@ -1,11 +1,12 @@
 
 {% load catalog_filters %}
-<div class="row mb-1 mt-2">
+<div class="row mt-4 mb-2">
         <div class="col-md-4">
-            <p class="color_brown">
-                <strong> Shipping Address </strong>
-            </p>
-            <hr>
+            
+                <strong class="color_brown"> Shipping Address </strong>
+            
+            <hr class="mt-1 mb-2">
+            <div class="ml-1">
             <p class="mb-0">
                 <strong>{{address_dict.shipping_name}} </strong>
             </p>
@@ -26,12 +27,13 @@
             <p class="mb-0">
                 {{address_dict.shipping_zip}}
             </p>
+            </div>
         </div>
         <div class="col-md-4">
-            <p class="color_brown">
-                <strong> Billing Address </strong>
-            </p>
-            <hr>
+           
+                <strong class="color_brown"> Billing Address </strong>
+            
+            <hr class="mt-1 mb-2">
             <p class="mb-0">
                 <strong>{{address_dict.billing_name}} </strong>
             </p>
@@ -55,8 +57,8 @@
         </div>
         <div class="col-md-4 ">
             {% if paytype_dict.payment_method %}
-            <p class=" color_brown"> <strong> Payment Method </strong></p>
-            <hr>
+             <strong class="color_brown"> Payment Method </strong>
+            <hr class="mt-1 mb-2">
             {% if paytype_dict.payment_method == "cod" %}
             <p>Cash on Delivery</p>
             {% endif %}
@@ -78,8 +80,8 @@
             {% endif %}
             {% for cart in carts.vendor_carts %}
             {% if forloop.first %}
-            <p class=" color_brown"> <strong> Delivery Option </strong></p>
-            <hr>
+            <strong class=" color_brown"> Delivery Option </strong>
+            <hr class="mt-1 mb-2">
             {% if paytype_dict.delivery_option == '-1' %}
             <p> Standard Delivery</p>
             {% elif paytype_dict.delivery_option == '-2' %}
@@ -95,7 +97,6 @@
         {% endfor %}
 </div>
 
-<hr>
 
 
 
