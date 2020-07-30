@@ -1,6 +1,6 @@
 {% load crispy_forms_tags %}
 <div class="row mx-1 mb-2">
-    <div class="col-md-6">
+    <div class="col-md-6 mt-3">
        <h6  style="color: black;">
             <strong>Contact Info</strong>
         </h6>
@@ -13,15 +13,14 @@
         <div id="addr_form_ajax_error" style="display:none;">
             <p>There were some errors in the information you entered. Please correct the errors.</p>
         </div>
-        <div class="card">
-        <div class="card-body">
+        <div class="pl-1">
         
         <!-- {{coupon_form}} -->
         {{address_form.email|as_crispy_field }}
         {{address_form.phone|as_crispy_field }}
         {{address_form.gst_no|as_crispy_field }}
         {{address_form.coupon_code.as_hidden }}
-        </div>
+        
         </div>
     </div>
 </div>
@@ -35,7 +34,7 @@
             {% if user_address_default %}
             {% for ua in user_address_default %}
             {% if ua.address_type == 'shipping_information' %}
-            <div class="card first-desktop-address-view">
+            <div class="card first-desktop-address-view mb-2">
                 <div class="card-header delivery_addr_header d-flex">
                     <span class="form-check">
                         <label class="form-check-label">

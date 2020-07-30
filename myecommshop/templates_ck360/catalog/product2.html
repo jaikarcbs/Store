@@ -946,6 +946,16 @@ $.ajax({
 
 }
 
+$(document).ready(function () {
+
+  if($('#id_title').attr("required")){
+    $('#id_title').removeAttr("required")
+  }
+  if($('#id_content').attr("required")){
+    $('#id_content').removeAttr("required")
+  }
+                
+  });
 
 </script>
 
