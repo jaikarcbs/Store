@@ -152,6 +152,7 @@
                                                         <td colspan="2"><a href="{% url 'checkout' %}"><button class="btn btn_green btn-block border_radius"
                                                         >CHECKOUT</button></a></td>
                                                     {% else %}
+                                                    <td colspan="2">
                                                         You are not signed in.You need to be signed in to checkout.
                                                         
                                                         
@@ -165,7 +166,7 @@
                                                         <a id="signup" class="clk_FormReq btn btn_green btn-block border_radius" href="{% url 'register' %}" class="clk_FormReq btn btn_outline_orange">
                                                             Signup
                                                         </a>
-                                                        
+                                                        </td>
                                                         
                                                     {% endif %}
                                                 </tr>

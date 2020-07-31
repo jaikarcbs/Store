@@ -182,19 +182,7 @@
                                           <input type="hidden" class="form-control ck_form_control" id="cart_quantity" name="quantity" value="1" min="1" max="10">
                                               <input class="btn btn-small btn_green btn-block font_size_12" type="submit" value="Add to Cart">
                                         </form>
-                                            <form method="post" id="delete-wishlist-item" action="{% url 'remove_wishlist_item' %}">
-                                                <input type="hidden" name="wid" value="{{ item.wishlist_id }}">
-                                                <input type="hidden" name="wi-id" value="{{ item.id }}">
-                                                {% csrf_token %}
-                                                <span class="d-declarative" data-action="item-delete">
-                                                    <span class="d-button d-button-base d-button-small" id="d-autoid-7">
-                                                        <span class="d-button-inner">
-                                                            <input name="submit.deleteItem" class="btn btn_default btn-block font_size_12" value="Remove" type="submit" aria-labelledby="d-autoid-7-announce">
-                                                            <span class="d-button-text" aria-hidden="true" id="d-autoid-7-announce"></span>
-                                                        </span>
-                                                    </span>
-                                                </span>
-                                            </form>
+                                            
                                         </div>
                                     </div>
                                     <div class="d-column d-span9 d-span-last pl-1 pr-1">
@@ -237,6 +225,22 @@
                                             </a>
                                         </div>
                                     </div>
+                                    <div class="text-right">
+                                    <form method="post" id="delete-wishlist-item" action="{% url 'remove_wishlist_item' %}">
+                                                <input type="hidden" name="wid" value="{{ item.wishlist_id }}">
+                                                <input type="hidden" name="wi-id" value="{{ item.id }}">
+                                                {% csrf_token %}
+                                                <span class="d-declarative" data-action="item-delete">
+                                                    <span class="d-button d-button-base d-button-small" id="d-autoid-7">
+                                                        <span class="d-button-inner">
+                                                            <input name="submit.deleteItem" class="color_maroon" value="Remove" id="{{ item.id}}" type="submit" aria-labelledby="d-autoid-7-announce" style="display:none;">
+                                                            <a href="javascript: submitform()" name="submit.deleteItem" value="Remove" class="color_maroon" onclick="$('#{{ item.id }}').click();"> Remove </a>
+                                                            <span class="d-button-text" aria-hidden="true" id="d-autoid-7-announce"></span>
+                                                        </span>
+                                                    </span>
+                                                </span>
+                                            </form>
+                                            </div>
                                     {% endwith %}
                                 </div>
                             </div>
