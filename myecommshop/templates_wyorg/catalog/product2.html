@@ -328,18 +328,23 @@ height: 60px;
             </div>
             {% endif %}
             {% endif %}
+            {% comment %}
+                
             <div class="mt-4">
                 <img src="/static/dist/images/location_pin.svg">
                 <!-- <span class="text-secondary" >5600043, Hennur</span> -->
                 <span>{{request.session.user_pref_pincode}}, &nbsp; {{request.session.city}}</span>
+            {% endcomment %}
 
             {% comment %}
                 <span class="pull-right"><a href="#/" class="color_maroon no_decor"> Change </a></span>
             {% endcomment %}
-
+            {% comment %}
+                
                 <hr class="hr_green">
                 <span>Delivery by 01 Jan, Tuesday</span><img src="/static/dist/images/icon_help.svg" class="ml-3">
             </div>
+            {% endcomment %}
 
             {% comment %}
             <a href="/cart/">
