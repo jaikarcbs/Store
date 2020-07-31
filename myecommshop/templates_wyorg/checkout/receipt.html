@@ -25,10 +25,12 @@
 {% endblock inline_css_style %}
 {% block content_body %}
     <!-- breadcrumb start -->
-<nav class="breadcrumb breadcrumb_ecom font_size_12 mt-3" style="margin-left: 5.5%;">
-<a class="breadcrumb-item" href="{% url 'new_home' %}"><img src="/static/dist/images/icon_home.svg"></a>
-<span class="breadcrumb-item active">Order Receipt</span>
-</nav>
+<div class="container">
+        <nav class="breadcrumb breadcrumb_ecom font_size_12">
+            <a class="breadcrumb-item" href="{% url 'new_home' %}"><img src="/static/dist/images/icon_home.svg"></a>
+            <span class="breadcrumb-item active">Order Receipt</span>
+       </nav>
+</div>
 
     <!-- breadcrumb end -->
     <section class="product-detail-section">
@@ -130,6 +132,7 @@
             </div>
         </div>
     </section>
+
 {% endblock %}
 
 {% block scripts %}
