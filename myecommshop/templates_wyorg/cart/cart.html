@@ -103,14 +103,14 @@
                                 {% if cart_items %}
                                     {% if not request.user.is_authenticated and request.user.is_staff == False %}
                                         <div class="keep-shopping-empty"style="width:200px;">
-                                            <a class="btn btn_green " href="{% url 'new_home' %}"><i class="fa fa-chevron-left"></i>&nbsp; Keep Shopping</a>
+                                            <a class="btn btn_green border_radius btn-sm" href="{% url 'new_home' %}"><i class="fa fa-chevron-left"></i>&nbsp; Keep Shopping</a>
                                         </div>
                                     {% endif %}
                                 {% endif %}
                                 {%else%}
                                 <h4>Your cart is empty.</h4>
                                 <div class="keep-shopping-empty"style="width:200px;">
-                                    <a class="btn btn_green border_radius " href="{% url 'new_home' %}"><i class="fa fa-chevron-left"></i>&nbsp; Keep Shopping</a>
+                                    <a class="btn btn_green border_radius btn-sm" href="{% url 'new_home' %}"><i class="fa fa-chevron-left"></i>&nbsp; Keep Shopping</a>
                                 </div>
                             {% endif %}
                         </div>
@@ -149,23 +149,24 @@
                                                 </tr>
                                                 <tr>
                                                     {% if request.user.is_authenticated and request.user.is_staff == False %}
-                                                        <td colspan="2"><a href="{% url 'checkout' %}"><button class="btn btn_green btn-block border_radius"
-                                                        >CHECKOUT</button></a></td>
+                                                        <td colspan="2"><a href="{% url 'checkout' %}"><button class="btn  btn-sm btn_green btn-block border_radius"
+                                                        >Checkout</button></a></td>
                                                     {% else %}
+                                                    <td colspan="2">
                                                         You are not signed in.You need to be signed in to checkout.
                                                         
                                                         
                                                         
-                                                        <a id="login" class=" clk_FormReq btn btn_green btn-block border_radius "href="{% url 'login' %}" class="clk_FormReq btn btn_outline_orange">
+                                                        <a id="login" class=" clk_FormReq btn-sm btn btn_green btn-block border_radius "href="{% url 'login' %}" >
                                                             Login
                                                         </a>
                                                         
                                                         or
                                                         
-                                                        <a id="signup" class="clk_FormReq btn btn_green btn-block border_radius" href="{% url 'register' %}" class="clk_FormReq btn btn_outline_orange">
+                                                        <a id="signup" class="clk_FormReq btn btn-sm btn_green btn-block border_radius" href="{% url 'register' %}" >
                                                             Signup
                                                         </a>
-                                                        
+                                                        </td>
                                                         
                                                     {% endif %}
                                                 </tr>

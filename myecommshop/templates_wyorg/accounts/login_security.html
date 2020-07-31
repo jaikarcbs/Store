@@ -173,7 +173,7 @@ margin-left: 0;
               <div class="row" >
                 <div class="col-md-10 form-group">
                    <label for="label" class="mb-0"><strong> GST Number </strong></label>
-                  <input type="text" class="form-control textbox_ecom" value="{{ user_profile.gst_no }}" required>
+                  <input type="text" class="form-control textbox_ecom" value="{% if user_profile.gst_no %}{{ user_profile.gst_no }} {% else %} {% endif %}" required>
                 </div>
                 <div class="col-md-1 form-group">
                   <a href="javascript:$('#gst_form').submit();" type="submit" id="auth-cnepp-edit-name-button"  class="color_green"><i class="fa fa-edit"></i></a>
@@ -215,10 +215,19 @@ margin-left: 0;
         <div class="form-group">
           {{name_form.last_name|add_class:"form-control textbox_ecom form-control-sm"}}
         </div>
-                        
-       
-        <input id="cnep_1C_submit_button" tabindex="3" class="btn btn_outline_green btn-block btn-sm" type="submit" value="Save changes">
+        <div class="modal-footer border-0 pb-4">
+             <div class="row">       
+       <div class="col-md-6">
+        <input id="cnep_1C_submit_button" tabindex="3" class="btn btn_green btn-block border_radius btn-sm" type="submit" value="Save Changes"></div>
+        <div class="col-md-6">
+        <a href=" {% url 'login_security' %}">
+        <input  tabindex="3" class="btn btn-warning btn-block border_radius btn-sm" value="Cancel"></a>
+      </div>
+      </div> 
+      </div> 
+        
       </form>
+    </div>
     </div>
   </div>
   {% endif %}
@@ -545,6 +554,7 @@ margin-left: 0;
             Use the form below to change the e-mail address for your example-store account. Use the new
             address next time you log in or place an order.
           </div>
+          <br>
           <form method="post" action="">
             {% csrf_token %}
             <input type="hidden" name="action" value="CNEPP_EMAIL_CHANGE">
@@ -581,16 +591,22 @@ margin-left: 0;
                                 placeholder="Enter Password*" autocomplete="off" />
               </div>
             </div>
+            <div class="form-group">
             
             {{ captcha_form }}
 
+           </div>
+           <div class="modal-footer border-0 pb-4">
+             <div class="row">       
+       <div class="col-md-6">
+         <input id="cnep_1B_submit_button" tabindex="5" class="btn btn_green btn-block btn-sm border_radius" type="submit" value="Save Changes"></div>
+        <div class="col-md-6">
+        <a href=" {% url 'login_security' %}">
+        <input  tabindex="3" class="btn btn-warning btn-block btn-sm border_radius" value="Cancel"></a>
+      </div>
+      </div> 
+      </div> 
            
-            <div class="modal-footer border-0 pb-4">
-             
-                  <input id="cnep_1B_submit_button" tabindex="5" class="btn btn_outline_green btn-block btn-sm" type="submit" value="UPDATE E-MAIL ID">
-               
-             
-            </div>
           </form>
         </div>
       </div>
@@ -634,16 +650,17 @@ margin-left: 0;
                       </div>
                     </div>
                     <br>
-                    <div class="d-row d-spacing-top-large">
-                      <span class="d-button d-button-span12 d-button-primary auth-requires-verify-modal" id="d-autoid-1">
-                        <span class="d-button-inner">
-                          <input id="auth-continue" tabindex="2" name="changeMobilePhone" class="btn btn_outline_green btn-block btn-sm" type="submit" value="Continue" aria-labelledby="d-autoid-1-announce">
-                   <!--        <span class="d-button-text" aria-hidden="true" id="d-autoid-1-announce">
-                            Continue
-                          </span> -->
-                        </span>
-                      </span>
-                    </div>
+                   <div class="modal-footer border-0 pb-4">
+             <div class="row">       
+       <div class="col-md-6">
+         <input id="auth-continue" tabindex="2" name="changeMobilePhone" class="btn btn_green btn-sm border_radius btn-block " type="submit" value="Continue" aria-labelledby="d-autoid-1-announce"></div>
+        <div class="col-md-6">
+        <a href=" {% url 'login_security' %}">
+        <input  tabindex="3" class="btn btn-warning btn-block btn-sm border_radius" value="Cancel"></a>
+      </div>
+      </div> 
+      </div> 
+                    
                   </form>
                   
                 </div>
@@ -703,9 +720,16 @@ margin-left: 0;
             </div>
             </div>
              <div class="modal-footer border-0 pb-4">
-                <input id="cnep_1F_submit_button" tabindex="3" class="btn btn_outline_green btn-block btn-sm" type="submit" value="UPDATE GST-NO">
-                
-              </div>
+             <div class="row">       
+       <div class="col-md-6">
+         <input id="cnep_1F_submit_button" tabindex="3" class="btn btn-sm border_radius btn_green btn-block" type="submit" value="Save Changes"></div>
+        <div class="col-md-6">
+        <a href=" {% url 'login_security' %}">
+        <input  tabindex="3" class="btn btn-warning btn-block btn-sm  border_radius" value="Cancel"></a>
+      </div>
+      </div> 
+      </div> 
+            
           </form>
         </div>
       </div>
@@ -757,12 +781,16 @@ margin-left: 0;
             </div>
             <br>
             <div class="modal-footer border-0 pb-4">
-              
-               
-                  <input id="cnep_1D_submit_button" tabindex="5" class="btn btn_outline_green btn-block btn-sm" type="submit" aria-labelledby="d-autoid-0-announce" value="UPDATE PASSWORD">
-                  
-               
-            </div>
+             <div class="row">       
+       <div class="col-md-6">
+         <input id="cnep_1D_submit_button" tabindex="5" class="btn btn_green btn-sm border_radius btn-block" type="submit" aria-labelledby="d-autoid-0-announce" value="Save Changes"></div>
+        <div class="col-md-6">
+        <a href=" {% url 'login_security' %}">
+        <input  tabindex="3" class="btn btn-warning btn-block btn-sm border_radius" value="Cancel"></a>
+      </div>
+      </div> 
+      </div> 
+            
           </form>
         </div>
       </div>

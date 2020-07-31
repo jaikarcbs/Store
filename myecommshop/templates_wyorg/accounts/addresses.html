@@ -187,7 +187,7 @@
                                     <div class="card-footer border-0 d-flex">
                                         
                                         <a href="{% url 'your_address_update' address_id=ua.id %}" class="color_brown ml-auto">
-                                            EDIT
+                                            Edit
                                         </a>
                                     </div>
                                 </div>
@@ -225,7 +225,7 @@
                                     <div class="card-footer border-0 d-flex">
                                         
                                         <a href="{% url 'your_address_update' address_id=ua.id %}" class="color_brown ml-auto">
-                                            EDIT
+                                            Edit
                                         </a>
                                     </div>
                                 </div>
@@ -255,12 +255,12 @@
                                         <p class="mb-0">{{ ua.city }}, {{ ua.state }} {{ ua.pincode }}</p>
                                     </div>
                                     <div class="card-footer border-0 d-flex">
-                                        <a  class="color_brown" href="{% url 'address_default_set' address_id=ua.id address_type=ua.address_type%}"onclick="return show_alert_def()">SET
-                                            DEFAULT</a>
-                                        <a href="{% url 'your_address_delete' address_id=ua.id %}"onclick="return show_alert()" class="color_brown ml-auto"> REMOVE </i>
+                                        <a  class="color_brown" href="{% url 'address_default_set' address_id=ua.id address_type=ua.address_type%}"onclick="return show_alert_def()">Set
+                                            Default</a>
+                                        <a href="{% url 'your_address_delete' address_id=ua.id %}"onclick="return show_alert()" class="color_brown ml-auto"> Remove </i>
                                         </a>
                                         <a href="{% url 'your_address_update' address_id=ua.id %}" class="color_brown ml-auto">
-                                            EDIT
+                                            Edit
                                         </a>
                                     </div>
                                 </div>
@@ -292,12 +292,12 @@
                                         <p class="mb-0">{{ ua.city }}, {{ ua.state }} {{ ua.pincode }}</p>
                                     </div>
                                     <div class="card-footer border-0 d-flex">
-                                        <a  class="color_brown" href="{% url 'address_default_set' address_id=ua.id address_type=ua.address_type%}"onclick="return show_alert_def()">SET
-                                            DEFAULT</a>
-                                        <a href="{% url 'your_address_delete' address_id=ua.id %}"onclick="return show_alert()" class="color_brown ml-auto"> REMOVE </i>
+                                        <a  class="color_brown" href="{% url 'address_default_set' address_id=ua.id address_type=ua.address_type%}"onclick="return show_alert_def()">Set
+                                            Default</a>
+                                        <a href="{% url 'your_address_delete' address_id=ua.id %}"onclick="return show_alert()" class="color_brown ml-auto"> Remove </i>
                                         </a>
                                         <a href="{% url 'your_address_update' address_id=ua.id %}" class="color_brown ml-auto">
-                                            EDIT
+                                            Edit
                                         </a>
                                     </div>
                                 </div>
@@ -311,9 +311,9 @@
                 </div>
                 <div class="col-md-6">
                 <div class="card selected"  style="height:31px;">
-                        <a class="btn btn_outline_green btn-block btn-sm" role="button"
+                        <a class="btn btn_green border_radius btn-block btn-sm" role="button"
                        href="{% url 'your_addresses' %}?csrfmiddlewaretoken={{ csrf_token }}&action=NEW_ADDRESS">
-                        ADD NEW ADDRRESS</a>        
+                        Add New Address</a>        
                     </div>
                 </div>
                 <div class="col-md-3">
@@ -437,7 +437,7 @@
                         <div class="">
                             {% crispy new_address_form %}
                         </div>
-                       <input type="submit"class="btn btn_green border_radius btn-block" value="SAVE ADDRESS">
+                       <input type="submit"class="btn btn_green border_radius btn-block btn-sm" value="Save Address">
                     {% comment %}
                         <a href="{{cancel_url}}"class="btn btn">Cancel</a>
                     {% endcomment %}
@@ -465,10 +465,10 @@
 
                 <div class="modal-footer border-0 pb-4">
                     <button type="button" class="btn btn_outline_green border_radius" data-dismiss="modal"
-                        onclick="set_as_default()">CANCEL</button>
+                        onclick="set_as_default()">Cancel</button>
                     <button type="button" class="btn btn_green border_radius ml-1" data-dismiss="modal"
-                        onclick="set_as_default()">SET
-                        DEFAULT</button>
+                        onclick="set_as_default()">Set
+                        Default</button>
                 </div>
             </div>
         </div>

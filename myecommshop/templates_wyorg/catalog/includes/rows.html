@@ -1,8 +1,9 @@
  
 {% for conf in homepage_config.rows %}
+
     {% if conf.seq_no %}
       
-        <div class="row homepage-redesign hidden-xs">
+        <div class="container-fluid row homepage-redesign hidden-xs">
             {% for rcon in conf.items %}
                 {% if rcon.page_chunk.chunk_type == 'banner' or rcon.page_chunk.chunk_type == 'custom-banner' %}
                     <div class="autoplay_page_chunk rcon_col
