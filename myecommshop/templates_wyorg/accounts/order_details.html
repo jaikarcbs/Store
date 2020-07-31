@@ -98,14 +98,15 @@ padding-bottom : 10px !important;
             </ul>
           </div>
           {% endcomment %}
-
-<nav class="breadcrumb font_size_12" style="background-color: transparent; ">
-<a href="{% url 'new_home' %}" class="breadcrumb-item text-dark"><i class="fa fa-home mt-1"></i></a>
-<a href="{% url 'your_account' %}" class="breadcrumb-item text-dark"><span>Your Account</span> </a>
-<a href="{% url 'your_orders' %}" class="breadcrumb-item text-dark"><span>Your Orders</span> </a>
-<span class="breadcrumb-item" style="color: #808080;">Order Details</span>
+<nav class="breadcrumb breadcrumb_ecom font_size_12" style="margin-left: 5.8%">
+        <a href="{% url 'new_home' %}" class="breadcrumb-item"><img src="/static/dist/images/icon_home.svg"></a>
+        <a href="{% url 'your_account' %}" class="breadcrumb-item">Your account</a>
+        <a href="{% url 'your_orders' %}" class="breadcrumb-item">Your orders</a>
+        <span class="breadcrumb-item active">Order details</span>
 </nav>
-<div class="container mt-5 mb-5">
+        
+
+     <div class="container mt-5 mb-5">
         <h5><strong>Order Details</strong></h5>
         <hr>
         <div class="card font_size_14 border-0 shadow">

@@ -98,11 +98,13 @@ color: green;
                 </ol>
             </nav>
         {% endcomment %}
-        <nav class="breadcrumb breadcrumb_ecom font_size_12 mt-3" style="margin-left: 5.5%;">
+    <div class="container">
+        <nav class="breadcrumb breadcrumb_ecom font_size_12 ">
             <a class="breadcrumb-item" href="{% url 'new_home' %}"><img src="/static/dist/images/icon_home.svg"></a>
             <a class="breadcrumb-item" href="{% url 'your_account' %}"><span>Your Account</span> </a>
             <span class="breadcrumb-item active">Your Orders</span>
         </nav>
+    </div>
     </div>
 </div>
 <div class="container mt-5 mb-5">

@@ -49,16 +49,18 @@
 </style>
 
 	<!-- breadcrumb start -->
-	<nav aria-label="breadcrumb">
-        <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a href="{% url 'new_home' %}">Home</a></li>
-            <li class="breadcrumb-item"><a href="{% url 'show_cart' %}">Cart</a></li>
-            <li class="breadcrumb-item active" aria-current="page">Checkout</li>
-        </ol>
-	</nav>
+<div class="container">
+
+        <nav class="breadcrumb breadcrumb_ecom font_size_12">
+           <a href="{% url 'new_home' %}" class="breadcrumb-item"><img src="/static/dist/images/icon_home.svg"></a>
+           <a href="{% url 'show_cart' %}" class="breadcrumb-item">Your account</a>
+           <span class="breadcrumb-item active">Checkout</span>
+        </nav>
+</div>
+ 
 	<!-- breadcrumb end -->
 
-    <div class="container-fluid mt-4 mb-5 bg-light">
+    <div class="container-fluid pt-5 pb-5 bg-light">
         <div class="container">
             <div class="row">
                 <div class="col-md-12">
