@@ -1,5 +1,6 @@
 {% extends "landing_page_base2.html" %}
 {% load crispy_forms_tags %}
+{% load static %}
 {% block inline_css_style %}
 /* set the CSS */
 .toolTip {
@@ -50,35 +51,20 @@ color:#474747;
 {% block scripts %}
 
 {{ block.super }}
+<link rel="stylesheet" href="{% static 'dist/flatpickr.css' %} ">
 
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/flatpickr/4.2.3/flatpickr.css">
+<script src=" {% static 'dist/flatpickr.js' %} " charset="UTF-8"></script>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/flatpickr/4.2.3/flatpickr.js" charset="UTF-8"></script>
 <script type="text/javascript">
 
     $(".datetimepicker").flatpickr({
         enableTime: true,
         dateFormat: "Y-m-d H:i",
+        defaultDate: "00:00"
+
     });
 
 </script>
 
-{% comment %}
-<link href="/static/datetimepicker/css/bootstrap-datetimepicker.min.css" rel="stylesheet" media="screen">
-<script type="text/javascript" src="/static/datetimepicker/js/bootstrap-datetimepicker.js" charset="UTF-8"></script>
-<script type="text/javascript">
-    $('.datetimepicker').datetimepicker({
-        language:  'en',
-        weekStart: 1,
-        todayBtn:  1,
-        autoclose: 1,
-        todayHighlight: 1,
-        startView: 2,
-        forceParse: 0,
-        showMeridian: 1
-    });
-
-</script>
-{% endcomment %}
 
 {% endblock scripts %}

@@ -8,11 +8,13 @@
 {% load search_tags %}
 {% load catalog_tags %}
 {% load cache %}
+{% load static %}
 {% load toastmessage %}
 {% load site_helper_tags %}
 
 {% block styles %}
     {{ block.super }}
+    <link rel="stylesheet" type="text/css" href="{% static 'dist/rateit.css' %} ">
 {% endblock styles %}
 
 {% block inline_css_style %}
@@ -291,9 +293,9 @@
                   <div class="d-row d-spacing-none d-grid-vertical-align d-grid-center canvas ie7-width-96" style="opacity: 1;">
                     <div class="main-image">
                       {% if vendor_product.product.image %}
-                      <img class="show-img col-12 mb-2" src="{{ vendor_product.product.image.url }}" alt="{{ vendor_product.product.title }}" data-origin="{{ vendor_product.product.image.url }}" data-zoom-image="{{ vendor_product.product.image.url }}" />
+                      <img class="show-img col-12 mb-2" src="{{ vendor_product.product.image.url }}" alt="{{ vendor_product.product.title }}" data-origin="{{ vendor_product.product.image.url }}" data-zoom-image="{{ vendor_product.product.image.url }}" style="height:400px;width:auto" />
                       {% else %}
-                      <img class="show-img col-12" src="/static/dist/images/{{ no_image_placeholder_path }}" alt="{{ vendor_product.product.title }}" />
+                      <img class="show-img col-12" src="/static/dist/images/{{ no_image_placeholder_path }}" alt="{{ vendor_product.product.title }}" style="height:400px;width:auto" />
                       {% endif %}
                     </div>
                 </div>
@@ -514,6 +516,9 @@
 
 {% block scripts %}
     {{ block.super }}
+
+    <script src="/static/dist/jquery.imgzoom.js" type="text/javascript"></script>
+    <script src="/static/dist/jquery.rateit.min.js" type="text/javascript"></script>
 
     <script type="text/javascript">
     $.fn.stars = function() {
@@ -838,7 +843,7 @@ $(function() {
                 url: "{% url 'load_carousel_products' %}?vpid={{ vendor_product.id }}&products=related",
                 type: 'GET',
                 success: function (data) {
-                  console.log(data,'related')
+                  // console.log(data,'related')
                     $('body').find('#featuredMultiWidgetProductsDiv').append(data);
                 }
             });
@@ -846,7 +851,7 @@ $(function() {
                 url: "{% url 'load_carousel_products' %}?vpid={{ vendor_product.id }}&products=similar",
                 type: 'GET',
                 success: function (data) {
-                  console.log(data,'similar')
+                  // console.log(data,'similar')
                     $('body').find('#featuredMultiWidgetProductsDiv').append(data);
                 }
             });
@@ -941,6 +946,16 @@ $.ajax({
 
 }
 
+$(document).ready(function () {
+
+  if($('#id_title').attr("required")){
+    $('#id_title').removeAttr("required")
+  }
+  if($('#id_content').attr("required")){
+    $('#id_content').removeAttr("required")
+  }
+                
+  });
 
 </script>
 

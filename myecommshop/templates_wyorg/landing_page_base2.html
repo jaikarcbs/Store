@@ -9,7 +9,8 @@
 
 
 {% block city %}
-
+{% comment %}
+  
     <script type="text/javascript">
 
       function removeError() {
@@ -57,11 +58,15 @@
             if (element){
               element.parentNode.removeChild(element);
             }
-           divFirst.append("<span class='msg-error ml-2' id='msg_id'><span>"+data.message+"</span></span>");
+           divFirst.append("<span class='msg-error ml-2' id='msg_id'>"+data.message+"</span>");
           }
           setTimeout(function() {
             $('.d-popover-model'). modal('hide');
             location.reload();
+            // alert($('#check_user_pref_zip').val())
+             if(!$('#check_user_pref_zip').val()){
+                $("#delivery_modal").modal('show');
+            }
             // $('.d-popover-model').hide();
             // $('body').removeClass('model-visible');
           }, 1500);
@@ -82,6 +87,7 @@
   });
      
     </script>
+{% endcomment %}
 
 {% endblock city %}
 

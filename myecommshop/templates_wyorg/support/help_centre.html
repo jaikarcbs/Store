@@ -101,73 +101,11 @@ stretch;}
 {% endblock inline_css_style %}
 {% block head_title %} {% endblock %}
 {% block content_body %}
- <div class="container-fluid d-spacing-medium" style="margin-top: 18px">
-    <div class="d-row">
+ 
 
 
-
-
-      {% comment %}
-      <div class="d-spa6 col-xs-12 breadcrumb-col">
-        <a href="{% url 'your_account' %}">Your Account </a>
-        <i class="fa fa-chevron-right"></i>
-        <span>Reward Points(example-store Cash)</span>
-      </div>
-      {% endcomment %}
-<!--   <nav class="breadcrumb font_size_12" style="background-color: transparent; ">
-  <a href="{% url 'new_home' %}" class="breadcrumb-item text-dark"><i class="fa fa-home mt-1"></i></a>
-  <a href="{% url 'your_account' %}" class="breadcrumb-item text-dark"><span>Your Account</span> </a>
-  <span class="breadcrumb-item" style="color: #808080;">Reward Points(example-store Cash)</span>
-  </nav> -->
-  
-<nav class="breadcrumb breadcrumb_ecom font_size_12 mt-3" style="margin-left: 5.5%;">
-<a class="breadcrumb-item" href="{% url 'new_home' %}"><img src="/static/dist/images/icon_home.svg"></a>
-<a class="breadcrumb-item" href="{% url 'your_account' %}"><span>Your Account</span> </a>
-<span class="breadcrumb-item active">Contact Us</span>
-</nav>
-
-    </div>
-  </div>
-
-<div class="container mt-5 mb-5">
         <div class="row">
-           <div class="col-md-3 col-sm-3">
-                <ul class="nav flex-column profile_links tablist bg-light" role="tablist">
-                    <li class="nav-item">
-                        <a id="profile_my_info" class="nav-link font_size_14"  href="{% url 'login_security' %}"><img
-                                src="/static/dist/images/icon_user.svg">&nbsp;&nbsp;
-                            PROFILE</a>
-                    </li>
-                    <li class="nav-item">
-                        <a id="profile_my_orders" class="nav-link font_size_14"  href="{% url 'your_orders' %}">
-                            <img class="profile_icon" src="/static/dist/images/icon_orders.svg">&nbsp;&nbsp; ORDERS
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a id="profile_my_address" class="nav-link font_size_14" href="{% url 'your_addresses' %}">
-                            <img src="/static/dist/images/icon_address.svg">&nbsp;&nbsp; ADDRESS
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a id="profile_cards_n_subs" class="nav-link font_size_14 " 
-                            href="{% url 'wishlist' %}" >
-                            <img src="/static/dist/images/icon_wishlist.svg">&nbsp;&nbsp; WISHLIST
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a id="profile_cards_n_subs" class="nav-link font_size_14 " 
-                            href="{% url 'reward_points' %}" >
-                            <img src="/static/dist/images/icon_wallet.svg">&nbsp;&nbsp; REWARD POINTS
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a id="profile_follow" class="nav-link font_size_14 active"  href="{% url 'help_center' %}">
-                            <img src="/static/dist/images/icon_support.svg">&nbsp;&nbsp; SUPPORT
-                        </a>
-                    </li>
-                </ul>
-            </div>
-            <div class="col-md-9 col-sm-9 shadow">
+         
 <div class="container mt-5 mb-5">
     
     <div class="row mb-2 pr-3">
@@ -200,7 +138,7 @@ stretch;}
 <div class="">
     <div class="card font_size_14 bg-white mb-3">
         <div class="card-header">
-            <a href="{% url 'help_center' %}" class="color_green font_size_12 pull-right"><strong>HELP CENTER</strong></a>
+            <a href="{% url 'help_center' %}" class="color_green font_size_12 pull-right"><strong>Help Center</strong></a>
             <strong>HELP TOPICS</strong>
         </div>
         <div class="card-body row">

@@ -23,7 +23,13 @@
             <a class="navbar-brand" href="{% url 'new_home' %}"> <img src="/static/dist/images/logo.svg" style="width:200px;"></a>
             <a href="" class="nav-link delivery_link font_size_14 ml-4" data-toggle="modal" data-target="#delivery_modal">
                 <img src="/static/dist/images/location_pin.svg">&nbsp;
-                <span class="mb-0 delivery_link">Select your Location</span>
+                <span class="mb-0 delivery_link" >
+                    {% if request.session.user_pref_pincode %}
+                    {{request.session.user_pref_pincode}}
+                    {% else %}
+                    Select your Location
+                {% endif %}</span>
+                <input type="hidden" name="user_pref_zipcode" id="check_user_pref_zip" value="{{request.session.user_pref_pincode}}">
             </a>
 
             <button class="navbar-toggler ml-auto mt-2" type="button" data-toggle="collapse" data-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
@@ -94,11 +100,11 @@
         </ul> -->
         <!-- </nav> -->
         <div class="modal fade" id="delivery_modal">
-            <div class="modal-dialog modal-lg">
+            <div class="modal-dialog modal-md">
                 <div class="modal-content">
                     <!-- Modal Header -->
                     <div class="modal-header border-0">
-                        <button type="button" class="close" data-dismiss="modal">&times;</button>
+                        <button type="button" class="close" id="closeZipModal">&times;</button>
                     </div>
                     <!-- Modal body -->
                     <div class="modal-body">
@@ -112,10 +118,10 @@
                                 <h4><strong> Where do you want the delivery? </strong></h4>
                                 <p>Select a delivery location to see product availability and delivery options</p>
                                 <div class="row">
-                                    <div class="form-group col-md-4">
+                                    <div class="form-group col-md-6">
                                         <input type="text" name="user_pref_pincode" class="form-control textbox_ecom" placeholder="Enter your Pincode">
                                     </div>
-                                    <div class="form-group col-md-2"><button class="btn btn_green border_radius" type="submit"> Apply
+                                    <div class="form-group col-md-6"><button class="btn btn_green border_radius" type="submit"> Apply
                                         </button>
                                     </div>
                                     

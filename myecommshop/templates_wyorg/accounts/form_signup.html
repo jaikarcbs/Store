@@ -5,7 +5,7 @@
 
 <!-- Modal -->
 <div class="loginSignup-signup modal" id="register_modal" >
-    <div class="modal-dialog register_modal_pos modal-md">
+    <div class="modal-dialog register_modal_pos modal-sm">
         <div class="modal-content register_modal_content">
             <div class="modal-header border-0">
                 <h5 class="modal-title" id="exampleModalLongTitle">Signup</h5>
@@ -22,7 +22,7 @@
                         </div>
                         <div class="form-group form-input-div d-none">
                             <input type="number" id="id_otp" name="otp" class="form-control textbox_ecom form-control-sm" placeholder="Enter OTP*" required>
-                            <a id="reg_resend_otp" href="#" class="col-3 pull-right font_size_12 color_green mt-2 mb-2" onclick="show_voicecall('reg_resend_otp','reg_voice_call')">Resend OTP?</a>
+                            <a id="reg_resend_otp" href="#" class="pull-right font_size_12 color_green mt-2 mb-2" onclick="show_voicecall('reg_resend_otp','reg_voice_call')">Resend OTP?</a>
                             <a id="reg_voice_call" href="#" class="pull-right font_size_12 color_green mt-2 mb-2 hidden">Voice
                                 Call</a>
                         </div>
@@ -139,7 +139,7 @@
       if (!re_phone.test(elPhone.val())) {
         if (!elPhone.parents('.form-input-div').find('span').hasClass('msg-error')) {
           elPhone.addClass('form-fld-error');
-          elPhone.parents('.form-input-div').append("<span class='msg-error'><span>Please enter valid Mobile Number</span></span>");
+          elPhone.parents('.form-input-div').append("<span class='msg-error'>Please enter valid Mobile Number</span>");
         }
         error = true;
       }
@@ -147,7 +147,7 @@
         if (!/[0-9]/.test(elOTP.val()) && !(elOTP.val().length > 3 && elOTP.val().length < 10)) {
           if (!elOTP.parents('.form-input-div').find('span').hasClass('msg-error')) {
             elOTP.addClass('form-fld-error');
-            elOTP.parents('.form-input-div').append("<span class='msg-error'><span>Please enter valid One-Time password (OTP)</span></span>");
+            elOTP.parents('.form-input-div').append("<span class='msg-error'>Please enter valid One-Time password (OTP)</span>");
           }
           error = true;
         }
@@ -157,11 +157,11 @@
             elPass1.siblings('.msg-error').remove();
           }
           if ($.trim(elPass1.val()) === "") {
-            elPass1.parents('.form-input-div').append("<span class='msg-error'><span>Please enter the password</span></span>");
+            elPass1.parents('.form-input-div').append("<span class='msg-error'>Please enter the password</span>");
           } else if ($.trim(elPass1.val()).length < 6) {
-            elPass1.parents('.form-input-div').append("<span class='msg-error'><span>password is too weak </span></span>");
+            elPass1.parents('.form-input-div').append("<span class='msg-error'>password is too weak </span>");
           } else {
-            elPass1.parents('.form-input-div').append("<span class='msg-error'><span>Letters, numbers, and _ - + . @ only please </span></span>");
+            elPass1.parents('.form-input-div').append("<span class='msg-error'>Letters, numbers, and _ - + . @ only please </span>");
           }
           elPass1.addClass('form-fld-error');
           error = true;
@@ -190,7 +190,7 @@
               if ($(id).hasClass('form-fld-error')) {
               } else {
                 $(id).addClass('form-fld-error');
-                $(id).parents('.form-input-div').append("<span class='msg-error'><span>" + errors[error] + "</span></span>");
+                $(id).parents('.form-input-div').append("<span class='msg-error'>" + errors[error] + "</span>");
               }
             }
             if (errors["type"] === "error") {
@@ -219,7 +219,7 @@
                 //
               } else {
                 $(id).addClass('form-fld-error');
-                $(id).parents('.form-input-div').append("<span class='msg-error'><span>" + errors[error] + "</span></span>");
+                $(id).parents('.form-input-div').append("<span class='msg-error'>" + errors[error] + "</span>");
               }
             }
             if (errors["type"] === "error") {
@@ -240,12 +240,12 @@
       if (!re_pincode.test(elShippingZip.val())) {
         if (!elShippingZip.parents('.form-input-div').find('span').hasClass('msg-error')) {
           elShippingZip.addClass('form-fld-error');
-          elShippingZip.parents('.form-input-div').append("<span class='msg-error'><span>Please Enter valid pincode</span></span>");
+          elShippingZip.parents('.form-input-div').append("<span class='msg-error'>Please Enter valid pincode</span>");
         }
       } else if (!re_email.test(elEmail.val())) {
         if (!elEmail.parents('.form-input-div').find('span').hasClass('msg-error')) {
           elEmail.addClass('form-fld-error');
-          elEmail.parents('.form-input-div').append("<span class='msg-error'><span>Please enter valid Email ID</span></span>");
+          elEmail.parents('.form-input-div').append("<span class='msg-error'>Please enter valid Email ID</span>");
         }
       } else {
         $.ajax({
@@ -266,7 +266,7 @@
                 var id = '#id_' + error;
                 if (!$(id).parents('.form-input-div').find('span').hasClass('msg-error')) {
                   $(id).addClass('form-fld-error');
-                  $(id).parents('.form-input-div').append("<span class='msg-error'><span>" + errors[error] + "</span></span>");
+                  $(id).parents('.form-input-div').append("<span class='msg-error'>" + errors[error] + "</span>");
                 }
               }
             }
@@ -305,7 +305,7 @@
             var id = '#id_' + error;
             if (!$(id).parents('.form-input-div').find('span').hasClass('msg-error')) {
               $(id).addClass('form-fld-error');
-              $(id).parents('.form-input-div').append("<span class='msg-error'><span>" + errors[error] + "</span></span>");
+              $(id).parents('.form-input-div').append("<span class='msg-error'>" + errors[error] + "</span>");
             }
           }
         }
@@ -325,7 +325,7 @@
     if (!re_phone.test(elPhone.val())) {
       if (!elPhone.parents('.form-input-div').find('span').hasClass('msg-error')) {
         elPhone.addClass('form-fld-error');
-        elPhone.parents('.form-input-div').append("<span class='msg-error'><span>Please enter valid Mobile Number</span></span>");
+        elPhone.parents('.form-input-div').append("<span class='msg-error'> Please enter valid Mobile Number</span>");
       }
       error = true;
     }

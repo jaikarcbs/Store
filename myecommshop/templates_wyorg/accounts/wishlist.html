@@ -47,15 +47,14 @@
   <a href="{% url 'your_account' %}" class="breadcrumb-item text-dark"><span>Your Account</span> </a>
   <span class="breadcrumb-item" style="color: #808080;">Reward Points(example-store Cash)</span>
   </nav> -->
-  
-<nav class="breadcrumb breadcrumb_ecom font_size_12 mt-3" style="margin-left: 5.5%;">
-<a class="breadcrumb-item" href="{% url 'new_home' %}"><img src="/static/dist/images/icon_home.svg"></a>
-<a class="breadcrumb-item" href="{% url 'your_account' %}"><span>Your Account</span> </a>
-<span class="breadcrumb-item active">Wish List</span>
-</nav>
-
-    </div>
-  </div>
+<div class="container">  
+    <nav class="breadcrumb breadcrumb_ecom font_size_12 ">
+    <a class="breadcrumb-item" href="{% url 'new_home' %}"><img src="/static/dist/images/icon_home.svg"></a>
+    <a class="breadcrumb-item" href="{% url 'your_account' %}"><span>Your Account</span> </a>
+    <span class="breadcrumb-item active">Wish List</span>
+    </nav>
+</div>
+    
 <div class="container mt-5 mb-5">
         <div class="row">
             <div class="col-md-3 col-sm-3">
@@ -95,8 +94,7 @@
                 </ul>
             </div>
             <div class="col-md-9 col-sm-9 shadow">
-<div class="container-fluid mt-5 mb-5">
-    <div class="row">
+
             <div class="d-section">
                 <div class="container-fluid d-spacing-medium" style="margin-top: 18px">
                     <div class="d-row d-col-padding">
@@ -153,13 +151,13 @@
                         {% endif %}
                     </div>
                 </div>
-                <div class="container-fluid">
+                
                     {% if wishlist_items %}
                     <h5>Wish list ({{ wishlist_items|length }}) items</h5><br>
                     <div class="row">
                         {% for item in wishlist_items %}
                         <div class="col-md-3 mb-2">
-                            <div class="d-prod-col">
+                            
                                 <div class="card no_border product_card">
                                     {% with p=item.vendor_product %}
                                     <div>
@@ -182,21 +180,9 @@
                                           <input type="hidden" id="cart_product_slug" name="product" value="{{p.product.slug}}">
                                           <input type="hidden" id="cart_vendor_id" name="vendor" value="{{p.vendor.id}}">
                                           <input type="hidden" class="form-control ck_form_control" id="cart_quantity" name="quantity" value="1" min="1" max="10">
-                                              <input class="btn btn-small btn_green btn-block font_size_12" type="submit" value="Add to Cart">
+                                              <input class="btn btn-sm btn_green btn-block font_size_12" type="submit" value="Add to Cart">
                                         </form>
-                                            <form method="post" id="delete-wishlist-item" action="{% url 'remove_wishlist_item' %}">
-                                                <input type="hidden" name="wid" value="{{ item.wishlist_id }}">
-                                                <input type="hidden" name="wi-id" value="{{ item.id }}">
-                                                {% csrf_token %}
-                                                <span class="d-declarative" data-action="item-delete">
-                                                    <span class="d-button d-button-base d-button-small" id="d-autoid-7">
-                                                        <span class="d-button-inner">
-                                                            <input name="submit.deleteItem" class="btn btn_default btn-block font_size_12" value="Remove" type="submit" aria-labelledby="d-autoid-7-announce">
-                                                            <span class="d-button-text" aria-hidden="true" id="d-autoid-7-announce"></span>
-                                                        </span>
-                                                    </span>
-                                                </span>
-                                            </form>
+                                            
                                         </div>
                                     </div>
                                     <div class="d-column d-span9 d-span-last pl-1 pr-1">
@@ -239,10 +225,26 @@
                                             </a>
                                         </div>
                                     </div>
+                                    <div class="text-right">
+                                    <form method="post" id="delete-wishlist-item" action="{% url 'remove_wishlist_item' %}">
+                                                <input type="hidden" name="wid" value="{{ item.wishlist_id }}">
+                                                <input type="hidden" name="wi-id" value="{{ item.id }}">
+                                                {% csrf_token %}
+                                                <span class="d-declarative" data-action="item-delete">
+                                                    <span class="d-button d-button-base d-button-small" id="d-autoid-7">
+                                                        <span class="d-button-inner">
+                                                            <input name="submit.deleteItem" class="color_maroon" value="Remove" id="{{ item.id}}" type="submit" aria-labelledby="d-autoid-7-announce" style="display:none;">
+                                                            <a href="javascript: submitform()" name="submit.deleteItem" value="Remove" class="color_maroon" onclick="$('#{{ item.id }}').click();"> Remove </a>
+                                                            <span class="d-button-text" aria-hidden="true" id="d-autoid-7-announce"></span>
+                                                        </span>
+                                                    </span>
+                                                </span>
+                                            </form>
+                                            </div>
                                     {% endwith %}
                                 </div>
                             </div>
-                        </div>
+                        
                         {% endfor %}
                     </div>
                     {% else %}
@@ -250,14 +252,13 @@
                     <h3>Empty Wishlist</h3>
                     You have no items in your wishlist. Start adding!
                     {% endif %}
-                </div>
+                
             </div>
         </div>
     </div>
 </div>
 </div>
-    </div>
-</div>
+  </div>
 {% endblock content_body %}
 
 

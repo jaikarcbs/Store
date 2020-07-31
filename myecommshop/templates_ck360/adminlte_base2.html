@@ -40,8 +40,8 @@
     {% comment %}
      <link rel='stylesheet' href='{% static "css/all.css" %}'
           integrity='sha384-lZN37f5QGtY3VHgisS14W3ExzMWZxybE1SJSEsQp9S+oqd12jhcu+A56Ebc1zFSJ' crossorigin='anonymous'>
+    <link rel='stylesheet' href='https://use.fontawesome.com/releases/v5.7.0/css/all.css' integrity='sha384-lZN37f5QGtY3VHgisS14W3ExzMWZxybE1SJSEsQp9S+oqd12jhcu+A56Ebc1zFSJ' crossorigin='anonymous'>
     {% endcomment %}
-    <link rel='stylesheet' href='https://use.fontawesome.com/releases/v5.7.0/css/all.css'integrity='sha384-lZN37f5QGtY3VHgisS14W3ExzMWZxybE1SJSEsQp9S+oqd12jhcu+A56Ebc1zFSJ' crossorigin='anonymous'>
     <meta charset="utf-8"/>
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
 
@@ -67,8 +67,8 @@
 
     </style>
  {% block styles %}
+ <link rel="stylesheet"  href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
     {% comment %}
- <link rel="stylesheet" href="{% static 'dist/font-awesome.min.css' %}">
     <link type="text/css" rel="stylesheet" href="/static/dist/dPagination.css"/>
 
     <link rel="stylesheet" href="{% static 'dist/bootstrap.min.css' %}">
@@ -86,16 +86,18 @@
         <link rel="stylesheet" type="text/css" href="/static/dist/easy-autocomplete.css"/>
         <link rel="stylesheet" type="text/css" href="/static/dist/easy-autocomplete.themes.css"/>
     <link rel="stylesheet" href="{% static 'dist/select2.css' %}">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=poppins">
     {% endcomment %}
 
 
     <link rel="stylesheet" type="text/css" href="/static/dist/vendor.min.css"/>
+            <link rel="stylesheet" href="/static/dist/jquery-ui.min.css">
+    
        <link rel="stylesheet" href="/static/toastr/css/jquery.toastmessage.css">
     <link rel="stylesheet" href="{% static 'css/styles.css' %}">
 
 
     {% comment %}
-<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=poppins-regular">
     <link rel="stylesheet" href="{% static 'dist/slick.css' %}">
     <link rel="stylesheet" href="{% static 'dist/slick-theme.css' %}">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
@@ -149,7 +151,7 @@
   <style>
   @font-face {
     font-family: poppins-regular;
-    src: url('{% static 'dist/fonts/Poppins-Regular.ttf' %}');
+    src: url('{% static 'dist/fonts/Poppins/Poppins-Regular.ttf' %}');
   }
 
   body {
@@ -243,10 +245,11 @@
  <script src="/static/dist/jquery-migrate-3.0.0.min.js"></script>
 <script src="/static/dist/dataTables.bootstrap4.min.js"></script>
 <script src="/static/dist/dataTables.select.min.js"></script>
+<script src="/static_ck360/dist/loadingoverlay.min.js"></script>
 {% endcomment %}
 
 <script type="text/javascript" src="/static/dist/vendor.min.js"></script>
-<script type="text/javascript" src="/static/dist/jquery.formset.js"></script>
+<script src="/static/dist/jquery-ui.min.js"></script>
 
  <script src="/static/toastr/js/jquery.toastmessage.js"></script>
  <script type="text/javascript" src="/static/dist/scripts.js"></script>

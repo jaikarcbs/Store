@@ -10,6 +10,8 @@ import logging
 import math
 import os
 import uuid
+# import schedule
+import time
 from decimal import *
 from urllib.parse import urlparse, urlunparse
 
@@ -76,6 +78,7 @@ from .models import (CHUNK_TYPES, BrandLandingPageConfig,
                      VendorBrandPageConfig, VendorBrandPageConfigRow,
                      VendorCategoryPageConfig, VendorCategoryPageConfigRow,
                      VendorLandingPageConfig, VendorLandingPageConfigRow)
+
 
 # from django.contrib.gis.geoip import GeoIP
 # import pygeoip
@@ -4778,48 +4781,101 @@ def add_to_cart_thumbnail(request):
 
 def pro_notify_to_vendor(request):
 
-    v_eml_without_null_value = []
+    # v_eml_without_null_value = []
+    # v_name = []
+    # v_eml = []
+    # pr_id = []
+    # pr_price = []
+    # v_product_img = []
+    # product_name = []
+    # v_product_qty = []
+    # a = ProductStockSummary.objects.values('quantity', 'vendor_product', 'vendor_product_id' , 'vendor_product__threshold_qty' )
+    # for k in a:
+    #  if (k['quantity'] < k['vendor_product__threshold_qty']):
+    #     pr_id.append(k['vendor_product_id'])
+    # for pr in pr_id:
+    #     vv = VendorProduct.objects.get(id = pr)
+    #     pr_price.append(vv.price_incl_tax)
+    #     v_eml.append(vv.vendor.email)
+    #     v_name.append(vv.vendor.title)
+    #     v_product_img.append(vv.product.image)
+    #     v_product_qty.append(vv.product.quantity)
+    #     product_name.append(vv.product.title)
+    # v_eml = list(set(v_eml))
+    # for string in v_eml:
+    #     if (string != ""):
+    #         v_eml_without_null_value.append(string)
+    # context = {'vender_title': v_name, 'product_img' : v_product_img, 'product_price' :pr_price, 'product_title': product_name, product_qty : v_product_qty}
+    # try:
+    #     logger.error("product notification to vendor")
+    #     send_mail_util('mailers_inline_css/stock_notify_to_vendor.html', "notify to vendor",[v_eml_without_null_value],
+    #                    request, context)
+    # except Exception as e:
+    #     # log errors to log file
+    #     logger.exception("error while sending product notification email to vendor.")
+
+
+
+
+
+
+    v_eml_without_null_value = [] 
     v_name = []
-    v_eml = []
+    v_eml = [] 
     pr_id = []
     pr_price = []
     v_product_img = []
     product_name = []
     v_product_qty = []
 
+    v_idd = []
 
+    detail_dic = {}
+    record = []
 
+    a = ProductStockSummary.objects.values('quantity', 'vendor_product', 'vendor_product_id' , 'vendor_product__threshold_qty' ) 
 
+    for k in a: 
+        if (k['vendor_product__threshold_qty'] != None):
+            pr_id.append(k['vendor_product_id']) 
 
-    a = ProductStockSummary.objects.values('quantity', 'vendor_product', 'vendor_product_id' , 'vendor_product__threshold_qty' )
-
-    for k in a:
-     if (k['quantity'] < k['vendor_product__threshold_qty']):
-        pr_id.append(k['vendor_product_id'])
+    vendor_id = Vendor.objects.all()
+    for v_id in vendor_id:
+        v_idd.append(v_id.id)
 
     for pr in pr_id:
         vv = VendorProduct.objects.get(id = pr)
-        pr_price.append(vv.price_incl_tax)
-        v_eml.append(vv.vendor.email)
-        v_name.append(vv.vendor.title)
-        v_product_img.append(vv.product.image)
-        v_product_qty.append(vv.product.quantity)
-        product_name.append(vv.product.title)
+        vender_detai = {'vendor_id' : vv.vendor.id, 'pri' :  vv.price_incl_tax, 'emai': vv.vendor.email, 'ven_name' : vv.vendor.title, 'pro_img': vv.product.image, 'pro_qty' :vv.product.quantity, 'product_name' : vv.product.title}
+        record.append(vender_detai)
+        detail_dic[vv.vendor.id]=record
 
-    v_eml = list(set(v_eml))
-    for string in v_eml:
-        if (string != ""):
-            v_eml_without_null_value.append(string)
+    fina = []
+    for se, v in detail_dic.items():
+        for af in v:
+            for ag in v:
+                v_eml_without_null_value = ag['emai']
 
-    context = {'vender_title': v_name, 'product_img' : v_product_img, 'product_price' :pr_price, 'product_title': product_name, product_qty : v_product_qty}
+                try:
+                    logger.error("product notification to vendor")
+                    if v_eml_without_null_value:
+                        context = {'vender_title': ag['ven_name'], 'product_img' : ag['pro_img'], 'product_price' :ag['pri'], 'product_title': ag['product_name'], 'product_qty' : ag['pro_qty']}
+                        send_mail_utill('mailers_inline_css/stock_notify_to_vendor.html', 'notify to vendor',[v_eml_without_null_value],request, context)
+                except Exception as e:
+                    # log errors to log file
+                    logger.exception("error while sending product notification email to vendor.")
+                    print(ag['ven_name'], 'nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn' )
 
-    try:
-        logger.error("product notification to vendor")
-        send_mail_util('mailers_inline_css/stock_notify_to_vendor.html', "notify to vendor",[v_eml_without_null_value],
-                       request, context)
-    except Exception as e:
-        # log errors to log file
-        logger.exception("error while sending product notification email to vendor.")
+
+# schedule.every(1).minutes.do(pro_notify_to_vendor)
+
+# while True:
+#     schedule.run_pending()
+#     time.sleep(1)
+
+
+
+
+
 
 
 from catalog.models import BackInStkNotify
@@ -4915,7 +4971,9 @@ def service_zipcode(request):
             v_zp = VendorZipCode.objects.filter(vendor__slug=vendor_slug, zipcode__zipcode=postcode)
         data = {}
         if not v_zp:
-            request.session['user_pref_pincode'] = postcode
+            if 'user_pref_pincode' in request.session.keys():
+                del request.session['user_pref_pincode']
+            # request.session['user_pref_pincode'] = postcode
             data['success'] = False
             data['city'] = ""
             request.session['city'] = ""

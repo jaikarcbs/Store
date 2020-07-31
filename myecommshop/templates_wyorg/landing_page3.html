@@ -281,22 +281,22 @@ hr {
 
 {% block content_body %}
 
- <div class="container-fluid">
+ <div class="container-fluid mt-2">
   <!-- vendors start -->
   {% if request.user.is_authenticated or request.user.is_staff == False or city %}
   <div class="homepage-wrapper">
     {% if homepage_config.main_banner %}
-    <div class="row homepage-redesign d-none d-sm-block">
+    <div class="row homepage-redesign hidden-xs">
       <!-- home page banner -->
       <div class="autoplay_main_banner homepage-col
               {% if homepage_config.main_banner_cols == '1-col' %}
-                col-md-5
+                col-md-3
               {% elif homepage_config.main_banner_cols == '2-col' %}
-                col-md-10
+                col-md-6
               {% elif homepage_config.main_banner_cols == '3-col' %}
-                col-md-15
+                col-md-9
               {% elif homepage_config.main_banner_cols == '4-col' %}
-                col-md-20
+                col-md-12
               {% endif %}
                   ">
         {% include "catalog/includes/homepage_banner.html" %}
@@ -324,10 +324,11 @@ hr {
               {% include "catalog/includes/sidebanner2.html" %}
             </div>
             {% endif %}
+          </div>
       </div>
     </div>
 
-    <div class="row homepage-redesign  d-xl-none">
+    <div class="row homepage-redesign visible-xs d-xl-none">
       <!-- home page banner -->
       <div class="autoplay_main_banner homepage-col
               {% if homepage_config.main_banner_cols == '1-col' %}

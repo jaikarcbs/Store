@@ -1,6 +1,5 @@
 {% load crispy_forms_tags %}
-<div class="card">
-    <div class="card-body">
+<div class="ml-2">
         {{address_form.shipping_name|as_crispy_field }}
         {{address_form.shipping_phone_no|as_crispy_field }}
         {{address_form.shipping_address_1|as_crispy_field }}
@@ -10,5 +9,5 @@
         {{address_form.shipping_country|as_crispy_field }}
         {{address_form.shipping_zip|as_crispy_field }}
         {{address_form.shipping_address_id.as_hidden }}
-    </div>
+   
 </div>

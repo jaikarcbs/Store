@@ -11,31 +11,41 @@
 {% endcomment %}
 
 {% endblock menu %}
+{% block inline_css_style %}
+
+.show_password, .hide_password {
+    margin-left: 16rem !important;
+}
+{% endblock inline_css_style %}
+
 {% block content_body %}
+
 <!-- breadcrumb start -->
 <section class="breadcrumb-section breadcrumb-section-xs">
-  <div class="container breadcrumb-container">
-    <div class="row">
-      <div class="col-lg-6 col-md-6 col-sm-6 col-xs-12 breadcrumb-col">
-        <a href="{% url 'new_home' %}">Home </a> <i class="fa fa-chevron-right"></i> <span>Login</span>
-      </div>
-    </div>
+  <div class="container-fluid breadcrumb-container no-bottom-margin">
+    <nav class="breadcrumb breadcrumb_ck360 ">
+      <a href="{% url 'new_home' %}" class="breadcrumb-item">Home </a>
+    <span class="breadcrumb-item active">Login</span>
+    </nav>
   </div>
 </section>
 <!-- breadcrumb end -->
-<div class="form-row row1">
+
+<div class="form-row row1 text-center">
   <div class="form-lbl col form-col-2-5 form-left-col-bgimg hidden-xs">
     <span class="form-lbl-txt">
       <span>
         <span>Login</span>
       </span>
     </span>
-    <p class="form-lbl-desc">
+    <p class="form-lbl-desc ">
       <span>
-        <span>Get access to your Account, Orders, wishlist and Recommendations</span>
+        <span >Get access to your Account, Orders, wishlist and Recommendations</span>
       </span>
     </p>
   </div>
+  {% comment %}
+    
   <div class="form-group-div col form-col-3-5">
     <div>
       <form autocomplete="on" id="login_form" name="login_form" method="post" role="form">
@@ -76,7 +86,63 @@
       </form>
     </div>
   </div>
+  {% endcomment %}
+
 </div>
+
+
+
+
+
+<div class="container mt-5">
+    <div class="col-md-4 offset-md-4">
+        <div class="card">
+            <div class="card-body">
+      <form autocomplete="on" id="login_form" name="login_form" method="post" role="form">
+
+        {% csrf_token %}
+
+                    <div class="form-group">
+                        <input id="id_username" name="username" type="text" class="form-control textbox_ecom form-control-sm"
+                            placeholder="Enter Email-ID / Mobile No." >
+                    </div>
+                    <div class="form-group">
+                        <input id="id_password" name="password" type="password" class="form-control textbox_ecom form-control-sm"
+                            placeholder="Enter Password*" >
+                        <a id="log_show_pwd" href="#"
+                            onclick="show_password('id_password','log_show_pwd','log_hide_pwd')"><i
+                                class="fa fa-eye-slash show_password"></i></a>
+                        <a id="log_hide_pwd" href="#" onclick="hide_password('id_password','log_show_pwd','log_hide_pwd')"
+                            class="hidden"><i class="fa fa-eye hide_password"></i></a>
+                        <a href="{% url 'reset_password' %}"
+                            class="pull-right font_size_12 color_orange mt-2">Forgot
+                            password?</a>
+                    </div>
+                    {% comment %}
+                      
+                    <div class="form-check mt-2">
+                        <label class="form-check-label font_size_12 color_dark cursor_pointer">
+                            <input type="checkbox" class="form-check-input checkbox_data_margin" value="">Old Username
+                        </label>
+                    </div>
+                    {% endcomment %}
+            </div>
+            <div class="card-footer border-0 bg-white text-right">
+              <input type="hidden" name="next" value="{{ next }}" />
+        <div class="form-btn-space-top">
+          <button class="btn btn_orange btn-block" type="submit"> LOGIN
+          </button>
+        </div>
+                </form>
+                <a href="{% url 'register' %}" class="font_size_12 color_orange mt-2">New
+                    Here? <u class="text-dark">REGISTER</u></a>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
 <!-- content end -->
 {% endblock %}
 {% block scripts %}
@@ -111,7 +177,7 @@ formField.on('input', function() {
   if ($(this).is('#id_username')) {
     var len = this.value.length;
     if ((/[6789][0-9]/.test(elUserName.val())) && ((len > 0 && len < 11) && !$(this).siblings('.country-code').length)) {
-      $(this).parent().append("<span class='country-code'>+91</span>");
+      $(this).parent().append("<span class='country-code'>+44</span>");
       $(this).addClass('input-left-padding');
     } else if (!(/[6789][0-9]/.test(elUserName.val())) || ((len === 11 || len === 0) && $(this).siblings('.country-code').length)) {
       $(this).siblings('.country-code').remove();
@@ -154,7 +220,7 @@ login_form.on('submit', function(e) {
   var divNotFirst = login_formEl.find('div:eq(1)');
   if ($.trim(elUserName.val()) < 1 && $.trim(elPassword.val()) < 1) {
     if (!divFirst.find('span').hasClass('msg-error')) {
-      divFirst.append("<span class='msg-error'><span>Please enter valid Details</span></span>");
+      divFirst.append("<span class='msg-error'>Please enter valid Details</span>");
       elUserName.addClass('form-fld-error');
     }
   } 
@@ -162,19 +228,19 @@ login_form.on('submit', function(e) {
   //   removeError();
   //   if (!divFirst.find('span').hasClass('msg-error')) {
   //     elUserName.addClass('form-fld-error');
-  //     divFirst.append("<span class='msg-error'><span>Invalid Phone Number / Email</span></span>");
+  //     divFirst.append("<span class='msg-error'>Invalid Phone Number / Email</span>");
   //   }
   // } else if (elOldLogin.is(':checked') && $.trim(elUserName.val()).length < 3) {
   //   removeError();
   //   if (!divFirst.find('span').hasClass('msg-error')) {
   //     elUserName.addClass('form-fld-error');
-  //     divFirst.append("<span class='msg-error'><span>Invalid Username</span></span>");
+  //     divFirst.append("<span class='msg-error'>Invalid Username</span>");
   //   }
   // } 
   else if ($.trim(elPassword.val()) < 1) {
     if (!divNotFirst.find('span').hasClass('msg-error')) {
       elPassword.addClass('form-fld-error');
-      divNotFirst.append("<span class='msg-error'><span>Please enter Password</span></span>");
+      divNotFirst.append("<span class='msg-error'>Please enter Password</span>");
     }
   } else {
     let options = {
@@ -185,7 +251,7 @@ login_form.on('submit', function(e) {
         removeError();
         if (!divFirst.find('span').hasClass('msg-error')) {
           elUserName.addClass('form-fld-error');
-          divFirst.append("<span class='msg-error'><span>User Details is not correct</span></span>");
+          divFirst.append("<span class='msg-error'>User Details is not correct</span>");
         }
         $('.loader.signin-loader').addClass('hidden');
       },
@@ -196,6 +262,20 @@ login_form.on('submit', function(e) {
     $(this).ajaxSubmit(options);
   }
 });
+
+
+  function show_password(input_id, show_pwd_id, hide_pwd_id) {
+    document.getElementById(input_id).type = "text";
+    document.getElementById(show_pwd_id).classList.add('hidden');
+    document.getElementById(hide_pwd_id).classList.remove('hidden');
+  }
+
+  function hide_password(input_id, show_pwd_id, hide_pwd_id) {
+      document.getElementById(input_id).type = "password";
+      document.getElementById(show_pwd_id).classList.remove('hidden');
+      document.getElementById(hide_pwd_id).classList.add('hidden');
+  }
+
 </script>
 {% block Jq_login_signup %}
 // Block popup dialog mandatory
