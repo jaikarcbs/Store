@@ -37,7 +37,7 @@
                 <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12" style="text-align:center;">
                     {% for a in data %}
                         {% with a.order as order %}
-                            <p>Order Placed Successfully! Your order number is: <strong ><a class="color_green" href="{% url 'order_details' order.id %}"> Order #{{ order.id }}. </a></strong></p>
+                            <p>Order Placed Successfully! Your order number is: <strong ><a class="color_green" href="{% url 'account_order_details' %}?orderId={{ order.id }}"> Order #{{ order.id }}. </a></strong></p>
                             {% comment %}
                                 
                             <div class="">
@@ -47,7 +47,7 @@
                             {% endcomment %}
                         {% endwith %}
                     {% endfor %}
-                           <a href="" class="btn btn_green border_radius mt-3"> CONTINUE SHOPPING </a>
+                           <a href="" class="btn btn_green border_radius mt-3"> Continue Shopping </a>
                     {% if rewarded %}
                         <p><strong style="color:blue;"> Congratulations..!! Your have earned <font size="4">
                             &nbsp; {{ rewarded|currency }} </font> &nbsp; example-store cash. You can redeem (use for product
