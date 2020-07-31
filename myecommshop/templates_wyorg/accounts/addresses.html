@@ -70,12 +70,13 @@
             <span class="breadcrumb-item" style="color: #808080;">Your Addresses</span>
             </nav> -->
 
-
-<nav class="breadcrumb breadcrumb_ecom font_size_12 mt-3" style="margin-left: 5.5%;">
-<a class="breadcrumb-item" href="{% url 'new_home' %}"><img src="/static/dist/images/icon_home.svg"></a>
-<a class="breadcrumb-item" href="{% url 'your_account' %}"><span>Your Account</span> </a>
-<span class="breadcrumb-item active">Your Addresses</span>
-</nav>
+<div class="container">
+    <nav class="breadcrumb breadcrumb_ecom font_size_12">
+    <a class="breadcrumb-item" href="{% url 'new_home' %}"><img src="/static/dist/images/icon_home.svg"></a>
+    <a class="breadcrumb-item" href="{% url 'your_account' %}"><span>Your Account</span> </a>
+    <span class="breadcrumb-item active">Your Addresses</span>
+    </nav>
+</div>
 
 {% comment %}
                 <div class="d-section d-spacing-medium">
@@ -309,8 +310,8 @@
                     
                 </div>
                 <div class="col-md-6">
-                <div class="card selected"  style="height:31px;">
-                        <a class="btn btn_green border_radius btn-block btn-sm" role="button"
+                <div class="text-center"  >
+                        <a class="btn btn_green border_radius px-4 py-2" role="button"
                        href="{% url 'your_addresses' %}?csrfmiddlewaretoken={{ csrf_token }}&action=NEW_ADDRESS">
                         Add New Address</a>        
                     </div>
@@ -436,7 +437,9 @@
                         <div class="">
                             {% crispy new_address_form %}
                         </div>
-                       <input type="submit"class="btn btn_green border_radius btn-block btn-sm" value="Save Address">
+                        <div class="text-center">
+                       <input type="submit"class="btn btn_green border_radius px-4 py-2" value="Save Address">
+                       </div>
                     {% comment %}
                         <a href="{{cancel_url}}"class="btn btn">Cancel</a>
                     {% endcomment %}

@@ -14,25 +14,7 @@
 {% endcomment %}
 {% endblock menu %}
 {% block inline_css_style %}
-.auth-pagelet-desktop-wide-container {
-max-width: 600px;
-margin: 0 auto 0px;
-}
-#id_captcha_1{
-background-color: #fff;
-height: 31px;
-padding: 3px 7px;
-line-height: normal;
-border: 1px solid #a6a6a6;
-border-top-color: rgb(166, 166, 166);
-border-top-color: #949494;
-border-radius: 3px;
-box-shadow: 0 1px 0 rgba(255, 255, 255, .5), 0 1px 0 rgba(0, 0, 0, .07) inset;
-outline: 0;
-}
-ul.messages {
-margin-left: 0;
-}
+
 {% endblock inline_css_style %}
 {% block content_body %}
 
@@ -48,8 +30,8 @@ margin-left: 0;
     </ol>
   </nav>
   {% endcomment %}
-  
- <nav class="breadcrumb breadcrumb_ecom font_size_12 mt-3" style="margin-left: 5.5%;">
+<div class="container">  
+ <nav class="breadcrumb breadcrumb_ecom font_size_12">
     <a class="breadcrumb-item" href="{% url 'new_home' %}"><img src="/static/dist/images/icon_home.svg"></a>
     <a class="breadcrumb-item" href="{% url 'your_account' %}"><span>Your Account</span></a>
     {% if not default %}
@@ -57,6 +39,7 @@ margin-left: 0;
       {% endif %}
     <span class="breadcrumb-item active">{{ nav_link_root_name }}</span>
 </nav>
+</div>
 
 
 <div class="container mt-5 mb-5">
@@ -217,10 +200,10 @@ margin-left: 0;
         <div class="modal-footer border-0 pb-4">
              <div class="row">       
        <div class="col-md-6">
-        <input id="cnep_1C_submit_button" tabindex="3" class="btn btn_green btn-block border_radius btn-sm" type="submit" value="Save Changes"></div>
+        <input id="cnep_1C_submit_button" tabindex="3" class="btn btn_green btn-block border_radius " type="submit" value="Save Changes"></div>
         <div class="col-md-6">
         <a href=" {% url 'login_security' %}">
-        <input  tabindex="3" class="btn btn-warning btn-block border_radius btn-sm" value="Cancel"></a>
+        <input  tabindex="3" class="btn btn-warning btn-block border_radius " value="Cancel"></a>
       </div>
       </div> 
       </div> 
@@ -585,23 +568,28 @@ margin-left: 0;
            
             <div class="d-section d-spacing-large">
               
-              <div class="form-group">
+              <div class="form-group ">
                 <input type="password" maxlength="1024" id="id_password" name="password" tabindex="1" class="form-control textbox_ecom form-control-sm"
                                 placeholder="Enter Password*" autocomplete="off" />
               </div>
             </div>
+            <div class="d-section d-spacing-large">
             <div class="form-group">
-            
-            {{ captcha_form }}
+              <div class="row">
+           
+            {{ captcha_form|add_class:"col-md-3 img-fluid 200px" }}
+           
+           </div>
+         </div>
 
            </div>
            <div class="modal-footer border-0 pb-4">
              <div class="row">       
        <div class="col-md-6">
-         <input id="cnep_1B_submit_button" tabindex="5" class="btn btn_green btn-block btn-sm border_radius" type="submit" value="Save Changes"></div>
+         <input id="cnep_1B_submit_button" tabindex="5" class="btn btn_green btn-block  border_radius" type="submit" value="Save Changes"></div>
         <div class="col-md-6">
         <a href=" {% url 'login_security' %}">
-        <input  tabindex="3" class="btn btn-warning btn-block btn-sm border_radius" value="Cancel"></a>
+        <input  tabindex="3" class="btn btn-warning btn-block  border_radius" value="Cancel"></a>
       </div>
       </div> 
       </div> 
@@ -652,10 +640,10 @@ margin-left: 0;
                    <div class="modal-footer border-0 pb-4">
              <div class="row">       
        <div class="col-md-6">
-         <input id="auth-continue" tabindex="2" name="changeMobilePhone" class="btn btn_green btn-sm border_radius btn-block " type="submit" value="Continue" aria-labelledby="d-autoid-1-announce"></div>
+         <input id="auth-continue" tabindex="2" name="changeMobilePhone" class="btn btn_green  border_radius btn-block " type="submit" value="Continue" aria-labelledby="d-autoid-1-announce"></div>
         <div class="col-md-6">
         <a href=" {% url 'login_security' %}">
-        <input  tabindex="3" class="btn btn-warning btn-block btn-sm border_radius" value="Cancel"></a>
+        <input  tabindex="3" class="btn btn-warning btn-block  border_radius" value="Cancel"></a>
       </div>
       </div> 
       </div> 
@@ -721,10 +709,10 @@ margin-left: 0;
              <div class="modal-footer border-0 pb-4">
              <div class="row">       
        <div class="col-md-6">
-         <input id="cnep_1F_submit_button" tabindex="3" class="btn btn-sm border_radius btn_green btn-block" type="submit" value="Save Changes"></div>
+         <input id="cnep_1F_submit_button" tabindex="3" class="btn  border_radius btn_green btn-block" type="submit" value="Save Changes"></div>
         <div class="col-md-6">
         <a href=" {% url 'login_security' %}">
-        <input  tabindex="3" class="btn btn-warning btn-block btn-sm  border_radius" value="Cancel"></a>
+        <input  tabindex="3" class="btn btn-warning btn-block   border_radius" value="Cancel"></a>
       </div>
       </div> 
       </div> 
@@ -782,10 +770,10 @@ margin-left: 0;
             <div class="modal-footer border-0 pb-4">
              <div class="row">       
        <div class="col-md-6">
-         <input id="cnep_1D_submit_button" tabindex="5" class="btn btn_green btn-sm border_radius btn-block" type="submit" aria-labelledby="d-autoid-0-announce" value="Save Changes"></div>
+         <input id="cnep_1D_submit_button" tabindex="5" class="btn btn_green  border_radius btn-block" type="submit" aria-labelledby="d-autoid-0-announce" value="Save Changes"></div>
         <div class="col-md-6">
         <a href=" {% url 'login_security' %}">
-        <input  tabindex="3" class="btn btn-warning btn-block btn-sm border_radius" value="Cancel"></a>
+        <input  tabindex="3" class="btn btn-warning btn-block  border_radius" value="Cancel"></a>
       </div>
       </div> 
       </div> 
@@ -810,6 +798,9 @@ margin-left: 0;
 {% endblock support %}
 {% block scripts %}
 {{ block.super }}
+<script type="text/javascript">
+  $('#id_captcha_1').addClass('col-md-6 form-control textbox_ecom form-control-sm');
+</script>
 {% comment %}
 <script type="text/javascript">
 { % if is_email % }
