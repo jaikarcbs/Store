@@ -181,7 +181,7 @@
     var divNotFirst = login_formEl.find('div:eq(1)');
     if ($.trim(elUserName.val()) < 1 && $.trim(elPassword.val()) < 1) {
       if (!divFirst.find('span').hasClass('msg-error')) {
-        divFirst.append("<span class='msg-error'><span>Please enter valid Details</span></span>");
+        divFirst.append("<span class='msg-error'>Please enter valid Details</span>");
         elUserName.addClass('form-fld-error');
       }
     }
@@ -189,7 +189,7 @@
     else if ($.trim(elPassword.val()) < 1) {
       if (!divNotFirst.find('span').hasClass('msg-error')) {
         elPassword.addClass('form-fld-error');
-        divNotFirst.append("<span class='msg-error'><span>Please enter Password</span></span>");
+        divNotFirst.append("<span class='msg-error'>Please enter Password</span>");
       }
     } else {
       $.ajax({
