@@ -11,18 +11,18 @@
 <div id="test_div" style="padding: 15px;">
     <h4>Cancel Order</h4>
     <div class="mb-3 font_size_13 text-right">
-                        <p class="mb-0">{{order.vendor.title}} <strong> - SOLD BY </strong></p>
-                        <p class="mb-0">{{order.order_total}}<strong> - ORDER VALUE </strong></p>
+                        <p class="mb-0">{{order.vendor.title}} <strong> - Sold By </strong></p>
+                        <p class="mb-0">{{order.order_total}}<strong> - Order Value </strong></p>
                     </div>
                      <div class="mb-3 font_size_13">
-                        <p class="mb-0"> <strong> ORDER NO: </strong> {{ order.id }} </p>
-                        <p> <strong> ORDERED ON: </strong>{{order.order_date}}</p>
+                        <p class="mb-0"> <strong> Order No: </strong> {{ order.id }} </p>
+                        <p> <strong> Ordered On: </strong>{{order.order_date}}</p>
                         {% if order.avail_credit %}
                         <p> <strong> Availed Credit Amount: </strong>{{order.availed_credit_amount|currency}}</p>
 
         {% endif %}
-                        <p class="mb-0"> <strong> PAYMENT METHOD: </strong>{{order.get_payment_method_display}}</p>
-                        <p> <strong> ORDER STATUS: </strong>{{order.get_status_display}}</p>
+                        <p class="mb-0"> <strong> Payment Method: </strong>{{order.get_payment_method_display}}</p>
+                        <p> <strong> Order Status: </strong>{{order.get_status_display}}</p>
                     </div>
 
 
@@ -70,7 +70,7 @@
             {% endif %}
 
             <div class="col-md-12 col-xs-12 col-sm-12"style="padding-top:10px;padding-left:0px;">
-        <input type="submit" value="CANCEL ORDER" class="btn btn_green border_radius btn-block"></div>  
+        <input type="submit" value="Cancel Order" class="btn btn_green btn-sm border_radius btn-block"></div>  
     </form>
 </div>
 
