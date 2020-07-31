@@ -85,6 +85,7 @@
             {% endif %}
             {% for cart in carts.vendor_carts %}
             {% if forloop.first %}
+            <div class="mt-4">
             <strong class=" color_brown"> Delivery Option </strong>
             <hr class="mt-1 mb-2">
             {% if paytype_dict.delivery_option == '-1' %}
@@ -97,7 +98,7 @@
             <p>Delivery Parcent: <span>{{cart.delivery_option_percent|currency}}</span></p>
             {% endcomment %}
             {% endif %}
-        </div>
+        </div></div>
         {% endif %}
         {% endfor %}
 </div>
@@ -220,7 +221,7 @@
                 {% endif %}
                 
             </div>
-            <div class="col-md-2">
+            <div class="col-md-* mx-3">
                 <a href="{% url 'catalog_product' product_slug=item.vendor_product.product.slug %}?vendor_slug={{item.vendor_product.vendor.slug}}">
                     <p>
                         <strong class="text-dark">{{ item.vendor_product.product.title }} </strong>
@@ -228,7 +229,7 @@
                 </a>
                 <p>by {{cart.vendor.title}} </p>
             </div>
-                <div class="col-md-3">
+                <div class="col-md-* mx-3">
                 <p>Quantity : {{ item.quantity }}</p>
                 <p>Price : {{ item.get_price_excl_tax|currency }}</p>
                 {% if item.get_discount_percent %}
@@ -236,7 +237,7 @@
                 <p>Discount Price : {{ item.get_discounted_price|currency }}</p>
                 {% endif %}
             </div>
-            <div class="col-md-3">
+            <div class="col-md-* mx-3">
                 <p><strong>Tax</strong></p>
                 {% if item.get_tax_amount %}
                 {% for tax_class, tax_amount in item.get_tax_amount_split %}
@@ -279,7 +280,7 @@
             <p>Redeemed Reward Points(example-store Cash) : <span>{{cart.redeemed_reward_points|currency }}</span></p>
             <p>Balance Payable by payment method : <span>{{cart.balance_payable_by_payment_method|currency}}</span></p>
             {% endif %}
-            <p><strong>Grand Total</strong> : {{carts.total|currency}}</p>
+            <p><strong>Grand Total : {{carts.total|currency}}</strong></p>
         </div>
         {% endfor %}
         
