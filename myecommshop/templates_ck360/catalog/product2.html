@@ -293,9 +293,9 @@
                   <div class="d-row d-spacing-none d-grid-vertical-align d-grid-center canvas ie7-width-96" style="opacity: 1;">
                     <div class="main-image">
                       {% if vendor_product.product.image %}
-                      <img class="show-img col-12 mb-2" src="{{ vendor_product.product.image.url }}" alt="{{ vendor_product.product.title }}" data-origin="{{ vendor_product.product.image.url }}" data-zoom-image="{{ vendor_product.product.image.url }}" />
+                      <img class="show-img col-12 mb-2" src="{{ vendor_product.product.image.url }}" alt="{{ vendor_product.product.title }}" data-origin="{{ vendor_product.product.image.url }}" data-zoom-image="{{ vendor_product.product.image.url }}" style="height:400px;width:auto" />
                       {% else %}
-                      <img class="show-img col-12" src="/static/dist/images/{{ no_image_placeholder_path }}" alt="{{ vendor_product.product.title }}" />
+                      <img class="show-img col-12" src="/static/dist/images/{{ no_image_placeholder_path }}" alt="{{ vendor_product.product.title }}" style="height:400px;width:auto" />
                       {% endif %}
                     </div>
                 </div>
