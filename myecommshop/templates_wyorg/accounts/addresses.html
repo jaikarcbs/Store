@@ -309,8 +309,8 @@
                     
                 </div>
                 <div class="col-md-6">
-                <div class="card selected"  style="height:31px;">
-                        <a class="btn btn_green border_radius btn-block btn-sm" role="button"
+                <div class="text-center"  >
+                        <a class="btn btn_green border_radius px-4 py-2" role="button"
                        href="{% url 'your_addresses' %}?csrfmiddlewaretoken={{ csrf_token }}&action=NEW_ADDRESS">
                         Add New Address</a>        
                     </div>
@@ -436,7 +436,9 @@
                         <div class="">
                             {% crispy new_address_form %}
                         </div>
-                       <input type="submit"class="btn btn_green border_radius btn-block btn-sm" value="Save Address">
+                        <div class="text-center">
+                       <input type="submit"class="btn btn_green border_radius px-4 py-2" value="Save Address">
+                       </div>
                     {% comment %}
                         <a href="{{cancel_url}}"class="btn btn">Cancel</a>
                     {% endcomment %}
