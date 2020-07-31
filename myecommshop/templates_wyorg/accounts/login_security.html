@@ -14,25 +14,7 @@
 {% endcomment %}
 {% endblock menu %}
 {% block inline_css_style %}
-.auth-pagelet-desktop-wide-container {
-max-width: 600px;
-margin: 0 auto 0px;
-}
-#id_captcha_1{
-background-color: #fff;
-height: 31px;
-padding: 3px 7px;
-line-height: normal;
-border: 1px solid #a6a6a6;
-border-top-color: rgb(166, 166, 166);
-border-top-color: #949494;
-border-radius: 3px;
-box-shadow: 0 1px 0 rgba(255, 255, 255, .5), 0 1px 0 rgba(0, 0, 0, .07) inset;
-outline: 0;
-}
-ul.messages {
-margin-left: 0;
-}
+
 {% endblock inline_css_style %}
 {% block content_body %}
 
@@ -585,14 +567,19 @@ margin-left: 0;
            
             <div class="d-section d-spacing-large">
               
-              <div class="form-group">
+              <div class="form-group ">
                 <input type="password" maxlength="1024" id="id_password" name="password" tabindex="1" class="form-control textbox_ecom form-control-sm"
                                 placeholder="Enter Password*" autocomplete="off" />
               </div>
             </div>
+            <div class="d-section d-spacing-large">
             <div class="form-group">
-            
-            {{ captcha_form }}
+              <div class="row">
+           
+            {{ captcha_form|add_class:"col-md-3 img-fluid 200px" }}
+           
+           </div>
+         </div>
 
            </div>
            <div class="modal-footer border-0 pb-4">
@@ -810,6 +797,9 @@ margin-left: 0;
 {% endblock support %}
 {% block scripts %}
 {{ block.super }}
+<script type="text/javascript">
+  $('#id_captcha_1').addClass('col-md-6 form-control textbox_ecom form-control-sm');
+</script>
 {% comment %}
 <script type="text/javascript">
 { % if is_email % }
