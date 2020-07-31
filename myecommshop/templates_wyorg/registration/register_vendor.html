@@ -6,12 +6,14 @@
 <link href="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.3/css/select2.min.css" rel="stylesheet" />
 {% endblock styles %}
 {% block content_body %}
-<div class="container-fluid">
-     <nav class="breadcrumb breadcrumb_ecom font_size_12 mt-3" style="margin-left: 5.5%;">
+<div class="container">
+     <nav class="breadcrumb breadcrumb_ecom font_size_12 mt-3">
         <a class="breadcrumb-item" href="{% url 'new_home' %}"><img src="/static/dist/images/icon_home.svg"></a>
         <span class="breadcrumb-item active">Become a Vendor</span>
     </nav>
+</div>
 <!-- breadcrumb end -->
+<div class="container-fluid">
     <form action="." method="post" role="form" class="" enctype="multipart/form-data" id="vendor_signup_form" novalidate="novalidate">
         {% csrf_token %}
         <section class="become-vendor-section signup-section">
