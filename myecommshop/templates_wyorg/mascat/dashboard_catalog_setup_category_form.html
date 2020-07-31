@@ -26,7 +26,7 @@ color:#474747;
       <hr>
 <form method="post" action="" enctype="multipart/form-data" >
            {% csrf_token %}
-           <div class="container mb-3">
+           <div class="container mb-5">
             {{ form.name|as_crispy_field }}<br>
             {{ form.description|as_crispy_field }}<br>
             {{ form.is_active|as_crispy_field }}<br>
@@ -39,7 +39,7 @@ color:#474747;
             {{ form.parent|as_crispy_field }}<br>
             {{ form.image|as_crispy_field }}<br>
       <br>
-<input type="submit"value="Save" class="btn btn-primary">
+<input type="submit"value="Save" class="btn btn_green">
 <a href="{% url 'dashboard_catalog_setup'   %}" class="btn btn-secondary" style="width: 97px;">Cancel</a>
 </div>
 
