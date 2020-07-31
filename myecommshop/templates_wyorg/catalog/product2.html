@@ -249,9 +249,9 @@ height: 60px;
                     <div class="d-row d-spacing-none d-grid-vertical-align d-grid-center canvas ie7-width-96" style="opacity: 1;">
                         <div class="main-image">
                             {% if vendor_product.product.image %}
-                            <img class="show-img col-12 mb-2" src="{{ vendor_product.product.image.url }}" alt="{{ vendor_product.product.title }}" data-origin="{{ vendor_product.product.image.url }}" data-zoom-image="{{ vendor_product.product.image.url }}" />
+                            <img class="show-img col-12 mb-2" src="{{ vendor_product.product.image.url }}" alt="{{ vendor_product.product.title }}" data-origin="{{ vendor_product.product.image.url }}" data-zoom-image="{{ vendor_product.product.image.url }}" style="height:400px;width:auto" />
                             {% else %}
-                            <img class="show-img col-12" src="/static/dist/images/{{ no_image_placeholder_path }}" alt="{{ vendor_product.product.title }}" />
+                            <img class="show-img col-12" src="/static/dist/images/{{ no_image_placeholder_path }}" alt="{{ vendor_product.product.title }}" style="height:400px;width:auto"/>
                             {% endif %}
                         </div>
                     </div>
@@ -328,18 +328,23 @@ height: 60px;
             </div>
             {% endif %}
             {% endif %}
+            {% comment %}
+                
             <div class="mt-4">
                 <img src="/static/dist/images/location_pin.svg">
                 <!-- <span class="text-secondary" >5600043, Hennur</span> -->
                 <span>{{request.session.user_pref_pincode}}, &nbsp; {{request.session.city}}</span>
+            {% endcomment %}
 
             {% comment %}
                 <span class="pull-right"><a href="#/" class="color_maroon no_decor"> Change </a></span>
             {% endcomment %}
-
+            {% comment %}
+                
                 <hr class="hr_green">
                 <span>Delivery by 01 Jan, Tuesday</span><img src="/static/dist/images/icon_help.svg" class="ml-3">
             </div>
+            {% endcomment %}
 
             {% comment %}
             <a href="/cart/">

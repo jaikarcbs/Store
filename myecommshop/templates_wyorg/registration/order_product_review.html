@@ -18,10 +18,10 @@
     <input name="slug" type="hidden" id="id_slug" value="{{ vendor_product.product.slug }}" /> 
     <input name="order_id" type="hidden" id="order_id" value="{{ order_id }}" /> 
     {% crispy review_form %}
-    
-    <button type="submit" id="submit_review" class="btn btn_green border_radius btn-block">
-        RATE & REVIEW
-    </button>
+    <div class="text-center">
+    <button type="submit" id="submit_review" class=" px-4 py-2 btn btn_green border_radius ">
+        Rate & Review
+    </button></div>
   
 </form>
 </div>

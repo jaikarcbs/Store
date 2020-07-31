@@ -98,14 +98,15 @@ padding-bottom : 10px !important;
             </ul>
           </div>
           {% endcomment %}
-
-<nav class="breadcrumb font_size_12" style="background-color: transparent; ">
-<a href="{% url 'new_home' %}" class="breadcrumb-item text-dark"><i class="fa fa-home mt-1"></i></a>
-<a href="{% url 'your_account' %}" class="breadcrumb-item text-dark"><span>Your Account</span> </a>
-<a href="{% url 'your_orders' %}" class="breadcrumb-item text-dark"><span>Your Orders</span> </a>
-<span class="breadcrumb-item" style="color: #808080;">Order Details</span>
+<nav class="breadcrumb breadcrumb_ecom font_size_12" style="margin-left: 5.8%">
+        <a href="{% url 'new_home' %}" class="breadcrumb-item"><img src="/static/dist/images/icon_home.svg"></a>
+        <a href="{% url 'your_account' %}" class="breadcrumb-item">Your account</a>
+        <a href="{% url 'your_orders' %}" class="breadcrumb-item">Your orders</a>
+        <span class="breadcrumb-item active">Order details</span>
 </nav>
-<div class="container mt-5 mb-5">
+        
+
+     <div class="container mt-5 mb-5">
         <h5><strong>Order Details</strong></h5>
         <hr>
         <div class="card font_size_14 border-0 shadow">
@@ -159,10 +160,12 @@ padding-bottom : 10px !important;
                                 </span></strong></p>
                     </div>
                 </div>
+                <div class=" text-center">
 <a href="{% url 'printable_order_summary' %}?orderId={{ order.id }}">
-                <button class="btn btn_green border_radius btn-block" onclick="check_payment_mode()">
-                    PRINT INVOICE
+                <button class="btn btn_green border_radius px-4 py-2" onclick="check_payment_mode()">
+                    Print Invoice
                 </button></a>
+                </div>
             </div>
         </div>
    
@@ -305,7 +308,7 @@ padding-bottom : 10px !important;
                             {# {% if order.status == completed %}#}
                             <div class="d-row">
                               <div class="d-row d-spacing-top-mini">
-                                <a id="Cancel_order_1__1" href="" class="d-button-text" data-toggle="modal" data-target="#myModal2" data-url="{% url 'get_reorder_modal' %}?orderId={{ order.id }}&vpId={{ oi.vendor_product_id }}" role="button" style="width:250px;"><button class="btn btn_green border_radius btn-block"> BUY IT AGAIN</button></a>
+                                <a id="Cancel_order_1__1" href="" class="d-button-text" data-toggle="modal" data-target="#myModal2" data-url="{% url 'get_reorder_modal' %}?orderId={{ order.id }}&vpId={{ oi.vendor_product_id }}" role="button" style="width:250px;"><button class="btn btn_green border_radius px-4 py-2"> Buy it again</button></a>
                                 
                               </div>
                             </div>
@@ -334,7 +337,7 @@ padding-bottom : 10px !important;
                             <span class="d-button d-button-normal d-spacing-mini d-button-base" id="returnOrReplace">
                               <span class="d-button-inner">
                                 <a id="Return-or-replace-items_1" data-toggle="modal" data-target="#myModal2" data-url="{{ order.get_absolute_url }}" class="d-button-text" role="button">
-                                  Return or replace items
+                                  Return Or Replace Items
                                 </a>
                               </span>
                             </span>
@@ -375,7 +378,7 @@ padding-bottom : 10px !important;
                                 <span class="d-button d-button-normal d-spacing-mini d-button-base " id="cancelOrder">
                                   <span class="d-button-inner">
                                     <a id="Cancel_order_1__1" href="" class="d-button-text" data-toggle="modal" data-target="#myModal2" data-url="{% url 'order_product_review' vpId=oi.vendor_product_id %}" role="button" style="width:250px;float:left;">
-                                      Write a product review
+                                      Write A Product Review
                                     </a>
                                   </span>
                                 </span>
