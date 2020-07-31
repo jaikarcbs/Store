@@ -58,13 +58,13 @@ table.dataTable tr th.select-checkbox.selected::after {
 
 <div class="container-fluid">
      <div class="row ml-1">
-      <a href="{% url 'gmc_insert'%}?action=publish" class="btn btn-primary btn-block active col-md-3 mt-3">Sync To Gmc</a>
+      <a href="{% url 'gmc_insert'%}?action=publish" class="btn btn_green btn-block active col-md-3 mt-3">Sync To Gmc</a>
 &nbsp;&nbsp;&nbsp;
-      <a href="{% url 'gmc_list'%}" class="btn btn-primary btn-block active col-md-3 mt-3">GMC List</a>
+      <a href="{% url 'gmc_list'%}" class="btn btn_green btn-block active col-md-3 mt-3">GMC List</a>
      </div>   
       <br>
 
-     <div class="card mt-3 mb-3">
+     <div class="card mt-3 mb-5">
         <div class="card-header font_size_14">
                 <strong>GOOGLE MERCHANT CENTER PRODUCTS</strong>
           </div>
@@ -131,8 +131,8 @@ table.dataTable tr th.select-checkbox.selected::after {
                     {{form.price_range_end|as_crispy_field}}
                   </div>
                 <div class="col-md-6"  style="padding-top:30px;">
-                  <input type="submit"value="Add Product" name="download"class="btn btn-primary" >
-                  <a href="{% url 'superadmin_gmc_product_apply_cust_labels' %}" class="btn btn-primary">Apply Custom Labels</a>
+                  <input type="submit"value="Add Product" name="download"class="btn btn_green" >
+                  <a href="{% url 'superadmin_gmc_product_apply_cust_labels' %}" class="btn btn_green">Apply Custom Labels</a>
                  </div>
                 </div>
                 </form>
@@ -142,9 +142,9 @@ table.dataTable tr th.select-checkbox.selected::after {
                  {% csrf_token %}
                  
                  <div class="mb-3">
-                <input type="submit" name="filter_type" value="Unpublish"  class="btn btn-primary" style="margin-top:  20px;"> &nbsp;&nbsp;
+                <input type="submit" name="filter_type" value="Unpublish"  class="btn btn_green" style="margin-top:  20px;"> &nbsp;&nbsp;
 
-                <input type="submit" name="filter_type" value="Publish"  class="btn btn-primary" style="margin-top:  20px;" > &nbsp;&nbsp;
+                <input type="submit" name="filter_type" value="Publish"  class="btn btn_green" style="margin-top:  20px;" > &nbsp;&nbsp;
 
                 <input type="submit" name="filter_type" value="Delete"  class="btn btn-outline-danger" style="margin-top:  20px;" > &nbsp;&nbsp;
                </div>
