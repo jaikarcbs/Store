@@ -328,18 +328,23 @@ height: 60px;
             </div>
             {% endif %}
             {% endif %}
+            {% comment %}
+                
             <div class="mt-4">
                 <img src="/static/dist/images/location_pin.svg">
                 <!-- <span class="text-secondary" >5600043, Hennur</span> -->
                 <span>{{request.session.user_pref_pincode}}, &nbsp; {{request.session.city}}</span>
+            {% endcomment %}
 
             {% comment %}
                 <span class="pull-right"><a href="#/" class="color_maroon no_decor"> Change </a></span>
             {% endcomment %}
-
+            {% comment %}
+                
                 <hr class="hr_green">
                 <span>Delivery by 01 Jan, Tuesday</span><img src="/static/dist/images/icon_help.svg" class="ml-3">
             </div>
+            {% endcomment %}
 
             {% comment %}
             <a href="/cart/">
@@ -374,21 +379,27 @@ height: 60px;
             {% endcomment %}
         <div class="row">
                 {% include "catalog/product_includes/product_navtabs.html" %}
-</div>
+        </div>
             <!-- tabs end -->
     <!-- product detail end -->
     <!-- product variant modal start -->
-    <div class="modal fade order-return product-variant-modal" id="myModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel">
-        {% include "catalog/product_includes/product_variant_modal.html" %}
-    </div>
+    
     <!-- product variant modal end -->
-    <section>
-        <div id="featuredMultiWidgetProductsDiv">
-        </div>
-    </section>
+   
 
 
-        </div>
+</div>
+<div class="modal fade order-return product-variant-modal" id="myModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel">
+    {% include "catalog/product_includes/product_variant_modal.html" %}
+</div>
+<!-- product variant modal end -->
+<section>
+    <div id="featuredMultiWidgetProductsDiv">
+    </div>
+</section>
+
+
+{% endblock content_body %}
 
 
 
@@ -622,17 +633,7 @@ height: 60px;
             {% endcomment %}
     <!-- product detail end -->
     <!-- product variant modal start -->
-    <div class="modal fade order-return product-variant-modal" id="myModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel">
-        {% include "catalog/product_includes/product_variant_modal.html" %}
-    </div>
-    <!-- product variant modal end -->
-    <section>
-        <div id="featuredMultiWidgetProductsDiv">
-        </div>
-    </section>
 
-
-{% endblock content_body %}
 
 {% block scripts %}
     {{ block.super }}
