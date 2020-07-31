@@ -154,7 +154,7 @@ login_form.on('submit', function(e) {
   var divNotFirst = login_formEl.find('div:eq(1)');
   if ($.trim(elUserName.val()) < 1 && $.trim(elPassword.val()) < 1) {
     if (!divFirst.find('span').hasClass('msg-error')) {
-      divFirst.append("<span class='msg-error'><span>Please enter valid Details</span></span>");
+      divFirst.append("<span class='msg-error'>Please enter valid Details</span>");
       elUserName.addClass('form-fld-error');
     }
   } 
@@ -162,19 +162,19 @@ login_form.on('submit', function(e) {
   //   removeError();
   //   if (!divFirst.find('span').hasClass('msg-error')) {
   //     elUserName.addClass('form-fld-error');
-  //     divFirst.append("<span class='msg-error'><span>Invalid Phone Number / Email</span></span>");
+  //     divFirst.append("<span class='msg-error'>Invalid Phone Number / Email</span>");
   //   }
   // } else if (elOldLogin.is(':checked') && $.trim(elUserName.val()).length < 3) {
   //   removeError();
   //   if (!divFirst.find('span').hasClass('msg-error')) {
   //     elUserName.addClass('form-fld-error');
-  //     divFirst.append("<span class='msg-error'><span>Invalid Username</span></span>");
+  //     divFirst.append("<span class='msg-error'>Invalid Username</span>");
   //   }
   // } 
   else if ($.trim(elPassword.val()) < 1) {
     if (!divNotFirst.find('span').hasClass('msg-error')) {
       elPassword.addClass('form-fld-error');
-      divNotFirst.append("<span class='msg-error'><span>Please enter Password</span></span>");
+      divNotFirst.append("<span class='msg-error'>Please enter Password</span>");
     }
   } else {
     let options = {
@@ -185,7 +185,7 @@ login_form.on('submit', function(e) {
         removeError();
         if (!divFirst.find('span').hasClass('msg-error')) {
           elUserName.addClass('form-fld-error');
-          divFirst.append("<span class='msg-error'><span>User Details is not correct</span></span>");
+          divFirst.append("<span class='msg-error'>User Details is not correct</span>");
         }
         $('.loader.signin-loader').addClass('hidden');
       },
