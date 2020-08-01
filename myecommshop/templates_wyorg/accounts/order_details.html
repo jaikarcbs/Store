@@ -265,10 +265,7 @@ padding-bottom : 10px !important;
                           <div class="d-text-center d-fixed-left-grid-col d-col-left" style="width:100px;margin-left:-100px;float:left;">
                             <div class="item-view-left-col-inner">
                               <a class="d-link-normal" href="{% url 'catalog_product' product_slug=oi.vendor_product.product.slug %}?vendor_slug={{ oi.vendor_product.vendor.slug }}">
-                                {% if oi.vendor_product.product.image_thumbnail %}
-
                                 <img alt="{{ oi.title }}" src="{% if oi.vendor_product.product.image_thumbnail %}{{ oi.vendor_product.product.image_thumbnail.url }}{% else %}/static/dist/images/{{ no_image_placeholder_path }}{% endif %}" aria-hidden="true" class="card-img-top product_img  img-fluid text-dark thumb-img-fluid" title="{{ oi.title }}" style="max-height:100px;">
-                                {% endif %}
                               </a>
                             </div>
                           </div>
