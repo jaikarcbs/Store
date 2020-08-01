@@ -288,44 +288,16 @@ color: green;
                         {% for order in order_list %}
                             <div class="d-box-group d-spacing-base order mb-3 card">
                                 <div class="d-box d-color-offset-background order-info">
-                                    <div class="d-box-inner">
-                                        <div class="d-fixed-right-grid">
+                                  
+                                       
                                             <div class="d-fixed-right-grid-inner card-header">
                                                 <div class="d-fixed-right-grid-col d-col-left">
                                                     <div class="row">
-                                                        <div class="col-md-2 col-xs-12 col-sm-12">
-                                                            <div class="d-size-mini ">
-                                                                <span class="mb-0">
-                                                                    Order Placed
-                                                                </span>
-                                                            </div>
-                                                            <div class="d-size-base">
-                                                                <span class="">
-                                                                    <strong>
-                                                                    {{ order.order.order_date }}
-                                                                    </strong>
-                                                                </span>
-                                                            </div>
-                                                        </div>
-                                                        <div class="col-md-2 col-xs-6 col-sm-6">
-                                                            <div class="d-row d-size-mini">
-                                                                <span class="mb-0">
-                                                                    Total
-                                                                </span>
-                                                            </div>
-                                                            <div class="d-row d-size-base">
-                                                                <span class="d-color-secondary value">
-                                                                    <span style="text-decoration: inherit; white-space: nowrap;">
-                                                                        <span class="fa fa-inr currencyINR"></span>
-                                                                        <span class="currencyINRFallback"
-                                                                        style="display:none">Rs. </span>
-                                                                        <strong>
-                                                                        {{ order.order.order_total }}</strong>
-                                                                    </span>
-                                                                </span>
-                                                            </div>
-                                                        </div>
-                                                        <div class="col-md-2 col-xs-6 col-sm-6">
+                                                        <div class="col-md-3 col-xs-6 col-sm-6">
+                                                        Order No - <strong>{{ order.order.id }}</strong>
+                                                                </div>
+                                                        
+                                                        <div class="col-md-3 col-xs-6 col-sm-6">
                                                             <div class="d-row d-size-mini">
                                                                 <span class="mb-0">
                                                                     Ship To
@@ -366,7 +338,7 @@ color: green;
                                                                     <span >
                                                                         <a id="Cancel_order_1__1"
                                                                             href=""
-                                                                            class="color_maroon no_decor font_size_14"
+                                                                            class=" font_size_14"
                                                                             data-toggle="modal"
                                                                             data-target="#myModal2"
                                                                             data-url="{% url 'order_cancel_partial' order_id=order.order.id %}"
@@ -393,19 +365,12 @@ color: green;
                                                             {% endif %}
                                                         </div>
                                                         
-                                                        <div class="col-md-3 col-xs-12 col-sm-12 recipient d-span-last d-fixed-right-grid-col actions d-col-right"
+                                                        <div class=" text-right col-md-3 col-xs-12 col-sm-12 recipient d-span-last d-fixed-right-grid-col actions d-col-right"
                                                             >
-                                                            <div class="d-row d-size-mini">
-                                                                <span class="mb-0">
-                                                                    Order No
-                                                                </span>
-                                                                <span class="d-color-secondary value">
-                                                                    {{ order.order.id }}
-                                                                </span>
-                                                            </div>
+                                                            
                                                             <div class="d-row d-size-base">
                                                                 <ul class="d-unordered-list d-nostyle d-vertical">
-                                                                    <a class="Order Detailsmb-0 color_green no_decor ml-auto"
+                                                                    <a class="Order Detailsmb-0  no_decor ml-auto"
                                                                         href="{% url 'account_order_details' %}?orderId={{ order.order.id }}">
                                                                         Order Details
                                                                     </a>
@@ -460,8 +425,7 @@ color: green;
                                                         </div>
                                                     </div>
                                                 </div>
-                                            </div>
-                                        </div>
+                                           
                                     </div>
                                 </div>
                                 {% for oi in order.order_item_list %}
@@ -553,10 +517,9 @@ color: green;
                                                                                 href="{% url 'catalog_product' product_slug=oi.order_item.vendor_product.product.slug %}?vendor_slug={{ oi.order_item.vendor_product.vendor.slug }}">
                                                                                 <img alt="{{ oi.order_item.title }}"
                                                                                 aria-hidden="true"
-                                                                                class="yo-critical-feature"
-                                                                                title="{{ oi.order_item.title }}"
-                                                                                width="90" height="68"
-                                                                                src="{% if oi.order_item.vendor_product.product.image and oi.order_item.vendor_product.product.image_thumbnail %}{{ oi.order_item.vendor_product.product.image_thumbnail.url }}{% else %}/static/dist/images/{{ no_image_placeholder_path }}{% endif %}"
+                                                                                class="card-img-top product_img  img-fluid text-dark thumb-img-fluid"
+                                                                                title="{{ oi.order_item.title }}" src="{% if oi.order_item.vendor_product.product.image and oi.order_item.vendor_product.product.image_thumbnail %}{{ oi.order_item.vendor_product.product.image_thumbnail.url }}{% else %}/static/dist/images/{{ no_image_placeholder_path }}{% endif %}"
+                                                                                style="max-height:100px;"
                                                                                 onError="this.onerror=null;this.src='/static/dist/images/{{ no_image_placeholder_path }}';">
                                                                             </a>
                                                                         </div>
@@ -791,6 +754,36 @@ color: green;
                                 </div>
                             {% endwith %}
                         {% endfor %}
+                                <div class="d-box d-color-offset-background order-info">
+                                    
+                                            <div class="d-fixed-right-grid-inner card-header">
+                                                <div class="d-fixed-right-grid-col d-col-left">
+                                                    <div class="row">
+                                                        <div class="col-md-6 col-xs-12 col-sm-12">
+                                                            <div class="d-size-mini ">
+                                                                <span class="mb-0">
+                                                                    Order Placed - <strong>{{ order.order.order_date }}</strong>
+                                                                </span>
+                                                            </div>
+                                                            
+                                                        </div>
+                                                        <div class=" text-right col-md-6 col-xs-12 col-sm-12">
+                                                            <div class="d-row d-size-mini">
+                                                                <span class="mb-0">
+                                                                    Total -  <span class="fa fa-inr currencyINR"></span> <strong>{{ order.order.order_total }}</strong>
+                                                                </span>
+                                                            </div>
+                                                            
+                                                        </div>
+                                                     
+                                                       
+                                                        
+                                                        
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        
+                                </div>
                     </div>
                 {% endfor %}
             </div>
@@ -903,18 +896,13 @@ border-radius: 0px;
 <div class="modal fade order-return" id="myModal2" tabindex="-1" role="dialog" aria-labelledby="myModalLabel">
 <div class="modal-dialog modal-lg" role="document">
 <div class="modal-content">
-<div class="modal-header">
-<a type="button" class="close" data-dismiss="modal" aria-label="Close">
-<span aria-hidden="true">&times;</span>
-</a>
-</div>
+
 <div class="modal-body col-lg-12 col-md-12 col-sm-12 col-xs-12 order-return-modal add-query">
 <div id="mymodal_body">
 <h1></h1>
 </div>
 </div>
-<div class="modal-footer">
-</div>
+
 </div>
 </div>
 </div>

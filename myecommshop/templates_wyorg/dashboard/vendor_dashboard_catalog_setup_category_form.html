@@ -16,7 +16,7 @@ color:#474747;
 {% endblock inline_css_style %}
 {% block content_body %}
 
-<div class="container-fluid mt-3" >
+<div class="container-fluid mt-2" >
     
             <h5>Vendor Dashboard - Catalog Setup</h5>
 
@@ -26,7 +26,7 @@ color:#474747;
       <hr>
 <form method="post" action="" enctype="multipart/form-data" >
            {% csrf_token %}
-           <div class="container mb-3">
+           <div class="container mb-4">
             {{ form.name|as_crispy_field}}<br>
             {{ form.description|as_crispy_field}}<br>
             {{ form.is_active|as_crispy_field}}<br>
@@ -39,7 +39,7 @@ color:#474747;
             {{ form.parent|as_crispy_field}}<br>
             {{ form.image|as_crispy_field}}
       <br>
-<input type="submit"value="Save" class="btn btn-primary">&nbsp;&nbsp;
+<input type="submit"value="Save" class="btn btn_green">&nbsp;&nbsp;
 <a href="{% url 'vendor_dashboard_catalog_setup' vendor_slug=vendor_slug   %}" class="btn btn-secondary" style="width: 97px;">Cancel</a>
 </div>
 

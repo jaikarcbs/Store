@@ -7,12 +7,17 @@
         margin-bottom: 0px;
     }
 </style>
-
-<div id="test_div" style="padding: 15px;">
+<div class="modal-header">
     <h4>Cancel Order</h4>
+        <a type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </a>
+      </div>
+<div id="test_div" style="padding: 15px;">
+    
     <div class="mb-3 font_size_13 text-right">
-                        <p class="mb-0">{{order.vendor.title}} <strong> - Sold By </strong></p>
-                        <p class="mb-0">{{order.order_total}}<strong> - Order Value </strong></p>
+                        <p class="mb-0"> <strong>Sold By- </strong>{{order.vendor.title}}</p>
+                        <p class="mb-0"><strong>Order Value- </strong>{{order.order_total}}</p>
                     </div>
                      <div class="mb-3 font_size_13">
                         <p class="mb-0"> <strong> Order No: </strong> {{ order.id }} </p>
@@ -67,6 +72,7 @@
                 <div class="row">    
                     <div class="col-md-12 col-xs-12 col-sm-12"style="padding-top:10px;padding-left:15px;"><strong>Refund Amount:</strong>{{order_cancel_form.return_amount_total}}</div>
                 </div>
+                <br>
             {% endif %}
 <div class="text-center">
             
