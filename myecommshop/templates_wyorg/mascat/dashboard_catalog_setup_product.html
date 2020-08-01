@@ -73,7 +73,7 @@ table.dataTable tr th.select-checkbox.selected::after {
    <form action="" method="get">
         {% crispy filter_qs.form %}
        
-        <input type="submit" value="Search" class="btn btn-primary">
+        <input type="submit" value="Search" class="btn btn_green">
       </form>
       <br>
       <div class="row">
@@ -82,18 +82,18 @@ table.dataTable tr th.select-checkbox.selected::after {
             {{ form.as_p }}
             {% csrf_token %}
 
-                <input type="submit" class="btn btn-primary btn-block active" value="Upload Product csv">
+                <input type="submit" class="btn btn_green btn-block active" value="Upload Product csv">
         </form>
       </div>
     <div class="col-md-4 mt-auto">
-    <a href="{% url 'super_admin_dashboard_product_download_csvfile' %}" class="btn btn-primary btn-block active">Download Csv Template</a>
+    <a href="{% url 'super_admin_dashboard_product_download_csvfile' %}" class="btn btn_green btn-block active">Download Csv Template</a>
   </div>
      <div class="col-md-4 mt-auto">
-      <a href="{% url 'dashboard_catalog_setup_add_product' %}" class="btn btn-primary btn-block active">Add Product</a>
+      <a href="{% url 'dashboard_catalog_setup_add_product' %}" class="btn btn_green btn-block active">Add Product</a>
     </div></div>
       <br>
 
-      <div class="card mb-3">
+      <div class="card mb-5">
     
               <div class="card-header">
                 <strong>PRODUCTS LIST</strong>
