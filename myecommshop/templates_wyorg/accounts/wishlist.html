@@ -195,7 +195,9 @@
                                         </div>
                                         <div class="product-details clearfix mt-1">
                                             <div class="d-row no-margin">
-                                                <span class="d-prod-brandname">by {{ p.product.brand|default_if_none:"" }}
+                                                <span class="d-prod-brandname">{% if p.product.brand %}
+                                                    by {{ p.product.brand|default_if_none:"" }}
+                                                {% endif %}
                                                 </span>
                                             </div>
                                             <div class="d-row no-margin">
