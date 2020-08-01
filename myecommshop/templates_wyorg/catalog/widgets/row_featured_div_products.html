@@ -3,20 +3,16 @@
 {% load search_tags %}
 {% load catalog_tags %}
 <style>
- 
 .slick-arrow{
     position: absolute;
     height: 20px;
     background: #000;
     
 }
-/*.slick-arrow:hover{
-    position: absolute;
-    height: 20px;
-    background: #000;
-}*/
 </style>
 {% if products|length > 0 %}
+<div class="pl-3 pr-3">
+    
     <div class="container-fluid">
         <div class=" d-flex justify-content-between">
             <h5 class="mt-5 pl-3">{{ row_title }}</h5>
@@ -31,9 +27,11 @@
         </section>
     </div>
     
-    <script type="text/javascript">
 
-    $(document).ready(function(){
+</div>
+  <script type="text/javascript">
+                
+        $(document).ready(function(){
         let $status = $('.{{ products_type }}PagingInfo');
         let $slickElement = $('.{{ products_type }}-slider');
         let slidesPerPage = 6;
