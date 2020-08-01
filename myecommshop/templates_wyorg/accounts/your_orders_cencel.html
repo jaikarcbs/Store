@@ -237,8 +237,8 @@ color: green;
                                         style="width:120px;margin-left: -83px;margin-top: 43px;float:left;">
                                         <a class="d-link-normal"
                                             href="{% url 'catalog_product' product_slug=oi.vendor_product.product.slug %}?vendor_slug={{ oi.vendor_product.vendor.slug }}">
-                                            <img alt="{{ oi.title }}" aria-hidden="true" class="yo-critical-feature"
-                                            title="{{ oi.title }}" width="90" height="68"
+                                            <img alt="{{ oi.title }}" aria-hidden="true" class="yo-critical-feature img-fluid"
+                                            title="{{ oi.title }}" style="max-height:70px;" 
                                             src="{% if oi.vendor_product.product.image and oi.vendor_product.product.image_thumbnail %}{{ oi.vendor_product.product.image_thumbnail.url }}{% else %}/static/dist/images/{{ no_image_placeholder_path }}{% endif %}"
                                             onError="this.onerror=null;this.src='/static/dist/images/{{ no_image_placeholder_path }}';">
                                         </a>
@@ -455,9 +455,9 @@ color: green;
                                                                                     href="{% url 'catalog_product' product_slug=oi.vendor_product.product.slug %}?vendor_slug={{ oi.vendor_product.vendor.slug }}">
                                                                                     <img alt="{{ oi.title }}"
                                                                                     aria-hidden="true"
-                                                                                    class="yo-critical-feature"
+                                                                                    class="yo-critical-feature img-fluid"
                                                                                     title="{{ oi.title }}"
-                                                                                    width="90" height="68"
+                                                                                   style="max-height:100px;" 
                                                                                     src="{% if oi.vendor_product.product.image and oi.vendor_product.product.image_thumbnail %}{{ oi.vendor_product.product.image_thumbnail.url }}{% else %}/static/dist/images/{{ no_image_placeholder_path }}{% endif %}"
                                                                                     onError="this.onerror=null;this.src='/static/dist/images/{{ no_image_placeholder_path }}';">
                                                                                 </a>
