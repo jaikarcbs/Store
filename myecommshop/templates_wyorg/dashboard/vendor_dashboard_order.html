@@ -54,7 +54,7 @@
   <div class="row">
     <div class="col-md-12" style="padding:15px;">
 
-          <a href="{% url 'pending_order_list' vendor_slug=vendor_slug %}" class="btn btn-primary active col-md-3">Edit Outstanding Orders </a>
+          <a href="{% url 'pending_order_list' vendor_slug=vendor_slug %}" class="btn btn_green btn-block col-md-3">Edit Outstanding Orders </a>
 
     </div>
 
@@ -204,7 +204,8 @@
                     <div class="col-md-3 ml-3"> {{  download_form.from_date| as_crispy_field }} </div>
                     <div class="col-md-3"> {{  download_form.thru_date| as_crispy_field }} </div>
                     <div class="col-md-3">
-                        <input type="submit" value="Download"  class="btn btn-primary" style="margin-top: 32px;" /></div>
+                        <input type="submit" value="Download"  class="
+                        btn btn-outline-success" style="margin-top: 32px;" /></div>
                         <input type="hidden" name="filter_type" value="download" >
                       </div>
 
@@ -238,7 +239,7 @@
                 <div class="col-md-3 ml-3"> {{  daywise_form.daywise_from_date| as_crispy_field }} </div>
                 <div class="col-md-3"> {{  daywise_form.daywise_thru_date| as_crispy_field }} </div>
                 <div class="col-md-3">
-                    <input type="submit" value="Apply Filter"  class="btn btn-primary" style="margin-top: 32px;" />
+                    <input type="submit" value="Apply Filter"  class="btn btn-outline-success" style="margin-top: 32px;" />
                     <input type="hidden" name="filter_type" value="daywise" >
                   </div>
                   </div>
@@ -262,7 +263,7 @@
             <form action="." method="post">
                 {% csrf_token %}
 
-                <div class="col-md-12 mt-3">
+                <div class="col-md-12 ">
                     <h4><strong>Monthwise Date Range filter</strong></h4>
                     <hr>
                     {% if monthwise_form.errors %}
@@ -275,7 +276,7 @@
                 <div class="col-md-3 ml-3"> {{  monthwise_form.monthwise_from_date| as_crispy_field }} </div>
                 <div class="col-md-3"> {{  monthwise_form.monthwise_thru_date| as_crispy_field }} </div>
                 <div class="col-md-3">
-                    <input type="submit" value="Apply Filter"  class="btn btn-primary" style="margin-top: 32px;" />
+                    <input type="submit" value="Apply Filter"  class="btn btn-outline-success" style="margin-top: 32px;" />
                     <input type="hidden" name="filter_type" value="monthwise">
                   </div>
                   </div>

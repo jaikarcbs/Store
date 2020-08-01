@@ -9,6 +9,12 @@
 {% load cache %}
 {% load toastmessage %}
 {% load site_helper_tags %}
+<div class="modal-header">
+    <h4>Write a Review</h4>
+        <a type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </a>
+      </div>
 <div id="test_div" style="padding: 15px;">
 
 
@@ -17,11 +23,14 @@
     <input name="vendor_slug" type="hidden" id="id_vendor_slug" value="{{ vendor_product.vendor.slug }}" />
     <input name="slug" type="hidden" id="id_slug" value="{{ vendor_product.product.slug }}" /> 
     <input name="order_id" type="hidden" id="order_id" value="{{ order_id }}" /> 
-    {% crispy review_form %}
     
-    <button type="submit" id="submit_review" class="btn btn_green border_radius ">
+    {{review_form.title|as_crispy_field}}
+    {{review_form.rating|as_crispy_field}}
+    {{review_form.content|as_crispy_field}}
+    <div class="text-center">
+    <button type="submit" id="submit_review" class=" px-4 py-2 btn btn_green border_radius ">
         Rate & Review
-    </button>
+    </button></div>
   
 </form>
 </div>

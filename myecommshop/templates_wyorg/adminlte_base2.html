@@ -679,9 +679,10 @@ function mycloseNav() {
                                 </div>
                                 <input type="hidden" name="next" value="{{ next }}"/>
                             </div>
-                                <div class="mt-4 mb-2">
+                                <div class="mt-4 mb-2 ">
 
-                                   <button type="submit" class="btn btn_green border_radius btn-block">SUBSCRIBE</button>
+                                   <button type="submit" class="btn-md  
+ btn_green border_radius"> <div class="mx-1 my-1">Subscribe</div></button>
                                 </div>
                         </form>
                     </div>
@@ -764,7 +765,7 @@ function mycloseNav() {
                         // let resp = $.parseJSON(responseText);
                         loader.addClass('hidden');
                         $('.fldSet1').hide();
-                        subscribe_form.parent('div').html("<div class=''><h4>You have been successfully Subscribed.</h4></div>");
+                        subscribe_form.parent('div').html("<div class='msg-success'><h4>You have been successfully Subscribed.</h4></div>");
                         loader.addClass('hidden');
                     },
                     error: function (resp) {
@@ -1530,7 +1531,7 @@ function mycloseNav() {
                 element.parentNode.removeChild(element);
               }
               // document.getElementById("city_name").value = data.city
-              divFirst.append("<span class='msg-error ml-2' id='msg_id'><span class='color_dark'>"+data.message+"</span></span>");
+              divFirst.append("<span class='msg-error ml-2' id='msg_id'><span class='color_green'><strong>"+data.message+"</strong></span></span>");
           }else{
             elPincode.addClass('form-fld-error');
             // elPincode.removeClass('form-fld-error');

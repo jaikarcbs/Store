@@ -1,5 +1,10 @@
 
 {% load catalog_filters %}
+<style>
+    p {
+        margin-bottom :5px;
+    }
+</style>
 <div class="row mt-4 mb-2">
         <div class="col-md-4">
             
@@ -7,24 +12,24 @@
             
             <hr class="mt-1 mb-2">
             <div class="ml-1">
-            <p class="mb-0">
+            <p>
                 <strong>{{address_dict.shipping_name}} </strong>
             </p>
-            <p class="mb-0">
+            <p>
                 <strong>{{address_dict.shipping_phone_no}}</strong>
             </p>
-            <p class="mb-0">
+            <p>
                 {{address_dict.shipping_address_1}}
             </p>
             {% if ua.address_2 %}
-            <p class="mb-0">
+            <p>
                 {{address_dict.shipping_address_2}}
             </p>
             {% endif %}
-            <p class="mb-0">
+            <p>
                 {{address_dict.shipping_city_name}}, {{address_dict.shipping_state}} {{address_dict.shipping_country}}
             </p>
-            <p class="mb-0">
+            <p>
                 {{address_dict.shipping_zip}}
             </p>
             </div>
@@ -34,24 +39,24 @@
                 <strong class="color_brown"> Billing Address </strong>
             
             <hr class="mt-1 mb-2">
-            <p class="mb-0">
+            <p>
                 <strong>{{address_dict.billing_name}} </strong>
             </p>
-            <p class="mb-0">
+            <p>
                 <strong>{{address_dict.billing_phone_no}}</strong>
             </p>
-            <p class="mb-0">
+            <p>
                 {{address_dict.billing_address_1}}
             </p>
             {% if ua.address_2 %}
-            <p class="mb-0">
+            <p>
                 {{address_dict.billing_address_2}}
             </p>
             {% endif %}
-            <p class="mb-0">
+            <p>
                 {{address_dict.billing_city_name}}, {{address_dict.billing_state}} {{address_dict.billing_country}}
             </p>
-            <p class="mb-0">
+            <p>
                 {{address_dict.billing_zip}}
             </p>
         </div>
@@ -80,6 +85,7 @@
             {% endif %}
             {% for cart in carts.vendor_carts %}
             {% if forloop.first %}
+            <div class="mt-4">
             <strong class=" color_brown"> Delivery Option </strong>
             <hr class="mt-1 mb-2">
             {% if paytype_dict.delivery_option == '-1' %}
@@ -92,7 +98,7 @@
             <p>Delivery Parcent: <span>{{cart.delivery_option_percent|currency}}</span></p>
             {% endcomment %}
             {% endif %}
-        </div>
+        </div></div>
         {% endif %}
         {% endfor %}
 </div>
@@ -204,75 +210,84 @@
             <div class="card-body border-0">
             {% for cart in carts.vendor_carts %}
             {% for item in cart.cart_items %}
-            <div class="row">
-            <div class="col-md-3 absolute-center">
-                {% if item.vendor_product.product.image_thumbnail %}
-                <img src="{{ item.vendor_product.product.image_thumbnail.url}}" class="cart_product_img">
-                {% else %}
-                <img src="/static/dist/images/200x100-imagenotfound.png">
-                {% endif %}
-                
-            </div>
+            <div class="">
+                <div class="col-md-12">
+                    <div class="row">
             <div class="col-md-3">
+                {% if item.vendor_product.product.image_thumbnail %}
+                <img src="{{ item.vendor_product.product.image_thumbnail.url}}" class="card-img product_img img-fluid text-dark thumb-img-fluid">
+                {% else %}
+                <img src="/static/dist/images/200x100-imagenotfound.png"class="card-img product_img img-fluid text-dark thumb-img-fluid">
+                {% endif %}
+                 <div class="container-fluid" >
                 <a href="{% url 'catalog_product' product_slug=item.vendor_product.product.slug %}?vendor_slug={{item.vendor_product.vendor.slug}}">
-                    <p>
+                   
                         <strong class="text-dark">{{ item.vendor_product.product.title }} </strong>
-                    </p>
                 </a>
-                <p>by {{cart.vendor.title}} </p>
-                <p>Quantity : {{ item.quantity }}</p>
-                <p>Price : {{ item.get_price_excl_tax|currency }}</p>
+                       <p>by {{cart.vendor.title}} </p>
+            </div>
+            </div>
+                <div class="col-md-3" style="padding-top: 33px;">
+                <p>Quantity : <span class="pull-right">{{ item.quantity }} </strong></p>
+                <p>Price : <span class="pull-right">{{ item.get_price_excl_tax|currency }}</strong></p>
                 {% if item.get_discount_percent %}
-                <p>Discount Percent : {{ item.get_discount_percent }}</p>
-                <p>Discount Price : {{ item.get_discounted_price|currency }}</p>
+                <p>Discount Percent : <span class="pull-right">{{ item.get_discount_percent }}</strong></p>
+                <p>Discount Price : <span class="pull-right">{{ item.get_discounted_price|currency }}</strong></p>
                 {% endif %}
             </div>
             <div class="col-md-3">
                 <p><strong>Tax</strong></p>
                 {% if item.get_tax_amount %}
                 {% for tax_class, tax_amount in item.get_tax_amount_split %}
-                <p> {{ tax_class.get_tax_class_title }} at {{ tax_class.get_tax_percent }}% <span>{{ tax_amount|currency }}</span></p>
+                <p> {{ tax_class.get_tax_class_title }} at {{ tax_class.get_tax_percent }}% : <span class="pull-right">{{ tax_amount|currency }}</span></p>
                 {% endfor %}
-                <p>Total Tax amount : {{ item.get_tax_amount|currency }}</p>
+                <p>Total Tax amount : <span class="pull-right">{{ item.get_tax_amount|currency }}</strong></p>
                 {% endif %}
-                <p>Total Price : {{ item.get_item_total|currency }}</p>
             </div>
+            <div class="col-md-3" style="padding-top:200px;">
+                <p ><b>Total Price</b> : <span class="pull-right">{{ item.get_item_total|currency }}</strong></p>
+             </div>
+        </div>
+        <hr>
+    </div>
             {% endfor %}
-            <div class="col-md-3">
+            <div class="d-flex justify-content-end">
+                
+                <div class="col-md-3">
                 <p> <strong>Total</strong></p>
-                <p>Shipping Charges : {{ cart.shipping_charges|currency }}</p>
+                <p>Shipping Charges : <span class="pull-right">{{ cart.shipping_charges|currency }}</strong></p>
                 {% if cart.entry_tax %}
-                <p>Entry Tax : {{ cart.entry_tax_amount|currency }}</p>
+                <p>Entry Tax : <span class="pull-right">{{ cart.entry_tax_amount|currency }}</strong></p>
                 {% endif %}
                 {% if paytype_dict.payment_method == "cod" %}
-                <p>Cash on Delivery : {{ cart.cash_on_delivery_charges|currency }}</p>
+                <p>Cash on Delivery : <span class="pull-right">{{ cart.cash_on_delivery_charges|currency }}</strong></p>
                 {% endif %}
                 {% if cart.coupon %}
                 {% comment %}
-                <p>Coupon Code: {{ cart.coupon.coupon_code }}</p>
-                <p>Coupon discount percent : {{ cart.coupon.discount_percent }}</p>
+                <p>Coupon Code: <span class="pull-right">{{ cart.coupon.coupon_code }}</strong></p>
+                <p>Coupon discount percent : <span class="pull-right">{{ cart.coupon.discount_percent }}</strong></p>
                 {% endcomment %}
-                <p>Coupon discount amount : {{ cart.coupon_discount_amount|currency }}</p>
+                <p>Coupon discount amount : <span class="pull-right">{{ cart.coupon_discount_amount|currency }}</strong></p>
                 {% endif %}
-                <p>Total : {{cart.grand_total|currency}}</p>
+                
             {% if cart.can_avail_credit and cart.avail_credit == True %}
             <h6>Customer credit</h6>
-            <p>Availed credit amount: <span>{{cart.availed_credit_amount|currency }}</span></p>
-            <p>Balance Payable by payment method : <span>{{cart.balance_payable_by_payment_method|currency}}</span></p>
+            <p>Availed credit amount: <span class="pull-right">{{cart.availed_credit_amount|currency }}</span></p>
+            <p>Balance Payable by payment method : <span class="pull-right">{{cart.balance_payable_by_payment_method|currency}}</span></p>
             {% endif %}
             {% if cart.can_redeem_reward_points and cart.redeem_reward_points == True %}
             <h6>Reward Points(example-store Cash)</h6>
-            <p>Redeemed Reward Points(example-store Cash) : <span>{{cart.redeemed_reward_points|currency }}</span></p>
-            <p>Balance Payable by payment method: <span>{{cart.balance_payable_by_payment_method|currency}}</span></p>
+            <p>Redeemed Reward Points(example-store Cash) : <span class="pull-right">{{cart.redeemed_reward_points|currency }}</span></p>
+            <p>Balance Payable by payment method : <span class="pull-right">{{cart.balance_payable_by_payment_method|currency}}</span></p>
             {% endif %}
+            <p><strong>Grand Total : <span class="pull-right">{{carts.total|currency}}</strong></p>
         </div>
         {% endfor %}
-        <div class="col-md-6">
-            <h6> <strong>Grand Total</strong></h6>
-            <p>{{carts.total|currency}} </p>
-        </div>
-        </div>
+        
             
+       
+        </div>
+            </div>
     </div></div>
    
 

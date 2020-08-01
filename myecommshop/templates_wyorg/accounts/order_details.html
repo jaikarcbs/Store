@@ -98,12 +98,14 @@ padding-bottom : 10px !important;
             </ul>
           </div>
           {% endcomment %}
-<nav class="breadcrumb breadcrumb_ecom font_size_12" style="margin-left: 5.8%">
-        <a href="{% url 'new_home' %}" class="breadcrumb-item"><img src="/static/dist/images/icon_home.svg"></a>
-        <a href="{% url 'your_account' %}" class="breadcrumb-item">Your account</a>
-        <a href="{% url 'your_orders' %}" class="breadcrumb-item">Your orders</a>
-        <span class="breadcrumb-item active">Order details</span>
-</nav>
+<div class="container">
+  <nav class="breadcrumb breadcrumb_ecom font_size_12">
+          <a href="{% url 'new_home' %}" class="breadcrumb-item"><img src="/static/dist/images/icon_home.svg"></a>
+          <a href="{% url 'your_account' %}" class="breadcrumb-item">Your account</a>
+          <a href="{% url 'your_orders' %}" class="breadcrumb-item">Your orders</a>
+          <span class="breadcrumb-item active">Order details</span>
+  </nav>
+</div>
         
 
      <div class="container mt-5 mb-5">
@@ -162,7 +164,7 @@ padding-bottom : 10px !important;
                 </div>
                 <div class=" text-center">
 <a href="{% url 'printable_order_summary' %}?orderId={{ order.id }}">
-                <button class="btn btn_green border_radius " onclick="check_payment_mode()">
+                <button class="btn btn_green border_radius px-4 py-2" onclick="check_payment_mode()">
                     Print Invoice
                 </button></a>
                 </div>
@@ -263,10 +265,7 @@ padding-bottom : 10px !important;
                           <div class="d-text-center d-fixed-left-grid-col d-col-left" style="width:100px;margin-left:-100px;float:left;">
                             <div class="item-view-left-col-inner">
                               <a class="d-link-normal" href="{% url 'catalog_product' product_slug=oi.vendor_product.product.slug %}?vendor_slug={{ oi.vendor_product.vendor.slug }}">
-                                {% if oi.vendor_product.product.image_thumbnail %}
-
-                                <img alt="{{ oi.title }}" src="{{ oi.vendor_product.product.image_thumbnail.url }}" aria-hidden="true" class="yo-critical-feature" title="{{ oi.title }}" width="90" height="68">
-                                {% endif %}
+                                <img alt="{{ oi.title }}" src="{% if oi.vendor_product.product.image_thumbnail %}{{ oi.vendor_product.product.image_thumbnail.url }}{% else %}/static/dist/images/{{ no_image_placeholder_path }}{% endif %}" aria-hidden="true" class="card-img-top product_img  img-fluid text-dark thumb-img-fluid" title="{{ oi.title }}" style="max-height:100px;">
                               </a>
                             </div>
                           </div>
@@ -308,7 +307,7 @@ padding-bottom : 10px !important;
                             {# {% if order.status == completed %}#}
                             <div class="d-row">
                               <div class="d-row d-spacing-top-mini">
-                                <a id="Cancel_order_1__1" href="" class="d-button-text" data-toggle="modal" data-target="#myModal2" data-url="{% url 'get_reorder_modal' %}?orderId={{ order.id }}&vpId={{ oi.vendor_product_id }}" role="button" style="width:250px;"><button class="btn btn_green border_radius "> Buy it again</button></a>
+                                <a id="Cancel_order_1__1" href="" class="d-button-text" data-toggle="modal" data-target="#myModal2" data-url="{% url 'get_reorder_modal' %}?orderId={{ order.id }}&vpId={{ oi.vendor_product_id }}" role="button" style="width:250px;"><button class="btn btn_green border_radius px-4 py-2"> Buy it again</button></a>
                                 
                               </div>
                             </div>
@@ -472,18 +471,13 @@ padding-bottom : 10px !important;
 <div class="modal fade order-return" id="myModal2" tabindex="-1" role="dialog" aria-labelledby="myModalLabel">
   <div class="modal-dialog modal-lg" role="document">
     <div class="modal-content">
-      <div class="modal-header">
-        <a type="button" class="close" data-dismiss="modal" aria-label="Close">
-          <span aria-hidden="true">&times;</span>
-        </a>
-      </div>
+      
       <div class="modal-body col-lg-12 col-md-12 col-sm-12 col-xs-12 order-return-modal add-query">
         <div id="mymodal_body">
           <h1></h1>
         </div>
       </div>
-      <div class="modal-footer">
-      </div>
+      
     </div>
   </div>
 </div>
@@ -509,14 +503,7 @@ padding-bottom : 10px !important;
 </div>
 <!-- order return detail modal end -->
 </div>
-<br>
-<br>
-<br>
-<br>
-<br>
-<br>
-<br>
-<br>
+
 {% endblock content_body %}
 {% block support %}
 {% endblock support %}
