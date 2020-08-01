@@ -30,8 +30,10 @@ color:#474747;
             {{ form.description|as_crispy_field }}<br>
             {{ form.tax_percent|as_crispy_field }}
       <br>
+      <div style="margin-left: 40%;">
 <input type="submit"value="Save" class="btn btn_green">
 <a href="{% url 'dashboard_catalog_setup_taxclass'   %}" class="btn btn-secondary" style="width: 97px;">Cancel</a>
+</div>
 </div>
 </form>
 
