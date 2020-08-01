@@ -108,7 +108,7 @@
                 
             <span class="badge badge_pink top-left">{{i.vendor_product.get_discount_percent|floatformat}}% off</span>
             <a tabindex="-1" href="{% url 'catalog_product' product_slug=i.vendor_product.product.slug %}?vendor_slug={{i.vendor_product.vendor.slug}}"> 
-                 <img class="d-prod-thumbnail-img d-img-op-show img-fluid" style="max-height:200px;" alt="{{ i.vendor_productproduct.title }}" src="{% if i.vendor_product.product.image and i.vendor_product.product.image_thumbnail %}{{ i.vendor_product.product.image_thumbnail.url }}{% else %}/static/dist/images/{{ no_image_placeholder_path }}{% endif %}" onError="this.onerror=null;this.src='/static/dist/images/{{ no_image_placeholder_path }}';">
+                 <img class="card-img-top product_img  img-fluid text-dark thumb-img-fluid" style="max-height:200px;" alt="{{ i.vendor_productproduct.title }}" src="{% if i.vendor_product.product.image and i.vendor_product.product.image_thumbnail %}{{ i.vendor_product.product.image_thumbnail.url }}{% else %}/static/dist/images/{{ no_image_placeholder_path }}{% endif %}" onError="this.onerror=null;this.src='/static/dist/images/{{ no_image_placeholder_path }}';">
                         
                 {% if i.vendor_product.product.is_base_product == False and stock == 0 %}
                 <div class="d-prod-outofstock"><span>Out Of Stock</span></div>
