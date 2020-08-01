@@ -118,7 +118,7 @@
         </div>
         <div class="card-body">
          <p class="card-text color_mattgreen limit_prod_name mb-1"><strong><a class="card-title text-dark" title="{{i.vendor_product.product.title}}" href="{% url 'catalog_product' product_slug=i.vendor_product.product.slug %}?vendor_slug={{i.vendor_product.vendor.slug}}">
-                {{i.vendor_product.product.title|title}}</a></strong></p>
+                {{i.vendor_product.product.title|truncatechars:20}}</a></strong></p>
 
          <p class="card-text font_size_12 text-muted mb-1">seller<a title="{{i.vendor_product.vendor.title}}" href="{% url 'catalog_product' product_slug=i.vendor_product.product.slug %}?vendor_slug={{i.vendor_product.vendor.slug}}" class="text-dark">
                     {{i.vendor_product.vendor.title|title}}
