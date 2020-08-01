@@ -98,12 +98,14 @@ padding-bottom : 10px !important;
             </ul>
           </div>
           {% endcomment %}
-<nav class="breadcrumb breadcrumb_ecom font_size_12" style="margin-left: 5.8%">
-        <a href="{% url 'new_home' %}" class="breadcrumb-item"><img src="/static/dist/images/icon_home.svg"></a>
-        <a href="{% url 'your_account' %}" class="breadcrumb-item">Your account</a>
-        <a href="{% url 'your_orders' %}" class="breadcrumb-item">Your orders</a>
-        <span class="breadcrumb-item active">Order details</span>
-</nav>
+<div class="container">
+  <nav class="breadcrumb breadcrumb_ecom font_size_12">
+          <a href="{% url 'new_home' %}" class="breadcrumb-item"><img src="/static/dist/images/icon_home.svg"></a>
+          <a href="{% url 'your_account' %}" class="breadcrumb-item">Your account</a>
+          <a href="{% url 'your_orders' %}" class="breadcrumb-item">Your orders</a>
+          <span class="breadcrumb-item active">Order details</span>
+  </nav>
+</div>
         
 
      <div class="container mt-5 mb-5">

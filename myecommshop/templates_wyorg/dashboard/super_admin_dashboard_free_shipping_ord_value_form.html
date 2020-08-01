@@ -25,14 +25,14 @@ color:#474747;
      <hr>
 <form method="post" action="" enctype="multipart/form-data" >
            {% csrf_token %}
-           <div class="container mb-3">
+           <div class="container mb-4">
             {{ form.free_shipping_ordervalue|as_crispy_field }}
             {{ form.start|as_crispy_field }}
             {{ form.end|as_crispy_field }}
             {{ form.active|as_crispy_field }}
 
       <br>
-<input type="submit"value="Save" class="btn btn-primary">
+<input type="submit"value="Save" class="btn btn_green">
 <a href="{% url 'super_admin_dashboard_free_shipping_ord_value'   %}" class="btn btn-secondary" style="width: 97px;">Cancel</a>
 </div>
 </form>
