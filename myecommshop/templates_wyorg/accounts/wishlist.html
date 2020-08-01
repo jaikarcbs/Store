@@ -165,7 +165,7 @@
                                            {% if p.discount_percent > 0 %}
                                               <span class="badge badge_pink top-left">{{ p.discount_percent|floatformat }}% off</span>
                                             {% endif %}
-                                            <img class="card-img-top product_img  img-fluid" alt="{{ p.product.title }}" src="{% if p.product.image %}{{ p.product.image.url }}{% else %}/static/dist/images/{{ no_image_placeholder_path }}{% endif %}" onError="this.onerror=null;this.src='/static/dist/images/{{ no_image_placeholder_path }}';">
+                                            <img class="card-img-top product_img  img-fluid text-dark thumb-img-fluid" alt="{{ p.product.title }}" src="{% if p.product.image %}{{ p.product.image.url }}{% else %}/static/dist/images/{{ no_image_placeholder_path }}{% endif %}" onError="this.onerror=null;this.src='/static/dist/images/{{ no_image_placeholder_path }}';" style="max-height:200px">
                                            
                                         </div>
                                         {% if p.product.is_base_product == False and stock == 0 %}
@@ -189,13 +189,15 @@
                                         <div class="list-product-title clearfix">
                                             <h3>
                                                 <a class="d-prod-title color_dark prodTitle" title="{{ p.product.title }}" href="{% url 'catalog_product' product_slug=p.product.slug %}?vendor_slug={{ p.vendor.slug }} ">
-                                                    {{ p.product.title }}
+                                                    {{ p.product.title|truncatechars:15 }}
                                                 </a>
                                             </h3>
                                         </div>
                                         <div class="product-details clearfix mt-1">
                                             <div class="d-row no-margin">
-                                                <span class="d-prod-brandname">by {{ p.product.brand|default_if_none:"" }}
+                                                <span class="d-prod-brandname">{% if p.product.brand %}
+                                                    by {{ p.product.brand|default_if_none:"" }}
+                                                {% endif %}
                                                 </span>
                                             </div>
                                             <div class="d-row no-margin">
@@ -225,7 +227,7 @@
                                             </a>
                                         </div>
                                     </div>
-                                    <div class="text-right">
+                                    <div class="text-center">
                                     <form method="post" id="delete-wishlist-item" action="{% url 'remove_wishlist_item' %}">
                                                 <input type="hidden" name="wid" value="{{ item.wishlist_id }}">
                                                 <input type="hidden" name="wi-id" value="{{ item.id }}">

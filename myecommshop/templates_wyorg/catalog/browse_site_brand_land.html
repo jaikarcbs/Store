@@ -139,12 +139,12 @@
                                         <div class="row homepage-redesign">
                                             {% for rcon in conf.items %}
                                                 {% if rcon.page_chunk.chunk_type == 'brand-banner' or rcon.page_chunk.chunk_type == 'custom-banner' %}
-                                                    <div class="hidden-xs">
+                                                    <div class="d-xl-block d-sm-none d-md-none d-lg-none">
                                                         <div class="{{ rcon.cols|get_css_class }} autoplay-1">
                                                             {% include "catalog/includes/extra_banners.html" %}
                                                         </div>
                                                     </div>
-                                                    <div class="visible-xs">
+                                                    <div class="d-sm-block d-xl-none">
                                                         <div class="{{ rcon.cols|get_css_class }} autoplay-1">
                                                             {% include "catalog/includes/extra_banners_mobile_view.html" %}
                                                         </div>
