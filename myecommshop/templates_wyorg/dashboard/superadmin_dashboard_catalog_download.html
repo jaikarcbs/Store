@@ -1,6 +1,19 @@
 {% extends "landing_page_base2.html" %}
 {% block content_body %}
+<style type="text/css">
+  .btn_green, .btn_outline_green:hover {
+    background-color: #499142;
+    color: white;
+    font-weight: bold;
+}
 
+.btn_outline_green, .btn_green:hover {
+    background-color: #ffffff;
+    border: 1px solid #499142;
+    color: #499142;
+    font-weight: bold;
+}
+</style>
 <div class="container-fluid mt-5">
     
             <h5>Super admin Dashboard  - Custom Cart</h5>
@@ -34,10 +47,10 @@
                   {% csrf_token %}
                   
                     <div class="col-md-12 text-center">
-                      <input type="radio" id="radio1" onclick="myFunction()"name="radio" value="vendors_all"  />All vendors                        
-                      <input type="radio" id="radio2" name="radio" value="best_prices"  />Best Prices
-                        <input type="radio" id="radio3" name="radio" value="unique_vendor_product" />Unique Vendor Product
-                        <input type="radio" id="radio4" name="radio"/ value="multiple_vendor_product" >Two Vendor Product
+                      <input type="radio"  style="margin-left: 1%;" id="radio1" onclick="myFunction()"name="radio" value="vendors_all"  />All vendors                        
+                      <input type="radio"  style="margin-left: 1%;" id="radio2" name="radio" value="best_prices"  />Best Prices
+                        <input type="radio"  style="margin-left: 1%;" id="radio3" name="radio" value="unique_vendor_product" />Unique Vendor Product
+                        <input type="radio"  style="margin-left: 1%;" id="radio4" name="radio"/ value="multiple_vendor_product" >Two Vendor Product
                     </div>
                    
                   <div id="myDIV">
@@ -49,12 +62,12 @@
                     <div class="col-md-12 mr-3"style="padding:15px;"><input type="checkbox" id="ckbCheckAllvendors"name="vendors" value="all_vendors">All vendors</div>
                     <div class="row" style=" padding-left:15px; ">
                       {% for vendor in vendors_list%}  
-                             <div class="col-md-3"> <input type="checkbox" class="vendors"name="vendors" value="{{vendor.slug}}">{{vendor.title}}</div>
+                             <div class="col-md-3"> <input type="checkbox" class="vendors"  name="vendors" value="{{vendor.slug}}">{{vendor.title}}</div>
                       {%endfor%}
                   </div>
                   </div>
                   </div>
-                  <input type="submit"value="Download"name="download"class="btn btn_green">
+                  <input type="submit"value="Download"name="download"class="btn btn_outline_green">
                  
 
                 </form>

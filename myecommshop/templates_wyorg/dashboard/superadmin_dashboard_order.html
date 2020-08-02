@@ -38,7 +38,20 @@
 
 {% block content_body %}
 
+<style type="text/css">
+  .btn_green, .btn_outline_green:hover {
+    background-color: #499142;
+    color: white;
+    font-weight: bold;
+}
 
+.btn_outline_green, .btn_green:hover {
+    background-color: #ffffff;
+    border: 1px solid #499142;
+    color: #499142;
+    font-weight: bold;
+}
+</style>
 <div class="container-fluid my-5">
     
             <h5>Super admin Dashboard  - Order Summary</h5>
@@ -63,8 +76,8 @@
             </ul>
       
         <div class="row">
-            <div class="col-md-12">
-                <span class="pull-right"><a href="{% url 'pending_order_list_all'  %}" class="btn btn_green">View Pending Orders </a></span>
+            <div class="col-md-12 mt-5">
+                <span class="pull-left"><a href="{% url 'pending_order_list_all'  %}" class="btn btn_green">View Pending Orders </a></span>
                
             </div>
             {% comment %}
@@ -91,7 +104,7 @@
                       <div class="col-md-3"> {{  order_value_form.thru_datewise| as_crispy_field }} </div>
                       <div class="col-md-3"> {{  order_value_form.order_status| as_crispy_field }} </div>
                       <div class="col-md-3">
-                          <input type="submit" value="Apply Filter"  class="btn btn_green" style="margin-top: 32px;">
+                          <input type="submit" value="Apply Filter"  class="btn btn_outline_green" style="margin-top: 32px;">
                           <input type="hidden" name="filter_type" value="datewise">
                         </div>
                         </div>
@@ -165,7 +178,7 @@
                         </div>
                       {%endfor%}
                     <div class="col-md-12" style="padding-top:20px;">
-                        <input type="submit" name="submit" value="Download" class="btn btn_green">
+                        <input type="submit" name="submit" value="Download" class="btn btn_outline_green">
                          <input type="hidden" name="filter_type" value="orders_download">
                     </div>
                 </form>

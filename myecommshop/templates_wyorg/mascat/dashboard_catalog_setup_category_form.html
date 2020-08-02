@@ -39,8 +39,10 @@ color:#474747;
             {{ form.parent|as_crispy_field }}<br>
             {{ form.image|as_crispy_field }}<br>
       <br>
+      <div style="margin-left: 40%;">
 <input type="submit"value="Save" class="btn btn_green">
 <a href="{% url 'dashboard_catalog_setup'   %}" class="btn btn-secondary" style="width: 97px;">Cancel</a>
+</div>
 </div>
 
 </form>
@@ -50,12 +52,6 @@ color:#474747;
 
 {% endblock content_body %}
 
-{% block scripts %}
 
-{{ block.super }}
-
-
-
-{% endblock scripts %}
                
                    
