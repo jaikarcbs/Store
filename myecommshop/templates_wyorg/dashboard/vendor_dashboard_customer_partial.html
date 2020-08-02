@@ -2,14 +2,16 @@
 {{ajax_error}}
 <br>    
 <form action="." method="post" class="" role="form" id="customer_search_form">{% csrf_token %}
+<div class="row">
     <div class="col-md-3">
         {{form.customer_name|as_crispy_field}}
         {{form.customer_id|as_crispy_field}}
     </div>
     <div class="col-md-3">
         
-        <input type="submit" value="Search" name="submit" class="btn btn-primary" />
+        <input type="submit" value="Search" name="submit" class="btn btn_green"/>
     </div>
+</div>
 </form>
 <br>
 {% if order_list %}

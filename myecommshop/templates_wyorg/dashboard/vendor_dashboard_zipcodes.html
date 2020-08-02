@@ -46,9 +46,9 @@ table.dataTable tr th.select-checkbox.selected::after {
                  <li class="nav-item"><a class="nav-link " href="{% url 'vendor_dashboard_freeshpordval' vendor_slug=vendor_slug %}">Free Shipping Order Value</a></li>
             </ul>
 
-         <a href="{% url 'vendor_dashboard_clone_catalog_data' vendor_slug=vendor_slug %}" class="btn btn-primary  active col-md-3">Clone Catalog</a>
+         <a href="{% url 'vendor_dashboard_clone_catalog_data' vendor_slug=vendor_slug %}" class="btn btn_green  active col-md-3">Clone Catalog</a>
          
-          <a href="{% url 'vendor_dashboard_update_index' vendor_slug=vendor_slug %}" class="btn btn-primary  active col-md-3">Update Index</a>
+          <a href="{% url 'vendor_dashboard_update_index' vendor_slug=vendor_slug %}" class="btn btn_green  active col-md-3">Update Index</a>
         
         <ul class="nav nav-tabs mt-2">
               <li class="nav-item" ><a class="nav-link " href="{% url 'vendor_dashboard_catalog_setup' vendor_slug=vendor_slug %}">Category</a></li>
@@ -75,18 +75,18 @@ table.dataTable tr th.select-checkbox.selected::after {
             {{ form.as_p }}
             {% csrf_token %}
 
-                <input type="submit" class="btn btn-primary btn-block active" value="Upload Vendor Postcode csv">
+                <input type="submit" class="btn btn_green btn-block active" value="Upload Vendor Postcode csv">
         </form>
 </div>
 <div class="col-md-4 mt-auto">
-      <a href="{% url 'vendor_dashboard_zipcodes_csv_template' vendor_slug=vendor_slug %}" class="btn btn-primary btn-block active">Download Vendor Postcode Template</a>
+      <a href="{% url 'vendor_dashboard_zipcodes_csv_template' vendor_slug=vendor_slug %}" class="btn btn_green btn-block active">Download Vendor Postcode Template</a>
 </div>
      <div class="col-md-4 mt-auto">
-      <a href="{% url 'vendor_dashboard_zipcodes_add' vendor_slug=vendor_slug %}" class="btn btn-primary btn-block active">Add Zipcode</a>
+      <a href="{% url 'vendor_dashboard_zipcodes_add' vendor_slug=vendor_slug %}" class="btn btn_green btn-block active">Add Zipcode</a>
     </div></div>
       <br>
 
-      <div class="card mb-3">
+      <div class="card mb-4">
               <div class="card-header">
           <strong>ZIPCODES LIST</strong>
           </div>
