@@ -227,7 +227,9 @@
                        <p>by {{cart.vendor.title}} </p>
             </div>
             </div>
-                <div class="col-md-3" style="padding-top: 33px;">
+            <div class="col-md-9">
+                <div class="row">
+                <div class="col-xl-4" style="padding-top: 33px;">
                 <p>Quantity : <span class="pull-right">{{ item.quantity }} </strong></p>
                 <p>Price : <span class="pull-right">{{ item.get_price_excl_tax|currency }}</strong></p>
                 {% if item.get_discount_percent %}
@@ -235,7 +237,7 @@
                 <p>Discount Price : <span class="pull-right">{{ item.get_discounted_price|currency }}</strong></p>
                 {% endif %}
             </div>
-            <div class="col-md-3">
+            <div class="col-xl-4">
                 <p><strong>Tax</strong></p>
                 {% if item.get_tax_amount %}
                 {% for tax_class, tax_amount in item.get_tax_amount_split %}
@@ -244,16 +246,20 @@
                 <p>Total Tax amount : <span class="pull-right">{{ item.get_tax_amount|currency }}</strong></p>
                 {% endif %}
             </div>
-            <div class="col-md-3" style="padding-top:200px;">
+            <div class="col-xl-12">
+               <div class="d-flex justify-content-end">
+                <div class=" col-xl-4" style="padding-top:50px" >
                 <p ><b>Total Price</b> : <span class="pull-right">{{ item.get_item_total|currency }}</strong></p>
              </div>
-        </div>
+             </div>
+        </div></div>
+    </div></div>
         <hr>
-    </div>
+</div>
             {% endfor %}
             <div class="d-flex justify-content-end">
                 
-                <div class="col-md-3">
+                <div class="col-xl-3">
                 <p> <strong>Total</strong></p>
                 <p>Shipping Charges : <span class="pull-right">{{ cart.shipping_charges|currency }}</strong></p>
                 {% if cart.entry_tax %}
