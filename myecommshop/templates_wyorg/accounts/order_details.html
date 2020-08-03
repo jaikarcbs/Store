@@ -98,12 +98,14 @@ padding-bottom : 10px !important;
             </ul>
           </div>
           {% endcomment %}
-<nav class="breadcrumb breadcrumb_ecom font_size_12" style="margin-left: 5.8%">
-        <a href="{% url 'new_home' %}" class="breadcrumb-item"><img src="/static/dist/images/icon_home.svg"></a>
-        <a href="{% url 'your_account' %}" class="breadcrumb-item">Your account</a>
-        <a href="{% url 'your_orders' %}" class="breadcrumb-item">Your orders</a>
-        <span class="breadcrumb-item active">Order details</span>
-</nav>
+<div class="container">
+  <nav class="breadcrumb breadcrumb_ecom font_size_12">
+          <a href="{% url 'new_home' %}" class="breadcrumb-item"><img src="/static/dist/images/icon_home.svg"></a>
+          <a href="{% url 'your_account' %}" class="breadcrumb-item">Your account</a>
+          <a href="{% url 'your_orders' %}" class="breadcrumb-item">Your orders</a>
+          <span class="breadcrumb-item active">Order details</span>
+  </nav>
+</div>
         
 
      <div class="container mt-5 mb-5">
@@ -121,8 +123,8 @@ padding-bottom : 10px !important;
             <div class="card-body border-0">
                 <div class="row mb-3">
                     <div class="col-md-4">
-                        <p class="font_13 color_brown"> <strong> SHIPPING ADDRESS </strong></p>
-                        <hr>
+                         <strong class="color_brown"> SHIPPING ADDRESS </strong>
+                        <hr class="mt-1 mb-2">
                         <p class="mb-0"><strong>{{ order.shipping_name }}</strong></p>
                        
                         <p class="mb-0">{{ order.shipping_address_1 }}</p>
@@ -131,13 +133,13 @@ padding-bottom : 10px !important;
                         <p class="mb-0">{{ order.shipping_country }}</p>
                     </div>
                     <div class="col-md-4">
-                        <p class="font_13 color_brown"> <strong> PAYMENT METHOD </strong></p>
-                        <hr>
+                        <strong class="color_brown"> PAYMENT METHOD </strong>
+                        <hr  class="mt-1 mb-2">
                         <p>{{ payment_method }}</p>
                     </div>
                     <div class="col-md-4">
-                        <p class="font_13 color_brown"> <strong> INVOICE </strong></p>
-                        <hr>
+                         <strong class="color_brown"> INVOICE </strong>
+                        <hr  class="mt-1 mb-2">
                         <p> Items Sub Total: <span class="pull-right"><i class="fa fa-inr"></i> {{ order_items_sub_total }}
                             </span></p>
                         <p> Shipping Charges: <span class="pull-right"> <i class="fa fa-inr"></i>{{ order.shipping_charges }} </span></p>
@@ -263,10 +265,7 @@ padding-bottom : 10px !important;
                           <div class="d-text-center d-fixed-left-grid-col d-col-left" style="width:100px;margin-left:-100px;float:left;">
                             <div class="item-view-left-col-inner">
                               <a class="d-link-normal" href="{% url 'catalog_product' product_slug=oi.vendor_product.product.slug %}?vendor_slug={{ oi.vendor_product.vendor.slug }}">
-                                {% if oi.vendor_product.product.image_thumbnail %}
-
-                                <img alt="{{ oi.title }}" src="{{ oi.vendor_product.product.image_thumbnail.url }}" aria-hidden="true" class="yo-critical-feature" title="{{ oi.title }}" width="90" height="68">
-                                {% endif %}
+                                <img alt="{{ oi.title }}" src="{% if oi.vendor_product.product.image_thumbnail %}{{ oi.vendor_product.product.image_thumbnail.url }}{% else %}/static/dist/images/{{ no_image_placeholder_path }}{% endif %}" aria-hidden="true" class="card-img-top product_img  img-fluid text-dark thumb-img-fluid" title="{{ oi.title }}" style="max-height:100px;">
                               </a>
                             </div>
                           </div>
@@ -472,18 +471,13 @@ padding-bottom : 10px !important;
 <div class="modal fade order-return" id="myModal2" tabindex="-1" role="dialog" aria-labelledby="myModalLabel">
   <div class="modal-dialog modal-lg" role="document">
     <div class="modal-content">
-      <div class="modal-header">
-        <a type="button" class="close" data-dismiss="modal" aria-label="Close">
-          <span aria-hidden="true">&times;</span>
-        </a>
-      </div>
+      
       <div class="modal-body col-lg-12 col-md-12 col-sm-12 col-xs-12 order-return-modal add-query">
         <div id="mymodal_body">
           <h1></h1>
         </div>
       </div>
-      <div class="modal-footer">
-      </div>
+      
     </div>
   </div>
 </div>
@@ -509,14 +503,7 @@ padding-bottom : 10px !important;
 </div>
 <!-- order return detail modal end -->
 </div>
-<br>
-<br>
-<br>
-<br>
-<br>
-<br>
-<br>
-<br>
+
 {% endblock content_body %}
 {% block support %}
 {% endblock support %}

@@ -26,7 +26,7 @@ color:#474747;
       <hr>
 <form method="post" action="" enctype="multipart/form-data" >
            {% csrf_token %}
-          <div class="container mb-3">
+          <div class="container mb-4">
           	{{ form.product|as_crispy_field}}<br>
             {{ form.is_active|as_crispy_field}}<br>
             {{ form.price_excl_tax|as_crispy_field}}<br>
@@ -42,7 +42,7 @@ color:#474747;
             {{ form.home_brand_page_rank|as_crispy_field}}<br>
             {{ form.visible_to_custom_cat|as_crispy_field}}
       <br>
-<input type="submit"value="Save" class="btn btn-primary">
+<input type="submit"value="Save" class="btn btn_green">
 <a href="{% url 'vendor_dashboard_catalog_setup_vendor_product' vendor_slug=vendor_slug   %}" class="btn btn-secondary" style="width: 97px;">Cancel</a>
 </div>
 </form>

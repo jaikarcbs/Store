@@ -1,14 +1,22 @@
 {% extends "landing_page_base2.html" %}
 {% block content_body %}
 <div class="container mt-4">
+    {% comment %}
     <div class="col-md-12">
         <a href="{% url 'new_home' %}">Home </a> <i class="fa fa-chevron-right"></i> <a href="{% url 'page_config' %}"> Page Configs </a> <i class="fa fa-chevron-right"></i><span> Banners </span>
     </div>
+    {% endcomment %}
+     <nav class="breadcrumb breadcrumb_ecom font_size_12 mt-3">
+        <a class="breadcrumb-item" href="{% url 'new_home' %}"><img src="/static/dist/images/icon_home.svg"></a>
+        <a class="breadcrumb-item" href="{% url 'page_config' %}"><span>Page Configs</span></a>
+            <!-- <span href="{% url 'page_config' %}"> Page Configs </span> -->
+        <span class="breadcrumb-item active">Banners</span>
+    </nav>
     <div class="row">
         <div class="col-md-12 mb-3">
             <br>
             <div class="col-md-6 text-right mb-3">
-                <input class="btn btn-info" type="button" value="Add New Page" onclick="location.href='{{create_url}}'" />
+                <input class="btn btn_green" type="button" value="Add New Page" onclick="location.href='{{create_url}}'" />
             </div>
             {% comment %}
             {% if not record %}
@@ -20,7 +28,7 @@
         {% if record_list %}
         <div class="col-md-12">
             <br>
-            <div class="table-responsive col-md-6">
+            <div class="table-responsive col-md-6 mb-5">
                 <table class="table table-bordered table-hover">
                     <thead>
                         <th>Page Chunk</th>
