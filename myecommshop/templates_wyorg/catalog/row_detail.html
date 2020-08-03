@@ -3,7 +3,7 @@
 <div class="container">
     <div class="row">
         <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 breadcrumb-col">
-            <a href="{% url 'new_home' %}"><font color="blue">Home</font> </a> <i class="fa fa-chevron-right"></i> <a href="{% url 'page_config' %}"> <font color="blue">Page Configs</font> </a>  <i class="fa fa-chevron-right"></i> 
+ <!--            <a href="{% url 'new_home' %}"><font color="blue">Home</font> </a> <i class="fa fa-chevron-right"></i> <a href="{% url 'page_config' %}"> <font color="blue">Page Configs</font> </a>  <i class="fa fa-chevron-right"></i> 
             <a href="{{page_name_url}}"><font color="blue">{{page_name}}</font></a> <i class="fa fa-chevron-right"></i>
             {% comment %}
                 
@@ -17,7 +17,16 @@
             <a href="{% url 'new_home' %}">Home </a> <i class="fa fa-chevron-right"></i>
 
             <a href="{% url 'page_config' %}"> Page Configs </a> <i class="fa fa-chevron-right"></i> <a href="{% url 'row_list' %}"> Row List </a> <i class="fa fa-chevron-right"></i><span> Detail </span>
-            {% endcomment %} 
+            {% endcomment %}  -->
+
+
+
+     <nav class="breadcrumb breadcrumb_ecom font_size_12 mt-3" style="margin-left: -1.5%;">
+        <a class="breadcrumb-item" href="{% url 'new_home' %}"><img src="/static/dist/images/icon_home.svg"></a>
+        <a class="breadcrumb-item" href="{% url 'page_config' %}"><span>Page Configs</span></a>
+        <a class="breadcrumb-item" href="{{page_name_url}}"><span>{{page_name}}</span></a>
+        <span class="breadcrumb-item active">{{page_name}} Row Detail</span>
+    </nav>
         </div>
     </div>
     <div class="row">
@@ -37,7 +46,7 @@
             {{object.seq_no|default_if_none:""}}</div>
         <div class="col-md-12">
             <div class="table-responsive">
-                <table class="table table-bordered">
+                <table class="table table-bordered mb-5">
                     <thead>
                         <th>page Chunk</th>
                         <th>Sequence Number</th>

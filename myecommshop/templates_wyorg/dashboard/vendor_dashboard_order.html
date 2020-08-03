@@ -28,10 +28,22 @@
 }
 
 {% endblock inline_css_style %}
-
-
-
 {% block content_body %}
+
+<style type="text/css">
+  .btn_green, .btn_outline_green:hover {
+    background-color: #499142;
+    color: white;
+    font-weight: bold;
+}
+
+.btn_outline_green, .btn_green:hover {
+    background-color: #ffffff;
+    border: 1px solid #499142;
+    color: #499142;
+    font-weight: bold;
+}
+</style>
 
 <div class="container-fluid mt-5">
 
@@ -205,7 +217,7 @@
                     <div class="col-md-3"> {{  download_form.thru_date| as_crispy_field }} </div>
                     <div class="col-md-3">
                         <input type="submit" value="Download"  class="
-                        btn btn-outline-success" style="margin-top: 32px;" /></div>
+                        btn btn_outline_green" style="margin-top: 32px;" /></div>
                         <input type="hidden" name="filter_type" value="download" >
                       </div>
 
@@ -239,7 +251,7 @@
                 <div class="col-md-3 ml-3"> {{  daywise_form.daywise_from_date| as_crispy_field }} </div>
                 <div class="col-md-3"> {{  daywise_form.daywise_thru_date| as_crispy_field }} </div>
                 <div class="col-md-3">
-                    <input type="submit" value="Apply Filter"  class="btn btn-outline-success" style="margin-top: 32px;" />
+                    <input type="submit" value="Apply Filter"  class="btn btn_outline_green" style="margin-top: 32px;" />
                     <input type="hidden" name="filter_type" value="daywise" >
                   </div>
                   </div>
@@ -276,7 +288,7 @@
                 <div class="col-md-3 ml-3"> {{  monthwise_form.monthwise_from_date| as_crispy_field }} </div>
                 <div class="col-md-3"> {{  monthwise_form.monthwise_thru_date| as_crispy_field }} </div>
                 <div class="col-md-3">
-                    <input type="submit" value="Apply Filter"  class="btn btn-outline-success" style="margin-top: 32px;" />
+                    <input type="submit" value="Apply Filter"  class="btn btn_outline_green" style="margin-top: 32px;" />
                     <input type="hidden" name="filter_type" value="monthwise">
                   </div>
                   </div>
