@@ -32,7 +32,7 @@
         {% for i in rcon.page_chunk.items %}
         <div class="col-md-3">
              <a tabindex="-1" href="{% url 'browse_site_category_catalog_land' category_slug=i.category.slug %}">
-            <div class="card fruits_veg_card border-0 text-center shadow">
+            <div class="card fruits_veg_card border-0 product_card text-center " style="margin-bottom: 1%;margin-top: 1%;">
                 <div class="card-header border-0 no_bg_color">
                     <strong class="color_orange">{{ i.category.name }}</strong>
                 </div>
