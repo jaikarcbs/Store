@@ -119,6 +119,7 @@ table.dataTable tr th.select-checkbox.selected::after {
                   <th>Brand</th>
                   <th>Vendor</th>
                   <th>Tax Class</th>
+                  <th>Image</th>
                   <th>Actions</th>
                 </tr>
               </thead>
@@ -128,7 +129,13 @@ table.dataTable tr th.select-checkbox.selected::after {
                 <td>{{product.title}}</td>
                 <td>{{product.brand_info}}</td>
                 <td>{{product.vendor}}</td>
-                <td>{{product.tax_class}}</td>
+                <td>{{product.tax_class|default_if_none:""}}</td>
+                <td>{% if product.image_thumbnail %}
+                  <img src="{{product.image_thumbnail.url}}" style="width:auto;height:60px">
+                {% else %}
+                  <img src="{{product.image_thumbnail}}">
+                {% endif %}
+                 </td>
                 <td><a class="btn btn-outline-success" href="{% url 'vendor_dashboard_catalog_setup_edit_product' vendor_slug=vendor_slug pk=product.pk %}" > Edit</a> <a class="btn btn-outline-danger" href="{% url 'vendor_dashboard_catalog_setup_delete_product' vendor_slug=vendor_slug pk=product.pk %}"> Delete</a></td>
                 </tr>
                {% endfor %}
