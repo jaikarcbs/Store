@@ -191,9 +191,9 @@
                                     &nbsp;&nbsp;
                                         {%if  request.user.is_superuser and order.visible_to_vendor == False  and order.get_status_display == 'Submitted'  %}
                                         {% if vendor_slug %}
-                                        <a href="{% url 'visile_to_vendor_slug' order_id=order.id vendor_slug=order.vendor.slug  %}" class="btn btn_orange" ><font color="#6798C4"></font>Visible To Vendor</a>
+                                        <a href="{% url 'visile_to_vendor_slug' order_id=order.id vendor_slug=order.vendor.slug  %}" class="btn btn_outline_green" ><font color="#6798C4"></font>Visible To Vendor</a>
                                        {% else %}
-                                       <a href="{% url 'visile_to_vendor' order_id=order.id  %}" class="btn btn_orange" ><font color="#6798C4"></font>Visible To Vendor</a>
+                                       <a href="{% url 'visile_to_vendor' order_id=order.id  %}" class="btn btn_outline_green" ><font color="#6798C4"></font>Visible To Vendor</a>
 
                                          {%endif%}
                                          {%endif%}

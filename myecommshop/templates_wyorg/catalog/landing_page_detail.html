@@ -4,12 +4,20 @@
 <div class="container">
     <form action="" method="post">{% csrf_token %}
         <div class="col-md-12">
-            <a href="{% url 'new_home' %}">Home </a> <i class="fa fa-chevron-right"></i>
+<!--             <a href="{% url 'new_home' %}">Home </a> <i class="fa fa-chevron-right"></i>
             <a href="{% url 'page_config' %}"> Page Configs </a> <i class="fa fa-chevron-right"></i>
             <a href="{% url 'landing_page_config_list' page_type_slug=page_type_slug %}"> Landing Page Configs </a> <i class="fa fa-chevron-right"></i>
             <span> Landing Page Config Detail</span>
             <br>
-            <br>
+            <br> -->
+
+     <nav class="breadcrumb breadcrumb_ecom font_size_12 mt-3" style="margin-left: -1.5%;">
+        <a class="breadcrumb-item" href="{% url 'new_home' %}"><img src="/static/dist/images/icon_home.svg"></a>
+        <a class="breadcrumb-item" href="{% url 'page_config' %}"><span>Page Configs</span></a>
+        <a class="breadcrumb-item" href="{% url 'landing_page_config_list' page_type_slug=page_type_slug %}"><span>Landing Page Configs</span></a>
+            <!-- <span href="{% url 'page_config' %}"> Page Configs </span> -->
+        <span class="breadcrumb-item active">Landing Page Config Detail</span>
+    </nav>
         </div>
         <div class="row">
             <div class="col-md-12">
@@ -117,10 +125,10 @@
                 </div>
                 {% endif %}
             </div>
-            <div class="col-md-12">
+            <div class="col-md-12 mb-5">
                 <br>
                 <div class="text-center">
-                    <input style="width:100px;" type="submit" value="Save" class="btn btn-primary" />
+                    <input style="width:100px;" type="submit" value="Save" class="btn btn_green" />
                 </div>
             </div>
         </div>
