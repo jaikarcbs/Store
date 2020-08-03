@@ -1,5 +1,6 @@
 {% extends "landing_page_base2.html" %}
 {% load crispy_forms_tags %}
+{% load static %}
 {% block inline_css_style %}
 /* set the CSS */
 .toolTip {
@@ -15,10 +16,18 @@ color:#474747;
 label.requiredField{
     display: None;
 }
+.custom-checkbox{
+  display: none !important;
+  }
 .form-check {
     display: none !important;
   }
+.delete-row {
+    position: relative;
+    bottom: 20px;
+    left: 2px;
 
+}
 
 {% endblock inline_css_style %}
 {% block content_body %}
@@ -48,10 +57,15 @@ label.requiredField{
 <form method="post" action="" enctype="multipart/form-data" >
            {% csrf_token %}
           <div class="container">
-         <p>Charges apply type*</p>
+          <div class="col-md-6">
+
+         <p>Charges Apply Type*</p>
          {{ form.charges_apply_type|as_crispy_field }}
+         <p>Vendor</p>
          {{ form.vendor|as_crispy_field }}
+         <p>Active</p>
          {{ form.is_active|as_crispy_field }}
+       </div>
            <br>
         <h4 class=" mb-2">Shipping Charges Slab</h4>
     <hr>
@@ -98,6 +112,7 @@ label.requiredField{
 {% block scripts %}
 
 {{ block.super }}
+<script type="text/javascript" src="/static/dist/jquery.formset.js"></script>
 
 <script type="text/javascript">
     $('.formset_row').formset({

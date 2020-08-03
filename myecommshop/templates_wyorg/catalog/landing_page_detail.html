@@ -4,12 +4,20 @@
 <div class="container">
     <form action="" method="post">{% csrf_token %}
         <div class="col-md-12">
-            <a href="{% url 'new_home' %}">Home </a> <i class="fa fa-chevron-right"></i>
+<!--             <a href="{% url 'new_home' %}">Home </a> <i class="fa fa-chevron-right"></i>
             <a href="{% url 'page_config' %}"> Page Configs </a> <i class="fa fa-chevron-right"></i>
             <a href="{% url 'landing_page_config_list' page_type_slug=page_type_slug %}"> Landing Page Configs </a> <i class="fa fa-chevron-right"></i>
             <span> Landing Page Config Detail</span>
             <br>
-            <br>
+            <br> -->
+
+     <nav class="breadcrumb breadcrumb_ecom font_size_12 mt-3" style="margin-left: -1.5%;">
+        <a class="breadcrumb-item" href="{% url 'new_home' %}"><img src="/static/dist/images/icon_home.svg"></a>
+        <a class="breadcrumb-item" href="{% url 'page_config' %}"><span>Page Configs</span></a>
+        <a class="breadcrumb-item" href="{% url 'landing_page_config_list' page_type_slug=page_type_slug %}"><span>Landing Page Configs</span></a>
+            <!-- <span href="{% url 'page_config' %}"> Page Configs </span> -->
+        <span class="breadcrumb-item active">Landing Page Config Detail</span>
+    </nav>
         </div>
         <div class="row">
             <div class="col-md-12">
@@ -33,7 +41,7 @@
                     </div>
                 </div>
                 <div class="col-md-12">
-                    <input class="btn btn-info" type="button" value="Add New Row" onclick="location.href='{{row_create_url}}'" />
+                    <input class="btn btn_green" type="button" value="Add New Row" onclick="location.href='{{row_create_url}}'" />
                     {% comment %}
                     <a class="btn btn-secondary" href="{{row_create_url}}">Add New Row </a>
                     {% endcomment %}
@@ -50,9 +58,9 @@
                         </a>
                         {% endcomment %}
                         <div class="text-right">
-                            <input class="btn btn-info" type="button" value="Add Row Chunk" onclick="location.href='{% url 'add_row_chunks' page_type_slug=page_type_slug page_id=object.id row_id=row.row.id%}'" />
-                            <input class="btn btn-info" type="button" value="Update Row" onclick="location.href='{% url 'update_row' page_type_slug=page_type_slug page_id=object.id pk=row.row.id %}'" />
-                            <input class="btn btn-info" type="button" value="Delete Row" onclick="location.href='{% url 'delete_row' page_type_slug=page_type_slug page_id=object.id pk=row.row.id %}'" />
+                            <input class="btn btn_green" type="button" value="Add Row Chunk" onclick="location.href='{% url 'add_row_chunks' page_type_slug=page_type_slug page_id=object.id row_id=row.row.id%}'" />
+                            <input class="btn btn_green" type="button" value="Update Row" onclick="location.href='{% url 'update_row' page_type_slug=page_type_slug page_id=object.id pk=row.row.id %}'" />
+                            <input class="btn btn_green" type="button" value="Delete Row" onclick="location.href='{% url 'delete_row' page_type_slug=page_type_slug page_id=object.id pk=row.row.id %}'" />
                             {% comment %}
                             <a class="btn btn-secondary" href="{% url 'add_row_chunks' page_type_slug=page_type_slug page_id=object.id row_id=row.row.id%}">Add Row Chunk</a>
                             <a class="btn btn-secondary" href="{% url 'update_row' page_type_slug=page_type_slug page_id=object.id pk=row.row.id %}">
@@ -84,7 +92,7 @@
                                                 <font color="blue">{{row_chunk.page_chunk.title}}</font>
                                             </a></td>
                                         {% else %}
-                                        <td><input class="btn btn-info" type="button" value="Create Page Chunk" onclick="location.href='{% url 'create_page_chunk' page_type_slug=page_type_slug page_id=object.id %}?row_id={{row.row.id}}&row_chunk_id={{row_chunk.id}}'" />
+                                        <td><input class="btn btn_green" type="button" value="Create Page Chunk" onclick="location.href='{% url 'create_page_chunk' page_type_slug=page_type_slug page_id=object.id %}?row_id={{row.row.id}}&row_chunk_id={{row_chunk.id}}'" />
                                         </td>
                                         {% comment %}
                                         <td><a class="btn btn-secondary" href="{% url 'create_page_chunk' page_type_slug=page_type_slug page_id=object.id %}?row_id={{row.row.id}}&row_chunk_id={{row_chunk.id}}">
@@ -117,10 +125,10 @@
                 </div>
                 {% endif %}
             </div>
-            <div class="col-md-12">
+            <div class="col-md-12 mb-5">
                 <br>
                 <div class="text-center">
-                    <input style="width:100px;" type="submit" value="Save" class="btn btn-primary" />
+                    <input style="width:100px;" type="submit" value="Save" class="btn btn_green" />
                 </div>
             </div>
         </div>

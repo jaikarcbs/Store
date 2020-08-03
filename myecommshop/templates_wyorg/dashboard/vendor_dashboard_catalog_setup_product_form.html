@@ -1,5 +1,6 @@
 {% extends "landing_page_base2.html" %}
 {% load crispy_forms_tags %}
+{% load static %}
 {% block inline_css_style %}
 /* set the CSS */
 .toolTip {
@@ -12,12 +13,17 @@ text-align: center;
 border-radius:5px;
 color:#474747;
 }
-label.requiredField{
-    display: None;
-}
+
 .form-check {
     display: none !important;
   }
+  .delete-row {
+    position: relative;
+    bottom: 20px;
+    left: 2px;
+
+}
+
 
 {% endblock inline_css_style %}
 {% block content_body %}
@@ -205,7 +211,10 @@ label.requiredField{
 
 {% block scripts %}
 
+
 {{ block.super }}
+<script type="text/javascript" src="/static/dist/jquery.formset.js"></script>
+
 <script type="text/javascript">
     $('.attr_formset').formset({
         addText: 'Add More',
@@ -247,42 +256,6 @@ label.requiredField{
 </script>
 
 
-<script>
-
-function cloneMore(selector, type) {
-    var newElement = $(selector).clone(true);
-    var total = $('#id_' + type + '-TOTAL_FORMS').val();
-    newElement.find(':input').each(function() {
-        var name = $(this).attr('name').replace('-' + (total-1) + '-','-' + total + '-');
-        var id = 'id_' + name;
-        $(this).attr({'name': name, 'id': id}).val('').removeAttr('checked');
-    });
-    newElement.find('label').each(function() {
-        var newFor = $(this).attr('for').replace('-' + (total-1) + '-','-' + total + '-');
-        $(this).attr('for', newFor);
-    });
-    total++;
-    $('#id_' + type + '-TOTAL_FORMS').val(total);
-    $(selector).after(newElement);
-}
-
-
-     $('#add_more_cat').click(function() {
-        cloneMore('div.categories_formset:last', 'cat');
-    });
-     $('#add_more_attr').click(function() {
-        cloneMore('div.attr_formset:last', 'attr');
-    });
-    $('#add_more_var').click(function() {
-        cloneMore('div.variation_att_formset:last', 'varattr');
-    }); 
-     $('#add_more_intra').click(function() {
-        cloneMore('div.intra_formset:last', 'intra');
-    }); 
-     $('#add_more_inter').click(function() {
-        cloneMore('div.inter_formset:last', 'inter');
-    }); 
-</script>
 
 {% endblock scripts %}
                

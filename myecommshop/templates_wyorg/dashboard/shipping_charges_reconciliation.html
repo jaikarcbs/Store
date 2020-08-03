@@ -17,6 +17,20 @@
 {% endblock inline_css_style %}
 {% load crispy_forms_tags %}
 {% block content_body %}
+<style type="text/css">
+  .btn_green, .btn_outline_green:hover {
+    background-color: #499142;
+    color: white;
+    font-weight: bold;
+}
+
+.btn_outline_green, .btn_green:hover {
+    background-color: #ffffff;
+    border: 1px solid #499142;
+    color: #499142;
+    font-weight: bold;
+}
+</style>
 <div class="container-fluid mt-5">
    
             <h5>Super admin Dashboard  - Returns</h5>
@@ -41,9 +55,11 @@
             </ul>
           </div>
       <div class="row mt-3 ml-2"> 
-     <div class="col-md-3 toolTip"><a class="stretched-link" href="{% url 'superadmin_dashboard_finance' %}">Payable to Vendors</a></div>
+    <a class="stretched-link card btn btn_outline_green" style="margin-left: 1.2%;width: 20pc;" href="{% url 'superadmin_dashboard_finance' %}">
+            Payable to Vendors</a> &nbsp &nbsp
         
-        <div class="col-md-3 toolTip "style="background-color:#DCDCDC"><a class="stretched-link" href="{% url 'shipping_charges_reconciliation' %}">Shipping charges Reconciliation</a></div>
+        <a class="stretched-link card btn btn_outline_green" href="{% url 'shipping_charges_reconciliation' %}">
+           Shipping charges Reconciliation</a>
     </div>
      <div class="container-fluid">
     <div class="card mt-3 mb-3">
@@ -62,7 +78,7 @@
                       <div class="col-md-3"> {{  form.from_datewise| as_crispy_field }} </div>
                       <div class="col-md-3"> {{  form.thru_datewise| as_crispy_field }} </div>
                       <div class="col-md-3">
-                          <input type="submit" value="Apply Filter"  class="btn btn-primary" style="margin-top: 32px;">
+                          <input type="submit" value="Apply Filter"  class="btn btn_outline_green" style="margin-top: 32px;">
                           </div>
                           <input type="hidden" name="filter_type" value="datewise">
                         </div>
@@ -110,7 +126,7 @@
         </div> 
 
     <div class="container-fluid">
-    <div class="card mt-3 mb-3">
+    <div class="card mt-3 mb-5">
     
               <div class="card-header font_size_14">
                 <strong>SHIPPING CHARGES RECONCILIATION</strong>

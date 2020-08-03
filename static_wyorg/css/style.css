@@ -8045,3 +8045,8 @@ body {
   height:200px !important;
   width:auto !important;
 }
+
+.msg-success{
+
+    color: #3c763d;
+}

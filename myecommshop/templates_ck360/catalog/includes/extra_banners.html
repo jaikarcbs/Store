@@ -1,7 +1,7 @@
 {% load static %}
 <div class=" vendor-slider">
 {% for i in rcon.page_chunk.items %}
-    <div class="card-body">
+    <div class="card-body border-0 product_card" style="margin-bottom: 1%;margin-top: 1%;">
     {% if i.banner_type == 'link_to_brand_catalog' %}
     	{% if rcon.page_chunk.vendor__slug  %}
             <a tabindex="-1" href="{% url 'browse_vendor_brand_catalog_land' vendor_slug=rcon.page_chunk.vendor__slug brand_slug=i.brand.slug %}">

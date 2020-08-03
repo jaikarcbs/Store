@@ -25,14 +25,16 @@ color:#474747;
       <hr>
 <form method="post" action="" enctype="multipart/form-data" >
            {% csrf_token %}
-           <div class="container mb-3">
+           <div class="container mb-5">
             {{ form.title|as_crispy_field }}<br>
             {{ form.description|as_crispy_field }}<br>
             {{ form.show_in_right_nav|as_crispy_field }}
             {{ form.show_in_filter|as_crispy_field }}<br>
       <br>
-<input type="submit"value="Save" class="btn btn-primary">
+<div style="margin-left: 40%;">
+<input type="submit"value="Save" class="btn btn_green">
 <a href="{% url 'dashboard_catalog_setup_attributeoption'   %}" class="btn btn-secondary" style="width: 97px;">Cancel</a>
+</div>
 </div>
 </form>
 
@@ -41,12 +43,5 @@ color:#474747;
 
 {% endblock content_body %}
 
-{% block scripts %}
 
-{{ block.super }}
-
-
-
-{% endblock scripts %}
-               
                    
