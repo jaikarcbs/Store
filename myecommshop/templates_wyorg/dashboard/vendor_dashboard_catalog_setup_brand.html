@@ -71,6 +71,8 @@ table.dataTable tr th.select-checkbox.selected::after {
                <li class="nav-item" ><a class="nav-link "  href="{% url 'vendor_dashboard_catalog_setup_vendor_product' vendor_slug=vendor_slug %}">Vendor Products</a></li>
              <li class="nav-item" ><a  class="nav-link " href="{% url 'vendor_dashboard_catalog_setup_vendor_product_stock' vendor_slug=vendor_slug %}">Vendor Products Stock</a></li>
                <li class="nav-item"><a class="nav-link " href="{% url 'vendor_dashboard_zipcodes' vendor_slug=vendor_slug %}">Vendor Postcode</a></li>
+               <li class="nav-item"><a class="nav-link "  href="{% url 'vendor_dashboard_upload_image' vendor_slug=vendor_slug %}">Upload Image</a></li>
+                    <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_catalog_setup_shipping_charges' vendor_slug=vendor_slug %}">Shipping Charges Group</a></li>
             </ul>
     
 <br>
@@ -124,7 +126,7 @@ table.dataTable tr th.select-checkbox.selected::after {
                   {% empty %}
                   {% endfor %}
                   </td>
-                <td>{{brand.is_top_brand}}</td>
+                <td>{{brand.is_top_brand|yesno}}</td>
                 <td><a class="btn btn-outline-success" href="{% url 'vendor_dashboard_catalog_setup_edit_brand' vendor_slug=vendor_slug pk=brand.pk %}" > Edit</a> <a class="btn btn-outline-danger" href="{% url 'vendor_dashboard_catalog_setup_delete_brand' vendor_slug=vendor_slug pk=brand.pk  %}"> Delete</a></td>
                 </tr>
                {% endfor %}

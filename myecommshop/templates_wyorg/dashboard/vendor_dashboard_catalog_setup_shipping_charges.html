@@ -21,6 +21,20 @@ table.dataTable tr th.select-checkbox.selected::after {
 }
 {% endblock inline_css_style %}
 {% block content_body %}
+<style type="text/css">
+  .btn_green, .btn_outline_green:hover {
+    background-color: #499142;
+    color: white;
+    font-weight: bold;
+}
+
+.btn_outline_green, .btn_green:hover {
+    background-color: #ffffff;
+    border: 1px solid #499142;
+    color: #499142;
+    font-weight: bold;
+}
+</style>
 
 
 <div class="container-fluid mt-5">
@@ -34,16 +48,16 @@ table.dataTable tr th.select-checkbox.selected::after {
               <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_returns' vendor_slug=vendor_slug %}">Returns</a></li>
               <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_catalog' vendor_slug=vendor_slug %}">Catalog</a></li>
               <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_order_cancel' vendor_slug=vendor_slug %}">Order Cancel</a></li>
-              <li class="nav-item" ><a class="nav-link tabs-2" href="{% url 'vendor_dashboard_catalog_setup' vendor_slug=vendor_slug %}">Catalog Setup</a></li>
+              <li class="nav-item" ><a class="nav-link active tabs-2" href="{% url 'vendor_dashboard_catalog_setup' vendor_slug=vendor_slug %}">Catalog Setup</a></li>
               <li class="nav-item" ><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_delivery_option' vendor_slug=vendor_slug %}">Delivery Option</a></li> 
                  <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_payment_option' vendor_slug=vendor_slug %}">Payment Option</a></li>
                   <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_freeshpordval' vendor_slug=vendor_slug %}">Free Shipping Order Value</a></li>
 
             </ul>
 
-         <a href="{% url 'vendor_dashboard_clone_catalog_data' vendor_slug=vendor_slug %}" id="clone_catalog" class="btn btn_outline_orange  active col-md-3">Clone Catalog</a>
+         <a href="{% url 'vendor_dashboard_clone_catalog_data' vendor_slug=vendor_slug %}" id="clone_catalog" class="btn btn_outline_green  active col-md-3">Clone Catalog</a>
          
-          <a href="{% url 'vendor_dashboard_update_index' vendor_slug=vendor_slug %}" id="update_index" class="btn btn_outline_orange  active col-md-3">Update Index</a>
+          <a href="{% url 'vendor_dashboard_update_index' vendor_slug=vendor_slug %}" id="update_index" class="btn btn_outline_green  active col-md-3">Update Index</a>
          
         <ul class="nav nav-tabs mt-2">
               <li class="nav-item" ><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_catalog_setup' vendor_slug=vendor_slug %}">Category</a></li>
@@ -56,7 +70,7 @@ table.dataTable tr th.select-checkbox.selected::after {
              <li class="nav-item" ><a  class="nav-link tabs-1" href="{% url 'vendor_dashboard_catalog_setup_vendor_product_stock' vendor_slug=vendor_slug %}">Vendor Products Stock</a></li>
                <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_zipcodes' vendor_slug=vendor_slug %}">Vendor Postcode</a></li>
                 <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_upload_image' vendor_slug=vendor_slug %}">Upload Image</a></li> 
-                  <li class="nav-item"><a class="nav-link tabs-2" href="{% url 'vendor_dashboard_catalog_setup_shipping_charges' vendor_slug=vendor_slug %}">Shipping Charges Group</a></li>    
+                  <li class="nav-item"><a class="nav-link active tabs-2" href="{% url 'vendor_dashboard_catalog_setup_shipping_charges' vendor_slug=vendor_slug %}">Shipping Charges Group</a></li>    
             </ul>
 <br>
 

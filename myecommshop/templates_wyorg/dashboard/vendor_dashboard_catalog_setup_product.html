@@ -75,6 +75,8 @@ table.dataTable tr th.select-checkbox.selected::after {
                <li class="nav-item" ><a class="nav-link "  href="{% url 'vendor_dashboard_catalog_setup_vendor_product' vendor_slug=vendor_slug %}">Vendor Products</a></li>
              <li class="nav-item" ><a  class="nav-link " href="{% url 'vendor_dashboard_catalog_setup_vendor_product_stock' vendor_slug=vendor_slug %}">Vendor Products Stock</a></li>
                <li class="nav-item"><a class="nav-link " href="{% url 'vendor_dashboard_zipcodes' vendor_slug=vendor_slug %}">Vendor Postcode</a></li>
+               <li class="nav-item"><a class="nav-link "  href="{% url 'vendor_dashboard_upload_image' vendor_slug=vendor_slug %}">Upload Image</a></li>
+                    <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_catalog_setup_shipping_charges' vendor_slug=vendor_slug %}">Shipping Charges Group</a></li>
             </ul>
 <br>
 
@@ -129,9 +131,9 @@ table.dataTable tr th.select-checkbox.selected::after {
                 <td>{{product.vendor}}</td>
                 <td>{{product.tax_class|default_if_none:""}}</td>
                 <td>{% if product.image_thumbnail %}
-                  <img src="{{product.image_thumbnail.url}}" style="width:auto;height:60px">
+                  <img class="img-fluid" src="{{product.image_thumbnail.url}}" style="max-height:60px">
                 {% else %}
-                  <img src="{{product.image_thumbnail}}">
+                  <img class="img-fluid" src="/static/dist/images/{{ no_image_placeholder_path }}" style="max-height:60px">
                 {% endif %}
                  </td>
                 <td><a class="btn btn-outline-success" href="{% url 'vendor_dashboard_catalog_setup_edit_product' vendor_slug=vendor_slug pk=product.pk %}" > Edit</a> <a class="btn btn-outline-danger" href="{% url 'vendor_dashboard_catalog_setup_delete_product' vendor_slug=vendor_slug pk=product.pk %}"> Delete</a></td>
