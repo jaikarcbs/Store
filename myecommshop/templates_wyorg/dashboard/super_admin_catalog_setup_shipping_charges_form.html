@@ -1,5 +1,6 @@
 {% extends "landing_page_base2.html" %}
 {% load crispy_forms_tags %}
+{% load static %}
 {% block inline_css_style %}
 /* set the CSS */
 .toolTip {
@@ -15,10 +16,18 @@ color:#474747;
 label.requiredField{
     display: None;
 }
+.custom-checkbox{
+  display: none !important;
+  }
 .form-check {
     display: none !important;
   }
+.delete-row {
+    position: relative;
+    bottom: 20px;
+    left: 2px;
 
+}
 
 {% endblock inline_css_style %}
 {% block content_body %}
@@ -47,11 +56,16 @@ label.requiredField{
       <hr>
 <form method="post" action="" enctype="multipart/form-data" >
            {% csrf_token %}
-          <div class="container mb-5">
-         <p>Charges apply type*</p>
+          <div class="container">
+          <div class="col-md-6">
+
+         <p>Charges Apply Type*</p>
          {{ form.charges_apply_type|as_crispy_field }}
+         <p>Vendor</p>
          {{ form.vendor|as_crispy_field }}
+         <p>Active</p>
          {{ form.is_active|as_crispy_field }}
+       </div>
            <br>
         <h4 class=" mb-2">Shipping Charges Slab</h4>
     <hr>
@@ -86,8 +100,8 @@ label.requiredField{
     
       <br>
       <br>
-      <input type="submit"value="Save" class="btn btn_green">
-<a href="{% url 'super_admin_catalog_setup_shipping_charges'  %}" class="btn btn-secondary" style="width: 97px;">Cancel</a>
+      <input type="submit"value="Save" class="btn btn_orange">
+<a href="{% url 'super_admin_catalog_setup_shipping_charges'  %}" class="btn btn-defult" style="width: 97px;">Cancel</a>
 </div>
 
 </form>

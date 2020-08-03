@@ -33,7 +33,7 @@
         <div class="col-md-12">
             <br>
             <div class="text-right">
-                <input class="btn btn-info" type="button" value="Add Row Chunk" onclick="location.href='{% url 'add_row_chunks' page_type_slug=page_type_slug page_id=page_id row_id=object.id%}'" />
+                <input class="btn btn_green" type="button" value="Add Row Chunk" onclick="location.href='{% url 'add_row_chunks' page_type_slug=page_type_slug page_id=page_id row_id=object.id%}'" />
 
                 {% comment %}
                  <a class="btn btn-primary" href="{% url 'add_row_chunks' page_type_slug=page_type_slug page_id=page_id row_id=object.id%}">
@@ -66,7 +66,7 @@
                                 </a></td>
                                 {% else %}
                                  <td>
-                                    <input class="btn btn-info" type="button" value="Create Page Chunk" onclick="location.href='{% url 'create_page_chunk' page_type_slug=page_type_slug page_id=page_id%}?row_id={{object.id}}&row_chunk_id={{chunk_item.id}}'" />
+                                    <input class="btn btn_green" type="button" value="Create Page Chunk" onclick="location.href='{% url 'create_page_chunk' page_type_slug=page_type_slug page_id=page_id%}?row_id={{object.id}}&row_chunk_id={{chunk_item.id}}'" />
                                     {% comment %}
                                         
                                     <a class="btn btn-primary" href="{% url 'create_page_chunk' page_type_slug=page_type_slug page_id=page_id%}?row_id={{object.id}}&row_chunk_id={{chunk_item.id}}">Create Page Chunk
