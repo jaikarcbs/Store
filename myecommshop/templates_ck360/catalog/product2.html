@@ -293,7 +293,7 @@
                   <div class="d-row d-spacing-none d-grid-vertical-align d-grid-center canvas ie7-width-96" style="opacity: 1;">
                     <div class="main-image">
                       {% if vendor_product.product.image %}
-                      <img class="show-img col-12 mb-2" src="{{ vendor_product.product.image.url }}" alt="{{ vendor_product.product.title }}" data-origin="{{ vendor_product.product.image.url }}" data-zoom-image="{{ vendor_product.product.image.url }}" style="height:400px;width:auto" />
+                      <img class="show-img mb-2 img-fluid" src="{{ vendor_product.product.image.url }}" alt="{{ vendor_product.product.title }}" data-origin="{{ vendor_product.product.image.url }}" data-zoom-image="{{ vendor_product.product.image.url }}" style="max-height:500px;" />
                       {% else %}
                       <img class="show-img col-12" src="/static/dist/images/{{ no_image_placeholder_path }}" alt="{{ vendor_product.product.title }}" style="height:400px;width:auto" />
                       {% endif %}
@@ -303,28 +303,28 @@
                     {% if vendor_product.product.image %}
                   <div class="absolute_center border ml-2 ">
                     <a href="{{ vendor_product.product.image.url }}">
-                      <img src="{{ vendor_product.product.image_thumbnail.url }}" class="dtls_sample_img" alt="{{ vendor_product.product.title }}" data-origin="{{ vendor_product.product.image.url }}" data-zoom-image="{{ vendor_product.product.image.url }}" />
+                      <img src="{{ vendor_product.product.image_thumbnail.url }}" class="" alt="{{ vendor_product.product.title }}" data-origin="{{ vendor_product.product.image.url }}" data-zoom-image="{{ vendor_product.product.image.url }}" style="max-height:60px;"/>
                     </a>
                   </div>
                     {% endif %}
                     {% if vendor_product.product.image2 %}
                   <div class="absolute_center border  ml-2">
                     <a href="{{ vendor_product.product.image2.url }}">
-                      <img src="{{ vendor_product.product.image_thumbnail2.url }}" class="dtls_sample_img" alt="{{ vendor_product.product.title }}" data-origin="{{ vendor_product.product.image2.url }}" data-zoom-image="{{ vendor_product.product.image2.url }}" />
+                      <img src="{{ vendor_product.product.image_thumbnail2.url }}" class="" alt="{{ vendor_product.product.title }}" data-origin="{{ vendor_product.product.image2.url }}" data-zoom-image="{{ vendor_product.product.image2.url }}" style="max-height:60px;"/>
                     </a>
                   </div>
                     {% endif %}
                     {% if vendor_product.product.image3 %}
                   <div class="absolute_center border  ml-2">
                     <a href="{{ vendor_product.product.image3.url }}">
-                      <img src="{{ vendor_product.product.image_thumbnail3.url }}" class="dtls_sample_img" alt="{{ vendor_product.product.title }}" data-origin="{{ vendor_product.product.image3.url }}" data-zoom-image="{{ vendor_product.product.image3.url }}" />
+                      <img src="{{ vendor_product.product.image_thumbnail3.url }}" class="" alt="{{ vendor_product.product.title }}" data-origin="{{ vendor_product.product.image3.url }}" data-zoom-image="{{ vendor_product.product.image3.url }}" style="max-height:60px;"/>
                     </a>
                   </div>
                     {% endif %}
                     {% if vendor_product.product.image4 %}
                   <div class="absolute_center border  ml-2">
                     <a href="{{ vendor_product.product.image4.url }}">
-                      <img src="{{ vendor_product.product.image_thumbnail4.url }}" class="dtls_sample_img" alt="{{ vendor_product.product.title }}" data-origin="{{ vendor_product.product.image4.url }}" data-zoom-image="{{ vendor_product.product.image4.url }}" />
+                      <img src="{{ vendor_product.product.image_thumbnail4.url }}" class="" alt="{{ vendor_product.product.title }}" data-origin="{{ vendor_product.product.image4.url }}" data-zoom-image="{{ vendor_product.product.image4.url }}" style="max-height:60px;"/>
                     </a>
                   </div>
                     {% endif %}
