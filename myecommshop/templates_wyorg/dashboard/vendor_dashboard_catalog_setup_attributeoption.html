@@ -112,8 +112,8 @@ table.dataTable tr th.select-checkbox.selected::after {
                 <tr>
                 <td>{{att.title}}</td>
                 <td>{{att.vendor}}</td>
-                <td>{{att.show_in_filter}}</td>
-                <td>{{att.show_in_right_nav}}</td>
+                <td>{{att.show_in_filter|yesno}}</td>
+                <td>{{att.show_in_right_nav|yesno}}</td>
                 <td><a class="btn btn-outline-success" href="{% url 'vendor_dashboard_catalog_setup_edit_attributeoption' vendor_slug=vendor_slug pk=att.pk %}" > Edit</a> <a class="btn btn-outline-danger" href="{% url 'vendor_dashboard_catalog_setup_delete_attributeoption' vendor_slug=vendor_slug pk=att.pk  %}"> Delete</a></td>
                 </tr>
                {% endfor %}
