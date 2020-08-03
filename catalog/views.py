@@ -4866,12 +4866,6 @@ def pro_notify_to_vendor(request):
                     print(ag['ven_name'], 'nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn' )
 
 
-# schedule.every(1).minutes.do(pro_notify_to_vendor)
-
-# while True:
-#     schedule.run_pending()
-#     time.sleep(1)
-
 
 
 
