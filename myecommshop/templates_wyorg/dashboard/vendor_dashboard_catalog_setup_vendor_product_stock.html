@@ -48,7 +48,21 @@ table.dataTable tr th.select-checkbox.selected::after {
 {% endblock inline_css_style %}
 {% block content_body %}
 
-  
+ <style type="text/css">
+  .btn_green, .btn_outline_green:hover {
+    background-color: #499142;
+    color: white;
+    font-weight: bold;
+}
+
+.btn_outline_green, .btn_green:hover {
+    background-color: #ffffff;
+    border: 1px solid #499142;
+    color: #499142;
+    font-weight: bold;
+}
+</style>
+
 <script src="https://cdn.datatables.net/select/1.3.1/js/dataTables.select.min.js"></script>
 
 <script src="https://cdn.datatables.net/1.10.20/js/jquery.dataTables.min.js"></script>
@@ -73,9 +87,9 @@ table.dataTable tr th.select-checkbox.selected::after {
 
             </ul>
 
-         <a href="{% url 'vendor_dashboard_clone_catalog_data' vendor_slug=vendor_slug %}" class="btn btn_green  active col-md-3">Clone Catalog</a>
+         <a href="{% url 'vendor_dashboard_clone_catalog_data' vendor_slug=vendor_slug %}" class="btn btn_outline_green  active col-md-3">Clone Catalog</a>
          
-          <a href="{% url 'vendor_dashboard_update_index' vendor_slug=vendor_slug %}" class="btn btn_green  active col-md-3">Update Index</a>
+          <a href="{% url 'vendor_dashboard_update_index' vendor_slug=vendor_slug %}" class="btn btn_outline_green  active col-md-3">Update Index</a>
       
         <ul class="nav nav-tabs mt-2">
               <li class="nav-item" ><a class="nav-link " href="{% url 'vendor_dashboard_catalog_setup' vendor_slug=vendor_slug %}">Category</a></li>
@@ -100,14 +114,14 @@ table.dataTable tr th.select-checkbox.selected::after {
             {{ csv_form.as_p }}
             {% csrf_token %}
 
-                <input type="submit" class="btn btn_green btn-block active" name="csv" value="Upload Stock csv">
+                <input type="submit" class="btn btn_outline_green btn-block active" name="csv" value="Upload Stock csv">
         </form>
       </div>
       <div class="col-md-4 mt-auto">
-       <a href="{% url 'vendor_dashboard_vendor_stock_csvfile' vendor_slug=vendor_slug %}" class="btn btn_green btn-block active">Download Stock Template</a>
+       <a href="{% url 'vendor_dashboard_vendor_stock_csvfile' vendor_slug=vendor_slug %}" class="btn btn_outline_green btn-block active">Download Stock Template</a>
      </div></div>
 
-       <div class="card mt-3">
+       <div class="card mt-3 mb-4">
         
         <div class="card-header ">
           <strong>PRODUCTS STOCK UPDATE</strong>
