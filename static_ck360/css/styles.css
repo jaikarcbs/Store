@@ -106,6 +106,11 @@ body {
     bottom: 8px;
     left: 16px;
 }
+.bottom-left-disc {
+    position: absolute;
+      bottom: 2px;
+    left: 42px;
+}
 
 .top-left {
     position: absolute;
@@ -119,9 +124,21 @@ body {
     right: 16px;
 }
 
+.vertical-prod-top-right {
+    position: absolute;
+    top: 8px;
+    right: 61px;
+}
+
 .bottom-right {
     position: absolute;
     bottom: 8px;
+    right: 0px;
+}
+
+.bottom-right-disc {
+    position: absolute;
+    top: 60px;
     right: 0px;
 }
 
