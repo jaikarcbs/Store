@@ -137,7 +137,7 @@
                     {% if conf.seq_no %}
                     <div class="row homepage-redesign">
                         {% for rcon in conf.items %}
-                        {% if rcon.page_chunk.chunk_type == 'vendor-banner' or rcon.page_chunk.chunk_type == 'custom-banner' %}
+                        {% if rcon.page_chunk.chunk_type == 'vendor-banner' or rcon.page_chunk.chunk_type == 'custom-banner' %}    
                         
                             <div class="hidden-xs autoplay-1
                             {% if rcon.cols == '1-col' %}
@@ -151,7 +151,8 @@
                             {% endif %}">
                                 {% include "catalog/includes/extra_banners.html" %}
                             </div>
-                        
+                        {% comment %}
+                            
                         <div class="visible-xs">
                             <div class="autoplay-1
                             {% if rcon.cols == '1-col' %}
@@ -166,6 +167,7 @@
                                 {% include "catalog/includes/extra_banners_mobile_view.html" %}
                             </div>
                         </div>
+                        {% endcomment %}
                         {% elif rcon.page_chunk.chunk_type == 'vendor-prod-range' %}
                         {% if rcon.align == 'horizontal' %}
                         <div class="
