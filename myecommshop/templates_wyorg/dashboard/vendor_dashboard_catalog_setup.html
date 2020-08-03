@@ -110,7 +110,7 @@ table.dataTable tr th.select-checkbox.selected::after {
                 <td>{{category.name}}</td>
                 <td>{{category.parent}}</td>
                 <td>{{category.vendor}}</td>
-                <td>{{category.is_active}}</td>
+                <td>{{category.is_active|yesno}}</td>
                 <td>{{category.description}}</td>
                 <td><a class="btn btn-outline-success" href="{% url 'vendor_dashboard_catalog_setup_edit_category' vendor_slug=vendor_slug pk=category.pk %}" > Edit</a> <a class="btn btn-outline-danger" href="{% url 'vendor_dashboard_catalog_setup_delete_category' vendor_slug=vendor_slug pk=category.pk  %}"> Delete</a></td>
                 </tr>
