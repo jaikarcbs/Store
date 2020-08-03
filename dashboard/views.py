@@ -70,7 +70,7 @@ from support.models import Conversation, Query
 from wkhtmltopdf.views import PDFTemplateView
 from myutils.import_csv import import_vendor_product_rank,import_categories,import_vendor_price,import_inventory,import_vendor_zipcodes
 from django.conf import settings
-
+from myecommshop.settings import NO_IMAGE_PLACEHOLDER_NAME_250x250
 # Create your views here.
 from .forms import (AirwayBillNoUpdateForm, AttributeoptionForm, BrandForm,
                     CancelAdminForm, CategoryForm,VendorProductForm, ConversationForm,
@@ -5379,7 +5379,7 @@ def vendor_dashboard_catalog_setup_product(request,vendor_slug, template_name='d
     vendor = get_object_or_404(Vendor, slug=vendor_slug)
 
     vendor_slug, vendor_title, vendor_admin = get_vendor_slug_and_title(request, vendor_slug)
-
+    no_image_placeholder_path = NO_IMAGE_PLACEHOLDER_NAME_250x250
     product_qs = Product.objects.filter(vendor=vendor)
     filter_qs = ProductFilter(request.GET, queryset=product_qs)
     if request.method == 'POST' and request.is_ajax():
