@@ -230,10 +230,10 @@ def get_pref_vendors(request):
         # review: update pincode
         vs = get_vendors_from_city(city)
 
-    if not vs:
+    # if not vs:
         
         
-        raise Http404("No Vendors found in city- %s." % city)
+    #     raise Http404("No Vendors found in city- %s." % city)
     # print(vs)
 
     # print(request.session.get('user_pref_city'), request.session.get('user_city_by_ipaddress'), request.session.get('user_pref_pincode'))

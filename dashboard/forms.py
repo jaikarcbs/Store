@@ -1719,6 +1719,8 @@ class VenFreeShpOrdValForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super(VenFreeShpOrdValForm, self).__init__(*args, **kwargs)
         # self.fields['product'].required = True
+        self.fields['ord_val'].label="Order value"
+        
         self.helper = FormHelper()
         self.helper.form_tag = False
         self.helper.disable_csrf = True
