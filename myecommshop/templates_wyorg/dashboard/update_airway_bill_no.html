@@ -19,7 +19,10 @@
     <div class="container-fluid breadcrumb-container">
         <div class="row">
             <div class="col-lg-6 col-md-6 col-sm-6 col-xs-12 breadcrumb-col">
-                <a href="{% url 'new_home' %}">Home </a> <i class="fa fa-chevron-right"></i> <span>Process Order</span>
+            <nav class="breadcrumb breadcrumb_ecom font_size_12 mt-3">
+                <a class="breadcrumb-item" href="{% url 'new_home' %}"><img src="/static/dist/images/icon_home.svg"></a> 
+                 <span class="breadcrumb-item">Process Order</span>
+            </nav>
             </div>
             <div class="col-xs-6 col-sm-6 col-md-6 col-lg-6">
 
@@ -103,7 +106,7 @@
                     <div class="col-md-12 mb-3">
 
                             {% crispy airway_bill_no_form %}
-                            <input type="submit" value="Update" class="btn btn-primary">
+                            <input type="submit" value="Update" class="btn btn_green">
                     </div>
                 </form>
             {% else %}
@@ -114,7 +117,7 @@
 
                 {% if order.airway_bill_no_document %}
 
-                <a href="{{order.airway_bill_no_document.url}}" class="btn btn-primary">Download Airway Bill No. Document</a>
+                <a href="{{order.airway_bill_no_document.url}}" class="btn btn_green">Download Airway Bill No. Document</a>
                 {% endif %}
 
 
