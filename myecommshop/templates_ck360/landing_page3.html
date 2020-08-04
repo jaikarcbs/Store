@@ -78,8 +78,9 @@
     overflow: hidden;
 }
 .slick-slider {
-    margin-bottom: 1px !important;
+    margin-bottom: 2px !important;
 }
+
 {% endblock inline_css_style %}
 {% block head_title %} {% endblock %}
 {% comment %}
@@ -463,6 +464,14 @@
             window.setTimeout(function () {
             $(".alert").alert('close');
             }, 5000);
+            });
+
+            $(function () {
+            $(".slick-next").addClass('pr-5');
+            $(".slick-prev").addClass('pl-5');
+            $(".slick-prev").css("z-index", 1);
+            $(".slick-next").css("z-index", 1);
+
             });
             </script>
           {% endblock %}

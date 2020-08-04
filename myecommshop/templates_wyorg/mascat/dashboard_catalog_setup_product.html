@@ -74,7 +74,7 @@ table.dataTable tr th.select-checkbox.selected::after {
               <li class="nav-item" ><a class="nav-link" href="{% url 'dashboard_catalog_setup_brand' %}">Brand</a></li>
               <li class="nav-item"><a class="nav-link active" href="{% url 'dashboard_catalog_setup_product' %}">Products</a></li>
                <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'super_admin_dashboard_upload_image' %}">Upload Image</a></li>
-              
+              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'super_admin_catalog_setup_shipping_charges' %}">Shipping Charges Group</a></li>
               
             </ul>
   
@@ -114,7 +114,7 @@ table.dataTable tr th.select-checkbox.selected::after {
             <div style="padding:10px;">
               <div class="card-body">
                   
-              <table class="table table-bordered" class="display" cellspacing="0" width="100%">
+              <table class="table table-bordered" id="courier_list" class="display" cellspacing="0" width="100%">
               <thead>
                 <tr>
                   <th>Name</th>
@@ -128,9 +128,14 @@ table.dataTable tr th.select-checkbox.selected::after {
                 {% for product in filter_qs.qs %}
                 <tr>
                 <td>{{product.title}}</td>
-                <td>{{product.brand_info}}</td>
-                <td>{{product.tax_class}}</td>
-                <td>{{product.image}}</td>
+                <td>{{product.brand_info|default_if_none:""}}</td>
+                <td>{{product.tax_class|default_if_none:""}}</td>
+                <td>{% if product.image_thumbnail %}
+                  <img class="img-fluid" src="{{product.image_thumbnail.url}}" style="max-height:60px">
+                {% else %}
+                  <img class="img-fluid" src="{{product.image_thumbnail}}" style="max-height:60px">
+                {% endif %}
+                 </td>
                  <td><a class="btn btn-outline-success" href="{% url 'dashboard_catalog_setup_edit_product' pk=product.pk %}" > Edit</a> <a class="btn btn-outline-danger" href="{% url 'dashboard_catalog_setup_delete_product' pk=product.pk %}"> Delete</a></td>
                 </tr>
                {% endfor %}
@@ -152,9 +157,9 @@ table.dataTable tr th.select-checkbox.selected::after {
 {{ block.super }}
 
   
-
+<!-- 
 <script type="text/javascript" src="https://cdn.datatables.net/1.10.20/js/jquery.dataTables.min.js"></script>
-<script type="text/javascript" src="https://cdn.datatables.net/1.10.20/js/jquery.dataTables.min.js"></script>
+<script type="text/javascript" src="https://cdn.datatables.net/1.10.20/js/jquery.dataTables.min.js"></script> -->
 
 <script type="text/javascript">
 $(document).ready(function () { 

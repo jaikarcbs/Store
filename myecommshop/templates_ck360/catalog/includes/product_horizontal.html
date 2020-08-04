@@ -201,8 +201,8 @@
                     <a title="{{ i.vendor_product.product_title }}"
 
                href="{% url 'catalog_product' product_slug=i.vendor_product.product.slug %}?vendor_slug={{ i.vendor_product.vendor.slug }} ">
-              <img class="img-fluid card-img-top " src="{%if i.vendor_product.product.image_thumbnail %}{{ MEDIA_URL }}{{ i.vendor_product.product.image_thumbnail }}{% else %}/static/dist/images/{{ no_image_placeholder_path }}{% endif %}"
-                alt="Card image">
+              <img class="card-img-top product_img  img-fluid text-dark thumb-img-fluid" src="{%if i.vendor_product.product.image_thumbnail %}{{ MEDIA_URL }}{{ i.vendor_product.product.image_thumbnail }}{% else %}/static/dist/images/{{ no_image_placeholder_path }}{% endif %}"
+                alt="Card image" style="max-height:200px;">
               </a>
                     
                 </div>
@@ -211,7 +211,7 @@
                     
                <a class="card-text color_mattgreen limit_prod_name " title="{{ i.vendor_product.product_title }}"
                href="{% url 'catalog_product' product_slug=i.vendor_product.product.slug %}?vendor_slug={{ i.vendor_product.vendor.slug }} ">
-                    <p class="card-text color_mattgreen limit_prod_name"><strong>{{i.vendor_product.product.title}}</strong>
+                    <p class="card-text color_mattgreen limit_prod_name"><strong>{{i.vendor_product.product.title|truncatechars:20}}</strong>
                     </p></a>
                     {% comment %}
                       

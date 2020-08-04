@@ -61,7 +61,7 @@ table.dataTable tr th.select-checkbox.selected::after {
               <li class="nav-item"><a class="nav-link" href="{% url 'dashboard_catalog_setup_brand' %}">Brand</a></li>
               <li class="nav-item"><a class="nav-link" href="{% url 'dashboard_catalog_setup_product' %}">Products</a></li>
                <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'super_admin_dashboard_upload_image' %}">Upload Image</a></li>
-              
+              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'super_admin_catalog_setup_shipping_charges' %}">Shipping Charges Group</a></li>
               
             </ul>
 <br>
@@ -96,8 +96,8 @@ table.dataTable tr th.select-checkbox.selected::after {
                 {% for att in att_opt %}
                 <tr>
                 <td>{{att.title}}</td>
-                <td>{{att.show_in_filter}}</td>
-                <td>{{att.show_in_right_nav}}</td>
+                <td>{{att.show_in_filter|yesno}}</td>
+                <td>{{att.show_in_right_nav|yesno}}</td>
                 <td><a class="btn btn-outline-success" href="{% url 'dashboard_catalog_setup_edit_attributeoption' pk=att.pk %}" > Edit</a> <a class="btn btn-outline-danger" href="{% url 'dashboard_catalog_setup_delete_attributeoption' pk=att.pk  %}"> Delete</a></td>
                 </tr>
                {% endfor %}
@@ -136,8 +136,8 @@ $(document).ready(function () {
 </script>
   
 
-<script type="text/javascript" src="https://cdn.datatables.net/1.10.20/js/jquery.dataTables.min.js"></script>
-<script type="text/javascript" src="https://cdn.datatables.net/1.10.20/js/jquery.dataTables.min.js"></script>
+<!-- <script type="text/javascript" src="https://cdn.datatables.net/1.10.20/js/jquery.dataTables.min.js"></script>
+<script type="text/javascript" src="https://cdn.datatables.net/1.10.20/js/jquery.dataTables.min.js"></script> -->
 
 <script type="text/javascript">
 $(document).ready(function () { 

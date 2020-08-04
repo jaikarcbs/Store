@@ -630,17 +630,34 @@ def update_page_chunk(request, page_type_slug, page_id,  pk, template_name="cata
                     data_dict = f.cleaned_data
                     if not data_dict.get('delete_item') and ( data_dict.get('vendor_product_name') or data_dict.get('category_name') or data_dict.get('brand_name') or data_dict.get('banner_type')!='---------------------'):
                         image_url = None
-                        if not data_dict.get('image_url'):
-
-                            image = data_dict.get('image')
-                            if image:
-                                # tmp_file = None
+                        image = data_dict.get('image')
+                        if image:
+                            print(data_dict.get('item_id'))
+                            if data_dict.get('item_id'):
+                                chunk_item = chunk_items_dict.get(int(data_dict.get('item_id')))
+                                it_image_name = chunk_item.image.name
+                                if it_image_name == image.name:
+                                    image_url = data_dict.get('image_url')
+                                else:
+                                    tmp_file = os.path.join(settings.MEDIA_ROOT, image.name)
+                                    path = default_storage.save(tmp_file, ContentFile(image.read()))
+                                    image_url = os.path.join(settings.MEDIA_URL, path)
+                            else:
                                 tmp_file = os.path.join(settings.MEDIA_ROOT, image.name)
                                 path = default_storage.save(tmp_file, ContentFile(image.read()))
                                 image_url = os.path.join(settings.MEDIA_URL, path)
-                                # print(image_url)
-                        else:
+                        elif data_dict.get('image_url'):
                             image_url = data_dict.get('image_url')
+                        else:
+                            pass
+
+                        # if not data_dict.get('image_url'):
+
+                        #     if image:
+                        #         # tmp_file = None
+                        #         # print(image_url)
+                        # else:
+                        #     image_url = data_dict.get('image_url')
                         tmp_dict = {
                         'item_id':data_dict.get('item_id'),
                         'vendor_product_name':data_dict.get('vendor_product_name'),

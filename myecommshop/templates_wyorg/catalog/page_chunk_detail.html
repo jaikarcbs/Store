@@ -3,6 +3,7 @@
 <div class="container my-3">
     <div class="row">
         <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 breadcrumb-col">
+            <!-- 
             <a href="{% url 'new_home' %}">
                 <font color="blue">Home</font>
             </a> <i class="fa fa-chevron-right"></i> <a href="{% url 'page_config' %}">
@@ -11,6 +12,7 @@
             <a href="{{page_name_url}}">
                 <font color="blue">{{page_name}}</font>
             </a> <i class="fa fa-chevron-right"></i>
+
             {% comment %}
             {% if not back_url %}
             {% if not banner_type_slug %}
@@ -20,10 +22,12 @@
             {% endif %}
             {% endif %}
             {% endcomment %}
+
             {% if row_id %}
             <a href="{% url 'detail_row' page_type_slug=page_type_slug page_id=page_id pk=row_id%}">
                 <font color="blue">Row Detail</font>
             </a> <i class="fa fa-chevron-right"></i>
+
             {% elif banner_type_slug %}
             <a href="{{page_chunk_list_url}}">
                 <font color="blue">Banner Page Chunks</font>
@@ -31,6 +35,25 @@
             {% else %}
             {% endif %}
             <span> Detail : {{object.title|default_if_none:""}}</span>
+ -->
+
+
+
+
+
+
+     <nav class="breadcrumb breadcrumb_ecom font_size_12 mt-3">
+        <a class="breadcrumb-item" href="{% url 'new_home' %}"><img src="/static/dist/images/icon_home.svg"></a>
+        <a class="breadcrumb-item" href="{% url 'page_config' %}"><span>Page Configs</span></a>
+        <a class="breadcrumb-item" href="{{page_name_url}}"><span>{{page_name}}</span></a>
+            {% if row_id %}
+        <a class="breadcrumb-item" href="{% url 'detail_row' page_type_slug=page_type_slug page_id=page_id pk=row_id%}"><span>Row Detail</span></a>
+            {% elif banner_type_slug %}
+        <a class="breadcrumb-item" href="{{page_chunk_list_url}}"><span>Banner Page Chunks</span></a>
+            {% else %}
+            {% endif %}
+        <span class="breadcrumb-item active">Detail : {{object.title|default_if_none:""}}</span>
+    </nav>
         </div>
     </div>
     <div class="row">
@@ -38,17 +61,17 @@
             <br>
             <div class="text-right">
                 {% if not row_id and banner_type_slug %}
-                <input class="btn btn-info" type="button" value="Update Banner Pagechunk" onclick="location.href='{% url 'update_page_chunk' page_type_slug=page_type_slug page_id=page_id pk=object.id%}?banner_type_slug={{banner_type_slug}}'" />
+                <input class="btn btn_green" type="button" value="Update Banner Pagechunk" onclick="location.href='{% url 'update_page_chunk' page_type_slug=page_type_slug page_id=page_id pk=object.id%}?banner_type_slug={{banner_type_slug}}'" />
                 {% comment %}
                 <a class="btn btn-primary" href="{% url 'update_page_chunk' page_type_slug=page_type_slug page_id=page_id pk=object.id%}?banner_type_slug={{banner_type_slug}}"><i class="fa fa-edit">&nbsp; Update </i></a>
                 {% endcomment %}
                 {% elif not row_id and not banner_type_slug %}
-                <input class="btn btn-info" type="button" value="Update Banner Pagechunk" onclick="location.href='{% url 'update_page_chunk' page_type_slug=page_type_slug page_id=page_id pk=object.id%}'" />
+                <input class="btn btn_green" type="button" value="Update Banner Pagechunk" onclick="location.href='{% url 'update_page_chunk' page_type_slug=page_type_slug page_id=page_id pk=object.id%}'" />
 
                 {% else %}
-                <input class="btn btn-info" type="button" value="Update Row Pagechunk" onclick="location.href='{% url 'update_page_chunk' page_type_slug=page_type_slug page_id=page_id pk=object.id%}?row_id={{row_id}}&row_chunk_id={{row_chunk_id}}'" />
+                <input class="btn btn_green" type="button" value="Update Row Pagechunk" onclick="location.href='{% url 'update_page_chunk' page_type_slug=page_type_slug page_id=page_id pk=object.id%}?row_id={{row_id}}&row_chunk_id={{row_chunk_id}}'" />
                 {% comment %}
-                <a class="btn btn-primary" href="{% url 'update_page_chunk' page_type_slug=page_type_slug page_id=page_id pk=object.id%}?row_id={{row_id}}&row_chunk_id={{row_chunk_id}}"><i class="fa fa-edit">&nbsp; Update</i></a>
+                <a class="btn btn_green" href="{% url 'update_page_chunk' page_type_slug=page_type_slug page_id=page_id pk=object.id%}?row_id={{row_id}}&row_chunk_id={{row_chunk_id}}"><i class="fa fa-edit">&nbsp; Update</i></a>
                 {% endcomment %}
                 {% endif %}
             </div>
