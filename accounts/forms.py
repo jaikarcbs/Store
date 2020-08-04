@@ -6,7 +6,7 @@ from django import forms
 from phonenumbers import NumberParseException
 
 from accounts.models import UserProfile, CustomerCartDesc, UserAddress
-from catalog.models import Vendor, StateProvince, City, ZipCode, Country
+from catalog.models import Vendor, StateProvince, City, ZipCode, Country,VendorZipCode
 from django.contrib.auth.models import User
 from crispy_forms.helper import FormHelper
 from crispy_forms.layout import Layout, Fieldset, ButtonHolder, Submit, Div, Field, HTML
@@ -288,51 +288,111 @@ class UserProfileForm(forms.ModelForm):
 
             billing_zip = cleaned_data['billing_zip']
         exist_city = cleaned_data['city']
-        if shipping_zip:
-            try:
-                zipcode = ZipCode.objects.get(zipcode=shipping_zip)
-                if zipcode:
-                    city = zipcode.city
-                    if city is None:
-                        district = zipcode.district
-                        city = district.cities.filter(is_capital=True).first()
+        if settings.ECOMM_COUNTRY == "UK":
+            if shipping_zip:
+                postcode_valid = api.is_postcode_valid(shipping_zip)
+                if postcode_valid:
+                    try:
+                        postcodes_split = str(shipping_zip).split(" ")
+                        outcode = postcodes_split[0]   
+                        zipcode = VendorZipCode.objects.get(outward_code=outcode)
+                        # if zipcode:
+                        #     data = api.get_postcode(shipping_zip)
+                        #     print(data,'shshsh',shipping_zip)
+                        #     status = data.get('status')
+                        #     result = data.get('result')
+                        #     if status == 200:
+                      
+                        #         self.cleaned_data['shipping_city'] = result.get('region')
+                        #         self.cleaned_data['shipping_city2'] = result.get('region')
+                        #         self.cleaned_data['shipping_state'] = result.get('region')
+                        #         self.cleaned_data['shipping_country'] = result.get('country')
 
-                    self.cleaned_data['shipping_city'] = city
-                    self.cleaned_data['shipping_city2'] = city.name
-                    self.cleaned_data['shipping_state'] = zipcode.state
-                    self.cleaned_data['shipping_country'] = zipcode.country
+                        #         if not exist_city:
+                        #             self.cleaned_data['city'] = result.get('region')
 
-                    if not exist_city:
-                        self.cleaned_data['city'] = city
+                        #         if not billing_zip:
+                        #             self.cleaned_data['billing_zip'] = shipping_zip
+                        #             self.cleaned_data['billing_city'] = result.get('region')
+                        #             self.cleaned_data['billing_city2'] = result.get('region')
+                        #             self.cleaned_data['billing_state'] = result.get('region')
+                        #             self.cleaned_data['billing_country'] = result.get('country')
 
-                    if not billing_zip:
-                        self.cleaned_data['billing_zip'] = shipping_zip
+                    except VendorZipCode.DoesNotExist:
+                        self.add_error('shipping_zip', 'Provided Postcode currently not serviceable!')
+                else:
+                    self.add_error('shipping_zip', 'Enter valid Postcode!')
+
+            else:
+                self.add_error('shipping_zip', 'Enter valid Postcode!')
+
+            if billing_zip:
+                try:
+                    postcodes_split = str(billing_zip).split(" ")
+                    outcode = postcodes_split[0]   
+                    zipcode = VendorZipCode.objects.get(outward_code=outcode)
+
+                    # if zipcode:
+                    #     city = zipcode.city
+                    #     if city is None:
+                    #         district = zipcode.district
+                    #         city = district.cities.filter(is_capital=True).first()
+
+                    #     self.cleaned_data['billing_city'] = city
+                    #     self.cleaned_data['billing_city2'] = city.name
+                    #     self.cleaned_data['billing_state'] = zipcode.state
+                    #     self.cleaned_data['billing_country'] = zipcode.country
+                except VendorZipCode.DoesNotExist:
+                    self.add_error('billing_zip', 'Provided pincode currently not serviceable!')
+
+
+
+        else:
+            if shipping_zip:
+                try:
+                    zipcode = ZipCode.objects.get(zipcode=shipping_zip)
+                    if zipcode:
+                        city = zipcode.city
+                        if city is None:
+                            district = zipcode.district
+                            city = district.cities.filter(is_capital=True).first()
+
+                        self.cleaned_data['shipping_city'] = city
+                        self.cleaned_data['shipping_city2'] = city.name
+                        self.cleaned_data['shipping_state'] = zipcode.state
+                        self.cleaned_data['shipping_country'] = zipcode.country
+
+                        if not exist_city:
+                            self.cleaned_data['city'] = city
+
+                        if not billing_zip:
+                            self.cleaned_data['billing_zip'] = shipping_zip
+                            self.cleaned_data['billing_city'] = city
+                            self.cleaned_data['billing_city2'] = city.name
+                            self.cleaned_data['billing_state'] = zipcode.state
+                            self.cleaned_data['billing_country'] = zipcode.country
+
+                except ZipCode.DoesNotExist:
+                    self.add_error('shipping_zip', 'Provided pincode currently not serviceable!')
+            else:
+                self.add_error('shipping_zip', 'Enter valid pincode!')
+
+            if billing_zip:
+                try:
+                    zipcode = ZipCode.objects.get(zipcode=billing_zip)
+
+                    if zipcode:
+                        city = zipcode.city
+                        if city is None:
+                            district = zipcode.district
+                            city = district.cities.filter(is_capital=True).first()
+
                         self.cleaned_data['billing_city'] = city
                         self.cleaned_data['billing_city2'] = city.name
                         self.cleaned_data['billing_state'] = zipcode.state
                         self.cleaned_data['billing_country'] = zipcode.country
-
-            except ZipCode.DoesNotExist:
-                self.add_error('shipping_zip', 'Provided pincode currently not serviceable!')
-        else:
-            self.add_error('shipping_zip', 'Enter valid pincode!')
-
-        if billing_zip:
-            try:
-                zipcode = ZipCode.objects.get(zipcode=billing_zip)
-
-                if zipcode:
-                    city = zipcode.city
-                    if city is None:
-                        district = zipcode.district
-                        city = district.cities.filter(is_capital=True).first()
-
-                    self.cleaned_data['billing_city'] = city
-                    self.cleaned_data['billing_city2'] = city.name
-                    self.cleaned_data['billing_state'] = zipcode.state
-                    self.cleaned_data['billing_country'] = zipcode.country
-            except ZipCode.DoesNotExist:
-                self.add_error('billing_zip', 'Provided pincode currently not serviceable!')
+                except ZipCode.DoesNotExist:
+                    self.add_error('billing_zip', 'Provided pincode currently not serviceable!')
 
         return self.cleaned_data
 
@@ -344,19 +404,32 @@ class UserProfileForm(forms.ModelForm):
 
     def clean_phone(self):
         phone = self.cleaned_data['phone']
-        if not phone.startswith('+91'):
-            phone = '+91' + phone
+        if settings.ECOMM_COUNTRY == "UK":
+            country_code = '+44'
+            country_name = 'GB'
+        else:
+            country_code = '+91'
+            country_name = 'IN'
+
+        if not phone.startswith(country_code):
+            phone_with_country_code = country_code + phone
 
         try:
-            z = phonenumbers.parse(phone, 'IN')  # phone number must include country code (e.g India '+91')
-            # print(z.national_number)
+            if settings.ECOMM_COUNTRY == "UK":
+                z = phonenumbers.parse(phone, country_name)  # phone number must include country code (e.g India '+91')
+            else:
+                z = phonenumbers.parse(phone_with_country_code, country_name)  # phone number must include country code (e.g India '+91')
+            # print(z,'zzzzzz')
+            # print(z.national_number,'djdjdj')
             # print(phonenumbers.format_number(z, phonenumbers.PhoneNumberFormat.NATIONAL))
             if phonenumbers.is_possible_number(z) and phonenumbers.is_valid_number(z):
                 return self.cleaned_data['phone']
             else:
-                raise forms.ValidationError('This number is not valid')
+                # self.add_error('phone', 'This number is not valid!')
+                raise forms.ValidationError('This number is not valid#')
         except NumberParseException as e:
-            raise forms.ValidationError('This number is not valid')
+            raise forms.ValidationError('This number is not valid!')
+            # self.add_error('phone', 'This number is not valid!')
 
     def clean_email(self):
         email = self.cleaned_data['email']
