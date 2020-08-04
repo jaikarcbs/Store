@@ -103,7 +103,7 @@
 
 
                 <form method="post" action="{% url 'admin_update_airway_bill_no' vendor_slug=vendor_slug order_id=order_id %}" id="order_status_form" enctype="multipart/form-data" >
-                    <div class="col-md-12 mb-3">
+                    <div class="col-md-12 mb-4">
 
                             {% crispy airway_bill_no_form %}
                             <input type="submit" value="Update" class="btn btn_green">

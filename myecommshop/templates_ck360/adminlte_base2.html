@@ -522,9 +522,9 @@ $(document).ready(function() {
     dots: false,
     infinite: true,
     speed: 300,
-    slidesToShow: 3,
-    slidesToScroll: 3,
-    arrows: false,
+    slidesToShow: 1,
+    slidesToScroll: 1,
+    arrows: true,
     autoplay: true,
     autoplaySpeed: 2000,
     responsive: [{
@@ -556,6 +556,13 @@ $(document).ready(function() {
     ]
   });
 });
+ $(function () {
+            $(".slick-next").addClass('pr-5');
+            $(".slick-prev").addClass('pl-5');
+            $(".slick-prev").css("z-index", 1);
+            $(".slick-next").css("z-index", 1);
+
+            });
 </script>
 
 <script type="text/javascript">

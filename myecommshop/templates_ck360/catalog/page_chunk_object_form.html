@@ -320,6 +320,14 @@ jQuery(function() {
             // pageChunkForm.change()
             $('#edit_form').change();
     });
+
+    $('#form_wrapper').on('change', "input[id$='-image_url']", function() {
+            console.log("changed banner type")
+            // reinit_form();
+            // console.log(pageChunkForm)
+            // pageChunkForm.change()
+            $('#edit_form').change();
+    });
       
 
 });
