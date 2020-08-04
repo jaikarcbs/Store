@@ -426,9 +426,9 @@ class UserProfileForm(forms.ModelForm):
                 return self.cleaned_data['phone']
             else:
                 # self.add_error('phone', 'This number is not valid!')
-                raise forms.ValidationError('This number is not valid#')
+                raise forms.ValidationError('This number is not valid')
         except NumberParseException as e:
-            raise forms.ValidationError('This number is not valid!')
+            raise forms.ValidationError('This number is not valid')
             # self.add_error('phone', 'This number is not valid!')
 
     def clean_email(self):
