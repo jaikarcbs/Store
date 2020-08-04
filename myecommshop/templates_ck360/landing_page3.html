@@ -77,6 +77,9 @@
     margin: 0px;
     overflow: hidden;
 }
+.slick-slider {
+    margin-bottom: 2px !important;
+}
 
 {% endblock inline_css_style %}
 {% block head_title %} {% endblock %}
@@ -464,8 +467,10 @@
             });
 
             $(function () {
-            $(".slick-next").addClass('pr-4');
-            $(".slick-prev").addClass('pl-3');
+            $(".slick-next").addClass('pr-5');
+            $(".slick-prev").addClass('pl-5');
+            $(".slick-prev").css("z-index", 1);
+            $(".slick-next").css("z-index", 1);
 
             });
             </script>
