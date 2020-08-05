@@ -1,6 +1,6 @@
 from django.conf.urls import include, url
 
-from . import views, order_edit_views
+from . import views, order_edit_views, views1
 
 from myutils.views import export_products,export_products_vendor
 
@@ -181,6 +181,53 @@ urlpatterns = [
     url(r'^catalog_setup/shipping_charges_group/(?P<pk>\d+)/$', views.super_admin_catalog_setup_edit_shipping_charges, {}, 'super_admin_catalog_setup_edit_shipping_charges'),
     url(r'^catalog_setup/shipping_charges_group/(?P<pk>\d+)/delete/$', views.delete_super_admin_catalog_setup_shipping_charges, {}, 'delete_super_admin_catalog_setup_shipping_charges'),
     
+    # shared catalog
+
+
+    url(r'^shared_catalog_setup/$', views1.shared_catalog_setup, {}, 'shared_catalog_setup'),
+    url(r'^shared_catalog_setup/category/add/$', views1.add_category, {}, 'shared_catalog_setup_add_category'),
+    url(r'^shared_catalog_setup/category/(?P<pk>\d+)/$', views1.edit_category, {}, 'shared_catalog_setup_edit_category'),
+    url(r'^shared_catalog_setup/category/(?P<pk>\d+)/delete/$', views1.delete_category, {}, 'shared_catalog_setup_delete_category'),
+    # url(r'^shared_catalog_setup/category_template/$', views1.vendor_dashboard_category_download_csvfile, {}, 'vendor_dashboard_category_download_csvfile'),
+
+    url(r'^shared_catalog_setup/taxclass/$', views1.shared_catalog_setup_taxclass, {}, 'shared_catalog_setup_taxclass'),
+    url(r'^shared_catalog_setup/taxclass/add/$', views1.add_taxclass, {}, 'shared_catalog_setup_add_taxclass'),
+    url(r'^shared_catalog_setup/taxclass/(?P<pk>\d+)/$', views1.edit_taxclass, {}, 'shared_catalog_setup_edit_taxclass'),
+    url(r'^shared_catalog_setup/taxclass/(?P<pk>\d+)/delete/$', views1.delete_taxclass, {}, 'shared_catalog_setup_delete_taxclass'),
+
+
+
+    url(r'^shared_catalog_setup/attributeoption/$', views1.shared_catalog_setup_attributeoption, {}, 'shared_catalog_setup_attributeoption'),
+    url(r'^shared_catalog_setup/attributeoption/add/$', views1.add_attributeoption, {}, 'shared_catalog_setup_add_attributeoption'),
+    url(r'^shared_catalog_setup/attributeoption/(?P<pk>\d+)/$', views1.edit_attributeoption, {}, 'shared_catalog_setup_edit_attributeoption'),
+    url(r'^shared_catalog_setup/attributeoption/(?P<pk>\d+)/delete/$', views1.delete_attributeoption, {}, 'shared_catalog_setup_delete_attributeoption'),
+
+
+    url(r'^shared_catalog_setup/brand/$', views1.shared_catalog_setup_brand, {}, 'shared_catalog_setup_brand'),
+    url(r'^shared_catalog_setup/brand/add/$', views1.add_brand, {}, 'shared_catalog_setup_add_brand'),
+    url(r'^shared_catalog_setup/brand/(?P<pk>\d+)/$', views1.edit_brand, {}, 'shared_catalog_setup_edit_brand'),
+    url(r'^shared_catalog_setup/brand/(?P<pk>\d+)/delete/$', views1.delete_brand, {}, 'shared_catalog_setup_delete_brand'),
+    # url(r'^shared_catalog_setup/brand_template/$', views1.vendor_dashboard_brand_download_csvfile, {}, 'shared_brand_download_csvfile'),
+
+    url(r'^shared_catalog_setup/hsncode/$', views1.shared_catalog_setup_hsncode, {}, 'shared_catalog_setup_hsncode'),
+    url(r'^shared_catalog_setup/hsncode/add/$', views1.add_hsncode, {}, 'shared_catalog_setup_add_hsncode'),
+    url(r'^shared_catalog_setup/hsncode/(?P<pk>\d+)/$', views1.edit_hsncode, {}, 'shared_catalog_setup_edit_hsncode'),
+    url(r'^shared_catalog_setup/hsncode/(?P<pk>\d+)/delete/$', views1.delete_hsncode, {}, 'shared_catalog_setup_delete_hsncode'),
+    # url(r'^shared_catalog_setup/hsncode_template/$', views1.vendor_dashboard_hsncode_download_csvfile, {}, 'shared_hsncode_download_csvfile'),
+
+    url(r'^shared_catalog_setup/product/$', views1.shared_catalog_setup_product, {}, 'shared_catalog_setup_product'),
+    url(r'^shared_catalog_setup/product/add/$', views1.add_product, {}, 'shared_catalog_setup_add_product'),
+    url(r'^shared_catalog_setup/product/(?P<pk>\d+)/$', views1.edit_product, {}, 'shared_catalog_setup_edit_product'),
+    url(r'^shared_catalog_setup/product/(?P<pk>\d+)/delete/$', views1.delete_product, {}, 'shared_catalog_setup_delete_product'),
+    # url(r'^shared_catalog_setup/product_template/$', views1.vendor_dashboard_product_download_csvfile, {}, 'shared_product_download_csvfile'),
+
+
+
+
+    url(r'^shared_catalog_setup/shipping_charges_group/$', views1.shared_catalog_setup_shipping_charges, {}, 'shared_catalog_setup_shipping_charges'),
+    url(r'^shared_catalog_setup/shipping_charges_group/add/$', views1.shared_catalog_setup_add_shipping_charges, {}, 'shared_catalog_setup_add_shipping_charges'),
+    url(r'^shared_catalog_setup/shipping_charges_group/(?P<pk>\d+)/$', views1.shared_catalog_setup_edit_shipping_charges, {}, 'shared_catalog_setup_edit_shipping_charges'),
+    url(r'^shared_catalog_setup/shipping_charges_group/(?P<pk>\d+)/delete/$', views1.delete_shared_catalog_setup_shipping_charges, {}, 'delete_shared_catalog_setup_shipping_charges'),
     
 ]
 
