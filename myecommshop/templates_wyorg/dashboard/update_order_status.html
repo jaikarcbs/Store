@@ -85,7 +85,7 @@
 <div class="col-md-12 mt-3 mb-4">
             <form method="post" action="{% url 'admin_update_order_status' vendor_slug=vendor_slug order_id=order_id %}" id="order_status_form"   >
 
-                <div>
+                <div class="col-md-12" style="padding-top:10px;">
 
                            <strong> {% crispy update_order_status_form %}</strong>
 

@@ -235,7 +235,7 @@
      if (!re_pincode.test(elShippingZip.val())) {
         if (!elShippingZip.parents('.form-input-div').find('span').hasClass('msg-error')) {
           elShippingZip.addClass('form-fld-error');
-          elShippingZip.parents('.form-input-div').append("<span class='msg-error'><span class='msg-error'>Please Enter valid pincode</span></span>");
+          elShippingZip.parents('.form-input-div').append("<span class='msg-error'><span class='msg-error'>Please Enter valid Postcode</span></span>");
         }
       } else if (!re_email.test(elEmail.val())) {
         if (!elEmail.parents('.form-input-div').find('span').hasClass('msg-error')) {
