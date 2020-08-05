@@ -418,6 +418,7 @@ def user_profile_validate(request):
             return HttpResponse(html)
 
         else:
+            print(form.errors,'kdkdkdkd')
 
             # Prepare JSON for parsing
             errors_dict = {}
@@ -1695,7 +1696,8 @@ def ajax_signup(request, template_name='accounts/register.html'):
                 #     print user_profile_form.errors
                 user_profile = user_profile_form.save(commit=False)
 
-                user_profile.city_soundex_code = city.soundex_code
+                if city:
+                    user_profile.city_soundex_code = city.soundex_code
 
                 # tag to user
                 user_profile.user = user
@@ -2001,13 +2003,23 @@ def ajax_mobile_validate(request):
                 form = UserCreateForm({"username": phone})
 
             errors_dict = {}
-            if not phone.startswith('+91'):
-                in_phone = '+91' + phone
+            if settings.ECOMM_COUNTRY == "UK":
+                country_code = '+44'
+                country_name = 'GB'
+            else:
+                country_code = '+91'
+                country_name = 'IN'
+
+            if not phone.startswith(country_code):
+                in_phone = country_code + phone
             else:
                 in_phone = phone
 
             try:
-                z = phonenumbers.parse(in_phone, 'IN')
+                if settings.ECOMM_COUNTRY == "UK":
+                    z = phonenumbers.parse(phone, country_name)  # phone number must include country code (e.g India '+91')
+                else:
+                    z = phonenumbers.parse(in_phone, country_name) 
                 if phonenumbers.is_possible_number(z) and phonenumbers.is_valid_number(z):
                     pass
                 else:

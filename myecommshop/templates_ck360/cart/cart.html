@@ -185,13 +185,6 @@
         </table>
         <div id="cart_update_total">
         <table class="table mt-4 font_size_14" >
-          <form name="formName">
-            <input type=hidden id="delivery_option" name="delivery_option"
-                            value="{{delivery_option}}"/>
-
-          </form>
-
-
           <tr>
             <tbody>
               <td>Shipping Charge</td>
@@ -590,7 +583,6 @@ $(document).ready(function() {
        type : "POST", 
        url: "{% url 'show_cart' %}", /* django ajax posting url  */
        data: $.param(data),
-       
        success: function(data){
         // console.log(data)
           // var response = JSON.parse(resp);
@@ -598,7 +590,8 @@ $(document).ready(function() {
            $('#cart_update_total').html($(data).find('#cart_update_total').html());
        },
 
-       failure: function() {
+       failure: function(err) {
+        console.log(err,'errors')
            
        }
    });
@@ -652,5 +645,5 @@ $('input[name="delivery_option"]:radio').change(function() {
 });
 
 </script>
-
+</script></script></script>
 {% endblock scripts %}
