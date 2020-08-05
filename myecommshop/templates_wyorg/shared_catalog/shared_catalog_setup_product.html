@@ -74,11 +74,9 @@ table.dataTable tr th.select-checkbox.selected::after {
               <li class="nav-item" ><a class="nav-link" href="{% url 'shared_catalog_setup_attributeoption' %}">Attribute options</a></li>
               <li class="nav-item" ><a class="nav-link" href="{% url 'shared_catalog_setup_brand' %}">Brand</a></li>
               <li class="nav-item"><a class="nav-link active" href="{% url 'shared_catalog_setup_product' %}">Products</a></li>
-              {% comment %}
-               <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'super_admin_dashboard_upload_image' %}">Upload Image</a></li>
-              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'super_admin_catalog_setup_shipping_charges' %}">Shipping Charges Group</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'shared_catalog_setup_shipping_charges' %}">Shipping Charges Group</a></li>
+               <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'shared_upload_image' %}">Upload Image</a></li>
 
-              {% endcomment %}
               
             </ul>
   

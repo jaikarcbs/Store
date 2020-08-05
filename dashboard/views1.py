@@ -15,14 +15,14 @@ from django.forms import modelformset_factory,formset_factory
 from django.forms.models import inlineformset_factory
 from . forms import ProductForm,ProductFilterForm
 from dashboard.forms import CsvImportForm
-from .forms import CategoryForm,TaxclassForm,AttributeoptionForm,BrandForm,HsnCodeForm, ShippingChargesSlabForm
+from .forms import CategoryForm,TaxclassForm,AttributeoptionForm,BrandForm,HsnCodeForm, ShippingChargesSlabForm,SuperVendorShippingChargesGroupForm
 from myutils import import_csv as myutils
 from mascat import models as mascat_models
 import csv
 from catalog import models as catalog_models
 from . import forms1
 
-from catalog.models import Category, Taxclass, AttributeOption, HsnCode, Product, Brand,  ProductAttribute, ProductVariationAttribute, ProductCategories, IntraStateTax, InterStateTax,ShippingChargesSlab
+from catalog.models import Category, Taxclass, AttributeOption, HsnCode, Product, Brand,  ProductAttribute, ProductVariationAttribute, ProductCategories, IntraStateTax, InterStateTax,ShippingChargesSlab, VendorShippingChargesGroup, Picture
 
 # Create your views here.
 
@@ -829,4 +829,53 @@ def delete_shared_catalog_setup_shipping_charges(request,pk):
     dl =VendorShippingChargesGroup.objects.get(pk=pk)
     dl.delete()
     messages.success(request,"Successfully Deleted Shipping Charges Group")
+    return HttpResponseRedirect(success_url)
+
+
+
+
+def shared_upload_image(request,template_name='shared_catalog/shared_catalog_setup_image_upload.html'):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+    success_url = reverse('shared_upload_image')
+    picture_qs =Picture.objects.all()
+
+    if request.method == 'POST':
+        response = {'files': []}
+        # Loop through our files in the files list uploaded
+        with transaction.atomic():
+            for image in request.FILES.getlist('file'):
+                # Create a new entry in our database
+                new_image = Picture(title=image.name)
+                # Save the image using the model's ImageField settings
+                # print image.name, image.file, image.size
+
+                filename, ext = os.path.splitext(image.name)
+                new_image.file.save(
+                    "%s-%s%s" % (image.name, datetime.now(), ext), image)
+                new_image.save()
+                # Save output for return as JSON
+                response['files'].append({
+                    'name': '%s' % image.name,
+                    'size': '%d' % image.size,
+                    'url': '%s' % new_image.file.url,
+                    'thumbnailUrl': '%s' % new_image.file.url,
+                    'deleteUrl': '\/image\/delete\/%s' % image.name,
+                    "deleteType": 'DELETE',
+                    "picture_qs": list(picture_qs.values()),
+                })
+            # return render(request, template_name,locals() )
+        return HttpResponse(json.dumps(response), content_type='application/json')
+
+    return render(request, template_name,locals() )
+
+
+def delete_shared_upload_image(request,pk):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+
+    success_url = reverse('shared_upload_image')
+    dl =Picture.objects.get(pk=pk)
+    dl.delete()
+    messages.error(request,"Successfully Deleted Picture")
     return HttpResponseRedirect(success_url)

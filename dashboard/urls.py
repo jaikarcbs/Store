@@ -228,7 +228,12 @@ urlpatterns = [
     url(r'^shared_catalog_setup/shipping_charges_group/add/$', views1.shared_catalog_setup_add_shipping_charges, {}, 'shared_catalog_setup_add_shipping_charges'),
     url(r'^shared_catalog_setup/shipping_charges_group/(?P<pk>\d+)/$', views1.shared_catalog_setup_edit_shipping_charges, {}, 'shared_catalog_setup_edit_shipping_charges'),
     url(r'^shared_catalog_setup/shipping_charges_group/(?P<pk>\d+)/delete/$', views1.delete_shared_catalog_setup_shipping_charges, {}, 'delete_shared_catalog_setup_shipping_charges'),
+ 
+
+    url(r'^shared_catalog_setup/images/upload/$', views1.shared_upload_image, {}, 'shared_upload_image'),
+    url(r'^shared_catalog_setup/images/upload/(?P<pk>\d+)/delete/$', views1.delete_shared_upload_image, {}, 'delete_shared_upload_image'),
     
+
 ]
 
   
