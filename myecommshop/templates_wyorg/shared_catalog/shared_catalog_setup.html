@@ -127,7 +127,7 @@ table.dataTable tr th.select-checkbox.selected::after {
               </thead>
               <tbody>
                 {% for category in category_qs %}
-                <tr>
+                <tr class="text-nowrap">
                 <td>{{category.name}}</td>
                 <td>{{category.parent}}</td>
                 <td>{{category.is_active|yesno}}</td>
