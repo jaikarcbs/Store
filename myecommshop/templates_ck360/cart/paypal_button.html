@@ -1,4 +1,6 @@
 {% load static %}
+  <!-- Include the PayPal JavaScript SDK -->
+  <script src="https://www.paypal.com/sdk/js?client-id={{payment_gateway_credential.client_id}}&currency={{payment_gateway_credential.currency}}" ></script>
 
     <!-- Set up a container element for the button -->
     <div id="paypal-button-container"></div>
@@ -14,9 +16,36 @@
 
 
 {% block scripts %}
-  <!-- Include the PayPal JavaScript SDK -->
-  <script src="https://www.paypal.com/sdk/js?client-id={{payment_gateway_credential.client_id}}&currency={{payment_gateway_credential.currency}}" ></script>
 
+<script >
+
+  function get_paypal_data() {
+    console.log('dddmsmsms')
+    // event.preventDefault();
+    // var order_dict = null;
+    $("#paypal_data").load(function(){
+      dt =$('#paypal_data').val();
+      alert("Value: " + $("#paypal_data").val());
+    });
+
+   //  $.ajax({
+   //     type : "POST", 
+   //     url: "{% url 'payal_place_order' %}", /* django ajax posting url  */
+   //     data: {'delivery_option':'{{delivery_option}}' },
+   //     async: false,
+   //     success: function(resp){
+   //      // console.log(resp)
+   //      var response = JSON.parse(resp);
+   //       order_dict = response;
+   //     },
+   //     failure: function() {
+   //     }
+   // });
+    console.log(dt)
+    return dt
+
+   };
+</script>
 
 
 <script >
@@ -25,12 +54,12 @@
     console.log('dddmsmsms')
     // event.preventDefault();
     var order_dict = null;
-    delivery_option =$('#delivery_option').val();
-
+    var delivery_option =$('#delivery_form').val();
+    console.log(delivery_option,'delivery_option')
     $.ajax({
        type : "POST", 
        url: "{% url 'payal_place_order' %}", /* django ajax posting url  */
-       data: {'delivery_option':'{{delivery_option}}' },
+       data: {'delivery_option':delivery_option },
        async: false,
        success: function(resp){
         // console.log(resp)
@@ -124,12 +153,16 @@ function order_payment_failure(err,transaction_id) {
 
 </script>
  </script></script>
+      <script src = "https://ajax.googleapis.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>
 
 {% autoescape off %}
 <script>
 
         var transaction_id= null;
+
+        // var cart_data =  $('#paypal_obj').val()
         var cart_data = {{paypal_data}}
+        console.log(cart_data,'cart_data')
         // console.log(paypal.Buttons(),'skskssksk');
         // Render the PayPal button into #paypal-button-container
         paypal.Buttons({

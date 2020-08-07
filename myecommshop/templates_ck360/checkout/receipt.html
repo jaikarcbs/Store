@@ -46,7 +46,7 @@
     {% endfor %}
     {% if rewarded %}
     <div class="color_violet">
-        <p> Congratz! You have earned <strong><i class="fa fa-inr"></i> {{ rewarded|currency }} </strong> example-store cash.</p>
+        <p> Congratz! You have earned <strong><i class="fa fa-inr"></i> {{ rewarded|currency }} </strong> {% get_comp_url request %}cash.</p>
         <p> You can redeem the amount for your next purchase after you received the ordered product.</p>
         {% endif %}
     </div>
@@ -181,7 +181,7 @@
             {% with a.order as order %}
                 gtag('event', 'purchase', {
                     "transaction_id": "{{ order.id }}",
-                    "affiliation": "example-store",
+                    "affiliation": "{% get_comp_url request %}",
                     "value": '{{ order.order_total }}',
                     "currency": "INR",
                     "tax": '0',
