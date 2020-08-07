@@ -183,7 +183,7 @@
   {% endif %}
   {% if is_name %}
   <p class="">
-    If you want to change the name associated with your example-store customer account, you may do
+    If you want to change the name associated with your {% get_comp_name request %} customer account, you may do
     so below. Be sure to click the <b>Save Changes</b> button when you are done.
   </p>
   <div class="row">
@@ -495,7 +495,7 @@
     <div class="d-box">
       <div class="d-box-inner">
         <div class="d-row">
-          If you want to change the name associated with your example-store customer account, you may do
+          If you want to change the name associated with your {% get_comp_name request %} customer account, you may do
           so below. Be sure to click the <b>Save Changes</b> button when you are done.
         </div>
         <div class="d-section d-spacing-top-large">
@@ -533,7 +533,7 @@
       <div class="d-box-inner">
         <div class="d-section">
           <div class="d-row d-row-small-space">
-            Use the form below to change the e-mail address for your example-store account. Use the new
+            Use the form below to change the e-mail address for your {% get_comp_name request %} account. Use the new
             address next time you log in or place an order.
           </div>
           <br>
@@ -664,8 +664,8 @@
     margin-top: -21%;">
       <div class="d-box-inner">
         <div class="d-row">
-          If you want to change the doctor registration number associated with your example-store
-          customer account, you may do so below. Be sure to click the <b>Save Changes</b>
+          If you want to change the doctor registration number associated with your 
+          {% get_comp_name request %}customer account, you may do so below. Be sure to click the <b>Save Changes</b>
           button when you are done.
         </div>
         <div class="d-section d-spacing-top-large">
@@ -690,7 +690,7 @@
     <div class="d-box">
       <div class="d-box-inner">
         <div class="d-row">
-          If you want to change the GST number associated with your example-store customer account,
+          If you want to change the GST number associated with your {% get_comp_name request %} customer account,
           you may do so below. Be sure to click the <b>Save Changes</b> button when you are done.
         </div>
         <br>
@@ -727,7 +727,7 @@
       <div class="d-box-inner">
         <div class="d-section">
           <div class="d-row d-row-small-space">Use the form below to change the password for your
-            example-store account
+          {% get_comp_name request %} account
           </div>
           
           <form method="post" action="">

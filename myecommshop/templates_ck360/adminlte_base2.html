@@ -48,7 +48,7 @@
     {% block meta_seo %}
     {% endblock meta_seo %}
 
-    <title>{% block head_title_base %} {% get_comp_url request %}|
+    <title>{% block head_title_base %} {% get_comp_name request %}|
         {% block head_title %}{% endblock %}{% if site_name %} {{ site_name }}.com{% endif %}{% endblock %}</title>
 
     {% block head %}
@@ -127,7 +127,7 @@
   {
     "@context": "https://schema.org",
     "@type": "Organization",
-    "name": "{% get_comp_url request %}",
+    "name": "{% get_comp_name request %}",
     "url": "{% get_comp_url request %}",
     "logo": "{% get_comp_url request %}/static/dist/images/logo.png",
     "sameAs": [
@@ -1011,7 +1011,7 @@ var options = {
     method: "POST",
     data: {
       "contextUri": "/",
-      "marketPlaceId": "{% get_comp_url request %}"
+      "marketPlaceId": "{% get_comp_name request %}"
     }
   },
 

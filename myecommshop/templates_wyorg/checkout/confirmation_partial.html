@@ -1,3 +1,4 @@
+{% load catalog_tags %}
 
 {% load catalog_filters %}
 <style>
@@ -171,7 +172,7 @@
             {% if paytype_dict.redeem_reward_points %}
             <div class="card-header ">
                 <label>
-                    Redeemed Reward Points(example-store Cash)
+                    Redeemed Reward Points({% get_comp_name request %} Cash)
                 </label>
             </div>
             <div class="card-body">
@@ -282,8 +283,8 @@
             <p>Balance Payable by payment method : <span class="pull-right">{{cart.balance_payable_by_payment_method|currency}}</span></p>
             {% endif %}
             {% if cart.can_redeem_reward_points and cart.redeem_reward_points == True %}
-            <h6>Reward Points(example-store Cash)</h6>
-            <p>Redeemed Reward Points(example-store Cash) : <span class="pull-right">{{cart.redeemed_reward_points|currency }}</span></p>
+            <h6>Reward Points({% get_comp_name request %} Cash)</h6>
+            <p>Redeemed Reward Points({% get_comp_name request %}Cash) : <span class="pull-right">{{cart.redeemed_reward_points|currency }}</span></p>
             <p>Balance Payable by payment method : <span class="pull-right">{{cart.balance_payable_by_payment_method|currency}}</span></p>
             {% endif %}
             <p><strong>Grand Total : <span class="pull-right">{{carts.total|currency}}</strong></p>
