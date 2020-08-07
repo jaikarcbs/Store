@@ -10,5 +10,5 @@
 {% load toastmessage %}
 {% load site_helper_tags %}
 {% if product_reward_points > 0 %}
-	<strong style="color:blue;">Earn {{product_reward_points|currency}} {% get_comp_url request %} Cash</strong>
+	<strong style="color:blue;">Earn {{product_reward_points|currency}} {% get_comp_name request %} Cash</strong>
 {% endif %}
