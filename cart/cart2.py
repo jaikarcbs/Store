@@ -610,22 +610,18 @@ def get_free_shp_opt(shp_chrgs):
 def get_free_shp_charges(vendor,tot_amt,shp_chrgs):
     shipping_charges = shp_chrgs
     today = timezone.now()
-    ven_shp_val = VenFreeShpOrdVal.objects.filter(Q(end__gte=today) & Q(start__lte=today),vendor=vendor,active=True)
-    # if not ven_shp_val:
-    #     ven_shp_val = VenFreeShpOrdVal.objects.filter(vendor=vendor,active=True)
-
-    free_shipping = FreeShippingOrderValue.objects.filter(Q(end__gte=today) & Q(start__lte=today),active=True)
-    # if not free_shipping:
-    #     free_shipping = FreeShippingOrderValue.objects.filter(active=True)
+    ven_shp_val = VenFreeShpOrdVal.objects.filter(Q(end__gte=today) & Q(start__lte=today),vendor=vendor,active=True).first()
+   
+    free_shipping = FreeShippingOrderValue.objects.filter(Q(end__gte=today) & Q(start__lte=today),active=True).first()
    
     if ven_shp_val:
-        for ven_shp in ven_shp_val:
-            if tot_amt >= ven_shp.ord_val:
-                shipping_charges=decimal.Decimal('0.00')
+        # for ven_shp in ven_shp_val:
+        if ven_shp_val and tot_amt >= ven_shp_val.ord_val:
+            shipping_charges=decimal.Decimal('0.00')
     else:
-        for free_shp in free_shipping:
-            if free_shp and (tot_amt >= free_shp.free_shipping_ordervalue):
-                shipping_charges=decimal.Decimal('0.00')
+        # for free_shp in free_shipping:
+        if free_shipping and (tot_amt >= free_shipping.free_shipping_ordervalue):
+            shipping_charges=decimal.Decimal('0.00')
 
     return shipping_charges
 

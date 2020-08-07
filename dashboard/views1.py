@@ -879,3 +879,41 @@ def delete_shared_upload_image(request,pk):
     dl.delete()
     messages.error(request,"Successfully Deleted Picture")
     return HttpResponseRedirect(success_url)
+
+
+
+
+
+
+
+from django.core.management import call_command
+from django.core.management.base import BaseCommand
+
+
+# def shared_update_index(request,vendor_slug):
+#     assert vendor_slug
+
+#     allow_admin_users_only(request)
+#     vendor = get_object_or_404(Vendor, slug=vendor_slug)
+#     vendor_slug, vendor_title, vendor_admin = get_vendor_slug_and_title(request, vendor_slug)
+#     # call_command("clear_index", **clear_options)
+#     if request.is_ajax():
+#         call_command("update_index")
+#         data ={
+#         'msg':messages.success(request,"Successfully Updated index ")
+#         }
+#         return JsonResponse(data)
+
+#     # success_url = reverse('vendor_dashboard_catalog_setup',kwargs={"vendor_slug":vendor_slug})
+#     # messages.success(request,"Successfully Updated index ")
+#     return redirect('shared_catalog_setup', vendor_slug=vendor_slug)
+
+def shared_update_index(request):
+  allow_admin_users_only(request)
+  if request.is_ajax():
+    call_command("update_index")
+    data ={
+    'msg':messages.success(request,"Successfully Updated index ")
+    }
+    return JsonResponse(data)
+  return redirect('shared_catalog_setup')
