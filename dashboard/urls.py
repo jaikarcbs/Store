@@ -234,6 +234,9 @@ urlpatterns = [
     url(r'^shared_catalog_setup/images/upload/(?P<pk>\d+)/delete/$', views1.delete_shared_upload_image, {}, 'delete_shared_upload_image'),
     
 
+    url(r'^shared_catalog_setup/update_index/$', views1.shared_update_index, {}, 'shared_update_index'),
+
+
 ]
 
   
