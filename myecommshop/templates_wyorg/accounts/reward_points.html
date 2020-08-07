@@ -66,7 +66,7 @@
       <div class="d-spa6 col-xs-12 breadcrumb-col">
         <a href="{% url 'your_account' %}">Your Account </a>
         <i class="fa fa-chevron-right"></i>
-        <span>Reward Points(example-store Cash)</span>
+        <span>Reward Points({% get_comp_name request %} Cash)</span>
       </div>
       {% endcomment %}
 <!--   <nav class="breadcrumb font_size_12" style="background-color: transparent; ">
@@ -78,7 +78,7 @@
   <nav class="breadcrumb breadcrumb_ecom font_size_12">
   <a class="breadcrumb-item" href="{% url 'new_home' %}"><img src="/static/dist/images/icon_home.svg"></a>
   <a class="breadcrumb-item" href="{% url 'your_account' %}"><span>Your Account</span> </a>
-  <span class="breadcrumb-item active">Reward Points(example-store Cash)</span>
+  <span class="breadcrumb-item active">Reward Points({% get_comp_name request %} Cash)</span>
   </nav>
 </div>
 
@@ -182,7 +182,7 @@
     </div>
   </div>
  <div class="container tab-pane ">
-          <h5><strong>Your Reward Points(example-store Cash)</strong></h5>
+          <h5><strong>Your Reward Points({% get_comp_name request %} Cash)</strong></h5>
           <div class="row mt-5 mb-3">
                             <div class="col-md-3 col-sm-3">
                                 <div class="card reward_card">
@@ -233,9 +233,9 @@
                 <th>{{'order status'|capfirst}}</th>
                 <th>{{'order date'|capfirst}}</th>
                 <th class="text-right">{{'order total'|capfirst}}</th>
-                <th class="text-right">{{'earned reward points(example-store Cash)'|capfirst}}</th>
-                <th class="text-right">{{'redeemed reward points(example-store Cash)'|capfirst}}</th>
-                <th class="text-right">{{'pending reward points(example-store Cash)'|capfirst}}</th>
+                <th class="text-right">{{'earned reward points({% get_comp_name request %}Cash)'|capfirst}}</th>
+                <th class="text-right">{{'redeemed reward points({% get_comp_name request %}Cash)'|capfirst}}</th>
+                <th class="text-right">{{'pending reward points({% get_comp_name request %}Cash)'|capfirst}}</th>
               </tr>
             </thead>
             <tbody>

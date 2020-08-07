@@ -1,0 +1,8 @@
+{% load static %}
+{% load i18n %}
+
+{% if company.support_email %}
+{{company.support_email}}
+{% else %}
+example@store.com
+{% endif %}

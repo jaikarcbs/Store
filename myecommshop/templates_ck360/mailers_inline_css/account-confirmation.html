@@ -161,7 +161,7 @@ a {
                 <h5 class="no-margin" style="margin: 0;font-size: 14px;">Hi {{username}},</h5>
                 <p style="margin-top: 20px;font-size: 14px;">Thanks for signing up.</p>
                 <p style="margin-top: 20px;font-size: 14px;">We've created a new 
-                {% get_comp_url request %} account for you.</p>
+                {% get_comp_name request %} account for you.</p>
                 <div class="account-detail">
                     <p style="margin-top: 20px;font-size: 14px;padding-left: 50px;"> To activate your account, click this link within 48 hours <a href="{{SITE_URL}}/accounts/confirm/{{activation_key}}/">
                      {{SITE_URL}}/accounts/confirm/{{activation_key}}
@@ -174,7 +174,7 @@ a {
                 </div>
             </div>
             <div class="benifits" style="padding-bottom: 20px;border-bottom: 1px solid #ddd;">
-                <h5 style="font-size: 14px;margin-bottom: 0;">{% get_comp_url request %} Account benefits:</h5>
+                <h5 style="font-size: 14px;margin-bottom: 0;">{% get_comp_name request %} Account benefits:</h5>
                 <p style="margin-top: 8px;font-size: 14px;margin-bottom: 0;padding-left: 15px;"><i class="fa fa-check" style="display: inline-block;font: normal normal normal 14px/1 FontAwesome;font-size: inherit;text-rendering: auto;-webkit-font-smoothing: antialiased;-moz-osx-font-smoothing: grayscale;color: #474747;"></i> &nbsp; Enjoy a faster checkout.</p>
                 <p style="margin-top: 8px;font-size: 14px;margin-bottom: 0;padding-left: 15px;"><i class="fa fa-check" style="display: inline-block;font: normal normal normal 14px/1 FontAwesome;font-size: inherit;text-rendering: auto;-webkit-font-smoothing: antialiased;-moz-osx-font-smoothing: grayscale;color: #474747;"></i> &nbsp; Cancel / Return orders online.</p>
                 <p style="margin-top: 8px;font-size: 14px;margin-bottom: 0;padding-left: 15px;"><i class="fa fa-check" style="display: inline-block;font: normal normal normal 14px/1 FontAwesome;font-size: inherit;text-rendering: auto;-webkit-font-smoothing: antialiased;-moz-osx-font-smoothing: grayscale;color: #474747;"></i> &nbsp; Add items to your wishlist.</p>

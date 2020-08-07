@@ -69,7 +69,7 @@
              {% if paytype_dict.can_redeem_reward_points %}
 
                 {% if paytype_dict.redeem_reward_points %}
-                <h6>Redeemed Reward Points({% get_comp_url request %} Cash)</h6>
+                <h6>Redeemed Reward Points({% get_comp_name request %} Cash)</h6>
                 <p> {{paytype_dict.redeem_reward_points}} </p>
 
                 {% endif %}
@@ -213,11 +213,11 @@
  {% if cart.can_redeem_reward_points and cart.redeem_reward_points == True %}
     <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 summary-col" style="margin-top: 20px; margin-bottom: 20px;">
         <div class="col-lg-4 col-md-4 col-sm-5 col-xs-12 col-lg-offset-8 col-md-offset-8 col-sm-offset-7">
-            <h6>Reward Points({% get_comp_url request %} Cash)</h6>
+            <h6>Reward Points({% get_comp_name request %} Cash)</h6>
             <ul>
 
 
-                <li>Redeemed Reward Points({% get_comp_url request %} Cash): <span>{{cart.redeemed_reward_points|currency }}</span></li>
+                <li>Redeemed Reward Points({% get_comp_name request %} Cash): <span>{{cart.redeemed_reward_points|currency }}</span></li>
                 <li>Balance Payable by payment method: <span>{{cart.balance_payable_by_payment_method|currency}}</span></li>
             </ul>
         </div>
