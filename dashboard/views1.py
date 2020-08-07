@@ -1,0 +1,919 @@
+from django.shortcuts import render, get_object_or_404, render, redirect
+from django.urls import reverse
+from django.utils.encoding import force_text
+from django.utils.text import slugify
+from django.db import transaction
+from django.contrib import messages
+from django.http import (Http404, HttpResponse, HttpResponseRedirect,
+                         JsonResponse)
+from dashboard.views import allow_admin_users_only,get_vendor_slug_and_title
+from catalog.models import Vendor
+from . import models
+import django_filters
+from django.db import models as django_models
+from django.forms import modelformset_factory,formset_factory
+from django.forms.models import inlineformset_factory
+from . forms import ProductForm,ProductFilterForm
+from dashboard.forms import CsvImportForm
+from .forms import CategoryForm,TaxclassForm,AttributeoptionForm,BrandForm,HsnCodeForm, ShippingChargesSlabForm,SuperVendorShippingChargesGroupForm
+from myutils import import_csv as myutils
+from mascat import models as mascat_models
+import csv
+from catalog import models as catalog_models
+from . import forms1
+
+from catalog.models import Category, Taxclass, AttributeOption, HsnCode, Product, Brand,  ProductAttribute, ProductVariationAttribute, ProductCategories, IntraStateTax, InterStateTax,ShippingChargesSlab, VendorShippingChargesGroup, Picture
+
+# Create your views here.
+
+
+
+def shared_catalog_setup(request, template_name='shared_catalog/shared_catalog_setup.html'):
+
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+
+    category_qs = Category.objects.all()
+    if request.method == 'POST' and request.is_ajax():
+        form = CsvImportForm(request.POST,request.FILES)
+        if form.is_valid():
+            csvfile = form.cleaned_data.get("csv_file")
+            
+            errors, message = myutils.import_categories(csvfile,mascat_models,vendor=None)
+            data ={
+                'message':None
+                }
+            if errors:
+                data.update({'message':messages.error(request,errors)})
+            else:
+                data.update({'message':messages.success(request,message)})
+
+            return JsonResponse(data)
+
+    else:
+        form = CsvImportForm()
+        context = {'form':form,}
+        return render(request, template_name,locals() )
+    return render(request, template_name, locals())
+
+
+def add_category(request,template_name='shared_catalog/shared_catalog_setup_category_form.html'):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+    success_url = reverse('shared_catalog_setup')
+    category_qs = Category.objects.all()
+    # cat_slug_list=[]
+    # for cat in category_qs:
+    #     cat_slug_list.append(cat.slug)
+    if request.method == 'POST':
+        form = CategoryForm(request.POST,request.FILES)
+        if form.is_valid():
+            with transaction.atomic():
+                slug = slugify(form.cleaned_data.get('name'))
+                obj = form.save(commit=False)
+                obj.slug=slug
+                obj.save()
+                # else:
+                #     messages.error(request,"Category Already Exist ")
+            return HttpResponseRedirect(success_url)
+      
+    else:
+        form = CategoryForm()
+    context = {'category_qs':category_qs,'form':form,'title':"Add Category"}
+    return render(request, template_name,context )
+
+
+
+def edit_category(request,pk,template_name='shared_catalog/shared_catalog_setup_category_form.html'):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+
+    success_url = reverse('shared_catalog_setup')
+    instance = Category.objects.get(pk=pk)
+    if request.method == "POST":
+        form = CategoryForm(request.POST,request.FILES, instance=instance)
+        if form.is_valid():
+            with transaction.atomic():
+                slug = slugify(form.cleaned_data.get('name'))
+                obj = form.save(commit=False)
+                obj.slug=slug
+                obj.save()
+            return HttpResponseRedirect(success_url)
+    else:
+        form = CategoryForm(instance=instance)
+    context = {'form':form,'title':"Update Category"}
+    return render(request, template_name,context )
+
+
+
+def delete_category(request, pk):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+
+    success_url = reverse('shared_catalog_setup')
+    cat = Category.objects.get(pk=pk)
+    cat.delete()
+    messages.error(request,"Successfully Deleted Category ")
+    return HttpResponseRedirect(success_url)
+
+
+def shared_catalog_setup_taxclass(request, template_name='shared_catalog/shared_catalog_setup_taxclass.html'):
+
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+
+    tax_qs = Taxclass.objects.all()
+    return render(request, template_name, locals())
+
+
+def add_taxclass(request,template_name='shared_catalog/shared_catalog_setup_taxclass_form.html'):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+    success_url = reverse('shared_catalog_setup_taxclass')
+    tax_qs = Taxclass.objects.all()
+   
+    if request.method == 'POST':
+        form = TaxclassForm(request.POST)
+        if form.is_valid():
+            with transaction.atomic():
+                form.save()
+            return HttpResponseRedirect(success_url)
+      
+    else:
+        form = TaxclassForm()
+    context = {'tax_qs':tax_qs,'form':form,'title':"Add Taxclass"}
+    return render(request, template_name,context )
+
+
+
+def edit_taxclass(request,pk,template_name='shared_catalog/shared_catalog_setup_taxclass_form.html'):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+
+    success_url = reverse('shared_catalog_setup_taxclass')
+    instance = Taxclass.objects.get(pk=pk)
+    if request.method == "POST":
+        form = TaxclassForm(request.POST, instance=instance)
+        if form.is_valid():
+            with transaction.atomic():
+                form.save()
+            return HttpResponseRedirect(success_url)
+    else:
+        form = TaxclassForm(instance=instance)
+    context = {'form':form,'title':"Update Taxclass"}
+    return render(request, template_name,context )
+
+
+
+def delete_taxclass(request, pk):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+
+    success_url = reverse('shared_catalog_setup_taxclass')
+    tax = Taxclass.objects.get(pk=pk)
+    tax.delete()
+    messages.error(request,"Successfully Deleted Taxclass ")
+    return HttpResponseRedirect(success_url)
+
+
+
+
+def shared_catalog_setup_attributeoption(request, template_name='shared_catalog/shared_catalog_setup_attributeoption.html'):
+
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+
+    att_opt = AttributeOption.objects.all()
+    return render(request, template_name, locals())
+
+
+def add_attributeoption(request,template_name='shared_catalog/shared_catalog_setup_attributeoption_form.html'):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+    success_url = reverse('shared_catalog_setup_attributeoption')
+    att_opt = AttributeOption.objects.all()
+   
+    if request.method == 'POST':
+        form = AttributeoptionForm(request.POST)
+        if form.is_valid():
+            with transaction.atomic():
+                form.save()
+            return HttpResponseRedirect(success_url)
+      
+    else:
+        form = AttributeoptionForm()
+    context = {'att_opt':att_opt,'form':form,'title':"Add AttributeOption"}
+    return render(request, template_name,context )
+
+
+
+def edit_attributeoption(request,pk,template_name='shared_catalog/shared_catalog_setup_attributeoption_form.html'):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+
+    success_url = reverse('shared_catalog_setup_attributeoption')
+    instance = AttributeOption.objects.get(pk=pk)
+    if request.method == "POST":
+        form = AttributeoptionForm(request.POST, instance=instance)
+        if form.is_valid():
+            with transaction.atomic():
+                form.save()
+            return HttpResponseRedirect(success_url)
+    else:
+        form = AttributeoptionForm(instance=instance)
+    context = {'form':form,'title':"Update AttributeOption"}
+    return render(request, template_name,context )
+
+
+
+def delete_attributeoption(request, pk):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+
+    success_url = reverse('shared_catalog_setup_attributeoption')
+    attrop = AttributeOption.objects.get(pk=pk)
+    attrop.delete()
+    messages.error(request,"Successfully Deleted AttributeOption ")
+    return HttpResponseRedirect(success_url)
+
+
+
+
+def shared_catalog_setup_brand(request, template_name='shared_catalog/shared_catalog_setup_brand.html'):
+
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+
+    brand_qs = Brand.objects.all()
+    if request.method == 'POST' and request.is_ajax():
+        form = CsvImportForm(request.POST,request.FILES)
+        if form.is_valid():
+            csvfile = form.cleaned_data.get("csv_file")
+            errors, message = myutils.import_brands(csvfile,mascat_models,vendor=None)
+            # print(errors,'akkk')
+            data ={
+                'message':None
+                }
+            if errors:
+                data.update({'message':messages.error(request,errors)})
+            else:
+                data.update({'message':messages.success(request,message)})
+
+            return JsonResponse(data)
+
+    else:
+        form = CsvImportForm()
+        context = {'form':form,}
+        return render(request, template_name,locals() )
+    return render(request, template_name, locals())
+
+
+def add_brand(request,template_name='shared_catalog/shared_catalog_setup_brand_form.html'):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+    success_url = reverse('shared_catalog_setup_brand')
+    brand_qs = Brand.objects.all()
+   
+    if request.method == 'POST':
+        form = BrandForm(request.POST,request.FILES)
+        if form.is_valid():
+            with transaction.atomic():
+                form.save()
+                # form.save_m2m()
+            return HttpResponseRedirect(success_url)
+      
+    else:
+        form = BrandForm()
+    context = {'brand_qs':brand_qs,'form':form,'title':"Add Brand"}
+    return render(request, template_name,context )
+
+
+
+def edit_brand(request,pk,template_name='shared_catalog/shared_catalog_setup_brand_form.html'):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+
+    success_url = reverse('shared_catalog_setup_brand')
+    instance = Brand.objects.get(pk=pk)
+    if request.method == "POST":
+        form = BrandForm(request.POST,request.FILES, instance=instance)
+        if form.is_valid():
+            with transaction.atomic():
+                form.save()
+                # form.save_m2m()
+            return HttpResponseRedirect(success_url)
+    else:
+        form = BrandForm(instance=instance)
+    context = {'form':form,'title':"Update Brand"}
+    return render(request, template_name,context )
+
+
+
+def delete_brand(request, pk):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+
+    success_url = reverse('shared_catalog_setup_brand')
+    brand = Brand.objects.get(pk=pk)
+    brand.delete()
+    messages.error(request,"Successfully Deleted Brand ")
+    return HttpResponseRedirect(success_url)
+
+
+
+def shared_catalog_setup_hsncode(request, template_name='shared_catalog/shared_catalog_setup_hsncode.html'):
+
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+
+    hsncode_qs = HsnCode.objects.all()
+    if request.method == 'POST' and request.is_ajax() :
+        form = CsvImportForm(request.POST,request.FILES)
+        if form.is_valid():
+            csvfile = form.cleaned_data.get("csv_file")
+            # app = mascat_models
+            errors, message = myutils.import_hsn_codes(csvfile,mascat_models)
+            data ={
+                'message':None
+                }
+            if errors:
+                data.update({'message':messages.error(request,errors)})
+            else:
+                data.update({'message':messages.success(request,message)})
+
+            return JsonResponse(data)
+
+    else:
+        form = CsvImportForm()
+        context = {'form':form,}
+        return render(request, template_name,locals() )
+    return render(request, template_name, locals())
+
+
+def add_hsncode(request,template_name='shared_catalog/shared_catalog_setup_hsncode_form.html'):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+    success_url = reverse('shared_catalog_setup_hsncode')
+    hsncode_qs = HsnCode.objects.all()
+   
+    if request.method == 'POST':
+        form = HsnCodeForm(request.POST)
+        if form.is_valid():
+            with transaction.atomic():
+                form.save()
+            return HttpResponseRedirect(success_url)
+      
+    else:
+        form = HsnCodeForm()
+    context = {'hsncode_qs':hsncode_qs,'form':form,'title':"Add Hsncode"}
+    return render(request, template_name,context )
+
+
+
+def edit_hsncode(request,pk,template_name='shared_catalog/shared_catalog_setup_hsncode_form.html'):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+
+    success_url = reverse('shared_catalog_setup_hsncode')
+    instance = HsnCode.objects.get(pk=pk)
+    if request.method == "POST":
+        form = HsnCodeForm(request.POST, instance=instance)
+        if form.is_valid():
+            with transaction.atomic():
+                form.save()
+            return HttpResponseRedirect(success_url)
+    else:
+        form = HsnCodeForm(instance=instance)
+    context = {'form':form,'title':"Update Hsncode"}
+    return render(request, template_name,context )
+
+
+
+def delete_hsncode(request, pk):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+
+    success_url = reverse('shared_catalog_setup_hsncode')
+    hsncode = HsnCode.objects.get(pk=pk)
+    hsncode.delete()
+    messages.error(request,"Successfully Deleted Hsncode ")
+    return HttpResponseRedirect(success_url)
+
+from catalog.models import Product
+class ProductFilter(django_filters.FilterSet):
+
+    class Meta:
+        model = Product
+        fields = ('title',)
+        form = ProductFilterForm
+        filter_overrides = {
+            django_models.CharField: {
+                'filter_class': django_filters.CharFilter,
+                'extra': lambda f: {
+                    'lookup_expr': 'icontains',
+                },
+            },
+            django_models.BooleanField: {
+                'filter_class': django_filters.BooleanFilter,
+                'extra': lambda f: {
+                    'widget': forms.CheckboxInput,
+                },
+            },
+        }
+
+def shared_catalog_setup_product(request, template_name='shared_catalog/shared_catalog_setup_product.html'):
+
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+
+    product_qs = Product.objects.all()
+    filter_qs = ProductFilter(request.GET, queryset=product_qs)
+    if request.method == 'POST' and request.is_ajax():
+        form = CsvImportForm(request.POST,request.FILES)
+        if form.is_valid():
+            csvfile = form.cleaned_data.get("csv_file")
+            # app = mascat_models
+            errors, message = myutils.import_products(csvfile,mascat_models)
+            data ={
+                'message':None
+                }
+            if errors:
+                data.update({'message':messages.error(request,errors)})
+            else:
+                data.update({'message':messages.success(request,message)})
+
+            return JsonResponse(data)
+
+    else:
+        form = CsvImportForm()
+        context = {'form':form,}
+        return render(request, template_name,locals() )
+    # context ={'filter':filter_qs}
+    return render(request, template_name, locals())
+
+from catalog.models import ProductAttribute, ProductVariationAttribute, ProductCategories, IntraStateTax, InterStateTax
+
+ProductAttributeFormset= modelformset_factory(ProductAttribute,form=forms1.ProductAttributeForm,can_delete=True, extra=1)
+ProductVariationAttributeFormset= modelformset_factory(ProductVariationAttribute,form=forms1.ProductVariationAttributeForm,can_delete=True, extra=1)
+ProductCategoriesFormset = modelformset_factory(ProductCategories,form=forms1.ProductCategoriesForm, can_delete=True, extra=1)
+IntraStateTaxFormset = modelformset_factory(IntraStateTax,form=forms1.IntraStateTaxForm,can_delete=True,  extra=1)
+InterStateTaxFormset = modelformset_factory(InterStateTax,form=forms1.InterStateTaxForm,can_delete=True,  extra=1)
+
+
+def add_product(request,template_name='shared_catalog/shared_catalog_setup_product_form.html'):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+    success_url = reverse('shared_catalog_setup_product')
+    product_qs = Product.objects.all()
+   
+    if request.method == 'POST':
+        form = ProductForm(request.POST)
+        attr_formset =ProductAttributeFormset(request.POST,request.FILES,prefix='attr')
+        variation_att_formset =ProductVariationAttributeFormset(request.POST,prefix='varattr')
+        categories_formset =ProductCategoriesFormset(request.POST,prefix='cat')
+        intra_formset =IntraStateTaxFormset(request.POST,prefix='intra')
+        inter_formset =InterStateTaxFormset(request.POST,prefix='inter')
+        
+        if form.is_valid() and attr_formset.is_valid() and variation_att_formset.is_valid() and categories_formset.is_valid() and intra_formset.is_valid() and inter_formset.is_valid():
+            with transaction.atomic():
+                product = form.save()
+                for attr_form in attr_formset:
+                    attr = attr_form.cleaned_data
+                    if attr:
+                        attribute = attr_form.save(commit=False)
+                        attribute.product = product
+                        attribute.save()
+
+                for var_form in variation_att_formset:
+                    var = var_form.cleaned_data
+                    if var:
+                        var_attribute = var_form.save(commit=False)
+                        var_attribute.product = product
+                        var_attribute.save()
+
+                for cat_form in categories_formset:
+                    cat = cat_form.cleaned_data
+                    if cat:
+                        categories = cat_form.save(commit=False)
+                        categories.product = product
+                        categories.save()
+
+                for intra_form in intra_formset:
+                    intra = intra_form.cleaned_data
+                    if intra:
+                        intra = intra_form.save(commit=False)
+                        intra.product = product
+                        intra.save()
+
+                for inter_form in inter_formset:
+                    inter = inter_form.cleaned_data
+                    if inter:
+                        inter = inter_form.save(commit=False)
+                        inter.product = product
+                        inter.save()
+
+            return HttpResponseRedirect(success_url)
+      
+    else:
+        form = ProductForm()
+        attr_formset =ProductAttributeFormset(prefix='attr',queryset=ProductAttribute.objects.none())
+        variation_att_formset =ProductVariationAttributeFormset(prefix='varattr',queryset=ProductVariationAttribute.objects.none())
+        categories_formset =ProductCategoriesFormset(prefix='cat',queryset=ProductCategories.objects.none())
+        intra_formset =IntraStateTaxFormset(prefix='intra',queryset=IntraStateTax.objects.none())
+        inter_formset =InterStateTaxFormset(prefix='inter',queryset=InterStateTax.objects.none())
+        
+    context = {'product_qs':product_qs,'form':form,'attr_formset':attr_formset,'intra_formset':intra_formset,'inter_formset':inter_formset,'variation_att_formset':variation_att_formset,'categories_formset':categories_formset,'title':"Add Product"}
+    return render(request, template_name,context )
+
+
+
+
+def edit_product(request,pk,template_name='shared_catalog/shared_catalog_setup_product_form.html'):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+    success_url = reverse('shared_catalog_setup_product')
+    instance = Product.objects.get(pk=pk)
+    att_insance = ProductAttribute.objects.filter(product=instance)
+    var_instance= ProductVariationAttribute.objects.filter(product=instance)
+    cat_instance=ProductCategories.objects.filter(product=instance)
+    intra_instance=IntraStateTax.objects.filter(product=instance)
+    inter_instance=InterStateTax.objects.filter(product=instance)
+
+    if request.method == 'POST':
+        form = ProductForm(request.POST,request.FILES,instance=instance)
+        attr_formset =ProductAttributeFormset(request.POST,prefix='attr')
+        variation_att_formset =ProductVariationAttributeFormset(request.POST,prefix='varattr')
+        categories_formset =ProductCategoriesFormset(request.POST,prefix='cat')
+        intra_formset =IntraStateTaxFormset(request.POST,prefix='intra')
+        inter_formset =InterStateTaxFormset(request.POST,prefix='inter')
+
+        if form.is_valid() and attr_formset.is_valid() and variation_att_formset.is_valid() and categories_formset.is_valid() and intra_formset.is_valid() and inter_formset.is_valid():
+            with transaction.atomic():
+                product = form.save()
+
+                for attr_form in attr_formset:
+                    attr = attr_form.cleaned_data
+                    if attr.get('id'):
+                        if not attr.get('DELETE'):
+                            attr_up_dict= attr.copy()
+                            attr_up_dict['id']=attr.get('id').id
+                            attr_up_dict.pop('DELETE')
+                            ProductAttribute.objects.filter(id=attr.get('id').id).update(**attr_up_dict)
+                        else:
+                            ProductAttribute.objects.filter(id=attr.get('id').id).delete()
+                    else:
+                        if attr.get('attribute'):
+                            attribute = attr_form.save(commit=False)
+                            attribute.product = product
+                            attribute.save()
+
+                for var_form in variation_att_formset:
+                    var = var_form.cleaned_data
+                    if var.get('id'):
+                        if not var.get('DELETE'):
+                            var_up_dict= var.copy()
+                            var_up_dict['id']=var.get('id').id
+                            var_up_dict.pop('DELETE')
+                            ProductVariationAttribute.objects.filter(id=var.get('id').id).update(**var_up_dict)
+                        else:
+                            ProductVariationAttribute.objects.filter(id=var.get('id').id).delete()
+                    
+                    else:
+                        if var.get('attribute'):
+                            var_attribute = var_form.save(commit=False)
+                            var_attribute.product = product
+                            var_attribute.save()
+
+                for cat_form in categories_formset:
+                    cat = cat_form.cleaned_data
+                    if cat.get('id'):
+                        if not cat.get('DELETE'):
+                            cat_up_dict= cat.copy()
+                            cat_up_dict['id']=cat.get('id').id
+                            cat_up_dict.pop('DELETE')
+                            ProductCategories.objects.filter(id=cat.get('id').id).update(**cat_up_dict)
+                        else:
+                            ProductCategories.objects.filter(id=cat.get('id').id).delete()
+                    
+                    else:
+                        if cat.get('category'):
+                            categories = cat_form.save(commit=False)
+                            categories.product = product
+                            categories.save()
+
+                for intra_form in intra_formset:
+                    intra = intra_form.cleaned_data
+                    if intra.get('id'):
+                        if not intra.get('DELETE'):
+                            intra_up_dict= intra.copy()
+                            intra_up_dict['id']=intra.get('id').id
+                            intra_up_dict.pop('DELETE')
+                            IntraStateTax.objects.filter(id=intra.get('id').id).update(**intra_up_dict)
+                        else:
+                            IntraStateTax.objects.filter(id=intra.get('id').id).delete()
+                    
+                    else:
+                        if intra.get('tax_class'):
+                            intra = intra_form.save(commit=False)
+                            intra.product = product
+                            intra.save()
+
+                for inter_form in inter_formset:
+                    inter = inter_form.cleaned_data
+                    if inter.get('id'):
+                        if not inter.get('DELETE'):
+                            inter_up_dict= inter.copy()
+                            inter_up_dict['id']=inter.get('id').id
+                            inter_up_dict.pop('DELETE')
+                            InterStateTax.objects.filter(id=inter.get('id').id).update(**inter_up_dict)
+                        else:
+                            InterStateTax.objects.filter(id=inter.get('id').id).delete()
+                    
+                    else:
+                        if inter.get('tax_class'):
+                            inter = inter_form.save(commit=False)
+                            inter.product = product
+                            inter.save()
+
+            return HttpResponseRedirect(success_url)
+        
+    else:
+        form = ProductForm(instance=instance)
+        attr_formset =ProductAttributeFormset(prefix='attr',queryset=att_insance)
+        variation_att_formset =ProductVariationAttributeFormset(prefix='varattr',queryset=var_instance)
+        categories_formset =ProductCategoriesFormset(prefix='cat',queryset=cat_instance)
+        intra_formset =IntraStateTaxFormset(prefix='intra',queryset=intra_instance)
+        inter_formset =InterStateTaxFormset(prefix='inter',queryset=inter_instance)
+    
+    context = {'instance':instance,'form':form,'attr_formset':attr_formset,'intra_formset':intra_formset,'inter_formset':inter_formset,'variation_att_formset':variation_att_formset,'categories_formset':categories_formset,'title':"Update Product"}
+    return render(request, template_name,context )
+
+
+
+def delete_product(request, pk):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+
+    success_url = reverse('shared_catalog_setup_product')
+    product = Product.objects.get(pk=pk)
+    product.delete()
+    messages.error(request,"Successfully Deleted Product ")
+    return HttpResponseRedirect(success_url)
+
+
+
+def super_admin_dashboard_category_download_csvfile(request):
+    response = HttpResponse(content_type='text/csv')  
+    response['Content-Disposition'] = 'attachment;filename="category.csv"'  
+    cat_qs = Category.objects.all() 
+    writer = csv.writer(response)  
+    writer.writerow(['header_row','category1','category2','category3'])  
+   
+    return response  
+
+
+def super_admin_dashboard_hsncode_download_csvfile(request):
+    response = HttpResponse(content_type='text/csv')  
+    response['Content-Disposition'] = 'attachment;filename="hsncode.csv"'  
+    hsn_qs = HsnCode.objects.all() 
+    writer = csv.writer(response)  
+    writer.writerow(['header_row','chapter','title','description'])  
+    for hsn in hsn_qs:
+            writer.writerow(['',hsn.chapter,hsn.title,hsn.description]) 
+   
+    return response  
+
+def super_admin_dashboard_brand_download_csvfile(request):
+    response = HttpResponse(content_type='text/csv')  
+    response['Content-Disposition'] = 'attachment;filename="brand.csv"'  
+    cat_qs = Brand.objects.all() 
+    writer = csv.writer(response)  
+    writer.writerow(['header_row','title','description','image','is_top_brand','category'])  
+    return response  
+
+def super_admin_dashboard_product_download_csvfile(request):
+    response = HttpResponse(content_type='text/csv')  
+    response['Content-Disposition'] = 'attachment;filename="product.csv"'  
+    product_qs = Product.objects.all() 
+    writer = csv.writer(response)  
+    writer.writerow([
+        'header_row',
+        'category',
+        'title',
+        'description',
+        'detail_description',
+        'image_url',
+        'image_url2',
+        'image_url3',
+        'image_url4',
+        'manufacturer',
+        'brand_info',
+        'tax_class',
+        'weight_in_grams',
+        'cod_not_applicable',
+        'is_a_product_variant',
+        'is_base_product',
+        'base_product',
+        'intra_state_taxes',
+        'hsn_code'])  
+    # for prod in product_qs:
+    #     writer.writerow([
+    #     '',
+    #     prod.categories,
+    #     prod.title,  
+    #     prod.description,  
+    #     '',  
+    #     '',
+    #     '',
+    #     '',
+    #     '',
+    #     prod.manufacturer,
+    #     prod.brand_info,
+    #     prod.tax_class,
+    #     prod.weight_in_grams,
+    #     prod.cod_not_applicable,
+    #     prod.is_a_product_variant,
+    #     prod.is_base_product,
+    #     prod.base_product
+    #     ])  
+    return response  
+
+
+# ---------
+
+def shared_catalog_setup_shipping_charges(request, template_name='shared_catalog/shared_catalog_setup_shipping_charges.html'):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+
+    ven_shipping_charges = VendorShippingChargesGroup.objects.all()
+    return render(request, template_name, locals())
+
+ShippingChargesSlabFormset= modelformset_factory(ShippingChargesSlab,form=ShippingChargesSlabForm,can_delete=True, extra=1)
+
+def shared_catalog_setup_add_shipping_charges(request,template_name='shared_catalog/shared_catalog_setup_shipping_charges_form.html'):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+    success_url = reverse('shared_catalog_setup_shipping_charges')
+    ven_shipping_charges = VendorShippingChargesGroup.objects.all()
+    if request.method == 'POST':
+        form = SuperVendorShippingChargesGroupForm(request.POST)
+        slab_formset =ShippingChargesSlabFormset(request.POST,prefix='slab')
+        
+        if form.is_valid() and slab_formset.is_valid():
+            with transaction.atomic():
+                shp_chrg_group = form.save()
+                for slab_form in slab_formset:
+                    slab = slab_form.cleaned_data
+                    if slab:
+                        shp_chrg_slab = slab_form.save(commit=False)
+                        shp_chrg_slab.vendor_shipping_charges_group = shp_chrg_group
+                        shp_chrg_slab.save()
+
+            return HttpResponseRedirect(success_url)
+
+    else:
+        form = SuperVendorShippingChargesGroupForm()
+        slab_formset =ShippingChargesSlabFormset(prefix='slab',queryset=ShippingChargesSlab.objects.none())
+    
+    context = {'ven_shipping_charges':ven_shipping_charges,'form':form,'slab_formset':slab_formset,'title':"Add Shipping Charges Group"}
+    return render(request, template_name,context )
+
+
+
+def shared_catalog_setup_edit_shipping_charges(request,pk,template_name='shared_catalog/shared_catalog_setup_shipping_charges_form.html'):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+    success_url = reverse('shared_catalog_setup_shipping_charges')
+    instance = VendorShippingChargesGroup.objects.get(pk=pk)
+    slab_insance = ShippingChargesSlab.objects.filter(vendor_shipping_charges_group=instance)
+    
+    if request.method == 'POST':
+        form = SuperVendorShippingChargesGroupForm(request.POST)
+        slab_formset =ShippingChargesSlabFormset(request.POST,prefix='slab')
+   
+        if form.is_valid() and slab_formset.is_valid():
+            with transaction.atomic():
+                shp_chrg_group = VendorShippingChargesGroup.objects.filter(id=pk).update(**form.cleaned_data)
+                for s_form in slab_formset:
+                    if s_form.cleaned_data.get('id'):
+                        if not s_form.cleaned_data.get('DELETE'):
+                            s_up_dict= s_form.cleaned_data.copy()
+                            s_up_dict['id']=s_form.cleaned_data.get('id').id
+                            s_up_dict.pop('DELETE')
+                            ShippingChargesSlab.objects.filter(id=s_form.cleaned_data.get('id').id).update(**s_up_dict)
+                        else:
+                            ShippingChargesSlab.objects.filter(id=s_form.cleaned_data.get('id').id).delete()
+                    else:
+                        # pass
+                        if s_form.cleaned_data.get('shipping_charge_type'):
+                            # print(s_form.cleaned_data, instance)
+                            s_insta = s_form.save(commit=False)
+                            s_insta.vendor_shipping_charges_group_id = instance.id
+                            s_insta.save()
+            return HttpResponseRedirect(success_url)
+        else:
+            print(form.errors)
+            print(slab_formset.errors)
+
+    else:
+        form = SuperVendorShippingChargesGroupForm(instance=instance)
+        slab_formset =ShippingChargesSlabFormset(prefix='slab',queryset=slab_insance)
+    context = {'instance':instance,'form':form,'slab_formset':slab_formset,'title':"Update Shipping Charges Group"}
+    return render(request, template_name,context )
+
+
+def delete_shared_catalog_setup_shipping_charges(request,pk):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+    success_url = reverse('shared_catalog_setup_shipping_charges')
+    dl =VendorShippingChargesGroup.objects.get(pk=pk)
+    dl.delete()
+    messages.success(request,"Successfully Deleted Shipping Charges Group")
+    return HttpResponseRedirect(success_url)
+
+
+
+
+def shared_upload_image(request,template_name='shared_catalog/shared_catalog_setup_image_upload.html'):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+    success_url = reverse('shared_upload_image')
+    picture_qs =Picture.objects.all()
+
+    if request.method == 'POST':
+        response = {'files': []}
+        # Loop through our files in the files list uploaded
+        with transaction.atomic():
+            for image in request.FILES.getlist('file'):
+                # Create a new entry in our database
+                new_image = Picture(title=image.name)
+                # Save the image using the model's ImageField settings
+                # print image.name, image.file, image.size
+
+                filename, ext = os.path.splitext(image.name)
+                new_image.file.save(
+                    "%s-%s%s" % (image.name, datetime.now(), ext), image)
+                new_image.save()
+                # Save output for return as JSON
+                response['files'].append({
+                    'name': '%s' % image.name,
+                    'size': '%d' % image.size,
+                    'url': '%s' % new_image.file.url,
+                    'thumbnailUrl': '%s' % new_image.file.url,
+                    'deleteUrl': '\/image\/delete\/%s' % image.name,
+                    "deleteType": 'DELETE',
+                    "picture_qs": list(picture_qs.values()),
+                })
+            # return render(request, template_name,locals() )
+        return HttpResponse(json.dumps(response), content_type='application/json')
+
+    return render(request, template_name,locals() )
+
+
+def delete_shared_upload_image(request,pk):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+
+    success_url = reverse('shared_upload_image')
+    dl =Picture.objects.get(pk=pk)
+    dl.delete()
+    messages.error(request,"Successfully Deleted Picture")
+    return HttpResponseRedirect(success_url)
+
+
+
+
+
+
+
+from django.core.management import call_command
+from django.core.management.base import BaseCommand
+
+
+# def shared_update_index(request,vendor_slug):
+#     assert vendor_slug
+
+#     allow_admin_users_only(request)
+#     vendor = get_object_or_404(Vendor, slug=vendor_slug)
+#     vendor_slug, vendor_title, vendor_admin = get_vendor_slug_and_title(request, vendor_slug)
+#     # call_command("clear_index", **clear_options)
+#     if request.is_ajax():
+#         call_command("update_index")
+#         data ={
+#         'msg':messages.success(request,"Successfully Updated index ")
+#         }
+#         return JsonResponse(data)
+
+#     # success_url = reverse('vendor_dashboard_catalog_setup',kwargs={"vendor_slug":vendor_slug})
+#     # messages.success(request,"Successfully Updated index ")
+#     return redirect('shared_catalog_setup', vendor_slug=vendor_slug)
+
+def shared_update_index(request):
+  allow_admin_users_only(request)
+  if request.is_ajax():
+    call_command("update_index")
+    data ={
+    'msg':messages.success(request,"Successfully Updated index ")
+    }
+    return JsonResponse(data)
+  return redirect('shared_catalog_setup')

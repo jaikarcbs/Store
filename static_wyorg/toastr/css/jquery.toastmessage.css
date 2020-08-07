@@ -10,19 +10,19 @@
 
 .toast-item {
 	height: auto;
-	background: #87CEFA;
+	background: #e2eed8;
     /*opacity: 0.9;*/
-	border-radius: 10px;
-	-moz-border-radius: 10px;
-	-webkit-border-radius: 10px;
+	border-radius: 2px;
+	/*-moz-border-radius: 10px;*/
+	/*-webkit-border-radius: 10px;*/
 	color: #333;
-	padding-top: 20px;
-	padding-bottom: 20px;
+	padding-top: 10px;
+	padding-bottom: 10px;
 	padding-left: 6px;
 	padding-right: 6px;
 	font-family: lucida Grande;
 	font-size: 14px;
-	border: 2px solid #999;
+	border: 1px solid #999;
 	display: block;
 	position: relative;
 	margin: 0 0 12px 0;
@@ -80,7 +80,7 @@
 }
 
 .toast-type-success {
-    color: white;
+    color: #000;
 }
 
 .toast-type-warning {

@@ -192,7 +192,7 @@ margin-left: 0;
       <div class="d-box">
         <div class="d-box-inner">
           <div class="d-row">
-            If you want to change the name associated with your example-store customer account, you may do
+            If you want to change the name associated with your {% get_comp_url request %}
             so below. Be sure to click the <b>Save Changes</b> button when you are done.
           </div>
           <div class="d-section d-spacing-top-large">
@@ -221,7 +221,8 @@ margin-left: 0;
         <div class="d-box-inner">
           <div class="d-section">
             <div class="d-row d-row-small-space">
-              Use the form below to change the e-mail address for your example-store account. Use the new
+              Use the form below to change the e-mail address for your 
+              {% get_comp_url request %} account. Use the new
               address next time you log in or place an order.
             </div>
             <form method="post" action="">
@@ -372,7 +373,7 @@ margin-left: 0;
       <div class="d-box">
         <div class="d-box-inner">
           <div class="d-row">
-            If you want to change the doctor registration number associated with your example-store
+            If you want to change the doctor registration number associated with your {% get_comp_url request %}
             customer account, you may do so below. Be sure to click the <b>Save Changes</b>
             button when you are done.
           </div>
@@ -401,7 +402,7 @@ margin-left: 0;
       <div class="d-box">
         <div class="d-box-inner">
           <div class="d-row">
-            If you want to change the GST number associated with your example-store customer account,
+            If you want to change the GST number associated with your {% get_comp_url request %}customer account,
             you may do so below. Be sure to click the <b>Save Changes</b> button when you are done.
           </div>
           <div class="d-section d-spacing-top-large">
@@ -430,7 +431,7 @@ margin-left: 0;
         <div class="d-box-inner">
           <div class="d-section">
             <div class="d-row d-row-small-space">Use the form below to change the password for your
-              example-store account
+              {% get_comp_url request %} account
             </div>
             <form method="post" action="">
               {% csrf_token %}
@@ -852,7 +853,8 @@ margin-left: 0;
 <div class="d-box">
 <div class="d-box-inner">
   <div class="d-row">
-    If you want to change the name associated with your example-store customer account, you may do
+    If you want to change the name associated with your 
+    {% get_comp_url request %} customer account, you may do
     so below. Be sure to click the <b>Save Changes</b> button when you are done.
   </div>
   <div class="d-section d-spacing-top-large">
@@ -881,7 +883,8 @@ margin-left: 0;
 <div class="d-box-inner">
   <div class="d-section">
     <div class="d-row d-row-small-space">
-      Use the form below to change the e-mail address for your example-store account. Use the new
+      Use the form below to change the e-mail address for your 
+      {% get_comp_url request %} account. Use the new
       address next time you log in or place an order.
     </div>
     <form method="post" action="">
@@ -1032,7 +1035,8 @@ margin-left: 0;
 <div class="d-box">
 <div class="d-box-inner">
   <div class="d-row">
-    If you want to change the doctor registration number associated with your example-store
+    If you want to change the doctor registration number associated with your 
+    {% get_comp_url request %}
     customer account, you may do so below. Be sure to click the <b>Save Changes</b>
     button when you are done.
   </div>
@@ -1061,7 +1065,8 @@ margin-left: 0;
 <div class="d-box">
 <div class="d-box-inner">
   <div class="d-row">
-    If you want to change the GST number associated with your example-store customer account,
+    If you want to change the GST number associated with your 
+    {% get_comp_url request %} customer account,
     you may do so below. Be sure to click the <b>Save Changes</b> button when you are done.
   </div>
   <div class="d-section d-spacing-top-large">
@@ -1090,7 +1095,7 @@ margin-left: 0;
 <div class="d-box-inner">
   <div class="d-section">
     <div class="d-row d-row-small-space">Use the form below to change the password for your
-      example-store account
+      {% get_comp_url request %} account
     </div>
     <form method="post" action="">
       {% csrf_token %}

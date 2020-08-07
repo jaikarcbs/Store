@@ -1,3 +1,6 @@
+{% load catalog_tags %}
+
+
 <html>
 
 <head>
@@ -125,9 +128,10 @@ a {
         <section class="confirmation-section">
             <div>
                 <h5 class="no-margin">Hi Admin,</h5>
-                <p>{{vendor}} has registered as Vendor in example-store.com and awaiting for approval.</p>
+                <p>{{vendor}} has registered as Vendor in 
+                {% get_comp_url request %}.com and awaiting for approval.</p>
                 <p>Regards,
-                    <br> The example-store Team</p>
+                    <br> The {% get_comp_url request %} Team</p>
             </div>
         </section>
         <section class="footer">
