@@ -30,18 +30,18 @@
 {% endblock inline_css_style %}
 
 {% block content_body %}
-    <!-- breadcrumb start -->
-    <section class="breadcrumb-section breadcrumb-section-xs">
-        <div class="container-fluid breadcrumb-container no-bottom-margin">
-            <div class="row">
-                <div class="col-lg-6 col-md-6 col-sm-6 col-xs-12 breadcrumb-col">
-                    <a href="{% url 'new_home' %}">Home</a> <i class="fa fa-chevron-right"></i>
-                    <span>Order Receipt</span>
-                </div>
-            </div>
-        </div>
-    </section>
-    <!-- breadcrumb end -->
+<!-- breadcrumb start -->
+<section class="breadcrumb-section breadcrumb-section-xs">
+  <div class="container-fluid breadcrumb-container no-bottom-margin">
+    <nav class="breadcrumb breadcrumb_ck360 ">
+      <a href="{% url 'new_home' %}" class="breadcrumb-item">Home </a>
+    
+    <span class="breadcrumb-item active">Order Receipt</span>
+    </nav>
+  </div>
+</section>
+<!-- breadcrumb end -->
+   
     <section class="product-detail-section">
         <div class="container-fluid">
             <div class="row">
