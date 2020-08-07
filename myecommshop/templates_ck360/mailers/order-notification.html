@@ -1,3 +1,6 @@
+{% load catalog_tags %}
+
+
 <html>
 
 <head>
@@ -130,7 +133,7 @@ a {
                 <p><b>Order #{{order_number}}</b></p>
             </div>
                 <p>Regards,
-                    <br> The example-store Team</p>
+                    <br> The {% get_comp_url request %}Team</p>
             </div>
         </section>
         <section class="footer">

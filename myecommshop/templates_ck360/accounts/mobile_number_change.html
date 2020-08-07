@@ -101,12 +101,13 @@
                                    style="font-size: 22px; line-height: 1.1;"></i>
                                 <div class="d-alert-content">
                                     <p>
-                                        There is another example-store account with the mobile number +91 {{ mobile_phone }}.
+                                        There is another 
+                                        {% get_comp_url request %} account with the mobile number +91 {{ mobile_phone }}.
                                     </p>
                                     <p>
                                         If you use this mobile number, all other accounts with this mobile number will
                                         be disabled. Once disabled, these accounts will not be able to access order
-                                        history, digital purchases, example-store credits or any other data.
+                                        history, digital purchases, {% get_comp_url request %} credits or any other data.
                                     </p>
                                 </div>
                             </div>
