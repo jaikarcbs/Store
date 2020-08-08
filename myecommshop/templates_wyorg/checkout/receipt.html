@@ -52,7 +52,7 @@
                            <a href="" class="btn btn_green border_radius mt-3"> Continue Shopping </a>
                     {% if rewarded %}
                         <p><strong style="color:blue;"> Congratulations..!! Your have earned <font size="4">
-                            &nbsp; {{ rewarded|currency }} </font> &nbsp; example-store cash. You can redeem (use for product
+                            &nbsp; {{ rewarded|currency }} </font> &nbsp; {% get_comp_name request %} cash. You can redeem (use for product
                             purchase) after you receive the ordered product.</strong></p>
                     {% endif %}
                 </div>
@@ -157,7 +157,7 @@
             {% with a.order as order %}
                 gtag('event', 'purchase', {
                     "transaction_id": "{{ order.id }}",
-                    "affiliation": "example-store",
+                    "affiliation": "{% get_comp_name request %}",
                     "value": '{{ order.order_total }}',
                     "currency": "INR",
                     "tax": '0',

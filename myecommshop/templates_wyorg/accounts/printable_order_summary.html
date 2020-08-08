@@ -8,7 +8,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>example-store.com order {{ order.id }}</title>
+    <title>{% get_comp_name request %} order {{ order.id }}</title>
     <style>
         * html body {
             margin-top: 0px;
@@ -356,7 +356,7 @@
                 </tr>
                 <tr>
                     <td valign="top" align="left">
-                        <b>example-store.com order number:</b>
+                        <b>{% get_comp_name request %} order number:</b>
                         {{ order.id }}
                     </td>
                 </tr>
@@ -547,7 +547,8 @@
                                                     </tr>
                                                     <tr valign="top">
                                                         <td nowrap="nowrap" align="right">
-                                                            <b>Redeemed Reward Points(example-store Cash):</b>
+                                                            <b>Redeemed Reward Points(
+                                                            {% get_comp_name request %} Cash):</b>
                                                         </td>
                                                         <td nowrap="nowrap" align="right">
                                                             <b>
@@ -704,7 +705,8 @@
 
                                                                 <tr valign="top">
                                                                     <td nowrap="nowrap" align="right">
-                                                                        <b>Redeemed Reward Points(example-store Cash):</b>
+                                                                        <b>Redeemed Reward Points(
+                                                                            {% get_comp_name request %} Cash):</b>
                                                                     </td>
                                                                     <td nowrap="nowrap" align="right">
                                                                         <b>
@@ -780,7 +782,7 @@
             <font size="-2">
                 <a href="{% url 'terms_and_conditions' %}">Conditions of use & sale &nbsp;</a>
                 <a href="{% url 'privacy_policy' %}">Policy Notice &nbsp;</a>
-                &nbsp;&nbsp;© 2020-{% now 'Y' %}, example-store.com, Example Store.
+                &nbsp;&nbsp;© 2020-{% now 'Y' %}, {% get_comp_name request %}, Example Store.
             </font>
         </td>
     </tr>
