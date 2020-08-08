@@ -17,7 +17,6 @@ from . forms import ProductForm,ProductFilterForm
 from dashboard.forms import CsvImportForm
 from .forms import CategoryForm,TaxclassForm,AttributeoptionForm,BrandForm,HsnCodeForm, ShippingChargesSlabForm,SuperVendorShippingChargesGroupForm
 from myutils import import_csv as myutils
-from mascat import models as mascat_models
 import csv
 from catalog import models as catalog_models
 from . import forms1
@@ -39,7 +38,7 @@ def shared_catalog_setup(request, template_name='shared_catalog/shared_catalog_s
         if form.is_valid():
             csvfile = form.cleaned_data.get("csv_file")
             
-            errors, message = myutils.import_categories(csvfile,mascat_models,vendor=None)
+            errors, message = myutils.import_categories(csvfile,catalog_models,vendor=None)
             data ={
                 'message':None
                 }
@@ -249,7 +248,7 @@ def shared_catalog_setup_brand(request, template_name='shared_catalog/shared_cat
         form = CsvImportForm(request.POST,request.FILES)
         if form.is_valid():
             csvfile = form.cleaned_data.get("csv_file")
-            errors, message = myutils.import_brands(csvfile,mascat_models,vendor=None)
+            errors, message = myutils.import_brands(csvfile,catalog_models,vendor=None)
             # print(errors,'akkk')
             data ={
                 'message':None
@@ -331,8 +330,8 @@ def shared_catalog_setup_hsncode(request, template_name='shared_catalog/shared_c
         form = CsvImportForm(request.POST,request.FILES)
         if form.is_valid():
             csvfile = form.cleaned_data.get("csv_file")
-            # app = mascat_models
-            errors, message = myutils.import_hsn_codes(csvfile,mascat_models)
+            # app = catalog_models
+            errors, message = myutils.import_hsn_codes(csvfile,catalog_models)
             data ={
                 'message':None
                 }
@@ -432,8 +431,8 @@ def shared_catalog_setup_product(request, template_name='shared_catalog/shared_c
         form = CsvImportForm(request.POST,request.FILES)
         if form.is_valid():
             csvfile = form.cleaned_data.get("csv_file")
-            # app = mascat_models
-            errors, message = myutils.import_products(csvfile,mascat_models)
+            # app = catalog_models
+            errors, message = myutils.import_products(csvfile,catalog_models)
             data ={
                 'message':None
                 }
