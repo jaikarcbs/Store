@@ -93,7 +93,7 @@ table.dataTable tr th.select-checkbox.selected::after {
       <br>
       <div class="row">
         <div class="col-md-4"> 
-      <form action="." method="POST" enctype="multipart/form-data">
+      <form action="." method="POST" id="csv_form" enctype="multipart/form-data">
             {{ form.as_p }}
             {% csrf_token %}
 
@@ -182,13 +182,56 @@ $(document).ready(function () {
     })
 });
 </script>
-<!-- <script type="text/javascript">
-  $(document).ready(function() {
-    $('#courier_list').DataTable( {
-        "lengthMenu": [[10, 25, 50,100,500,1000, -1], [10, 25, 50,100,500,1000, "All"]]
-    } );
-} );
-</script -->
+<script>
+  $(function () {
+    function block_form() {
+        $.loader({
+            className:"blue-with-image",
+            content:'processing...'
+        });
+       
+    }
+
+    function unblock_form() {
+        $.loader('close');
+        
+    }
+
+
+$('#csv_form').submit(function(e){
+    block_form();
+        e.preventDefault();
+        var data = new FormData(this);
+        console.log(data)
+        $.ajax({
+            enctype: 'multipart/form-data',
+            processData: false,
+            url: '',
+            type: 'POST',
+            dataType: 'html',
+            data: data,
+            async: true,
+            cache: false,
+            processData: false,
+            contentType: false,
+            success: function(data) {
+                  // console.log(data,'wwwwwwwww')
+                  unblock_form()
+                  window.location.href ="{% url 'shared_catalog_setup_product' %}";
+                  // $('#messages').html(data.messages);
+               
+            },
+             failure: function() {
+                  unblock_form()
+              
+          },
+        });
+    });
+
+
+
+});
+</script>
 
 
 {% endblock scripts %}
