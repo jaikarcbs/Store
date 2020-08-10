@@ -47,7 +47,7 @@ from formtools.wizard.views import SessionWizardView
 #                                   PAYMENT_GATEWAY_RETURN_SUCCESS_URL,
 #                                   PAYMENT_GATEWAY_TEST_URL,RETURN_HASH_SEQUENCE,
 #                                   USE_TEST_PAYMENT_GATEWAY,ECOMM_COUNTRY)
-from myecommshop.settings import (USE_TEST_PAYMENT_GATEWAY,ECOMM_COUNTRY)
+from myecommshop.settings import (ECOMM_COUNTRY)
 from myutils.msg91 import SendMessage, send_sms_response_for_orders
 
 from . import checkout2
@@ -174,26 +174,26 @@ payment_gateway_error_dict = {
 
 def get_payment_gateway_credential(request,payment_method,vendor_id=None):
     payment_gateway_credential = {}
-    if USE_TEST_PAYMENT_GATEWAY:
-        if vendor_id:
-            pg = PaymentGateway.objects.filter(vendor__id=vendor_id,environment='test',payment_method=payment_method,is_active=True).first()
-            if not pg:
-                pg = PaymentGateway.objects.filter(is_platform=True,environment='test',payment_method=payment_method,is_active=True).first()
-        else:
-            pg = PaymentGateway.objects.filter(is_platform=True,environment='test',payment_method=payment_method,is_active=True).first()
+    # if USE_TEST_PAYMENT_GATEWAY:
+    #     if vendor_id:
+    #         pg = PaymentGateway.objects.filter(vendor__id=vendor_id,environment='test',payment_method=payment_method,is_active=True).first()
+    #         if not pg:
+    #             pg = PaymentGateway.objects.filter(is_platform=True,environment='test',payment_method=payment_method,is_active=True).first()
+    #     else:
+    #         pg = PaymentGateway.objects.filter(is_platform=True,environment='test',payment_method=payment_method,is_active=True).first()
+    # else:
+    if vendor_id:
+        pg = PaymentGateway.objects.filter(vendor__id=vendor_id,payment_method=payment_method,is_active=True).first()
+        if not pg:
+            pg = PaymentGateway.objects.filter(is_platform=True,payment_method=payment_method,is_active=True).first()
     else:
-        if vendor_id:
-            pg = PaymentGateway.objects.filter(vendor__id=vendor_id,environment='production',payment_method=payment_method,is_active=True).first()
-            if not pg:
-                pg = PaymentGateway.objects.filter(is_platform=True,environment='production',payment_method=payment_method,is_active=True).first()
-        else:
-            pg = PaymentGateway.objects.filter(is_platform=True,environment='production',payment_method=payment_method,is_active=True).first()
+        pg = PaymentGateway.objects.filter(is_platform=True,payment_method=payment_method,is_active=True).first()
 
     pg_param = PaymentGatewayParam.objects.filter(payment_gateway=pg)
     for param in pg_param:
         key = param.key
         param_key = key.replace(" ", "_")
-        payment_gateway_credential.update({param_key.lower():param.value})
+        payment_gateway_credential.update({param_key.lower():param.value,'env':param.payment_gateway.environment})
 
     # print(payment_gateway_credential,'payment_gateway_credential')
     return payment_gateway_credential
@@ -557,7 +557,9 @@ class CheckoutWizard(SessionWizardView):
             # get settings based on test or prod
             pay_method = OrderPayment.PAYUMONEY
             payment_gateway_credential = get_payment_gateway_credential(request,pay_method)
-            if USE_TEST_PAYMENT_GATEWAY:
+            environment = payment_gateway_credential.get('env')
+            if environment == "test":
+            # if USE_TEST_PAYMENT_GATEWAY:
                 # salt = TEST_MERCHANT_SALT
                 # key = TEST_MERCHANT_KEY
                 salt = payment_gateway_credential.get('salt',None)
@@ -804,7 +806,9 @@ def payment_gateway_complete(request, template_name='checkout/payment_gateway_co
     salt = None
     pay_method = OrderPayment.PAYUMONEY
     payment_gateway_credential = get_payment_gateway_credential(request,pay_method)
-    if USE_TEST_PAYMENT_GATEWAY:
+    environment = payment_gateway_credential.get('env')
+    if environment == "test":
+    # if USE_TEST_PAYMENT_GATEWAY:
     #     salt = TEST_MERCHANT_SALT
         salt = payment_gateway_credential.get('salt',None)
     else:
@@ -1063,7 +1067,9 @@ def payment_gateway_failure(request, template_name='checkout/payment_gateway_fai
     salt = None
     pay_method = OrderPayment.PAYUMONEY
     payment_gateway_credential = get_payment_gateway_credential(request,pay_method)
-    if USE_TEST_PAYMENT_GATEWAY:
+    environment = payment_gateway_credential.get('env')
+    if environment == "test":
+    # if USE_TEST_PAYMENT_GATEWAY:
     #     salt = TEST_MERCHANT_SALT
         salt = payment_gateway_credential.get('salt',None)
     else:
@@ -1680,7 +1686,9 @@ def payumoney_handler(request,transaction_id,form_dict):
 
         pay_method = OrderPayment.PAYUMONEY
         payment_gateway_credential = get_payment_gateway_credential(request,pay_method)
-        if USE_TEST_PAYMENT_GATEWAY:
+        environment = payment_gateway_credential.get('env')
+        if environment == "test":
+        # if USE_TEST_PAYMENT_GATEWAY:
             # salt = TEST_MERCHANT_SALT
             # key = TEST_MERCHANT_KEY
             salt = payment_gateway_credential.get('salt',None)
@@ -2025,7 +2033,9 @@ def show_onepage_checkout(request,  template_name="checkout/checkout_onepage.htm
 
             pay_method = OrderPayment.PAYUMONEY
             payment_gateway_credential = get_payment_gateway_credential(request,pay_method)
-            if USE_TEST_PAYMENT_GATEWAY:
+            environment = payment_gateway_credential.get('env')
+            if environment == "test":
+            # if USE_TEST_PAYMENT_GATEWAY:
                 # salt = TEST_MERCHANT_SALT
                 # key = TEST_MERCHANT_KEY
                 salt = payment_gateway_credential.get('salt',None)
