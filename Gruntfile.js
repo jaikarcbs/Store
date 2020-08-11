@@ -26,9 +26,9 @@ module.exports = function(grunt) {
                 },
                 src: [
                     'static_wyorg/dist/jquery.min.js',
-                    'static_wyorg/dist/jquery-migrate-3.0.0.min.js',
+                    // 'static_wyorg/dist/jquery-migrate-3.0.0.min.js',
                     'static_wyorg/dist/popper.min.js',
-                    'static_wyorg/dist/jquery.dataTables.min.js',
+                    // 'static_wyorg/dist/jquery.dataTables.min.js',
                     'static_wyorg/dist/slick.min.js',
                     'static_wyorg/dist/jquery.form.min.js',
                     'static_wyorg/dist/jquery.loader.min.js',
@@ -36,7 +36,7 @@ module.exports = function(grunt) {
                     'static_wyorg/dist/jquery.easy-autocomplete.min.js',
                     'static_wyorg/dist/jquery.dPagination.js',
                     'static_wyorg/bs4_datatables/datatables.min.js',
-                    'static_wyorg/dist/dataTables.select.min.js',
+                    // 'static_wyorg/dist/dataTables.select.min.js',
                     'static_wyorg/dist/bootstrap.min.js',
                 ],
                 dest: 'static_wyorg/dist/vendor.min.js'
