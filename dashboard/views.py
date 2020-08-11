@@ -7308,3 +7308,16 @@ def delete_super_admin_catalog_setup_shipping_charges(request,pk):
     dl.delete()
     messages.success(request,"Successfully Deleted Shipping Charges Group")
     return HttpResponseRedirect(success_url)
+
+
+
+
+def vendor_dashboard_mng_shipment(request, vendor_slug=None, template_name='dashboard/vendor_dashboard_mng_shipment.html'):
+
+    if not (request.user.is_authenticated and request.user.is_staff == True):
+        return render(request, '404.html')
+
+    context = {'vendor_slug':vendor_slug,}
+    order_qs=Order.objects.filter(vendor__slug = vendor_slug)
+    context.update({'order_list':order_qs})
+    return render(request, template_name, context)
