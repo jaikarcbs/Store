@@ -47,7 +47,7 @@ from formtools.wizard.views import SessionWizardView
 #                                   PAYMENT_GATEWAY_RETURN_SUCCESS_URL,
 #                                   PAYMENT_GATEWAY_TEST_URL,RETURN_HASH_SEQUENCE,
 #                                   USE_TEST_PAYMENT_GATEWAY,ECOMM_COUNTRY)
-from myecommshop.settings import (USE_TEST_PAYMENT_GATEWAY,ECOMM_COUNTRY)
+from myecommshop.settings import (ECOMM_COUNTRY)
 from myutils.msg91 import SendMessage, send_sms_response_for_orders
 
 from . import checkout2
@@ -60,6 +60,7 @@ from .models import (Cash_On_Delivery_Charges, NoStockError, Order, OrderItem,
                      ProductStockIssue, UserRewardPoint,OrderPayment,PaymentGateway,PaymentGatewayParam)
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404
+# from myutils.shipstation import ShipStation, ShipStationWeight, ShipStationOrder,ShipStationItem, ShipStationAddress
 
 # from checkout.checkout2 import update_reward_points
 logger = logging.getLogger(__name__)
@@ -173,26 +174,26 @@ payment_gateway_error_dict = {
 
 def get_payment_gateway_credential(request,payment_method,vendor_id=None):
     payment_gateway_credential = {}
-    if USE_TEST_PAYMENT_GATEWAY:
-        if vendor_id:
-            pg = PaymentGateway.objects.filter(vendor__id=vendor_id,environment='test',payment_method=payment_method,is_active=True).first()
-            if not pg:
-                pg = PaymentGateway.objects.filter(is_platform=True,environment='test',payment_method=payment_method,is_active=True).first()
-        else:
-            pg = PaymentGateway.objects.filter(is_platform=True,environment='test',payment_method=payment_method,is_active=True).first()
+    # if USE_TEST_PAYMENT_GATEWAY:
+    #     if vendor_id:
+    #         pg = PaymentGateway.objects.filter(vendor__id=vendor_id,environment='test',payment_method=payment_method,is_active=True).first()
+    #         if not pg:
+    #             pg = PaymentGateway.objects.filter(is_platform=True,environment='test',payment_method=payment_method,is_active=True).first()
+    #     else:
+    #         pg = PaymentGateway.objects.filter(is_platform=True,environment='test',payment_method=payment_method,is_active=True).first()
+    # else:
+    if vendor_id:
+        pg = PaymentGateway.objects.filter(vendor__id=vendor_id,payment_method=payment_method,is_active=True).first()
+        if not pg:
+            pg = PaymentGateway.objects.filter(is_platform=True,payment_method=payment_method,is_active=True).first()
     else:
-        if vendor_id:
-            pg = PaymentGateway.objects.filter(vendor__id=vendor_id,environment='production',payment_method=payment_method,is_active=True).first()
-            if not pg:
-                pg = PaymentGateway.objects.filter(is_platform=True,environment='production',payment_method=payment_method,is_active=True).first()
-        else:
-            pg = PaymentGateway.objects.filter(is_platform=True,environment='production',payment_method=payment_method,is_active=True).first()
+        pg = PaymentGateway.objects.filter(is_platform=True,payment_method=payment_method,is_active=True).first()
 
     pg_param = PaymentGatewayParam.objects.filter(payment_gateway=pg)
     for param in pg_param:
         key = param.key
         param_key = key.replace(" ", "_")
-        payment_gateway_credential.update({param_key.lower():param.value})
+        payment_gateway_credential.update({param_key.lower():param.value,'env':param.payment_gateway.environment})
 
     # print(payment_gateway_credential,'payment_gateway_credential')
     return payment_gateway_credential
@@ -556,7 +557,9 @@ class CheckoutWizard(SessionWizardView):
             # get settings based on test or prod
             pay_method = OrderPayment.PAYUMONEY
             payment_gateway_credential = get_payment_gateway_credential(request,pay_method)
-            if USE_TEST_PAYMENT_GATEWAY:
+            environment = payment_gateway_credential.get('env')
+            if environment == "test":
+            # if USE_TEST_PAYMENT_GATEWAY:
                 # salt = TEST_MERCHANT_SALT
                 # key = TEST_MERCHANT_KEY
                 salt = payment_gateway_credential.get('salt',None)
@@ -803,7 +806,9 @@ def payment_gateway_complete(request, template_name='checkout/payment_gateway_co
     salt = None
     pay_method = OrderPayment.PAYUMONEY
     payment_gateway_credential = get_payment_gateway_credential(request,pay_method)
-    if USE_TEST_PAYMENT_GATEWAY:
+    environment = payment_gateway_credential.get('env')
+    if environment == "test":
+    # if USE_TEST_PAYMENT_GATEWAY:
     #     salt = TEST_MERCHANT_SALT
         salt = payment_gateway_credential.get('salt',None)
     else:
@@ -1062,7 +1067,9 @@ def payment_gateway_failure(request, template_name='checkout/payment_gateway_fai
     salt = None
     pay_method = OrderPayment.PAYUMONEY
     payment_gateway_credential = get_payment_gateway_credential(request,pay_method)
-    if USE_TEST_PAYMENT_GATEWAY:
+    environment = payment_gateway_credential.get('env')
+    if environment == "test":
+    # if USE_TEST_PAYMENT_GATEWAY:
     #     salt = TEST_MERCHANT_SALT
         salt = payment_gateway_credential.get('salt',None)
     else:
@@ -1679,7 +1686,9 @@ def payumoney_handler(request,transaction_id,form_dict):
 
         pay_method = OrderPayment.PAYUMONEY
         payment_gateway_credential = get_payment_gateway_credential(request,pay_method)
-        if USE_TEST_PAYMENT_GATEWAY:
+        environment = payment_gateway_credential.get('env')
+        if environment == "test":
+        # if USE_TEST_PAYMENT_GATEWAY:
             # salt = TEST_MERCHANT_SALT
             # key = TEST_MERCHANT_KEY
             salt = payment_gateway_credential.get('salt',None)
@@ -2024,7 +2033,9 @@ def show_onepage_checkout(request,  template_name="checkout/checkout_onepage.htm
 
             pay_method = OrderPayment.PAYUMONEY
             payment_gateway_credential = get_payment_gateway_credential(request,pay_method)
-            if USE_TEST_PAYMENT_GATEWAY:
+            environment = payment_gateway_credential.get('env')
+            if environment == "test":
+            # if USE_TEST_PAYMENT_GATEWAY:
                 # salt = TEST_MERCHANT_SALT
                 # key = TEST_MERCHANT_KEY
                 salt = payment_gateway_credential.get('salt',None)
@@ -2726,11 +2737,70 @@ def paypal_payment_gateway_response(request):
     if transaction_id:
         orders = Order.objects.filter(transaction_id=transaction_id).update(**form_dict)
         orders = Order.objects.filter(transaction_id=transaction_id)
+        # shipstation = ShipStation(key="c87c1deac55a46d4bd82be8c48f8d20e", secret="aafc37acdca845a8b6b3291101313ca5", debug=True)
         for order in orders:
             ord_payment = OrderPayment.objects.create(order=order,**payment_dict)
             checkout_order_list.append({'order_number': order.id, 'message': '', 'transaction_id': transaction_id, 'order': order})
+            # ship_address = ShipStationAddress(
+            #     name=order.shipping_name,
+            #     company=None,
+            #     street1=order.shipping_address_1,
+            #     street2=order.shipping_address_2,
+            #     street3=None,
+            #     city=order.shipping_city_name,
+            #     state=order.shipping_county,
+            #     postal_code=order.shipping_zip,
+            #     country=order.shipping_country,
+            #     phone=order.phone,
+            #     residential=None,
 
+            #     )
+            # bill_address = ShipStationAddress(
+            #     name=order.billing_name,
+            #     company=None,
+            #     street1=order.billing_address_1,
+            #     street2=order.billing_address_2,
+            #     street3=None,
+            #     city=order.billing_city_name,
+            #     state=order.billing_county,
+            #     postal_code=order.billing_zip,
+            #     country=order.billing_country,
+            #     phone=order.phone,
+            #     residential=None,
 
+            #     )
+
+            # ShipStationItem()
+            # shipstationorder = ShipStationOrder(order_key=None, order_number=order.id)
+            # order_items = order.order_items.all()
+            # for order_item in order_items:
+            #     shipstationweight = ShipStationWeight(units="grams",value=order_item.total_weight_in_grams)
+            #     shipstationitem = ShipStationItem(
+            #         key = None,
+            #         sku = None,
+            #         name = order_item.title,
+            #         image_url = None,
+            #         quantity = order_item.quantity,
+            #         unit_price = order_item.price,
+            #         warehouse_location = None ,
+            #         options = None,
+            #         )
+            #     shipstationitem.set_weight(shipstationweight)
+            #     print(shipstationitem.as_dict())
+            #     shipstationorder.add_item(shipstationitem)
+
+            # shipstationorder.set_status('awaiting_shipment')
+            # shipstationorder.set_customer_details(order.user.username, order.email)
+            # shipstationorder.set_shipping_address(ship_address)
+            # shipstationorder.set_billing_address(bill_address)
+            # shipstationorder.set_order_date(order.order_date)
+
+            # shipstation.add_order(shipstationorder)
+
+            # api for create order
+            # myutils
+
+        # shipstation.submit_orders()
         print("Payment is successful. Your order is placed. Now I can Empty the cart ")
         cart2.empty_cart(request)
         checkout2.send_order_notification(request, checkout_order_list)

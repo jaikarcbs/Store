@@ -161,7 +161,7 @@ a {
                 <h5 class="no-margin" style="margin: 0;font-size: 14px;">Hi {{username}},</h5>
                 <p style="margin-top: 20px;font-size: 14px;">Thanks for signing up.</p>
                 <p style="margin-top: 20px;font-size: 14px;">We've created a new 
-                 {% get_comp_url request %}account for you.</p>
+                 {% get_comp_name request %}account for you.</p>
                 <div class="account-detail">
                     <p style="margin-top: 20px;font-size: 14px;padding-left: 50px;">To activate your account, click this link within
             48 hours <a href="{{SITE_URL}}/accounts/vendor_admin_confirm/{{activation_key}}/" style="text-decoration: none;color: #010101;font-size: 13px;">{{SITE_URL}}/accounts/vendor_admin_confirm/{{activation_key}}</a></p>
