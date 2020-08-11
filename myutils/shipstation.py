@@ -548,8 +548,8 @@ class ShipmentLabel(ShipStationBase):
         d = super(ShipmentLabel, self).as_dict()
 
         d["dimensions"] = self.get_dimensions_as_dict()
-        d["shipFrom"] = self.get_billing_address_as_dict()
-        d["shipTo"] = self.get_shipping_address_as_dict()
+        d["shipFrom"] = self.get_ship_from_address_as_dict()
+        d["shipTo"] = self.get_ship_to_address_as_dict()
         d["weight"] = self.get_weight()
        
 

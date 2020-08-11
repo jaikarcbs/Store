@@ -50,6 +50,7 @@ urlpatterns = [
     url(r'^(?P<vendor_slug>[\w-]+)/vendor_dashboard_queries/$', views.vendor_dashboard_queries, {}, 'vendor_dashboard_queries'),
     url(r'^(?P<vendor_slug>[\w-]+)/vendor_dashboard_order_cancel/$', views.vendor_dashboard_order_cancel, {}, 'vendor_dashboard_order_cancel'),
 
+    url(r'^(?P<vendor_slug>[\w-]+)/vendor_dashboard_mng_shipment/$', views.vendor_dashboard_mng_shipment, {}, 'vendor_dashboard_mng_shipment'),
 
     url(r'^vendor_dashboard_redirect/$', views.vendor_dashboard_redirect, {}, 'vendor_dashboard_redirect'),
 
