@@ -22,14 +22,17 @@
         <nav class="navbar navbar-expand-lg navbar-light navbar_shadow">
             <a class="navbar-brand" href="{% url 'new_home' %}"> <img src="/static/dist/images/logo.svg" style="width:200px;"></a>
             <a href="" class="nav-link delivery_link font_size_14 ml-4" data-toggle="modal" data-target="#delivery_modal">
+                    {% if not request.user.is_superuser  %}
                 <img src="/static/dist/images/location_pin.svg">&nbsp;
                 <span class="mb-0 delivery_link" >
                     {% if request.session.user_pref_pincode %}
                     {{request.session.user_pref_pincode}}
                     {% else %}
                     Select your Location
-                {% endif %}</span>
+                {% endif %}
+            </span>
                 <input type="hidden" name="user_pref_zipcode" id="check_user_pref_zip" value="{{request.session.user_pref_pincode}}">
+                {% endif %}
             </a>
 
             <button class="navbar-toggler ml-auto mt-2" type="button" data-toggle="collapse" data-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
@@ -99,6 +102,7 @@
             {% include "_account_bar.html" %}
         </ul> -->
         <!-- </nav> -->
+        {% if not request.user.is_superuser  %}
         <div class="modal fade" id="delivery_modal">
             <div class="modal-dialog modal-md">
                 <div class="modal-content">
@@ -143,7 +147,7 @@
                 </div>
             </div>
         </div>
-    
+    {% endif %}
 
     <div class="container ">
       
