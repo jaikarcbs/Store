@@ -6,397 +6,432 @@
 {% load site_helper_tags %}
 {% load static %}
 {% load cache %}
-
 {% block menu %}
-{% comment %}
-
+    {% comment %}
     {% cache 86400 site_wide_menu %}
-    {% endcache %}
-    {% category_list3 request %}
+{% endcache %}
+{% category_list3 request %}
 {% endcomment %}
 {% endblock menu %}
-
 {% block inline_css_style %}
-    .auth-pagelet-desktop-wide-container {
-    max-width: 600px;
-    margin: 0 auto 0px;
-    }
-    .auth-pagelet-desktop-narrow-container {
-    max-width: 350px;
-    margin: 0 auto;
-    margin-bottom: 0px;
-    }
-    ul.messages {
-    margin-left: 0;
-    }
-    #auth-pv-client-side-error-box, #auth-pv-client-side-success-box {
-    display: none;
-    }
+.auth-pagelet-desktop-wide-container {
+max-width: 600px;
+margin: 0 auto 0px;
+}
+.auth-pagelet-desktop-narrow-container {
+max-width: 350px;
+margin: 0 auto;
+margin-bottom: 0px;
+}
+ul.messages {
+margin-left: 0;
+}
+#auth-pv-client-side-error-box, #auth-pv-client-side-success-box {
+display: none;
+}
 {% endblock inline_css_style %}
 {% block content_body %}
-
-    {% if is_mobile_exist %}
-        {% if messages %}
-            <div class="d-section d-spacing-top-base">
-                <div class="d-span12">
-                    <ul class="messages list-unstyled" id="messages">
-                        {% for message in messages %}
-                            {% if message.tags == "info" or message.tags == "debug" %}
-                                <div class="d-box d-alert d-alert-info d-spacing-small">
-                                    <div class="d-box-inner d-alert-container">
-                                        <h4 class="d-alert-heading">{{ message }}</h4>
-                                        <i class="d-icon d-icon-alert fa fa-info-circle"
-                                           style="font-size: 22px; line-height: 1.1;"></i>
-                                        <div class="d-alert-content"></div>
-                                    </div>
-                                </div>
-                            {% endif %}
-                            {% if message.tags == "error" %}
-                                <div class="d-box d-alert d-alert-error d-spacing-small">
-                                    <div class="d-box-inner d-alert-container">
-                                        <h4 class="d-alert-heading">{{ message }}</h4>
-                                        <i class="d-icon d-icon-alert fa fa-warning"
-                                           style="font-size: 22px; line-height: 1.1; color: red"></i>
-                                        <div class="d-alert-content"></div>
-                                    </div>
-                                </div>
-                            {% endif %}
-                            {% if message.tags == "warning" %}
-                                <div class="d-box d-alert d-alert-warning d-spacing-small">
-                                    <div class="d-box-inner d-alert-container">
-                                        <h4 class="d-alert-heading">{{ message }}</h4>
-                                        <i class="d-icon d-icon-alert fa fa-warning"
-                                           style="font-size: 22px; line-height: 1.1"></i>
-                                        <div class="d-alert-content"></div>
-                                    </div>
-                                </div>
-                            {% endif %}
-                            {% if message.tags == "success" %}
-                                <div class="d-box d-alert d-alert-success d-spacing-small">
-                                    <div class="d-box-inner d-alert-container">
-                                        <h4 class="d-alert-heading">{{ message }}</h4>
-                                        <i class="d-icon d-icon-alert fa fa-check"
-                                           style="font-size: 22px; line-height: 1.1"></i>
-                                        <div class="d-alert-content"></div>
-                                    </div>
-                                </div>
-                            {% endif %}
-                        {% endfor %}
-                    </ul>
-                    <div id="message">
-                    </div>
-                </div>
-            </div>
-        {% endif %}
-        <div class="d-section d-spacing-top-base">
-            <div class="d-section auth-pagelet-desktop-wide-container">
-                <div id="ap_cnepp_account_conflict_warning_page" class="d-section d-spacing-double-large">
-                    <div id="ap_cnepp_account_conflict_warning_page_message_box" class="d-section d-spacing-large card py-2 px-2">
-                        <div class="d-box d-alert d-alert-warning d-spacing-base">
-                            <div class="d-box-inner d-alert-container">
-                                <h4 class="d-alert-heading">
-                                   <i class="d-icon d-icon-alert fa fa-warning"
-                                  style="font-size: 22px;line-height: 2.1;margin-right: 3%;"></i> Mobile number already in use
-                                </h4>
-
-                                <div class="d-alert-content" style="
-    margin-left: 8%;
-">
-                                    <p>
-                                        There is another example-store account with the mobile number +91 {{ mobile_phone }}.
-                                    </p>
-                                    <p>
-                                        If you use this mobile number, all other accounts with this mobile number will
-                                        be disabled. Once disabled, these accounts will not be able to access order
-                                        history, digital purchases, example-store credits or any other data.
-                                    </p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="d-section">
-                        <h4 class="d-spacing-mini" style="
-    margin-top: 4%;
-">
-                            Are you sure you want to use +91 {{ mobile_phone }}?
-                        </h4>
-                        <form id="ap_cnepp_account_conflict_warning_customer_actions" method="post"
-                              action="{% site_url %}{% url 'login_security' %}?csrfmiddlewaretoken={{ csrf_token }}&action=CHANGE_MOBILE_PHONE_CONFLICT_WARNED_VERIFY&mobile_phone={{ mobile_phone }}"
-                              class="d-spacing-mini">
-                            {% csrf_token %}
-                            <input type="hidden" name="action" value="CHANGE_MOBILE_PHONE_CONFLICT_WARNED_VERIFY">
-                            <input type="hidden" name="mobile_phone" value="{{ mobile_phone }}">
-                            <a id="auth-account-conflict-continue-verify-url" class="d-link-normal text-dark"
-                               href="{% site_url %}{% url 'login_security' %}?csrfmiddlewaretoken={{ csrf_token }}&action=CHANGE_MOBILE_PHONE_CONFLICT_WARNED_VERIFY&mobile_phone={{ mobile_phone }}">
-                                Yes, verify +91 {{ mobile_phone }}
-                            </a>
-                        </form>
-                        <div class="d-section d-spacing-mini">
-                            <a id="auth-account-conflict-use-different-mobile-number-url" class="d-link-normal text-dark"
-                               href="{% site_url %}{% url 'login_security' %}?csrfmiddlewaretoken={{ csrf_token }}&action=CNEPP_MOBILE_PHONE&mobile_phone={{ mobile_phone }}">
-                                No, use a different mobile number
-                            </a>
-                        </div>
-                        <div class="d-section d-spacing-mini" style="
-    margin-bottom: 12%;
-">
-                            <a id="auth-account-conflict-cancel-url" class="d-link-normal text-dark"
-                               href="{% site_url %}{% url 'login_security' %}">
-                                Cancel
-                            </a>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    {% endif %}
-    {% if not is_mobile_exist and not otp_verified %}
-        <div class="d-section d-spacing-top-base">
-            <div class="d-section auth-pagelet-desktop-narrow-container">
-                <div class="d-section auth-pagelet-container">
-
-                    <div id="auth-pv-client-side-error-box"
-                         class="d-box d-alert d-alert-error auth-client-side-message-box d-spacing-base"
-                         aria-live="assertive" role="alert">
-                        <div class="d-box-inner d-alert-container">
-                            <h4 class="d-alert-heading">There was a problem</h4>
-                            <i class="d-icon d-icon-alert fa fa-warning"
-                               style="font-size: 22px; line-height: 1.1;"></i>
-                            <div class="d-alert-content">
-                                <ul class="d-unordered-list d-vertical d-spacing-none auth-pv-client-side-error-messages">
-                                    <li id="auth-there-was-an-error-throttled">
-                                        <span class="d-list-item">
-                                            Sorry, you've reached the maximum number of attempts today. Please try again later.
-                                        </span>
-                                    </li>
-                                    <li id="auth-there-was-an-error">
-                                        <span class="d-list-item">
-                                            Internal Error. Please try again later.
-                                        </span>
-                                    </li>
+<div class="container mt-5 mb-5">
+<div class="row">
+    <div class="col-md-3 col-sm-3">
+        <ul class="nav flex-column profile_links tablist bg-light" role="tablist">
+            <li class="nav-item">
+                <a id="profile_my_info" class="nav-link font_size_14 active"  href="{% url 'login_security' %}"><img
+                    src="/static/dist/images/icon_user.svg">&nbsp;&nbsp;
+                PROFILE</a>
+            </li>
+            <li class="nav-item">
+                <a id="profile_my_orders" class="nav-link font_size_14"  href="{% url 'your_orders' %}">
+                    <img class="profile_icon" src="/static/dist/images/icon_orders.svg">&nbsp;&nbsp; ORDERS
+                </a>
+            </li>
+            <li class="nav-item">
+                <a id="profile_my_address" class="nav-link font_size_14" href="{% url 'your_addresses' %}">
+                    <img src="/static/dist/images/icon_address.svg">&nbsp;&nbsp; ADDRESS
+                </a>
+            </li>
+            <li class="nav-item">
+                <a id="profile_wishlist" class="nav-link font_size_14"
+                    href="{% url 'wishlist' %}" >
+                    <img src="/static/dist/images/icon_wishlist.svg">&nbsp;&nbsp; WISHLIST
+                </a>
+            </li>
+            <li class="nav-item">
+                <a id="profile_cards_n_subs" class="nav-link font_size_14"
+                    href="{% url 'reward_points' %}" >
+                    <img src="/static/dist/images/icon_wallet.svg">&nbsp;&nbsp; REWARD POINTS
+                </a>
+            </li>
+            <li class="nav-item">
+                <a id="profile_follow" class="nav-link font_size_14"  href="{% url 'help_center' %}">
+                    <img src="/static/dist/images/icon_support.svg">&nbsp;&nbsp; SUPPORT
+                </a>
+            </li>
+        </ul>
+    </div>
+    <div class="col-md-9 col-sm-9 shadow">
+        <div class="tab-content pt-3 pb-5">
+            <div  class="container "><br>
+                {% if is_mobile_exist %}
+                    {% if messages %}
+                        <div class="d-section d-spacing-top-base">
+                            <div class="d-span12">
+                                <ul class="messages list-unstyled" id="messages">
+                                    {% for message in messages %}
+                                        {% if message.tags == "info" or message.tags == "debug" %}
+                                            <div class="d-box d-alert d-alert-info d-spacing-small">
+                                                <div class="d-box-inner d-alert-container">
+                                                    <h4 class="d-alert-heading">{{ message }}</h4>
+                                                    <i class="d-icon d-icon-alert fa fa-info-circle"
+                                                    style="font-size: 22px; line-height: 1.1;"></i>
+                                                    <div class="d-alert-content"></div>
+                                                </div>
+                                            </div>
+                                        {% endif %}
+                                        {% if message.tags == "error" %}
+                                            <div class="d-box d-alert d-alert-error d-spacing-small">
+                                                <div class="d-box-inner d-alert-container">
+                                                    <h4 class="d-alert-heading">{{ message }}</h4>
+                                                    <i class="d-icon d-icon-alert fa fa-warning"
+                                                    style="font-size: 22px; line-height: 1.1; color: red"></i>
+                                                    <div class="d-alert-content"></div>
+                                                </div>
+                                            </div>
+                                        {% endif %}
+                                        {% if message.tags == "warning" %}
+                                            <div class="d-box d-alert d-alert-warning d-spacing-small">
+                                                <div class="d-box-inner d-alert-container">
+                                                    <h4 class="d-alert-heading">{{ message }}</h4>
+                                                    <i class="d-icon d-icon-alert fa fa-warning"
+                                                    style="font-size: 22px; line-height: 1.1"></i>
+                                                    <div class="d-alert-content"></div>
+                                                </div>
+                                            </div>
+                                        {% endif %}
+                                        {% if message.tags == "success" %}
+                                            <div class="d-box d-alert d-alert-success d-spacing-small">
+                                                <div class="d-box-inner d-alert-container">
+                                                    <h4 class="d-alert-heading">{{ message }}</h4>
+                                                    <i class="d-icon d-icon-alert fa fa-check"
+                                                    style="font-size: 22px; line-height: 1.1"></i>
+                                                    <div class="d-alert-content"></div>
+                                                </div>
+                                            </div>
+                                        {% endif %}
+                                    {% endfor %}
                                 </ul>
-                            </div>
-                        </div>
-                    </div>
-                    <div id="auth-pv-client-side-success-box"
-                         class="d-box d-alert d-alert-success auth-client-side-message-box d-spacing-base">
-                        <div class="d-box-inner d-alert-container">
-                            <h4 class="d-alert-heading">Success</h4>
-                            <i class="d-icon d-icon-alert fa fa-check" style="font-size: 22px; line-height: 1.1;"></i>
-                            <div class="d-alert-content">
-                                <ul class="d-unordered-list d-nostyle d-vertical d-spacing-none auth-pv-client-side-success-messages">
-                                    <li id="auth-resend-code-succeeded">
-                                        <span class="d-list-item">
-                                            We've sent a new code by text message.
-                                        </span>
-                                    </li>
-                                </ul>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="d-box d-spacing-extra-large py-5">
-                        <div class="d-box-inner">
-                            <p>
-                            </p>
-                            <h1>
-                                Verify mobile number
-                            </h1>
-                            <p></p>
-                            <p>
-                                SMS with an OTP has been sent to your mobile number:
-                                <span class="d-text-bold">
-                                    {{ mobile_phone }}
-                                </span>
-                                <a class="d-link-normal d-text-normal"
-                                   href="{% url 'login_security' %}?csrfmiddlewaretoken={{ csrf_token }}&action=CNEPP_MOBILE_PHONE&mobile_phone={{ mobile_phone }}">
-                                    Change
-                                </a>
-                            </p>
-                            <div class="d-row d-spacing-top-large">
-                                <div class="d-column d-span5">
-                                    <label for="auth-pv-enter-code" class="d-form-label">
-                                        Enter OTP:
-                                    </label>
+                                <div id="message">
                                 </div>
-                                <div class="d-column d-span5 d-text-right d-span-last">
-                                    <form id="auth-resend-form" method="post"
-                                          action="{% url 'ajax_resent_otp' %}?csrfmiddlewaretoken={{ csrf_token }}&retrytype=text&phone={{ mobile_phone }}"
-                                          class="d-spacing-mini">
-                                        <a id="auth-resend-code-link" class="d-spacing-extra-large d-link-normal"
-                                           href="#">
-                                            Resend OTP
+                            </div>
+                        </div>
+                    {% endif %}
+                    <div class="d-section d-spacing-top-base">
+                        <div class="d-section auth-pagelet-desktop-wide-container">
+                            <div id="ap_cnepp_account_conflict_warning_page" class="d-section d-spacing-double-large">
+                                <div id="ap_cnepp_account_conflict_warning_page_message_box" class="d-section d-spacing-large card py-2 px-2">
+                                    <div class="d-box d-alert d-alert-warning d-spacing-base">
+                                        <div class="d-box-inner d-alert-container">
+                                            <h4 class="d-alert-heading">
+                                            <i class="d-icon d-icon-alert fa fa-warning"
+                                            style="font-size: 22px;line-height: 2.1;margin-right: 3%;"></i> Mobile number already in use
+                                            </h4>
+                                            <div class="d-alert-content" style="
+                                                margin-left: 8%;
+                                                ">
+                                                <p>
+                                                    There is another example-store account with the mobile number +91 {{ mobile_phone }}.
+                                                </p>
+                                                <p>
+                                                    If you use this mobile number, all other accounts with this mobile number will
+                                                    be disabled. Once disabled, these accounts will not be able to access order
+                                                    history, digital purchases, example-store credits or any other data.
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="d-section">
+                                    <h4 class="d-spacing-mini" style="
+                                    margin-top: 4%;
+                                    ">
+                                    Are you sure you want to use +91 {{ mobile_phone }}?
+                                    </h4>
+                                    <form id="ap_cnepp_account_conflict_warning_customer_actions" method="post"
+                                        action="{% site_url %}{% url 'login_security' %}?csrfmiddlewaretoken={{ csrf_token }}&action=CHANGE_MOBILE_PHONE_CONFLICT_WARNED_VERIFY&mobile_phone={{ mobile_phone }}"
+                                        class="d-spacing-mini">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="action" value="CHANGE_MOBILE_PHONE_CONFLICT_WARNED_VERIFY">
+                                        <input type="hidden" name="mobile_phone" value="{{ mobile_phone }}">
+                                        <a id="auth-account-conflict-continue-verify-url" class="d-link-normal text-dark"
+                                            href="{% site_url %}{% url 'login_security' %}?csrfmiddlewaretoken={{ csrf_token }}&action=CHANGE_MOBILE_PHONE_CONFLICT_WARNED_VERIFY&mobile_phone={{ mobile_phone }}">
+                                            Yes, verify +91 {{ mobile_phone }}
                                         </a>
                                     </form>
+                                    <div class="d-section d-spacing-mini">
+                                        <a id="auth-account-conflict-use-different-mobile-number-url" class="d-link-normal text-dark"
+                                            href="{% site_url %}{% url 'login_security' %}?csrfmiddlewaretoken={{ csrf_token }}&action=CNEPP_MOBILE_PHONE&mobile_phone={{ mobile_phone }}">
+                                            No, use a different mobile number
+                                        </a>
+                                    </div>
+                                    <div class="d-section d-spacing-mini" style="
+                                        margin-bottom: 12%;
+                                        ">
+                                        <a id="auth-account-conflict-cancel-url" class="d-link-normal text-dark"
+                                            href="{% site_url %}{% url 'login_security' %}">
+                                            Cancel
+                                        </a>
+                                    </div>
                                 </div>
                             </div>
-                            <form id="auth-pv-form" method="post" action="{% url 'login_security' %}"
-                                  class="d-spacing-none">
-                                {% csrf_token %}
-                                <input type="hidden" name="action" value="MOBILE_PHONE_VERIFICATION">
-                                <input type="hidden" name="mobile_phone" value="{{ mobile_phone }}">
-                                <div>
-                                </div>
-                                <input type="tel" maxlength="6" id="id_code" autocomplete="off" name="code"
-                                       class="d-input-text d-span12 d-spacing-medium auth-autofocus auth-required-field">
-                                <span class="d-button d-spacing-medium d-button-span12 d-button-primary"
-                                      id="d-autoid-0">
-                                    <span class="d-button-inner">
-                                        <input id="auth-verify-button" name="pvSubmit" class="d-button-input"
-                                               type="submit"
-                                               aria-labelledby="d-autoid-0-announce" value="Verify">
-                                      <!--   <span class="d-button-text" aria-hidden="true" id="d-autoid-0-announce">
-                                            Verify
-                                        </span> -->
-                                    </span>
-                                </span>
-                            </form>
                         </div>
                     </div>
-                </div>
-            </div>
-        </div>
-    {% endif %}
-    {% if otp_verified %}
-        <div class="d-section d-spacing-top-base">
-            <div class="d-section auth-pagelet-desktop-wide-container">
-                <ol id="breadcrumb_cnepp" class="d-ordered-list d-horizontal">
-                    <li style="display: inline-block">
-                        <span class="d-list-item">
-                            <a class="d-link-normal" href="{% url 'your_account' %}">
-                                Your Account
-                            </a>
-                        </span>
-                    </li>
-                    <li style="display: inline-block"><span class="d-list-item">›</span></li>
-                    <li style="display: inline-block">
-                        <span class="d-list-item d-color-state">
-                            Login &amp; Security
-                        </span>
-                    </li>
-                </ol>
-                <h1>
-                    Change Mobile Number
-                </h1>
-                <div class="d-box">
-                    <div class="d-box-inner">
-                        <div id="auth-cnepp-confirm-text" class="d-section d-spacing-large">
-                    <span>
-                        Please confirm the change to your mobile number:
-                    </span>
-                        </div>
-                        <div class="d-fixed-right-grid">
-                            <div class="d-fixed-right-grid-inner" style="padding-right:0px">
-                                <div class="d-fixed-right-grid-col" style="float:left;">
-                                    <div class="d-section">
-                                        <form method="post" novalidate=""
-                                              action="{% site_url %}{% url 'login_security' %}">
-                                            {% csrf_token %}
-                                            <input type="hidden" name="action" value="CHANGE_PHONE_CONFIRMED">
-                                            <input type="hidden" name="mobile_phone" value="{{ mobile_phone }}">
-                                            <div class="d-section d-spacing-large">
-                                                <div class="d-row">
-                                            <span class="d-text-bold">
-                                                Old number:
-                                            </span>
-                                                </div>
-                                                <div class="d-row">
-                                            <span id="auth-cnepp-old-phone-number">
-                                                IN +91 {{ user_profile.phone }}
-                                            </span>
-                                                </div>
-                                                <div class="d-row d-spacing-top-medium">
-                                            <span class="d-text-bold">
-                                                New number:
-                                            </span>
-                                                </div>
-                                                <div class="d-row">
-                                            <span id="auth-cnepp-new-phone-number">
-                                                IN +91 {{ mobile_phone }}
-                                            </span>
-                                                </div>
-                                                <div class="d-row d-spacing-top-medium">
-
-                                                    <label for="ap_password" class="d-form-label auth-mobile-label">
-                                                        Password:
-                                                    </label>
-                                                </div>
-                                                <div class="d-row">
-                                                    <input type="password" maxlength="1024" id="id_password"
-                                                           name="password"
-                                                           class="d-input-text d-span12 auth-autofocus auth-required-field">
-                                                </div>
-                                            </div>
-                                            <div class="d-fixed-right-grid">
-                                                <div class="d-fixed-right-grid-inner" style="padding-right:0px">
-                                                    <div class="d-fixed-right-grid-col" style="float:left;">
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <div class="d-row">
-                                                <span class="d-button d-button-span12 d-button-primary">
-                                                    <span class="d-button-inner">
-                                                        <input class="d-button-input" type="submit">
-                                                        <span class="d-button-text" aria-hidden="true">
-                                                            Save changes
-                                                        </span>
+                {% endif %}
+                {% if not is_mobile_exist and not otp_verified %}
+                    <div class="d-section d-spacing-top-base">
+                        <div class="d-section auth-pagelet-desktop-narrow-container">
+                            <div class="d-section auth-pagelet-container">
+                                <div id="auth-pv-client-side-error-box"
+                                    class="d-box d-alert d-alert-error auth-client-side-message-box d-spacing-base"
+                                    aria-live="assertive" role="alert">
+                                    <div class="d-box-inner d-alert-container">
+                                        <h4 class="d-alert-heading">There was a problem</h4>
+                                        <i class="d-icon d-icon-alert fa fa-warning"
+                                        style="font-size: 22px; line-height: 1.1;"></i>
+                                        <div class="d-alert-content">
+                                            <ul class="d-unordered-list d-vertical d-spacing-none auth-pv-client-side-error-messages">
+                                                <li id="auth-there-was-an-error-throttled">
+                                                    <span class="d-list-item">
+                                                        Sorry, you've reached the maximum number of attempts today. Please try again later.
                                                     </span>
-                                                </span>
+                                                </li>
+                                                <li id="auth-there-was-an-error">
+                                                    <span class="d-list-item">
+                                                        Internal Error. Please try again later.
+                                                    </span>
+                                                </li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div id="auth-pv-client-side-success-box"
+                                    class="d-box d-alert d-alert-success auth-client-side-message-box d-spacing-base">
+                                    <div class="d-box-inner d-alert-container">
+                                        <h4 class="d-alert-heading">Success</h4>
+                                        <i class="d-icon d-icon-alert fa fa-check" style="font-size: 22px; line-height: 1.1;"></i>
+                                        <div class="d-alert-content">
+                                            <ul class="d-unordered-list d-nostyle d-vertical d-spacing-none auth-pv-client-side-success-messages">
+                                                <li id="auth-resend-code-succeeded">
+                                                    <span class="d-list-item">
+                                                        We've sent a new code by text message.
+                                                    </span>
+                                                </li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="d-box d-spacing-extra-large py-5">
+                                    <div class="d-box-inner">
+                                        <p>
+                                        </p>
+                                        <h1>
+                                        Verify mobile number
+                                        </h1>
+                                        <p></p>
+                                        <p>
+                                            SMS with an OTP has been sent to your mobile number:
+                                            <span class="d-text-bold">
+                                                {{ mobile_phone }}
+                                            </span>
+                                            <a class="d-link-normal d-text-normal"
+                                                href="{% url 'login_security' %}?csrfmiddlewaretoken={{ csrf_token }}&action=CNEPP_MOBILE_PHONE&mobile_phone={{ mobile_phone }}">
+                                                Change
+                                            </a>
+                                        </p>
+                                        <div class="d-row d-spacing-top-large">
+                                            <div class="d-column d-span5">
+                                                <label for="auth-pv-enter-code" class="d-form-label">
+                                                    Enter OTP:
+                                                </label>
                                             </div>
+                                            <div class="d-column d-span5 d-text-right d-span-last">
+                                                <form id="auth-resend-form" method="post"
+                                                    action="{% url 'ajax_resent_otp' %}?csrfmiddlewaretoken={{ csrf_token }}&retrytype=text&phone={{ mobile_phone }}"
+                                                    class="d-spacing-mini">
+                                                    <a id="auth-resend-code-link" class="d-spacing-extra-large d-link-normal"
+                                                        href="#">
+                                                        Resend OTP
+                                                    </a>
+                                                </form>
+                                            </div>
+                                        </div>
+                                        <form id="auth-pv-form" method="post" action="{% url 'login_security' %}"
+                                            class="d-spacing-none">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="action" value="MOBILE_PHONE_VERIFICATION">
+                                            <input type="hidden" name="mobile_phone" value="{{ mobile_phone }}">
+                                            <div>
+                                            </div>
+                                            <input type="tel" maxlength="6" id="id_code" autocomplete="off" name="code"
+                                            class="d-input-text d-span12 d-spacing-medium auth-autofocus auth-required-field">
+                                            <span class="d-button d-spacing-medium d-button-span12 d-button-primary"
+                                                id="d-autoid-0">
+                                                <span class="d-button-inner">
+                                                    <input id="auth-verify-button" name="pvSubmit" class="d-button-input"
+                                                    type="submit"
+                                                    aria-labelledby="d-autoid-0-announce" value="Verify">
+                                                    <!--   <span class="d-button-text" aria-hidden="true" id="d-autoid-0-announce">
+                                                        Verify
+                                                    </span> -->
+                                                </span>
+                                            </span>
                                         </form>
                                     </div>
                                 </div>
                             </div>
                         </div>
                     </div>
-                </div>
+                {% endif %}
+                {% if otp_verified %}
+                    <div class="d-section d-spacing-top-base">
+                        <div class="d-section auth-pagelet-desktop-wide-container">
+                            <ol id="breadcrumb_cnepp" class="d-ordered-list d-horizontal">
+                                <li style="display: inline-block">
+                                    <span class="d-list-item">
+                                        <a class="d-link-normal" href="{% url 'your_account' %}">
+                                            Your Account
+                                        </a>
+                                    </span>
+                                </li>
+                                <li style="display: inline-block"><span class="d-list-item">›</span></li>
+                                <li style="display: inline-block">
+                                    <span class="d-list-item d-color-state">
+                                        Login &amp; Security
+                                    </span>
+                                </li>
+                            </ol>
+                            <h1>
+                            Change Mobile Number
+                            </h1>
+                            <div class="d-box">
+                                <div class="d-box-inner">
+                                    <div id="auth-cnepp-confirm-text" class="d-section d-spacing-large">
+                                        <span>
+                                            Please confirm the change to your mobile number:
+                                        </span>
+                                    </div>
+                                    <div class="d-fixed-right-grid">
+                                        <div class="d-fixed-right-grid-inner" style="padding-right:0px">
+                                            <div class="d-fixed-right-grid-col" style="float:left;">
+                                                <div class="d-section">
+                                                    <form method="post" novalidate=""
+                                                        action="{% site_url %}{% url 'login_security' %}">
+                                                        {% csrf_token %}
+                                                        <input type="hidden" name="action" value="CHANGE_PHONE_CONFIRMED">
+                                                        <input type="hidden" name="mobile_phone" value="{{ mobile_phone }}">
+                                                        <div class="d-section d-spacing-large">
+                                                            <div class="d-row">
+                                                                <span class="d-text-bold">
+                                                                    Old number:
+                                                                </span>
+                                                            </div>
+                                                            <div class="d-row">
+                                                                <span id="auth-cnepp-old-phone-number">
+                                                                    IN +91 {{ user_profile.phone }}
+                                                                </span>
+                                                            </div>
+                                                            <div class="d-row d-spacing-top-medium">
+                                                                <span class="d-text-bold">
+                                                                    New number:
+                                                                </span>
+                                                            </div>
+                                                            <div class="d-row">
+                                                                <span id="auth-cnepp-new-phone-number">
+                                                                    IN +91 {{ mobile_phone }}
+                                                                </span>
+                                                            </div>
+                                                            <div class="d-row d-spacing-top-medium">
+                                                                <label for="ap_password" class="d-form-label auth-mobile-label">
+                                                                    Password:
+                                                                </label>
+                                                            </div>
+                                                            <div class="d-row">
+                                                                <input type="password" maxlength="1024" id="id_password"
+                                                                name="password"
+                                                                class="d-input-text d-span12 auth-autofocus auth-required-field">
+                                                            </div>
+                                                        </div>
+                                                        <div class="d-fixed-right-grid">
+                                                            <div class="d-fixed-right-grid-inner" style="padding-right:0px">
+                                                                <div class="d-fixed-right-grid-col" style="float:left;">
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="d-row">
+                                                            <span class="d-button d-button-span12 d-button-primary">
+                                                                <span class="d-button-inner">
+                                                                    <input class="d-button-input" type="submit">
+                                                                    <span class="d-button-text" aria-hidden="true">
+                                                                        Save changes
+                                                                    </span>
+                                                                </span>
+                                                            </span>
+                                                        </div>
+                                                    </form>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                {% endif %}
             </div>
         </div>
-    {% endif %}
-
+    </div>
+</div>
+</div>
 {% endblock %}
-
 {% block support %}
 {% endblock support %}
-
 {% block scripts %}
-    {{ block.super }}
-    <script type="text/javascript">
-        let retry_count = 0;
-        $('#ap_cnepp_account_conflict_warning_customer_actions, #auth-account-conflict-continue-verify-url').on('click', function (e) {
-            e.preventDefault();
-            $('#ap_cnepp_account_conflict_warning_customer_actions').submit();
-        });
-        $('#auth-resend-form').on('click', function (event) {
-            event.preventDefault();
-            if (retry_count < 4) {
-                f($(this).attr('action'));
-                retry_count += 1;
-            } else {
-                $('#auth-pv-client-side-error-box').show();
-            }
-        });
-        $('#auth-resend-code-link').on('click', function (event) {
-            event.preventDefault();
-            let parent = $(event.target).parents('form#auth-resend-form');
-            if (retry_count < 4) {
-                f(parent.attr('action'));
-                retry_count += 1;
-            } else {
-                $('#auth-pv-client-side-error-box').show();
-            }
-        });
-
-        function f(url) {
-            $('#auth-pv-client-side-success-box').hide();
-            $.ajax({
-                url: url,
-                type: 'POST',
-                success: function (resp) {
-                    $('#auth-pv-client-side-success-box').show();
-                },
-                error: function (e) {
-                }
-            });
-        }
-    </script>
+{{ block.super }}
+<script type="text/javascript">
+let retry_count = 0;
+$('#ap_cnepp_account_conflict_warning_customer_actions, #auth-account-conflict-continue-verify-url').on('click', function (e) {
+e.preventDefault();
+$('#ap_cnepp_account_conflict_warning_customer_actions').submit();
+});
+$('#auth-resend-form').on('click', function (event) {
+event.preventDefault();
+if (retry_count < 4) {
+f($(this).attr('action'));
+retry_count += 1;
+} else {
+$('#auth-pv-client-side-error-box').show();
+}
+});
+$('#auth-resend-code-link').on('click', function (event) {
+event.preventDefault();
+let parent = $(event.target).parents('form#auth-resend-form');
+if (retry_count < 4) {
+f(parent.attr('action'));
+retry_count += 1;
+} else {
+$('#auth-pv-client-side-error-box').show();
+}
+});
+function f(url) {
+$('#auth-pv-client-side-success-box').hide();
+$.ajax({
+url: url,
+type: 'POST',
+success: function (resp) {
+$('#auth-pv-client-side-success-box').show();
+},
+error: function (e) {
+}
+});
+}
+</script>
 {% endblock scripts %}
