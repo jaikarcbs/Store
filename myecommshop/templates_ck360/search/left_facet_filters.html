@@ -1,10 +1,16 @@
 {% load catalog_filters %}
+<style type="text/css">
+.orange_border_bottom {
+    border-bottom: 1px solid #f47920;
+    padding-bottom: inherit;
+}
+</style>
 <nav class="navbar border">
     <ul class="navbar-nav vertical_navbar">
         {% include "search/left_facet_filter_categories.html" %}
         {% if discount_percent.max and discount_percent_facet and show_extra_filters == True %}
         <li class="nav-item">
-            <a class="nav-link border_bottom mb-2" href="#"><strong> Customer Ratings </strong></a>
+            <a class="nav-link border_bottom mb-2" href="#"><strong class="orange_border_bottom"> Customer Ratings </strong></a>
             <ul aria-labelledby="review_rating_facet" class="nav flex-column ml-3 font_size_14">
                 {% with clear_rt_url=reset_urls_dict|get_item:'rt' %}
                 {% if clear_rt_url.enabled == True %}
@@ -46,7 +52,7 @@
 
         {% if brand_list|length > 0 %}
         <li class="nav-item">
-            <a class="nav-link border_bottom mb-2" href="#"><strong> BRAND </strong></a>
+            <a class="nav-link border_bottom mb-2" href="#"><strong class="orange_border_bottom"> BRAND </strong></a>
             {% with clear_brd_url=reset_urls_dict|get_item:'ref_rfb' %}
             {% if clear_brd_url.enabled == True %}
         <li class="d-spacing-micro s-list-item">
@@ -102,7 +108,7 @@
         {% endif %}
         {% if base_product %}
         <li class="nav-item">
-            <a class="nav-link border_bottom mb-2" href="#"><strong> Base Product </strong></a>
+            <a class="nav-link border_bottom mb-2" href="#"><strong class="orange_border_bottom"> Base Product </strong></a>
             {% for base in base_product %}
             <div class=" font_size_14 ml-3 mt-3">
                 <input type="checkbox" id="baseCheck">
@@ -113,7 +119,7 @@
         {% endif %}
         {% if discount_percent.max and discount_percent_facet and show_extra_filters == True %}
         <li class="nav-item">
-            <a class="nav-link border_bottom mb-2" href="#"><strong> Discount </strong></a>
+            <a class="nav-link border_bottom mb-2" href="#"><strong class="orange_border_bottom"> Discount </strong></a>
             {% with clear_dcp_url=reset_urls_dict|get_item:'dcp' %}
             {% if clear_dcp_url.enabled == True %}
 
@@ -140,7 +146,7 @@
         {% endif %}
         {% if pack_size %}
         <li class="nav-item">
-            <a class="nav-link border_bottom" href="#"><strong> Pack Size </strong></a>
+            <a class="nav-link border_bottom" href="#"><strong class="orange_border_bottom"> Pack Size </strong></a>
             {% for size in pack_size %}
             <div class=" font_size_14 ml-3 mt-3">
                 <input type="checkbox" id="discountCheck_01">
@@ -152,7 +158,7 @@
         {% endif%}
         {% if vendor_list|length > 0 and show_extra_filters == True %}
         <li class="nav-item">
-            <a class="nav-link border_bottom mb-2"><strong>Seller</strong></a>
+            <a class="nav-link border_bottom mb-2"><strong class="orange_border_bottom">Seller</strong></a>
             <ul class="d-unordered-list d-nostyle d-vertical d-spacing-medium">
                 {% with clear_ven_url=reset_urls_dict|get_item:'ref_rfven' %}
                 {% if clear_ven_url.enabled == True %}
@@ -186,7 +192,7 @@
         {% endif%}
         {% if price_range_facet and show_extra_filters == True %}
         <li class="nav-item">
-            <a class="nav-link border_bottom mb-2"><strong>Price</strong></a>
+            <a class="nav-link border_bottom mb-2"><strong class="orange_border_bottom">Price</strong></a>
             {% with clear_prcrange_url=reset_urls_dict|get_item:'prcrange' %}
             {% if clear_prcrange_url.enabled == True %}
         <li class="d-spacing-micro s-list-item">
@@ -225,7 +231,7 @@
         {% endif%}
         {% if availability_facet and show_extra_filters == True %}
         <li class="nav-item mt-2">
-            <a class="nav-link border_bottom mb-2"><strong>Availability</strong></a>
+            <a class="nav-link border_bottom mb-2"><strong class="orange_border_bottom">Availability</strong></a>
             <ul class="d-unordered-list d-nostyle d-vertical d-spacing-medium">
                 {% with clear_instock_url=reset_urls_dict|get_item:'instock' %}
                 {% if clear_instock_url.enabled == True %}
@@ -261,7 +267,7 @@
         {% endif%}
         {% if new_arrivals_facet and show_extra_filters == True %}
         <li class="nav-item">
-            <a class="nav-link border_bottom mb-2"><strong> New Arrivals</strong></a>
+            <a class="nav-link border_bottom mb-2"><strong class="orange_border_bottom"> New Arrivals</strong></a>
             <ul class="d-unordered-list d-nostyle d-vertical d-spacing-medium">
                 {% with clear_ar_url=reset_urls_dict|get_item:'ar' %}
                 {% if clear_ar_url.enabled == True %}

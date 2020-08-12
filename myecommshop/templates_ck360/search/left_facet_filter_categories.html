@@ -1,8 +1,14 @@
 {% load catalog_filters %}
 {% if category %}
+<style type="text/css">
+.orange_border_bottom {
+    border-bottom: 1px solid #f47920;
+    padding-bottom: inherit;
+}
+</style>
 <li class="nav-item">
     <a class="nav-link border_bottom mb-2">
-        <strong> Categories </strong>
+        <strong class="orange_border_bottom"> Categories </strong>
     </a>
     <ul class="nav flex-column ml-3 font_size_14" aria-labelledby="n-title" class="d-unordered-list d-nostyle d-vertical d-spacing-medium">
         {% for cat in category.get_ancestors_qs %}
@@ -32,7 +38,7 @@
     <div id="departments" class="">
         <div id="n-title" class="">
             <a class="nav-link border_bottom mb-2">
-                <strong>
+                <strong class="orange_border_bottom">
                     Categories
                 </strong>
             </a>
