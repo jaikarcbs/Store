@@ -181,7 +181,7 @@ function csrfSafeMethod(method) {
 $(function() {
     'use strict';
     // Change this to the location of your server-side upload handler:
-    var url = "{% url 'shared_upload_image' %}";
+    var url = "{% url 'super_admin_dashboard_upload_image' %}";
     var csrftoken = $.cookie('csrftoken');
     $('#fileupload').fileupload({
             url: url,

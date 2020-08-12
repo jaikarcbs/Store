@@ -7056,8 +7056,11 @@ def vendor_dashboard_upload_image(request,vendor_slug,template_name='dashboard/v
                 })
             # return render(request, template_name,locals() )
         return HttpResponse(json.dumps(response), content_type='application/json')
+    if USE_SHARED_CATALOG == True:
+        picture_qs =Picture.objects.all()
+    else:
+        picture_qs =Picture.objects.filter(vendor=vendor)
 
-    picture_qs =Picture.objects.filter(vendor=vendor)
     return render(request, template_name,locals() )
 
 
