@@ -59,7 +59,7 @@ text-shadow: rgb(176, 190, 217) 1px 1px, rgb(176, 190, 217) -1px -1px, rgb(176, 
             <li class="nav-item"><a class="nav-link" href="{% url 'super_admin_dashboard_free_shipping_ord_value' %}">Free Shipping Order Value</a></li>
         </ul>
     
-    <a href="{% url 'shared_update_index' %}" class="btn btn_outline_green  active col-md-3 my-3">Update Index</a>
+    <a href="{% url 'shared_update_index' %}" id="update_index" class="btn btn_outline_green  active col-md-3 my-3">Update Index</a>
     <ul class="nav nav-tabs">
         <li class="nav-item"><a class="nav-link active" href="{% url 'shared_catalog_setup' %}">Category</a></li>
         <li class="nav-item"><a class="nav-link" href="{% url 'shared_catalog_setup_taxclass' %}">Tax classes</a></li>
@@ -169,6 +169,29 @@ $(function() {
 
             },
         });
+    });
+
+    $('#update_index').click(function(e){
+    block_form();
+     e.preventDefault();
+        $.ajax({
+            url: "{% url 'shared_update_index' %}",
+            type: 'GET',
+            async: true,
+            cache: false,
+            processData: false,
+            contentType: false,
+            success: function(data) {
+              unblock_form()
+              window.location.href ="{% url 'shared_catalog_setup' %}";
+               
+            },
+             failure: function() {
+              unblock_form()
+           console.log('failure')
+          },
+        });
+
     });
 
 
