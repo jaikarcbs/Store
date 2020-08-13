@@ -98,7 +98,7 @@ def show_cart(request, template_name="cart/cart.html"):
     #company_profile = CompanyProfile.objects.first()
     if request.method == 'POST':
         postdata = request.POST.copy()
-        delivery_form = CartDeliveryOptionForm()
+        # delivery_form = CartDeliveryOptionForm(request=request)
 
         # print(postdata,'postdata')
         if postdata['submit_cart'] == 'Remove':
@@ -216,7 +216,7 @@ def show_cart(request, template_name="cart/cart.html"):
 
         if postdata['submit_cart'] == 'delivery_option' and settings.ECOMM_COUNTRY == "UK":
             postdata = request.POST.copy()
-            delivery_form = CartDeliveryOptionForm(request.POST)
+            delivery_form = CartDeliveryOptionForm(request.POST,request=request)
             coupon_code = postdata.get('coupon_code', '')
             currency = settings.CURRENCY_SYMBOL
             cart_total = 0
@@ -279,7 +279,7 @@ def show_cart(request, template_name="cart/cart.html"):
                 
                 return HttpResponseBadRequest(json.dumps(errors_dict))
     else:
-        delivery_form = CartDeliveryOptionForm()
+        delivery_form = CartDeliveryOptionForm(request=request)
 
     page_title = 'Shopping Cart'
     # user cart ******************************
