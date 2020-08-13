@@ -947,5 +947,20 @@ def get_comp_logo(request):
     company = CompanyProfile.objects.first()
     return locals()
 
+@register.inclusion_tag("tags/comp_name.html")
+def get_comp_name(request):
+    company = CompanyProfile.objects.first()
+    return locals()
+
+@register.inclusion_tag("tags/comp_url.html")
+def get_comp_url(request):
+    company = CompanyProfile.objects.first()
+    return locals()
+
+@register.inclusion_tag("tags/comp_email.html")
+def get_comp_email(request):
+    company = CompanyProfile.objects.first()
+    return locals()
+
 
 

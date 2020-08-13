@@ -30,18 +30,18 @@
 {% endblock inline_css_style %}
 
 {% block content_body %}
-    <!-- breadcrumb start -->
-    <section class="breadcrumb-section breadcrumb-section-xs">
-        <div class="container-fluid breadcrumb-container no-bottom-margin">
-            <div class="row">
-                <div class="col-lg-6 col-md-6 col-sm-6 col-xs-12 breadcrumb-col">
-                    <a href="{% url 'new_home' %}">Home</a> <i class="fa fa-chevron-right"></i>
-                    <span>Order Receipt</span>
-                </div>
-            </div>
-        </div>
-    </section>
-    <!-- breadcrumb end -->
+<!-- breadcrumb start -->
+<section class="breadcrumb-section breadcrumb-section-xs">
+  <div class="container-fluid breadcrumb-container no-bottom-margin">
+    <nav class="breadcrumb breadcrumb_ck360 ">
+      <a href="{% url 'new_home' %}" class="breadcrumb-item">Home </a>
+    
+    <span class="breadcrumb-item active">Order Receipt</span>
+    </nav>
+  </div>
+</section>
+<!-- breadcrumb end -->
+   
     <section class="product-detail-section">
         <div class="container-fluid">
             <div class="row">
@@ -61,13 +61,14 @@
 
                         {% else %}
                             <p> You might try placing the order again in a little while or <a
-                                    href="mailto:info@example-store.com"> contact support</a> if the problem persists. </p>
+                                    href="mailto:{% get_comp_email request %}"> contact support</a> if the problem persists. </p>
 
                         {% endif %}
                     {% endif %}
                     {% if rewarded %}
                         <p><strong style="color:blue;"> Congratulations..!! Your have earned <font size="4">
-                            &nbsp; {{ rewarded|currency }} </font> &nbsp; example-store cash. You can redeem (use for product
+                            &nbsp; {{ rewarded|currency }} </font> &nbsp; 
+                            {% get_comp_name request %} cash. You can redeem (use for product
                             purchase) after you receive the ordered product.</strong></p>
                     {% endif %}
                 </div>

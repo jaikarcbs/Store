@@ -48,7 +48,7 @@
     {% block meta_seo %}
     {% endblock meta_seo %}
 
-    <title>{% block head_title_base %}My Ecommerce Store|
+    <title>{% block head_title_base %} {% get_comp_name request %}|
         {% block head_title %}{% endblock %}{% if site_name %} {{ site_name }}.com{% endif %}{% endblock %}</title>
 
     {% block head %}
@@ -127,14 +127,14 @@
   {
     "@context": "https://schema.org",
     "@type": "Organization",
-    "name": "example-store",
-    "url": "http://www.example-store.com",
-    "logo": "http://www.example-store.com/static/dist/images/logo.png",
+    "name": "{% get_comp_name request %}",
+    "url": "{% get_comp_url request %}",
+    "logo": "{% get_comp_url request %}/static/dist/images/logo.png",
     "sameAs": [
-      "http://www.facebook.com/example-store-dot-com/",
-      "https://twitter.com/example-store-dot-com/",
-      "http://instagram.com/example-store-dot-com/",
-      "https://in.pinterest.com/example-store-dot-com/"
+      "http://www.facebook.com/{% get_comp_url request %}-dot-com/",
+      "https://twitter.com/{% get_comp_url request %}-dot-com/",
+      "http://instagram.com/{% get_comp_url request %}-dot-com/",
+      "https://in.pinterest.com/{% get_comp_url request %}-dot-com/"
     ],
     "contactPoint": [{
       "@type": "ContactPoint",
@@ -177,15 +177,15 @@
 {
   "@context": "https://schema.org",
   "@type": "WebSite",
-  "url": "https://www.example-store.com/",
+  "url": "{% get_comp_url request %}",
   "potentialAction": [{
       "@type": "SearchAction",
-      "target": "https://www.example-store.com/search/?q={search_term_string}",
+      "target": "{% get_comp_url request %}/search/?q={search_term_string}",
       "query-input": "required name=search_term_string"
     },
     {
       "@type": "SearchAction",
-      "target": "android-app://com.example-store.deal/https/www.example-store.com/api/landing_page/catalog/search/?q={search_term_string}",
+      "target": "android-app://com.{% get_comp_url request %}.deal/{% get_comp_url request %}/api/landing_page/catalog/search/?q={search_term_string}",
       "query-input": "required name=search_term_string"
     }
   ]

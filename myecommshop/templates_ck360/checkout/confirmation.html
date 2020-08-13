@@ -146,7 +146,7 @@
 
         {% endif %}
          {% if paytype_dict.redeem_reward_points %}
-          <strong> Redeemed Reward Points(example-store Cash): </strong>
+          <strong> Redeemed Reward Points( {% get_comp_name request %}Cash): </strong>
             {{paytype_dict.redeem_reward_points}} <br>
 
         {% endif %}
@@ -247,7 +247,7 @@
             <tr>
 
               <td colspan="10" class="text-right">
-                Redeemed reward points(example-store Cash):
+                Redeemed reward points({% load catalog_tags %} Cash):
               </td>
               <td class="text-right">
                 {{cart.redeemed_reward_points|currency }}

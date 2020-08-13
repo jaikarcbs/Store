@@ -1,4 +1,5 @@
 {% extends "landing_page_base2.html" %}
+{% load catalog_tags %}
 
 {% load crispy_forms_tags %}
 {% load static %}
@@ -96,7 +97,7 @@
                         <th>Cash on Delivery</th>
                         <th>Net Banking</th>
                         <th>Credit / Debit Card</th>
-                        <th>Reward Points(example-store Cash)</th>
+                        <th>Reward Points({% get_comp_name request %} Cash)</th>
                         <th>Coupon</th>
                         <th>Total Value</th>
                       </tr>

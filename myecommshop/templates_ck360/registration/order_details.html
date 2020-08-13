@@ -176,7 +176,7 @@
                         <p> {{order.availed_credit_amount|currency}} </p>
                         {% endif %}
                         {% if order.redeem_reward_points %}
-                        <h6>Redeemed Reward Points(example-store Cash)</h6>
+                        <h6>Redeemed Reward Points({% get_comp_name request %} Cash)</h6>
                         <p> {{order.redeemed_reward_points|currency}} </p>
                         {% endif %}
                         {% if order.balance_payable_by_payment_method > 0 %}
@@ -257,7 +257,7 @@
                             {% endif %}
                             <li>Grand Total: <span>{{ order.order_total|currency }}</span></li>
                             {% if order.redeem_reward_points %}
-                             <li>Redeemed Reward Points(example-store Cash): <span>{{ order.redeemed_reward_points|currency }}</span></li>
+                             <li>Redeemed Reward Points({% get_comp_name request %} Cash): <span>{{ order.redeemed_reward_points|currency }}</span></li>
                             {% endif %}
                             <li>Balance amount paid by payment method: <span>{{ order.balance_payable_by_payment_method|currency }}</span></li>
                         </ul>
@@ -265,8 +265,9 @@
                 </div>
             </div>
             <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 summary-col" style="margin-top: 20px;">
-                <p><b>For more info on  orders or returns , please visit https://www.example-store.com/myaccount</b></p>
-                <p>Purchased on example-store.com</p>
+                <p><b>For more info on  orders or returns , please visit 
+                    {% get_comp_url request %}/myaccount</b></p>
+                <p>Purchased on {% get_comp_name request %}</p>
             </div>
             <!-- content end -->
         </div>
@@ -404,8 +405,9 @@
 
 
 				<div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 summary-col" style="margin-top: 20px;">
-					<p><b>For more info on  orders or returns , please visit http://example-store.com/myaccount</b></p>
-					<p>Purchased on example-store.com</p>
+					<p><b>For more info on  orders or returns , please visit 
+                        {% get_comp_url request %}/myaccount</b></p>
+					<p>Purchased on {% get_comp_name request %}</p>
 
 				</div>
 				<!-- content end -->

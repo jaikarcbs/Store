@@ -56,10 +56,7 @@ def send_mail_utill(template_name, subject, to_list, context_dict, bcc_list=None
     except Exception as e:
         # raise
         logger.exception("Error sending mail.")
-    else:
-        pass
-    finally:
-        pass
+
 
 
 

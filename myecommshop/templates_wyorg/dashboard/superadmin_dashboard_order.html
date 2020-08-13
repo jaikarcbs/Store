@@ -1,6 +1,7 @@
 {% extends "landing_page_base2.html" %}
 
 {% load crispy_forms_tags %}
+{% load catalog_tags %}
 
 {% block inline_css_style %}
 
@@ -71,6 +72,7 @@
               <li class="nav-item"><a class="nav-link" href="{% url 'superadmin_dashboard_finance' %}">Finance</a></li>
                <li class="nav-item" ><a class="nav-link" href="{% url 'superadmin_gmc_product_list'  %}">Google Merchant Center</a></li>
                <li class="nav-item" ><a class="nav-link" href="{% url 'dashboard_catalog_setup' %}">Catalog Setup</a></li>
+              <li class="nav-item" ><a class="nav-link" href="{% url 'shared_catalog_setup' %}">Shared Catalog Setup</a></li>
               <li class="nav-item" ><a class="nav-link" href="{% url 'super_admin_dashboard_delivery_option' %}">Delivery Option</a></li>
               <li class="nav-item" ><a class="nav-link" href="{% url 'super_admin_dashboard_free_shipping_ord_value' %}">Free Shipping Order Value</a></li>
             </ul>
@@ -117,7 +119,7 @@
                         <th>Cash on Delivery</th>
                         <th>Net Banking</th>
                         <th>Credit / Debit Card</th>
-                        <th>Reward Points(example-store Cash)</th>
+                        <th>Reward Points({% get_comp_name request %}Cash)</th>
                         <th>Coupon</th>
                         <th>Total Value</th>
                       </tr>

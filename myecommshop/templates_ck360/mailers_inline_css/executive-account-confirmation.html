@@ -1,3 +1,6 @@
+{% load catalog_tags %}
+
+
 <html>
 
 <head>
@@ -156,8 +159,9 @@ a {
         <section class="confirmation-section" style="background-color: #f5f5f5;padding: 30px 15px 8px;border-bottom: 1px solid #dddddd;">
             <div>
                 <h5 class="no-margin" style="margin: 0;font-size: 14px;">Hi {{username}},</h5>
-                <p style="margin-top: 20px;font-size: 14px;">Welcome to example-store Executive Partner Program. Now , you can procure all brands, all products from one source. We have distributors/vendors for all brands across India.</p>
-                <p style="margin-top: 20px;font-size: 14px;">Thanks for registered as Executive Partner with example-store</p>
+                <p style="margin-top: 20px;font-size: 14px;">Welcome to 
+                  {% get_comp_name request %}Executive Partner Program. Now , you can procure all brands, all products from one source. We have distributors/vendors for all brands across India.</p>
+                <p style="margin-top: 20px;font-size: 14px;">Thanks for registered as Executive Partner with {% get_comp_name request %}</p>
                 <div class="account-detail">
                     <p style="margin-top: 20px;font-size: 14px;padding-left: 50px;"> To activate your account, click this link <a href="{{SITE_URL}}/executive/accounts/confirm/{{activation_key}}">
                      {{SITE_URL}}/executive/accounts/confirm/{{activation_key}}
@@ -165,11 +169,11 @@ a {
                 </div>
             </div>
             <div class="benifits" style="padding-bottom: 20px;border-bottom: 1px solid #ddd;">
-                <h5 style="font-size: 14px;margin-bottom: 0;">example-store Executive Account benefits:</h5>
+                <h5 style="font-size: 14px;margin-bottom: 0;">{% get_comp_name request %}Executive Account benefits:</h5>
                 <p style="margin-top: 8px;font-size: 14px;margin-bottom: 0;padding-left: 15px;"><i class="fa fa-check" style="display: inline-block;font: normal normal normal 14px/1 FontAwesome;font-size: inherit;text-rendering: auto;-webkit-font-smoothing: antialiased;-moz-osx-font-smoothing: grayscale;color: #474747;"></i> &nbsp; List of dentists referred</p>
                 <p style="margin-top: 8px;font-size: 14px;margin-bottom: 0;padding-left: 15px;"><i class="fa fa-check" style="display: inline-block;font: normal normal normal 14px/1 FontAwesome;font-size: inherit;text-rendering: auto;-webkit-font-smoothing: antialiased;-moz-osx-font-smoothing: grayscale;color: #474747;"></i> &nbsp; Commission details</p>
                 <p style="margin-top: 8px;font-size: 14px;margin-bottom: 0;padding-left: 15px;"><i class="fa fa-check" style="display: inline-block;font: normal normal normal 14px/1 FontAwesome;font-size: inherit;text-rendering: auto;-webkit-font-smoothing: antialiased;-moz-osx-font-smoothing: grayscale;color: #474747;"></i> &nbsp; Latest offers</p>
-                <p style="margin-top: 8px;font-size: 14px;margin-bottom: 0;padding-left: 15px;"><i class="fa fa-check" style="display: inline-block;font: normal normal normal 14px/1 FontAwesome;font-size: inherit;text-rendering: auto;-webkit-font-smoothing: antialiased;-moz-osx-font-smoothing: grayscale;color: #474747;"></i> &nbsp; Details about example-store</p>
+                <p style="margin-top: 8px;font-size: 14px;margin-bottom: 0;padding-left: 15px;"><i class="fa fa-check" style="display: inline-block;font: normal normal normal 14px/1 FontAwesome;font-size: inherit;text-rendering: auto;-webkit-font-smoothing: antialiased;-moz-osx-font-smoothing: grayscale;color: #474747;"></i> &nbsp; Details about {% get_comp_name request %}</p>
                 <p style="margin-top: 8px;font-size: 14px;margin-bottom: 0;padding-left: 15px;"><i class="fa fa-check" style="display: inline-block;font: normal normal normal 14px/1 FontAwesome;font-size: inherit;text-rendering: auto;-webkit-font-smoothing: antialiased;-moz-osx-font-smoothing: grayscale;color: #474747;"></i> &nbsp; And more...</p>
             </div>
             <div class="pull-center" style="text-align: center !important;">

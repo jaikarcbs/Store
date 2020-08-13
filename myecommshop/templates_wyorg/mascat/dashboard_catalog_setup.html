@@ -62,6 +62,8 @@ table.dataTable tr th.select-checkbox.selected::after {
               <li class="nav-item"><a class="nav-link" href="{% url 'superadmin_dashboard_finance' %}">Finance</a></li>
               <li class="nav-item" ><a class="nav-link" href="{% url 'superadmin_gmc_product_list'  %}">Google Merchant Center</a></li>
               <li class="nav-item"><a class="nav-link active" href="{% url 'dashboard_catalog_setup' %}">Catalog Setup</a></li>
+              <li class="nav-item" ><a class="nav-link" href="{% url 'shared_catalog_setup' %}">Shared Catalog Setup</a></li>
+              
               <li class="nav-item" ><a class="nav-link" href="{% url 'super_admin_dashboard_delivery_option' %}">Delivery Option</a></li>
               <li class="nav-item" ><a class="nav-link" href="{% url 'super_admin_dashboard_free_shipping_ord_value' %}">Free Shipping Order Value</a></li>
             </ul>
@@ -88,7 +90,7 @@ table.dataTable tr th.select-checkbox.selected::after {
 <div class="container-fluid">
    <div class="row">
         <div class="col-md-4">
-  <form action="." method="POST" enctype="multipart/form-data">
+  <form id="csv_form" action="." method="POST" enctype="multipart/form-data">
             {{ form.as_p }}
             {% csrf_token %}
 
@@ -150,26 +152,56 @@ table.dataTable tr th.select-checkbox.selected::after {
 {% block scripts %}
 
 {{ block.super }}
+<script>
+  $(function () {
+    function block_form() {
+        $.loader({
+            className:"blue-with-image",
+            content:'processing...'
+        });
+       
+    }
 
-<script type="text/javascript">
-$(document).ready(function () {
-    $("#ckbCheckAllvendors").click(function () {
-        $(".vendors").prop('checked', $(this).prop('checked'));
+    function unblock_form() {
+        $.loader('close');
+        
+    }
+
+
+$('#csv_form').submit(function(e){
+    block_form();
+        e.preventDefault();
+        var data = new FormData(this);
+        console.log(data)
+        $.ajax({
+            enctype: 'multipart/form-data',
+            processData: false,
+            url: '',
+            type: 'POST',
+            dataType: 'html',
+            data: data,
+            async: true,
+            cache: false,
+            processData: false,
+            contentType: false,
+            success: function(data) {
+                  // console.log(data,'wwwwwwwww')
+                  unblock_form()
+                  window.location.href ="{% url 'dashboard_catalog_setup' %}";
+                  // $('#messages').html(data.messages);
+               
+            },
+             failure: function() {
+                  unblock_form()
+              
+          },
+        });
     });
+
+
+
 });
 </script>
-
-<script type="text/javascript">
-$(document).ready(function () {
-    $("#ckbCheckAllbrands").click(function () {
-        $(".brands").prop('checked', $(this).prop('checked'));
-    });
-});
-</script>
-  
-
-<!-- <script type="text/javascript" src="https://cdn.datatables.net/1.10.20/js/jquery.dataTables.min.js"></script>
-<script type="text/javascript" src="https://cdn.datatables.net/1.10.20/js/jquery.dataTables.min.js"></script> -->
 
 <script type="text/javascript">
 $(document).ready(function () { 
@@ -178,25 +210,10 @@ $(document).ready(function () {
 
     });
 
-    var allPages = oTable.fnGetNodes();
-
-    $('body').on('click', '#selectAll', function () {
-        if ($(this).hasClass('allChecked')) {
-            $('input[type="checkbox"]', allPages).prop('checked', false);
-        } else {
-            $('input[type="checkbox"]', allPages).prop('checked', true);
-        }
-        $(this).toggleClass('allChecked');
-    })
+  
 });
 </script>
-<!-- <script type="text/javascript">
-  $(document).ready(function() {
-    $('#courier_list').DataTable( {
-        "lengthMenu": [[10, 25, 50,100,500,1000, -1], [10, 25, 50,100,500,1000, "All"]]
-    } );
-} );
-</script -->
+
 
 
 {% endblock scripts %}

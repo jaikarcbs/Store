@@ -17,6 +17,7 @@
 {% block content_body %}
 <!-- cart start -->
 
+
 <div class="container-fluid mt-5">
   <div class="row">
     <div class="col-md-8">
@@ -183,8 +184,10 @@
           </tr>
           {% endif %}
         </table>
-        <div id="cart_update_total">
-        <table class="table mt-4 font_size_14" >
+        <div id="cart_update_total"> 
+          <p hidden id="paypal_obj">{{paypal_data}}</p>
+         
+        <table class="table mt-4 font_size_14"  >
           <tr>
             <tbody>
               <td>Shipping Charge</td>
@@ -194,26 +197,18 @@
           <tr>
             <tbody class="font_size_18">
               <td>Total Price</td>
-          {% if ecomm_country == "UK" %}
-
-              <td class="text-right" id="cart_total">{{cart_total|currency}}</strong></td>
-              {% else %}
               <td class="text-right">{{cart_total|currency}}</strong></td>
-              {% endif %}
             </tbody>
           </tr>
         </table>
         <div class="d-flex mt-3">
         {% if request.user.is_authenticated and request.user.is_staff == False %}
           {% if ecomm_country == "UK" %}
-          {% if show_paypal == "show" %}
             <div class="col-md-12 pr-0">
                 {% include 'cart/paypal_button.html' %}
             </div>
-          {% else %}
             <div class="col-md-12 pr-0">
             </div>
-          {% endif %} 
           {% else %}
              <div class="col-md-6 pr-0 pl-0">
                 <a href="{% url 'new_home' %}" class="btn btn_outline_orange "><strong> Continue Shopping</strong></a>
@@ -251,7 +246,6 @@
 
 </div>
 
-
 </div>
  
 
@@ -260,6 +254,8 @@
 {% block scripts %}
 {{ block.super }}
 
+  <!-- Include the PayPal JavaScript SDK -->
+  <script src="https://www.paypal.com/sdk/js?client-id={{payment_gateway_credential.client_id}}&currency={{payment_gateway_credential.currency}}" ></script>
 
 <script type="text/javascript">
 $('.btn-number').click(function(e) {
@@ -576,7 +572,7 @@ $(document).ready(function() {
   $('#delivery_form').load('submit', function(e){
     // console.log('skkkkkkk')
 
-    // event.preventDefault();
+    // e.preventDefault();
     data = $(this).serializeArray()
     data.push({name:'submit_cart',value:'delivery_option'})
     $.ajax({

@@ -1,3 +1,5 @@
+{% load catalog_tags %}
+
 <html>
 
 <head>
@@ -157,7 +159,7 @@ a {
             <div>
                 <h5 class="no-margin">Hi {{username}},</h5>
                 <p>Thanks for signing up.</p>
-                <p>We've created a new example-store account for you.</p>
+                <p>We've created a new {% get_comp_name request %} account for you.</p>
                 <div class="account-detail">
                     <p> To activate your account, click this link within 48 hours
                     <a href="{{SITE_URL}}/accounts/confirm/{{activation_key}}">
@@ -172,7 +174,7 @@ a {
                 </div>
             </div>
             <div class="benifits">
-                <h5>example-store Account benefits:</h5>
+                <h5>{% get_comp_name request %} Account benefits:</h5>
                 <p><i class="fa fa-check"></i> &nbsp; Enjoy a faster checkout.</p>
                 <p><i class="fa fa-check"></i> &nbsp; Cancel / Return orders online.</p>
                 <p><i class="fa fa-check"></i> &nbsp; Add items to your wishlist.</p>
