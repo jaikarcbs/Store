@@ -8,10 +8,8 @@
 
 <div class="container-fluid mt-5">
     
-            <h5>Super admin Dashboard  - Order Cancel</h5>
-           
+        <h5>Super admin Dashboard  - Order Cancel</h5>
             <ul class="nav nav-tabs border-0 bg-light navbar_shadow mt-3">
-
               <li class="nav-item" ><a class="nav-link  " href="{% url 'superadmin_dashboard_vendors' %}">Vendor Summary</a></li>
               <li class="nav-item" ><a class="nav-link  " href="{% url 'superadmin_dashboard_order' %}">Order Summary</a></li>
               <li class="nav-item"><a class="nav-link  " href="{% url 'superadmin_dashboard_customer' %}">Customer</a></li>
@@ -23,12 +21,17 @@
               <li class="nav-item"><a class="nav-link  " href="{% url 'superadmin_dashboard_catalog_download' %}">Catalog Download</a></li>
               <li class="nav-item"><a class="nav-link  " href="{% url 'page_config' %}">Page Configs</a></li>
               <li class="nav-item"><a class="nav-link" href="{% url 'superadmin_dashboard_finance' %}">Finance</a></li>
-                <li class="nav-item" ><a class="nav-link " href="{% url 'superadmin_gmc_product_list'  %}">Google Merchant Center</a></li>
-                <li class="nav-item"><a class="nav-link " href="{% url 'dashboard_catalog_setup' %}">Catalog Setup</a></li>
+              <li class="nav-item" ><a class="nav-link " href="{% url 'superadmin_gmc_product_list'  %}">Google Merchant Center</a></li>
+              
+              {% if use_shared_catalog == True %}
               <li class="nav-item" ><a class="nav-link" href="{% url 'shared_catalog_setup' %}">Shared Catalog Setup</a></li>
-                <li class="nav-item"><a class="nav-link   " href="{% url 'super_admin_dashboard_delivery_option' %}">Delivery Option</a></li>
-                 <li class="nav-item"><a class="nav-link " href="{% url 'super_admin_dashboard_free_shipping_ord_value' %}">Free Shipping Order Value</a></li>
-        </ul>
+              {% else %}
+              <li class="nav-item"><a class="nav-link " href="{% url 'dashboard_catalog_setup' %}">Catalog Setup</a></li>
+              {% endif %}
+              <li class="nav-item"><a class="nav-link   " href="{% url 'super_admin_dashboard_delivery_option' %}">Delivery Option</a></li>
+              <li class="nav-item"><a class="nav-link " href="{% url 'super_admin_dashboard_free_shipping_ord_value' %}">Free Shipping Order Value</a></li>
+            </ul>
+        
 
     
       {% for status,count in cancel_summary.items %}

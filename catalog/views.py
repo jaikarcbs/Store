@@ -60,7 +60,7 @@ from facetednav.forms import FacetedNavForm
 from google_shopping import Merchant
 from myecommshop import settings
 from myecommshop.settings import (DEFAULT_FALLBACK_CITY, DOMAIN_PREFIX,
-                                  SITE_NAME, SITE_URL,
+                                  SITE_NAME, SITE_URL,USE_SHARED_CATALOG,
                                   NO_IMAGE_PLACEHOLDER_NAME_150x150,
                                   NO_IMAGE_PLACEHOLDER_NAME_200x100,
                                   NO_IMAGE_PLACEHOLDER_NAME_250x250)
@@ -3747,6 +3747,8 @@ def gmcfilter(vendor_id,brand_name=None,price_range_end=None,price_range_start=N
     return gmcfilter
 
 def superadmin_gmc_product_list(request, template_name='catalog/superadmin_dashboard_gmc_product_list.html'):
+    
+    use_shared_catalog = USE_SHARED_CATALOG
     if not (request.user.is_authenticated and request.user.is_superuser == True):
         return render(request, '404.html')
 
