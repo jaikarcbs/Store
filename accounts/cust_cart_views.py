@@ -54,7 +54,7 @@ from catalog.models import VendorAdminUser, VendorProduct, Category, Product, Br
 # from wkhtmltopdf.views import PDFTemplateView
 # from checkout.models import
 from catalog.models import Vendor, ProductStockSummary
-from myecommshop.settings import SITE_URL
+from myecommshop.settings import SITE_URL,USE_SHARED_CATALOG
 from cart import cart2
 
 from cart.cart2 import _generate_cart_id, NotEnoughProductStockWithVendorError
@@ -723,6 +723,7 @@ class ItemData(object):
 
 def view_custom_cart(request, template_name="superadmin_dashboard_custom_cart_list.html"):
     # custom_cart_data_list = []
+    use_shared_catalog = USE_SHARED_CATALOG
     cart_text_data_list = []
     cart_items_data_list = []
     cust_cart_desc_data_dict = collections.defaultdict(list)
