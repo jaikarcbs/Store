@@ -607,7 +607,10 @@ def create_order_2(request, form_dict, transaction_id, cart):
         # update delivery option
         # delivery_option = form_dict.get('delivery_option', None)
         if cart.delivery_option:
-            order.delivery_option = cart.delivery_option
+            if settings.ECOMM_COUNTRY == "UK":
+                order.delivery_option = None
+            else:
+                order.delivery_option = cart.delivery_option
             order.delivery_option_percent = cart.delivery_option.percent
             order.delivery_option_title = cart.delivery_option.title
             order.delivery_option_charges = decimal.Decimal(0)

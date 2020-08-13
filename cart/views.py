@@ -98,7 +98,7 @@ def show_cart(request, template_name="cart/cart.html"):
     #company_profile = CompanyProfile.objects.first()
     if request.method == 'POST':
         postdata = request.POST.copy()
-        # delivery_form = CartDeliveryOptionForm(request=request)
+        delivery_form = CartDeliveryOptionForm(request=request)
 
         # print(postdata,'postdata')
         if postdata['submit_cart'] == 'Remove':
@@ -238,9 +238,9 @@ def show_cart(request, template_name="cart/cart.html"):
             if delivery_form.is_valid():
                 delivery_option = delivery_form.cleaned_data['delivery_option']
                 carts = cart.get_carts_for_checkout(request, shipping_state=None,
-                                                    payment_method=None,delivery_option_id=delivery_option,
-                                                     avail_credit=None, coupon_code=coupon_code, redeem_reward_points=None)
-               
+                                                payment_method=None,delivery_option_id=delivery_option,
+                                                 avail_credit=None, coupon_code=coupon_code, redeem_reward_points=None)
+
 
                 for c in carts.vendor_carts:
                     cart_total += c.grand_total
@@ -497,13 +497,29 @@ def payal_place_order(request):
         else:
             carts = cart.get_carts_for_checkout(request, shipping_state=shipping_state, delivery_option_id=delivery_option, avail_credit=avail_credit, payment_method=payment_method, coupon_code=coupon_code, redeem_reward_points=redeem_reward_points)
 
+        delivery_option_percent = None
+        delivery_option_title = None
+        carrier_code = None
+        service_code = None
+        package_code = None
+        if delivery_option == '-1' or delivery_option == '-2' :
+            form_dict['delivery_option'] = None
+            
+        else:
+            del_opt = delivery_option.split("-")
+            delivery_option_percent = int(del_opt[2])
+            delivery_option_title = del_opt[1]
+            carrier_code = del_opt[0]
+            service_code = del_opt[1]
+
         order = None
         checkout_order_dict ={}
         order_items = []
         form_dict.update({
             'email':userprofile_ins.email,
             'phone':userprofile_ins.phone,
-            'delivery_option':delivery_option,
+            'delivery_option_title':delivery_option_title,
+            'delivery_option_percent':delivery_option_percent,
             'shipping_name':request.POST.get('shipping_name',None),
             'shipping_phone_no':userprofile_ins.phone,
             'shipping_address_1':request.POST.get('shipping_address_1',None),
@@ -524,11 +540,13 @@ def payal_place_order(request):
             'payment_method':payment_method,
             'coupon_code':coupon_code,
             'redeem_reward_points':redeem_reward_points,
+            'carrier_code':carrier_code,
+            'service_code':service_code,
+            'package_code':package_code,
             })
 
 
-        if delivery_option and delivery_option == '-1' or delivery_option == '-2' :
-                form_dict['delivery_option'] = None
+       
         
         # print(form_dict,'form_dict')
         order_number = None
