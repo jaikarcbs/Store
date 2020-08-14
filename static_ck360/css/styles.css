@@ -77,8 +77,12 @@ body {
     font-size: 12px !important;
 }
 
+.font_size_13{
+    font-size: 13px !important;
+}
+
 .font_size_14 {
-    font-size: 14px;
+    font-size: 14px !important;
 }
 
 .font_size_18 {
@@ -188,10 +192,12 @@ body {
     border: 1px solid #ced4da !important;
     /*font-family: 'Poppins' !important;*/
     /*border-right:none !important;*/
-    border-right-style: none !important;
+    /*border-right-style: none !important;*/
     /*border-left-radius: 5px !important;*/
     border-top-left-radius :5px !important;
+    border-top-right-radius :5px !important;
     border-bottom-left-radius :5px !important;
+    border-bottom-right-radius :5px !important;
 }
 
 .pr-search-btn{
@@ -200,6 +206,10 @@ body {
 }
 .vertical_navbar .nav-item .nav-link {
     color: #3a3c4b;
+}
+
+.vertical_navbar .nav-item .nav-link:hover {
+    font-weight: bold;
 }
 
 .border_bottom {
@@ -215,6 +225,10 @@ body {
     position: absolute;
     /* margin-top: -25px; */
     margin-left: 334px;
+}
+
+.product_search:focus{
+    outline: none !important;
 }
 
 .badge_orange {
@@ -314,8 +328,13 @@ body {
     background-color: #ffffff;
 }
 
+
 .product_card:hover, .list_product_card:hover {
     box-shadow: grey 0px 2px 5px;
+}
+
+.border-0 {
+    border: 0 !important;
 }
 
 .list_product_card {
@@ -370,7 +389,7 @@ body {
     /* position: absolute; */
     background: whitesmoke;
     border-radius: 50px;
-    padding: 2px 6px;
+    padding: 6px 6px;
     /* margin-left: -35px;
     margin-top: 7px; */
 }
