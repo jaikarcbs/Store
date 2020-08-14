@@ -31,7 +31,6 @@ color:#474747;
 <div class="container-fluid mt-5">
     
             <h5>Super admin Dashboard - Finance</h5>
-            {% if use_shared_catalog == True %}
                 <ul class="nav nav-tabs bg-light navbar_shadow mt-3">
                     <li class="nav-item"><a class="nav-link" href="{% url 'superadmin_dashboard_vendors' %}">Vendor Summary</a></li>
                     <li class="nav-item"><a class="nav-link" href="{% url 'superadmin_dashboard_order' %}">Order Summary</a></li>
@@ -44,32 +43,17 @@ color:#474747;
                     <li class="nav-item"><a class="nav-link" href="{% url 'superadmin_dashboard_catalog_download' %}">Catalog Download</a></li>
                     <li class="nav-item"><a class="nav-link" href="{% url 'page_config' %}">Page Configs</a></li>
                     <li class="nav-item"><a class="nav-link active" href="{% url 'superadmin_dashboard_finance' %}">Finance</a></li>
-                     <li class="nav-item" ><a class="nav-link" href="{% url 'superadmin_gmc_product_list'  %}">Google Merchant Center</a></li>
+                    <li class="nav-item" ><a class="nav-link" href="{% url 'superadmin_gmc_product_list'  %}">Google Merchant Center</a></li>
                      
+                    {% if use_shared_catalog == True %}
                     <li class="nav-item" ><a class="nav-link" href="{% url 'shared_catalog_setup' %}">Shared Catalog Setup</a></li>
-                    <li class="nav-item" ><a class="nav-link" href="{% url 'super_admin_dashboard_delivery_option' %}">Delivery Option</a></li>
-                    <li class="nav-item" ><a class="nav-link" href="{% url 'super_admin_dashboard_free_shipping_ord_value' %}">Free Shipping Order Value</a></li>
-                </ul>
-            {% else %}
-                <ul class="nav nav-tabs bg-light navbar_shadow mt-3">
-                    <li class="nav-item"><a class="nav-link" href="{% url 'superadmin_dashboard_vendors' %}">Vendor Summary</a></li>
-                    <li class="nav-item"><a class="nav-link" href="{% url 'superadmin_dashboard_order' %}">Order Summary</a></li>
-                    <li class="nav-item"><a class="nav-link" href="{% url 'superadmin_dashboard_customer' %}">Customer</a></li>
-                    <li class="nav-item"><a class="nav-link" href="{% url 'superadmin_dashboard_queries' %}">Queries</a></li>
-                    <li class="nav-item"><a class="nav-link" href="{% url 'superadmin_dashboard_returns' %}">Returns</a></li>
-                    <li class="nav-item"><a class="nav-link" href="{% url 'superadmin_dashboard_catalog' %}">Catalog</a></li>
-                    <li class="nav-item"><a class="nav-link" href="{% url 'superadmin_dashboard_order_cancel' %}">Order Cancel</a></li>
-                    <li class="nav-item"><a class="nav-link" href="{% url 'custom_cart_view' %}">Custom Cart</a></li>
-                    <li class="nav-item"><a class="nav-link" href="{% url 'superadmin_dashboard_catalog_download' %}">Catalog Download</a></li>
-                    <li class="nav-item"><a class="nav-link" href="{% url 'page_config' %}">Page Configs</a></li>
-                    <li class="nav-item"><a class="nav-link active" href="{% url 'superadmin_dashboard_finance' %}">Finance</a></li>
-                     <li class="nav-item" ><a class="nav-link" href="{% url 'superadmin_gmc_product_list'  %}">Google Merchant Center</a></li>
+                    {% else %}
                      <li class="nav-item" ><a class="nav-link" href="{% url 'dashboard_catalog_setup' %}">Catalog Setup</a></li>
-                    <li class="nav-item" ><a class="nav-link" href="{% url 'shared_catalog_setup' %}">Shared Catalog Setup</a></li>
+                    {% endif %}
                     <li class="nav-item" ><a class="nav-link" href="{% url 'super_admin_dashboard_delivery_option' %}">Delivery Option</a></li>
                     <li class="nav-item" ><a class="nav-link" href="{% url 'super_admin_dashboard_free_shipping_ord_value' %}">Free Shipping Order Value</a></li>
                 </ul>
-            {% endif %}
+                
     <div class="row mt-3">
     <a class="stretched-link card btn btn_outline_green" style="margin-left: 1.2%;width: 20pc;" href="{% url 'superadmin_dashboard_finance' %}">
             Payable to Vendors</a> &nbsp &nbsp

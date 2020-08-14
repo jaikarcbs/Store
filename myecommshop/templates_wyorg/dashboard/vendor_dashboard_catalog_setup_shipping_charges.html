@@ -54,13 +54,12 @@ table.dataTable tr th.select-checkbox.selected::after {
                   <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_freeshpordval' vendor_slug=vendor_slug %}">Free Shipping Order Value</a></li>
 
             </ul>
-        {% if use_shared_catalog == True %}
-          <a href="{% url 'vendor_dashboard_update_index' vendor_slug=vendor_slug %}" id="update_index" class="btn btn_outline_green  active col-md-3">Update Index</a>
-        {% else %}
+        {% if use_shared_catalog == False %}
+
          <a href="{% url 'vendor_dashboard_clone_catalog_data' vendor_slug=vendor_slug %}" id="clone_catalog" class="btn btn_outline_green  active col-md-3">Clone Catalog</a>
+        {% endif %}
          
           <a href="{% url 'vendor_dashboard_update_index' vendor_slug=vendor_slug %}" id="update_index" class="btn btn_outline_green  active col-md-3">Update Index</a>
-        {% endif %}
          
         <ul class="nav nav-tabs mt-2">
               <li class="nav-item" ><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_catalog_setup' vendor_slug=vendor_slug %}">Category</a></li>
@@ -71,7 +70,7 @@ table.dataTable tr th.select-checkbox.selected::after {
               <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_catalog_setup_product' vendor_slug=vendor_slug %}">Product</a></li>
                <li class="nav-item" ><a class="nav-link tabs-1"  href="{% url 'vendor_dashboard_catalog_setup_vendor_product' vendor_slug=vendor_slug %}">Vendor Product</a></li>
              <li class="nav-item" ><a  class="nav-link tabs-1" href="{% url 'vendor_dashboard_catalog_setup_vendor_product_stock' vendor_slug=vendor_slug %}">Vendor Products Stock</a></li>
-               <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_zipcodes' vendor_slug=vendor_slug %}">Vendor Postcode</a></li>
+               <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_zipcodes' vendor_slug=vendor_slug %}">Vendor Zipcode</a></li>
                 <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_upload_image' vendor_slug=vendor_slug %}">Upload Image</a></li> 
                   <li class="nav-item"><a class="nav-link active tabs-2" href="{% url 'vendor_dashboard_catalog_setup_shipping_charges' vendor_slug=vendor_slug %}">Shipping Charges Group</a></li>    
             </ul>

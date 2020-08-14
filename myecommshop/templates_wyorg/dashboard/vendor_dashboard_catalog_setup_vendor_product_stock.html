@@ -86,12 +86,10 @@ table.dataTable tr th.select-checkbox.selected::after {
                   <li class="nav-item"><a class="nav-link " href="{% url 'vendor_dashboard_freeshpordval' vendor_slug=vendor_slug %}">Free Shipping Order Value</a></li>
 
             </ul>
-        {% if use_shared_catalog == True %}
-          <a href="{% url 'vendor_dashboard_update_index' vendor_slug=vendor_slug %}" class="btn btn_outline_green  active col-md-3">Update Index</a>
-        {% else %}
+        {% if use_shared_catalog == False %}
           <a href="{% url 'vendor_dashboard_clone_catalog_data' vendor_slug=vendor_slug %}" class="btn btn_outline_green  active col-md-3">Clone Catalog</a>
-          <a href="{% url 'vendor_dashboard_update_index' vendor_slug=vendor_slug %}" class="btn btn_outline_green  active col-md-3">Update Index</a>
         {% endif %}
+          <a href="{% url 'vendor_dashboard_update_index' vendor_slug=vendor_slug %}" class="btn btn_outline_green  active col-md-3" id="update_index">Update Index</a>
 
          <ul class="nav nav-tabs mt-2">
               <li class="nav-item" ><a class="nav-link " href="{% url 'vendor_dashboard_catalog_setup' vendor_slug=vendor_slug %}">Category</a></li>
@@ -102,7 +100,7 @@ table.dataTable tr th.select-checkbox.selected::after {
               <li class="nav-item" ><a class="nav-link " href="{% url 'vendor_dashboard_catalog_setup_product' vendor_slug=vendor_slug %}">Products</a></li>
                <li class="nav-item" ><a class="nav-link " href="{% url 'vendor_dashboard_catalog_setup_vendor_product' vendor_slug=vendor_slug %}">Vendor Products</a></li>
              <li class="nav-item"><a class="nav-link active" href="{% url 'vendor_dashboard_catalog_setup_vendor_product_stock' vendor_slug=vendor_slug %}">Vendor Products Stock</a></li>
-                <li class="nav-item"><a class="nav-link " href="{% url 'vendor_dashboard_zipcodes' vendor_slug=vendor_slug %}">Vendor Postcode</a></li>
+                <li class="nav-item"><a class="nav-link " href="{% url 'vendor_dashboard_zipcodes' vendor_slug=vendor_slug %}">Vendor Zipcode</a></li>
                 <li class="nav-item"><a class="nav-link "  href="{% url 'vendor_dashboard_upload_image' vendor_slug=vendor_slug %}">Upload Image</a></li>
                     <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_catalog_setup_shipping_charges' vendor_slug=vendor_slug %}">Shipping Charges Group</a></li>
             </ul>
@@ -115,7 +113,7 @@ table.dataTable tr th.select-checkbox.selected::after {
 <div class="container-fluid ">
      <div class="row">
         <div class="col-md-4">
-     <form action="." method="POST" enctype="multipart/form-data">
+     <form action="." method="POST" enctype="multipart/form-data" id="csv_form">
             {{ csv_form.as_p }}
             {% csrf_token %}
 
@@ -188,7 +186,107 @@ table.dataTable tr th.select-checkbox.selected::after {
 {% block scripts %}
 
 {{ block.super }}
+<script>
+    $(function () {
+      function block_form() {
+          $.loader({
+              className:"blue-with-image",
+              content:'processing...'
+          });
+         
+      }
 
+      function unblock_form() {
+          $.loader('close');
+          
+      }
+
+
+
+
+  $('#clone_catalog').click(function(e){
+      block_form();
+       e.preventDefault();
+          $.ajax({
+              url: "{% url 'vendor_dashboard_clone_catalog_data' vendor_slug=vendor_slug %}",
+              type: 'GET',
+              async: true,
+              cache: false,
+              processData: false,
+              contentType: false,
+              success: function(data) {
+                unblock_form()
+                window.location.href ="{% url 'vendor_dashboard_catalog_setup_vendor_product_stock' vendor_slug=vendor_slug %}";
+                 
+              },
+               failure: function() {
+                unblock_form()
+             console.log('failure')
+            },
+          });
+
+  });
+
+  $('#update_index').click(function(e){
+      block_form();
+       e.preventDefault();
+          $.ajax({
+              url: "{% url 'vendor_dashboard_update_index' vendor_slug=vendor_slug %}",
+              type: 'GET',
+              async: true,
+              cache: false,
+              processData: false,
+              contentType: false,
+              success: function(data) {
+                unblock_form()
+                window.location.href ="{% url 'vendor_dashboard_catalog_setup_vendor_product_stock' vendor_slug=vendor_slug %}";
+                 
+              },
+               failure: function() {
+                unblock_form()
+             console.log('failure')
+            },
+          });
+
+  });
+
+  $('#csv_form').submit(function(e){
+      block_form();
+          e.preventDefault();
+          var data = new FormData(this);
+          console.log(data,'asdf')
+          for (var i = 0; i < $(this)[0].length; i++) {
+              data.append($(this)[0][i].name, $(this)[0][i].value);
+          }
+
+          $.ajax({
+              enctype: 'multipart/form-data',
+              processData: false,
+              url: '',
+              type: 'POST',
+              dataType: 'html',
+              data: data,
+              async: true,
+              cache: false,
+              processData: false,
+              contentType: false,
+              success: function(data) {
+                    // console.log(data,'wwwwwwwww')
+                    unblock_form()
+                    window.location.href ="{% url 'vendor_dashboard_catalog_setup_vendor_product_stock' vendor_slug=vendor_slug %}";
+                    // $('#messages').html(data.messages);
+                 
+              },
+               failure: function() {
+                    unblock_form()
+             console.log('failure')
+            },
+          });
+      });
+
+
+  });
+</script>
   
 
 <script type="text/javascript" src="https://cdn.datatables.net/1.10.20/js/jquery.dataTables.min.js"></script>
