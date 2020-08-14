@@ -661,6 +661,16 @@ def create_order_2(request, form_dict, transaction_id, cart):
             order.coupon_discount_type = cart.coupon.discount_type
             order.coupon_applicable_total = cart.coupon_applicable_total
 
+        carrier_code = form_dict.get('carrier_code', None)
+        service_code = form_dict.get('service_code', None)
+        package_code = form_dict.get('package_code', None)
+        if carrier_code:
+            order.carrier_code = carrier_code
+        if service_code:
+            order.service_code = service_code
+        if package_code:
+            order.package_code = package_code
+        
         order.transaction_id = transaction_id
         order.ip_address = "not found"
         if request.META.get('REMOTE_ADDR') and request.META.get('REMOTE_ADDR') != '':

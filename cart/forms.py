@@ -127,8 +127,8 @@ def shistation_delivery_options(request):
                         #     name = serv.get('serviceName')+"-" + serv.get('shipmentCost')
                         #     choices.append((serv.get('serviceCode'), name))
                     for serv in services.json():
-                        name = serv.get('name')+"-" + "10%"
-                        code = carrier_code+"-"+serv.get('code')+"-" + "10"
+                        name = serv.get('name')
+                        code = carrier_code+"-"+serv.get('code')+"-" + "1"
                         choices.append((code, name))
         except Exception as e:
             logger.exception("Error while fetching Shipstation Services - %s" % (e))

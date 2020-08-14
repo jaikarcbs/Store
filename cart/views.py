@@ -37,12 +37,17 @@ from objdict import ObjDict
 from django.views.decorators.csrf import csrf_exempt
 from django.template.defaultfilters import striptags
 from django.contrib.auth.decorators import login_required
+from accounts.models import UserProfile
+import requests
 
 # from catalog.views import normalize_city
 
 
 import logging
 logger = logging.getLogger(__name__)
+
+key="c87c1deac55a46d4bd82be8c48f8d20e"
+secret="aafc37acdca845a8b6b3291101313ca5"
 
 def get_cart_vendors(request,cart_id,vendor_dict):
     is_single_vendor_cart = None
@@ -60,6 +65,79 @@ def get_cart_vendors(request,cart_id,vendor_dict):
             is_single_vendor_cart = False
 
     return is_single_vendor_cart,current_vendor
+
+
+def get_rates(request,delivery_option):
+    shipping_charges = 0
+    cart_id = None
+    dp = delivery_option.split("-")
+    carrier_code = dp[0]
+    service_code = dp[1]
+    vendor_qs = Vendor.objects.filter(status='approved')
+    vendor_dict = dict([(str(v.id), v) for v in vendor_qs])
+    is_single_vendor_cart,current_vendor=get_cart_vendors(request,cart_id,vendor_dict)
+    if request.user.is_authenticated and request.user.is_staff == False and request.user.is_superuser == False:
+
+        user = request.user
+        userprofile_ins = UserProfile.objects.get(user__username=user)
+        # user_postcode = userprofile_ins.shipping_zip
+
+        cart_items = cart.get_cart_items(request, cart_id)
+
+        if userprofile_ins.shipping_city_name:
+            tocity = userprofile_ins.shipping_city_name
+        else:
+            tocity = userprofile_ins.shipping_city2
+
+        tostate = userprofile_ins.shipping_county
+        toCountry= userprofile_ins.shipping_country
+
+        total_weight = 0
+        fromPostalCode = []
+        for i in cart_items:
+            total_weight += int(i.vendor_product.product.weight_in_grams) * i.quantity
+            if is_single_vendor_cart:
+                fromPostalCode = i.vendor_product.vendor.zipcode
+            else:
+                fromPostalCode = i.vendor_product.vendor.zipcode
+
+        rates_payload =json.dumps( {
+        "carrierCode":carrier_code,
+        "serviceCode":service_code,
+        "fromPostalCode":fromPostalCode ,
+        "toState":tostate,
+        "toCountry":"IN",
+        "toPostalCode":userprofile_ins.shipping_zip,
+        "toCity":tocity,
+        "weight":{
+        "value": str(total_weight),
+        "units": "ounces"
+        },
+
+        })
+
+        print(rates_payload,'skskdj')
+        headers = {
+              'Content-Type': 'application/json'
+        }
+        # try:
+        #     rates_url = "https://ssapi.shipstation.com/shipments/getrates"
+        #     rates = requests.post(rates_url, auth=(key, secret), headers=headers, data=rates_payload)
+        #     print(rates,'dkdkddk')
+        # except Exception as e:
+        #     raise e
+       
+        rates_url = "https://ssapi.shipstation.com/shipments/getrates"
+        rates = requests.post(rates_url, auth=(key, secret), headers=headers, data=rates_payload)
+        print(rates,'dkdkddk')
+        print(rates.text.encode('utf8'))
+
+        # for serv in rates.json():
+        #     name = serv.get('serviceName')+"-" + serv.get('shipmentCost')
+        #     choices.append((serv.get('serviceCode'), name))
+    return shipping_charges
+
+
 
 
 def show_cart(request, template_name="cart/cart.html"):
@@ -237,6 +315,8 @@ def show_cart(request, template_name="cart/cart.html"):
 
             if delivery_form.is_valid():
                 delivery_option = delivery_form.cleaned_data['delivery_option']
+                # if delivery_option and delivery_option !='-1' and delivery_option !='-2':
+                #     shipping_charges = get_rates(request,delivery_option)
                 carts = cart.get_carts_for_checkout(request, shipping_state=None,
                                                 payment_method=None,delivery_option_id=delivery_option,
                                                  avail_credit=None, coupon_code=coupon_code, redeem_reward_points=None)
