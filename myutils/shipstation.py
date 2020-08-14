@@ -215,7 +215,7 @@ class ShipStationOrder(ShipStationBase):
         "direct_signature",
     )
 
-    def __init__(self, order_key=None, order_number=None):
+    def __init__(self, order_key=None, order_number=None,carrier_code=None, service_code=None, package_code=None):
 
         # Required attributes
         self.order_number = order_number
