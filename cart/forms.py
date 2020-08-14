@@ -2,7 +2,8 @@ import datetime
 import decimal
 import re
 import requests
-
+import json
+import logging
 from catalog.models import DeliveryOption, StateProvince, VendorAdminUser
 from coupon.models import Coupon
 from crispy_forms.bootstrap import FormActions
@@ -18,8 +19,10 @@ from myecommshop.settings import ECOMM_COUNTRY
 from django.conf import settings
 from checkout.forms import get_delivery_options
 from . import cart2 as cart
-
-
+from accounts.models import UserProfile
+from . import views
+from catalog.models import Vendor
+logger = logging.getLogger(__name__)
 
 
 url = "https://ssapi.shipstation.com/carriers"
@@ -53,7 +56,6 @@ payload = {}
 #   "residential": false
 # }
 
-import json
 
 def shistation_delivery_options(request):
     if settings.ALLOW_CLICK_AND_COLLECT:
@@ -61,47 +63,75 @@ def shistation_delivery_options(request):
     else:
         choices = [(-1, 'Standard Delivery'),]
 
-    # if request.user.is_authenticated:
-    response = requests.get(url, auth=(key, secret), params=payload)
-    response = response.json()
-    cart_id  = None
-    cart_items = cart.get_cart_items(request, cart_id)
-    for i in cart_items:
-        print(i.vendor_product.product,'alsss')
-    for resp in response:
-        carrier_code = resp.get('code')
-        if carrier_code:
-            service_url = "https://ssapi.shipstation.com/carriers/listservices?carrierCode={0}".format(carrier_code)
-            services = requests.get(service_url, auth=(key, secret), data=payload)
-            
-            # rates_url = "https://ssapi.shipstation.com/shipments/getrates"
+    if request.user.is_authenticated and request.user.is_staff == False and request.user.is_superuser == False:
+        cart_id  = None
+        vendor_qs = Vendor.objects.filter(status='approved')
+        vendor_dict = dict([(str(v.id), v) for v in vendor_qs])
+        is_single_vendor_cart,current_vendor=views.get_cart_vendors(request,cart_id,vendor_dict)
 
-            # rates_payload =json.dumps( {
-            # "carrierCode":carrier_code,
-            # "fromPostalCode":"SW1W ONY",
-            # "toState":'GB-YOR',
-            # "toCountry":'GB',
-            # "toPostalCode":"Y01 6FA",
-            # "toCity":'York',
-            # "weight":{
-            # "value": 10,
-            # "units": "grams"
-            # },
+        user = request.user
+        userprofile_ins = UserProfile.objects.get(user__username=user)
+        # user_postcode = userprofile_ins.shipping_zip
 
-            # })
-            # print(rates_payload,'skskdj')
-            # headers = {
-            #       'Content-Type': 'application/json'
-            # }
-            # rates = requests.post(rates_url, auth=(key, secret), headers=headers, data=rates_payload)
-            # print(rates,'dkdkddk')
-            # print(rates.text.encode('utf8'))
-            # for serv in rates.json():
-            #     name = serv.get('serviceName')+"-" + serv.get('shipmentCost')
-            #     choices.append((serv.get('serviceCode'), name))
-            for serv in services.json():
-                name = serv.get('name')+"-" + "10%"
-                choices.append((serv.get('code'), name))
+        cart_items = cart.get_cart_items(request, cart_id)
+
+        if userprofile_ins.shipping_city_name:
+            tocity = userprofile_ins.shipping_city_name
+        else:
+            tocity = userprofile_ins.shipping_city2
+
+        tostate = userprofile_ins.shipping_county
+        toCountry= userprofile_ins.shipping_country
+
+        total_weight = 0
+        fromPostalCode = None
+        for i in cart_items:
+            total_weight += int(i.vendor_product.product.weight_in_grams) * i.quantity
+            if is_single_vendor_cart:
+                fromPostalCode = i.vendor_product.vendor.zipcode
+            else:
+                fromPostalCode = i.vendor_product.vendor.zipcode
+        try:
+            carriers = requests.get(url, auth=(key, secret), params=payload)
+            carriers = carriers.json()
+            for carrier in carriers:
+                carrier_code = carrier.get('code')
+                if carrier_code:
+                    service_url = "https://ssapi.shipstation.com/carriers/listservices?carrierCode={0}".format(carrier_code)
+                    services = requests.get(service_url, auth=(key, secret), data=payload)
+                    
+                    # rates_url = "https://ssapi.shipstation.com/shipments/getrates"
+
+                    rates_payload =json.dumps( {
+                    "carrierCode":carrier_code,
+                    "fromPostalCode":fromPostalCode ,
+                    "toState":tostate,
+                    "toCountry":toCountry,
+                    "toPostalCode":userprofile_ins.shipping_zip,
+                    "toCity":tocity,
+                    "weight":{
+                    "value": str(total_weight),
+                    "units": "ounces"
+                    },
+
+                    })
+
+                    # print(rates_payload,'skskdj')
+                        # headers = {
+                        #       'Content-Type': 'application/json'
+                        # }
+                        # rates = requests.post(rates_url, auth=(key, secret), headers=headers, data=rates_payload)
+                        # print(rates,'dkdkddk')
+                        # print(rates.text.encode('utf8'))
+                        # for serv in rates.json():
+                        #     name = serv.get('serviceName')+"-" + serv.get('shipmentCost')
+                        #     choices.append((serv.get('serviceCode'), name))
+                    for serv in services.json():
+                        name = serv.get('name')+"-" + "10%"
+                        code = carrier_code+"-"+serv.get('code')+"-" + "10"
+                        choices.append((code, name))
+        except Exception as e:
+            logger.exception("Error while fetching Shipstation Services - %s" % (e))
 
     # print(choices)
     return choices
@@ -112,9 +142,13 @@ class CartDeliveryOptionForm(forms.Form):
         self.request = kwargs.pop("request")
         super(CartDeliveryOptionForm, self).__init__(*args, **kwargs)
 
-
-        self.fields['delivery_option'] = forms.ChoiceField(choices=shistation_delivery_options(self.request),
-                                                           widget=forms.RadioSelect(),initial='-1', required = True,)
+        if settings.ECOMM_COUNTRY == "UK":
+            self.fields['delivery_option'] = forms.ChoiceField(choices=shistation_delivery_options(self.request),
+                                                               widget=forms.RadioSelect(),initial='-1', required = True,)
+        else:
+            self.fields['delivery_option'] = forms.ChoiceField(choices=get_delivery_options(),
+                                                               widget=forms.RadioSelect(),initial='-1', required = True,)
+            
         # select standard shipping
         self.fields['delivery_option'].initial = -1
             # self.fields['avail_credit'].widget = forms.HiddenInput()
