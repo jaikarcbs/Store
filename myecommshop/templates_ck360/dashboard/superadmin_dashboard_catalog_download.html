@@ -6,7 +6,7 @@
             <h5>Super admin Dashboard  - Custom Cart</h5>
        <ul class="nav nav-tabs border-0 bg-light navbar_shadow mt-3">
 
-              <li class="nav-item" ><a class="nav-link tabs-1 " href="{% url 'superadmin_dashboard_vendors' %}">Vendor Summary</a></li>
+              <li class="nav-item" ><a class="nav-link tabs-1 " href="{% url 'superadmin_dashboard_vendors' %}">Store Summary</a></li>
               <li class="nav-item" ><a class="nav-link tabs-1 " href="{% url 'superadmin_dashboard_order' %}">Order Summary</a></li>
               <li class="nav-item"><a class="nav-link tabs-1 " href="{% url 'superadmin_dashboard_customer' %}">Customer</a></li>
               <li class="nav-item"><a class="nav-link tabs-1 " href="{% url 'superadmin_dashboard_queries' %}">Queries</a></li>
@@ -34,19 +34,19 @@
                   {% csrf_token %}
                   
                     <div class="col-md-12 text-center">
-                      <input type="radio" id="radio1" onclick="myFunction()"name="radio" value="vendors_all"  />All vendors                        
+                      <input type="radio" id="radio1" onclick="myFunction()"name="radio" value="vendors_all"  />All stores                        
                       <input type="radio" id="radio2" name="radio" value="best_prices"  />Best Prices
-                        <input type="radio" id="radio3" name="radio" value="unique_vendor_product" />Unique Vendor Product
-                        <input type="radio" id="radio4" name="radio"/ value="multiple_vendor_product" >Two Vendor Product
+                        <input type="radio" id="radio3" name="radio" value="unique_vendor_product" />Unique store Product
+                        <input type="radio" id="radio4" name="radio"/ value="multiple_vendor_product" >Two store Product
                     </div>
                    
                   <div id="myDIV">
                     <div class="col-md-12">
-                      <h5>select vendors</h5>
+                      <h5>select stores</h5>
                         <hr>
                     </div>
                   <div class="col-md-12"style="padding:5px;">
-                    <div class="col-md-12 mr-3"style="padding:15px;"><input type="checkbox" id="ckbCheckAllvendors"name="vendors" value="all_vendors">All vendors</div>
+                    <div class="col-md-12 mr-3"style="padding:15px;"><input type="checkbox" id="ckbCheckAllvendors"name="vendors" value="all_vendors">All stores</div>
                     <div class="row" style=" padding-left:15px; ">
                       {% for vendor in vendors_list%}  
                              <div class="col-md-3"> <input type="checkbox" class="vendors"name="vendors" value="{{vendor.slug}}">{{vendor.title}}</div>

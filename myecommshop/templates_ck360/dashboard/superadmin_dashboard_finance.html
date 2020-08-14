@@ -19,7 +19,7 @@ color:#474747;
             <h5>Super admin Dashboard - Finance</h5>
             
             <ul class="nav nav-tabs border-0 bg-light navbar_shadow mt-3">
-                <li class="nav-item"><a class="nav-link tabs-1 " href="{% url 'superadmin_dashboard_vendors' %}">Vendor Summary</a></li>
+                <li class="nav-item"><a class="nav-link tabs-1 " href="{% url 'superadmin_dashboard_vendors' %}">Store Summary</a></li>
                 <li class="nav-item"><a class="nav-link tabs-1 " href="{% url 'superadmin_dashboard_order' %}">Order Summary</a></li>
                 <li class="nav-item"><a class="nav-link tabs-1 " href="{% url 'superadmin_dashboard_customer' %}">Customer</a></li>
                 <li class="nav-item"><a class="nav-link tabs-1 " href="{% url 'superadmin_dashboard_queries' %}">Queries</a></li>
@@ -37,7 +37,7 @@ color:#474747;
             </ul>
     
         <div class="col-md-3 toolTip" style="background-color:#DCDCDC"><a href="{% url 'superadmin_dashboard_finance' %}">
-            Payable to Vendors</div>
+            Payable to Stores</div>
         </a>
          <div class="col-md-3 toolTip"><a href="{% url 'shipping_charges_reconciliation' %}">
            Shipping charges Reconciliation</div>
@@ -47,7 +47,7 @@ color:#474747;
     <div class="card mt-5 mb-3">
 
               <div class="card-header font_size_14">
-               <strong>PAYABLE TO VENDOR AND COMMISSION</strong>
+               <strong>PAYABLE TO STORE AND COMMISSION</strong>
                 </div>
                 <div class="card-body">
                     <form action="." method="post">
@@ -68,10 +68,10 @@ color:#474747;
                 <div style="padding:10px;">
                     <table class="table table-bordered">
                         <tr>
-                            <th>Vendor</th>
+                            <th>Store</th>
                             <th>No Of Orders</th>
                             <th>Total Order Amount</th>
-                            <th>Total Payable Amount To Vendor</th>
+                            <th>Total Payable Amount To Store</th>
                             <th>Commission</th>
                             <th>Action</th>
                         </tr>
@@ -87,7 +87,7 @@ color:#474747;
                             <td>
                             <form action="." method="post">
                                 {% csrf_token %}
-                                <input type="submit" value="Pay Vendor Amount" class="btn btn_outline_orange" style="margin-top: 23px;" />
+                                <input type="submit" value="Pay Store Amount" class="btn btn_outline_orange" style="margin-top: 23px;" />
                                 <input type="hidden" name="filter_type" value="vendor">
                                 <input type="hidden" name="vendor_name" value="{{payable.vendor.id}}">
                                 <input type="hidden" name="vendor_total" value="{{payable.payable_amount}}">
@@ -116,7 +116,7 @@ color:#474747;
                         <table class="table table-bordered" id="payable_list">
                             <thead>
                                 <tr>
-                                    <th>Vendor</th>
+                                    <th>Store</th>
                                     <th>From Date</th>
                                     <th>Thru Date</th>
                                     <th>Payabale Amount</th>

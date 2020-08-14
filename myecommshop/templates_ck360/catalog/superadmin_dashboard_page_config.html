@@ -7,7 +7,7 @@
             <h5>Super admin Dashboard - Customer Summary</h5>
            
             <ul class="nav nav-tabs border-0 bg-light navbar_shadow mt-3">
-                <li class="nav-item"><a class="nav-link tabs-1 " href="{% url 'superadmin_dashboard_vendors' %}">Vendor Summary</a></li>
+                <li class="nav-item"><a class="nav-link tabs-1 " href="{% url 'superadmin_dashboard_vendors' %}">Store Summary</a></li>
                 <li class="nav-item"><a class="nav-link tabs-1 " href="{% url 'superadmin_dashboard_order' %}">Order Summary</a></li>
                 <li class="nav-item"><a class="nav-link tabs-1 " href="{% url 'superadmin_dashboard_customer' %}">Customer</a></li>
                 <li class="nav-item"><a class="nav-link tabs-1 " href="{% url 'superadmin_dashboard_queries' %}">Queries</a></li>
@@ -61,20 +61,20 @@
               
                   
                     <div class="col-md-3" style="padding:5px;">
-                        <input class="btn btn-info" type="button" style="width:250px; font-size : 15px;" value="Vendor Landing Page Config" onclick="location.href='{% url 'landing_page_config_list' page_type_slug='v-home-page'%}'" />
+                        <input class="btn btn-info" type="button" style="width:250px; font-size : 15px;" value="Store Landing Page Config" onclick="location.href='{% url 'landing_page_config_list' page_type_slug='v-home-page'%}'" />
 
                         {% comment %}
                             
-                        <a class="btn btn-info" style="width:250px;" href="{% url 'landing_page_config_list' page_type_slug='v-home-page'%}" >Vendor Landing Page Config
+                        <a class="btn btn-info" style="width:250px;" href="{% url 'landing_page_config_list' page_type_slug='v-home-page'%}" >Store Landing Page Config
                         </a>
                         {% endcomment %}
                     </div>
                     <div class="col-md-3" style="padding:5px;">
-                         <input class="btn btn-info" type="button" style="width:250px; font-size : 15px;" value="Vendor Brand Page Config" onclick="location.href='{% url 'landing_page_config_list' page_type_slug='v-brand-home-page'%}'" />
+                         <input class="btn btn-info" type="button" style="width:250px; font-size : 15px;" value="Store Brand Page Config" onclick="location.href='{% url 'landing_page_config_list' page_type_slug='v-brand-home-page'%}'" />
                     </div>
                         
                     <div class="col-md-3" style="padding:5px">
-                        <input class="btn btn-info" type="button" style="width:250px; font-size : 15px;" value="Vendor Category Page Config" onclick="location.href='{% url 'landing_page_config_list' page_type_slug='v-cat-home-page'%}'" />
+                        <input class="btn btn-info" type="button" style="width:250px; font-size : 15px;" value="Store Category Page Config" onclick="location.href='{% url 'landing_page_config_list' page_type_slug='v-cat-home-page'%}'" />
                         
                     </div>
                     
@@ -90,11 +90,11 @@
                         {% endcomment %}
                     </div>
                     <div class="col-md-3" style="padding:5px;">
-                        <input class="btn btn-info" type="button" style="width:250px; font-size : 15px;" value="Shop By Vendor Banner Config" onclick="location.href='{% url 'special_landing_page_config_list' page_type_slug='shop-by-vendor'%}'" />
+                        <input class="btn btn-info" type="button" style="width:250px; font-size : 15px;" value="Shop By Store Banner Config" onclick="location.href='{% url 'special_landing_page_config_list' page_type_slug='shop-by-vendor'%}'" />
 
                         {% comment %}
                             
-                        <a class="btn btn-info" style="width:250px;" href="{% url 'special_landing_page_config_list' page_type_slug='shop-by-vendor'%}" >Shop By Vendor Banner
+                        <a class="btn btn-info" style="width:250px;" href="{% url 'special_landing_page_config_list' page_type_slug='shop-by-vendor'%}" >Shop By Store Banner
                         </a>
                         {% endcomment %}
                     </div>

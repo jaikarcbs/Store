@@ -47,7 +47,7 @@
 
             <ul class="nav nav-tabs border-0 bg-light navbar_shadow mt-3 mb-5">
 
-              <li class="nav-item" ><a class="nav-link tabs-1" href="{% url 'superadmin_dashboard_vendors' %}">Vendor Summary</a></li>
+              <li class="nav-item" ><a class="nav-link tabs-1" href="{% url 'superadmin_dashboard_vendors' %}">Store Summary</a></li>
               <li class="nav-item"><a class="nav-link tabs-2" href="{% url 'superadmin_dashboard_order' %}">Order Summary</a></li>
               <li class="nav-item"><a class="nav-link tabs-1 " href="{% url 'superadmin_dashboard_customer' %}">Customer</a></li>
               <li class="nav-item"><a class="nav-link tabs-1 " href="{% url 'superadmin_dashboard_queries' %}">Queries</a></li>
@@ -136,10 +136,10 @@
                     <div class="col-md-3"> {{  download_form.thru_date| as_crispy_field }} </div>
                       </div>
                     <div class="col-md-12"style="padding-top:20px;">
-                      <h5>Select Vendors</h5>
+                      <h5>Select Stores</h5>
                         <hr>
                     </div>
-                    <div class="col-md-12"style="padding-top:10px;padding-bottom:10px;"><input type="checkbox"id="ckbCheckAllVendors" name="all_vendors"/> All Vendors<br/></div>
+                    <div class="col-md-12"style="padding-top:10px;padding-bottom:10px;"><input type="checkbox"id="ckbCheckAllVendors" name="all_vendors"/> All Stores<br/></div>
                     <div class="row" style="padding-left:15px;">
                       {% for vendor in vendors_list%}
                         <div class="col-md-3">
