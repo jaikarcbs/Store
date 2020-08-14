@@ -43,7 +43,7 @@ table.dataTable tr th.select-checkbox.selected::after {
 
 <div class="container-fluid mt-5">
    
-             <h5>Vendor Dashboar  -  {{vendor_title}}</h5>
+             <h5>Vendor Dashboard  -  {{vendor_title}}</h5>
           
 
             <ul class="nav nav-tabs bg-light mt-3 mb-3">
@@ -59,9 +59,10 @@ table.dataTable tr th.select-checkbox.selected::after {
                   <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_freeshpordval' vendor_slug=vendor_slug %}">Free Shipping Order Value</a></li>
 
             </ul>
-         <a href="{% url 'vendor_dashboard_clone_catalog_data' vendor_slug=vendor_slug %}" id="clone_catalog"  class="btn btn_outline_green  active col-md-3">Clone Catalog</a>
+        {% if use_shared_catalog == False %}
+          <a href="{% url 'vendor_dashboard_clone_catalog_data' vendor_slug=vendor_slug %}" id="clone_catalog"  class="btn btn_outline_green  active col-md-3">Clone Catalog</a>
+        {% endif %} 
           <a href="{% url 'vendor_dashboard_update_index' vendor_slug=vendor_slug %}" id="update_index"  class="btn btn_outline_green  active col-md-3">Update Index</a>
-         
         <ul class="nav nav-tabs mt-2">
               <li class="nav-item" ><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_catalog_setup' vendor_slug=vendor_slug %}">Category</a></li>
               <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_catalog_setup_taxclass' vendor_slug=vendor_slug %}">Tax Class</a></li>
@@ -71,7 +72,7 @@ table.dataTable tr th.select-checkbox.selected::after {
               <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_catalog_setup_product' vendor_slug=vendor_slug %}">Product</a></li>
                <li class="nav-item" ><a class="nav-link tabs-1"  href="{% url 'vendor_dashboard_catalog_setup_vendor_product' vendor_slug=vendor_slug %}">Vendor Product</a></li>
              <li class="nav-item" ><a  class="nav-link tabs-1" href="{% url 'vendor_dashboard_catalog_setup_vendor_product_stock' vendor_slug=vendor_slug %}">Vendor Products Stock</a></li>
-               <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_zipcodes' vendor_slug=vendor_slug %}">Vendor Postcode</a></li>
+               <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_zipcodes' vendor_slug=vendor_slug %}">Vendor Zipcode</a></li>
                <li class="nav-item"><a class="nav-link active tabs-2" href="{% url 'vendor_dashboard_upload_image' vendor_slug=vendor_slug %}">Upload Image</a></li>
                <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_catalog_setup_shipping_charges' vendor_slug=vendor_slug %}">Shipping Charges Group</a></li>
 
@@ -83,6 +84,7 @@ table.dataTable tr th.select-checkbox.selected::after {
  
 
 <div class="container-fluid">
+   {% if use_shared_catalog == False %}
   <div>
     <input id="fileupload" type="file" name="file" multiple>
     <!-- The global progress bar -->
@@ -93,6 +95,7 @@ table.dataTable tr th.select-checkbox.selected::after {
     <div id="files"></div>
 
   </div>
+  {% endif %}
   <br>
         <div class="card mb-4">
               <div class="card-header">
@@ -105,7 +108,9 @@ table.dataTable tr th.select-checkbox.selected::after {
               <thead>
                 <tr>
                   <th>Title</th>
+                  {% if use_shared_catalog == False %}
                   <th>Vendor</th>
+                  {% endif %}
                   <th>Slug</th>
                   <th>Actions</th>
                   
@@ -115,7 +120,10 @@ table.dataTable tr th.select-checkbox.selected::after {
                 {% for picture in picture_qs %}
                 <tr>
                 <td>{{picture.title}}</td>
-                <td>{{picture.vendor}}</td>
+                {% if use_shared_catalog == False %}
+                <td>{{picture.vendor|default_if_none:""}}</td>
+                  {% endif %}
+                
                 <td>{{picture.slug}}</td>
                 <td> <a class="btn btn-outline-danger" href="{% url 'delete_vendor_dashboard_upload_image' vendor_slug=vendor_slug pk=picture.pk %}"> Delete</a></td>
                 </tr>

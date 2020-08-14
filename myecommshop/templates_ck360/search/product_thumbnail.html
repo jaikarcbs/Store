@@ -10,9 +10,8 @@
 {% load toastmessage %}
 {% load site_helper_tags %}
 {% load static %}
-
   <div class="d-prod-col">
-    <div class="card no_border product_card">
+    <div class="card no_border product_card border-0">
       <div class="text-center" style="position:relative;">
         <a href="javascript:addToWishlist('{{ p.product_slug }}', '{{ p.vendor_id }}')" data-productslug="{{ p.product_slug }}" data-vendorid="{{ p.vendor_id }}" id="{{ p.product_slug }}" class="top-right bg_circular" onclick="toggle_favourite('{{ p.product_slug }}','{{ p.product_slug }}')"><i class="fa fa-heart-o color_orange"></i></a>
         <a href="javascript:addToWishlist('{{ p.product_slug }}', '{{ p.vendor_id }}')" id="{{ p.product_slug }}" class="top-right bg_circular hidden" onclick="toggle_favourite('{{ p.product_slug }}','{{ p.product_slug }}')"><i class="fa fa-heart color_orange"></i></a>

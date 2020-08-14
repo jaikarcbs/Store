@@ -22,6 +22,22 @@ text-shadow: rgb(176, 190, 217) 1px 1px, rgb(176, 190, 217) -1px -1px, rgb(176, 
 {% endblock inline_css_style %}
 <link rel="stylesheet" href="/static/dist/jquery.fileupload.css">
 {% block content_body %}
+<style type="text/css">
+.btn_green,
+.btn_outline_green:hover {
+    background-color: #499142;
+    color: white;
+    font-weight: bold;
+}
+
+.btn_outline_green,
+.btn_green:hover {
+    background-color: #ffffff;
+    border: 1px solid #499142;
+    color: #499142;
+    font-weight: bold;
+}
+</style>
 <div class="container-fluid mt-5">
     <h5>Super admin Dashboard - Catalog Setup</h5>
     <ul class="nav nav-tabs bg-light mt-3">
@@ -37,11 +53,12 @@ text-shadow: rgb(176, 190, 217) 1px 1px, rgb(176, 190, 217) -1px -1px, rgb(176, 
         <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'page_config' %}">Page Configs</a></li>
         <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'superadmin_dashboard_finance' %}">Finance</a></li>
         <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'superadmin_gmc_product_list'  %}">Google Merchant Center</a></li>
-        <li class="nav-item"><a class="nav-link  tabs-2" href="{% url 'dashboard_catalog_setup' %}">Catalog Setup</a></li>
         <li class="nav-item"><a class="nav-link active" href="{% url 'shared_catalog_setup' %}">Shared Catalog Setup</a></li>
         <li class="nav-item"><a class="nav-link tabs-1 " href="{% url 'super_admin_dashboard_delivery_option' %}">Delivery Option</a></li>
         <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'super_admin_dashboard_free_shipping_ord_value' %}">Free Shipping Order Value</a></li>
     </ul>
+    <a href="{% url 'shared_update_index' %}" id="update_index" class="btn btn_outline_green  active col-md-3 my-3">Update Index</a>
+
     <ul class="nav nav-tabs">
         <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'shared_catalog_setup' %}">Category</a></li>
         <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'shared_catalog_setup_taxclass' %}">Tax Class</a></li>
@@ -114,12 +131,26 @@ $(function() {
     }
 
 
-    $('#clone_catalog').click(function(e) {
-        block_form();
-
-    });
-    $('#update_index').click(function(e) {
-        block_form();
+    $('#update_index').click(function(e){
+    block_form();
+     e.preventDefault();
+        $.ajax({
+            url: "{% url 'shared_update_index' %}",
+            type: 'GET',
+            async: true,
+            cache: false,
+            processData: false,
+            contentType: false,
+            success: function(data) {
+              unblock_form()
+              window.location.href ="{% url 'shared_upload_image' %}";
+               
+            },
+             failure: function() {
+              unblock_form()
+           console.log('failure')
+          },
+        });
 
     });
 
@@ -150,7 +181,7 @@ function csrfSafeMethod(method) {
 $(function() {
     'use strict';
     // Change this to the location of your server-side upload handler:
-    var url = "{% url 'shared_upload_image' %}";
+    var url = "{% url 'super_admin_dashboard_upload_image' %}";
     var csrftoken = $.cookie('csrftoken');
     $('#fileupload').fileupload({
             url: url,
