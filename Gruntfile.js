@@ -4,42 +4,42 @@ module.exports = function(grunt) {
         concat: {
             css: {
                 src: [
-                    'static_ck360/dist/dPagination.css',
-                    'static_ck360/dist/bootstrap.min.css',
-                    'static_ck360/dist/jquery.loader.min.css',
-                    'static_ck360/dist/dataTables.bootstrap4.min.css',
-                    'static_ck360/dist/yamm.css',
-                    'static_ck360/dist/slick.css',
-                    'static_ck360/dist/slick-theme.css',
-                    'static_ck360/dist/easy-autocomplete.css',
-                    'static_ck360/dist/easy-autocomplete.themes.css',
+                    'static_wyorg/dist/dPagination.css',
+                    'static_wyorg/dist/bootstrap.min.css',
+                    'static_wyorg/dist/jquery.loader.min.css',
+                    'static_wyorg/bs4_datatables/datatables.min.css',
+                    'static_wyorg/dist/yamm.css',
+                    'static_wyorg/dist/slick.css',
+                    'static_wyorg/dist/slick-theme.css',
+                    'static_wyorg/dist/easy-autocomplete.css',
+                    'static_wyorg/dist/easy-autocomplete.themes.css',
 
                   
                 ],
     
     
-                    dest: 'static_ck360/dist/vendor.min.css'
+                    dest: 'static_wyorg/dist/vendor.min.css'
             },
             js: {
                 options: {
                     separator: ';'
                 },
                 src: [
-                    'static_ck360/dist/jquery.min.js',
-                    'static_ck360/dist/jquery-migrate-3.0.0.min.js',
-                    'static_ck360/dist/popper.min.js',
-                    'static_ck360/dist/jquery.dataTables.min.js',
-                    'static_ck360/dist/slick.min.js',
-                    'static_ck360/dist/jquery.form.min.js',
-                    'static_ck360/dist/jquery.loader.min.js',
-                    'static_ck360/dist/jquery.easy-autocomplete.js',
-                    'static_ck360/dist/jquery.easy-autocomplete.min.js',
-                    'static_ck360/dist/jquery.dPagination.js',
-                    'static_ck360/dist/dataTables.bootstrap4.min.js',
-                    'static_ck360/dist/dataTables.select.min.js',
-                    'static_ck360/dist/bootstrap.min.js',
+                    'static_wyorg/dist/jquery.min.js',
+                    // 'static_wyorg/dist/jquery-migrate-3.0.0.min.js',
+                    'static_wyorg/dist/popper.min.js',
+                    // 'static_wyorg/dist/jquery.dataTables.min.js',
+                    'static_wyorg/dist/slick.min.js',
+                    'static_wyorg/dist/jquery.form.min.js',
+                    'static_wyorg/dist/jquery.loader.min.js',
+                    'static_wyorg/dist/jquery.easy-autocomplete.js',
+                    'static_wyorg/dist/jquery.easy-autocomplete.min.js',
+                    'static_wyorg/dist/jquery.dPagination.js',
+                    'static_wyorg/bs4_datatables/datatables.min.js',
+                    // 'static_wyorg/dist/dataTables.select.min.js',
+                    'static_wyorg/dist/bootstrap.min.js',
                 ],
-                dest: 'static_ck360/dist/vendor.min.js'
+                dest: 'static_wyorg/dist/vendor.min.js'
             }
         },
     });

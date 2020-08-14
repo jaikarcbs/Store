@@ -2770,8 +2770,7 @@ def paypal_payment_gateway_response(request):
 
                 )
 
-            # ShipStationItem()
-            shipstationorder = ShipStationOrder(order_key=None, order_number=order.id)
+            shipstationorder = ShipStationOrder(order_key=None, order_number=order.id, carrier_code=order.carrier_code, service_code=order.service_code, package_code=order.package_code,)
             order_items = order.order_items.all()
             for order_item in order_items:
                 shipstationweight = ShipStationWeight(units="grams",value=order_item.total_weight_in_grams)
