@@ -68,11 +68,9 @@ def shistation_delivery_options(request):
         vendor_qs = Vendor.objects.filter(status='approved')
         vendor_dict = dict([(str(v.id), v) for v in vendor_qs])
         is_single_vendor_cart,current_vendor=views.get_cart_vendors(request,cart_id,vendor_dict)
-
         user = request.user
         userprofile_ins = UserProfile.objects.get(user__username=user)
         # user_postcode = userprofile_ins.shipping_zip
-
         cart_items = cart.get_cart_items(request, cart_id)
 
         if userprofile_ins.shipping_city_name:
@@ -82,15 +80,13 @@ def shistation_delivery_options(request):
 
         tostate = userprofile_ins.shipping_county
         toCountry= userprofile_ins.shipping_country
-
         total_weight = 0
-        fromPostalCode = None
+        fromPostalCode_list = []
         for i in cart_items:
             total_weight += int(i.vendor_product.product.weight_in_grams) * i.quantity
-            if is_single_vendor_cart:
-                fromPostalCode = i.vendor_product.vendor.zipcode
-            else:
-                fromPostalCode = i.vendor_product.vendor.zipcode
+            if i.vendor_product.vendor not in fromPostalCode_list:
+                fromPostalCode_list.append(i.vendor_product.vendor)
+        
         try:
             carriers = requests.get(url, auth=(key, secret), params=payload)
             carriers = carriers.json()
@@ -101,22 +97,22 @@ def shistation_delivery_options(request):
                     services = requests.get(service_url, auth=(key, secret), data=payload)
                     
                     # rates_url = "https://ssapi.shipstation.com/shipments/getrates"
+                    for fromPostalCode in fromPostalCode_list:
+                        rates_payload =json.dumps( {
+                        "carrierCode":carrier_code,
+                        "fromPostalCode":fromPostalCode.zipcode,
+                        "toState":tostate,
+                        "toCountry":toCountry,
+                        "toPostalCode":userprofile_ins.shipping_zip,
+                        "toCity":tocity,
+                        "weight":{
+                        "value": str(total_weight),
+                        "units": "ounces"
+                        },
 
-                    rates_payload =json.dumps( {
-                    "carrierCode":carrier_code,
-                    "fromPostalCode":fromPostalCode ,
-                    "toState":tostate,
-                    "toCountry":toCountry,
-                    "toPostalCode":userprofile_ins.shipping_zip,
-                    "toCity":tocity,
-                    "weight":{
-                    "value": str(total_weight),
-                    "units": "ounces"
-                    },
+                        })
 
-                    })
-
-                    # print(rates_payload,'skskdj')
+                        # print(rates_payload,'skskdj')
                         # headers = {
                         #       'Content-Type': 'application/json'
                         # }
