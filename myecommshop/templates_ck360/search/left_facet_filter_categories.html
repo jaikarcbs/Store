@@ -7,7 +7,7 @@
 }
 .category_filter .nav-item .nav-link.active {
     color: #f47920;
-}
+}       
 </style>
 <li class="nav-item">
     <a class="nav-link border_bottom mb-2">
@@ -17,14 +17,14 @@
         {% for cat in category.get_ancestors_qs %}
         {% if cat.id == category.id %}
         <li class="nav-item">
-            <p class="nav-link">{{ cat.name }} </p>
+            <p class="nav-link" style="color: #f47920">{{ cat.name }}</p>
             {% if category.get_children %}
             {% for cc in categories_list %}
             {% if category.id != cc.id %}
             <div id="{{ cat.slug }}">
                 <ul class="nav flex-column category_filter ml-3 vertical_navbar category_filter">
                     <li class="nav-item">
-                        <a id="category_L02" href="{% url_replace url=search_url_full_path key='ref_rfcid' value=cc.id %}" class="nav-link category_link nav-link" onclick="activate_link(this)">{{ cc.name }}({{cc.product_count}})</a>
+                        <a id="category_L02" href="{% url_replace url=search_url_full_path key='ref_rfcid' value=cc.id %}" class="nav-link category_link nav-link">{{ cc.name }}({{cc.product_count}})</a>
                     </li>
                 </ul>
             </div>
