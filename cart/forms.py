@@ -23,6 +23,7 @@ from accounts.models import UserProfile
 from . import views
 from catalog.models import Vendor
 logger = logging.getLogger(__name__)
+# import pycountry
 
 
 url = "https://ssapi.shipstation.com/carriers"
@@ -79,7 +80,14 @@ def shistation_delivery_options(request):
             tocity = userprofile_ins.shipping_city2
 
         tostate = userprofile_ins.shipping_county
-        toCountry= userprofile_ins.shipping_country
+        # user_country= userprofile_ins.shipping_country
+        # countries_iso = {}
+        # for country in pycountry.countries:
+        #     countries_iso[country.name] = country.alpha_2
+
+        # toCountry = countries_iso.get(user_country, None)
+        toCountry= settings.ECOMM_COUNTRY
+        
         total_weight = 0
         fromPostalCode_list = []
         for i in cart_items:
@@ -93,9 +101,7 @@ def shistation_delivery_options(request):
             for carrier in carriers:
                 carrier_code = carrier.get('code')
                 if carrier_code:
-                    service_url = "https://ssapi.shipstation.com/carriers/listservices?carrierCode={0}".format(carrier_code)
-                    services = requests.get(service_url, auth=(key, secret), data=payload)
-                    
+                   
                     # rates_url = "https://ssapi.shipstation.com/shipments/getrates"
                     for fromPostalCode in fromPostalCode_list:
                         rates_payload =json.dumps( {
@@ -122,6 +128,9 @@ def shistation_delivery_options(request):
                         # for serv in rates.json():
                         #     name = serv.get('serviceName')+"-" + serv.get('shipmentCost')
                         #     choices.append((serv.get('serviceCode'), name))
+                    service_url = "https://ssapi.shipstation.com/carriers/listservices?carrierCode={0}".format(carrier_code)
+                    services = requests.get(service_url, auth=(key, secret), data=payload)
+                    print(services)
                     for serv in services.json():
                         name = serv.get('name')
                         code = carrier_code+"-"+serv.get('code')+"-" + "1"

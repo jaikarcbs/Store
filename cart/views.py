@@ -584,6 +584,7 @@ def payal_place_order(request):
         package_code = None
         if delivery_option == '-1' or delivery_option == '-2' :
             form_dict['delivery_option'] = None
+            delivery_option_title= str(delivery_option)
             
         else:
             del_opt = delivery_option.split("-")

@@ -49,7 +49,7 @@
                     {% if status == "success" %}
                         {% for order in data %}
                                 <p class="text-center"> Your Order has been placed. Your Order Number is: <a
-                                        href="{% url 'order_details' order_id=order.id %}"> Order #{{ order.id }}. </a></p>
+                                        href="{% url 'account_order_details' %}?orderId={{order.id }}"> Order #{{ order.id }}. </a></p>
 
                         {% endfor %}
                     {% else %}

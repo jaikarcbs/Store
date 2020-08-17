@@ -618,7 +618,7 @@ def create_order_2(request, form_dict, transaction_id, cart):
             # elif delivery_option == '-1':
             order.delivery_option = None
             order.delivery_option_percent = decimal.Decimal(0)
-            order.delivery_option_title = None
+            order.delivery_option_title = form_dict.get('delivery_option_title', None)
             order.delivery_option_charges = decimal.Decimal(0)
 
         # update shipping city name, billing city name
