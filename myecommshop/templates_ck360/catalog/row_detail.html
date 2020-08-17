@@ -3,15 +3,30 @@
 <div class="container">
     <div class="row">
         <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 breadcrumb-col">
+            {% comment %}
             <a href="{% url 'new_home' %}"><font color="blue">Home</font> </a> <i class="fa fa-chevron-right"></i> <a href="{% url 'page_config' %}"> <font color="blue">Page Configs</font> </a>  <i class="fa fa-chevron-right"></i> 
             <a href="{{page_name_url}}"><font color="blue">{{page_name}}</font></a> <i class="fa fa-chevron-right"></i>
+            {% endcomment %}
             {% comment %}
                 
             <a href="{% url 'row_list' page_type_slug=page_type_slug page_id=page_id%}"><font color="blue">{{page_name}} rows list</font></a> <i class="fa fa-chevron-right"></i>
             {% endcomment %}
-             <span> {{page_name}} Row Detail</span>
+            {% comment %}
+             <span> {{page_name}} Row Detail asdf</span>
+            {% endcomment %}
              
 
+
+    <section class="breadcrumb-section breadcrumb-section-xs">
+          <div class="container-fluid breadcrumb-container no-bottom-margin">
+            <nav class="breadcrumb breadcrumb_ck360 ">
+              <a href="{% url 'new_home' %}" class="breadcrumb-item">Home </a>
+              <a href="{% url 'page_config' %}" class="breadcrumb-item">Page Configs </a>
+              <a href="{{page_name_url}}" class="breadcrumb-item">{{page_name}}</a>
+                <span class="breadcrumb-item active">{{page_name}} Row Detail </span>
+            </nav>
+          </div>
+        </section>
                 
             {% comment %}
             <a href="{% url 'new_home' %}">Home </a> <i class="fa fa-chevron-right"></i>
