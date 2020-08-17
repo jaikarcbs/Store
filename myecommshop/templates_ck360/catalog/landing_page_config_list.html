@@ -2,7 +2,24 @@
 {% block content_body %}
 <div class="container">
     <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 breadcrumb-col">
+         {% comment %}
         <a href="{% url 'new_home' %}">Home </a> <i class="fa fa-chevron-right"></i> <a href="{% url 'page_config' %}"> Page Configs </a> <i class="fa fa-chevron-right"></i><span> Landing Page </span>
+         {% endcomment %}
+
+
+
+    <section class="breadcrumb-section breadcrumb-section-xs">
+          <div class="container-fluid breadcrumb-container no-bottom-margin">
+            <nav class="breadcrumb breadcrumb_ck360 ">
+              <a href="{% url 'new_home' %}" class="breadcrumb-item">Home </a>
+              <a href="{% url 'page_config' %}" class="breadcrumb-item">Page Configs </a>
+                <span class="breadcrumb-item active">Landing Page</span>
+
+            </nav>
+          </div>
+        </section>
+
+
     </div>
     <div class="row">
         <div class="col-md-12">

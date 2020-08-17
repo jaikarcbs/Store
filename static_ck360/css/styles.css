@@ -328,8 +328,13 @@ body {
     background-color: #ffffff;
 }
 
+
 .product_card:hover, .list_product_card:hover {
     box-shadow: grey 0px 2px 5px;
+}
+
+.border-0 {
+    border: 0 !important;
 }
 
 .list_product_card {

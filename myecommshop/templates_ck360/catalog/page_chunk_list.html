@@ -4,6 +4,7 @@
 <div class="container">
     <div class="row">
         <div class="col-md-12">
+            {% comment %}
             <a href="{% url 'new_home' %}">
                 <font color="blue">Home</font>
             </a> <i class="fa fa-chevron-right"></i>
@@ -14,13 +15,30 @@
                 <font color="blue">{{page_name}}</font>
             </a> <i class="fa fa-chevron-right"></i>
             {% if not banner_type_slug %}
+            {% endcomment %}
             {% comment %}
             <a href="{{row_list_url}}">
                 <font color="blue">{{page_name}} Row List</font>
             </a> <i class="fa fa-chevron-right"></i>
             {% endcomment %}
+            {% comment %}
             {% endif %}
             <span> PAGE CHUNK LIST </span>
+            {% endcomment %}
+
+
+    <section class="breadcrumb-section breadcrumb-section-xs">
+          <div class="container-fluid breadcrumb-container no-bottom-margin">
+            <nav class="breadcrumb breadcrumb_ck360 ">
+              <a href="{% url 'new_home' %}" class="breadcrumb-item">Home </a>
+              <a href="{% url 'page_config' %}" class="breadcrumb-item">Page Configs </a>
+              <a href="{{page_name_url}}" class="breadcrumb-item">{{page_name}}</a>
+                <span class="breadcrumb-item active"> PAGE CHUNK LIST </span>
+
+            </nav>
+          </div>
+        </section>
+
         </div>
         <div class="col-md-12">
             <br>
