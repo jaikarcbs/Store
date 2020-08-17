@@ -20,6 +20,7 @@ from myutils import import_csv as myutils
 import csv
 from catalog import models as catalog_models
 from . import forms1
+from myecommshop.settings import USE_SHARED_CATALOG
 
 from catalog.models import Category, Taxclass, AttributeOption, HsnCode, Product, Brand,  ProductAttribute, ProductVariationAttribute, ProductCategories, IntraStateTax, InterStateTax,ShippingChargesSlab, VendorShippingChargesGroup, Picture
 
@@ -29,6 +30,7 @@ from catalog.models import Category, Taxclass, AttributeOption, HsnCode, Product
 
 def shared_catalog_setup(request, template_name='shared_catalog/shared_catalog_setup.html'):
 
+    use_shared_catalog = USE_SHARED_CATALOG
     if not (request.user.is_authenticated and request.user.is_superuser == True):
         return render(request, '404.html')
 

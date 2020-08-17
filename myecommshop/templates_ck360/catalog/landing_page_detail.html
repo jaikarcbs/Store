@@ -4,10 +4,27 @@
 <div class="container">
     <form action="" method="post">{% csrf_token %}
         <div class="col-md-12">
+            {% comment %}
             <a href="{% url 'new_home' %}">Home </a> <i class="fa fa-chevron-right"></i>
             <a href="{% url 'page_config' %}"> Page Configs </a> <i class="fa fa-chevron-right"></i>
             <a href="{% url 'landing_page_config_list' page_type_slug=page_type_slug %}"> Landing Page Configs </a> <i class="fa fa-chevron-right"></i>
             <span> Landing Page Config Detail</span>
+            {% endcomment %}
+
+
+    <section class="breadcrumb-section breadcrumb-section-xs">
+          <div class="container-fluid breadcrumb-container no-bottom-margin">
+            <nav class="breadcrumb breadcrumb_ck360 ">
+              <a href="{% url 'new_home' %}" class="breadcrumb-item">Home </a>
+              <a href="{% url 'page_config' %}" class="breadcrumb-item">Page Configs </a>
+              <a href="{% url 'landing_page_config_list' page_type_slug=page_type_slug %}" class="breadcrumb-item">Landing Page Configs</a>
+                <span class="breadcrumb-item active"> Landing Page Config Detail</span>
+
+            </nav>
+          </div>
+        </section>
+
+
             <br>
             <br>
         </div>

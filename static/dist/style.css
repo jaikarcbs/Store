@@ -10291,3 +10291,13 @@ hr {
     font-weight: 500;
     display: block;
 }
+
+.nav-n-link {
+
+    color: #3a3c4b;
+}
+
+.nav-n-link:hover {
+    font-weight: bold;
+
+}

@@ -12,7 +12,7 @@ from django.core.files import File
 from urllib.request import urlopen
 
 from django.core.files.temp import NamedTemporaryFile
-
+from myecommshop.settings import USE_SHARED_CATALOG
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
@@ -118,6 +118,8 @@ def get_banner_rel_model(banner_type_slug):
 
 #****************** PAGE CONFIG FOR DASHBOARD ****************************
 def page_config(request, template_name="catalog/superadmin_dashboard_page_config.html"):
+
+    use_shared_catalog = USE_SHARED_CATALOG
     if not (request.user.is_authenticated and request.user.is_superuser == True):
         return render(request, '404.html')
     context = {
