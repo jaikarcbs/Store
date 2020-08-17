@@ -14,8 +14,10 @@
 
 
 {% block menu %}
-
+{% comment %}
+	
     {% category_list3 request %}
+{% endcomment %}
 
 {% endblock menu %}
 
@@ -87,7 +89,7 @@
             <div class="row homepage-redesign">
                 {% for rcon in conf.items %}
                         {% if rcon.page_chunk.chunk_type == 'vendor-banner' %}
-                            <div class="hidden-xs">
+                            <div class="d-xl-block d-sm-none d-md-none d-lg-none">
                                 {% if rcon.cols == '1-col' %}
                                   <div class="col-md-3 autoplay-1">
                                 {% elif rcon.cols == '2-col'%}
@@ -100,7 +102,7 @@
                                     {% include "catalog/includes/extra_banners.html" %}
                                 </div>
                             </div>
-                            <div class="visible-xs">
+                            <div class="d-sm-block d-xl-none">
                                 {% if rcon.cols == '1-col' %}
                                   <div class="col-md-3 autoplay-1">
                                 {% elif rcon.cols == '2-col'%}

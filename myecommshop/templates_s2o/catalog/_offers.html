@@ -1,0 +1,128 @@
+{# offers #}
+          {% if vendor_page_config %}
+          {% for conf in vendor_page_config.rows %}
+          {% if conf.seq_no %}
+          <div class="row homepage-redesign">
+            {% for rcon in conf.items %}
+            {% if rcon.page_chunk.chunk_type == 'vendor-banner' or rcon.page_chunk.chunk_type == 'custom-banner' %}
+            <div class="hidden-xs">
+              <div class="autoplay-1
+                                                            {% if rcon.cols == '1-col' %}
+                                                              col-md-3
+                                                            {% elif rcon.cols == '2-col' %}
+                                                              col-md-6
+                                                            {% elif rcon.cols == '3-col' %}
+                                                              col-md-9
+                                                            {% elif rcon.cols == '4-col' %}
+                                                              col-md-12
+                                                              {% endif %}
+
+                                                              ">
+                {% include "catalog/includes/extra_banners.html" %}
+              </div>
+            </div>
+            <div class="visible-xs">
+              <div class=" autoplay-1
+                                                            {% if rcon.cols == '1-col' %}
+                                                              col-md-3
+                                                            {% elif rcon.cols == '2-col' %}
+                                                              col-md-6
+                                                            {% elif rcon.cols == '3-col' %}
+                                                              col-md-9
+                                                            {% elif rcon.cols == '4-col' %}
+                                                              col-md-12
+                                                              {% endif %}
+
+                                                              ">
+                {% include "catalog/includes/extra_banners_mobile_view.html" %}
+              </div>
+            </div>
+            {% elif rcon.page_chunk.chunk_type == 'vendor-prod-range' %}
+            {% if rcon.align == 'horizontal' %}
+            <div class="
+                                                            {% if rcon.cols == '1-col' %}
+                                                              col-md-3
+                                                            {% elif rcon.cols == '2-col' %}
+                                                              col-md-6
+                                                            {% elif rcon.cols == '3-col' %}
+                                                              col-md-9
+                                                            {% elif rcon.cols == '4-col' %}
+                                                              col-md-12
+                                                              {% endif %}
+                                                          " style="min-height:{{rcon.height}}px;">
+              <section class="categories-section">
+                <div class="row">
+                  <div class="col-md-{{rcon.cols}} categories-head-col pull-center">
+                    <h3>{{ rcon.page_chunk.title|title }}</h3>
+                    <div class="line"></div>
+                  </div>
+                  <div class="col-md-12 slider">
+                    {% for i in rcon.page_chunk.items %}
+                    {% include 'catalog/includes/product_horizontal.html'%}
+                    {%endfor%}
+                  </div>
+                </div>
+              </section>
+            </div>
+            {% else %}
+            <div class="
+
+                                                            {% if rcon.cols == '1-col' %}
+                                                              col-md-3
+                                                            {% elif rcon.cols == '2-col' %}
+                                                              col-md-6
+                                                            {% elif rcon.cols == '3-col' %}
+                                                              col-md-9
+                                                            {% elif rcon.cols == '4-col' %}
+                                                              col-md-12
+                                                              {% endif %}
+                                                          " style="min-height:{{rcon.height}}px; homepage-col">
+              <div class="pull-center">
+                <h3>{{ rcon.page_chunk.title|title }}</h3>
+                <div class="line"></div>
+              </div>
+              {% for i in rcon.page_chunk.items %}
+              <div class="row">
+                <div class="col-md-12">
+                  {% include 'catalog/includes/product_thumbnail_vertical.html'%}
+                </div>
+              </div>
+              {%endfor%}
+            </div>
+            {% endif %}
+            {% elif rcon.page_chunk.chunk_type == 'vendor-cat-range'%}
+            <div class="
+
+                                                            {% if rcon.cols == '1-col' %}
+                                                              col-md-3
+                                                            {% elif rcon.cols == '2-col' %}
+                                                              col-md-6
+                                                            {% elif rcon.cols == '3-col' %}
+                                                              col-md-9
+                                                            {% elif rcon.cols == '4-col' %}
+                                                              col-md-12
+                                                              {% endif %}
+                                                          " style="min-height:{{rcon.height}}px; homepage-col">
+              {% include "catalog/includes/cat_range.html" %}
+            </div>
+            {% else %}
+            <div class="
+
+                                                            {% if rcon.cols == '1-col' %}
+                                                              col-md-3
+                                                            {% elif rcon.cols == '2-col' %}
+                                                              col-md-6
+                                                            {% elif rcon.cols == '3-col' %}
+                                                              col-md-9
+                                                            {% elif rcon.cols == '4-col' %}
+                                                              col-md-12
+                                                              {% endif %}
+                                                          " style="min-height:{{rcon.height}}px; homepage-col">
+              {% include "catalog/includes/brand_range.html" %}
+            </div>
+            {% endif %}
+            {%endfor%}
+          </div>
+          {%endif%}
+          {% endfor %}
+          {% endif %}

@@ -9,49 +9,29 @@
 {% load cache %}
 {% load toastmessage %}
 {% load site_helper_tags %}
+<div class="modal-header">
+    <h4>Write a Review</h4>
+        <a type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </a>
+      </div>
 <div id="test_div" style="padding: 15px;">
-    <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 no-padding review-tab">
-        <div class="col-lg-2 col-md-2 col-sm-4 col-xs-12 total-rating-col">
-            <h4>{{ product_rating }} / 5.0</h4>
-            <div class="rating-div">
-                <div id="rateit-vp-{{ vendor_product.id }}"></div>
-            <div class="rateit" data-rateit-value="{{ product_rating }}" data-rateit-ispreset="true" data-rateit-readonly="true"></div></div>
-        </div>
-    </div>
-    <!-- user reviews start -->
-    <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 reviewer-col">
-        <h4>User Reviews</h4>
-    </div>
-    <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 " id="reviews_div">
-        {% for review in product_reviews %}
-        <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 no-padding user-review-col">
-            <div class="col-lg-2 col-md-2 col-sm-4 col-xs-12 reviewer-col">
-                <div style="height: 75px;width: 75px;background-color: #dddddd;border-radius: 100%;margin-bottom: 10px;"></div>
-                <p>{{ review.user|get_user_fname_lname:review.user.username }}</p>
-                <p>{{ review.created }}</p>
-            </div>
-            <div class="col-lg-6 col-md-8 col-sm-8 col-xs-12 review-content-col">
-                <h4>{{ review.title }}
-                    <div class="rateit pull-right" data-rateit-value="{{ review.rating }}" data-rateit-ispreset="true" data-rateit-readonly="true"></div>
-                </h4>
-                <p>{{ review.content }}</p>
-            </div>
-        </div>
-        {% empty %}
-        <p id="no_reviews_yet">No product reviews yet.</p>
-        {% endfor %}
-    </div>
+
+
     <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 ">
 <form class="" action="/review/product/add/" method="post" id="order_return_form">
     <input name="vendor_slug" type="hidden" id="id_vendor_slug" value="{{ vendor_product.vendor.slug }}" />
     <input name="slug" type="hidden" id="id_slug" value="{{ vendor_product.product.slug }}" /> 
     <input name="order_id" type="hidden" id="order_id" value="{{ order_id }}" /> 
-    {% crispy review_form %}
-    <div class="pull-right" style="padding-top:10px;">
-    <button type="submit" id="submit_review" class="btn red-btn">
-        Submit
-    </button>
-    </div>
+    
+    {{review_form.title|as_crispy_field}}
+    {{review_form.rating|as_crispy_field}}
+    {{review_form.content|as_crispy_field}}
+    <div class="text-center">
+    <button type="submit" id="submit_review" class=" px-4 py-2 btn btn_green border_radius ">
+        Rate & Review
+    </button></div>
+  
 </form>
 </div>
 </div>

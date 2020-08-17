@@ -1,19 +1,21 @@
+
+
 <section class="categories-section">
     <div class="row">
-        <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 categories-head-col pull-center">
-            <h3>{{ rcon.page_chunk.title|title }}</h3>
+        <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 categories-head-col text-center">
+           <h3 class="color_brown text-center"><strong>{{ rcon.page_chunk.title|title }}</strong></h3>
                 <div class="line"></div>
         </div>
-        <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 slider">
+        <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12  slider">
             {% for i in rcon.page_chunk.items %}
             <div class="col-lg-2 col-md-2 category-col ">
                 <a tabindex="-1" href="{% url 'browse_site_category_catalog_land' category_slug=i.category.slug %}">
                     {% if i.category.image %}
-                    <img class="img-responsive" src="{{ i.category.image.url }}" />
+                    <img class="card-body"src="{{ i.category.image.url }}" />
                     {% else %}
                     <img class="img-responsive" src="/static/dist/images/{{ no_image_placeholder_path }}" />
                     {% endif %}
-                    <h4> {{ i.category.name }} </h4>
+                    <h6> {{ i.category.name }} </h6>
                 </a>
             </div>
             {%endfor%}

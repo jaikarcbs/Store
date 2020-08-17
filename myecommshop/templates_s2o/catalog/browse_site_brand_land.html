@@ -7,6 +7,7 @@
 {% load crispy_forms_tags %}
 {% load markdown_deux_tags %}
 {% load markdown_filter %}
+{% load static %}
 {% load cache %}
 
 
@@ -17,7 +18,10 @@
 {% endblock %}
 
 {% block menu %}
+{% comment %}
+    
     {% category_list3 request %}
+{% endcomment %}
 {% endblock menu %}
 
 {% block content_header %}
@@ -49,11 +53,12 @@
     {% endif %}
 
     <!-- breadcrumb start -->
+    {% comment %}
     <section class="breadcrumb-section breadcrumb-section-xs">
         <div class="container-fluid breadcrumb-container no-bottom-margin">
             <div class="row" style="padding-left:5px;">
                 <div class="col-lg-6 col-md-6 col-sm-6 col-xs-12 breadcrumb-col">
-                    <a href="{% url 'new_home' %}">Home </a>
+                    <a href="{% url 'new_home' %}">Home </a> 
                     {% for c in category.get_ancestors_qs %}
                         <i class="fa fa-chevron-right"></i>
                         {% if forloop.last %}
@@ -66,26 +71,57 @@
             </div>
         </div>
     </section>
+<nav class="breadcrumb breadcrumb_ecom font_size_12">
+    <a class="breadcrumb-item" href="{% url 'new_home' %}"><img src="/static/dist/images/icon_home.svg"></a>
+    {% for c in category.get_ancestors_qs %}
+    {% if forloop.last %}
+    <a class="breadcrumb-item">{{ c.name }}</a>
+    {% else %}
+    <a href="{% url 'browse_site_category_catalog_land' category_slug=c.slug %}"> {{ c.name }}</a>
+    {% endif %}
+    {% endfor %}
+</nav>
+    {% endcomment %}
     <!-- breadcrumb end -->
-    <section style="margin-top: 10px;" id="facetednav_whole">
+    <section id="facetednav_whole">
         <div class="container-fluid">
-            <div class="row">
-                <div>
+            <div class="row mt-4">
+                <div  class="col-md-3">
                     {% include 'search/left_facet_filters.html' %}
                 </div>
 
-                <div class="col-lg-10 col-md-10 col-sm-9 col-xs-12 no-padding">
+                <div class="col-lg-9 col-md-9 col-sm-8 col-xs-12 no-padding">
+                <div style="padding: 10px 10px 0 10px;">
+                        <ul class="messages list-unstyled" id="messages">
+                            {% if messages %}
+                            {% for message in messages %}
+                            <li {% if message.tags %} class="{{ message.tags }}" {% endif %}>{{ message }}</li>
+                            {% endfor %}
+                            {% endif %}
+                        </ul>
+                    </div>
+<!-- <nav class="breadcrumb breadcrumb_ecom font_size_12">
+    < <a class="breadcrumb-item" href="{% url 'new_home' %}"><img src="/static/dist/images/icon_home.svg"></a>
+    cha --
+    {% for c in category.get_ancestors_qs %}
+    {% if forloop.last %}
+    <a class="breadcrumb-item active">{{ c.name }}</a>
+    {% else %}
+    <a class="breadcrumb-item" href="{% url 'browse_site_category_catalog_land' category_slug=c.slug %}"> {{ c.name }}</a>
+    {% endif %}
+    {% endfor %}
+</nav> -->
                     {% if page < 2 %}
-                        <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
+                        <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12"style="margin-left: 1.5%;">
                             <div class="row homepage-redesign">
                                 <section class="vendor-detail-section">
                                     <div class="row wrapper_landing_page">
                                         <div class="col-lg-4 col-md-4 col-sm-6 col-xs-12 image-col">
                                             <div>
                                                 {% if brand.image %}
-                                                    <img class="img-responsive" src="{{ brand.image.url }}"/>
+                                                    <img class="img-fluid" src="{{ brand.image.url }}"/>
                                                 {% else %}
-                                                    <img class="img-responsive"
+                                                    <img class="img-fluid"
                                                          src="/static/dist/images/{{ no_image_placeholder_path }}"/>
                                                 {% endif %}
                                             </div>
@@ -103,12 +139,12 @@
                                         <div class="row homepage-redesign">
                                             {% for rcon in conf.items %}
                                                 {% if rcon.page_chunk.chunk_type == 'brand-banner' or rcon.page_chunk.chunk_type == 'custom-banner' %}
-                                                    <div class="hidden-xs">
+                                                    <div class="d-xl-block d-sm-none d-md-none d-lg-none">
                                                         <div class="{{ rcon.cols|get_css_class }} autoplay-1">
                                                             {% include "catalog/includes/extra_banners.html" %}
                                                         </div>
                                                     </div>
-                                                    <div class="visible-xs">
+                                                    <div class="d-sm-block d-xl-none">
                                                         <div class="{{ rcon.cols|get_css_class }} autoplay-1">
                                                             {% include "catalog/includes/extra_banners_mobile_view.html" %}
                                                         </div>
@@ -164,25 +200,24 @@
                                 {% endfor %}
                             {% endif %}
                         </div>
-                        <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 devider"></div>
                     {% endif %}
-                    <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 " id="facetednav_products">
+                    <div class="container-fluid" id="facetednav_products">
+                    <div class="row mt-3">
                         {% for p in products %}
                             {% include 'search/product_thumbnail.html' %}
                             {% empty %}
                         {% endfor %}
+                     </div>
+                  </div>
+                  <div class="container mb-4" style="padding-left:30px;">
+                    <div class="d-row" >
+                      <div class="d-paginator"></div>
                     </div>
-                    <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 devider"></div>
-                    <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 ">
-                        <div class="d-row">
-                            <div class="d-paginator"></div>
-                        </div>
-                    </div>
-                    <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 devider"></div>
+                  </div>
                 </div>
-            </div>
-        </div>
-    </section>
+              </div>
+              </div>
+            </section>
 {% endblock content_body %}
 
 

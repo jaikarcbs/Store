@@ -351,9 +351,8 @@
                                 </tr>
                                 <tr>
                                     <td colspan="8">
-                                        <p><b>For more info on orders or returns , please visit
-                                            https://www.example-store.com/myaccount</b></p>
-                                        <p>Purchased on example-store.com</p>
+                                        <p><b>For more info on orders or returns , please visit{% get_comp_url request %}/myaccount</b></p>
+                                        <p>Purchased on {% get_comp_name request %}</p>
                                         <p class="company-name">Example Store.</p>
                                     </td>
                                 </tr>
@@ -363,7 +362,7 @@
                         </div>
                     </td>
                     <td>
-                        <a class="pull-right btn btn-primary" href="{% url 'order_pdf' order_id=order.id %}">Download
+                        <a class="pull-right btn btn_green" href="{% url 'order_pdf' order_id=order.id %}">Download
                             Order Details
                             # {{ order.id }}</a>
                     </td>

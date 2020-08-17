@@ -3,17 +3,28 @@
 <div class="container">
     <div class="row">
         <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 breadcrumb-col">
-            <a href="{% url 'new_home' %}"><font color="blue">Home</font> </a> <i class="fa fa-chevron-right"></i> <a href="{% url 'page_config' %}"> <font color="blue">Page Configs</font> </a>  <i class="fa fa-chevron-right"></i> 
+<!--             <a href="{% url 'new_home' %}"><font color="blue">Home</font> </a> <i class="fa fa-chevron-right"></i> <a href="{% url 'page_config' %}"> <font color="blue">Page Configs</font> </a>  <i class="fa fa-chevron-right"></i> 
             <a href="{{page_name_url}}"><font color="blue">{{page_name}}</font></a> <i class="fa fa-chevron-right"></i>
-             <span> {{page_name}} Rows List</span>
+             <span> {{page_name}} Rows List</span> -->
+
+
+
+
+     <nav class="breadcrumb breadcrumb_ecom font_size_12 mt-3" style="margin-left: -1.5%;">
+        <a class="breadcrumb-item" href="{% url 'new_home' %}"><img src="/static/dist/images/icon_home.svg"></a>
+        <a class="breadcrumb-item" href="{% url 'page_config' %}"><span>Page Configs</span></a>
+        <a class="breadcrumb-item" href="{{page_name_url}}"><span>{{page_name}}</span></a>
+            <!-- <span href="{% url 'page_config' %}"> Page Configs </span> -->
+        <span class="breadcrumb-item active">{{page_name}} Rows List</span>
+    </nav>
         </div>
     </div>
     <div class="row">
         <div class="col-md-12">
             <br>
-            <div class="text-right"><a class="btn btn-primary" href="{{create_url}}" ><i class="fa fa-plus">&nbsp; New Row </i></a></div>
+            <div class="text-right"><a class="btn btn_green" href="{{create_url}}" ><i class="fa fa-plus">&nbsp; New Row </i></a></div>
         </div>
-        <div class="col-md-12">
+        <div class="col-md-12 mb-5">
             {% for row in rows_list %}
             <a href="{% url 'detail_row' page_type_slug=page_type_slug page_id=page_id pk=row.id %}">row-seq-no : {{row.row.seq_no}} </a>
              <div class="table-responsive">
@@ -84,4 +95,6 @@
         </div>
     </div>
 </div>
+<br>
+<br>
 {% endblock content_body %}

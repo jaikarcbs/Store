@@ -11,216 +11,283 @@
     {% cache 86400 site_wide_menu %}
     {% endcache %}
 {% endcomment %}
-    {% category_list3 request %}
+    
 {% endblock menu %}
 
 {% block inline_css_style %}
-    .prodTitle {
-    font-size: 18px !important;
-    font-weight: 400 !important;
-    }
+<style type="text/css">
+    .profile_links .nav-item .nav-link.active, .admin_dash_links .nav-item .nav-link.active {
+    font-weight: bold;
+    background-color: #ffffff;
+    border-left: 3px solid #d6241c;
+}
+</style>
+
 
 {% endblock inline_css_style %}
 
+
+
+
 {% block content_body %}
-    <div class="d-section wishlist">
-        <div class="container-fluid d-spacing-medium" style="margin-top: 18px">
-            <div class="d-row">
-                <div class="d-spa6 col-xs-12 breadcrumb-col">
-                    <ol>
-                        <li style="display: inline-block">
-                    <span class="d-list-item">
-                        <a class="d-link-normal" href="{% url 'your_account' %}">Your Account</a>
-                    </span>
-                        </li>
-                        <li style="display: inline-block">
-                            <span class="d-list-item">›</span>
-                        </li>
-                        <li style="display: inline-block">
-                            <span class="d-list-item d-color-state">Wish list</span>
-                        </li>
-                    </ol>
-                </div>
+<div class="container-fluid d-spacing-medium" style="margin-top: 18px">
+    <div class="d-row">
+
+
+
+
+      {% comment %}
+      <div class="d-spa6 col-xs-12 breadcrumb-col">
+        <a href="{% url 'your_account' %}">Your Account </a>
+        <i class="fa fa-chevron-right"></i>
+        <span>Reward Points({% get_comp_name request %}Cash)</span>
+      </div>
+      {% endcomment %}
+<!--   <nav class="breadcrumb font_size_12" style="background-color: transparent; ">
+  <a href="{% url 'new_home' %}" class="breadcrumb-item text-dark"><i class="fa fa-home mt-1"></i></a>
+  <a href="{% url 'your_account' %}" class="breadcrumb-item text-dark"><span>Your Account</span> </a>
+  <span class="breadcrumb-item" style="color: #808080;">Reward Points(example-store Cash)</span>
+  </nav> -->
+<div class="container">  
+    <nav class="breadcrumb breadcrumb_ecom font_size_12 ">
+    <a class="breadcrumb-item" href="{% url 'new_home' %}"><img src="/static/dist/images/icon_home.svg"></a>
+    <a class="breadcrumb-item" href="{% url 'your_account' %}"><span>Your Account</span> </a>
+    <span class="breadcrumb-item active">Wish List</span>
+    </nav>
+</div>
+    
+<div class="container mt-5 mb-5">
+        <div class="row">
+            <div class="col-md-3 col-sm-3">
+                <ul class="nav flex-column profile_links tablist bg-light" role="tablist">
+                    <li class="nav-item">
+                        <a id="profile_my_info" class="nav-link font_size_14"  href="{% url 'login_security' %}"><img
+                                src="/static/dist/images/icon_user.svg">&nbsp;&nbsp;
+                            PROFILE</a>
+                    </li>
+                    <li class="nav-item">
+                        <a id="profile_my_orders" class="nav-link font_size_14"  href="{% url 'your_orders' %}">
+                            <img class="profile_icon" src="/static/dist/images/icon_orders.svg">&nbsp;&nbsp; ORDERS
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a id="profile_my_address" class="nav-link font_size_14" href="{% url 'your_addresses' %}">
+                            <img src="/static/dist/images/icon_address.svg">&nbsp;&nbsp; ADDRESS
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a id="profile_cards_n_subs" class="nav-link font_size_14 active" 
+                            href="{% url 'wishlist' %}" >
+                            <img src="/static/dist/images/icon_wishlist.svg">&nbsp;&nbsp; WISHLIST
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a id="profile_cards_n_subs" class="nav-link font_size_14 " 
+                            href="{% url 'reward_points' %}" >
+                            <img src="/static/dist/images/icon_wallet.svg">&nbsp;&nbsp; REWARD POINTS
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a id="profile_follow" class="nav-link font_size_14"  href="{% url 'help_center' %}">
+                            <img src="/static/dist/images/icon_support.svg">&nbsp;&nbsp; SUPPORT
+                        </a>
+                    </li>
+                </ul>
             </div>
-            <div class="d-row d-col-padding">
-                {% if messages %}
-                    <div class="d-span12">
-                        <ul class="messages list-unstyled" id="messages">
-                            {% for message in messages %}
+            <div class="col-md-9 col-sm-9 shadow">
+
+            <div class="d-section">
+                <div class="container-fluid d-spacing-medium" style="margin-top: 18px">
+                    <div class="d-row d-col-padding">
+                        {% if messages %}
+                        <div class="d-span12">
+                            <ul class="messages list-unstyled" id="messages">
+                                {% for message in messages %}
                                 {% if message.tags == "info" or message.tags == "debug" %}
-                                    <div class="d-box d-alert d-alert-info d-spacing-small">
-                                        <div class="d-box-inner d-alert-container">
-                                            <h4 class="d-alert-heading">{{ message }}</h4>
-                                            <i class="d-icon d-icon-alert fa fa-info-circle"
-                                               style="font-size: 22px; line-height: 1.1;"></i>
-                                            <div class="d-alert-content"></div>
-                                        </div>
-                                    </div>
-                                {% endif %}
-                                {% if message.tags == "error" %}
-                                    <div class="d-box d-alert d-alert-error d-spacing-small">
-                                        <div class="d-box-inner d-alert-container">
-                                            <h4 class="d-alert-heading">{{ message }}</h4>
-                                            <i class="d-icon d-icon-alert fa fa-warning"
-                                               style="font-size: 22px; line-height: 1.1; color: red"></i>
-                                            <div class="d-alert-content"></div>
-                                        </div>
-                                    </div>
-                                {% endif %}
-                                {% if message.tags == "warning" %}
-                                    <div class="d-box d-alert d-alert-warning d-spacing-small">
-                                        <div class="d-box-inner d-alert-container">
-                                            <h4 class="d-alert-heading">{{ message }}</h4>
-                                            <i class="d-icon d-icon-alert fa fa-warning"
-                                               style="font-size: 22px; line-height: 1.1"></i>
-                                            <div class="d-alert-content"></div>
-                                        </div>
-                                    </div>
-                                {% endif %}
-                                {% if message.tags == "success" %}
-                                    <div class="d-box d-alert d-alert-success d-spacing-small">
-                                        <div class="d-box-inner d-alert-container">
-                                            <h4 class="d-alert-heading">{{ message }}</h4>
-                                            <i class="d-icon d-icon-alert fa fa-check"
-                                               style="font-size: 22px; line-height: 1.1"></i>
-                                            <div class="d-alert-content"></div>
-                                        </div>
-                                    </div>
-                                {% endif %}
-                            {% endfor %}
-                        </ul>
-                        <div id="message">
-                        </div>
-                    </div>
-                {% else %}
-                    <div class="d-span12">
-                        <ul class="messages list-unstyled" id="messages">
-                        </ul>
-                    </div>
-                {% endif %}
-            </div>
-        </div>
-        <div class="container-fluid">
-            <div class="d-row">
-                <div class="d-span12  d-col-padding">
-                    <div class="content-box">
-                        {% if wishlist_items %}
-                            <legend>Wish list ({{ wishlist_items|length }}) items</legend>
-                            {% for item in wishlist_items %}
-                                <div class="d-box d-spacing-base wishlist-box">
-                                    <div class="d-box-inner">
-                                        {% with p=item.vendor_product %}
-                                            <div class="d-row ">
-                                                <div class="list-product-block clearfix">
-                                                    <div class="d-column d-span3">
-                                                        <div class="list-product-img">
-                                                            <div>
-                                                                <div>
-                                                                    <div class="d-prod-thumb"
-                                                                         style="height: 180px; width: 180px;">
-                                                                        <img class="d-prod-thumbnail-img d-img-op-show"
-                                                                             alt="{{ p.product.title }}"
-                                                                             src="
-                                                                                     {% if p.product.image %}{{ p.product.image.url }}{% else %}/static/dist/images/{{ no_image_placeholder_path }}{% endif %}"
-                                                                             onError="this.onerror=null;this.src='/static/dist/images/{{ no_image_placeholder_path }}';">
-                                                                    </div>
-                                                                </div>
-                                                            </div>
-                                                            {% if p.product.is_base_product == False and stock == 0 %}
-                                                                <div class="d-prod-outofstock"><span>Out Of Stock</span>
-                                                                </div>
-                                                            {% endif %}
-                                                            <div class="d-wishlist-prod-trash">
-                                                                <form method="post" id="delete-wishlist-item"
-                                                                      action="{% url 'remove_wishlist_item' %}">
-                                                                    <input type="hidden" name="wid"
-                                                                           value="{{ item.wishlist_id }}">
-                                                                    <input type="hidden" name="wi-id"
-                                                                           value="{{ item.id }}">
-                                                                    {% csrf_token %}
-                                                                    <span class="d-declarative"
-                                                                          data-action="item-delete">
-                                                                        <span class="d-button d-button-base d-button-small"
-                                                                              id="d-autoid-7">
-                                                                            <span class="d-button-inner">
-                                                                                <input name="submit.deleteItem"
-                                                                                       class="d-button-input d-declarative"
-                                                                                       type="submit"
-                                                                                       aria-labelledby="d-autoid-7-announce">
-                                                                                <span class="d-button-text"
-                                                                                      aria-hidden="true"
-                                                                                      id="d-autoid-7-announce">Delete</span>
-                                                                            </span>
-                                                                        </span>
-                                                                    </span>
-                                                                </form>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                    <div class="d-column d-span9 d-span-last">
-                                                        <div class="list-product-title clearfix">
-                                                            <h3>
-                                                                <a class="d-prod-title prodTitle"
-                                                                   title="{{ p.product.title }}"
-                                                                   href="{% url 'catalog_product' product_slug=p.product.slug %}?vendor_slug={{ p.vendor.slug }} ">
-                                                                    {{ p.product.title }}</a>
-                                                            </h3>
-                                                            <hr>
-                                                        </div>
-                                                        <div class="product-details clearfix">
-                                                            <div class="d-row no-margin">
-                                                                <span class="d-prod-brandname">by {{ p.product.brand }}
-                                                                </span>
-                                                            </div>
-                                                            <div class="d-row no-margin">
-                                                                <span class="d-prod-vendorname">seller
-                                                                    <a title="{{ p.vendor.title }}"
-                                                                       href="{% url 'vendor_catalog' p.vendor.slug %}">
-                                                                    {{ p.vendor.title|title }}
-                                                                    </a>
-                                                                </span>
-                                                            </div>
-                                                            <a class="d-prod-pricehlink"
-                                                               href="{% url 'catalog_product' product_slug=p.product.slug %}?vendor_slug={{ p.vendor.slug }}">
-                                                                <div class="d-prod-price">
-                                                                    {% if p.get_discount_percent > 0 %}
-                                                                        <div class="d-prod-priceoff">
-                                                                            {{ p.get_discounted_price_incl_tax|currency }}
-                                                                        </div>
-                                                                        <div class="d-prod-mainprice">
-                                                                            {{ p.get_price_incl_tax|currency }}
-                                                                        </div>
-                                                                        <div class="d-prod-discper">
-                                                                            {{ p.get_discount_percent|floatformat }}%
-                                                                            off
-                                                                        </div>
-                                                                    {% else %}
-                                                                        <div class="d-prod-priceoff">
-                                                                            {{ p.get_price_incl_tax|currency }}
-                                                                        </div>
-                                                                    {% endif %}
-                                                                </div>
-                                                            </a>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        {% endwith %}
+                                <div class="d-box d-alert d-alert-info d-spacing-small">
+                                    <div class="d-box-inner d-alert-container">
+                                        <h4 class="d-alert-heading">{{ message }}</h4>
+                                        <i class="d-icon d-icon-alert fa fa-info-circle" style="font-size: 22px; line-height: 1.1;"></i>
+                                        <div class="d-alert-content"></div>
                                     </div>
                                 </div>
-                            {% endfor %}
+                                {% endif %}
+                                {% if message.tags == "error" %}
+                                <div class="d-box d-alert d-alert-error d-spacing-small">
+                                    <div class="d-box-inner d-alert-container">
+                                        <h4 class="d-alert-heading">{{ message }}</h4>
+                                        <i class="d-icon d-icon-alert fa fa-warning" style="font-size: 22px; line-height: 1.1; color: red"></i>
+                                        <div class="d-alert-content"></div>
+                                    </div>
+                                </div>
+                                {% endif %}
+                                {% if message.tags == "warning" %}
+                                <div class="d-box d-alert d-alert-warning d-spacing-small">
+                                    <div class="d-box-inner d-alert-container">
+                                        <h4 class="d-alert-heading">{{ message }}</h4>
+                                        <i class="d-icon d-icon-alert fa fa-warning" style="font-size: 22px; line-height: 1.1"></i>
+                                        <div class="d-alert-content"></div>
+                                    </div>
+                                </div>
+                                {% endif %}
+                                {% if message.tags == "success" %}
+                                <div class="d-box d-alert d-alert-success d-spacing-small">
+                                    <div class="d-box-inner d-alert-container">
+                                        <h4 class="d-alert-heading">{{ message }}</h4>
+                                        <i class="d-icon d-icon-alert fa fa-check" style="font-size: 22px; line-height: 1.1"></i>
+                                        <div class="d-alert-content"></div>
+                                    </div>
+                                </div>
+                                {% endif %}
+                                {% endfor %}
+                            </ul>
+                            <div id="message">
+                            </div>
+                        </div>
                         {% else %}
-                            <legend>Wish list</legend>
-                            <h3>Empty Wishlist</h3>
-                            You have no items in your wishlist. Start adding!
+                        <div class="d-span12">
+                            <ul class="messages list-unstyled" id="messages">
+                            </ul>
+                        </div>
                         {% endif %}
                     </div>
                 </div>
+                
+                    {% if wishlist_items %}
+                    <h5>Wish list ({{ wishlist_items|length }}) items</h5><br>
+                    <div class="row">
+                        {% for item in wishlist_items %}
+                        <div class="col-md-3 mb-2">
+                            
+                                <div class="card no_border product_card">
+                                    {% with p=item.vendor_product %}
+                                    <div>
+                                        <div class="d-prod-thumb">
+                                           {% if p.discount_percent > 0 %}
+                                              <span class="badge badge_pink top-left">{{ p.discount_percent|floatformat }}% off</span>
+                                            {% endif %}
+                                            <img class="card-img-top product_img  img-fluid text-dark thumb-img-fluid" alt="{{ p.product.title }}" src="{% if p.product.image %}{{ p.product.image.url }}{% else %}/static/dist/images/{{ no_image_placeholder_path }}{% endif %}" onError="this.onerror=null;this.src='/static/dist/images/{{ no_image_placeholder_path }}';" style="max-height:200px">
+                                           
+                                        </div>
+                                        {% if p.product.is_base_product == False and stock == 0 %}
+                                        <div class="d-prod-outofstock">
+                                            <span>Out Of Stock</span>
+                                        </div>
+                                        {% endif %}
+                                        <div class="d-wishlist-prod-trash pl-1 pr-1 mt-2">
+                                            <form method="post" action="." class="form-inline add-prod-to-cart">
+                                          {% csrf_token %}
+                                          {# {{ form.quantity.as_hidden }}#}
+                                          <input type="hidden" id="cart_product_slug" name="product" value="{{p.product.slug}}">
+                                          <input type="hidden" id="cart_vendor_id" name="vendor" value="{{p.vendor.id}}">
+                                          <input type="hidden" class="form-control ck_form_control" id="cart_quantity" name="quantity" value="1" min="1" max="10">
+                                              <input class="btn btn-sm btn_green btn-block font_size_12" type="submit" value="Add to Cart">
+                                        </form>
+                                            
+                                        </div>
+                                    </div>
+                                    <div class="d-column d-span9 d-span-last pl-1 pr-1">
+                                        <div class="list-product-title clearfix">
+                                            <h3>
+                                                <a class="d-prod-title color_dark prodTitle" title="{{ p.product.title }}" href="{% url 'catalog_product' product_slug=p.product.slug %}?vendor_slug={{ p.vendor.slug }} ">
+                                                    {{ p.product.title|truncatechars:15 }}
+                                                </a>
+                                            </h3>
+                                        </div>
+                                        <div class="product-details clearfix mt-1">
+                                            <div class="d-row no-margin">
+                                                <span class="d-prod-brandname">{% if p.product.brand %}
+                                                    by {{ p.product.brand|default_if_none:"" }}
+                                                {% endif %}
+                                                </span>
+                                            </div>
+                                            <div class="d-row no-margin">
+                                                <span class="d-prod-vendorname">seller
+                                                    <a title="{{ p.vendor.title }}" class="color_dark" href="{% url 'vendor_catalog' p.vendor.slug %}">
+                                                        {{ p.vendor.title|title }}
+                                                    </a>
+                                                </span>
+                                            </div>
+                                            <a class="card-text color_dark limit_prod_name d-prod-pricehlink" href="{% url 'catalog_product' product_slug=p.product.slug %}?vendor_slug={{ p.vendor.slug }}">
+                                                <div class="p-1  mb-2">
+                                                    {% if p.get_discount_percent > 0 %}
+                                                    <span class="d-prod-priceoff">
+                                                        <strong>
+                                                            {{ p.get_discounted_price_incl_tax|currency }}
+                                                        </strong>
+                                                    </span>
+                                                    <span class="d-prod-mainprice">
+                                                        <s>{{ p.get_price_incl_tax|currency }}</s>
+                                                    </span>
+                                                    {% else %}
+                                                    <span class="d-prod-priceoff">
+                                                        {{ p.get_price_incl_tax|currency }}
+                                                    </span>
+                                                    {% endif %}
+                                                </div>
+                                            </a>
+                                        </div>
+                                    </div>
+                                    <div class="text-center">
+                                    <form method="post" id="delete-wishlist-item" action="{% url 'remove_wishlist_item' %}">
+                                                <input type="hidden" name="wid" value="{{ item.wishlist_id }}">
+                                                <input type="hidden" name="wi-id" value="{{ item.id }}">
+                                                {% csrf_token %}
+                                                <span class="d-declarative" data-action="item-delete">
+                                                    <span class="d-button d-button-base d-button-small" id="d-autoid-7">
+                                                        <span class="d-button-inner">
+                                                            <input name="submit.deleteItem" class="color_maroon" value="Remove" id="{{ item.id}}" type="submit" aria-labelledby="d-autoid-7-announce" style="display:none;">
+                                                            <a href="javascript: submitform()" name="submit.deleteItem" value="Remove" class="color_maroon" onclick="$('#{{ item.id }}').click();"> Remove </a>
+                                                            <span class="d-button-text" aria-hidden="true" id="d-autoid-7-announce"></span>
+                                                        </span>
+                                                    </span>
+                                                </span>
+                                            </form>
+                                            </div>
+                                    {% endwith %}
+                                </div>
+                            </div>
+                        
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <p class="mt-0 mb-3">Wish list</p>
+                    <h3>Empty Wishlist</h3>
+                    You have no items in your wishlist. Start adding!
+                    {% endif %}
+                
             </div>
         </div>
     </div>
-
+</div>
+</div>
+  </div>
 {% endblock content_body %}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 {% block support %}
 {% endblock support %}

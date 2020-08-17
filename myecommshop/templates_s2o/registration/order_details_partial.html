@@ -1,5 +1,5 @@
 {% load catalog_filters %}
-
+{% load catalog_tags %}
 <section class="order-detail-section"style="padding:10px;">
     <div class="row" id="placeholder_div">
 
@@ -187,8 +187,8 @@
                     <tr>
                         <td colspan="8">
                             <p><b>For more info on orders or returns , please visit
-                                https://www.example-store.com/myaccount</b></p>
-                            <p>Purchased on example-store.com</p>
+                                {% get_comp_url request %}/myaccount</b></p>
+                            <p>Purchased on {% get_comp_name request %}</p>
                             <p class="company-name">Example Store.</p>
                         </td>
                     </tr>

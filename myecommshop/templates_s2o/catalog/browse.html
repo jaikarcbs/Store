@@ -20,7 +20,7 @@
             {{ category.name|default_if_none:"" }}{% endif %} Example Store at
         {% endif %}
     {% endblock %}
-    {{ site_name|default_if_none:"example-store" }}.com
+    {{ site_name|default_if_none:"{% get_comp_name request %}" }}
 {% endblock %}
 
 {% block styles %}
@@ -67,8 +67,8 @@
 
     {% cache 86400 site_wide_menu %}
     {% endcache %}
-{% endcomment %}
     {% category_list3 request %}
+{% endcomment %}
 
 {% endblock menu %}
 
