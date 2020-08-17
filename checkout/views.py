@@ -2679,7 +2679,11 @@ def paypal_payment_gateway_response(request):
     transaction_id = request.POST.get('transaction_id', '')
     order_thank_you_obj= make_order_thank_you()
     postdata = request.POST.copy()
- 
+    used_buy_now_option = False
+    buy_now_cart_id = postdata.get('cart_id',None)
+    if buy_now_cart_id:
+        used_buy_now_option = True
+
     status = None
     name = postdata.get('paypal_res[payer][name][given_name]')
     surname = postdata.get('paypal_res[payer][name][surname]')
@@ -2799,9 +2803,14 @@ def paypal_payment_gateway_response(request):
             # api for create order
             # myutils
 
+       
         shipstation.submit_orders()
-        print("Payment is successful. Your order is placed. Now I can Empty the cart ")
-        cart2.empty_cart(request)
+        if not used_buy_now_option:
+            print("Payment is successful. Your order is placed. Now I can Empty the cart ")
+            cart2.empty_cart(request)
+        else:
+            print("Payment is successful. Your order is placed.")
+
         checkout2.send_order_notification(request, checkout_order_list)
         # checkout2.OrderNotifyThread(self.request, response).start()
         send_sms_response_for_orders(request, "success", orders)

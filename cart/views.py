@@ -169,7 +169,7 @@ def show_cart(request, template_name="cart/cart.html"):
     if request.GET.get('cart_id'):
         cart_id = request.GET.get('cart_id')
     cust_cart_id = cart_id
-    # print(cart_id)
+    print(cart_id,'cart_id')
     vendor_qs = Vendor.objects.filter(status='approved')
     vendor_dict = dict([(str(v.id), v) for v in vendor_qs])
     cart_update_errors = []
@@ -303,6 +303,7 @@ def show_cart(request, template_name="cart/cart.html"):
             tax_total = 0
             paypal_items = []
             show_paypal = 'show'
+            cart_id = request.GET.get('cart_id')
             pay_method = OrderPayment.PAYPAL
             payment_gateway_credential= {}
             is_single_vendor_cart,current_vendor=get_cart_vendors(request,cart_id,vendor_dict)
@@ -317,9 +318,15 @@ def show_cart(request, template_name="cart/cart.html"):
                 delivery_option = delivery_form.cleaned_data['delivery_option']
                 # if delivery_option and delivery_option !='-1' and delivery_option !='-2':
                 #     shipping_charges = get_rates(request,delivery_option)
-                carts = cart.get_carts_for_checkout(request, shipping_state=None,
-                                                payment_method=None,delivery_option_id=delivery_option,
-                                                 avail_credit=None, coupon_code=coupon_code, redeem_reward_points=None)
+                # print(cart_id,'_id')
+                if cart_id:
+                    carts = cart.get_carts_for_checkout(request, shipping_state=None,
+                                                    payment_method=None,delivery_option_id=delivery_option,
+                                                     avail_credit=None,cart_id=cart_id, coupon_code=coupon_code, redeem_reward_points=None)
+                else:
+                    carts = cart.get_carts_for_checkout(request, shipping_state=None,
+                                                                        payment_method=None,delivery_option_id=delivery_option,
+                                                                         avail_credit=None, coupon_code=coupon_code, redeem_reward_points=None)
 
 
                 for c in carts.vendor_carts:
@@ -466,7 +473,7 @@ def show_cart(request, template_name="cart/cart.html"):
     if cust_cart_id:
         if not request.GET._mutable:
             request.GET._mutable = True
-        request.GET['cart_id'] = urllib.quote_plus(cust_cart_id)
+        request.GET['cart_id'] = urllib.parse.quote_plus(cust_cart_id)
         request.GET._mutable = False
         cart_id = cust_cart_id
 
@@ -570,10 +577,11 @@ def payal_place_order(request):
     if request.method == 'POST' and request.is_ajax():
         form_dict = {}
 
-        coupon_code = request.POST.get('coupon_code', '')
+        coupon_code = request.POST.get('coupon_code', None)
         delivery_option = request.POST.get('delivery_option', '')
-        if coupon_code:
-            carts = cart.get_carts_for_checkout(request, shipping_state=shipping_state, delivery_option_id=delivery_option, avail_credit=avail_credit, payment_method=payment_method, coupon_code=coupon_code, redeem_reward_points=redeem_reward_points)
+        cart_id = request.POST.get('cart_id',None)
+        if cart_id:
+            carts = cart.get_carts_for_checkout(request, shipping_state=shipping_state, delivery_option_id=delivery_option, avail_credit=avail_credit, payment_method=payment_method,cart_id=cart_id, coupon_code=coupon_code, redeem_reward_points=redeem_reward_points)
         else:
             carts = cart.get_carts_for_checkout(request, shipping_state=shipping_state, delivery_option_id=delivery_option, avail_credit=avail_credit, payment_method=payment_method, coupon_code=coupon_code, redeem_reward_points=redeem_reward_points)
 
@@ -644,10 +652,10 @@ def payal_place_order(request):
         #         "Unable to place order. Product -%s does not have sufficient stock." % (e2))
         #     return render(request, 'checkout/error.html', locals())
 
-        except Exception as e3:
-            logger.exception("error while processing order.")
+        except Exception as e:
+            logger.exception("error while processing order.",e)
+            print(e)
             # return render(request, 'checkout/error.html', locals())
-        
         return HttpResponse(json.dumps(checkout_order_dict))
 
 
