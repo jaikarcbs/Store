@@ -7045,6 +7045,7 @@ def vendor_dashboard_upload_image(request,vendor_slug,template_name='dashboard/v
                 new_image.save()
                 # Save output for return as JSON
                 picture_qs =Picture.objects.filter(vendor=vendor)
+                message = "Image Uploaded Successfully"
                 response['files'].append({
                     'name': '%s' % image.name,
                     'size': '%d' % image.size,
@@ -7053,6 +7054,7 @@ def vendor_dashboard_upload_image(request,vendor_slug,template_name='dashboard/v
                     'deleteUrl': '\/image\/delete\/%s' % image.name,
                     "deleteType": 'DELETE',
                     "picture_qs": list(picture_qs.values()),
+                    'message':messages.success(request,message),
                 })
             # return render(request, template_name,locals() )
         return HttpResponse(json.dumps(response), content_type='application/json')
@@ -7102,6 +7104,8 @@ def super_admin_dashboard_upload_image(request,template_name='dashboard/super_ad
                     "%s-%s%s" % (image.name, datetime.now(), ext), image)
                 new_image.save()
                 # Save output for return as JSON
+                message = "Image Uploaded Successfully"
+                
                 response['files'].append({
                     'name': '%s' % image.name,
                     'size': '%d' % image.size,
@@ -7110,6 +7114,8 @@ def super_admin_dashboard_upload_image(request,template_name='dashboard/super_ad
                     'deleteUrl': '\/image\/delete\/%s' % image.name,
                     "deleteType": 'DELETE',
                     "picture_qs": list(picture_qs.values()),
+                    'message':messages.success(request,message),
+
                 })
             # return render(request, template_name,locals() )
         return HttpResponse(json.dumps(response), content_type='application/json')
