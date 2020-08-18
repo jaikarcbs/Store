@@ -22,71 +22,81 @@ table.dataTable tr th.select-checkbox.selected::after {
 {% endblock inline_css_style %}
 {% block content_body %}
 
-  
+ <style type="text/css">
+  .btn_green, .btn_outline_green:hover {
+    background-color: #499142;
+    color: white;
+    font-weight: bold;
+}
+
+.btn_outline_green, .btn_green:hover {
+    background-color: #ffffff;
+    border: 1px solid #499142;
+    color: #499142;
+    font-weight: bold;
+}
+</style> 
 <script src="https://cdn.datatables.net/select/1.3.1/js/dataTables.select.min.js"></script>
 
 <script src="https://cdn.datatables.net/1.10.20/js/jquery.dataTables.min.js"></script>
 <script src="https://cdn.datatables.net/1.10.20/css/jquery.dataTables.min.css"></script>
 <script src="https://cdn.datatables.net/select/1.3.1/css/select.dataTables.min.css"></script>
 
-<div class="container-fluid" >
-    <div class="row">
-<div class="col-md-12">
-             <h3>Vendor Dashboard  -  {{vendor_title}}</h3>
-            <hr>
+<div class="container-fluid mt-5">
+   
+             <h5>Vendor Dashboard  -  {{vendor_title}}</h5>
+          
 
-            <ul class="nav nav-tabs">
-              <li role="presentation"><a href="{% url 'vendor_dashboard_order' vendor_slug=vendor_slug %}">Order Summary</a></li>
-              <li role="presentation"><a href="{% url 'vendor_dashboard_customer' vendor_slug=vendor_slug %}">Customer</a></li>
-              <li role="presentation"><a href="{% url 'vendor_dashboard_queries' vendor_slug=vendor_slug %}">Queries</a></li>
-              <li role="presentation"><a href="{% url 'vendor_dashboard_returns' vendor_slug=vendor_slug %}">Returns</a></li>
-              <li role="presentation"><a href="{% url 'vendor_dashboard_catalog' vendor_slug=vendor_slug %}">Catalog</a></li>
-              <li role="presentation"><a href="{% url 'vendor_dashboard_order_cancel' vendor_slug=vendor_slug %}">Order Cancel</a></li>
-              <li role="presentation" class="active"><a href="{% url 'vendor_dashboard_catalog_setup' vendor_slug=vendor_slug %}">Catalog Setup</a></li>
-            </ul>
-        </div>
-        </div>
-          <hr>
-         <a href="{% url 'vendor_dashboard_clone_catalog_data' vendor_slug=vendor_slug %}" class="btn btn-primary active">Clone Catalog</a>
-         &nbsp;&nbsp;&nbsp;
-          <a href="{% url 'vendor_dashboard_update_index' vendor_slug=vendor_slug %}" class="btn btn-primary active">Update Index</a>
+            <ul class="nav nav-tabs bg-light mt-3 mb-3">
+              <li class="nav-item"><a class="nav-link " href="{% url 'vendor_dashboard_order' vendor_slug=vendor_slug %}">Order Summary</a></li>
+              <li class="nav-item"><a class="nav-link " href="{% url 'vendor_dashboard_customer' vendor_slug=vendor_slug %}">Customer</a></li>
+              <li class="nav-item"><a class="nav-link " href="{% url 'vendor_dashboard_queries' vendor_slug=vendor_slug %}">Queries</a></li>
+              <li class="nav-item"><a class="nav-link " href="{% url 'vendor_dashboard_returns' vendor_slug=vendor_slug %}">Returns</a></li>
+              <li class="nav-item"><a class="nav-link " href="{% url 'vendor_dashboard_catalog' vendor_slug=vendor_slug %}">Catalog</a></li>
+              <li class="nav-item"><a class="nav-link " href="{% url 'vendor_dashboard_order_cancel' vendor_slug=vendor_slug %}">Order Cancel</a></li>
+              <li class="nav-item"><a class="nav-link active" href="{% url 'vendor_dashboard_catalog_setup' vendor_slug=vendor_slug %}">Catalog Setup</a></li>
+              <li class="nav-item" ><a class="nav-link " href="{% url 'vendor_dashboard_delivery_option' vendor_slug=vendor_slug %}">Delivery Option</a></li> 
+                 <li class="nav-item"><a class="nav-link " href="{% url 'vendor_dashboard_payment_option' vendor_slug=vendor_slug %}">Payment Option</a></li>
+                  <li class="nav-item"><a class="nav-link " href="{% url 'vendor_dashboard_freeshpordval' vendor_slug=vendor_slug %}">Free Shipping Order Value</a></li>
 
-         <br><br>
-        <div class="row">
-        <div class="col-md-10">
-        <ul class="nav nav-tabs">
-              <li role="presentation" ><a href="{% url 'vendor_dashboard_catalog_setup' vendor_slug=vendor_slug %}">Category</a></li>
-              <li role="presentation" class="active"><a href="{% url 'vendor_dashboard_catalog_setup_taxclass' vendor_slug=vendor_slug %}">Tax classes</a></li>
-              <li role="presentation"><a href="{% url 'vendor_dashboard_catalog_setup_hsncode' vendor_slug=vendor_slug %}">HsnCode</a></li>
-              <li role="presentation"><a href="{% url 'vendor_dashboard_catalog_setup_attributeoption' vendor_slug=vendor_slug %}">Attribute options</a></li>
-              <li role="presentation"><a href="{% url 'vendor_dashboard_catalog_setup_brand' vendor_slug=vendor_slug %}">Brand</a></li>
-              <li role="presentation"><a href="{% url 'vendor_dashboard_catalog_setup_product' vendor_slug=vendor_slug %}">Products</a></li>
-              <li role="presentation" ><a href="{% url 'vendor_dashboard_catalog_setup_vendor_product' vendor_slug=vendor_slug %}">Vendor Products</a></li>
-                          
-             <li role="presentation" ><a href="{% url 'vendor_dashboard_catalog_setup_vendor_product_stock' vendor_slug=vendor_slug %}">Vendor Products Stock</a></li>
-               <li role="presentation"><a href="{% url 'vendor_dashboard_zipcodes' vendor_slug=vendor_slug %}">Vendor Zipcode</a></li>
-              
             </ul>
-    </div>
-    </div>
+          {% if use_shared_catalog == False %}
+         
+           <a href="{% url 'vendor_dashboard_clone_catalog_data' vendor_slug=vendor_slug %}" class="btn btn_outline_green   active col-md-3">Clone Catalog</a>
+          {% endif %}
+           <a href="{% url 'vendor_dashboard_update_index' vendor_slug=vendor_slug %}" class="btn btn_outline_green active col-md-3">Update Index</a>
+        <ul class="nav nav-tabs mt-2">
+              <li class="nav-item" ><a class="nav-link " href="{% url 'vendor_dashboard_catalog_setup' vendor_slug=vendor_slug %}">Category</a></li>
+              <li class="nav-item"><a class="nav-link active" href="{% url 'vendor_dashboard_catalog_setup_taxclass' vendor_slug=vendor_slug %}">Tax classes</a></li>
+              <li class="nav-item"><a class="nav-link " href="{% url 'vendor_dashboard_catalog_setup_hsncode' vendor_slug=vendor_slug %}">HsnCode</a></li>
+              <li class="nav-item"><a class="nav-link " href="{% url 'vendor_dashboard_catalog_setup_attributeoption' vendor_slug=vendor_slug %}">Attribute options</a></li>
+              <li class="nav-item"><a class="nav-link " href="{% url 'vendor_dashboard_catalog_setup_brand' vendor_slug=vendor_slug %}">Brand</a></li>
+              <li class="nav-item"><a class="nav-link " href="{% url 'vendor_dashboard_catalog_setup_product' vendor_slug=vendor_slug %}">Products</a></li>
+               <li class="nav-item" ><a class="nav-link "  href="{% url 'vendor_dashboard_catalog_setup_vendor_product' vendor_slug=vendor_slug %}">Vendor Products</a></li>
+             <li class="nav-item" ><a  class="nav-link " href="{% url 'vendor_dashboard_catalog_setup_vendor_product_stock' vendor_slug=vendor_slug %}">Vendor Products Stock</a></li>
+               <li class="nav-item"><a class="nav-link " href="{% url 'vendor_dashboard_zipcodes' vendor_slug=vendor_slug %}">Vendor Postcode</a></li>
+               <li class="nav-item"><a class="nav-link "  href="{% url 'vendor_dashboard_upload_image' vendor_slug=vendor_slug %}">Upload Image</a></li> 
+                 <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_catalog_setup_shipping_charges' vendor_slug=vendor_slug %}">Shipping Charges Group</a></li>  
+            </ul>
+
+
+    
 <br>
 
 {% include "messages.html" %}
  
 
 <div class="container-fluid">
-     <div class="text-right">
-      <a href="{% url 'vendor_dashboard_catalog_setup_add_taxclass' vendor_slug=vendor_slug %}" class="btn btn-primary active">Add Taxclass</a>
+     <div>
+      <a href="{% url 'vendor_dashboard_catalog_setup_add_taxclass' vendor_slug=vendor_slug %}" class="btn btn_green btn-block active col-md-3">Add Taxclass</a>
     </div>
       <br>
-
-      <div class="col-md-12">
-        <div class="panel panel-info">
-          <div class="panel-heading">
-              <h3 class="panel-title text-center">Taxclass List<h3>
+        <div class="card mb-4">
+              <div class="card-header">
+          <strong>TAXCLASS LIST</strong>
           </div>
             <div style="padding:10px;">
-              <div class="panel-body">
+              <div class="card-body">
                   
               <table class="table table-bordered" id="courier_list" class="display" cellspacing="0" width="100%">
               <thead>
@@ -104,7 +114,7 @@ table.dataTable tr th.select-checkbox.selected::after {
                 <td>{{tax.title}}</td>
                 <td>{{tax.description}}</td>
                 <td>{{tax.tax_percent}}</td>
-                <td><a class="btn btn-primary active" href="{% url 'vendor_dashboard_catalog_setup_edit_taxclass' vendor_slug=vendor_slug pk=tax.pk %}" > Edit</a> <a class="btn btn-primary" href="{% url 'vendor_dashboard_catalog_setup_delete_taxclass' vendor_slug=vendor_slug pk=tax.pk  %}"> Delete</a></td>
+                <td><a class="btn btn-outline-success" href="{% url 'vendor_dashboard_catalog_setup_edit_taxclass' vendor_slug=vendor_slug pk=tax.pk %}" > Edit</a> <a class="btn btn-outline-danger" href="{% url 'vendor_dashboard_catalog_setup_delete_taxclass' vendor_slug=vendor_slug pk=tax.pk  %}"> Delete</a></td>
                 </tr>
                {% endfor %}
               </tbody>

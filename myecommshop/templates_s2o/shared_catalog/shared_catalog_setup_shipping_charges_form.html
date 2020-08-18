@@ -1,0 +1,132 @@
+{% extends "landing_page_base2.html" %}
+{% load crispy_forms_tags %}
+{% load static %}
+{% block inline_css_style %}
+/* set the CSS */
+.toolTip {
+position: absolute;
+min-width: 80px;
+border: 1px solid grey;
+padding: 14px;
+margin-left:10px;
+text-align: center;
+border-radius:5px;
+color:#474747;
+}
+label.requiredField{
+    display: None;
+}
+.custom-checkbox{
+  display: none !important;
+  }
+.form-check {
+    display: none !important;
+  }
+.delete-row {
+    position: relative;
+    bottom: 20px;
+    left: 2px;
+
+}
+
+{% endblock inline_css_style %}
+{% block content_body %}
+
+<div class="container-fluid mt-3" >
+   
+            <h5>Super admin Dashboard - Catalog Setup</h5>
+
+{% include "messages.html" %}
+{% if formset.errors %}
+{% for field in formset %}
+    {% for error in field.errors %}
+        <div class="alert alert-danger">
+            <strong>{{ error|escape }}</strong>
+        </div>
+    {% endfor %}
+ {% endfor %}
+ {% for error in formset.non_field_errors %}
+    <div class="alert alert-danger">
+        <strong>{{ error|escape }}</strong>
+    </div>
+  {% endfor %}
+{% endif %}
+
+      <h4 class="text-center">{{title}}</h4>
+      <hr>
+<form method="post" action="" enctype="multipart/form-data" >
+           {% csrf_token %}
+          <div class="container">
+          <div class="col-md-6">
+
+         <p>Charges Apply Type*</p>
+         {{ form.charges_apply_type|as_crispy_field }}
+         <p>Vendor</p>
+         {{ form.vendor|as_crispy_field }}
+         <p>Active</p>
+         {{ form.is_active|as_crispy_field }}
+       </div>
+           <br>
+        <h4 class=" mb-2">Shipping Charges Slab</h4>
+    <hr>
+    {{ slab_formset.management_form }}
+   {{ slab_formset.non_form_errors.as_ul }}
+    <table id="formset" class="form">
+    {% for form in slab_formset.forms %}
+      {% if forloop.first %}
+      <thead><tr>
+        {% for field in form.visible_fields %}
+        <th>{{ field.label|capfirst }}</th>
+        {% endfor %}
+      </tr></thead>
+      {% endif %}
+      <tr class="{% cycle row1 row2 %} formset_row">
+      {% for field in form.visible_fields %}
+        <td>
+        {# Include the hidden fields in the form #}
+        {% if forloop.first %}
+          {% for hidden in form.hidden_fields %}
+          {{ hidden }}
+          {% endfor %}
+        {% endif %}
+          {{ field.errors.as_ul }}
+          {{ field|as_crispy_field  }}
+        </td>
+      {% endfor %}
+      </tr>
+    {% endfor %}
+    </table>
+      <hr>
+    
+      <br>
+      <br>
+<!--       <input type="submit"value="Save" class="btn btn_orange">
+<a href="{% url 'super_admin_catalog_setup_shipping_charges'  %}" class="btn btn-defult" style="width: 97px;">Cancel</a> -->
+
+<div style="margin-left: 40%;" class="mb-5">
+<input type="submit" value="Save" class="btn btn_green">
+<a href="{% url 'shared_catalog_setup_shipping_charges'   %}" class="btn btn-secondary" style="width: 97px;">Cancel</a>
+</div>
+</div>
+
+</form>
+
+
+{% endblock content_body %}
+
+{% block scripts %}
+
+{{ block.super }}
+<script type="text/javascript" src="/static/dist/jquery.formset.js"></script>
+
+<script type="text/javascript">
+    $('.formset_row').formset({
+        addText: 'Add More',
+        deleteText: 'Remove',
+        prefix: 'slab'
+    });
+</script>
+
+{% endblock scripts %}
+               
+                   

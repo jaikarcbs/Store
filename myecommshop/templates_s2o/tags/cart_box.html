@@ -1,32 +1,9 @@
-{% comment %}
+{% load static %}
 
-    {% with cart_item_count as cart_count %}
-        <a href="#" class="dropdown-toggle my-cart" data-toggle="dropdown" aria-expanded="false"> <i
-                class="fa fa-shopping-cart fa-3"></i>
-            <span class="my-cart-count label label-success cart-color " id="cart_item_count">
-       {{ cart_count }}  
-
-     </span>
-        </a>
-        <ul class="dropdown-menu dropdown-cart pull-right" id="mycart">
-            <li>
-                <div id="mycartdiv" style="z-index: 1050; ">
-                    {% include "cart/cart2.html" %}
-                </div>
-            </li>
-        </ul>
-    {% endwith %}
-{% endcomment %}
-<ul class="nav navbar-nav hidden visible-xs">
-    <a href="{% url 'show_cart' %}">
-        <i class="fa fa-shopping-cart fa-2x" aria-hidden="true"></i>
-        <div class="m-cart-count m-cart inline-block-xs" id="cartCount">{{ cart_item_count }}</div>
-    </a>
-</ul>
-
-<a class="cart-tab hidden-xs" href="{% url 'show_cart' %}">
-    CART
-    <span class="fa fa-shopping-cart cart-icon-shop" width="16" height="16">
-    </span>
-    <span class="shop-cart-count" id="cartCount">{{ cart_item_count }}</span>
+<a href="{% url 'show_cart' %}" class="no_decor" >
+<img src="{% static '/dist/images/bag.svg' %}">
+<span class="badge badge_cart" id="cartCount">{{ cart_item_count }}</span>
 </a>
+
+
+   
