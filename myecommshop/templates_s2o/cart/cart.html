@@ -63,7 +63,7 @@
                                                             {% else %}
                                                                 <input type="hidden" name="cust_cart_id" value="" />
                                                             {% endif %}
-                                                            <button type="submit" name="submit_cart" id="update_id" class="btn btn_green border_radius  btn-block mt-3" data-type='save' value="Update" save-field="{{ item.id }}">Update<span aria-hidden="true"></span>
+                                                            <button  type="submit" name="submit_cart" id="update_id" class="btn btn_red border_radius btn-block mt-4" data-type='save' value="Update" save-field="{{ item.id }}">Update&nbsp;Cart<span aria-hidden="true"></span>
                                                             </button>
                                                         </form>
                                                         
@@ -91,7 +91,7 @@
                                                             <input type="hidden" name="cust_cart_id" value="" />
                                                         {% endif %}
                                                         <input type="submit" name="submit_cart" id="{{ item.id }}" style="display:none;" value="Remove">
-                                                        <a href="javascript: submitform()" name="submit_cart" value="Remove" class="color_maroon" onclick="$('#{{ item.id }}').click();"> Remove </a>
+                                                        <a href="javascript: submitform()" name="submit_cart" value="Remove" class="color_red" onclick="$('#{{ item.id }}').click();"> Remove </a>
                                                         
                                                     </form>
                                                 </form>
@@ -103,7 +103,7 @@
                                 {% if cart_items %}
                                     {% if not request.user.is_authenticated and request.user.is_staff == False %}
                                         <div class="keep-shopping-empty"style="width:200px;">
-                                            <a class="btn btn_green border_radius btn-sm" href="{% url 'new_home' %}"><i class="fa fa-chevron-left"></i>&nbsp; Keep Shopping</a>
+                                            <a class="btn btn_red border_radius  btn-sm" href="{% url 'new_home' %}"><i class="fa fa-chevron-left"></i>&nbsp; Keep Shopping</a>
                                         </div>
                                     {% endif %}
                                 {% endif %}
@@ -112,7 +112,7 @@
                                 <h4>Your cart is empty.</h4>
                                 </div>
                                 <div class="keep-shopping-empty"style="width:200px;">
-                                    <a class="btn btn_green border_radius btn-sm" href="{% url 'new_home' %}"><i class="fa fa-chevron-left"></i>&nbsp; Keep Shopping</a>
+                                    <a class="btn btn_red border_radius  btn-sm" href="{% url 'new_home' %}"><i class="fa fa-chevron-left"></i>&nbsp; Keep Shopping</a>
                                 </div>
                             {% endif %}
                         </div>
@@ -151,7 +151,7 @@
                                                 </tr>
                                                 <tr>
                                                     {% if request.user.is_authenticated and request.user.is_staff == False %}
-                                                        <td colspan="2"><a href="{% url 'checkout' %}"><button class="btn  btn_green btn-block border_radius"
+                                                        <td colspan="2"><a href="{% url 'checkout' %}"><button class="btn btn_red border_radius btn-block"
                                                         >Checkout</button></a></td>
                                                     {% else %}
                                                     <td colspan="2">
@@ -159,13 +159,13 @@
                                                         
                                                         
                                                         
-                                                        <a id="login" class=" clk_FormReq  btn btn_green btn-block border_radius "href="{% url 'login' %}" >
+                                                        <a id="login" class=" clk_FormReq  btn btn_red border_radius btn-block "href="{% url 'login' %}" >
                                                             Login
                                                         </a>
                                                         
                                                         or
                                                         
-                                                        <a id="signup" class="clk_FormReq btn  btn_green btn-block border_radius" href="{% url 'register' %}" >
+                                                        <a id="signup" class="clk_FormReq btn btn_red border_radius btn-block" href="{% url 'register' %}" >
                                                             Signup
                                                         </a>
                                                         </td>

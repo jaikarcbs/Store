@@ -14,6 +14,121 @@
 {% load site_helper_tags %}
 {% block inline_css_style %}
 <style type="text/css">
+.border_radius {
+    border-radius: 20px;
+}
+.product_searchbar {
+    border: 0px;
+    border-radius: 19.5px;
+    background-color: #f3f3f3;
+}
+
+.search_icon_part {
+    border: 0px;
+    border-radius: 19.5px;
+    background-color: #f3f3f3;
+    padding: 0px 3px;
+}
+
+.border_bottom {
+    border-bottom: 1px solid #e8e8e8;
+}
+
+.second_nav .nav-item a {
+    color: #494d5a;
+}
+
+.category .card {
+    border: none;
+    border-radius: 50%;
+    background-color: #f3f3f3;
+    margin-right: 30px;
+    margin-bottom: 10px;
+    font-size: 14px;
+}
+
+.category .card:hover, .category_mob .card:hover {
+    background-color: white;
+    border: 1px solid #43b855;
+}
+
+.category_mob .card {
+    border: none;
+    border-radius: 50%;
+    background-color: #f3f3f3;
+    font-size: 14px;
+}
+
+.category_img {
+    background-color: #f3f3f3;
+    border-radius: 50%;
+    padding: 45px 22px;
+}
+
+.category .card-body {
+    padding: 2.25rem !important;
+}
+
+.category h7 {
+    margin-right: 30px;
+}
+
+.badge_red {
+    color: white;
+    background-color: #ff555c;
+    border-radius: 50% !important;
+    width: 30px;
+    height: 30px;
+    overflow: hidden;
+    padding: 1.0em .4em !important;
+    font-size: 10px;
+    position: absolute;
+    margin-top: -10%;
+    margin-left: -2%;
+}
+
+.small_banner_img {
+    width: 355px;
+    height: 185px;
+}
+
+.badge_cart {
+    color: white;
+    background-color: #ff555c;
+    border: 2px solid #ffffff;
+    border-radius: 50% !important;
+    width: 25px;
+    height: 25px;
+    overflow: hidden;
+    padding: 0.6em .4em !important;
+    position: absolute;
+    margin-left: -13px;
+    margin-top: -10px;
+}
+
+.show_password, .hide_password {
+    color: gray;
+    position: absolute;
+    margin-top: -1.5rem;
+    margin-left: 28rem;
+}
+
+.checkbox_data_margin {
+    margin-top: 0.1rem !important;
+}
+
+.btn_red, .btn_outline_red:hover {
+    background-color: #d6241c;
+    color: white !important;
+    font-weight: bold;
+}
+
+.btn_outline_red, .btn_red:hover {
+    background-color: #ffffff;
+    border: 1px solid #d6241c;
+    color: #d6241c !important;
+    font-weight: bold;
+}
 
 .delivery_link {
     color: #d6241c !important;
@@ -48,8 +163,9 @@
                        
                         <div class="input-group d-none d-lg-flex">
                             <form class="form-inline my-2 my-lg-0" id="search" action="{% url 'search_products' %}" method="GET">
-                                <div class="input-group mb-3">
-                                    <input ype="text" class="form-control product_searchbar font_size_14" name="q" placeholder="Search for organics" id="id_q" maxlength="255" autocomplete="off" value="{{ q|default_if_none:"" }}" >
+                                <div class="input-group mb-3 ">
+                                   
+                                    <input type="text" class="form-control product_searchbar font_size_14" name="" placeholder="Search for organics" id="id_q" maxlength="255" autocomplete="off" value="{{ q|default_if_none:"" }}" >
                                     <div class="input-group-append">
                                        <div class="col-lg1-3">
                                          <button class="input-group-text   
@@ -108,50 +224,39 @@
         </ul> -->
         <!-- </nav> -->
         {% if not request.user.is_superuser  %}
-        <div class="modal fade" id="delivery_modal">
-            <div class="modal-dialog modal-md">
+        <div class="modal" id="delivery_modal">
+            <div class="modal-dialog">
                 <div class="modal-content">
+
                     <!-- Modal Header -->
                     <div class="modal-header border-0">
-                        <button type="button" class="close" id="closeZipModal">&times;</button>
+                        <button type="button" class="close" data-dismiss="modal">&times;</button>
                     </div>
+
                     <!-- Modal body -->
                     <div class="modal-body">
-                        <div class="row">
-                            <div class="col-md-3 text-center">
-                                <img src="/static/dist/images/delivery.svg">
-                            </div>
-                            <div class="col-md-9">
-                                <form role="search" action="{% url 'service_zipcode' %}" method="post" method="post" id="post_code_form">
+                        <form role="search" action="{% url 'service_zipcode' %}" method="post" method="post" id="post_code_form">
                                   {% csrf_token %}
-                                <h4><strong> Where do you want the delivery? </strong></h4>
-                                <p>Select a delivery location to see product availability and delivery options</p>
-                                <div class="row">
-                                    <div class="form-group col-md-6">
+                        <h4><strong> Where do you want the delivery? </strong></h4>
+                        <p class="text-justify">Select a delivery location to see product availability and delivery
+                            options</p>
+                            
+                                    <div class="form-group col-md-12">
                                         <input type="text" name="user_pref_pincode" class="form-control textbox_ecom" placeholder="Enter your Pincode">
                                     </div>
-                                    <div class="form-group col-md-6"><button class="btn btn_green border_radius" type="submit"> Apply
+                                    <div class="form-group col-md-12"><button class="btn btn_red border_radius btn-block mt-3" type="submit"> Apply
                                         </button>
                                     </div>
                                     
-                                </div>
-                                {% comment %}
-                                    
-                                <div class="mt-3 mb-5">
-                                    <a href="#/" class="no_decor">
-                                        <img src="static/dist/images/icon_my_location.svg">
-                                        <span class="text-secondary">Use current location</span>
-                                    </a>
-                                </div>
-                                {% endcomment %}
-                            </form>
-
-                            </div>
-                        </div>
+                                
+                        
+                        </form>
                     </div>
                 </div>
+
             </div>
         </div>
+  
     {% endif %}
 
     <div class="container ">

@@ -5,7 +5,7 @@
 
 <!-- Modal -->
 <div class="loginSignup-signup modal" id="register_modal" >
-    <div class="modal-dialog register_modal_pos modal-sm">
+    <div class="modal-dialog register_modal_pos ">
         <div class="modal-content register_modal_content">
             <div class="modal-header border-0">
                 <h5 class="modal-title" id="exampleModalLongTitle">Signup</h5>
@@ -33,7 +33,7 @@
                         </div>
                         <input type="hidden" name="next" value="{{ next }}" />
                         <div class="form-btn-space-top">
-                            <button class="btn btn_green btn-block border_radius form-btn-next" data-valid="0" type="button">
+                            <button class="btn btn_red border_radius btn-block form-btn-next" data-valid="0" type="button">
                                 <span>
                                   <span class="spinner-border spinner-border-sm d-none">
                                     
@@ -41,11 +41,11 @@
                                             <circle stroke="#fff" class="path" cx="50" cy="50" r="10" fill="none" stroke-width="3" stroke-miterlimit="10"></circle>
                                         </svg>
                                     </span>
-                                    <span>Continue</span>
+                                    <span >Continue</span>
                                 </span>
                             </button>
                         </div>
-                        <a href="#" data-dismiss="modal" class="font_size_12 text-dark mt-2 login-switch">Existing User? <u class="color_green">LOGIN</u></a>
+                        <a href="#" data-dismiss="modal" class="font_size_12 text-dark mt-2 login-switch">Existing User? <u class="color_red">LOGIN</u></a>
                     </fieldset>
                     <fieldset class="fldSet1">
                         <div class="form-group form-input-div">
