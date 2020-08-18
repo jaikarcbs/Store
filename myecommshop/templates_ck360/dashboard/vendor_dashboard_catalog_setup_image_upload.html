@@ -71,9 +71,7 @@ table.dataTable tr th.select-checkbox.selected::after {
             </ul>
     
 <br>
-
 {% include "messages.html" %}
- 
 
 <div class="container-fluid">
   <div>
@@ -233,7 +231,7 @@ $(document).ready(function () {
             done: function (e, data) {
                 $.each(data.result.files, function (index, file) {
                     $('<p/>').text(file.name).appendTo('#files');
-               // $('.picture_list').html($(file.picture_qs).find('.picture_list').html());
+                    window.location.href ="{% url 'vendor_dashboard_upload_image' vendor_slug=vendor_slug %}";
 
                 });
             },
@@ -243,6 +241,7 @@ $(document).ready(function () {
                     'width',
                     progress + '%'
                 );
+
             }
         }).prop('disabled', !$.support.fileInput)
             .parent().addClass($.support.fileInput ? undefined : 'disabled');

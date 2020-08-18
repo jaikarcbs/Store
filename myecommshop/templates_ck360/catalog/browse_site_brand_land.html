@@ -73,6 +73,15 @@
         {% include 'search/left_facet_filters.html' %}
       </div>
       <div class="col-lg-9 col-md-9 col-sm-8 col-xs-12 no-padding">
+      <div style="padding: 10px 10px 0 10px;">
+              <ul class="messages list-unstyled" id="messages">
+                  {% if messages %}
+                  {% for message in messages %}
+                  <li {% if message.tags %} class="{{ message.tags }}" {% endif %}>{{ message }}</li>
+                  {% endfor %}
+                  {% endif %}
+              </ul>
+          </div>
         {% if page < 2 %} <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
           <div class="card text-left">
                     <div class="card-body">

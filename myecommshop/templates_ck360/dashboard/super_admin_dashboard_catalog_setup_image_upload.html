@@ -197,6 +197,7 @@ $(document).ready(function () {
                 $.each(data.result.files, function (index, file) {
                     $('<p/>').text(file.name).appendTo('#files');
                // $('.picture_list').html($(file.picture_qs).find('.picture_list').html());
+                window.location.href ="{% url 'super_admin_dashboard_upload_image' %}";
 
                 });
             },

@@ -16,25 +16,31 @@ color:#474747;
 {% endblock inline_css_style %}
 {% block content_body %}
 
-<div class="container-fluid" >
-    <div class="row">
-<div class="col-md-12">
-            <h3>Vendor Dashboard - Catalog Setup</h3>
-            <hr>
-
-<br>
+<div class="container-fluid mt-2" >
+    
+            <h5>Vendor Dashboard - Catalog Setup</h5>
 
 {% include "messages.html" %}
-      <h2 class="text-center">{{title}}</h2>
+
+      <h4 class="text-center">{{title}}</h4>
       <hr>
 <form method="post" action="" enctype="multipart/form-data" >
            {% csrf_token %}
-           <div class="container">
-            {{ form.as_p }}
-
+           <div class="container mb-4">
+            {{ form.name|as_crispy_field}}<br>
+            {{ form.description|as_crispy_field}}<br>
+            {{ form.is_active|as_crispy_field}}<br>
+            {{ form.meta_keywords|as_crispy_field}}<br>
+            {{ form.meta_description|as_crispy_field}}<br>
+            {{ form.commission_percent|as_crispy_field}}<br>
+            {{ form.show_in_main_menu|as_crispy_field}}<br>
+            {{ form.menu_order|as_crispy_field}}<br>
+            {{ form.show_in_faceted_nav|as_crispy_field}}<br>
+            {{ form.parent|as_crispy_field}}<br>
+            {{ form.image|as_crispy_field}}
       <br>
-<input type="submit"value="{{title}}" class="btn btn-primary active" >&nbsp;&nbsp;
-<a href="{% url 'vendor_dashboard_catalog_setup' vendor_slug=vendor_slug   %}" class="btn btn-primary" style="width: 97px;">Cancel</a>
+<input type="submit"value="Save" class="btn btn_green">&nbsp;&nbsp;
+<a href="{% url 'vendor_dashboard_catalog_setup' vendor_slug=vendor_slug   %}" class="btn btn-secondary" style="width: 97px;">Cancel</a>
 </div>
 
 </form>

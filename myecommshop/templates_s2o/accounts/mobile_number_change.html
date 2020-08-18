@@ -7,14 +7,7 @@
 {% load static %}
 {% load cache %}
 
-{% block menu %}
-{% comment %}
 
-    {% cache 86400 site_wide_menu %}
-    {% endcache %}
-{% endcomment %}
-    {% category_list3 request %}
-{% endblock menu %}
 
 {% block inline_css_style %}
     .auth-pagelet-desktop-wide-container {
@@ -34,6 +27,62 @@
     }
 {% endblock inline_css_style %}
 {% block content_body %}
+<div class="container-fluid mt-2 mb-2">
+<div class="container">  
+ <nav class="breadcrumb breadcrumb_ecom font_size_12">
+    <a class="breadcrumb-item" href="{% url 'new_home' %}"><img src="/static/dist/images/icon_home.svg"></a>
+    <a class="breadcrumb-item" href="{% url 'your_account' %}"><span>Your Account</span></a>
+    {% if not default %}
+    <a class="breadcrumb-item"  href="{% url 'login_security' %}"><span>Login &amp; Security</span></a>
+      {% endif %}
+    <span class="breadcrumb-item active">{{ nav_link_root_name }}</span>
+</nav>
+</div>
+</div>
+
+
+<div class="container mt-5 mb-5">
+        <div class="row">
+          <div class="col-md-3 col-sm-3">
+                <ul class="nav flex-column profile_links tablist bg-light" role="tablist">
+                    <li class="nav-item">
+                        <a id="profile_my_info" class="nav-link font_size_14 active"  href="{% url 'login_security' %}"><img
+                                src="/static/dist/images/icon_user.svg">&nbsp;&nbsp;
+                            PROFILE</a>
+                    </li>
+                    <li class="nav-item">
+                        <a id="profile_my_orders" class="nav-link font_size_14"  href="{% url 'your_orders' %}">
+                            <img class="profile_icon" src="/static/dist/images/icon_orders.svg">&nbsp;&nbsp; ORDERS
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a id="profile_my_address" class="nav-link font_size_14" href="{% url 'your_addresses' %}">
+                            <img src="/static/dist/images/icon_address.svg">&nbsp;&nbsp; ADDRESS
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a id="profile_wishlist" class="nav-link font_size_14" 
+                            href="{% url 'wishlist' %}" >
+                            <img src="/static/dist/images/icon_wishlist.svg">&nbsp;&nbsp; WISHLIST
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a id="profile_cards_n_subs" class="nav-link font_size_14" 
+                            href="{% url 'reward_points' %}" >
+                            <img src="/static/dist/images/icon_wallet.svg">&nbsp;&nbsp; REWARD POINTS
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a id="profile_follow" class="nav-link font_size_14"  href="{% url 'help_center' %}">
+                            <img src="/static/dist/images/icon_support.svg">&nbsp;&nbsp; SUPPORT
+                        </a>
+                    </li>
+                </ul>
+            </div>
+              <div class="col-md-9 col-sm-9 shadow">
+                <div class="tab-content pt-3 pb-5">
+
+  <div  class="container "><br>
 
     {% if is_mobile_exist %}
         {% if messages %}
@@ -146,7 +195,7 @@
     {% endif %}
     {% if not is_mobile_exist and not otp_verified %}
         <div class="d-section d-spacing-top-base">
-            <div class="d-section auth-pagelet-desktop-narrow-container">
+            <div class="">
                 <div class="d-section auth-pagelet-container">
 
                     <div id="auth-pv-client-side-error-box"
@@ -230,12 +279,16 @@
                                 <input type="hidden" name="mobile_phone" value="{{ mobile_phone }}">
                                 <div>
                                 </div>
+                                <div class="row">
+                                    <div class="col-md-6">
                                 <input type="tel" maxlength="6" id="id_code" autocomplete="off" name="code"
-                                       class="d-input-text d-span12 d-spacing-medium auth-autofocus auth-required-field">
+                                       class="form-control textbox_ecom form-control-sm" placeholder="Enter OTP">
+                                       </div>
+                                       <div class="col-md-6">
                                 <span class="d-button d-spacing-medium d-button-span12 d-button-primary"
                                       id="d-autoid-0">
                                     <span class="d-button-inner">
-                                        <input id="auth-verify-button" name="pvSubmit" class="d-button-input"
+                                        <input id="auth-verify-button" name="pvSubmit" class="btn btn_green  border_radius "
                                                type="submit"
                                                aria-labelledby="d-autoid-0-announce">
                                         <span class="d-button-text" aria-hidden="true" id="d-autoid-0-announce">
@@ -243,6 +296,8 @@
                                         </span>
                                     </span>
                                 </span>
+                                </div>
+                            </div>
                             </form>
                         </div>
                     </div>
@@ -252,22 +307,8 @@
     {% endif %}
     {% if otp_verified %}
         <div class="d-section d-spacing-top-base">
-            <div class="d-section auth-pagelet-desktop-wide-container">
-                <ol id="breadcrumb_cnepp" class="d-ordered-list d-horizontal">
-                    <li style="display: inline-block">
-                        <span class="d-list-item">
-                            <a class="d-link-normal" href="{% url 'your_account' %}">
-                                Your Account
-                            </a>
-                        </span>
-                    </li>
-                    <li style="display: inline-block"><span class="d-list-item">›</span></li>
-                    <li style="display: inline-block">
-                        <span class="d-list-item d-color-state">
-                            Login &amp; Security
-                        </span>
-                    </li>
-                </ol>
+            <div class="">
+                
                 <h1>
                     Change Mobile Number
                 </h1>
@@ -314,28 +355,34 @@
                                                         Password:
                                                     </label>
                                                 </div>
-                                                <div class="d-row">
-                                                    <input type="password" maxlength="1024" id="id_password"
-                                                           name="password"
-                                                           class="d-input-text d-span12 auth-autofocus auth-required-field">
                                                 </div>
-                                            </div>
-                                            <div class="d-fixed-right-grid">
-                                                <div class="d-fixed-right-grid-inner" style="padding-right:0px">
-                                                    <div class="d-fixed-right-grid-col" style="float:left;">
+                                                <div class="row">
+                                                    <div class="col-md-6">
+                                                        <input type="password" maxlength="1024" id="id_password"
+                                                           name="password" placeholder="Enter Password" 
+                                                           class="form-control textbox_ecom form-control-sm">
+                                               
+                                                        
                                                     </div>
-                                                </div>
-                                            </div>
-                                            <div class="d-row">
-                                                <span class="d-button d-button-span12 d-button-primary">
+                                                    <div class="col-md-6">
+                                                        <span class="d-button d-button-span12 d-button-primary">
                                                     <span class="d-button-inner">
-                                                        <input class="d-button-input" type="submit">
+                                                        <input class="btn btn_green  border_radius" type="submit">
                                                         <span class="d-button-text" aria-hidden="true">
                                                             Save changes
                                                         </span>
                                                     </span>
                                                 </span>
-                                            </div>
+                                                        
+                                                    </div>
+                                                </div>
+                                               
+                                                    
+                                            
+                                           
+                                            
+                                                
+                                           
                                         </form>
                                     </div>
                                 </div>
@@ -346,6 +393,11 @@
             </div>
         </div>
     {% endif %}
+</div>
+</div>
+</div>
+</div>
+</div>
 
 {% endblock %}
 

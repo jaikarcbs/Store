@@ -11,31 +11,63 @@
     {% cache 86400 site_wide_menu %}
 
     {% endcache %}
-{% endcomment %}
     {% category_list3 request   %}
+{% endcomment %}
 
 
 {% endblock menu %}
 
 {% block content_body %}
+<style type="text/css">
+    /* COMMON CSS */
+
+
+.color_green {
+    color: #499142;
+}
+
+.bg_green {
+    background-color: #499142;
+}
+
+
+.btn_green, .btn_outline_green:hover {
+    background-color: #499142;
+    color: white;
+    font-weight: bold;
+}
+
+.btn_outline_green, .btn_green:hover {
+    background-color: #ffffff;
+    border: 1px solid #499142;
+    color: #499142;
+    font-weight: bold;
+}
+
+
+/* END FOOTER */
+</style>
 
 	<!-- breadcrumb start -->
-	<section class="breadcrumb-section breadcrumb-section-xs">
-		<div class="container-fluid breadcrumb-container">
-			<div class="row"style="padding-left:5px;">
-				<div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 breadcrumb-col">
-					<a href="{% url 'new_home' %}">Home </a> <i class="fa fa-chevron-right"></i> <a href="{% url 'show_cart' %}">Cart </a> <i class="fa fa-chevron-right"></i> <span>Checkout</span>
-				</div>
-			</div>
-		</div>
-	</section>
+<div class="container">
+
+        <nav class="breadcrumb breadcrumb_ecom font_size_12">
+           <a href="{% url 'new_home' %}" class="breadcrumb-item"><img src="/static/dist/images/icon_home.svg"></a>
+           <a href="{% url 'show_cart' %}" class="breadcrumb-item">Your account</a>
+           <span class="breadcrumb-item active">Checkout</span>
+        </nav>
+</div>
+ 
 	<!-- breadcrumb end -->
 
-
+    <div class="container-fluid pt-5 pb-5 bg-light">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-12">
 
 <form action="{% url 'checkout' %}?{{request.GET.urlencode}}" method="post" class="" role="form" id="checkout_form">{% csrf_token %}
     <section class="signup-section">
-        <div class="container-fluid">       
+        <div class="container-fluid">
             <div class="row">
                 <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 signup-col">
                     {% if cart_id and cart_items %}
@@ -101,7 +133,7 @@
                                                         <td class="price">
                                                             {{ cart.shipping_charges|currency }}
                                                         </td>
-                                                        
+
                                                     </tr>
                                                     {% endfor %}
                                                     <tr class="total-est">
@@ -112,7 +144,7 @@
                                                             {{ cart_total|currency }}
                                                         </td>
                                                     </tr>
-                                                    {% if coupon %}    
+                                                    {% if coupon %}
                                                         <tr class="total-est">
                                                             <td></td>
                                                             <td></td>
@@ -130,7 +162,7 @@
                                                             </td>
                                                         </tr>
                                                     {% endif %}
-                                                    {% if not coupon %}   
+                                                    {% if not coupon %}
                                                          <tr class="total-est" style="display:none;" id="coupon_discount_tr">
                                                             <td></td>
                                                             <td></td>
@@ -164,7 +196,7 @@
                                                 </tbody>
                                             </table>
                                         </div>
-                                       {% for cart in vendor_carts %} 
+                                       {% for cart in vendor_carts %}
                                                 <div class="total-price-div" style="display: none;" id="coupon_discount_div">
                                                     <span>Coupon Discount </span><span id="coupon_discount_span" align="left"> </span>
                                                 </div>
@@ -172,13 +204,14 @@
                                                     <span>Shipping Charges </span><span id="shipping_charges_span" align="left">{{ cart.shipping_charges|currency }} </span>
                                                 </div>
                                                 <div class="total-price-div" style="display: none;" id="discounted_total_div">
-                                                    <span>Discounted Total ₹</span><span id="discounted_total_span" align="left">{{ cart.total }} </span>
+                                                    <span>Discounted Total £</span><span id="discounted_total_span" align="left">{{ cart.total }} </span>
                                                 </div>
                                         {% endfor %}
                                         <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 no-left-padding no-padding-xs tab-content-col">
                                             <div class="checkout-btn-col text-right">
 
-                                                <a type="submit" class="btn red-btn pull-right" href="#" id="coupon_info_submit" >Next</a>
+                                                <a type="submit" class="btn
+ pull-right" href="#" id="coupon_info_submit" >Next</a>
                                             </div>
                                         </div>
                                     </div>
@@ -186,118 +219,166 @@
                             </div>
                         </div>
                     {%endif%}
-                        <div class="panel panel-default">
+                    <div class="card border-0 shadow">
+                        <div class="card-body" style="margin: -10px 0px -10px">
+                            <div class="row">
+                        <div class="panel" style="width:1070px">
                             <div class="panel-heading" role="tab" id="headingTwo">
                                 <a class="collapsed" role="button" data-toggle="collapse" data-parent="#accordion" href="#collapseTwo" aria-expanded="false" aria-controls="collapseTwo">
-                                <h4 class="panel-title">
-                                    Billing and Shipping Address
-                                </h4>
+                                <h5 class="ml-2" style="color: black;"><strong>Billing and Shipping Address</strong></h5>
                                 </a>
                             </div>
                             <div id="collapseTwo" class="panel-collapse collapse" role="tabpanel" aria-labelledby="headingTwo">
-                                <div class="panel-body user-profile-col">  
+                                <div class="panel-body user-profile-col">
                                     <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 no-padding" id="address_charges_div">
                                     </div>
 
-									<div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 checkout-btn-col text-right"style="padding-top:10px;">
-        				                
-						    			<a type="submit" class="btn red-btn pull-right" href="#" id="address_info_submit" >Next</a>
+                                    <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 checkout-btn-col text-right"style="padding-top:10px;">
 
-									</div>
-								</div>
-							</div>
-						</div>
+                                        <a type="submit" class="btn btn_green border_radius px-4 py-2 pull-right" href="#" id="address_info_submit" >Next</a>
 
-					
-						<!-- <div class="panel panel-default">
-							<div class="panel-heading" role="tab" id="headingThree">
-								<a class="collapsed" role="button" data-toggle="collapse" data-parent="#accordion" href="#collapseThree" aria-expanded="false" aria-controls="collapseThree">
-									<h4 class="panel-title">
-										Shipping Charges
-
-									</h4>
-									</a>
-
-			                    <div id="shp_form_ajax_error" style="display:none;">
-			                        <p>There were some errors in the information you entered. Please correct the errors.</p>
-			                    </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        </div>
+                        </div>
+                        </div>
 
 
-							</div>
-							<div id="collapseThree" class="panel-collapse collapse" role="tabpanel" aria-labelledby="headingThree">
-								<div class="panel-body preferred-vendor-body" >
+                        <!-- <div class="panel panel-default">
+                            <div class="panel-heading" role="tab" id="headingThree">
+                                <a class="collapsed" role="button" data-toggle="collapse" data-parent="#accordion" href="#collapseThree" aria-expanded="false" aria-controls="collapseThree">
+                                    <h4 class="panel-title">
+                                        Shipping Charges
 
-									<div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 no-padding" id="shipping_charges_div">
-									</div>
-									<div class="col-lg-12	col-md-12 col-sm-12 col-xs-12 checkout-btn-col text-right">
+                                    </h4>
+                                    </a>
 
-										<a type="submit" class="btn red-btn pull-right" href="#" id="shp_charges_submit" >Next</a>
-										{% comment %}
+                                <div id="shp_form_ajax_error" style="display:none;">
+                                    <p>There were some errors in the information you entered. Please correct the errors.</p>
+                                </div>
 
-										<button data-toggle="collapse" data-parent="#accordion" href="#collapseFour" aria-expanded="false" aria-controls="collapseFour"><a href="" class="button">Save & Continue</a></button>
-										{% endcomment %}
-									</div>
-								</div>
-							</div>
-						</div> -->
-						<div class="panel panel-default">
-							<div class="panel-heading" role="tab" id="headingFour">
-								<a class="collapsed" role="button" data-toggle="collapse" data-parent="#accordion" href="#collapseFour" aria-expanded="false" aria-controls="collapseFour">
-									<h4 class="panel-title">
-										Payment
-									</h4>
-								 </a>
-		 	                    <div id="paytype_form_ajax_error" style="display:none;">
-			                        <p>There were some errors in the information you entered. Please correct the errors.</p>
-			                    </div>
 
-							</div>
-							<div id="collapseFour" class="panel-collapse collapse" role="tabpanel" aria-labelledby="headingFour">
-								<div class="panel-body user-profile-col">
-									<div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 preferred-vendor-body no-padding" id="payment_method_div">
+                            </div>
+                            <div id="collapseThree" class="panel-collapse collapse" role="tabpanel" aria-labelledby="headingThree">
+                                <div class="panel-body preferred-vendor-body" >
 
-									</div>
-									<div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 no-padding checkout-btn-col text-right">
+                                    <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 no-padding" id="shipping_charges_div">
+                                    </div>
+                                    <div class="col-lg-12   col-md-12 col-sm-12 col-xs-12 checkout-btn-col text-right">
 
-										<a type="submit" class="btn red-btn pull-right" href="#" id="payment_method_submit" >Next</a>
-										{% comment %}
+                                        <a type="submit" class="btn
+ pull-right" href="#" id="shp_charges_submit" >Next</a>
+                                        {% comment %}
 
-										<button data-toggle="collapse" data-parent="#accordion" href="#collapseFive" aria-expanded="false" aria-controls="collapseFive"><a href="" class="button">Save & Continue</a></button>
-										{% endcomment %}
-									</div>
-								</div>
-							</div>
-						</div>
-						<div class="panel panel-default place-order-panel">
-							<div class="panel-heading" role="tab" id="headingFive">
-								<a class="collapsed" role="button" data-toggle="collapse" data-parent="#accordion" href="#collapseFive" aria-expanded="false" aria-controls="collapseFive">
-									<h4 class="panel-title">
-										Confirmation
-									</h4>
-								 </a>
-							</div>
-							<div id="collapseFive" class="panel-collapse collapse" role="tabpanel" aria-labelledby="headingFive">
-								<div class="panel-body user-profile-col place-order-body" id="confirmation_div">
+                                        <button data-toggle="collapse" data-parent="#accordion" href="#collapseFour" aria-expanded="false" aria-controls="collapseFour"><a href="" class="button">Save & Continue</a></button>
+                                        {% endcomment %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div> -->
+                        <div class="card border-0 shadow mt-3">
+                        <div class="card-body" style="margin: -10px 0px -10px">
+                        <div class="panel panel-default">
+                            <div class="panel-heading" role="tab" id="headingFour">
+                                <a class="collapsed" role="button" data-toggle="collapse" data-parent="#accordion" href="#collapseFour" aria-expanded="false" aria-controls="collapseFour">
+                                    <h5 style="color: black;"><strong>Delivery Options and Payment Methods</strong>
+                                    </h5>
+                                 </a>
+                                <div id="paytype_form_ajax_error" style="display:none;">
+                                    <p>There were some errors in the information you entered. Please correct the errors.</p>
+                                </div>
 
-								</div>
+                            </div>
+                            <div id="collapseFour" class="panel-collapse collapse" role="tabpanel" aria-labelledby="headingFour">
+                                <div class="panel-body user-profile-col">
+                                    <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 preferred-vendor-body no-padding" id="payment_method_div">
 
-							</div>
-						</div>
-					</div>
-				</div>
-			</div>
-		</div>
-	</section>
-	<!-- content end -->
+                                    </div>
+                                    <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 no-padding checkout-btn-col text-right">
 
-	</form>
-    
+                                        <a type="submit" class="btn btn_green border_radius px-4 py-2 pull-right" href="#" id="payment_method_submit" >Next</a>
+                                        {% comment %}
+
+                                        <button data-toggle="collapse" data-parent="#accordion" href="#collapseFive" aria-expanded="false" aria-controls="collapseFive"><a href="" class="button">Save & Continue</a></button>
+                                        {% endcomment %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                 <div class="card border-0 shadow mt-3">
+                        <div class="card-body" style="margin: -10px 0px -10px">
+                        <div class="place-order-panel">
+                            <div  role="tab" id="headingFive">
+                                <a class="collapsed" role="button" data-toggle="collapse" data-parent="#accordion" href="#collapseFive" aria-expanded="false" aria-controls="collapseFive">
+                                    <h5 style="color: black;"><strong>Confirmation</strong>
+                                    </h5>
+                                 </a>
+                            </div>
+                            <div id="collapseFive" class="panel-collapse collapse" role="tabpanel" aria-labelledby="headingFive">
+                                <div class="user-profile-col place-order-body" id="confirmation_div">
+
+                                </div>
+                             <div class="col-md-12">
+                                    <div class="d-flex justify-content-center">
+                                        <a type="submit" class="btn btn_green border_radius px-4 py-2" href="#" id="confirmation_submit">Place Order</a>
+                                    </div>
+
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+                  
+        
+   
+
+    </section>
+    <!-- content end -->
+
+    </form>
+
+    </div>
+</div>
+</div>
+</div>
 {% endblock content_body %}
 
 
 {% block scripts %}
 
 	{{block.super}}
+    <script type="text/javascript">
+
+    $('#confirmation_submit').on('click', function(){
+
+        $("#checkout_form").submit();
+
+    });
+
+    {% comment %}
+    <!-- Event snippet for Checkout conversion page -->
+    {% if carts.total %}
+        $(document).on('load', function () {
+            <!-- Event snippet for Checkout conversion page -->
+            gtag('event', 'conversion', {
+                'send_to': 'AW-000000000/00000000000000000000',
+                'value': '{{ carts.total }}',
+                'currency': 'INR',
+                'transaction_id': ''
+            });
+        });
+    {% endif %}
+    {% endcomment %}
+</script>
+
 
 <script type="text/javascript">
 $(function() {
