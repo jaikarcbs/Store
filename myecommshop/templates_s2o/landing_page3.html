@@ -13,7 +13,6 @@
 {% load mathfilters %}
 
 
-
 {% block meta_seo %}
   <meta name="description" content="{{ company_profile.meta_description }}">
   <meta name="keywords" content="{{ company_profile.meta_keywords }}">
@@ -22,6 +21,70 @@
 
 
 {% block inline_css_style %}
+.slick-slider .slick-arrow {
+    right: 0;
+    border-radius: 4px 0 0 4px;
+}
+
+.slick-slider .slick-arrow.slick-disabled {
+    opacity: 0;
+}
+
+@media only screen {
+  .slick-prev, .slick-next {
+    display: -webkit-flex;
+    display: -ms-flexbox;
+    display: flex;
+    position: absolute;
+    -webkit-align-self: center;
+    -ms-flex-item-align: center;
+    align-self: center;
+    padding: 20px 1px;
+    box-shadow: 1px 2px 10px -1px rgba(0, 0, 0, .3);
+    background-color: hsla(0, 0%, 100%, .98);
+    cursor: pointer;
+  }
+}
+@media only screen and (min-width: 700px) {
+  .slick-prev, .slick-next {
+    display: -webkit-flex;
+    display: -ms-flexbox;
+    display: flex;
+    position: absolute;
+    -webkit-align-self: center;
+    -ms-flex-item-align: center;
+    align-self: center;
+    padding: 52px 22px;
+    box-shadow: 1px 2px 10px -1px rgba(0, 0, 0, .3);
+    background-color: hsla(0, 0%, 100%, .98);
+    cursor: pointer;
+  }
+}
+
+
+.slick-slide {
+    height: auto;
+}
+
+hr {
+    background-color: transparent;
+    display: block;
+    height: 1px;
+    border-width: 0;
+    border-top: 1px solid #e7e7e7;
+    line-height: 19px;
+    margin-top: 0;
+    margin-bottom: 14px;
+}
+
+.d-border-boxshadow {
+    background-color: #ffff;
+    border-radius: 2px;
+    box-shadow: 0 2px 4px 0 rgba(0, 0, 0, .08);
+}
+
+/* COMMON CSS */
+
 .flex-container {
   /* We first create a flex layout context */
   display: flex;
@@ -101,12 +164,15 @@
   margin-right: 0px;
   margin-top:10px;
   margin-bottom:10px;
+
+
 }
   </style>
 {% endblock styles %}
 {% endcomment %}
 {% block head %}
-  <link href="https://www.example-store.com" rel="canonical"/>
+
+  <link href="{% get_comp_url request %}" rel="canonical"/>
   <meta name="google-site-verification" content="wQ_oScXJj-3IND6RNa4_chGipmtQzOuzCOwY_nGbhac"/>
 
   {#<!-- You can use open graph tags to customize link previews.#}
@@ -119,18 +185,18 @@
 {% endblock head %}
 
 {% block cityicon %}
-  <li class="city-navbar">
-    <a class="">
+  <li class="nav-item city-navbar">
+    <a class="nav-link"  data-toggle="modal" data-target="#pincodeModal">
       <svg xmlns="http://www.w3.org/2000/svg" width="18px" x="0px" y="0px" viewBox="0 0 1000 1000"
          enable-background="new 0 0 1000 1000"
-         xml:space="preserve" fill="#fff">
+         xml:space="preserve" fill="#000">
       <g>
         <path d="M500,804.3c123.8-134.1,283.7-350.7,283.7-459.1c0-154.7-128.9-283.7-283.7-283.7c-154.7-5.2-283.7,123.8-283.7,283.7C216.3,453.6,376.2,670.2,500,804.3 M500,881.7c0,0-335.3-350.7-335.3-536.4C164.7,159.6,314.3,10,500,10c185.7,0,335.3,149.6,335.3,335.3C835.3,530.9,500,881.7,500,881.7L500,881.7L500,881.7z"/>
         <path d="M500,458.7c61.9,0,113.5-51.6,113.5-113.5c0-61.9-51.6-113.5-113.5-113.5c-61.9,0-113.5,51.6-113.5,113.5C386.5,407.2,438.1,458.7,500,458.7 M500,510.3c-92.8,0-165.1-72.2-165.1-165.1c0-92.8,72.2-165.1,165.1-165.1c92.8,0,165.1,72.2,165.1,165.1C665.1,438.1,592.8,510.3,500,510.3L500,510.3L500,510.3z"/>
         <path d="M634.1,773.4v51.6c82.5,15.5,134.1,36.1,149.6,51.6c-20.6,20.6-113.5,61.9-283.7,61.9c-165.1,0-263.1-41.3-283.7-61.9c15.5-15.5,67.1-41.3,159.9-51.6v-51.6c-123.8,15.5-211.5,56.7-211.5,103.2C164.7,938.4,314.3,990,500,990c185.7,0,335.3-51.6,335.3-113.5C835.3,830.1,752.7,788.8,634.1,773.4z"/>
       </g>
       </svg>
-      <br/>
+
       <span class="city-location-title">
         <span>{% if user_pref_pincode %}{{ user_pref_pincode }}{% else %}Location{% endif %}</span>
       </span>
@@ -144,8 +210,8 @@
 
     {% cache 86400 site_wide_menu %}
     {% endcache %}
-    {% endcomment %}
       {% category_list3 request %}
+    {% endcomment %}
 
 
   {% endif %}
@@ -206,6 +272,7 @@
     </section>
   {% endif %}
 
+    <!-- <link type="text/css" rel="stylesheet" href="/static/dist/style.css"/> -->
 
 {% endblock carousel %}
 
@@ -214,102 +281,107 @@
 
 {% block content_body %}
 
-<div class="container-fluid">
-    <!-- vendors start -->
-    {% if request.user.is_authenticated or request.user.is_staff == False or city %}
-    <div class="homepage-wrapper">
-        {% if homepage_config.main_banner %}
-        <div class="row homepage-redesign hidden-xs">
-            <!-- home page banner -->
+ <div class="container-fluid mt-2">
+  <!-- vendors start -->
+  {% if request.user.is_authenticated or request.user.is_staff == False or city %}
+  <div class="homepage-wrapper">
+    {% if homepage_config.main_banner %}
+    <div class="row homepage-redesign hidden-xs">
+      <!-- home page banner -->
+      <div class="autoplay_main_banner homepage-col
               {% if homepage_config.main_banner_cols == '1-col' %}
-                  <div class="col-md-3 autoplay_main_banner homepage-col">
-              {% elif homepage_config.main_banner_cols == '2-col'%}
-                  <div class="col-md-6 autoplay_main_banner homepage-col">
-              {% elif homepage_config.main_banner_cols == '3-col'%}
-                  <div class="col-md-9 autoplay_main_banner homepage-col">
-              {% else %}
-                  <div class="col-md-12 autoplay_main_banner homepage-col">
+                col-md-3
+              {% elif homepage_config.main_banner_cols == '2-col' %}
+                col-md-6
+              {% elif homepage_config.main_banner_cols == '3-col' %}
+                col-md-9
+              {% elif homepage_config.main_banner_cols == '4-col' %}
+                col-md-12
               {% endif %}
-                {% include "catalog/includes/homepage_banner.html" %}
-            </div>
+                  ">
+        {% include "catalog/includes/homepage_banner.html" %}
+      </div>
+      <div class="
               {% if homepage_config.sub_banner_cols == '1-col' %}
-                  <div class="col-md-3">
-              {% elif homepage_config.sub_banner_cols == '2-col'%}
-                  <div class="col-md-6">
-              {% elif homepage_config.sub_banner_cols == '3-col'%}
-                  <div class="col-md-9">
-              {% else %}
-                  <div class="col-md-12">
+                col-md-3
+              {% elif homepage_config.sub_banner_cols == '2-col' %}
+                col-md-6
+              {% elif homepage_config.sub_banner_cols == '3-col' %}
+                col-md-9
+              {% elif homepage_config.sub_banner_cols == '4-col' %}
+                col-md-12
               {% endif %}
-                <div class="row">
-                    <!-- sidebanner 1-->
-                    {% if homepage_config.side_banner1 %}
-
-                    <div class="col-md-12 autoplay_side_banner homepage-col-side">
-                        {% include "catalog/includes/sidebanner1.html" %}
-                    </div>
-                    {% endif %}
-                    <!-- sidebanner 2-->
-                    {% if homepage_config.side_banner2 %}
-
-                    <div class="col-md-12 autoplay_side_banner homepage-col-side">
-                        {% include "catalog/includes/sidebanner2.html" %}
-                    </div>
-                    {% endif %}
-                </div>
-            </div>
-        </div>
-        <div class="row homepage-redesign visible-xs">
-            <!-- home page banner -->
-              {% if homepage_config.main_banner_cols == '1-col' %}
-                  <div class="col-md-3 autoplay_main_banner homepage-col"style="padding:0">
-              {% elif homepage_config.main_banner_cols == '2-col'%}
-                  <div class="col-md-6 autoplay_main_banner homepage-col"style="padding:0">
-              {% elif homepage_config.main_banner_cols == '3-col'%}
-                  <div class="col-md-9 autoplay_main_banner homepage-col"style="padding:0">
-              {% else %}
-                  <div class="col-md-12 autoplay_main_banner homepage-col"style="padding:0">
-              {% endif %}
-                {% include "catalog/includes/homepage_banner_mobile_view.html" %}
-            </div>
-              {% if homepage_config.sub_banner_cols == '1-col' %}
-                  <div class="col-md-3">
-              {% elif homepage_config.sub_banner_cols == '2-col'%}
-                  <div class="col-md-6">
-              {% elif homepage_config.sub_banner_cols == '3-col'%}
-                  <div class="col-md-9">
-              {% else %}
-                  <div class="col-md-12">
-              {% endif %}
-                <div class="row">
-                    <!-- sidebanner 1-->
-                    {% if homepage_config.side_banner1 %}
-
-                    <div class="col-md-12 autoplay_side_banner homepage-col-side">
-                        {% include "catalog/includes/sidebanner1_mobile_view.html" %}
-                    </div>
-                    {% endif %}
-                    <!-- sidebanner 2-->
-                    {% if homepage_config.side_banner2 %}
-
-                    <div class="col-md-12 autoplay_side_banner homepage-col-side">
-                        {% include "catalog/includes/sidebanner2_mobile_view.html" %}
-                    </div>
-                    {% endif %}
-                </div>
+                  ">
+         <div class="row">
+            <!-- side Banner1 -->
+            {% if homepage_config.side_banner1 %}
+            <div class="col-md-12 autoplay_side_banner homepage-col-side">
+              {% include "catalog/includes/sidebanner1.html" %}
             </div>
             {% endif %}
-        </div>
-        <!-- vendors -->
-        {% include "catalog/includes/vendors.html" %}
-        <!-- top brands-->
-        {% include "catalog/includes/top_brands.html" %}
-        <!-- rows-->
-        {% include "catalog/includes/rows.html" %}
+            {% if homepage_config.side_banner2 %}
+            <div class="col-md-12 autoplay_side_banner homepage-col-side">
+              {% include "catalog/includes/sidebanner2.html" %}
+            </div>
+            {% endif %}
+          </div>
+      </div>
     </div>
-    {%endif%}
-</div>
 
+    <div class="row homepage-redesign visible-xs d-xl-none">
+      <!-- home page banner -->
+      <div class="autoplay_main_banner homepage-col
+              {% if homepage_config.main_banner_cols == '1-col' %}
+                col-md-3
+              {% elif homepage_config.main_banner_cols == '2-col' %}
+                col-md-6
+              {% elif homepage_config.main_banner_cols == '3-col' %}
+                col-md-9
+              {% elif homepage_config.main_banner_cols == '4-col' %}
+                col-md-12
+              {% endif %} " style="padding:0">
+        {% include "catalog/includes/homepage_banner_mobile_view.html" %}
+      </div>
+      <div class="
+              {% if homepage_config.sub_banner_cols == '1-col' %}
+                col-md-3
+              {% elif homepage_config.sub_banner_cols == '2-col' %}
+                col-md-6
+              {% elif homepage_config.sub_banner_cols == '3-col' %}
+                col-md-9
+              {% elif homepage_config.sub_banner_cols == '4-col' %}
+                col-md-12
+              {% endif %} ">
+
+
+        <div class="row">
+          <!-- sidebanner 1-->
+          {% if homepage_config.side_banner1 %}
+          <div class="col-md-12 autoplay_side_banner homepage-col-side">
+            {% include "catalog/includes/sidebanner1_mobile_view.html" %}
+          </div>
+          {% endif %}
+          <!-- sidebanner 2-->
+          {% if homepage_config.side_banner2 %}
+          <div class="col-md-12 autoplay_side_banner homepage-col-side">
+            {% include "catalog/includes/sidebanner2_mobile_view.html" %}
+          </div>
+          {% endif %}
+        </div>
+      </div>
+      {% endif %}
+    </div>
+    <!-- vendors -->
+    <!-- {% include "catalog/includes/vendors.html" %} -->
+    <!-- top brands-->
+    {% if top_brands %}
+    {% include "catalog/includes/top_brands.html" %}
+    {% endif %}
+    <!-- rows-->
+    {% include "catalog/includes/rows.html" %}
+  </div>
+  {%endif%}
+</div>
 {% endblock content_body %}
 
 
@@ -368,7 +440,83 @@
   </section>
   {% endcomment %}
 
-  <section class="features-section hidden-xs">
+<!-- <style>
+  .bg_green {
+    background-color: #499142;
+}
+</style> -->
+  <section style="margin: -20px">
+      <div class="container-fluid text-center text-white bg_red mt-5">
+        <div class="container pt-5 pb-5">
+            <h1><strong> Our Promises </strong></h1>
+
+            <div class="row mt-5">
+                <div class="col-md-4">
+                    <img src="/static/dist/images/wheat.svg">
+                    <h5 class="mt-3"><strong> We Serve Organic </strong></h5>
+                    <p class="text-justify">
+                        Maecenas sed nulla diam. Curabitur porttitor, dolor et interdum condimentum, sapien orci
+                        convallis
+                        magna, quis hendrerit erat ante id est.
+                    </p>
+                </div>
+                <div class="col-md-4">
+                    <img src="/static/dist/images/medal.svg">
+                    <h5 class="mt-3"><strong> High quality products </strong></h5>
+                    <p class="text-justify">
+                        Maecenas sed nulla diam. Curabitur porttitor, dolor et interdum condimentum, sapien orci
+                        convallis
+                        magna, quis hendrerit erat ante id est.
+                    </p>
+                </div>
+                <div class="col-md-4">
+                    <img src="/static/dist/images/hand_washing.svg">
+                    <h5 class="mt-3"><strong> Hygienically Delivered </strong></h5>
+                    <p class="text-justify">
+                        Maecenas sed nulla diam. Curabitur porttitor, dolor et interdum condimentum, sapien orci
+                        convallis
+                        magna, quis hendrerit erat ante id est.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+  </section>
+<section>
+  <div class="container mt-5 mb-5">
+        <div class="row">
+            <div class="col-md-6">
+                <h5><strong> About S20 Stationery </strong></h5>
+                <p class="text-justify mt-3">
+                    Fusce eget magna sem. Aliquam tempor sagittis lacinia. Donec at luctus est, semper egestas risus. Ut
+                    viverra, metus eu commodo sodales, ante enim maximus lacus, at convallis ligula leo id dui. Fusce
+                    faucibus vehicula augue efficitur rutrum. Nullam vitae aliquet mi. Proin in nisl tempor, elementum
+                    enim ac, efficitur augue.
+                    <br>
+                    Vestibulum felis mi, finibus at erat sed, ornare congue erat. Vivamus
+                    eleifend egestas neque, vitae congue massa aliquam in. Curabitur ut molestie elit, at lobortis arcu.
+                </p>
+            </div>
+            <div class="col-md-4 offset-md-2">
+                <h1><strong> Stay tuned to all our latest news </strong></h1>
+                <h5 class="mt-3"><i> Join Our Weekly Mailing List </i></h5>
+
+                <div class="input-group">
+                    <input type="email" class="form-control textbox_ecom font_size_14" placeholder="Your email">
+
+                    <div class="input-group-append">
+                        <span class="input-group-text textbox_icon_part">
+                          <img
+                                src="static/dist/images/icon_right_arrow.svg"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</section>
+
+  <!-- <section class="features-section hidden-xs">
     <div class="container-fluid">
       <div class="row">
         <div class="col-lg-2 col-md-2 col-sm-4 col-xs-12 features-col easy">
@@ -436,7 +584,7 @@
       </div>
     </div>
   </section>
-
+ -->
 {% endblock support %}
 
 

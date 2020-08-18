@@ -3,22 +3,27 @@
 {% load catalog_tags %}
 {% load catalog_filters %}
 {% load toastmessage %}
+{% load static %}
 {% load crispy_forms_tags %}
 {% load site_helper_tags %}
+{% load static %}
 
 <!DOCTYPE html>
 <html lang="{{ LANGUAGE_CODE }}">
 <head>
     <link rel="icon" href="/static/favicon.jpg">
+    {% comment %}
+        
     <link rel='stylesheet' href='https://use.fontawesome.com/releases/v5.7.0/css/all.css'
           integrity='sha384-lZN37f5QGtY3VHgisS14W3ExzMWZxybE1SJSEsQp9S+oqd12jhcu+A56Ebc1zFSJ' crossorigin='anonymous'>
+    {% endcomment %}
     <meta charset="utf-8"/>
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
 
     {% block meta_seo %}
     {% endblock meta_seo %}
 
-    <title>{% block head_title_base %}My Ecommerce Store|
+    <title>{% block head_title_base %}{% get_comp_name request %}|
         {% block head_title %}{% endblock %}{% if site_name %} {{ site_name }}.com{% endif %}{% endblock %}</title>
 
     {% block head %}
@@ -45,10 +50,9 @@
     </style>
 
     {% block styles %}
-    <link rel="stylesheet" href="/static/toastr/css/jquery.toastmessage.css">
-    <link type="text/css" rel="stylesheet" href="/static/dist/dPagination.css"/>
 
         {% comment %}
+    <link type="text/css" rel="stylesheet" href="/static/dist/dPagination.css"/>
             <!-- fonts -->
             <link href='https://fonts.googleapis.com/css?family=Open+Sans:300,400,600,700,800' rel='stylesheet'
                   type='text/css'>
@@ -59,7 +63,6 @@
             <link rel="stylesheet" type="text/css" href="/static/new_theme/css/slick-theme.css">
             <!-- bootstrap css -->
             <link rel="stylesheet" type="text/css" href="/static/new_theme/bower_components/bootstrap.min.css">
-            <link rel="stylesheet" type="text/css" href="/static/new_theme/css/style.css">
 
             <!-- Ionicons -->
             <link rel="stylesheet" href="/static/ionicons-2.0.1/css/ionicons.min.css">
@@ -81,22 +84,30 @@
             'static/dist/yamm.css',
             'static/dist/dataTables.bootstrap.min.css',
 
+        <!-- font awesome -->
+        <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/font-awesome/4.6.1/css/font-awesome.min.css">
         {% endcomment %}
 
 
+    <link rel="stylesheet" href="/static/toastr/css/jquery.toastmessage.css">
+    <link rel="stylesheet" type="text/css" href="{% static 'css/style.css' %}">
         <!-- fonts -->
         <link href='https://fonts.googleapis.com/css?family=Roboto:300,400,500,600,700,800' rel='stylesheet'
               type='text/css'>
-        <!-- font awesome -->
-        <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/font-awesome/4.6.1/css/font-awesome.min.css">
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css"> 
 
+
+  <link rel="stylesheet" type="text/css" href="/static/dist/vendor.min.css"/>
+        <link rel="stylesheet" href="/static/dist/jquery-ui.min.css">
+            <link href='/static/dist/rateit.css' type="text/css" rel="stylesheet"/>
 
             <!-- bootstrap css -->
             {% comment %}
+        
+  
+        <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.0/css/bootstrap.min.css" integrity="sha384-9aIt2nRpC12Uk9gS9baDl411NQApFmC26EwAOH8WgZl5MYYxFfc+NcPb1dKGj7Sk" crossorigin="anonymous">
 
-            <link rel="stylesheet" type="text/css" href="/static/dist/bootstrap.min.css">
-            {% endcomment %}
-            <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.0/css/bootstrap.min.css" integrity="sha384-9aIt2nRpC12Uk9gS9baDl411NQApFmC26EwAOH8WgZl5MYYxFfc+NcPb1dKGj7Sk" crossorigin="anonymous">
+
 
             <!-- slider css -->
             <link rel="stylesheet" type="text/css" href="/static/dist/slick.css">
@@ -109,18 +120,18 @@
             <link href='/static/dist/rateit.css' type="text/css" rel="stylesheet"/>
             <link rel="stylesheet" href="/static/dist/jquery.loader.min.css">
             <link rel="stylesheet" href="/static/dist/yamm.css">
-            <link rel="stylesheet" href="/static/dist/dataTables.bootstrap.min.css">
+            <link rel="stylesheet" href="/static/bs4_datatables/datatables.min.css">
+            <link rel="stylesheet" href="/static/bs4_datatables/datatables.min.css">
+            {% endcomment %}
+
 
         {% comment %}
-        <link rel="stylesheet" type="text/css" href="/static/dist/vendor.min.css"/>
-        {% endcomment %}
-        {#            <link rel="stylesheet" type="text/css" href="/static/dist/vendor.min.css?{% cache_bust %}"/>#}
-        <link rel="stylesheet" type="text/css" href="/static/dist/style.css"/>
+    
         <link rel="stylesheet" type="text/css" href="/static/dist/easy-autocomplete.css"/>
         <link rel="stylesheet" type="text/css" href="/static/dist/easy-autocomplete.themes.css"/>
-        {#        <link rel="stylesheet" type="text/css" href="/static/css/search_suggestive.css"/>#}
         <link rel="stylesheet" href="http://cdn.jsdelivr.net/select2/3.4.1/select2.css">
-        {#            <link rel="stylesheet" type="text/css" href="/static/dist/style.css?{% cache_bust %}"/>#}
+        {% endcomment %}
+
     {% endblock %}
 
     {% block html5shim %}
@@ -150,14 +161,14 @@
     {
       "@context": "https://schema.org",
       "@type": "Organization",
-      "name": "example-store",
-      "url": "http://www.example-store.com",
-      "logo": "http://www.example-store.com/static/dist/images/logo.png",
+      "name": "{% get_comp_name request %}",
+      "url": "{% get_comp_url request %}",
+      "logo": "{% get_comp_url request %}/static/dist/images/logo.png",
       "sameAs": [
-        "http://www.facebook.com/example-store-dot-com/",
-        "https://twitter.com/example-store-dot-com/",
-        "http://instagram.com/example-store-dot-com/",
-        "https://in.pinterest.com/example-store-dot-com/"
+        "http://www.facebook.com/{% get_comp_url request %}-dot-com/",
+        "https://twitter.com/{% get_comp_url request %}-dot-com/",
+        "http://instagram.com/{% get_comp_url request %}-dot-com/",
+        "https://in.pinterest.com/{% get_comp_url request %}-dot-com/"
       ],
       "contactPoint": [
         { "@type": "ContactPoint",
@@ -206,54 +217,26 @@
 <!-- header start -->
 <header>
 
-    <nav class="navbar navbar-expand-lg navbar-light bg-light">
-      <a class="navbar-brand" href="#">Navbar</a>
-      <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
-        <span class="navbar-toggler-icon"></span>
-      </button>
+    {% include "_navbar.html" %}
 
-      <div class="collapse navbar-collapse" id="navbarSupportedContent">
-        <ul class="navbar-nav mr-auto">
-          <li class="nav-item active">
-            <a class="nav-link" href="#">Home <span class="sr-only">(current)</span></a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link" href="#">Link</a>
-          </li>
-          <li class="nav-item dropdown">
-            <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-              Dropdown
-            </a>
-            <div class="dropdown-menu" aria-labelledby="navbarDropdown">
-              <a class="dropdown-item" href="#">Action</a>
-              <a class="dropdown-item" href="#">Another action</a>
-              <div class="dropdown-divider"></div>
-              <a class="dropdown-item" href="#">Something else here</a>
-            </div>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link disabled" href="#" tabindex="-1" aria-disabled="true">Disabled</a>
-          </li>
-        </ul>
-        <form class="form-inline my-2 my-lg-0">
-          <input class="form-control mr-sm-2" type="search" placeholder="Search" aria-label="Search">
-          <button class="btn btn-outline-light my-2 my-sm-0" type="submit">Search</button>
-        </form>
-      </div>
-    </nav>
+
+    
+    {% block menu %}
+    {% endblock menu %}
 
 
 
-
+{# secondary menu #}
+{% comment %}
     <nav class="navbar no-margin main-header navbar-top-main no-radius">
         <div class="nav-bar-second-main">
             <div class="container-fluid d-inline-flex">
                 <!-- Brand and toggle get grouped for better mobile display -->
                 <div class="navbar-header">
                     <button type="button" class="navbar-toggle">
-                        <span class="sr-only">Toggle navigation</span>
+                            <span class="sr-only">Toggle navigation</span>
                         <span style="cursor:pointer;" onclick="myopenNav()"><i class="fa fa-user fa-2x" aria-hidden="true"></i>  </span>
-                    </button>
+                       </button>
                     <div class="navbar-top-mobile visible-xs">
                         <a class="navbar-brand">
                             <span style="font-size:30px;cursor:pointer;padding:10px;" onclick="openNav()">&#9776;</span>
@@ -316,7 +299,7 @@
                     {% endblock search %}
                 </div>
                 <!-- Collect the nav links, forms, and other content for toggling -->
-                <div class="bg_dark-gray-color navbar-collapse " id="myprofile" style="display:none">
+                <div class="bg_dark-gray-color navbar-collapse "id="myprofile"style="display:none">
                     <ul class="nav navbar-nav navbar-right visible-xs" style="padding-top:20px;">
                         <div class="row">
                             <div class="col-sm-12 pull-right"style="padding-right:30px;">
@@ -352,6 +335,7 @@
   {% category_list3 request %}
 </div>
 <!-- header end -->
+{% endcomment %}
 
 <div class="hidden-xs empty-space-top"></div>
 <div class="visible-xs empty-space-mobile"></div>
@@ -376,16 +360,16 @@
 {
   "@context": "https://schema.org",
   "@type": "WebSite",
-  "url": "https://www.example-store.com/",
+  "url": "{% get_comp_url request %}",
   "potentialAction": [
     {
       "@type": "SearchAction",
-      "target": "https://www.example-store.com/search/?q={search_term_string}",
+      "target": "{% get_comp_url request %}/search/?q={search_term_string}",
       "query-input": "required name=search_term_string"
     },
     {
       "@type": "SearchAction",
-      "target": "android-app://com.example-store.deal/https/www.example-store.com/api/landing_page/catalog/search/?q={search_term_string}",
+      "target": "android-app://com.{% get_comp_url request %}.deal/{% get_comp_url request %}/api/landing_page/catalog/search/?q={search_term_string}",
       "query-input": "required name=search_term_string"
     }
   ]
@@ -393,139 +377,143 @@
 </script>
 
 {% block footer %}
-    <footer>
-        <section class="footer-section">
+<footer style="margin: -20px">
+    
+    <div class="container-fluid bg_footer">
+    <div class="container pt-5 pb-5">
+        <div class="row font_size_14">
+            <div class="col-md-3 col-lg-3">
+                <ul class="list_no_style">
+                    <li class="pt-1 pb-1"><a href="{% url 'new_home' %}"><img src="/static/dist/images/logo_white.svg"></a>
+                    </li>
+                    <li class="pt-1 pb-1">
+                        <span class="text-white"><strong>Follow Us</strong></span>
+                        <span class="ml-3">
+                           {% if company_profile.twitter_url %} 
+                           <a href="{{ company_profile.twitter_url }}" target="_blank">
+                               <img src="/static/dist/images/logo_twitter.svg">
+                           </a>
+                           {% else %}
+                            <a href="https://www.twitter.com/" target="_blank">
+                               <img src="/static/dist/images/logo_twitter.svg">
+                           </a>
+                           {% endif %}
+                           {% if company_profile.facebook_url %}
+                           <a class="ml-2" href="{{company_profile.facebook_url }}"target="_blank">
 
-            {% block description %}
-            {% endblock description %}
-
-            <div class="container-fluid">
-                <div class="row">
-                    <div class="col-lg-2 col-md-2 col-sm-6 col-xs-12 footer-col ftr-help-col" >
-                        <h4 class="bold-font d-spacing-small d-footer-label-text">Let Us Help You</h4>
-                        {% if not request.user.is_staff %}
-                            <a href="{% url 'your_account' %}">
-                                <p class="font-13" style="margin-bottom: 5px;">Your Account</p>
+                                <img src="/static/dist/images/logo_facebook.svg">
+                            
+                             </a>
+                             {% else %}
+                            <a class="ml-2" href="https://www.facebook.com/" target="_blank">
+                               <img src="/static/dist/images/logo_facebook.svg">
+                           </a>
+                             {% endif %}
+                            {% if company_profile.instagram_url %}
+                            <a class="ml-2" href="{{ company_profile.instagram_url }}"
+                                target="_blank">
+                               <img src="/static/dist/images/logo_instagram.svg">
                             </a>
-                        {% endif %}
-                        {#                        <a href="https://play.google.com/store/apps/details?id=com.example-store.deal" target="_blank">#}
-                        {#                        <a class="d-footer-link-text" href="{% url 'app_download' %}">#}
-                        {#                            <p class="font-13" style="margin-bottom: 5px;">example-store App Download</p>#}
-                        {#                        </a>#}
-                        <a class="d-footer-link-text" href="{% url 'help_center' %}">
-                            <p class="font-13" style="margin-bottom: 5px;">Help Center</p>
-                        </a>
-                    </div>
-                    <div class="col-lg-2 col-md-2 col-sm-6 col-xs-12 footer-col ftr-about-col"
-                         style="padding-right: 0;">
-                        <h4 class="bold-font d-spacing-small d-footer-label-text">Get to Know Us</h4>
-                        <a class="d-footer-link-text" href="{% url 'about_us' %}"><p class="font-13"
-                                                                                     style="margin-bottom: 5px;">About
-                            Us</p></a>
-                    </div>
-                    <div class="col-lg-2 col-md-2 col-sm-6 col-xs-12 footer-col ftr-offers-col">
-                        <h4 class="bold-font d-spacing-small d-footer-label-text">Offers</h4>
-                        <a class="d-footer-link-text subscribe" href="">
-                            <p class="font-13" style="margin-bottom: 5px;">Subscribe</p>
-                        </a>
-                        <a class="d-footer-link-text" href="{% url 'new_home' %}"><p class="font-13"
-                                                                                     style="margin-bottom: 5px;">
-                            Shop</p></a>
-                    </div>
-                    <div class="col-lg-3 col-md-3 col-sm-6 col-xs-12 footer-col ftr-connect-col">
-                        <h4 class="bold-font d-spacing-small d-footer-label-text">Connect with Us</h4>
-                        {% comment %}
-                            {% if company_profile.twitter_url %}
-                                <a href="{{ company_profile.twitter_url }}">
-                                    <i class="fa fa-twitter pull-right"></i>
-                                </a>
+                            {% else %}
+                            <a class="ml-2" href="https://www.facebook.com/" target="_blank">
+                               <img src="/static/dist/images/logo_instagram.svg">
+                           </a>
                             {% endif %}
-                            {% if company_profile.linkedin_url %}
-                                <a href="{{ company_profile.linkedin_url }}">
-                                    <i class="fa fa-linkedin pull-right"></i>
-                                </a>
-                            {% endif %}
-                            {% if company_profile.facebook_url %}
-                                <a href="{{ company_profile.facebook_url }}">
-                                    <i class="fa fa-facebook pull-right"></i>
-                                </a>
-                            {% endif %}
-                        {% endcomment %}
-                        <a class="d-footer-link-text" href="https://www.facebook.com/"
-                           target="_blank">
-                            <p class="font-13" style="margin-bottom: 5px;">Facebook</p>
-                        </a>
-                        <a class="d-footer-link-text" href="https://twitter.com/" target="_blank">
-                            <p class="font-13" style="margin-bottom: 5px;">Twitter</p>
-                        </a>
-                        <a class="d-footer-link-text" href="https://www.instagram.com/"
-                           target="_blank">
-                            <p class="font-13" style="margin-bottom: 5px;">Instagram</p>
-                        </a>
-                        <a class="d-footer-link-text" href="https://in.pinterest.com/" target="_blank">
-                            <p class="font-13" style="margin-bottom: 5px;">Pinterest</p>
-                        </a>
-                    </div>
-                    <div class="col-lg-2 col-md-2 col-sm-6 col-xs-12 footer-col ftr-partner-col">
-                        <h4 class="bold-font d-spacing-small d-footer-label-text">Partnership</h4>
-                        <a class="d-footer-link-text" href="{% url 'register_vendor' %}">
-                            <p class="font-13" style="margin-bottom: 5px;">Become a Vendor</p>
-                        </a>
-                    </div>
-                        {% comment %}
-
-                    <div class="col-lg-3 col-md-3 col-sm-6 col-xs-12 footer-col ftr-vendors-col">
-                        <h6 class="bold-font d-spacing-small d-footer-label-text">Shop from Top Vendors in India</h6>
-                        <iframe style="border: 0" src="{% url 'snowflake_vendors' %}" width="265" height="120">
-                        </iframe>
-                    </div>
-                        {% endcomment %}
-
-                </div>
-            </div>
-            <div class="container-fluid">
-                <div class="row">
-                    <div class="col-lg-2 col-md-2 col-sm-6 col-xs-12 ftr-logo-col" style="padding-right: 5px;">
-                        <a class="" href="{% url 'new_home' %}">
-                            <img src="/static/dist/images/logo.png">
-                        </a>
-                        <h6 class="logo-caption">Logo caption</h6>
-                    </div>
-                    <div class="col-lg-4 col-md-4 col-sm-6 col-xs-12 payment ftr-payment-col">
-                        <div class="d-spacing-top-small">
-                            <i class="fa fa-cc-visa" aria-hidden="true" style="margin-right: 20px;font-size:30px"></i>
-                            <i class="fa fa-cc-amex" style="margin-right: 20px;font-size:30px"></i>
-                            <i class="fa fa-cc-mastercard" style="margin-right: 20px;font-size:30px"></i>
-                            <i class="fa fa-credit-card" style="margin-right: 20px;font-size:30px"></i>
-                            <i class="fa fa-cc-diners-club" style="margin-right: 20px;font-size:30px"></i>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-        <section class="main-footer-section">
-            <div class="container-fluid">
-                <div class="row">
-                    <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 d-text-center">
-                        <span class="no-margin copy-right" style="color: #878787">
-                            © 2020-{% now 'Y' %}, example-store.com, Example Store . &nbsp;
-                            <a href="{% url 'privacy_policy' %}" style="color: #fff">Privacy Policy &nbsp;</a>
-                            <a href="{% url 'terms_and_conditions' %}" style="color: #fff">Terms and Conditions</a>
                         </span>
-                        {% comment %}
-                            <span id="siteseal">
-                                <script async type="text/javascript"
-                                        src="https://seal.godaddy.com/getSeal?sealID=0UZeZFvJwNm0eG0eocQcSoB24hkLVUva29NxneiCKzxj3buIp9UNctNEaNzH"></script>
-                            </span>
-                        {% endcomment %}
-                    </div>
-                </div>
+                    </li>
+                </ul>
             </div>
-        </section>
-        <a href="javascript:" id="return-to-top"><i class="glyphicon glyphicon-menu-up"></i></a>
-    </footer>
-    <!-- footerend -->
-
+            <div class="col-md-3 col-lg-3">
+                <ul class="list_no_style footer_links">
+                    <li class="text-white pt-1 pb-1"><strong>Wayanad Organics</strong></li>
+                    <li class="pt-1 pb-1"> <a href="{% url 'about_us' %}">About
+                                Us</a></li>
+                    {% if not request.user.is_staff %}
+                    <li class="pt-1 pb-1"> <a href="{% url 'your_account' %}">Your account</a>
+                    </li>
+                    {% endif %}
+                    <li class="pt-1 pb-1"> <a href="{% url 'help_center' %}">Help center</a></li>
+                    <li class="pt-1 pb-1"> <a href="{% url 'register_vendor' %}" >Become a Vendor</a>
+                    </li>
+                    <!-- <li class="pt-1 pb-1"> <a href="#" class="no_decor"><span>Careers</span></a></li> -->
+                </ul>
+            </div>
+            <!-- <div class="col-md-3 col-lg-3">
+                <ul class="list_no_style footer_links">
+                    <li class="text-white pt-1 pb-1"><strong>Patnership</strong></li>
+                    <li class="pt-1 pb-1"> <a href="{% url 'register_vendor' %}" class="no_decor"><span>Become a Vendor</span></a></li>
+                    
+                </ul>
+            </div -->
+            <div class="col-md-2 col-lg-2">
+                <ul class="list_no_style footer_links">
+                    <li class="text-white pt-1 pb-1"><strong>Help</strong></li>
+                    <!-- <li class="pt-1 pb-1"> <a href="#" class="no_decor"><span>FAQs</span></a></li> -->
+                    <li class="pt-1 pb-1"> <a href="{% url 'privacy_policy' %}">Privacy Policy</a></li>
+                    <!-- <li class="pt-1 pb-1"> <a href="#" class="no_decor"><span>Shipping Policy</span></a></li> -->
+                    <!-- <li class="pt-1 pb-1"> <a href="#" class="no_decor"><span>Returns & Refunds</span></a></li> -->
+                    <li class="pt-1 pb-1"> <a href="{% url 'terms_and_conditions' %}">Terms & Conditions</a></li>
+                </ul>
+            </div>
+            <div class="col-md-2 col-lg-2">
+                <ul class="list_no_style footer_links">
+                    <li class="text-white pt-1 pb-1 px-4"><strong>Order</strong></li>
+                    <li class="px-4"><a href="{% url 'new_home' %}">Shop</a></li>
+                    <li class="pt-1 pb-1 px-4"><a class="d-footer-link-text subscribe" href="">
+                            <p class="font-13" style="margin-bottom: 5px;">Subscribe</p>
+                        </a></li>                    <!-- <li><a href="#">Payments</a></li> -->
+                </ul>
+            </div>
+            <div class="col-md-2 col-lg-2">
+                <ul class="list_no_style footer_links">
+                    <li class="text-white pt-1 pb-1 px-4"><strong>Contact Us</strong></li>
+                    <!-- <li><a href="#" class="no_decor"><span>website.com</span></a></li> -->
+                        {% if company_profile.phone_1 %}
+                            <li class="px-4">
+                                <a href="#">
+                                    <i class="fa fa-phone" aria-hidden="true"></i>&nbsp;{{ company_profile.phone_1 }}
+                                </a>
+                            </li>
+                        {% endif %}
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="container-fluid bg_footer_darker">
+    <div class="container text-center pt-4 pb-4">
+        <!-- <img src="/static/dist/images/logo_visa.svg">
+        <img src="/static/dist/images/logo_mastercard.svg">
+        <img src="/static/dist/images/logo_mastreo.svg">
+        <img src="/static/dist/images/logo_paypal.svg">
+        <img src="/static/dist/images/logo_american_express.svg"> -->
+        <span class="color_light font_size_14">
+            © 2019-2021 wayanadanorganics.com, All rights reserved
+        </span>
+    </div>
+</div>
+  <!-- </section> -->
+  <!-- <section class="main-footer-section">
+    <div class="container-fluid">
+      <div class="row">
+        <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 d-text-center">
+          <span class="no-margin copy-right" style="color: #878787">
+            © 2020-{% now 'Y' %}, example-store.com, Example Store . &nbsp;
+            <a href="{% url 'privacy_policy' %}" >Privacy Policy &nbsp;</a>
+            <a href="{% url 'terms_and_conditions' %}" >Terms and Conditions</a>
+          </span>
+          {% comment %}
+          <span id="siteseal">
+            <script async type="text/javascript" src="https://seal.godaddy.com/getSeal?sealID=0UZeZFvJwNm0eG0eocQcSoB24hkLVUva29NxneiCKzxj3buIp9UNctNEaNzH"></script>
+          </span>
+          {% endcomment %}
+        </div>
+      </div>
+    </div>
+  </section> -->
+  <a href="javascript:" id="return-to-top"><i class="glyphicon glyphicon-menu-up"></i></a>
+</footer>
+<!-- footerend -->
 {% endblock %}
 
 
@@ -578,17 +566,18 @@
 
     {% endcomment %}
 
-
+    {% comment %}
 
 
         <!-- jquery js -->
         <script src="/static/dist/jquery.min.js"></script>
-<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.0/js/bootstrap.min.js" integrity="sha384-OgVRvuATP1z7JjHLkuOU7Xw704+h835Lr+6QL9UvYjZE3Ipu6Tp75j7Bh/kR0JKI" crossorigin="anonymous"></script>
+
         <!-- bootstrap js -->
-        {% comment %}
 
         <script src="/static/dist/bootstrap.min.js"></script>
-        {% endcomment %}
+
+        <script src="/static/dist/popper.min.js"></script>
+        <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.0/js/bootstrap.min.js" integrity="sha384-OgVRvuATP1z7JjHLkuOU7Xw704+h835Lr+6QL9UvYjZE3Ipu6Tp75j7Bh/kR0JKI" crossorigin="anonymous"></script>
 
         <script src="/static/dist/jquery-ui.min.js"></script>
 
@@ -602,16 +591,30 @@
         <!-- slider js -->
         <script src="/static/dist/slick.min.js"></script>
 
-        <script src="/static/dist/jquery.dataTables.min.js"></script>
-        <script src="/static/dist/dataTables.bootstrap.min.js"></script>
+        <script src="/static/bs4_datatables/datatables.min.js"></script>
 
-
+ 
+    <script type="text/javascript" src="/static/dist/jquery.easy-autocomplete.js"></script>
+    {% endcomment %}
 
     {% comment %}
+<script type="text/javascript" src="https://cdn.datatables.net/v/dt/dt-1.10.21/datatables.min.js"
+        // <script src="/static/dist/jquery.dataTables.min.js"></script>
+        // <script src="/static/dist/dataTables.bootstrap.min.js"></script>
+
+
     <script type="text/javascript" src="/static/dist/vendor.min.js"></script>
-    {% endcomment %}
     <script type="text/javascript" src="/static/dist/scripts.js"></script>
-    <script type="text/javascript" src="/static/dist/jquery.easy-autocomplete.js"></script>
+    {% endcomment %}
+
+<script type="text/javascript" src="/static/dist/vendor.min.js"></script>
+<script src="/static/dist/jquery-ui.min.js"></script>
+
+ <script src="/static/toastr/js/jquery.toastmessage.js"></script>
+ <script type="text/javascript" src="/static/dist/scripts.js"></script>
+ <script src='/static/rateit-js-master/scripts/jquery.rateit.min.js' type="text/javascript"
+                language="javascript"></script>
+
     {% if request.user.is_authenticated and not request.user.is_staff and  not request.user.is_superuser and username_is_phone == False %}
         <div class="modal fade" id="myModal2" tabindex="-1" role="dialog" aria-labelledby="myModalLabel">
             <div class="modal-dialog modal-lg" role="document">
@@ -666,46 +669,63 @@ function mycloseNav() {
 }
 </script>
 
-    <div class="modal fade" id="subscribeModal" tabindex="-1" role="dialog"
+    <div class="modal" id="subscribeModal" tabindex="-1" 
          aria-labelledby="subscribeModalLabel" aria-hidden="true">
-        <div class="modal-dialog modal-sm" role="document">
+        <div class="modal-dialog">
             <div class="modal-content">
+                <div class="modal-header border-0">
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+            </div>
                 <div class="modal-body">
-                    <h3 class="text-secondary">Newsletter</h3>
-                    <p class="text-muted">
-                        <small>Signup to receive offers & coupons</small>
-                    </p>
+                    <p>Signup to receive offers & coupons.</p>
                     <div>
                         <form id="subscribe-form" method="get" action="{% url 'subscribe_for_news_letter' %}">
                             {% csrf_token %}
-                            <div class="input-group inline-block">
-                                <div class="form-input-div">
-                                    <input id="subscribe_email" name="subscribe_email" type="text" value=""
-                                           autocomplete="off"
-                                           class="form-input-fld">
-                                    <span class="empty-span"></span>
-                                    <label class="fld-lbl-placehold"><span>Enter Email</span></label>
+                            <div class="input-group">
+                                <div class="form-input-div col">
+                                    <input id="subscribe_email" name="subscribe_email" type="text"
+                                           autocomplete="off" placeholder="Enter your Email-Id"
+                                           class="form-control textbox_ecom form-control-sm">
                                 </div>
                                 <input type="hidden" name="next" value="{{ next }}"/>
-                                <div class="form-btn-space-top">
-                                    <button class="form-btn-default form-button form-submit-btn" type="submit">
-                                        <span>
-                                            <span class="loader inline-loader hidden">
-                                                <svg class="circular" viewBox="25 25 50 50">
-                                                    <circle stroke="#fff" class="path" cx="50" cy="50" r="10"
-                                                            fill="none" stroke-width="3"
-                                                            stroke-miterlimit="10"></circle>
-                                                </svg>
-                                            </span>
-                                            <span>Subscribe</span>
-                                        </span>
+                            </div>
+                                <div class="mt-4 mb-2 text-center">
+
+                                   <button type="submit" class="btn-md  
+                                     btn_green border_radius my-1"> 
+                                     Subscribe
                                     </button>
                                 </div>
-                            </div>
                         </form>
                     </div>
-                    <p class="text-muted">
-                        <small>Your email is safe with us. We won't spam.</small>
+
+
+
+<!-- <div class="modal" id="subscribeModal">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header border-0">
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>SignUp to receive offers and coupons. </p>
+                <div class="form-group">
+                    <input type="text" class="form-control textbox_ecom form-control-sm"
+                        placeholder="Enter your Email-Id">
+                </div>
+            </div>
+
+            <div class="modal-footer border-0 pb-4">
+                <button type="button" class="btn btn_green border_radius btn-block"
+                    data-dismiss="modal">SUBSCRIBE</button>
+                <p class="mr-auto font_size_12">Your e-mail is safe with us. We will not spam.</p>
+            </div>
+        </div>
+    </div>
+</div>
+ -->
+                    <p class="mr-auto font_size_12">
+                        Your e-mail is safe with us. We will not spam.
                     </p>
                 </div>
             </div>
@@ -757,7 +777,7 @@ function mycloseNav() {
                         // let resp = $.parseJSON(responseText);
                         loader.addClass('hidden');
                         $('.fldSet1').hide();
-                        subscribe_form.parent('div').html("<div class=''><h4>You have been successfully Subscribed.</h4></div>");
+                        subscribe_form.parent('div').html("<div class='msg-success'><h4>You have been successfully Subscribed.</h4></div>");
                         loader.addClass('hidden');
                     },
                     error: function (resp) {
@@ -878,9 +898,9 @@ function mycloseNav() {
                 dots: false,
                 infinite: true,
                 speed: 300,
-                slidesToShow: 3,
-                slidesToScroll: 3,
-                arrows: false,
+                slidesToShow: 1,
+                slidesToScroll: 1,
+                arrows: true,
                 autoplay: true,
                 autoplaySpeed: 2000,
                 responsive: [
@@ -914,9 +934,13 @@ function mycloseNav() {
             });
         });
     </script>
-
+{% comment %}
+    
+{% endcomment %}
     <script type="text/javascript">
     // js/img_err_handler.js
+    {% comment %}
+        
         $(document).on({
             load: function () {
                 if (!this.complete || (!$.browser.msie && (typeof this.naturalWidth === "undefined" ||
@@ -939,6 +963,7 @@ function mycloseNav() {
                 }
             });
         }
+    {% endcomment %}
 
         // what is this section ?
         $(document).ready(function () {
@@ -956,7 +981,7 @@ function mycloseNav() {
                 htmlBody = $('html,body'),
                 hideTimer;
 
-            loadDefaultImage();
+            // loadDefaultImage();
 
             $('#slide-submenu').on('click', function () {
                 $(this).closest('.list-group').fadeOut('slow', function () {
@@ -1214,15 +1239,21 @@ function mycloseNav() {
 
             function switch_form(ele_id) {
                 if (ele_id === "login" && elBody.children('.loginSignup-login').length) {
-                    elBody.children('.loginSignup-login').show();
-                    elBody.children('.loginSignup-signup').length ? elBody.children('.loginSignup-signup').hide() : null;
+                  // elBody.children('.loginSignup-login').show();
+                  elBody.children('.loginSignup-signup').length ? $('.loginSignup-signup'). modal('hide') : null;
+                  elBody.children('.loginSignup-login').modal('show');
                 }
                 if (ele_id === "signup" && elBody.children('.loginSignup-signup').length) {
-                    elBody.children('.loginSignup-signup').show();
-                    elBody.children('.loginSignup-login').length ? elBody.children('.loginSignup-login').hide() : null;
-                    $('.loginSignup-signup #signup-form .fldSet0').show();
+                  elBody.children('.loginSignup-signup').show();
+                  elBody.children('.loginSignup-login').length ? $('.loginSignup-login'). modal('hide') : null;
+                  elBody.children('.loginSignup-signup').modal('show');
+                  $(".loginSignup-signup").find(".fldSet1").hide();
+                 // $('.loginSignup-signup #signup-form .fldSet0').show();
+                  // elBody.children('.loginSignup-signup').show();
+                  // elBody.children('.loginSignup-login').length ? elBody.children('.loginSignup-login').hide() : null;
+                  // $('.loginSignup-signup #signup-form .fldSet0').show();
                 }
-            }
+              }
 
             {% block nav_menu_shopAll %}
                 $(window).scroll(function () {
@@ -1460,6 +1491,97 @@ function mycloseNav() {
             }
         });
 </script>
+<script type="text/javascript">
+//force user to enter pincode
+    $( document ).ready(function() {
+    if(! $('#check_user_pref_zip').val()){
+        // alert( "ready!" );
+        $("#delivery_modal").modal("show")
+    }
+    $('#closeZipModal').on('click', function() {
+        if($('#check_user_pref_zip').val()){
+            $("#delivery_modal").modal('hide');
+        }
+    });
+});
+
+</script>
+<script type="text/javascript">
+
+      function removeError() {
+        $("form :input").each(function() {
+          if ($(this).hasClass('form-fld-error')) {
+            $(this).removeClass('form-fld-error');
+            $(this).siblings('.msg-error').remove();
+          }
+        });
+      }
+
+
+
+    var elPincode = $('#user_pref_pincode');
+    var post_code_form = $('#post_code_form');
+    post_code_form.on('submit', function(e) {
+    e.preventDefault();
+    var login_formEl = $('#post_code_form');
+    var divFirst = login_formEl.find('div:first');
+    var divNotFirst = login_formEl.find('div:eq(1)');
+    
+      $.ajax({
+        type: "POST",
+        url: post_code_form.attr('action'),
+        data: post_code_form.serialize(),
+        success: function(data) {
+          // location.href = data;
+          // alert(data.success)
+          removeError();
+          if (data.success){
+              elPincode.addClass('form-fld-error');
+              // elPincode.removeClass('form-fld-error');
+              element = document.getElementById("msg_id")
+              if (element){
+                element.parentNode.removeChild(element);
+              }
+              // document.getElementById("city_name").value = data.city
+              divFirst.append("<span class='msg-error ml-2' id='msg_id'><span class='color_green'><strong>"+data.message+"</strong></span></span>");
+          }else{
+            elPincode.addClass('form-fld-error');
+            // elPincode.removeClass('form-fld-error');
+            // alert(true)
+            element = document.getElementById("msg_id")
+            // document.getElementById("city_name").value = data.city
+            if (element){
+              element.parentNode.removeChild(element);
+            }
+           divFirst.append("<span class='msg-error ml-2' id='msg_id'>"+data.message+"</span>");
+          }
+          setTimeout(function() {
+            $('.d-popover-model'). modal('hide');
+            location.reload();
+            // alert($('#check_user_pref_zip').val())
+             if(!$('#check_user_pref_zip').val()){
+                $("#delivery_modal").modal('show');
+            }
+            // $('.d-popover-model').hide();
+            // $('body').removeClass('model-visible');
+          }, 1500);
+        },
+        error: function(xhr, data, error) {
+          removeError();
+          if (!divFirst.find('span').hasClass('msg-error')) {
+            elPincode.addClass('form-fld-error');
+            divFirst.append("<span class='msg-error'><span>Some error occurred</span></span>");
+          }
+          // $('.loader.signin-loader').addClass('d-none');
+        },
+        beforeSend: function() {
+          // $('.loader.signin-loader.d-none').removeClass('d-none');
+        }
+      });
+    
+  });
+     
+    </script>
 
 {% endblock %}
 

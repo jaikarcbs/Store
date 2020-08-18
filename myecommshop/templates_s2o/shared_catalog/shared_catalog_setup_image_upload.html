@@ -1,0 +1,216 @@
+{% extends "landing_page_base2.html" %}
+{% load crispy_forms_tags %}
+{% block inline_css_style %}
+/* set the CSS */
+.toolTip {
+position: absolute;
+min-width: 80px;
+border: 1px solid grey;
+padding: 14px;
+margin-left:10px;
+text-align: center;
+border-radius:5px;
+color:#474747;
+}
+table.dataTable tr th.select-checkbox.selected::after {
+content: "✔";
+margin-top: -11px;
+margin-left: -4px;
+text-align: center;
+text-shadow: rgb(176, 190, 217) 1px 1px, rgb(176, 190, 217) -1px -1px, rgb(176, 190, 217) 1px -1px, rgb(176, 190, 217) -1px 1px;
+}
+{% endblock inline_css_style %}
+<link rel="stylesheet" href="/static/dist/jquery.fileupload.css">
+{% block content_body %}
+<style type="text/css">
+.btn_green,
+.btn_outline_green:hover {
+    background-color: #499142;
+    color: white;
+    font-weight: bold;
+}
+
+.btn_outline_green,
+.btn_green:hover {
+    background-color: #ffffff;
+    border: 1px solid #499142;
+    color: #499142;
+    font-weight: bold;
+}
+</style>
+<div class="container-fluid mt-5">
+    <h5>Super admin Dashboard - Catalog Setup</h5>
+    <ul class="nav nav-tabs bg-light mt-3">
+        <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'superadmin_dashboard_vendors' %}">Vendor Summary</a></li>
+        <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'superadmin_dashboard_order' %}">Order Summary</a></li>
+        <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'superadmin_dashboard_customer' %}">Customer</a></li>
+        <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'superadmin_dashboard_queries' %}">Queries</a></li>
+        <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'superadmin_dashboard_returns' %}">Returns</a></li>
+        <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'superadmin_dashboard_catalog' %}">Catalog</a></li>
+        <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'superadmin_dashboard_order_cancel' %}">Order Cancel</a></li>
+        <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'custom_cart_view' %}">Custom Cart</a></li>
+        <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'superadmin_dashboard_catalog_download' %}">Catalog Download</a></li>
+        <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'page_config' %}">Page Configs</a></li>
+        <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'superadmin_dashboard_finance' %}">Finance</a></li>
+        <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'superadmin_gmc_product_list'  %}">Google Merchant Center</a></li>
+        <li class="nav-item"><a class="nav-link active" href="{% url 'shared_catalog_setup' %}">Shared Catalog Setup</a></li>
+        <li class="nav-item"><a class="nav-link tabs-1 " href="{% url 'super_admin_dashboard_delivery_option' %}">Delivery Option</a></li>
+        <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'super_admin_dashboard_free_shipping_ord_value' %}">Free Shipping Order Value</a></li>
+    </ul>
+    <a href="{% url 'shared_update_index' %}" id="update_index" class="btn btn_outline_green  active col-md-3 my-3">Update Index</a>
+
+    <ul class="nav nav-tabs">
+        <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'shared_catalog_setup' %}">Category</a></li>
+        <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'shared_catalog_setup_taxclass' %}">Tax Class</a></li>
+        <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'shared_catalog_setup_hsncode' %}">Hsn Code</a></li>
+        <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'shared_catalog_setup_attributeoption' %}">Attribute Option</a></li>
+        <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'shared_catalog_setup_brand' %}">Brand</a></li>
+        <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'shared_catalog_setup_product' %}">Product</a></li>
+        <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'shared_catalog_setup_shipping_charges' %}">Shipping Charges Group</a></li>
+        <li class="nav-item"><a class="nav-link active tabs-2" href="{% url 'shared_upload_image' %}">Upload Image</a></li>
+    </ul>
+    <br>
+    {% include "messages.html" %}
+    <div class="container-fluid">
+        <div>
+            <input id="fileupload" type="file" name="file" multiple>
+            <!-- The global progress bar -->
+            <br>
+            <div id="progress" class="progress">
+                <div class="progress-bar progress-bar-success"></div>
+            </div>
+            <div id="files"></div>
+        </div>
+        <br>
+        <div class="card mb-5">
+            <div class="card-header">
+                <strong>PICTURES LIST</strong>
+            </div>
+            <div style="padding:10px;">
+                <div class="card-body">
+                    <table class="table table-bordered" id="courier_list" class="display" cellspacing="0" width="100%">
+                        <thead>
+                            <tr>
+                                <th>Title</th>
+                                <th>Slug</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody class="picture_list">
+                            {% for picture in picture_qs %}
+                            <tr>
+                                <td>{{picture.title}}</td>
+                                <td>{{picture.slug}}</td>
+                                <td> <a class="btn btn-outline-danger" href="{% url 'delete_shared_upload_image' pk=picture.pk %}"> Delete</a></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+{% endblock content_body %}
+{% block scripts %}
+{{ block.super }}
+<script>
+$(function() {
+    function block_form() {
+        $.loader({
+            className: "blue-with-image",
+            content: 'processing...'
+        });
+
+    }
+
+    function unblock_form() {
+        $.loader('close');
+
+    }
+
+
+    $('#update_index').click(function(e){
+    block_form();
+     e.preventDefault();
+        $.ajax({
+            url: "{% url 'shared_update_index' %}",
+            type: 'GET',
+            async: true,
+            cache: false,
+            processData: false,
+            contentType: false,
+            success: function(data) {
+              unblock_form()
+              window.location.href ="{% url 'shared_upload_image' %}";
+               
+            },
+             failure: function() {
+              unblock_form()
+           console.log('failure')
+          },
+        });
+
+    });
+
+
+});
+</script>
+<script type="text/javascript">
+$(document).ready(function() {
+    var oTable = $('#courier_list').dataTable({
+        "lengthMenu": [
+            [10, 25, 50, 100, 500, 1000, -1],
+            [10, 25, 50, 100, 500, 1000, "All"]
+        ]
+
+    });
+});
+</script>
+<script src="/static/dist/jquery.iframe-transport.js"></script>
+<script src="/static/dist/jquery.fileupload.js"></script>
+<script src="/static/dist/jquery.cookie.js"></script>
+<script>
+/*jslint unparam: true */
+/*global window, $ */
+function csrfSafeMethod(method) {
+    // these HTTP methods do not require CSRF protection
+    return (/^(GET|HEAD|OPTIONS|TRACE)$/.test(method));
+}
+$(function() {
+    'use strict';
+    // Change this to the location of your server-side upload handler:
+    var url = "{% url 'super_admin_dashboard_upload_image' %}";
+    var csrftoken = $.cookie('csrftoken');
+    $('#fileupload').fileupload({
+            url: url,
+            crossDomain: false,
+            beforeSend: function(xhr, settings) {
+                if (!csrfSafeMethod(settings.type)) {
+                    xhr.setRequestHeader("X-CSRFToken", csrftoken);
+                }
+            },
+            dataType: 'json',
+            done: function(e, data) {
+                $.each(data.result.files, function(index, file) {
+                    $('<p/>').text(file.name).appendTo('#files');
+                    // $('.picture_list').html($(file.picture_qs).find('.picture_list').html());
+
+                });
+            },
+            progressall: function(e, data) {
+                var progress = parseInt(data.loaded / data.total * 100, 10);
+                $('#progress .progress-bar').css(
+                    'width',
+                    progress + '%'
+                );
+            }
+        }).prop('disabled', !$.support.fileInput)
+        .parent().addClass($.support.fileInput ? undefined : 'disabled');
+});
+</script>
+</body>
+
+</html>
+{% endblock scripts %}

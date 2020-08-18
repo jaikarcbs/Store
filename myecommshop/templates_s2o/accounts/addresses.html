@@ -6,304 +6,356 @@
 {% load static %}
 {% load cache %}
 {% block menu %}
-        {% category_list3 request %}
+    {% comment %}
+    
+    {% category_list3 request %}
+{% endcomment %}
 {% endblock menu %}
-
 {% block inline_css_style %}
-    .address-wide-container-desktop {
-    width: 980px;
-    margin: 24px auto 44px auto !important;
-    }
-    .address-narrow-container-desktop {
-    width: 500px;
-    margin: 24px auto 44px auto !important;
-    }
-    .normal-desktop-address-tile {
-    height: 266px;
-    width: 320px;
-    border-width: 1px;
-    box-sizing: border-box;
-    border-color: #C7C7C7;
-    box-shadow: 0 2px 1px 0 rgba(0,0,0,.16);
-    border-style: solid;
-    }
-    .default-section {
-    height: 40px;
-    border-bottom: 1px solid #C7C7C7;
-    padding-left: 20px;
-    padding-top: 11px;
-    }
-    .address-section-with-default {
-    padding-left: 20px;
-    padding-top: 10px;
-    }
-    .default-line-item {
-    vertical-align: top;
-    }
-    .edit-address-desktop-link {
-    position: absolute;
-    bottom: 20px;
-    left: 22px;
-    }
-    div.d-column.address-column:not(.d-span-last) {
-    margin-right: 6px;
-    width: auto;
-    }
-    .address-column {
-    position: relative;
-    }
-
+.address-wide-container-desktop {
+width: 980px;
+margin: 24px auto 44px auto !important;
+}
+.address-narrow-container-desktop {
+width: 500px;
+margin: 24px auto 44px auto !important;
+}
+.normal-desktop-address-tile {
+height: 266px;
+width: 320px;
+border-width: 1px;
+box-sizing: border-box;
+border-color: #C7C7C7;
+box-shadow: 0 2px 1px 0 rgba(0,0,0,.16);
+border-style: solid;
+}
+.default-section {
+height: 40px;
+border-bottom: 1px solid #C7C7C7;
+padding-left: 20px;
+padding-top: 11px;
+}
+.address-section-with-default {
+padding-left: 20px;
+padding-top: 10px;
+}
+.default-line-item {
+vertical-align: top;
+}
+.edit-address-desktop-link {
+position: absolute;
+bottom: 20px;
+left: 22px;
+}
+div.d-column.address-column:not(.d-span-last) {
+margin-right: 6px;
+width: auto;
+}
+.address-column {
+position: relative;
+}
 {% endblock inline_css_style %}
-
 {% block content_body %}
-    {% if is_default_view %}
-        <div class="d-section">
-            <div class="d-section d-spacing-medium d-text-left container-fluid"style="padding-left:25px;padding-top:20px;">
-                <div class="d-section d-spacing-medium">
-                    <div class="d-subheader d-breadcrumb d-spacing-small">
-                        <ul class="d-nostyle d-horizontal">
-                            <li>
-                                <span class="d-list-item">
-                                    <a class="d-spacing-large d-link-normal"
-                                       href="{% url 'your_account' %}">
-                                        <span> Your Account </span>
-                                    </a>
-                                </span>
-                            </li>
-                            <li class="d-breadcrumb-divider">›</li>
-                            <li>
-                                <span class="d-list-item">
-                                    <span class="d-color-state"> Your Addresses </span>
-                                </span>
-                            </li>
-                        </ul>
-                    </div>
-                </div>
-                <h1 class="d-spacing-medium">Your Addresses</h1>
-                <div class="d-section d-spacing-double-large">
-                    <div class="d-column d-span4 d-spacing-none d-spacing-top-mini address-column">
-                        <a class=""
-                       href="{% url 'your_addresses' %}?csrfmiddlewaretoken={{ csrf_token }}&action=NEW_ADDRESS">
-                        <div class="first-desktop-address-tile text-muted">
-                            <i class="fa fa-plus" aria-hidden="true"style="font-size:40px;"></i>
-                            <h2>Add address</h2>
-                        </div>
-                        </a>        
-                    </div>
-                        
-                    <div class="d-row d-spacing-micro">
-                        {% for user_def in user_addressess_default %}
-                        <div class="d-column d-span4 d-spacing-none d-spacing-top-mini address-column">
-                            <div id="ya-myab-display-address-block-0"
-                                 class="d-box d-spacing-none normal-desktop-address-tile">
-                                <div class="d-box-inner d-padding-none">
-                                    <div class="d-section d-spacing-none default-section">
-                                        <span class="d-size-small d-color-secondary default-line-item">
-                                            <h6 style="color:blue;">Default:
-                                                {% if user_def.address_type == "shipping_information" %}
-                                                    Shipping Information
-                                                {% else %}
-                                                    Billing Information
-                                                {% endif %}</h6>
-                                        </span>
-                                    </div>
-                                    <div class="d-section address-section-with-default">
-                                        <div class="d-row d-spacing-small">
-                                            <ul class="d-unordered-list d-nostyle d-vertical">
-                                                <li>
-                                                    <span class="d-list-item">
-                                                        <h5 id="FullName"
-                                                            class="id-addr-ux-search-text d-text-bold">
-                                                            {{ user_def.name }}
-                                                        </h5>
-                                                    </span>
-                                                </li>
-                                                <li>
-                                                    <span class="d-list-item">
-                                                        <span id="AddressLineOne"
-                                                              class="id-addr-ux-search-text">
-                                                            {{ user_def.address_1 }}
-                                                        </span>
-                                                    </span>
-                                                </li>
-                                                <li>
-                                                    {% if user_def.address_2 %}
-                                                        
-                                                    <span class="d-list-item">
-                                                        <span id="AddressLineTwo"
-                                                              class="id-addr-ux-search-text">
-                                                            {{ user_def.address_2 }}
-                                                        </span>
-                                                    </span>
-                                                    {% endif %}
-                                                </li>
-                                                <li>
-                                                    <span class="d-list-item">
-                                                        <span id="CityStatePostalCode"
-                                                              class="id-addr-ux-search-text">
-                                                            {{ user_def.city }}, {{ user_def.state }} {{ user_def.pincode }}
-                                                        </span>
-                                                    </span>
-                                                </li>
-                                                <li>
-                                                    <span class="d-list-item">
-                                                        <span id="Country"
-                                                              class="id-addr-ux-search-text">
-                                                            {{ user_def.country }}
-                                                        </span>
-                                                    </span>
-                                                </li>
-                                                <li>
-                                                    <span class="d-list-item">
-                                                        <span id="PhoneNumber"
-                                                              class="id-addr-ux-search-text">
-                                                            Phone number: {{ user_def.phone_no }}
-                                                        </span>
-                                                    </span>
-                                                </li>
-                                            </ul>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="d-row edit-address-desktop-link">
-                                <a class="d-link-normal"
-                                   href="{% url 'your_address_update' address_id=user_def.id %}">
-                                    Edit 
+{% if is_default_view %}
+    <div class="d-section">
+        <div class="d-section d-spacing-medium d-text-left container-fluid">
+            <!--             <nav class="breadcrumb font_size_12" style="background-color: transparent; ">
+                <a href="{% url 'new_home' %}" class="breadcrumb-item text-dark"><i class="fa fa-home mt-1"></i></a>
+                <a href="{% url 'your_account' %}" class="breadcrumb-item text-dark"><span>Your Account</span> </a>
+                <span class="breadcrumb-item" style="color: #808080;">Your Addresses</span>
+            </nav> -->
+            <div class="container">
+                <nav class="breadcrumb breadcrumb_ecom font_size_12">
+                    <a class="breadcrumb-item" href="{% url 'new_home' %}"><img src="/static/dist/images/icon_home.svg"></a>
+                    <a class="breadcrumb-item" href="{% url 'your_account' %}"><span>Your Account</span> </a>
+                    <span class="breadcrumb-item active">Your Addresses</span>
+                </nav>
+            </div>
+            {% comment %}
+            <div class="d-section d-spacing-medium">
+                <div class="d-subheader d-breadcrumb d-spacing-small">
+                    <ul class="d-nostyle d-horizontal">
+                        <li>
+                            <span class="d-list-item">
+                                <a class="d-spacing-large d-link-normal"
+                                    href="{% url 'your_account' %}">
+                                    <span> Your Account </span>
                                 </a>
-                            </div>
-                        </div>
-                    {% endfor %}
-                
-                    {% for ua in user_addressess %}
-                        <div class="d-column d-span4 d-spacing-none d-spacing-top-mini address-column">
-                            <div id="ya-myab-display-address-block-0"
-                                 class="d-box d-spacing-none normal-desktop-address-tile">
-                                <div class="d-box-inner d-padding-none">
-                                        
-                                    <div class="d-section d-spacing-none default-section">
-                                        <span class="d-size-small d-color-secondary default-line-item">
-                                            <strong>
-                                            {% if ua.address_type == "shipping_information" %}
-                                                    Shipping Information
-                                                {% else %}
-                                                    Billing Information
-                                                {% endif %}
-                                                </strong>
-                                        </span>
-                                    </div>
-                                    <div class="d-section address-section-with-default">
-                                        <div class="d-row d-spacing-small">
-                                            <ul class="d-unordered-list d-nostyle d-vertical">
-                                                <li>
-                                                    <span class="d-list-item">
-                                                        <h5 id="FullName"
-                                                            class="id-addr-ux-search-text d-text-bold">
-                                                            {{ ua.name }}
-                                                        </h5>
-                                                    </span>
-                                                </li>
-                                                <li>
-                                                    <span class="d-list-item">
-                                                        <span id="AddressLineOne"
-                                                              class="id-addr-ux-search-text">
-                                                            {{ ua.address_1 }}
-                                                        </span>
-                                                    </span>
-                                                </li>
-                                                <li>
-                                                    {% if ua.address_2 %}
-                                                        
-                                                    <span class="d-list-item">
-                                                        <span id="AddressLineTwo"
-                                                              class="id-addr-ux-search-text">
-                                                            {{ ua.address_2 }}
-                                                        </span>
-                                                    </span>
-                                                    {% endif %}
-                                                </li>
-                                                <li>
-                                                    <span class="d-list-item">
-                                                        <span id="CityStatePostalCode"
-                                                              class="id-addr-ux-search-text">
-                                                            {{ ua.city }}, {{ ua.state }} {{ ua.pincode }}
-                                                        </span>
-                                                    </span>
-                                                </li>
-                                                <li>
-                                                    <span class="d-list-item">
-                                                        <span id="Country"
-                                                              class="id-addr-ux-search-text">
-                                                            {{ ua.country }}
-                                                        </span>
-                                                    </span>
-                                                </li>
-                                                <li>
-                                                    <span class="d-list-item">
-                                                        <span id="PhoneNumber"
-                                                              class="id-addr-ux-search-text">
-                                                            Phone number: {{ ua.phone_no }}
-                                                        </span>
-                                                    </span>
-                                                </li>
-                                            </ul>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="d-row edit-address-desktop-link">
-                                <a class="d-link-normal"
-                                   href="{% url 'your_address_update' address_id=ua.id %}">
-                                    Edit 
-                                </a>
-                                <a class="d-link-normal"
-                                   href="{% url 'your_address_delete' address_id=ua.id %}"onclick="return show_alert()">
-                                    &nbsp; | &nbsp; Delete 
-                                </a>
-                                <a class="d-link-normal"
-                                   href="{% url 'address_default_set' address_id=ua.id address_type=ua.address_type%}"onclick="return show_alert_def()">
-                                    &nbsp; | &nbsp; Set as Default
-                                </a>
-                            </div>
-                        </div>
-                    {% endfor %}
-                    </div>
+                            </span>
+                        </li>
+                        <li class="d-breadcrumb-divider">›</li>
+                        <li>
+                            <span class="d-list-item">
+                                <span class="d-color-state"> Your Addresseshhh </span>
+                            </span>
+                        </li>
+                    </ul>
                 </div>
             </div>
-        </div>
-    {% endif %}
-
-{% if new_address_form %}
-    <div class="container-fluid">
-        <div class="d-section"style="padding-top:10px;">
-            <div class="col-xs-12 col-md-6 col-sm-12">
-                <div class="d-section d-spacing-medium">
-                    <div class="d-subheader d-breadcrumb d-spacing-small">
-                        <ul class="d-nostyle d-horizontal">
-                            <li>
-                                <span class="d-list-item">
-                                    <a class="d-spacing-large d-link-normal" href="{% url 'your_account' %}">
-                                        <span> Your Account </span>
-                                    </a>
-                                </span>
-                            </li>
-                            <li class="d-breadcrumb-divider">›</li>
-                            <li>
-                                <span class="d-list-item">
-                                    <a class="d-spacing-large d-link-normal" href="">
-                                        <span> <a href="{% url 'your_addresses' %}">Your Addresses </a></span>
-                                    </a>
-                                </span>
-                            </li>
-                            <li class="d-breadcrumb-divider">›</li>
-                            <li>
-                                <span class="d-list-item">
-                                    <span class="d-color-state"> New Address </span>
-                                </span>
-                            </li>
-                        </ul>
-                    </div>
+        {% endcomment %}
+        <div class="container mt-5 mb-5">
+            <div class="row">
+                <div class="col-md-3 col-sm-3">
+                    <ul class="nav flex-column profile_links tablist bg-light" role="tablist">
+                        <li class="nav-item">
+                            <a id="profile_my_info" class="nav-link font_size_14 "  href="{% url 'login_security' %}"><img
+                                src="/static/dist/images/icon_user.svg">&nbsp;&nbsp;
+                            PROFILE</a>
+                        </li>
+                        <li class="nav-item">
+                            <a id="profile_my_orders" class="nav-link font_size_14"  href="{% url 'your_orders' %}">
+                                <img class="profile_icon" src="/static/dist/images/icon_orders.svg">&nbsp;&nbsp; ORDERS
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a id="profile_my_address" class="nav-link font_size_14 active" href="{% url 'your_addresses' %}">
+                                <img src="/static/dist/images/icon_address.svg">&nbsp;&nbsp; ADDRESS
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a id="profile_cards_n_subs" class="nav-link font_size_14"
+                                href="{% url 'wishlist' %}" >
+                                <img src="/static/dist/images/icon_wishlist.svg">&nbsp;&nbsp; WISHLIST
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a id="profile_cards_n_subs" class="nav-link font_size_14"
+                                href="{% url 'reward_points' %}" >
+                                <img src="/static/dist/images/icon_wallet.svg">&nbsp;&nbsp; REWARD POINTS
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a id="profile_follow" class="nav-link font_size_14"  href="{% url 'help_center' %}">
+                                <img src="/static/dist/images/icon_support.svg">&nbsp;&nbsp; SUPPORT
+                            </a>
+                        </li>
+                    </ul>
                 </div>
+                <div class="col-md-9 col-sm-9 shadow">
+                    <div class="tab-content pt-3 pb-5">
+                        <div id="my_address" class="container "><br>
+                            <h5><strong>My Addresses</strong></h5>
+                            <div class="row mt-5">
+                                
+                                
+                                <div class="row d-spacing-micro ml-5">
+                                    <div class="col-md-6 col-sm-6">
+                                        <strong class="color_brown font_size_14"> SHIPPING INFO </strong>
+                                        <hr>
+                                    </div>
+                                    <div class="col-md-6 col-sm-6">
+                                        <strong class="color_brown font_size_14"> BILLING INFO </strong>
+                                        <hr>
+                                    </div>
+                                    <div class="col-md-6 col-sm-6">
+                                        {% for ua in user_addressess_default %}
+                                            {% if ua.address_type == "shipping_information" %}
+                                                
+                                                <div id="saved_profile_ship_addr"
+                                                    class="card ship_address_card mb-3 selected font_size_14">
+                                                    <div class="card-body">
+                                                        <div>
+                                                            <h6><strong>Default: Shipping Information </strong></h6>
+                                                        </div>
+                                                        <div class="row pl-3 pr-3">
+                                                            <p class="mb-0"><strong> {{ ua.name }}</strong></p>
+                                                            <span id="active_profile_ship_1" class="active_ship ml-auto color_green">
+                                                                <i class="fa fa-circle"></i>
+                                                                <span> ACTIVE </span>
+                                                            </span>
+                                                        </div>
+                                                        <p class="mb-0"><strong>{{ua.phone_no}}</strong></p>
+                                                        <p class="mb-0"> {{ ua.address_1 }}
+                                                        </p>
+                                                        {% if ua.address_2 %}
+                                                            <p class="mb-0"> {{ ua.address_2 }}</p>
+                                                            
+                                                            
+                                                        {% endif %}
+                                                        <p class="mb-0"> {{ ua.country }}</p>
+                                                        <p class="mb-0">{{ ua.city }}, {{ ua.state }} {{ ua.pincode }}</p>
+                                                    </div>
+                                                    <div class="card-footer border-0 d-flex">
+                                                        
+                                                        <a href="{% url 'your_address_update' address_id=ua.id %}" class="color_brown ml-auto">
+                                                            Edit
+                                                        </a>
+                                                    </div>
+                                                </div>
+                                            {% endif %}
+                                        {% endfor %}
+                                    </div>
+                                    <div class="col-md-6 col-sm-6">
+                                        {% for ua in user_addressess_default %}
+                                            {% if not ua.address_type == "shipping_information" %}
+                                                
+                                                <div id="saved_profile_ship_addr"
+                                                    class="card ship_address_card mb-3 selected font_size_14">
+                                                    <div class="card-body">
+                                                        <div>
+                                                            <h6><strong>Default: Billing Information </strong></h6>
+                                                        </div>
+                                                        <div class="row pl-3 pr-3">
+                                                            <p class="mb-0"><strong> {{ ua.name }}</strong></p>
+                                                            <span id="active_profile_ship_1" class="active_ship ml-auto color_green">
+                                                                <i class="fa fa-circle"></i>
+                                                                <span> ACTIVE </span>
+                                                            </span>
+                                                        </div>
+                                                        <p class="mb-0"><strong>{{ua.phone_no}}</strong></p>
+                                                        <p class="mb-0"> {{ ua.address_1 }}
+                                                        </p>
+                                                        {% if ua.address_2 %}
+                                                            <p class="mb-0"> {{ ua.address_2 }}</p>
+                                                            
+                                                            
+                                                        {% endif %}
+                                                        <p class="mb-0"> {{ ua.country }}</p>
+                                                        <p class="mb-0">{{ ua.city }}, {{ ua.state }} {{ ua.pincode }}</p>
+                                                    </div>
+                                                    <div class="card-footer border-0 d-flex">
+                                                        
+                                                        <a href="{% url 'your_address_update' address_id=ua.id %}" class="color_brown ml-auto">
+                                                            Edit
+                                                        </a>
+                                                    </div>
+                                                </div>
+                                            {% endif %}
+                                        {% endfor %}
+                                    </div>
+                                    <div class="col-md-6 col-sm-6">
+                                        {% for ua in user_addressess %}
+                                            {% if ua.address_type == "shipping_information" %}
+                                                
+                                                <div id="saved_profile_ship_addr"
+                                                    class="card ship_address_card mb-3  font_size_14">
+                                                    <div class="card-body">
+                                                        <div class="row pl-3 pr-3">
+                                                            <p class="mb-0"><strong> {{ ua.name }}</strong></p>
+                                                            
+                                                        </div>
+                                                        <p class="mb-0"><strong>{{ua.phone_no}}</strong></p>
+                                                        <p class="mb-0"> {{ ua.address_1 }}
+                                                        </p>
+                                                        {% if ua.address_2 %}
+                                                            <p class="mb-0"> {{ ua.address_2 }}</p>
+                                                            
+                                                            
+                                                        {% endif %}
+                                                        <p class="mb-0"> {{ ua.country }}</p>
+                                                        <p class="mb-0">{{ ua.city }}, {{ ua.state }} {{ ua.pincode }}</p>
+                                                    </div>
+                                                    <div class="card-footer border-0 d-flex">
+                                                        <a  class="color_brown" href="{% url 'address_default_set' address_id=ua.id address_type=ua.address_type%}"onclick="return show_alert_def()">Set
+                                                        Default</a>
+                                                        <a href="{% url 'your_address_delete' address_id=ua.id %}"onclick="return show_alert()" class="color_brown ml-auto"> Remove </i>
+                                                        </a>
+                                                        <a href="{% url 'your_address_update' address_id=ua.id %}" class="color_brown ml-auto">
+                                                            Edit
+                                                        </a>
+                                                    </div>
+                                                </div>
+                                            {% endif %}
+                                        {% endfor %}
+                                        
+                                        
+                                    </div>
+                                    <div class="col-md-6 col-sm-6">
+                                        {% for ua in user_addressess %}
+                                            {% if not ua.address_type == "shipping_information" %}
+                                                
+                                                <div id="saved_profile_ship_addr"
+                                                    class="card ship_address_card mb-3  font_size_14">
+                                                    <div class="card-body">
+                                                        <div class="row pl-3 pr-3">
+                                                            <p class="mb-0"><strong> {{ ua.name }}</strong></p>
+                                                            
+                                                        </div>
+                                                        <p class="mb-0"><strong>{{ua.phone_no}}</strong></p>
+                                                        <p class="mb-0"> {{ ua.address_1 }}
+                                                        </p>
+                                                        {% if ua.address_2 %}
+                                                            <p class="mb-0"> {{ ua.address_2 }}</p>
+                                                            
+                                                            
+                                                        {% endif %}
+                                                        <p class="mb-0"> {{ ua.country }}</p>
+                                                        <p class="mb-0">{{ ua.city }}, {{ ua.state }} {{ ua.pincode }}</p>
+                                                    </div>
+                                                    <div class="card-footer border-0 d-flex">
+                                                        <a  class="color_brown" href="{% url 'address_default_set' address_id=ua.id address_type=ua.address_type%}"onclick="return show_alert_def()">Set
+                                                        Default</a>
+                                                        <a href="{% url 'your_address_delete' address_id=ua.id %}"onclick="return show_alert()" class="color_brown ml-auto"> Remove </i>
+                                                        </a>
+                                                        <a href="{% url 'your_address_update' address_id=ua.id %}" class="color_brown ml-auto">
+                                                            Edit
+                                                        </a>
+                                                    </div>
+                                                </div>
+                                            {% endif %}
+                                        {% endfor %}
+                                        
+                                        
+                                    </div>
+                                    <div class="col-md-3">
+                                        
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="text-center"  >
+                                            <a class="btn btn_green border_radius px-4 py-2" role="button"
+                                                href="{% url 'your_addresses' %}?csrfmiddlewaretoken={{ csrf_token }}&action=NEW_ADDRESS">
+                                            Add New Address</a>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        
+                                    </div>
+                                </div>
+                            </div>
+                        </div></div></div></div>
+                    </div>
+                {% endif %}
+                {% if new_address_form %}
+                    <div class="d-section">
+                        <div class="d-section d-spacing-medium d-text-left container-fluid">
+                            <!--             <nav class="breadcrumb font_size_12" style="background-color: transparent; ">
+                                <a href="{% url 'new_home' %}" class="breadcrumb-item text-dark"><i class="fa fa-home mt-1"></i></a>
+                                <a href="{% url 'your_account' %}" class="breadcrumb-item text-dark"><span>Your Account</span> </a>
+                                <span class="breadcrumb-item" style="color: #808080;">Your Addresses</span>
+                            </nav> -->
+                            <nav class="breadcrumb breadcrumb_ecom font_size_12 mt-3" style="margin-left: 5.5%;">
+                                <a class="breadcrumb-item" href="{% url 'new_home' %}"><img src="/static/dist/images/icon_home.svg"></a>
+                                <a class="breadcrumb-item" href="{% url 'your_account' %}"><span>Your Account</span> </a>
+                                <span class="breadcrumb-item active">Your Addresses</span>
+                            </nav>
+                            
+                            {% comment %}
+                            <ul class="d-nostyle d-horizontal">
+                                <li>
+                                    <span class="d-list-item">
+                                        <a class="d-spacing-large d-link-normal" href="{% url 'your_account' %}">
+                                            <span> Your Account </span>
+                                        </a>
+                                    </span>
+                                </li>
+                                <li class="d-breadcrumb-divider">›</li>
+                                <li>
+                                    <span class="d-list-item">
+                                        <a class="d-spacing-large d-link-normal" href="">
+                                            <span> <a href="{% url 'your_addresses' %}">Your Addresses </a></span>
+                                        </a>
+                                    </span>
+                                </li>
+                                <li class="d-breadcrumb-divider">›</li>
+                                <li>
+                                    <span class="d-list-item">
+                                        <span class="d-color-state"> New Address </span>
+                                    </span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                {% endcomment %}
                 {% if messages %}
                     <div class="d-span12">
                         <ul class="messages list-unstyled" id="messages">
@@ -313,7 +365,7 @@
                                         <div class="d-box-inner d-alert-container">
                                             <h4 class="d-alert-heading">{{ message }}</h4>
                                             <i class="d-icon d-icon-alert fa fa-info-circle"
-                                               style="font-size: 22px; line-height: 1.1;"></i>
+                                            style="font-size: 22px; line-height: 1.1;"></i>
                                             <div class="d-alert-content"></div>
                                         </div>
                                     </div>
@@ -323,7 +375,7 @@
                                         <div class="d-box-inner d-alert-container">
                                             <h4 class="d-alert-heading">{{ message }}</h4>
                                             <i class="d-icon d-icon-alert fa fa-warning"
-                                               style="font-size: 22px; line-height: 1.1; color: red"></i>
+                                            style="font-size: 22px; line-height: 1.1; color: red"></i>
                                             <div class="d-alert-content"></div>
                                         </div>
                                     </div>
@@ -333,7 +385,7 @@
                                         <div class="d-box-inner d-alert-container">
                                             <h4 class="d-alert-heading">{{ message }}</h4>
                                             <i class="d-icon d-icon-alert fa fa-warning"
-                                               style="font-size: 22px; line-height: 1.1"></i>
+                                            style="font-size: 22px; line-height: 1.1"></i>
                                             <div class="d-alert-content"></div>
                                         </div>
                                     </div>
@@ -343,7 +395,7 @@
                                         <div class="d-box-inner d-alert-container">
                                             <h4 class="d-alert-heading">{{ message }}</h4>
                                             <i class="d-icon d-icon-alert fa fa-check"
-                                               style="font-size: 22px; line-height: 1.1"></i>
+                                            style="font-size: 22px; line-height: 1.1"></i>
                                             <div class="d-alert-content"></div>
                                         </div>
                                     </div>
@@ -354,96 +406,117 @@
                         </div>
                     </div>
                 {% endif %}
-                <div class="">
-                    <form method="post"
-                          action="{% url 'your_addresses' %}?csrfmiddlewaretoken={{ csrf_token }}&action=NEW_ADDRESS">
-                        {% csrf_token %}
-                        <input type="hidden" name="action" value="NEW_ADDRESS">
-                        <div class="">
-                            {% crispy new_address_form %}
-                        </div>
-                       <input type="submit"class="btn btn-info" value="Submit">
-                    <a href="{{cancel_url}}"class="btn btn">Cancel</a>
-                    </form>
+                <div class="container mt-5 mb-5">
+                    <h5><strong> Shipping & Billing Form </strong></h5>
+                    <hr>
+                    <div class="card border-0 shadow col-md-8 col-sm-8 offset-md-2 offset-2">
+                        <div class="card-body">
+                            <form method="post"
+                                action="{% url 'your_addresses' %}?csrfmiddlewaretoken={{ csrf_token }}&action=NEW_ADDRESS">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="NEW_ADDRESS">
+                                <div class="">
+                                    {% crispy new_address_form %}
+                                </div>
+                                <div class="text-center">
+                                    <input type="submit"class="btn btn_green border_radius px-4 py-2" value="Save Address">
+                                </div>
+                                {% comment %}
+                                <a href="{{cancel_url}}"class="btn btn">Cancel</a>
+                            {% endcomment %}
+                        </form>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
+    
 {% endif %}
-
+<div class="modal" id="confirm_default_addrs">
+    <div class="modal-dialog">
+        <div class="modal-content address_modal_content">
+            <div class="modal-header border-0">
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+            </div>
+            <div class="modal-body font_size_14">
+                <p class="text-justify"> Setting <strong>Infotribo(say)</strong> as default address. Please confirm.
+                </p>
+            </div>
+            <div class="modal-footer border-0 pb-4">
+                <button type="button" class="btn btn_outline_green border_radius" data-dismiss="modal"
+                onclick="set_as_default()">Cancel</button>
+                <button type="button" class="btn btn_green border_radius ml-1" data-dismiss="modal"
+                onclick="set_as_default()">Set
+                Default</button>
+            </div>
+        </div>
+    </div>
+</div>
 {% endblock content_body %}
-
 {% block support %}
 {% endblock support %}
-
 {% block scripts %}
-    {{ block.super }}
-    <script type="text/javascript">
-        let postalCodeLength = 6;
-        $(document).ready(function () {
-            $('input#id_shipping_zip, input#id_billing_zip').on('input', function () {
-                return $(this).val().length !== postalCodeLength ? p : getdata($(this).val());
-            });
-            $('input[type=radio][name=suggested-address-selection]').on('change', function () {
-                var parent = $(this).parents('span[data-action=addr-suggestion-select-action]');
-                var boxCssSelector = 'addr-suggestion-entry';
-                var activeBoxCssSelector = 'addr-suggestion-active-box';
-                var inactiveBoxCssSelector = 'addr-suggestion-inactive-box';
-
-                var addressSuggestionEntry = parent.closest("." + boxCssSelector);
-
-                if (!addressSuggestionEntry.hasClass(activeBoxCssSelector)) {
-                    $("div" + "." + boxCssSelector + "." + activeBoxCssSelector).removeClass(activeBoxCssSelector).addClass(inactiveBoxCssSelector);
-                    addressSuggestionEntry.removeClass(inactiveBoxCssSelector).addClass(activeBoxCssSelector);
-                }
-
-            });
-        });
-
-        function p() {
-        }
-
-        function getdata(v) {
-            $.ajax({
-                url: '{% url "pincode_location_info" %}',
-                type: 'POST',
-                data: {
-                    'pincode': v,
-                    'csrfmiddlewaretoken': '{{ csrf_token }}'
-                },
-                success: function (resp) {
-                    resp = JSON.parse(resp);
-                    if (!resp['isAjaxError']) {
-                        $('input#id_shipping_city2').val(resp['cityName']);
-                        $("select#id_shipping_state").val(resp['state_iso_code']);
-                        $('input#id_billing_city2').val(resp['cityName']);
-                        $("select#id_billing_state").val(resp['state_iso_code']);
-                    }
-                },
-                error: function (e) {
-                }
-            });
-        }
-
-    </script>
+{{ block.super }}
+<script type="text/javascript">
+let postalCodeLength = 6;
+$(document).ready(function () {
+$('input#id_shipping_zip, input#id_billing_zip').on('input', function () {
+return $(this).val().length !== postalCodeLength ? p : getdata($(this).val());
+});
+$('input[type=radio][name=suggested-address-selection]').on('change', function () {
+var parent = $(this).parents('span[data-action=addr-suggestion-select-action]');
+var boxCssSelector = 'addr-suggestion-entry';
+var activeBoxCssSelector = 'addr-suggestion-active-box';
+var inactiveBoxCssSelector = 'addr-suggestion-inactive-box';
+var addressSuggestionEntry = parent.closest("." + boxCssSelector);
+if (!addressSuggestionEntry.hasClass(activeBoxCssSelector)) {
+$("div" + "." + boxCssSelector + "." + activeBoxCssSelector).removeClass(activeBoxCssSelector).addClass(inactiveBoxCssSelector);
+addressSuggestionEntry.removeClass(inactiveBoxCssSelector).addClass(activeBoxCssSelector);
+}
+});
+});
+function p() {
+}
+function getdata(v) {
+$.ajax({
+url: '{% url "pincode_location_info" %}',
+type: 'POST',
+data: {
+'pincode': v,
+'csrfmiddlewaretoken': '{{ csrf_token }}'
+},
+success: function (resp) {
+resp = JSON.parse(resp);
+if (!resp['isAjaxError']) {
+$('input#id_shipping_city2').val(resp['cityName']);
+$("select#id_shipping_state").val(resp['state_iso_code']);
+$('input#id_billing_city2').val(resp['cityName']);
+$("select#id_billing_state").val(resp['state_iso_code']);
+}
+},
+error: function (e) {
+}
+});
+}
+</script>
 <script>
 function show_alert() {
-     if(confirm("Do you really want to Delete?")){
-        youDoTheThingsHere();
-        return false;
-    }else{
-       console.log("I cancelled the dialog!");
-       return false;
-    }
+if(confirm("Do you really want to Delete?")){
+youDoTheThingsHere();
+return false;
+}else{
+console.log("I cancelled the dialog!");
+return false;
+}
 }
 function show_alert_def() {
-     if(confirm("Do you really want to Set Default?")){
-        youDoTheThingsHere();
-        return false;
-    }else{
-       console.log("I cancelled the dialog!");
-       return false;
-    }
+if(confirm("Do you really want to Set Default?")){
+youDoTheThingsHere();
+return false;
+}else{
+console.log("I cancelled the dialog!");
+return false;
+}
 }
 </script>
 {% endblock scripts %}
