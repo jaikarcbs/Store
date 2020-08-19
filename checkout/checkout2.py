@@ -607,7 +607,10 @@ def create_order_2(request, form_dict, transaction_id, cart):
         # update delivery option
         # delivery_option = form_dict.get('delivery_option', None)
         if cart.delivery_option:
-            order.delivery_option = cart.delivery_option
+            if settings.ECOMM_COUNTRY == "UK":
+                order.delivery_option = None
+            else:
+                order.delivery_option = cart.delivery_option
             order.delivery_option_percent = cart.delivery_option.percent
             order.delivery_option_title = cart.delivery_option.title
             order.delivery_option_charges = decimal.Decimal(0)
@@ -615,7 +618,7 @@ def create_order_2(request, form_dict, transaction_id, cart):
             # elif delivery_option == '-1':
             order.delivery_option = None
             order.delivery_option_percent = decimal.Decimal(0)
-            order.delivery_option_title = None
+            order.delivery_option_title = form_dict.get('delivery_option_title', None)
             order.delivery_option_charges = decimal.Decimal(0)
 
         # update shipping city name, billing city name
@@ -658,6 +661,16 @@ def create_order_2(request, form_dict, transaction_id, cart):
             order.coupon_discount_type = cart.coupon.discount_type
             order.coupon_applicable_total = cart.coupon_applicable_total
 
+        carrier_code = form_dict.get('carrier_code', None)
+        service_code = form_dict.get('service_code', None)
+        package_code = form_dict.get('package_code', None)
+        if carrier_code:
+            order.carrier_code = carrier_code
+        if service_code:
+            order.service_code = service_code
+        if package_code:
+            order.package_code = package_code
+        
         order.transaction_id = transaction_id
         order.ip_address = "not found"
         if request.META.get('REMOTE_ADDR') and request.META.get('REMOTE_ADDR') != '':

@@ -285,6 +285,9 @@ class Order(BaseOrderInfo):
     redeemed_reward_points = models.DecimalField(max_digits=9, decimal_places=2, default=0, blank=True, null=True)
     visible_to_vendor = models.BooleanField(default=False)
 
+    carrier_code = models.CharField(max_length=255, blank=True, null=True)
+    service_code = models.CharField(max_length=255, blank=True, null=True)
+    package_code = models.CharField(max_length=255, blank=True, null=True)
 
     def save(self, *args, **kwargs):
 

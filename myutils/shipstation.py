@@ -215,7 +215,7 @@ class ShipStationOrder(ShipStationBase):
         "direct_signature",
     )
 
-    def __init__(self, order_key=None, order_number=None):
+    def __init__(self, order_key=None, order_number=None,carrier_code=None, service_code=None, package_code=None):
 
         # Required attributes
         self.order_number = order_number
@@ -465,20 +465,31 @@ class ShipStation(ShipStationBase):
 
 class ShipmentLabel(ShipStationBase):
     """docstring for ShipmentLabel"""
-    def __init__(self,carrier_code=None, service_code=None, package_code=None, confirmation=None):
+    def __init__(self, order_id=None, carrier_code=None, service_code=None,  confirmation=None, test_label=False):
         # super(ShipmentLabel, self).__init__()
         if carrier_code is None:
             raise AttributeError("carrierCode must be supplied.")
         if service_code is None:
             raise AttributeError("serviceCode must be supplied.")
-        if package_code is None:
-            raise AttributeError("packageCode must be supplied.")
+        # if package_code is None:
+        #     raise AttributeError("packageCode must be supplied.")
+        if order_id is None:
+            raise AttributeError("orderId must be supplied.")
+
+        # if key is None:
+        #     raise AttributeError("Key must be supplied.")
+        # if secret is None:
+        #     raise AttributeError("Secret must be supplied.")
 
         self.url = "https://ssapi.shipstation.com"
 
+        # self.key = key
+        # self.secret = secret
+
         self.carrier_code = carrier_code
         self.service_code = service_code
-        self.package_code = package_code
+        # self.package_code = "package"
+        self.order_id = order_id
         self.confirmation = confirmation
         self.ship_date = datetime.datetime.now().isoformat()
         self.ship_from = None
@@ -488,7 +499,7 @@ class ShipmentLabel(ShipStationBase):
         self.insurance_options = None
         self.international_options = None
         self.advanced_options = None
-        self.test_label = None
+        self.test_label = test_label
 
     def set_ship_from_address(self, ship_from_address=None):
         if type(ship_from_address) is not ShipStationAddress:
@@ -551,10 +562,22 @@ class ShipmentLabel(ShipStationBase):
         d["shipFrom"] = self.get_ship_from_address_as_dict()
         d["shipTo"] = self.get_ship_to_address_as_dict()
         d["weight"] = self.get_weight()
-       
+        d.pop("url")
 
         return d
 
+    def create_label(self,key,secret):
+        # post(self, endpoint="", data=None):
+        endpoint= "/orders/createlabelfororder"
+        url = "{}{}".format(self.url, endpoint)
+        print(url)
+        headers = {"content-type": "application/json"}
+        r = requests.post(url, auth=(key, secret),
+                          data=json.dumps(self.as_dict()), headers=headers)
+        # if self.debug:
+        #     pprint.PrettyPrinter(indent=4).pprint(r.json())
+        return r
+       
 
 
 
