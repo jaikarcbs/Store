@@ -1839,7 +1839,7 @@ class VendorShippingChargesGroupForm(forms.ModelForm):
         if charges_apply_type:
             venshp = VendorShippingChargesGroup.objects.filter(vendor__slug=self.vendor_slug,charges_apply_type=charges_apply_type)
             if venshp:
-                raise forms.ValidationError('Vendor Shipping Charges Group Already Exist')
+                raise forms.ValidationError('Store Shipping Charges Group Already Exist')
         return self.cleaned_data
 
             
@@ -1855,7 +1855,7 @@ class SuperVendorShippingChargesGroupForm(forms.ModelForm):
         if charges_apply_type and vendor:
             venshp = VendorShippingChargesGroup.objects.filter(vendor=vendor,charges_apply_type=charges_apply_type)
             if venshp:
-                raise forms.ValidationError('Vendor Shipping Charges Group Already Exist')
+                raise forms.ValidationError('Store Shipping Charges Group Already Exist')
         return self.cleaned_data
  
     class Meta:
