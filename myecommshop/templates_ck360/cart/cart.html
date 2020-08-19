@@ -175,7 +175,11 @@
           {% if ecomm_country == "UK" %}
           <tr>
             <tbody>
+              {% if cart_id %}
+              <form method="post" action="{% url 'show_cart' %}?cart_id={{ cart_id|urlencode }}" class="form-inline" id="delivery_form">
+              {% else %}
               <form method="post" action="{% url 'show_cart' %}" class="form-inline" id="delivery_form">
+              {% endif %}
               <td>Delivery Option</td>
               <td>
                 {{delivery_form.delivery_option}}</td>
@@ -577,7 +581,6 @@ $(document).ready(function() {
     data.push({name:'submit_cart',value:'delivery_option'})
     $.ajax({
        type : "POST", 
-       url: "{% url 'show_cart' %}", /* django ajax posting url  */
        data: $.param(data),
        success: function(data){
         // console.log(data)
@@ -615,11 +618,11 @@ $(function () {
 $('input[name="delivery_option"]:radio').change(function() {
     // debugger;
         block_form();
+
         // prepare Options Object
         data = $(this).serializeArray()
         data.push({name:'submit_cart',value:'delivery_option'})
         var options = {
-            url: "{% url 'show_cart' %}",
             data: data,
             success: function(data) {
                 unblock_form();

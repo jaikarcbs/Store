@@ -85,14 +85,14 @@
             {% endif %}
         </div>
         {% if shipping_addresses %}
-        <select id="shipping_address_list" class="custom-select mt-3">
+        <select id="shipping_address_list" class="custom-select mt-2">
             <option selected>New Shipping
                 Address</option>
             {% for addr in shipping_addresses %}
             <option value="{{addr.id}}">{{addr.name}}<br>{{addr.address_1}}</option>
             {% endfor %}
         </select>
-        <button type="submit" class="btn btn_outline_green btn-block mt-3" id="new_address_shipping"> New Shipping Address</button>
+        <button type="submit" class="btn btn_red btn-block mt-3" id="new_address_shipping"> New Shipping Address</button>
         {% endif %}
         <div class="form-group mt-3 ml-3">
             <div class="">
@@ -165,7 +165,7 @@
             <option value="{{addr.id}}">{{addr.name}},{{addr.address_1}}</option>
             {% endfor %}
         </select>
-        <button class="btn btn_outline_green btn-block mt-3" id="new_address_billing">New Billing
+        <button class="btn btn_red btn-block mt-3" id="new_address_billing">New Billing
             Address</button>
         {% endif %}
     </div>

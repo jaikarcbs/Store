@@ -1339,7 +1339,10 @@ def buy_product_now(request):
         assert product_slug
 
         cart_id = add_to_cart2(request, product_slug, vendor_id, quantity)
-        checkout_url = checkout2.get_checkout_url(request)
+        if settings.ECOMM_COUNTRY == "UK":
+            checkout_url = reverse('show_cart')
+        else:
+            checkout_url = checkout2.get_checkout_url(request)
         coupon_code = ""
         checkout_url = "%s?%s&coupon_code=%s" % (checkout_url, urlencode({'cart_id': cart_id}), coupon_code)
     # print(checkout_url)

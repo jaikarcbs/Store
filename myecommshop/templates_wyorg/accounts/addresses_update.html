@@ -67,6 +67,51 @@
             <a href="{% url 'your_addresses' %}" class="breadcrumb-item text-dark"><span>Your Addresses</span> </a>
             <span class="breadcrumb-item" style="color: #808080;">Edit Address </span>
             </nav>
+
+</div>
+<div class="container mt-5 mb-5">
+        <div class="row">
+          <div class="col-md-3 col-sm-3">
+                <ul class="nav flex-column profile_links tablist bg-light" role="tablist">
+                    <li class="nav-item">
+                        <a id="profile_my_info" class="nav-link font_size_14 "  href="{% url 'login_security' %}"><img
+                                src="/static/dist/images/icon_user.svg">&nbsp;&nbsp;
+                            PROFILE</a>
+                    </li>
+                    <li class="nav-item">
+                        <a id="profile_my_orders" class="nav-link font_size_14"  href="{% url 'your_orders' %}">
+                            <img class="profile_icon" src="/static/dist/images/icon_orders.svg">&nbsp;&nbsp; ORDERS
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a id="profile_my_address" class="nav-link font_size_14 active" href="{% url 'your_addresses' %}">
+                            <img src="/static/dist/images/icon_address.svg">&nbsp;&nbsp; ADDRESS
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a id="profile_wishlist" class="nav-link font_size_14" 
+                            href="{% url 'wishlist' %}" >
+                            <img src="/static/dist/images/icon_wishlist.svg">&nbsp;&nbsp; WISHLIST
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a id="profile_cards_n_subs" class="nav-link font_size_14" 
+                            href="{% url 'reward_points' %}" >
+                            <img src="/static/dist/images/icon_wallet.svg">&nbsp;&nbsp; REWARD POINTS
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a id="profile_follow" class="nav-link font_size_14"  href="{% url 'help_center' %}">
+                            <img src="/static/dist/images/icon_support.svg">&nbsp;&nbsp; SUPPORT
+                        </a>
+                    </li>
+                </ul>
+            </div>
+              <div class="col-md-9 col-sm-9 shadow">
+                <div class="tab-content pt-3 pb-5">
+
+  <div  class="container "><br>
+
             {% comment %}
 
                 <div class="d-section d-spacing-medium">
@@ -147,7 +192,7 @@
                         </div>
                     </div>
                 {% endif %}
-                 <div class="container mt-5 mb-5">
+                 
                      <h5><strong> Shipping & Billing Form </strong></h5>
         <hr> <div class="card border-0 shadow col-md-8 col-sm-8 offset-md-2 offset-2">
             <div class="card-body">
@@ -159,11 +204,16 @@
                             {% crispy new_address_form %}
                         </div>
                         <div class="text-center">
-                       <input type="submit"class="btn btn_green border_radius px-4 py-2" value="Save Address">
+                       <input type="submit"class="btn btn_red border_radius px-4 py-2" value="Save Address">
                        </div>
                     </form>
                 </div>
             </div>
-        </div>
+      
     {% endif %}
+</div>
+</div>
+</div>
+</div>
+</div>
 {% endblock content_body %}

@@ -307,6 +307,9 @@ class OrderAdmin(admin.ModelAdmin):
         'order_total',
         'comments',
         'airway_bill_no',
+        'carrier_code',
+        'service_code',
+        'package_code',
 
         'is_payment_done',
         'mihpayid',
@@ -555,6 +558,9 @@ class OrderAdmin(admin.ModelAdmin):
         ),
         ('Courier Partner', {'fields': (
             'courier_partner',
+            'carrier_code',
+            'service_code',
+            'package_code',
         )
         }
         ),
