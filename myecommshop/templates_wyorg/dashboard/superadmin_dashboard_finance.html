@@ -32,7 +32,7 @@ color:#474747;
     
             <h5>Super admin Dashboard - Finance</h5>
                 <ul class="nav nav-tabs bg-light navbar_shadow mt-3">
-                    <li class="nav-item"><a class="nav-link" href="{% url 'superadmin_dashboard_vendors' %}">Vendor Summary</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{% url 'superadmin_dashboard_vendors' %}">Franchise Summary</a></li>
                     <li class="nav-item"><a class="nav-link" href="{% url 'superadmin_dashboard_order' %}">Order Summary</a></li>
                     <li class="nav-item"><a class="nav-link" href="{% url 'superadmin_dashboard_customer' %}">Customer</a></li>
                     <li class="nav-item"><a class="nav-link" href="{% url 'superadmin_dashboard_queries' %}">Queries</a></li>
@@ -56,7 +56,7 @@ color:#474747;
                 
     <div class="row mt-3">
     <a class="stretched-link card btn btn_outline_green" style="margin-left: 1.2%;width: 20pc;" href="{% url 'superadmin_dashboard_finance' %}">
-            Payable to Vendors</a> &nbsp &nbsp
+            Payable to Franchises</a> &nbsp &nbsp
         
         <a class="stretched-link card btn btn_outline_green" href="{% url 'shipping_charges_reconciliation' %}">
            Shipping charges Reconciliation</a>
@@ -66,7 +66,7 @@ color:#474747;
     <div class="card mt-3 mb-3">
 
               <div class="card-header font_size_14">
-               <strong>PAYABLE TO VENDOR AND COMMISSION</strong>
+               <strong>PAYABLE TO FRANCHISE AND COMMISSION</strong>
                 </div>
                 <div class="card-body">
                     <form action="." method="post">
@@ -87,10 +87,10 @@ color:#474747;
                 <div style="padding:10px;">
                     <table class="table table-bordered">
                         <tr>
-                            <th>Vendor</th>
+                            <th>Franchise</th>
                             <th>No Of Orders</th>
                             <th>Total Order Amount</th>
-                            <th>Total Payable Amount To Vendor</th>
+                            <th>Total Payable Amount To Franchise</th>
                             <th>Commission</th>
                             <th>Action</th>
                         </tr>
@@ -135,7 +135,7 @@ color:#474747;
                         <table class="table table-bordered" id="payable_list">
                             <thead>
                                 <tr>
-                                    <th>Vendor</th>
+                                    <th>Franchise</th>
                                     <th>From Date</th>
                                     <th>Thru Date</th>
                                     <th>Payabale Amount</th>
