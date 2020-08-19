@@ -25,7 +25,7 @@ table.dataTable tr th.select-checkbox.selected::after {
 
 <div class="container-fluid mt-5">
   
- <h5>Vendor Dashboard  -  {{vendor_title}}</h5>
+ <h5>Store Dashboard  -  {{vendor_title}}</h5>
         
             <ul class="nav nav-tabs bg-light mt-3 mb-3">
               <li class="nav-item" ><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_order' vendor_slug=vendor_slug %}">Order Summary</a></li>
@@ -55,9 +55,9 @@ table.dataTable tr th.select-checkbox.selected::after {
               <li class="nav-item" ><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_catalog_setup_attributeoption' vendor_slug=vendor_slug %}">Attribute Option</a></li>
               <li class="nav-item" ><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_catalog_setup_brand' vendor_slug=vendor_slug %}">Brand</a></li>
               <li class="nav-item" ><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_catalog_setup_product' vendor_slug=vendor_slug %}">Product</a></li>
-               <li class="nav-item" ><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_catalog_setup_vendor_product' vendor_slug=vendor_slug %}">Vendor Product</a></li>
-             <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_catalog_setup_vendor_product_stock' vendor_slug=vendor_slug %}">Vendor Products Stock</a></li>
-                <li class="nav-item"><a class="nav-link tabs-2" href="{% url 'vendor_dashboard_zipcodes' vendor_slug=vendor_slug %}">Vendor Postcode</a></li>
+               <li class="nav-item" ><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_catalog_setup_vendor_product' vendor_slug=vendor_slug %}">Store Product</a></li>
+             <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_catalog_setup_vendor_product_stock' vendor_slug=vendor_slug %}">Store Products Stock</a></li>
+                <li class="nav-item"><a class="nav-link tabs-2" href="{% url 'vendor_dashboard_zipcodes' vendor_slug=vendor_slug %}">Store Postcode</a></li>
                  <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_upload_image' vendor_slug=vendor_slug %}">Upload Image</a></li>    
             </ul>
     </div>
@@ -74,11 +74,11 @@ table.dataTable tr th.select-checkbox.selected::after {
             {{ form.as_p }}
             {% csrf_token %}
 
-                <input type="submit" class="btn btn_outline_orange btn-block active upload-btn" value="Upload Vendor Postcode Csv">
+                <input type="submit" class="btn btn_outline_orange btn-block active upload-btn" value="Upload Store Postcode Csv">
         </form>
 </div>
 <div class="col-md-4 mt-auto">
-      <a href="{% url 'vendor_dashboard_zipcodes_csv_template' vendor_slug=vendor_slug %}" class="btn btn_outline_orange btn-block active">Download Vendor Postcode Template</a>
+      <a href="{% url 'vendor_dashboard_zipcodes_csv_template' vendor_slug=vendor_slug %}" class="btn btn_outline_orange btn-block active">Download Store Postcode Template</a>
 </div>
      <div class="col-md-4 mt-auto">
       <a href="{% url 'vendor_dashboard_zipcodes_add' vendor_slug=vendor_slug %}" class="btn btn_orange btn-block active">Add Postcode</a>
@@ -95,7 +95,7 @@ table.dataTable tr th.select-checkbox.selected::after {
               <table class="table table-bordered" id="courier_list" class="display" cellspacing="0" width="100%">
               <thead>
                 <tr>
-                  <th>Vendor</th>
+                  <th>Store</th>
                 {% if ecomm_country == "UK" %}
                   <th>Postal Code</th>
                   <th>Radius</th>
