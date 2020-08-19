@@ -7,10 +7,10 @@
 
 <div class="container-fluid mt-5">
     
-            <h5>Super admin Dashboard  - Vendor Summary</h5>
+            <h5>Super admin Dashboard  - Franchise Summary</h5>
                 <ul class="nav nav-tabs bg-light navbar_shadow mt-3">
 
-                  <li class="nav-item"><a class="nav-link active" href="{% url 'superadmin_dashboard_vendors' %}">Vendor Summary</a></li>
+                  <li class="nav-item"><a class="nav-link active" href="{% url 'superadmin_dashboard_vendors' %}">Franchise Summary</a></li>
                   <li class="nav-item" ><a class="nav-link" href="{% url 'superadmin_dashboard_order' %}">Order Summary</a></li>
                   <li class="nav-item"><a class="nav-link" href="{% url 'superadmin_dashboard_customer' %}">Customer</a></li>
                   <li class="nav-item"><a class="nav-link" href="{% url 'superadmin_dashboard_queries' %}">Queries</a></li>
@@ -39,7 +39,7 @@
      <div class="card mb-3 mt-5">
     
               <div class="card-header font_size_14">
-               <strong>VENDOR DASHBOARDS</strong>
+               <strong>FRANCHISE DASHBOARDS</strong>
               </div>
               <div class="card-body">
                 <div class="row" >
@@ -58,12 +58,12 @@
   <div class="card mb-3 mt-3">
     
         <div class="card-header font_size_14">
-            <strong>VENDORS BY LOCATION</strong>
+            <strong>FRANCHISES BY LOCATION</strong>
           </div>
           <div class="card-body">
             <div class="row">
                     <div class="col-md-2"><strong>Location</strong></div>
-                    <div class="col-md-10 text-center"><strong>Vendors</strong></div>
+                    <div class="col-md-10 text-center"><strong>Franchises</strong></div>
                     {% for locations__name, v_list in vendors_by_location_list %}
                     <div class="col-md-2"> {{locations__name}} </div>
                     <div class="col-md-10">
