@@ -98,7 +98,7 @@ from myutils import import_csv as myutils
 from . import forms
 # Get an instance of a logger
 logger = logging.getLogger(__name__)
-
+from myutils.shipstation import ShipmentLabel , ShipStationAddress , ShipStationContainer , ShipStationWeight
 
 # from . import order_edit
 # from .order_edit import make_initial_order_edit_obj, make_updated_order_edit_object
@@ -7352,6 +7352,165 @@ def vendor_dashboard_mng_shipment(request, vendor_slug=None, template_name='dash
         return render(request, '404.html')
 
     context = {'vendor_slug':vendor_slug,}
+    vendor_title = Vendor.objects.get(slug=vendor_slug).title
     order_qs=Order.objects.filter(vendor__slug = vendor_slug)
+    context.update({'order_list':order_qs, 'vendor_title':vendor_title})
+    return render(request, template_name, context)
+
+def vendor_dashboard_mng_shipment_shipped(request, vendor_slug=None, template_name='dashboard/vendor_dashboard_mng_shipment_shipped.html'):
+
+    if not (request.user.is_authenticated and request.user.is_staff == True):
+        return render(request, '404.html')
+
+    context = {'vendor_slug':vendor_slug,}
+    vendor_title = Vendor.objects.get(slug=vendor_slug).title
+    order_qs=Order.objects.filter(vendor__slug = vendor_slug)
+    context.update({'order_list':order_qs, 'vendor_title':vendor_title})
+    return render(request, template_name, context)
+
+def vendor_dashboard_mng_shipment_cancelled(request, vendor_slug=None, template_name='dashboard/vendor_dashboard_mng_shipment_cancelled.html'):
+
+    if not (request.user.is_authenticated and request.user.is_staff == True):
+        return render(request, '404.html')
+
+    context = {'vendor_slug':vendor_slug,}
+    vendor_title = Vendor.objects.get(slug=vendor_slug).title
+    order_qs=Order.objects.filter(vendor__slug = vendor_slug)
+    context.update({'order_list':order_qs, 'vendor_title':vendor_title})
+    return render(request, template_name, context)
+
+def vendor_dashboard_mng_shipment_onhold(request, vendor_slug=None, template_name='dashboard/vendor_dashboard_mng_shipment_onhold.html'):
+
+    if not (request.user.is_authenticated and request.user.is_staff == True):
+        return render(request, '404.html')
+
+    context = {'vendor_slug':vendor_slug,}
+    vendor_title = Vendor.objects.get(slug=vendor_slug).title
+    order_qs=Order.objects.filter(vendor__slug = vendor_slug)
+    context.update({'order_list':order_qs, 'vendor_title':vendor_title})
+    return render(request, template_name, context)
+
+
+
+
+def download_shipment_label(request, vendor_slug=None, order_id=None, template_name='dashboard/download_shipment_label.html'):
+
+    if not (request.user.is_authenticated and request.user.is_staff == True):
+        return render(request, '404.html')
+
+    context = {'vendor_slug':vendor_slug,}
+    order=Order.objects.get(vendor__slug = vendor_slug, id=order_id)
+    ship_address = ShipStationAddress(
+                name=order.shipping_name,
+                company=None,
+                street1=order.shipping_address_1,
+                street2=order.shipping_address_2,
+                street3=None,
+                city=order.shipping_city_name,
+                state=order.shipping_county,
+                postal_code=order.shipping_zip,
+                country=order.shipping_country,
+                phone=order.phone,
+                residential=None,
+
+                )
+
+    ship_from_address = ShipStationAddress(
+                name=order.vendor_title,
+                company=order.vendor_exact_business_name,
+                street1=order.vendor_addressline1,
+                street2=order.vendor_addressline2,
+                street3=None,
+                city=order.vendor_city,
+                state=order.billing_county,
+                postal_code=order.vendor_zipcode,
+                country=order.billing_country,
+                phone=order.phone,
+                residential=None,
+
+                )
+    shipmentlabel = ShipmentLabel(order_id=order.id, carrier_code=order.carrier_code, service_code=order.service_code,  test_label=True,confirmation="none")
+    # shipstationorder = ShipmentLabel(order_key=None, order_number=order.id, carrier_code=order.carrier_code, service_code=order.service_code, package_code=order.package_code,)
+    order_items = order.order_items.all()
+    total_weight = 0
+    for order_item in order_items:
+        total_weight += order_item.total_weight_in_grams
+    print(total_weight, "total_weight")
+    shipstationweight = ShipStationWeight(units="grams",value=total_weight)
+               
+    shipmentlabel.set_weight(shipstationweight)
+               
+
+
+    # shipmentlabel.set_customer_details(order.user.username, order.email)
+    shipmentlabel.set_ship_to_address(ship_address)
+    shipmentlabel.set_ship_from_address(ship_from_address)
+
+
+    r = shipmentlabel.create_label('c87c1deac55a46d4bd82be8c48f8d20e', 'aafc37acdca845a8b6b3291101313ca5')
+    print(r, "r")
+    print(r.labelData)
+    assert False
     context.update({'order_list':order_qs})
     return render(request, template_name, context)
+
+
+# def vendor_dashboard_zipcode_download_csvfile(request,vendor_slug):
+#     response = HttpResponse(content_type='text/csv')  
+#     response['Content-Disposition'] = 'attachment;filename="vendor_zipcodes.csv"'  
+#     zipcode_qs = VendorZipCode.objects.filter(vendor__slug=vendor_slug) 
+#     writer = csv.writer(response)  
+#     if settings.ECOMM_COUNTRY == "UK":
+#         writer.writerow(['header_row','outward_code','radius','delivery_within_days'])  
+#     else:
+#         writer.writerow(['header_row','zipcode','delivery_within_days'])  
+#     for zp in zipcode_qs:
+#         if settings.ECOMM_COUNTRY == "UK":
+#             writer.writerow(['',zp.outward_code,zp.radius,zp.delivery_within_days])  
+#         else:
+#             writer.writerow(['',zp.zipcode,zp.delivery_within_days])  
+#     return response  
+
+def dashboard_mng_shipment(request, template_name='dashboard/dashboard_mng_shipment.html'):
+
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+    context = {}
+    order_qs=Order.objects.filter()
+    context.update({'order_list':order_qs, })
+    return render(request, template_name, context)
+
+def dashboard_mng_shipment_shipped(request, template_name='dashboard/dashboard_mng_shipment_shipped.html'):
+
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+
+    context = {}
+    
+    order_qs=Order.objects.filter()
+    context.update({'order_list':order_qs, })
+    return render(request, template_name, context)
+
+def dashboard_mng_shipment_cancelled(request, template_name='dashboard/dashboard_mng_shipment_cancelled.html'):
+
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+
+    context = {}
+    
+    order_qs=Order.objects.filter()
+    context.update({'order_list':order_qs, })
+    return render(request, template_name, context)
+
+def dashboard_mng_shipment_onhold(request, template_name='dashboard/dashboard_mng_shipment_onhold.html'):
+
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+
+    context = {}
+    
+    order_qs=Order.objects.filter()
+    context.update({'order_list':order_qs, })
+    return render(request, template_name, context)
+
+

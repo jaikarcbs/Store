@@ -6,7 +6,7 @@
          <p class="text-center">OR</p>
              <div class="col-md-12 pr-0 pl-1 text-center">
               <a href="{% url 'new_home' %}" class="btn btn_outline_orange "><strong> Continue Shopping</strong></a>
-             
+              <p>{{cart_id}}</p>
             </div>
             
 
@@ -15,14 +15,17 @@
 <script>
 
   function place_order() {
-    // console.log('dddmsmsms')
     // event.preventDefault();
-    var delivery_option = {{delivery_option}}
+    var data = {'delivery_option':'{{delivery_option}}', }
+    if('{{cart_id}}' != "None"){
+      data = {'delivery_option':'{{delivery_option}}','cart_id':'{{cart_id}}', }
+    }
+    // console.log(data,'data')
     var order_dict = null;
     $.ajax({
        type : "POST", 
        url: "{% url 'payal_place_order' %}", /* django ajax posting url  */
-       data: {'delivery_option':delivery_option },
+       data:data ,
        async: false,
        success: function(resp){
         // console.log(resp)
@@ -57,15 +60,21 @@ function order_payment_success(details,transaction_id) {
     // console.log(details,'details')
     // event.preventDefault();
     block_form();
+    var data = {'transaction_id':transaction_id,
+        'address':details.purchase_units['0'],
+        'paypal_res':details, }
+
+    if('{{cart_id}}' != "None"){
+      data = {'transaction_id':transaction_id,
+        'address':details.purchase_units['0'],
+        'paypal_res':details,
+        'cart_id':'{{cart_id}}', }
+    }
 
     $.ajax({
        type : "POST", 
        url: "{% url 'paypal_payment_gateway_response' %}",/* django ajax posting url  */
-       data: {
-        'transaction_id':transaction_id,
-        'address':details.purchase_units['0'],
-        'paypal_res':details,
-        },
+       data:data,
        success: function(resp){
          window.location.href ="{% url 'paypal_payment_gateway_success' %}?transaction_id="+transaction_id;
         unblock_form();

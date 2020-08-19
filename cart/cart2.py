@@ -22,7 +22,8 @@ from datetime import timedelta,datetime
 from django.db.models import Q
 from django.utils import timezone
 import pytz
-
+import attr
+from django.conf import settings
 # not needed yet but we will later
 CART_ID_SESSION_KEY = 'cart_id'
 # get the current user's cart id, sets new one if blank
@@ -1339,6 +1340,17 @@ class CartsForCheckout(object):
             self.vendor_carts.append(vendor_cart)
         #******************************************
 
+
+
+
+@attr.s
+class DeliveryOption(object):
+    id = attr.ib(default=None)
+    title = attr.ib(default=None)
+    percent = attr.ib(default=None)
+
+
+
 def get_carts_for_checkout(request, shipping_state=None, delivery_option_id=None, payment_method=None, avail_credit=None, coupon_code=None, cart_id=None, redeem_reward_points=None):
 
     # cust cat ***
@@ -1353,7 +1365,15 @@ def get_carts_for_checkout(request, shipping_state=None, delivery_option_id=None
     # fetch delivery option
     delivery_option=None
     if delivery_option_id and delivery_option_id !='-1' and delivery_option_id !='-2':
-        delivery_option = DeliveryOption.objects.get(pk=delivery_option_id)
+        if settings.ECOMM_COUNTRY != "UK":
+            delivery_option = DeliveryOption.objects.get(pk=delivery_option_id)
+
+        else:
+            dp = delivery_option_id.split("-")
+            dp_percent = int(dp[2])
+            title = dp[1]
+            # print(delivery_option_id,'delivery_option_id',dp,dp_percent)
+            delivery_option = DeliveryOption(id=delivery_option_id,title=title,percent=dp_percent)
 
     tax_classes=Taxclass.objects.all()
     tax_class_dict = dict([ (t.id , t) for t in tax_classes])

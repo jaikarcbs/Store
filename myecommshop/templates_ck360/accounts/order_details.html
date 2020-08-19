@@ -164,11 +164,40 @@ padding-bottom : 10px !important;
                               Payment Method
                               </h5>
                               <div class="d-row">
-                                {{ payment_method }}
+                                {% if order.payment_method == "cod" %}
+                                        <p>Cash on Delivery</p>
+                                {% endif %}
+                                {% if order.payment_method == "credit_or_debit_card" %}
+                                        <p>Credit / Debit Card</p>
+                                {% endif %}
+                                {% if order.payment_method == "net_banking" %}
+                                        <p>Net Banking</p>
+                                {% endif %}
+                                {% if order.payment_method == "paytm_wallet" %}
+                                        <p>Paytm Wallet</p>
+                                {% endif %}
+                                         {% if order.payment_method == "paypal_checkout" %}
+                                            <p>Paypal Checkout</p>
+                                        {% endif %}
+                                        {% if order.payment_method == "paypal_debit_or_credit" %}
+                                            <p>Paypal Credit / Debit Card</p>
+                                        {% endif %}
                               </div>
                             </div>
                           </div>
                           <div class="d-section d-spacing-none">
+                            <h5 class="d-spacing-micro">
+                              Delivery Option
+                              </h5>
+                              <div class="d-row">
+                            {% if order.delivery_option_title == "-1" %}
+                                  <p>Standard Delivery</p>
+                            {% elif order.delivery_option_title == "-2" %}
+                                  <p>Click And Collect</p>
+                            {% else %}
+                              <p>{{order.delivery_option_title|default:""}}</p>
+                            {% endif %}
+                          </div>
                           </div>
                         </div>
                        <!-- <table>

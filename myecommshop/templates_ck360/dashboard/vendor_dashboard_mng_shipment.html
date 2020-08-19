@@ -42,6 +42,16 @@ text-align: center;
                <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_freeshpordval' vendor_slug=vendor_slug %}">Free Shipping Order Value</a></li>
                <li class="nav-item"><a class="nav-link tabs-2" href="{% url 'vendor_dashboard_mng_shipment' vendor_slug=vendor_slug %}">Manage Shipment</a></li>
             </ul>
+            <ul class="nav nav-tabs mt-2">
+              <li class="nav-item" ><a class="nav-link tabs-2" href="{% url 'vendor_dashboard_mng_shipment' vendor_slug=vendor_slug %}">Awaiting Shipment </a></li>
+              {% comment %}
+                  
+              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_catalog_setup_taxclass' vendor_slug=vendor_slug %}">Awaiting Payment</a></li>
+              {% endcomment %}
+              <li class="nav-item" ><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_mng_shipment_shipped' vendor_slug=vendor_slug %}">Shipped</a></li>
+              <li class="nav-item" ><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_mng_shipment_onhold' vendor_slug=vendor_slug %}">On Hold</a></li>
+              <li class="nav-item" ><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_mng_shipment_cancelled' vendor_slug=vendor_slug %}">Cancelled</a></li>
+            </ul>
         
       <div id="form_wrapper">
        {% if order_list %}
@@ -97,7 +107,7 @@ text-align: center;
                             
                         {% endcomment %}
                                 
-                                <a class="btn btn-outline-success" href="#" > Download Label</a>
+                                <a class="btn btn-outline-success" href="{% url 'download_shipment_label' vendor_slug=vendor_slug order_id=order.id %}" > Download Label</a>
                             {% endif %}
                         {% endif %}
                     </td>

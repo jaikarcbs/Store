@@ -1,0 +1,134 @@
+{% extends "landing_page_base2.html" %}
+{% block inline_css_style %}
+/* set the CSS */
+.bar {
+fill: steelblue;
+}
+.bar:hover {
+fill: brown;
+}
+.axis--x path {
+display: none;
+}
+.toolTip {
+position: absolute;
+display: none;
+min-width: 80px;
+height: auto;
+background: none repeat scroll 0 0 #ffffff;
+border: 1px solid #6F257F;
+padding: 14px;
+text-align: center;
+}
+{% endblock inline_css_style %}
+
+
+{% block content_body %}
+<div class="container-fluid mt-5">
+                <h5>Super admin Dashboard  - Manage Shipment</h5>
+           
+
+            <ul class="nav nav-tabs border-0 bg-light navbar_shadow mt-3">
+
+              <li class="nav-item" ><a class="nav-link tabs-1 " href="{% url 'superadmin_dashboard_vendors' %}">Vendor Summary</a></li>
+              <li class="nav-item" ><a class="nav-link tabs-1 " href="{% url 'superadmin_dashboard_order' %}">Order Summary</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1 " href="{% url 'superadmin_dashboard_customer' %}">Customer</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1 " href="{% url 'superadmin_dashboard_queries' %}">Queries</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1 " href="{% url 'superadmin_dashboard_returns' %}">Returns</a></li>
+              <li class="nav-item" ><a class="nav-link tabs-1" href="{% url 'superadmin_dashboard_catalog' %}">Catalog</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1 " href="{% url 'superadmin_dashboard_order_cancel' %}">Order Cancel</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1 " href="{% url 'custom_cart_view' %}">Custom Cart</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1 " href="{% url 'superadmin_dashboard_catalog_download' %}">Catalog Download</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1 " href="{% url 'page_config' %}">Page Configs</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1 " href="{% url 'superadmin_dashboard_finance' %}">Finance</a></li>
+               <li class="nav-item" ><a class="nav-link tabs-1 " href="{% url 'superadmin_gmc_product_list'  %}">Google Merchant Center</a></li>
+               <li class="nav-item"><a class="nav-link tabs-1 " href="{% url 'dashboard_catalog_setup' %}">Catalog Setup</a></li>
+                <li class="nav-item" ><a class="nav-link tabs-1 " href="{% url 'super_admin_dashboard_delivery_option' %}">Delivery Option</a></li>
+               <li class="nav-item"><a class="nav-link tabs-1 " href="{% url 'super_admin_dashboard_free_shipping_ord_value' %}">Free Shipping Order Value</a></li>
+           
+               <li class="nav-item"><a class="nav-link tabs-2" href="{% url 'dashboard_mng_shipment' %}">Manage Shipment</a></li>
+            </ul>
+            <ul class="nav nav-tabs mt-2">
+              <li class="nav-item" ><a class="nav-link tabs-1" href="{% url 'dashboard_mng_shipment'%}">Awaiting Shipment </a></li>
+              {% comment %}
+                  
+              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'dashboard_catalog_setup_taxclass'%}">Awaiting Payment</a></li>
+              {% endcomment %}
+              <li class="nav-item" ><a class="nav-link tabs-2" href="{% url 'dashboard_mng_shipment_shipped'%}">Shipped</a></li>
+              <li class="nav-item" ><a class="nav-link tabs-1" href="{% url 'dashboard_mng_shipment_onhold'%}">On Hold</a></li>
+              <li class="nav-item" ><a class="nav-link tabs-1" href="{% url 'dashboard_mng_shipment_cancelled'%}">Cancelled</a></li>
+            </ul>
+        
+      <div id="form_wrapper">
+       {% if order_list %}
+<div class="col-md-12">
+    <br>
+    <div class="card mb-3">
+              <div class="card-header">
+          <strong>MANAGE SHIPMENT LIST</strong>
+          </div>
+            <div style="padding:10px;">
+              <div class="panel-body">
+    <div class="table-responsive">
+        <table id="mng_shipment" class="table table-bordered table-hover">
+            <thead>
+                <tr>
+                    <th>Order </th>
+                    <th>{{'status'|capfirst}}</th>
+                    
+                    <th>Shipping Address</th>
+                    
+                    <th>{{'order total'|capfirst}}</th>
+                    <th>{{'order date'|capfirst}}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for order in order_list %}
+                <tr>
+                    <td>
+                         {{order.id}}
+                    </td>
+                    <td>{{order.get_status_display}}</td>
+                    
+                    <td>{{order.shipping_name|default_if_none:""}}
+                        {{order.shipping_address_1|default_if_none:""}}
+                        {{order.shipping_address_2|default_if_none:""}}
+                        {{order.shipping_city|default_if_none:""}}
+                        {{order.shipping_city_name|default_if_none:""}}
+                        {{order.shipping_state_name|default_if_none:""}}
+                        {{order.shipping_state|default_if_none:""}}
+                        {{order.shipping_country|default_if_none:""}}
+                        {{order.shipping_zip|default_if_none:""}}</td>
+                    
+                    <td>{{order.order_total}}</td>
+                   
+                    <td>{{order.order_date}}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+</div>
+</div>
+{% endif %}
+       
+    </div>
+</div>
+{% endblock content_body %}
+
+{% block scripts %}
+    {{ block.super }}
+
+
+<script type="text/javascript">
+$(document).ready(function () { 
+    var oTable = $('#mng_shipment').dataTable({
+        "lengthMenu": [[10, 25, 50,100,500,1000, -1], [10, 25, 50,100,500,1000, "All"]]
+
+    });
+
+
+});
+</script>
+{% endblock scripts %}
