@@ -181,7 +181,7 @@
                                           <input type="hidden" id="cart_product_slug" name="product" value="{{p.product.slug}}">
                                           <input type="hidden" id="cart_vendor_id" name="vendor" value="{{p.vendor.id}}">
                                           <input type="hidden" class="form-control ck_form_control" id="cart_quantity" name="quantity" value="1" min="1" max="10">
-                                              <input class="btn btn-sm btn_green btn-block font_size_12" type="submit" value="Add to Cart">
+                                              <input class="btn btn-sm btn_red btn-block font_size_12" type="submit" value="Add to Cart">
                                         </form>
                                             
                                         </div>
@@ -237,7 +237,7 @@
                                                     <span class="d-button d-button-base d-button-small" id="d-autoid-7">
                                                         <span class="d-button-inner">
                                                             <input name="submit.deleteItem" class="color_maroon" value="Remove" id="{{ item.id}}" type="submit" aria-labelledby="d-autoid-7-announce" style="display:none;">
-                                                            <a href="javascript: submitform()" name="submit.deleteItem" value="Remove" class="color_maroon" onclick="$('#{{ item.id }}').click();"> Remove </a>
+                                                            <a href="javascript: submitform()" name="submit.deleteItem" value="Remove" class="color_red" onclick="$('#{{ item.id }}').click();"> Remove </a>
                                                             <span class="d-button-text" aria-hidden="true" id="d-autoid-7-announce"></span>
                                                         </span>
                                                     </span>
