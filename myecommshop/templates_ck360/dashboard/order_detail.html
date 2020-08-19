@@ -5,24 +5,28 @@
 {% load crispy_forms_tags %}
 
 {% block content_body %}
-<!-- breadcrumb start -->
-<section class="breadcrumb-section">
-    <div class="container-fluid breadcrumb-container">
-        <div class="row">
-            <div class="col-lg-6 col-md-6 col-sm-6 col-xs-12 breadcrumb-col">
-                <a href="{% url 'new_home' %}">Home </a> <i class="fa fa-chevron-right"></i> <span>Process Order</span>
-            </div>
-            <div class="col-xs-6 col-sm-6 col-md-6 col-lg-6">
+<div class="row">
+<div class="col-lg-6 col-md-6 col-sm-6 col-12">
+ <!-- breadcrumb start -->
+<section class="breadcrumb-section breadcrumb-section-xs">
+  <div class="container-fluid breadcrumb-container no-bottom-margin">
+    <nav class="breadcrumb breadcrumb_ck360 ">
 
-                <div class="pull-right">
-                    <a  href="{% url 'pending_order_list' vendor_slug=vendor_slug %}">Pending Orders</a>
-                </div>
-            </div>
+          <a href="{% url 'new_home' %}" class="breadcrumb-item">Home </a>
+        <span class="breadcrumb-item active"> Process Order</span>
 
-        </div>
-    </div>
+    </nav>
+  </div>
 </section>
 <!-- breadcrumb end -->
+</div>
+        <div class="col-lg-6 col-md-6 col-sm-6 col-12">
+
+        <div class="pull-right">
+            <a  href="{% url 'pending_order_list' vendor_slug=vendor_slug %}">Pending Orders</a>
+        </div>
+    </div>
+</div>
 
 
 <section class="order-detail-section" >
@@ -88,7 +92,7 @@
                             <a class="nav-link tabs-1" href="{% url 'admin_update_order_status' vendor_slug=vendor_slug order_id=order_id %}" aria-controls="update_order_status" >Update Order Status</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link tabs-1" href="{% url 'admin_upload_invoice_doc' vendor_slug=vendor_slug order_id=order_id %}" aria-controls="upload_invoice_doc" >Upload Vendor Invoice Document</a>
+                            <a class="nav-link tabs-1" href="{% url 'admin_upload_invoice_doc' vendor_slug=vendor_slug order_id=order_id %}" aria-controls="upload_invoice_doc" >Upload Store Invoice Document</a>
                         </li>
                         <li class="nav-item">
                             <a class="nav-link tabs-1" href="{% url 'admin_update_courier_partner' vendor_slug=vendor_slug order_id=order_id %}" aria-controls="upload_ship_dispatch_doc" >Update Courier Partner</a>
@@ -210,7 +214,8 @@
                            <p>{{'weight in grams'|capfirst}}: {{item.weight_in_grams}}</p>
                             <p>{{'total weight in grams'|capfirst}}:{{item.total_weight_in_grams}}</p>
                             <p>{{'universal product sku'|capfirst}}:{{item.universal_product_sku}}</p>
-                            <p>{{'vendor sku'|capfirst}}:{{item.vendor_sku }}</p>
+
+                            <p>{{'store sku'|capfirst}}:{{item.vendor_sku }}</p>
 
 
                         </div>

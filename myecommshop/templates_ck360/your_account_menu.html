@@ -57,8 +57,14 @@
         </table>
     </div>
 </div>
-
 <script>
+    var url = window.location.href;
+    if(url.includes("cnepp")){
+        localStorage.setItem("active_link", "profile_info");
+    }
+    if(url.includes("wishlist")){
+        localStorage.setItem("active_link", "wishlist");
+    }
     function show_hightlight(this_val) {
         localStorage.setItem("active_link", this_val.id);
     }

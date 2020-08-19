@@ -51,6 +51,15 @@ urlpatterns = [
     url(r'^(?P<vendor_slug>[\w-]+)/vendor_dashboard_order_cancel/$', views.vendor_dashboard_order_cancel, {}, 'vendor_dashboard_order_cancel'),
 
     url(r'^(?P<vendor_slug>[\w-]+)/vendor_dashboard_mng_shipment/$', views.vendor_dashboard_mng_shipment, {}, 'vendor_dashboard_mng_shipment'),
+    url(r'^(?P<vendor_slug>[\w-]+)/vendor_dashboard_mng_shipment_shipped/$', views.vendor_dashboard_mng_shipment_shipped, {}, 'vendor_dashboard_mng_shipment_shipped'),
+    url(r'^(?P<vendor_slug>[\w-]+)/vendor_dashboard_mng_shipment_cancelled/$', views.vendor_dashboard_mng_shipment_cancelled, {}, 'vendor_dashboard_mng_shipment_cancelled'),
+    url(r'^(?P<vendor_slug>[\w-]+)/vendor_dashboard_mng_shipment_onhold/$', views.vendor_dashboard_mng_shipment_onhold, {}, 'vendor_dashboard_mng_shipment_onhold'),
+    url(r'^(?P<vendor_slug>[\w-]+)/order/(?P<order_id>[\d]+)/download_shipment_label/$', views.download_shipment_label, {}, 'download_shipment_label'),
+
+     url(r'^dashboard_mng_shipment/$', views.dashboard_mng_shipment, {}, 'dashboard_mng_shipment'),
+    url(r'^dashboard_mng_shipment_shipped/$', views.dashboard_mng_shipment_shipped, {}, 'dashboard_mng_shipment_shipped'),
+    url(r'^dashboard_mng_shipment_cancelled/$', views.dashboard_mng_shipment_cancelled, {}, 'dashboard_mng_shipment_cancelled'),
+    url(r'^dashboard_mng_shipment_onhold/$', views.dashboard_mng_shipment_onhold, {}, 'dashboard_mng_shipment_onhold'),
 
     url(r'^vendor_dashboard_redirect/$', views.vendor_dashboard_redirect, {}, 'vendor_dashboard_redirect'),
 

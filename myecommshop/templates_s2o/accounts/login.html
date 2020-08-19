@@ -8,11 +8,14 @@
 {% comment %}
 {% cache 86400 site_wide_menu %}
 {% endcache %}
-{% endcomment %}
 {% category_list3 request %}
+{% endcomment %}
 {% endblock menu %}
 {% block content_body %}
 <!-- breadcrumb start -->
+
+ {% comment %}
+      
 <section class="breadcrumb-section breadcrumb-section-xs">
   <div class="container breadcrumb-container">
     <div class="row">
@@ -22,7 +25,42 @@
     </div>
   </div>
 </section>
+    {% endcomment %}   
 <!-- breadcrumb end -->
+<div class="container mb-5">
+  <nav class="breadcrumb breadcrumb_ecom font_size_12">
+        <a href="{% url 'new_home' %}" class="breadcrumb-item"><img src="/static/dist/images/icon_home.svg"></a>
+        <span class="breadcrumb-item active" href="#">Login</span>
+    </nav>
+    <div class="col-md-4 offset-md-4 mt-2">
+        <div class="card">
+             <form autocomplete="on" id="login_form" name="login_form" action="{% url 'login' %}" method="post" role="form">
+            {% csrf_token %}
+            <div class="card-body mt-2">
+                    <div class="form-group">
+                         <input id="id_username" name="username" type="text" class="form-control textbox_ecom form-control-sm" placeholder="Enter Email-ID / Mobile No." required>
+                    </div>
+                    <div class="form-group">
+                       <input id="id_password" name="password" id="id_password" type="password" class="form-control textbox_ecom form-control-sm" placeholder="Enter Password*" required>
+                        <a id="log_show_pwd" href="#" onclick="show_password('id_password','log_show_pwd','log_hide_pwd')"><i class="fa fa-eye-slash show_password" style="margin-left: 80%;margin-top: -7%;"></i></a>
+                        <a id="log_hide_pwd" href="#" onclick="hide_password('id_password','log_show_pwd','log_hide_pwd')" class="hidden"><i class="fa fa-eye hide_password" style="margin-left: 80%;margin-top: -7%;"></i></a>
+                        <a  tabindex="-1" id="reset_password" data-dismiss="modal" href="{% url 'reset_password' %}?action=reset_password" class="pull-right font_size_12 color_green mt-2">Forgot password?</a>
+                    </div>
+                    
+            </div>
+            <div class="card-footer border-0 bg-white text-right">
+                <button class="btn btn_green border_radius btn-block" type="submit">LOGIN</button>
+                <a href="{% url 'register' %}" class="font_size_12 text-dark mt-2">New
+                    Here? <u class="color_green">REGISTER</u></a>
+            </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+{% comment %}
+  
+
 <div class="form-row row1">
   <div class="form-lbl col form-col-2-5 form-left-col-bgimg hidden-xs">
     <span class="form-lbl-txt">
@@ -32,7 +70,7 @@
     </span>
     <p class="form-lbl-desc">
       <span>
-        <span>Get access to your Account, Orders, wishlist and Recommendations</span>
+        <span>Get access to your Account, Orders, wishlist and Recommendations sdffsf</span>
       </span>
     </p>
   </div>
@@ -70,133 +108,160 @@
         </div>
         <a class="form-btn-default form-button signup-switch" href="{% url 'register' %}">
           <span>
-            <span>New to example-store? Sign up</span>
+            <span>New to {% get_comp_name request %}? Sign up</span>
+
           </span>
         </a>
       </form>
     </div>
   </div>
 </div>
+{% endcomment %}
+
 <!-- content end -->
 {% endblock %}
 {% block scripts %}
 {{ block.super }}
-<script type="text/javascript" id="loginScript">
-var elUserName = $('#id_username');
-var formField = $('.form-input-fld');
-var elPassword = $('#id_password');
-// var elOldLogin = $('#id_old_login');
-var login_form = $('#login_form');
-var re_email = new RegExp(/^(("[\w-\s]+")|([\w-]+(?:\.[\w-]+)*)|("[\w-\s]+")([\w-]+(?:\.[\w-]+)*))(@((?:[\w-]+\.)*\w[\w-]{0,66})\.([a-z]{2,6}(?:\.[a-z]{2})?)$)|(@\[?((25[0-5]\.|2[0-4][0-9]\.|1[0-9]{2}\.|[0-9]{1,2}\.))((25[0-5]|2[0-4][0-9]|1[0-9]{2}|[0-9]{1,2})\.){2}(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[0-9]{1,2})\]?$)/i);
-var re_phone = /[6789][0-9]{9}/;
-elUserName.focus().css({
-  'border-bottom': '1px solid #474747',
-  'box-shadow': '0px 1px 0px #e0e0e0'
-}).siblings('.fld-lbl-placehold').addClass('fld-lbl-response');
+ <script type="text/javascript" id="loginScript">
+  var elUserName = $('#id_username');
+  var formField = $('.form-input-fld');
+  var elPassword = $('#id_password');
+  var elBody = $('body');
+  var login_form = $('#login_form');
+  var re_email = new RegExp(/^(("[\w-\s]+")|([\w-]+(?:\.[\w-]+)*)|("[\w-\s]+")([\w-]+(?:\.[\w-]+)*))(@((?:[\w-]+\.)*\w[\w-]{0,66})\.([a-z]{2,6}(?:\.[a-z]{2})?)$)|(@\[?((25[0-5]\.|2[0-4][0-9]\.|1[0-9]{2}\.|[0-9]{1,2}\.))((25[0-5]|2[0-4][0-9]|1[0-9]{2}|[0-9]{1,2})\.){2}(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[0-9]{1,2})\]?$)/i);
+  var re_phone = /[6789][0-9]{9}/;
+  elUserName.focus().css({
+    'border-bottom': '1px solid #474747',
+    'box-shadow': '0px 1px 0px #e0e0e0'
+  }).siblings('.fld-lbl-placehold').addClass('fld-lbl-response');
 
-function removeError() {
-  $("form :input").each(function() {
+  function removeError() {
+    $("form :input").each(function() {
+      if ($(this).hasClass('form-fld-error')) {
+        $(this).removeClass('form-fld-error');
+        $(this).siblings('.msg-error').remove();
+      }
+    });
+  }
+
+  formField.on('input', function() {
     if ($(this).hasClass('form-fld-error')) {
       $(this).removeClass('form-fld-error');
       $(this).siblings('.msg-error').remove();
     }
-  });
-}
-
-formField.on('input', function() {
-  if ($(this).hasClass('form-fld-error')) {
-    $(this).removeClass('form-fld-error');
-    $(this).siblings('.msg-error').remove();
-  }
-  if ($(this).is('#id_username')) {
-    var len = this.value.length;
-    if ((/[6789][0-9]/.test(elUserName.val())) && ((len > 0 && len < 11) && !$(this).siblings('.country-code').length)) {
-      $(this).parent().append("<span class='country-code'>+91</span>");
-      $(this).addClass('input-left-padding');
-    } else if (!(/[6789][0-9]/.test(elUserName.val())) || ((len === 11 || len === 0) && $(this).siblings('.country-code').length)) {
-      $(this).siblings('.country-code').remove();
-      $(this).removeClass('input-left-padding');
-    }
-  }
-});
-// elOldLogin.on('change', function() {
-//   if (elOldLogin.is(':checked')) {
-//     elUserName.siblings('.fld-lbl-placehold').remove();
-//     elUserName.parent('.form-input-div').append("<label class='fld-lbl-placehold'><span>Enter Username</span></label>")
-//   } else {
-//     elUserName.siblings('.fld-lbl-placehold').remove();
-//     elUserName.parent('.form-input-div').append("<label class='fld-lbl-placehold'><span>Enter Mobile No. / Email</span></label>")
-//   }
-//   elUserName.focus().css({
-//     'border-bottom': '1px solid #474747',
-//     'box-shadow': '0px 1px 0px #e0e0e0'
-//   }).siblings('.fld-lbl-placehold').addClass('fld-lbl-response');
-// });
-formField.on('change focusin', function() {
-  $(this).siblings('.fld-lbl-placehold').addClass('fld-lbl-response');
-  $(this).css({
-    'border-bottom': '1px solid #474747',
-    'box-shadow': '0px 1px 0px #e0e0e0'
-  });
-}).on('focusout', function() {
-  if ($.trim($(this).val()) < 1) {
-    $(this).siblings('.fld-lbl-placehold').removeClass('fld-lbl-response');
-    $(this).css({
-      'border-bottom': '1px solid #e0e0e0',
-      'box-shadow': 'none'
-    });
-  }
-});
-login_form.on('submit', function(e) {
-  e.preventDefault();
-  var login_formEl = $('#login_form');
-  var divFirst = login_formEl.find('div:first');
-  var divNotFirst = login_formEl.find('div:eq(1)');
-  if ($.trim(elUserName.val()) < 1 && $.trim(elPassword.val()) < 1) {
-    if (!divFirst.find('span').hasClass('msg-error')) {
-      divFirst.append("<span class='msg-error'><span>Please enter valid Details</span></span>");
-      elUserName.addClass('form-fld-error');
-    }
-  } 
-  // else if (!(re_email.test(elUserName.val()) || re_phone.test(elUserName.val())) && !elOldLogin.is(':checked')) {
-  //   removeError();
-  //   if (!divFirst.find('span').hasClass('msg-error')) {
-  //     elUserName.addClass('form-fld-error');
-  //     divFirst.append("<span class='msg-error'><span>Invalid Phone Number / Email</span></span>");
-  //   }
-  // } else if (elOldLogin.is(':checked') && $.trim(elUserName.val()).length < 3) {
-  //   removeError();
-  //   if (!divFirst.find('span').hasClass('msg-error')) {
-  //     elUserName.addClass('form-fld-error');
-  //     divFirst.append("<span class='msg-error'><span>Invalid Username</span></span>");
-  //   }
-  // } 
-  else if ($.trim(elPassword.val()) < 1) {
-    if (!divNotFirst.find('span').hasClass('msg-error')) {
-      elPassword.addClass('form-fld-error');
-      divNotFirst.append("<span class='msg-error'><span>Please enter Password</span></span>");
-    }
-  } else {
-    let options = {
-      success: function(responseText, statusText, xhr, myform) {
-        location.href = responseText;
-      },
-      error: function(r) {
-        removeError();
-        if (!divFirst.find('span').hasClass('msg-error')) {
-          elUserName.addClass('form-fld-error');
-          divFirst.append("<span class='msg-error'><span>User Details is not correct</span></span>");
-        }
-        $('.loader.signin-loader').addClass('hidden');
-      },
-      beforeSend: function() {
-        $('.loader.signin-loader.hidden').removeClass('hidden');
+    if ($(this).is('#id_username')) {
+      var len = this.value.length;
+      if ((/[6789][0-9]/.test(elUserName.val())) && ((len > 0 && len < 11) && !$(this).siblings('.country-code').length)) {
+        $(this).parent().append("<span class='country-code'>+91</span>");
+        $(this).addClass('input-left-padding');
+      } else if (!(/[6789][0-9]/.test(elUserName.val())) || ((len === 11 || len === 0) && $(this).siblings('.country-code').length)) {
+        $(this).siblings('.country-code').remove();
+        $(this).removeClass('input-left-padding');
       }
-    };
-    $(this).ajaxSubmit(options);
+    }
+  });
+  formField.on('change focusin', function() {
+    $(this).siblings('.fld-lbl-placehold').addClass('fld-lbl-response');
+    $(this).css({
+      'border-bottom': '1px solid #474747',
+      'box-shadow': '0px 1px 0px #e0e0e0'
+    });
+  }).on('focusout', function() {
+    if ($.trim($(this).val()) < 1) {
+      $(this).siblings('.fld-lbl-placehold').removeClass('fld-lbl-response');
+      $(this).css({
+        'border-bottom': '1px solid #e0e0e0',
+        'box-shadow': 'none'
+      });
+    }
+  });
+  login_form.on('submit', function(e) {
+    e.preventDefault();
+    var login_formEl = $('#login_form');
+    var divFirst = login_formEl.find('div:first');
+    var divNotFirst = login_formEl.find('div:eq(1)');
+    if ($.trim(elUserName.val()) < 1 && $.trim(elPassword.val()) < 1) {
+      if (!divFirst.find('span').hasClass('msg-error')) {
+        divFirst.append("<span class='msg-error'>Please enter valid Details</span>");
+        elUserName.addClass('form-fld-error');
+      }
+    }
+
+    else if ($.trim(elPassword.val()) < 1) {
+      if (!divNotFirst.find('span').hasClass('msg-error')) {
+        elPassword.addClass('form-fld-error');
+        divNotFirst.append("<span class='msg-error'>Please enter Password</span>");
+      }
+    } else {
+      $.ajax({
+        type: "POST",
+        url: login_form.attr('action'),
+        data: login_form.serialize(),
+        success: function(data) {
+          location.href = data;
+          setTimeout(function() {
+            $('.loginSignup-login').remove();
+          }, 1500);
+        },
+        error: function(xhr, data, error) {
+          removeError();
+          if (!divFirst.find('span').hasClass('msg-error')) {
+            elUserName.addClass('form-fld-error');
+            divFirst.append("<span class='msg-error' >User Details is not correct</span>");
+          }
+          $('.loader.signin-loader').addClass('d-none');
+        },
+        beforeSend: function() {
+          $('.loader.signin-loader.d-none').removeClass('d-none');
+        }
+      });
+    }
+  });
+  $('.signup-switch').on('click', function(e) {
+    e.preventDefault();
+    alert("asdf")
+    elBody.children('.loginSignup-signup').modal('show');
+    // $(".loginSignup-signup").find(".fldSet1").hide();
+    // $('#signup').trigger('click');
+    // $(this).parents('.loginSignup-login').modal('hide');
+  });
+  $('.form-btn-close').on('click', function() {
+    elBody.removeClass('model-visible');
+    $(this).parents('.loginSignup-login').remove();
+  });
+  $('#reset_password').on('click', function(e) {
+    e.preventDefault();
+    $.ajax({
+      type: "GET",
+      url: $(this).attr('href'),
+      data: login_form.serialize(),
+      success: function(data) {
+        // console.log(elBody)
+        // console.log(data)
+         // elBody.addClass('model-visible');
+         // alert(false)
+        elBody.append($(data));
+        $('.loginSignup-reset-password').modal('show');
+        $('.loginSignup-login').remove();
+      }
+    });
+  });
+
+
+
+  function show_password(input_id, show_pwd_id, hide_pwd_id) {
+    document.getElementById(input_id).type = "text";
+    document.getElementById(show_pwd_id).classList.add('hidden');
+    document.getElementById(hide_pwd_id).classList.remove('hidden');
   }
-});
-</script>
+
+  function hide_password(input_id, show_pwd_id, hide_pwd_id) {
+      document.getElementById(input_id).type = "password";
+      document.getElementById(show_pwd_id).classList.remove('hidden');
+      document.getElementById(hide_pwd_id).classList.add('hidden');
+  }
+  </script>
+
 {% block Jq_login_signup %}
 // Block popup dialog mandatory
 {% endblock Jq_login_signup %}

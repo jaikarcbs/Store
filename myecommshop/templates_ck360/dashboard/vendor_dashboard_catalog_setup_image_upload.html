@@ -32,7 +32,7 @@ table.dataTable tr th.select-checkbox.selected::after {
 
 <div class="container-fluid mt-5">
    
-             <h5>Vendor Dashboar  -  {{vendor_title}}</h5>
+             <h5>Store Dashboar  -  {{vendor_title}}</h5>
           
 
             <ul class="nav nav-tabs bg-light mt-3 mb-3">
@@ -46,9 +46,9 @@ table.dataTable tr th.select-checkbox.selected::after {
               <li class="nav-item" ><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_delivery_option' vendor_slug=vendor_slug %}">Delivery Option</a></li> 
                  <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_payment_option' vendor_slug=vendor_slug %}">Payment Option</a></li>
                   <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_freeshpordval' vendor_slug=vendor_slug %}">Free Shipping Order Value</a></li>
-                  {% comment %}
                     
                   <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_mng_shipment' vendor_slug=vendor_slug %}">Manage Shipment</a></li>
+                  {% comment %}
                   {% endcomment %}
 
             </ul>
@@ -62,18 +62,16 @@ table.dataTable tr th.select-checkbox.selected::after {
               <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_catalog_setup_attributeoption' vendor_slug=vendor_slug %}">Attribute Option</a></li>
               <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_catalog_setup_brand' vendor_slug=vendor_slug %}">Brand</a></li>
               <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_catalog_setup_product' vendor_slug=vendor_slug %}">Product</a></li>
-               <li class="nav-item" ><a class="nav-link tabs-1"  href="{% url 'vendor_dashboard_catalog_setup_vendor_product' vendor_slug=vendor_slug %}">Vendor Product</a></li>
-             <li class="nav-item" ><a  class="nav-link tabs-1" href="{% url 'vendor_dashboard_catalog_setup_vendor_product_stock' vendor_slug=vendor_slug %}">Vendor Products Stock</a></li>
-               <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_zipcodes' vendor_slug=vendor_slug %}">Vendor Postcode</a></li>
+               <li class="nav-item" ><a class="nav-link tabs-1"  href="{% url 'vendor_dashboard_catalog_setup_vendor_product' vendor_slug=vendor_slug %}">Store Product</a></li>
+             <li class="nav-item" ><a  class="nav-link tabs-1" href="{% url 'vendor_dashboard_catalog_setup_vendor_product_stock' vendor_slug=vendor_slug %}">Store Products Stock</a></li>
+               <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_zipcodes' vendor_slug=vendor_slug %}">Store Postcode</a></li>
                <li class="nav-item"><a class="nav-link tabs-2" href="{% url 'vendor_dashboard_upload_image' vendor_slug=vendor_slug %}">Upload Image</a></li>
                 <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_catalog_setup_shipping_charges' vendor_slug=vendor_slug %}">Shipping Charges Group</a></li>   
 
             </ul>
     
 <br>
-
 {% include "messages.html" %}
- 
 
 <div class="container-fluid">
   <div>
@@ -98,7 +96,7 @@ table.dataTable tr th.select-checkbox.selected::after {
               <thead>
                 <tr>
                   <th>Title</th>
-                  <th>Vendor</th>
+                  <th>Store</th>
                   <th>Slug</th>
                   <th>Actions</th>
                   
@@ -233,7 +231,7 @@ $(document).ready(function () {
             done: function (e, data) {
                 $.each(data.result.files, function (index, file) {
                     $('<p/>').text(file.name).appendTo('#files');
-               // $('.picture_list').html($(file.picture_qs).find('.picture_list').html());
+                    window.location.href ="{% url 'vendor_dashboard_upload_image' vendor_slug=vendor_slug %}";
 
                 });
             },
@@ -243,6 +241,7 @@ $(document).ready(function () {
                     'width',
                     progress + '%'
                 );
+
             }
         }).prop('disabled', !$.support.fileInput)
             .parent().addClass($.support.fileInput ? undefined : 'disabled');

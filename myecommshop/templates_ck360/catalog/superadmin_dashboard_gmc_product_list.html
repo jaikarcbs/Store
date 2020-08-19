@@ -25,11 +25,11 @@ table.dataTable tr th.select-checkbox.selected::after {
 
 <div class="container-fluid mt-5" >
     
-            <h5>Super admin Dashboard -Google Merchant Center </h5>
+            <h5>Super admin Dashboard - Google Merchant Center </h5>
           
             <ul class="nav nav-tabs border-0 bg-light navbar_shadow mt-3">
 
-              <li class="nav-item" ><a class="nav-link tabs-1 " href="{% url 'superadmin_dashboard_vendors' %}">Vendor Summary</a></li>
+              <li class="nav-item" ><a class="nav-link tabs-1 " href="{% url 'superadmin_dashboard_vendors' %}">Store Summary</a></li>
               <li class="nav-item"><a class="nav-link tabs-1 " href="{% url 'superadmin_dashboard_order' %}">Order Summary</a></li>
               <li class="nav-item"><a class="nav-link tabs-1 " href="{% url 'superadmin_dashboard_customer' %}">Customer</a></li>
               <li class="nav-item"><a class="nav-link tabs-1 " href="{% url 'superadmin_dashboard_queries' %}">Queries</a></li>
@@ -45,6 +45,7 @@ table.dataTable tr th.select-checkbox.selected::after {
               <li class="nav-item"><a class="nav-link tabs-1 " href="{% url 'dashboard_catalog_setup' %}">Catalog Setup</a></li>
                <li class="nav-item"><a class="nav-link tabs-1  " href="{% url 'super_admin_dashboard_delivery_option' %}">Delivery Option</a></li>
                 <li class="nav-item"><a class="nav-link tabs-1 " href="{% url 'super_admin_dashboard_free_shipping_ord_value' %}">Free Shipping Order Value</a></li>
+                <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'dashboard_mng_shipment'%}">Manage Shipment</a></li>
             </ul>
         
 {% include "messages.html" %}
@@ -84,10 +85,10 @@ table.dataTable tr th.select-checkbox.selected::after {
                    <div class="row">
                   
                     <div class="col-md-12">
-                      <h5>select vendors</h5>
+                      <h5>Select Stores</h5>
                         <hr>
                     <div class="col-md-12"style="padding:10px;">
-                      <input type="checkbox" id="ckbCheckAllvendors"name="vendors" >All vendors</div>
+                      <input type="checkbox" id="ckbCheckAllvendors"name="vendors" >All Stores</div>
                       <div class="row" style="padding-left:10px;">
                       {% for vendor in vendors_list%} 
                              <div class="col-md-3"> <input type="checkbox" class="vendors"name="vendors" value="{{vendor.id}}">{{vendor.title}}</div>
@@ -144,7 +145,7 @@ table.dataTable tr th.select-checkbox.selected::after {
             	<thead>
             		<tr>
                   <th><input type="checkbox" id="selectAll" class="select-checkbox"></th>
-            			<th>Vendor Product</th>
+            			<th>Store Product</th>
             			<th>Publish</th>
                   <th>custom Label 0</th>
                   <th>custom Label 1</th>
