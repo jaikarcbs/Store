@@ -6,6 +6,9 @@
     list-style: none;
 }
 
+.bold {
+    font-weight: bold;
+}
 </style>
 
 {% if category %}
@@ -17,9 +20,9 @@
             {% for cat in category.get_ancestors_qs %}
                 {% if cat.id == category.id %}
                     <li class="nav-item">
-                        <span class="category_link no_padding text-dark">
+                        <span class="category_link no_padding text-dark nav-link bold" >
                             {{ cat.name }}
-                            <!-- <h4 class="nav-link category_link no_padding text-dark">{{ cat.name }}</h4> -->
+                            <!-- <h4 class="nav-link category_link no_padding text-dark nav-link">{{ cat.name }}</h4> -->
                         </span>
                     </li>
                     {% if category.get_children %}
@@ -31,7 +34,7 @@
                                             <span class="d-list-item">
                                                 <a class="d-link-normal s-ref-text-link"
                                                    href="{{ cc.url }}">
-                                                    <span class="category_link no_padding text-dark">{{ cc.name }}</span>
+                                                    <span class="category_link no_padding text-dark nav-link">{{ cc.name }}</span>
                                                 </a>
                                             </span>
                                         </li>
@@ -45,7 +48,7 @@
                         <span class="d-list-item">
                             <a class="d-link-normal s-ref-text-link"
                                href="{% url_replace url=search_url_full_path key='ref_rfcid' value=cat.id %}">
-                                <span class="category_link no_padding text-dark">
+                                <span class="category_link no_padding text-dark nav-link">
                                     <i class="fa fa-chevron-left"></i>
                                     {{ cat.name }}
                                 </span>
@@ -68,7 +71,7 @@
                         <span class="d-list-item">
                             <a data-routing="off" class="d-link-normal s-navigation-item"
                                href="{% url_replace url=search_url_full_path key='ref_rfcid' value=node.cat.id %}">
-                                <span class="category_link no_padding text-dark">{{ node.cat.name }}</span>
+                                <span class="category_link no_padding text-dark nav-link">{{ node.cat.name }}</span>
                             </a>
                         </span>
                     </li>
@@ -80,7 +83,7 @@
                                         <span class="d-list-item">
                                             <a data-routing="off" class="d-link-normal s-navigation-item"
                                                href="{% url_replace url=search_url_full_path key='ref_rfcid' value=child_node.cat.id %}">
-                                                <span class="category_link no_padding text-dark">{{ child_node.cat.name }}</span>
+                                                <span class="category_link no_padding text-dark nav-link">{{ child_node.cat.name }}</span>
                                             </a>
                                         </span>
                                     </li>
@@ -92,7 +95,7 @@
                                                         <span class="d-list-item">
                                                             <a class="d-link-normal s-ref-text-link"
                                                                href="{% url_replace url=search_url_full_path key='ref_rfcid' value=sub_child_node.cat.id %}">
-                                                                <span class="category_link no_padding text-dark">{{ sub_child_node.cat.name }}</span>
+                                                                <span class="category_link no_padding text-dark nav-link">{{ sub_child_node.cat.name }}</span>
                                                             </a>
                                                         </span>
                                                     </li>
@@ -105,7 +108,7 @@
                                         <span class="d-list-item">
                                             <a class="d-link-normal s-ref-text-link"
                                                href="{% url_replace url=search_url_full_path key='ref_rfcid' value=child_node.cat.id %}">
-                                                <span class="category_link no_padding text-dark">{{ child_node.cat.name }}</span>
+                                                <span class="category_link no_padding text-dark nav-link">{{ child_node.cat.name }}</span>
                                             </a>
                                         </span>
                                     </li>
@@ -118,7 +121,7 @@
                         <span class="d-list-item">
                             <a data-routing="off" class="d-link-normal s-navigation-item"
                                href="{% url_replace url=search_url_full_path key='ref_rfcid' value=node.cat.id %}">
-                                <span class="category_link no_padding text-dark">{{ node.cat.name }}</span>
+                                <span class="category_link no_padding text-dark nav-link">{{ node.cat.name }}</span>
                             </a>
                         </span>
                     </li>
@@ -130,7 +133,7 @@
                                         <span class="d-list-item">
                                             <a class="d-link-normal s-ref-text-link"
                                                href="{% url_replace url=search_url_full_path key='ref_rfcid' value=child_node.cat.id %}">
-                                                <span class="category_link no_padding text-dark">{{ child_node.cat.name }}</span>
+                                                <span class="category_link no_padding text-dark nav-link">{{ child_node.cat.name }}</span>
                                             </a>
                                         </span>
                                     </li>
@@ -143,7 +146,7 @@
                         <span class="d-list-item">
                             <a data-routing="off" class="d-link-normal s-navigation-item"
                                href="{% url_replace url=search_url_full_path key='ref_rfcid' value=node.cat.id %}">
-                                <span class="category_link no_padding text-dark">{{ node.cat.name }}</span>
+                                <span class="category_link no_padding text-dark nav-link">{{ node.cat.name }}</span>
                             </a>
                         </span>
                     </li>
