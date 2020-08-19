@@ -57,13 +57,13 @@
     
 {% cache 86400 site_wide_menu %}
 {% endcache %}
-{% endcomment %}
 {% category_list3 request %}
+{% endcomment %}
 {% endblock menu %}
 {% block content_body %}
 <div class="container-fluid">
     {% if shop_by_vendor.page_chunk.items %}
-    <div class="row row homepage-redesign hidden-xs">
+    <div class="row row homepage-redesign d-xl-block d-sm-none d-md-none d-lg-none">
         <div class="col-md-12 autoplay-1">
             {% for pay_chunk_i in shop_by_vendor.page_chunk.items %}
                 {% if pay_chunk_i.banner_type == 'link_to_brand_catalog' %}
@@ -102,7 +102,7 @@
             {% endfor %}
         </div>
     </div>
-    <div class="row row homepage-redesign visible-xs">
+    <div class="row row homepage-redesign d-sm-block d-xl-none">
         <div class="col-md-12 autoplay-1">
             {% for pay_chunk_i in shop_by_vendor.page_chunk.items %}
                 {% if pay_chunk_i.banner_type == 'link_to_brand_catalog' %}

@@ -1709,6 +1709,7 @@ def superadmin_dashboard_vendors(request, template_name='dashboard/superadmin_da
     # **************************************************
 
     # permission check *********
+    use_shared_catalog = USE_SHARED_CATALOG
     if not (request.user.is_authenticated and request.user.is_superuser == True):
         return render(request, '404.html')
 
@@ -1870,6 +1871,7 @@ def get_all_order_summary_day_and_month_wise(from_date, thru_date, monthwise_fro
 
 def superadmin_dashboard_order(request, template_name='dashboard/superadmin_dashboard_order.html'):
     # permission check *********
+    use_shared_catalog = USE_SHARED_CATALOG
     if not (request.user.is_authenticated and request.user.is_superuser == True):
         return render(request, '404.html')
 
@@ -2052,6 +2054,7 @@ def get_all_customers_by_vendor():
 
 def superadmin_dashboard_customer(request, template_name='dashboard/superadmin_dashboard_customer.html'):
     # permission check *********
+    use_shared_catalog = USE_SHARED_CATALOG
     if not (request.user.is_authenticated and request.user.is_superuser == True):
         return render(request, '404.html')
 
@@ -2106,6 +2109,7 @@ def get_all_open_queries():
 
 def superadmin_dashboard_queries(request, template_name='dashboard/superadmin_dashboard_queries.html'):
     # permission check *********
+    use_shared_catalog = USE_SHARED_CATALOG
     if not (request.user.is_authenticated and request.user.is_superuser == True):
         return render(request, '404.html')
 
@@ -2166,6 +2170,7 @@ def get_all_returns():
 def superadmin_dashboard_returns(request, template_name='dashboard/superadmin_dashboard_returns.html'):
 
     # permission check *********
+    use_shared_catalog = USE_SHARED_CATALOG
     if not (request.user.is_authenticated and request.user.is_superuser == True):
         return render(request, '404.html')
 
@@ -2210,6 +2215,7 @@ def get_vendor_category_matrix():
 def superadmin_dashboard_catalog(request, template_name='dashboard/superadmin_dashboard_catalog.html'):
 
     # permission check *********
+    use_shared_catalog = USE_SHARED_CATALOG
     if not (request.user.is_authenticated and request.user.is_superuser == True):
         return render(request, '404.html')
 
@@ -2426,6 +2432,7 @@ def edit_shipping_charges_reconciliation(request, shipping_id, template_name='da
 
 def superadmin_dashboard_catalog_download(request, template_name='dashboard/superadmin_dashboard_catalog_download.html'):
         # permission check *********
+    use_shared_catalog = USE_SHARED_CATALOG
     if not (request.user.is_authenticated and request.user.is_superuser == True):
         return render(request, '404.html')
 
@@ -2613,6 +2620,8 @@ def create_detail_records(ptv, order_item_line_list):
                 )
 
 def superadmin_dashboard_finance(request, template_name='dashboard/superadmin_dashboard_finance.html'):
+
+    use_shared_catalog = USE_SHARED_CATALOG
     if not (request.user.is_authenticated and request.user.is_superuser == True):
         return render(request, '404.html')
 
@@ -4848,6 +4857,8 @@ def edit_order_cancel(request, vendor_slug, cancel_id, action, template_name='da
     return render(request, template_name, locals())
 
 def superadmin_dashboard_order_cancel(request, template_name='dashboard/superadmin_dashboard_order_cancel.html'):
+    
+    use_shared_catalog = USE_SHARED_CATALOG
     if not (request.user.is_authenticated and request.user.is_staff == True):
         return render(request, '404.html')
 
@@ -4905,6 +4916,7 @@ def vendor_dashboard_catalog_setup(request,vendor_slug, template_name='dashboard
 
     # if not (request.user.is_authenticated and request.user.is_superuser == True):
     #     return render(request, '404.html')
+    use_shared_catalog = USE_SHARED_CATALOG
     assert vendor_slug
     vendor = None
     try:
@@ -4914,31 +4926,36 @@ def vendor_dashboard_catalog_setup(request,vendor_slug, template_name='dashboard
     allow_admin_users_only(request)
 
     vendor_slug, vendor_title, vendor_admin = get_vendor_slug_and_title(request, vendor_slug)
-
-    category_qs = Category.objects.filter(vendor=vendor)
+    if USE_SHARED_CATALOG == True:
+        category_qs = Category.objects.all()
+    else:
+        category_qs = Category.objects.filter(vendor=vendor)
     if request.method == 'POST' and request.is_ajax():
-        form = CsvImportForm(request.POST,request.FILES)
-        if form.is_valid():
-            csvfile = form.cleaned_data.get("csv_file")
-            # app = mascat_models
-            errors, message =myutils.import_categories(csvfile,catalog_models,vendor)
-            success_url = reverse('vendor_dashboard_catalog_setup',kwargs={"vendor_slug":vendor_slug})
-            # messages.success(request,message)
-            data ={
-            'message':None
-            }
-            if errors:
-                # messages.error(request,errors)
-                data.update({'message':messages.error(request,errors)})
-            else:
+        if USE_SHARED_CATALOG == True:
+            return JsonResponse({'message':messages.success(request,'not allowed to make changes')})
+        else:
+            form = CsvImportForm(request.POST,request.FILES)
+            if form.is_valid():
+                csvfile = form.cleaned_data.get("csv_file")
+                # app = mascat_models
+                errors, message =myutils.import_categories(csvfile,catalog_models,vendor)
+                success_url = reverse('vendor_dashboard_catalog_setup',kwargs={"vendor_slug":vendor_slug})
                 # messages.success(request,message)
-                data.update({'message':messages.success(request,message)})
+                data ={
+                'message':None
+                }
+                if errors:
+                    # messages.error(request,errors)
+                    data.update({'message':messages.error(request,errors)})
+                else:
+                    # messages.success(request,message)
+                    data.update({'message':messages.success(request,message)})
 
-            return JsonResponse(data)
+                return JsonResponse(data)
 
     else:
         form = CsvImportForm()
-        context = {'form':form,}
+        context = {'form':form,'USE_SHARED_CATALOG':use_shared_catalog}
         return render(request, template_name,locals() )
 
     return render(request, template_name, locals())
@@ -4952,7 +4969,10 @@ def add_category(request,vendor_slug,template_name='dashboard/vendor_dashboard_c
     else:
         success_url = reverse('vendor_dashboard_catalog_setup',kwargs={"vendor_slug":vendor_slug})
         vendor = get_object_or_404(Vendor, slug=vendor_slug)
-        category_qs = Category.objects.filter(vendor=vendor)
+        if USE_SHARED_CATALOG == True:
+            category_qs = Category.objects.all()
+        else:
+            category_qs = Category.objects.filter(vendor=vendor)
        
         if request.method == 'POST':
             form = CategoryForm(request.POST,request.FILES)
@@ -4980,7 +5000,10 @@ def edit_category(request,pk,vendor_slug,template_name='dashboard/vendor_dashboa
     else:
         success_url = reverse('vendor_dashboard_catalog_setup',kwargs={"vendor_slug":vendor_slug})
         vendor = get_object_or_404(Vendor, slug=vendor_slug)
-        instance = Category.objects.get(pk=pk,vendor=vendor)
+        if USE_SHARED_CATALOG == True:
+            instance = Category.objects.get(pk=pk)
+        else:
+            instance = Category.objects.get(pk=pk,vendor=vendor)
         if request.method == "POST":
             form = CategoryForm(request.POST,request.FILES, instance=instance)
             if form.is_valid():
@@ -5011,7 +5034,7 @@ def delete_category(request, pk,vendor_slug=None):
 
 
 def vendor_dashboard_catalog_setup_taxclass(request,vendor_slug, template_name='dashboard/vendor_dashboard_catalog_setup_taxclass.html'):
-
+    use_shared_catalog = USE_SHARED_CATALOG
     assert vendor_slug
 
     allow_admin_users_only(request)
@@ -5083,14 +5106,17 @@ def delete_taxclass(request, pk,vendor_slug=None):
 
 
 def vendor_dashboard_catalog_setup_attributeoption(request,vendor_slug, template_name='dashboard/vendor_dashboard_catalog_setup_attributeoption.html'):
-
+    use_shared_catalog = USE_SHARED_CATALOG
     assert vendor_slug
 
     allow_admin_users_only(request)
     vendor = get_object_or_404(Vendor, slug=vendor_slug)
 
     vendor_slug, vendor_title, vendor_admin = get_vendor_slug_and_title(request, vendor_slug)
-    att_opt =AttributeOption.objects.filter(vendor=vendor)
+    if USE_SHARED_CATALOG == True:
+        att_opt = AttributeOption.objects.all()
+    else:
+        att_opt =AttributeOption.objects.filter(vendor=vendor)
     return render(request, template_name, locals())
 
 
@@ -5102,7 +5128,10 @@ def add_attributeoption(request,vendor_slug,template_name='dashboard/vendor_dash
     else:
         success_url = reverse('vendor_dashboard_catalog_setup_attributeoption',kwargs={"vendor_slug":vendor_slug})
         vendor = get_object_or_404(Vendor, slug=vendor_slug)
-        att_opt =AttributeOption.objects.filter(vendor=vendor)
+        if USE_SHARED_CATALOG == True:
+            att_opt = AttributeOption.objects.all()
+        else:
+            att_opt =AttributeOption.objects.filter(vendor=vendor)
 
         if request.method == 'POST':
             form = AttributeoptionForm(request.POST)
@@ -5164,34 +5193,40 @@ def delete_attributeoption(request, pk,vendor_slug=None):
 
 def vendor_dashboard_catalog_setup_brand(request, vendor_slug,template_name='dashboard/vendor_dashboard_catalog_setup_brand.html'):
 
+    use_shared_catalog = USE_SHARED_CATALOG
     assert vendor_slug
 
     allow_admin_users_only(request)
     vendor = get_object_or_404(Vendor, slug=vendor_slug)
 
     vendor_slug, vendor_title, vendor_admin = get_vendor_slug_and_title(request, vendor_slug)
-
-    brand_qs =Brand.objects.filter(vendor=vendor)
+    if USE_SHARED_CATALOG == True:
+        brand_qs = Brand.objects.all()
+    else:
+        brand_qs =Brand.objects.filter(vendor=vendor)
     if request.method == 'POST' and request.is_ajax() :
-        form = CsvImportForm(request.POST,request.FILES)
-        if form.is_valid():
-            csvfile = form.cleaned_data.get("csv_file")
-            # app = mascat_models
-            errors, message = myutils.import_brands(csvfile,catalog_models,vendor)
-            # print(errors,'akkk')
-            success_url = reverse('vendor_dashboard_catalog_setup_brand',kwargs={"vendor_slug":vendor_slug})
-            # messages.success(request,message)
-            data ={
-            'message':None
-            }
-            if errors:
-                # messages.error(request,errors)
-                data.update({'message':messages.error(request,errors)})
-            else:
+        if USE_SHARED_CATALOG == True:
+            return JsonResponse({'message':messages.success(request,'not allowed to make changes')})
+        else:
+            form = CsvImportForm(request.POST,request.FILES)
+            if form.is_valid():
+                csvfile = form.cleaned_data.get("csv_file")
+                # app = mascat_models
+                errors, message = myutils.import_brands(csvfile,catalog_models,vendor)
+                # print(errors,'akkk')
+                success_url = reverse('vendor_dashboard_catalog_setup_brand',kwargs={"vendor_slug":vendor_slug})
                 # messages.success(request,message)
-                data.update({'message':messages.success(request,message)})
+                data ={
+                'message':None
+                }
+                if errors:
+                    # messages.error(request,errors)
+                    data.update({'message':messages.error(request,errors)})
+                else:
+                    # messages.success(request,message)
+                    data.update({'message':messages.success(request,message)})
 
-            return JsonResponse(data)
+                return JsonResponse(data)
 
     else:
         form = CsvImportForm()
@@ -5208,7 +5243,10 @@ def add_brand(request,vendor_slug,template_name='dashboard/vendor_dashboard_cata
     else:
         success_url = reverse('vendor_dashboard_catalog_setup_brand',kwargs={"vendor_slug":vendor_slug})
         vendor = get_object_or_404(Vendor, slug=vendor_slug)
-        brand_qs =Brand.objects.filter(vendor=vendor)
+        if USE_SHARED_CATALOG == True:
+            brand_qs = Brand.objects.all()
+        else: 
+            brand_qs =Brand.objects.filter(vendor=vendor)
 
         if request.method == 'POST':
             form = BrandForm(request.POST,request.FILES)
@@ -5271,6 +5309,7 @@ def delete_brand(request, pk,vendor_slug=None):
 
 def vendor_dashboard_catalog_setup_hsncode(request,vendor_slug, template_name='dashboard/vendor_dashboard_catalog_setup_hsncode.html'):
 
+    use_shared_catalog = USE_SHARED_CATALOG
     assert vendor_slug
 
     allow_admin_users_only(request)
@@ -5280,25 +5319,28 @@ def vendor_dashboard_catalog_setup_hsncode(request,vendor_slug, template_name='d
 
     hsncode_qs = HsnCode.objects.all()
     if request.method == 'POST' and request.is_ajax() :
-        form = CsvImportForm(request.POST,request.FILES)
-        if form.is_valid():
-            csvfile = form.cleaned_data.get("csv_file")
-            # app = mascat_models
-            errors, message = myutils.import_hsn_codes(csvfile,catalog_models)
-            # print(errors,'akkk')
-            success_url = reverse('vendor_dashboard_catalog_setup_hsncode',kwargs={"vendor_slug":vendor_slug})
-            # messages.success(request,message)
-            data ={
-            'message':None
-            }
-            if errors:
-                # messages.error(request,errors)
-                data.update({'message':messages.error(request,errors)})
-            else:
+        if USE_SHARED_CATALOG == True:
+            return JsonResponse({'message':messages.success(request,'not allowed to make changes')})
+        else:
+            form = CsvImportForm(request.POST,request.FILES)
+            if form.is_valid():
+                csvfile = form.cleaned_data.get("csv_file")
+                # app = mascat_models
+                errors, message = myutils.import_hsn_codes(csvfile,catalog_models)
+                # print(errors,'akkk')
+                success_url = reverse('vendor_dashboard_catalog_setup_hsncode',kwargs={"vendor_slug":vendor_slug})
                 # messages.success(request,message)
-                data.update({'message':messages.success(request,message)})
+                data ={
+                'message':None
+                }
+                if errors:
+                    # messages.error(request,errors)
+                    data.update({'message':messages.error(request,errors)})
+                else:
+                    # messages.success(request,message)
+                    data.update({'message':messages.success(request,message)})
 
-            return JsonResponse(data)
+                return JsonResponse(data)
 
     else:
         form = CsvImportForm()
@@ -5408,7 +5450,8 @@ class ProductFilter(django_filters.FilterSet):
 #         return render(request, 'dashboard/vendor_dashboard_catalog_setup_product.html',locals() )
 
 def vendor_dashboard_catalog_setup_product(request,vendor_slug, template_name='dashboard/vendor_dashboard_catalog_setup_product.html'):
-
+    
+    use_shared_catalog = USE_SHARED_CATALOG
     assert vendor_slug
 
     allow_admin_users_only(request)
@@ -5416,26 +5459,32 @@ def vendor_dashboard_catalog_setup_product(request,vendor_slug, template_name='d
 
     vendor_slug, vendor_title, vendor_admin = get_vendor_slug_and_title(request, vendor_slug)
     no_image_placeholder_path = NO_IMAGE_PLACEHOLDER_NAME_250x250
-    product_qs = Product.objects.filter(vendor=vendor)
+    if USE_SHARED_CATALOG == True:
+        product_qs = Product.objects.all()
+    else:
+        product_qs = Product.objects.filter(vendor=vendor)
     filter_qs = ProductFilter(request.GET, queryset=product_qs)
     if request.method == 'POST' and request.is_ajax():
-        form = CsvImportForm(request.POST,request.FILES)
-        if form.is_valid():
-            csvfile = form.cleaned_data.get("csv_file")
-            errors, message = myutils.vendor_import_products(csvfile,vendor)
-            # print(errors,'akkk',message)
-            # success_url = reverse('vendor_dashboard_catalog_setup_product',kwargs={"vendor_slug":vendor_slug})
-            data ={
-            'message':None
-            }
-            if errors:
-                # messages.error(request,errors)
-                data.update({'message':messages.error(request,errors)})
-            else:
-                # messages.success(request,message)
-                data.update({'message':messages.success(request,message)})
+        if USE_SHARED_CATALOG == True:
+            return JsonResponse({'message':messages.success(request,'not allowed to make changes')})
+        else:
+            form = CsvImportForm(request.POST,request.FILES)
+            if form.is_valid():
+                csvfile = form.cleaned_data.get("csv_file")
+                errors, message = myutils.vendor_import_products(csvfile,vendor)
+                # print(errors,'akkk',message)
+                # success_url = reverse('vendor_dashboard_catalog_setup_product',kwargs={"vendor_slug":vendor_slug})
+                data ={
+                'message':None
+                }
+                if errors:
+                    # messages.error(request,errors)
+                    data.update({'message':messages.error(request,errors)})
+                else:
+                    # messages.success(request,message)
+                    data.update({'message':messages.success(request,message)})
 
-            return JsonResponse(data)
+                return JsonResponse(data)
 
     else:
         form = CsvImportForm()
@@ -5461,7 +5510,10 @@ def add_product(request,vendor_slug,template_name='dashboard/vendor_dashboard_ca
     else:
         success_url = reverse('vendor_dashboard_catalog_setup_product',kwargs={"vendor_slug":vendor_slug})
         vendor = get_object_or_404(Vendor, slug=vendor_slug)
-        product_qs = Product.objects.filter(vendor=vendor)
+        if USE_SHARED_CATALOG == True:
+            product_qs = Product.objects.all()
+        else:
+            product_qs = Product.objects.filter(vendor=vendor)
 
         if request.method == 'POST':
             form = ProductForm(request.POST,request.FILES)
@@ -5666,7 +5718,8 @@ def delete_product(request, pk,vendor_slug=None):
 
 
 def vendor_dashboard_catalog_setup_vendor_product(request,vendor_slug, template_name='dashboard/vendor_dashboard_catalog_setup_vendor_product.html'):
-
+     
+    use_shared_catalog = USE_SHARED_CATALOG
     assert vendor_slug
 
     allow_admin_users_only(request)
@@ -5676,6 +5729,9 @@ def vendor_dashboard_catalog_setup_vendor_product(request,vendor_slug, template_
 
     vendor_product_qs = VendorProduct.objects.filter(vendor=vendor).select_related('product')
     if request.method == 'POST' and request.is_ajax() :
+        # if USE_SHARED_CATALOG == True:
+        #     return JsonResponse({'message':messages.success(request,'not allowed to make changes')})
+        # else:
         form = CsvImportForm(request.POST,request.FILES)
         if form.is_valid():
             csvfile = form.cleaned_data.get("csv_file")
@@ -5781,6 +5837,8 @@ def make_init_data_inital(vendor_slug):
 
 def vendor_dashboard_catalog_setup_vendor_product_stock(request,vendor_slug, template_name='dashboard/vendor_dashboard_catalog_setup_vendor_product_stock.html'):
 
+    
+    use_shared_catalog = USE_SHARED_CATALOG
     assert vendor_slug
 
     allow_admin_users_only(request)
@@ -5801,9 +5859,13 @@ def vendor_dashboard_catalog_setup_vendor_product_stock(request,vendor_slug, tem
     context = {
     'vendor_slug':vendor_slug,
     'vendor_title':vendor_title,
+    'USE_SHARED_CATALOG':use_shared_catalog
     }
 
     if request.method == 'POST':
+        # if USE_SHARED_CATALOG == True:
+        #     return JsonResponse({'message':messages.success(request,'not allowed to make changes')})
+        # else:
         stock_range_form = StockRangeForm(request.POST)
         productstock_formset = ProductStockFormset(request.POST,prefix="p_stock")
         csv_form = CsvImportForm(request.POST,request.FILES)
@@ -5874,7 +5936,7 @@ def vendor_dashboard_catalog_setup_vendor_product_stock(request,vendor_slug, tem
         productstock_formset = ProductStockFormset(initial=low_stock_products, prefix="p_stock")
         csv_form = CsvImportForm()
         context.update({'stock_range_form':stock_range_form,'productstock_formset':productstock_formset,'csv_form':csv_form,})
-
+        # context = {'USE_SHARED_CATALOG':use_shared_catalog,'vendor_slug':vendor_slug}
     return render(request, template_name, context)
 
 
@@ -6464,6 +6526,7 @@ def clone_catalog_data(request,vendor_slug):
 #--------super admin delivery opt------
 def super_admin_dashboard_delivery_option(request, template_name='dashboard/super_admin_dashboard_delivery_option.html'):
 
+    use_shared_catalog = USE_SHARED_CATALOG
     if not (request.user.is_authenticated and request.user.is_superuser == True):
         return render(request, '404.html')
 
@@ -6678,6 +6741,7 @@ def delete_vendor_payment_option(request,pk,vendor_slug):
 #--------super admin delivery opt------
 def super_admin_dashboard_free_shipping_ord_value(request, template_name='dashboard/super_admin_dashboard_free_shipping_ord_value.html'):
 
+    use_shared_catalog = USE_SHARED_CATALOG
     if not (request.user.is_authenticated and request.user.is_superuser == True):
         return render(request, '404.html')
 
@@ -6854,6 +6918,8 @@ def vendor_dashboard_zipcode_download_csvfile(request,vendor_slug):
 
 
 def vendor_dashboard_zipcodes(request,vendor_slug, template_name='dashboard/vendor_dashboard_zipcodes.html'):
+    
+    use_shared_catalog = USE_SHARED_CATALOG
     assert vendor_slug
     allow_admin_users_only(request)
     vendor = get_object_or_404(Vendor, slug=vendor_slug)
@@ -6861,6 +6927,9 @@ def vendor_dashboard_zipcodes(request,vendor_slug, template_name='dashboard/vend
     ecomm_country= settings.ECOMM_COUNTRY
     zipcodes_qs =VendorZipCode.objects.filter(vendor=vendor)
     if request.method == 'POST' and request.is_ajax() :
+        # if USE_SHARED_CATALOG == True:
+        #     return JsonResponse({'message':messages.success(request,'not allowed to make changes')})
+        # else:
         form = CsvImportForm(request.POST,request.FILES)
         if form.is_valid():
             csvfile = form.cleaned_data.get("csv_file")
@@ -6952,6 +7021,8 @@ import os
 import json
 
 def vendor_dashboard_upload_image(request,vendor_slug,template_name='dashboard/vendor_dashboard_catalog_setup_image_upload.html'):
+    
+    use_shared_catalog = USE_SHARED_CATALOG
     assert vendor_slug
 
     allow_admin_users_only(request)
@@ -6974,6 +7045,7 @@ def vendor_dashboard_upload_image(request,vendor_slug,template_name='dashboard/v
                 new_image.save()
                 # Save output for return as JSON
                 picture_qs =Picture.objects.filter(vendor=vendor)
+                message = "Image Uploaded Successfully"
                 response['files'].append({
                     'name': '%s' % image.name,
                     'size': '%d' % image.size,
@@ -6982,11 +7054,15 @@ def vendor_dashboard_upload_image(request,vendor_slug,template_name='dashboard/v
                     'deleteUrl': '\/image\/delete\/%s' % image.name,
                     "deleteType": 'DELETE',
                     "picture_qs": list(picture_qs.values()),
+                    'message':messages.success(request,message),
                 })
             # return render(request, template_name,locals() )
         return HttpResponse(json.dumps(response), content_type='application/json')
+    if USE_SHARED_CATALOG == True:
+        picture_qs =Picture.objects.all()
+    else:
+        picture_qs =Picture.objects.filter(vendor=vendor)
 
-    picture_qs =Picture.objects.filter(vendor=vendor)
     return render(request, template_name,locals() )
 
 
@@ -7028,6 +7104,8 @@ def super_admin_dashboard_upload_image(request,template_name='dashboard/super_ad
                     "%s-%s%s" % (image.name, datetime.now(), ext), image)
                 new_image.save()
                 # Save output for return as JSON
+                message = "Image Uploaded Successfully"
+                
                 response['files'].append({
                     'name': '%s' % image.name,
                     'size': '%d' % image.size,
@@ -7036,6 +7114,8 @@ def super_admin_dashboard_upload_image(request,template_name='dashboard/super_ad
                     'deleteUrl': '\/image\/delete\/%s' % image.name,
                     "deleteType": 'DELETE',
                     "picture_qs": list(picture_qs.values()),
+                    'message':messages.success(request,message),
+
                 })
             # return render(request, template_name,locals() )
         return HttpResponse(json.dumps(response), content_type='application/json')
@@ -7057,7 +7137,7 @@ def delete_super_admin_dashboard_upload_image(request,pk):
 from .forms import VendorShippingChargesGroupForm,ShippingChargesSlabForm,SuperVendorShippingChargesGroupForm
 
 def vendor_dashboard_catalog_setup_shipping_charges(request,vendor_slug, template_name='dashboard/vendor_dashboard_catalog_setup_shipping_charges.html'):
-
+    use_shared_catalog = USE_SHARED_CATALOG
     assert vendor_slug
     allow_admin_users_only(request)
     vendor = get_object_or_404(Vendor, slug=vendor_slug)
@@ -7262,3 +7342,16 @@ def delete_super_admin_catalog_setup_shipping_charges(request,pk):
     dl.delete()
     messages.success(request,"Successfully Deleted Shipping Charges Group")
     return HttpResponseRedirect(success_url)
+
+
+
+
+def vendor_dashboard_mng_shipment(request, vendor_slug=None, template_name='dashboard/vendor_dashboard_mng_shipment.html'):
+
+    if not (request.user.is_authenticated and request.user.is_staff == True):
+        return render(request, '404.html')
+
+    context = {'vendor_slug':vendor_slug,}
+    order_qs=Order.objects.filter(vendor__slug = vendor_slug)
+    context.update({'order_list':order_qs})
+    return render(request, template_name, context)

@@ -1140,6 +1140,21 @@ admin.site.register(OrderPayment,OrderPaymentAdmin)
 
 
 
+class PaymentGatewayParamInline(admin.TabularInline):
+
+    model = PaymentGatewayParam
+    extra = 1
+    list_display = (
+        u'id',
+        'created',
+        'modified',
+        'payment_gateway',
+        'key',
+        'value',
+        
+    )
+    list_filter = ('payment_gateway','key',)
+
 class PaymentGatewayAdmin(admin.ModelAdmin):
 
     model = PaymentGateway
@@ -1155,20 +1170,6 @@ class PaymentGatewayAdmin(admin.ModelAdmin):
     )
     list_filter = ('payment_method',)
     search_fields = ('environment', 'payment_method', 'vendor')
+    inlines = [PaymentGatewayParamInline, ]
+    
 admin.site.register(PaymentGateway,PaymentGatewayAdmin)
-
-class PaymentGatewayParamAdmin(admin.ModelAdmin):
-
-    model = PaymentGatewayParam
-    list_display = (
-        u'id',
-        'created',
-        'modified',
-        'payment_gateway',
-        'key',
-        'value',
-        
-    )
-    list_filter = ('payment_gateway','key',)
-    search_fields = ('payment_gateway', 'key')
-admin.site.register(PaymentGatewayParam,PaymentGatewayParamAdmin)

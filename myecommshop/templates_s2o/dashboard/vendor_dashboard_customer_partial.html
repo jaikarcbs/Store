@@ -1,15 +1,32 @@
 {% load crispy_forms_tags %}
 {{ajax_error}}
+<style type="text/css">
+  .btn_green, .btn_outline_green:hover {
+    background-color: #499142;
+    color: white;
+    font-weight: bold;
+}
+
+.btn_outline_green, .btn_green:hover {
+    background-color: #ffffff;
+    border: 1px solid #499142;
+    color: #499142;
+    font-weight: bold;
+}
+</style>
+
 <br>    
 <form action="." method="post" class="" role="form" id="customer_search_form">{% csrf_token %}
+<div class="row">
     <div class="col-md-3">
         {{form.customer_name|as_crispy_field}}
         {{form.customer_id|as_crispy_field}}
     </div>
     <div class="col-md-3">
         
-        <input type="submit" value="Search" name="submit" class="btn btn-primary" />
+        <input type="submit" value="Search" name="submit" class="btn btn_outline_green"/>
     </div>
+</div>
 </form>
 <br>
 {% if order_list %}

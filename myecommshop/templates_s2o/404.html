@@ -8,7 +8,14 @@
 		<div class="container-fluid breadcrumb-container no-bottom-margin">
 			<div class="row">
 				<div class="col-lg-6 col-md-6 col-sm-6 col-xs-12 breadcrumb-col">
-					<a href="{% url 'new_home' %}">Home </a> <i class="fa fa-chevron-right"></i> <span>404</span>
+					<!-- <a href="{% url 'new_home' %}">Home </a> <i class="fa fa-chevron-right"></i> <span>404</span>
+ -->
+
+     <nav class="breadcrumb breadcrumb_ecom font_size_12 mt-3">
+        <a class="breadcrumb-item" href="{% url 'new_home' %}"><img src="/static/dist/images/icon_home.svg"></a>
+            <!-- <span href="{% url 'page_config' %}"> Page Configs </span> -->
+        <span class="breadcrumb-item active">404</span>
+    </nav>
 				</div>
 			</div>
 		</div>
@@ -24,7 +31,7 @@
 						
 					<p><a href="">The link might be correpted</a></p>
 					{% endcomment %}
-					<a href="{% url 'new_home' %}" class="btn red-btn">Go To Home</a>
+					<a href="{% url 'new_home' %}" class="btn btn_green mb-5">Go To Home</a>
 				</div>
 			</div>
 		</div>

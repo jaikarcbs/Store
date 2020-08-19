@@ -12,8 +12,11 @@
 <html lang="{{ LANGUAGE_CODE }}">
 <head>
     <link rel="icon" href="/static/favicon.jpg">
+    {% comment %}
+        
     <link rel='stylesheet' href='https://use.fontawesome.com/releases/v5.7.0/css/all.css'
           integrity='sha384-lZN37f5QGtY3VHgisS14W3ExzMWZxybE1SJSEsQp9S+oqd12jhcu+A56Ebc1zFSJ' crossorigin='anonymous'>
+    {% endcomment %}
     <meta charset="utf-8"/>
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
 
@@ -47,11 +50,9 @@
     </style>
 
     {% block styles %}
-    <link rel="stylesheet" href="/static/toastr/css/jquery.toastmessage.css">
-    <link type="text/css" rel="stylesheet" href="/static/dist/dPagination.css"/>
-    <link rel="stylesheet" type="text/css" href="{% static 'css/style.css' %}">
 
         {% comment %}
+    <link type="text/css" rel="stylesheet" href="/static/dist/dPagination.css"/>
             <!-- fonts -->
             <link href='https://fonts.googleapis.com/css?family=Open+Sans:300,400,600,700,800' rel='stylesheet'
                   type='text/css'>
@@ -83,25 +84,29 @@
             'static/dist/yamm.css',
             'static/dist/dataTables.bootstrap.min.css',
 
+        <!-- font awesome -->
+        <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/font-awesome/4.6.1/css/font-awesome.min.css">
         {% endcomment %}
 
 
+    <link rel="stylesheet" href="/static/toastr/css/jquery.toastmessage.css">
+    <link rel="stylesheet" type="text/css" href="{% static 'css/style.css' %}">
         <!-- fonts -->
         <link href='https://fonts.googleapis.com/css?family=Roboto:300,400,500,600,700,800' rel='stylesheet'
               type='text/css'>
         <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css"> 
 
-        <!-- font awesome -->
-        <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/font-awesome/4.6.1/css/font-awesome.min.css">
 
+  <link rel="stylesheet" type="text/css" href="/static/dist/vendor.min.css"/>
+        <link rel="stylesheet" href="/static/dist/jquery-ui.min.css">
+            <link href='/static/dist/rateit.css' type="text/css" rel="stylesheet"/>
 
             <!-- bootstrap css -->
             {% comment %}
+        
+  
+        <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.0/css/bootstrap.min.css" integrity="sha384-9aIt2nRpC12Uk9gS9baDl411NQApFmC26EwAOH8WgZl5MYYxFfc+NcPb1dKGj7Sk" crossorigin="anonymous">
 
-            <link rel="stylesheet" type="text/css" href="/static/dist/bootstrap.min.css">
-            {% endcomment %}
-
-<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.0/css/bootstrap.min.css" integrity="sha384-9aIt2nRpC12Uk9gS9baDl411NQApFmC26EwAOH8WgZl5MYYxFfc+NcPb1dKGj7Sk" crossorigin="anonymous">
 
 
             <!-- slider css -->
@@ -116,21 +121,17 @@
             <link rel="stylesheet" href="/static/dist/jquery.loader.min.css">
             <link rel="stylesheet" href="/static/dist/yamm.css">
             <link rel="stylesheet" href="/static/bs4_datatables/datatables.min.css">
+            <link rel="stylesheet" href="/static/bs4_datatables/datatables.min.css">
+            {% endcomment %}
 
 
         {% comment %}
-            <link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/v/dt/dt-1.10.21/datatables.min.css"/>
-            <link rel="stylesheet" href="/static/dist/dataTables.bootstrap.min.css">
-        <link rel="stylesheet" type="text/css" href="/static/dist/vendor.min.css"/>
-        {% endcomment %}
-        {#            <link rel="stylesheet" type="text/css" href="/static/dist/vendor.min.css?{% cache_bust %}"/>#}
-        <link rel="stylesheet" type="text/css" href="/static/dist/style.css"/>
+    
         <link rel="stylesheet" type="text/css" href="/static/dist/easy-autocomplete.css"/>
         <link rel="stylesheet" type="text/css" href="/static/dist/easy-autocomplete.themes.css"/>
-        
-        {#        <link rel="stylesheet" type="text/css" href="/static/css/search_suggestive.css"/>#}
         <link rel="stylesheet" href="http://cdn.jsdelivr.net/select2/3.4.1/select2.css">
-        {#            <link rel="stylesheet" type="text/css" href="/static/dist/style.css?{% cache_bust %}"/>#}
+        {% endcomment %}
+
     {% endblock %}
 
     {% block html5shim %}
@@ -565,16 +566,15 @@
 
     {% endcomment %}
 
+    {% comment %}
 
 
         <!-- jquery js -->
         <script src="/static/dist/jquery.min.js"></script>
 
         <!-- bootstrap js -->
-        {% comment %}
 
         <script src="/static/dist/bootstrap.min.js"></script>
-        {% endcomment %}
 
         <script src="/static/dist/popper.min.js"></script>
         <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.0/js/bootstrap.min.js" integrity="sha384-OgVRvuATP1z7JjHLkuOU7Xw704+h835Lr+6QL9UvYjZE3Ipu6Tp75j7Bh/kR0JKI" crossorigin="anonymous"></script>
@@ -594,6 +594,8 @@
         <script src="/static/bs4_datatables/datatables.min.js"></script>
 
  
+    <script type="text/javascript" src="/static/dist/jquery.easy-autocomplete.js"></script>
+    {% endcomment %}
 
     {% comment %}
 <script type="text/javascript" src="https://cdn.datatables.net/v/dt/dt-1.10.21/datatables.min.js"
@@ -602,9 +604,17 @@
 
 
     <script type="text/javascript" src="/static/dist/vendor.min.js"></script>
-    {% endcomment %}
     <script type="text/javascript" src="/static/dist/scripts.js"></script>
-    <script type="text/javascript" src="/static/dist/jquery.easy-autocomplete.js"></script>
+    {% endcomment %}
+
+<script type="text/javascript" src="/static/dist/vendor.min.js"></script>
+<script src="/static/dist/jquery-ui.min.js"></script>
+
+ <script src="/static/toastr/js/jquery.toastmessage.js"></script>
+ <script type="text/javascript" src="/static/dist/scripts.js"></script>
+ <script src='/static/rateit-js-master/scripts/jquery.rateit.min.js' type="text/javascript"
+                language="javascript"></script>
+
     {% if request.user.is_authenticated and not request.user.is_staff and  not request.user.is_superuser and username_is_phone == False %}
         <div class="modal fade" id="myModal2" tabindex="-1" role="dialog" aria-labelledby="myModalLabel">
             <div class="modal-dialog modal-lg" role="document">

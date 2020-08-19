@@ -59,15 +59,16 @@
     </a>
 </li>
 {% endcomment %}
-<li class="nav-item mt-2">
-    <a href="{% url 'shop_by_brand'%}" class=" text-decoration-none mr-2"><span class="color_dark">Shop By Brand</span></a>
+
+<li class="nav-item">
+    <a class="nav-link" href="{% url 'shop_by_brand'%}" class=" text-decoration-none mr-2"><span class="color_dark">Shop By Brand</span></a>
 </li>
-<li class="nav-item mt-2">
-    <a href="{% url 'shop_by_vendor'%}" class=" text-decoration-none mr-3"><span class="color_dark">Shop By Vendor</span></a>
+<li class="nav-item">
+    <a class="nav-link" href="{% url 'shop_by_vendor'%}" class=" text-decoration-none mr-3"><span class="color_dark">Shop By Vendor</span></a>
 </li>
 {% if show_custom_cart %}
-<li class="nav-item mt-2">
-    <a href="{% url 'custom_cart_opt1'%}" class=" text-decoration-none mr-2" role="button"><span class="color_dark">My Custom Cart</span></a>
+<li class="nav-item">
+    <a class="nav-link" href="{% url 'custom_cart_opt1'%}" class=" text-decoration-none mr-2" role="button"><span class="color_dark">My Custom Cart</span></a>
 </li>
 {% endif %}
 {% block content_body %}

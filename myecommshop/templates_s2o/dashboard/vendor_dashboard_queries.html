@@ -3,58 +3,48 @@
 {% block content_body %}
 
 
-<div class="container-fluid">
-    <div class="row">
-        <div class="col-md-12">
-            <h3>Vendor Dashboard - {{vendor_title}}</h3>
-            <hr>
+<div class="container-fluid mt-5">
+    
+            <h5>Vendor Dashboard - {{vendor_title}}</h5>
+  
 
-            <ul class="nav nav-tabs">
-              <li role="presentation" ><a href="{% url 'vendor_dashboard_order' vendor_slug=vendor_slug %}">Order Summary</a></li>
-              <li role="presentation"><a href="{% url 'vendor_dashboard_customer' vendor_slug=vendor_slug %}">Customer</a></li>
-              <li role="presentation" class="active"><a href="{% url 'vendor_dashboard_queries' vendor_slug=vendor_slug %}">Queries</a></li>
-              <li role="presentation"><a href="{% url 'vendor_dashboard_returns' vendor_slug=vendor_slug %}">Returns</a></li>
-              <li role="presentation"><a href="{% url 'vendor_dashboard_catalog' vendor_slug=vendor_slug %}">Catalog</a></li>
-              <li role="presentation"><a href="{% url 'vendor_dashboard_order_cancel' vendor_slug=vendor_slug %}">Order Cancel</a></li>
-               <li role="presentation" ><a href="{% url 'vendor_dashboard_catalog_setup' vendor_slug=vendor_slug %}">Catalog Setup</a></li>
-                <li role="presentation" ><a href="{% url 'vendor_dashboard_delivery_option' vendor_slug=vendor_slug %}">Delivery Option</a></li>
-                 <li role="presentation" ><a href="{% url 'vendor_dashboard_payment_option' vendor_slug=vendor_slug %}">Payment Option</a></li>
-                  <li role="presentation" ><a href="{% url 'vendor_dashboard_freeshpordval' vendor_slug=vendor_slug %}">Free Shipping Order Value</a></li>
-
+            <ul class="nav nav-tabs bg-light mt-3 mb-3">
+              <li class="nav-item" ><a class="nav-link " href="{% url 'vendor_dashboard_order' vendor_slug=vendor_slug %}">Order Summary</a></li>
+              <li class="nav-item"><a class="nav-link " href="{% url 'vendor_dashboard_customer' vendor_slug=vendor_slug %}">Customer</a></li>
+              <li class="nav-item"><a class="nav-link active" href="{% url 'vendor_dashboard_queries' vendor_slug=vendor_slug %}">Queries</a></li>
+              <li class="nav-item"><a class="nav-link " href="{% url 'vendor_dashboard_returns' vendor_slug=vendor_slug %}">Returns</a></li>
+              <li class="nav-item"><a class="nav-link " href="{% url 'vendor_dashboard_catalog' vendor_slug=vendor_slug %}">Catalog</a></li>
+              <li class="nav-item"><a class="nav-link " href="{% url 'vendor_dashboard_order_cancel' vendor_slug=vendor_slug %}">Order Cancel</a></li>
+              <li class="nav-item" ><a class="nav-link " href="{% url 'vendor_dashboard_catalog_setup' vendor_slug=vendor_slug %}">Catalog Setup</a></li>
+              <li class="nav-item" ><a class="nav-link " href="{% url 'vendor_dashboard_delivery_option' vendor_slug=vendor_slug %}">Delivery Option</a></li> 
+                 <li class="nav-item"><a class="nav-link " href="{% url 'vendor_dashboard_payment_option' vendor_slug=vendor_slug %}">Payment Option</a></li>
+                 <li class="nav-item"><a class="nav-link " href="{% url 'vendor_dashboard_freeshpordval' vendor_slug=vendor_slug %}">Free Shipping Order Value</a></li>
             </ul>
-        </div>
-    </div>
-
-
-    <div class="row">
-
-
-
+        
       {% for summ in query_summ %}
-        <div class="col-md-4">
 
-        <div class="panel panel-info">
-            <div class="panel-heading">
-              <h3 class="panel-title text-center">{{summ.status_name}} Queries</h3>
+<div class="container-fluid">
+        <div class="card mb-3 mt-3">
+            <div class="card-header">
+              <strong>{{summ.status_name}} Queries</strong>
             </div>
-            <div class="panel-body text-center">
+            <div class="card-body">
             {{summ.status_count}}
             </div>
           </div>
 
-        </div>
+      
 
       {% endfor %}
 
-    </div>
+    
 
-    <div class="row">
-      <div class="col-md-12">
-
-
-
+    <div class="card mb-3">
+        <div class="card-header">
+          <strong>OPEN QUERIES</strong>
+        </div>
+         <div class="card-body">
         <table class="table">
-        <caption><h4 class="text-center">Open Queries</h4></caption>
           <thead>
             <tr>
                   <th>Customer</th>
@@ -79,9 +69,13 @@
             </tr>
           </tbody>
         </table>
-
+</div></div>
+<div class="card mb-3">
+        <div class="card-header">
+          <strong>CLOSED QUERIES</strong>
+        </div>
+         <div class="card-body">
         <table class="table">
-        <caption><h4 class="text-center">Closed Queries</h4></caption>
           <thead>
             <tr>
                   <th>Customer</th>
@@ -106,13 +100,18 @@
             </tr>
           </tbody>
         </table>
-
+      </div></div>
+<div class="card mb-4">
+        <div class="card-header">
+          <strong>CANCELLED QUERIES</strong>
+        </div>
+        <div class="card-body">
         <table class="table">
-        <caption><h4 class="text-center">Cancelled Queries</h4></caption>
           <thead>
             <tr>
                   <th>Customer</th>
-                  <th>Order #</th>
+                  <th>Order
+                   #</th>
                   <th>Subject</th>
                   <th>Created</th>
                   <th>Modified</th>
@@ -135,10 +134,10 @@
         </table>
 
 
-
+</div>
       </div>
     </div>
-
+</div>
 </div>
 
 {% endblock content_body %}
