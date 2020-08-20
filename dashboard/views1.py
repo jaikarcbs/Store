@@ -17,12 +17,14 @@ from . forms import ProductForm,ProductFilterForm
 from dashboard.forms import CsvImportForm
 from .forms import CategoryForm,TaxclassForm,AttributeoptionForm,BrandForm,HsnCodeForm, ShippingChargesSlabForm,SuperVendorShippingChargesGroupForm
 from myutils import import_csv as myutils
+from myutils.import_csv import import_zipcodes
+
 import csv
 from catalog import models as catalog_models
-from . import forms1
+from . import forms1 
 from myecommshop.settings import USE_SHARED_CATALOG
-
-from catalog.models import Category, Taxclass, AttributeOption, HsnCode, Product, Brand,  ProductAttribute, ProductVariationAttribute, ProductCategories, IntraStateTax, InterStateTax,ShippingChargesSlab, VendorShippingChargesGroup, Picture
+from .forms1 import ZipCodeForm 
+from catalog.models import Category, Taxclass, AttributeOption, HsnCode, Product, Brand,  ProductAttribute, ProductVariationAttribute, ProductCategories, IntraStateTax, InterStateTax,ShippingChargesSlab, VendorShippingChargesGroup, Picture,ZipCode
 
 # Create your views here.
 
@@ -880,6 +882,116 @@ def delete_shared_upload_image(request,pk):
     dl.delete()
     messages.error(request,"Successfully Deleted Picture")
     return HttpResponseRedirect(success_url)
+
+from django.conf import settings
+
+
+def shared_zipcode_download_csvfile(request):
+    response = HttpResponse(content_type='text/csv')  
+    response['Content-Disposition'] = 'attachment;filename="zipcodes.csv"'  
+    zipcode_qs = ZipCode.objects.all() 
+    writer = csv.writer(response)  
+    if settings.ECOMM_COUNTRY == "UK":
+        writer.writerow(['header_row','outward_code','radius','delivery_within_days'])  
+    else:
+        writer.writerow(['header_row','zipcode','serviceable','cash_on_delivery','prepaid','country','state','district','city_name','city','delivery_within_days'])  
+    for zp in zipcode_qs:
+        if settings.ECOMM_COUNTRY == "UK":
+            writer.writerow(['',zp.outward_code,zp.radius,zp.delivery_within_days])  
+        else:
+            writer.writerow(['',zp.zipcode,zp.serviceable,zp.cash_on_delivery,zp.prepaid,zp.country,zp.state,zp.district,zp.city_name,zp.city,zp.delivery_within_days])  
+    return response  
+
+
+
+def shared_catalog_setup_zipcodes(request, template_name='shared_catalog/shared_catalog_setup_zipcode.html'):
+    use_shared_catalog = USE_SHARED_CATALOG
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+    zipcodes_qs = ZipCode.objects.all()
+    if request.method == 'POST' and request.is_ajax() :
+
+        form = CsvImportForm(request.POST,request.FILES)
+        if form.is_valid():
+            csvfile = form.cleaned_data.get("csv_file")
+            errors, message = import_zipcodes(csvfile)
+
+            data ={
+            'message':None
+            }
+            if errors:
+                # messages.error(request,errors)
+                data.update({'message':messages.error(request,errors)})
+            else:
+                # messages.success(request,message)
+                data.update({'message':messages.success(request,message)})
+
+            return JsonResponse(data)
+
+    else:
+        form = CsvImportForm()
+        context = {'form':form,}
+        return render(request, template_name,locals() )
+
+    return render(request, template_name, locals())
+
+def add_zipcodes(request,template_name='shared_catalog/shared_catalog_setup_zipcode_form.html'):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+    
+    success_url = reverse('shared_catalog_setup_zipcodes')
+    zipcodes_qs =ZipCode.objects.all()
+
+    if request.method == 'POST':
+        form = ZipCodeForm(request.POST)
+        if form.is_valid():
+            with transaction.atomic():
+                obj = form.save(commit=False)
+                obj.save()
+            return HttpResponseRedirect(success_url)
+    else:
+        form = ZipCodeForm()
+    context = {'zipcodes_qs':zipcodes_qs,'form':form,'title':'Add Zipcode'}
+
+    return render(request,template_name,context)
+
+def edit_zipcodes(request,pk,template_name='shared_catalog/shared_catalog_setup_zipcode_form.html'):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+    success_url = reverse('shared_catalog_setup_zipcodes')
+    instance =ZipCode.objects.get(pk=pk)
+    if request.method == "POST":
+        form = ZipCodeForm(request.POST, instance=instance)
+        if form.is_valid():
+            with transaction.atomic():
+                form.save()
+            return HttpResponseRedirect(success_url)
+    else:
+        form = ZipCodeForm(instance=instance)
+    context = {'form':form,'title':"Update Zipcode"}
+    return render(request, template_name,context )
+
+def delete_zipcodes(request,pk):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+
+    success_url = reverse('shared_catalog_setup_zipcodes')
+    dl = ZipCode.objects.all()
+    dl.delete()
+    messages.error(request,"Successfully Deleted Zipcode")
+
+    return HttpResponseRedirect(success_url)
+
+
+import os
+import json
+
+
+
+
+
+
+
 
 
 
