@@ -242,6 +242,16 @@ urlpatterns = [
 
     url(r'^shared_catalog_setup/images/upload/$', views1.shared_upload_image, {}, 'shared_upload_image'),
     url(r'^shared_catalog_setup/images/upload/(?P<pk>\d+)/delete/$', views1.delete_shared_upload_image, {}, 'delete_shared_upload_image'),
+
+    url(r'^shared_catalog_setup/zipcode/$', views1.shared_catalog_setup_zipcodes, {}, 'shared_catalog_setup_zipcodes'),
+    url(r'^shared_catalog_setup/zipcode/add/$', views1.add_zipcodes, {}, 'add_zipcodes'),
+    url(r'^shared_catalog_setup/zipcode/(?P<pk>\d+)/$', views1.edit_zipcodes, {}, 'edit_zipcodes'),
+    url(r'^shared_catalog_setup/zipcode/(?P<pk>\d+)/delete/$', views1.delete_zipcodes, {}, 'delete_zipcodes'),
+
+    url(r'^shared_catalog_setup/zipcode/download_csv/$', views1.shared_zipcode_download_csvfile, {}, 'shared_zipcode_download_csvfile'),
+    
+
+
     
 
     url(r'^shared_catalog_setup/update_index/$', views1.shared_update_index, {}, 'shared_update_index'),

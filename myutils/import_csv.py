@@ -2109,7 +2109,7 @@ def import_zipcodes(file):
                             country = country_dict[value]
                         else:
                             error_in_row = True
-                            record_error += "country -% does not exist ! ;" % value
+                            record_error += "country -%s does not exist ! ;" % value
 
             if zipcode and country:
                 slug = '-'.join((slugify(country), slugify(zipcode)))
