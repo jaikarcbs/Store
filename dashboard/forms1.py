@@ -541,25 +541,17 @@ from django.conf import settings
 
 class ZipCodeForm(forms.ModelForm):
     
-    if settings.ECOMM_COUNTRY == "UK":
-        class Meta:
-            model = ZipCode 
-            fields=('outward_code','radius','delivery_within_days')
-    else:
-        class Meta:
-            model = ZipCode
-            fields = ('zipcode','delivery_within_days')
-
-    def clean(self):
-        outward_code =self.cleaned_data.get('outward_code')
-        if outward_code:
-            # code = outward_code.split(' ')
-            data = api.get_outcode(outward_code)
-            # postcode = api.is_postcode_valid(outward_code)
-            status = data.get('status')
-            if status != 200:
-                raise forms.ValidationError('Please Enter Valid Outward Code Is ')
-            # if not postcode:
-            #     raise forms.ValidationError('Please Enter Valid Outward Code Is ')
-        return self.cleaned_data
+    class Meta:
+        model = ZipCode
+        fields = ('zipcode',
+            'delivery_within_days',
+            'serviceable',
+            'cash_on_delivery',
+            'prepaid',
+            'city_name',
+            'city',
+            'district',
+            'state',
+            'country',
+            )
 
