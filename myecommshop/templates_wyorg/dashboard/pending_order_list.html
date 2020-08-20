@@ -120,13 +120,13 @@
                                 <th>{{'modified'|capfirst}}</th>
                                 <th>{{'order total'|capfirst}}</th>
                                 <th>{{'payment method'|capfirst}}</th>
-                                <th>{{'vendor business name'|capfirst}}</th>
+                                <th>{{'Franchise business name'|capfirst}}</th>
                                 <th>{{'comments'|capfirst}}</th>
                                 <th>{{'airway bill no'|capfirst}}</th>
 
                                 <th>{{'order date'|capfirst}}</th>
                                 <th>{{'user'|capfirst}}</th>
-                                <th>{{'vendor state id'|capfirst}}</th>
+                                <th>{{'Franchise state id'|capfirst}}</th>
                                 <th>{{'delivery instructions'|capfirst}}</th>
                                 <th>{{'cash on delivery percent'|capfirst}}</th>
                                 <th>{{'cash on delivery charges'|capfirst}}</th>
@@ -193,7 +193,7 @@
                                         {% if vendor_slug %}
                                         <a href="{% url 'visile_to_vendor_slug' order_id=order.id vendor_slug=order.vendor.slug  %}" class="btn btn_outline_green" ><font color="#6798C4"></font>Visible To Vendor</a>
                                        {% else %}
-                                       <a href="{% url 'visile_to_vendor' order_id=order.id  %}" class="btn btn_outline_green" ><font color="#6798C4"></font>Visible To Vendor</a>
+                                       <a href="{% url 'visile_to_vendor' order_id=order.id  %}" class="btn btn_outline_green" ><font color="#6798C4"></font>Visible To Franchise</a>
 
                                          {%endif%}
                                          {%endif%}

@@ -4,7 +4,7 @@ from django.utils.text import slugify
 from crispy_forms.helper import FormHelper
 from django.forms.models import inlineformset_factory
 from crispy_forms.layout import Layout,Field, Fieldset, ButtonHolder, Submit,Button, Div
-from catalog.models import Category, Taxclass, AttributeOption, HsnCode, Product, Brand,  ProductAttribute, ProductVariationAttribute, ProductCategories, IntraStateTax, InterStateTax, VendorShippingChargesGroup, ShippingChargesSlab
+from catalog.models import Category, Taxclass, AttributeOption, HsnCode, Product, Brand,  ProductAttribute, ProductVariationAttribute, ProductCategories, IntraStateTax, InterStateTax, VendorShippingChargesGroup, ShippingChargesSlab,ZipCode
 
 
 
@@ -535,3 +535,23 @@ class ShippingChargesSlabForm(forms.ModelForm):
     class Meta:
         model = ShippingChargesSlab
         fields = ('shipping_charge_type','from_grams','to_grams','from_price','to_price','amount')
+
+from django.conf import settings
+
+
+class ZipCodeForm(forms.ModelForm):
+    
+    class Meta:
+        model = ZipCode
+        fields = ('zipcode',
+            'delivery_within_days',
+            'serviceable',
+            'cash_on_delivery',
+            'prepaid',
+            'city_name',
+            'city',
+            'district',
+            'state',
+            'country',
+            )
+
