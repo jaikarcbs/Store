@@ -19,16 +19,19 @@
 
 
     <!-- breadcrumb start -->
-<section class="breadcrumb-section">
-    <div class="container-fluid breadcrumb-container mt-3">
-        <div class="row">
-            <div class="col-lg-6 col-md-6 col-sm-6 col-xs-12 breadcrumb-col">
-                <a href="{% url 'new_home' %}">Home </a> <i class="fa fa-chevron-right"></i> <span>Pending Orders</span>
-            </div>
 
-            <div class="col-xs-6 col-sm-6 col-md-6 col-lg-6">
 
-                <div class="box-tools pull-right">
+
+
+<div class="row">
+    <section class="breadcrumb-section breadcrumb-section-xs">
+          <div class="container-fluid breadcrumb-container no-bottom-margin">
+            <nav class="breadcrumb breadcrumb_ck360 ">
+              <a href="{% url 'new_home' %}" class="breadcrumb-item">Home </a>
+                <span class="breadcrumb-item active"> Pending Orders</span>
+            <div class="row">
+
+                <div class="box-tools pull-right" style="margin-left: 924px;">
 
                     {% if request.user.is_superuser %}
 
@@ -52,9 +55,11 @@
                     {% endcomment %}
                 </div>
             </div>
-        </div>
+
+            </nav>
+          </div>
+        </section>
     </div>
-</section>
 <!-- breadcrumb end -->
 
 <section class="">
@@ -174,9 +179,9 @@
                                     &nbsp;&nbsp;
                                         {%if  request.user.is_superuser and order.visible_to_vendor == False  and order.get_status_display == 'Submitted'  %}
                                         {% if vendor_slug %}
-                                        <a href="{% url 'visile_to_vendor_slug' order_id=order.id vendor_slug=order.vendor.slug  %}" class="btn btn_orange" ><font color="#6798C4"></font>Visible To Vendor</a>
+                                        <a href="{% url 'visile_to_vendor_slug' order_id=order.id vendor_slug=order.vendor.slug  %}" class="btn btn_orange" ><font color="#6798C4"></font>Visible To Store</a>
                                        {% else %}
-                                       <a href="{% url 'visile_to_vendor' order_id=order.id  %}" class="btn btn_orange" ><font color="#6798C4"></font>Visible To Vendor</a>
+                                       <a href="{% url 'visile_to_vendor' order_id=order.id  %}" class="btn btn_orange" ><font color="#6798C4"></font>Visible To Store</a>
 
                                          {%endif%}
                                          {%endif%}

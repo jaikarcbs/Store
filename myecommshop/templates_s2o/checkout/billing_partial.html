@@ -1,10 +1,13 @@
 {% load crispy_forms_tags %}
-{{address_form.billing_name|as_crispy_field }}
-{{address_form.billing_phone_no|as_crispy_field }}
-{{address_form.billing_address_1|as_crispy_field }}
-{{address_form.billing_address_2|as_crispy_field }}
-{{address_form.billing_city_name|as_crispy_field }}
-{{address_form.billing_state|as_crispy_field }}
-{{address_form.billing_country|as_crispy_field }}
-{{address_form.billing_zip|as_crispy_field }}
-{{address_form.billing_address_id.as_hidden }}
+<div class="ml-2">
+        {{address_form.billing_name|as_crispy_field }}
+        {{address_form.billing_phone_no|as_crispy_field }}
+        {{address_form.billing_address_1|as_crispy_field }}
+        {{address_form.billing_address_2|as_crispy_field }}
+        {{address_form.billing_city_name|as_crispy_field }}
+        {{address_form.billing_state|as_crispy_field }}
+        {{address_form.billing_country|as_crispy_field }}
+        {{address_form.billing_zip|as_crispy_field }}
+        {{address_form.billing_address_id.as_hidden }}
+
+</div>

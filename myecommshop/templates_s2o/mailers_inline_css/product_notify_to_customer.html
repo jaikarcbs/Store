@@ -1,0 +1,61 @@
+<html>
+<head>
+    <title>product title</title>
+    <link href="https://fonts.googleapis.com/css?family=Open+Sans:300,400,600,700,800" rel="stylesheet" type="text/css">
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/font-awesome/4.5.0/css/font-awesome.min.css">
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <!-- Tell the browser to be responsive to screen width -->
+    <meta content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" name="viewport">
+</head>
+<style type="text/css">
+
+.footer {
+    text-align: center;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+a {
+    text-decoration: none;
+    color: #010101;
+}
+</style>
+
+<body style="margin: 0;font-family: Open Sans;font-weight: 400;color: #666666;background-color: #f5f5f5;">
+        <div class="" style="text-align: center;">
+        <span>Dear customer</span>
+    </div>
+    <div class="container" style="max-width: 700px;margin: 0 auto;border: 1px solid #dddddd;margin-top: 30px;">
+        <div class=" style =text-align : center;"></div>
+        <p>{{ product_title }} is now back in stock</p>
+        <div class="" style="align-items: center;">
+
+          {% if product_img %}
+          <img class="show-img" src="{{ product_img.url }}" alt="{{ product_title }}" data-origin="{{ product_img.url }}">
+          {% else %}
+          <img class="show-img" src="/static/dist/images/{{ no_image_placeholder_path }}" alt="{{ product_title }}">
+          {% endif %}
+
+        </div>
+        <div>
+            <p>price : {{ product_price }}</p>
+        </div>
+        <br>
+        <br>
+        <br>
+        <br>
+        <div>
+        <p>Thanks and regards</p>
+        <span>-----------------------------</span>
+        <br>
+        <br>
+        </div>
+        <section class="footer" style="text-align: center;font-size: 13px;font-weight: 700;">
+            <div>
+                <a href="{% url 'new_home' %}" class="btn button" style="text-decoration: none;color: #010101;">&nbsp;  Continue Shopping</a>
+            </div>
+        </section>
+    </div>
+</body>
+</html>

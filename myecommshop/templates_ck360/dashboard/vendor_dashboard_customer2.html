@@ -26,7 +26,7 @@ text-align: center;
 {% block content_body %}
 <div class="container-fluid mt-5">
     
-            <h5>Vendor Dashboard - {{vendor_title}}</h5>
+            <h5>Store Dashboard - {{vendor_title}}</h5>
             
             <ul class="nav nav-tabs bg-light mt-3">
 
@@ -40,9 +40,9 @@ text-align: center;
                 <li class="nav-item" ><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_delivery_option' vendor_slug=vendor_slug %}">Delivery Option</a></li> 
               <li class="nav-item" ><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_payment_option' vendor_slug=vendor_slug %}">Payment Option</a></li>
                <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_freeshpordval' vendor_slug=vendor_slug %}">Free Shipping Order Value</a></li>
-               {% comment %}
                    
                <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_mng_shipment' vendor_slug=vendor_slug %}">Manage Shipment</a></li>
+               {% comment %}
                {% endcomment %}
             </ul>
         

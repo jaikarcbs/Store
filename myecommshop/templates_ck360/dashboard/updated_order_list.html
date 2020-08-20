@@ -11,16 +11,18 @@
 {% endcomment %}
 {% endblock menu %}
 {% block content_body %}
-  <!-- breadcrumb start --><br>
-  <section class="breadcrumb-section breadcrumb-section-xs">
-    <div class="container-fluid breadcrumb-container">
-      <div class="row">
-        <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 breadcrumb-col">
-          <a href="{% url 'new_home' %}">Home  </a> <i class="fa fa-chevron-right"></i> <span> <a href="{% url 'pending_order_list' vendor_slug=vendor_slug %}">Pending Orders List  </a> </span> <i class="fa fa-chevron-right"></i><span> Edited Order List</span>
-        </div>
-      </div>
-    </div>
-  </section>
+  <!-- breadcrumb start -->
+<section class="breadcrumb-section breadcrumb-section-xs">
+  <div class="container-fluid breadcrumb-container no-bottom-margin">
+    <nav class="breadcrumb breadcrumb_ck360 ">
+      <a href="{% url 'new_home' %}" class="breadcrumb-item">Home </a>
+    <a class="breadcrumb-item" href="{% url 'pending_order_list' vendor_slug=vendor_slug %}">Pending Orders List </a>
+    <span class="breadcrumb-item active"> Edited Order List</span>
+    </nav>
+  </div>
+</section>
+<!-- breadcrumb end -->
+
   <section class="breadcrumb-section breadcrumb-section-xs">
 
     <div class="container-fluid breadcrumb-container">
@@ -32,7 +34,7 @@
       <thead>
         <th>Order Id</th>
         <th>Updated Date</th>
-        <th>Vendor Name</th>
+        <th>Store Name</th>
         <th>Original Order Value</th>
         <th>New Order Value</th>
         <th>Diff Amount</thead>

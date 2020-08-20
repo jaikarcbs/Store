@@ -1,10 +1,12 @@
-<div class="d-section d-spacing-medium">
+{% load catalog_tags %}
+
+<div class=" card d-section d-spacing-medium">
     <div>
         <div class="d-box-group">
             <div class="d-box d-text-center">
-                <div class="d-box-inner d-padding-small">
+                <div class=" card-header d-box-inner d-padding-small">
                     <h5>
-                        <span>Other Vendors on example-store</span>
+                        <span>Other Vendors on {% get_comp_name request %}</span>
                     </h5>
                 </div>
             </div>

@@ -44,7 +44,7 @@ table.dataTable tr th.select-checkbox.selected::after {
 
 <div class="container-fluid mt-5" >
 
- <h5>Vendor Dashboard  -  {{vendor_title}}</h5>
+ <h5>Franchise Dashboard  -  {{vendor_title}}</h5>
            
             <ul class="nav nav-tabs bg-light mt-3 mb-3">
               <li class="nav-item" ><a class="nav-link " href="{% url 'vendor_dashboard_order' vendor_slug=vendor_slug %}">Order Summary</a></li>
@@ -72,11 +72,11 @@ table.dataTable tr th.select-checkbox.selected::after {
               <li class="nav-item" ><a class="nav-link " href="{% url 'vendor_dashboard_catalog_setup_attributeoption' vendor_slug=vendor_slug %}">Attribute options</a></li>
               <li class="nav-item" ><a class="nav-link " href="{% url 'vendor_dashboard_catalog_setup_brand' vendor_slug=vendor_slug %}">Brand</a></li>
               <li class="nav-item" ><a class="nav-link " href="{% url 'vendor_dashboard_catalog_setup_product' vendor_slug=vendor_slug %}">Products</a></li>
-               <li class="nav-item"><a class="nav-link active" href="{% url 'vendor_dashboard_catalog_setup_vendor_product' vendor_slug=vendor_slug %}">Vendor Products</a></li>
+               <li class="nav-item"><a class="nav-link active" href="{% url 'vendor_dashboard_catalog_setup_vendor_product' vendor_slug=vendor_slug %}">Franchise Products</a></li>
                           
-             <li class="nav-item" ><a class="nav-link " href="{% url 'vendor_dashboard_catalog_setup_vendor_product_stock' vendor_slug=vendor_slug %}">Vendor Products Stock</a>
+             <li class="nav-item" ><a class="nav-link " href="{% url 'vendor_dashboard_catalog_setup_vendor_product_stock' vendor_slug=vendor_slug %}">Franchise Products Stock</a>
              </li>
-             <li class="nav-item"><a class="nav-link " href="{% url 'vendor_dashboard_zipcodes' vendor_slug=vendor_slug %}">Vendor Zipcode</a></li>
+             <li class="nav-item"><a class="nav-link " href="{% url 'vendor_dashboard_zipcodes' vendor_slug=vendor_slug %}">Franchise Zipcode</a></li>
              <li class="nav-item"><a class="nav-link "  href="{% url 'vendor_dashboard_upload_image' vendor_slug=vendor_slug %}">Upload Image</a></li>
                     <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_catalog_setup_shipping_charges' vendor_slug=vendor_slug %}">Shipping Charges Group</a></li>
             </ul>
@@ -97,17 +97,17 @@ table.dataTable tr th.select-checkbox.selected::after {
         </form>
       </div>
     <div class="col-md-4 mt-auto">
-     <a href="{% url 'vendor_dashboard_vendor_price_download_template' vendor_slug=vendor_slug %}" class="btn btn_outline_green btn-block active">Download Vendor Price Template</a>
+     <a href="{% url 'vendor_dashboard_vendor_price_download_template' vendor_slug=vendor_slug %}" class="btn btn_outline_green btn-block active">Download Franchise Price Template</a>
    </div>
      <div class="col-md-4 mt-auto">
-      <a href="{% url 'vendor_dashboard_catalog_setup_add_vendor_product' vendor_slug=vendor_slug %}" class="btn btn_green btn-block active">Add Vendor Product</a>
+      <a href="{% url 'vendor_dashboard_catalog_setup_add_vendor_product' vendor_slug=vendor_slug %}" class="btn btn_green btn-block active">Add Franchise Product</a>
     </div></div>
       <br>
 
       <div class="card mb-4">
         
         <div class="card-header">
-          <strong>Vendor Products List</strong>
+          <strong>Franchise Products List</strong>
           </div>
             <div style="padding:10px;">
               <div class="card-body">
@@ -116,7 +116,7 @@ table.dataTable tr th.select-checkbox.selected::after {
               <thead>
                 <tr>
                   <th>Product</th>
-                  <th>Vendor</th>
+                  <th>Franchise</th>
                   <th>Price</th>
                   <th>Discounted Price</th>
                   <th>Actions</th>
