@@ -1386,10 +1386,11 @@ def get_carts_for_checkout(request, shipping_state=None, delivery_option_id=None
     # cod charges
     cash_on_delivery_charges= decimal.Decimal(0)
     cash_on_delivery_percent = decimal.Decimal(0)
-    try:
-        cash_on_delivery_percent = Cash_On_Delivery_Charges.objects.first().charge_percent
-    except Exception as e:
-        raise Exception("COD charges not setup !")
+    if settings.ECOMM_COUNTRY != "UK":
+        try:
+            cash_on_delivery_percent = Cash_On_Delivery_Charges.objects.first().charge_percent
+        except Exception as e:
+            raise Exception("COD charges not setup !")
 
     # fetch customer credits
     credit_summaries = None

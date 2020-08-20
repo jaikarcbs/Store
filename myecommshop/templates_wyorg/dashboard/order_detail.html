@@ -89,7 +89,7 @@
                             <a class="nav-link " href="{% url 'admin_update_order_status' vendor_slug=vendor_slug order_id=order_id %}" aria-controls="update_order_status" >Update Order Status</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link " href="{% url 'admin_upload_invoice_doc' vendor_slug=vendor_slug order_id=order_id %}" aria-controls="upload_invoice_doc" >Upload Vendor Invoice Document</a>
+                            <a class="nav-link " href="{% url 'admin_upload_invoice_doc' vendor_slug=vendor_slug order_id=order_id %}" aria-controls="upload_invoice_doc" >Upload Franchise Invoice Document</a>
                         </li>
                         <li class="nav-item">
                             <a class="nav-link " href="{% url 'admin_update_courier_partner' vendor_slug=vendor_slug order_id=order_id %}" aria-controls="upload_ship_dispatch_doc" >Update Courier Partner</a>
@@ -211,7 +211,7 @@
                            <p>{{'weight in grams'|capfirst}}: {{item.weight_in_grams}}</p>
                             <p>{{'total weight in grams'|capfirst}}:{{item.total_weight_in_grams}}</p>
                             <p>{{'universal product sku'|capfirst}}:{{item.universal_product_sku}}</p>
-                            <p>{{'vendor sku'|capfirst}}:{{item.vendor_sku }}</p>
+                            <p>{{'Franchise sku'|capfirst}}:{{item.vendor_sku }}</p>
 
 
                         </div>
