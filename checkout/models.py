@@ -66,7 +66,7 @@ class BaseOrderInfo(TimeStampedModel):
     shipping_name = models.CharField(max_length=100)
     shipping_phone_no = models.CharField(max_length=20,blank=True, null=True)
     shipping_address_1 = models.CharField(max_length=255)
-    shipping_address_2 = models.CharField(max_length=255, blank=True)
+    shipping_address_2 = models.CharField(max_length=255, blank=True,null=True)
 
     shipping_city = models.ForeignKey(City, related_name='+', blank=True, null=True, on_delete=models.PROTECT)
     shipping_city_name = models.CharField(max_length=255, blank=True, null=True)
@@ -149,7 +149,7 @@ class Order(BaseOrderInfo):
     vendor_addressline2 = models.CharField(max_length=100, blank=True, null=True)
     # vendor_state = models.ForeignKey(StateProvince, help_text="Used to determine Inter state Tax.", max_length=20, to_field="iso_code", blank=True, null=True)
     vendor_city = models.ForeignKey(City, blank=True, null=True,on_delete=models.PROTECT)
-    vendor_zipcode = models.CharField(max_length=6, blank=True, null=True)
+    vendor_zipcode = models.CharField(max_length=100, blank=True, null=True)
 
     vendor_tin = models.CharField(verbose_name='VAT / TIN', max_length=30, blank=True, null=True)
     vendor_tan = models.CharField(max_length=30, blank=True, null=True)
