@@ -114,7 +114,7 @@ table.dataTable tr th.select-checkbox.selected::after {
                       <h5>select Franchises</h5>
                         <hr>
                     <div class="col-md-12"style="padding:10px;">
-                      <input type="checkbox" id="ckbCheckAllvendors"name="vendors" >All vendors</div>
+                      <input type="checkbox" id="ckbCheckAllvendors"name="vendors" >All Franchises</div>
                       <div class="row" style="padding-left:10px;">
                       {% for vendor in vendors_list%} 
                              <div class="col-md-3"> <input type="checkbox" class="vendors"name="vendors" value="{{vendor.id}}">{{vendor.title}}</div>
@@ -171,7 +171,7 @@ table.dataTable tr th.select-checkbox.selected::after {
               <thead>
                 <tr>
                   <th><input type="checkbox" id="selectAll" class="select-checkbox"></th>
-                  <th>Vendor Product</th>
+                  <th>Franchise Product</th>
                   <th>Publish</th>
                   <th>custom Label 0</th>
                   <th>custom Label 1</th>
