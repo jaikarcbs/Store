@@ -131,8 +131,8 @@
                                     <div class="d-column d-span9 d-span-last pl-1 pr-1">
                                         <div class="list-product-title clearfix">
                                             <h3>
-                                                <a class="d-prod-title color_dark prodTitle" title="{{ p.product.title }}" href="{% url 'catalog_product' product_slug=p.product.slug %}?vendor_slug={{ p.vendor.slug }} ">
-                                                    {{ p.product.title }}
+                                                <a class="d-prod-title  color_dark prodTitle" title="{{ p.product.title }}" href="{% url 'catalog_product' product_slug=p.product.slug %}?vendor_slug={{ p.vendor.slug }} ">
+                                                    {{ p.product.title|truncatechars:15 }}
                                                 </a>
                                             </h3>
                                         </div>

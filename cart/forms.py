@@ -148,7 +148,7 @@ class CartDeliveryOptionForm(forms.Form):
         super(CartDeliveryOptionForm, self).__init__(*args, **kwargs)
 
         if settings.ECOMM_COUNTRY == "UK":
-            self.fields['delivery_option'] = forms.ChoiceField(choices=shistation_delivery_options(self.request),
+            self.fields['delivery_option'] = forms.ChoiceField(choices=get_delivery_options(),
                                                                widget=forms.RadioSelect(),initial='-1', required = True,)
         else:
             self.fields['delivery_option'] = forms.ChoiceField(choices=get_delivery_options(),
