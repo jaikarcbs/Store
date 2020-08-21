@@ -19,7 +19,7 @@ list-style: none;
                     {% if node.has_stock %}
                         <li><a href="{% url 'browse_site_category_catalog_land' category_slug=node.cat.slug %}">{{node.cat.name}} {% if node.children %} <i class="fa fa-caret-right"></i>{% endif %}</a>
                         {% if node.children %}
-                            <div class="megadrop">
+                            <div class="megadrop ml-2">
                                 <div class="row ml-2">
                                     {% for child_n in node.children %}
                                         {% if child_n.has_stock %}
