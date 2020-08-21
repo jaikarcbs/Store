@@ -4963,8 +4963,8 @@ def vendor_dashboard_catalog_setup(request,vendor_slug, template_name='dashboard
 
 
 def add_category(request,vendor_slug,template_name='dashboard/vendor_dashboard_catalog_setup_category_form.html'):
-    if not (request.user.is_authenticated and request.user.is_superuser == True):
-        return render(request, '404.html')
+    allow_admin_users_only(request)
+
     if USE_SHARED_CATALOG == True:
         return render(request, '404.html')
     else:
@@ -4994,8 +4994,8 @@ def add_category(request,vendor_slug,template_name='dashboard/vendor_dashboard_c
 
 
 def edit_category(request,pk,vendor_slug,template_name='dashboard/vendor_dashboard_catalog_setup_category_form.html'):
-    if not (request.user.is_authenticated and request.user.is_superuser == True):
-        return render(request, '404.html')
+    allow_admin_users_only(request)
+
     if USE_SHARED_CATALOG == True:
         return render(request, '404.html')
     else:
@@ -5022,8 +5022,8 @@ def edit_category(request,pk,vendor_slug,template_name='dashboard/vendor_dashboa
 
 
 def delete_category(request, pk,vendor_slug=None):
-    if not (request.user.is_authenticated and request.user.is_superuser == True):
-        return render(request, '404.html')
+    allow_admin_users_only(request)
+
     if USE_SHARED_CATALOG == True:
         return render(request, '404.html')
     else:
@@ -5048,8 +5048,8 @@ def vendor_dashboard_catalog_setup_taxclass(request,vendor_slug, template_name='
 
 
 def add_taxclass(request,vendor_slug,template_name='dashboard/vendor_dashboard_catalog_setup_taxclass_form.html'):
-    if not (request.user.is_authenticated and request.user.is_superuser == True):
-        return render(request, '404.html')
+    allow_admin_users_only(request)
+
     if USE_SHARED_CATALOG == True:
         return render(request, '404.html')
     else:
@@ -5071,8 +5071,8 @@ def add_taxclass(request,vendor_slug,template_name='dashboard/vendor_dashboard_c
 
 
 def edit_taxclass(request,pk,vendor_slug,template_name='dashboard/vendor_dashboard_catalog_setup_taxclass_form.html'):
-    if not (request.user.is_authenticated and request.user.is_superuser == True):
-        return render(request, '404.html')
+    allow_admin_users_only(request)
+
     if USE_SHARED_CATALOG == True:
         return render(request, '404.html')
     else:
@@ -5092,8 +5092,8 @@ def edit_taxclass(request,pk,vendor_slug,template_name='dashboard/vendor_dashboa
 
 
 def delete_taxclass(request, pk,vendor_slug=None):
-    if not (request.user.is_authenticated and request.user.is_superuser == True):
-        return render(request, '404.html')
+    allow_admin_users_only(request)
+
     if USE_SHARED_CATALOG == True:
         return render(request, '404.html')
     else:
@@ -5122,8 +5122,8 @@ def vendor_dashboard_catalog_setup_attributeoption(request,vendor_slug, template
 
 
 def add_attributeoption(request,vendor_slug,template_name='dashboard/vendor_dashboard_catalog_setup_attributeoption_form.html'):
-    if not (request.user.is_authenticated and request.user.is_superuser == True):
-        return render(request, '404.html')
+    allow_admin_users_only(request)
+
     if USE_SHARED_CATALOG == True:
         return render(request, '404.html')
     else:
@@ -5153,8 +5153,8 @@ def add_attributeoption(request,vendor_slug,template_name='dashboard/vendor_dash
 
 
 def edit_attributeoption(request,pk,vendor_slug,template_name='dashboard/vendor_dashboard_catalog_setup_attributeoption_form.html'):
-    if not (request.user.is_authenticated and request.user.is_superuser == True):
-        return render(request, '404.html')
+    allow_admin_users_only(request)
+
     if USE_SHARED_CATALOG == True:
         return render(request, '404.html')
     else:
@@ -5178,8 +5178,8 @@ def edit_attributeoption(request,pk,vendor_slug,template_name='dashboard/vendor_
 
 
 def delete_attributeoption(request, pk,vendor_slug=None):
-    if not (request.user.is_authenticated and request.user.is_superuser == True):
-        return render(request, '404.html')
+    allow_admin_users_only(request)
+
     if USE_SHARED_CATALOG == True:
         return render(request, '404.html')
     else:
@@ -5237,8 +5237,8 @@ def vendor_dashboard_catalog_setup_brand(request, vendor_slug,template_name='das
 
 
 def add_brand(request,vendor_slug,template_name='dashboard/vendor_dashboard_catalog_setup_brand_form.html'):
-    if not (request.user.is_authenticated and request.user.is_superuser == True):
-        return render(request, '404.html')
+    allow_admin_users_only(request)
+
     if USE_SHARED_CATALOG == True:
         return render(request, '404.html')
     else:
@@ -5269,8 +5269,8 @@ def add_brand(request,vendor_slug,template_name='dashboard/vendor_dashboard_cata
 
 
 def edit_brand(request,pk,vendor_slug,template_name='dashboard/vendor_dashboard_catalog_setup_brand_form.html'):
-    if not (request.user.is_authenticated and request.user.is_superuser == True):
-        return render(request, '404.html')
+    allow_admin_users_only(request)
+
     if USE_SHARED_CATALOG == True:
         return render(request, '404.html')
     else:
@@ -5295,8 +5295,8 @@ def edit_brand(request,pk,vendor_slug,template_name='dashboard/vendor_dashboard_
 
 
 def delete_brand(request, pk,vendor_slug=None):
-    if not (request.user.is_authenticated and request.user.is_superuser == True):
-        return render(request, '404.html')
+    allow_admin_users_only(request)
+
     if USE_SHARED_CATALOG == True:
         return render(request, '404.html')
     else:
@@ -5351,8 +5351,8 @@ def vendor_dashboard_catalog_setup_hsncode(request,vendor_slug, template_name='d
 
 
 def add_hsncode(request,vendor_slug,template_name='dashboard/vendor_dashboard_catalog_setup_hsncode_form.html'):
-    if not (request.user.is_authenticated and request.user.is_superuser == True):
-        return render(request, '404.html')
+    allow_admin_users_only(request)
+
     if USE_SHARED_CATALOG == True:
         return render(request, '404.html')
     else:
@@ -5375,8 +5375,8 @@ def add_hsncode(request,vendor_slug,template_name='dashboard/vendor_dashboard_ca
 
 
 def edit_hsncode(request,pk,vendor_slug,template_name='dashboard/vendor_dashboard_catalog_setup_hsncode_form.html'):
-    if not (request.user.is_authenticated and request.user.is_superuser == True):
-        return render(request, '404.html')
+    allow_admin_users_only(request)
+
     if USE_SHARED_CATALOG == True:
         return render(request, '404.html')
     else:
@@ -5396,8 +5396,8 @@ def edit_hsncode(request,pk,vendor_slug,template_name='dashboard/vendor_dashboar
 
 
 def delete_hsncode(request, pk,vendor_slug=None):
-    if not (request.user.is_authenticated and request.user.is_superuser == True):
-        return render(request, '404.html')
+    allow_admin_users_only(request)
+
     if USE_SHARED_CATALOG == True:
         return render(request, '404.html')
     else:
@@ -5504,8 +5504,8 @@ IntraStateTaxFormset = modelformset_factory(IntraStateTax,form=forms.IntraStateT
 InterStateTaxFormset = modelformset_factory(InterStateTax,form=forms.InterStateTaxForm,can_delete=True,  extra=1)
 
 def add_product(request,vendor_slug,template_name='dashboard/vendor_dashboard_catalog_setup_product_form.html'):
-    if not (request.user.is_authenticated and request.user.is_superuser == True):
-        return render(request, '404.html')
+    allow_admin_users_only(request)
+
     if USE_SHARED_CATALOG == True:
         return render(request, '404.html')
     else:
@@ -5578,8 +5578,8 @@ def add_product(request,vendor_slug,template_name='dashboard/vendor_dashboard_ca
 
 
 def edit_product(request,pk,vendor_slug,template_name='dashboard/vendor_dashboard_catalog_setup_product_form.html'):
-    if not (request.user.is_authenticated and request.user.is_superuser == True):
-        return render(request, '404.html')
+    allow_admin_users_only(request)
+
     if USE_SHARED_CATALOG == True:
         return render(request, '404.html')
     else:
@@ -5705,8 +5705,8 @@ def edit_product(request,pk,vendor_slug,template_name='dashboard/vendor_dashboar
 
 
 def delete_product(request, pk,vendor_slug=None):
-    if not (request.user.is_authenticated and request.user.is_superuser == True):
-        return render(request, '404.html')
+    allow_admin_users_only(request)
+
     if USE_SHARED_CATALOG == True:
         return render(request, '404.html')
     else:
@@ -5761,8 +5761,8 @@ def vendor_dashboard_catalog_setup_vendor_product(request,vendor_slug, template_
 
 
 def add_vendor_product(request,vendor_slug,template_name='dashboard/vendor_dashboard_catalog_setup_vendor_product_form.html'):
-    if not (request.user.is_authenticated and request.user.is_superuser == True):
-        return render(request, '404.html')
+    allow_admin_users_only(request)
+
     success_url = reverse('vendor_dashboard_catalog_setup_vendor_product',kwargs={"vendor_slug":vendor_slug})
     vendor = get_object_or_404(Vendor, slug=vendor_slug)
     vendor_product_qs = VendorProduct.objects.filter(vendor=vendor).select_related('product')
@@ -5784,8 +5784,8 @@ def add_vendor_product(request,vendor_slug,template_name='dashboard/vendor_dashb
 
 
 def edit_vendor_product(request,pk,vendor_slug,template_name='dashboard/vendor_dashboard_catalog_setup_vendor_product_form.html'):
-    if not (request.user.is_authenticated and request.user.is_superuser == True):
-        return render(request, '404.html')
+    allow_admin_users_only(request)
+
 
     success_url = reverse('vendor_dashboard_catalog_setup_vendor_product',kwargs={"vendor_slug":vendor_slug})
     vendor = get_object_or_404(Vendor, slug=vendor_slug)
@@ -5805,8 +5805,8 @@ def edit_vendor_product(request,pk,vendor_slug,template_name='dashboard/vendor_d
 
 
 def delete_vendor_product(request, pk,vendor_slug=None):
-    if not (request.user.is_authenticated and request.user.is_superuser == True):
-        return render(request, '404.html')
+    allow_admin_users_only(request)
+
 
     success_url = reverse('vendor_dashboard_catalog_setup_vendor_product',kwargs={"vendor_slug":vendor_slug})
     vendor_product = VendorProduct.objects.get(pk=pk)
@@ -6531,6 +6531,7 @@ def super_admin_dashboard_delivery_option(request, template_name='dashboard/supe
     if not (request.user.is_authenticated and request.user.is_superuser == True):
         return render(request, '404.html')
 
+
     delivery_qs =DeliveryOption.objects.all()
     return render(request, template_name, locals())
 
@@ -7154,8 +7155,8 @@ ShippingChargesSlabFormset= modelformset_factory(ShippingChargesSlab,form=Shippi
 
 
 def vendor_dashboard_catalog_setup_add_shipping_charges(request,vendor_slug,template_name='dashboard/vendor_dashboard_catalog_setup_shipping_charges_form.html'):
-    if not (request.user.is_authenticated and request.user.is_superuser == True):
-        return render(request, '404.html')
+    allow_admin_users_only(request)
+
     if USE_SHARED_CATALOG == True:
         return render(request, '404.html')
     else:
@@ -7191,8 +7192,8 @@ def vendor_dashboard_catalog_setup_add_shipping_charges(request,vendor_slug,temp
 
 
 def vendor_dashboard_catalog_setup_edit_shipping_charges(request,pk,vendor_slug,template_name='dashboard/vendor_dashboard_catalog_setup_shipping_charges_form.html'):
-    if not (request.user.is_authenticated and request.user.is_superuser == True):
-        return render(request, '404.html')
+    allow_admin_users_only(request)
+
     if USE_SHARED_CATALOG == True:
         return render(request,'404.html')
     else:
@@ -7238,8 +7239,8 @@ def vendor_dashboard_catalog_setup_edit_shipping_charges(request,pk,vendor_slug,
 
 
 def delete_vendor_dashboard_catalog_setup_shipping_charges(request,pk,vendor_slug):
-    if not (request.user.is_authenticated and request.user.is_superuser == True):
-        return render(request, '404.html')
+    allow_admin_users_only(request)
+
     if USE_SHARED_CATALOG == True:
         return render(request,'404.html')
     else:
@@ -7349,8 +7350,10 @@ def delete_super_admin_catalog_setup_shipping_charges(request,pk):
 
 def vendor_dashboard_mng_shipment(request, vendor_slug=None, template_name='dashboard/vendor_dashboard_mng_shipment.html'):
 
-    if not (request.user.is_authenticated and request.user.is_staff == True):
-        return render(request, '404.html')
+    allow_admin_users_only(request)
+
+    # if not (request.user.is_authenticated and request.user.is_staff == True):
+    #     return render(request, '404.html')
 
     context = {'vendor_slug':vendor_slug,}
     vendor_title = Vendor.objects.get(slug=vendor_slug).title
@@ -7359,9 +7362,7 @@ def vendor_dashboard_mng_shipment(request, vendor_slug=None, template_name='dash
     return render(request, template_name, context)
 
 def vendor_dashboard_mng_shipment_shipped(request, vendor_slug=None, template_name='dashboard/vendor_dashboard_mng_shipment_shipped.html'):
-
-    if not (request.user.is_authenticated and request.user.is_staff == True):
-        return render(request, '404.html')
+    allow_admin_users_only(request)
 
     context = {'vendor_slug':vendor_slug,}
     vendor_title = Vendor.objects.get(slug=vendor_slug).title
@@ -7370,9 +7371,10 @@ def vendor_dashboard_mng_shipment_shipped(request, vendor_slug=None, template_na
     return render(request, template_name, context)
 
 def vendor_dashboard_mng_shipment_cancelled(request, vendor_slug=None, template_name='dashboard/vendor_dashboard_mng_shipment_cancelled.html'):
+    allow_admin_users_only(request)
 
-    if not (request.user.is_authenticated and request.user.is_staff == True):
-        return render(request, '404.html')
+    # if not (request.user.is_authenticated and request.user.is_staff == True):
+    #     return render(request, '404.html')
 
     context = {'vendor_slug':vendor_slug,}
     vendor_title = Vendor.objects.get(slug=vendor_slug).title
@@ -7382,8 +7384,9 @@ def vendor_dashboard_mng_shipment_cancelled(request, vendor_slug=None, template_
 
 def vendor_dashboard_mng_shipment_onhold(request, vendor_slug=None, template_name='dashboard/vendor_dashboard_mng_shipment_onhold.html'):
 
-    if not (request.user.is_authenticated and request.user.is_staff == True):
-        return render(request, '404.html')
+    allow_admin_users_only(request)
+    # if not (request.user.is_authenticated and request.user.is_staff == True):
+    #     return render(request, '404.html')
 
     context = {'vendor_slug':vendor_slug,}
     vendor_title = Vendor.objects.get(slug=vendor_slug).title
@@ -7396,8 +7399,7 @@ def vendor_dashboard_mng_shipment_onhold(request, vendor_slug=None, template_nam
 
 def download_shipment_label(request, vendor_slug=None, order_id=None, template_name='dashboard/download_shipment_label.html'):
 
-    if not (request.user.is_authenticated and request.user.is_staff == True):
-        return render(request, '404.html')
+    allow_admin_users_only(request)
 
     context = {'vendor_slug':vendor_slug,}
     order=Order.objects.get(vendor__slug = vendor_slug, id=order_id)
