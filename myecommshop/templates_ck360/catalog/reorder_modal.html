@@ -93,15 +93,18 @@
                         <input type="hidden" name="biaVendor" value="{{ vendor_product.vendor_id }}"
                                id="biaVendor">
                         <input type="hidden" name="buyNow" value="1">
-                        <span class="d-button d-button-oneclick d-button-icon reorder-modal-atc-button">
+                        <input class="btn btn-outline-secondary btn-block" id="buy_now_one" type="submit" value=" Buy Now">
+                        {% comment %}
+                            
+                        <span class="btn btn-outline-secondary btn-block reorder-modal-atc-button">
                             <span class="d-button-inner">
-                                <i class="fa fa-shopping-bag"></i>
                                 <input class="d-button-input" type="submit">
-                                <span class="d-button-text" aria-hidden="true">
+                                <span class="d-button-textbtn btn-outline-secondary" aria-hidden="true">
                                     Buy Now
                                 </span>
                             </span>
                         </span>
+                        {% endcomment %}
                     </form>
                 </div>
                 <div class="d-row">
@@ -113,15 +116,20 @@
                         <input type="hidden" name="biaVendor" value="{{ vendor_product.vendor_id }}"
                                id="biaVendor">
                         <div class="d-row d-spacing-small">
-                            <span class="d-button d-button-primary d-button-icon reorder-modal-atc-button">
+                            <input class="btn btn_orange btn-block mt-3" type="submit" id =
+                            "add-prod-to-cart" value="Add to Cart" style="padding-inline: 5px;">
+                            {% comment %}
+                        <div class="d-row d-spacing-small">
+                                
+                            <span class="btn btn_orange btn-block mt-3 reorder-modal-atc-button">
                                 <span class="d-button-inner">
-                                    <i class="fa fa-shopping-cart"></i>
                                     <input class="d-button-input" type="submit">
-                                    <span class="d-button-text" aria-hidden="true">
-                                        Add to Cartfffffffff
+                                    <span class="" aria-hidden="true">
+                                        Add to Cart
                                     </span>
                                 </span>
                             </span>
+                            {% endcomment %}
                         </div>
                     </form>
                 </div>

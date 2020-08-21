@@ -10,6 +10,8 @@ from .models import SuperAdminDashboardPref, VendorAdminDashboardPref
 from catalog.models import Vendor,Category,ProductAttribute,ProductVariationAttribute,ProductCategories,IntraStateTax,InterStateTax,DeliveryOption,VenFreeShpOrdVal,VendorShippingChargesGroup,ShippingChargesSlab,VendorZipCode,FreeShippingOrderValue,VendorProduct,Taxclass,AttributeOption,Brand,HsnCode, ProductStockSummary, StateProvince, Country, District, Product, City, PayableToVendor
 from accounts.models import UserProfile
 from checkout.forms import get_delivery_options,get_payment_methods
+from checkout.models import PaymentGateway, PaymentGatewayParam
+
 
 class DownloadOrdersForm(forms.Form):
 
@@ -1928,4 +1930,67 @@ class InterStateTaxForm(forms.ModelForm):
         model = InterStateTax
         fields = ('tax_class',)
      
+
+class PaymentGatewayForm(forms.ModelForm):
+    def __init__(self, *args, **kwargs):
+        super(PaymentGatewayForm, self).__init__(*args, **kwargs)
+        self.helper = FormHelper()
+        self.helper.form_tag = False
+        self.helper.disable_csrf = True
+        self.helper.layout = Layout(
+            Div(
+                Div('environment', css_class="col-md-6"),
+                Div('payment_method', css_class="col-md-6"),
+
+                css_class='row'
+            ),
+            Div(
+                Div('vendor', css_class="col-md-6"),
+                Div('is_platform', css_class="col-md-6"),
+
+                css_class='row'
+            ), 
+            Div(
+                Div('is_active', css_class="col-md-3"),
+                css_class='row'
+            ),
+        ) 
+
+    def clean(self):
+        vendor =self.cleaned_data.get('vendor')
+        if vendor:
+            env = PaymentGateway.objects.filter(vendor=vendor,is_active=True).first()
+        else:
+            env = PaymentGateway.objects.filter(is_active=True).first()
+
+        if env:
+            raise forms.ValidationError('this Store Already Exist')
+            
+        return self.cleaned_data
  
+    class Meta:
+        model = PaymentGateway
+        fields = ('environment','payment_method','vendor','is_platform','is_active')
+
+
+
+
+class PaymentGatewayParamForm(forms.ModelForm):
+    def __init__(self, *args, **kwargs):
+        super(PaymentGatewayParamForm, self).__init__(*args, **kwargs)
+        self.helper = FormHelper()
+        self.helper.form_show_labels = False 
+        self.helper.form_tag = False
+        self.helper.disable_csrf = True
+        self.helper.layout = Layout(
+            Div(
+                Div('key', css_class="col-md-6"),
+                Div('value', css_class="col-md-6"),
+
+                css_class='row'
+            ),
+        ) 
+ 
+    class Meta:
+        model = PaymentGatewayParam
+        fields = ('key','value')
