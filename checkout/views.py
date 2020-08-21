@@ -2698,9 +2698,9 @@ def paypal_payment_gateway_response(request):
         name = payer['name']['given_name']
         surname = payer['name']['surname']
         billing_name ='%s %s' %(name,surname)
-        billing_address = payer.get('address',None)
-        purchase_units = paypal_data.get('purchase_units',None)
-        shipping_address = purchase_units[0].get('shipping',None)
+        billing_address = payer.get('address','')
+        purchase_units = paypal_data.get('purchase_units','')
+        shipping_address = purchase_units[0].get('shipping','')
         form_dict.update({
         'shipping_name':shipping_address['name']['full_name'],
         'shipping_address_1':shipping_address['address']['address_line_1'],
@@ -2711,13 +2711,13 @@ def paypal_payment_gateway_response(request):
         'shipping_country':shipping_address['address']['country_code'],
         'shipping_zip':shipping_address['address']['postal_code'],
         'billing_name':billing_name,
-        'billing_address_1':billing_address.get('address_line_1',None),
-        'billing_address_2':billing_address.get('address_line_2',None),
-        'billing_city_name':billing_address.get('admin_area_2',None),
-        'billing_state_name':billing_address.get('admin_area_1',None),
-        'billing_county':billing_address.get('admin_area_1',None),
-        'billing_country':billing_address.get('country_code',None),
-        'billing_zip':billing_address.get('postal_code',None),
+        'billing_address_1':billing_address.get('address_line_1',''),
+        'billing_address_2':billing_address.get('address_line_2',''),
+        'billing_city_name':billing_address.get('admin_area_2',''),
+        'billing_state_name':billing_address.get('admin_area_1',''),
+        'billing_county':billing_address.get('admin_area_1',''),
+        'billing_country':billing_address.get('country_code',''),
+        'billing_zip':billing_address.get('postal_code',''),
         'payment_method':Order.PAYPAL_CHECKOUT,
         'status' :Order.SUBMITTED
         })
