@@ -89,7 +89,8 @@ from .forms import (AirwayBillNoUpdateForm, AttributeoptionForm, BrandForm,
                     TaxclassForm, VendorAdminDaywiseFilterForm,
                     VendorAdminMonthwiseFilterForm,CsvImportForm,DeliveryOptionForm,VendorZipCodeForm,VenFreeShpOrdValForm,FreeShippingOrderValueForm,VendorDelOptForm,VendorPayOptForm)
 from .models import SuperAdminDashboardPref, VendorAdminDashboardPref
-from checkout.models import VendorDelOpt,VendorPayOpt
+from checkout.models import VendorDelOpt,VendorPayOpt,PaymentGateway, PaymentGatewayParam
+from dashboard.forms import PaymentGatewayForm, PaymentGatewayParamForm 
 from catalog.models import VendorOrderComm
 from myutils.decimal_utils import round_decimal
 from mascat import models as mascat_models
@@ -7222,7 +7223,7 @@ def vendor_dashboard_catalog_setup_edit_shipping_charges(request,pk,vendor_slug,
                             if s_form.cleaned_data.get('shipping_charge_type'):
                                 # print(s_form.cleaned_data, instance)
                                 s_insta = s_form.save(commit=False)
-                                s_insta.vendor_shipping_charges_group_id = instance.id
+                                s_insta.vendor_shipping_charges_group_id = instance.id 
                                 s_insta.save()
                 return HttpResponseRedirect(success_url)
             else:
@@ -7514,3 +7515,122 @@ def dashboard_mng_shipment_onhold(request, template_name='dashboard/dashboard_mn
     return render(request, template_name, context)
 
 
+def super_admin_catalog_setup_paymentgateway(request, template_name='dashboard/super_admin_catalog_setup_paymentgateway.html'):
+
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+
+    pay = PaymentGateway.objects.all()
+    return render(request, template_name, locals())
+
+PaymentGatewayParamFormset = modelformset_factory(PaymentGatewayParam,form=PaymentGatewayParamForm,can_delete=True, extra=1)
+
+
+
+
+
+def super_admin_catalog_setup_add_paymentgateway(request,template_name='dashboard/super_admin_catalog_setup_paymentgateway_form.html'):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+    success_url = reverse('super_admin_catalog_setup_paymentgateway')
+    # pay = PaymentGateway.objects.all()
+    if request.method == 'POST':
+        form=PaymentGatewayForm(request.POST)
+        formset = PaymentGatewayParamFormset(request.POST,prefix='param')
+        
+        if form.is_valid() and formset.is_valid():
+            with transaction.atomic():
+                payment = form.save()
+                for param_form in formset:
+                    param = param_form.cleaned_data
+                    if param:
+                        payment_param = param_form.save(commit=False)
+                        payment_param.payment_gateway = payment
+                        payment_param.save()
+
+            return HttpResponseRedirect(success_url)
+
+    else:
+        form=PaymentGatewayForm()
+        formset = PaymentGatewayParamFormset(prefix='param', queryset=PaymentGatewayParam.objects.none())
+        # form = SuperVendorShippingChargesGroupForm()
+        # param_formset =ShippingChargesSlabFormset(prefix='param',queryset=ShippingChargesSlab.objects.none())
+    
+    context = {'form':form,'slab_formset':formset,'title':"Add PaymentGateway"}
+    return render(request, template_name,context )
+
+
+
+
+
+
+
+def super_admin_catalog_setup_edit_paymentgateway(request,pk,template_name='dashboard/super_admin_catalog_setup_paymentgateway_form.html'):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+    success_url = reverse('super_admin_catalog_setup_paymentgateway')
+    instance = PaymentGateway.objects.get(pk=pk)
+    param_insance = PaymentGatewayParam.objects.filter(payment_gateway=instance)
+    print(param_insance, 'param_insance')
+    
+    if request.method == 'POST':
+        form = PaymentGatewayForm(request.POST,instance=instance)
+        param_formset =PaymentGatewayParamFormset(request.POST,prefix='param')
+   
+        if form.is_valid() and param_formset.is_valid():
+            with transaction.atomic():
+                py = PaymentGateway.objects.filter(id=pk).update(**form.cleaned_data)
+
+                # for attr_form in param_formset:
+                #     attr = attr_form.cleaned_data
+                #     if attr.get('id'):
+                #         if not attr.get('DELETE'):
+                #             attr_up_dict= attr.copy()
+                #             attr_up_dict['id']=attr.get('id').id
+                #             attr_up_dict.pop('DELETE')
+                #             PaymentGatewayParam.objects.filter(id=attr.get('id').id).update(**attr_up_dict)
+                #         else:
+                #             PaymentGatewayParam.objects.filter(id=attr.get('id').id).delete()
+                #     else:
+                #         if attr.get('attribute'):
+                #             attribute = attr_form.save(commit=False)
+                #             attribute.payment_gateway = instance
+                #             attribute.save()
+
+                for p_form in param_formset:
+                    if p_form.cleaned_data.get('id'):
+                        if not p_form.cleaned_data.get('DELETE'):
+                            s_up_dict= p_form.cleaned_data.copy()
+                            s_up_dict['id']=p_form.cleaned_data.get('id').id
+                            s_up_dict.pop('DELETE')
+                            PaymentGatewayParam.objects.filter(id=p_form.cleaned_data.get('id').id).update(**s_up_dict)
+                        else:
+                            PaymentGatewayParam.objects.filter(id=p_form.cleaned_data.get('id').id).delete()
+                    else:
+                        # pass
+                        # if p_form.cleaned_data.get('payment_gateway'):
+                        #     print(p_form.cleaned_data, instance.id)
+                        s_insta = p_form.save(commit=False)
+                        s_insta.payment_gateway = instance
+                        s_insta.save()
+            return HttpResponseRedirect(success_url)
+        else:
+            print(form.errors)
+            print(param_formset.errors)
+
+    else:
+        form = PaymentGatewayForm(instance=instance)
+        param_formset =PaymentGatewayParamFormset(prefix='param',queryset=param_insance)
+    context = {'instance':instance,'form':form,'slab_formset':param_formset,'title':"Update Payment gate way"}
+    return render(request, template_name,context )
+
+
+
+def delete_super_admin_catalog_setup_paymentgateway(request,pk):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+    success_url = reverse('super_admin_catalog_setup_paymentgateway')
+    dl =PaymentGateway.objects.get(pk=pk)
+    dl.delete()
+    messages.success(request,"Successfully Deleted Payment Gate Way")
+    return HttpResponseRedirect(success_url)

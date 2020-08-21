@@ -634,8 +634,6 @@ def payal_place_order(request):
             'package_code':package_code,
             })
 
-
-       
         
         # print(form_dict,'form_dict')
         order_number = None
@@ -646,15 +644,18 @@ def payal_place_order(request):
                 order, order_items = create_order_2(request, form_dict, transaction_id, c)
                 order_number = order.id
                 checkout_order_dict.update({'order_number': order.id, 'message': '', 'transaction_id': str(transaction_id) })
-        # except NoStockError as e2:
-        #     logger.exception("error while processing order.")
-        #     checkout_errors.append(
-        #         "Unable to place order. Product -%s does not have sufficient stock." % (e2))
-        #     return render(request, 'checkout/error.html', locals())
+        except NoStockError as e2:
+            logger.exception("error while processing order.",(e2))
+            err = "Unable to place order. Product -{0} does not have sufficient stock.".format(e2)
+            checkout_order_dict.update({'error':err})
+            return render(request, 'checkout/payment_gateway_failure.html', locals())
 
         except Exception as e:
             logger.exception("error while processing order.",e)
             print(e)
+            checkout_order_dict.update({'error':e})
+            return render(request, 'checkout/payment_gateway_failure.html', locals())
+
             # return render(request, 'checkout/error.html', locals())
         return HttpResponse(json.dumps(checkout_order_dict))
 
