@@ -2693,63 +2693,121 @@ def paypal_payment_gateway_response(request):
     response = {}
 
     if paypal_data:
-        payer = paypal_data.get('payer')
+        payer = paypal_data.get('payer',None)
+        payer_name = payer.get('name','')
         status = None
-        name = payer['name']['given_name']
-        surname = payer['name']['surname']
-        billing_name ='%s %s' %(name,surname)
+        billing_name = None
+        if payer_name:
+            name = payer_name.get('given_name','')
+            surname = payer_name.get('surname','')
+            billing_name ='%s %s' %(name,surname)
+
         billing_address = payer.get('address','')
-        purchase_units = paypal_data.get('purchase_units','')
-        shipping_address = purchase_units[0].get('shipping','')
+        purchase_units = paypal_data.get('purchase_units',[])
+        shipping = None
+        shipping_address = None
+        shipping_name = None
+        paypal_payment = None
+        payee = None
+
+        for purchase in purchase_units:
+            shipping = purchase.get('shipping',None)
+            paypal_payment = purchase.get('payments',None)
+            payee = purchase.get('payee',None)
+
+        if shipping:
+            shipping_address = shipping.get('address','')
+            shipping_name = shipping.get('name','')
+
+
+        if shipping_name:
+            form_dict.update({
+            'shipping_name':shipping_name.get('full_name',''),
+            })
+        if shipping_address:
+            form_dict.update({
+            'shipping_address_1':shipping_address.get('address_line_1',''),
+            'shipping_address_2':shipping_address.get('address_line_2',''),
+            'shipping_city_name':shipping_address.get('admin_area_2',''),
+            'shipping_state_name':shipping_address.get('admin_area_1',''),
+            'shipping_county':shipping_address.get('admin_area_1',''),
+            'shipping_country':shipping_address.get('country_code',''),
+            'shipping_zip':shipping_address.get('postal_code',''),
+            })
+        if billing_name:
+            form_dict.update({
+            'billing_name':billing_name,
+            })
+
+        if billing_address:
+            form_dict.update({
+            'billing_name':billing_name,
+            'billing_address_1':billing_address.get('address_line_1',''),
+            'billing_address_2':billing_address.get('address_line_2',''),
+            'billing_city_name':billing_address.get('admin_area_2',''),
+            'billing_state_name':billing_address.get('admin_area_1',''),
+            'billing_county':billing_address.get('admin_area_1',''),
+            'billing_country':billing_address.get('country_code',''),
+            'billing_zip':billing_address.get('postal_code',''),
+            })
+
         form_dict.update({
-        'shipping_name':shipping_address['name']['full_name'],
-        'shipping_address_1':shipping_address['address']['address_line_1'],
-        'shipping_address_2':shipping_address['address']['address_line_2'],
-        'shipping_city_name':shipping_address['address']['admin_area_2'],
-        'shipping_state_name':shipping_address['address']['admin_area_1'],
-        'shipping_county':shipping_address['address']['admin_area_1'],
-        'shipping_country':shipping_address['address']['country_code'],
-        'shipping_zip':shipping_address['address']['postal_code'],
-        'billing_name':billing_name,
-        'billing_address_1':billing_address.get('address_line_1',''),
-        'billing_address_2':billing_address.get('address_line_2',''),
-        'billing_city_name':billing_address.get('admin_area_2',''),
-        'billing_state_name':billing_address.get('admin_area_1',''),
-        'billing_county':billing_address.get('admin_area_1',''),
-        'billing_country':billing_address.get('country_code',''),
-        'billing_zip':billing_address.get('postal_code',''),
         'payment_method':Order.PAYPAL_CHECKOUT,
         'status' :Order.SUBMITTED
         })
 
-        paypal_payment = purchase_units[0].get('payments',None)
-        payee = purchase_units[0].get('payee',None)
-        refund_url = paypal_payment['captures'][0]['links'][1]
-        links = paypal_payment['captures'][0]['links'][2]
+        payer_number = None
+        payer_id = None
+        email_address = None
+        refund_url = None
+        update_url = None 
+        payment_gateway_ref_id = None
+        payment_gateway_status = None
+
+        payer_phone = payer.get('phone')
+        if payer_phone:
+            phone_number = payer_phone.get('phone_number')
+            payer_number = phone_number.get('national_number','')
+
+        if paypal_payment:
+            captures = paypal_payment.get('captures',[])
+            for capture in captures:
+                payment_gateway_ref_id = capture.get('id',None)
+                payment_gateway_status = capture.get('status',None)
+                for link in capture.get('links',[]):
+                    if link.get('rel') == 'refund':
+                        refund_url = link.get('href') 
+                    if link.get('rel') == 'up':
+                        update_url = link.get('href') 
+      
+        if payer:
+            payer.get('payer_id',None)
+            payer.get('email_address','')
 
         payment_dict.update({
         'payment_method':OrderPayment.PAYPAL,
         'online_pay_type':None,
         'transaction_id':transaction_id,
         'status':paypal_data.get('status',None),
-        'payment_gateway_ref_id':paypal_payment['captures'][0].get('id',None),
-        'payment_gateway_status':paypal_payment['captures'][0].get('status',None),
+        'payment_gateway_ref_id':payment_gateway_ref_id,
+        'payment_gateway_status':payment_gateway_status,
         'payment_gateway_err_code':None,
         'payment_gateway_err_description':None,
         'payment_gateway_tx_ts':None,
         'payment_gateway_attrs':{
-        'created_time':paypal_data.get('create_time'),
-        'updated_time':paypal_data.get('update_time'),
+        'created_time':paypal_data.get('create_time',None),
+        'updated_time':paypal_data.get('update_time',None),
         'updated_time':paypal_data.get('id'),
-        'intent':paypal_data.get('intent'),
-        'status':paypal_data.get('status'),
-        'payer_id':payer.get('payer_id'),
-        'email_address':payer.get('email_address'),
-        'phone_number':payer.get('[phone][phone_number][national_number]'),
+        'intent':paypal_data.get('intent',None),
+        'status':paypal_data.get('status',None),
+        'payer_id':payer_id,
+        'email_address':email_address,
+        'phone_number':payer_number,
         'payee_email_address':payee.get('email_address'),
         'payee_merchant_id':payee.get('merchant_id'),
-        'refund_url':refund_url.get('href',None),
-        links.get("rel",None):links.get('href',None),
+        'refund_url':refund_url,
+        'update':update_url,
+        'payments':paypal_payment,
         },
         })
 
