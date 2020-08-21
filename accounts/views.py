@@ -795,8 +795,14 @@ def send_vendor_account_confirmation(request, username, activation_key, email, v
     except Exception as e:
         logger.exception("error while sending vendor-registration-mail-to-superadmin")
 
+
+
 def register_vendor(request, template_name="registration/register_vendor.html"):
     #company_profile = CompanyProfile.objects.first()
+    if ECOMM_COUNTRY == "UK" and not (request.user.is_authenticated and (request.user.is_staff == True or request.user.is_superuser == True)):
+        return render(request, '404.html')
+    else:
+        pass
     vendor=None
     user=None
     ecomm_country = ECOMM_COUNTRY
