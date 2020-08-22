@@ -7589,7 +7589,7 @@ def super_admin_catalog_setup_edit_paymentgateway(request,pk,template_name='dash
                         s_insta = p_form.save(commit=False)
                         s_insta.payment_gateway = instance
                         s_insta.save()
-                        
+
             return HttpResponseRedirect(success_url)
         else:
             print(form.errors)
@@ -7600,6 +7600,7 @@ def super_admin_catalog_setup_edit_paymentgateway(request,pk,template_name='dash
         param_formset =PaymentGatewayParamFormset(prefix='param',queryset=param_insance)
     context = {'instance':instance,'form':form,'slab_formset':param_formset,'title':"Update Payment gate way"}
     return render(request, template_name,context )
+
 
 
 

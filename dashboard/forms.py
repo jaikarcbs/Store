@@ -1937,15 +1937,26 @@ class PaymentGatewayForm(forms.ModelForm):
         self.helper = FormHelper()
         self.helper.form_tag = False
         self.helper.disable_csrf = True
+        if settings.ECOMM_COUNTRY == "UK":
+            self.fields['vendor'].label = "Store"
+
         self.helper.layout = Layout(
             Div(
                 Div('environment', css_class="col-md-6"),
+
+                css_class='row'
+            ), 
+            Div(
                 Div('payment_method', css_class="col-md-6"),
 
                 css_class='row'
             ),
             Div(
                 Div('vendor', css_class="col-md-6"),
+
+                css_class='row'
+            ),  
+            Div(
                 Div('is_platform', css_class="col-md-6"),
 
                 css_class='row'
@@ -1958,14 +1969,34 @@ class PaymentGatewayForm(forms.ModelForm):
 
     def clean(self):
         vendor =self.cleaned_data.get('vendor')
-        if vendor:
-            env = PaymentGateway.objects.filter(vendor=vendor,is_active=True).first()
-        else:
-            env = PaymentGateway.objects.filter(is_active=True).first()
+        payment_method =self.cleaned_data.get('payment_method')
+        msg = 'Payment Method {0} Already Exist'.format(payment_method)
+        if self.instance.pk:
+            try:
+                if vendor:
+                    env = PaymentGateway.objects.exclude(id=self.instance.pk).get(vendor=vendor,payment_method=payment_method,is_active=True)
+                else:
+                    env = PaymentGateway.objects.exclude(id=self.instance.pk).get(payment_method=payment_method,is_active=True)
+                    raise forms.ValidationError(msg)
+            except PaymentGateway.MultipleObjectsReturned:
+                    raise forms.ValidationError(msg)
+            except PaymentGateway.DoesNotExist:
+                pass
 
-        if env:
-            raise forms.ValidationError('this Store Already Exist')
+        else:
+
+            try:
+                if vendor:
+                    env = PaymentGateway.objects.get(vendor=vendor,payment_method=payment_method,is_active=True)
+                else:
+                    env = PaymentGateway.objects.get(payment_method=payment_method,is_active=True)
+                    raise forms.ValidationError(msg)
+            except PaymentGateway.MultipleObjectsReturned:
+                raise forms.ValidationError(msg)
+            except PaymentGateway.DoesNotExist:
+                pass
             
+                
         return self.cleaned_data
  
     class Meta:

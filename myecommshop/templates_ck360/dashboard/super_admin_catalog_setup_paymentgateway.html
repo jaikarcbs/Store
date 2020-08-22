@@ -49,7 +49,7 @@ table.dataTable tr th.select-checkbox.selected::after {
               <li class="nav-item" ><a class="nav-link  tabs-1" href="{% url 'dashboard_catalog_setup' %}">Catalog Setup</a></li>
               <li class="nav-item" ><a class="nav-link tabs-1 " href="{% url 'super_admin_dashboard_delivery_option' %}">Delivery Option</a></li>
               <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'super_admin_dashboard_free_shipping_ord_value' %}">Free Shipping Order Value</a></li>
-              <li class="nav-item"><a class="nav-link active tabs-2" href="{% url 'super_admin_catalog_setup_paymentgateway' %}">PaymentGateway</a></li>
+              <li class="nav-item"><a class="nav-link tabs-2" href="{% url 'super_admin_catalog_setup_paymentgateway' %}">Payment Gateway</a></li>
 
             </ul>
         
@@ -87,11 +87,11 @@ table.dataTable tr th.select-checkbox.selected::after {
               <tbody>
                 {% for p in pay %}
                <tr>
-                <td>{{p.environment}}</td>
+                <td>{{p.environment|default:""}}</td>
                 <td>{{p.payment_method}}</td>
-                <td>{{p.vendor}}</td>
-                <td>{{p.is_platform}}</td>
-                <td>{{p.is_active}}</td>
+                <td>{{p.vendor|default:""}}</td>
+                <td>{{p.is_platform|yesno:"Yes,No"}}</td>
+                <td>{{p.is_active|yesno:"Yes,No"}}</td>
                  <td>
                 {% comment %}
                 {% endcomment %}
