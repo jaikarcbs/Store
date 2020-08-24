@@ -13,12 +13,7 @@ text-align: center;
 border-radius:5px;
 color:#474747;
 }
-label.requiredField{
-    display: None;
-}
-.custom-checkbox{
-  display: none !important;
-  }
+
 .form-check {
     display: none !important;
   }
@@ -34,7 +29,7 @@ label.requiredField{
 
 <div class="container-fluid mt-3" >
    
-            <h5>Super admin Dashboard - Payment Gate Way</h5>
+            <h5>Super admin Dashboard - Payment GateWay</h5>
 
 {% include "messages.html" %}
 {% if formset.errors %}
@@ -58,17 +53,10 @@ label.requiredField{
            {% csrf_token %}
 
           <div class="container">
-{% crispy form %}
-          <div class="col-md-6">
-{% comment %}
-         {{ form.payment_gateway}}<br>
-            {{ form.key}}<br>
-            {{ form.value}}<br>
-{% endcomment %}
-            
-       </div>
+      {% crispy form %}
+
            <br>
-        <h4 class=" mb-2">Paymentgateway Param</h4>
+        <h4 class=" mb-2">Payment Gateway Param</h4>
     <hr>
     {{ slab_formset.management_form }}
    {{ slab_formset.non_form_errors.as_ul }}
@@ -125,69 +113,4 @@ label.requiredField{
 
 {% endblock scripts %}
                
-                   
-{% comment %}
-
-
-
-{% extends "landing_page_base2.html" %}
-{% load crispy_forms_tags %}
-{% block inline_css_style %}
-/* set the CSS */
-.toolTip {
-position: absolute;
-min-width: 80px;
-border: 1px solid grey;
-padding: 14px;
-margin-left:10px;
-text-align: center;
-border-radius:5px;
-color:#474747;
-}
-
-{% endblock inline_css_style %}
-{% block content_body %}
-
-<div class="container-fluid mt-3" >
-   
-            <h5>Super admin Dashboard - Payment Gate Way</h5>
-           
-
-{% include "messages.html" %}
-
-      <h4 class="text-center">{{title}}</h4>
-       <hr>
-<form method="post" action="" enctype="multipart/form-data" >
-           {% csrf_token %}
-           <div class="container">
-            <div class="col-md-6">
-
-
-            {{ form.environment|as_crispy_field}}<br>
-            {{ form.payment_method|as_crispy_field}}<br>
-            {{ form.vendor|as_crispy_field}}<br>
-            {{ form.is_platform|as_crispy_field}}<br>
-            {{ form.is_active|as_crispy_field}}<br>
-      <br>
-
-        </div>
-
-<input type="submit"value="Save" class="btn btn_orange">
-<a href="{% url 'super_admin_catalog_setup_paymentgateway'   %}" class="btn btn-defult" style="width: 97px;">Cancel</a>
-</div>
-</form>
-
-
-
-
-{% endblock content_body %}
-
-{% block scripts %}
-
-{{ block.super }}
-
-
-
-{% endblock scripts %}
-               
-{% endcomment %}
+  

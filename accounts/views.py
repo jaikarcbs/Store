@@ -1758,14 +1758,14 @@ def ajax_signup(request, template_name='accounts/register.html'):
                 except Exception as e:
                     logger.exception("error while sending customer-registration-mail-to-superadmin")
                     # raise e
+                if settings.ECOMM_COUNTRY != "UK":
+                    try:
+                        mobiles = form_dict['phone']
 
-                try:
-                    mobiles = form_dict['phone']
-
-                    message = "Thank you for choosing Example-Store. We look forward to serve you."
-                    SendMessage().send(mobiles, message)
-                except Exception as e:
-                    logger.exception("error while sending account confirmation message to customer")
+                        message = "Thank you for choosing Example-Store. We look forward to serve you."
+                        SendMessage().send(mobiles, message)
+                    except Exception as e:
+                        logger.exception("error while sending account confirmation message to customer")
 
                 return HttpResponse("Success")
             else:
