@@ -68,10 +68,10 @@ padding-bottom : 10px !important;
     cursor: pointer;
 }
 
-.d-button-close:hover .d-icon-close {
+/*.d-button-close:hover .d-icon-close {
     opacity: .8;
 }
-
+*/
 .d-button-close:active {
     background-color: #e9e9e9;
 }
@@ -729,7 +729,7 @@ padding-bottom : 10px !important;
                                     <span class="d-declarative" data-action="d-modal" data-modal-url="{% url 'd_modal_template' %}" data-d-modal='{"padding":"none", "dataStrategy":"ajax", "url":"{% url "get_reorder_modal" %}?orderId={{ order.id }}&vpId={{ oi.vendor_product_id }}", "footer":"<div class=\"d-row reorder-modal-footer\"><span class=\"d-declarative\" data-action=\"reorder-modal-cancel\" data-reorder-modal-cancel=\"{}\" id=\"reorder-modal-cancel\"><span class=\"d-button d-button-base\"><span class=\"d-button-inner\"><input name=\"reorderCancelButton\" class=\"d-button-input\" type=\"submit\" value=\"Cancel\"><span class=\"d-button-text\" aria-hidden=\"true\"></span></span></span></span></div>", "header":"Buy it again"}'>
                                     <span class="d-button d-button-primary bia-button">
                                       <span class="d-button-inner">
-                                        <input class="d-button-input" type="submit" aria-labelledby="d-autoid-4-announce" value="Buy it again" >
+                                        <input class="btn btn_orange" type="submit" aria-labelledby="d-autoid-4-announce" value="Buy it again" >
                                         {% comment %}
                                         
                                           
