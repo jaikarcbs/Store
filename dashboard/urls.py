@@ -264,9 +264,6 @@ urlpatterns = [
     url(r'^catalog_setup/paymentgateway/create/$', views.super_admin_catalog_setup_add_paymentgateway, {}, 'super_admin_catalog_setup_add_paymentgateway'),
     url(r'^catalog_setup/paymentgateway/(?P<pk>\d+)/update/$', views.super_admin_catalog_setup_edit_paymentgateway, {}, 'super_admin_catalog_setup_edit_paymentgateway'),
     url(r'^catalog_setup/paymentgateway/(?P<pk>\d+)/delete/$', views.delete_super_admin_catalog_setup_paymentgateway, {}, 'delete_super_admin_catalog_setup_paymentgateway'),
-   
-
-
 
     url(r'^(?P<vendor_slug>[\w-]+)/paymentgateway/$', views.vendor_dashboard_payment_gateway, {}, 'vendor_dashboard_payment_gateway'),
     url(r'^(?P<vendor_slug>[\w-]+)/paymentgateway/add/$', views.vendor_dashboard_add_paymentgateway, {}, 'vendor_dashboard_add_paymentgateway'),
