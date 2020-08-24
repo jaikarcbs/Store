@@ -7653,9 +7653,9 @@ def vendor_dashboard_add_paymentgateway(request,vendor_slug,template_name='dashb
                     for param_form in param_formset:
                         param = param_form.cleaned_data
                         if param:
-                            shp_chrg_slab = param_form.save(commit=False)
-                            shp_chrg_slab.payment_gateway = payment
-                            shp_chrg_slab.save()
+                            payparam = param_form.save(commit=False)
+                            payparam.payment_gateway = payment
+                            payparam.save()
 
                 return HttpResponseRedirect(success_url)
 
@@ -7676,41 +7676,41 @@ def vendor_dashboard_edit_paymentgateway(request,pk,vendor_slug,template_name='d
         success_url = reverse('vendor_dashboard_payment_gateway',kwargs={"vendor_slug":vendor_slug})
         instance = PaymentGateway.objects.get(pk=pk)
         vendor = get_object_or_404(Vendor, slug=vendor_slug)
-        slab_insance = PaymentGatewayParam.objects.filter(payment_gateway=instance)
-        # print(slab_insance.count())
+        param_insance = PaymentGatewayParam.objects.filter(payment_gateway=instance)
+        # print(param_insance.count())
         
         if request.method == 'POST':
             form = VendorPaymentGatewayForm(request.POST,vendor_slug=vendor_slug)
-            slab_formset =PaymentGatewayParamFormset(request.POST,prefix='param')
+            param_formset =PaymentGatewayParamFormset(request.POST,prefix='param')
        
-            if form.is_valid() and slab_formset.is_valid():
-                p = PaymentGateway.objects.filter(id=pk)
+            if form.is_valid() and param_formset.is_valid():
+                # p = PaymentGateway.objects.filter(id=pk)
                 with transaction.atomic():
                     p = PaymentGateway.objects.filter(id=pk).update(vendor=vendor,**form.cleaned_data)
-                    for s_form in slab_formset:
-                        if s_form.cleaned_data.get('id'):
-                            if not s_form.cleaned_data.get('DELETE'):
-                                s_up_dict= s_form.cleaned_data.copy()
-                                s_up_dict['id']=s_form.cleaned_data.get('id').id
-                                s_up_dict.pop('DELETE')
-                                PaymentGatewayParam.objects.filter(id=s_form.cleaned_data.get('id').id).update(**s_up_dict)
+                    for p_form in param_formset:
+                        if p_form.cleaned_data.get('id'):
+                            if not p_form.cleaned_data.get('DELETE'):
+                                p_up_dict= p_form.cleaned_data.copy()
+                                p_up_dict['id']=p_form.cleaned_data.get('id').id
+                                p_up_dict.pop('DELETE')
+                                PaymentGatewayParam.objects.filter(id=p_form.cleaned_data.get('id').id).update(**p_up_dict)
                             else:
-                                PaymentGatewayParam.objects.filter(id=s_form.cleaned_data.get('id').id).delete()
+                                PaymentGatewayParam.objects.filter(id=p_form.cleaned_data.get('id').id).delete()
                         else:
                             # pass
-                            # if s_form.cleaned_data.get('shipping_charge_type'):
-                                # print(s_form.cleaned_data, instance)
-                                s_insta = s_form.save(commit=False)
+                            # if p_form.cleaned_data.get('shipping_charge_type'):
+                                # print(p_form.cleaned_data, instance)
+                                s_insta = p_form.save(commit=False)
                                 s_insta.payment_gateway = instance
                                 s_insta.save()
                 return HttpResponseRedirect(success_url)
             else:
-                print(slab_formset.errors)
+                print(param_formset.errors)
 
         else:
             form = VendorPaymentGatewayForm(vendor_slug=vendor_slug,instance=instance)
-            slab_formset =PaymentGatewayParamFormset(prefix='param',queryset=slab_insance)
-        context = {'instance':instance,'vendor_slug':vendor_slug,'form':form,'slab_formset':slab_formset,'title':"Update Payment Gateway"}
+            param_formset =PaymentGatewayParamFormset(prefix='param',queryset=param_insance)
+        context = {'instance':instance,'vendor_slug':vendor_slug,'form':form,'slab_formset':param_formset,'title':"Update Payment Gateway"}
         return render(request, template_name,context )
 
 
