@@ -2004,7 +2004,52 @@ class PaymentGatewayForm(forms.ModelForm):
         fields = ('environment','payment_method','vendor','is_platform','is_active')
 
 
+class VendorPaymentGatewayForm(forms.ModelForm):
 
+    def __init__(self, *args, **kwargs):
+        self.vendor_slug = kwargs.pop('vendor_slug')
+        super(VendorPaymentGatewayForm, self).__init__(*args, **kwargs)
+        self.helper = FormHelper()
+        self.helper.form_show_labels = True
+        self.fields['vendor'].label = "Store"
+        self.helper.layout = Layout(
+            Div(
+                Div('environment', css_class="col-md-6"),
+
+                css_class='row'
+            ), 
+            Div(
+                Div('payment_method', css_class="col-md-6"),
+
+                css_class='row'
+            ),
+            Div(
+                Div('vendor', css_class="col-md-6"),
+
+                css_class='row'
+            ),  
+            Div(
+                Div('is_platform', css_class="col-md-6"),
+
+                css_class='row'
+            ), 
+            Div(
+                Div('is_active', css_class="col-md-3"),
+                css_class='row'
+            ),
+        ) 
+ 
+    class Meta:
+        model = PaymentGateway
+        fields = ('environment','payment_method','vendor','is_platform','is_active')
+
+    # def clean(self):
+    #     charges_apply_type =self.cleaned_data.get('charges_apply_type')
+    #     if charges_apply_type:
+    #         venshp = VendorShippingChargesGroup.objects.filter(vendor__slug=self.vendor_slug,charges_apply_type=charges_apply_type)
+    #         if venshp:
+    #             raise forms.ValidationError('Store Shipping Charges Group Already Exist')
+    #     return self.cleaned_data
 
 class PaymentGatewayParamForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):

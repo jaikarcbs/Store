@@ -259,6 +259,13 @@ urlpatterns = [
    
 
 
+
+    url(r'^(?P<vendor_slug>[\w-]+)/paymentgateway/$', views.vendor_dashboard_payment_gateway, {}, 'vendor_dashboard_payment_gateway'),
+    url(r'^(?P<vendor_slug>[\w-]+)/paymentgateway/add/$', views.vendor_dashboard_add_paymentgateway, {}, 'vendor_dashboard_add_paymentgateway'),
+    url(r'^(?P<vendor_slug>[\w-]+)/paymentgateway/(?P<pk>\d+)/$', views.vendor_dashboard_edit_paymentgateway, {}, 'vendor_dashboard_edit_paymentgateway'),
+    url(r'^(?P<vendor_slug>[\w-]+)/paymentgateway/(?P<pk>\d+)/delete/$', views.delete_vendor_dashboard_paymentgateway, {}, 'delete_vendor_dashboard_paymentgateway'),
+    
+
 ]
 
   
