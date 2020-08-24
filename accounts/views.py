@@ -795,8 +795,14 @@ def send_vendor_account_confirmation(request, username, activation_key, email, v
     except Exception as e:
         logger.exception("error while sending vendor-registration-mail-to-superadmin")
 
+
+
 def register_vendor(request, template_name="registration/register_vendor.html"):
     #company_profile = CompanyProfile.objects.first()
+    if ECOMM_COUNTRY == "UK" and not (request.user.is_authenticated and (request.user.is_staff == True or request.user.is_superuser == True)):
+        return render(request, '404.html')
+    else:
+        pass
     vendor=None
     user=None
     ecomm_country = ECOMM_COUNTRY
@@ -1752,14 +1758,14 @@ def ajax_signup(request, template_name='accounts/register.html'):
                 except Exception as e:
                     logger.exception("error while sending customer-registration-mail-to-superadmin")
                     # raise e
+                if settings.ECOMM_COUNTRY != "UK":
+                    try:
+                        mobiles = form_dict['phone']
 
-                try:
-                    mobiles = form_dict['phone']
-
-                    message = "Thank you for choosing Example-Store. We look forward to serve you."
-                    SendMessage().send(mobiles, message)
-                except Exception as e:
-                    logger.exception("error while sending account confirmation message to customer")
+                        message = "Thank you for choosing Example-Store. We look forward to serve you."
+                        SendMessage().send(mobiles, message)
+                    except Exception as e:
+                        logger.exception("error while sending account confirmation message to customer")
 
                 return HttpResponse("Success")
             else:
