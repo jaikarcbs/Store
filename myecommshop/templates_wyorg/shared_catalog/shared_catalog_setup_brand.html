@@ -79,17 +79,20 @@ text-shadow: rgb(176, 190, 217) 1px 1px, rgb(176, 190, 217) -1px -1px, rgb(176, 
     {% include "messages.html" %}
     <div class="container-fluid">
         <div class="row">
-            <div class="col-md-4">
+            <div class="col-md-3">
                 <form action="." method="POST" id="csv_form" enctype="multipart/form-data">
                     {{ form.as_p }}
                     {% csrf_token %}
                     <input type="submit" class="btn btn_outline_green btn-block active" value="Upload Brand csv">
                 </form>
             </div>
-            <div class="col-md-4 mt-auto">
+            <div class="col-md-3 mt-auto">
                 <a href="{% url 'super_admin_dashboard_brand_download_csvfile' %}" class="btn btn_outline_green btn-block active">Download Csv Template</a>
             </div>
-            <div class="col-md-4 mt-auto">
+            <div class="col-md-3 mt-auto">
+                <a href="{% url 'super_admin_dashboard_brand_download_data' %}" class="btn btn_outline_green btn-block active">Download Data</a>
+            </div>
+            <div class="col-md-3 mt-auto">
                 <a href="{% url 'shared_catalog_setup_add_brand' %}" class="btn btn_green btn-block active">Add Brand</a>
             </div>
         </div>
