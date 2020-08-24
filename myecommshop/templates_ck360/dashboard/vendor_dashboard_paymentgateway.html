@@ -69,7 +69,6 @@ table.dataTable tr th.select-checkbox.selected::after {
                   <th>Environment</th>
                   <th>Payment Method</th>
                   <th>Store</th>
-                  <th>Is Platform</th>
                   <th>Is Active</th>
                   <th>action</th>
                 </tr>
@@ -80,7 +79,6 @@ table.dataTable tr th.select-checkbox.selected::after {
                 <td>{{p.environment|default:""}}</td>
                 <td>{{p.payment_method}}</td>
                 <td>{{p.vendor|default:""}}</td>
-                <td>{{p.is_platform|yesno:"Yes,No"}}</td>
                 <td>{{p.is_active|yesno:"Yes,No"}}</td>
                 {% comment %}
                 {% endcomment %}

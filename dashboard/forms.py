@@ -2011,7 +2011,7 @@ class VendorPaymentGatewayForm(forms.ModelForm):
         super(VendorPaymentGatewayForm, self).__init__(*args, **kwargs)
         self.helper = FormHelper()
         self.helper.form_show_labels = True
-        self.fields['vendor'].label = "Store"
+        # self.fields['vendor'].label = "Store"
         self.helper.layout = Layout(
             Div(
                 Div('environment', css_class="col-md-6"),
@@ -2023,16 +2023,8 @@ class VendorPaymentGatewayForm(forms.ModelForm):
 
                 css_class='row'
             ),
-            Div(
-                Div('vendor', css_class="col-md-6"),
-
-                css_class='row'
-            ),  
-            Div(
-                Div('is_platform', css_class="col-md-6"),
-
-                css_class='row'
-            ), 
+            
+           
             Div(
                 Div('is_active', css_class="col-md-3"),
                 css_class='row'
@@ -2041,15 +2033,34 @@ class VendorPaymentGatewayForm(forms.ModelForm):
  
     class Meta:
         model = PaymentGateway
-        fields = ('environment','payment_method','vendor','is_platform','is_active')
+        fields = ('environment','payment_method','is_active')
 
-    # def clean(self):
-    #     charges_apply_type =self.cleaned_data.get('charges_apply_type')
-    #     if charges_apply_type:
-    #         venshp = VendorShippingChargesGroup.objects.filter(vendor__slug=self.vendor_slug,charges_apply_type=charges_apply_type)
-    #         if venshp:
-    #             raise forms.ValidationError('Store Shipping Charges Group Already Exist')
-    #     return self.cleaned_data
+    def clean(self):
+        vendor_slug =self.vendor_slug
+        payment_method =self.cleaned_data.get('payment_method')
+        msg = 'Payment Method {0} Already Exist'.format(payment_method)
+        if self.instance.pk:
+            try:
+                env = PaymentGateway.objects.exclude(id=self.instance.pk).get(vendor__slug=vendor_slug,payment_method=payment_method,is_active=True)
+                raise forms.ValidationError(msg)
+            except PaymentGateway.MultipleObjectsReturned:
+                    raise forms.ValidationError(msg)
+            except PaymentGateway.DoesNotExist:
+                pass
+
+        else:
+
+            try:
+                env = PaymentGateway.objects.get(vendor__slug=vendor_slug,payment_method=payment_method,is_active=True)
+                raise forms.ValidationError(msg)
+            except PaymentGateway.MultipleObjectsReturned:
+                raise forms.ValidationError(msg)
+            except PaymentGateway.DoesNotExist:
+                pass
+            
+                
+        return self.cleaned_data
+
 
 class PaymentGatewayParamForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
