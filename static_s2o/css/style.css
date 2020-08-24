@@ -7660,11 +7660,6 @@ a {
 
 /* NAVBAR */
 
-.product_searchbar {
-    border: 0px;
-    border-radius: 19.5px;
-    background-color: #f3f3f3;
-}
 
 .search_icon_part {
     border: 0px;
@@ -8159,4 +8154,29 @@ a {
 .msg-success{
 
     color: #3c763d;
+}
+.product_searchbar {
+    width: 220px !important;
+    font-style: normal !important;
+    /*border: 1px solid #ced4da !important;*/
+    /*font-family: 'Poppins' !important;*/
+    /*border-right:none !important;*/
+    background-color: #f3f3f3 !important;
+    border-right-style: none !important;
+    border-right-color: #f3f3f3 !important;
+    border-top-right-radius: 0 !important;
+    border-bottom-right-radius: 0 !important;
+    /*border-left-radius: 5px !important;*/
+    border-top-left-radius :19.5px !important;
+    border-bottom-left-radius :19.5px !important;
+}
+
+.pr-search-btn{
+    border-left-style: none !important;
+    border-top-right-radius :19.5px !important;
+    border-bottom-right-radius :19.5px !important;
+    height: 35px;
+    background-color: #f3f3f3 !important;
+
+    
 }

@@ -44,8 +44,8 @@
                 </div>
             </div>
             <div >
-                    <input class="btn btn_green" type="button" value="Add New" onclick="location.href='{% url 'create_page_chunk' page_type_slug='home-page' page_id=object.id %}?banner_type_slug={{main_banner_slug}}'" />
-                    <input class="btn btn_outline_green" type="button" value="See All" onclick="location.href='{% url 'page_chunk_list' page_type_slug='home-page' page_id=object.id %}?banner_type_slug={{main_banner_slug}}'" />
+                    <input class="btn btn_red" type="button" value="Add New" onclick="location.href='{% url 'create_page_chunk' page_type_slug='home-page' page_id=object.id %}?banner_type_slug={{main_banner_slug}}'" />
+                    <input class="btn btn_outline_red" type="button" value="See All" onclick="location.href='{% url 'page_chunk_list' page_type_slug='home-page' page_id=object.id %}?banner_type_slug={{main_banner_slug}}'" />
                     {% comment %}
                     <a class="btn  btn-bluebtn-secondary" href="{% url 'create_page_chunk' page_type_slug='home-page' page_id=object.id %}?banner_type_slug={{main_banner_slug}}">Add New </a>
                     <a class="btn  btn-secondary" href="{% url 'page_chunk_list' page_type_slug='home-page' page_id=object.id %}?banner_type_slug={{main_banner_slug}}">
@@ -94,8 +94,8 @@
             </div>
             <div >
                 <div>
-                    <input class="btn btn_green" type="button" value="Add New" onclick="location.href='{% url 'create_page_chunk' page_type_slug='home-page' page_id=object.id %}?banner_type_slug={{sub_banner1_slug}}'" />
-                    <input class="btn btn_outline_green" type="button" value="See All" onclick="location.href='{% url 'page_chunk_list' page_type_slug='home-page' page_id=object.id %}?banner_type_slug={{sub_banner1_slug}}'" />
+                    <input class="btn btn_red" type="button" value="Add New" onclick="location.href='{% url 'create_page_chunk' page_type_slug='home-page' page_id=object.id %}?banner_type_slug={{sub_banner1_slug}}'" />
+                    <input class="btn btn_outline_red" type="button" value="See All" onclick="location.href='{% url 'page_chunk_list' page_type_slug='home-page' page_id=object.id %}?banner_type_slug={{sub_banner1_slug}}'" />
                     {% comment %}
                     <a class="btn  btn-secondary" href="{% url 'create_page_chunk' page_type_slug='home-page' page_id=object.id %}?banner_type_slug={{sub_banner1_slug}}">Add New </a>
                     <a class=" btn btn-secondary" href="{% url 'page_chunk_list' page_type_slug='home-page' page_id=object.id %}?banner_type_slug={{sub_banner1_slug}}">
@@ -145,8 +145,8 @@
             </div>
             <div>
                 <div>
-                    <input class="btn btn_green" type="button" value="Add New" onclick="location.href='{% url 'create_page_chunk' page_type_slug='home-page' page_id=object.id %}?banner_type_slug={{sub_banner2_slug}}'" />
-                    <input class="btn btn_outline_green" type="button" value="See All" onclick="location.href='{% url 'page_chunk_list' page_type_slug='home-page' page_id=object.id %}?banner_type_slug={{sub_banner2_slug}}'" />
+                    <input class="btn btn_red" type="button" value="Add New" onclick="location.href='{% url 'create_page_chunk' page_type_slug='home-page' page_id=object.id %}?banner_type_slug={{sub_banner2_slug}}'" />
+                    <input class="btn btn_outline_red" type="button" value="See All" onclick="location.href='{% url 'page_chunk_list' page_type_slug='home-page' page_id=object.id %}?banner_type_slug={{sub_banner2_slug}}'" />
                     {% comment %}
                     <a class="btn  btn-blue" href="{% url 'create_page_chunk' page_type_slug='home-page' page_id=object.id %}?banner_type_slug={{sub_banner2_slug}}">Add New </a>
                     <a class="btn  btn-secondary" href="{% url 'page_chunk_list' page_type_slug='home-page' page_id=object.id %}?banner_type_slug={{sub_banner2_slug}}">
@@ -228,7 +228,7 @@
                     
                 </div></div>
                 <div class="col-md-3">
-                    <input class="btn btn_green" type="button" value="Add New Row" onclick="location.href='{{row_create_url}}'" />
+                    <input class="btn btn_red" type="button" value="Add New Row" onclick="location.href='{{row_create_url}}'" />
                     {% comment %}
                     <a class="btn btn-secondary" href="{{row_create_url}}">Add New Row </a>
                     {% endcomment %}
@@ -245,8 +245,8 @@
                         </a>
                         {% endcomment %}
                         <div class="text-right">
-                            <input class="btn btn_green" type="button" value="Add Row Chunk" onclick="location.href='{% url 'add_row_chunks' page_type_slug='home-page' page_id=object.id row_id=row.row.id%}'" />
-                            <input class="btn btn_outline_green" type="button" value="Update Row" onclick="location.href='{% url 'update_row' page_type_slug='home-page' page_id=object.id pk=row.row.id %}'" />
+                            <input class="btn btn_red" type="button" value="Add Row Chunk" onclick="location.href='{% url 'add_row_chunks' page_type_slug='home-page' page_id=object.id row_id=row.row.id%}'" />
+                            <input class="btn btn_outline_red" type="button" value="Update Row" onclick="location.href='{% url 'update_row' page_type_slug='home-page' page_id=object.id pk=row.row.id %}'" />
                             <input class="btn btn-outline-danger" type="button" value="Delete Row" onclick="location.href='{% url 'delete_row' page_type_slug='home-page' page_id=object.id pk=row.row.id %}'" />
                             {% comment %}
                             <a class="btn btn-secondary" href="{% url 'add_row_chunks' page_type_slug='home-page' page_id=object.id row_id=row.row.id%}">Add Row Chunk</a>
@@ -279,7 +279,7 @@
                                                 <font color="blue">{{row_chunk.page_chunk.title}}</font>
                                             </a></td>
                                         {% else %}
-                                        <td><input class="btn btn_green" type="button" value="Create Page Chunk" onclick="location.href='{% url 'create_page_chunk' page_type_slug='home-page' page_id=object.id %}?row_id={{row.row.id}}&row_chunk_id={{row_chunk.id}}'" />
+                                        <td><input class="btn btn_red" type="button" value="Create Page Chunk" onclick="location.href='{% url 'create_page_chunk' page_type_slug='home-page' page_id=object.id %}?row_id={{row.row.id}}&row_chunk_id={{row_chunk.id}}'" />
                                         </td>
                                         {% comment %}
                                         <td><a class="btn btn-secondary" href="{% url 'create_page_chunk' page_type_slug='home-page' page_id=object.id %}?row_id={{row.row.id}}&row_chunk_id={{row_chunk.id}}">
@@ -316,7 +316,7 @@
             <div class="col-md-12 mb-5">
                 <br>
                 <div class="text-center  mb-3">
-                    <input style="width:100px;" type="submit" value="Save" class="btn btn_green" >
+                    <input style="width:100px;" type="submit" value="Save" class="btn btn_red" >
                 
         </div></div>
     </form>
