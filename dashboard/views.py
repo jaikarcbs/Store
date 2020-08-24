@@ -5946,8 +5946,9 @@ def vendor_dashboard_catalog_setup_vendor_product_stock(request,vendor_slug, tem
 def vendor_dashboard_price_download_data(request,vendor_slug):
     response = HttpResponse(content_type='text/csv')  
     response['Content-Disposition'] = 'attachment;filename="vendor_price.csv"'  
-    vp_qs = VendorProduct.objects.filter(vendor__slug=vendor_slug).select_related('product')  
+    vp_qs = VendorProduct.objects.all().select_related('product')  
     writer = csv.writer(response)  
+    print(vp_qs)
     writer.writerow(['header_row','product','price_incl_tax','discount_percent','threshold_qty'])  
     for vp in vp_qs:
         if not vp.product.is_base_product:
@@ -5965,8 +5966,9 @@ def vendor_dashboard_price_download_csvfile(request,vendor_slug):
 def vendor_dashboard_stock_download_data(request,vendor_slug):
     response = HttpResponse(content_type='text/csv')  
     response['Content-Disposition'] = 'attachment;filename="inventory.csv"'  
-    product_qs = Product.objects.filter(vendor__slug=vendor_slug) 
-    writer = csv.writer(response)  
+    product_qs = Product.objects.all() 
+    writer = csv.writer(response) 
+    print(product_qs) 
     writer.writerow(['header_row','product','qty'])  
     for prod in product_qs:
         if not prod.is_base_product:
@@ -6050,12 +6052,12 @@ def vendor_dashboard_brand_download_csvfile(request,vendor_slug):
 def vendor_dashboard_brand_download_data(request,vendor_slug):
     response = HttpResponse(content_type='text/csv')  
     response['Content-Disposition'] = 'attachment;filename="brand.csv"'  
-    cat_qs = Brand.objects.filter(vendor__slug=vendor_slug) 
+    cat_qs = Brand.objects.all() 
     writer = csv.writer(response)  
     print(cat_qs)
     writer.writerow(['header_row','title','description','image','is_top_brand','category'])  
     for br in cat_qs:
-        writer.writerow(['',br.title,br.description,br.image,br.is_top_brand,br.category])
+        writer.writerow(['',br.title,br.description,br.image,br.is_top_brand,''])
     return response  
 
 
@@ -6112,7 +6114,7 @@ def vendor_dashboard_product_download_csvfile(request,vendor_slug):
 def vendor_dashboard_product_download_data(request,vendor_slug):
     response = HttpResponse(content_type='text/csv')  
     response['Content-Disposition'] = 'attachment;filename="product.csv"'  
-    product_qs = Product.objects.filter(vendor__slug=vendor_slug) 
+    product_qs = Product.objects.all() 
     writer = csv.writer(response)  
     writer.writerow([
         'header_row',
@@ -7020,7 +7022,8 @@ def vendor_dashboard_zipcode_download_data(request,vendor_slug):
     response = HttpResponse(content_type='text/csv')  
     response['Content-Disposition'] = 'attachment;filename="vendor_zipcodes.csv"'  
     zipcode_qs = VendorZipCode.objects.filter(vendor__slug=vendor_slug) 
-    writer = csv.writer(response)  
+    writer = csv.writer(response) 
+    print(zipcode_qs) 
     if settings.ECOMM_COUNTRY == "UK":
         writer.writerow(['header_row','outward_code','radius','delivery_within_days'])  
     else:

@@ -82,7 +82,7 @@ table.dataTable tr th.select-checkbox.selected::after {
 
 <div class="container-fluid">
 	<div class="row">
-		<div class="col-md-4">
+		<div class="col-md-3">
       		<form action="." method="POST" enctype="multipart/form-data" id="csv_form">
             	{{ form.as_p }}
             	{% csrf_token %}
@@ -90,10 +90,13 @@ table.dataTable tr th.select-checkbox.selected::after {
               <input type="submit" class="btn btn_outline_green btn-block active" value="Upload Zipcode csv">
         	</form>
 		</div>
-		<div class="col-md-4 mt-auto">
+		<div class="col-md-3 mt-auto">
       		<a href="{% url 'shared_zipcode_download_csvfile' %}" class="btn btn_outline_green btn-block active">Download  Zipcode Template</a>
 		</div>
-		<div class="col-md-4 mt-auto">
+    <div class="col-md-3 mt-auto">
+          <a href="{% url 'shared_zipcode_download_data' %}" class="btn btn_outline_green btn-block active">Download  Zipcode Data</a>
+    </div>
+		<div class="col-md-3 mt-auto">
       		<a href="{% url 'add_zipcodes'  %}" class="btn btn_green btn-block active">Add Zipcode</a>
     	</div>
 	</div>
