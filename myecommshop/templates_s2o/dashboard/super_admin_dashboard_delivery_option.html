@@ -77,7 +77,7 @@ table.dataTable tr th.select-checkbox.selected::after {
 
 <div class="container-fluid">
      <div class="col-md-3">
-      <a href="{% url 'super_admin_dashboard_delivery_option_add' %}" class="btn btn_green btn-block active">Add Delivery Option</a>
+      <a href="{% url 'super_admin_dashboard_delivery_option_add' %}" class="btn btn_red btn-block active">Add Delivery Option</a>
     </div>
     
       <div class="card mt-3 mb-5">
@@ -101,7 +101,7 @@ table.dataTable tr th.select-checkbox.selected::after {
                 <tr>
                 <td>{{delivery.title}}</td>
                 <td>{{delivery.percent}}</td>
-                <td><a class="btn btn_outline_green" href="{% url 'super_admin_dashboard_delivery_option_edit' pk=delivery.pk %}" > Edit</a> <a class="btn btn-outline-danger" href="{% url 'super_admin_dashboard_delivery_option_delete' pk=delivery.pk  %}"> Delete</a></td>
+                <td><a class="btn btn_outline_red" href="{% url 'super_admin_dashboard_delivery_option_edit' pk=delivery.pk %}" > Edit</a> <a class="btn btn-outline-danger" href="{% url 'super_admin_dashboard_delivery_option_delete' pk=delivery.pk  %}"> Delete</a></td>
                 </tr>
                {% endfor %}
               </tbody>

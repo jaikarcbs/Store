@@ -429,7 +429,7 @@
                                                                 {{ forloop.counter }} of: <i>{{ oi.title }}</i><br>
                                                                 <span class="tiny">
                                                                     by: {{ order.vendor_exact_business_name|default_if_none:order.vendor_title }} !!! (<a
-                                                                        href="{% url 'vendor_catalog' vendor_slug=order.vendor.slug %}">vendor profile</a>)<br><br><br>
+                                                                        href="{% url 'vendor_catalog' vendor_slug=order.vendor.slug %}">Location profile</a>)<br><br><br>
                                                                     Product SKU: {{ oi.universal_product_sku }}
                                                                 </span>
                                                             </td>

@@ -88,7 +88,7 @@
                                     <td > {{ form.order_status.label_tag }} </td>
                                    <td style="padding-top:20px"> {{ form.order_status }} </td>
                                     <td style ="padding: 5px;">
-                                        <input type="submit" value="Filter" class="btn btn-outline-success ml-2"> </td>
+                                        <input type="submit" value="Filter" class="btn btn_red ml-2"> </td>
                                 </tr>
                             </tbody>
                         </table>
@@ -97,7 +97,7 @@
             </div>
              {% if request.user.is_superuser %}
             <div class="col-md-3 text-right mt-3">
-                <a class="btn btn_outline_green " href="{% url 'updated_order_list' vendor_slug=vendor_slug %}">Updated Orders</a>
+                <a class="btn btn_outline_red " href="{% url 'updated_order_list' vendor_slug=vendor_slug %}">Updated Orders</a>
 
             </div>
             {% endif %}
@@ -193,7 +193,7 @@
                                         {% if vendor_slug %}
                                         <a href="{% url 'visile_to_vendor_slug' order_id=order.id vendor_slug=order.vendor.slug  %}" class="btn btn_outline_green" ><font color="#6798C4"></font>Visible To Vendor</a>
                                        {% else %}
-                                       <a href="{% url 'visile_to_vendor' order_id=order.id  %}" class="btn btn_outline_green" ><font color="#6798C4"></font>Visible To Vendor</a>
+                                       <a href="{% url 'visile_to_vendor' order_id=order.id  %}" class="btn btn_outline_red" ><font color="#6798C4"></font>Visible To Vendor</a>
 
                                          {%endif%}
                                          {%endif%}

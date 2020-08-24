@@ -90,7 +90,7 @@ from .forms import (AirwayBillNoUpdateForm, AttributeoptionForm, BrandForm,
                     VendorAdminMonthwiseFilterForm,CsvImportForm,DeliveryOptionForm,VendorZipCodeForm,VenFreeShpOrdValForm,FreeShippingOrderValueForm,VendorDelOptForm,VendorPayOptForm)
 from .models import SuperAdminDashboardPref, VendorAdminDashboardPref
 from checkout.models import VendorDelOpt,VendorPayOpt,PaymentGateway, PaymentGatewayParam
-from dashboard.forms import PaymentGatewayForm, PaymentGatewayParamForm 
+from dashboard.forms import PaymentGatewayForm, PaymentGatewayParamForm, VendorPaymentGatewayForm
 from catalog.models import VendorOrderComm
 from myutils.decimal_utils import round_decimal
 from mascat import models as mascat_models
@@ -5943,7 +5943,7 @@ def vendor_dashboard_catalog_setup_vendor_product_stock(request,vendor_slug, tem
 
 
 
-def vendor_dashboard_price_download_csvfile(request,vendor_slug):
+def vendor_dashboard_price_download_data(request,vendor_slug):
     response = HttpResponse(content_type='text/csv')  
     response['Content-Disposition'] = 'attachment;filename="vendor_price.csv"'  
     vp_qs = VendorProduct.objects.filter(vendor__slug=vendor_slug).select_related('product')  
@@ -5954,8 +5954,15 @@ def vendor_dashboard_price_download_csvfile(request,vendor_slug):
             writer.writerow(['',vp.product.title,vp.price_incl_tax,vp.discount_percent,vp.threshold_qty])  
     return response  
 
+def vendor_dashboard_price_download_csvfile(request,vendor_slug):
+    response = HttpResponse(content_type='text/csv')  
+    response['Content-Disposition'] = 'attachment;filename="vendor_price.csv"'  
+    vp_qs = VendorProduct.objects.filter(vendor__slug=vendor_slug).select_related('product')  
+    writer = csv.writer(response)  
+    writer.writerow(['header_row','product','price_incl_tax','discount_percent','threshold_qty'])  
+    return response  
 
-def vendor_dashboard_stock_download_csvfile(request,vendor_slug):
+def vendor_dashboard_stock_download_data(request,vendor_slug):
     response = HttpResponse(content_type='text/csv')  
     response['Content-Disposition'] = 'attachment;filename="inventory.csv"'  
     product_qs = Product.objects.filter(vendor__slug=vendor_slug) 
@@ -5966,6 +5973,13 @@ def vendor_dashboard_stock_download_csvfile(request,vendor_slug):
             writer.writerow(['',prod.title,''])  
     return response 
 
+def vendor_dashboard_stock_download_csvfile(request,vendor_slug):
+    response = HttpResponse(content_type='text/csv')  
+    response['Content-Disposition'] = 'attachment;filename="inventory.csv"'  
+    product_qs = Product.objects.filter(vendor__slug=vendor_slug) 
+    writer = csv.writer(response)  
+    writer.writerow(['header_row','product','qty'])  
+    return response
 
 def vendor_dashboard_category_download_csvfile(request,vendor_slug):
     response = HttpResponse(content_type='text/csv')  
@@ -5974,10 +5988,39 @@ def vendor_dashboard_category_download_csvfile(request,vendor_slug):
     writer = csv.writer(response)  
     writer.writerow(['header_row','category1','category2','category3'])  
    
+    return response 
+
+def vendor_dashboard_category_download_data(request,vendor_slug):
+    response = HttpResponse(content_type='text/csv')  
+    response['Content-Disposition'] = 'attachment;filename="vendor_category.csv"'  
+    cat_qs = Category.objects.filter(vendor__slug=vendor_slug,parent__isnull=True) 
+    writer = csv.writer(response)  
+    cat_list = []
+    for cat in cat_qs:
+        
+        cat2_qs = cat.children.all()
+        if cat2_qs:
+            for cat2 in cat2_qs:
+                cat3_qs = cat2.children.all()
+                if cat3_qs:
+                    for  cat3 in cat3_qs:
+                        cat_list.append([cat.name, cat2.name, cat3.name])
+                else:
+                    cat_list.append([cat.name, cat2.name, ''])
+        else:
+            cat_list.append([cat.name, '', ''])
+
+    print(cat_list)
+    # if settings.ECOMM_COUNTRY == "UK":
+    writer.writerow(['header_row','category1','category2','category3'])  
+    # else:
+    #     writer.writerow(['header_row','category1','category2','category3'])  
+    for cat in cat_list:
+        writer.writerow(['',cat[0],cat[1],cat[2]])    
     return response  
 
 
-def vendor_dashboard_hsncode_download_csvfile(request,vendor_slug):
+def vendor_dashboard_hsncode_download_data(request,vendor_slug):
     response = HttpResponse(content_type='text/csv')  
     response['Content-Disposition'] = 'attachment;filename="hsncode.csv"'  
     hsn_qs = HsnCode.objects.all() 
@@ -5986,7 +6029,15 @@ def vendor_dashboard_hsncode_download_csvfile(request,vendor_slug):
     for hsn in hsn_qs:
             writer.writerow(['',hsn.chapter,hsn.title,hsn.description]) 
    
-    return response  
+    return response 
+
+def vendor_dashboard_hsncode_download_csvfile(request,vendor_slug):
+    response = HttpResponse(content_type='text/csv')  
+    response['Content-Disposition'] = 'attachment;filename="hsncode.csv"'  
+    hsn_qs = HsnCode.objects.all() 
+    writer = csv.writer(response)  
+    writer.writerow(['header_row','chapter','title','description'])  
+
 
 def vendor_dashboard_brand_download_csvfile(request,vendor_slug):
     response = HttpResponse(content_type='text/csv')  
@@ -5994,7 +6045,19 @@ def vendor_dashboard_brand_download_csvfile(request,vendor_slug):
     cat_qs = Brand.objects.filter(vendor__slug=vendor_slug) 
     writer = csv.writer(response)  
     writer.writerow(['header_row','title','description','image','is_top_brand','category'])  
+    return response 
+
+def vendor_dashboard_brand_download_data(request,vendor_slug):
+    response = HttpResponse(content_type='text/csv')  
+    response['Content-Disposition'] = 'attachment;filename="brand.csv"'  
+    cat_qs = Brand.objects.filter(vendor__slug=vendor_slug) 
+    writer = csv.writer(response)  
+    print(cat_qs)
+    writer.writerow(['header_row','title','description','image','is_top_brand','category'])  
+    for br in cat_qs:
+        writer.writerow(['',br.title,br.description,br.image,br.is_top_brand,br.category])
     return response  
+
 
 def vendor_dashboard_product_download_csvfile(request,vendor_slug):
     response = HttpResponse(content_type='text/csv')  
@@ -6045,6 +6108,57 @@ def vendor_dashboard_product_download_csvfile(request,vendor_slug):
     #     prod.base_product
     #     ])  
     return response  
+
+def vendor_dashboard_product_download_data(request,vendor_slug):
+    response = HttpResponse(content_type='text/csv')  
+    response['Content-Disposition'] = 'attachment;filename="product.csv"'  
+    product_qs = Product.objects.filter(vendor__slug=vendor_slug) 
+    writer = csv.writer(response)  
+    writer.writerow([
+        'header_row',
+        'category',
+        'title',
+        'description',
+        'detail_description',
+        'image_url',
+        'image_url2',
+        'image_url3',
+        'image_url4',
+        'manufacturer',
+        'brand_info',
+        'tax_class',
+        'weight_in_grams',
+        'cod_not_applicable',
+        'is_a_product_variant',
+        'is_base_product',
+        'base_product',
+        'intra_state_taxes',
+        'hsn_code'
+        ])  
+        # 'inter_state_taxes',
+        # 'sku'
+    for prod in product_qs:
+        writer.writerow([
+        '',
+        prod.categories,
+        prod.title,  
+        prod.description,  
+        '',  
+        '',
+        '',
+        '',
+        '',
+        prod.manufacturer,
+        prod.brand_info,
+        prod.tax_class,
+        prod.weight_in_grams,
+        prod.cod_not_applicable,
+        prod.is_a_product_variant,
+        prod.is_base_product,
+        prod.base_product
+        ])  
+    return response  
+
 
 
 
@@ -6902,7 +7016,7 @@ from django.conf import settings
 
 #------VendorZipCode Crud ---------
 
-def vendor_dashboard_zipcode_download_csvfile(request,vendor_slug):
+def vendor_dashboard_zipcode_download_data(request,vendor_slug):
     response = HttpResponse(content_type='text/csv')  
     response['Content-Disposition'] = 'attachment;filename="vendor_zipcodes.csv"'  
     zipcode_qs = VendorZipCode.objects.filter(vendor__slug=vendor_slug) 
@@ -6918,6 +7032,16 @@ def vendor_dashboard_zipcode_download_csvfile(request,vendor_slug):
             writer.writerow(['',zp.zipcode,zp.delivery_within_days])  
     return response  
 
+def vendor_dashboard_zipcode_download_csvfile(request,vendor_slug):
+    response = HttpResponse(content_type='text/csv')  
+    response['Content-Disposition'] = 'attachment;filename="vendor_zipcodes.csv"'  
+    zipcode_qs = VendorZipCode.objects.filter(vendor__slug=vendor_slug) 
+    writer = csv.writer(response)  
+    if settings.ECOMM_COUNTRY == "UK":
+        writer.writerow(['header_row','outward_code','radius','delivery_within_days'])  
+    else:
+        writer.writerow(['header_row','zipcode','delivery_within_days'])
+    return response
 
 def vendor_dashboard_zipcodes(request,vendor_slug, template_name='dashboard/vendor_dashboard_zipcodes.html'):
     
@@ -7563,10 +7687,10 @@ def super_admin_catalog_setup_add_paymentgateway(request,template_name='dashboar
 def super_admin_catalog_setup_edit_paymentgateway(request,pk,template_name='dashboard/super_admin_catalog_setup_paymentgateway_form.html'):
     if not (request.user.is_authenticated and request.user.is_superuser == True):
         return render(request, '404.html')
+   
     success_url = reverse('super_admin_catalog_setup_paymentgateway')
     instance = PaymentGateway.objects.get(pk=pk)
     param_insance = PaymentGatewayParam.objects.filter(payment_gateway=instance)
-    print(param_insance, 'param_insance')
     
     if request.method == 'POST':
         form = PaymentGatewayForm(request.POST,instance=instance)
@@ -7589,7 +7713,7 @@ def super_admin_catalog_setup_edit_paymentgateway(request,pk,template_name='dash
                         s_insta = p_form.save(commit=False)
                         s_insta.payment_gateway = instance
                         s_insta.save()
-                        
+
             return HttpResponseRedirect(success_url)
         else:
             print(form.errors)
@@ -7603,6 +7727,7 @@ def super_admin_catalog_setup_edit_paymentgateway(request,pk,template_name='dash
 
 
 
+
 def delete_super_admin_catalog_setup_paymentgateway(request,pk):
     if not (request.user.is_authenticated and request.user.is_superuser == True):
         return render(request, '404.html')
@@ -7610,4 +7735,106 @@ def delete_super_admin_catalog_setup_paymentgateway(request,pk):
     dl =PaymentGateway.objects.get(pk=pk)
     dl.delete()
     messages.success(request,"Successfully Deleted Payment Gate Way")
+    return HttpResponseRedirect(success_url)
+
+
+
+
+def vendor_dashboard_payment_gateway(request,vendor_slug, template_name='dashboard/vendor_dashboard_paymentgateway.html'):
+    allow_admin_users_only(request)
+    vendor = get_object_or_404(Vendor, slug=vendor_slug)
+    vendor_slug, vendor_title, vendor_admin = get_vendor_slug_and_title(request, vendor_slug)
+
+    pay = PaymentGateway.objects.filter(vendor=vendor)
+    return render(request, template_name, locals())
+
+
+
+PaymentGatewayParamFormset = modelformset_factory(PaymentGatewayParam,form=PaymentGatewayParamForm,can_delete=True, extra=1)
+
+
+def vendor_dashboard_add_paymentgateway(request,vendor_slug,template_name='dashboard/vendor_dashboard_paymentgateway_form.html'):
+
+    allow_admin_users_only(request)
+
+    success_url = reverse('vendor_dashboard_payment_gateway',kwargs={"vendor_slug":vendor_slug})
+    vendor = get_object_or_404(Vendor, slug=vendor_slug)
+    pay = PaymentGateway.objects.filter(vendor=vendor)
+
+    if request.method == 'POST':
+        form = VendorPaymentGatewayForm(request.POST,vendor_slug=vendor_slug)
+        param_formset =PaymentGatewayParamFormset(request.POST,prefix='param')
+        
+        if form.is_valid() and param_formset.is_valid():
+            with transaction.atomic():
+                payment = form.save(commit=False)
+                payment.vendor=vendor
+                payment.save()
+                for param_form in param_formset:
+                    param = param_form.cleaned_data
+                    if param:
+                        payparam = param_form.save(commit=False)
+                        payparam.payment_gateway = payment
+                        payparam.save()
+
+            return HttpResponseRedirect(success_url)
+
+    else:
+        form = VendorPaymentGatewayForm(vendor_slug=vendor_slug)
+        param_formset =PaymentGatewayParamFormset(prefix='param',queryset=PaymentGatewayParam.objects.none())
+    
+    context = {'instance':pay,'vendor_slug':vendor_slug,'form':form,'slab_formset':param_formset,'title':"Add Payment Gateway"}
+    return render(request, template_name,context )
+
+
+
+def vendor_dashboard_edit_paymentgateway(request,pk,vendor_slug,template_name='dashboard/vendor_dashboard_paymentgateway_form.html'):
+    allow_admin_users_only(request)
+    success_url = reverse('vendor_dashboard_payment_gateway',kwargs={"vendor_slug":vendor_slug})
+    vendor = get_object_or_404(Vendor, slug=vendor_slug)
+    instance = PaymentGateway.objects.get(pk=pk)
+    param_insance = PaymentGatewayParam.objects.filter(payment_gateway=instance)
+    
+    if request.method == 'POST':
+        form = VendorPaymentGatewayForm(request.POST,vendor_slug=vendor_slug,instance=instance)
+        param_formset =PaymentGatewayParamFormset(request.POST,prefix='param')
+   
+        if form.is_valid() and param_formset.is_valid():
+            with transaction.atomic():
+                p = PaymentGateway.objects.filter(id=pk).update(vendor=vendor,**form.cleaned_data)
+                for p_form in param_formset:
+                    if p_form.cleaned_data.get('id'):
+                        if not p_form.cleaned_data.get('DELETE'):
+                            p_up_dict= p_form.cleaned_data.copy()
+                            p_up_dict['id']=p_form.cleaned_data.get('id').id
+                            p_up_dict.pop('DELETE')
+                            PaymentGatewayParam.objects.filter(id=p_form.cleaned_data.get('id').id).update(**p_up_dict)
+                        else:
+                            PaymentGatewayParam.objects.filter(id=p_form.cleaned_data.get('id').id).delete()
+                    else:
+                        s_insta = p_form.save(commit=False)
+                        s_insta.payment_gateway = instance
+                        s_insta.save()
+            return HttpResponseRedirect(success_url)
+        else:
+            print(param_formset.errors)
+
+    else:
+        form = VendorPaymentGatewayForm(vendor_slug=vendor_slug,instance=instance)
+        param_formset =PaymentGatewayParamFormset(prefix='param',queryset=param_insance)
+    context = {'instance':instance,'vendor_slug':vendor_slug,'form':form,'slab_formset':param_formset,'title':"Update Payment Gateway"}
+    return render(request, template_name,context )
+
+
+def delete_vendor_dashboard_paymentgateway(request,pk,vendor_slug):
+
+    allow_admin_users_only(request)
+    
+    success_url = reverse('vendor_dashboard_payment_gateway',kwargs={"vendor_slug":vendor_slug})
+    instance = PaymentGateway.objects.get(pk=pk)
+    vendor = get_object_or_404(Vendor, slug=vendor_slug)
+
+    dl =PaymentGateway.objects.get(pk=pk)
+    dl.delete()
+    messages.success(request,"Successfully Deleted Payment Gateway")
     return HttpResponseRedirect(success_url)
