@@ -258,12 +258,21 @@ urlpatterns = [
 
     url(r'^shared_catalog_setup/zipcode/download_csv/$', views1.shared_zipcode_download_csvfile, {}, 'shared_zipcode_download_csvfile'),
     
-
-
-    
-
     url(r'^shared_catalog_setup/update_index/$', views1.shared_update_index, {}, 'shared_update_index'),
 
+    url(r'^catalog_setup/paymentgateway/$', views.super_admin_catalog_setup_paymentgateway, {}, 'super_admin_catalog_setup_paymentgateway'),
+    url(r'^catalog_setup/paymentgateway/create/$', views.super_admin_catalog_setup_add_paymentgateway, {}, 'super_admin_catalog_setup_add_paymentgateway'),
+    url(r'^catalog_setup/paymentgateway/(?P<pk>\d+)/update/$', views.super_admin_catalog_setup_edit_paymentgateway, {}, 'super_admin_catalog_setup_edit_paymentgateway'),
+    url(r'^catalog_setup/paymentgateway/(?P<pk>\d+)/delete/$', views.delete_super_admin_catalog_setup_paymentgateway, {}, 'delete_super_admin_catalog_setup_paymentgateway'),
+   
+
+
+
+    url(r'^(?P<vendor_slug>[\w-]+)/paymentgateway/$', views.vendor_dashboard_payment_gateway, {}, 'vendor_dashboard_payment_gateway'),
+    url(r'^(?P<vendor_slug>[\w-]+)/paymentgateway/add/$', views.vendor_dashboard_add_paymentgateway, {}, 'vendor_dashboard_add_paymentgateway'),
+    url(r'^(?P<vendor_slug>[\w-]+)/paymentgateway/(?P<pk>\d+)/$', views.vendor_dashboard_edit_paymentgateway, {}, 'vendor_dashboard_edit_paymentgateway'),
+    url(r'^(?P<vendor_slug>[\w-]+)/paymentgateway/(?P<pk>\d+)/delete/$', views.delete_vendor_dashboard_paymentgateway, {}, 'delete_vendor_dashboard_paymentgateway'),
+    
 
 ]
 

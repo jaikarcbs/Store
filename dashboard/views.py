@@ -89,7 +89,8 @@ from .forms import (AirwayBillNoUpdateForm, AttributeoptionForm, BrandForm,
                     TaxclassForm, VendorAdminDaywiseFilterForm,
                     VendorAdminMonthwiseFilterForm,CsvImportForm,DeliveryOptionForm,VendorZipCodeForm,VenFreeShpOrdValForm,FreeShippingOrderValueForm,VendorDelOptForm,VendorPayOptForm)
 from .models import SuperAdminDashboardPref, VendorAdminDashboardPref
-from checkout.models import VendorDelOpt,VendorPayOpt
+from checkout.models import VendorDelOpt,VendorPayOpt,PaymentGateway, PaymentGatewayParam
+from dashboard.forms import PaymentGatewayForm, PaymentGatewayParamForm, VendorPaymentGatewayForm
 from catalog.models import VendorOrderComm
 from myutils.decimal_utils import round_decimal
 from mascat import models as mascat_models
@@ -4962,8 +4963,8 @@ def vendor_dashboard_catalog_setup(request,vendor_slug, template_name='dashboard
 
 
 def add_category(request,vendor_slug,template_name='dashboard/vendor_dashboard_catalog_setup_category_form.html'):
-    if not (request.user.is_authenticated and request.user.is_superuser == True):
-        return render(request, '404.html')
+    allow_admin_users_only(request)
+
     if USE_SHARED_CATALOG == True:
         return render(request, '404.html')
     else:
@@ -4993,8 +4994,8 @@ def add_category(request,vendor_slug,template_name='dashboard/vendor_dashboard_c
 
 
 def edit_category(request,pk,vendor_slug,template_name='dashboard/vendor_dashboard_catalog_setup_category_form.html'):
-    if not (request.user.is_authenticated and request.user.is_superuser == True):
-        return render(request, '404.html')
+    allow_admin_users_only(request)
+
     if USE_SHARED_CATALOG == True:
         return render(request, '404.html')
     else:
@@ -5021,8 +5022,8 @@ def edit_category(request,pk,vendor_slug,template_name='dashboard/vendor_dashboa
 
 
 def delete_category(request, pk,vendor_slug=None):
-    if not (request.user.is_authenticated and request.user.is_superuser == True):
-        return render(request, '404.html')
+    allow_admin_users_only(request)
+
     if USE_SHARED_CATALOG == True:
         return render(request, '404.html')
     else:
@@ -5047,8 +5048,8 @@ def vendor_dashboard_catalog_setup_taxclass(request,vendor_slug, template_name='
 
 
 def add_taxclass(request,vendor_slug,template_name='dashboard/vendor_dashboard_catalog_setup_taxclass_form.html'):
-    if not (request.user.is_authenticated and request.user.is_superuser == True):
-        return render(request, '404.html')
+    allow_admin_users_only(request)
+
     if USE_SHARED_CATALOG == True:
         return render(request, '404.html')
     else:
@@ -5070,8 +5071,8 @@ def add_taxclass(request,vendor_slug,template_name='dashboard/vendor_dashboard_c
 
 
 def edit_taxclass(request,pk,vendor_slug,template_name='dashboard/vendor_dashboard_catalog_setup_taxclass_form.html'):
-    if not (request.user.is_authenticated and request.user.is_superuser == True):
-        return render(request, '404.html')
+    allow_admin_users_only(request)
+
     if USE_SHARED_CATALOG == True:
         return render(request, '404.html')
     else:
@@ -5091,8 +5092,8 @@ def edit_taxclass(request,pk,vendor_slug,template_name='dashboard/vendor_dashboa
 
 
 def delete_taxclass(request, pk,vendor_slug=None):
-    if not (request.user.is_authenticated and request.user.is_superuser == True):
-        return render(request, '404.html')
+    allow_admin_users_only(request)
+
     if USE_SHARED_CATALOG == True:
         return render(request, '404.html')
     else:
@@ -5121,8 +5122,8 @@ def vendor_dashboard_catalog_setup_attributeoption(request,vendor_slug, template
 
 
 def add_attributeoption(request,vendor_slug,template_name='dashboard/vendor_dashboard_catalog_setup_attributeoption_form.html'):
-    if not (request.user.is_authenticated and request.user.is_superuser == True):
-        return render(request, '404.html')
+    allow_admin_users_only(request)
+
     if USE_SHARED_CATALOG == True:
         return render(request, '404.html')
     else:
@@ -5152,8 +5153,8 @@ def add_attributeoption(request,vendor_slug,template_name='dashboard/vendor_dash
 
 
 def edit_attributeoption(request,pk,vendor_slug,template_name='dashboard/vendor_dashboard_catalog_setup_attributeoption_form.html'):
-    if not (request.user.is_authenticated and request.user.is_superuser == True):
-        return render(request, '404.html')
+    allow_admin_users_only(request)
+
     if USE_SHARED_CATALOG == True:
         return render(request, '404.html')
     else:
@@ -5177,8 +5178,8 @@ def edit_attributeoption(request,pk,vendor_slug,template_name='dashboard/vendor_
 
 
 def delete_attributeoption(request, pk,vendor_slug=None):
-    if not (request.user.is_authenticated and request.user.is_superuser == True):
-        return render(request, '404.html')
+    allow_admin_users_only(request)
+
     if USE_SHARED_CATALOG == True:
         return render(request, '404.html')
     else:
@@ -5236,8 +5237,8 @@ def vendor_dashboard_catalog_setup_brand(request, vendor_slug,template_name='das
 
 
 def add_brand(request,vendor_slug,template_name='dashboard/vendor_dashboard_catalog_setup_brand_form.html'):
-    if not (request.user.is_authenticated and request.user.is_superuser == True):
-        return render(request, '404.html')
+    allow_admin_users_only(request)
+
     if USE_SHARED_CATALOG == True:
         return render(request, '404.html')
     else:
@@ -5268,8 +5269,8 @@ def add_brand(request,vendor_slug,template_name='dashboard/vendor_dashboard_cata
 
 
 def edit_brand(request,pk,vendor_slug,template_name='dashboard/vendor_dashboard_catalog_setup_brand_form.html'):
-    if not (request.user.is_authenticated and request.user.is_superuser == True):
-        return render(request, '404.html')
+    allow_admin_users_only(request)
+
     if USE_SHARED_CATALOG == True:
         return render(request, '404.html')
     else:
@@ -5294,8 +5295,8 @@ def edit_brand(request,pk,vendor_slug,template_name='dashboard/vendor_dashboard_
 
 
 def delete_brand(request, pk,vendor_slug=None):
-    if not (request.user.is_authenticated and request.user.is_superuser == True):
-        return render(request, '404.html')
+    allow_admin_users_only(request)
+
     if USE_SHARED_CATALOG == True:
         return render(request, '404.html')
     else:
@@ -5350,8 +5351,8 @@ def vendor_dashboard_catalog_setup_hsncode(request,vendor_slug, template_name='d
 
 
 def add_hsncode(request,vendor_slug,template_name='dashboard/vendor_dashboard_catalog_setup_hsncode_form.html'):
-    if not (request.user.is_authenticated and request.user.is_superuser == True):
-        return render(request, '404.html')
+    allow_admin_users_only(request)
+
     if USE_SHARED_CATALOG == True:
         return render(request, '404.html')
     else:
@@ -5374,8 +5375,8 @@ def add_hsncode(request,vendor_slug,template_name='dashboard/vendor_dashboard_ca
 
 
 def edit_hsncode(request,pk,vendor_slug,template_name='dashboard/vendor_dashboard_catalog_setup_hsncode_form.html'):
-    if not (request.user.is_authenticated and request.user.is_superuser == True):
-        return render(request, '404.html')
+    allow_admin_users_only(request)
+
     if USE_SHARED_CATALOG == True:
         return render(request, '404.html')
     else:
@@ -5395,8 +5396,8 @@ def edit_hsncode(request,pk,vendor_slug,template_name='dashboard/vendor_dashboar
 
 
 def delete_hsncode(request, pk,vendor_slug=None):
-    if not (request.user.is_authenticated and request.user.is_superuser == True):
-        return render(request, '404.html')
+    allow_admin_users_only(request)
+
     if USE_SHARED_CATALOG == True:
         return render(request, '404.html')
     else:
@@ -5503,8 +5504,8 @@ IntraStateTaxFormset = modelformset_factory(IntraStateTax,form=forms.IntraStateT
 InterStateTaxFormset = modelformset_factory(InterStateTax,form=forms.InterStateTaxForm,can_delete=True,  extra=1)
 
 def add_product(request,vendor_slug,template_name='dashboard/vendor_dashboard_catalog_setup_product_form.html'):
-    if not (request.user.is_authenticated and request.user.is_superuser == True):
-        return render(request, '404.html')
+    allow_admin_users_only(request)
+
     if USE_SHARED_CATALOG == True:
         return render(request, '404.html')
     else:
@@ -5577,8 +5578,8 @@ def add_product(request,vendor_slug,template_name='dashboard/vendor_dashboard_ca
 
 
 def edit_product(request,pk,vendor_slug,template_name='dashboard/vendor_dashboard_catalog_setup_product_form.html'):
-    if not (request.user.is_authenticated and request.user.is_superuser == True):
-        return render(request, '404.html')
+    allow_admin_users_only(request)
+
     if USE_SHARED_CATALOG == True:
         return render(request, '404.html')
     else:
@@ -5704,8 +5705,8 @@ def edit_product(request,pk,vendor_slug,template_name='dashboard/vendor_dashboar
 
 
 def delete_product(request, pk,vendor_slug=None):
-    if not (request.user.is_authenticated and request.user.is_superuser == True):
-        return render(request, '404.html')
+    allow_admin_users_only(request)
+
     if USE_SHARED_CATALOG == True:
         return render(request, '404.html')
     else:
@@ -5760,8 +5761,8 @@ def vendor_dashboard_catalog_setup_vendor_product(request,vendor_slug, template_
 
 
 def add_vendor_product(request,vendor_slug,template_name='dashboard/vendor_dashboard_catalog_setup_vendor_product_form.html'):
-    if not (request.user.is_authenticated and request.user.is_superuser == True):
-        return render(request, '404.html')
+    allow_admin_users_only(request)
+
     success_url = reverse('vendor_dashboard_catalog_setup_vendor_product',kwargs={"vendor_slug":vendor_slug})
     vendor = get_object_or_404(Vendor, slug=vendor_slug)
     vendor_product_qs = VendorProduct.objects.filter(vendor=vendor).select_related('product')
@@ -5783,8 +5784,8 @@ def add_vendor_product(request,vendor_slug,template_name='dashboard/vendor_dashb
 
 
 def edit_vendor_product(request,pk,vendor_slug,template_name='dashboard/vendor_dashboard_catalog_setup_vendor_product_form.html'):
-    if not (request.user.is_authenticated and request.user.is_superuser == True):
-        return render(request, '404.html')
+    allow_admin_users_only(request)
+
 
     success_url = reverse('vendor_dashboard_catalog_setup_vendor_product',kwargs={"vendor_slug":vendor_slug})
     vendor = get_object_or_404(Vendor, slug=vendor_slug)
@@ -5804,8 +5805,8 @@ def edit_vendor_product(request,pk,vendor_slug,template_name='dashboard/vendor_d
 
 
 def delete_vendor_product(request, pk,vendor_slug=None):
-    if not (request.user.is_authenticated and request.user.is_superuser == True):
-        return render(request, '404.html')
+    allow_admin_users_only(request)
+
 
     success_url = reverse('vendor_dashboard_catalog_setup_vendor_product',kwargs={"vendor_slug":vendor_slug})
     vendor_product = VendorProduct.objects.get(pk=pk)
@@ -6644,6 +6645,7 @@ def super_admin_dashboard_delivery_option(request, template_name='dashboard/supe
     if not (request.user.is_authenticated and request.user.is_superuser == True):
         return render(request, '404.html')
 
+
     delivery_qs =DeliveryOption.objects.all()
     return render(request, template_name, locals())
 
@@ -7277,8 +7279,8 @@ ShippingChargesSlabFormset= modelformset_factory(ShippingChargesSlab,form=Shippi
 
 
 def vendor_dashboard_catalog_setup_add_shipping_charges(request,vendor_slug,template_name='dashboard/vendor_dashboard_catalog_setup_shipping_charges_form.html'):
-    if not (request.user.is_authenticated and request.user.is_superuser == True):
-        return render(request, '404.html')
+    allow_admin_users_only(request)
+
     if USE_SHARED_CATALOG == True:
         return render(request, '404.html')
     else:
@@ -7314,8 +7316,8 @@ def vendor_dashboard_catalog_setup_add_shipping_charges(request,vendor_slug,temp
 
 
 def vendor_dashboard_catalog_setup_edit_shipping_charges(request,pk,vendor_slug,template_name='dashboard/vendor_dashboard_catalog_setup_shipping_charges_form.html'):
-    if not (request.user.is_authenticated and request.user.is_superuser == True):
-        return render(request, '404.html')
+    allow_admin_users_only(request)
+
     if USE_SHARED_CATALOG == True:
         return render(request,'404.html')
     else:
@@ -7346,7 +7348,7 @@ def vendor_dashboard_catalog_setup_edit_shipping_charges(request,pk,vendor_slug,
                             if s_form.cleaned_data.get('shipping_charge_type'):
                                 # print(s_form.cleaned_data, instance)
                                 s_insta = s_form.save(commit=False)
-                                s_insta.vendor_shipping_charges_group_id = instance.id
+                                s_insta.vendor_shipping_charges_group_id = instance.id 
                                 s_insta.save()
                 return HttpResponseRedirect(success_url)
             else:
@@ -7361,8 +7363,8 @@ def vendor_dashboard_catalog_setup_edit_shipping_charges(request,pk,vendor_slug,
 
 
 def delete_vendor_dashboard_catalog_setup_shipping_charges(request,pk,vendor_slug):
-    if not (request.user.is_authenticated and request.user.is_superuser == True):
-        return render(request, '404.html')
+    allow_admin_users_only(request)
+
     if USE_SHARED_CATALOG == True:
         return render(request,'404.html')
     else:
@@ -7472,8 +7474,10 @@ def delete_super_admin_catalog_setup_shipping_charges(request,pk):
 
 def vendor_dashboard_mng_shipment(request, vendor_slug=None, template_name='dashboard/vendor_dashboard_mng_shipment.html'):
 
-    if not (request.user.is_authenticated and request.user.is_staff == True):
-        return render(request, '404.html')
+    allow_admin_users_only(request)
+
+    # if not (request.user.is_authenticated and request.user.is_staff == True):
+    #     return render(request, '404.html')
 
     context = {'vendor_slug':vendor_slug,}
     vendor_title = Vendor.objects.get(slug=vendor_slug).title
@@ -7482,9 +7486,7 @@ def vendor_dashboard_mng_shipment(request, vendor_slug=None, template_name='dash
     return render(request, template_name, context)
 
 def vendor_dashboard_mng_shipment_shipped(request, vendor_slug=None, template_name='dashboard/vendor_dashboard_mng_shipment_shipped.html'):
-
-    if not (request.user.is_authenticated and request.user.is_staff == True):
-        return render(request, '404.html')
+    allow_admin_users_only(request)
 
     context = {'vendor_slug':vendor_slug,}
     vendor_title = Vendor.objects.get(slug=vendor_slug).title
@@ -7493,9 +7495,10 @@ def vendor_dashboard_mng_shipment_shipped(request, vendor_slug=None, template_na
     return render(request, template_name, context)
 
 def vendor_dashboard_mng_shipment_cancelled(request, vendor_slug=None, template_name='dashboard/vendor_dashboard_mng_shipment_cancelled.html'):
+    allow_admin_users_only(request)
 
-    if not (request.user.is_authenticated and request.user.is_staff == True):
-        return render(request, '404.html')
+    # if not (request.user.is_authenticated and request.user.is_staff == True):
+    #     return render(request, '404.html')
 
     context = {'vendor_slug':vendor_slug,}
     vendor_title = Vendor.objects.get(slug=vendor_slug).title
@@ -7505,8 +7508,9 @@ def vendor_dashboard_mng_shipment_cancelled(request, vendor_slug=None, template_
 
 def vendor_dashboard_mng_shipment_onhold(request, vendor_slug=None, template_name='dashboard/vendor_dashboard_mng_shipment_onhold.html'):
 
-    if not (request.user.is_authenticated and request.user.is_staff == True):
-        return render(request, '404.html')
+    allow_admin_users_only(request)
+    # if not (request.user.is_authenticated and request.user.is_staff == True):
+    #     return render(request, '404.html')
 
     context = {'vendor_slug':vendor_slug,}
     vendor_title = Vendor.objects.get(slug=vendor_slug).title
@@ -7519,8 +7523,7 @@ def vendor_dashboard_mng_shipment_onhold(request, vendor_slug=None, template_nam
 
 def download_shipment_label(request, vendor_slug=None, order_id=None, template_name='dashboard/download_shipment_label.html'):
 
-    if not (request.user.is_authenticated and request.user.is_staff == True):
-        return render(request, '404.html')
+    allow_admin_users_only(request)
 
     context = {'vendor_slug':vendor_slug,}
     order=Order.objects.get(vendor__slug = vendor_slug, id=order_id)
@@ -7638,3 +7641,213 @@ def dashboard_mng_shipment_onhold(request, template_name='dashboard/dashboard_mn
     return render(request, template_name, context)
 
 
+def super_admin_catalog_setup_paymentgateway(request, template_name='dashboard/super_admin_catalog_setup_paymentgateway.html'):
+
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+
+    pay = PaymentGateway.objects.all()
+    return render(request, template_name, locals())
+
+
+
+PaymentGatewayParamFormset = modelformset_factory(PaymentGatewayParam,form=PaymentGatewayParamForm,can_delete=True, extra=1)
+
+
+def super_admin_catalog_setup_add_paymentgateway(request,template_name='dashboard/super_admin_catalog_setup_paymentgateway_form.html'):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+
+    success_url = reverse('super_admin_catalog_setup_paymentgateway')
+    # pay = PaymentGateway.objects.all()
+    if request.method == 'POST':
+        form=PaymentGatewayForm(request.POST)
+        formset = PaymentGatewayParamFormset(request.POST,prefix='param')
+        
+        if form.is_valid() and formset.is_valid():
+            with transaction.atomic():
+                payment = form.save()
+                for param_form in formset:
+                    param = param_form.cleaned_data
+                    if param:
+                        payment_param = param_form.save(commit=False)
+                        payment_param.payment_gateway = payment
+                        payment_param.save()
+
+            return HttpResponseRedirect(success_url)
+
+    else:
+        form=PaymentGatewayForm()
+        formset = PaymentGatewayParamFormset(prefix='param', queryset=PaymentGatewayParam.objects.none())
+    
+    context = {'form':form,'slab_formset':formset,'title':"Add PaymentGateway"}
+    return render(request, template_name,context )
+
+
+def super_admin_catalog_setup_edit_paymentgateway(request,pk,template_name='dashboard/super_admin_catalog_setup_paymentgateway_form.html'):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+    success_url = reverse('super_admin_catalog_setup_paymentgateway')
+    instance = PaymentGateway.objects.get(pk=pk)
+    param_insance = PaymentGatewayParam.objects.filter(payment_gateway=instance)
+    print(param_insance, 'param_insance')
+    
+    if request.method == 'POST':
+        form = PaymentGatewayForm(request.POST,instance=instance)
+        param_formset =PaymentGatewayParamFormset(request.POST,prefix='param')
+   
+        if form.is_valid() and param_formset.is_valid():
+            with transaction.atomic():
+                py = PaymentGateway.objects.filter(id=pk).update(**form.cleaned_data)
+
+                for p_form in param_formset:
+                    if p_form.cleaned_data.get('id'):
+                        if not p_form.cleaned_data.get('DELETE'):
+                            s_up_dict= p_form.cleaned_data.copy()
+                            s_up_dict['id']=p_form.cleaned_data.get('id').id
+                            s_up_dict.pop('DELETE')
+                            PaymentGatewayParam.objects.filter(id=p_form.cleaned_data.get('id').id).update(**s_up_dict)
+                        else:
+                            PaymentGatewayParam.objects.filter(id=p_form.cleaned_data.get('id').id).delete()
+                    else:
+                        s_insta = p_form.save(commit=False)
+                        s_insta.payment_gateway = instance
+                        s_insta.save()
+
+            return HttpResponseRedirect(success_url)
+        else:
+            print(form.errors)
+            print(param_formset.errors)
+
+    else:
+        form = PaymentGatewayForm(instance=instance)
+        param_formset =PaymentGatewayParamFormset(prefix='param',queryset=param_insance)
+    context = {'instance':instance,'form':form,'slab_formset':param_formset,'title':"Update Payment gate way"}
+    return render(request, template_name,context )
+
+
+
+
+def delete_super_admin_catalog_setup_paymentgateway(request,pk):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+    success_url = reverse('super_admin_catalog_setup_paymentgateway')
+    dl =PaymentGateway.objects.get(pk=pk)
+    dl.delete()
+    messages.success(request,"Successfully Deleted Payment Gate Way")
+    return HttpResponseRedirect(success_url)
+
+
+
+
+
+def vendor_dashboard_payment_gateway(request,vendor_slug, template_name='dashboard/vendor_dashboard_paymentgateway.html'):
+    allow_admin_users_only(request)
+    vendor = get_object_or_404(Vendor, slug=vendor_slug)
+    vendor_slug, vendor_title, vendor_admin = get_vendor_slug_and_title(request, vendor_slug)
+
+    pay = PaymentGateway.objects.filter(vendor=vendor)
+    return render(request, template_name, locals())
+
+
+
+PaymentGatewayParamFormset = modelformset_factory(PaymentGatewayParam,form=PaymentGatewayParamForm,can_delete=True, extra=1)
+
+
+def vendor_dashboard_add_paymentgateway(request,vendor_slug,template_name='dashboard/vendor_dashboard_paymentgateway_form.html'):
+
+    # allow_admin_users_only(request)
+    #     return render(request, '404.html')
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+    else:
+        success_url = reverse('vendor_dashboard_payment_gateway',kwargs={"vendor_slug":vendor_slug})
+        vendor = get_object_or_404(Vendor, slug=vendor_slug)
+        pay = PaymentGateway.objects.filter(vendor=vendor)
+
+        if request.method == 'POST':
+            form = VendorPaymentGatewayForm(request.POST,vendor_slug=vendor_slug)
+            param_formset =PaymentGatewayParamFormset(request.POST,prefix='param')
+            
+            if form.is_valid() and param_formset.is_valid():
+                with transaction.atomic():
+                    payment = form.save(commit=False)
+                    payment.vendor=vendor
+                    payment.save()
+                    for param_form in param_formset:
+                        param = param_form.cleaned_data
+                        if param:
+                            payparam = param_form.save(commit=False)
+                            payparam.payment_gateway = payment
+                            payparam.save()
+
+                return HttpResponseRedirect(success_url)
+
+        else:
+            form = VendorPaymentGatewayForm(vendor_slug=vendor_slug)
+            param_formset =PaymentGatewayParamFormset(prefix='param',queryset=PaymentGatewayParam.objects.none())
+        
+        context = {'instance':pay,'vendor_slug':vendor_slug,'form':form,'slab_formset':param_formset,'title':"Add Payment Gateway"}
+        return render(request, template_name,context )
+
+
+
+def vendor_dashboard_edit_paymentgateway(request,pk,vendor_slug,template_name='dashboard/vendor_dashboard_paymentgateway_form.html'):
+    
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+    else:
+        success_url = reverse('vendor_dashboard_payment_gateway',kwargs={"vendor_slug":vendor_slug})
+        instance = PaymentGateway.objects.get(pk=pk)
+        vendor = get_object_or_404(Vendor, slug=vendor_slug)
+        param_insance = PaymentGatewayParam.objects.filter(payment_gateway=instance)
+        # print(param_insance.count())
+        
+        if request.method == 'POST':
+            form = VendorPaymentGatewayForm(request.POST,vendor_slug=vendor_slug)
+            param_formset =PaymentGatewayParamFormset(request.POST,prefix='param')
+       
+            if form.is_valid() and param_formset.is_valid():
+                # p = PaymentGateway.objects.filter(id=pk)
+                with transaction.atomic():
+                    p = PaymentGateway.objects.filter(id=pk).update(vendor=vendor,**form.cleaned_data)
+                    for p_form in param_formset:
+                        if p_form.cleaned_data.get('id'):
+                            if not p_form.cleaned_data.get('DELETE'):
+                                p_up_dict= p_form.cleaned_data.copy()
+                                p_up_dict['id']=p_form.cleaned_data.get('id').id
+                                p_up_dict.pop('DELETE')
+                                PaymentGatewayParam.objects.filter(id=p_form.cleaned_data.get('id').id).update(**p_up_dict)
+                            else:
+                                PaymentGatewayParam.objects.filter(id=p_form.cleaned_data.get('id').id).delete()
+                        else:
+                            # pass
+                            # if p_form.cleaned_data.get('shipping_charge_type'):
+                                # print(p_form.cleaned_data, instance)
+                                s_insta = p_form.save(commit=False)
+                                s_insta.payment_gateway = instance
+                                s_insta.save()
+                return HttpResponseRedirect(success_url)
+            else:
+                print(param_formset.errors)
+
+        else:
+            form = VendorPaymentGatewayForm(vendor_slug=vendor_slug,instance=instance)
+            param_formset =PaymentGatewayParamFormset(prefix='param',queryset=param_insance)
+        context = {'instance':instance,'vendor_slug':vendor_slug,'form':form,'slab_formset':param_formset,'title':"Update Payment Gateway"}
+        return render(request, template_name,context )
+
+
+def delete_vendor_dashboard_paymentgateway(request,pk,vendor_slug):
+
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+    else:
+        success_url = reverse('vendor_dashboard_payment_gateway',kwargs={"vendor_slug":vendor_slug})
+        instance = PaymentGateway.objects.get(pk=pk)
+        vendor = get_object_or_404(Vendor, slug=vendor_slug)
+
+        dl =PaymentGateway.objects.get(pk=pk)
+        dl.delete()
+        messages.success(request,"Successfully Deleted Payment Gateway")
+        return HttpResponseRedirect(success_url)
