@@ -85,7 +85,7 @@ table.dataTable tr th.select-checkbox.selected::after {
 
 <div class="container-fluid">
 <div class="row">
-        <div class="col-md-4">
+        <div class="col-md-3">
       <form action="." method="POST" enctype="multipart/form-data" id="csv_form">
             {{ form.as_p }}
             {% csrf_token %}
@@ -93,10 +93,13 @@ table.dataTable tr th.select-checkbox.selected::after {
                 <input type="submit" class="btn btn_outline_green btn-block active" value="Upload Vendor Zipcode csv">
         </form>
 </div>
-<div class="col-md-4 mt-auto">
-      <a href="{% url 'vendor_dashboard_zipcodes_csv_template' vendor_slug=vendor_slug %}" class="btn btn_outline_green btn-block active">Download Franchise Zipcode Template</a>
+<div class="col-md-3 mt-auto">
+      <a href="{% url 'vendor_dashboard_zipcodes_csv_template' vendor_slug=vendor_slug %}" class="btn btn_outline_green btn-block active">Download Franchise Zipcode csvfile</a>
 </div>
-     <div class="col-md-4 mt-auto">
+<div class="col-md-3 mt-auto">
+      <a href="{% url 'vendor_dashboard_zipcode_download_data' vendor_slug=vendor_slug %}" class="btn btn_outline_green btn-block active">Download Franchise Zipcode data</a>
+</div>
+     <div class="col-md-3 mt-auto">
       <a href="{% url 'vendor_dashboard_zipcodes_add' vendor_slug=vendor_slug %}" class="btn btn_green btn-block active">Add Zipcode</a>
     </div></div>
       <br>
