@@ -108,13 +108,13 @@
                                 <th>{{'modified'|capfirst}}</th>
                                 <th>{{'order total'|capfirst}}</th>
                                 <th>{{'payment method'|capfirst}}</th>
-                                <th>{{'vendor business name'|capfirst}}</th>
+                                <th>{{'store business name'|capfirst}}</th>
                                 <th>{{'comments'|capfirst}}</th>
                                 <th>{{'airway bill no'|capfirst}}</th>
 
                                 <th>{{'order date'|capfirst}}</th>
                                 <th>{{'user'|capfirst}}</th>
-                                <th>{{'vendor state id'|capfirst}}</th>
+                                <th>{{'store state id'|capfirst}}</th>
                                 <th>{{'delivery instructions'|capfirst}}</th>
                                 <th>{{'cash on delivery percent'|capfirst}}</th>
                                 <th>{{'cash on delivery charges'|capfirst}}</th>
@@ -225,7 +225,15 @@
                                 <td>{{order.shipping_charges_slab_to_gms}}</td>
                                 <td>{{order.shipping_charges}}</td>
                                 <td>{{order.delivery_option|default:""}}</td>
-                                <td>{{order.delivery_option_title|default:""}}</td>
+                                <td>
+                                    {% if order.delivery_option_title == "-1" %}
+                                          <p>Standard Delivery</p>
+                                    {% elif order.delivery_option_title == "-2" %}
+                                          <p>Click And Collect</p>
+                                    {% else %}
+                                      <p>{{order.delivery_option_title|default:""}}</p>
+                                    {% endif %}
+                                </td>
                                 <td>{{order.delivery_option_percent}}</td>
                                 <td>{{order.delivery_option_charges}}</td>
                                 <td>{{order.avail_credit}}</td>
