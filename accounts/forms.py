@@ -296,29 +296,30 @@ class UserProfileForm(forms.ModelForm):
                 outcode = postcodes_split[0]   
                 zipcode = VendorZipCode.objects.filter(outward_code=outcode).first()
                 if zipcode:
-                    try:
-                        data = api.get_postcode(shipping_zip)
-                    except:
-                        data = {}
-                    # print(data,'shshsh',shipping_zip)
-                    status = data.get('status')
-                    result = data.get('result')
-                    if status == 200:
+                    pass
+                    # try:
+                    #     data = api.get_postcode(shipping_zip)
+                    # except:
+                    #     data = {}
+                    # # print(data,'shshsh',shipping_zip)
+                    # status = data.get('status')
+                    # result = data.get('result')
+                    # if status == 200:
               
-                        self.cleaned_data['shipping_city_name'] = result.get('admin_district')
-                        self.cleaned_data['shipping_city2'] = result.get('admin_district')
-                        self.cleaned_data['shipping_county'] = result.get('region')
-                        self.cleaned_data['shipping_country'] = result.get('country')
+                    #     self.cleaned_data['shipping_city_name'] = result.get('admin_district')
+                    #     self.cleaned_data['shipping_city2'] = result.get('admin_district')
+                    #     self.cleaned_data['shipping_county'] = result.get('region')
+                    #     self.cleaned_data['shipping_country'] = result.get('country')
 
-                        # if not exist_city:
-                        #     self.cleaned_data['city'] = result.get('region')
+                    #     # if not exist_city:
+                    #     #     self.cleaned_data['city'] = result.get('region')
 
-                        if not billing_zip:
-                            self.cleaned_data['billing_zip'] = shipping_zip
-                            self.cleaned_data['billing_city2'] = result.get('admin_district')
-                            self.cleaned_data['billing_city_name'] = result.get('admin_district')
-                            self.cleaned_data['billing_county'] = result.get('region')
-                            self.cleaned_data['billing_country'] = result.get('country')
+                    #     if not billing_zip:
+                    #         self.cleaned_data['billing_zip'] = shipping_zip
+                    #         self.cleaned_data['billing_city2'] = result.get('admin_district')
+                    #         self.cleaned_data['billing_city_name'] = result.get('admin_district')
+                    #         self.cleaned_data['billing_county'] = result.get('region')
+                    #         self.cleaned_data['billing_country'] = result.get('country')
                 else:
                     self.add_error('shipping_zip', 'Provided Postcode currently not serviceable!')
                 # except VendorZipCode.DoesNotExist:

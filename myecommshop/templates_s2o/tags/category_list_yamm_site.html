@@ -10,8 +10,8 @@ list-style: none;
 <li class="nav-item col-md-1  dropdown list-unstyled mr-5">
     
 </li>
-<div class="dropdown">
     <li class="nav-item  mt-1 ml-5">
+<div class="dropdown">
         <a class="dropdown-toggle nav-link" data-toggle="dropdown"><span><b>Categories</b></span></a>
         <div class="dropdown-menu" style="padding-top: 0px; padding-bottom: 0px;">
             <ul class="dropdown-item menu  d-nostyle" style="padding-left:0.30em; padding-right:0.1em;background-color: transparent;">
@@ -19,7 +19,7 @@ list-style: none;
                     {% if node.has_stock %}
                         <li><a href="{% url 'browse_site_category_catalog_land' category_slug=node.cat.slug %}">{{node.cat.name}} {% if node.children %} <i class="fa fa-caret-right"></i>{% endif %}</a>
                         {% if node.children %}
-                            <div class="megadrop">
+                            <div class="megadrop ml-2">
                                 <div class="row ml-2">
                                     {% for child_n in node.children %}
                                         {% if child_n.has_stock %}
@@ -48,13 +48,13 @@ list-style: none;
             {% endfor %}
         </ul>
     </div>
-</li>
 </div>
+</li>
 <li class="nav-item list-unstyled ml-2">
 <a href="{% url 'shop_by_brand'%}" class="nav-link"><span >Brands</span></a>
 </li>
 <li class="nav-item list-unstyled">
-<a href="{% url 'shop_by_vendor'%}" class="nav-link"><span>Vendors</span></a>
+<a href="{% url 'shop_by_vendor'%}" class="nav-link"><span>Locations</span></a>
 </li>
 {% if show_custom_cart %}
 <li class="nav-item ">
@@ -145,7 +145,7 @@ list-style: none;
             <a class="shop-by-menu" href="{% url 'shop_by_brand'%}"><strong>Shop By Brand</strong></a>
         </div>
         <div class="col-sm-12 col-xs-12">
-            <a class="shop-by-menu" href="{% url 'shop_by_vendor'%}"><strong>Shop By Vendor</strong></a>
+            <a class="shop-by-menu" href="{% url 'shop_by_vendor'%}"><strong>Shop By Location</strong></a>
         </div>
         <div class="col-sm-12 col-xs-12">
             <strong class="shop-by-menu"> Category</strong>

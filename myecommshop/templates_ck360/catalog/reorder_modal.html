@@ -370,7 +370,7 @@
                     $.each(resp.messages, function (i, item) {
                         addMessage(item.message, item.extra_tags + " alert alert-success alert-dismissible ", true);
                     });
-                    window.location.href = "{% url 'checkout' %}";
+                    window.location.href = "{% url 'show_cart' %}";
                 } else {
                     $.each(resp.messages, function (i, item) {
                         addMessage(item.message, item.extra_tags + " alert alert-error alert-dismissible ", true);
