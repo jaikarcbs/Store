@@ -52,15 +52,16 @@
                             PROFILE</a>
                     </li>
                     <li class="nav-item">
-                        <a id="profile_my_orders" class="nav-link font_size_14"  href="{% url 'your_orders' %}">
-                            <img class="profile_icon" src="/static/dist/images/icon_orders.svg">&nbsp;&nbsp; ORDERS
-                        </a>
-                    </li>
-                    <li class="nav-item">
                         <a id="profile_my_address" class="nav-link font_size_14" href="{% url 'your_addresses' %}">
                             <img src="/static/dist/images/icon_address.svg">&nbsp;&nbsp; ADDRESS
                         </a>
                     </li>
+                    <li class="nav-item">
+                        <a id="profile_my_orders" class="nav-link font_size_14"  href="{% url 'your_orders' %}">
+                            <img class="profile_icon" src="/static/dist/images/icon_orders.svg">&nbsp;&nbsp; ORDERS
+                        </a>
+                    </li>
+                    
                     <li class="nav-item">
                         <a id="profile_wishlist" class="nav-link font_size_14" 
                             href="{% url 'wishlist' %}" >
