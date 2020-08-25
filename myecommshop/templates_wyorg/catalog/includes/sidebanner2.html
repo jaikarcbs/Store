@@ -1,10 +1,14 @@
 {% for i in homepage_config.side_banner2.items %}
     {% if i.banner_type == 'link_to_brand_catalog' %}
+    {% comment %}
+        
         {% if homepage_config.side_banner2.vendor__slug  %}
             <a href="{% url 'browse_vendor_brand_catalog_land' vendor_slug=homepage_config.side_banner2.vendor__slug brand_slug=i.brand.slug %}">
         {% else %}
-            <a href="{% url 'browse_site_brand_catalog_land' brand_slug=i.brand.slug %}">
         {% endif %}
+    {% endcomment %}
+            <a href="{% url 'browse_site_brand_catalog_land' brand_slug=i.brand.slug %}">
+
            <div style="background-image: url('{{ MEDIA_URL }}{{ i.image }}');height:{{homepage_config.sub_banner2_height}}px;"></div>
         </a>
         {% elif i.banner_type == 'link_to_vendor_catalog' %}
@@ -16,11 +20,14 @@
            <div style="background-image: url('{{ MEDIA_URL }}{{ i.image }}');height:{{homepage_config.sub_banner2_height}}px;"></div>
         </a>
         {% else %}
+        {% comment %}
+            
         {% if homepage_config.side_banner2.vendor__slug  %}
             <a href="{% url 'browse_vendor_category_catalog_land' vendor_slug=homepage_config.side_banner2.vendor__slug category_slug=i.category.slug %}">
         {% else %}
-            <a href="{% url 'browse_site_category_catalog_land' category_slug=i.category.slug %}">
         {% endif %}
+        {% endcomment %}
+            <a href="{% url 'browse_site_category_catalog_land' category_slug=i.category.slug %}">
            <div style="background-image: url('{{ MEDIA_URL }}{{ i.image }}');height:{{homepage_config.sub_banner2_height}}px;"></div>
         </a>
     {% endif %}

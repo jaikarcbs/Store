@@ -91,7 +91,7 @@ table.dataTable tr th.select-checkbox.selected::after {
         <input type="submit" value="Search" class="btn btn_outline_green active " />
       </form>
        <div class="row mt-4">
-        <div class="col-md-4">
+        <div class="col-md-3">
       <form id="csv_form" action="." method="POST" enctype="multipart/form-data">
             {{ form.as_p }}
             {% csrf_token %}
@@ -99,10 +99,13 @@ table.dataTable tr th.select-checkbox.selected::after {
                 <input type="submit" class="btn btn_outline_green btn-block active" value="Upload Product csv">
         </form>
       </div>
-      <div class="col-md-4 mt-auto">
+      <div class="col-md-3 mt-auto">
         <a href="{% url 'vendor_dashboard_product_download_csvfile' vendor_slug=vendor_slug %}" class="btn btn_outline_green btn-block active">Download Csv Template</a>
-</div>
-     <div class="col-md-4 mt-auto">
+      </div>
+    <div class="col-md-3 mt-auto">
+        <a href="{% url 'vendor_dashboard_product_download_data' vendor_slug=vendor_slug %}" class="btn btn_outline_green btn-block active">Download data</a>
+    </div>
+     <div class="col-md-3 mt-auto">
       <a  href="{% url 'vendor_dashboard_catalog_setup_add_product' vendor_slug=vendor_slug %}" class="btn btn_green btn-block active">Add Product</a>
     </div></div>
       <br>

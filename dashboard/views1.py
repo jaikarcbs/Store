@@ -672,10 +672,46 @@ def super_admin_dashboard_category_download_csvfile(request):
     writer = csv.writer(response)  
     writer.writerow(['header_row','category1','category2','category3'])  
    
+    return response 
+
+def super_admin_dashboard_category_download_data(request):
+    response = HttpResponse(content_type='text/csv')  
+    response['Content-Disposition'] = 'attachment;filename="category.csv"'  
+    cat_qs = Category.objects.filter(parent__isnull=True) 
+    writer = csv.writer(response)  
+    cat_list = []
+    for cat in cat_qs:
+        
+        cat2_qs = cat.children.all()
+        if cat2_qs:
+            for cat2 in cat2_qs:
+                cat3_qs = cat2.children.all()
+                if cat3_qs:
+                    for  cat3 in cat3_qs:
+                        cat_list.append([cat.name, cat2.name, cat3.name])
+                else:
+                    cat_list.append([cat.name, cat2.name, ''])
+        else:
+            cat_list.append([cat.name, '', ''])
+
+    print(cat_list)
+    # if settings.ECOMM_COUNTRY == "UK":
+    writer.writerow(['header_row','category1','category2','category3'])  
+    # else:
+    #     writer.writerow(['header_row','category1','category2','category3'])  
+    for cat in cat_list:
+        writer.writerow(['',cat[0],cat[1],cat[2]])    
     return response  
 
-
 def super_admin_dashboard_hsncode_download_csvfile(request):
+    response = HttpResponse(content_type='text/csv')  
+    response['Content-Disposition'] = 'attachment;filename="hsncode.csv"'  
+    hsn_qs = HsnCode.objects.all() 
+    writer = csv.writer(response)  
+    writer.writerow(['header_row','chapter','title','description'])  
+    return response
+
+def super_admin_dashboard_hsncode_download_data(request):
     response = HttpResponse(content_type='text/csv')  
     response['Content-Disposition'] = 'attachment;filename="hsncode.csv"'  
     hsn_qs = HsnCode.objects.all() 
@@ -692,6 +728,15 @@ def super_admin_dashboard_brand_download_csvfile(request):
     cat_qs = Brand.objects.all() 
     writer = csv.writer(response)  
     writer.writerow(['header_row','title','description','image','is_top_brand','category'])  
+    return response  
+def super_admin_dashboard_brand_download_data(request):
+    response = HttpResponse(content_type='text/csv')  
+    response['Content-Disposition'] = 'attachment;filename="brand.csv"'  
+    cat_qs = Brand.objects.all() 
+    writer = csv.writer(response)  
+    writer.writerow(['header_row','title','description','image','is_top_brand','category'])
+    for br in cat_qs:
+        writer.writerow(['',br.title,br.description,br.image,br.is_top_brand,''])  
     return response  
 
 def super_admin_dashboard_product_download_csvfile(request):
@@ -739,6 +784,53 @@ def super_admin_dashboard_product_download_csvfile(request):
     #     prod.is_base_product,
     #     prod.base_product
     #     ])  
+    return response  
+
+def super_admin_dashboard_product_download_data(request):
+    response = HttpResponse(content_type='text/csv')  
+    response['Content-Disposition'] = 'attachment;filename="product.csv"'  
+    product_qs = Product.objects.all() 
+    writer = csv.writer(response)  
+    writer.writerow([
+        'header_row',
+        'category',
+        'title',
+        'description',
+        'detail_description',
+        'image_url',
+        'image_url2',
+        'image_url3',
+        'image_url4',
+        'manufacturer',
+        'brand_info',
+        'tax_class',
+        'weight_in_grams',
+        'cod_not_applicable',
+        'is_a_product_variant',
+        'is_base_product',
+        'base_product',
+        'intra_state_taxes',
+        'hsn_code'])  
+    for prod in product_qs:
+        writer.writerow([
+        '',
+        prod.categories,
+        prod.title,  
+        prod.description,  
+        '',  
+        '',
+        '',
+        '',
+        '',
+        prod.manufacturer,
+        prod.brand_info,
+        prod.tax_class,
+        prod.weight_in_grams,
+        prod.cod_not_applicable,
+        prod.is_a_product_variant,
+        prod.is_base_product,
+        prod.base_product
+        ])  
     return response  
 
 
@@ -886,7 +978,7 @@ def delete_shared_upload_image(request,pk):
 from django.conf import settings
 
 
-def shared_zipcode_download_csvfile(request):
+def shared_zipcode_download_data(request):
     response = HttpResponse(content_type='text/csv')  
     response['Content-Disposition'] = 'attachment;filename="zipcodes.csv"'  
     zipcode_qs = ZipCode.objects.all() 
@@ -902,6 +994,16 @@ def shared_zipcode_download_csvfile(request):
             writer.writerow(['',zp.zipcode,zp.serviceable,zp.cash_on_delivery,zp.prepaid,zp.country,zp.state,zp.district,zp.city_name,zp.city,zp.delivery_within_days])  
     return response  
 
+def shared_zipcode_download_csvfile(request):
+    response = HttpResponse(content_type='text/csv')  
+    response['Content-Disposition'] = 'attachment;filename="zipcodes.csv"'  
+    zipcode_qs = ZipCode.objects.all() 
+    writer = csv.writer(response)  
+    if settings.ECOMM_COUNTRY == "UK":
+        writer.writerow(['header_row','outward_code','radius','delivery_within_days'])  
+    else:
+        writer.writerow(['header_row','zipcode','serviceable','cash_on_delivery','prepaid','country','state','district','city_name','city','delivery_within_days'])  
+    return response  
 
 
 def shared_catalog_setup_zipcodes(request, template_name='shared_catalog/shared_catalog_setup_zipcode.html'):

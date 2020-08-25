@@ -55,10 +55,10 @@ color:#474747;
                 </ul>
                 
     <div class="row mt-3">
-    <a class="stretched-link card btn btn_outline_green" style="margin-left: 1.2%;width: 20pc;" href="{% url 'superadmin_dashboard_finance' %}">
+    <a class="stretched-link card btn btn_outline_red" style="margin-left: 1.2%;width: 20pc;" href="{% url 'superadmin_dashboard_finance' %}">
             Payable to Vendors</a> &nbsp &nbsp
         
-        <a class="stretched-link card btn btn_outline_green" href="{% url 'shipping_charges_reconciliation' %}">
+        <a class="stretched-link card btn btn_outline_red" href="{% url 'shipping_charges_reconciliation' %}">
            Shipping charges Reconciliation</a>
         
     </div></div>
@@ -78,7 +78,7 @@ color:#474747;
                         <div class="col-md-3"> {{ form.from_datewise| as_crispy_field }} </div>
                         <div class="col-md-3"> {{ form.thru_datewise| as_crispy_field }} </div>
                         <div class="col-md-3">
-                            <input type="submit" value="Apply Filter" class="btn btn_outline_green" style="margin-top: 32px;">
+                            <input type="submit" value="Apply Filter" class="btn btn_outline_red" style="margin-top: 32px;">
                         </div>
                             <input type="hidden" name="filter_type" value="datewise">
                         </div>

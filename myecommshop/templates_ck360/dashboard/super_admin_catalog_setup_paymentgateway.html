@@ -1,0 +1,164 @@
+{% extends "landing_page_base2.html" %}
+{% load crispy_forms_tags %}
+{% block inline_css_style %}
+/* set the CSS */
+.toolTip {
+position: absolute;
+min-width: 80px;
+border: 1px solid grey;
+padding: 14px;
+margin-left:10px;
+text-align: center;
+border-radius:5px;
+color:#474747;
+}
+table.dataTable tr th.select-checkbox.selected::after {
+    content: "✔";
+    margin-top: -11px;
+    margin-left: -4px;
+    text-align: center;
+    text-shadow: rgb(176, 190, 217) 1px 1px, rgb(176, 190, 217) -1px -1px, rgb(176, 190, 217) 1px -1px, rgb(176, 190, 217) -1px 1px;
+}
+{% endblock inline_css_style %}
+{% block content_body %}
+
+ <script src="https://cdn.datatables.net/select/1.3.1/js/dataTables.select.min.js"></script>
+
+<script src="https://cdn.datatables.net/1.10.20/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.10.20/css/jquery.dataTables.min.css"></script>
+<script src="https://cdn.datatables.net/select/1.3.1/css/select.dataTables.min.css"></script> 
+
+<div class="container-fluid mt-5">
+  
+            <h5>Super admin Dashboard - Payment Gate Way</h5>
+           
+          <ul class="nav nav-tabs bg-light mt-3">
+
+              <li class="nav-item" ><a class="nav-link tabs-1" href="{% url 'superadmin_dashboard_vendors' %}">Franchise Summary</a></li>
+              <li class="nav-item" ><a class="nav-link tabs-1" href="{% url 'superadmin_dashboard_order' %}">Order Summary</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'superadmin_dashboard_customer' %}">Customer</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'superadmin_dashboard_queries' %}">Queries</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'superadmin_dashboard_returns' %}">Returns</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'superadmin_dashboard_catalog' %}">Catalog</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'superadmin_dashboard_order_cancel' %}">Order Cancel</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'custom_cart_view' %}">Custom Cart</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'superadmin_dashboard_catalog_download' %}">Catalog Download</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'page_config' %}">Page Configs</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'superadmin_dashboard_finance' %}">Finance</a></li>
+              <li class="nav-item" ><a class="nav-link tabs-1" href="{% url 'superadmin_gmc_product_list'  %}">Google Merchant Center</a></li>
+              <li class="nav-item" ><a class="nav-link  tabs-1" href="{% url 'dashboard_catalog_setup' %}">Catalog Setup</a></li>
+              <li class="nav-item" ><a class="nav-link tabs-1 " href="{% url 'super_admin_dashboard_delivery_option' %}">Delivery Option</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'super_admin_dashboard_free_shipping_ord_value' %}">Free Shipping Order Value</a></li>
+              <li class="nav-item"><a class="nav-link tabs-2" href="{% url 'super_admin_catalog_setup_paymentgateway' %}">Payment Gateway</a></li>
+
+            </ul>
+        
+    
+<br>
+
+{% include "messages.html" %}
+
+<div class="container-fluid">
+ 
+     <div class="col-md-4 mt-auto">
+      <a href="{% url 'super_admin_catalog_setup_add_paymentgateway' %}" class="btn btn_orange active ">Add Payment Gateway</a>
+    </div></div>
+      <br>
+
+
+       <div class="card mb-5">
+              <div class="card-header">
+          <strong>PAYMENT GATE WAY LIST</strong>
+          </div>
+            <div style="padding:10px;">
+              <div class="card-body">
+                  
+              <table class="table table-bordered" id="courier_list" class="display" cellspacing="0" width="100%">
+              <thead>
+                <tr>
+                  <th>Environment</th>
+                  <th>Payment Method</th>
+                  <th>Store</th>
+                  <th>Is Platform</th>
+                  <th>Is Active</th>
+                  <th>action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for p in pay %}
+               <tr>
+                <td>{{p.environment|default:""}}</td>
+                <td>{{p.payment_method}}</td>
+                <td>{{p.vendor|default:""}}</td>
+                <td>{{p.is_platform|yesno:"Yes,No"}}</td>
+                <td>{{p.is_active|yesno:"Yes,No"}}</td>
+                 <td>
+                {% comment %}
+                {% endcomment %}
+                  <a class="btn btn-outline-success" href="{% url 'super_admin_catalog_setup_edit_paymentgateway' pk=p.pk %}" > Edit</a>
+
+
+ <a class="btn btn-outline-danger" href="{% url 'delete_super_admin_catalog_setup_paymentgateway' pk=p.pk %}"> Delete</a></td> 
+                </tr>
+               {% endfor %}
+              </tbody>
+
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+
+{% endblock content_body %}
+
+{% block scripts %}
+
+{{ block.super }}
+
+<!-- <script type="text/javascript">
+$(document).ready(function () { 
+    var oTable = $('#courier_list').dataTable({
+        "lengthMenu": [[10, 25, 50,100,500,1000, -1], [10, 25, 50,100,500,1000, "All"]]
+
+    });
+});
+</script>
+ -->
+    
+<script type="text/javascript">
+$(document).ready(function () { 
+    var oTable = $('#courier_list').dataTable({
+        "lengthMenu": [[10, 25, 50,100,500,1000, -1], [10, 25, 50,100,500,1000, "All"]]
+
+    });
+
+    var allPages = oTable.fnGetNodes();
+
+    $('body').on('click', '#selectAll', function () {
+        if ($(this).hasClass('allChecked')) {
+            $('input[type="checkbox"]', allPages).prop('checked', false);
+        } else {
+            $('input[type="checkbox"]', allPages).prop('checked', true);
+        }
+        $(this).toggleClass('allChecked');
+    })
+});
+</script>
+<!-- <script type="text/javascript">
+  $(document).ready(function() {
+    $('#courier_list').DataTable( {
+        "lengthMenu": [[10, 25, 50,100,500,1000, -1], [10, 25, 50,100,500,1000, "All"]]
+    } );
+} );
+</script -->
+
+
+{% endblock scripts %}
+
+
+    
+   
