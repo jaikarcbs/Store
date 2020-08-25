@@ -19,7 +19,7 @@
         <p>To see delivery options for your location</p>
         <div class="form-group">
          
-          <input type="text" id="user_pref_pincode" name="user_pref_pincode" maxlength="10" class="form-control textbox_ecom form-control-sm" placeholder="Enter your Pincode" value="{{ request.session.user_pref_pincode }}">
+          <input type="text" id="user_pref_pincode" name="user_pref_pincode" maxlength="10" class="form-control textbox_ecom form-control-sm" placeholder="Enter your Postcode" value="{{ request.session.user_pref_pincode }}">
           <input type="hidden" name="vendor" value="{{ vendor_slug }}" />
         </div>
       </div>
@@ -990,89 +990,95 @@ $('.add-prod-to-cart').on('submit', function(e) {
 {% include "toastmessages_fragment.html" %}
 
 
+    <script>
+
+    // js/autocomp.js
+        var search_form = $('form#search');
+        var form_search = search_form.find('input[name=q]');
+        var form_search_in = search_form.find('input[name=di]');
+        form_search_in.val("");
+        var options = {
+            url: "{{ site_url }}/autosuggest/",
+
+            // url: function (q) {
+            //     if (q !== "") {
+            //         return "{{ site_url }}/autosuggest/?q=" + q;
+            //     } else {
+            //         return "{{ site_url }}/autosuggest/?q=";
+            //     }
+            // },
+
+            ajaxSettings: {
+                dataType: "json",
+                method: "POST",
+                data: {
+                    "contextUri": "/",
+                    "marketPlaceId": "example-store"
+                }
+            },
+
+            preparePostData: function (data) {
+                data.q = $(form_search).val();
+                return data;
+            },
+
+            listLocation: "suggestions",
+
+            requestDelay: 300,
+
+
+            getValue: "term",
+
+            template: {
+                type: "description",
+                fields: {
+                    description: "category",
+                    link: "url"
+                }
+            },
+
+            list: {
+                maxNumberOfElements: 10,
+                match: {
+                    enabled: false
+                },
+                sort: {
+                    enabled: false
+                },
+                showAnimation: {
+                    type: "slide", //normal|slide|fade
+                    time: 300,
+                    callback: function () {
+                    }
+                },
+
+                hideAnimation: {
+                    type: "slide", //normal|slide|fade
+                    time: 300,
+                    callback: function () {
+                    }
+                },
+
+                onSelectItemEvent: function () {
+                    var cat = form_search.getSelectedItemData().category;
+                    form_search_in.val(cat);
+                },
+
+                onChooseEvent: function () {
+                    search_form.submit()
+                }
+            },
+
+            theme: "square",
+
+            adjustWidth: false
+        };
+
+        $(form_search).easyAutocomplete(options);
+
+    </script>
 <script>
-var search_form = $('form#search');
-var form_search = search_form.find('input[name=q]');
-var form_search_in = search_form.find('input[name=di]');
-form_search_in.val("");
-var options = {
-  url: "{{ site_url }}/autosuggest/",
 
-  // url: function (q) {
-  //     if (q !== "") {
-  //         return "{{ site_url }}/autosuggest/?q=" + q;
-  //     } else {
-  //         return "{{ site_url }}/autosuggest/?q=";
-  //     }
-  // },
-
-  ajaxSettings: {
-    dataType: "json",
-    method: "POST",
-    data: {
-      "contextUri": "/",
-      "marketPlaceId": "example-store"
-    }
-  },
-
-  preparePostData: function(data) {
-    data.q = $(form_search).val();
-    return data;
-  },
-
-  listLocation: "suggestions",
-
-  requestDelay: 300,
-
-
-  getValue: "term",
-
-  template: {
-    type: "description",
-    fields: {
-      description: "category",
-      link: "url"
-    }
-  },
-
-  list: {
-    maxNumberOfElements: 10,
-    match: {
-      enabled: false
-    },
-    sort: {
-      enabled: false
-    },
-    showAnimation: {
-      type: "slide", //normal|slide|fade
-      time: 300,
-      callback: function() {}
-    },
-
-    hideAnimation: {
-      type: "slide", //normal|slide|fade
-      time: 300,
-      callback: function() {}
-    },
-
-    onSelectItemEvent: function() {
-      var cat = form_search.getSelectedItemData().category;
-      form_search_in.val(cat);
-    },
-
-    onKeyEnterEvent: function() {
-      search_form.submit()
-    }
-  },
-
-  theme: "square",
-
-  adjustWidth: false
-};
-
-$(form_search).easyAutocomplete(options);
-</script>
-<script>
 //your code here
 $(".vertical-menu h3").click(function() {
   //slide up all the link lists
