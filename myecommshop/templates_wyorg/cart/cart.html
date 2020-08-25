@@ -69,11 +69,10 @@
                                                         
                                                         
                                                     </form>
-                                                    
-                                                    <span class="ml-3 mt-1">x{{ item.get_price}} </span>
-                                                    <strike class="text-muted ml-3 mt-1">
-                                                    <strong>{{ item.get_price_incl_tax|currency }}</strong>
-                                                    </strike>
+                                                   
+                                                        <span class="ml-3 mt-1">x{{ item.get_price}} </span>
+                                                        
+
                                                 </div>
                                             </div>
                                             <div class="col-md-4 col-sm-4 col-4 card-body text-right">
@@ -151,8 +150,8 @@
                                                 </tr>
                                                 <tr>
                                                     {% if request.user.is_authenticated and request.user.is_staff == False %}
-                                                        <td colspan="2"><a href="{% url 'checkout' %}"><button class="btn  btn_green btn-block border_radius"
-                                                        >Checkout</button></a></td>
+                                                        <td colspan="2"><a href="{% url 'checkout' %}" class="btn  btn_green btn-block border_radius"
+                                                        ><strong>Checkout</strong></a></td>
                                                     {% else %}
                                                     <td colspan="2">
                                                         You are not signed in.You need to be signed in to checkout.
