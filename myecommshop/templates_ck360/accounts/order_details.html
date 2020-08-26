@@ -413,11 +413,11 @@ padding-bottom : 10px !important;
                                     {{ order.shipping_address_2 }}
                                   </li>
                                   <li class="displayAddressLI displayAddressCityStateOrRegionPostalCode">
-                                    {{ order.shipping_city_name }}, {{ order.shipping_state }}
+                                    {{ order.shipping_city_name }}, {{ order.shipping_state_name}}
                                     - {{ order.shipping_zip }}
                                   </li>
                                   <li class="displayAddressLI displayAddressCountryName">
-                                    {{ order.shipping_country }}
+                                    {{ order.shipping_country|default:"" }}
                                   </li>
                                 </ul>
                               </div>

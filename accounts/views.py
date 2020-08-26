@@ -2565,7 +2565,7 @@ def track_package_progress(request, template_name="accounts/trackpackage.html"):
 
     return render(request, template_name, locals())
 
-@login_required
+# @login_required
 def account_order_details(request, template_name="accounts/order_details.html"):
     if request.method == 'GET':
         order_items_sub_total = decimal.Decimal(0.00)
