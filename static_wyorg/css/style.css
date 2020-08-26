@@ -7873,21 +7873,21 @@ body {
     position: absolute;
     list-style: none;
     top: 0px;
-    left: 185px;
+    left: 170px;
     
-    width: 55rem;
+    width: 35rem;
     min-height: 100%;
     text-align: left;
     margin-top:30px;
     padding: 0;
     z-index: 99;
-    background-color: #f8f9fa;
+    /*background-color: #f8f9fa;*/
     /*border-bottom-left-radius: 5px;*/
     /*border-bottom-right-radius: 5px;*/
     overflow: hidden;
-    border-top: 1px solid #227087;
+/*    border-top: 1px solid #227087;
     border-right: 1px solid #227087;
-    border-bottom: 1px solid #227087;
+    border-bottom: 1px solid #227087;*/
 }
 .menu > li:hover .megadrop {
     opacity: 1;
