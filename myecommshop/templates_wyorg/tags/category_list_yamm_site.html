@@ -23,7 +23,7 @@ list-style: none;
             <ul class="dropdown-item menu  d-nostyle" style="padding-left:0.30em; padding-right:0.1em;background-color: transparent;">
                 {% for node in cats_tree %}
                     {% if node.has_stock %}
-                        <li style="width: 700px;"> <a href="{% url 'browse_site_category_catalog_land' category_slug=node.cat.slug %}">{{node.cat.name}}{% if node.children %} {% endif %}</a>
+                        <li style="width: 700px; height: auto; "> <a href="{% url 'browse_site_category_catalog_land' category_slug=node.cat.slug %}">{{node.cat.name}}{% if node.children %} {% endif %}</a>
                          {% if node.children %}
                             <div class="megadrop ml-2">
                                 <div class="row ml-2">
