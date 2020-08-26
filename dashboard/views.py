@@ -910,6 +910,10 @@ def get_order_summary_quarterwise(vendor_slug):
                 month_date = parse(r.get('month')).date()
             else:
                 month_date = r.get('month')
+
+            if isinstance(month_date, datetime):
+                month_date = month_date.date()
+                
             # if month_date.date() >= s and month_date.date() <= e:
             if month_date >= s and month_date <= e:
                 summ += decimal.Decimal(r.get('order_value'))

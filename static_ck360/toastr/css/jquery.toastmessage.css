@@ -10,7 +10,7 @@
 
 .toast-item {
 	height: auto;
-	background: #87CEFA;
+	background: #f47920;
     /*opacity: 0.9;*/
 	border-radius: 10px;
 	-moz-border-radius: 10px;
@@ -21,8 +21,9 @@
 	padding-left: 6px;
 	padding-right: 6px;
 	font-family: lucida Grande;
-	font-size: 14px;
-	border: 2px solid #999;
+	font-size: 15px;
+    font-weight: bold;
+	border: 2px solid  #f47920;
 	display: block;
 	position: relative;
 	margin: 0 0 12px 0;
