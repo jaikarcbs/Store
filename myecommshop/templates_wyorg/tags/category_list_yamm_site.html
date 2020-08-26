@@ -6,7 +6,6 @@ list-style: none;
 }
 
 .menu > li:hover > a {
-    color: #227087;
     font-weight: bold;  
     font-size: 16px;
     color: bold;
@@ -38,7 +37,7 @@ list-style: none;
                                                     <ul class="d-nostyle">
                                                         {% for sub_child in child_n.children%}
                                                             {% if sub_child.has_stock %}
-                                                                <li ><div class="font_size_12"><a href="{% url 'browse_site_category_catalog_land' category_slug=sub_child.cat.slug %}" style="white-space: initial;"> {{sub_child.cat.name}}</a></div></li>
+                                                                <li ><div class="font_size_12"><a href="{% url 'browse_site_category_catalog_land' category_slug=sub_child.cat.slug %}" style="white-space: initial; margin-left: -21px;"> {{sub_child.cat.name}}</a></div></li>
                                                             {% endif %}
                                                         {% endfor %}
                                                     </ul>
