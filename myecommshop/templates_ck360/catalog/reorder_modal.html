@@ -36,9 +36,9 @@
         <div class="col-md-12 col-xs-12 col-sm-12 no-padding">
 
             <!-- <div class="d-row"> -->
-                <a class="d-link-normal"
+                <a class="d-link-normal "
                    href="{% url 'catalog_product' product_slug=vendor_product.product.slug %}?vendor_slug={{ oi.vendor_product.vendor.slug }}">
-                    {{ vendor_product.product.title }}
+                    <strong style="color:black;">{{ vendor_product.product.title }}</strong>
                 </a>
             <!-- </div> -->
             <div class="d-row d-spacing-micro">
@@ -64,7 +64,7 @@
                 </span>
             </div>
             <div class="d-row d-spacing-small">
-                <div class="d-row d-color-success">
+                <div class="d-row color-instock">
                     In stock
                 </div>
             </div>
@@ -73,15 +73,12 @@
                     Quantity:
                 </span> &nbsp; 
                 <span class="d-dropdown-container">
-                    <select name="" autocomplete="off" id="biaDropdown" tabindex="-1"
-                            class="d-native-dropdown">
-                        {% with ''|center:stock.quantity as range %}
-                            {% for _ in range %}
-                                <option value="{{ forloop.counter }}"
-                                        label="{{ forloop.counter }}">{{ forloop.counter }}</option>
-                            {% endfor %}
-                        {% endwith %}
-                    </select>
+                     <div class="input-group input-group-sm ck_input_group">
+                        <div class="input-group-prepend">
+                          <span class="input-group-text ck_input_group_text font_size_12">Qty</span>
+                        </div>
+                        <input type="number" class="form-control ck_form_control" id="cart_quantity" name="quantity" value="1" min="1" max="10">
+                      </div>
                 </span>
                 <div class="d-row d-spacing-top-medium mt-2">
                     <form method="POST" action="{% url 'bia_add_to_cart' %}"
@@ -154,6 +151,9 @@
 
                     .messages {
                         margin-left: 0;
+                    }
+                    .color-instock{
+                        color: #f47920;
                     }
                 </style>
             </div>
@@ -332,7 +332,7 @@
         $('#d-popover-lgtbox').remove();
     }
 
-    $("select#biaDropdown").on("change", function () {
+    $("input#cart_quantity").on("change", function () {
         $("input#biaQuantity").val(this.value);
     });
 
