@@ -138,12 +138,12 @@ position: relative;
                             <div class="row mt-5">
                                 
                                 
-                                <div class="row d-spacing-micro ml-5">
-                                    <div class="col-md-6 col-sm-6">
+                                <div class="row d-spacing-micro ml-1">
+                                    <div class="col-md-6 col-sm-6 d-none d-xl-block">
                                         <strong class="color_brown font_size_14"> SHIPPING INFO </strong>
                                         <hr>
                                     </div>
-                                    <div class="col-md-6 col-sm-6">
+                                    <div class="col-md-6 col-sm-6 d-none d-xl-block">
                                         <strong class="color_brown font_size_14"> BILLING INFO </strong>
                                         <hr>
                                     </div>
@@ -159,7 +159,7 @@ position: relative;
                                                         </div>
                                                         <div class="row pl-3 pr-3">
                                                             <p class="mb-0"><strong> {{ ua.name }}</strong></p>
-                                                            <span id="active_profile_ship_1" class="active_ship ml-auto color_red">
+                                                            <span id="active_profile_ship_1" class="active_ship ml-auto color_green">
                                                                 <i class="fa fa-circle"></i>
                                                                 <span> ACTIVE </span>
                                                             </span>
@@ -197,7 +197,7 @@ position: relative;
                                                         </div>
                                                         <div class="row pl-3 pr-3">
                                                             <p class="mb-0"><strong> {{ ua.name }}</strong></p>
-                                                            <span id="active_profile_ship_1" class="active_ship ml-auto color_red">
+                                                            <span id="active_profile_ship_1" class="active_ship ml-auto color_green">
                                                                 <i class="fa fa-circle"></i>
                                                                 <span> ACTIVE </span>
                                                             </span>
@@ -302,7 +302,7 @@ position: relative;
                                     </div>
                                     <div class="col-md-6">
                                         <div class="text-center"  >
-                                            <a class="btn btn_red border_radius px-4 py-2" role="button"
+                                            <a class="btn btn_green border_radius px-4 py-2" role="button"
                                                 href="{% url 'your_addresses' %}?csrfmiddlewaretoken={{ csrf_token }}&action=NEW_ADDRESS">
                                             Add New Address</a>
                                         </div>
@@ -452,7 +452,7 @@ position: relative;
                
                     <h5><strong> Shipping & Billing Form </strong></h5>
                     <hr>
-                    <div class="card border-0 shadow col-md-8 col-sm-8 offset-md-2 offset-2">
+                    <div class="card border-0 shadow col-md-8  offset-md-2 ">
                         <div class="card-body">
                             <form method="post"
                                 action="{% url 'your_addresses' %}?csrfmiddlewaretoken={{ csrf_token }}&action=NEW_ADDRESS">

@@ -34,6 +34,25 @@
                 <input type="hidden" name="user_pref_zipcode" id="check_user_pref_zip" value="{{request.session.user_pref_pincode}}">
                 {% endif %}
             </a>
+            <div class="input-group d-flex d-lg-none">
+                <form class="form-inline my-2 my-lg-0" id="search" action="{% url 'search_products' %}" method="GET">
+                                <div class="input-group">
+                                    <input ype="text" class="form-control product_searchbar font_size_14" name="q" placeholder="Search for organics" id="id_q" maxlength="255" autocomplete="off" value="{{ q|default_if_none:"" }}" style="width: 50px;height: 38px;">
+                                    <div class="input-group-append">
+                                       <div class="col-lg1-3">
+                                         <button class="input-group-text   
+                                           product  font_size_14 pr-search-btn" 
+                                           style="width: 50px;height: 38px;" type="submit"
+                                            ><img src="/static/dist/images/search_glass.svg" class="font_size_14">
+                                        </button>
+                                       </div>
+                                    </div>
+                                </div>
+                                <input type="hidden" name="di" />
+                                <input type="hidden" name="new_search_request" value="yes" />
+                                {% csrf_token %}
+                            </form> 
+            </div>
 
             <button class="navbar-toggler ml-auto mt-2" type="button" data-toggle="collapse" data-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
                 <span class="navbar-toggler-icon"></span>
@@ -62,6 +81,8 @@
 
                         </div>
                     </li>
+                
+
                      <li class="nav-item ml-3 mt-1">
                         {% if request.user.is_authenticated %}
                         <a href="{% url 'wishlist' %}">
@@ -72,15 +93,15 @@
                         <img src="{% static '/dist/images/wishlist.svg' %}"  ></a>
                         {% endif %}
                     </li>
-                    
-                    <li class="nav-item ml-1 mt-0">
+                    <li class="nav-item  ml-3 mt-1 list-unstyled">
+                            {% cart_box request %}
+                    </li>
+                    <li class="nav-item ml-3 mt-1">
                         <div class="dropdown-menu profile_dropdown">
                             {% include "_account_bar.html" %}
                         </div>
                     </li>
-                    <li class="nav-item  ml-4 mt-0 list-unstyled">
-                        {% cart_box request %}
-                    </li>
+                    
                 </ul>
             </div>
             <hr class="mt-0">
