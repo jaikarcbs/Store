@@ -893,20 +893,27 @@ margin-left: auto;
         $(".alert").alert('close');
       }, 5000);
     });
-    $(document).ready(function () {
-      $('#slick_autoplay').slick({
-                infinite: true,
-                slidesToShow: 3,
-                centerMode: false,
-                slidesToScroll: 3,
-                speed: 600,
-                autoplay: true,
-                autoplaySpeed: 5000,
-                prevArrow: null,
-                nextArrow: null
 
+
+            $(function () {
+            $(".slick-prev").css({"z-index": "1", "margin-left": "43px", "background-color" : "gray", "border-radius": "10px"});
+            $(".slick-next").css({"z-index": "1", "margin-right": "16px", "background-color" : "gray", "border-radius": "10px"});
             });
-    });
+
+    // $(document).ready(function () {
+    //   $('#slick_autoplay').slick({
+    //             infinite: true,
+    //             slidesToShow: 3,
+    //             centerMode: false,
+    //             slidesToScroll: 3,
+    //             speed: 600,
+    //             autoplay: true,
+    //             autoplaySpeed: 5000,
+    //             prevArrow: null,
+    //             nextArrow: null
+
+    //         });
+    // });
   </script>
 
 
