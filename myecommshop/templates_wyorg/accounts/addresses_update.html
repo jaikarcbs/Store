@@ -194,7 +194,7 @@
                 {% endif %}
                  
                      <h5><strong> Shipping & Billing Form </strong></h5>
-        <hr> <div class="card border-0 shadow col-md-8 col-sm-8 offset-md-2 offset-2">
+        <hr> <div class="card border-0 shadow col-md-8  offset-md-2 ">
             <div class="card-body">
                     <form method="post"
                           action="{% url 'your_address_update' address_id=address_id %}">
@@ -204,7 +204,7 @@
                             {% crispy new_address_form %}
                         </div>
                         <div class="text-center">
-                       <input type="submit"class="btn btn_red border_radius px-4 py-2" value="Save Address">
+                       <input type="submit"class="btn btn_green border_radius px-4 py-2" value="Save Address">
                        </div>
                     </form>
                 </div>
