@@ -525,29 +525,29 @@ $( "input[type=checkbox]" ).change(  function(  ) {
     $(document).ready(function() {
 
         var faceted_nav_url ;
-        var browse_url;
+        // var browse_url;
         {% if vendor_slug and category_slug == None and brand_slug == None %}
 
             faceted_nav_url = "{% url 'vendor_partial_products' vendor_slug=vendor_slug  %}";
-            browse_url = "{% url 'vendor_catalog' vendor_slug=vendor_slug  %}";
+            // browse_url = "{% url 'vendor_catalog' vendor_slug=vendor_slug  %}";
 
         {% endif %}
         {% if vendor_slug and category_slug  and brand_slug == None %}
 
             faceted_nav_url = "{% url 'vendor_partial_products_cat' vendor_slug=vendor_slug category_slug=category_slug  %}";
-            browse_url = "{% url 'vendor_category_catalog' vendor_slug=vendor_slug category_slug=category_slug %}";
+            // browse_url = "{% url 'vendor_category_catalog' vendor_slug=vendor_slug category_slug=category_slug %}";
         {% endif %}
         {% if vendor_slug and category_slug and brand_slug %}
 
             faceted_nav_url = "{% url 'vendor_partial_products_cat_brand' vendor_slug=vendor_slug category_slug=category_slug brand_slug=brand_slug %}";
 
-            browse_url = "{% url 'vendor_category_brand_catalog' vendor_slug=vendor_slug category_slug=category_slug brand_slug=brand_slug %}";
+            // browse_url = "{% url 'vendor_category_brand_catalog' vendor_slug=vendor_slug category_slug=category_slug brand_slug=brand_slug %}";
         {% endif %}
 
         {% if vendor_slug and category_slug == None and brand_slug %}
 
             faceted_nav_url = "{% url 'vendor_partial_products_brand' vendor_slug=vendor_slug  brand_slug=brand_slug %}";
-            browse_url = "{% url 'vendor_brand_catalog' vendor_slug=vendor_slug brand_slug=brand_slug %}";
+            // browse_url = "{% url 'vendor_brand_catalog' vendor_slug=vendor_slug brand_slug=brand_slug %}";
         {% endif %}
 
 
