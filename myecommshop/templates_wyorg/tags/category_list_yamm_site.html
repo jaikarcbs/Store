@@ -4,6 +4,13 @@
 .d-ordered-list.d-nostyle li, .d-unordered-list.d-nostyle li, ol.d-nostyle li, ul.d-nostyle li {
 list-style: none;
 }
+
+.menu > li:hover > a {
+    color: #227087;
+    font-weight: bold;  
+    font-size: 16px;
+    color: bold;
+}
 </style>
 <!-- submenu start -->
 <!-- Bootstrap files (jQuery first, then Popper.js, then Bootstrap JS) -->
@@ -17,18 +24,18 @@ list-style: none;
             <ul class="dropdown-item menu  d-nostyle" style="padding-left:0.30em; padding-right:0.1em;background-color: transparent;">
                 {% for node in cats_tree %}
                     {% if node.has_stock %}
-                        <li><a href="{% url 'browse_site_category_catalog_land' category_slug=node.cat.slug %}">{{node.cat.name}} {% if node.children %} <i class="fa fa-caret-right"></i>{% endif %}</a>
-                        {% if node.children %}
+                        <li style="width: 700px;"> <a href="{% url 'browse_site_category_catalog_land' category_slug=node.cat.slug %}">{{node.cat.name}}{% if node.children %} {% endif %}</a>
+                         {% if node.children %}
                             <div class="megadrop ml-2">
                                 <div class="row ml-2">
                                     {% for child_n in node.children %}
                                         {% if child_n.has_stock %}
-                                            <div class="col-md-3">
+                                            <div class="col-md-6">
                                                 <div class="mt-2 ">
-                                                <a href="{% url 'browse_site_category_catalog_land' category_slug=child_n.cat.slug %}" style="white-space: initial;"> {{child_n.cat.name}}</a>
+                                                <a href="{% url 'browse_site_category_catalog_land' category_slug=child_n.cat.slug %}" style="white-space: initial;">{{ child_n.cat.name }} &nbsp; </a>
                                                 </div>
                                                 {% if child_n.children %}
-                                                    <ul class="d-nostyle" style="padding-left: 13px;">
+                                                    <ul class="d-nostyle">
                                                         {% for sub_child in child_n.children%}
                                                             {% if sub_child.has_stock %}
                                                                 <li ><div class="font_size_12"><a href="{% url 'browse_site_category_catalog_land' category_slug=sub_child.cat.slug %}" style="white-space: initial;"> {{sub_child.cat.name}}</a></div></li>
@@ -43,7 +50,7 @@ list-style: none;
                                 </div>
                             </div>
                         {% endif %}
-                    </li>
+                     </li>
                 {% endif %}
             {% endfor %}
         </ul>

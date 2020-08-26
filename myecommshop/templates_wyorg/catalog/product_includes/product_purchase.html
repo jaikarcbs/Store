@@ -30,7 +30,7 @@ color: #495057;
             <form method="post" action="." class="form-inline add-prod-to-cart">
                 {% csrf_token %} {{ form.product_slug }} {{ form.vendor_id }}
                 {# {{ form.quantity.as_hidden }}#}
-                <div class="input-group ck_input_group">
+                <div class="input-group">
                     <div class="input-group-prepend">
                         <span class="input-group-text ck_input_group_text font_size_12">Qty</span>
                     </div>
