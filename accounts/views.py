@@ -3399,100 +3399,146 @@ def ajax_reset_password(request, template_name='accounts/reset_password.html'):
         req_type = data.get('req_type')
         errors_dict = {}
 
-        phone = data.get('phone')
+        if settings.ECOMM_COUNTRY == "UK":
+            email = data.get('email')
+            if email:
+                try:
+                    user = User.objects.get(username=email)
+                except User.DoesNotExist:
+                    errors_dict['email'] = 'Email ID does not exist. Please register.'
+                    return HttpResponseBadRequest(json.dumps(errors_dict))
 
-        try:
-            user = User.objects.get(username=phone)
-        except User.DoesNotExist:
-            errors_dict['phone'] = 'Mobile Phone number does not exist. Please register.'
-            return HttpResponseBadRequest(json.dumps(errors_dict))
+                form_data = {
+                    'new_password1': data.get('password'),
+                    'new_password2': data.get('password')
+                }
 
-        if not phone.startswith('+91'):
-            in_phone = '+91' + phone
-        else:
-            in_phone = phone
+                reset_password_form = SetPasswordForm(user, data=form_data)
 
-        try:
-            z = phonenumbers.parse(in_phone, 'IN')
-            if phonenumbers.is_possible_number(z) and phonenumbers.is_valid_number(z):
-                pass
-            else:
-                errors_dict['phone'] = 'This number is not valid'
-                return HttpResponseBadRequest(json.dumps(errors_dict))
-        except NumberParseException:
-            errors_dict['phone'] = 'This number is not valid'
-            return HttpResponseBadRequest(json.dumps(errors_dict))
-
-        if phone and req_type:
-
-            if req_type == 'otp_req':
-                if "phone" in data and data["phone"] is not None:
+                if reset_password_form.is_valid():
                     # send_otp = SendOTP()
-                    # if "email" in data and data["email"] is not None:
-                    #     try:
-                    #         validate_email(data["email"])
-                    #         resp = send_otp.send(mobile=data["phone"], email=data["email"])
-                    #     except ValidationError:
-                    #         resp = send_otp.send(mobile=data["phone"])
-                    # else:
-                    #     resp = send_otp.send(mobile=data["phone"])
-
-                    # resp = {'message': "386c72726777323731383237", 'type': "success"}
+                    # resp = send_otp.verify(mobile=data["phone"], otp=otp)
                     resp = {'message': "", 'type': "success"}
                     if resp.get('type', '') == 'success':
                         status_code = status.HTTP_200_OK
+                        reset_password_form.save(commit=True)
+                        user = authenticate(username=email, password=data.get('password'))
+                        if user.is_active:
+                            login(request, user)
+
+                        if request.POST.get('next'):
+                            resp['url'] = request.POST.get('next', '/')
+                        else:
+                            resp['url'] = '/'
                     else:
-                        resp['message'] = 'Something went wrong please try again.'
                         status_code = status.HTTP_400_BAD_REQUEST
+                        resp['otp'] = '! Please check OTP entered is correct.'
+                        resp['message'] = str(resp.get('message', '')).replace('_', ' ').capitalize()
                     return HttpResponse(json.dumps(resp), status=status_code)
                 else:
-                    return HttpResponseBadRequest(json.dumps({"phone": "This field required."}),
-                                                  status=status.HTTP_400_BAD_REQUEST)
+                    status_code = status.HTTP_400_BAD_REQUEST
 
-            if req_type == 'otp_verify':
-                if "phone" in data and data["phone"] is not None:
-                    if "otp" in data and data["otp"] is not None:
-                        otp = data["otp"]
-                        if len(otp) == int(settings.MSG91_OTP_LENGTH):
+                    for key, value in json.loads(reset_password_form.errors.as_json()).items():
+                        errors_dict["password"] = errors_dict.get("password", "") + str(value[0]['message'])
+            else:
+                errors_dict["phone"] = "This field required."
+            return HttpResponseBadRequest(json.dumps(errors_dict), status=status.HTTP_400_BAD_REQUEST)
 
-                            form_data = {
-                                'new_password1': data.get('password'),
-                                'new_password2': data.get('password')
-                            }
+        else: 
+            phone = data.get('phone')
 
-                            reset_password_form = SetPasswordForm(user, data=form_data)
+            try:
+                user = User.objects.get(username=phone)
+            except User.DoesNotExist:
+                errors_dict['phone'] = 'Mobile Phone number does not exist. Please register.'
+                return HttpResponseBadRequest(json.dumps(errors_dict))
 
-                            if reset_password_form.is_valid():
-                                # send_otp = SendOTP()
-                                # resp = send_otp.verify(mobile=data["phone"], otp=otp)
-                                resp = {'message': "", 'type': "success"}
-                                if resp.get('type', '') == 'success':
-                                    status_code = status.HTTP_200_OK
-                                    reset_password_form.save(commit=True)
-                                    user = authenticate(username=phone, password=data.get('password'))
-                                    if user.is_active:
-                                        login(request, user)
+            if not phone.startswith('+91'):
+                in_phone = '+91' + phone
+            else:
+                in_phone = phone
 
-                                    if request.POST.get('next'):
-                                        resp['url'] = request.POST.get('next', '/')
+            try:
+                z = phonenumbers.parse(in_phone, 'IN')
+                if phonenumbers.is_possible_number(z) and phonenumbers.is_valid_number(z):
+                    pass
+                else:
+                    errors_dict['phone'] = 'This number is not valid'
+                    return HttpResponseBadRequest(json.dumps(errors_dict))
+            except NumberParseException:
+                errors_dict['phone'] = 'This number is not valid'
+                return HttpResponseBadRequest(json.dumps(errors_dict))
+
+            if phone and req_type:
+
+                if req_type == 'otp_req':
+                    if "phone" in data and data["phone"] is not None:
+                        # send_otp = SendOTP()
+                        # if "email" in data and data["email"] is not None:
+                        #     try:
+                        #         validate_email(data["email"])
+                        #         resp = send_otp.send(mobile=data["phone"], email=data["email"])
+                        #     except ValidationError:
+                        #         resp = send_otp.send(mobile=data["phone"])
+                        # else:
+                        #     resp = send_otp.send(mobile=data["phone"])
+
+                        # resp = {'message': "386c72726777323731383237", 'type': "success"}
+                        resp = {'message': "", 'type': "success"}
+                        if resp.get('type', '') == 'success':
+                            status_code = status.HTTP_200_OK
+                        else:
+                            resp['message'] = 'Something went wrong please try again.'
+                            status_code = status.HTTP_400_BAD_REQUEST
+                        return HttpResponse(json.dumps(resp), status=status_code)
+                    else:
+                        return HttpResponseBadRequest(json.dumps({"phone": "This field required."}),
+                                                      status=status.HTTP_400_BAD_REQUEST)
+
+                if req_type == 'otp_verify':
+                    if "phone" in data and data["phone"] is not None:
+                        if "otp" in data and data["otp"] is not None:
+                            otp = data["otp"]
+                            if len(otp) == int(settings.MSG91_OTP_LENGTH):
+
+                                form_data = {
+                                    'new_password1': data.get('password'),
+                                    'new_password2': data.get('password')
+                                }
+
+                                reset_password_form = SetPasswordForm(user, data=form_data)
+
+                                if reset_password_form.is_valid():
+                                    # send_otp = SendOTP()
+                                    # resp = send_otp.verify(mobile=data["phone"], otp=otp)
+                                    resp = {'message': "", 'type': "success"}
+                                    if resp.get('type', '') == 'success':
+                                        status_code = status.HTTP_200_OK
+                                        reset_password_form.save(commit=True)
+                                        user = authenticate(username=phone, password=data.get('password'))
+                                        if user.is_active:
+                                            login(request, user)
+
+                                        if request.POST.get('next'):
+                                            resp['url'] = request.POST.get('next', '/')
+                                        else:
+                                            resp['url'] = '/'
                                     else:
-                                        resp['url'] = '/'
+                                        status_code = status.HTTP_400_BAD_REQUEST
+                                        resp['otp'] = '! Please check OTP entered is correct.'
+                                        resp['message'] = str(resp.get('message', '')).replace('_', ' ').capitalize()
+                                    return HttpResponse(json.dumps(resp), status=status_code)
                                 else:
                                     status_code = status.HTTP_400_BAD_REQUEST
-                                    resp['otp'] = '! Please check OTP entered is correct.'
-                                    resp['message'] = str(resp.get('message', '')).replace('_', ' ').capitalize()
-                                return HttpResponse(json.dumps(resp), status=status_code)
-                            else:
-                                status_code = status.HTTP_400_BAD_REQUEST
 
-                                for key, value in json.loads(reset_password_form.errors.as_json()).items():
-                                    errors_dict["password"] = errors_dict.get("password", "") + str(value[0]['message'])
+                                    for key, value in json.loads(reset_password_form.errors.as_json()).items():
+                                        errors_dict["password"] = errors_dict.get("password", "") + str(value[0]['message'])
+                            else:
+                                errors_dict["otp"] = "Enter" + settings.MSG91_OTP_LENGTH + " digit valid otp."
                         else:
-                            errors_dict["otp"] = "Enter" + settings.MSG91_OTP_LENGTH + " digit valid otp."
+                            errors_dict["otp"] = "This field required."
                     else:
-                        errors_dict["otp"] = "This field required."
-                else:
-                    errors_dict["phone"] = "This field required."
+                        errors_dict["phone"] = "This field required."
                 return HttpResponseBadRequest(json.dumps(errors_dict), status=status.HTTP_400_BAD_REQUEST)
 
             if req_type == 'otp_resend':
