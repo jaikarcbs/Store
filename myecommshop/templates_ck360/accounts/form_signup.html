@@ -1,8 +1,6 @@
 {% load checkout_tags %}
 {% load crispy_forms_tags %}
 <!-- Button trigger modal -->
-
-
 <!-- Modal -->
 <div class="loginSignup-signup modal" id="register_modal">
     <div class="modal-dialog modal-sm register_modal_pos">
@@ -15,44 +13,17 @@
                 <form autocomplete="off" id="signup-form" name="signup-form" action="{% url 'register' %}" method="post" role="form">
                     {% csrf_token %}
                     <fieldset class="fldSet0">
-                        <div class="errorlist"></div>
+                        <div class="form-group  form-input-div">
+                            <input type="email" id="id_email" name="email" class="form-control textbox_ecom form-control-sm" placeholder="Enter Email-ID*" required>
+                        </div>
                         <div class="form-group form-input-div">
-                            <input type="tel" id="id_phone" name="phone" class="form-control textbox_ecom form-control-sm" placeholder="Enter Mobile Number*" required>
-                        </div>
-                        <div class="form-group form-input-div d-none">
-                            <input type="number" id="id_otp" name="otp" class="form-control textbox_ecom form-control-sm" placeholder="Enter OTP*" required>
-                            <a id="reg_resend_otp" href="#" class="pull-right font_size_12 color_orange mt-2 mb-2 resend" data-retry="0">Resend OTP?</a>
-                            <a id="reg_voice_call" href="#" class="pull-right font_size_12 color_orange mt-2 mb-2 hidden">Voice
-                                Call</a>
-                        </div>
-                        <div class="form-group form-input-div d-none">
                             <input id="id_password" name="password" type="password" class="form-control textbox_ecom form-control-sm" placeholder="Enter Password*" required>
                             <a id="reg_show_pwd" href="#" onclick="show_password('id_password','reg_show_pwd','reg_hide_pwd')"><i class="fa fa-eye-slash show_password"></i></a>
                             <a id="reg_hide_pwd" href="#" onclick="hide_password('id_password','reg_show_pwd','reg_hide_pwd')" class="hidden"><i class="fa fa-eye hide_password "></i></a>
                         </div>
-                        <input type="hidden" name="next" value="{{ next }}" />
-                        <div class="form-btn-space-top">
-                            <button class="btn btn_orange btn-block form-btn-next" data-valid="0" type="button">
-                                <span>
-                                    <span class="spinner-border spinner-border-sm d-none">
-                                        <svg class="circular" viewBox="25 25 50 50">
-                                            <circle stroke="#fff" class="path" cx="50" cy="50" r="10" fill="none" stroke-width="3" stroke-miterlimit="10"></circle>
-                                        </svg>
-                                    </span>
-                                    <span>Continue</span>
-                                </span>
-                            </button>
-                        </div>
-                        <a href="#" data-dismiss="modal" class="font_size_12 color_orange mt-2 login-switch">Existing User? <u class="color_dark">LOGIN</u></a>
-                    </fieldset>
-                    <fieldset class="fldSet1">
                         <div class="form-group form-input-div">
                             <input type="text" id="id_shipping_zip" name="shipping_zip" class="form-control textbox_ecom form-control-sm" placeholder="Enter Your Postcode*" required>
                         </div>
-                        <div class="form-group  form-input-div">
-                            <input type="email" id="id_email" name="email" class="form-control textbox_ecom form-control-sm" placeholder="Enter Email-ID*" required>
-                        </div>
-                        <input type="hidden" name="next" value="{{ next }}" />
                         <div class="form-btn-space-top">
                             <button class="btn btn_orange btn-block form-btn-next" type="button">
                                 <span>
@@ -64,337 +35,181 @@
                                     <span>SignUp</span>
                                 </span>
                             </button>
-                             <a href="#" class="form-btn-prev" ><span>BACK</span></a>
                         </div>
+                        <a href="#" data-dismiss="modal" class="font_size_12 color_orange mt-2 login-switch">Existing User? <u class="color_dark">LOGIN</u></a>
                     </fieldset>
                 </form>
             </div>
         </div>
     </div>
 </div>
-
 <script type="text/javascript" id="signupScript">
-  var elements = $('#id_shipping_zip, #id_email, #id_phone, #id_doctor_registration_no, #id_password, #id_otp');
-  $('#id_phone, #id_otp').on('keydown', function(e) {
-    -1 !== $.inArray(e.keyCode, [46, 8, 9, 27, 13, 110, 190]) || /65|67|86|88/.test(e.keyCode) && (!0 === e.ctrlKey || !0 === e.metaKey) || 35 <= e.keyCode && 40 >= e.keyCode || (e.shiftKey || 48 > e.keyCode || 57 < e.keyCode) && (96 > e.keyCode || 105 < e.keyCode) && e.preventDefault()
-  });
-  $('#id_phone').focus().css({
-    'border-bottom': "1px solid #474747",
-    'box-shadow': "0px 1px 0px #e0e0e0"
-  }).siblings('.fld-lbl-placehold').addClass('fld-lbl-response');
-  elements.on('input', function() {
+var elements = $('#id_shipping_zip, #id_email,  #id_password' );
+
+
+elements.on('input', function() {
     if ($(this).hasClass('form-fld-error')) {
-      $(this).removeClass('form-fld-error');
-      $(this).siblings('.msg-error').remove();
+        $(this).removeClass('form-fld-error');
+        $(this).siblings('.msg-error').remove();
     }
-    if ($(this).is('#id_phone')) {
-      var len = this.value.length;
-      if ((len > 0 && len < 11) && !$(this).siblings('.country-code').length) {
-        $(this).parent().append("<span class='country-code'>+44</span>");
-        $(this).addClass('input-left-padding');
-      } else if ((len === 11 || len === 0) && $(this).siblings('.country-code').length) {
-        $(this).siblings('.country-code').remove();
-        $(this).removeClass('input-left-padding');
-      }
-    }
-  });
-  elements.on('focusin', function(e) {
+
+}); elements.on('focusin', function(e) {
     $(this).siblings('.fld-lbl-placehold').addClass('fld-lbl-response');
     $(this).css({
-      'border-bottom': "1px solid #474747",
-      'box-shadow': "0px 1px 0px #e0e0e0"
+        'border-bottom': "1px solid #474747",
+        'box-shadow': "0px 1px 0px #e0e0e0"
     });
-  }).on('focusout', function(e) {
+}).on('focusout', function(e) {
     if ($.trim($(this).val()).length < 1) {
-      $(this).siblings('.fld-lbl-placehold').removeClass('fld-lbl-response');
-      $(this).css({
-        'border-bottom': "1px solid #e0e0e0",
-        'box-shadow': 'none'
-      });
+        $(this).siblings('.fld-lbl-placehold').removeClass('fld-lbl-response');
+        $(this).css({
+            'border-bottom': "1px solid #e0e0e0",
+            'box-shadow': 'none'
+        });
     }
-  });
-  
+});
 
-  var sign_form = $('#signup-form');
-  sign_form.find('.form-btn-next').on('click', function() {
+
+var sign_form = $('#signup-form');
+
+sign_form.find('.form-btn-next').on('click', function() {
+
     var parent_fieldset = $(this).parents('fieldset');
     var index = parent_fieldset.index();
     var re_email = new RegExp(/^(("[\w-\s]+")|([\w-]+(?:\.[\w-]+)*)|("[\w-\s]+")([\w-]+(?:\.[\w-]+)*))(@((?:[\w-]+\.)*\w[\w-]{0,66})\.([a-z]{2,6}(?:\.[a-z]{2})?)$)|(@\[?((25[0-5]\.|2[0-4][0-9]\.|1[0-9]{2}\.|[0-9]{1,2}\.))((25[0-5]|2[0-4][0-9]|1[0-9]{2}|[0-9]{1,2})\.){2}(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[0-9]{1,2})\]?$)/i);
     var re_pass = new RegExp(/^[A-Za-z0-9_\-+.@]{6,50}$/);
-    var re_phone = /[6789][0-9]{9}/;
     var re_pincode = /[A-Z0-9]+/;
     var elShippingZip = $('#id_shipping_zip');
     var elEmail = $('#id_email');
-    var elPhone = $('#id_phone');
-    var elOTP = $('#id_otp');
     var elPass1 = $('.fldSet0 #id_password');
     if (index === 1) {
-      var error = false;
-      var elBtn = $(this);
-      if (!re_phone.test(elPhone.val())) {
-        if (!elPhone.parents('.form-input-div').find('span').hasClass('msg-error')) {
-          elPhone.addClass('form-fld-error');
-          elPhone.parents('.form-input-div').append("<span class='msg-error'>Please enter valid Mobile Number</span>");
-        }
-        error = true;
-      }
-      if (elBtn.attr('data-valid') === '1') {
-        if (!/[0-9]/.test(elOTP.val()) && !(elOTP.val().length > 3 && elOTP.val().length < 10)) {
-          if (!elOTP.parents('.form-input-div').find('span').hasClass('msg-error')) {
-            elOTP.addClass('form-fld-error');
-            elOTP.parents('.form-input-div').append("<span class='msg-error'>Please enter valid One-Time password (OTP)</span>");
-          }
-          error = true;
-        }
+        var error = false;
+        var elBtn = $(this);
+
         if (!re_pass.test(elPass1.val())) {
-          if (elPass1.hasClass('form-fld-error')) {
-            elPass1.removeClass('form-fld-error');
-            elPass1.siblings('.msg-error').remove();
-          }
-          if ($.trim(elPass1.val()) === "") {
-            elPass1.parents('.form-input-div').append("<span class='msg-error'>Please enter the password</span>");
-          } else if ($.trim(elPass1.val()).length < 6) {
-            elPass1.parents('.form-input-div').append("<span class='msg-error'>password is too weak </span>");
-          } else {
-            elPass1.parents('.form-input-div').append("<span class='msg-error'>Letters, numbers, and _ - + . @ only please </span>");
-          }
-          elPass1.addClass('form-fld-error');
-          error = true;
-        }
-      }
-      if (!error) {
-        var reqtype;
-        if (elBtn.attr('data-valid') === '0') {
-          reqtype = "otp_req";
-        }
-        if (elBtn.attr('data-valid') === '1') {
-          reqtype = "otp_verify";
-        }
-        $.ajax({
-          type: "POST",
-          url: "{% url 'ajax_mobile_validate' %}",
-          data: sign_form.serialize() + '&req_type=' + reqtype,
-          success: function(responseText) {
-            var resp = JSON.parse(responseText);
-
-            console.log(responseText)
-            var errors = resp;
-
-            for (error in errors) {
-              var id = '#id_' + error;
-              if ($(id).hasClass('form-fld-error')) {
-              } else {
-                $(id).addClass('form-fld-error');
-                $(id).parents('.form-input-div').append("<span class='msg-error'>" + errors[error] + "</span>");
-              }
+            if (elPass1.hasClass('form-fld-error')) {
+                elPass1.removeClass('form-fld-error');
+                elPass1.siblings('.msg-error').remove();
             }
-            if (errors["type"] === "error") {
-              var err = $('.errorlist');
-              err.html();
-              err.append("<span>" + errors["message"] + "</span>")
+            if ($.trim(elPass1.val()) === "") {
+                elPass1.parents('.form-input-div').append("<span class='msg-error'>Please enter the password</span>");
+            } else if ($.trim(elPass1.val()).length < 6) {
+                elPass1.parents('.form-input-div').append("<span class='msg-error'>password is too weak </span>");
             } else {
-              if (elBtn.attr('data-valid') === '1' && resp["type"] === "success") {
-                $('.fldSet0').hide();
-                $('.fldSet1').show();
-              }
-              if (elBtn.attr('data-valid') === '0' && resp["type"] === "success") {
-                elBtn.attr("data-valid", '1');
-                elOTP.parents('.form-input-div').removeClass('d-none');
-                elPass1.parents('.form-input-div').removeClass('d-none')
-              }
+                elPass1.parents('.form-input-div').append("<span class='msg-error'>Letters, numbers, and _ - + . @ only please </span>");
             }
-
-            $('.spinner-border.spinner-border-sm').addClass('d-none');
-          },
-          error: function(resp) {
-            var errors = JSON.parse(resp.responseText);
-            for (error in errors) {
-              var id = '#id_' + error;
-              if ($(id).hasClass('form-fld-error')) {
-                //
-              } else {
-                $(id).addClass('form-fld-error');
-                $(id).parents('.form-input-div').append("<span class='msg-error'>" + errors[error] + "</span>");
-              }
-            }
-            if (errors["type"] === "error") {
-              var err = $('.errorlist');
-              err.html();
-              err.append("<span>" + errors["message"] + "</span>")
-            }
-            $('.spinner-border.spinner-border-sm').addClass('d-none');
-          },
-          beforeSend: function() {
-            $('.spinner-border.spinner-border-sm').removeClass('d-none');
-          }
-        });
-      }
-    }
-
-    if (index === 2) {
-     if (!re_pincode.test(elShippingZip.val())) {
-        if (!elShippingZip.parents('.form-input-div').find('span').hasClass('msg-error')) {
-          elShippingZip.addClass('form-fld-error');
-          elShippingZip.parents('.form-input-div').append("<span class='msg-error'><span class='msg-error'>Please Enter valid Postcode</span></span>");
+            elPass1.addClass('form-fld-error');
+            error = true;
         }
-      } else if (!re_email.test(elEmail.val())) {
-        if (!elEmail.parents('.form-input-div').find('span').hasClass('msg-error')) {
-          elEmail.addClass('form-fld-error');
-          elEmail.parents('.form-input-div').append("<span class='msg-error'><span class='msg-error'>Please enter valid Email ID</span></span>");
-        }
-      } else {
-        $.ajax({
-          type: "POST",
-          url: "{% url 'user_profile_validate' %}",
-          data: sign_form.serialize() + '&phone=' + elPhone.val(),
-          success: function(responseText) {
-            var parsed = $('<div></div>').append(responseText);
-            formSubmit();
-          },
 
-          error: function(resp) {
-            var errors = JSON.parse(resp.responseText);
-            for (var error in errors) {
-              if ($('#id_' + error).hasClass('form-fld-error')) {
-                //
-              } else {
-                var id = '#id_' + error;
-                if (!$(id).parents('.form-input-div').find('span').hasClass('msg-error')) {
-                  $(id).addClass('form-fld-error');
-                  $(id).parents('.form-input-div').append("<span class='msg-error'>" + errors[error] + "</span>");
+
+        if (!re_pincode.test(elShippingZip.val())) {
+            if (!elShippingZip.parents('.form-input-div').find('span').hasClass('msg-error')) {
+                elShippingZip.addClass('form-fld-error');
+                elShippingZip.parents('.form-input-div').append("<span class='msg-error'><span class='msg-error'>Please Enter valid Postcode</span></span>");
+            }
+        } else if (!re_email.test(elEmail.val())) {
+            if (!elEmail.parents('.form-input-div').find('span').hasClass('msg-error')) {
+                elEmail.addClass('form-fld-error');
+                elEmail.parents('.form-input-div').append("<span class='msg-error'><span class='msg-error'>Please enter valid Email ID</span></span>");
+            }
+        } else {
+            $.ajax({
+                type: "POST",
+                url: "{% url 'user_profile_validate' %}",
+                data: sign_form.serialize(),
+                success: function(responseText) {
+                    var parsed = $('<div></div>').append(responseText);
+                    formSubmit();
+                },
+
+                error: function(resp) {
+                    var errors = JSON.parse(resp.responseText);
+                    for (var error in errors) {
+                        if ($('#id_' + error).hasClass('form-fld-error')) {
+                            //
+                        } else {
+                            var id = '#id_' + error;
+                            if (!$(id).parents('.form-input-div').find('span').hasClass('msg-error')) {
+                                $(id).addClass('form-fld-error');
+                                $(id).parents('.form-input-div').append("<span class='msg-error'>" + errors[error] + "</span>");
+                            }
+                        }
+                    }
+                    $('.spinner-border.spinner-border-sm').addClass('d-none');
+                },
+                beforeSend: function() {
+                    $('.spinner-border.spinner-border-sm').removeClass('d-none');
                 }
-              }
-            }
-            $('.spinner-border.spinner-border-sm').addClass('d-none');
-          },
-          beforeSend: function() {
-            $('.spinner-border.spinner-border-sm').removeClass('d-none');
-          }
-        });
-      }
-    }
-  });
-
-  function formSubmit() {
-    console.log(sign_form.serialize(),'sign_form.serialize()')
-    $.ajax({
-      type: "POST",
-      url: sign_form.attr('action'),
-      data: sign_form.serialize(),
-      success: function(responseText) {
-        sign_form[0].reset();
-        $('.fldSet1').hide();
-        $('.spinner-border.spinner-border-sm').addClass('d-none');
-        sign_form.parent('div').append("<div class='signupComplete'><h4>You have been successfully signed up as a customer.</h4> <br> <p>Thank you registering with us. Your account is activated. Now you can login.</p></div>");
-        setTimeout(function() {
-          $('body').removeClass('model-visible');
-          $('.login-switch').trigger('click');
-          sign_form.parents('.loginSignup-signup').remove();
-        }, 3000);
-      },
-      error: function(resp) {
-        var errors = JSON.parse(resp.responseText);
-        for (var error in errors) {
-          if ($('#id_' + error).hasClass('form-fld-error')) {
-            //
-          } else {
-            var id = '#id_' + error;
-            if (!$(id).parents('.form-input-div').find('span').hasClass('msg-error')) {
-              $(id).addClass('form-fld-error');
-              $(id).parents('.form-input-div').append("<span class='msg-error'>" + errors[error] + "</span>");
-            }
-          }
+            });
         }
-        $('.spinner-border.spinner-border-sm').addClass('d-none');
-      }
-    });
-
-  }
-
-  $('a.resend').on('click', function(e) {
-    e.preventDefault();
-    var re_phone = /[6789][0-9]{9}/;
-    var elPhone = $('#id_phone');
-    var elThis = $(this);
-
-    var error = false;
-    if (!re_phone.test(elPhone.val())) {
-      if (!elPhone.parents('.form-input-div').find('span').hasClass('msg-error')) {
-        elPhone.addClass('form-fld-error');
-        elPhone.parents('.form-input-div').append("<span class='msg-error'>Please enter valid Mobile Number</span>");
-      }
-      error = true;
     }
-    if (!error) {
-      var reqtype = 'otp_resend';
-      var retrytype;
-      if (elThis.attr("data-retry") === '0')
-        retrytype = "text";
-      else
-        retrytype = "voice";
-      $.ajax({
+});
+
+function formSubmit() {
+    console.log(sign_form.serialize(), 'sign_form.serialize()')
+    $.ajax({
         type: "POST",
-        url: "{% url 'ajax_mobile_validate' %}",
-        data: sign_form.serialize() + '&req_type=' + reqtype +
-          '&retrytype=' + retrytype,
+        url: sign_form.attr('action'),
+        data: sign_form.serialize(),
         success: function(responseText) {
-          var resp = JSON.parse(responseText);
-          console.log(elThis.attr('data-retry'));
-          if (elThis.attr('data-retry') === '0' && resp["type"] === "success") {
-            elThis.attr('data-retry', '1');
-            elThis.children('span').children('span').text("Voice call")
-          }
-          $('.spinner-border.spinner-border-sm').addClass('d-none');
+            sign_form[0].reset();
+            $('.fldSet0').hide();
+            $('.spinner-border.spinner-border-sm').addClass('d-none');
+            sign_form.parent('div').append("<div class='signupComplete'><h4>You have been successfully signed up as a customer.</h4> <br> <p>Thank you registering with us. Your account is activated. Now you can login.</p></div>");
+            setTimeout(function() {
+                $('body').removeClass('model-visible');
+                $('.login-switch').trigger('click');
+                sign_form.parents('.loginSignup-signup').remove();
+            }, 3000);
         },
         error: function(resp) {
-          var errors = JSON.parse(resp.responseText);
-          if (errors["type"] === "error") {
-            $('.errorlist').append("<span>" + errors["message"] + "</span>")
-          }
-          if (!elPhone.parents('.form-input-div').find('span').hasClass('msg-error')) {
-            elPhone.addClass('form-fld-error');
-            elPhone.parents('.form-input-div').append("<span class='msg-error'>"+errors['phone'] +"</span>");
-          }
-          $('.spinner-border.spinner-border-sm').addClass('d-none');
-        },
-        beforeSend: function() {
-          $('.spinner-border.spinner-border-sm.hidden').removeClass('d-none');
+            var errors = JSON.parse(resp.responseText);
+            for (var error in errors) {
+                if ($('#id_' + error).hasClass('form-fld-error')) {
+                    //
+                } else {
+                    var id = '#id_' + error;
+                    if (!$(id).parents('.form-input-div').find('span').hasClass('msg-error')) {
+                        $(id).addClass('form-fld-error');
+                        $(id).parents('.form-input-div').append("<span class='msg-error'>" + errors[error] + "</span>");
+                    }
+                }
+            }
+            $('.spinner-border.spinner-border-sm').addClass('d-none');
         }
-      });
-    }
-  });
-
-  // previous step
-  sign_form.find('.form-btn-prev').on('click', function() {
-    $(this).parents('fieldset').fadeOut(100, function() {
-      $(this).prev().fadeIn();
     });
-  });
 
-  // submit
-  sign_form.on('submit', function(e) {
+}
+
+
+
+
+// submit
+sign_form.on('submit', function(e) {
+    alert("false")
     e.preventDefault();
 
-  });
-  $('.login-switch').on('click', function(e) {
+});
+$('.login-switch').on('click', function(e) {
     e.preventDefault();
     $('#login').trigger('click');
     $(this).parents('.loginSignup-signup').modal('hide');
-  });
-  $('.form-btn-close').on('click', function() {
+});
+$('.form-btn-close').on('click', function() {
     $('body').removeClass('model-visible');
     $(this).parents('.loginSignup-signup').remove();
-  });
-  function show_password(input_id, show_pwd_id, hide_pwd_id) {
+});
+
+function show_password(input_id, show_pwd_id, hide_pwd_id) {
     document.getElementById(input_id).type = "text";
     document.getElementById(show_pwd_id).classList.add('hidden');
     document.getElementById(hide_pwd_id).classList.remove('hidden');
-  }
+}
 
-  function hide_password(input_id, show_pwd_id, hide_pwd_id) {
-      document.getElementById(input_id).type = "password";
-      document.getElementById(show_pwd_id).classList.remove('hidden');
-      document.getElementById(hide_pwd_id).classList.add('hidden');
-  }
+function hide_password(input_id, show_pwd_id, hide_pwd_id) {
+    document.getElementById(input_id).type = "password";
+    document.getElementById(show_pwd_id).classList.remove('hidden');
+    document.getElementById(hide_pwd_id).classList.add('hidden');
+}
 </script>
-
