@@ -29,9 +29,10 @@ payload = json.dumps(
   "residential": False
 }
 )
-headers = {
-  'Content-Type': 'application/json'
-}
+# headers = {
+#   'Content-Type': 'application/json'
+#   "Authorization: Bearer"+ token
+# }
 # def run():
 #     response = requests.post(url, auth=(key, secret), headers=headers, data=payload)
 
@@ -50,12 +51,26 @@ headers = {
 #     #           services_list.append(serv)
 #     # print(services_list)
 
+d = {"grant_type" : "client_credentials"}
+h = {"Accept": "application/json", "Accept-Language": "en_US"}
 
-key="c87c1deac55a46d4bd82be8c48f8d20e"
-secret="aafc37acdca845a8b6b3291101313ca5"
-
+cid = "AV9dS1ZGeV-k44KFFSgG2UPF8Wh5j2RqaaqXmPYu8MYKr74nybQIhSSTqWEAc3uoD8VZO13bpCVi-dvc"
+secret = "EPbFPPshFvJjVZ3sO7Uf-eGKvWRF3ubA3oGROR-h_S9gVNMdbbZtKRuJHkDqrAuHtrdoTrbLFlRaR_qu"
+sb_token_url = "https://api.sandbox.paypal.com/v1/oauth2/token"
+token_url = "https://api.paypal.com/v1/oauth2/token"
 def run():
-    url = "https://ssapi.shipstation.com/webhooks"
-    carriers = requests.get(url, auth=(key, secret), params=payload)
-    carriers = carriers.json()
-    print(carriers,'dkdk')
+  
+    r = requests.post(sb_token_url, auth=(cid, secret), headers=h, data=d).json()
+    access_token = r['access_token']
+    # print(r)
+    print(access_token)
+    token =  "Bearer "+ access_token
+    headers = {
+      'Content-Type': 'application/json',
+      'Authorization':token
+    }
+    print(headers)
+    # https://api.sandbox.paypal.com/v2/checkout/orders/9HV604697J499880G
+    url = "https://api.sandbox.paypal.com/v2/checkout/orders/9HV604697J499880G"
+    capture = requests.get(url, headers=h)
+    print(capture,'--')

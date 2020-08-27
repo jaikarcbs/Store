@@ -253,7 +253,7 @@
         </div>
         <div class="col-lg-12 col-md-12 col-sm-12 col-12 no-padding checkout-btn-col text-right">
             <a type="submit" class="btn btn_outline_orange
-     pull-right" href="#" id="confirmation_submit">Confirm</a>
+     pull-right" id="confirmation_submit">Confirm</a>
             </div>
     </div>
     </div>
@@ -261,10 +261,80 @@
 
        
 {% endblock content_body %}
+{% block scripts %}
+{{ block.super }}
 <script type="text/javascript">
-$('#confirmation_submit').on('click', function() {
+$(document).ready(function() {
 
-    $("#checkout_form").submit();
+  function block_form() {
+    $.loader({
+      className: "blue-with-image",
+      content: 'Processing Your Order...'
+    });
+
+  }
+
+  function unblock_form() {
+    $.loader('close');
+
+  }
+console.log('-=------------------')
+
+$('#confirmation_submit').on('click', function() {
+    var transaction_id = "{{ transaction_id }}"
+    // var details 
+    console.log(transaction_id)
+     var data = JSON.stringify({
+      'transaction_id': transaction_id,
+    })
+
+    $.ajax({
+      type: "POST",
+      url: "{% url 'paypal_payment_gateway_response' %}",
+      data: {'data':data},
+      dataType: "json",
+      success: function(data) {
+        unblock_form();
+        if(data.status == 1){
+        window.location.href = "{% url 'paypal_payment_gateway_success' %}?transaction_id=" + transaction_id;
+      }
+      else{
+        order_payment_failure(data,transaction_id)
+      }
+      },
+      failure: function(err) {
+
+        unblock_form();
+      }
+    });
+    // $("#checkout_form").submit();
 
 });
+
+  function order_payment_failure(err, transaction_id) {
+    // event.preventDefault();
+      block_form();
+
+    $.ajax({
+      type: "POST",
+      url: "{% url 'paypal_payment_gateway_failure' %}",
+      /* django ajax posting url  */
+      data: {
+        'transaction_id': transaction_id,
+        'error': err
+      },
+      success: function(resp) {
+        window.location.href = "{% url 'paypal_payment_gateway_failure' %}";
+        unblock_form();
+
+      },
+      failure: function() {
+        unblock_form();
+      }
+    });
+
+  };
+});
+
 </script>
+{% endblock scripts %}

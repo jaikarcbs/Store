@@ -2759,7 +2759,9 @@ def paypal_aurhorize(request):
 
         form_dict.update({
         'payment_method':Order.PAYPAL_CHECKOUT,
-        'status' :Order.SUBMITTED
+        'status' :Order.SUBMITTED,
+        'paypal_auth_id':authorization_id,
+        'paypal_order_id':paypal_orderid,
         })
 
         payer_number = None
@@ -2890,16 +2892,38 @@ def paypal_confirmation(request,template_name='checkout/paypal_authorize.html'):
     #     ord_payment = OrderPayment.objects.create(order=order,payment_method=OrderPayment.PAYPAL,transaction_id=transaction_id,payment_gateway_status=status,payment_gateway_err_code=error,payment_gateway_err_description=error)
     
     # send_sms_response_for_orders(request, "failure", orders)
-    print(carts,'pppppppppp')
-    for i in carts.vendor_carts:
-        print(i,'==============')
-    print(carts.vendor_carts,'lllllll')
+    
     # context = {'data': orders}
     return render(request,template_name,locals())
 
 # @login_required
 @csrf_exempt
 def paypal_payment_gateway_response(request):
+    postdata=request.POST.get('data')
+    data = json.loads(postdata)
+    transaction_id = data.get('transaction_id', None)
+    response = {}
+
+    if transaction_id:
+        
+        orders = Order.objects.filter(transaction_id=transaction_id).update(status = Order.SUBMITTED)
+        orders = Order.objects.filter(transaction_id=transaction_id)
+
+        response.update({'status':1,"message":"Your order is placed"})
+        # checkout2.OrderNotifyThread(self.request, response).start()
+        # send_sms_response_for_orders(request, "success", orders)
+
+    else:
+        # orders = Order.objects.filter(transaction_id=transaction_id).update(status = Order.CANCELLED)
+        response.update({'status':0,"message":"Unable to place order"})
+        logger.exception("Unable to Place Order")
+
+    return HttpResponse(json.dumps(response), content_type='application/json')
+
+
+
+@csrf_exempt
+def paypal_payment_gateway_response1(request):
     order_thank_you_obj= make_order_thank_you()
 
     userprofile_ins = None

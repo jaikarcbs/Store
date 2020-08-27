@@ -288,6 +288,8 @@ class Order(BaseOrderInfo):
     carrier_code = models.CharField(max_length=255, blank=True, null=True)
     service_code = models.CharField(max_length=255, blank=True, null=True)
     package_code = models.CharField(max_length=255, blank=True, null=True)
+    paypal_auth_id = models.CharField(max_length=255, blank=True, null=True)
+    paypal_order_id = models.CharField(max_length=255, blank=True, null=True)
 
     def save(self, *args, **kwargs):
 

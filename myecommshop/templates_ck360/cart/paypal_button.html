@@ -131,7 +131,7 @@ $(document).ready(function() {
       dataType: "json",
       success: function(data) {
         unblock_form();
-        console.log(data,'----------')
+        // console.log(data,'----------')
         if(data.status == 1){
         window.location.href = "{% url 'paypal_confirmation' %}?transaction_id=" + transaction_id;
       }
