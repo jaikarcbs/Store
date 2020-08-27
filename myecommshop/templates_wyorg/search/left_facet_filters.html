@@ -89,7 +89,7 @@ body
         {% for br in brand_list|slice:":5" %}
         <a data-routing="" class="d-link-normal" rel="nofollow" tabindex="-1" href="{% if br.url %}{{ br.url }}{% endif %}">
             <div class=" font_size_14 ml-3 text-dark">
-                <input type="checkbox" {% if br.checked %}checked="checked" {% endif%}>
+                <input type="checkbox" {% if br.checked %}checked="checked" {% endif%} onclick='window.location.assign("{% if br.url %}{{ br.url }}{% endif %}")'>
                 <label class=" {% if br.checked == True %}d-text-bold{% endif %} color_dark" for="{{br.slug}}">{{br.title}}</label>
             </div>
         </a>
@@ -117,7 +117,7 @@ body
                             <li class="nav-item">
                                 <a data-routing="" class="d-link-normal" rel="nofollow" tabindex="-1" href="{% if br.url %}{{ br.url }}{% endif %}">
                                     <div class=" font_size_14 ml-3">
-                                        <input type="checkbox" {% if br.checked %}checked="checked" {% endif%}>
+                                        <input type="checkbox" {% if br.checked %}checked="checked" {% endif%} onclick='window.location.assign("{% if br.url %}{{ br.url }}{% endif %}")'>
                                         <label class=" {% if br.checked == True %}d-text-bold{% endif %}" for="{{br.slug}}">{{br.title}}</label>
                                     </div>
                                 </a>
@@ -217,7 +217,7 @@ body
         <li>
             <a data-routing="" class="d-link-normal  s-navigation-item" rel="nofollow" tabindex="-1" href="{% if ven.url %}{{ ven.url }}{% endif %}">
                 <div class=" font_size_14 ml-3 text-dark">
-                    <input type="checkbox" {% if ven.checked %}checked="checked" {% endif%}>
+                    <input type="checkbox" {% if ven.checked %}checked="checked" {% endif%} onclick='window.location.assign("{% if ven.url %}{{ ven.url }}{% endif %}")'>
                     <label class=" {% if ven.checked == True %}d-text-bold{% endif %}" for="{{ven.slug}}">{{ven.title}}</label>
                 </div>
             </a>
@@ -298,7 +298,7 @@ body
             <span class="d-list-item">
                 <a data-routing="" class="d-link-normal color_dark s-navigation-item" rel="nofollow" tabindex="-1" href="{% url_delete search_url_full_path 'instock' %}{% if instock == 'default' %}&instock=availability{% endif %}">
                     <div class=" font_size_14 ml-3 text-dark">
-                        <input type="checkbox" name="" value="" {% if instock == 'availability' %}checked="checked" {% endif %}>
+                        <input type="checkbox" name="" value="" {% if instock == 'availability' %}checked="checked" {% endif %} onclick='window.location.assign("{% url_delete search_url_full_path 'instock' %}{% if instock == 'default' %}&instock=availability{% endif %}")'>
                         <span class="d-size-base d-color-base {% if availability.checked == True %}d-text-bold{% endif %}">{{ availability.text }}</span>
                         </label>
                     </div>

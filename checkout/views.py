@@ -2673,10 +2673,16 @@ def get_pending_reward_points(request, order_items):
 
 
 
-@login_required
+# @login_required
 @csrf_exempt
 def paypal_payment_gateway_response(request):
     order_thank_you_obj= make_order_thank_you()
+
+    userprofile_ins = None
+    if request.user.is_authenticated:
+        user = request.user
+        userprofile_ins = UserProfile.objects.get(user__username=user)
+
     postdata=request.POST.get('data')
     data = json.loads(postdata)
 
@@ -2783,6 +2789,23 @@ def paypal_payment_gateway_response(request):
         if payer:
             payer.get('payer_id',None)
             payer.get('email_address','')
+
+        if userprofile_ins:
+            form_dict.update({
+            'email':userprofile_ins.email,
+            'phone':userprofile_ins.phone,
+            'shipping_phone_no':userprofile_ins.phone,
+            })
+        else:
+            if payer_number:
+                 form_dict.update({
+                    'phone':payer_number,
+                    'shipping_phone_no':payer_number,
+                    })
+            if payer:
+                 form_dict.update({
+                    'email':payer.get('email_address',''),
+                    })
 
         payment_dict.update({
         'payment_method':OrderPayment.PAYPAL,
@@ -2897,7 +2920,7 @@ def paypal_payment_gateway_response(request):
     return HttpResponse(json.dumps(response), content_type='application/json')
 
 
-@login_required
+# @login_required
 def paypal_payment_gateway_success(request,template_name='checkout/paypal_payment_complete.html'):
     transaction_id = request.GET.get('transaction_id', '')
     # print(transaction_id,'skkkkkakak')
@@ -2908,7 +2931,7 @@ def paypal_payment_gateway_success(request,template_name='checkout/paypal_paymen
     # print(data,'data')
     return render(request,template_name,locals())
 
-@login_required
+# @login_required
 @csrf_exempt
 def paypal_payment_gateway_cancel(request,template_name='checkout/payment_gateway_cancel.html'):
     transaction_id = request.POST.get('transaction_id', '')
@@ -2922,7 +2945,7 @@ def paypal_payment_gateway_cancel(request,template_name='checkout/payment_gatewa
     return render(request,template_name,context)
 
 
-@login_required
+# @login_required
 @csrf_exempt
 def paypal_payment_gateway_failure(request,template_name='checkout/payment_gateway_failure.html'):
     transaction_id = request.POST.get('transaction_id', '')

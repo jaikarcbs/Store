@@ -373,17 +373,24 @@ def send_order_notification(request, checkout_order_list):
                     # raise or log error saying no vendoradmin for this particular vendor
 
                 user_name = ""
+                user_email = ""
+                if request.user.is_authenticated:
+                    if request.user.first_name:
+                        user_name += request.user.first_name
+                    if user_name and request.user.first_name:
+                        user_name += " " + request.user.last_name
 
-                if request.user.first_name:
-                    user_name += request.user.first_name
-                if user_name and request.user.first_name:
-                    user_name += " " + request.user.last_name
+                    user_email = request.user.email
+
+                elif settings.ECOMM_COUNTRY == "UK" and not request.user.is_authenticated:
+                    user_email = order.email
+                    user_name += order.shipping_name
 
                 try:
                     logger.error("order confirmation")
                     send_mail_util('mailers_inline_css/order-confirmation.html',
                                    "Order confirmation for order# %s" % (order.id),
-                                   [request.user.email],
+                                   [user_email],
                                    request, {'data': data, 'username': user_name, 'SITE_URL': SITE_URL}, email_list)
                 except Exception as e:
                     # log errrors to log file

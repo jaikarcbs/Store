@@ -223,7 +223,7 @@
 <section class="breadcrumb-section breadcrumb-section-xs">
   <div class="container-fluid breadcrumb-container no-bottom-margin">
     <nav class="breadcrumb breadcrumb_ck360 ">
-      <a href="{% url 'new_home' %}" class="breadcrumb-item">Home </a>
+      <a href="{% url 'vendor_catalog' vendor_product.vendor.slug %}" class="breadcrumb-item">Home </a>
     {% if vendor_product.product.categories.all.first %}
     {% for c in vendor_product.product.categories.all.first.get_ancestors_qs %}
     <a class="breadcrumb-item" href="{% url 'browse_site_category_catalog_land' category_slug=c.slug %}">{{ c.name }}</a>

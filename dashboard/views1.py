@@ -746,6 +746,7 @@ def super_admin_dashboard_product_download_csvfile(request):
     writer = csv.writer(response)  
     writer.writerow([
         'header_row',
+        'sku',
         'category',
         'title',
         'description',
