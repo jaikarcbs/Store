@@ -1343,11 +1343,11 @@ class CartsForCheckout(object):
 
 
 
-@attr.s
-class DeliveryOption(object):
-    id = attr.ib(default=None)
-    title = attr.ib(default=None)
-    percent = attr.ib(default=None)
+# @attr.s
+# class DeliveryOption(object):
+#     id = attr.ib(default=None)
+#     title = attr.ib(default=None)
+#     percent = attr.ib(default=None)
 
 
 
@@ -1365,15 +1365,15 @@ def get_carts_for_checkout(request, shipping_state=None, delivery_option_id=None
     # fetch delivery option
     delivery_option=None
     if delivery_option_id and delivery_option_id !='-1' and delivery_option_id !='-2':
-        if settings.ECOMM_COUNTRY != "UK":
-            delivery_option = DeliveryOption.objects.get(pk=delivery_option_id)
+        # if settings.ECOMM_COUNTRY != "UK":
+        delivery_option = DeliveryOption.objects.get(pk=delivery_option_id)
 
-        else:
-            dp = delivery_option_id.split("-")
-            dp_percent = int(dp[2])
-            title = dp[1]
-            # print(delivery_option_id,'delivery_option_id',dp,dp_percent)
-            delivery_option = DeliveryOption(id=delivery_option_id,title=title,percent=dp_percent)
+        # else:
+        #     dp = delivery_option_id.split("-")
+        #     dp_percent = int(dp[2])
+        #     title = dp[1]
+        #     # print(delivery_option_id,'delivery_option_id',dp,dp_percent)
+        #     delivery_option = DeliveryOption(id=delivery_option_id,title=title,percent=dp_percent)
 
     tax_classes=Taxclass.objects.all()
     tax_class_dict = dict([ (t.id , t) for t in tax_classes])

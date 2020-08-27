@@ -66,6 +66,8 @@ class PayPalCheckoutForm(forms.ModelForm):
         self.fields['shipping_name'].required = False
         self.fields['shipping_zip'].required = False
         self.fields['shipping_address_1'].required = False
+        self.fields['email'].required = False
+        self.fields['phone'].required = False
 
 
     class Meta:
