@@ -7885,9 +7885,9 @@ body {
     /*border-bottom-left-radius: 5px;*/
     /*border-bottom-right-radius: 5px;*/
     overflow: hidden;
-/*    border-top: 1px solid #227087;
-    border-right: 1px solid #227087;
-    border-bottom: 1px solid #227087;*/
+    /*border-top: 1px solid #227087;*/
+    /*border-right: 1px solid #227087;*/
+    /*border-bottom: 1px solid #227087;*/
 }
 .menu > li:hover .megadrop {
     opacity: 1;
