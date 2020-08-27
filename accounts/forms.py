@@ -200,6 +200,7 @@ class UserProfileForm(forms.ModelForm):
             self.fields['billing_state'].required= False
             self.fields['shipping_county'].required= False
             self.fields['billing_county'].required= False
+            self.fields['phone'].required= False
 
             self.helper.layout = Layout(
                 Fieldset('Contact Info',
@@ -410,34 +411,37 @@ class UserProfileForm(forms.ModelForm):
     #     return self.cleaned_data['city']
 
     def clean_phone(self):
-        phone = self.cleaned_data['phone']
         if settings.ECOMM_COUNTRY == "UK":
-            country_code = '+44'
-            country_name = 'GB'
+            return self.cleaned_data['phone']
         else:
+            phone = self.cleaned_data['phone']
+            # if settings.ECOMM_COUNTRY == "UK":
+            #     country_code = '+44'
+            #     country_name = 'GB'
+            # else:
             country_code = '+91'
             country_name = 'IN'
 
-        if not phone.startswith(country_code):
-            phone_with_country_code = country_code + phone
+            if not phone.startswith(country_code):
+                phone_with_country_code = country_code + phone
 
-        try:
-            if settings.ECOMM_COUNTRY == "UK":
-                z = phonenumbers.parse(phone, country_name)  # phone number must include country code (e.g India '+91')
-            else:
+            try:
+                # if settings.ECOMM_COUNTRY == "UK":
+                #     z = phonenumbers.parse(phone, country_name)  # phone number must include country code (e.g India '+91')
+                # else:
                 z = phonenumbers.parse(phone_with_country_code, country_name)  # phone number must include country code (e.g India '+91')
-            # print(z,'zzzzzz')
-            # print(z.national_number,'djdjdj')
-            # print(phonenumbers.format_number(z, phonenumbers.PhoneNumberFormat.NATIONAL))
-            if phonenumbers.is_possible_number(z) and phonenumbers.is_valid_number(z):
-                return self.cleaned_data['phone']
-            else:
-                # self.add_error('phone', 'This number is not valid!')
+                # print(z,'zzzzzz')
+                # print(z.national_number,'djdjdj')
+                # print(phonenumbers.format_number(z, phonenumbers.PhoneNumberFormat.NATIONAL))
+                if phonenumbers.is_possible_number(z) and phonenumbers.is_valid_number(z):
+                    return self.cleaned_data['phone']
+                else:
+                    # self.add_error('phone', 'This number is not valid!')
+                    raise forms.ValidationError('This number is not valid')
+            except NumberParseException as e:
                 raise forms.ValidationError('This number is not valid')
-        except NumberParseException as e:
-            raise forms.ValidationError('This number is not valid')
-            # self.add_error('phone', 'This number is not valid!')
-
+                # self.add_error('phone', 'This number is not valid!')
+                
     def clean_email(self):
         email = self.cleaned_data['email']
         if not email:
