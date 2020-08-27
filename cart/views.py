@@ -608,11 +608,12 @@ def payal_place_order(request):
             delivery_option_title= str(delivery_option)
             
         else:
-            del_opt = delivery_option.split("-")
-            delivery_option_percent = int(del_opt[2])
-            delivery_option_title = del_opt[1]
-            carrier_code = del_opt[0]
-            service_code = del_opt[1]
+            form_dict['delivery_option'] = delivery_option
+            # del_opt = delivery_option.split("-")
+            # delivery_option_percent = int(del_opt[2])
+            # delivery_option_title = del_opt[1]
+            # carrier_code = del_opt[0]
+            # service_code = del_opt[1]
 
         order = None
         checkout_order_dict ={}

@@ -104,6 +104,50 @@ $(document).ready(function() {
 
   };
 
+
+  function order_payment_authorize(authorization,authorizationID,orderID, transaction_id) {
+    // console.log(details,'details')
+    // event.preventDefault();
+    block_form();
+    var data = JSON.stringify({
+              'orderID': orderID,
+            'authorizationID': authorizationID,
+            'authorization': authorization,
+            'transaction_id': transaction_id
+        })
+
+    // if ('{{cart_id}}' != "None") {
+    //   data = JSON.stringify({
+    //     'transaction_id': transaction_id,
+    //     'paypal_res': details,
+    //     'cart_id': '{{cart_id}}',
+    //   })
+    // }
+
+    $.ajax({
+      type: "POST",
+      url: "{% url 'paypal-transaction-complete' %}",
+      data: {'data':data},
+      dataType: "json",
+      success: function(data) {
+        unblock_form();
+        console.log(data,'----------')
+        if(data.status == 1){
+        window.location.href = "{% url 'paypal_confirmation' %}?transaction_id=" + transaction_id;
+      }
+      else{
+        order_payment_failure(data,transaction_id)
+      }
+      },
+      failure: function(err) {
+        console.log(err)
+        unblock_form();
+      }
+    });
+
+  };
+
+
   function order_payment_cancel(details, transaction_id) {
     // event.preventDefault();
     // block_form();
@@ -190,19 +234,20 @@ $(document).ready(function() {
           var authorizationID = authorization.purchase_units[0].payments.authorizations[0].id
           alert('You have authorized this transaction. Order ID:  ' + data.orderID + ', Authorization ID: ' + authorizationID); // Optional message given to purchaser
           // Call your server to validate and capture the transaction
-          return fetch('checkout/paypal-transaction-complete', {
-            method: 'post',
-            credentials: 'same-origin',
-            headers: {
-              'content-type': 'application/json',
-              "X-CSRFToken": getCookie("csrftoken")
+           order_payment_authorize(authorization,authorizationID,data.orderID, transaction_id)
+          // return fetch('checkout/paypal-transaction-complete', {
+          //   method: 'POST',
+          //   credentials: 'same-origin',
+          //   headers: {
+          //     'content-type': 'application/json',
+          //     "X-CSRFToken": getCookie("csrftoken")
 
-            },
-            body: JSON.stringify({
-              orderID: data.orderID,
-              authorizationID: authorizationID
-            })
-          });
+          //   },
+          //   body: JSON.stringify({
+          //     orderID: data.orderID,
+          //     authorizationID: authorizationID
+          //   })
+          // });
         });
       }
 
