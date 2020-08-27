@@ -1783,7 +1783,18 @@ def ajax_signup(request, template_name='accounts/register.html'):
 
         else:
             # print("outer validation")
-            print( user_pref_form.errors)
+            resp = {'message': "", 'type': "error"}
+            str_error = ""
+            messages = {}
+            for fld, errors in create_user_form.errors.as_data().items():
+                if fld == "password2":
+                    fld = "password"
+                for err in errors:
+                    str_error += err.message
+                resp[fld] = str_error
+            status_code = status.HTTP_400_BAD_REQUEST
+            return HttpResponse(json.dumps(resp), status=status_code)
+            # print( user_pref_form.errors)
             # print create_user_form.errors
     # if a GET (or any other method) we'll create a blank form
     # else:
