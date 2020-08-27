@@ -286,21 +286,22 @@ hr {
   {% if request.user.is_authenticated or request.user.is_staff == False or city %}
   <div class="homepage-wrapper">
     {% if homepage_config.main_banner %}
-    <div class="row homepage-redesign hidden-xs ">
-      <!-- home page banner -->
-      <div class="autoplay_main_banner homepage-col
-              {% if homepage_config.main_banner_cols == '1-col' %}
-                col-md-3
-              {% elif homepage_config.main_banner_cols == '2-col' %}
-                col-md-6
-              {% elif homepage_config.main_banner_cols == '3-col' %}
-                col-md-9
-              {% elif homepage_config.main_banner_cols == '4-col' %}
-                col-md-12
-              {% endif %}
-                  ">
-        {% include "catalog/includes/homepage_banner.html" %}
-      </div>
+    <div class="d-none d-sm-block">
+      <div class="row homepage-redesign hidden-xs ">
+        <!-- home page banner -->
+        <div class="autoplay_main_banner homepage-col
+                {% if homepage_config.main_banner_cols == '1-col' %}
+                  col-md-3
+                {% elif homepage_config.main_banner_cols == '2-col' %}
+                  col-md-6
+                {% elif homepage_config.main_banner_cols == '3-col' %}
+                  col-md-9
+                {% elif homepage_config.main_banner_cols == '4-col' %}
+                  col-md-12
+                {% endif %}
+                    ">
+          {% include "catalog/includes/homepage_banner.html" %}
+        </div>
       <div class="
               {% if homepage_config.sub_banner_cols == '1-col' %}
                 col-md-3
@@ -327,8 +328,9 @@ hr {
           </div>
       </div>
     </div>
+  </div>
 
-    <div class="row homepage-redesign visible-xs d-sm-none">
+    <div class="row homepage-redesign visible-xs d-block d-sm-none">
       <!-- home page banner -->
       <div class="autoplay_main_banner homepage-col
               {% if homepage_config.main_banner_cols == '1-col' %}
@@ -463,7 +465,7 @@ margin-left: auto;
   <section style="margin: -20px">
     <div class="container-fluid text-center text-white bg_green mt-5">
         <div class="container pt-5 pb-5">
-            <h1><strong> Our Promises </strong></h1>
+            <h1><strong> WHY WAYANAD ORGANICS </strong></h1>
 
             <div class="row mt-5" id="slick_autoplay">
                 <div class="col-md-4">
