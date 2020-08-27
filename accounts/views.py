@@ -1654,7 +1654,10 @@ def ajax_signup(request, template_name='accounts/register.html'):
         user_pref_form = UserProfileForm(request.POST)
 
         form_dict = request.POST.copy()
-        form_dict['username'] = form_dict['phone']
+        if  settings.ECOMM_COUNTRY == "UK":
+            form_dict['username'] = form_dict['email']
+        else:
+            form_dict['username'] = form_dict['phone']
         form_dict['password1'] = form_dict['password']
         form_dict['password2'] = form_dict['password']
 
@@ -1677,8 +1680,10 @@ def ajax_signup(request, template_name='accounts/register.html'):
             email = None
 
             with transaction.atomic():
-
-                username = form_dict['phone']
+                if settings.ECOMM_COUNTRY == "UK":
+                    username = form_dict['username']
+                else:
+                    username = form_dict['phone']
                 email = form_dict['email']
 
                 # save user ************
