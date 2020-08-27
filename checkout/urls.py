@@ -51,4 +51,5 @@ urlpatterns = [
     url(r'^paypal_payment_gateway_success/$', views.paypal_payment_gateway_success, name='paypal_payment_gateway_success'),
     url(r'^paypal_payment_gateway_cancel/$', views.paypal_payment_gateway_cancel, name='paypal_payment_gateway_cancel'),
     url(r'^paypal_payment_gateway_failure/$', views.paypal_payment_gateway_failure, name='paypal_payment_gateway_failure'),
+    url(r'^paypal-transaction-complete/$', views.paypal_aurhorize, name='paypal-transaction-complete'),
 ]

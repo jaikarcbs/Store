@@ -2671,6 +2671,11 @@ def get_pending_reward_points(request, order_items):
     return available_reward_points
 
 
+@csrf_exempt
+def paypal_aurhorize(request):
+    postdata = json.loads(request.body)
+    print(postdata,'postdata')
+    return HttpResponse(postdata)
 
 
 # @login_required
