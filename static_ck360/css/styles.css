@@ -322,6 +322,12 @@ body {
     max-height: 281px; */
 }
 
+/* Toast message */
+
+.toast-item {
+    background: #f47920 !important;
+   
+}
 .product_card {
     height: 410px; 
     filter: drop-shadow(0px 3px 3.5px rgba(0, 0, 0, 0.06));

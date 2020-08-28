@@ -200,6 +200,7 @@ class UserProfileForm(forms.ModelForm):
             self.fields['billing_state'].required= False
             self.fields['shipping_county'].required= False
             self.fields['billing_county'].required= False
+            self.fields['phone'].required= False
 
             self.helper.layout = Layout(
                 Fieldset('Contact Info',
@@ -296,29 +297,30 @@ class UserProfileForm(forms.ModelForm):
                 outcode = postcodes_split[0]   
                 zipcode = VendorZipCode.objects.filter(outward_code=outcode).first()
                 if zipcode:
-                    try:
-                        data = api.get_postcode(shipping_zip)
-                    except:
-                        data = {}
-                    # print(data,'shshsh',shipping_zip)
-                    status = data.get('status')
-                    result = data.get('result')
-                    if status == 200:
+                    pass
+                    # try:
+                    #     data = api.get_postcode(shipping_zip)
+                    # except:
+                    #     data = {}
+                    # # print(data,'shshsh',shipping_zip)
+                    # status = data.get('status')
+                    # result = data.get('result')
+                    # if status == 200:
               
-                        self.cleaned_data['shipping_city_name'] = result.get('admin_district')
-                        self.cleaned_data['shipping_city2'] = result.get('admin_district')
-                        self.cleaned_data['shipping_county'] = result.get('region')
-                        self.cleaned_data['shipping_country'] = result.get('country')
+                    #     self.cleaned_data['shipping_city_name'] = result.get('admin_district')
+                    #     self.cleaned_data['shipping_city2'] = result.get('admin_district')
+                    #     self.cleaned_data['shipping_county'] = result.get('region')
+                    #     self.cleaned_data['shipping_country'] = result.get('country')
 
-                        # if not exist_city:
-                        #     self.cleaned_data['city'] = result.get('region')
+                    #     # if not exist_city:
+                    #     #     self.cleaned_data['city'] = result.get('region')
 
-                        if not billing_zip:
-                            self.cleaned_data['billing_zip'] = shipping_zip
-                            self.cleaned_data['billing_city2'] = result.get('admin_district')
-                            self.cleaned_data['billing_city_name'] = result.get('admin_district')
-                            self.cleaned_data['billing_county'] = result.get('region')
-                            self.cleaned_data['billing_country'] = result.get('country')
+                    #     if not billing_zip:
+                    #         self.cleaned_data['billing_zip'] = shipping_zip
+                    #         self.cleaned_data['billing_city2'] = result.get('admin_district')
+                    #         self.cleaned_data['billing_city_name'] = result.get('admin_district')
+                    #         self.cleaned_data['billing_county'] = result.get('region')
+                    #         self.cleaned_data['billing_country'] = result.get('country')
                 else:
                     self.add_error('shipping_zip', 'Provided Postcode currently not serviceable!')
                 # except VendorZipCode.DoesNotExist:
@@ -409,34 +411,37 @@ class UserProfileForm(forms.ModelForm):
     #     return self.cleaned_data['city']
 
     def clean_phone(self):
-        phone = self.cleaned_data['phone']
         if settings.ECOMM_COUNTRY == "UK":
-            country_code = '+44'
-            country_name = 'GB'
+            return self.cleaned_data['phone']
         else:
+            phone = self.cleaned_data['phone']
+            # if settings.ECOMM_COUNTRY == "UK":
+            #     country_code = '+44'
+            #     country_name = 'GB'
+            # else:
             country_code = '+91'
             country_name = 'IN'
 
-        if not phone.startswith(country_code):
-            phone_with_country_code = country_code + phone
+            if not phone.startswith(country_code):
+                phone_with_country_code = country_code + phone
 
-        try:
-            if settings.ECOMM_COUNTRY == "UK":
-                z = phonenumbers.parse(phone, country_name)  # phone number must include country code (e.g India '+91')
-            else:
+            try:
+                # if settings.ECOMM_COUNTRY == "UK":
+                #     z = phonenumbers.parse(phone, country_name)  # phone number must include country code (e.g India '+91')
+                # else:
                 z = phonenumbers.parse(phone_with_country_code, country_name)  # phone number must include country code (e.g India '+91')
-            # print(z,'zzzzzz')
-            # print(z.national_number,'djdjdj')
-            # print(phonenumbers.format_number(z, phonenumbers.PhoneNumberFormat.NATIONAL))
-            if phonenumbers.is_possible_number(z) and phonenumbers.is_valid_number(z):
-                return self.cleaned_data['phone']
-            else:
-                # self.add_error('phone', 'This number is not valid!')
+                # print(z,'zzzzzz')
+                # print(z.national_number,'djdjdj')
+                # print(phonenumbers.format_number(z, phonenumbers.PhoneNumberFormat.NATIONAL))
+                if phonenumbers.is_possible_number(z) and phonenumbers.is_valid_number(z):
+                    return self.cleaned_data['phone']
+                else:
+                    # self.add_error('phone', 'This number is not valid!')
+                    raise forms.ValidationError('This number is not valid')
+            except NumberParseException as e:
                 raise forms.ValidationError('This number is not valid')
-        except NumberParseException as e:
-            raise forms.ValidationError('This number is not valid')
-            # self.add_error('phone', 'This number is not valid!')
-
+                # self.add_error('phone', 'This number is not valid!')
+                
     def clean_email(self):
         email = self.cleaned_data['email']
         if not email:

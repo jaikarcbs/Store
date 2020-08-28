@@ -63,16 +63,17 @@
                                                             {% else %}
                                                                 <input type="hidden" name="cust_cart_id" value="" />
                                                             {% endif %}
-                                                            <button type="submit" name="submit_cart" id="update_id" class="btn btn_green border_radius  btn-block mt-3" data-type='save' value="Update" save-field="{{ item.id }}">Update<span aria-hidden="true"></span>
+                                                            <button  type="submit" name="submit_cart" id="update_id" class="btn btn_green border_radius btn-block mt-4" data-type='save' value="Update" save-field="{{ item.id }}">Update&nbsp;Cart<span aria-hidden="true"></span>
                                                             </button>
                                                         </form>
                                                         
                                                         
                                                     </form>
-                                                   
-                                                        <span class="ml-3 mt-1">x{{ item.get_price}} </span>
-                                                        
-
+                                                    
+                                                    <span class="ml-3 mt-1">x{{ item.get_price}} </span>
+                                                    <strike class="text-muted ml-3 mt-1">
+                                                    <strong>{{ item.get_price_incl_tax|currency }}</strong>
+                                                    </strike>
                                                 </div>
                                             </div>
                                             <div class="col-md-4 col-sm-4 col-4 card-body text-right">

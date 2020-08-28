@@ -409,11 +409,8 @@ def show_cart(request, template_name="cart/cart.html"):
         
         payment_method = OrderPayment.PAYPAL
 
-        # payment_gateway_credential = get_payment_gateway_credential()
         if request.user.is_authenticated and request.user.is_staff == False:
             pref_vendors = []
-            # print request.user
-
             # only give system carts for pref vendors excluding current  vendor
             if is_single_vendor_cart and is_single_vendor_cart == True:
                 # if city:
@@ -467,6 +464,29 @@ def show_cart(request, template_name="cart/cart.html"):
                 #
                 #     # except Exception as e:
                 #     #     raise e
+
+        elif settings.ECOMM_COUNTRY == "UK":
+            pref_vendors = []
+            if is_single_vendor_cart and is_single_vendor_cart == True:
+                pref_vendors = get_pref_vendors(request)
+                pref_vendors = pref_vendors.exclude(id=current_vendor)
+               
+                payment_gateway_credential = get_payment_gateway_credential(request,payment_method,current_vendor)
+
+            else:
+                pref_vendors = get_pref_vendors(request)
+                payment_gateway_credential = get_payment_gateway_credential(request,payment_method)
+            if len(pref_vendors) > 0:
+                for item in cart_items:
+                    if item.vendor_product.product_id in cart_item_summary_dict:
+                        item_tuple = cart_item_summary_dict[item.vendor_product.product_id]
+                        item_qty = item_tuple[0]
+                        item_qty += item.quantity
+
+                        cart_item_summary_dict[item.vendor_product.product_id] = (item_qty, item.vendor_product.product)
+                    else:
+                        cart_item_summary_dict[item.vendor_product.product_id] = (item.quantity, item.vendor_product.product)
+
     # print(payment_gateway_credential)
     # *****************************************************
     # print "sys carts" , system_carts
@@ -478,11 +498,6 @@ def show_cart(request, template_name="cart/cart.html"):
         cart_id = cust_cart_id
 
     
-        # for c in vendor_carts:
-        #     for item in c.cart_items:
-        #         print(item.vendor_product)
-        #         paypal_dict.paypal_items.append({'name':item.vendor_product,'tax':{'currency_code':paypal_currency, 'value':'10'}, 'quantity':item.quantity, 'unit_amount':{'currency_code':paypal_currency, 'value':item.get_price()}})
-                
     return render(request, template_name, locals())
 
 
@@ -562,10 +577,8 @@ def validate_coupon_code(request):
 
 
 
-@login_required
 def payal_place_order(request):
-    user = request.user
-    userprofile_ins = UserProfile.objects.get(user__username=user)
+
     vendor_qs = Vendor.objects.filter(status='approved')
     vendor_dict = dict([(str(v.id), v) for v in vendor_qs])
     ecomm_country = settings.ECOMM_COUNTRY
@@ -605,26 +618,26 @@ def payal_place_order(request):
         checkout_order_dict ={}
         order_items = []
         form_dict.update({
-            'email':userprofile_ins.email,
-            'phone':userprofile_ins.phone,
+            # 'email':email,
+            # 'phone':phone,
             'delivery_option_title':delivery_option_title,
             'delivery_option_percent':delivery_option_percent,
-            'shipping_name':request.POST.get('shipping_name',None),
-            'shipping_phone_no':userprofile_ins.phone,
-            'shipping_address_1':request.POST.get('shipping_address_1',None),
-            'shipping_address_2':request.POST.get('shipping_address_2',None),
-            'shipping_city_name':request.POST.get('shipping_city_name',None),
-            'shipping_state_name':request.POST.get('shipping_state_name',None),
-            'shipping_county':request.POST.get('shipping_county',None),
-            'shipping_zip':request.POST.get('shipping_zip',None),
-            'billing_name':request.POST.get('billing_name',None),
-            'billing_phone_no':request.POST.get('billing_phone_no',None),
-            'billing_address_1':request.POST.get('billing_address_1',None),
-            'billing_address_2':request.POST.get('billing_address_2',None),
-            'billing_city_name':request.POST.get('billing_city_name',None),
-            'billing_state_name':request.POST.get('billing_state_name',None),
-            'billing_county':request.POST.get('billing_county',None),
-            'billing_zip':request.POST.get('billing_zip',None),
+            'shipping_name':request.POST.get('shipping_name',''),
+            # 'shipping_phone_no':phone,
+            'shipping_address_1':request.POST.get('shipping_address_1',''),
+            'shipping_address_2':request.POST.get('shipping_address_2',''),
+            'shipping_city_name':request.POST.get('shipping_city_name',''),
+            'shipping_state_name':request.POST.get('shipping_state_name',''),
+            'shipping_county':request.POST.get('shipping_county',''),
+            'shipping_zip':request.POST.get('shipping_zip',''),
+            'billing_name':request.POST.get('billing_name',''),
+            'billing_phone_no':request.POST.get('billing_phone_no',''),
+            'billing_address_1':request.POST.get('billing_address_1',''),
+            'billing_address_2':request.POST.get('billing_address_2',''),
+            'billing_city_name':request.POST.get('billing_city_name',''),
+            'billing_state_name':request.POST.get('billing_state_name',''),
+            'billing_county':request.POST.get('billing_county',''),
+            'billing_zip':request.POST.get('billing_zip',''),
             'avail_credit':avail_credit,
             'payment_method':payment_method,
             'coupon_code':coupon_code,

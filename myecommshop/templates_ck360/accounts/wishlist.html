@@ -25,6 +25,12 @@
     top: 160px;
     right: 0px;
 }
+.wishlist_product_img{
+    max-height: 200px;
+}
+.thumbnail_1{
+    height: 200px;
+}
 {% endblock inline_css_style %}
 
 
@@ -102,9 +108,9 @@
                             <div class="d-prod-col">
                                 <div class="card no_border product_card border-0">
                                     {% with p=item.vendor_product %}
-                                    <div>
-                                        <div class="d-prod-thumb">
-                                            <img class="card-img-top product_img  img-fluid" alt="{{ p.product.title }}" src="{% if p.product.image %}{{ p.product.image.url }}{% else %}/static/dist/images/{{ no_image_placeholder_path }}{% endif %}" onError="this.onerror=null;this.src='/static/dist/images/{{ no_image_placeholder_path }}';">
+                                    <div class="thumbnail_1">
+                                        <div class="d-prod-thumb" >
+                                            <img class="card-img-top wishlist_product_img  img-fluid" alt="{{ p.product.title }}" src="{% if p.product.image %}{{ p.product.image.url }}{% else %}/static/dist/images/{{ no_image_placeholder_path }}{% endif %}" onError="this.onerror=null;this.src='/static/dist/images/{{ no_image_placeholder_path }}';">
                                             {% if p.discount_percent > 0 %}
                                             <span class="badge badge_pink disc-bottom-right">
                                                 {{ p.discount_percent|floatformat }}%
@@ -116,6 +122,8 @@
                                             <span>Out Of Stock</span>
                                         </div>
                                         {% endif %}
+                                    </div>
+                                        <div class="thumbnail_2">
                                         <div class="d-wishlist-prod-trash pl-1 pr-1 mt-2">
                                             <form method="post" action="." class="form-inline add-prod-to-cart">
                                           {% csrf_token %}
@@ -127,8 +135,7 @@
                                         </form>
                                             
                                         </div>
-                                    </div>
-                                    <div class="d-column d-span9 d-span-last pl-1 pr-1">
+                                    <div class="d-column d-span9 d-span-last pl-1 pr-1" >
                                         <div class="list-product-title clearfix">
                                             <h3>
                                                 <a class="d-prod-title  color_dark prodTitle" title="{{ p.product.title }}" href="{% url 'catalog_product' product_slug=p.product.slug %}?vendor_slug={{ p.vendor.slug }} ">
@@ -167,7 +174,7 @@
                                                 </div>
                                             </a>
                                         </div>
- <div class="text-center">
+                         <div class="text-center">
                                     <form method="post" id="delete-wishlist-item" action="{% url 'remove_wishlist_item' %}">
                                                 <input type="hidden" name="wid" value="{{ item.wishlist_id }}">
                                                 <input type="hidden" name="wi-id" value="{{ item.id }}">
@@ -183,6 +190,7 @@
                                                 </span>
                                             </form>
                                             </div>
+                                    </div>
                                     </div>
                                     {% endwith %}
                                 </div>

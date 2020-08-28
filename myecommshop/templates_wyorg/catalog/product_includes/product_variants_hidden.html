@@ -14,7 +14,7 @@
     {% comment %}
         
     <div class="table-responsive">
-        <div style="padding: 10px 10px 0 10px;">
+        <div style="padding: 10px 10px 0 10px; position: fixed; top: 1rem; right: 1rem; z-index: 1;">
             <ul class="messages list-unstyled" id="messages">
                 {% if messages %}
                 {% for message in messages %}
@@ -24,7 +24,7 @@
             </ul>
         </div>
     {% endcomment %}
-        <table class="table " id="prod_variants_table">
+        <table class="table table-responsive" id="prod_variants_table">
             <thead>
                 <tr>
                     <th>Title</th>
