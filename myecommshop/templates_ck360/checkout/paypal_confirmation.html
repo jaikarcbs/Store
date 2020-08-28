@@ -14,20 +14,20 @@
     margin-top:30px;
 }
 .sub_total{
-   background-color: lightgray;
+   {# background-color: lightgray; #}
 }
 {% endblock inline_css_style %}
 {% block content_body %}
 
         
-<div  class="panel-collapse ">
-    <div class="panel-body user-profile-col place-order-body" id="confirmation_div">
+<div  class="panel-collapse " style="margin-bottom:30px;">
+    <div class="panel-body user-profile-col place-order-body font_size_14" id="confirmation_div">
         {% for order in orders %}
         {% if forloop.first %}
         <div class="col-lg-12 col-md-12 col-sm-12 col-12 paypal_summary_col">
             <div class="row">
-            <div class="col-lg-4 col-md-4 col-sm-4 col-12 checkout-paypal_summary_col">
-                <h6>Shipping Address</h6>
+            <div class="col-lg-4 col-md-4 col-sm-4 col-12 checkout-paypal_summary_col font_size_14">
+                <h5>Shipping Address</h5>
                 <p>
                     {{order.shipping_name}}<br />
                     {{order.shipping_address_1}}<br />
@@ -40,8 +40,8 @@
                 </p>
             </div>
 
-            <div class="col-lg-4 col-md-4 col-sm-4 col-12 checkout-paypal_summary_col">
-                <h6>Billing Address</h6>
+            <div class="col-lg-4 col-md-4 col-sm-4 col-12 checkout-paypal_summary_col font_size_14">
+                <h5>Billing Address</h5>
                 <p> {{order.billing_name}}<br />
                     {{order.billing_address_1|default:""}}<br />
                     {{order.billing_address_2|default:""}}<br />
@@ -52,9 +52,9 @@
                     <strong>Phone No:</strong>{{order.billing_phone_no|default:""}}<br />
                 </p>
             </div>
-            <div class="col-lg-4 col-md-4 col-sm-4 col-12">
+            <div class="col-lg-4 col-md-4 col-sm-4 col-12 font_size_14">
                 {% if order.payment_method %}
-                <h6>Payment Method</h6>
+                <h5>Payment Method</h5>
                 {% if order.payment_method == "cod" %}
                 <p>Cash on Delivery</p>
                 {% endif %}
@@ -81,17 +81,17 @@
                 <br />
                 {% if order.can_avail_credit %}
                 {% if order.avail_credit %}
-                <h6>Availed credit</h6>
+                <h5>Availed credit</h5>
                 <p> {{order.avail_credit}} </p>
                 {% endif %}
                 {% endif %}
                 {% if order.can_redeem_reward_points %}
                 {% if order.redeem_reward_points %}
-                <h6>Redeemed Reward Points({% get_comp_name request %} Cash)</h6>
+                <h5>Redeemed Reward Points({% get_comp_name request %} Cash)</h5>
                 <p> {{order.redeem_reward_points}} </p>
                 {% endif %}
                 {% endif %}
-                <h6>Delivery option</h6>
+                <h5>Delivery option</h5>
                 {% if order.delivery_option_title == '-1' %}
                 <p> Standard Delivery</p>
                 {% elif order.delivery_option_title == '-2' %}
@@ -112,18 +112,17 @@
             <div class="row">
 
             {% if order.delivery_instructions %}
-            <h6>Delivery Instructions</h6>
+            <h5>Delivery Instructions</h5>
             <p>{{order.delivery_instructions}}</p>
             {% endif %}
         </div>
+    </div>
         {% endif %}
-        {% endfor %}
-        
-      {% for cart in carts.vendor_carts  %}
 
+       
+      {% for item in order.order_items.all  %}
 
-            {% for item in cart.cart_items %}
-        <div class="col-lg-12 col-md-12 col-sm-12 col-12 order-detail-col">
+        <div class="col-lg-12 col-md-12 col-sm-12 col-12 order-detail-col font_size_14">
             <div class="row">
             <div class="col-lg-7 col-md-7 col-sm-7 col-12 left-col">
                 <div class="pull-left product_img">
@@ -134,132 +133,143 @@
                     {% endif %}
                 </div>
                 <div class="desc-div">
-                    <h4>
+                    <h6>
                         <a  href="{% url 'catalog_product' product_slug=item.vendor_product.product.slug %}?vendor_slug={{item.vendor_product.vendor.slug}}">
                             {{ item.vendor_product.product.title }}
                         </a>
-                    </h4>
-                    <p>by <span> {{cart.vendor.title}} </span></p>
+                    </h6>
+                    <p>by <span> {{item.vendor_product.vendor.title}} </span></p>
                     <label>Quantity: <span> {{ item.quantity }}</span></label>
             
                     <p class="">Price: {% if item.price_excl_tax %}{{ item.price_excl_tax|currency }} {% endif %}</p>
                 </div>
             </div>
-            <div class="col-lg-5 col-md-5col-sm-5 col-12 left-col right-col">
+            <div class="col-lg-5 col-md-5col-sm-5 col-12 left-col right-col font_size_14">
                 <div class="col-lg-8 col-md-8 col-sm-12 col-12 col-lg-offset-4 col-md-offset-4 no-right-padding ">
-                    {% if item.get_discount_percent %}
+                    {% if item.discount_percent %}
 
-                <p>Discount Percent: <span class="pull-right">{{ item.get_discount_percent }}</span></p>
-                <p>Discount Price: <span class="pull-right">{{ item.get_discounted_price|currency }}</span></p>
+                <p>Discount Percent: <span class="pull-right">{{ item.discount_percent }}</span></p>
+                <p>Discount Price: <span class="pull-right">{{ item.discounted_price|currency }}</span></p>
             {% endif %}
 
-            <p>Tax:</p>
+            <h6>Tax:</h6>
 
-            {% if item.get_tax_amount %}
-                {% for tax_class, tax_amount in item.get_tax_amount_split %}
+            {% if item.tax_amount %}
+                {% for tax in item.order_item_taxes.all %}
 
-                    <p> {{ tax_class.get_tax_class_title }}  at {{ tax_class.get_tax_percent }}%  <span class="pull-right">{{ tax_amount|currency }}</span></p>
+                    <p> {{ tax.tax_class }}  at {{ tax.tax_class_percent }}%  <span class="pull-right">{{ tax.tax_amount|currency }}</span></p>
 
                 {% endfor %}
 
 
-                <p>Total Tax amount: <span class="pull-right">{{ item.get_tax_amount|currency }}</span></p>
+                <h6>Total Tax amount: <span class="pull-right">{{ item.tax_amount|currency }}</span></h6>
 
             {% endif %}
 
 
-                <p class="total-price">Total Price: <span class="pull-right"> {{ item.get_item_total|currency }}</span></p>
+                <p class="total-price"><strong> Total Price:</strong> <span class="pull-right"> {{ item.item_total|currency }}</span></p>
             </div>
             </div>
         </div>
         </div>
         <hr>
-         {% endfor %}
 
-        <div class="col-lg-12 col-md-12 col-sm-12 col-12 sub_total">
+        <div class="col-lg-12 col-md-12 col-sm-12 col-12 sub_total font_size_14">
             <div class="row" style="margin-top: 20px;margin-bottom: 20px;">
             <div class="col-lg-7 col-md-7 col-sm-7 col-12">
             </div>
             <div class="col-lg-5 col-md-5 col-sm-5 col-12 ">
-                 <h6>Total</h6>
+                 <h5>Total: </h5>
             <ul>
-                <li>Shipping Charges: <span>{{ cart.shipping_charges|currency }}</span></li>
+                <li>Shipping Charges: <span>{{ order.shipping_charges|currency }}</span></li>
 
 
-                {% if cart.entry_tax %}
-                <li>Entry Tax: <span>{{ cart.entry_tax_amount|currency }}</span></li>
+                {% if order.entry_tax %}
+                <li>Entry Tax: <span>{{ order.entry_tax_amount|currency }}</span></li>
 
                 {% endif %}
 
                 {% if paytype_dict.payment_method == "cod" %}
-                <li>Cash on Delivery: <span> {{ cart.cash_on_delivery_charges|currency }}</span></li>
+                <li>Cash on Delivery: <span> {{ order.cash_on_delivery_charges|currency }}</span></li>
 
                 {% endif %}
-                {% if cart.coupon  %}
+                {% if order.coupon  %}
                
-                <li>Coupon discount amount: <span> {{ cart.coupon_discount_amount|currency }}</span></li>
+                <li>Coupon discount amount: <span> {{ order.coupon_discount_amount|currency }}</span></li>
 
                 {% endif %}
 
-                <li>Total: <span>{{cart.grand_total|currency}}</span></li>
+                <li>Total: <span>{{item.item_total|currency}}</span></li>
             </ul>
         </div>
         </div>
         </div>
         <hr>
-        {% if cart.can_avail_credit and cart.avail_credit == True %}
-        <div class="col-lg-12 col-md-12 col-sm-12 col-12 paypal_summary_col" style="margin-top: 20px; margin-bottom: 20px;">
+        {% if order.can_avail_credit and order.avail_credit == True %}
+        <div class="col-lg-12 col-md-12 col-sm-12 col-12 paypal_summary_col font_size_14" style="margin-top: 20px; margin-bottom: 20px;">
             <div class="row">
 
             <div class="col-lg-7 col-md-7 col-sm-5 col-12">
             </div>
             <div class="col-lg-5 col-md-5 col-sm-5 col-12">
-                <h6>Customer credit</h6>
+                <h5>Customer credit</h5>
                 <ul>
-                    <li>Availed credit amount: <span>{{cart.availed_credit_amount }}</span></li>
-                    <li>Balance Payable by payment method: <span>{{cart.balance_payable_by_payment_method}}</span></li>
+                    <li>Availed credit amount: <span>{{order.availed_credit_amount }}</span></li>
+                    <li>Balance Payable by payment method: <span>{{order.balance_payable_by_payment_method}}</span></li>
                 </ul>
             </div>
         </div>
         </div>
         {% endif %}
-        {% if cart.can_redeem_reward_points and cart.redeem_reward_points == True %}
-        <div class="col-lg-12 col-md-12 col-sm-12 col-12 paypal_summary_col" style="margin-top: 20px; margin-bottom: 20px;">
+        {% if order.can_redeem_reward_points and order.redeem_reward_points == True %}
+        <div class="col-lg-12 col-md-12 col-sm-12 col-12 paypal_summary_col font_size_14" style="margin-top: 20px; margin-bottom: 20px;">
             <div class="row">
                 <div class="col-lg-7 col-md-7 col-sm-5 col-12">
             </div>
             <div class="col-lg-5 col-md-5 col-sm-5 col-12">
-                <h6>Reward Points({% get_comp_name request %} Cash)</h6>
+                <h5>Reward Points({% get_comp_name request %} Cash)</h5>
                 <ul>
-                    <li>Redeemed Reward Points({% get_comp_name request %} Cash): <span>{{cart.redeemed_reward_points }}</span></li>
-                    <li>Balance Payable by payment method: <span>{{cart.balance_payable_by_payment_method}}</span></li>
+                    <li>Redeemed Reward Points({% get_comp_name request %} Cash): <span>{{order.redeemed_reward_points }}</span></li>
+                    <li>Balance Payable by payment method: <span>{{order.balance_payable_by_payment_method}}</span></li>
                 </ul>
             </div>
         </div>
         </div>
         {% endif %}
         {% endfor %}
-        <div class="col-lg-12 col-md-12 col-sm-12 col-12 paypal_summary_col no-padding checkout-btn-col" style="margin-top: 20px; margin-bottom: 20px;">
+        {% endfor %}
+
+        <div class="col-lg-12 col-md-12 col-sm-12 col-12 paypal_summary_col no-padding checkout-btn-col font_size_14" style="margin-top: 20px; margin-bottom: 20px;">
             <div class="row">
                 <div class="col-lg-7 col-md-7 col-sm-5 col-12">
             </div>
             <div class="col-lg-5 col-md-5 col-sm-5 col-12 ">
-                <h6>Grand Total</h6>
+                <h5>Grand Total</h5>
                 <ul>
-                    <li>Total: <span>{{carts.total|currency}}</span></li>
+                    <li><strong> Total: </strong><span>{{grand_total|currency}}</span></li>
                 </ul>
             </div>
             </div>
         </div>
-        <div class="col-lg-12 col-md-12 col-sm-12 col-12 no-padding checkout-btn-col text-right">
-            <a type="submit" class="btn btn_outline_orange
-     pull-right" id="confirmation_submit">Confirm</a>
-            </div>
-    </div>
-    </div>
-        </div>
 
-       
+        {% if is_servicable_postcode %}
+        <div class="col-lg-12 col-md-12 col-sm-12 col-12 no-padding checkout-btn-col text-right" style="margin-bottom:30px;">
+               <div class="font_size_14 ml-3" >
+                    <input type="checkbox" id="address">
+                    <label class="font_size_14" for="address">Persist Address for Future Use.?</label>
+                </div>
+              <button type="submit" class="btn btn_orange mt-3  pull-right" data-type='save' value="Confirm" id="confirmation_button" style="margin-right: 84px;">Confirm<span aria-hidden="true"></span>
+              </button>
+          </div>
+            {% else %}
+            <div class="col-lg-12 col-md-12 col-sm-12 col-12 no-padding checkout-btn-col text-center" style="margin-bottom:30px;">
+            <h5 style="color:red;">The Address You Have Entered Is Not Serviceable,
+                Go to <button type="button" class="btn btn_orange">Cart</button> and Change Address In Paypal</h5>
+
+            </div>
+              {% endif %}
+</div>
+</div>  
 {% endblock content_body %}
 {% block scripts %}
 {{ block.super }}
@@ -278,14 +288,16 @@ $(document).ready(function() {
     $.loader('close');
 
   }
-
-$('#confirmation_submit').on('click', function() {
+$('#confirmation_button').on('click',function() {
     block_form()
+    var address = $('#address').is(":checked");
+
     var transaction_id = "{{ transaction_id }}"
     var data = JSON.stringify({
       'transaction_id': transaction_id,
+        'address':address,
     })
-
+    // console.log(data,'======')
     $.ajax({
       type: "POST",
       url: "{% url 'paypal_payment_complete' %}",
