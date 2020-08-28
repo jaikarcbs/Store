@@ -65,44 +65,44 @@ $(document).ready(function() {
   }
 
 
-  function order_payment_success(details, transaction_id) {
-    // console.log(details,'details')
-    // event.preventDefault();
-    block_form();
-    var data = JSON.stringify({
-      'transaction_id': transaction_id,
-      'paypal_res': details,
-    })
+  // function order_payment_success(details, transaction_id) {
+  //   // console.log(details,'details')
+  //   // event.preventDefault();
+  //   block_form();
+  //   var data = JSON.stringify({
+  //     'transaction_id': transaction_id,
+  //     'paypal_res': details,
+  //   })
 
-    if ('{{cart_id}}' != "None") {
-      data = JSON.stringify({
-        'transaction_id': transaction_id,
-        'paypal_res': details,
-        'cart_id': '{{cart_id}}',
-      })
-    }
+  //   if ('{{cart_id}}' != "None") {
+  //     data = JSON.stringify({
+  //       'transaction_id': transaction_id,
+  //       'paypal_res': details,
+  //       'cart_id': '{{cart_id}}',
+  //     })
+  //   }
 
-    $.ajax({
-      type: "POST",
-      url: "{% url 'paypal_payment_gateway_response' %}",
-      data: {'data':data},
-      dataType: "json",
-      success: function(data) {
-        unblock_form();
-        if(data.status == 1){
-        window.location.href = "{% url 'paypal_payment_gateway_success' %}?transaction_id=" + transaction_id;
-      }
-      else{
-        order_payment_failure(data,transaction_id)
-      }
-      },
-      failure: function(err) {
+  //   $.ajax({
+  //     type: "POST",
+  //     url: "{% url 'paypal_payment_gateway_response' %}",
+  //     data: {'data':data},
+  //     dataType: "json",
+  //     success: function(data) {
+  //       unblock_form();
+  //       if(data.status == 1){
+  //       window.location.href = "{% url 'paypal_payment_gateway_success' %}?transaction_id=" + transaction_id;
+  //     }
+  //     else{
+  //       order_payment_failure(data,transaction_id)
+  //     }
+  //     },
+  //     failure: function(err) {
 
-        unblock_form();
-      }
-    });
+  //       unblock_form();
+  //     }
+  //   });
 
-  };
+  // };
 
 
   function order_payment_authorize(authorization,authorizationID,orderID, transaction_id) {
@@ -110,23 +110,25 @@ $(document).ready(function() {
     // event.preventDefault();
     block_form();
     var data = JSON.stringify({
-              'orderID': orderID,
+            'orderID': orderID,
             'authorizationID': authorizationID,
             'authorization': authorization,
             'transaction_id': transaction_id
         })
 
-    // if ('{{cart_id}}' != "None") {
-    //   data = JSON.stringify({
-    //     'transaction_id': transaction_id,
-    //     'paypal_res': details,
-    //     'cart_id': '{{cart_id}}',
-    //   })
-    // }
+    if ('{{cart_id}}' != "None") {
+      data = JSON.stringify({
+        'orderID': orderID,
+        'authorizationID': authorizationID,
+        'authorization': authorization,
+        'transaction_id': transaction_id,
+        'cart_id': '{{cart_id}}',
+      })
+    }
 
     $.ajax({
       type: "POST",
-      url: "{% url 'paypal-transaction-complete' %}",
+      url: "{% url 'paypal_payment_gateway_response' %}",
       data: {'data':data},
       dataType: "json",
       success: function(data) {
@@ -230,24 +232,11 @@ $(document).ready(function() {
         // Authorize the transaction
         actions.order.authorize().then(function(authorization) {
           // Get the authorization id
-          console.log(authorization,'lllllllll')
           var authorizationID = authorization.purchase_units[0].payments.authorizations[0].id
-          alert('You have authorized this transaction. Order ID:  ' + data.orderID + ', Authorization ID: ' + authorizationID); // Optional message given to purchaser
+          console.log('You have authorized this transaction. Order ID:  ' + data.orderID + ', Authorization ID: ' + authorizationID); // Optional message given to purchaser
           // Call your server to validate and capture the transaction
            order_payment_authorize(authorization,authorizationID,data.orderID, transaction_id)
-          // return fetch('checkout/paypal-transaction-complete', {
-          //   method: 'POST',
-          //   credentials: 'same-origin',
-          //   headers: {
-          //     'content-type': 'application/json',
-          //     "X-CSRFToken": getCookie("csrftoken")
-
-          //   },
-          //   body: JSON.stringify({
-          //     orderID: data.orderID,
-          //     authorizationID: authorizationID
-          //   })
-          // });
+          
         });
       }
 

@@ -54,8 +54,10 @@ payload = json.dumps(
 d = {"grant_type" : "client_credentials"}
 h = {"Accept": "application/json", "Accept-Language": "en_US"}
 
-cid = "AV9dS1ZGeV-k44KFFSgG2UPF8Wh5j2RqaaqXmPYu8MYKr74nybQIhSSTqWEAc3uoD8VZO13bpCVi-dvc"
-secret = "EPbFPPshFvJjVZ3sO7Uf-eGKvWRF3ubA3oGROR-h_S9gVNMdbbZtKRuJHkDqrAuHtrdoTrbLFlRaR_qu"
+# cid = "AV9dS1ZGeV-k44KFFSgG2UPF8Wh5j2RqaaqXmPYu8MYKr74nybQIhSSTqWEAc3uoD8VZO13bpCVi-dvc"
+# secret = "EPbFPPshFvJjVZ3sO7Uf-eGKvWRF3ubA3oGROR-h_S9gVNMdbbZtKRuJHkDqrAuHtrdoTrbLFlRaR_qu"
+cid = "AYSw4iifDGFW_A-V_6LLvGDuJHaCXaW2lHH2_ToXekughY8zSdZW4y41xcdzM7zhxk912ORmf16lEPLu"
+secret = "EBPKOb02-ODEPmjBOMQCM1wws_sWz4Bz9JRGgTBPlnXYilSFjD8Ej_MSlUJMCbse7vx03WOoFeSuXf0s"
 sb_token_url = "https://api.sandbox.paypal.com/v1/oauth2/token"
 token_url = "https://api.paypal.com/v1/oauth2/token"
 def run():
@@ -67,10 +69,12 @@ def run():
     token =  "Bearer "+ access_token
     headers = {
       'Content-Type': 'application/json',
-      'Authorization':token
     }
     print(headers)
-    # https://api.sandbox.paypal.com/v2/checkout/orders/9HV604697J499880G
-    url = "https://api.sandbox.paypal.com/v2/checkout/orders/9HV604697J499880G"
-    capture = requests.get(url, headers=h)
+    self_get = "https://api.sandbox.paypal.com/v2/checkout/orders/4YG17370FU9840240"
+    get = requests.get(self_get, auth=(cid, secret), headers=headers)
+    print(get,'kddddddddddd',get.json())
+    url = "https://api.sandbox.paypal.com/v2/payments/authorizations/9K344504PD3460627/capture"
+    capture = requests.post(url, auth=(cid, secret), headers=headers).json()
     print(capture,'--')
+    # print(capture.json(),'--')

@@ -269,7 +269,7 @@ $(document).ready(function() {
   function block_form() {
     $.loader({
       className: "blue-with-image",
-      content: 'Processing Your Order...'
+      content: 'Confirming Your Order...'
     });
 
   }
@@ -278,19 +278,17 @@ $(document).ready(function() {
     $.loader('close');
 
   }
-console.log('-=------------------')
 
 $('#confirmation_submit').on('click', function() {
+    block_form()
     var transaction_id = "{{ transaction_id }}"
-    // var details 
-    console.log(transaction_id)
-     var data = JSON.stringify({
+    var data = JSON.stringify({
       'transaction_id': transaction_id,
     })
 
     $.ajax({
       type: "POST",
-      url: "{% url 'paypal_payment_gateway_response' %}",
+      url: "{% url 'paypal_payment_complete' %}",
       data: {'data':data},
       dataType: "json",
       success: function(data) {

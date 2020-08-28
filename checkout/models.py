@@ -290,6 +290,8 @@ class Order(BaseOrderInfo):
     package_code = models.CharField(max_length=255, blank=True, null=True)
     paypal_auth_id = models.CharField(max_length=255, blank=True, null=True)
     paypal_order_id = models.CharField(max_length=255, blank=True, null=True)
+    paypal_order_url = models.CharField(max_length=255, blank=True, null=True)
+    used_buy_now_option = models.BooleanField(default=False)
 
     def save(self, *args, **kwargs):
 
