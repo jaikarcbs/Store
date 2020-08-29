@@ -6120,9 +6120,11 @@ def vendor_dashboard_product_download_data(request,vendor_slug):
     response = HttpResponse(content_type='text/csv')  
     response['Content-Disposition'] = 'attachment;filename="product.csv"'  
     product_qs = Product.objects.all() 
+    attr_opts=AttributeOption.objects.all()
     writer = csv.writer(response)  
-    writer.writerow([
+    column_head = [
         'header_row',
+        'sku',
         'category',
         'title',
         'description',
@@ -6141,13 +6143,15 @@ def vendor_dashboard_product_download_data(request,vendor_slug):
         'base_product',
         'intra_state_taxes',
         'hsn_code'
-        ])  
-        # 'inter_state_taxes',
-        # 'sku'
+        ] 
+    for attr in attr_opts:
+        column_head.append(attr.title)
+    writer.writerow(column_head)
     for prod in product_qs:
         writer.writerow([
         '',
-        prod.categories,
+        prod.sku,
+        prod.categories.first(),
         prod.title,  
         prod.description,  
         '',  
