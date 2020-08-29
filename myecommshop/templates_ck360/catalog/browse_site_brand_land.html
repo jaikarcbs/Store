@@ -47,7 +47,8 @@
         {% include 'tags/message.html' %}
     {% endif %}
 
-
+<div class="row">
+<div class="col-md-8">
     <!-- breadcrumb start -->
     <section class="breadcrumb-section breadcrumb-section-xs">
       <div class="container-fluid breadcrumb-container no-bottom-margin">
@@ -64,6 +65,20 @@
           </div>
     </section>
 <!-- breadcrumb end -->
+</div>
+<div class="col-md-4 font_size_14" >
+    {% for vendor in vendor_list %}
+    {% if vendor_list|length > 1 %}
+
+  <a href="{% url 'vendor_catalog' vendor.slug %}" style="color:#f47920;text-decoration: none "><strong> 
+    Continue Shopping On Store {{vendor.title}} </strong></a><br>
+    {% else %}
+    <a href="{% url 'vendor_catalog' vendor.slug %}" style="color:#f47920;text-decoration: none "><strong> 
+    Continue Shopping On Store </strong></a><br>
+    {% endif %}
+    {% endfor %}
+</div>
+</div>
 
 <section style="margin-top: 10px;" id="facetednav_whole">
   <div class="container-fluid">
