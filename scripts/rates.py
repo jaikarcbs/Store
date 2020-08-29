@@ -75,6 +75,8 @@ def run():
     get = requests.get(self_get, auth=(cid, secret), headers=headers)
     print(get,'kddddddddddd',get.json())
     url = "https://api.sandbox.paypal.com/v2/payments/authorizations/9K344504PD3460627/capture"
-    capture = requests.post(url, auth=(cid, secret), headers=headers).json()
+    capture = requests.post(url, auth=(cid, secret), headers=headers)
     print(capture,'--')
+    print(capture.text.encode('utf8'))
+    print(capture.status_code)
     # print(capture.json(),'--')

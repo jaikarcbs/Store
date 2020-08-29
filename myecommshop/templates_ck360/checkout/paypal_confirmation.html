@@ -22,6 +22,8 @@
         
 <div  class="panel-collapse " style="margin-bottom:30px;">
     <div class="panel-body user-profile-col place-order-body font_size_14" id="confirmation_div">
+        {% if orders %}
+
         {% for order in orders %}
         {% if forloop.first %}
         <div class="col-lg-12 col-md-12 col-sm-12 col-12 paypal_summary_col">
@@ -152,9 +154,9 @@
                 <p>Discount Price: <span class="pull-right">{{ item.discounted_price|currency }}</span></p>
             {% endif %}
 
-            <h6>Tax:</h6>
 
             {% if item.tax_amount %}
+            <h6>Tax:</h6>
                 {% for tax in item.order_item_taxes.all %}
 
                     <p> {{ tax.tax_class }}  at {{ tax.tax_class_percent }}%  <span class="pull-right">{{ tax.tax_amount|currency }}</span></p>
@@ -183,16 +185,6 @@
             <ul>
                 <li>Shipping Charges: <span>{{ order.shipping_charges|currency }}</span></li>
 
-
-                {% if order.entry_tax %}
-                <li>Entry Tax: <span>{{ order.entry_tax_amount|currency }}</span></li>
-
-                {% endif %}
-
-                {% if paytype_dict.payment_method == "cod" %}
-                <li>Cash on Delivery: <span> {{ order.cash_on_delivery_charges|currency }}</span></li>
-
-                {% endif %}
                 {% if order.coupon  %}
                
                 <li>Coupon discount amount: <span> {{ order.coupon_discount_amount|currency }}</span></li>
@@ -264,15 +256,24 @@
             {% else %}
             <div class="col-lg-12 col-md-12 col-sm-12 col-12 no-padding checkout-btn-col text-center" style="margin-bottom:30px;">
             <h5 style="color:red;">The Address You Have Entered Is Not Serviceable,
-                Go to <button type="button" class="btn btn_orange">Cart</button> and Change Address In Paypal</h5>
+                Go to <a type="button" href="{% url 'show_cart' %}" class="btn btn_orange">Cart</a> and Change Address In Paypal</h5>
 
             </div>
               {% endif %}
+
+    {% else %}
+         <div class="col-lg-12 col-md-12 col-sm-12 col-12 no-padding checkout-btn-col text-center" style="margin-bottom:30px;">
+            <h5>This Order Already Sbmitted, Continue Shopping <a type="button" href="{% url 'new_home' %}" class="btn btn_orange">Home</a></h5>
+
+            </div>
+    {% endif %}
+
 </div>
 </div>  
 {% endblock content_body %}
 {% block scripts %}
 {{ block.super }}
+
 <script type="text/javascript">
 $(document).ready(function() {
 
@@ -309,7 +310,8 @@ $('#confirmation_button').on('click',function() {
         window.location.href = "{% url 'paypal_payment_gateway_success' %}?transaction_id=" + transaction_id;
       }
       else{
-        order_payment_failure(data,transaction_id)
+        window.location.href = "{% url 'paypal_payment_gateway_failure' %}";
+        
       }
       },
       failure: function(err) {
@@ -321,29 +323,6 @@ $('#confirmation_button').on('click',function() {
 
 });
 
-  function order_payment_failure(err, transaction_id) {
-    // event.preventDefault();
-      block_form();
-
-    $.ajax({
-      type: "POST",
-      url: "{% url 'paypal_payment_gateway_failure' %}",
-      /* django ajax posting url  */
-      data: {
-        'transaction_id': transaction_id,
-        'error': err
-      },
-      success: function(resp) {
-        window.location.href = "{% url 'paypal_payment_gateway_failure' %}";
-        unblock_form();
-
-      },
-      failure: function() {
-        unblock_form();
-      }
-    });
-
-  };
 });
 
 </script>

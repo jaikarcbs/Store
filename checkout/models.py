@@ -106,9 +106,11 @@ class Order(BaseOrderInfo):
     SHIPPED = 3  # can consider this as complete status or do we need a new status for complete ???
     CANCELLED = 4
     COMPLETED = 5
+    DRAFT = 6
 
     # set of possible order statuses
-    ORDER_STATUSES = ((SUBMITTED, 'Submitted'),
+    ORDER_STATUSES = ((DRAFT, 'Draft'),
+                      (SUBMITTED, 'Submitted'),
                       (PROCESSED, 'Processed'),
                       (SHIPPED, 'Shipped'),
                       (CANCELLED, 'Cancelled'),
