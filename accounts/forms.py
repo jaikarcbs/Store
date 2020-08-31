@@ -291,13 +291,14 @@ class UserProfileForm(forms.ModelForm):
         exist_city = cleaned_data['city']
         if settings.ECOMM_COUNTRY == "UK":
             if shipping_zip:
-                # postcode_valid = api.is_postcode_valid(shipping_zip)
-                # if postcode_valid:
-                postcodes_split = str(shipping_zip).split(" ")
-                outcode = postcodes_split[0]   
-                zipcode = VendorZipCode.objects.filter(outward_code=outcode).first()
-                if zipcode:
+                postcode_valid = api.is_postcode_valid(shipping_zip)
+                if postcode_valid:
                     pass
+                # postcodes_split = str(shipping_zip).split(" ")
+                # outcode = postcodes_split[0]   
+                # zipcode = VendorZipCode.objects.filter(outward_code=outcode).first()
+                # if zipcode:
+                #     pass
                     # try:
                     #     data = api.get_postcode(shipping_zip)
                     # except:
@@ -321,25 +322,25 @@ class UserProfileForm(forms.ModelForm):
                     #         self.cleaned_data['billing_city_name'] = result.get('admin_district')
                     #         self.cleaned_data['billing_county'] = result.get('region')
                     #         self.cleaned_data['billing_country'] = result.get('country')
-                else:
-                    self.add_error('shipping_zip', 'Provided Postcode currently not serviceable!')
+                # else:
+                #     self.add_error('shipping_zip', 'Provided Postcode currently not serviceable!')
                 # except VendorZipCode.DoesNotExist:
                     # self.add_error('shipping_zip', 'Provided Postcode currently not serviceable!')
-                # else:
-                #     self.add_error('shipping_zip', 'Enter valid Postcode!')
+                else:
+                    self.add_error('shipping_zip', 'Enter valid Postcode!')
 
             else:
                 self.add_error('shipping_zip', 'Enter valid Postcode!')
 
-            if billing_zip:
+            # if billing_zip:
+            #     pass
                 # try:
-                postcodes_split = str(billing_zip).split(" ")
-                outcode = postcodes_split[0]   
-                zipcode = VendorZipCode.objects.filter(outward_code=outcode).first()
-                # zipcode = VendorZipCode.objects.get(outward_code=outcode)
+                # postcodes_split = str(billing_zip).split(" ")
+                # outcode = postcodes_split[0]   
+                # zipcode = VendorZipCode.objects.filter(outward_code=outcode).first()
+                # # zipcode = VendorZipCode.objects.get(outward_code=outcode)
 
-                if zipcode:
-                    pass
+                # if zipcode:
                     #     city = zipcode.city
                     #     if city is None:
                     #         district = zipcode.district
@@ -350,8 +351,8 @@ class UserProfileForm(forms.ModelForm):
                     #     self.cleaned_data['billing_state'] = zipcode.state
                     #     self.cleaned_data['billing_country'] = zipcode.country
                 # except VendorZipCode.DoesNotExist:
-                else:
-                    self.add_error('billing_zip', 'Provided pincode currently not serviceable!')
+                # else:
+                #     self.add_error('billing_zip', 'Provided pincode currently not serviceable!')
 
 
 
