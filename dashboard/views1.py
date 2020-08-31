@@ -746,6 +746,7 @@ def super_admin_dashboard_product_download_csvfile(request):
     writer = csv.writer(response)  
     writer.writerow([
         'header_row',
+        'sku',
         'category',
         'title',
         'description',
@@ -790,9 +791,11 @@ def super_admin_dashboard_product_download_data(request):
     response = HttpResponse(content_type='text/csv')  
     response['Content-Disposition'] = 'attachment;filename="product.csv"'  
     product_qs = Product.objects.all() 
+    attr_opts=AttributeOption.objects.all()
     writer = csv.writer(response)  
-    writer.writerow([
+    column_heads = [
         'header_row',
+        'sku',
         'category',
         'title',
         'description',
@@ -810,11 +813,17 @@ def super_admin_dashboard_product_download_data(request):
         'is_base_product',
         'base_product',
         'intra_state_taxes',
-        'hsn_code'])  
+        'hsn_code',
+        ] 
+    for attr in attr_opts:
+        column_heads.append(attr.title)
+    writer.writerow(column_heads) 
+
     for prod in product_qs:
         writer.writerow([
         '',
-        prod.categories,
+        prod.sku,
+        prod.categories.first(),
         prod.title,  
         prod.description,  
         '',  
@@ -829,8 +838,10 @@ def super_admin_dashboard_product_download_data(request):
         prod.cod_not_applicable,
         prod.is_a_product_variant,
         prod.is_base_product,
-        prod.base_product
-        ])  
+        prod.base_product,
+        
+        ])
+      
     return response  
 
 
