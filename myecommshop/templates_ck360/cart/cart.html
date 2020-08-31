@@ -195,13 +195,13 @@
           <tr>
             <tbody>
               <td>Shipping Charge</td>
-              <td class="text-right" id="shipping_charges">{{shipping_charges|currency}}</strong></td>
+              <td class="text-right" id="shipping_charges">{{shipping_charges|currency|default:0.00}}</strong></td>
             </tbody>
           </tr>
           <tr>
             <tbody class="font_size_18">
               <td>Total Price</td>
-              <td class="text-right">{{cart_total|currency}}</strong></td>
+              <td class="text-right">{{cart_total|currency|default:0.00}}</strong></td>
             </tbody>
           </tr>
         </table>
@@ -215,21 +215,19 @@
         {% endif %}
           <p class="text-center">OR</p>
             <div class="col-md-12 pr-0 pl-1 text-center">
-               {% for cart in vendor_carts %}
-                {% for item in cart.cart_items %}
-                {% if vendor_carts|length > 1 %}
-              <a href="{% url 'vendor_catalog' item.vendor_product.vendor.slug %}" class="btn btn_outline_orange btn-block"><strong> 
-                Continue Shopping {{item.vendor_product.vendor.title}} </strong></a>
+                {% for vendor in cart_vendors %}
+                {% if cart_vendors|length > 1 %}
+              <a href="{% url 'vendor_catalog' vendor.slug %}" class="btn btn_outline_orange btn-block"><strong> 
+                Continue Shopping On {{vendor.title}} </strong></a>
                 {% else %}
                     {% if forloop.first %}
 
-                 <a href="{% url 'vendor_catalog' item.vendor_product.vendor.slug %}" class="btn btn_outline_orange btn-block "><strong> 
+                 <a href="{% url 'vendor_catalog' vendor.slug %}" class="btn btn_outline_orange btn-block "><strong> 
                 Continue Shopping</strong></a>
                     {% endif %}
 
                 {% endif %}
                 <br>
-              {% endfor %}
               {% endfor %}
             </div>
                
@@ -255,8 +253,8 @@
 {{ block.super }}
 
   <!-- Include the PayPal JavaScript SDK -->
-  <script src="https://www.paypal.com/sdk/js?client-id={{payment_gateway_credential.client_id}}&currency={{payment_gateway_credential.currency}}" ></script>
-
+  <script src="https://www.paypal.com/sdk/js?client-id={{payment_gateway_credential.client_id}}&currency={{payment_gateway_credential.currency}}&intent=authorize" ></script>
+  
 <script type="text/javascript">
 $('.btn-number').click(function(e) {
   e.preventDefault();

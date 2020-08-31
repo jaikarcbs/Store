@@ -49,28 +49,29 @@ def currency(value):
     Arguments:
         value {[type]} -- [description]
     """
-    value = decimal.Decimal(value)
+    if value:
+        value = decimal.Decimal(value)
 
-    symbol = '$'
-    thousand_sep = ''
-    decimal_sep = ''
-    # try to use settings if set
-    try:
-        symbol = settings.CURRENCY_SYMBOL
-    except AttributeError:
-        pass
+        symbol = '$'
+        thousand_sep = ''
+        decimal_sep = ''
+        # try to use settings if set
+        try:
+            symbol = settings.CURRENCY_SYMBOL
+        except AttributeError:
+            pass
 
-    try:
-        thousand_sep = settings.THOUSAND_SEPARATOR
-        decimal_sep = settings.DECIMAL_SEPARATOR
-    except AttributeError:
-        thousand_sep = ','
-        decimal_sep = '.'
+        try:
+            thousand_sep = settings.THOUSAND_SEPARATOR
+            decimal_sep = settings.DECIMAL_SEPARATOR
+        except AttributeError:
+            thousand_sep = ','
+            decimal_sep = '.'
 
-    intstr = str(int(value))
-    f = lambda x, n, acc=[]: f(x[:-n], n, [(x[-n:])] + acc) if x else acc
-    intpart = thousand_sep.join(f(intstr, 3))
-    return "%s%s%s%s" % (symbol, intpart, decimal_sep, ("%0.2f" % value)[-2:])
+        intstr = str(int(value))
+        f = lambda x, n, acc=[]: f(x[:-n], n, [(x[-n:])] + acc) if x else acc
+        intpart = thousand_sep.join(f(intstr, 3))
+        return "%s%s%s%s" % (symbol, intpart, decimal_sep, ("%0.2f" % value)[-2:])
 
 
 @register.filter

@@ -106,9 +106,11 @@ class Order(BaseOrderInfo):
     SHIPPED = 3  # can consider this as complete status or do we need a new status for complete ???
     CANCELLED = 4
     COMPLETED = 5
+    DRAFT = 6
 
     # set of possible order statuses
-    ORDER_STATUSES = ((SUBMITTED, 'Submitted'),
+    ORDER_STATUSES = ((DRAFT, 'Draft'),
+                      (SUBMITTED, 'Submitted'),
                       (PROCESSED, 'Processed'),
                       (SHIPPED, 'Shipped'),
                       (CANCELLED, 'Cancelled'),
@@ -288,6 +290,10 @@ class Order(BaseOrderInfo):
     carrier_code = models.CharField(max_length=255, blank=True, null=True)
     service_code = models.CharField(max_length=255, blank=True, null=True)
     package_code = models.CharField(max_length=255, blank=True, null=True)
+    paypal_auth_id = models.CharField(max_length=255, blank=True, null=True)
+    paypal_order_id = models.CharField(max_length=255, blank=True, null=True)
+    paypal_order_url = models.CharField(max_length=255, blank=True, null=True)
+    used_buy_now_option = models.BooleanField(default=False)
 
     def save(self, *args, **kwargs):
 
@@ -318,7 +324,7 @@ class Order(BaseOrderInfo):
                 # if request is not None:
                 #     invoice = Invoice.create_from_order(self, request.user)
         if not self.delivery_date:
-            self.delivery_date = datetime.now() + relativedelta(days=-40, hour=0, minute=0, second=0, microsecond=0)
+            self.delivery_date = datetime.now() + relativedelta(days=7, hour=0, minute=0, second=0, microsecond=0)
 
         super(Order, self).save(*args, **kwargs)
 

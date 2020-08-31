@@ -149,7 +149,7 @@
                                     <a href="{% url 'browse_site_brand_catalog_land' brand_slug=brand.brand_slug  %}"><img  class="img-responsive " src="{{ MEDIA_URL }}{{ brand.img_url }}"
                                     alt="{{ brand.brand_title }}"/><p class="text-center">{{brand.brand_title}}</p></a>
                             {%else%}
-                                    <a href="{% url 'browse_site_brand_catalog_land' brand_slug=brand.brand_slug  %}"><img class="" src="/static/dist/images/brand-no-image-176x63.png"
+                                    <a href="{% url 'browse_site_brand_catalog_land' brand_slug=brand.brand_slug  %}"><img class="" src="/static/dist/images/150x150&text=No Image Uploaded.jpeg"
                                     alt="{{ pv.brand_title }}"/><p class="text-center">{{brand.brand_title}}</p></a>
                             {% endif %}
                             </div>
