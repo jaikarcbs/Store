@@ -2250,20 +2250,52 @@ def make_page_config(page_type_slug, vendor_slug=None, category_slug=None, brand
         config = None
     return config
 
+
+def get_user_pref_postcode(request):
+    user_pref_pincode = None
+    serviceable_list = []
+    if 'user_pref_pincode' in request.session:
+        user_pref_pincode = request.session['user_pref_pincode']
+    
+    if request.user.is_authenticated:
+        user_profile = UserProfile.objects.get(user=request.user)
+        postcode = user_profile.shipping_zip
+
+        if user_pref_pincode:
+            postcodes_split = str(user_pref_pincode).split(" ")
+        else:
+            postcodes_split = str(postcode).split(" ")
+        
+        outcode = postcodes_split[0]
+        serviceable = VendorZipCode.objects.filter(outward_code=outcode)
+        serviceable_list = []
+        for ven in serviceable:
+            serviceable_list.append(ven.vendor.id)
+
+    else:
+        if user_pref_pincode:
+            postcodes_split = str(user_pref_pincode).split(" ")
+            outcode = postcodes_split[0]
+            serviceable = VendorZipCode.objects.filter(outward_code=outcode)
+            for ven in serviceable:
+                serviceable_list.append(ven.vendor.id)
+
+    return serviceable_list
+
+
 def make_shop_by_brand(request):
     vendor_slug = None
     if 'vendor' in request.path:
-        print(request.path)
+        # print(request.path)
         req_splits = request.path.split('/')
         try:
             # pass
             v_indx = req_splits.index("vendor")
             vendor_slug = req_splits[v_indx+1]
-            print(vendor_slug)
+            # print(vendor_slug)
         except Exception as e:
             pass
 
-    print(vendor_slug)
     model_name, rel_model_name = get_models_by_page_type('shop-by-brand')
     page_chunk_types = get_related_chunk_types('shop-by-brand')
     page_chunk_dict = make_pagechunks(page_chunk_types, {})
@@ -2290,8 +2322,15 @@ def make_shop_by_brand(request):
         img_url = attr.ib()
         brand_title = attr.ib()
         brand_slug = attr.ib()
+    if settings.ECOMM_COUNTRY == "UK":
+        brand_qs = []
+        serviceable_list = get_user_pref_postcode(request)
+        
+        if serviceable_list:
+            brand_qs = Brand.objects.filter(vendor__id__in=serviceable_list).order_by('title')
+    else:
+        brand_qs = Brand.objects.all().order_by('title')
 
-    brand_qs = Brand.objects.all().order_by('title')
     brand_letters_dict = collections.defaultdict(list)
     for b in brand_qs:
         brand_letters_dict[b.title.title()[0]].append(b)
@@ -2365,7 +2404,7 @@ def city_autocomplete(request):
 
         return JsonResponse(data)
 
-def make_shop_by_vendor(city):
+def make_shop_by_vendor(request,city):
     model_name, rel_model_name = get_models_by_page_type('shop-by-vendor')
 
     page_chunk_types = get_related_chunk_types('shop-by-vendor')
@@ -2395,10 +2434,21 @@ def make_shop_by_vendor(city):
         vendor_title = attr.ib()
         vendor_slug = attr.ib()
 
-    if city:
-        vendor_qs = Vendor.objects.filter(status='approved', city__id=city).order_by('title')
+    if settings.ECOMM_COUNTRY == "UK":
+        vendor_qs = []
+        serviceable_list = get_user_pref_postcode(request)
+        if serviceable_list:
+            vendor_qs = Vendor.objects.filter(id__in=serviceable_list,status='approved',).order_by('title')
+        elif city:
+            vendor_qs = Vendor.objects.filter(id__in=serviceable_list, city__id=city).order_by('title')
+    
     else:
-        vendor_qs = Vendor.objects.filter(status='approved').order_by('title')
+
+        if city:
+            vendor_qs = Vendor.objects.filter(status='approved', city__id=city).order_by('title')
+        else:
+            vendor_qs = Vendor.objects.filter(status='approved').order_by('title')
+    
     vendor_letters_dict = collections.defaultdict(list)
     for b in vendor_qs:
         vendor_letters_dict[b.title.title()[0]].append(b)
@@ -2448,7 +2498,7 @@ def shop_by_vendor(request):
     else:
         if request.is_ajax():
             city = request.GET.get('city')
-            shop_by_vendor_obj = make_shop_by_vendor(city)
+            shop_by_vendor_obj = make_shop_by_vendor(request,city)
             if city:
                 city = City.objects.get(id=city)
                 form = ShoyByVendorForm(initial={'city': city})
@@ -2459,7 +2509,7 @@ def shop_by_vendor(request):
 
             return render(request, tmpl_name, context)
     form = ShoyByVendorForm()
-    shop_by_vendor_obj = make_shop_by_vendor(city)
+    shop_by_vendor_obj = make_shop_by_vendor(request,city)
     context = {'form': form, 'shop_by_vendor': shop_by_vendor_obj, }
 
     tmpl_name = 'catalog/shop_by_vendor_obj.html'

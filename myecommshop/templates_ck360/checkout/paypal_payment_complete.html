@@ -47,11 +47,16 @@
             <div class="row">
                 <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 img-col">
                     {% if status == "success" %}
-                        {% for order in data %}
-                                <p class="text-center"> Your Order has been placed. Your Order Number is: <a
-                                        href="{% url 'account_order_details' %}?orderId={{order.id }}"> Order #{{ order.id }}. </a></p>
 
+                    <p class="text-center"> Your Order has been placed :
+                        {% for order in data %}
+                        {% if data|length > 1 %}
+                        <a href="{% url 'account_order_details' %}?orderId={{order.id }}" > Order #{{ order.id }}{% if forloop.last %}. {% else %} , {% endif %} </a>
+                        {% else %}
+                             <a href="{% url 'account_order_details' %}?orderId={{order.id }}"> Order #{{ order.id }}.</a>
+                            {% endif %}
                         {% endfor %}
+                        </p>
                     {% else %}
                         <p>There was a error while doing payment.</p>
                         <p> Error code - {{ error }}</p>
