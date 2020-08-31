@@ -324,7 +324,7 @@ class Order(BaseOrderInfo):
                 # if request is not None:
                 #     invoice = Invoice.create_from_order(self, request.user)
         if not self.delivery_date:
-            self.delivery_date = datetime.now() + relativedelta(days=-40, hour=0, minute=0, second=0, microsecond=0)
+            self.delivery_date = datetime.now() + relativedelta(days=7, hour=0, minute=0, second=0, microsecond=0)
 
         super(Order, self).save(*args, **kwargs)
 

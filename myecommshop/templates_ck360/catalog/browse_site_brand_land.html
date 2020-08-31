@@ -67,16 +67,21 @@
 <!-- breadcrumb end -->
 </div>
 <div class="col-md-4 font_size_14" >
-    {% for vendor in vendor_list %}
+    
     {% if vendor_list|length > 1 %}
-
-  <a href="{% url 'vendor_catalog' vendor.slug %}" style="color:#f47920;text-decoration: none "><strong> 
-    Continue Shopping On Store {{vendor.title}} </strong></a><br>
+  <p style="color:#f47920;text-decoration: none ">Continue Shopping On 
+    {% for vendor in vendor_list %} 
+  <a href="{% url 'vendor_catalog' vendor.slug %} " style="color:#f47920;"><strong> 
+   {{vendor.title}}{% if forloop.last %}. {% else %} , {% endif %}
+    </strong></a>
+   {% endfor %} 
+ </p><br>
     {% else %}
+    {% for vendor in vendor_list %}
     <a href="{% url 'vendor_catalog' vendor.slug %}" style="color:#f47920;text-decoration: none "><strong> 
     Continue Shopping On Store </strong></a><br>
-    {% endif %}
     {% endfor %}
+    {% endif %}
 </div>
 </div>
 

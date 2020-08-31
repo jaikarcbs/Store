@@ -218,7 +218,7 @@
                 {% for vendor in cart_vendors %}
                 {% if cart_vendors|length > 1 %}
               <a href="{% url 'vendor_catalog' vendor.slug %}" class="btn btn_outline_orange btn-block"><strong> 
-                Continue Shopping On Store {{vendor.title}} </strong></a>
+                Continue Shopping On {{vendor.title}} </strong></a>
                 {% else %}
                     {% if forloop.first %}
 
