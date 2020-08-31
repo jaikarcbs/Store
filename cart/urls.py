@@ -9,5 +9,4 @@ urlpatterns = [
     # url(r'^(?P<cart_id>.*)/$', views.show_cart_custom, {'template_name': 'cart/cart_custom.html'}, 'show_cart_custom'),
     url(r'^get/$', views.get_cart),
     url(r'^validate_coupon_code/$', views.validate_coupon_code, {}, 'validate_coupon_code'),
-    url(r'^payal_place_order/$', views.payal_place_order, {}, 'payal_place_order'),
 ]

@@ -378,8 +378,13 @@ def show_cart(request, template_name="cart/cart.html"):
         cart_summary += i.quantity
     vendor_carts = cart.group_cart_by_vendor(cart_items, vendor_dict)
     total_price = 0
+    cart_vendors = []
     for i in vendor_carts:
         total_price += i.subtotal
+        for item in i.cart_items:
+            if item.vendor_product.vendor not in cart_vendors:
+                cart_vendors.append(item.vendor_product.vendor)
+
         if settings.ECOMM_COUNTRY != "UK":
             shipping_charges += i.shipping_charges
         # free_shipping = FreeShippingOrderValue.objects.first()
@@ -392,6 +397,7 @@ def show_cart(request, template_name="cart/cart.html"):
 
     system_cart_errors = []
     system_carts = []
+
     if vendor_carts:
 
         is_single_vendor_cart = None
@@ -497,7 +503,6 @@ def show_cart(request, template_name="cart/cart.html"):
         request.GET._mutable = False
         cart_id = cust_cart_id
 
-    
     return render(request, template_name, locals())
 
 
@@ -574,154 +579,6 @@ def validate_coupon_code(request):
                 error_dict[error] = form.errors[error]
             # print error_dict
             return HttpResponseBadRequest(json.dumps(error_dict))
-
-
-
-def payal_place_order(request):
-
-    vendor_qs = Vendor.objects.filter(status='approved')
-    vendor_dict = dict([(str(v.id), v) for v in vendor_qs])
-    ecomm_country = settings.ECOMM_COUNTRY
-    shipping_state = None
-    payment_method = None
-    redeem_reward_points = None
-    avail_credit = False
-  
-    if request.method == 'POST' and request.is_ajax():
-        form_dict = {}
-
-        coupon_code = request.POST.get('coupon_code', None)
-        delivery_option = request.POST.get('delivery_option', '')
-        cart_id = request.POST.get('cart_id',None)
-        if cart_id:
-            carts = cart.get_carts_for_checkout(request, shipping_state=shipping_state, delivery_option_id=delivery_option, avail_credit=avail_credit, payment_method=payment_method,cart_id=cart_id, coupon_code=coupon_code, redeem_reward_points=redeem_reward_points)
-        else:
-            carts = cart.get_carts_for_checkout(request, shipping_state=shipping_state, delivery_option_id=delivery_option, avail_credit=avail_credit, payment_method=payment_method, coupon_code=coupon_code, redeem_reward_points=redeem_reward_points)
-
-        delivery_option_percent = None
-        delivery_option_title = None
-        carrier_code = None
-        service_code = None
-        package_code = None
-        if delivery_option == '-1' or delivery_option == '-2' :
-            form_dict['delivery_option'] = None
-            delivery_option_title= str(delivery_option)
-            
-        else:
-            del_opt = delivery_option.split("-")
-            delivery_option_percent = int(del_opt[2])
-            delivery_option_title = del_opt[1]
-            carrier_code = del_opt[0]
-            service_code = del_opt[1]
-
-        order = None
-        checkout_order_dict ={}
-        order_items = []
-        form_dict.update({
-            # 'email':email,
-            # 'phone':phone,
-            'delivery_option_title':delivery_option_title,
-            'delivery_option_percent':delivery_option_percent,
-            'shipping_name':request.POST.get('shipping_name',''),
-            # 'shipping_phone_no':phone,
-            'shipping_address_1':request.POST.get('shipping_address_1',''),
-            'shipping_address_2':request.POST.get('shipping_address_2',''),
-            'shipping_city_name':request.POST.get('shipping_city_name',''),
-            'shipping_state_name':request.POST.get('shipping_state_name',''),
-            'shipping_county':request.POST.get('shipping_county',''),
-            'shipping_zip':request.POST.get('shipping_zip',''),
-            'billing_name':request.POST.get('billing_name',''),
-            'billing_phone_no':request.POST.get('billing_phone_no',''),
-            'billing_address_1':request.POST.get('billing_address_1',''),
-            'billing_address_2':request.POST.get('billing_address_2',''),
-            'billing_city_name':request.POST.get('billing_city_name',''),
-            'billing_state_name':request.POST.get('billing_state_name',''),
-            'billing_county':request.POST.get('billing_county',''),
-            'billing_zip':request.POST.get('billing_zip',''),
-            'avail_credit':avail_credit,
-            'payment_method':payment_method,
-            'coupon_code':coupon_code,
-            'redeem_reward_points':redeem_reward_points,
-            'carrier_code':carrier_code,
-            'service_code':service_code,
-            'package_code':package_code,
-            })
-
-        
-        # print(form_dict,'form_dict')
-        order_number = None
-        # same payment transaction_id for all orders in same  cart***
-        try:
-            transaction_id = uuid.uuid1()
-            for c in carts.vendor_carts:
-                order, order_items = create_order_2(request, form_dict, transaction_id, c)
-                order_number = order.id
-                checkout_order_dict.update({'order_number': order.id, 'message': '', 'transaction_id': str(transaction_id) })
-        except NoStockError as e2:
-            logger.exception("error while processing order.",(e2))
-            err = "Unable to place order. Product -{0} does not have sufficient stock.".format(e2)
-            checkout_order_dict.update({'error':err})
-            return render(request, 'checkout/payment_gateway_failure.html', locals())
-
-        except Exception as e:
-            logger.exception("error while processing order.",e)
-            print(e)
-            checkout_order_dict.update({'error':e})
-            return render(request, 'checkout/payment_gateway_failure.html', locals())
-
-            # return render(request, 'checkout/error.html', locals())
-        return HttpResponse(json.dumps(checkout_order_dict))
-
-
-# @csrf_exempt
-# def paypal_payment_success(request):
-#     transaction_id = request.GET.get('transaction_id', '')
-#     # print(transaction_id,'skkkkkakak')
-#     orders = Order.objects.filter(transaction_id=transaction_id)
-#     order_thank_you_obj= make_order_thank_you()
-#     status = None
-#     # if request.method == 'POST' and request.is_ajax():
-#     if request.POST['action'] == "Update":
-#         for order in orders:
-#             order.shipping_name = request.POST.get('shipping_name',None)
-#             order.shipping_address_1 = request.POST.get('shipping_address_1',None)
-#             order.shipping_address_2 = request.POST.get('shipping_address_2',None)
-#             order.shipping_city_name = request.POST.get('shipping_city_name',None)
-#             order.shipping_state_name = request.POST.get('shipping_state_name',None)
-#             order.shipping_county = request.POST.get('shipping_county',None)
-#             order.shipping_zip = request.POST.get('shipping_zip',None)
-#             order.billing_name = request.POST.get('billing_name',None)
-#             order.billing_address_1 = request.POST.get('billing_address_1',None)
-#             order.billing_address_2 = request.POST.get('billing_address_2',None)
-#             order.billing_city_name = request.POST.get('billing_city_name',None)
-#             order.billing_state_name = request.POST.get('billing_state_name',None)
-#             order.billing_county = request.POST.get('billing_county',None)
-#             order.billing_zip = request.POST.get('billing_zip',None)
-#             order.payment_method = request.POST.get('payment_method',None)
-#             order.status = Order.SUBMITTED
-#             order.save() 
-#         status = "success"
-#         print("Payment is successful. Your order is placed. Now I can Empty the cart ")
-#         cart.empty_cart(request)
-
-#         # template = loader.get_template(
-#         #     'checkout/payment_gateway_complete.html')
-#         response = {'post_dict': request.POST.items(), 'rewarded': None, 'order_thank_you': order_thank_you_obj, 'data': orders, 'status': status, 'error': None,
-#                    'error_message': None, }
-#         # response = template.render(context, request)
-#         # print response
-#         return HttpResponse(response)
-#     elif request.POST['action'] == "Cancel":
-#         orders = Order.objects.filter(transaction_id=transaction_id).update(status = Order.CANCELLED)
-       
-#         # template = loader.get_template('checkout/payment_gateway_cancel.html')
-#         response = {'post_dict': request.POST.items(), 'data': orders,
-#                    'payment_gateway_url': None}
-#         # response = template.render(context, request)
-#         # print(response,'lllll')
-#         return HttpResponse(response)
-
-
 
 
 
