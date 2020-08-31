@@ -671,12 +671,24 @@ def create_order_2(request, form_dict, transaction_id, cart):
         carrier_code = form_dict.get('carrier_code', None)
         service_code = form_dict.get('service_code', None)
         package_code = form_dict.get('package_code', None)
+        used_buy_now_option = form_dict.get('used_buy_now_option',None)
+        paypal_auth_id = form_dict.get('paypal_auth_id',None)
+        paypal_order_id = form_dict.get('paypal_order_id',None)
+        paypal_order_url = form_dict.get('paypal_order_url',None)
         if carrier_code:
             order.carrier_code = carrier_code
         if service_code:
             order.service_code = service_code
         if package_code:
             order.package_code = package_code
+        if used_buy_now_option:
+            order.used_buy_now_option= used_buy_now_option
+        if paypal_auth_id:
+            order.paypal_auth_id= paypal_auth_id
+        if paypal_order_id:
+            order.paypal_order_id= paypal_order_id
+        if paypal_order_url:
+            order.paypal_order_url= paypal_order_url
         
         order.transaction_id = transaction_id
         order.ip_address = "not found"
@@ -686,7 +698,10 @@ def create_order_2(request, form_dict, transaction_id, cart):
         if request.user.is_authenticated:
             order.user = request.user
 
-        order.status = Order.SUBMITTED
+        if settings.ECOMM_COUNTRY == "UK":
+            order.status = Order.DRAFT
+        else:
+            order.status = Order.SUBMITTED
 
         # update shipping charges
         # order.shipping_charges = cart.shipping_charges

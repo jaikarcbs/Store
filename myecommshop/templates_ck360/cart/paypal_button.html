@@ -8,38 +8,10 @@
 <script>
 $(document).ready(function() {
 
-
-  function place_order() {
-    // event.preventDefault();
-    var data = { 'delivery_option': '{{delivery_option}}', };
-
-    if ('{{cart_id}}' != "None") {
-      data = { 'delivery_option': '{{delivery_option}}', 'cart_id': '{{cart_id}}', }
-    }
-    // console.log(data,'data')
-    var order_dict = null;
-    $.ajax({
-      type: "POST",
-      url: "{% url 'payal_place_order' %}",
-      /* django ajax posting url  */
-      data: data,
-      async: false,
-      success: function(resp) {
-        // console.log(resp)
-        var response = JSON.parse(resp);
-        order_dict = response;
-      },
-      failure: function() {}
-    });
-    // console.log(order_dict)
-    return order_dict
-
-  };
-
   function block_form() {
     $.loader({
       className: "blue-with-image",
-      content: 'Processing Your Order...'
+      content: 'processing...'
     });
 
   }
@@ -49,20 +21,25 @@ $(document).ready(function() {
 
   }
 
-
-  function order_payment_success(details, transaction_id) {
+function order_payment_authorize(authorization,authorizationID,orderID) {
     // console.log(details,'details')
     // event.preventDefault();
     block_form();
+    var delivery_option = {{ delivery_option }};
+
     var data = JSON.stringify({
-      'transaction_id': transaction_id,
-      'paypal_res': details,
-    })
+            'orderID': orderID,
+            'authorizationID': authorizationID,
+            'authorization': authorization,
+            'delivery_option': delivery_option
+        })
 
     if ('{{cart_id}}' != "None") {
       data = JSON.stringify({
-        'transaction_id': transaction_id,
-        'paypal_res': details,
+        'orderID': orderID,
+        'authorizationID': authorizationID,
+        'authorization': authorization,
+        'delivery_option': delivery_option,
         'cart_id': '{{cart_id}}',
       })
     }
@@ -74,108 +51,60 @@ $(document).ready(function() {
       dataType: "json",
       success: function(data) {
         unblock_form();
+        // console.log(data,'----------')
         if(data.status == 1){
-        window.location.href = "{% url 'paypal_payment_gateway_success' %}?transaction_id=" + transaction_id;
+        window.location.href = "{% url 'paypal_confirmation' %}?transaction_id=" + data.transaction_id;
       }
       else{
-        order_payment_failure(data,transaction_id)
+        window.location.href = "{% url 'paypal_payment_gateway_failure' %}";
+
       }
       },
       failure: function(err) {
-
+        console.log(err)
         unblock_form();
       }
     });
 
   };
-
-  function order_payment_cancel(details, transaction_id) {
-    // event.preventDefault();
-    // block_form();
-
-    $.ajax({
-      type: "POST",
-      url: "{% url 'paypal_payment_gateway_cancel' %}",
-      /* django ajax posting url  */
-      data: {
-        'transaction_id': transaction_id
-      },
-      success: function(resp) {
-        window.location.href = "{% url 'paypal_payment_gateway_cancel' %}";
-        // unblock_form();
-
-
-      },
-      failure: function() {
-      // unblock_form();
-
-      
-
-      }
-
-    });
-
-  };
-
-  function order_payment_failure(err, transaction_id) {
-    // event.preventDefault();
-      block_form();
-
-    $.ajax({
-      type: "POST",
-      url: "{% url 'paypal_payment_gateway_failure' %}",
-      /* django ajax posting url  */
-      data: {
-        'transaction_id': transaction_id,
-        'error': err
-      },
-      success: function(resp) {
-        window.location.href = "{% url 'paypal_payment_gateway_failure' %}";
-        unblock_form();
-
-      },
-      failure: function() {
-        unblock_form();
-      }
-    });
-
-  };
-
 
 
   // code to display button starts here ******
-
-  var transaction_id = null;
   var cart_data = {{ paypal_data }}
   // Render the PayPal button into #paypal-button-container
   paypal.Buttons({
     // Set up the transaction
     createOrder: function(data, actions) {
-      order_dict = place_order();
-      transaction_id = order_dict.transaction_id;
       return actions.order.create(cart_data);
 
     },
     onCancel: function(data) {
       // Show a cancel page, or return to cart
-      console.log(data, "Transaction canceled by user")
-      order_payment_cancel(data, transaction_id)
+      // console.log(data, "Transaction canceled by user")
+      window.location.href = "{% url 'paypal_payment_gateway_cancel' %}";
 
     },
     onError: function(err) {
       // Show an error page here, when an error occurs
-      console.log(err)
-      order_payment_failure(err, transaction_id)
+      // console.log(err)
+      window.location.href = "{% url 'paypal_payment_gateway_failure' %}";
+
     },
-    // Finalize the transaction
     onApprove: function(data, actions) {
-      return actions.order.capture().then(function(details) {
-        order_payment_success(details, transaction_id)
-      });
-    }
+        // Authorize the transaction
+        actions.order.authorize().then(function(authorization) {
+          // Get the authorization id
+          var authorizationID = authorization.purchase_units[0].payments.authorizations[0].id
+          // Call your server to validate and capture the transaction
+           order_payment_authorize(authorization,authorizationID,data.orderID)
+          
+        });
+      }
 
   }).render('#paypal-button-container');
 
 });
 </script>
 {% endautoescape %}
+
+
