@@ -2665,7 +2665,6 @@ def order_tracking(request, template_name="accounts/order_tracking.html"):
                                                            microsecond=0)
 
     if request.method == 'GET':
-        print("fffffffffffffffff")
         order_items_sub_total = decimal.Decimal(0.00)
         shipping_amt = decimal.Decimal(0.00)
         cod_amt = decimal.Decimal(0.00)
@@ -2751,7 +2750,7 @@ def order_tracking(request, template_name="accounts/order_tracking.html"):
             return_items_list = get_return_items_list(check_order_items_list)
 
             order_list = order_return_sum(order_dict,return_items_list)
-            print(order_list,"lit")
+            # print(order_list,"lit")
             if order_filter == "last30":
                 start = last_30_days_from_today
             elif order_filter == "months-6":
