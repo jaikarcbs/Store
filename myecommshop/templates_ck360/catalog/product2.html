@@ -723,6 +723,8 @@ $(function() {
             $('.buy_now').on('click', "input[id='buy_now_one']", function (e) {
                 e.preventDefault();
                 $(".add_to_cart_error").remove();
+               if($('#user_pref_pincode').val()){
+
                 block_form();
 
                 {#console.log($(this))#}
@@ -753,11 +755,18 @@ $(function() {
 
                     }
                 });
+                }
+                else{
+                   // alert( "ready!" );
+                        $("#delivery_modal").modal("show")
+                }
             });
 
             $('.add-prod-to-cart').on('submit', function (e) {
                 e.preventDefault();
                 $(".add_to_cart_error").remove();
+           if($('#user_pref_pincode').val()){
+
                 block_form();
 
                 // prepare Options Object
@@ -807,6 +816,11 @@ $(function() {
                     }
                 };
                 $(this).ajaxSubmit(options);
+              }
+            else{
+               // alert( "ready!" );
+                    $("#delivery_modal").modal("show")
+            }
             });
         });
     </script>
