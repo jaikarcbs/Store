@@ -106,7 +106,7 @@
                         </div>
                      </a>
                 
-            <span class="badge badge_pink top-left">{{i.vendor_product.get_discount_percent|floatformat}}% off</span>
+            <span class="badge badge_gray top-left">{{i.vendor_product.get_discount_percent|floatformat}}% off</span>
             <a tabindex="-1" href="{% url 'catalog_product' product_slug=i.vendor_product.product.slug %}?vendor_slug={{i.vendor_product.vendor.slug}}"> 
                  <img class="card-img-top product_img  img-fluid text-dark thumb-img-fluid" style="max-height:200px;" alt="{{ i.vendor_productproduct.title }}" src="{% if i.vendor_product.product.image and i.vendor_product.product.image_thumbnail %}{{ i.vendor_product.product.image_thumbnail.url }}{% else %}/static/dist/images/{{ no_image_placeholder_path }}{% endif %}" onError="this.onerror=null;this.src='/static/dist/images/{{ no_image_placeholder_path }}';">
                         
@@ -146,18 +146,21 @@
             
         </div>
         {% endif %}
+
         <div class="ml-1 mt-3" >
-                <form method="post" action="." class="form-inline add-prod-to-cart">
+                <form method="post" action="." class=" add-prod-to-cart">
                     
                         {% csrf_token %}
                         <input type="hidden" id="cart_product_slug" name="product" value="{{i.vendor_product.product.slug}}">
                         <input type="hidden" id="cart_vendor_id" name="vendor" value="{{i.vendor_product.vendor.id}}">
-                        <div class=" mr-2 mb-1">
-                        <input type="number" class="form-control" id="cart_quantity" name="quantity" value="1" min="1" max="10" size="1.5" >
+                        <div class="row">
+                                    <div class="col-md-6 col-sm-6 col-6">
+                        <input type="number" class="form-control font_size_12" id="cart_quantity" name="quantity" value="1" min="1" max="10" size="1.5" >
                     </div>
-                    <div class="col-xl-6 px-0">
-                        <input type="submit" class="btn btn_green btn-block font_size_12" value="+ADD">
+                     <div class="col-md-6 col-sm-6 col-6">
+                        <input type="submit" class="btn btn_red btn-block font_size_12" value="+ADD">
                     </div>
+                </div>
                 </form>
             </div>
         </div>

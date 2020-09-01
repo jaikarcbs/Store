@@ -310,6 +310,8 @@ class OrderAdmin(admin.ModelAdmin):
         'carrier_code',
         'service_code',
         'package_code',
+        'paypal_auth_id',
+        'paypal_order_id',
 
         'is_payment_done',
         'mihpayid',
@@ -518,6 +520,10 @@ class OrderAdmin(admin.ModelAdmin):
             'ip_address',
             'transaction_id',
         )}),
+        ('Paypal', {'fields': (
+                    'paypal_auth_id',
+                    'paypal_order_id',
+                )}),
 
         ('PayU Payment Gateway', {'fields': (
             'is_payment_done',
