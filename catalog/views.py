@@ -1331,21 +1331,27 @@ def buy_product_now(request):
     quantity = request.GET.get('quantity', '')
     next_url = request.GET.get('next_url', '')
     # print(next_url)
-    if not request.user.is_authenticated:
-        # checkout_url =  reverse('login' )
-        checkout_url = "%s?next=%s" % (reverse('login'), next_url)
-
-    else:
+    if settings.ECOMM_COUNTRY == "UK":
         assert product_slug
-
         cart_id = add_to_cart2(request, product_slug, vendor_id, quantity)
-        if settings.ECOMM_COUNTRY == "UK":
-            checkout_url = reverse('show_cart')
-        else:
-            checkout_url = checkout2.get_checkout_url(request)
+        checkout_url = reverse('show_cart')
         coupon_code = ""
         checkout_url = "%s?%s&coupon_code=%s" % (checkout_url, urlencode({'cart_id': cart_id}), coupon_code)
-    # print(checkout_url)
+        # print(checkout_url)
+    else:
+        if not request.user.is_authenticated:
+            # checkout_url =  reverse('login' )
+            checkout_url = "%s?next=%s" % (reverse('login'), next_url)
+
+        else:
+            assert product_slug
+
+            cart_id = add_to_cart2(request, product_slug, vendor_id, quantity)
+            
+            checkout_url = checkout2.get_checkout_url(request)
+            coupon_code = ""
+            checkout_url = "%s?%s&coupon_code=%s" % (checkout_url, urlencode({'cart_id': cart_id}), coupon_code)
+        # print(checkout_url)
     data = {
         'success_url': checkout_url,
     }
@@ -1386,7 +1392,8 @@ def add_to_cart2(request, product_slug, vendor_id, quantity):
         ci.quantity = quantity
         ci.cart_id = cart_id
         ci.is_buy_now = True
-        ci.user = request.user
+        if request.user.is_authenticated:
+            ci.user = request.user
         ci.save()
     return cart_id
 
@@ -2581,10 +2588,14 @@ def get_rp(product_rp_percentage,vendor_product):
         rp_discount = round(prod_price * product_rp_percentage / decimal.Decimal(100))
     return rp_discount
 
+from search.search import ck360_autosuggest_suggester
 def autocomplete(request):
     q = request.POST.get('q', '')
 
-    suggestions = autosuggest_suggester(q)
+    if settings.ECOMM_COUNTRY == "UK":
+        suggestions = ck360_autosuggest_suggester(request,q)
+    else:
+        suggestions = autosuggest_suggester(q)
     terms = autosuggest_terms(q)
 
     suggestions.extend(terms)
@@ -3240,15 +3251,30 @@ def search_products(request, template_name="search/search.html"):
         sorting_list = res_sorting_list
 
     page = check_and_convert_int(page)
-
-    kwargs.update({
+    if settings.ECOMM_COUNTRY == "UK":
+        serviceable_list = get_user_pref_postcode(request)
+        kwargs.update({
         "page": page,
         "products_per_page": no_of_products,
         "instock": availability_facet.get(instock).get('instock'),
         "sort": sorting_list,
         "min-price": min_price,
         "max-price": max_price
-    })
+        })
+        if serviceable_list:
+            kwargs.update({
+                "vendors":serviceable_list,
+            })
+    else:
+
+        kwargs.update({
+            "page": page,
+            "products_per_page": no_of_products,
+            "instock": availability_facet.get(instock).get('instock'),
+            "sort": sorting_list,
+            "min-price": min_price,
+            "max-price": max_price
+        })
 
     data = search.get_products_solr(q, **kwargs)
 

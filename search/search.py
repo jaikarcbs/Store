@@ -5,7 +5,7 @@ import pysolr
 import requests
 from catalog.models import (Category, Product, ProductAttribute,
                             ProductCategories, ProductReviewSummary,
-                            ProductStockSummary, Vendor, VendorProduct)
+                            ProductStockSummary, Vendor, VendorProduct,VendorZipCode)
 from django.core.serializers.json import DjangoJSONEncoder
 from django.db.models import Q
 from django.shortcuts import get_object_or_404
@@ -649,6 +649,137 @@ def autosuggest_suggester(q):
         pass
 
     return suggestions
+
+
+def get_user_pref_postcode(request):
+    user_pref_pincode = None
+    serviceable_list = []
+    serviceable = []
+    if 'user_pref_pincode' in request.session:
+        user_pref_pincode = request.session['user_pref_pincode']
+    
+    if request.user.is_authenticated:
+        user_profile = UserProfile.objects.get(user=request.user)
+        postcode = user_profile.shipping_zip
+
+        if user_pref_pincode:
+            postcodes_split = str(user_pref_pincode).split(" ")
+        else:
+            postcodes_split = str(postcode).split(" ")
+        
+        outcode = postcodes_split[0]
+        serviceable = VendorZipCode.objects.filter(outward_code=outcode)
+    else:
+        if user_pref_pincode:
+            postcodes_split = str(user_pref_pincode).split(" ")
+            outcode = postcodes_split[0]
+            serviceable = VendorZipCode.objects.filter(outward_code=outcode)
+    
+    for ven in serviceable:
+        serviceable_list.append(ven.vendor.id)
+
+    return serviceable_list
+
+
+
+
+def ck360_autosuggest_suggester(request,q):
+    splited_q=_1prepare_words(q)
+    q = listToString(splited_q)
+    """
+    URL: 'http://127.0.0.1:8983/solr/dmp_live/suggest?suggest=true&suggest.buildOnStartup=true&
+    suggest.q=mani+k+files&spellcheck.onlyMorePopular=true&suggest.count=5'
+    """
+    suggestions = []
+
+    url_dict = HAYSTACK_CONNECTIONS.get('default')
+    url = url_dict.get('URL')
+
+    suggestions_url = '/suggest'
+    full_url = url + suggestions_url
+    serviceable_list = get_user_pref_postcode(request)
+    if serviceable_list:
+        # vendor_list = tuple(serviceable_list) 
+        vendor_list = (" ".join(map(str, serviceable_list))) 
+        filter_query = ['visible_to_custom_cat:false',
+                    'product_is_active:true',
+                    'vp_is_active:true',
+                    'product_is_base_product:true',
+                    'vendor_id:'+(vendor_list),
+                    'price:[1 TO *]',
+                    'instock:true'
+                    ]
+    else:
+        filter_query = ['visible_to_custom_cat:false',
+                        'product_is_active:true',
+                        'vp_is_active:true',
+                        'product_is_base_product:true',
+                        'vendor_status:%s' % Vendor.VENDOR_STATUSES.approved,
+                        'price:[1 TO *]',
+                        'instock:true'
+                        ]
+
+    
+    params = {
+        'suggest.q': q,
+        'suggest': 'true',
+        'suggest.buildOnStartup': 'true',
+        'suggest.count': 6,
+
+        "defType": "edismax",
+        "mm": "3",
+        "qf": "product_title^4.3 product_categories^2.4 product_brand^1.4 text",
+        "pf": "popularity",
+        "boost": "true",
+
+        'fq': filter_query,
+        'wt': 'json'
+    }
+
+    headers = {'content-type': "application/json"}
+
+    response = requests.get(full_url, params=params, headers=headers)
+# print(response)
+    # response = requests.get(full_url, params=params, headers=headers, auth=(SOLR_USER, SOLR_PASS))
+    if response.status_code == 200:
+        # print("authorised access")
+        pass
+    else:
+        logger.error("unauthorised access")
+
+    # print(response.text)
+
+    data = response.json()
+    # data = json.loads(response.content)
+    suggest = data.get('suggest', None)
+
+    try:
+        if suggest:
+            q_suggestions = []
+
+            main_suggester = suggest.get('mainSuggester')
+            blend_infix_suggester = suggest.get('BlendedInfixSuggester')
+            alt_suggester = suggest.get('altSuggester')
+
+            if main_suggester.get(q).get('suggestions'):
+                q_suggestions += main_suggester.get(q).get('suggestions')
+            if blend_infix_suggester.get(q).get('suggestions'):
+                q_suggestions += blend_infix_suggester.get(q).get('suggestions')
+            if alt_suggester.get(q).get('suggestions'):
+                if len(q_suggestions) < 6:
+                    q_suggestions += alt_suggester.get(q).get('suggestions')
+
+            for s in q_suggestions:
+                suggestions.append({
+                    'term': s.get('term'), 'category': s.get('payload'),
+                    'url': "/search/?q=" + s.get('term') + "&searchText=" + q + "&di=" + s.get('payload')
+                })
+    except Exception as e:
+        logger.error("%s" % e)
+        pass
+
+    return suggestions
+
 
 
 def autosuggest_terms(q):
