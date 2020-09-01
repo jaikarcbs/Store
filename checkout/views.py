@@ -64,12 +64,9 @@ from myutils.shipstation import ShipStation, ShipStationWeight, ShipStationOrder
 
 import myutils.postcodes  as postcodes
 api  = postcodes.Api(debug_http=True)
-<<<<<<< HEAD
 from django.contrib.auth.models import User
-=======
 import urllib
 
->>>>>>> 0c02e857b9f71b4d2eaad96ca7863563ad3052bf
 
 # from checkout.checkout2 import update_reward_points
 logger = logging.getLogger(__name__)
@@ -888,12 +885,12 @@ def payment_gateway_complete(request, template_name='checkout/payment_gateway_co
             payu_instance = None
             total_reward_points = 0
             order_thank_you_obj = make_order_thank_you()
-            user = None
-            email = request.POST['email']
-            try:
-                user = User.objects.get(email=email)
-            except User.objects.DoesNotExist as e:
-                logger.exception("user does not exists")
+            # user = None
+            # email = request.POST['email']
+            # try:
+            #     user = User.objects.get(email=email)
+            # except User.objects.DoesNotExist as e:
+            #     logger.exception("user does not exists")
             try:
                 payu_instance = PayuMoneyPaymentHistory.objects.get(
                     transaction_id=transaction_id)
@@ -908,7 +905,7 @@ def payment_gateway_complete(request, template_name='checkout/payment_gateway_co
             except PayuMoneyPaymentHistory.DoesNotExist:
                 with transaction.atomic():
                     payu_instance = PayuMoneyPaymentHistory.objects.create(
-                        user=user, transaction_id=transaction_id, pg_type=pg_type,
+                        user=request.user, transaction_id=transaction_id, pg_type=pg_type,
                         amount=request.POST[
                             'amount'], bank_ref_num=bank_ref_num, error=error,
                         bankcode=request.POST[
@@ -1149,12 +1146,12 @@ def payment_gateway_failure(request, template_name='checkout/payment_gateway_fai
             checkout_order_list = []
             data = []
             payu_instance = None
-            email = request.POST['email']
-            user = None
-            try:
-                user = User.objects.get(email=email)
-            except User.objects.DoesNotExist as e:
-                logger.exception("user does not exists")
+            # email = request.POST['email']
+            # user = None
+            # try:
+            #     user = User.objects.get(email=email)
+            # except User.objects.DoesNotExist as e:
+            #     logger.exception("user does not exists")
             try:
                 payu_instance = PayuMoneyPaymentHistory.objects.get(
                     transaction_id=transaction_id)
@@ -1163,7 +1160,7 @@ def payment_gateway_failure(request, template_name='checkout/payment_gateway_fai
                 try:
                     with transaction.atomic():
                         payu_instance = PayuMoneyPaymentHistory.objects.create(
-                            user=user, transaction_id=transaction_id, pg_type=pg_type,
+                            user=request.user, transaction_id=transaction_id, pg_type=pg_type,
                             amount=request.POST[
                                 'amount'], error=error, bankcode=request.POST['bankcode'],
                             mode=mode, payu_money_id=payu_money_id, mihpayid=mihpayid, error_message=error_message,
@@ -1280,19 +1277,19 @@ def payment_gateway_cancel(request, template_name='checkout/payment_gateway_canc
     error = request.POST["error"]
     error_message = request.POST["error_Message"]
     orders = []
-    user = None
-    email = request.POST['email']
-    try:
-        user = User.objects.get(email=email)
-    except User.objects.DoesNotExist as e:
-        logger.exception("user does not exists")
+    # user = None
+    # email = request.POST['email']
+    # try:
+    #     user = User.objects.get(email=email)
+    # except User.objects.DoesNotExist as e:
+    #     logger.exception("user does not exists")
     try:
         payu_instance = PayuMoneyPaymentHistory.objects.get(
             transaction_id=transaction_id)
     except PayuMoneyPaymentHistory.DoesNotExist:
         with transaction.atomic():
             payu_instance = PayuMoneyPaymentHistory.objects.create(
-                user=user, transaction_id=transaction_id, pg_type=pg_type, amount=request.POST[
+                user=request.user, transaction_id=transaction_id, pg_type=pg_type, amount=request.POST[
                     'amount'],
                 bank_ref_num=bank_ref_num, error=error, bankcode=request.POST[
                     'bankcode'], mode=mode,
