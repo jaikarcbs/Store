@@ -4816,13 +4816,14 @@ def add_to_cart_thumbnail(request):
         logger.exception("Unable to add product to cart.")
         errors_dict = {}
         errors_dict["%s-%s-%s" % (vendor_id, product_slug, 'quantity')] = str(e2)
-
+        errors_dict['messages'] = str(e2)
         return HttpResponseBadRequest(json.dumps(errors_dict))
     except Exception as e:
         logger.exception("Unable to add product to cart.")
         errors_dict = {}
         errors_dict["%s-%s-%s" % (vendor_id, product_slug, 'quantity')] = \
             str("Some error occurred. Unable to add product to cart.")
+        errors_dict['messages'] = "some error occurred"
 
         return HttpResponseBadRequest(json.dumps(errors_dict))
 

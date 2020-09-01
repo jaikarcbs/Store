@@ -1522,6 +1522,7 @@ def return_detail(request, order_return_id, template_name="registration/return_d
         order_return=order_return)
     return render(request, template_name, locals()  )
 
+
 #not used
 # def username_change(request, template_name="registration/username_change.html"):
 #     #company_profile = CompanyProfile.objects.first()
@@ -1744,6 +1745,9 @@ def ajax_signup(request, template_name='accounts/register.html'):
                             # ****************************************************
 
             if user and user_profile:
+                if settings.ECOMM_COUNTRY == "UK":
+                    #assigning guest checkout orders to user 
+                    orders = Order.objects.filter(email=user.email).update(user=user)
                 # send mail for email confirmation ***************
                 username = form_dict['username']
                 email = form_dict['email']

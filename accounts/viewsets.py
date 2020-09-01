@@ -83,6 +83,8 @@ class LoginAPI(generics.GenericAPIView):
         user = serializer.validated_data
         token, created = Token.objects.get_or_create(user=user)
         login(request, user)
+        request.session['username']=user.username
+        
         return Response({
             "user": UserSerializer(user, context={'request': request}).data,
             "token": token.key
