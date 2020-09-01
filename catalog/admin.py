@@ -2396,14 +2396,25 @@ class ZipCodeAdmin(admin.ModelAdmin):
 
 admin.site.register(ZipCode, ZipCodeAdmin)
 
+from myecommshop import settings
 
 class VendorZipCodeAdmin(admin.ModelAdmin):
-    list_display = (
-        u'id',
-        u'vendor',
-        u'zipcode',
-        u'delivery_within_days'
-    )
+    if settings.ECOMM_COUNTRY == "UK":
+        list_display = (
+            u'id',
+            u'vendor',
+            u'outward_code',
+            u'radius',
+            u'delivery_within_days',
+        )
+    else:
+        list_display = (
+            u'id',
+            u'vendor',
+            u'zipcode',
+            u'delivery_within_days'
+        )
+        
     list_filter = (
         u'vendor',
         u'delivery_within_days'

@@ -10291,3 +10291,52 @@ hr {
     font-weight: 500;
     display: block;
 }
+
+
+
+.paypal_summary_col {
+    padding: 15px 0;
+    border: 1px solid #eeeeee;
+    border-radius: 4px;
+    background-color: #f9f9f9;
+}
+
+.paypal_summary_col h6 {
+    font-size: 14px;
+    color: #515151;
+    margin-top: 0;
+    font-weight: 700;
+}
+
+.paypal_summary_col p {
+    font-size: 13px;
+    color: #666666;
+    line-height: 20px;
+}
+
+.paypal_summary_col ul {
+    list-style-type: none;
+    padding: 0;
+}
+
+.paypal_summary_col ul li {
+    line-height: 25px;
+    font-size: 13px;
+    color: #666666;
+}
+
+.paypal_summary_col ul li span {
+    float: right !important;
+}
+
+.paypal_summary_col ul li span i {
+    font-size: 12px;
+}
+
+.paypal_summary_col ul li:last-child {
+    font-weight: 700;
+}
+
+.paypal_summary_col ul li:last-child span {
+    font-weight: 700;
+}

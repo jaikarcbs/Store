@@ -218,7 +218,7 @@
                 {% if item.vendor_product.product.image_thumbnail %}
                 <img src="{{ item.vendor_product.product.image_thumbnail.url}}" class="card-img product_img img-fluid text-dark thumb-img-fluid">
                 {% else %}
-                <img src="/static/dist/images/200x100-imagenotfound.png"class="card-img product_img img-fluid text-dark thumb-img-fluid">
+                <img src="/static/dist/images/150x150&text=No Image Uploaded.jpeg"class="card-img product_img img-fluid text-dark thumb-img-fluid">
                 {% endif %}
                  <div class="container-fluid" >
                 <a href="{% url 'catalog_product' product_slug=item.vendor_product.product.slug %}?vendor_slug={{item.vendor_product.vendor.slug}}">

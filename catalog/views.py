@@ -1331,21 +1331,27 @@ def buy_product_now(request):
     quantity = request.GET.get('quantity', '')
     next_url = request.GET.get('next_url', '')
     # print(next_url)
-    if not request.user.is_authenticated:
-        # checkout_url =  reverse('login' )
-        checkout_url = "%s?next=%s" % (reverse('login'), next_url)
-
-    else:
+    if settings.ECOMM_COUNTRY == "UK":
         assert product_slug
-
         cart_id = add_to_cart2(request, product_slug, vendor_id, quantity)
-        if settings.ECOMM_COUNTRY == "UK":
-            checkout_url = reverse('show_cart')
-        else:
-            checkout_url = checkout2.get_checkout_url(request)
+        checkout_url = reverse('show_cart')
         coupon_code = ""
         checkout_url = "%s?%s&coupon_code=%s" % (checkout_url, urlencode({'cart_id': cart_id}), coupon_code)
-    # print(checkout_url)
+        # print(checkout_url)
+    else:
+        if not request.user.is_authenticated:
+            # checkout_url =  reverse('login' )
+            checkout_url = "%s?next=%s" % (reverse('login'), next_url)
+
+        else:
+            assert product_slug
+
+            cart_id = add_to_cart2(request, product_slug, vendor_id, quantity)
+            
+            checkout_url = checkout2.get_checkout_url(request)
+            coupon_code = ""
+            checkout_url = "%s?%s&coupon_code=%s" % (checkout_url, urlencode({'cart_id': cart_id}), coupon_code)
+        # print(checkout_url)
     data = {
         'success_url': checkout_url,
     }
@@ -1386,7 +1392,8 @@ def add_to_cart2(request, product_slug, vendor_id, quantity):
         ci.quantity = quantity
         ci.cart_id = cart_id
         ci.is_buy_now = True
-        ci.user = request.user
+        if request.user.is_authenticated:
+            ci.user = request.user
         ci.save()
     return cart_id
 
@@ -2250,20 +2257,52 @@ def make_page_config(page_type_slug, vendor_slug=None, category_slug=None, brand
         config = None
     return config
 
+
+def get_user_pref_postcode(request):
+    user_pref_pincode = None
+    serviceable_list = []
+    if 'user_pref_pincode' in request.session:
+        user_pref_pincode = request.session['user_pref_pincode']
+    
+    if request.user.is_authenticated:
+        user_profile = UserProfile.objects.get(user=request.user)
+        postcode = user_profile.shipping_zip
+
+        if user_pref_pincode:
+            postcodes_split = str(user_pref_pincode).split(" ")
+        else:
+            postcodes_split = str(postcode).split(" ")
+        
+        outcode = postcodes_split[0]
+        serviceable = VendorZipCode.objects.filter(outward_code=outcode)
+        serviceable_list = []
+        for ven in serviceable:
+            serviceable_list.append(ven.vendor.id)
+
+    else:
+        if user_pref_pincode:
+            postcodes_split = str(user_pref_pincode).split(" ")
+            outcode = postcodes_split[0]
+            serviceable = VendorZipCode.objects.filter(outward_code=outcode)
+            for ven in serviceable:
+                serviceable_list.append(ven.vendor.id)
+
+    return serviceable_list
+
+
 def make_shop_by_brand(request):
     vendor_slug = None
     if 'vendor' in request.path:
-        print(request.path)
+        # print(request.path)
         req_splits = request.path.split('/')
         try:
             # pass
             v_indx = req_splits.index("vendor")
             vendor_slug = req_splits[v_indx+1]
-            print(vendor_slug)
+            # print(vendor_slug)
         except Exception as e:
             pass
 
-    print(vendor_slug)
     model_name, rel_model_name = get_models_by_page_type('shop-by-brand')
     page_chunk_types = get_related_chunk_types('shop-by-brand')
     page_chunk_dict = make_pagechunks(page_chunk_types, {})
@@ -2290,8 +2329,15 @@ def make_shop_by_brand(request):
         img_url = attr.ib()
         brand_title = attr.ib()
         brand_slug = attr.ib()
+    if settings.ECOMM_COUNTRY == "UK":
+        brand_qs = []
+        serviceable_list = get_user_pref_postcode(request)
+        
+        if serviceable_list:
+            brand_qs = Brand.objects.filter(vendor__id__in=serviceable_list).order_by('title')
+    else:
+        brand_qs = Brand.objects.all().order_by('title')
 
-    brand_qs = Brand.objects.all().order_by('title')
     brand_letters_dict = collections.defaultdict(list)
     for b in brand_qs:
         brand_letters_dict[b.title.title()[0]].append(b)
@@ -2365,7 +2411,7 @@ def city_autocomplete(request):
 
         return JsonResponse(data)
 
-def make_shop_by_vendor(city):
+def make_shop_by_vendor(request,city):
     model_name, rel_model_name = get_models_by_page_type('shop-by-vendor')
 
     page_chunk_types = get_related_chunk_types('shop-by-vendor')
@@ -2395,10 +2441,21 @@ def make_shop_by_vendor(city):
         vendor_title = attr.ib()
         vendor_slug = attr.ib()
 
-    if city:
-        vendor_qs = Vendor.objects.filter(status='approved', city__id=city).order_by('title')
+    if settings.ECOMM_COUNTRY == "UK":
+        vendor_qs = []
+        serviceable_list = get_user_pref_postcode(request)
+        if serviceable_list:
+            vendor_qs = Vendor.objects.filter(id__in=serviceable_list,status='approved',).order_by('title')
+        elif city:
+            vendor_qs = Vendor.objects.filter(id__in=serviceable_list, city__id=city).order_by('title')
+    
     else:
-        vendor_qs = Vendor.objects.filter(status='approved').order_by('title')
+
+        if city:
+            vendor_qs = Vendor.objects.filter(status='approved', city__id=city).order_by('title')
+        else:
+            vendor_qs = Vendor.objects.filter(status='approved').order_by('title')
+    
     vendor_letters_dict = collections.defaultdict(list)
     for b in vendor_qs:
         vendor_letters_dict[b.title.title()[0]].append(b)
@@ -2448,7 +2505,7 @@ def shop_by_vendor(request):
     else:
         if request.is_ajax():
             city = request.GET.get('city')
-            shop_by_vendor_obj = make_shop_by_vendor(city)
+            shop_by_vendor_obj = make_shop_by_vendor(request,city)
             if city:
                 city = City.objects.get(id=city)
                 form = ShoyByVendorForm(initial={'city': city})
@@ -2459,7 +2516,7 @@ def shop_by_vendor(request):
 
             return render(request, tmpl_name, context)
     form = ShoyByVendorForm()
-    shop_by_vendor_obj = make_shop_by_vendor(city)
+    shop_by_vendor_obj = make_shop_by_vendor(request,city)
     context = {'form': form, 'shop_by_vendor': shop_by_vendor_obj, }
 
     tmpl_name = 'catalog/shop_by_vendor_obj.html'
@@ -2531,10 +2588,14 @@ def get_rp(product_rp_percentage,vendor_product):
         rp_discount = round(prod_price * product_rp_percentage / decimal.Decimal(100))
     return rp_discount
 
+from search.search import ck360_autosuggest_suggester
 def autocomplete(request):
     q = request.POST.get('q', '')
 
-    suggestions = autosuggest_suggester(q)
+    if settings.ECOMM_COUNTRY == "UK":
+        suggestions = ck360_autosuggest_suggester(request,q)
+    else:
+        suggestions = autosuggest_suggester(q)
     terms = autosuggest_terms(q)
 
     suggestions.extend(terms)
@@ -3190,15 +3251,30 @@ def search_products(request, template_name="search/search.html"):
         sorting_list = res_sorting_list
 
     page = check_and_convert_int(page)
-
-    kwargs.update({
+    if settings.ECOMM_COUNTRY == "UK":
+        serviceable_list = get_user_pref_postcode(request)
+        kwargs.update({
         "page": page,
         "products_per_page": no_of_products,
         "instock": availability_facet.get(instock).get('instock'),
         "sort": sorting_list,
         "min-price": min_price,
         "max-price": max_price
-    })
+        })
+        if serviceable_list:
+            kwargs.update({
+                "vendors":serviceable_list,
+            })
+    else:
+
+        kwargs.update({
+            "page": page,
+            "products_per_page": no_of_products,
+            "instock": availability_facet.get(instock).get('instock'),
+            "sort": sorting_list,
+            "min-price": min_price,
+            "max-price": max_price
+        })
 
     data = search.get_products_solr(q, **kwargs)
 

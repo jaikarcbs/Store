@@ -37,7 +37,7 @@
                                             {% if item.get_product.image_thumbnail %}
                                                 <img class="cart_product_img" src="{{ item.get_product.image_thumbnail.url }}">
                                             {% else %}
-                                                <img src="" class="cart_product_img">
+                                                <img src="/static/dist/images/150x150&text=No Image Uploaded.jpeg" class="cart_product_img">
                                             {% endif %}
                                             
                                         </div>
@@ -117,7 +117,7 @@
                             {% endif %}
                         </div>
                         {% if cart_items %}
-                            <div class="col-md-3 col-sm-3 font_14">
+                            <div class="col-lg-3 col-md-6 font_14">
                                 <div class="card mt-3">
                                     <div class="card-body">
                                         <table class="table table-borderless">

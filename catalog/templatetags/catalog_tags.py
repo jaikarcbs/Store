@@ -632,7 +632,7 @@ def build_tree(root_cats, parent_child_dict, stock_dict, cat_slugs_list=[]):
 #         'cats_tree':cats_tree,
 #     }
 
-
+from catalog.views import get_user_pref_postcode
 #---category menu from solr----
 @register.inclusion_tag("tags/category_list_yamm_site.html")
 def category_list3(request):
@@ -726,13 +726,25 @@ def category_list3(request):
 
     category_slugs = [cat.get('slug') for cat in categories_list]
     stock_dict = {}
-    all_categories_qs = Category.objects.filter(is_active=True).select_related('parent')
+    if settings.ECOMM_COUNTRY == "UK":
+        all_categories_qs = []
+        serviceable_list = get_user_pref_postcode(request)
+        
+        if serviceable_list:
+            all_categories_qs = Category.objects.filter(vendor__id__in=serviceable_list,is_active=True).select_related('parent')
+    else:
+        all_categories_qs = Category.objects.filter(is_active=True).select_related('parent')
+    
     for cat in all_categories_qs:
         if cat.slug in category_slugs:
             stock_dict[cat.id]=True
         else:
             stock_dict[cat.id]=False
     cats_tree_key = "cats_tree"
+
+    if settings.ECOMM_COUNTRY=="UK":
+        cache.delete(cats_tree_key)
+    
     # cache.delete(cats_tree_key)
     if settings.USE_CACHE:
         print("used cache", )
@@ -755,6 +767,8 @@ def category_list3(request):
         if settings.USE_CACHE:
             cache.set(cats_tree_key, cats_tree, timeout=None)
 
+
+    
     cat_qs = Category.objects.filter(is_active=True, slug__in=category_slugs).select_related('parent')
 
     attr_summ_qs = ProductAttributeSummary.objects.filter(attribute_slug='product_manufacturer', vendor__status='approved', product_count__gt=0)
