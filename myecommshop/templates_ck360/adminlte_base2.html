@@ -11,7 +11,7 @@
   <div class="modal-dialog modal-sm delivery_modal_pos">
     <div class="modal-content delivery_modal_content">
       <div class="border-0">
-        <button type="button" class="close" data-dismiss="modal">&times;</button>
+        <button type="button" class="close" data-dismiss="modal" style="margin-right: 5px;margin-top: 5px;">&times;</button>
       </div>
       <form role="search" action="{% url 'service_zipcode' %}" method="post" method="post" id="post_code_form">
           {% csrf_token %}
@@ -934,10 +934,11 @@ function unblock_form() {
 $('.add-prod-to-cart').on('submit', function(e) {
   e.preventDefault();
   $(".add_to_cart_error").remove();
-  block_form();
 
   // prepare Options Object
-
+ if($('#user_pref_pincode').val()){
+  block_form();
+       
   var options = {
     url: "{% url 'add_to_cart_thumbnail' %}",
 
@@ -984,6 +985,11 @@ $('.add-prod-to-cart').on('submit', function(e) {
     }
   };
   $(this).ajaxSubmit(options);
+}
+else{
+   // alert( "ready!" );
+        $("#delivery_modal").modal("show")
+}
 });
 </script>
 
@@ -1138,23 +1144,29 @@ $(document).ready(function() {
 
 
 
-<script type="text/javascript">
-      $('.city-navbar').on('click', function () {
-          // $('.d-popover-model').show();
-          // alert(true);
-          $('body').children('.d-popover-model').modal('show');
-          // $('body').addClass('model-visible');
-      });
-      $('.form-btn-close').on('click', function () {
-          $('.d-popover-model').hide();
-          $('body').removeClass('model-visible');
-      });
-      $(document).ready(function () {
-          {% if not request.session.user_pref_pincode %}
 
-          //    $('.city-navbar').trigger("click");
-          {% endif %}
-      });
+<script type="text/javascript">
+       $( document ).ready(function() {
+    // if(! $('#user_pref_pincode').val()){
+    //     // alert( "ready!" );
+    //     $("#delivery_modal").modal("show")
+    // }
+    // $('#form-btn-close').on('click', function() {
+    //     if($('#user_pref_pincode').val()){
+    //         $("#delivery_modal").modal('hide');
+    //     }
+    // });
+     $('.city-navbar').on('click', function () {
+     $('.d-popover-model').show();
+       // alert(true);
+            $('body').children('.d-popover-model').modal('show');
+     $('body').addClass('model-visible');
+        });
+        $('.form-btn-close').on('click', function () {
+            $('.d-popover-model').hide();
+            $('body').removeClass('model-visible');
+        });
+});
       function removeError() {
         $("form :input").each(function() {
           if ($(this).hasClass('form-fld-error')) {
