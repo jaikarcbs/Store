@@ -64,6 +64,7 @@ from myutils.shipstation import ShipStation, ShipStationWeight, ShipStationOrder
 
 import myutils.postcodes  as postcodes
 api  = postcodes.Api(debug_http=True)
+from django.contrib.auth.models import User
 import urllib
 
 
@@ -884,6 +885,12 @@ def payment_gateway_complete(request, template_name='checkout/payment_gateway_co
             payu_instance = None
             total_reward_points = 0
             order_thank_you_obj = make_order_thank_you()
+            # user = None
+            # email = request.POST['email']
+            # try:
+            #     user = User.objects.get(email=email)
+            # except User.objects.DoesNotExist as e:
+            #     logger.exception("user does not exists")
             try:
                 payu_instance = PayuMoneyPaymentHistory.objects.get(
                     transaction_id=transaction_id)
@@ -1139,6 +1146,12 @@ def payment_gateway_failure(request, template_name='checkout/payment_gateway_fai
             checkout_order_list = []
             data = []
             payu_instance = None
+            # email = request.POST['email']
+            # user = None
+            # try:
+            #     user = User.objects.get(email=email)
+            # except User.objects.DoesNotExist as e:
+            #     logger.exception("user does not exists")
             try:
                 payu_instance = PayuMoneyPaymentHistory.objects.get(
                     transaction_id=transaction_id)
@@ -1264,7 +1277,12 @@ def payment_gateway_cancel(request, template_name='checkout/payment_gateway_canc
     error = request.POST["error"]
     error_message = request.POST["error_Message"]
     orders = []
-
+    # user = None
+    # email = request.POST['email']
+    # try:
+    #     user = User.objects.get(email=email)
+    # except User.objects.DoesNotExist as e:
+    #     logger.exception("user does not exists")
     try:
         payu_instance = PayuMoneyPaymentHistory.objects.get(
             transaction_id=transaction_id)
