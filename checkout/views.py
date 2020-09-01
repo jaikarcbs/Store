@@ -3051,8 +3051,10 @@ def paypal_payment_complete(request):
                     paypal_auth = None
                     try:
                         paypal_auth = requests.get(self_get, auth=(cid, secret), headers=headers).json()
-                    except Exception as e:
-                        paypal_auth = None
+                    except Exception as e1:
+                        print(e1)
+                        logger.exception("Unable to capture Payment -",e1)
+
                     # print(paypal_auth,'kddddddddddd')
                     if paypal_auth:
                         purchase_units = paypal_auth.get('purchase_units',[])
@@ -3079,8 +3081,9 @@ def paypal_payment_complete(request):
                             capture_details = None
                             try:
                                 capture_details = requests.post(capture_url, auth=(cid, secret), headers=headers)
-                            except Exception as e:
-                                logger.exception("Unable to capture Payment -",e)
+                            except Exception as e2:
+                                print(e2)
+                                logger.exception("Unable to capture Payment -",e2)
                             # print(capture,'capture')
                             if capture_details:
                                 status_code = capture_details.status_code
