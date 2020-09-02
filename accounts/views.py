@@ -3587,7 +3587,7 @@ def order_product_review(request, vpId, template_name="registration/order_produc
     review_form = ProductReviewForm()
     return render(request, template_name, locals()  )
 
-@login_required
+# @login_required
 def order_cancel_partial(request, order_id, template_name="registration/order_cancel_partial.html"):
 
     order=get_object_or_404(Order.objects.select_related(), pk=order_id, user=request.user)

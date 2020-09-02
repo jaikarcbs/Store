@@ -2947,25 +2947,21 @@ def paypal_payment_gateway_response(request):
 def paypal_confirmation(request,template_name='checkout/paypal_confirmation.html'):
     transaction_id = request.GET.get('transaction_id', '')
     orders = Order.objects.filter(transaction_id=transaction_id,status=Order.DRAFT)
-    carts = None
-    shipping_state = None
-    payment_method = OrderPayment.PAYPAL
-    redeem_reward_points = None
-    avail_credit = False
-    delivery_option = None
-    coupon_code = None
+    vendors = []
     shipping_zip = None
     is_servicable_postcode = False
     grand_total = 0
     for order in orders:
         grand_total +=order.order_total 
+        if order.vendor.id not in vendors:
+            vendors.append(order.vendor.id)
         if order.shipping_zip:
             shipping_zip = order.shipping_zip
-
+    
     if shipping_zip:
         postcodes_split = str(shipping_zip).split(" ")
         outcode = postcodes_split[0]   
-        zipcode = VendorZipCode.objects.filter(outward_code=outcode).first()
+        zipcode = VendorZipCode.objects.filter(vendor__id__in=vendors,outward_code=outcode).first()
         if zipcode:
             is_servicable_postcode = True
 

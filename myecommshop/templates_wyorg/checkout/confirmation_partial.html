@@ -242,7 +242,7 @@
                 <p><strong>Tax</strong></p>
                 {% if item.get_tax_amount %}
                 {% for tax_class, tax_amount in item.get_tax_amount_split %}
-                <p> {{ tax_class.get_tax_class_title }} at {{ tax_class.get_tax_percent }}% : <span class="pull-right">{{ tax_amount|currency }}</span></p>
+                <p> {{ tax_class.get_tax_class_title }} <!-- at --> <!-- {{ tax_class.get_tax_percent }}% --> : <span class="pull-right">{{ tax_amount|currency }}</span></p>
                 {% endfor %}
                 <p>Total Tax amount : <span class="pull-right">{{ item.get_tax_amount|currency }}</strong></p>
                 {% endif %}
