@@ -5010,6 +5010,40 @@ def auto_complete(request):
         raise e
 
 # landing pages catalog****************************************
+def landing_page_rows(request,page_config):
+     
+      data = ObjDict()
+      data.rows = []
+      if page_config:
+          for rw in page_config.rows:
+              rww = ObjDict()
+
+              rww.seq_no = rw.seq_no
+
+              rww.row_items = []
+
+              for itm in rw.items:
+
+                  itmm = ObjDict()
+
+                  itmm.row_id = itm.row_id
+                  itmm.row__seq_no = itm.row__seq_no
+                  # itmm.page_chunk=itm.page_chunk
+                  itmm.page_chunk_id = itm.page_chunk_id
+                  itmm.seq_no = itm.seq_no
+                  itmm.cols = itm.cols
+                  itmm.height = itm.height
+                  itmm.mobile_view_height = itm.mobile_view_height
+                  itmm.align = itm.align
+
+                  itmm.page_chunk = make_pagechunk_json(itm.page_chunk)
+
+                  rww.row_items.append(itmm)
+
+              data.rows.append(rww)
+
+      return data
+
 from facetednav.viewsets import facetednav,build_facet_api
 
 def get_landing_page_facetednav(request,data,min_price,max_price):
@@ -5243,6 +5277,10 @@ def landing_page_vendor_catalog(request,pk):
         result_page = paginator.paginate_queryset(products, request)
 
         facetednav_data = get_landing_page_facetednav(request,data,min_price,max_price)
+        # vendor = Vendor.objects.get(id=pk)
+        # vendor_page_config = make_page_config('v-home-page', vendor.slug, None, None)
+        # rows = landing_page_rows(request,vendor_page_config)
+        # "rows":rows,
         result = {
         "products":result_page,
         "facetednav":facetednav_data
