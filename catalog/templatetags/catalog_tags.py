@@ -729,9 +729,7 @@ def category_list3(request):
     if settings.ECOMM_COUNTRY == "UK":
         all_categories_qs = []
         serviceable_list = get_user_pref_postcode(request)
-        
-        if serviceable_list:
-            all_categories_qs = Category.objects.filter(vendor__id__in=serviceable_list,is_active=True).select_related('parent')
+        all_categories_qs = Category.objects.filter(vendor__id__in=serviceable_list,is_active=True).select_related('parent')
     else:
         all_categories_qs = Category.objects.filter(is_active=True).select_related('parent')
     
