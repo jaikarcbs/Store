@@ -1250,9 +1250,9 @@ class CategoryInfo2Serializer(serializers.Serializer):
     """docstring for CategoryInfo2Serializer"""
     url = serializers.URLField()
     id = serializers.IntegerField()
-    children = RecursiveField(many=True)
     name = serializers.CharField()
     slug = serializers.CharField()
+    children = RecursiveField(many=True)
     description = serializers.CharField()
     is_active = serializers.BooleanField()
     show_in_main_menu = serializers.BooleanField()
@@ -1457,7 +1457,7 @@ def create_children2(children, request, brand_cat_product_count_dict, brand_slug
 
         k = "%s$$%s" % (brand_slug, cat.slug)
         if k in brand_cat_product_count_dict and brand_cat_product_count_dict.get(k, None):
-            cat_info2 = CategoryInfo2(request.build_absolute_uri(reverse('category-detail', args=[cat.id, ])), cat.id,
+            cat_info2 = CategoryInfo2(request.build_absolute_uri(reverse('landing-page-category-catalog', args=[cat.id, ])), cat.id,
                                       create_children(
                                           subcats, request, cat_summs_qs_dict), cat.name, cat.slug,
                                       cat.description, cat.is_active, cat.show_in_main_menu, cat.menu_order,
@@ -1475,7 +1475,7 @@ def create_children(children, request, cat_summs_qs_dict):
 
         prod_count = cat_summs_qs_dict.get(cat.slug, 0)
         if prod_count > 0:
-            cat_info2 = CategoryInfo2(request.build_absolute_uri(reverse('category-detail', args=[cat.id, ])), cat.id,
+            cat_info2 = CategoryInfo2(request.build_absolute_uri(reverse('landing-page-category-catalog', args=[cat.id, ])), cat.id,
                                       create_children(
                                           subcats, request, cat_summs_qs_dict), cat.name, cat.slug,
                                       cat.description, cat.is_active, cat.show_in_main_menu, cat.menu_order,
@@ -1514,7 +1514,7 @@ def build_cat_hier_internal(request, cats):
     s = Stack()
 
     cat = cats[0]
-    root_obj = CategoryInfo2(request.build_absolute_uri(reverse('category-detail', args=[cat.id, ])), cat.id, [],
+    root_obj = CategoryInfo2(request.build_absolute_uri(reverse('landing-page-category-catalog', args=[cat.id, ])), cat.id, [],
                              cat.name, cat.slug, cat.description, cat.is_active, cat.show_in_main_menu, cat.menu_order,
                              cat.show_in_faceted_nav, cat.image)
 
@@ -1529,7 +1529,7 @@ def build_cat_hier_internal(request, cats):
             else:
                 break
 
-        cat_info3 = CategoryInfo2(request.build_absolute_uri(reverse('category-detail', args=[c.id, ])), c.id, [],
+        cat_info3 = CategoryInfo2(request.build_absolute_uri(reverse('landing-page-category-catalog', args=[c.id, ])), c.id, [],
                                   c.name, c.slug, c.description, c.is_active, c.show_in_main_menu, c.menu_order,
                                   c.show_in_faceted_nav, c.image)
 
@@ -4584,7 +4584,19 @@ def get_shopby_list_data(request):
 def category_list(request):
     try:
         vendor_list,categories_list,brand_list=get_shopby_list_data(request)
-        return JsonResponse(categories_list,safe=False)
+        category_slugs = [cat.get('slug') for cat in categories_list]
+        cat_qs = Category.objects.filter(is_active=True, slug__in=category_slugs)
+
+        cat_and_desc = Category.objects.get_queryset_descendants(cat_qs, True)
+
+        cat_family = Category.objects.get_queryset_ancestors(cat_and_desc, True)
+
+        cat_hier = build_cat_hier(request, cat_family)
+
+        cat_serializer = CategoryInfo2Serializer(cat_hier, context={'request': request, }, many=True)
+        return Response({"shop_by_categories": cat_serializer.data,})
+
+        # return JsonResponse(categories_list,safe=False)
     except Exception as e:
         import traceback; traceback.print_exc();
         logger.exception("unexpected error!")
@@ -4598,7 +4610,34 @@ def brand_list(request):
     try:
 
         vendor_list,categories_list,brand_list=get_shopby_list_data(request)
-        return JsonResponse(brand_list,safe=False)
+        # return JsonResponse(brand_list,safe=False)
+        brand_id_list = [brand.get('id') for brand in brand_list]
+        brand_qs = Brand.objects.filter(id__in=brand_id_list).order_by('title')
+        brand_letters_dict = collections.defaultdict(list)
+        data = ObjDict()
+
+        for b in brand_qs:
+            brand_letters_dict[b.title.title()[0]].append(b)
+
+        data.rows = []
+        for start_letter, brands in sorted(brand_letters_dict.items()):
+            rww= ObjDict()
+            rww.letter= start_letter
+            rww.brands=[]
+            for b in brands:
+                itmm = ObjDict()
+                itmm.id=b.id
+                itmm.name=b.title
+                itmm.slug=b.slug
+                itmm.url= request.build_absolute_uri(reverse('landing-page-brand-catalog', args=[b.id, ]))
+                itmm.img_url= str(b.image)
+
+                rww.brands.append(itmm)
+                # pbrand = PBrand
+            data.rows.append(rww)
+
+        json_data = json.dumps(data)
+        return Response(json.loads(json_data))
 
     except Exception as e:
         import traceback; traceback.print_exc();
@@ -4613,7 +4652,34 @@ def vendor_list(request):
     try:
 
         vendor_list,categories_list,brand_list=get_shopby_list_data(request)
-        return JsonResponse(vendor_list,safe=False)
+        # return JsonResponse(vendor_list,safe=False)
+        vendor_id_list = [vendor.get('id') for vendor in vendor_list]
+        vendor_qs = Vendor.objects.filter(id__in=vendor_id_list).order_by('title')
+        vendor_letters_dict = collections.defaultdict(list)
+        data = ObjDict()
+
+        for b in vendor_qs:
+            vendor_letters_dict[b.title.title()[0]].append(b)
+
+        data.rows = []
+        for start_letter, vendors in sorted(vendor_letters_dict.items()):
+            rww= ObjDict()
+            rww.letter= start_letter
+            rww.vendors=[]
+            for b in vendors:
+                itmm = ObjDict()
+                itmm.id=b.id
+                itmm.name=b.title
+                itmm.slug=b.slug
+                itmm.url= request.build_absolute_uri(reverse('landing-page-vendor-catalog', args=[b.id, ]))
+                itmm.img_url= str(b.logo)
+
+                rww.vendors.append(itmm)
+            data.rows.append(rww)
+
+        json_data = json.dumps(data)
+        return Response(json.loads(json_data))
+
 
     except Exception as e:
         import traceback; traceback.print_exc();
