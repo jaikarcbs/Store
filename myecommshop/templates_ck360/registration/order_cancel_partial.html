@@ -9,7 +9,24 @@
 </style>
 
 <div id="test_div" style="padding: 15px;">
+<h4>Cancel Form for Order# {{ order.id }} </h4>
+        
+        <div class="mb-3 font_size_13 text-right">
+                            <p class="mb-0"> <strong>Sold By- </strong>{{order.vendor.title}}</p>
+                            <p class="mb-0"><strong>Order Value- </strong>{{order.order_total}}</p>
+                        </div>
+                         <div class="mb-3 font_size_13">
+                            <p class="mb-0"> <strong> Order No: </strong> {{ order.id }} </p>
+                            <p> <strong> Ordered On: </strong>{{order.order_date}}</p>
+                            {% if order.avail_credit %}
+                            <p> <strong> Availed Credit Amount: </strong>{{order.availed_credit_amount|currency}}</p>
 
+            {% endif %}
+                            <p class="mb-0"> <strong> Payment Method: </strong>{{order.get_payment_method_display}}</p>
+                            <p> <strong> Order Status: </strong>{{order.get_status_display}}</p>
+                        </div>
+{% comment %}
+asdfghjkl
     <div class="row">
         <div class="col-md-12">
 
@@ -50,6 +67,8 @@
             <p><strong>Order Value :</strong> {{order.order_total}} </p>
         </div>
     </div>
+{% endcomment %}
+
     <form method="post" action="{% url 'order_cancel_partial' order_id %}" id="order_return_form">
             {% csrf_token %}
             {% if order.payment_method == 'cod'  %}
@@ -71,10 +90,13 @@
                 <div class="col-md-8"><strong>Cancel Reason</strong></div>
 {% endcomment %}
                 <div class="row">
+            {% comment %}
                 <div class="col-md-4 col-xs-12 col-sm-12">{{order_cancel_form.refund_opt|as_crispy_field}}</div>
+{% endcomment %}
                 <div class="col-md-8 col-xs-12 col-sm-12">{{order_cancel_form.reason|as_crispy_field}}</div>
                 <div class="col-md-8 col-xs-12 col-sm-12">{{  order_cancel_form.order.as_hidden }}</div>
             </div>
+            {% comment %}
                 {% if refund_form.non_field_errors %}
                             
                     {{refund_form.non_field_errors}}    
@@ -88,9 +110,12 @@
                         <div class="col-md-3 col-xs-12 col-sm-12">{{refund_form.ifsc_code|as_crispy_field}}<br><p style="color:red;padding:0px;">{{refund_form.ifsc_code.errors|striptags}}</p></div>
                     </div>
                 </div>
+{% endcomment %}
+            {% comment %}
                 <div class="row">    
                     <div class="col-md-12 col-xs-12 col-sm-12"style="padding-top:10px;padding-left:15px;"><strong>Refund Amount:</strong>{{order_cancel_form.return_amount_total}}</div>
                 </div>
+{% endcomment %}
             {% endif %}
 
             <div class="col-md-12 col-xs-12 col-sm-12"style="padding-top:10px;padding-left:0px;">
