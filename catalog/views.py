@@ -2264,8 +2264,8 @@ def get_user_pref_postcode(request):
     serviceable = []
     if 'user_pref_pincode' in request.session:
         user_pref_pincode = request.session['user_pref_pincode']
-    
-    if request.user.is_authenticated:
+
+    if request.user.is_authenticated and not (request.user.is_staff == True or request.user.is_superuser == True):
         user_profile = UserProfile.objects.get(user=request.user)
         postcode = user_profile.shipping_zip
 
