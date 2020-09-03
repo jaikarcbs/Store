@@ -105,7 +105,7 @@ table.dataTable tr th.select-checkbox.selected::after {
         </form>
       </div>
       <div class="col-md-4 mt-auto">
-       <a href="{% url 'vendor_dashboard_vendor_stock_csvfile' vendor_slug=vendor_slug %}" class="btn btn_outline_orange btn-block active">Download Stock Template</a>
+       <a href="{% url 'vendor_dashboard_stock_download_data' vendor_slug=vendor_slug %}" class="btn btn_outline_orange btn-block active">Download Stock Template</a>
      </div></div>
 
        <div class="card mt-3">
@@ -131,7 +131,7 @@ table.dataTable tr th.select-checkbox.selected::after {
                         <div class="col-md-12">
                             <br>
                             <div class="table-responsive">
-                                <table id="order_details" id="courier_list" cellspacing="0" width="100%" class="table table-bordered table-hover">
+                            <table class="table table-bordered" id="product_list" class="display" cellspacing="0" width="100%">
                                     <thead>
                                         <tr>
                                             <th width="60%">Product</th>
@@ -152,7 +152,8 @@ table.dataTable tr th.select-checkbox.selected::after {
                                         {% endfor %}
                                     </tbody>
                                 </table>
-                            </div>
+                              </div>
+                              <br>
                             <div class="text-right">
                                 <input type="submit" value="update" name="update" class="btn btn_outline_orange active">
                             </div>
@@ -275,7 +276,7 @@ $('#csv_form').submit(function(e){
 
 <script type="text/javascript">
 $(document).ready(function () { 
-    var oTable = $('#courier_list').dataTable({
+    var oTable = $('#product_list').dataTable({
         "lengthMenu": [[10, 25, 50,100,500,1000, -1], [10, 25, 50,100,500,1000, "All"]]
 
     });

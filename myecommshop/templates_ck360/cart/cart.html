@@ -120,7 +120,7 @@
                             <div class="input-group-prepend">
                               <span class="input-group-text ck_input_group_text font_size_12">Qty</span>
                             </div>
-                            <input type="number" name="quantity" value="{{item.quantity}}" date_name="{{item.id}}" id="{{item.id}}-quantity" class="form-control ck_form_control">
+                            <input type="number" name="quantity" value="{{item.quantity}}" date_name="{{item.id}}" id="{{item.id}}-quantity" min="1" max="10" class="form-control ck_form_control">
                           </div>
                           <input type="hidden" name="item_id" value="{{ item.id }}" />
                           {% if cart_id %}
