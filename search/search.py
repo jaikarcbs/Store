@@ -15,7 +15,7 @@ from myecommshop.settings import (DEFAULT_FALLBACK_CITY, HAYSTACK_CONNECTIONS,
 from stats import stats as stats2
 
 from .models import SearchTerm
-
+from accounts.models import UserProfile
 logger = logging.getLogger(__name__)
 
 
