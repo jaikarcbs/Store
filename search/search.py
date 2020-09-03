@@ -15,7 +15,7 @@ from myecommshop.settings import (DEFAULT_FALLBACK_CITY, HAYSTACK_CONNECTIONS,
 from stats import stats as stats2
 
 from .models import SearchTerm
-
+from accounts.models import UserProfile
 logger = logging.getLogger(__name__)
 
 
@@ -658,17 +658,22 @@ def get_user_pref_postcode(request):
     if 'user_pref_pincode' in request.session:
         user_pref_pincode = request.session['user_pref_pincode']
     
-    if request.user.is_authenticated:
-        user_profile = UserProfile.objects.get(user=request.user)
-        postcode = user_profile.shipping_zip
+    if request.user.is_authenticated and not (request.user.is_staff == True or request.user.is_superuser == True):
+        postcode = None
+        try:
+            user_profile = UserProfile.objects.get(user=request.user)
+            postcode = user_profile.shipping_zip
+        except UserProfile.DoesNotExist:
+            pass
 
+        postcodes_split = None
         if user_pref_pincode:
             postcodes_split = str(user_pref_pincode).split(" ")
-        else:
+        elif postcode:
             postcodes_split = str(postcode).split(" ")
-        
-        outcode = postcodes_split[0]
-        serviceable = VendorZipCode.objects.filter(outward_code=outcode)
+        if postcodes_split:
+            outcode = postcodes_split[0]
+            serviceable = VendorZipCode.objects.filter(outward_code=outcode)
     else:
         if user_pref_pincode:
             postcodes_split = str(user_pref_pincode).split(" ")
