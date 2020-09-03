@@ -1838,10 +1838,26 @@ class VendorShippingChargesGroupForm(forms.ModelForm):
 
     def clean(self):
         charges_apply_type =self.cleaned_data.get('charges_apply_type')
+        msg = 'Store Shipping Charges Group Already Exist'
+        print(self.instance.pk,'self.instance.pk:')
         if charges_apply_type:
-            venshp = VendorShippingChargesGroup.objects.filter(vendor__slug=self.vendor_slug,charges_apply_type=charges_apply_type)
-            if venshp:
-                raise forms.ValidationError('Store Shipping Charges Group Already Exist')
+            if self.instance.pk:
+                try:
+                    venshp = VendorShippingChargesGroup.objects.exclude(id=self.instance.pk).get(vendor__slug=self.vendor_slug,charges_apply_type=charges_apply_type)
+                    raise forms.ValidationError(msg)
+                except VendorShippingChargesGroup.MultipleObjectsReturned:
+                    raise forms.ValidationError(msg)
+                except VendorShippingChargesGroup.DoesNotExist:
+                    pass
+            else:
+                try:
+                    venshp = VendorShippingChargesGroup.objects.get(vendor__slug=self.vendor_slug,charges_apply_type=charges_apply_type)
+                    raise forms.ValidationError(msg)
+                except VendorShippingChargesGroup.MultipleObjectsReturned:
+                    raise forms.ValidationError(msg)
+                except VendorShippingChargesGroup.DoesNotExist:
+                    pass
+            
         return self.cleaned_data
 
             
@@ -1854,10 +1870,30 @@ class SuperVendorShippingChargesGroupForm(forms.ModelForm):
     def clean(self):
         charges_apply_type =self.cleaned_data.get('charges_apply_type')
         vendor =self.cleaned_data.get('vendor')
-        if charges_apply_type and vendor:
-            venshp = VendorShippingChargesGroup.objects.filter(vendor=vendor,charges_apply_type=charges_apply_type)
-            if venshp:
-                raise forms.ValidationError('Store Shipping Charges Group Already Exist')
+        msg = '{0} {1} Shipping Charges Group Already Exist'.format(vendor,charges_apply_type)
+        if charges_apply_type:
+            if self.instance.pk:
+                try:
+                    if vendor:
+                        venshp = VendorShippingChargesGroup.objects.exclude(id=self.instance.pk).get(vendor=vendor,charges_apply_type=charges_apply_type)
+                    else:
+                        venshp = VendorShippingChargesGroup.objects.exclude(id=self.instance.pk).get(charges_apply_type=charges_apply_type)
+                    raise forms.ValidationError(msg)
+                except VendorShippingChargesGroup.MultipleObjectsReturned:
+                    raise forms.ValidationError(msg)
+                except VendorShippingChargesGroup.DoesNotExist:
+                    pass
+            else:
+                try:
+                    if vendor:
+                        venshp = VendorShippingChargesGroup.objects.exclude(id=self.instance.pk).get(vendor=vendor,charges_apply_type=charges_apply_type)
+                    else:
+                        venshp = VendorShippingChargesGroup.objects.get(charges_apply_type=charges_apply_type)
+                    raise forms.ValidationError(msg)
+                except VendorShippingChargesGroup.MultipleObjectsReturned:
+                    raise forms.ValidationError(msg)
+                except VendorShippingChargesGroup.DoesNotExist:
+                    pass
         return self.cleaned_data
  
     class Meta:
