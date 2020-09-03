@@ -1561,7 +1561,8 @@ def update_stock_records(productstock_form_cleaned_data_list):
     for productstock_form_cleaned_data in productstock_form_cleaned_data_list:
         new_stock = productstock_form_cleaned_data.get('new_stock')
         vp_id = productstock_form_cleaned_data.get('vendor_product_id')
-        if int(new_stock) > 0:
+
+        if new_stock and int(new_stock) > 0:
             newstockrecord = NewStockRecord(
                 vp_id = int(vp_id),
                 new_stock = int(new_stock)
@@ -5828,7 +5829,7 @@ def make_init_data_inital(vendor_slug):
         .filter(vendor_product__vendor__slug=vendor_slug)
 
     low_stock_products  = []
-    for low_stock_product in low_stock_products_qs[:50]:
+    for low_stock_product in low_stock_products_qs:
         init_dict={
         'vendor_product_id' : low_stock_product.vendor_product.id,
         'product_name':low_stock_product.vendor_product.product.title,
@@ -5896,7 +5897,7 @@ def vendor_dashboard_catalog_setup_vendor_product_stock(request,vendor_slug, tem
                     from_range = stock_range_form.cleaned_data['from_range']
                     to_range = stock_range_form.cleaned_data['to_range']
 
-                low_stock_products = make_init_data(vendor_slug, from_range, to_range)
+                low_stock_products = make_init_data_inital(vendor_slug)
                 productstock_formset = ProductStockFormset(initial=low_stock_products, prefix="p_stock")
 
                 context.update({'stock_range_form':stock_range_form,'productstock_formset':productstock_formset,'csv_form':csv_form})
@@ -5934,7 +5935,6 @@ def vendor_dashboard_catalog_setup_vendor_product_stock(request,vendor_slug, tem
  
     else:
         low_stock_products = make_init_data_inital(vendor_slug)
-
 
         stock_range_form = StockRangeForm(initial={'from_range':from_range, 'to_range':to_range})
 
