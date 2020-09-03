@@ -492,6 +492,15 @@
         </span>
     </div>
 </div>
+ <div style="padding: 10px 10px 0 10px; position: fixed; top: 1rem; right: 1rem; z-index: 1;">
+            <ul class="messages list-unstyled" id="messages">
+                {% if messages %}
+                {% for message in messages %}
+                <li {% if message.tags %} class="{{ message.tags }}" {% endif %}>{{ message }}</li>
+                {% endfor %}
+                {% endif %}
+            </ul>
+        </div>
   <!-- </section> -->
   <!-- <section class="main-footer-section">
     <div class="container-fluid">

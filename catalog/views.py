@@ -2261,10 +2261,11 @@ def make_page_config(page_type_slug, vendor_slug=None, category_slug=None, brand
 def get_user_pref_postcode(request):
     user_pref_pincode = None
     serviceable_list = []
+    serviceable = []
     if 'user_pref_pincode' in request.session:
         user_pref_pincode = request.session['user_pref_pincode']
-    
-    if request.user.is_authenticated:
+
+    if request.user.is_authenticated and not (request.user.is_staff == True or request.user.is_superuser == True):
         user_profile = UserProfile.objects.get(user=request.user)
         postcode = user_profile.shipping_zip
 
@@ -2275,17 +2276,14 @@ def get_user_pref_postcode(request):
         
         outcode = postcodes_split[0]
         serviceable = VendorZipCode.objects.filter(outward_code=outcode)
-        serviceable_list = []
-        for ven in serviceable:
-            serviceable_list.append(ven.vendor.id)
-
     else:
         if user_pref_pincode:
             postcodes_split = str(user_pref_pincode).split(" ")
             outcode = postcodes_split[0]
             serviceable = VendorZipCode.objects.filter(outward_code=outcode)
-            for ven in serviceable:
-                serviceable_list.append(ven.vendor.id)
+    
+    for ven in serviceable:
+        serviceable_list.append(ven.vendor.id)
 
     return serviceable_list
 
@@ -2330,11 +2328,8 @@ def make_shop_by_brand(request):
         brand_title = attr.ib()
         brand_slug = attr.ib()
     if settings.ECOMM_COUNTRY == "UK":
-        brand_qs = []
         serviceable_list = get_user_pref_postcode(request)
-        
-        if serviceable_list:
-            brand_qs = Brand.objects.filter(vendor__id__in=serviceable_list).order_by('title')
+        brand_qs = Brand.objects.filter(vendor__id__in=serviceable_list).order_by('title')
     else:
         brand_qs = Brand.objects.all().order_by('title')
 
@@ -4966,8 +4961,8 @@ def back_to_notified(request):
     for em in vali:
         eml.append(em.cust_email)
 
-    prod_detail = VendorProduct.objects.get(id = variant_product_id)
-    product_stock = ProductStockSummary.objects.get(vendor_product__id = variant_product_id)
+    prod_detail = VendorProduct.objects.get(id=variant_product_id)
+    product_stock = ProductStockSummary.objects.get(vendor_product__id=variant_product_id)
     if (product_stock.quantity > product_stock.vendor_product.threshold_qty):
 
         context_dict = {'product_img' : prod_detail.product.image, 'product_price' :prod_detail.price_incl_tax, 'product_title': prod_detail.product}
