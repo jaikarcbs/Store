@@ -40,63 +40,74 @@
        </div>
 
             <div class="col-md-9 col-sm-9 shadow">
-
-   <div class="card mb-3 my-5">
-   
-              <div class="card-header font_size_14">
-                <strong>CUSTOMERS BY VENDOR</strong>
-          </div>
-          <div class="card-body">
-              <table class="table col-md-12">
-                <thead>
-                  <tr>
-                      <th>Vendor</th>
-                      <th class="text-center">Customers</th>
-                  </tr>
-                </thead>
-                <tbody>
-                      {% for v, c_list in order_summ_by_vendors %}
-                  <tr>
-                          <td> {{v}} </td>
-                          <td>
-                            <table class="table">
-                              <thead>
-                                <tr>
-                                  <th> Customer </th>
-                                  <th>  First Order Date </th>
-                                  <th>  Order Count </th>
-                                  <th>  Order Value </th>
-                                </tr>
-                              </thead>
-                              <tbody>
-                              {% for c in c_list %}
-
-                                <tr>
-                                    <td>{{c.user__username}}</td>
+              <div class="tab-content font_size_14 mt-5 mb-5">
+              <div id="accordion_3">
+                            <div class="card admin_dash_card">
+                                <div class="card-header">
+                                    <a class="collapsed card-link" data-toggle="collapse" href="#collapse_vendors_cust">
+                                        <i class="fa fa-angle-down font_size_18 pull-right"></i>
+                                        <strong>Customers By Vendors</strong>
+                                    </a>
+                                </div>
+                                <div id="collapse_vendors_cust" class="collapse checkout_collapse"
+                                    data-parent="#accordion_3">
+                                    <div class="table  table-responsive card-body font_12">
+                                        <table id="table_cust_by_vendor" class="table table-bordered">
+                                            <thead>
+                                                <tr>
+                                                     <th>customer Id</th>
+                                                    <th>First Order Date</th>
+                                                    <th>Order Count</th>
+                                                    <th>Order Value</th>
+                                                    <th>Vendor</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                              {% for v, c_list in order_summ_by_vendors %}
+                                               {% for c in c_list %}
+                                                <tr>
+                                                    <td>{{c.user__username}}</td>
                                         <td>{{c.first_order_date}}</td>
                                         <td>{{c.order_count}}</td>
                                         <td>{{c.order_value}}</td>
-                                </tr>
-                              {% endfor %}
-                              </tbody>
-                            </table>
+                                                    <td>{{c.vendor__title}}</td>
+                                                </tr>
+                                                 {% endfor %}
+                                                  {% endfor %}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
 
-                          </td>
-                  </tr>
-                      {% endfor %}
-
-                </tbody>
-              </table>
-
-          </div>
-        </div>
 
       </div>
     </div>
+  </div>
+</div>
 
 
 
 
 </div>
 {% endblock content_body %}
+{% block scripts %}
+
+  {{ block.super }}
+
+
+<!-- <script type="text/javascript" src="https://cdn.datatables.net/1.10.20/js/jquery.dataTables.min.js"></script>
+<script type="text/javascript" src="https://cdn.datatables.net/1.10.20/js/jquery.dataTables.min.js"></script> -->
+    
+
+
+<script type="text/javascript">
+ $(document).ready(function () {
+        $('#table_cust_by_vendor').DataTable();
+    });
+
+   
+</script>
+{% endblock scripts %}
 
