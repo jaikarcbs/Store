@@ -6,8 +6,8 @@
                 <tr>
                     <td class="text-center"><img src="{% static '/images/avatar.png' %}" class="profile_pic"></td>
                     <td>
-                        <strong> {{request.user.username}} </strong>
-                        <p class="font_size_12 text-muted mb-0">{{request.user.email}}</p>
+                        <strong class="limit_prod_name d-prod-title"> {{request.user.username|truncatechars:25}} </strong>
+                        <p class="font_size_12 limit_prod_name d-prod-title text-muted mb-0">{{request.user.email|truncatechars:25}}</p>
                     </td>
                 </tr>
                 <tr id="profile_info" onclick="show_hightlight(this)">

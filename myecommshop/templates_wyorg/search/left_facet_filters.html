@@ -19,8 +19,24 @@ body
     padding: 0px 3px;
 }
 </style>
+<!-- <style type="text/css">
 
-<nav class="navbar bg-light">
+    .mobileShow{ display: none; }
+    /* smartphone portrait and landscape */
+    /*@media only screen
+    and (min-device-width :320px)
+    and (max-device-width :480px){ .mobileShow{display: inline;}}*/
+</style>
+ -->
+<!-- <style type="text/css">
+    .mobileHide{ display: block; }
+    /*@media only screen
+    and (min-device-width :320px)
+    and (max-device-width :480px){ .mobileHide{display: none;} }*/
+</style>
+ -->
+<!-- <div class="hidden-md-down"> -->
+ <nav class="navbar bg-light d-none d-sm-block">
     <ul class="navbar-nav vertical_navbar">
         {% include "search/left_facet_filter_categories.html" %}
         {% if discount_percent.max and discount_percent_facet and show_extra_filters == True %}
@@ -343,7 +359,9 @@ body
         </li>
         {% endif%}
     </ul>
-</nav>
+ </nav>
+<!-- </div>
+ -->
 
 
 

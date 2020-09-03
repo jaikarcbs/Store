@@ -83,7 +83,7 @@ table.dataTable tr th.select-checkbox.selected::after {
         </form>
       </div>
       <div class="col-md-4 mt-auto">
-        <a href="{% url 'vendor_dashboard_product_download_csvfile' vendor_slug=vendor_slug %}" class="btn btn_outline_orange btn-block active">Download Csv Template</a>
+        <a href="{% url 'vendor_dashboard_product_download_data' vendor_slug=vendor_slug %}" class="btn btn_outline_orange btn-block active">Download Csv Template</a>
 </div>
      <div class="col-md-4 mt-auto">
       <a style="background-color:darkorange; border:darkorange;" href="{% url 'vendor_dashboard_catalog_setup_add_product' vendor_slug=vendor_slug %}" class="btn btn_orange btn-block active">Add Product</a>

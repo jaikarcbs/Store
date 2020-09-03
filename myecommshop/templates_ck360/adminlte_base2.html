@@ -971,7 +971,9 @@ $('.add-prod-to-cart').on('submit', function(e) {
       // alert(resp.responseText);
       // render errors in form fields
       var errors = JSON.parse(resp.responseText);
+      $().toastmessage('showErrorToast', errors.messages);
       for (error in errors) {
+
         if ($('#div_id_' + error).hasClass('has-error')) {} else {
           $("#form_ajax_error").show();
 

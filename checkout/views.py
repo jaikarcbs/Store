@@ -64,6 +64,7 @@ from myutils.shipstation import ShipStation, ShipStationWeight, ShipStationOrder
 
 import myutils.postcodes  as postcodes
 api  = postcodes.Api(debug_http=True)
+from django.contrib.auth.models import User
 import urllib
 
 
@@ -884,6 +885,12 @@ def payment_gateway_complete(request, template_name='checkout/payment_gateway_co
             payu_instance = None
             total_reward_points = 0
             order_thank_you_obj = make_order_thank_you()
+            # user = None
+            # email = request.POST['email']
+            # try:
+            #     user = User.objects.get(email=email)
+            # except User.objects.DoesNotExist as e:
+            #     logger.exception("user does not exists")
             try:
                 payu_instance = PayuMoneyPaymentHistory.objects.get(
                     transaction_id=transaction_id)
@@ -1139,6 +1146,12 @@ def payment_gateway_failure(request, template_name='checkout/payment_gateway_fai
             checkout_order_list = []
             data = []
             payu_instance = None
+            # email = request.POST['email']
+            # user = None
+            # try:
+            #     user = User.objects.get(email=email)
+            # except User.objects.DoesNotExist as e:
+            #     logger.exception("user does not exists")
             try:
                 payu_instance = PayuMoneyPaymentHistory.objects.get(
                     transaction_id=transaction_id)
@@ -1264,7 +1277,12 @@ def payment_gateway_cancel(request, template_name='checkout/payment_gateway_canc
     error = request.POST["error"]
     error_message = request.POST["error_Message"]
     orders = []
-
+    # user = None
+    # email = request.POST['email']
+    # try:
+    #     user = User.objects.get(email=email)
+    # except User.objects.DoesNotExist as e:
+    #     logger.exception("user does not exists")
     try:
         payu_instance = PayuMoneyPaymentHistory.objects.get(
             transaction_id=transaction_id)
@@ -2929,25 +2947,21 @@ def paypal_payment_gateway_response(request):
 def paypal_confirmation(request,template_name='checkout/paypal_confirmation.html'):
     transaction_id = request.GET.get('transaction_id', '')
     orders = Order.objects.filter(transaction_id=transaction_id,status=Order.DRAFT)
-    carts = None
-    shipping_state = None
-    payment_method = OrderPayment.PAYPAL
-    redeem_reward_points = None
-    avail_credit = False
-    delivery_option = None
-    coupon_code = None
+    vendors = []
     shipping_zip = None
     is_servicable_postcode = False
     grand_total = 0
     for order in orders:
         grand_total +=order.order_total 
+        if order.vendor.id not in vendors:
+            vendors.append(order.vendor.id)
         if order.shipping_zip:
             shipping_zip = order.shipping_zip
-
+    
     if shipping_zip:
         postcodes_split = str(shipping_zip).split(" ")
         outcode = postcodes_split[0]   
-        zipcode = VendorZipCode.objects.filter(outward_code=outcode).first()
+        zipcode = VendorZipCode.objects.filter(vendor__id__in=vendors,outward_code=outcode).first()
         if zipcode:
             is_servicable_postcode = True
 
@@ -3030,89 +3044,102 @@ def paypal_payment_complete(request):
                     prof = save_address_to_user(request,order)
                 self_get = order.paypal_order_url
                 try:
-                    paypal_auth = requests.get(self_get, auth=(cid, secret), headers=headers).json()
+                    paypal_auth = None
+                    try:
+                        paypal_auth = requests.get(self_get, auth=(cid, secret), headers=headers).json()
+                    except Exception as e1:
+                        print(e1)
+                        logger.exception("Unable to capture Payment -",e1)
+
                     # print(paypal_auth,'kddddddddddd')
-                    purchase_units = paypal_auth.get('purchase_units',[])
-                    links = []
-                    capture_url = None
-                    void_url = None
-                    reauthorize_url = None
-                    for purchase in purchase_units:
-                        payments = purchase.get('payments',None)
-                        if payments:
-                            authorizations = payments.get('authorizations',[])
-                            for auth in authorizations:
-                                links = auth.get('links',[])
+                    if paypal_auth:
+                        purchase_units = paypal_auth.get('purchase_units',[])
+                        links = []
+                        capture_url = None
+                        void_url = None
+                        reauthorize_url = None
+                        for purchase in purchase_units:
+                            payments = purchase.get('payments',None)
+                            if payments:
+                                authorizations = payments.get('authorizations',[])
+                                for auth in authorizations:
+                                    links = auth.get('links',[])
 
-                    for link in links:
-                        if link.get('rel') == 'capture':
-                            capture_url = link.get('href',None)
-                        if link.get('rel') == 'void':
-                            void_url = link.get('href',None)
-                        if link.get('rel') == 'reauthorize':
-                            reauthorize_url = link.get('href',None)
+                        for link in links:
+                            if link.get('rel') == 'capture':
+                                capture_url = link.get('href',None)
+                            if link.get('rel') == 'void':
+                                void_url = link.get('href',None)
+                            if link.get('rel') == 'reauthorize':
+                                reauthorize_url = link.get('href',None)
 
-                    if capture_url:
-                        capture_details = requests.post(capture_url, auth=(cid, secret), headers=headers)
-                        # print(capture,'capture')
-                        status_code = capture_details.status_code
-                        capture = capture_details.json()
-                        status = capture.get('status',None)
-                        payment_dict = {}
-                        payment_dict.update({
-                            'payment_method':OrderPayment.PAYPAL,
-                            'online_pay_type':None,
-                            'transaction_id':transaction_id,
-                            })
+                        if capture_url:
+                            capture_details = None
+                            try:
+                                capture_details = requests.post(capture_url, auth=(cid, secret), headers=headers)
+                            except Exception as e2:
+                                print(e2)
+                                logger.exception("Unable to capture Payment -",e2)
+                            # print(capture,'capture')
+                            if capture_details:
+                                status_code = capture_details.status_code
+                                capture = capture_details.json()
+                                status = capture.get('status',None)
+                                payment_dict = {}
+                                payment_dict.update({
+                                    'payment_method':OrderPayment.PAYPAL,
+                                    'online_pay_type':None,
+                                    'transaction_id':transaction_id,
+                                    })
 
-                        # print(status_code,'status_code')
-                        if status and status_code == 201:
-                            payment_dict.update({
-                                'status':status,
-                                'payment_gateway_ref_id':capture.get('id',None),
-                                'payment_gateway_status':status,
-                                'payment_gateway_err_code':None,
-                                'payment_gateway_err_description':None,
-                                'payment_gateway_tx_ts':None,
-                                'payment_gateway_attrs':{
-                                    'status':capture.get('status',None),
-                                    'payer_id':capture.get('id',None),
-                                    'capture_url':capture_url,
-                                    'void_url':void_url,
-                                    'reauthorize_url':reauthorize_url,
-                                    'links':capture.get('links',[]),
-                                },
-                            })
-                            for ordr in orders:
-                                ord_payment = OrderPayment.objects.create(order=ordr,**payment_dict)
-                            
-                            if status == "COMPLETED":
-                                update_orders = Order.objects.filter(transaction_id=transaction_id).update(status=Order.SUBMITTED)
-                                if not order.used_buy_now_option:
-                                    print("Payment is successful. Your order is placed. Now I can Empty the cart ")
-                                    cart2.empty_cart(request)
+                                # print(status_code,'status_code')
+                                if status and status_code == 201:
+                                    payment_dict.update({
+                                        'status':status,
+                                        'payment_gateway_ref_id':capture.get('id',None),
+                                        'payment_gateway_status':status,
+                                        'payment_gateway_err_code':None,
+                                        'payment_gateway_err_description':None,
+                                        'payment_gateway_tx_ts':None,
+                                        'payment_gateway_attrs':{
+                                            'status':capture.get('status',None),
+                                            'payer_id':capture.get('id',None),
+                                            'capture_url':capture_url,
+                                            'void_url':void_url,
+                                            'reauthorize_url':reauthorize_url,
+                                            'links':capture.get('links',[]),
+                                        },
+                                    })
+                                    for ordr in orders:
+                                        ord_payment = OrderPayment.objects.create(order=ordr,**payment_dict)
+                                    
+                                    if status == "COMPLETED":
+                                        update_orders = Order.objects.filter(transaction_id=transaction_id).update(status=Order.SUBMITTED)
+                                        if not order.used_buy_now_option:
+                                            print("Payment is successful. Your order is placed. Now I can Empty the cart ")
+                                            cart2.empty_cart(request)
+                                        else:
+                                            print("Payment is successful. Your order is placed.")
+
+                                        checkout2.send_order_notification(request, checkout_order_list)
+                                        # send_sms_response_for_orders(request, "success", orders)
+                                        response.update({'status':1,"message":"Your order is placed"})
+
                                 else:
-                                    print("Payment is successful. Your order is placed.")
+                                    payment_dict.update({
+                                        'status':"FAILED",
+                                        'payment_gateway_ref_id':None,
+                                        'payment_gateway_status':None,
+                                        'payment_gateway_err_code':capture.get('name',''),
+                                        'payment_gateway_err_description':capture.get('details',None),
+                                        'payment_gateway_tx_ts':None,
+                                        'payment_gateway_attrs':capture
+                                    })
 
-                                checkout2.send_order_notification(request, checkout_order_list)
-                                # send_sms_response_for_orders(request, "success", orders)
-                                response.update({'status':1,"message":"Your order is placed"})
-
-                        else:
-                            payment_dict.update({
-                                'status':"FAILED",
-                                'payment_gateway_ref_id':None,
-                                'payment_gateway_status':None,
-                                'payment_gateway_err_code':capture.get('name',''),
-                                'payment_gateway_err_description':capture.get('details',None),
-                                'payment_gateway_tx_ts':None,
-                                'payment_gateway_attrs':capture
-                            })
-
-                            # for ordr in orders:
-                            #     ord_payment = OrderPayment.objects.create(order=ordr,**payment_dict)
-                            response.update({'status':0,"message":"Unable to Complete the Payment"})
-                            
+                                    # for ordr in orders:
+                                    #     ord_payment = OrderPayment.objects.create(order=ordr,**payment_dict)
+                                    response.update({'status':0,"message":"Unable to Complete the Payment"})
+                                    
                 except Exception as e:
                     response.update({'status':0,"message":"Unable to place order"})
                     logger.exception("Unable to capture Payment -",e)

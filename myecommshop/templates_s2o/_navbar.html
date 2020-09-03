@@ -158,9 +158,9 @@
 <div class="container-fluid p-0 shadow">
     <div class="container">
         <nav class="navbar navbar-expand-lg navbar-light navbar_shadow">
-            <a class="navbar-brand" href="{% url 'new_home' %}"> <img src="/static/dist/images/S2O logo.jpg" alt="logo"
+            <a class="navbar-brand ml-4" href="{% url 'new_home' %}"> <img src="/static/dist/images/S2O logo.jpg" alt="logo"
                     height="70"></a>
-            <a href="" class="nav-link delivery_link font_size_14 ml-4" data-toggle="modal" data-target="#delivery_modal">
+            <a href="" class="nav-link delivery_link font_size_14 ml-6" data-toggle="modal" data-target="#delivery_modal">
                     {% if not request.user.is_superuser  %}
                 <img src="/static/dist/images/location_pin.svg">&nbsp;
                 <span class="mb-0 delivery_link" >
@@ -213,14 +213,14 @@
                         <img src="{% static '/dist/images/wishlist.svg' %}"  ></a>
                         {% endif %}
                     </li>
+                    <li class="nav-item  ml-3 mt-1 list-unstyled">
+                        {% cart_box request %}
+                    </li>
                     
                     <li class="nav-item ml-1 mt-0">
                         <div class="dropdown-menu profile_dropdown">
                             {% include "_account_bar.html" %}
                         </div>
-                    </li>
-                    <li class="nav-item  ml-4 mt-0 list-unstyled">
-                        {% cart_box request %}
                     </li>
                 </ul>
             </div>
