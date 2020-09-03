@@ -135,10 +135,10 @@ list-style: none;
                             <p>There were some errors in the information you entered. Please correct
                                 the errors.</p>
                         </div>
-                        <form class="" action="/review/product/add/" method="POST" id="add_review_form">
+                        <form class="mb-5" action="/review/product/add/" method="POST" id="add_review_form">
                             <input name="vendor_slug" type="hidden" id="id_vendor_slug" value="{{ vendor_slug }}" />
                             <input name="slug" type="hidden" id="id_slug" value="{{ vendor_product.product.slug }}" /> {% crispy review_form %}
-                            <button type="submit" id="submit_review" class="btn red-btn pull-right">
+                            <button type="submit" id="submit_review" class="btn btn_red pull-right">
                                 Submit
                             </button>
                         </form>
