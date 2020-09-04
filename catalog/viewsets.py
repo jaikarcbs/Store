@@ -395,7 +395,7 @@ class VendorSerializer3(serializers.HyperlinkedModelSerializer):
         # fields = '__all__'
         # fields = ('id', 'title', 'code', 'linenos', 'language', 'style')
 
-class VendorInfoSerializer(serializers.HyperlinkedModelSerializer):
+class VendorInfoSerializer1(serializers.HyperlinkedModelSerializer):
     """
     serializer for vendor detail
     """
@@ -1910,7 +1910,7 @@ class CategoryRangeSerializer(serializers.ModelSerializer):
         model = CategoryRange
         fields = ('id', 'title', 'description', 'categories')
 
-class BrandInfoSerializer(serializers.ModelSerializer):
+class BrandInfoSerializer1(serializers.ModelSerializer):
     """
     serializer for brand range item
     """
@@ -1929,7 +1929,7 @@ class BrandRangeItemSerializer(serializers.ModelSerializer):
     # brand = serializers.HyperlinkedRelatedField(
     #     read_only=True, view_name='brand-detail')
 
-    brand = BrandInfoSerializer()
+    brand = BrandInfoSerializer1()
 
     class Meta:
         model = BrandRangeItem
@@ -2168,7 +2168,7 @@ def vendor_profile(request, pk):
     # qs=Category.objects.all()
     # serializer=CategorySerializer(qs,context={'request': request,} , many=True)
 
-    vendor_serializer = VendorInfoSerializer(
+    vendor_serializer = VendorInfoSerializer1(
         vendor, context={'request': request, })
     # range_serializer = VendorRangeSerializer(
     #     ranges, context={'request': request, },  many=True)
@@ -5190,7 +5190,15 @@ def landing_page_brand_catalog(request,pk):
         # paginator.page_size = 10
         result_page = paginator.paginate_queryset(products, request)
         facetednav_data = get_landing_page_facetednav(request,data,min_price,max_price)
+
+        brand = Brand.objects.get(pk=pk)
+        brand_serializer = BrandInfoSerializer1(
+        brand, context={'request': request, })
+        # brand_page_config = make_page_config('v-home-page', brand.slug, None, None)
+        # rows = landing_page_rows(request,brand_page_config)
+        # "rows":rows,
         result = {
+        "details":brand_serializer.data,
         "products":result_page,
         "facetednav":facetednav_data
         }
@@ -5268,7 +5276,15 @@ def landing_page_category_catalog(request,pk):
         # paginator.page_size = 10
         result_page = paginator.paginate_queryset(products, request)
         facetednav_data = get_landing_page_facetednav(request,data,min_price,max_price)
+
+        category = Category.objects.get(pk=pk)
+        category_serializer = CategoryInfoSerializer(
+        category, context={'request': request, })
+        # category_page_config = make_page_config('v-home-page', category.slug, None, None)
+        # rows = landing_page_rows(request,category_page_config)
+        # "rows":rows,
         result = {
+        "details":category_serializer.data,
         "products":result_page,
         "facetednav":facetednav_data
         }
@@ -5280,6 +5296,24 @@ def landing_page_category_catalog(request,pk):
         logger.exception("unexpected error!")
         raise e
 
+
+class VendorInfoSerializer2(serializers.ModelSerializer):
+
+    class Meta:
+        model = Vendor
+        fields = ('id',
+                  'title',
+                  "description",
+                  "slug",
+                  "logo",
+                  "punch_line",
+                  "addressline1",
+                  "addressline2",
+                  "zipcode",
+                  "phone_number",
+                  "state",
+                  "city",
+                  "locations",)
 
 
 @api_view(['GET'])
@@ -5343,11 +5377,14 @@ def landing_page_vendor_catalog(request,pk):
         result_page = paginator.paginate_queryset(products, request)
 
         facetednav_data = get_landing_page_facetednav(request,data,min_price,max_price)
-        # vendor = Vendor.objects.get(id=pk)
+        vendor = Vendor.objects.get(id=pk)
+        vendor_serializer = VendorInfoSerializer2(
+        vendor, context={'request': request, })
         # vendor_page_config = make_page_config('v-home-page', vendor.slug, None, None)
         # rows = landing_page_rows(request,vendor_page_config)
         # "rows":rows,
         result = {
+        "details":vendor_serializer.data,
         "products":result_page,
         "facetednav":facetednav_data
         }

@@ -66,7 +66,7 @@ import myutils.postcodes  as postcodes
 api  = postcodes.Api(debug_http=True)
 from django.contrib.auth.models import User
 import urllib
-
+from django.contrib.auth import login
 
 # from checkout.checkout2 import update_reward_points
 logger = logging.getLogger(__name__)
@@ -885,12 +885,15 @@ def payment_gateway_complete(request, template_name='checkout/payment_gateway_co
             payu_instance = None
             total_reward_points = 0
             order_thank_you_obj = make_order_thank_you()
-            # user = None
-            # email = request.POST['email']
-            # try:
-            #     user = User.objects.get(email=email)
-            # except User.objects.DoesNotExist as e:
-            #     logger.exception("user does not exists")
+            user = None
+            username = request.POST['udf1']
+            user_pref_pincode = request.POST['udf2']
+            try:
+                user = User.objects.get(username=username)
+            except User.DoesNotExist as e:
+                logger.exception("user does not exists")
+            login(request, user, backend='django.contrib.auth.backends.ModelBackend')
+            request.session["user_pref_pincode"] = user_pref_pincode
             try:
                 payu_instance = PayuMoneyPaymentHistory.objects.get(
                     transaction_id=transaction_id)
@@ -941,14 +944,14 @@ def payment_gateway_complete(request, template_name='checkout/payment_gateway_co
 
                         if status == "success" and error.lower() == "e000":
                             order.is_payment_done = True
-                            payment_dict.update({payment_gateway_status:"Success"})
+                            payment_dict.update({'payment_gateway_status':"Success"})
                             checkout_order_list.append(
                                 {'order_number': order.id, })
 
                         else:
                             # need to log here
                             order.is_payment_done = False
-                            payment_dict.update({payment_gateway_status:"Failed"})
+                            payment_dict.update({'payment_gateway_status':"Failed"})
 
                         order.save()
                         payu_instance.orders.add(order)
@@ -1146,12 +1149,15 @@ def payment_gateway_failure(request, template_name='checkout/payment_gateway_fai
             checkout_order_list = []
             data = []
             payu_instance = None
-            # email = request.POST['email']
-            # user = None
-            # try:
-            #     user = User.objects.get(email=email)
-            # except User.objects.DoesNotExist as e:
-            #     logger.exception("user does not exists")
+            user = None
+            username = request.POST['udf1']
+            user_pref_pincode = request.POST['udf2']
+            try:
+                user = User.objects.get(username=username)
+            except User.DoesNotExist as e:
+                logger.exception("user does not exists")
+            login(request, user, backend='django.contrib.auth.backends.ModelBackend')
+            request.session["user_pref_pincode"] = user_pref_pincode
             try:
                 payu_instance = PayuMoneyPaymentHistory.objects.get(
                     transaction_id=transaction_id)
@@ -1277,12 +1283,15 @@ def payment_gateway_cancel(request, template_name='checkout/payment_gateway_canc
     error = request.POST["error"]
     error_message = request.POST["error_Message"]
     orders = []
-    # user = None
-    # email = request.POST['email']
-    # try:
-    #     user = User.objects.get(email=email)
-    # except User.objects.DoesNotExist as e:
-    #     logger.exception("user does not exists")
+    user = None
+    username = request.POST['udf1']
+    user_pref_pincode = request.POST['udf2']
+    try:
+        user = User.objects.get(username=username)
+    except User.DoesNotExist as e:
+        logger.exception("user does not exists")
+    login(request, user, backend='django.contrib.auth.backends.ModelBackend')
+    request.session["user_pref_pincode"] = user_pref_pincode
     try:
         payu_instance = PayuMoneyPaymentHistory.objects.get(
             transaction_id=transaction_id)
@@ -2130,8 +2139,8 @@ def show_onepage_checkout(request,  template_name="checkout/checkout_onepage.htm
             post_dict["txnid"] = txnid
 
             post_dict["key"] = key
-            post_dict["udf1"] = ""
-            post_dict["udf2"] = ""
+            post_dict["udf1"] = request.user.username
+            post_dict["udf2"] = request.session.get("user_pref_pincode")
             post_dict["udf3"] = ""
             post_dict["udf4"] = ""
             post_dict["udf5"] = ""
