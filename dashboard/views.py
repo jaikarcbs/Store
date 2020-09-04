@@ -6061,7 +6061,8 @@ def vendor_dashboard_brand_download_data(request,vendor_slug):
     print(cat_qs)
     writer.writerow(['header_row','title','description','image','is_top_brand','category'])  
     for br in cat_qs:
-        writer.writerow(['',br.title,br.description,br.image,br.is_top_brand,''])
+        writer.writerow(['',br.title,br.description,br.image,
+            1 if br.is_top_brand else 0,''])
     return response  
 
 
@@ -7340,7 +7341,7 @@ def vendor_dashboard_catalog_setup_edit_shipping_charges(request,pk,vendor_slug,
         # print(slab_insance.count())
         
         if request.method == 'POST':
-            form = VendorShippingChargesGroupForm(request.POST,vendor_slug=vendor_slug)
+            form = VendorShippingChargesGroupForm(request.POST,vendor_slug=vendor_slug,instance=instance)
             slab_formset =ShippingChargesSlabFormset(request.POST,prefix='slab')
        
             if form.is_valid() and slab_formset.is_valid():
@@ -7364,6 +7365,7 @@ def vendor_dashboard_catalog_setup_edit_shipping_charges(request,pk,vendor_slug,
                                 s_insta.save()
                 return HttpResponseRedirect(success_url)
             else:
+                print(form.errors)
                 print(slab_formset.errors)
 
         else:
@@ -7438,7 +7440,7 @@ def super_admin_catalog_setup_edit_shipping_charges(request,pk,template_name='da
     slab_insance = ShippingChargesSlab.objects.filter(vendor_shipping_charges_group=instance)
     
     if request.method == 'POST':
-        form = SuperVendorShippingChargesGroupForm(request.POST)
+        form = SuperVendorShippingChargesGroupForm(request.POST,instance=instance)
         slab_formset =ShippingChargesSlabFormset(request.POST,prefix='slab')
    
         if form.is_valid() and slab_formset.is_valid():
@@ -7468,6 +7470,7 @@ def super_admin_catalog_setup_edit_shipping_charges(request,pk,template_name='da
     else:
         form = SuperVendorShippingChargesGroupForm(instance=instance)
         slab_formset =ShippingChargesSlabFormset(prefix='slab',queryset=slab_insance)
+        
     context = {'instance':instance,'form':form,'slab_formset':slab_formset,'title':"Update Shipping Charges Group"}
     return render(request, template_name,context )
 

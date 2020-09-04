@@ -29,7 +29,10 @@
                         <input id="id_password" name="password" id="id_password" type="password" class="form-control textbox_ecom form-control-sm" placeholder="Enter Password*" required>
                         <a id="log_show_pwd" href="#" onclick="show_password('id_password','log_show_pwd','log_hide_pwd')"><i class="fa fa-eye-slash show_password"></i></a>
                         <a id="log_hide_pwd" href="#" onclick="hide_password('id_password','log_show_pwd','log_hide_pwd')" class="hidden"><i class="fa fa-eye hide_password "></i></a>
-                        <a  tabindex="-1" id="reset_password" data-dismiss="modal" href="{% url 'reset_password' %}?action=reset_password" class="pull-right font_size_12 color_orange mt-2">Forgot password?</a>
+                        {% comment %}
+                          <a  tabindex="-1" id="reset_password" data-dismiss="modal" href="{% url 'reset_password' %}?action=reset_password" class="pull-right font_size_12 color_orange mt-2">Forgot password?</a>
+                        {% endcomment %}
+                        <a  tabindex="-1"  href="{% url 'password_reset' %}" class="pull-right font_size_12 color_orange mt-2">Forgot password?</a>
                     </div>
                 </div>
                 <div class="modal-footer border-0 pt-0">
