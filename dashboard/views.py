@@ -6061,7 +6061,8 @@ def vendor_dashboard_brand_download_data(request,vendor_slug):
     print(cat_qs)
     writer.writerow(['header_row','title','description','image','is_top_brand','category'])  
     for br in cat_qs:
-        writer.writerow(['',br.title,br.description,br.image,br.is_top_brand,''])
+        writer.writerow(['',br.title,br.description,br.image,
+            1 if br.is_top_brand else 0,''])
     return response  
 
 

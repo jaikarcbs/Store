@@ -64,7 +64,7 @@
 
 {# desktop #}
 {% if request.user.is_authenticated %}
-    <li class="nav-item ml-3 mt-1  hidden-xs ml-3">
+    <li class="nav-item ml-3 mt-1  hidden-xs">
       <div class="dropdown">
         <a href="#/" class="no_decor" data-toggle="dropdown">
             <img src="{% static 'dist/images/profile.svg' %}" class="profile_pic">
@@ -96,7 +96,7 @@
      </div>
     </li>
 {% else %}
-    <li class="nav-item ml-3 mt-1  hidden-xs ml-3">
+    <li class="nav-item ml-3 mt-1  hidden-xs ">
       <div class="dropdown">
         <a href="#/" class="no_decor" data-toggle="dropdown">        
            <img src="/static/dist/images/profile.svg" class="profile_pic">
