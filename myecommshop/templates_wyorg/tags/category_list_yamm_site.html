@@ -20,16 +20,16 @@ list-style: none;
 <div class="dropdown">
         <a class="dropdown-toggle nav-link" data-toggle="dropdown"><span><b>Categories</b></span></a>
         <div class="dropdown-menu" style="padding-top: 0px; padding-bottom: 0px;">
-            <ul class="dropdown-item menu  d-nostyle" style="padding-left:0.30em; padding-right:0.1em;background-color: transparent;">
+            <ul class="dropdown-item menu  d-nostyle" style="padding-left:0.30em; padding-right:0.1em;background-color: transparent;width: 990px;height: 525px;">
                 {% for node in cats_tree %}
                     {% if node.has_stock %}
-                        <li style="width: 700px; height: auto; "> <a href="{% url 'browse_site_category_catalog_land' category_slug=node.cat.slug %}">{{node.cat.name}}{% if node.children %} {% endif %}</a>
+                        <li> <a href="{% url 'browse_site_category_catalog_land' category_slug=node.cat.slug %}">{{node.cat.name}}{% if node.children %} {% endif %}</a>
                          {% if node.children %}
                             <div class="megadrop ml-2">
                                 <div class="row ml-2">
                                     {% for child_n in node.children %}
                                         {% if child_n.has_stock %}
-                                            <div class="col-md-6">
+                                            <div class="col-md-4">
                                                 <div class="mt-2 ">
                                                 <a href="{% url 'browse_site_category_catalog_land' category_slug=child_n.cat.slug %}" style="white-space: initial;">{{ child_n.cat.name }} &nbsp; </a>
                                                 </div>
