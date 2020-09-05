@@ -2327,11 +2327,11 @@ def make_shop_by_brand(request):
         img_url = attr.ib()
         brand_title = attr.ib()
         brand_slug = attr.ib()
-    if settings.ECOMM_COUNTRY == "UK":
-        serviceable_list = get_user_pref_postcode(request)
-        brand_qs = Brand.objects.filter(vendor__id__in=serviceable_list).order_by('title')
-    else:
-        brand_qs = Brand.objects.all().order_by('title')
+    # if settings.ECOMM_COUNTRY == "UK":
+    #     serviceable_list = get_user_pref_postcode(request)
+    #     brand_qs = Brand.objects.filter(vendor__id__in=serviceable_list).order_by('title')
+    # else:
+    brand_qs = Brand.objects.all().order_by('title')
 
     brand_letters_dict = collections.defaultdict(list)
     for b in brand_qs:
@@ -2383,6 +2383,16 @@ def shop_by_brand(request):
     context = {'shop_by_brand': shop_by_brand_obj, }
 
     return render(request, 'catalog/shop_by_brand.html', context)
+
+
+def shop_by_brand_from_letter(request,letter):
+    shop_by_brand_obj = make_shop_by_brand(request)
+   
+    brand_qs = Brand.objects.filter(title__istartswith=letter).order_by('title')
+ 
+    context = {'shop_by_brand': shop_by_brand_obj, 'brand_qs':brand_qs,'letter':letter}
+    return render(request, 'catalog/shop_by_brand_from_letter.html', context)
+
 
 def city_autocomplete(request):
     if request.is_ajax():
@@ -2436,20 +2446,20 @@ def make_shop_by_vendor(request,city):
         vendor_title = attr.ib()
         vendor_slug = attr.ib()
 
-    if settings.ECOMM_COUNTRY == "UK":
-        vendor_qs = []
-        serviceable_list = get_user_pref_postcode(request)
-        if serviceable_list:
-            vendor_qs = Vendor.objects.filter(id__in=serviceable_list,status='approved',).order_by('title')
-        elif city:
-            vendor_qs = Vendor.objects.filter(id__in=serviceable_list, city__id=city).order_by('title')
+    # if settings.ECOMM_COUNTRY == "UK":
+    #     vendor_qs = []
+    #     serviceable_list = get_user_pref_postcode(request)
+    #     if serviceable_list:
+    #         vendor_qs = Vendor.objects.filter(id__in=serviceable_list,status='approved',).order_by('title')
+    #     elif city:
+    #         vendor_qs = Vendor.objects.filter(id__in=serviceable_list, city__id=city).order_by('title')
     
-    else:
+    # else:
 
-        if city:
-            vendor_qs = Vendor.objects.filter(status='approved', city__id=city).order_by('title')
-        else:
-            vendor_qs = Vendor.objects.filter(status='approved').order_by('title')
+    if city:
+        vendor_qs = Vendor.objects.filter(status='approved', city__id=city).order_by('title')
+    else:
+        vendor_qs = Vendor.objects.filter(status='approved').order_by('title')
     
     vendor_letters_dict = collections.defaultdict(list)
     for b in vendor_qs:
@@ -3246,30 +3256,30 @@ def search_products(request, template_name="search/search.html"):
         sorting_list = res_sorting_list
 
     page = check_and_convert_int(page)
-    if settings.ECOMM_COUNTRY == "UK":
-        serviceable_list = get_user_pref_postcode(request)
-        kwargs.update({
+    # if settings.ECOMM_COUNTRY == "UK":
+    #     serviceable_list = get_user_pref_postcode(request)
+    #     kwargs.update({
+    #     "page": page,
+    #     "products_per_page": no_of_products,
+    #     "instock": availability_facet.get(instock).get('instock'),
+    #     "sort": sorting_list,
+    #     "min-price": min_price,
+    #     "max-price": max_price
+    #     })
+    #     if serviceable_list:
+    #         kwargs.update({
+    #             "vendors":serviceable_list,
+    #         })
+    # else:
+
+    kwargs.update({
         "page": page,
         "products_per_page": no_of_products,
         "instock": availability_facet.get(instock).get('instock'),
         "sort": sorting_list,
         "min-price": min_price,
         "max-price": max_price
-        })
-        if serviceable_list:
-            kwargs.update({
-                "vendors":serviceable_list,
-            })
-    else:
-
-        kwargs.update({
-            "page": page,
-            "products_per_page": no_of_products,
-            "instock": availability_facet.get(instock).get('instock'),
-            "sort": sorting_list,
-            "min-price": min_price,
-            "max-price": max_price
-        })
+    })
 
     data = search.get_products_solr(q, **kwargs)
 
