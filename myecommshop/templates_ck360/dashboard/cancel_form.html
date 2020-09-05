@@ -10,16 +10,16 @@
 
 {% block content_body %}
 
-<div class="container-fluid">
+<div class="container-fluid" style="margin-top: 18px">
     <div class="row">
         <div class="col-md-12">
 
-                <h4>Order Cancel By Customer - {{order_cancel.order.user|title}}  for  {{order_cancel.order}}
+                <h5>Order Cancel By Customer - {{order_cancel.order.user|title}}  for  {{order_cancel.order}}
                 <span class="pull-right"> 
                     {% if action == 'super_admin' %}
-                        <a href="{% url 'superadmin_dashboard_order_cancel' %}"><font color="blue">Back to Dashboard</font></a> </span> </h4>
+                        <a href="{% url 'superadmin_dashboard_order_cancel' %}"><font color="blue">Back to Dashboard</font></a> </span> </h5>
                     {%else%}
-                        <a href="{% url 'vendor_dashboard_order_cancel' vendor_slug=vendor_slug %}"><font color="blue">Back to Dashboard</font></a> </span> </h4>
+                        <a href="{% url 'vendor_dashboard_order_cancel' vendor_slug=vendor_slug %}">Back to Dashboard</a> </span> </h5>
                     {% endif %}
                 <hr>
         </div>
@@ -94,7 +94,6 @@
                         <form action="." method="post">
                             
                             <div class="row">
-                                
                                 <div class="col-md-4">
                                         {% crispy form %}
                                 </div>
@@ -120,7 +119,7 @@
                                     {% endfor %}
                                 </div>
                                 <div class="col-md-12"style="padding-top:10px;">
-                                     <input type="submit" value="Update" class="btn btn-primary">
+                                     <input type="submit" value="Update" class="btn btn_orange">
                                 </div>
                             </div>
                         </form>
