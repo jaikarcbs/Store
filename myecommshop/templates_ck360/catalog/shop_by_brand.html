@@ -49,121 +49,33 @@
 {% endcomment %}
 {% endblock menu %}
 {% block content_body %}
-  <div class="container-fluid">  
-      {% if shop_by_brand.page_chunk.items %}
-        <div class="row homepage-redesign hidden-xs">
-            <div class="col-md-12 autoplay-1">
-                {% for pay_chunk_i in shop_by_brand.page_chunk.items %}
-                    {% if pay_chunk_i.banner_type == 'link_to_brand_catalog' %}
-                      {% if shop_by_brand.page_chunk.vendor__slug  %}
-                          <a href="{% url 'browse_vendor_brand_catalog_land' vendor_slug=shop_by_brand.page_chunk.vendor__slug brand_slug=pay_chunk_i.brand.slug %}">
-                      {% else %}
-                          <a href="{% url 'browse_site_brand_catalog_land' brand_slug=pay_chunk_i.brand.slug %}">
-                      {% endif %}
-                      <div style="background-image: url('{{ MEDIA_URL }}{{ pay_chunk_i.image }}');height:{{shop_by_brand.height}}px;"></div>
-
-                        </a>
-                    {% elif pay_chunk_i.banner_type == 'link_to_vendor_catalog' %}
-                      <a href="{% url  'vendor_catalog' vendor_slug=pay_chunk_i.vendor.slug %}">
-                             <div style="background-image: url('{{ MEDIA_URL }}{{ pay_chunk_i.image }}');height:{{shop_by_brand.height}}px;">
-                             </div>
-                          </a>
-                    {% elif pay_chunk_i.banner_type == 'link_to_custom' %}
-                    <a tabindex="-1" href="{{pay_chunk_i.custom_url}}">
-                        <div style="background-image: url('{{ MEDIA_URL }}{{ pay_chunk_i.image }}');height:{{shop_by_brand.height}}px;"></div>
-                    </a>
-                    {% elif pay_chunk_i.banner_type == 'link_to_product' %}
-                            <a tabindex="-1" href="{% url  'catalog_product' product_slug=pay_chunk_i.vendor_product.product.slug %}?vendor_slug={{pay_chunk_i.vendor_product.vendor.slug }}">
-
-                              <div style="background-image: url('{{ MEDIA_URL }}{{ pay_chunk_i.image }}');height:{{shop_by_brand.height}}px;"></div></a>
-                    {% else %}
-                        {% if shop_by_brand.page_chunk.vendor__slug  %}
-                            <a tabindex="-1" href="{% url 'browse_vendor_category_catalog_land' vendor_slug=shop_by_brand.page_chunk.vendor__slug category_slug=pay_chunk_i.category.slug %}">
-                        {% else %}
-                            <a tabindex="-1" href="{% url 'browse_site_category_catalog_land' category_slug=pay_chunk_i.category.slug %}">
-                        {% endif %}
-
-                        <div style="background-image: url('{{ MEDIA_URL }}{{ pay_chunk_i.image }}');height:{{shop_by_brand.height}}px;"></div></a>
-                    {% endif %}
-                {% endfor %}
-            </div>
-        </div>
-        <div class="row homepage-redesign visible-xs">
-            <div class="col-md-12 autoplay-1">
-                {% for pay_chunk_i in shop_by_brand.page_chunk.items %}
-                    {% if pay_chunk_i.banner_type == 'link_to_brand_catalog' %}
-                      {% if shop_by_brand.page_chunk.vendor__slug  %}
-                          <a href="{% url 'browse_vendor_brand_catalog_land' vendor_slug=shop_by_brand.page_chunk.vendor__slug brand_slug=pay_chunk_i.brand.slug %}">
-                      {% else %}
-                          <a href="{% url 'browse_site_brand_catalog_land' brand_slug=pay_chunk_i.brand.slug %}">
-                      {% endif %}
-                      <div style="background-image: url('{{ MEDIA_URL }}{{ pay_chunk_i.image }}');height:{{shop_by_brand.mobile_view_height}}px;"></div>
-
-                        </a>
-                    {% elif pay_chunk_i.banner_type == 'link_to_vendor_catalog' %}
-                      <a href="{% url  'vendor_catalog' vendor_slug=pay_chunk_i.vendor.slug %}">
-                             <div style="background-image: url('{{ MEDIA_URL }}{{ pay_chunk_i.image }}');height:{{shop_by_brand.height}}px;">
-                             </div>
-                          </a>
-                    {% elif pay_chunk_i.banner_type == 'link_to_product' %}
-                            <a tabindex="-1" href="{% url  'catalog_product' product_slug=pay_chunk_i.vendor_product.product.slug %}?vendor_slug={{pay_chunk_i.vendor_product.vendor.slug }}">
-
-                              <div style="background-image: url('{{ MEDIA_URL }}{{ pay_chunk_i.image }}');height:{{shop_by_brand.mobile_view_height}}px;"></div></a>
-
-                    {% elif pay_chunk_i.banner_type == 'link_to_custom' %}
-                    <a tabindex="-1" href="{{pay_chunk_i.custom_url}}">
-                        <div style="background-image: url('{{ MEDIA_URL }}{{ pay_chunk_i.image }}');height:{{shop_by_brand.height}}px;"></div>
-                    </a>
-                    {% else %}
-                        {% if shop_by_brand.page_chunk.vendor__slug  %}
-                            <a tabindex="-1" href="{% url 'browse_vendor_category_catalog_land' vendor_slug=shop_by_brand.page_chunk.vendor__slug category_slug=pay_chunk_i.category.slug %}">
-                        {% else %}
-                            <a tabindex="-1" href="{% url 'browse_site_category_catalog_land' category_slug=pay_chunk_i.category.slug %}">
-                        {% endif %}
-
-                        <div style="background-image: url('{{ MEDIA_URL }}{{ pay_chunk_i.image }}');height:{{shop_by_brand.mobile_view_height}}px;"></div></a>
-                    {% endif %}
-                {% endfor %}
-            </div>
-        </div>
-      {% endif %}
-  </div>
 <div class="container-fluid">
   <h5 class="mt-5">All Brands</h5>
     <div class="card mt-3">
       <div class="card-body">
         <table class="table">
           <tbody>
-            {% for char in shop_by_brand.groups %}
               <tr>
                 <td class="alpha_td border-0" width="5%">
-                  <div class="badge badge_orange_square">{{char.starting_letter}}</div>
+                  <div class="badge badge_orange_square"></div>
                 </td>
                 <td class="flex_container border-0">
-                  {% for brand in char.brands %}
-                    <div class="card border-0 mr-0 ml-2 mb-2">
-                      {% if brand.img_url %}
-                      
-                        <div class="brand_card_body absolute_center">
-                        <a href="{% url 'browse_site_brand_catalog_land' brand_slug=brand.brand_slug  %}"><img  class="img-fluid " src="{{ MEDIA_URL }}{{ brand.img_url }}"
-                        alt="{{ brand.brand_title }}"/><p class="text-center">{{brand.brand_title}}</p></a>
-                      </div>
-                    <!-- </div> -->
-                    {%else%}
+            {% for char in shop_by_brand.groups %}
+                {% if char.starting_letter != '' %}
                     <div class="flex_container no_border">
                       <div class="card no_border mr-0 ml-2 mb-2">
+                        <a href="{% url 'shop_by_brand_from_letter' letter=char.starting_letter %}">
                           <div class="brand_card_body absolute_center">
-                          <a href="{% url 'browse_site_brand_catalog_land' brand_slug=brand.brand_slug  %}"><img class="" src="/static/dist/images/brand-no-image-176x63.png"
-                          alt="{{ pv.brand_title }}"/><p class="text-center">{{brand.brand_title}}</p></a>
+                          <p class="text-center">{{char.starting_letter}}</p>
                         </div>
+                        </a>
                       </div>
                     </div>
-                    {% endif %}
-                  </div>
-                {% endfor %}
+              {% endif %}
+
+          {% endfor %}
               </td>
             </tr>
-          {% endfor %}
         </tbody>
       </table>
     </div>
