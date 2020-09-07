@@ -184,6 +184,8 @@ def get_payment_option(request,vendor_id=None):
     pay_method = None
     if vendor_id:
         vendorpayopt = VendorPayOpt.objects.filter(vendor__id=vendor_id)
+        if not vendorpayopt:
+            vendorpayopt = VendorPayOpt.objects.filter(is_platform=True)
     else:
         vendorpayopt = VendorPayOpt.objects.filter(is_platform=True)
     if not vendorpayopt:
