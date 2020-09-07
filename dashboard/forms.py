@@ -1693,27 +1693,58 @@ class VendorDelOptForm(forms.ModelForm):
         model = VendorDelOpt
         fields = ('del_opt','percent',)
 
-class VendorPayOptForm(forms.Form):
-    payment_method = forms.ChoiceField(choices=get_payment_methods(), required=False)
+class VendorPayOptForm(forms.ModelForm):
+    # payment_method = forms.ChoiceField(choices=get_payment_methods(), required=False)
     
     def __init__(self, *args, **kwargs):
+        self.vendor_slug = kwargs.pop('vendor_slug')
         super(VendorPayOptForm, self).__init__(*args, **kwargs)
-        self.fields['payment_method'].required = True
+        self.fields['pay_opt'].required = True
         self.helper = FormHelper()
         self.helper.form_tag = False
         self.helper.disable_csrf = True
         self.helper.layout = Layout(
             Div(
-                Div('payment_method', css_class="col-md-6"),
+                Div('pay_opt', css_class="col-md-6"),
 
                 css_class='row'
             ), 
            
         )
-    # class Meta:
-    #     model = VendorPayOpt
-    #     fields = ('pay_opt',)
-    # 
+    class Meta:
+        model = VendorPayOpt
+        fields = ('pay_opt',)
+
+    def clean(self):
+        payment_method =self.cleaned_data.get('pay_opt')
+        if settings.ECOMM_COUNTRY == "UK":
+            msg = 'Store Payment Method Already Exist'
+        else:
+            msg = 'Vendor Payment Method Already Exist'
+        
+        
+        if payment_method :
+            if self.instance.pk:
+                try:
+                    venshp = VendorPayOpt.objects.exclude(id=self.instance.pk).get(vendor__slug=self.vendor_slug,pay_opt=payment_method)
+                    raise forms.ValidationError(msg)
+                except VendorPayOpt.MultipleObjectsReturned:
+                    raise forms.ValidationError(msg)
+                except VendorPayOpt.DoesNotExist:
+                    pass
+            else:
+                try:
+                    venshp = VendorPayOpt.objects.get(vendor__slug=self.vendor_slug,pay_opt=payment_method)
+                    raise forms.ValidationError(msg)
+                except VendorPayOpt.MultipleObjectsReturned:
+                    raise forms.ValidationError(msg)
+                except VendorPayOpt.DoesNotExist:
+                    pass
+        
+
+        return self.cleaned_data
+    
+    
 
 class SuperAdminVendorPayOptForm(forms.ModelForm):
     # payment_method = forms.ChoiceField(choices=get_payment_methods(), required=False)
