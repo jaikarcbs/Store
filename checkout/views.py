@@ -976,7 +976,7 @@ def payment_gateway_complete(request, template_name='checkout/payment_gateway_co
                     send_sms_response_for_orders(request, "success", orders)
                     print(
                         "Payment is successful. Your order is placed. Now I can Empty the cart ")
-                    cart2.empty_cart(request)
+                    cart2.empty_cart_payumoney_success(request,user)
 
             template = loader.get_template(
                 'checkout/payment_gateway_complete.html')
