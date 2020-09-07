@@ -55,8 +55,8 @@
                     {% if status == "success" %}
                         {% for a in data %}
                             {% with a.order as order %}
-                                <p> Your Order has been placed. Your Order Number is: <a
-                                        href="{% url 'order_details' order.id %}"> Order #{{ order.id }}. </a></p>
+                                <p> Your Order has been placed. Your Order Number is: <strong><a class="color_green" 
+                                        href="{% url 'account_order_details' %}?orderId={{ order.id }}"> Order #{{ order.id }}. </a></strong></p>
 
                             {% endwith %}
                         {% endfor %}
