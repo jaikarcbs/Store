@@ -336,6 +336,13 @@ color: green;
                                                                 <span class=" color_red no_decor font_size_14"
                                                                     id="cancelOrder__1">
                                                                     <span >
+                                                                     {% if not request.user.is_authenticated and not request.user.is_staff and not request.user.is_superuser %}
+                                                                        <div class="nav-item ml-2 clk_FormReq" id="login" style="padding-top:10px;">
+                                                                          <a href="{% url 'login' %}">
+                                                                          Cancel this order
+                                                                          </a>
+                                                                        </div>
+                                                                        {% else %}
                                                                         <a id="Cancel_order_1__1"
                                                                         style="color:red;"
                                                                             href=""
@@ -346,6 +353,7 @@ color: green;
                                                                             role="button"style="width:250px;"><strong>
                                                                             Cancel Order</strong>
                                                                         </a>
+                                                                        {% endif %}
                                                                     </span>
                                                                 </span>
                                                             {% endif %}

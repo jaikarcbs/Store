@@ -191,9 +191,17 @@ padding-bottom : 10px !important;
               <div class="d-box-inner">
                 <span class="d-button d-button-normal d-spacing-mini d-button-base" id="cancelOrder">
                   <span class="d-button-inner">
+                   {% if not request.user.is_authenticated and not request.user.is_staff and not request.user.is_superuser %}
+                      <div class="nav-item ml-2 clk_FormReq" id="login" style="padding-top:10px;">
+                        <a href="{% url 'login' %}">
+                        Cancel this order
+                        </a>
+                      </div>
+                      {% else %}
                     <a id="Cancel_order_1__1" href="" class="color_red d-button-text" data-toggle="modal" data-target="#myModal2" data-url="{% url 'order_cancel_partial' order_id=order.id %}" role="button" style="width:250px;">
                       Cancel this order 
                     </a>
+                    {% endif %}
                   </span>
                 </span>
               </div>
@@ -376,9 +384,17 @@ padding-bottom : 10px !important;
 
                                 <span class="d-button d-button-normal d-spacing-mini d-button-base " id="cancelOrder">
                                   <span class="d-button-inner">
+                                 {% if not request.user.is_authenticated and not request.user.is_staff and not request.user.is_superuser %}
+                                    <div class="nav-item ml-2 clk_FormReq" id="login" style="padding-top:10px;">
+                                      <a href="{% url 'login' %}">
+                                      Write A Product Review
+                                      </a>
+                                    </div>
+                                    {% else %}
                                     <a id="Cancel_order_1__1" href="" class=" color_red d-button-text" data-toggle="modal" data-target="#myModal2" data-url="{% url 'order_product_review' vpId=oi.vendor_product_id %}" role="button" style="width:250px;float:left;">
                                       Write A Product Review
                                     </a>
+                                    {% endif %}
                                   </span>
                                 </span>
                           </div>
