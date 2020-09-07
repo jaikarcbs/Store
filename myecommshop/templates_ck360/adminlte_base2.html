@@ -364,7 +364,7 @@ function mycloseNav() {
   </div>
 </div>
 
-
+{% comment %}
  <div style="padding: 10px 10px 0 10px; position: fixed; top: 1rem; right: 1rem; z-index: 1;">
             <ul class="messages list-unstyled" id="messages">
                 {% if messages %}
@@ -374,6 +374,7 @@ function mycloseNav() {
                 {% endif %}
             </ul>
         </div>
+{% endcomment %}
 <script type="text/javascript">
 var dialog = $('#subscribeModal');
 var re_email = new RegExp(/^(("[\w-\s]+")|([\w-]+(?:\.[\w-]+)*)|("[\w-\s]+")([\w-]+(?:\.[\w-]+)*))(@((?:[\w-]+\.)*\w[\w-]{0,66})\.([a-z]{2,6}(?:\.[a-z]{2})?)$)|(@\[?((25[0-5]\.|2[0-4][0-9]\.|1[0-9]{2}\.|[0-9]{1,2}\.))((25[0-5]|2[0-4][0-9]|1[0-9]{2}|[0-9]{1,2})\.){2}(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[0-9]{1,2})\]?$)/i);

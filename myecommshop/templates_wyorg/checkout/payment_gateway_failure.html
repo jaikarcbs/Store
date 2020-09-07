@@ -18,7 +18,13 @@
 {% block content_body %}
 
     <!-- breadcrumb start -->
-    <section class="breadcrumb-section breadcrumb-section-xs">
+<nav class="breadcrumb breadcrumb_ecom font_size_12 mt-3">
+        <a class="breadcrumb-item" href="{% url 'new_home' %}"><img src="/static/dist/images/icon_home.svg"></a>
+        <!-- <a class="breadcrumb-item" href="{% url 'page_config' %}"><span>Page Configs</span></a> -->
+            <!-- <span href="{% url 'page_config' %}"> Page Configs </span> -->
+        <span class="breadcrumb-item active">Payment Gateway Error</span>
+</nav>
+    <!-- <section class="breadcrumb-section breadcrumb-section-xs">
         <div class="container breadcrumb-container no-bottom-margin">
             <div class="row">
                 <div class="col-lg-6 col-md-6 col-sm-6 col-xs-12 breadcrumb-col">
@@ -28,7 +34,7 @@
                 </div>
             </div>
         </div>
-    </section>
+    </section> -->
     <!-- breadcrumb end -->
     <section class="section-404 text-center">
         <div class="container">

@@ -1,6 +1,9 @@
 import django
 from django.conf.urls import include, url
 from myecommshop import settings
+from accounts.forms import EmailValidationOnForgotPassword
+
+
 
 from . import cust_cart_views, views
 from .admin import StaffUsersNotAllowedAuthenticationForm
@@ -9,9 +12,10 @@ from .views import (ajax_login, ajax_logout, ajax_mobile_validate,
                     get_pincode_location_info, register_confirm,
                     register_success, resent_otp, subscribe_for_news_letter,
                     vendor_register_confirm)
-
+from django.contrib.auth import views as auth_views
 # urlpatterns = patterns('accounts.views',
 urlpatterns = [
+url(r'^password_reset/$',auth_views.PasswordResetView.as_view(form_class=EmailValidationOnForgotPassword), name='password_reset'),
     # url(r'^vendor/get/$', views.get_preferred_vendors),
     # url(r'^username_change/$', views.username_change, {'template_name': 'registration/username_change.html', }, 'username_change'),
 
