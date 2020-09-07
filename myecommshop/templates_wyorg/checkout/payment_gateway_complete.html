@@ -31,7 +31,13 @@
 
 {% block content_body %}
     <!-- breadcrumb start -->
-    <section class="breadcrumb-section breadcrumb-section-xs">
+<nav class="breadcrumb breadcrumb_ecom font_size_12 mt-3">
+        <a class="breadcrumb-item" href="{% url 'new_home' %}"><img src="/static/dist/images/icon_home.svg"></a>
+        <!-- <a class="breadcrumb-item" href="{% url 'page_config' %}"><span>Page Configs</span></a> -->
+            <!-- <span href="{% url 'page_config' %}"> Page Configs </span> -->
+        <span class="breadcrumb-item active">Order Receipt</span>
+</nav>
+    <!-- <section class="breadcrumb-section breadcrumb-section-xs">
         <div class="container-fluid breadcrumb-container no-bottom-margin">
             <div class="row">
                 <div class="col-lg-6 col-md-6 col-sm-6 col-xs-12 breadcrumb-col">
@@ -40,7 +46,7 @@
                 </div>
             </div>
         </div>
-    </section>
+    </section> -->
     <!-- breadcrumb end -->
     <section class="product-detail-section">
         <div class="container-fluid">
@@ -49,8 +55,8 @@
                     {% if status == "success" %}
                         {% for a in data %}
                             {% with a.order as order %}
-                                <p> Your Order has been placed. Your Order Number is: <a
-                                        href="{% url 'order_details' order.id %}"> Order #{{ order.id }}. </a></p>
+                                <p> Your Order has been placed. Your Order Number is: <strong><a class="color_green" 
+                                        href="{% url 'account_order_details' %}?orderId={{ order.id }}"> Order #{{ order.id }}. </a></strong></p>
 
                             {% endwith %}
                         {% endfor %}

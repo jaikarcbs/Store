@@ -1,0 +1,115 @@
+{% extends "landing_page_base2.html" %}
+{% load crispy_forms_tags %}
+{% block inline_css_style %}
+/* set the CSS */
+.toolTip {
+position: absolute;
+min-width: 80px;
+border: 1px solid grey;
+padding: 14px;
+margin-left:10px;
+text-align: center;
+border-radius:5px;
+color:#474747;
+}
+table.dataTable tr th.select-checkbox.selected::after {
+    content: "✔";
+    margin-top: -11px;
+    margin-left: -4px;
+    text-align: center;
+    text-shadow: rgb(176, 190, 217) 1px 1px, rgb(176, 190, 217) -1px -1px, rgb(176, 190, 217) 1px -1px, rgb(176, 190, 217) -1px 1px;
+}
+{% endblock inline_css_style %}
+{% block content_body %}
+
+  
+
+
+<div class="container-fluid mt-5">
+
+            <h5>Super admin Dashboard - Catalog Setup</h5>
+           
+          <ul class="nav nav-tabs order-0 bg-light navbar_shadow mt-3 mb-5">
+              <li class="nav-item" ><a class="nav-link tabs-1" href="{% url 'superadmin_dashboard_vendors' %}">Store Summary</a></li>
+              <li class="nav-item" ><a class="nav-link tabs-1" href="{% url 'superadmin_dashboard_order' %}">Order Summary</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'superadmin_dashboard_customer' %}">Customer</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'superadmin_dashboard_queries' %}">Queries</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'superadmin_dashboard_returns' %}">Returns</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'superadmin_dashboard_catalog' %}">Catalog</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'superadmin_dashboard_order_cancel' %}">Order Cancel</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'custom_cart_view' %}">Custom Cart</a></li>
+
+              <li class="nav-item"><a class="nav-link tabs-1"  href="{% url 'superadmin_dashboard_catalog_download' %}">Catalog Download</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'page_config' %}">Page Configs</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'superadmin_dashboard_finance' %}">Finance</a></li>
+              <li class="nav-item" ><a class="nav-link tabs-1" href="{% url 'superadmin_gmc_product_list'  %}">Google Merchant Center</a></li>
+              <li class="nav-item" ><a class="nav-link tabs-1" href="{% url 'dashboard_catalog_setup' %}">Catalog Setup</a></li>
+          <li class="nav-item" class="active"><a class="nav-link tabs-1" href="{% url 'super_admin_dashboard_delivery_option' %}">Delivery Option</a></li>
+          <li class="nav-item" class="active"><a class="nav-link tabs-2" href="{% url 'super_admin_dashboard_payment_option' %}">Payment Option</a></li>
+            <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'super_admin_dashboard_free_shipping_ord_value' %}">Free Shipping Order Value</a></li>
+            <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'dashboard_mng_shipment'%}">Manage Shipment</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'super_admin_catalog_setup_paymentgateway' %}">Payment Gateway</a></li>
+            </ul>
+
+{% include "messages.html" %}
+ 
+      <a href="{% url 'super_admin_dashboard_add_payment_option' %}" class="btn btn_orange active col-md-3">Add Payment Option</a>
+
+        <div class="card mt-3 mb-3">
+        <div class="card-header font_size_14">
+                <strong>PAYMENT OPTION LIST</strong>
+          </div>
+            <div style="padding:10px;">
+              <div class="card-body">
+                  
+              <table class="table table-bordered" id="courier_list" class="display" cellspacing="0" width="100%">
+              <thead>
+                <tr>
+                  <th>Payment Method</th>
+                  <th>Store</th>
+                  <th>Actions</th>
+                  
+                </tr>
+              </thead>
+              <tbody>
+                {% for payment in payment_qs %}
+                <tr>
+                <td>{{payment.pay_opt}}</td>
+                <td>{{payment.vendor|default_if_none:""}}</td>
+                <td><a  class="btn btn-outline-success" href="{% url 'super_admin_dashboard_edit_payment_option' pk=payment.pk %}" > Edit</a> <a class="btn btn-outline-danger" href="{% url 'super_admin_dashboard_delete_payment_option' pk=payment.pk  %}"> Delete</a></td>
+                </tr>
+               {% endfor %}
+              </tbody>
+
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+
+{% endblock content_body %}
+
+{% block scripts %}
+
+{{ block.super }}
+
+<script type="text/javascript">
+$(document).ready(function () { 
+    var oTable = $('#courier_list').dataTable({
+        "lengthMenu": [[10, 25, 50,100,500,1000, -1], [10, 25, 50,100,500,1000, "All"]]
+
+    });
+
+});
+</script>
+
+
+{% endblock scripts %}
+
+
+    
+   

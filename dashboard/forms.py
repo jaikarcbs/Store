@@ -1692,6 +1692,7 @@ class VendorDelOptForm(forms.ModelForm):
     class Meta:
         model = VendorDelOpt
         fields = ('del_opt','percent',)
+
 class VendorPayOptForm(forms.Form):
     payment_method = forms.ChoiceField(choices=get_payment_methods(), required=False)
     
@@ -1714,7 +1715,77 @@ class VendorPayOptForm(forms.Form):
     #     fields = ('pay_opt',)
     # 
 
+class SuperAdminVendorPayOptForm(forms.ModelForm):
+    # payment_method = forms.ChoiceField(choices=get_payment_methods(), required=False)
+    
+    def __init__(self, *args, **kwargs):
+        super(SuperAdminVendorPayOptForm, self).__init__(*args, **kwargs)
+        self.fields['pay_opt'].required = True
+        if settings.ECOMM_COUNTRY =="UK":
+            self.fields['vendor'].label='Store'
+        self.helper = FormHelper()
+        self.helper.form_tag = False
+        self.helper.disable_csrf = True
+        self.helper.layout = Layout(
+            Div(
+                Div('pay_opt', css_class="col-md-6"),
+                css_class='row'
+            ),  
+            Div(
+                Div('vendor', css_class="col-md-6"),
+                css_class='row'
+            ),  
+            Div(
+                Div('is_platform', css_class="col-md-6"),
+                css_class='row'
+            ), 
+        )
 
+    class Meta:
+        model = VendorPayOpt
+        fields = ('vendor','is_platform','pay_opt')
+
+    def clean(self):
+        payment_method =self.cleaned_data.get('pay_opt')
+        vendor =self.cleaned_data.get('vendor')
+        is_platform =self.cleaned_data.get('is_platform')
+        if settings.ECOMM_COUNTRY == "UK":
+            msg = 'Store Payment Method Already Exist'
+            msg1 = "Please de select is platform.Its for platform level, Platform level payment cannot have a Store !"
+        else:
+            msg = 'Vendor Payment Method Already Exist'
+            msg1 = "Please de select is platform.Its for platform level, Platform level payment cannot have a Vendor !"
+        
+        if is_platform and vendor:
+            raise forms.ValidationError(msg1)
+
+        if payment_method and (is_platform or vendor):
+            if self.instance.pk:
+                try:
+                    if vendor:
+                        venshp = VendorPayOpt.objects.exclude(id=self.instance.pk).get(vendor=vendor,pay_opt=payment_method)
+                    else:
+                        venshp = VendorPayOpt.objects.exclude(id=self.instance.pk).get(pay_opt=payment_method,is_platform=True)
+                    raise forms.ValidationError(msg)
+                except VendorPayOpt.MultipleObjectsReturned:
+                    raise forms.ValidationError(msg)
+                except VendorPayOpt.DoesNotExist:
+                    pass
+            else:
+                try:
+                    if vendor:
+                        venshp = VendorPayOpt.objects.get(vendor=vendor,pay_opt=payment_method)
+                    else:
+                        venshp = VendorPayOpt.objects.get(pay_opt=payment_method,is_platform=True)
+                    raise forms.ValidationError(msg)
+                except VendorPayOpt.MultipleObjectsReturned:
+                    raise forms.ValidationError(msg)
+                except VendorPayOpt.DoesNotExist:
+                    pass
+        else:
+            raise forms.ValidationError("Please Select Any Store or Is_platform")    
+        return self.cleaned_data
+    
 
 class VenFreeShpOrdValForm(forms.ModelForm):
 

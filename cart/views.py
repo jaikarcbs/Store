@@ -30,7 +30,7 @@ from .forms import CartDeliveryOptionForm
 from django.shortcuts import get_object_or_404
 
 from checkout.checkout2 import create_order_2
-from checkout.views import make_order_thank_you,get_payment_gateway_credential
+from checkout.views import make_order_thank_you,get_payment_gateway_credential,get_payment_option
 import uuid
 from django.template import RequestContext, loader
 from objdict import ObjDict
@@ -304,12 +304,15 @@ def show_cart(request, template_name="cart/cart.html"):
             paypal_items = []
             show_paypal = 'show'
             cart_id = request.GET.get('cart_id')
-            pay_method = OrderPayment.PAYPAL
+            # pay_method = OrderPayment.PAYPAL
+            # pay_method = None
             payment_gateway_credential= {}
             is_single_vendor_cart,current_vendor=get_cart_vendors(request,cart_id,vendor_dict)
             if is_single_vendor_cart:
+                pay_method = get_payment_option(request,current_vendor)
                 payment_gateway_credential= get_payment_gateway_credential(request,pay_method,current_vendor)
             else:
+                pay_method = get_payment_option(request)
                 payment_gateway_credential = get_payment_gateway_credential(request,pay_method)
             
             paypal_currency = payment_gateway_credential.get('currency')

@@ -17,7 +17,7 @@
         <div class="col-md-12 row d-spacing-top-base">
 
            <div class="col-md-3 pl-0 pr-0">
-                <form method="post" action="." class="form-inline add-prod-to-cart">
+                <form method="post" action="." class="form-inline add-prod-to-cart-dtl">
                     {% csrf_token %} {{ form.product_slug }} {{ form.vendor_id }}
                     {# {{ form.quantity.as_hidden }}#}
 

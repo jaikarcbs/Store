@@ -151,6 +151,11 @@ urlpatterns = [
     url(r'^super_admin_dashboard_delivery_option/(?P<pk>\d+)/$', views.edit_delivery_option, {}, 'super_admin_dashboard_delivery_option_edit'),
     url(r'^super_admin_dashboard_delivery_option/(?P<pk>\d+)/delete/$', views.delete_delivery_option, {}, 'super_admin_dashboard_delivery_option_delete'),
     
+    url(r'^super_admin_dashboard_payment_option/$', views.super_admin_dashboard_payment_option, {}, 'super_admin_dashboard_payment_option'),
+    url(r'^super_admin_dashboard_payment_option/add$', views.super_admin_dashboard_add_payment_option, {}, 'super_admin_dashboard_add_payment_option'),
+    url(r'^super_admin_dashboard_payment_option/(?P<pk>\d+)/$', views.super_admin_dashboard_edit_payment_option, {}, 'super_admin_dashboard_edit_payment_option'),
+    url(r'^super_admin_dashboard_payment_option/(?P<pk>\d+)/delete/$', views.super_admin_dashboard_delete_payment_option, {}, 'super_admin_dashboard_delete_payment_option'),
+    
     url(r'^(?P<vendor_slug>[\w-]+)/delivery_opt/$', views.vendor_dashboard_delivery_option, {}, 'vendor_dashboard_delivery_option'),
     url(r'^(?P<vendor_slug>[\w-]+)/delivery_opt/add/$', views.add_vendor_delivery_option, {}, 'vendor_dashboard_delivery_option_add'),
     url(r'^(?P<vendor_slug>[\w-]+)/delivery_opt/(?P<pk>\d+)/$', views.edit_vendor_delivery_option, {}, 'vendor_dashboard_delivery_option_edit'),
