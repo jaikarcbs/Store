@@ -3419,7 +3419,7 @@ def ajax_reset_password(request, template_name='accounts/reset_password.html'):
                 try:
                     user = User.objects.get(username=email)
                 except User.DoesNotExist:
-                    errors_dict['email'] = 'Email ID does not exist. Please register.'
+                    errors_dict['email'] = 'User does not exist with this Email ID. Please register.'
                     return HttpResponseBadRequest(json.dumps(errors_dict))
 
                 form_data = {

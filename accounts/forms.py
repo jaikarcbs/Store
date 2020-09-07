@@ -35,7 +35,7 @@ class EmailValidationOnForgotPassword(PasswordResetForm):
     def clean_email(self):
         email = self.cleaned_data['email']
         if not User.objects.filter(email__iexact=email).exists():
-            msg = ("Email ID does not exist. Please register.")
+            msg = ("User does not exist with this Email ID. Please register.")
             self.add_error('email', msg)
         return email
 
