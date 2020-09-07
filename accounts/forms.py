@@ -28,6 +28,17 @@ api  = postcodes.Api(debug_http=True)
 
 logger = logging.getLogger(__name__)
 
+from django.contrib.auth.forms import PasswordResetForm
+
+class EmailValidationOnForgotPassword(PasswordResetForm):
+
+    def clean_email(self):
+        email = self.cleaned_data['email']
+        if not User.objects.filter(email__iexact=email).exists():
+            msg = ("Email ID does not exist. Please register.")
+            self.add_error('email', msg)
+        return email
+
 
 class UserField(forms.CharField):
 
@@ -776,7 +787,10 @@ class VendorCreationForm(forms.ModelForm):
         if ECOMM_COUNTRY=='UK':
             self.fields['city_name'].label = "Town"
             self.fields['zipcode'].label = "Postcode"
-            self.fields['gst_registration_no'].label = "Vat No"
+            self.fields['gst_registration_no'].label = "Vat Number"
+            self.fields['gst_registration_no'].required=True
+            self.fields['pan_number'].widget = forms.HiddenInput()
+            self.fields['pan_number'].required = False
             self.fields['city'].required = False
             self.fields['state'].required = False
             self.fields['city_name'].required = False
@@ -932,6 +946,35 @@ class VendorCreationForm(forms.ModelForm):
             if not postcode:
                 raise forms.ValidationError("Invalid Postcode")
         return data
+
+    def clean_phone_number(self):
+        phone_number = self.cleaned_data['phone_number']
+        if not phone_number:
+            self.add_error(data,'This field is required')
+        if settings.ECOMM_COUNTRY == "UK":
+            phone = self.cleaned_data['phone_number']
+            country_code = '+44'
+            country_name = 'GB'
+            if not phone.startswith(country_code):
+                phone_with_country_code = country_code + phone
+            else:
+                in_phone = phone
+
+            try:
+                z = phonenumbers.parse(phone, country_name)  # phone number must include country code (e.g India '+91')
+                # print(z,'zzzzzz')
+                # print(phonenumbers.format_number(z, phonenumbers.PhoneNumberFormat.NATIONAL))
+                if phonenumbers.is_possible_number(z) and phonenumbers.is_valid_number(z):
+                    return self.cleaned_data['phone_number']
+                else:
+                    # self.add_error('phone', 'This number is not valid!')
+                    raise forms.ValidationError('This number is not valid')
+            except NumberParseException as e:
+                raise forms.ValidationError('This number is not valid')
+                # self.add_error('phone', 'This number is not valid!')
+        else:
+                
+            return phone_number
    
 
 # class HiddenInputWithText(forms.TextInput):

@@ -726,12 +726,12 @@ def category_list3(request):
 
     category_slugs = [cat.get('slug') for cat in categories_list]
     stock_dict = {}
-    if settings.ECOMM_COUNTRY == "UK":
-        all_categories_qs = []
-        serviceable_list = get_user_pref_postcode(request)
-        all_categories_qs = Category.objects.filter(vendor__id__in=serviceable_list,is_active=True).select_related('parent')
-    else:
-        all_categories_qs = Category.objects.filter(is_active=True).select_related('parent')
+    # if settings.ECOMM_COUNTRY == "UK":
+    #     all_categories_qs = []
+    #     serviceable_list = get_user_pref_postcode(request)
+    #     all_categories_qs = Category.objects.filter(vendor__id__in=serviceable_list,is_active=True).select_related('parent')
+    # else:
+    all_categories_qs = Category.objects.filter(is_active=True).select_related('parent')
     
     for cat in all_categories_qs:
         if cat.slug in category_slugs:
@@ -740,8 +740,8 @@ def category_list3(request):
             stock_dict[cat.id]=False
     cats_tree_key = "cats_tree"
 
-    if settings.ECOMM_COUNTRY=="UK":
-        cache.delete(cats_tree_key)
+    # if settings.ECOMM_COUNTRY=="UK":
+    #     cache.delete(cats_tree_key)
     
     # cache.delete(cats_tree_key)
     if settings.USE_CACHE:

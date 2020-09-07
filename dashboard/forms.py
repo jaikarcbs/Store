@@ -2012,8 +2012,8 @@ class PaymentGatewayForm(forms.ModelForm):
                 if vendor:
                     env = PaymentGateway.objects.exclude(id=self.instance.pk).get(vendor=vendor,payment_method=payment_method,is_active=True)
                 else:
-                    env = PaymentGateway.objects.exclude(id=self.instance.pk).get(payment_method=payment_method,is_active=True)
-                    raise forms.ValidationError(msg)
+                    env = PaymentGateway.objects.exclude(id=self.instance.pk).get(payment_method=payment_method,is_active=True,is_platform=True)
+                raise forms.ValidationError(msg)
             except PaymentGateway.MultipleObjectsReturned:
                     raise forms.ValidationError(msg)
             except PaymentGateway.DoesNotExist:
@@ -2025,8 +2025,8 @@ class PaymentGatewayForm(forms.ModelForm):
                 if vendor:
                     env = PaymentGateway.objects.get(vendor=vendor,payment_method=payment_method,is_active=True)
                 else:
-                    env = PaymentGateway.objects.get(payment_method=payment_method,is_active=True)
-                    raise forms.ValidationError(msg)
+                    env = PaymentGateway.objects.get(payment_method=payment_method,is_active=True,is_platform=True)
+                raise forms.ValidationError(msg)
             except PaymentGateway.MultipleObjectsReturned:
                 raise forms.ValidationError(msg)
             except PaymentGateway.DoesNotExist:

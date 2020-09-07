@@ -3611,12 +3611,15 @@ def order_cancel_partial(request, order_id, template_name="registration/order_ca
                 deduct_reward_points(order)
                 if refund_form.is_valid():
                     order_cancel = OrderCancel.objects.create(order=order,reason=reason,refund_opt=refund_opt,cancel_date=today)
+                    response = {}
                     if refund_opt == "bank_transfer":
                         refund = refund_form.save(commit=False)
                         refund.order_cancel=order_cancel
                         refund.save()
                         send_order_cancel_notification(request,order_id,reason)
-                    return HttpResponse("Order Cancel request has been submitted.")
+                        message = "Order Cancel request has been submitted."
+                        response.update({'message':messages.success(request,message)})
+                    return HttpResponse(response)
                 else:
                     print(refund_form.errors)
         else:
@@ -3632,7 +3635,9 @@ def order_cancel_partial(request, order_id, template_name="registration/order_ca
                 send_order_cancel_notification(request,order_id,reason)
                 deduct_reward_points(order)
                 order_cancel = OrderCancel.objects.create(order=order,reason=reason,cancel_date=today)
-                return HttpResponse("Order Cancel request has been submitted.")
+                message = "Order Cancel request has been submitted."
+                response = {'message':messages.success(request,message)}
+                return HttpResponse(response)
         else:
             print(order_cancel_form_cod.errors)
 
