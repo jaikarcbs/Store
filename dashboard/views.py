@@ -87,7 +87,7 @@ from .forms import (AirwayBillNoUpdateForm, AttributeoptionForm, BrandForm,
                     ShippingChargeReconUpdateForm, StockRangeForm,
                     SuperAdminDaywiseFilterForm, SuperAdminMonthwiseFilterForm,
                     TaxclassForm, VendorAdminDaywiseFilterForm,
-                    VendorAdminMonthwiseFilterForm,CsvImportForm,DeliveryOptionForm,VendorZipCodeForm,VenFreeShpOrdValForm,FreeShippingOrderValueForm,VendorDelOptForm,VendorPayOptForm)
+                    VendorAdminMonthwiseFilterForm,CsvImportForm,DeliveryOptionForm,VendorZipCodeForm,VenFreeShpOrdValForm,FreeShippingOrderValueForm,VendorDelOptForm,VendorPayOptForm,SuperAdminVendorPayOptForm)
 from .models import SuperAdminDashboardPref, VendorAdminDashboardPref
 from checkout.models import VendorDelOpt,VendorPayOpt,PaymentGateway, PaymentGatewayParam
 from dashboard.forms import PaymentGatewayForm, PaymentGatewayParamForm, VendorPaymentGatewayForm
@@ -304,8 +304,10 @@ def pending_order_list(request, vendor_slug=None, template_name='dashboard/pendi
                 VendorAdminUser.objects.select_related(), user=request.user)
             vendor_slug = vendor_admin.vendor.slug
 
-            pending_orders = Order.objects.filter(
-                status__in=[order_status], vendor__slug=vendor_slug,visible_to_vendor=True).select_related('vendor')
+            if settings.ECOMM_COUNTRY == "UK":
+                pending_orders = Order.objects.filter(status__in=[order_status], vendor__slug=vendor_slug).select_related('vendor')
+            else:
+                pending_orders = Order.objects.filter(status__in=[order_status], vendor__slug=vendor_slug,visible_to_vendor=True).select_related('vendor')
             # pending_orders = Order.objects.filter( status__in=[Order.SUBMITTED, Order.PROCESSED, Order.SHIPPED, Order.CANCELLED], vendor__slug=vendor_slug)
 
         if request.user.is_superuser == True:
@@ -7853,3 +7855,60 @@ def delete_vendor_dashboard_paymentgateway(request,pk,vendor_slug):
     dl.delete()
     messages.success(request,"Successfully Deleted Payment Gateway")
     return HttpResponseRedirect(success_url)
+
+
+#---------payment option super admin-----
+
+def super_admin_dashboard_payment_option(request, template_name='dashboard/super_admin_dashboard_payment_option.html'):
+    allow_admin_users_only(request)
+    payment_qs =VendorPayOpt.objects.all()
+    return render(request, template_name, locals())
+
+
+def super_admin_dashboard_add_payment_option(request,template_name='dashboard/super_admin_dashboard_payment_option_form.html'):
+    
+    allow_admin_users_only(request)
+    success_url = reverse('super_admin_dashboard_payment_option')
+    payment_qs =VendorPayOpt.objects.all()
+    
+    if request.method == 'POST':
+        form = SuperAdminVendorPayOptForm(request.POST)
+        if form.is_valid():
+            with transaction.atomic():
+                form.save()
+            return HttpResponseRedirect(success_url)
+      
+    else:
+        form = SuperAdminVendorPayOptForm()
+    context = {'payment_qs':payment_qs,'form':form,'title':"Add Payment Option"}
+    return render(request, template_name,context )
+
+
+def super_admin_dashboard_edit_payment_option(request,pk,template_name='dashboard/super_admin_dashboard_payment_option_form.html'):
+    allow_admin_users_only(request)
+    success_url = reverse('super_admin_dashboard_payment_option')
+    instance =VendorPayOpt.objects.get(pk=pk)
+    initial={'payment_method':instance.pay_opt,'vendor':instance.vendor,'is_platform':instance.is_platform}
+    if request.method == "POST":
+        form = SuperAdminVendorPayOptForm(request.POST, instance=instance)
+        if form.is_valid():
+            with transaction.atomic():
+                form.save()
+               
+            return HttpResponseRedirect(success_url)
+    else:
+        form = SuperAdminVendorPayOptForm(instance=instance)
+    context = {'form':form,'title':"Update Payment Option"}
+    return render(request, template_name,context )
+
+
+def super_admin_dashboard_delete_payment_option(request,pk):
+
+    allow_admin_users_only(request)
+
+    success_url = reverse('super_admin_dashboard_payment_option')
+    dl =VendorPayOpt.objects.get(pk=pk)
+    dl.delete()
+    messages.error(request,"Successfully Deleted Payment Option ")
+    return HttpResponseRedirect(success_url)
+

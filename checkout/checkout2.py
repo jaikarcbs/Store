@@ -359,18 +359,18 @@ def send_order_notification(request, checkout_order_list):
                 # msg.content_subtype = 'html'
                 # msg.send()
 
-                # vendor_admin = VendorAdminUser.objects.select_related().filter(vendor_id=order.vendor_id).first()
 
                 email_list = []
                 if EMAIL_SUPERADMIN_USER:
-
                     email_list = EMAIL_SUPERADMIN_USER.split(',')
 
-                # if vendor_admin :
-                #     email_list.append(vendor_admin.user.email)
-                # else:
-                #     pass
-                    # raise or log error saying no vendoradmin for this particular vendor
+                if settings.ECOMM_COUNTRY == "UK":
+                    vendor_admin = VendorAdminUser.objects.select_related().filter(vendor_id=order.vendor_id).first()
+                    if vendor_admin :
+                        email_list.append(vendor_admin.user.email)
+                    else:
+                        pass
+                        # raise or log error saying no vendoradmin for this particular vendor
 
                 user_name = ""
                 user_email = ""
@@ -385,6 +385,7 @@ def send_order_notification(request, checkout_order_list):
                 elif settings.ECOMM_COUNTRY == "UK" and not request.user.is_authenticated:
                     user_email = order.email
                     user_name += order.shipping_name
+
 
                 try:
                     logger.error("order confirmation")

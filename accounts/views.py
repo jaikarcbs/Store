@@ -3658,10 +3658,14 @@ def send_order_cancel_notification(request,order_id,reason):
 
         email_list = EMAIL_SUPERADMIN_USER.split(',')
 
-    if vendor_admin and order.visible_to_vendor==True:
-        email_list.append(vendor_admin.user.email)
+    if settings.ECOMM_COUNTRY == "UK":
+        if vendor_admin:
+            email_list.append(vendor_admin.user.email)
     else:
-        pass
+        if vendor_admin and order.visible_to_vendor==True:
+            email_list.append(vendor_admin.user.email)
+        else:
+            pass
 
     user_name = ""
 
