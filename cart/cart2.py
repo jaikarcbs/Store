@@ -485,6 +485,10 @@ def empty_cart(request):
     user_cart = get_cart_items(request)
     user_cart.delete()
 
+def empty_cart_payumoney_success(request,user):
+    user_cart = CartItem.objects.filter(user=user)
+    user_cart.delete()
+
 def get_total_weight_in_grams(request):
     total_weight_in_grams = decimal.Decimal('0.00')
     cart_products = get_cart_items(request)
