@@ -28,6 +28,17 @@ api  = postcodes.Api(debug_http=True)
 
 logger = logging.getLogger(__name__)
 
+from django.contrib.auth.forms import PasswordResetForm
+
+class EmailValidationOnForgotPassword(PasswordResetForm):
+
+    def clean_email(self):
+        email = self.cleaned_data['email']
+        if not User.objects.filter(email__iexact=email).exists():
+            msg = ("Email ID does not exist. Please register.")
+            self.add_error('email', msg)
+        return email
+
 
 class UserField(forms.CharField):
 
