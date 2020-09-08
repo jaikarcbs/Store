@@ -159,7 +159,11 @@ a {
         <section class="confirmation-section" style="background-color: #f5f5f5;padding: 30px 15px 8px;border-bottom: 1px solid #dddddd;">
             <div>
                 <h5 class="no-margin" style="margin: 0;font-size: 14px;">Hi {{username}},</h5>
+                {% if status == "Requested" %}
                <p style="margin-top: 20px;font-size: 14px;">You have raised a request to cancel the following order.</p>
+                {% elif status == "Processed" %}
+                <p style="margin-top: 20px;font-size: 14px;">Your request to cancel the following order has been Processed.</p>
+                {% endif %}
                 <div class="color_orange">
                 <p style="margin-top: 20px;font-size: 14px;"><b>Order #{{order_id}}</b></p></div>
                 <p style="margin-top: 20px;font-size: 14px;">Regards,

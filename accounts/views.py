@@ -3680,7 +3680,7 @@ def send_order_cancel_notification(request,order_id,reason):
         send_mail_util('mailers_inline_css/customer-order-cancel-notification.html',
                        "Order Cancel Notification for order# %s" % (order.id),
                        [user_email],
-                       request, {'order_id': order_id, 'username': user_name, 'SITE_URL': SITE_URL}, email_list)
+                       request, {'order_id': order_id,'status':'Requested', 'username': user_name, 'SITE_URL': SITE_URL}, email_list)
     except Exception as e:
         # log errrors to log file
         logger.exception("error while sending order cancel notification email to customer.")
@@ -3693,6 +3693,7 @@ def send_order_cancel_notification(request,order_id,reason):
     except Exception as e:
         # log errors to log file
         logger.exception("error while sending order notification email to admins.")
+
 
 @login_required
 def your_orders_cencel(request, template_name="accounts/your_orders_cencel.html"):
