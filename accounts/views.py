@@ -3419,7 +3419,7 @@ def ajax_reset_password(request, template_name='accounts/reset_password.html'):
                 try:
                     user = User.objects.get(username=email)
                 except User.DoesNotExist:
-                    errors_dict['email'] = 'Email ID does not exist. Please register.'
+                    errors_dict['email'] = 'User does not exist with this Email ID. Please register.'
                     return HttpResponseBadRequest(json.dumps(errors_dict))
 
                 form_data = {
@@ -3611,12 +3611,15 @@ def order_cancel_partial(request, order_id, template_name="registration/order_ca
                 deduct_reward_points(order)
                 if refund_form.is_valid():
                     order_cancel = OrderCancel.objects.create(order=order,reason=reason,refund_opt=refund_opt,cancel_date=today)
+                    response = {}
                     if refund_opt == "bank_transfer":
                         refund = refund_form.save(commit=False)
                         refund.order_cancel=order_cancel
                         refund.save()
                         send_order_cancel_notification(request,order_id,reason)
-                    return HttpResponse("Order Cancel request has been submitted.")
+                        message = "Order Cancel request has been submitted."
+                        response.update({'message':messages.success(request,message)})
+                    return HttpResponse(response)
                 else:
                     print(refund_form.errors)
         else:
@@ -3632,7 +3635,9 @@ def order_cancel_partial(request, order_id, template_name="registration/order_ca
                 send_order_cancel_notification(request,order_id,reason)
                 deduct_reward_points(order)
                 order_cancel = OrderCancel.objects.create(order=order,reason=reason,cancel_date=today)
-                return HttpResponse("Order Cancel request has been submitted.")
+                message = "Order Cancel request has been submitted."
+                response = {'message':messages.success(request,message)}
+                return HttpResponse(response)
         else:
             print(order_cancel_form_cod.errors)
 
@@ -3653,17 +3658,33 @@ def send_order_cancel_notification(request,order_id,reason):
 
         email_list = EMAIL_SUPERADMIN_USER.split(',')
 
-    if vendor_admin and order.visible_to_vendor==True:
-        email_list.append(vendor_admin.user.email)
+    if settings.ECOMM_COUNTRY == "UK":
+        if vendor_admin:
+            email_list.append(vendor_admin.user.email)
     else:
-        pass
+        if vendor_admin and order.visible_to_vendor==True:
+            email_list.append(vendor_admin.user.email)
+        else:
+            pass
 
     user_name = ""
-
+    user_email = ""
     if request.user.first_name:
         user_name += request.user.first_name
     if user_name and request.user.first_name:
         user_name += " " + request.user.last_name
+
+    user_email = order.email
+    try:
+        logger.error("order cancel notification to customer")
+        send_mail_util('mailers_inline_css/customer-order-cancel-notification.html',
+                       "Order Cancel Notification for order# %s" % (order.id),
+                       [user_email],
+                       request, {'order_id': order_id,'status':'Requested', 'username': user_name, 'SITE_URL': SITE_URL}, email_list)
+    except Exception as e:
+        # log errrors to log file
+        logger.exception("error while sending order cancel notification email to customer.")
+        # raise e
 
     try:
         logger.error("order notification to admin")
@@ -3672,6 +3693,7 @@ def send_order_cancel_notification(request,order_id,reason):
     except Exception as e:
         # log errors to log file
         logger.exception("error while sending order notification email to admins.")
+
 
 @login_required
 def your_orders_cencel(request, template_name="accounts/your_orders_cencel.html"):

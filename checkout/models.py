@@ -1663,15 +1663,6 @@ class VendorDelOpt(TimeStampedModel):
 
 
 
-class VendorPayOpt(TimeStampedModel):
-    vendor = models.ForeignKey(Vendor, related_name='+', on_delete=models.CASCADE)
-    pay_opt = models.CharField(choices=Order.PAYMENT_METHODS, max_length=50)
-
-    class Meta:
-        verbose_name = "VendorPayOpt"
-        verbose_name_plural = "VendorPayOpts"
-
-
 
 class OrderPayment(TimeStampedModel):
     """docstring for OrderPayment"""
@@ -1690,7 +1681,9 @@ class OrderPayment(TimeStampedModel):
 
     # set of possible payment methods
     PAYMENT_METHODS = ((CASH_ON_DELIVERY, 'Cash on Delivery'),(PAYPAL, 'Paypal'),
-                        (PAYUMONEY, 'Payumoney'),(PAYTM, 'Paytm'),)
+                        (PAYUMONEY, 'Payumoney'),
+                        # (PAYTM, 'Paytm'),
+                        )
 
     PAYMENT_TYPES = ((NET_BANKING_PAYMENT, 'Net Banking'),
                    (CREDIT_CARD_PAYMENT, 'Credit Card'),(DEBIT_CARD_PAYMENT, 'Debit Card'),
@@ -1715,7 +1708,23 @@ class OrderPayment(TimeStampedModel):
     def __str__(self):
         return "%s-%s" % (self.order,self.payment_method)
 
-   
+
+class VendorPayOpt(TimeStampedModel):
+    vendor = models.ForeignKey(Vendor, related_name='+', on_delete=models.CASCADE,blank=True,null=True)
+    pay_opt = models.CharField(choices=OrderPayment.PAYMENT_METHODS, max_length=50)
+    is_platform = models.BooleanField(default=False)
+    
+    class Meta:
+        verbose_name = "VendorPayOpt"
+        verbose_name_plural = "VendorPayOpts"
+
+
+    def __str__(self):
+        if self.vendor:
+            return "%s-%s" % (self.pay_opt,self.vendor)
+        else:
+            return "%s" % (self.pay_opt)
+
 
 class PaymentGateway(TimeStampedModel):
     """docstring for PaymentGateway"""

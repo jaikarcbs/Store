@@ -1315,6 +1315,19 @@ def browse_vendor_catalog(request, vendor_slug, category_slug=None, brand_slug=N
 #     return show_vendor_catalog3(request, vendor_slug, category_slug, brand_slug, template_name)
 #     # return show_vendor_faceted_nav(request,vendor_slug, category_slug,brand_slug,template_name)
 
+
+def get_servicable_vendors(request,vendor_id):
+    serviceable_list = []
+    serviceable = None
+    if 'user_pref_pincode' in request.session:
+        user_pref_pincode = request.session['user_pref_pincode']
+        if user_pref_pincode:
+            postcodes_split = str(user_pref_pincode).split(" ")
+            outcode = postcodes_split[0]
+            serviceable= VendorZipCode.objects.filter(outward_code=outcode,vendor__id=vendor_id)
+    print(vendor_id,serviceable,'----------')
+    return serviceable
+
 class VariantProduct(object):
     """docstring for VariantProduct"""
 
@@ -1333,6 +1346,13 @@ def buy_product_now(request):
     # print(next_url)
     if settings.ECOMM_COUNTRY == "UK":
         assert product_slug
+        serviceable=get_servicable_vendors(request,vendor_id)
+        if not serviceable:
+            errors_dict = {}
+            e2 = "Product Is Not Serviceable To The Entered Postcode."
+            errors_dict['messages'] = e2
+            return HttpResponseBadRequest(json.dumps(errors_dict))
+        
         cart_id = add_to_cart2(request, product_slug, vendor_id, quantity)
         checkout_url = reverse('show_cart')
         coupon_code = ""
@@ -1821,6 +1841,15 @@ def add_to_cart(request):
         logger.error("Add to cart : product_slug is empty")
         raise RuntimeError("Add to cart : product_slug is required !")
 
+    if settings.ECOMM_COUNTRY == "UK":
+        serviceable=get_servicable_vendors(request,vendor_id)
+        if not serviceable:
+            errors_dict = {}
+            # messages.add_message(request, messages.ERROR, "Product Is Not Serviceable To The Entered Postcode.")
+            e2 = "Product Is Not Serviceable To The Entered Postcode."
+            errors_dict['messages'] = e2
+            return HttpResponseBadRequest(json.dumps(errors_dict))
+        
     form = ProductAddToCartForm(request.POST,
                                 label_suffix=':', prefix="%s-%s" % (vendor_id, product_slug))
 
@@ -2327,11 +2356,11 @@ def make_shop_by_brand(request):
         img_url = attr.ib()
         brand_title = attr.ib()
         brand_slug = attr.ib()
-    if settings.ECOMM_COUNTRY == "UK":
-        serviceable_list = get_user_pref_postcode(request)
-        brand_qs = Brand.objects.filter(vendor__id__in=serviceable_list).order_by('title')
-    else:
-        brand_qs = Brand.objects.all().order_by('title')
+    # if settings.ECOMM_COUNTRY == "UK":
+    #     serviceable_list = get_user_pref_postcode(request)
+    #     brand_qs = Brand.objects.filter(vendor__id__in=serviceable_list).order_by('title')
+    # else:
+    brand_qs = Brand.objects.all().order_by('title')
 
     brand_letters_dict = collections.defaultdict(list)
     for b in brand_qs:
@@ -2383,6 +2412,16 @@ def shop_by_brand(request):
     context = {'shop_by_brand': shop_by_brand_obj, }
 
     return render(request, 'catalog/shop_by_brand.html', context)
+
+
+def shop_by_brand_from_letter(request,letter):
+    shop_by_brand_obj = make_shop_by_brand(request)
+   
+    brand_qs = Brand.objects.filter(title__istartswith=letter).order_by('title')
+ 
+    context = {'shop_by_brand': shop_by_brand_obj, 'brand_qs':brand_qs,'letter':letter}
+    return render(request, 'catalog/shop_by_brand_from_letter.html', context)
+
 
 def city_autocomplete(request):
     if request.is_ajax():
@@ -2436,20 +2475,20 @@ def make_shop_by_vendor(request,city):
         vendor_title = attr.ib()
         vendor_slug = attr.ib()
 
-    if settings.ECOMM_COUNTRY == "UK":
-        vendor_qs = []
-        serviceable_list = get_user_pref_postcode(request)
-        if serviceable_list:
-            vendor_qs = Vendor.objects.filter(id__in=serviceable_list,status='approved',).order_by('title')
-        elif city:
-            vendor_qs = Vendor.objects.filter(id__in=serviceable_list, city__id=city).order_by('title')
+    # if settings.ECOMM_COUNTRY == "UK":
+    #     vendor_qs = []
+    #     serviceable_list = get_user_pref_postcode(request)
+    #     if serviceable_list:
+    #         vendor_qs = Vendor.objects.filter(id__in=serviceable_list,status='approved',).order_by('title')
+    #     elif city:
+    #         vendor_qs = Vendor.objects.filter(id__in=serviceable_list, city__id=city).order_by('title')
     
-    else:
+    # else:
 
-        if city:
-            vendor_qs = Vendor.objects.filter(status='approved', city__id=city).order_by('title')
-        else:
-            vendor_qs = Vendor.objects.filter(status='approved').order_by('title')
+    if city:
+        vendor_qs = Vendor.objects.filter(status='approved', city__id=city).order_by('title')
+    else:
+        vendor_qs = Vendor.objects.filter(status='approved').order_by('title')
     
     vendor_letters_dict = collections.defaultdict(list)
     for b in vendor_qs:
@@ -3246,30 +3285,30 @@ def search_products(request, template_name="search/search.html"):
         sorting_list = res_sorting_list
 
     page = check_and_convert_int(page)
-    if settings.ECOMM_COUNTRY == "UK":
-        serviceable_list = get_user_pref_postcode(request)
-        kwargs.update({
+    # if settings.ECOMM_COUNTRY == "UK":
+    #     serviceable_list = get_user_pref_postcode(request)
+    #     kwargs.update({
+    #     "page": page,
+    #     "products_per_page": no_of_products,
+    #     "instock": availability_facet.get(instock).get('instock'),
+    #     "sort": sorting_list,
+    #     "min-price": min_price,
+    #     "max-price": max_price
+    #     })
+    #     if serviceable_list:
+    #         kwargs.update({
+    #             "vendors":serviceable_list,
+    #         })
+    # else:
+
+    kwargs.update({
         "page": page,
         "products_per_page": no_of_products,
         "instock": availability_facet.get(instock).get('instock'),
         "sort": sorting_list,
         "min-price": min_price,
         "max-price": max_price
-        })
-        if serviceable_list:
-            kwargs.update({
-                "vendors":serviceable_list,
-            })
-    else:
-
-        kwargs.update({
-            "page": page,
-            "products_per_page": no_of_products,
-            "instock": availability_facet.get(instock).get('instock'),
-            "sort": sorting_list,
-            "min-price": min_price,
-            "max-price": max_price
-        })
+    })
 
     data = search.get_products_solr(q, **kwargs)
 
@@ -3438,8 +3477,16 @@ def catalog_ranking_sort_order():
     }
 
     return sort_order
+from wishlist.models import WishlistItem
 
 def browse_category_landing(request, category_slug=None, template_name="catalog/browse_site_category_land.html"):
+    wishlist_list =[]
+    wishlist_items = []
+    if request.user.is_authenticated:
+        wishlist_items = WishlistItem.objects.filter(wishlist__customer=request.user)
+        
+    for wish in wishlist_items:
+        wishlist_list.append(wish.vendor_product.product.id)
     page = 1
     no_of_products = settings.PRODUCTS_PER_PAGE
     products_found = 0
@@ -3531,6 +3578,9 @@ def browse_category_landing(request, category_slug=None, template_name="catalog/
 
     products = build_products(request, cust_category, data)
 
+
+
+
     if page < 2:
         cat_page_config_list = []
         for slug in cat_children_slugs:
@@ -3538,6 +3588,15 @@ def browse_category_landing(request, category_slug=None, template_name="catalog/
     return render(request, template_name, locals())
 
 def browse_brand_landing(request, brand_slug=None, template_name="catalog/browse_site_brand_land.html"):
+
+    wishlist_list =[]
+    wishlist_items = []
+    if request.user.is_authenticated:
+        wishlist_items = WishlistItem.objects.filter(wishlist__customer=request.user)
+        
+    for wish in wishlist_items:
+        wishlist_list.append(wish.vendor_product.product.id)
+    
     page = 1
     no_of_products = settings.PRODUCTS_PER_PAGE
     products_found = 0
@@ -3632,6 +3691,13 @@ def browse_brand_landing(request, brand_slug=None, template_name="catalog/browse
     return render(request, template_name, locals())
 
 def browse_vendor_landing(request, vendor_slug=None, template_name="catalog/vendor2.html"):
+    wishlist_list =[]
+    wishlist_items = []
+    if request.user.is_authenticated:
+        wishlist_items = WishlistItem.objects.filter(wishlist__customer=request.user)
+        
+    for wish in wishlist_items:
+        wishlist_list.append(wish.vendor_product.product.id)
     page = 1
     no_of_products = settings.PRODUCTS_PER_PAGE
     products_found = 0
@@ -4772,6 +4838,7 @@ def superadmin_gmc_product_apply_cust_labels(request, template_name='catalog/sup
         return render(request, template_name,context )
 
 
+
 def add_to_cart_thumbnail(request):
     product_slug = request.POST.get('product', None)
     vendor_id = request.POST.get('vendor', None)
@@ -4798,6 +4865,14 @@ def add_to_cart_thumbnail(request):
         logger.error("Add to cart : product_slug is empty")
         raise RuntimeError("Add to cart : product_slug is required !")
 
+    if settings.ECOMM_COUNTRY == "UK":
+        serviceable=get_servicable_vendors(request,vendor_id)
+        if not serviceable:
+            errors_dict = {}
+            e2 = "Product Is Not Serviceable To The Entered Postcode."
+            errors_dict['messages'] = e2
+            return HttpResponseBadRequest(json.dumps(errors_dict))
+        
     # form = ProductAddToCartForm(request.POST,
     #                             label_suffix=':', prefix="%s-%s" % (vendor_id, product_slug))
 

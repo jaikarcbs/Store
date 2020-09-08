@@ -177,6 +177,7 @@
                                 </td>
                                 <td>{{order.get_status_display}} 
                                     &nbsp;&nbsp;
+                                    {% comment %}
                                         {%if  request.user.is_superuser and order.visible_to_vendor == False  and order.get_status_display == 'Submitted'  %}
                                         {% if vendor_slug %}
                                         <a href="{% url 'visile_to_vendor_slug' order_id=order.id vendor_slug=order.vendor.slug  %}" class="btn btn_orange" ><font color="#6798C4"></font>Visible To Store</a>
@@ -185,6 +186,7 @@
 
                                          {%endif%}
                                          {%endif%}
+                                    {% endcomment %}
 
                                 </td>
                                 <td>{{order.email}}</td>

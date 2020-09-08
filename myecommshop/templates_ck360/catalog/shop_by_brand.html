@@ -128,42 +128,34 @@
         </div>
       {% endif %}
   </div>
+
 <div class="container-fluid">
   <h5 class="mt-5">All Brands</h5>
     <div class="card mt-3">
       <div class="card-body">
         <table class="table">
           <tbody>
-            {% for char in shop_by_brand.groups %}
               <tr>
                 <td class="alpha_td border-0" width="5%">
-                  <div class="badge badge_orange_square">{{char.starting_letter}}</div>
+                  <div class="badge badge_orange_square"></div>
                 </td>
                 <td class="flex_container border-0">
-                  {% for brand in char.brands %}
-                    <div class="card border-0 mr-0 ml-2 mb-2">
-                      {% if brand.img_url %}
-                      
-                        <div class="brand_card_body absolute_center">
-                        <a href="{% url 'browse_site_brand_catalog_land' brand_slug=brand.brand_slug  %}"><img  class="img-fluid " src="{{ MEDIA_URL }}{{ brand.img_url }}"
-                        alt="{{ brand.brand_title }}"/><p class="text-center">{{brand.brand_title}}</p></a>
-                      </div>
-                    <!-- </div> -->
-                    {%else%}
+            {% for char in shop_by_brand.groups %}
+                {% if char.starting_letter != '' %}
                     <div class="flex_container no_border">
                       <div class="card no_border mr-0 ml-2 mb-2">
+                        <a href="{% url 'shop_by_brand_from_letter' letter=char.starting_letter %}">
                           <div class="brand_card_body absolute_center">
-                          <a href="{% url 'browse_site_brand_catalog_land' brand_slug=brand.brand_slug  %}"><img class="" src="/static/dist/images/brand-no-image-176x63.png"
-                          alt="{{ pv.brand_title }}"/><p class="text-center">{{brand.brand_title}}</p></a>
+                          <p class="text-center">{{char.starting_letter}}</p>
                         </div>
+                        </a>
                       </div>
                     </div>
-                    {% endif %}
-                  </div>
-                {% endfor %}
+              {% endif %}
+
+          {% endfor %}
               </td>
             </tr>
-          {% endfor %}
         </tbody>
       </table>
     </div>

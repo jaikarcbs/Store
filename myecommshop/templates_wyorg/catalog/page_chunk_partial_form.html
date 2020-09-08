@@ -2,6 +2,18 @@
 {% load static %}
 {{ajax_error}}
 {% block content_body %}
+
+<div class="container">
+    <nav class="breadcrumb breadcrumb_ecom font_size_12 mt-3">
+            <a class="breadcrumb-item" href="{% url 'new_home' %}"><img src="/static/dist/images/icon_home.svg"></a>
+            <a class="breadcrumb-item" href="{% url 'page_config' %}"><span>Page Configs</span></a>
+                <!-- <span href="{% url 'page_config' %}"> Page Configs </span> 
+                -->
+            <a class="breadcrumb-item" href="{% url 'home_page_config_list'%}"><span>Home page Config</span></a>
+            <span class="breadcrumb-item active">Page chunk</span>
+    </nav>
+</div>
+
 <div class="container mt-4">
     
             <div class="card">

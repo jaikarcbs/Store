@@ -169,7 +169,9 @@ $(document).ready(function(){
             },
             success: function(responseText) {
                 unblock_form();
-                $('#test_div').html(responseText);
+                $('#test_div').html(responseText.messages);
+                 window.location.reload(true);
+                // window.location.href = "{% url 'account_order_details' %}?orderId=" + order.id;
 
             },
 

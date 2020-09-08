@@ -747,11 +747,15 @@ $(function() {
                     success: function (data) {
                         window.location.href = data.success_url;
                     },
-                    error: function () {
+                    error: function (resp) {
                         // href="{% url 'login' %}?next={{request.get_full_path|urlencode}}"
                         // window.location.href = href;
                         // $.loader('close')
-                        alert("some error occured")
+                        unblock_form();
+
+                        var errors = JSON.parse(resp.responseText);
+                        $().toastmessage('showErrorToast', errors.messages);
+                        // alert("some error occured")
 
                     }
                 });
@@ -762,7 +766,7 @@ $(function() {
                 }
             });
 
-            $('.add-prod-to-cart').on('submit', function (e) {
+            $('.add-prod-to-cart-dtl').on('submit', function (e) {
                 e.preventDefault();
                 $(".add_to_cart_error").remove();
            if($('#user_pref_pincode').val()){
@@ -801,6 +805,7 @@ $(function() {
                         // alert(resp.responseText);
                         // render errors in form fields
                         var errors = JSON.parse(resp.responseText);
+                        $().toastmessage('showErrorToast', errors.messages);
                         for (error in errors) {
                             if ($('#div_id_' + error).hasClass('has-error')) {
                             } else {
