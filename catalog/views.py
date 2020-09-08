@@ -3481,7 +3481,9 @@ from wishlist.models import WishlistItem
 
 def browse_category_landing(request, category_slug=None, template_name="catalog/browse_site_category_land.html"):
     wishlist_list =[]
-    wishlist_items = WishlistItem.objects.filter(wishlist__customer=request.user)
+    wishlist_items = []
+    if request.user.is_authenticated:
+        wishlist_items = WishlistItem.objects.filter(wishlist__customer=request.user)
         
     for wish in wishlist_items:
         wishlist_list.append(wish.vendor_product.product.id)
@@ -3588,10 +3590,13 @@ def browse_category_landing(request, category_slug=None, template_name="catalog/
 def browse_brand_landing(request, brand_slug=None, template_name="catalog/browse_site_brand_land.html"):
 
     wishlist_list =[]
-    wishlist_items = WishlistItem.objects.filter(wishlist__customer=request.user)
+    wishlist_items = []
+    if request.user.is_authenticated:
+        wishlist_items = WishlistItem.objects.filter(wishlist__customer=request.user)
         
     for wish in wishlist_items:
         wishlist_list.append(wish.vendor_product.product.id)
+    
     page = 1
     no_of_products = settings.PRODUCTS_PER_PAGE
     products_found = 0
@@ -3687,7 +3692,9 @@ def browse_brand_landing(request, brand_slug=None, template_name="catalog/browse
 
 def browse_vendor_landing(request, vendor_slug=None, template_name="catalog/vendor2.html"):
     wishlist_list =[]
-    wishlist_items = WishlistItem.objects.filter(wishlist__customer=request.user)
+    wishlist_items = []
+    if request.user.is_authenticated:
+        wishlist_items = WishlistItem.objects.filter(wishlist__customer=request.user)
         
     for wish in wishlist_items:
         wishlist_list.append(wish.vendor_product.product.id)
