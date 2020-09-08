@@ -3477,8 +3477,14 @@ def catalog_ranking_sort_order():
     }
 
     return sort_order
+from wishlist.models import WishlistItem
 
 def browse_category_landing(request, category_slug=None, template_name="catalog/browse_site_category_land.html"):
+    wishlist_list =[]
+    wishlist_items = WishlistItem.objects.filter(wishlist__customer=request.user)
+        
+    for wish in wishlist_items:
+        wishlist_list.append(wish.vendor_product.product.id)
     page = 1
     no_of_products = settings.PRODUCTS_PER_PAGE
     products_found = 0
@@ -3570,6 +3576,9 @@ def browse_category_landing(request, category_slug=None, template_name="catalog/
 
     products = build_products(request, cust_category, data)
 
+
+
+
     if page < 2:
         cat_page_config_list = []
         for slug in cat_children_slugs:
@@ -3577,6 +3586,12 @@ def browse_category_landing(request, category_slug=None, template_name="catalog/
     return render(request, template_name, locals())
 
 def browse_brand_landing(request, brand_slug=None, template_name="catalog/browse_site_brand_land.html"):
+
+    wishlist_list =[]
+    wishlist_items = WishlistItem.objects.filter(wishlist__customer=request.user)
+        
+    for wish in wishlist_items:
+        wishlist_list.append(wish.vendor_product.product.id)
     page = 1
     no_of_products = settings.PRODUCTS_PER_PAGE
     products_found = 0
@@ -3671,6 +3686,11 @@ def browse_brand_landing(request, brand_slug=None, template_name="catalog/browse
     return render(request, template_name, locals())
 
 def browse_vendor_landing(request, vendor_slug=None, template_name="catalog/vendor2.html"):
+    wishlist_list =[]
+    wishlist_items = WishlistItem.objects.filter(wishlist__customer=request.user)
+        
+    for wish in wishlist_items:
+        wishlist_list.append(wish.vendor_product.product.id)
     page = 1
     no_of_products = settings.PRODUCTS_PER_PAGE
     products_found = 0

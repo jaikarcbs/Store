@@ -4765,6 +4765,53 @@ def vendor_dashboard_order_cancel(request, vendor_slug=None, template_name='dash
 
 
 
+def send_order_cancel_notification(request,order_id):
+    email_list = []
+    status = 'Processed'
+    order=Order.objects.get(id=order_id)
+    # vendor_admin = VendorAdminUser.objects.select_related().filter(vendor_id=order.vendor_id).first()
+    # if EMAIL_SUPERADMIN_USER:
+
+    #     email_list = EMAIL_SUPERADMIN_USER.split(',')
+
+    # if settings.ECOMM_COUNTRY == "UK":
+    #     if vendor_admin:
+    #         email_list.append(vendor_admin.user.email)
+    # else:
+    #     if vendor_admin and order.visible_to_vendor==True:
+    #         email_list.append(vendor_admin.user.email)
+    #     else:
+    #         pass
+
+    user_name = ""
+    user_email = ""
+    if request.user.first_name:
+        user_name += request.user.first_name
+    if user_name and request.user.first_name:
+        user_name += " " + request.user.last_name
+
+    user_email = order.email
+    try:
+        logger.error("order cancel notification to customer")
+        send_mail_util('mailers_inline_css/customer-order-cancel-notification.html',
+                       "Order Cancel Notification for order# %s" % (order.id),
+                       [user_email],
+                       request, {'order_id': order_id,'status':status, 'username': user_name, 'SITE_URL': SITE_URL}, email_list)
+    except Exception as e:
+        # log errrors to log file
+        logger.exception("error while sending order cancel notification email to customer.")
+        # raise e
+
+    # try:
+    #     logger.error("order notification to admin")
+    #     send_mail_util('mailers_inline_css/order-cancel-notification.html', "Order Cancel Notification", email_list,
+    #                    request, {'order_id': order_id, 'username': user_name, 'reason' : reason, 'SITE_URL': SITE_URL})
+    # except Exception as e:
+    #     # log errors to log file
+    #     logger.exception("error while sending order notification email to admins.")
+
+
+
 def edit_order_cancel(request, vendor_slug, cancel_id, action, template_name='dashboard/cancel_form.html'):
 
     allow_admin_users_only(request)
@@ -4803,9 +4850,15 @@ def edit_order_cancel(request, vendor_slug, cancel_id, action, template_name='da
             order_can=form.save()
             cancel_status = form.cleaned_data.get('cancel_status')
             if cancel_status == 'processed' and order_cancel.refund_opt == 'bank_transfer':
+                if settings.ECOMM_COUNTRY == "UK":
+                    send_order_cancel_notification(request,order.id)
+
                 refund_admin_form=RefundAdminForm()
                 show_form=True
             if cancel_status == 'processed' and not order_cancel.refund_opt == 'bank_transfer':
+                if settings.ECOMM_COUNTRY == "UK":
+                    send_order_cancel_notification(request,order.id)
+                    
                 refund_admin_form=CancelAdminForm()
                 show_form=True
 
