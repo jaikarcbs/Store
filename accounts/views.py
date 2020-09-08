@@ -3668,11 +3668,23 @@ def send_order_cancel_notification(request,order_id,reason):
             pass
 
     user_name = ""
-
+    user_email = ""
     if request.user.first_name:
         user_name += request.user.first_name
     if user_name and request.user.first_name:
         user_name += " " + request.user.last_name
+
+    user_email = order.email
+    try:
+        logger.error("order cancel notification to customer")
+        send_mail_util('mailers_inline_css/customer-order-cancel-notification.html',
+                       "Order Cancel Notification for order# %s" % (order.id),
+                       [user_email],
+                       request, {'order_id': order_id, 'username': user_name, 'SITE_URL': SITE_URL}, email_list)
+    except Exception as e:
+        # log errrors to log file
+        logger.exception("error while sending order cancel notification email to customer.")
+        # raise e
 
     try:
         logger.error("order notification to admin")
