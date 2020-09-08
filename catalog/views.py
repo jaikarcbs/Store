@@ -1315,6 +1315,19 @@ def browse_vendor_catalog(request, vendor_slug, category_slug=None, brand_slug=N
 #     return show_vendor_catalog3(request, vendor_slug, category_slug, brand_slug, template_name)
 #     # return show_vendor_faceted_nav(request,vendor_slug, category_slug,brand_slug,template_name)
 
+
+def get_servicable_vendors(request,vendor_id):
+    serviceable_list = []
+    serviceable = None
+    if 'user_pref_pincode' in request.session:
+        user_pref_pincode = request.session['user_pref_pincode']
+        if user_pref_pincode:
+            postcodes_split = str(user_pref_pincode).split(" ")
+            outcode = postcodes_split[0]
+            serviceable= VendorZipCode.objects.filter(outward_code=outcode,vendor__id=vendor_id)
+    print(vendor_id,serviceable,'----------')
+    return serviceable
+
 class VariantProduct(object):
     """docstring for VariantProduct"""
 
@@ -1333,6 +1346,13 @@ def buy_product_now(request):
     # print(next_url)
     if settings.ECOMM_COUNTRY == "UK":
         assert product_slug
+        serviceable=get_servicable_vendors(request,vendor_id)
+        if not serviceable:
+            errors_dict = {}
+            e2 = "Product Is Not Serviceable To The Entered Postcode."
+            errors_dict['messages'] = e2
+            return HttpResponseBadRequest(json.dumps(errors_dict))
+        
         cart_id = add_to_cart2(request, product_slug, vendor_id, quantity)
         checkout_url = reverse('show_cart')
         coupon_code = ""
@@ -1821,6 +1841,15 @@ def add_to_cart(request):
         logger.error("Add to cart : product_slug is empty")
         raise RuntimeError("Add to cart : product_slug is required !")
 
+    if settings.ECOMM_COUNTRY == "UK":
+        serviceable=get_servicable_vendors(request,vendor_id)
+        if not serviceable:
+            errors_dict = {}
+            # messages.add_message(request, messages.ERROR, "Product Is Not Serviceable To The Entered Postcode.")
+            e2 = "Product Is Not Serviceable To The Entered Postcode."
+            errors_dict['messages'] = e2
+            return HttpResponseBadRequest(json.dumps(errors_dict))
+        
     form = ProductAddToCartForm(request.POST,
                                 label_suffix=':', prefix="%s-%s" % (vendor_id, product_slug))
 
@@ -4802,6 +4831,7 @@ def superadmin_gmc_product_apply_cust_labels(request, template_name='catalog/sup
         return render(request, template_name,context )
 
 
+
 def add_to_cart_thumbnail(request):
     product_slug = request.POST.get('product', None)
     vendor_id = request.POST.get('vendor', None)
@@ -4828,6 +4858,14 @@ def add_to_cart_thumbnail(request):
         logger.error("Add to cart : product_slug is empty")
         raise RuntimeError("Add to cart : product_slug is required !")
 
+    if settings.ECOMM_COUNTRY == "UK":
+        serviceable=get_servicable_vendors(request,vendor_id)
+        if not serviceable:
+            errors_dict = {}
+            e2 = "Product Is Not Serviceable To The Entered Postcode."
+            errors_dict['messages'] = e2
+            return HttpResponseBadRequest(json.dumps(errors_dict))
+        
     # form = ProductAddToCartForm(request.POST,
     #                             label_suffix=':', prefix="%s-%s" % (vendor_id, product_slug))
 
