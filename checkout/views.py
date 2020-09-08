@@ -57,7 +57,7 @@ from .forms import (CheckoutAddressForm, CheckoutConfirmationForm,
 from .forms import get_payment_methods
 from .models import (Cash_On_Delivery_Charges, NoStockError, Order, OrderItem,
                      PaytmPaymentHistory, PayuMoneyPaymentHistory,
-                     ProductStockIssue, UserRewardPoint,OrderPayment,PaymentGateway,PaymentGatewayParam)
+                     ProductStockIssue, UserRewardPoint,VendorPayOpt,OrderPayment,PaymentGateway,PaymentGatewayParam)
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, redirect
 from myutils.shipstation import ShipStation, ShipStationWeight, ShipStationOrder,ShipStationItem, ShipStationAddress
@@ -177,6 +177,31 @@ payment_gateway_error_dict = {
 
 }
 
+
+
+def get_payment_option(request,vendor_id=None):
+    vendorpayopt = None
+    pay_method = None
+    if vendor_id:
+        vendorpayopt = VendorPayOpt.objects.filter(vendor__id=vendor_id)
+        if not vendorpayopt:
+            vendorpayopt = VendorPayOpt.objects.filter(is_platform=True)
+    else:
+        vendorpayopt = VendorPayOpt.objects.filter(is_platform=True)
+    if not vendorpayopt:
+        raise Exception("Payment Options not setup !")
+    # print(vendorpayopt,'vendorpayopt')
+
+    if settings.ECOMM_COUNTRY == "UK":
+        for pay in vendorpayopt:
+            if pay.pay_opt == OrderPayment.PAYPAL:
+                pay_method = OrderPayment.PAYPAL
+        if not pay_method:
+            raise Exception("Payment Options PAYPAL not setup !")
+
+        return pay_method
+    else:
+        return vendorpayopt
 
 def get_payment_gateway_credential(request,payment_method,vendor_id=None):
     payment_gateway_credential = {}
@@ -976,7 +1001,7 @@ def payment_gateway_complete(request, template_name='checkout/payment_gateway_co
                     send_sms_response_for_orders(request, "success", orders)
                     print(
                         "Payment is successful. Your order is placed. Now I can Empty the cart ")
-                    cart2.empty_cart(request)
+                    cart2.empty_cart_payumoney_success(request,user)
 
             template = loader.get_template(
                 'checkout/payment_gateway_complete.html')

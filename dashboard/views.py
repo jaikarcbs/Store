@@ -87,7 +87,7 @@ from .forms import (AirwayBillNoUpdateForm, AttributeoptionForm, BrandForm,
                     ShippingChargeReconUpdateForm, StockRangeForm,
                     SuperAdminDaywiseFilterForm, SuperAdminMonthwiseFilterForm,
                     TaxclassForm, VendorAdminDaywiseFilterForm,
-                    VendorAdminMonthwiseFilterForm,CsvImportForm,DeliveryOptionForm,VendorZipCodeForm,VenFreeShpOrdValForm,FreeShippingOrderValueForm,VendorDelOptForm,VendorPayOptForm)
+                    VendorAdminMonthwiseFilterForm,CsvImportForm,DeliveryOptionForm,VendorZipCodeForm,VenFreeShpOrdValForm,FreeShippingOrderValueForm,VendorDelOptForm,VendorPayOptForm,SuperAdminVendorPayOptForm)
 from .models import SuperAdminDashboardPref, VendorAdminDashboardPref
 from checkout.models import VendorDelOpt,VendorPayOpt,PaymentGateway, PaymentGatewayParam
 from dashboard.forms import PaymentGatewayForm, PaymentGatewayParamForm, VendorPaymentGatewayForm
@@ -304,8 +304,10 @@ def pending_order_list(request, vendor_slug=None, template_name='dashboard/pendi
                 VendorAdminUser.objects.select_related(), user=request.user)
             vendor_slug = vendor_admin.vendor.slug
 
-            pending_orders = Order.objects.filter(
-                status__in=[order_status], vendor__slug=vendor_slug,visible_to_vendor=True).select_related('vendor')
+            if settings.ECOMM_COUNTRY == "UK":
+                pending_orders = Order.objects.filter(status__in=[order_status], vendor__slug=vendor_slug).select_related('vendor')
+            else:
+                pending_orders = Order.objects.filter(status__in=[order_status], vendor__slug=vendor_slug,visible_to_vendor=True).select_related('vendor')
             # pending_orders = Order.objects.filter( status__in=[Order.SUBMITTED, Order.PROCESSED, Order.SHIPPED, Order.CANCELLED], vendor__slug=vendor_slug)
 
         if request.user.is_superuser == True:
@@ -4763,6 +4765,53 @@ def vendor_dashboard_order_cancel(request, vendor_slug=None, template_name='dash
 
 
 
+def send_order_cancel_notification(request,order_id):
+    email_list = []
+    status = 'Processed'
+    order=Order.objects.get(id=order_id)
+    # vendor_admin = VendorAdminUser.objects.select_related().filter(vendor_id=order.vendor_id).first()
+    # if EMAIL_SUPERADMIN_USER:
+
+    #     email_list = EMAIL_SUPERADMIN_USER.split(',')
+
+    # if settings.ECOMM_COUNTRY == "UK":
+    #     if vendor_admin:
+    #         email_list.append(vendor_admin.user.email)
+    # else:
+    #     if vendor_admin and order.visible_to_vendor==True:
+    #         email_list.append(vendor_admin.user.email)
+    #     else:
+    #         pass
+
+    user_name = ""
+    user_email = ""
+    if request.user.first_name:
+        user_name += request.user.first_name
+    if user_name and request.user.first_name:
+        user_name += " " + request.user.last_name
+
+    user_email = order.email
+    try:
+        logger.error("order cancel notification to customer")
+        send_mail_util('mailers_inline_css/customer-order-cancel-notification.html',
+                       "Order Cancel Notification for order# %s" % (order.id),
+                       [user_email],
+                       request, {'order_id': order_id,'status':status, 'username': user_name, 'SITE_URL': SITE_URL}, email_list)
+    except Exception as e:
+        # log errrors to log file
+        logger.exception("error while sending order cancel notification email to customer.")
+        # raise e
+
+    # try:
+    #     logger.error("order notification to admin")
+    #     send_mail_util('mailers_inline_css/order-cancel-notification.html', "Order Cancel Notification", email_list,
+    #                    request, {'order_id': order_id, 'username': user_name, 'reason' : reason, 'SITE_URL': SITE_URL})
+    # except Exception as e:
+    #     # log errors to log file
+    #     logger.exception("error while sending order notification email to admins.")
+
+
+
 def edit_order_cancel(request, vendor_slug, cancel_id, action, template_name='dashboard/cancel_form.html'):
 
     allow_admin_users_only(request)
@@ -4801,9 +4850,15 @@ def edit_order_cancel(request, vendor_slug, cancel_id, action, template_name='da
             order_can=form.save()
             cancel_status = form.cleaned_data.get('cancel_status')
             if cancel_status == 'processed' and order_cancel.refund_opt == 'bank_transfer':
+                if settings.ECOMM_COUNTRY == "UK":
+                    send_order_cancel_notification(request,order.id)
+
                 refund_admin_form=RefundAdminForm()
                 show_form=True
             if cancel_status == 'processed' and not order_cancel.refund_opt == 'bank_transfer':
+                if settings.ECOMM_COUNTRY == "UK":
+                    send_order_cancel_notification(request,order.id)
+                    
                 refund_admin_form=CancelAdminForm()
                 show_form=True
 
@@ -6806,20 +6861,19 @@ def add_vendor_payment_option(request,vendor_slug,template_name='dashboard/vendo
     payment_qs =VendorPayOpt.objects.filter(vendor=vendor)
     
     if request.method == 'POST':
-        form = VendorPayOptForm(request.POST)
+        form = VendorPayOptForm(request.POST,vendor_slug=vendor_slug)
         if form.is_valid():
             with transaction.atomic():
-                payment_method = form.cleaned_data.get('payment_method')
+                # payment_method = form.cleaned_data.get('payment_method')
                 # form.save()
-                # obj = form.save(commit=False)
-                # obj.vendor = vendor
-                # obj.pay_opt = payment_method
-                # obj.save()
-                VendorPayOpt.objects.create(vendor=vendor,pay_opt=payment_method)
+                obj = form.save(commit=False)
+                obj.vendor = vendor
+                obj.save()
+                # VendorPayOpt.objects.create(vendor=vendor,pay_opt=payment_method)
             return HttpResponseRedirect(success_url)
       
     else:
-        form = VendorPayOptForm()
+        form = VendorPayOptForm(vendor_slug=vendor_slug)
     context = {'payment_qs':payment_qs,'form':form,'vendor_slug':vendor_slug,'title':"Add Vendor Payment Option"}
     return render(request, template_name,context )
 
@@ -6835,18 +6889,18 @@ def edit_vendor_payment_option(request,pk,vendor_slug,template_name='dashboard/v
     instance =VendorPayOpt.objects.get(pk=pk)
 
     if request.method == "POST":
-        form = VendorPayOptForm(request.POST, initial={'payment_method':instance.pay_opt})
+        form = VendorPayOptForm(request.POST, instance=instance,vendor_slug=vendor_slug)
         if form.is_valid():
             with transaction.atomic():
-                # form.save()
-                payment_method = form.cleaned_data.get('payment_method')
+                form.save()
+                # payment_method = form.cleaned_data.get('payment_method')
                 
-                instance.pay_opt=payment_method
-                instance.save()
+                # instance.pay_opt=payment_method
+                # instance.save()
 
             return HttpResponseRedirect(success_url)
     else:
-        form = VendorPayOptForm(initial={'payment_method':instance.pay_opt})
+        form = VendorPayOptForm(instance=instance,vendor_slug=vendor_slug)
     context = {'form':form,'vendor_slug':vendor_slug,'title':"Update Vendor Payment Option"}
     return render(request, template_name,context )
 
@@ -7853,3 +7907,60 @@ def delete_vendor_dashboard_paymentgateway(request,pk,vendor_slug):
     dl.delete()
     messages.success(request,"Successfully Deleted Payment Gateway")
     return HttpResponseRedirect(success_url)
+
+
+#---------payment option super admin-----
+
+def super_admin_dashboard_payment_option(request, template_name='dashboard/super_admin_dashboard_payment_option.html'):
+    allow_admin_users_only(request)
+    payment_qs =VendorPayOpt.objects.all()
+    return render(request, template_name, locals())
+
+
+def super_admin_dashboard_add_payment_option(request,template_name='dashboard/super_admin_dashboard_payment_option_form.html'):
+    
+    allow_admin_users_only(request)
+    success_url = reverse('super_admin_dashboard_payment_option')
+    payment_qs =VendorPayOpt.objects.all()
+    
+    if request.method == 'POST':
+        form = SuperAdminVendorPayOptForm(request.POST)
+        if form.is_valid():
+            with transaction.atomic():
+                form.save()
+            return HttpResponseRedirect(success_url)
+      
+    else:
+        form = SuperAdminVendorPayOptForm()
+    context = {'payment_qs':payment_qs,'form':form,'title':"Add Payment Option"}
+    return render(request, template_name,context )
+
+
+def super_admin_dashboard_edit_payment_option(request,pk,template_name='dashboard/super_admin_dashboard_payment_option_form.html'):
+    allow_admin_users_only(request)
+    success_url = reverse('super_admin_dashboard_payment_option')
+    instance =VendorPayOpt.objects.get(pk=pk)
+    initial={'payment_method':instance.pay_opt,'vendor':instance.vendor,'is_platform':instance.is_platform}
+    if request.method == "POST":
+        form = SuperAdminVendorPayOptForm(request.POST, instance=instance)
+        if form.is_valid():
+            with transaction.atomic():
+                form.save()
+               
+            return HttpResponseRedirect(success_url)
+    else:
+        form = SuperAdminVendorPayOptForm(instance=instance)
+    context = {'form':form,'title':"Update Payment Option"}
+    return render(request, template_name,context )
+
+
+def super_admin_dashboard_delete_payment_option(request,pk):
+
+    allow_admin_users_only(request)
+
+    success_url = reverse('super_admin_dashboard_payment_option')
+    dl =VendorPayOpt.objects.get(pk=pk)
+    dl.delete()
+    messages.error(request,"Successfully Deleted Payment Option ")
+    return HttpResponseRedirect(success_url)
+
