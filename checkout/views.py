@@ -1004,8 +1004,9 @@ def payment_gateway_complete(request, template_name='checkout/payment_gateway_co
                     cart2.empty_cart_payumoney_success(request,user)
 
             template = loader.get_template(
-                'checkout/payment_gateway_complete.html')
-            context = {'post_dict': request.POST.items(), 'rewarded': total_reward_points, 'order_thank_you': order_thank_you_obj, 'data': data, 'status': status, 'error': error,
+                'checkout/receipt.html')
+            context = {'post_dict': request.POST.items(),'order': order,
+                'order_items': order_items, 'rewarded': total_reward_points, 'order_thank_you': order_thank_you_obj, 'data': data, 'status': status, 'error': error,
                        'error_message': error_message, }
             response = template.render(context, request)
             # print response
