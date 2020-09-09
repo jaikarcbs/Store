@@ -133,10 +133,10 @@
                     <div class="col-md-4">
                       <p class="font_13 color_brown"> <strong> INVOICE </strong></p>
                       <hr>
-                      
-                        <p> Items Sub Total: <span class="pull-right"><i class="fa fa-inr"></i> {{ order.total }}
+                       {% for oi in order_items %}
+                        <p> Items Sub Total: <span class="pull-right"><i class="fa fa-inr"></i> {{ oi.item_total }}
                             </span></p>
-
+                       {% endfor %}
 
                       <p> Shipping Charges: <span class="pull-right"> <i class="fa fa-inr"></i> {{ order.shipping_charges }} </span></p>
                       {% if order.payment_method == 'cod' %}
@@ -154,10 +154,8 @@
                     <a href="" class="btn btn_outline_green border_radius btn-block"> CONTINUE SHOPPING </a>
                 </div>
                 <div class="col-md-6">
-                  <a href="{% url 'printable_order_summary' %}?orderId={{ order.id }}">
-                      <button class="btn btn_green border_radius btn-block"   onclick="check_payment_mode()">
+                  <a href="{% url 'printable_order_summary' %}?orderId={{ order.id }}" class="btn btn_green border_radius btn-block"   onclick="check_payment_mode()">
                           PRINT INVOICE
-                      </button>
                   </a>
                 </div>
               </div>
