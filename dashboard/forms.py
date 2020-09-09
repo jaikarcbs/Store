@@ -5,12 +5,13 @@ import decimal
 from support.models import Query, Conversation
 import re
 
-from checkout.models import Order, OrderConversation,VendorDelOpt,VendorPayOpt, OrderPickupRequest,ShippingChargeReconciliation, OrderReturn,Refund, OrderReturnItem, OrderEdit, OrderCancel, Invoice
+from checkout.models import Order,OrderPayment, OrderConversation,VendorDelOpt,VendorPayOpt, OrderPickupRequest,ShippingChargeReconciliation, OrderReturn,Refund, OrderReturnItem, OrderEdit, OrderCancel, Invoice
 from .models import SuperAdminDashboardPref, VendorAdminDashboardPref
 from catalog.models import Vendor,Category,ProductAttribute,ProductVariationAttribute,ProductCategories,IntraStateTax,InterStateTax,DeliveryOption,VenFreeShpOrdVal,VendorShippingChargesGroup,ShippingChargesSlab,VendorZipCode,FreeShippingOrderValue,VendorProduct,Taxclass,AttributeOption,Brand,HsnCode, ProductStockSummary, StateProvince, Country, District, Product, City, PayableToVendor
 from accounts.models import UserProfile
 from checkout.forms import get_delivery_options,get_payment_methods
 from checkout.models import PaymentGateway, PaymentGatewayParam
+from django.conf import settings
 
 
 class DownloadOrdersForm(forms.Form):
@@ -1693,30 +1694,41 @@ class VendorDelOptForm(forms.ModelForm):
         model = VendorDelOpt
         fields = ('del_opt','percent',)
 
-class VendorPayOptForm(forms.ModelForm):
-    # payment_method = forms.ChoiceField(choices=get_payment_methods(), required=False)
+def get_payment_method():
+    if settings.ECOMM_COUNTRY == "UK":
+        choices = OrderPayment.PAYMENT_METHODS[1:2]
+    else:
+        choices = OrderPayment.PAYMENT_METHODS
+    print(choices,'-----')
+    return choices
+
+
+
+class VendorPayOptForm(forms.Form):
+    payment_method = forms.ChoiceField(choices=get_payment_method(), required=False)
     
     def __init__(self, *args, **kwargs):
         self.vendor_slug = kwargs.pop('vendor_slug')
+        self.instance = kwargs.pop('instance')
         super(VendorPayOptForm, self).__init__(*args, **kwargs)
-        self.fields['pay_opt'].required = True
+        self.fields['payment_method'].required = True
         self.helper = FormHelper()
         self.helper.form_tag = False
         self.helper.disable_csrf = True
         self.helper.layout = Layout(
             Div(
-                Div('pay_opt', css_class="col-md-6"),
+                Div('payment_method', css_class="col-md-6"),
 
                 css_class='row'
             ), 
            
         )
-    class Meta:
-        model = VendorPayOpt
-        fields = ('pay_opt',)
+    # class Meta:
+    #     model = VendorPayOpt
+    #     fields = ('pay_opt',)
 
     def clean(self):
-        payment_method =self.cleaned_data.get('pay_opt')
+        payment_method =self.cleaned_data.get('payment_method')
         if settings.ECOMM_COUNTRY == "UK":
             msg = 'Store Payment Method Already Exist'
         else:
@@ -1724,7 +1736,7 @@ class VendorPayOptForm(forms.ModelForm):
         
         
         if payment_method :
-            if self.instance.pk:
+            if self.instance and self.instance.pk:
                 try:
                     venshp = VendorPayOpt.objects.exclude(id=self.instance.pk).get(vendor__slug=self.vendor_slug,pay_opt=payment_method)
                     raise forms.ValidationError(msg)
@@ -1747,11 +1759,11 @@ class VendorPayOptForm(forms.ModelForm):
     
 
 class SuperAdminVendorPayOptForm(forms.ModelForm):
-    # payment_method = forms.ChoiceField(choices=get_payment_methods(), required=False)
+    payment_method = forms.ChoiceField(choices=get_payment_method(), required=False)
     
     def __init__(self, *args, **kwargs):
         super(SuperAdminVendorPayOptForm, self).__init__(*args, **kwargs)
-        self.fields['pay_opt'].required = True
+        self.fields['payment_method'].required = True
         if settings.ECOMM_COUNTRY =="UK":
             self.fields['vendor'].label='Store'
         self.helper = FormHelper()
@@ -1759,7 +1771,7 @@ class SuperAdminVendorPayOptForm(forms.ModelForm):
         self.helper.disable_csrf = True
         self.helper.layout = Layout(
             Div(
-                Div('pay_opt', css_class="col-md-6"),
+                Div('payment_method', css_class="col-md-6"),
                 css_class='row'
             ),  
             Div(
@@ -1774,10 +1786,10 @@ class SuperAdminVendorPayOptForm(forms.ModelForm):
 
     class Meta:
         model = VendorPayOpt
-        fields = ('vendor','is_platform','pay_opt')
+        fields = ('vendor','is_platform',)
 
     def clean(self):
-        payment_method =self.cleaned_data.get('pay_opt')
+        payment_method =self.cleaned_data.get('payment_method')
         vendor =self.cleaned_data.get('vendor')
         is_platform =self.cleaned_data.get('is_platform')
         if settings.ECOMM_COUNTRY == "UK":

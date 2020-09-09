@@ -6859,21 +6859,21 @@ def add_vendor_payment_option(request,vendor_slug,template_name='dashboard/vendo
 
     success_url = reverse('vendor_dashboard_payment_option',kwargs={"vendor_slug":vendor_slug})
     payment_qs =VendorPayOpt.objects.filter(vendor=vendor)
-    
+    instance = None
     if request.method == 'POST':
-        form = VendorPayOptForm(request.POST,vendor_slug=vendor_slug)
+        form = VendorPayOptForm(request.POST,instance=instance,vendor_slug=vendor_slug)
         if form.is_valid():
             with transaction.atomic():
-                # payment_method = form.cleaned_data.get('payment_method')
+                payment_method = form.cleaned_data.get('payment_method')
                 # form.save()
-                obj = form.save(commit=False)
-                obj.vendor = vendor
-                obj.save()
-                # VendorPayOpt.objects.create(vendor=vendor,pay_opt=payment_method)
+                # obj = form.save(commit=False)
+                # obj.vendor = vendor
+                # obj.save()
+                VendorPayOpt.objects.create(vendor=vendor,pay_opt=payment_method)
             return HttpResponseRedirect(success_url)
       
     else:
-        form = VendorPayOptForm(vendor_slug=vendor_slug)
+        form = VendorPayOptForm(instance=instance,vendor_slug=vendor_slug)
     context = {'payment_qs':payment_qs,'form':form,'vendor_slug':vendor_slug,'title':"Add Vendor Payment Option"}
     return render(request, template_name,context )
 
@@ -6887,20 +6887,20 @@ def edit_vendor_payment_option(request,pk,vendor_slug,template_name='dashboard/v
 
     success_url = reverse('vendor_dashboard_payment_option',kwargs={"vendor_slug":vendor_slug})
     instance =VendorPayOpt.objects.get(pk=pk)
-
+    initial={'payment_method':instance.pay_opt}
     if request.method == "POST":
-        form = VendorPayOptForm(request.POST, instance=instance,vendor_slug=vendor_slug)
+        form = VendorPayOptForm(request.POST,initial=initial, instance=instance,vendor_slug=vendor_slug)
         if form.is_valid():
             with transaction.atomic():
-                form.save()
-                # payment_method = form.cleaned_data.get('payment_method')
+                # form.save()
+                payment_method = form.cleaned_data.get('payment_method')
                 
-                # instance.pay_opt=payment_method
-                # instance.save()
+                instance.pay_opt=payment_method
+                instance.save()
 
             return HttpResponseRedirect(success_url)
     else:
-        form = VendorPayOptForm(instance=instance,vendor_slug=vendor_slug)
+        form = VendorPayOptForm(initial=initial,instance=instance,vendor_slug=vendor_slug)
     context = {'form':form,'vendor_slug':vendor_slug,'title':"Update Vendor Payment Option"}
     return render(request, template_name,context )
 
@@ -7927,7 +7927,11 @@ def super_admin_dashboard_add_payment_option(request,template_name='dashboard/su
         form = SuperAdminVendorPayOptForm(request.POST)
         if form.is_valid():
             with transaction.atomic():
-                form.save()
+                # form.save()
+                payment_method = form.cleaned_data.get('payment_method')
+                vendor = form.cleaned_data.get('vendor')
+                is_platform = form.cleaned_data.get('is_platform')
+                VendorPayOpt.objects.create(vendor=vendor,pay_opt=payment_method,is_platform=is_platform)
             return HttpResponseRedirect(success_url)
       
     else:
@@ -7942,14 +7946,21 @@ def super_admin_dashboard_edit_payment_option(request,pk,template_name='dashboar
     instance =VendorPayOpt.objects.get(pk=pk)
     initial={'payment_method':instance.pay_opt,'vendor':instance.vendor,'is_platform':instance.is_platform}
     if request.method == "POST":
-        form = SuperAdminVendorPayOptForm(request.POST, instance=instance)
+        form = SuperAdminVendorPayOptForm(request.POST,initial=initial, instance=instance)
         if form.is_valid():
             with transaction.atomic():
-                form.save()
-               
+                # form.save()
+                payment_method = form.cleaned_data.get('payment_method')
+                vendor = form.cleaned_data.get('vendor')
+                is_platform = form.cleaned_data.get('is_platform')
+                instance.pay_opt=payment_method
+                instance.vendor=vendor
+                instance.is_platform=is_platform
+                instance.save()
+
             return HttpResponseRedirect(success_url)
     else:
-        form = SuperAdminVendorPayOptForm(instance=instance)
+        form = SuperAdminVendorPayOptForm(initial=initial,instance=instance)
     context = {'form':form,'title':"Update Payment Option"}
     return render(request, template_name,context )
 
