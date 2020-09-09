@@ -27,6 +27,7 @@
         border-top: transparent !important;
         border-left: transparent !important;
         border-right: transparent !important;
+        border-bottom: 2px solid #499142 !important;
     }
     .color_green {
     color: #499142;
@@ -39,17 +40,17 @@
                 <img src="/static/dist/images/logo.svg">
     </div>
     
+    <center>
+        <b class="h5">
+          Details for Order #{{ order.id }}
+        </b><br>
+        <a href="#" onclick="javascript:window.print();">Print this page for your records.</a>
+    </center>
     <div class="container">
         <div class="container mt-5 mb-5 shadow">
-            <center>
-                <b class="h5">
-                  Details for Order #{{ order.id }}
-                </b><br>
-                <a href="#" onclick="javascript:window.print();">Print this page for your records.</a>
-            </center>
             <ul class="nav nav-tabs nav_product_dtls" role="tablist">
                 <li class="nav-item">
-                    <div class="btn nav-link prod_dtls_link font_size_14 active" data-toggle="tab"
+                    <div class="btn nav-link prod_dtls_link font_size_14  " data-toggle="tab"
                         href="#order_summary">
                         ORDER SUMMARY</div>
 
