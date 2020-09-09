@@ -87,7 +87,7 @@
                               <span class="pull-right"><i class="fa fa-inr"></i> {{ oi.item_total }} </span>
                                 
                             </p>
-                            <p>by:&nbsp;&nbsp;<a href="{% url 'vendor_catalog' vendor_slug=order.vendor.slug %}">{{ oi.vendor_product }}</a></p>
+                            <p>by:&nbsp;&nbsp;<a href="{% url 'vendor_catalog' vendor_slug=order.vendor.slug %}">{{ oi.vendor_product.vendor }}</a></p>
                             {% if oi.product.sku %} 
                                 <p class="font_size_13">Product SKU: {{ oi.product.sku}}</p>
                             {% endif %}   
