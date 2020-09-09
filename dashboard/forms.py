@@ -1699,7 +1699,7 @@ def get_payment_method():
         choices = OrderPayment.PAYMENT_METHODS[1:2]
     else:
         choices = OrderPayment.PAYMENT_METHODS
-    print(choices,'-----')
+
     return choices
 
 
