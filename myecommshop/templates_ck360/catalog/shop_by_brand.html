@@ -35,9 +35,10 @@
     margin: 1rem;
 }
 .autoplay-1 div {
-    background-size: cover;
+    background-size: cover; 
     background-repeat: no-repeat;
 }
+
 {% endblock inline_css_style %}
 
 
@@ -129,38 +130,39 @@
       {% endif %}
   </div>
 
-<div class="container-fluid">
-  <h5 class="mt-5">All Brands</h5>
-    <div class="card mt-3">
-      <div class="card-body">
-        <table class="table">
-          <tbody>
-              <tr>
-                <td class="alpha_td border-0" width="5%">
-                  <div class="badge badge_orange_square"></div>
-                </td>
-                <td class="flex_container border-0">
+ <div class="container-fluid">
+    <div class="row"style="padding-top:10px;">
+        <div class="col-md-12 ">
+            <div class="pull-center"><h4 class="mt-4">All Brands</h4></div>
+        </div>
+        <div class="col-md-12 mb-4">
+          <table class="table table-bordered">
             {% for char in shop_by_brand.groups %}
-                {% if char.starting_letter != '' %}
-                    <div class="flex_container no_border">
-                      <div class="card no_border mr-0 ml-2 mb-2">
-                        <a href="{% url 'shop_by_brand_from_letter' letter=char.starting_letter %}">
-                          <div class="brand_card_body absolute_center">
-                          <p class="text-center">{{char.starting_letter}}</p>
-                        </div>
-                        </a>
-                      </div>
+                <tr>
+                  <td class="alpha_td pull-center" style="width:10px;">
+                    <div class="badge badge_orange_square shop-by-brand-char">{{char.starting_letter}}</div>
+                  </td>
+                  <td>
+                    <div class="flex-container">
+                      {% for brand in char.brands %}
+                      <div>
+                            {% if brand.img_url %}
+                                    <a href="{% url 'browse_site_brand_catalog_land' brand_slug=brand.brand_slug  %}"><img  class="img-responsive " src="{{ MEDIA_URL }}{{ brand.img_url }}"
+                                    alt="{{ brand.brand_title }}"/><p class="text-center">{{brand.brand_title}}</p></a>
+                            {%else%}
+                                    <a href="{% url 'browse_site_brand_catalog_land' brand_slug=brand.brand_slug  %}"><img class="" src="/static/dist/images/150x150&text=No Image Uploaded.gif"
+                                    alt="{{ pv.brand_title }}"/><p class="text-center">{{brand.brand_title}}</p></a>
+                            {% endif %}
+                            </div>
+                      {% endfor %}
                     </div>
-              {% endif %}
-
-          {% endfor %}
-              </td>
-            </tr>
-        </tbody>
-      </table>
+                    </td>
+                </tr>
+            {% endfor %}
+          </table>
+        </div>
     </div>
   </div>
-</div>
 
   {% comment %}
 
