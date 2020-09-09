@@ -4,6 +4,12 @@
     border-bottom: 1px solid #f47920;
     padding-bottom: inherit;
 }
+
+.div_size{
+  height: 200px;
+  width: auto;
+  overflow-y: scroll;
+}
 </style>
 <nav class="navbar border">
     <ul class="navbar-nav vertical_navbar">
@@ -51,60 +57,51 @@
 
 
         {% if brand_list|length > 0 %}
-        <li class="nav-item">
-            <a class="nav-link border_bottom mb-2" href="#"><strong class="orange_border_bottom"> BRAND </strong></a>
-            {% with clear_brd_url=reset_urls_dict|get_item:'ref_rfb' %}
-            {% if clear_brd_url.enabled == True %}
-        <li class="d-spacing-micro s-list-item">
-            <span class="d-list-item">
-                <a class="d-link-normal s-navigation-item s-navigation-clear-link" href="{{ clear_brd_url.url }}">
-                    <span class="inline-block">
-                        <i class="fa fa-arrow-left"></i>
-                    </span>
-                    <span class="d-size-base d-color-base">Clear</span>
-                </a>
-            </span>
-        </li>
-        {% endif %}
-        {% endwith %}
-        {% for br in brand_list|slice:":5" %}
-        <a data-routing="" class="d-link-normal" rel="nofollow" tabindex="-1" href="{% if br.url %}{{ br.url }}{% endif %}">
-            <div class=" font_size_14 ml-3">
-                <input type="checkbox" {% if br.checked %}checked="checked" {% endif%}  onclick='window.location.assign("{% if br.url %}{{ br.url }}{% endif %}")'>
-                <label class=" {% if br.checked == True %}d-text-bold{% endif %} color_dark" for="{{br.slug}}">{{br.title}}</label>
-            </div>
-        </a>
-        {% endfor %}
-        {% if brand_list|length > 5 %}
-        <div class="form-group no-padding show-more">
-            <a style='cursor:pointer' class="no_decor font_size_14 ml-3" data-toggle="collapse" data-target="#brand"><span class="color_orange">View all</span></a>
-            <div class="more-div collapse" id="brand">
-                <div class="show-more-div">
-                    <div class="heading-div">
-                        <!-- <div class="heading">Brand</div> -->
-                        <input id="brand-filter-area" type="text" placeholder="Search Brand" style="width: 240px;margin-left: -1%;">
-                        <a style='cursor:pointer'><div class="close" data-toggle="collapse" data-target="#brand">✕
-                        </div></a>
-                    </div>
-                    <div class="content-div" id="br_content_div">
-                        <ul style="list-style: none;margin-left: -15%;margin-top: 5%;">
-                            {% for br in brand_list|slice:"5:" %}
-                            <li class="nav-item">
-                                <a data-routing="" class="d-link-normal" rel="nofollow" tabindex="-1" href="{% if br.url %}{{ br.url }}{% endif %}">
-                                    <div class=" font_size_14 ml-3">
-                                        <input type="checkbox" {% if br.checked %}checked="checked" {% endif%} onclick='window.location.assign("{% if br.url %}{{ br.url }}{% endif %}")'>
-                                        <label class=" {% if br.checked == True %}d-text-bold{% endif %} color_dark" for="{{br.slug}}">{{br.title}}</label>
-                                    </div>
-                                </a>
-                            </li>
-                            {% endfor %}
-                        </ul>
-                    </div>
-                </div>
-            </div>
-        </div>
-        {% endif %}
-        </li>
+
+                <a class="nav-link border_bottom mb-2" href="#"><strong class="orange_border_bottom" style="color: #3a3c4b;"> BRAND </strong></a>
+                    <div class="show-more-div ">
+
+                   <div class="heading-div">
+                            <input id="brand-filter-area" type="text" placeholder="Search Brand" style="width: 270px;">
+                      
+                        </div>
+                {% with clear_brd_url=reset_urls_dict|get_item:'ref_rfb' %}
+                {% if clear_brd_url.enabled == True %}
+
+
+            <li class="d-spacing-micro s-list-item">
+                <span class="d-list-item">
+                    <a class="d-link-normal s-navigation-item s-navigation-clear-link" href="{{ clear_brd_url.url }}">
+                        <span class="inline-block">
+                            <i class="fa fa-arrow-left"></i>
+                        </span>
+                        <span class="d-size-base d-color-base">Clear</span>
+                    </a>
+                </span>
+            </li>
+            {% endif %}
+            {% endwith %}
+            <div class="content-div div_size" id="br_content_div">
+                            <ul style="list-style: none;margin-left: -15%;margin-top: 5%;">
+                                {% for br in brand_list %}
+                                <li class="nav-item">
+                                    <a data-routing="" class="d-link-normal" rel="nofollow" tabindex="-1" href="{% if br.url %}{{ br.url }}{% endif %}">
+                                        <div class=" font_size_14 ml-3">
+                                            <input type="checkbox" {% if br.checked %}checked="checked" {% endif%} onclick='window.location.assign("{% if br.url %}{{ br.url }}{% endif %}")'>
+                                            <label class=" {% if br.checked == True %}d-text-bold{% endif %} color_dark" for="{{br.slug}}">{{br.title}}</label>
+                                        </div>
+                                    </a>
+                                </li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                        </div>
+
+
+
+
+
+
         {% endif %}
         {% if base_product %}
         <li class="nav-item">
@@ -136,8 +133,8 @@
         {% endif %}
         {% endwith %}
         {% for key, value in discount_percent_facet.items %}
-        <div class=" font_size_14 ">
-            <a data-routing="" class="d-link-normal s-navigation-item " href="{% url_replace search_url_full_path 'dcp' key %}" style="color:black;">
+        <div class=" font_size_14 " style="margin-left: 20px;">
+            <a data-routing="" class="d-link-normal s-navigation-item color_dark" href="{% url_replace search_url_full_path 'dcp' key %}">
                 {{value.text}}
             </a>
         </div>
@@ -219,6 +216,7 @@
                 <input type="text" maxlength="9" id="id_min-price" placeholder=" Min" name="min-price" {% if price_range_facet.checked %} value="{{ price_range_facet|get_item:'min-price' }}" {% endif %} class="d-input-text d-spacing-top-mini s-ref-price-range s-ref-price-padding" style="width:80px;"> &nbsp;
                 <span class="d-color-base s-ref-small-padding-left s-ref-price-currency">£</span>
                 <input type="text" maxlength="9" id="id_max-price" placeholder=" Max" name="max-price" {% if price_range_facet.checked %} value="{{ price_range_facet|get_item:'max-price' }}" {% endif %} class="d-input-text d-spacing-top-mini s-ref-price-range s-ref-price-padding" style="width:80px;">
+                <br>
                 <span class="d-button d-spacing-top-mini d-button-base s-small-margin-left">
                     <span class="d-button-inner">
                         <input class="d-button-input mt-2 ml-2" type="submit"  value="Go" >
@@ -255,7 +253,7 @@
                 <a data-routing="" class="d-link-normal color_dark s-navigation-item" rel="nofollow" tabindex="-1" href="{% url_delete search_url_full_path 'instock' %}{% if instock == 'default' %}&instock=availability{% endif %}">
                     <div class=" font_size_14 ml-3">
                         <input type="checkbox" name="" value="" {% if instock == 'availability' %}checked="checked" {% endif %}  onclick='window.location.assign("{% url_delete search_url_full_path 'instock' %}{% if instock == 'default' %}&instock=availability{% endif %}")'>
-                        <span class="d-size-base d-color-base {% if availability.checked == True %}d-text-bold{% endif %}">{{ availability.text }}</span>
+                        <span class="d-size-base d-color-base color_dark {% if availability.checked == True %}d-text-bold{% endif %}">{{ availability.text }}</span>
                         </label>
                     </div>
                 </a>
@@ -287,8 +285,8 @@
             {% for key, value in new_arrivals_facet.items %}
         <li id="{{ key }}">
             <span class="d-list-item">
-                <a data-routing="" class="d-link-normal color_dark s-navigation-item" href="{% url_replace search_url_full_path 'ar' key %}">
-                    <span class="d-size-base d-color-base {% if value.checked == True %}d-text-bold{% endif %}">{{ value.text }}</span>
+                <a data-routing="" class="d-link-normal color_dark s-navigation-item" href="{% url_replace search_url_full_path 'ar' key %}" style="margin-left: 20px;">
+                    <span class="d-size-base d-color-base color_dark {% if value.checked == True %}d-text-bold{% endif %}">{{ value.text }}</span>
                 </a>
             </span>
         </li>
