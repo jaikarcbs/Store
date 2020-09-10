@@ -289,7 +289,7 @@ hr {
     <div class="d-none d-sm-block">
       <div class="row homepage-redesign hidden-xs ">
         <!-- home page banner -->
-        <div class="autoplay_main_banner homepage-col
+        <div class="px-3 autoplay_main_banner homepage-col 
                 {% if homepage_config.main_banner_cols == '1-col' %}
                   col-md-3
                 {% elif homepage_config.main_banner_cols == '2-col' %}
@@ -299,7 +299,7 @@ hr {
                 {% elif homepage_config.main_banner_cols == '4-col' %}
                   col-md-12
                 {% endif %}
-                    ">
+                    "style="background-color: #f8f9fa !important;box-shadow: 0 .5rem 1rem rgba(0,0,0,.15) !important;">
           {% include "catalog/includes/homepage_banner.html" %}
         </div>
       <div class="
@@ -312,7 +312,7 @@ hr {
               {% elif homepage_config.sub_banner_cols == '4-col' %}
                 col-md-12
               {% endif %}
-                  ">
+                  " style="background-color: #f8f9fa !important; box-shadow: 0 .5rem 1rem rgba(0,0,0,.15) !important">
          <div class="row">
             <!-- side Banner1 -->
             {% if homepage_config.side_banner1 %}
