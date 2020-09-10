@@ -232,9 +232,9 @@ $(document).ready(function () {
             done: function (e, data) {
                 $.each(data.result.files, function (index, file) {
                     $('<p/>').text(file.name).appendTo('#files');
-                    window.location.href ="{% url 'vendor_dashboard_upload_image' vendor_slug=vendor_slug %}";
 
                 });
+                    window.location.href ="{% url 'vendor_dashboard_upload_image' vendor_slug=vendor_slug %}";
             },
             progressall: function (e, data) {
                 var progress = parseInt(data.loaded / data.total * 100, 10);
