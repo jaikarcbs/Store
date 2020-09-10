@@ -5036,7 +5036,7 @@ def add_category(request,vendor_slug,template_name='dashboard/vendor_dashboard_c
             category_qs = Category.objects.filter(vendor=vendor)
        
         if request.method == 'POST':
-            form = CategoryForm(request.POST,request.FILES)
+            form = CategoryForm(request.POST,request.FILES,vendor_slug=vendor_slug)
             if form.is_valid():
                 with transaction.atomic():
                     slug = slugify(form.cleaned_data.get('name'))
@@ -5047,7 +5047,7 @@ def add_category(request,vendor_slug,template_name='dashboard/vendor_dashboard_c
                 return HttpResponseRedirect(success_url)
 
         else:
-            form = CategoryForm()
+            form = CategoryForm(vendor_slug=vendor_slug)
         context = {'category_qs':category_qs,'form':form,'vendor_slug':vendor_slug,'title':"Add Category"}
         return render(request, template_name,context )
 
@@ -5066,7 +5066,7 @@ def edit_category(request,pk,vendor_slug,template_name='dashboard/vendor_dashboa
         else:
             instance = Category.objects.get(pk=pk,vendor=vendor)
         if request.method == "POST":
-            form = CategoryForm(request.POST,request.FILES, instance=instance)
+            form = CategoryForm(request.POST,request.FILES, instance=instance,vendor_slug=vendor_slug)
             if form.is_valid():
                 with transaction.atomic():
                     slug = slugify(form.cleaned_data.get('name'))
@@ -5075,7 +5075,7 @@ def edit_category(request,pk,vendor_slug,template_name='dashboard/vendor_dashboa
                     obj.save()
                 return HttpResponseRedirect(success_url)
         else:
-            form = CategoryForm(instance=instance)
+            form = CategoryForm(instance=instance,vendor_slug=vendor_slug)
         context = {'form':form,'vendor_slug':vendor_slug,'title':"Update Category"}
         return render(request, template_name,context )
 
@@ -5195,7 +5195,7 @@ def add_attributeoption(request,vendor_slug,template_name='dashboard/vendor_dash
             att_opt =AttributeOption.objects.filter(vendor=vendor)
 
         if request.method == 'POST':
-            form = AttributeoptionForm(request.POST)
+            form = AttributeoptionForm(request.POST,vendor_slug=vendor_slug)
             if form.is_valid():
                 with transaction.atomic():
                     slug = slugify(form.cleaned_data.get('title'))
@@ -5206,7 +5206,7 @@ def add_attributeoption(request,vendor_slug,template_name='dashboard/vendor_dash
                 return HttpResponseRedirect(success_url)
 
         else:
-            form = AttributeoptionForm()
+            form = AttributeoptionForm(vendor_slug=vendor_slug)
         context = {'att_opt':att_opt,'form':form,'vendor_slug':vendor_slug,'title':"Add AttributeOption"}
         return render(request, template_name,context )
 
@@ -5222,7 +5222,7 @@ def edit_attributeoption(request,pk,vendor_slug,template_name='dashboard/vendor_
         vendor = get_object_or_404(Vendor, slug=vendor_slug)
         instance =AttributeOption.objects.get(pk=pk)
         if request.method == "POST":
-            form = AttributeoptionForm(request.POST, instance=instance)
+            form = AttributeoptionForm(request.POST, instance=instance,vendor_slug=vendor_slug)
             if form.is_valid():
                 with transaction.atomic():
                     slug = slugify(form.cleaned_data.get('title'))
@@ -5231,7 +5231,7 @@ def edit_attributeoption(request,pk,vendor_slug,template_name='dashboard/vendor_
                     obj.save()
                 return HttpResponseRedirect(success_url)
         else:
-            form = AttributeoptionForm(instance=instance)
+            form = AttributeoptionForm(instance=instance,vendor_slug=vendor_slug)
         context = {'form':form,'vendor_slug':vendor_slug,'title':"Update AttributeOption"}
         return render(request, template_name,context )
 
@@ -5310,7 +5310,7 @@ def add_brand(request,vendor_slug,template_name='dashboard/vendor_dashboard_cata
             brand_qs =Brand.objects.filter(vendor=vendor)
 
         if request.method == 'POST':
-            form = BrandForm(request.POST,request.FILES)
+            form = BrandForm(request.POST,request.FILES,vendor_slug=vendor_slug)
             if form.is_valid():
                 with transaction.atomic():
                     slug = slugify(form.cleaned_data.get('title'))
@@ -5322,7 +5322,7 @@ def add_brand(request,vendor_slug,template_name='dashboard/vendor_dashboard_cata
                 return HttpResponseRedirect(success_url)
 
         else:
-            form = BrandForm()
+            form = BrandForm(vendor_slug=vendor_slug)
         context = {'brand_qs':brand_qs,'form':form,'vendor_slug':vendor_slug,'title':"Add Brand"}
         return render(request, template_name,context )
 
@@ -5338,7 +5338,7 @@ def edit_brand(request,pk,vendor_slug,template_name='dashboard/vendor_dashboard_
         vendor = get_object_or_404(Vendor, slug=vendor_slug)
         instance =Brand.objects.get(pk=pk)
         if request.method == "POST":
-            form = BrandForm(request.POST,request.FILES, instance=instance)
+            form = BrandForm(request.POST,request.FILES, instance=instance,vendor_slug=vendor_slug)
             if form.is_valid():
                 with transaction.atomic():
                     slug = slugify(form.cleaned_data.get('title'))
@@ -5348,7 +5348,7 @@ def edit_brand(request,pk,vendor_slug,template_name='dashboard/vendor_dashboard_
                     form.save_m2m()
                 return HttpResponseRedirect(success_url)
         else:
-            form = BrandForm(instance=instance)
+            form = BrandForm(instance=instance,vendor_slug=vendor_slug)
         context = {'form':form,'vendor_slug':vendor_slug,'title':"Update Brand"}
         return render(request, template_name,context )
 
@@ -5577,7 +5577,7 @@ def add_product(request,vendor_slug,template_name='dashboard/vendor_dashboard_ca
             product_qs = Product.objects.filter(vendor=vendor)
 
         if request.method == 'POST':
-            form = ProductForm(request.POST,request.FILES)
+            form = ProductForm(request.POST,request.FILES,vendor_slug=vendor_slug)
             attr_formset =ProductAttributeFormset(request.POST,prefix='attr')
             variation_att_formset =ProductVariationAttributeFormset(request.POST,prefix='varattr')
             categories_formset =ProductCategoriesFormset(request.POST,prefix='cat')
@@ -5627,7 +5627,7 @@ def add_product(request,vendor_slug,template_name='dashboard/vendor_dashboard_ca
                 return HttpResponseRedirect(success_url)
 
         else:
-            form = ProductForm()
+            form = ProductForm(vendor_slug=vendor_slug)
             attr_formset =ProductAttributeFormset(prefix='attr',queryset=ProductAttribute.objects.none())
             variation_att_formset =ProductVariationAttributeFormset(prefix='varattr',queryset=ProductVariationAttribute.objects.none())
             categories_formset =ProductCategoriesFormset(prefix='cat',queryset=ProductCategories.objects.none())
@@ -5653,7 +5653,7 @@ def edit_product(request,pk,vendor_slug,template_name='dashboard/vendor_dashboar
         inter_instance=InterStateTax.objects.filter(product=instance)
 
         if request.method == 'POST':
-            form = ProductForm(request.POST,request.FILES,instance=instance)
+            form = ProductForm(request.POST,request.FILES,instance=instance,vendor_slug=vendor_slug)
             attr_formset =ProductAttributeFormset(request.POST,prefix='attr')
             variation_att_formset =ProductVariationAttributeFormset(request.POST,prefix='varattr')
             categories_formset =ProductCategoriesFormset(request.POST,prefix='cat')
@@ -5753,7 +5753,7 @@ def edit_product(request,pk,vendor_slug,template_name='dashboard/vendor_dashboar
                 return HttpResponseRedirect(success_url)
 
         else:
-            form = ProductForm(instance=instance)
+            form = ProductForm(instance=instance,vendor_slug=vendor_slug)
             attr_formset =ProductAttributeFormset(prefix='attr',queryset=att_insance)
             variation_att_formset =ProductVariationAttributeFormset(prefix='varattr',queryset=var_instance)
             categories_formset =ProductCategoriesFormset(prefix='cat',queryset=cat_instance)
@@ -5828,7 +5828,7 @@ def add_vendor_product(request,vendor_slug,template_name='dashboard/vendor_dashb
     vendor_product_qs = VendorProduct.objects.filter(vendor=vendor).select_related('product')
 
     if request.method == 'POST':
-        form = VendorProductForm(request.POST)
+        form = VendorProductForm(request.POST,vendor_slug=vendor_slug)
         if form.is_valid():
             with transaction.atomic():
                 obj = form.save(commit=False)
@@ -5837,7 +5837,7 @@ def add_vendor_product(request,vendor_slug,template_name='dashboard/vendor_dashb
             return HttpResponseRedirect(success_url)
 
     else:
-        form = VendorProductForm()
+        form = VendorProductForm(vendor_slug=vendor_slug)
     context = {'vendor_product_qs':vendor_product_qs,'form':form,'vendor_slug':vendor_slug,'title':"Add VendorProduct"}
     return render(request, template_name,context )
 
@@ -5852,13 +5852,13 @@ def edit_vendor_product(request,pk,vendor_slug,template_name='dashboard/vendor_d
     
     instance = VendorProduct.objects.get(pk=pk,vendor=vendor)
     if request.method == "POST":
-        form = VendorProductForm(request.POST, instance=instance)
+        form = VendorProductForm(request.POST,vendor_slug=vendor_slug, instance=instance)
         if form.is_valid():
             with transaction.atomic():
                 form.save()
             return HttpResponseRedirect(success_url)
     else:
-        form = VendorProductForm(instance=instance)
+        form = VendorProductForm(vendor_slug=vendor_slug,instance=instance)
     context = {'form':form,'vendor_slug':vendor_slug,'title':"Update VendorProduct"}
     return render(request, template_name,context )
 
@@ -6017,9 +6017,12 @@ def vendor_dashboard_price_download_data(request,vendor_slug):
 def vendor_dashboard_price_download_csvfile(request,vendor_slug):
     response = HttpResponse(content_type='text/csv')  
     response['Content-Disposition'] = 'attachment;filename="vendor_price.csv"'  
-    vp_qs = VendorProduct.objects.filter(vendor__slug=vendor_slug).select_related('product')  
+    vp_qs = VendorProduct.objects.filter(vendor__slug=vendor_slug).select_related('product').order_by('product__title') 
     writer = csv.writer(response)  
     writer.writerow(['header_row','product','price_incl_tax','discount_percent','threshold_qty'])  
+    for vp in vp_qs:
+        if not vp.product.is_base_product:
+            writer.writerow(['',vp.product.title,vp.price_incl_tax,vp.discount_percent,vp.threshold_qty])  
     return response  
 
 def vendor_dashboard_stock_download_data(request,vendor_slug):
@@ -6037,10 +6040,13 @@ def vendor_dashboard_stock_download_data(request,vendor_slug):
 def vendor_dashboard_stock_download_csvfile(request,vendor_slug):
     response = HttpResponse(content_type='text/csv')  
     response['Content-Disposition'] = 'attachment;filename="inventory.csv"'  
-    product_qs = Product.objects.filter(vendor__slug=vendor_slug) 
+    product_qs = Product.objects.filter(vendor__slug=vendor_slug).order_by('title')
     writer = csv.writer(response)  
     writer.writerow(['header_row','product','qty'])  
-    return response
+    for prod in product_qs:
+        if not prod.is_base_product:
+            writer.writerow(['',prod.title,''])  
+    return response 
 
 def vendor_dashboard_category_download_csvfile(request,vendor_slug):
     response = HttpResponse(content_type='text/csv')  
@@ -6098,7 +6104,8 @@ def vendor_dashboard_hsncode_download_csvfile(request,vendor_slug):
     hsn_qs = HsnCode.objects.all() 
     writer = csv.writer(response)  
     writer.writerow(['header_row','chapter','title','description'])  
-
+    
+    return response
 
 def vendor_dashboard_brand_download_csvfile(request,vendor_slug):
     response = HttpResponse(content_type='text/csv')  
@@ -6859,21 +6866,21 @@ def add_vendor_payment_option(request,vendor_slug,template_name='dashboard/vendo
 
     success_url = reverse('vendor_dashboard_payment_option',kwargs={"vendor_slug":vendor_slug})
     payment_qs =VendorPayOpt.objects.filter(vendor=vendor)
-    
+    instance = None
     if request.method == 'POST':
-        form = VendorPayOptForm(request.POST,vendor_slug=vendor_slug)
+        form = VendorPayOptForm(request.POST,instance=instance,vendor_slug=vendor_slug)
         if form.is_valid():
             with transaction.atomic():
-                # payment_method = form.cleaned_data.get('payment_method')
+                payment_method = form.cleaned_data.get('payment_method')
                 # form.save()
-                obj = form.save(commit=False)
-                obj.vendor = vendor
-                obj.save()
-                # VendorPayOpt.objects.create(vendor=vendor,pay_opt=payment_method)
+                # obj = form.save(commit=False)
+                # obj.vendor = vendor
+                # obj.save()
+                VendorPayOpt.objects.create(vendor=vendor,pay_opt=payment_method)
             return HttpResponseRedirect(success_url)
       
     else:
-        form = VendorPayOptForm(vendor_slug=vendor_slug)
+        form = VendorPayOptForm(instance=instance,vendor_slug=vendor_slug)
     context = {'payment_qs':payment_qs,'form':form,'vendor_slug':vendor_slug,'title':"Add Vendor Payment Option"}
     return render(request, template_name,context )
 
@@ -6887,20 +6894,20 @@ def edit_vendor_payment_option(request,pk,vendor_slug,template_name='dashboard/v
 
     success_url = reverse('vendor_dashboard_payment_option',kwargs={"vendor_slug":vendor_slug})
     instance =VendorPayOpt.objects.get(pk=pk)
-
+    initial={'payment_method':instance.pay_opt}
     if request.method == "POST":
-        form = VendorPayOptForm(request.POST, instance=instance,vendor_slug=vendor_slug)
+        form = VendorPayOptForm(request.POST,initial=initial, instance=instance,vendor_slug=vendor_slug)
         if form.is_valid():
             with transaction.atomic():
-                form.save()
-                # payment_method = form.cleaned_data.get('payment_method')
+                # form.save()
+                payment_method = form.cleaned_data.get('payment_method')
                 
-                # instance.pay_opt=payment_method
-                # instance.save()
+                instance.pay_opt=payment_method
+                instance.save()
 
             return HttpResponseRedirect(success_url)
     else:
-        form = VendorPayOptForm(instance=instance,vendor_slug=vendor_slug)
+        form = VendorPayOptForm(initial=initial,instance=instance,vendor_slug=vendor_slug)
     context = {'form':form,'vendor_slug':vendor_slug,'title':"Update Vendor Payment Option"}
     return render(request, template_name,context )
 
@@ -7249,6 +7256,9 @@ def vendor_dashboard_upload_image(request,vendor_slug,template_name='dashboard/v
                     "picture_qs": list(picture_qs.values()),
                     'message':messages.success(request,message),
                 })
+            # message = "Image Uploaded Successfully"
+            # response['files'].append({'message':messages.success(request,message),
+            #     })
             # return render(request, template_name,locals() )
         return HttpResponse(json.dumps(response), content_type='application/json')
     if USE_SHARED_CATALOG == True:
@@ -7735,7 +7745,10 @@ def super_admin_catalog_setup_add_paymentgateway(request,template_name='dashboar
         
         if form.is_valid() and formset.is_valid():
             with transaction.atomic():
-                payment = form.save()
+                pay_method = form.cleaned_data.get('payment_method')
+                payment = form.save(commit=False)
+                payment.payment_method =pay_method
+                payment.save()
                 for param_form in formset:
                     param = param_form.cleaned_data
                     if param:
@@ -7767,7 +7780,8 @@ def super_admin_catalog_setup_edit_paymentgateway(request,pk,template_name='dash
    
         if form.is_valid() and param_formset.is_valid():
             with transaction.atomic():
-                py = PaymentGateway.objects.filter(id=pk).update(**form.cleaned_data)
+                pay_method = form.cleaned_data.pop('payment_method')
+                py = PaymentGateway.objects.filter(id=pk).update(payment_method=pay_method,**form.cleaned_data)
 
                 for p_form in param_formset:
                     if p_form.cleaned_data.get('id'):
@@ -7836,8 +7850,10 @@ def vendor_dashboard_add_paymentgateway(request,vendor_slug,template_name='dashb
         
         if form.is_valid() and param_formset.is_valid():
             with transaction.atomic():
+                pay_method = form.cleaned_data.get('payment_method')
                 payment = form.save(commit=False)
                 payment.vendor=vendor
+                payment.payment_method=pay_method
                 payment.save()
                 for param_form in param_formset:
                     param = param_form.cleaned_data
@@ -7870,7 +7886,8 @@ def vendor_dashboard_edit_paymentgateway(request,pk,vendor_slug,template_name='d
    
         if form.is_valid() and param_formset.is_valid():
             with transaction.atomic():
-                p = PaymentGateway.objects.filter(id=pk).update(vendor=vendor,**form.cleaned_data)
+                pay_method = form.cleaned_data.pop('payment_method')
+                p = PaymentGateway.objects.filter(id=pk).update(vendor=vendor,payment_method=pay_method,**form.cleaned_data)
                 for p_form in param_formset:
                     if p_form.cleaned_data.get('id'):
                         if not p_form.cleaned_data.get('DELETE'):
@@ -7927,7 +7944,11 @@ def super_admin_dashboard_add_payment_option(request,template_name='dashboard/su
         form = SuperAdminVendorPayOptForm(request.POST)
         if form.is_valid():
             with transaction.atomic():
-                form.save()
+                # form.save()
+                payment_method = form.cleaned_data.get('payment_method')
+                vendor = form.cleaned_data.get('vendor')
+                is_platform = form.cleaned_data.get('is_platform')
+                VendorPayOpt.objects.create(vendor=vendor,pay_opt=payment_method,is_platform=is_platform)
             return HttpResponseRedirect(success_url)
       
     else:
@@ -7942,14 +7963,21 @@ def super_admin_dashboard_edit_payment_option(request,pk,template_name='dashboar
     instance =VendorPayOpt.objects.get(pk=pk)
     initial={'payment_method':instance.pay_opt,'vendor':instance.vendor,'is_platform':instance.is_platform}
     if request.method == "POST":
-        form = SuperAdminVendorPayOptForm(request.POST, instance=instance)
+        form = SuperAdminVendorPayOptForm(request.POST,initial=initial, instance=instance)
         if form.is_valid():
             with transaction.atomic():
-                form.save()
-               
+                # form.save()
+                payment_method = form.cleaned_data.get('payment_method')
+                vendor = form.cleaned_data.get('vendor')
+                is_platform = form.cleaned_data.get('is_platform')
+                instance.pay_opt=payment_method
+                instance.vendor=vendor
+                instance.is_platform=is_platform
+                instance.save()
+
             return HttpResponseRedirect(success_url)
     else:
-        form = SuperAdminVendorPayOptForm(instance=instance)
+        form = SuperAdminVendorPayOptForm(initial=initial,instance=instance)
     context = {'form':form,'title':"Update Payment Option"}
     return render(request, template_name,context )
 
