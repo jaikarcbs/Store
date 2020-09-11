@@ -13,8 +13,16 @@
   <div class="d-prod-col">
     <div class="card no_border product_card border-0">
       <div class="text-center" style="position:relative;height:225px;">
-        <a href="javascript:addToWishlist('{{ p.product_slug }}', '{{ p.vendor_id }}')" data-productslug="{{ p.product_slug }}" data-vendorid="{{ p.vendor_id }}" id="{{ p.product_slug }}" class="top-right bg_circular" onclick="toggle_favourite('{{ p.product_slug }}','{{ p.product_slug }}')"><i class="fa fa-heart-o color_orange"></i></a>
-        <a href="javascript:addToWishlist('{{ p.product_slug }}', '{{ p.vendor_id }}')" id="{{ p.product_slug }}" class="top-right bg_circular hidden" onclick="toggle_favourite('{{ p.product_slug }}','{{ p.product_slug }}')"><i class="fa fa-heart color_orange"></i></a>
+         <a href="javascript:addToWishlist('{{ p.product_slug }}', '{{ p.vendor_id }}')" data-productslug="{{ p.product_slug }}" data-vendorid="{{ p.vendor_id }}" id="{{ p.product_slug }}" class="top-right bg_circular" onclick="toggle_favourite('{{ p.product_slug }}','{{ p.product_slug }}')">
+                    
+                    {% if p.product_id in wishlist_list %}
+                        <i onclick="myFunction2(this)" class="fa fa-heart color_orange"></i>
+              {% else %}
+                        <i  onclick="myFunction(this)" class="fa fa-heart-o color_orange"></i>
+              {% endif %}
+                   
+                </a>
+       
         <img src="{% static 'images/veg_logo.svg' %}" class="bottom-left">
             {% if p.discount_percent > 0 %}
                    <span class="badge badge_pink bottom-right">
@@ -114,3 +122,17 @@
   </form>
 </div>
 {% endcomment %}
+<script>
+
+function myFunction(x) {
+  $(x).toggleClass("fa-heart-o fa-heart"); 
+
+}
+</script>
+<script>
+
+function myFunction2(x) {
+  $(x).toggleClass("fa-heart-o fa-heart"); 
+
+}
+</script>
