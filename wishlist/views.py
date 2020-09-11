@@ -68,9 +68,11 @@ def add_to_wishlist(request):
                 else:
                     try:
 
-                        WishlistItem.objects.get(
+                        w=WishlistItem.objects.get(
                             wishlist=wishlist, vendor_product=vendor_product)
-                        msg = "This Product already exists in your wishlist !"
+                        w.delete()
+
+                        msg = "This Product removed from wishlist !"
                     except  WishlistItem.DoesNotExist:
                         WishlistItem.objects.create(
                             wishlist=wishlist, vendor_product=vendor_product)
