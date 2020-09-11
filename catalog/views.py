@@ -310,6 +310,13 @@ def browse_site_brand_land(request, category_slug=None, brand_slug=None, templat
 
 # used ************************************************************************
 def index3(request, category_slug=None, brand_slug=None, template_name="landing_page3.html"):
+    wishlist_list =[]
+    wishlist_items = []
+    if request.user.is_authenticated:
+        wishlist_items = WishlistItem.objects.filter(wishlist__customer=request.user)
+        
+    for wish in wishlist_items:
+        wishlist_list.append(wish.vendor_product.product.slug)
     if request.user.username:
         CartItem.objects.filter(user=request.user,is_buy_now=True).delete()
         cart_item_qs=CartItem.objects.filter(user=request.user,is_buy_now=False).order_by('-created')
@@ -393,6 +400,7 @@ def index3(request, category_slug=None, brand_slug=None, template_name="landing_
     #     print(i.id)
 
     context = {
+        'wishlist_list':wishlist_list,
         'homepage_config': homepage_config,
         'user_pref_pincode': user_pref_pincode,
         'user_city_by_ipaddress': user_city_by_ipaddress,
@@ -1422,6 +1430,13 @@ def show_product(request, product_slug, template_name="catalog/product2.html"):
     # company_profile = CompanyProfile.objects.first()
 
     # check whether we are selling this product ??
+    wishlist_list =[]
+    wishlist_items = []
+    if request.user.is_authenticated:
+        wishlist_items = WishlistItem.objects.filter(wishlist__customer=request.user)
+        
+    for wish in wishlist_items:
+        wishlist_list.append(wish.vendor_product.product.slug)
     cust_category = None
     if request.user.is_authenticated and not request.user.is_staff and not request.user.is_superuser:
         cust = UserProfile.objects.select_related('customer_cat').get(user=request.user)
@@ -3334,6 +3349,13 @@ def search_products(request, template_name="search/search.html"):
     return render(request, template_name, locals())
 
 def load_carousel_products(request, template_name='catalog/widgets/row_featured_div_products.html'):
+    wishlist_list =[]
+    wishlist_items = []
+    if request.user.is_authenticated:
+        wishlist_items = WishlistItem.objects.filter(wishlist__customer=request.user)
+        
+    for wish in wishlist_items:
+        wishlist_list.append(wish.vendor_product.product.id)
     vpid = None
     products_type = "related"
     vendor_product = None
