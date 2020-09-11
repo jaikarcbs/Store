@@ -15,9 +15,9 @@
     </p> -->
 
 {% if vendor_product.discount_percent > 0 %}
-<p class="card-text"><strong>{{ vendor_product.get_price_incl_tax|currency }}</strong></p>
+<p class="card-text"><strong>{{ vendor_product.get_discounted_price_incl_tax|currency }}</strong></p>
 <strike class="text-muted">
-    <p class="card-text ml-2"><strong>{{ vendor_product.get_discounted_price_incl_tax|currency }}</strong></p>
+    <p class="card-text ml-2"><strong>{{ vendor_product.get_price_incl_tax|currency }}</strong></p>
 </strike>
 
 <!-- <div class="ml-4"> <span class="badge badge_pink">{{ vendor_product.discount_percent|floatformat }}% off</span> </div>

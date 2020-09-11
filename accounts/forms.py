@@ -787,10 +787,10 @@ class VendorCreationForm(forms.ModelForm):
         if ECOMM_COUNTRY=='UK':
             self.fields['city_name'].label = "Town"
             self.fields['zipcode'].label = "Postcode"
-            self.fields['gst_registration_no'].label = "Vat Number"
-            self.fields['gst_registration_no'].required=True
-            self.fields['pan_number'].widget = forms.HiddenInput()
-            self.fields['pan_number'].required = False
+            self.fields['pan_number'].label = "Vat Number"
+            self.fields['pan_number'].required=True
+            self.fields['gst_registration_no'].widget = forms.HiddenInput()
+            self.fields['gst_registration_no'].required = False
             self.fields['city'].required = False
             self.fields['state'].required = False
             self.fields['city_name'].required = False

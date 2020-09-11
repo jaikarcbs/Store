@@ -81,6 +81,34 @@ class CategoryForm(forms.ModelForm):
         'parent',
         'image',)
 
+    def clean(self):
+        title =self.cleaned_data.get('name')
+        # slug_str = "%s %s " % (title)
+        slug = slugify(force_text(title))
+        msg = 'Category {0} Already Exist'.format(title)
+        if self.instance.pk:
+            try:
+                prod = models.Category.objects.exclude(id=self.instance.pk).get(slug=slug)
+                raise forms.ValidationError(msg)
+            except models.Category.MultipleObjectsReturned:
+                    raise forms.ValidationError(msg)
+            except models.Category.DoesNotExist:
+                pass
+
+        else:
+
+            try:
+                prod = models.Category.objects.get(slug=slug)
+                raise forms.ValidationError(msg)
+            except models.Category.MultipleObjectsReturned:
+                raise forms.ValidationError(msg)
+            except models.Category.DoesNotExist:
+                pass
+            
+                
+        return self.cleaned_data
+
+
 
     # def clean(self):
     #     name =self.cleaned_data.get('name')
@@ -172,6 +200,32 @@ class AttributeoptionForm(forms.ModelForm):
         'show_in_filter',
         )
 
+    def clean(self):
+        title =self.cleaned_data.get('title')
+        # slug_str = "%s %s " % (title)
+        slug = slugify(force_text(title))
+        msg = 'AttributeOption {0} Already Exist'.format(title)
+        if self.instance.pk:
+            try:
+                prod = models.AttributeOption.objects.exclude(id=self.instance.pk).get(slug=slug)
+                raise forms.ValidationError(msg)
+            except models.AttributeOption.MultipleObjectsReturned:
+                    raise forms.ValidationError(msg)
+            except models.AttributeOption.DoesNotExist:
+                pass
+
+        else:
+
+            try:
+                prod = models.AttributeOption.objects.get(slug=slug)
+                raise forms.ValidationError(msg)
+            except models.AttributeOption.MultipleObjectsReturned:
+                raise forms.ValidationError(msg)
+            except models.AttributeOption.DoesNotExist:
+                pass
+            
+                
+        return self.cleaned_data
 
 
 
@@ -181,6 +235,7 @@ class BrandForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super(BrandForm, self).__init__(*args, **kwargs)
         self.fields['title'].required = True
+        self.fields['categories'].required = False
         self.helper = FormHelper()
         self.helper.form_tag = False
         self.helper.disable_csrf = True
@@ -217,6 +272,33 @@ class BrandForm(forms.ModelForm):
         'image',
         'is_top_brand',
         )
+
+    def clean(self):
+        title =self.cleaned_data.get('title')
+        # slug_str = "%s %s " % (title)
+        slug = slugify(force_text(title))
+        msg = 'Brand {0} Already Exist'.format(title)
+        if self.instance.pk:
+            try:
+                prod = models.Brand.objects.exclude(id=self.instance.pk).get(slug=slug)
+                raise forms.ValidationError(msg)
+            except models.Brand.MultipleObjectsReturned:
+                    raise forms.ValidationError(msg)
+            except models.Brand.DoesNotExist:
+                pass
+
+        else:
+
+            try:
+                prod = models.Brand.objects.get(slug=slug)
+                raise forms.ValidationError(msg)
+            except models.Brand.MultipleObjectsReturned:
+                raise forms.ValidationError(msg)
+            except models.Brand.DoesNotExist:
+                pass
+            
+                
+        return self.cleaned_data
 
 class HsnCodeForm(forms.ModelForm):
 

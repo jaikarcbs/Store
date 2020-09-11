@@ -4,13 +4,15 @@ from crispy_forms.layout import Layout, Fieldset, ButtonHolder, Submit, Div, Fie
 import decimal
 from support.models import Query, Conversation
 import re
-
-from checkout.models import Order, OrderConversation,VendorDelOpt,VendorPayOpt, OrderPickupRequest,ShippingChargeReconciliation, OrderReturn,Refund, OrderReturnItem, OrderEdit, OrderCancel, Invoice
+from django.utils.encoding import force_text
+from django.utils.text import slugify
+from checkout.models import Order,OrderPayment, OrderConversation,VendorDelOpt,VendorPayOpt, OrderPickupRequest,ShippingChargeReconciliation, OrderReturn,Refund, OrderReturnItem, OrderEdit, OrderCancel, Invoice
 from .models import SuperAdminDashboardPref, VendorAdminDashboardPref
 from catalog.models import Vendor,Category,ProductAttribute,ProductVariationAttribute,ProductCategories,IntraStateTax,InterStateTax,DeliveryOption,VenFreeShpOrdVal,VendorShippingChargesGroup,ShippingChargesSlab,VendorZipCode,FreeShippingOrderValue,VendorProduct,Taxclass,AttributeOption,Brand,HsnCode, ProductStockSummary, StateProvince, Country, District, Product, City, PayableToVendor
 from accounts.models import UserProfile
 from checkout.forms import get_delivery_options,get_payment_methods
 from checkout.models import PaymentGateway, PaymentGatewayParam
+from django.conf import settings
 
 
 class DownloadOrdersForm(forms.Form):
@@ -1152,8 +1154,13 @@ class PaidToVendorForm(forms.ModelForm):
 class CategoryForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
+        self.vendor_slug = kwargs.pop('vendor_slug')
         super(CategoryForm, self).__init__(*args, **kwargs)
         self.fields['name'].required = True
+        if self.instance:
+            self.fields['parent'].queryset = Category.objects.exclude(id=self.instance.pk).filter(vendor__slug=self.vendor_slug).order_by('name')
+        else:
+            self.fields['parent'].queryset = Category.objects.filter(vendor__slug=self.vendor_slug).order_by('name')
         self.helper = FormHelper()
         self.helper.form_tag = False
         self.helper.disable_csrf = True
@@ -1221,21 +1228,33 @@ class CategoryForm(forms.ModelForm):
         'image',)
 
 
-    # def clean(self):
-    #     name =self.cleaned_data.get('name')
-    #     vendor =self.cleaned_data.get('vendor')
-    #     slug = slugify(name)
-        
-    #         # raise forms.ValidationError(' purchase_price fields is required')
-    #     if vendor:
-    #         ven_category_qs = Category.objects.filter(vendor=vendor)
-    #         cat_ven_slug_list=[]
-    #         for cat in ven_category_qs:
-    #             cat_ven_slug_list.append(cat.slug)
-    #         if slug in cat_ven_slug_list:
-    #             raise forms.ValidationError('Category Already Exist')
-        
-    #     return self.cleaned_data
+    def clean(self):
+        vendor_slug =self.vendor_slug
+        title =self.cleaned_data.get('name')
+        slug_str = "%s %s " % (title, self.vendor_slug)
+        slug = slugify(force_text(slug_str))
+        msg = 'Category {0} Already Exist'.format(title)
+        if self.instance.pk:
+            try:
+                prod = Category.objects.exclude(id=self.instance.pk).get(vendor__slug=vendor_slug,slug=slug)
+                raise forms.ValidationError(msg)
+            except Category.MultipleObjectsReturned:
+                    raise forms.ValidationError(msg)
+            except Category.DoesNotExist:
+                pass
+
+        else:
+
+            try:
+                prod = Category.objects.get(vendor__slug=vendor_slug,slug=slug)
+                raise forms.ValidationError(msg)
+            except Category.MultipleObjectsReturned:
+                raise forms.ValidationError(msg)
+            except Category.DoesNotExist:
+                pass
+            
+                
+        return self.cleaned_data
 
 
 class TaxclassForm(forms.ModelForm):
@@ -1275,6 +1294,7 @@ class TaxclassForm(forms.ModelForm):
 class AttributeoptionForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
+        self.vendor_slug = kwargs.pop('vendor_slug')
         super(AttributeoptionForm, self).__init__(*args, **kwargs)
         self.fields['title'].required = True
         self.helper = FormHelper()
@@ -1309,6 +1329,34 @@ class AttributeoptionForm(forms.ModelForm):
         'show_in_filter',
         )
 
+    def clean(self):
+        vendor_slug =self.vendor_slug
+        title =self.cleaned_data.get('title')
+        slug_str = "%s %s " % (title, self.vendor_slug)
+        slug = slugify(force_text(slug_str))
+        msg = 'Attribute Option {0} Already Exist'.format(title)
+        if self.instance.pk:
+            try:
+                prod = AttributeOption.objects.exclude(id=self.instance.pk).get(vendor__slug=vendor_slug,slug=slug)
+                raise forms.ValidationError(msg)
+            except AttributeOption.MultipleObjectsReturned:
+                    raise forms.ValidationError(msg)
+            except AttributeOption.DoesNotExist:
+                pass
+
+        else:
+
+            try:
+                prod = AttributeOption.objects.get(vendor__slug=vendor_slug,slug=slug)
+                raise forms.ValidationError(msg)
+            except AttributeOption.MultipleObjectsReturned:
+                raise forms.ValidationError(msg)
+            except AttributeOption.DoesNotExist:
+                pass
+            
+                
+        return self.cleaned_data
+
 
 
 
@@ -1316,8 +1364,12 @@ class AttributeoptionForm(forms.ModelForm):
 class BrandForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
+        self.vendor_slug = kwargs.pop('vendor_slug')
         super(BrandForm, self).__init__(*args, **kwargs)
         self.fields['title'].required = True
+        self.fields['categories'].required = False
+        self.fields['categories'].queryset = Category.objects.filter(vendor__slug=self.vendor_slug) 
+
         self.helper = FormHelper()
         self.helper.form_tag = False
         self.helper.disable_csrf = True
@@ -1354,6 +1406,34 @@ class BrandForm(forms.ModelForm):
         'image',
         'is_top_brand',
         )
+
+    def clean(self):
+        vendor_slug =self.vendor_slug
+        title =self.cleaned_data.get('title')
+        slug_str = "%s %s " % (title, self.vendor_slug)
+        slug = slugify(force_text(slug_str))
+        msg = 'Brand {0} Already Exist'.format(title)
+        if self.instance.pk:
+            try:
+                prod = Brand.objects.exclude(id=self.instance.pk).get(vendor__slug=vendor_slug,slug=slug)
+                raise forms.ValidationError(msg)
+            except Brand.MultipleObjectsReturned:
+                    raise forms.ValidationError(msg)
+            except Brand.DoesNotExist:
+                pass
+
+        else:
+
+            try:
+                prod = Brand.objects.get(vendor__slug=vendor_slug,slug=slug)
+                raise forms.ValidationError(msg)
+            except Brand.MultipleObjectsReturned:
+                raise forms.ValidationError(msg)
+            except Brand.DoesNotExist:
+                pass
+            
+                
+        return self.cleaned_data
 
 class HsnCodeForm(forms.ModelForm):
 
@@ -1409,8 +1489,11 @@ class ProductFilterForm(forms.Form):
 class ProductForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
+        self.vendor_slug = kwargs.pop('vendor_slug')
         super(ProductForm, self).__init__(*args, **kwargs)
         self.fields['title'].required = True
+        self.fields['brand_info'].queryset = Brand.objects.filter(vendor__slug=self.vendor_slug) 
+        self.fields['base_product'].queryset = Product.objects.filter(vendor__slug=self.vendor_slug) 
         self.helper = FormHelper()
         self.helper.form_tag = False
         self.helper.disable_csrf = True
@@ -1583,6 +1666,32 @@ class ProductForm(forms.ModelForm):
         if is_base_product == True and base_product:
             raise forms.ValidationError(
                 "Please de select base product. A base product cannot have a base product !" )
+
+        vendor_slug =self.vendor_slug
+        title =self.cleaned_data.get('title')
+        slug_str = "%s %s " % (title, self.vendor_slug)
+        slug = slugify(force_text(slug_str))
+        msg = 'Product {0} Already Exist'.format(title)
+        if self.instance.pk:
+            try:
+                prod = Product.objects.exclude(id=self.instance.pk).get(vendor__slug=vendor_slug,slug=slug)
+                raise forms.ValidationError(msg)
+            except Product.MultipleObjectsReturned:
+                    raise forms.ValidationError(msg)
+            except Product.DoesNotExist:
+                pass
+
+        else:
+
+            try:
+                prod = Product.objects.get(vendor__slug=vendor_slug,slug=slug)
+                raise forms.ValidationError(msg)
+            except Product.MultipleObjectsReturned:
+                raise forms.ValidationError(msg)
+            except Product.DoesNotExist:
+                pass
+            
+                
         return self.cleaned_data
 
 
@@ -1590,8 +1699,10 @@ class ProductForm(forms.ModelForm):
 class VendorProductForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
+        self.vendor_slug = kwargs.pop('vendor_slug')
         super(VendorProductForm, self).__init__(*args, **kwargs)
         self.fields['product'].required = True
+        self.fields['product'].queryset = Product.objects.filter(vendor__slug=self.vendor_slug) 
         self.helper = FormHelper()
         self.helper.form_tag = False
         self.helper.disable_csrf = True
@@ -1675,6 +1786,34 @@ class VendorProductForm(forms.ModelForm):
     'visible_to_custom_cat',
     )
 
+    def clean(self):
+        product =self.cleaned_data.get('product')
+        # slug_str = "%s %s " % (title, self.vendor_slug)
+        # slug = slugify(force_text(slug_str))
+        msg = 'Store Product {0} Already Exist'.format(product)
+        if self.instance.pk:
+            try:
+                prod = VendorProduct.objects.exclude(id=self.instance.pk).get(vendor__slug=self.vendor_slug,product=product)
+                raise forms.ValidationError(msg)
+            except VendorProduct.MultipleObjectsReturned:
+                    raise forms.ValidationError(msg)
+            except VendorProduct.DoesNotExist:
+                pass
+
+        else:
+
+            try:
+                prod = VendorProduct.objects.get(vendor__slug=self.vendor_slug,product=product)
+                raise forms.ValidationError(msg)
+            except VendorProduct.MultipleObjectsReturned:
+                raise forms.ValidationError(msg)
+            except VendorProduct.DoesNotExist:
+                pass
+            
+                
+        return self.cleaned_data
+
+
 
 class CsvImportForm(forms.Form):
     csv_file = forms.FileField()
@@ -1693,30 +1832,41 @@ class VendorDelOptForm(forms.ModelForm):
         model = VendorDelOpt
         fields = ('del_opt','percent',)
 
-class VendorPayOptForm(forms.ModelForm):
-    # payment_method = forms.ChoiceField(choices=get_payment_methods(), required=False)
+def get_payment_method():
+    if settings.ECOMM_COUNTRY == "UK":
+        choices = OrderPayment.PAYMENT_METHODS[1:2]
+    else:
+        choices = OrderPayment.PAYMENT_METHODS
+
+    return choices
+
+
+
+class VendorPayOptForm(forms.Form):
+    payment_method = forms.ChoiceField(choices=get_payment_method(), required=False)
     
     def __init__(self, *args, **kwargs):
         self.vendor_slug = kwargs.pop('vendor_slug')
+        self.instance = kwargs.pop('instance')
         super(VendorPayOptForm, self).__init__(*args, **kwargs)
-        self.fields['pay_opt'].required = True
+        self.fields['payment_method'].required = True
         self.helper = FormHelper()
         self.helper.form_tag = False
         self.helper.disable_csrf = True
         self.helper.layout = Layout(
             Div(
-                Div('pay_opt', css_class="col-md-6"),
+                Div('payment_method', css_class="col-md-6"),
 
                 css_class='row'
             ), 
            
         )
-    class Meta:
-        model = VendorPayOpt
-        fields = ('pay_opt',)
+    # class Meta:
+    #     model = VendorPayOpt
+    #     fields = ('pay_opt',)
 
     def clean(self):
-        payment_method =self.cleaned_data.get('pay_opt')
+        payment_method =self.cleaned_data.get('payment_method')
         if settings.ECOMM_COUNTRY == "UK":
             msg = 'Store Payment Method Already Exist'
         else:
@@ -1724,7 +1874,7 @@ class VendorPayOptForm(forms.ModelForm):
         
         
         if payment_method :
-            if self.instance.pk:
+            if self.instance and self.instance.pk:
                 try:
                     venshp = VendorPayOpt.objects.exclude(id=self.instance.pk).get(vendor__slug=self.vendor_slug,pay_opt=payment_method)
                     raise forms.ValidationError(msg)
@@ -1747,11 +1897,11 @@ class VendorPayOptForm(forms.ModelForm):
     
 
 class SuperAdminVendorPayOptForm(forms.ModelForm):
-    # payment_method = forms.ChoiceField(choices=get_payment_methods(), required=False)
+    payment_method = forms.ChoiceField(choices=get_payment_method(), required=False)
     
     def __init__(self, *args, **kwargs):
         super(SuperAdminVendorPayOptForm, self).__init__(*args, **kwargs)
-        self.fields['pay_opt'].required = True
+        self.fields['payment_method'].required = True
         if settings.ECOMM_COUNTRY =="UK":
             self.fields['vendor'].label='Store'
         self.helper = FormHelper()
@@ -1759,7 +1909,7 @@ class SuperAdminVendorPayOptForm(forms.ModelForm):
         self.helper.disable_csrf = True
         self.helper.layout = Layout(
             Div(
-                Div('pay_opt', css_class="col-md-6"),
+                Div('payment_method', css_class="col-md-6"),
                 css_class='row'
             ),  
             Div(
@@ -1774,10 +1924,10 @@ class SuperAdminVendorPayOptForm(forms.ModelForm):
 
     class Meta:
         model = VendorPayOpt
-        fields = ('vendor','is_platform','pay_opt')
+        fields = ('vendor','is_platform',)
 
     def clean(self):
-        payment_method =self.cleaned_data.get('pay_opt')
+        payment_method =self.cleaned_data.get('payment_method')
         vendor =self.cleaned_data.get('vendor')
         is_platform =self.cleaned_data.get('is_platform')
         if settings.ECOMM_COUNTRY == "UK":
@@ -2070,6 +2220,8 @@ class InterStateTaxForm(forms.ModelForm):
      
 
 class PaymentGatewayForm(forms.ModelForm):
+    payment_method = forms.ChoiceField(choices=get_payment_method(), required=False)
+
     def __init__(self, *args, **kwargs):
         super(PaymentGatewayForm, self).__init__(*args, **kwargs)
         self.helper = FormHelper()
@@ -2107,8 +2259,17 @@ class PaymentGatewayForm(forms.ModelForm):
 
     def clean(self):
         vendor =self.cleaned_data.get('vendor')
+        is_platform =self.cleaned_data.get('is_platform')
         payment_method =self.cleaned_data.get('payment_method')
         msg = 'Payment Method {0} Already Exist'.format(payment_method)
+        if settings.ECOMM_COUNTRY == "UK":
+            msg1 = "Please de select is platform.Its for platform level, Platform level payment can't have a Store !"
+        else:
+            msg1 = "Please de select is platform.Its for platform level, Platform level payment can't have a Vendor !"
+        
+        if is_platform and vendor:
+            raise forms.ValidationError(msg1)
+
         if self.instance.pk:
             try:
                 if vendor:
@@ -2139,10 +2300,11 @@ class PaymentGatewayForm(forms.ModelForm):
  
     class Meta:
         model = PaymentGateway
-        fields = ('environment','payment_method','vendor','is_platform','is_active')
+        fields = ('environment','vendor','is_platform','is_active')
 
 
 class VendorPaymentGatewayForm(forms.ModelForm):
+    payment_method = forms.ChoiceField(choices=get_payment_method(), required=False)
 
     def __init__(self, *args, **kwargs):
         self.vendor_slug = kwargs.pop('vendor_slug')
@@ -2171,7 +2333,7 @@ class VendorPaymentGatewayForm(forms.ModelForm):
  
     class Meta:
         model = PaymentGateway
-        fields = ('environment','payment_method','is_active')
+        fields = ('environment','is_active')
 
     def clean(self):
         vendor_slug =self.vendor_slug

@@ -297,8 +297,8 @@ class Vendor(TimeStampedModel, TitleSlugDescriptionModel):
     VENDOR_STATUSES = Choices('requested', 'approved', 'declined', )
 
     company_type = models.ForeignKey(CompanyType, on_delete=models.PROTECT)
-    year_established = models.PositiveSmallIntegerField(blank=True)
-    no_of_employees = models.PositiveSmallIntegerField(blank=True)
+    year_established = models.PositiveSmallIntegerField(blank=True,null=True)
+    no_of_employees = models.PositiveSmallIntegerField(blank=True,null=True)
 
     logo = models.ImageField(upload_to="vendor/logo", blank=True, null=True)
     landing_page_banner = models.ImageField(upload_to='vendor/banner', blank=True, null=True, help_text="This banner will shows in landing page only.")
@@ -341,15 +341,15 @@ class Vendor(TimeStampedModel, TitleSlugDescriptionModel):
     # to remove
     drug_license_date = models.DateField(verbose_name='Drug License Date', blank=True, null=True, help_text='Format : mm/dd/yyyy')
 
-    bank_account_name = models.CharField(max_length=100, blank=True)
-    bank_account_no = models.CharField(max_length=30, blank=True)
-    bank_ifsc_code = models.CharField(max_length=30, blank=True)
+    bank_account_name = models.CharField(max_length=100, blank=True,null=True)
+    bank_account_no = models.CharField(max_length=30, blank=True,null=True)
+    bank_ifsc_code = models.CharField(max_length=30, blank=True,null=True)
 
     # other details
     do_you_sell_online = models.BooleanField(default=False)
     no_of_outlets = models.PositiveSmallIntegerField(default=0)
-    product_categories_interested_in = models.TextField(blank=True)
-    website = models.URLField(max_length=50, blank=True, )
+    product_categories_interested_in = models.TextField(blank=True,null=True)
+    website = models.URLField(max_length=50, blank=True,null=True)
 
     status = StatusField(choices_name='VENDOR_STATUSES', blank=True)
 
