@@ -223,8 +223,9 @@ def get_payment_gateway_credential(request,payment_method,vendor_id=None):
     pg_param = PaymentGatewayParam.objects.filter(payment_gateway=pg)
     for param in pg_param:
         key = param.key
-        param_key = key.replace(" ", "_")
-        payment_gateway_credential.update({param_key.lower():param.value,'env':param.payment_gateway.environment})
+        if key:
+            param_key = key.replace(" ", "_")
+            payment_gateway_credential.update({param_key.lower():param.value,'env':param.payment_gateway.environment})
 
     # print(payment_gateway_credential,'payment_gateway_credential')
     return payment_gateway_credential
@@ -3203,7 +3204,7 @@ def paypal_payment_gateway_success(request,template_name='checkout/paypal_paymen
         for ordr in data:
             order_id = ordr.id
         base_url = reverse('account_order_details')  
-        query_string =  urllib.parse.urlencode({'orderId': order_id})  
+        query_string =  urllib.parse.urlencode({'orderId': order_id,'ord':True})  
         url = '{}?{}'.format(base_url, query_string)  
         return redirect(url)  
         
