@@ -187,14 +187,13 @@
         <div class="col-md-3 mb-2">
             <div class="card border-0 product_card">
                 <div class="text-center" style="position:relative;">
-                    <a href="javascript:addToWishlist('{{ i.vendor_product.product.slug }}', '{{ i.vendor_product.vendor_id }}')"
-                       data-productslug="{{ i.vendor_product.product.slug }}" data-vendorid="{{ i.vendor_product.vendor_id }}" id="{{ i.vendor_product.product.slug }}" class="top-right bg_circular"
-                onclick="toggle_favourite('{{ i.vendor_product.product.slug }}','{{ i.vendor_product.product.slug }}')"><i
-                  class="fa fa-heart-o color_orange"></i></a>
-                  <a href="javascript:addToWishlist('{{ i.vendor_product.product.slug }}', '{{ i.vendor_product.vendor_id }}')"
-                       data-productslug="{{ i.vendor_product.product.slug }}" data-vendorid="{{ i.vendor_product.vendor_id }}" id="{{ i.vendor_product.product.slug }}" class="top-right bg_circular hidden"
-                onclick="toggle_favourite('{{ i.vendor_product.product.slug }}','{{ i.vendor_product.product.slug }}')"><i
-                  class="fa fa-heart-o color_orange"></i></a>
+                    <a  class="top-right bg_circular" href="javascript:addToWishlist('{{i.vendor_product.product.slug}}', '{{i.vendor_product.vendor.id}}')" data-productslug="{{i.vendor_product.product.slug}}" data-vendorid="{{i.vendor_product.vendor.id}}">
+                 {% if i.vendor_product.product.slug in wishlist_list %}
+                        <i onclick="myFunction2(this)" class="fa fa-heart color_orange"></i>
+              {% else %}
+                        <i  onclick="myFunction(this)" class="fa fa-heart-o color_orange"></i>
+              {% endif %}
+              </a>
                     
                     <img src="{% static 'images/veg_logo.svg' %}" class="bottom-left">
                     <span class="badge badge_pink bottom-right">{{i.vendor_product.get_discount_percent|floatformat}}%</span>
