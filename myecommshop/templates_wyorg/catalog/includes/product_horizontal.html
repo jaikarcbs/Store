@@ -102,9 +102,15 @@
             
                     <a class="d-prod-fav" href="javascript:addToWishlist('{{i.vendor_product.product.slug}}', '{{i.vendor_product.vendor.id}}')" data-productslug="{{i.vendor_product.product.slug}}" data-vendorid="{{i.vendor_product.vendor.id}}">
                 <div class="top-right" style="margin-right:-5px;">
-                            <i class="fa fa-heart-o color_light"></i>
-                        </div>
-                     </a>
+                            
+
+                    {% if i.vendor_product.product.slug in wishlist_list %}
+                        <i onclick="myFunction2(this)" class="fa fa-heart color_light"></i>
+              {% else %}
+                        <i  onclick="myFunction(this)" class="fa fa-heart-o color_light"></i>
+              {% endif %}
+                    </div>
+                </a>
                 
             <span class="badge badge_pink top-left">{{i.vendor_product.get_discount_percent|floatformat}}% off</span>
             <a tabindex="-1" href="{% url 'catalog_product' product_slug=i.vendor_product.product.slug %}?vendor_slug={{i.vendor_product.vendor.slug}}"> 

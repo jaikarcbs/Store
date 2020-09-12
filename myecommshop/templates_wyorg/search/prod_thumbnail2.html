@@ -20,12 +20,16 @@
     <!-- <div class="card bg-light border-light" > -->
     <div class="card product_card">
         <div class="text-center" style="position:relative;">
-                <a href="javascript:addToWishlist('{{ p.product_slug }}', '{{ p.vendor_id }}')" data-productslug="{{ p.product_slug }}" data-vendorid="{{ p.vendor_id }}">
+              
+            <a href="javascript:addToWishlist('{{ p.product_slug }}', '{{ p.vendor_id }}')" data-productslug="{{ p.product_slug }}" data-vendorid="{{ p.vendor_id }}">
                     <div class="top-right" style="margin-right:-5px;">
-                        <i class="fa fa-heart-o color_light"></i>
+                    {% if p.product_id in wishlist_list %}
+                        <i onclick="myFunction2(this)" class="fa fa-heart color_light"></i>
+              {% else %}
+                        <i  onclick="myFunction(this)" class="fa fa-heart-o color_light"></i>
+              {% endif %}
                     </div>
                 </a>
-            
             <span class="badge badge_pink top-left" style="margin-left:5px;">{{ p.discount_percent|floatformat }}% off</span>
             <a href="{% url 'catalog_product' product_slug=p.product_slug %}?vendor_slug={{ p.vendor_slug }}">
                 <img class="card-img-top product_img  img-fluid text-dark thumb-img-fluid" alt="{{ p.product_title }}"  src="{%if p.image_thumbnail %}{{ MEDIA_URL }}{{ p.image_thumbnail }}{% else %}/static/dist/images/{{ no_image_placeholder_path }}{% endif %}" style="max-height:190px;"/>
