@@ -258,7 +258,7 @@
   </div>
   <!-- /Error messaging -->
   {% endif %}
-      <div style="padding: 10px 10px 0 10px;">
+      <div style="padding: 10px 10px 0 10px;position: fixed; top: 1rem; right: 1rem; z-index: 1;">
             <ul class="messages list-unstyled" id="messages">
                 {% if messages %}
                 {% for message in messages %}
@@ -351,10 +351,12 @@
                     {% if product_slug in wishlist_list %}
                         <i onclick="myFunction2(this)" class="fa fa-heart font_size_20 color_orange"></i>
               {% else %}
+          {% if request.user.is_authenticated or request.user.is_staff  or request.user.is_superuser %}
                         <i  onclick="myFunction(this)" class="fa fa-heart-o font_size_20 color_orange "></i>
+                        {% else %}
+                        <i  class="fa fa-heart-o font_size_20 color_orange "></i>
               {% endif %}
-                    
-              
+              {% endif %}
                  Add to Favourites</a>
                 <span class="ml-3"> Share It:
                   <a href="#/"><i class="fa fa-facebook-f ml-2"></i></a>
