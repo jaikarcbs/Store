@@ -99,7 +99,7 @@ margin-left: 0;
               <input type="hidden" name="action" value="CNEPP_DOCTOR_GST">
               <div class="row" >
                 <div class="col-md-10 form-group">
-                  <input type="text" class="form-control textbox_ecom" placeholder="GST NO" value="{{ user_profile.gst_no }}" required>
+                  <input type="text" class="form-control textbox_ecom" placeholder="Vat number" value="{{ user_profile.gst_no|default:"" }}" required>
                 </div>
                 <div class="col-md-1 form-group">
                   <a href="javascript:$('#gst_form').submit();" type="submit" id="auth-cnepp-edit-name-button" >
@@ -205,10 +205,8 @@ margin-left: 0;
               <span class="d-button d-button-primary" id="d-autoid-0">
                 <span class="d-button-inner">
                   <input id="cnep_1C_submit_button" tabindex="3" class="d-button-input"
-                  type="submit">
-                  <span class="d-button-text" aria-hidden="true" id="d-autoid-0-announce">
-                    Save changes
-                  </span>
+                  type="submit" value="Save changes">
+                  
                 </span>
               </span>
             </form>
@@ -271,10 +269,8 @@ margin-left: 0;
                 <span class="d-button d-button-primary" id="d-autoid-0">
                   <span class="d-button-inner">
                     <input id="cnep_1B_submit_button" tabindex="5" class="d-button-input"
-                    type="submit">
-                    <span class="d-button-text" aria-hidden="true">
-                      Save changes
-                    </span>
+                    type="submit" value="Save changes">
+                   
                   </span>
                 </span>
               </div>
@@ -299,7 +295,7 @@ margin-left: 0;
                     <div class="d-row">
                       <div class="d-column d-span12">
                         <div id="id_old_phone_number" class="d-section d-padding-mini">
-                          IN +91 {{ user_profile.phone }}
+                          UK +44 {{ user_profile.phone }}
                         </div>
                       </div>
                     </div>
@@ -320,10 +316,10 @@ margin-left: 0;
                             <select name="countryCode" autocomplete="off"
                               id="auth-country-picker" tabindex="-1"
                               class="d-native-dropdown">
-                              <option data-calling-code="91"
-                                data-country-code="IN" value="IN"
-                                data-d-html-content="India +91"
-                              selected="">IN +91</option>
+                              <option data-calling-code="44"
+                                data-country-code="UK" value="UK"
+                                data-d-html-content="United Kingdom +44"
+                              selected="">UK +44</option>
                             </select>
                           </span>
                         </div>
@@ -334,18 +330,15 @@ margin-left: 0;
                           data-validation-id="phoneNumber">
                         </div>
                       </div>
-                      <div class="d-row d-spacing-top-small">
+                      <div class="d-row d-spacing-top-small mt-3">
                         <span class="d-button d-button-span12 d-button-primary auth-requires-verify-modal"
                           id="d-autoid-1">
                           <span class="d-button-inner">
                             <input id="auth-continue" tabindex="2"
                             name="changeMobilePhone"
                             class="d-button-input" type="submit"
-                            aria-labelledby="d-autoid-1-announce">
-                            <span class="d-button-text" aria-hidden="true"
-                              id="d-autoid-1-announce">
-                              Continue
-                            </span>
+                            aria-labelledby="d-autoid-1-announce" value="Save Changes">
+                            
                           </span>
                         </span>
                       </div>
@@ -387,10 +380,8 @@ margin-left: 0;
               <span class="d-button d-button-primary" id="d-autoid-0">
                 <span class="d-button-inner">
                   <input id="cnep_1A_submit_button" tabindex="3" class="d-button-input"
-                  type="submit">
-                  <span class="d-button-text" aria-hidden="true" id="d-autoid-0-announce">
-                    Save changes
-                  </span>
+                  type="submit" value="Save changes">
+                 
                 </span>
               </span>
             </form>
@@ -415,10 +406,8 @@ margin-left: 0;
               <span class="d-button d-button-primary" id="d-autoid-0">
                 <span class="d-button-inner">
                   <input id="cnep_1F_submit_button" tabindex="3" class="d-button-input"
-                  type="submit">
-                  <span class="d-button-text" aria-hidden="true">
-                    Save changes
-                  </span>
+                  type="submit" value="Save changes">
+                 
                 </span>
               </span>
             </form>
@@ -476,10 +465,8 @@ margin-left: 0;
                 <span class="d-button d-button-primary" id="d-autoid-0">
                   <span class="d-button-inner">
                     <input id="cnep_1D_submit_button" tabindex="5" class="d-button-input"
-                    type="submit" aria-labelledby="d-autoid-0-announce">
-                    <span class="d-button-text" aria-hidden="true" id="d-autoid-0-announce">
-                      Save changes
-                    </span>
+                    type="submit" aria-labelledby="d-autoid-0-announce" value="Save changes">
+                    
                   </span>
                 </span>
               </div>
