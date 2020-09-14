@@ -37,9 +37,16 @@ max-height: 200px;
                 <a href="javascript:addToWishlist('{{ p.product_slug }}', '{{ p.vendor_id }}')" data-productslug="{{ p.product_slug }}" data-vendorid="{{ p.vendor_id }}">
                     <div class="top-right" style="margin-right:-5px;">
                     {% if p.product_id in wishlist_list %}
-                        <i class="fa fa-heart color_light"></i>
+                        <i onclick="myFunction2(this)" class="fa fa-heart color_light"></i>
               {% else %}
+              {% if request.user.is_authenticated or request.user.is_staff or request.user.is_superuser%}
+
                         <i  onclick="myFunction(this)" class="fa fa-heart-o color_light"></i>
+                        {% else %}
+                        <i class="fa fa-heart-o color_light"></i>
+
+              {% endif %}
+
               {% endif %}
                     </div>
                 </a>
@@ -335,6 +342,13 @@ max-height: 200px;
 <script>
 
 function myFunction(x) {
+  $(x).toggleClass("fa-heart-o fa-heart"); 
+
+}
+</script>
+<script>
+
+function myFunction2(x) {
   $(x).toggleClass("fa-heart-o fa-heart"); 
 
 }

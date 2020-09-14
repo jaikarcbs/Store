@@ -289,7 +289,7 @@ hr {
     <div class="d-none d-sm-block">
       <div class="row homepage-redesign hidden-xs ">
         <!-- home page banner -->
-        <div class="autoplay_main_banner homepage-col
+        <div class="px-3 autoplay_main_banner homepage-col 
                 {% if homepage_config.main_banner_cols == '1-col' %}
                   col-md-3
                 {% elif homepage_config.main_banner_cols == '2-col' %}
@@ -312,7 +312,7 @@ hr {
               {% elif homepage_config.sub_banner_cols == '4-col' %}
                 col-md-12
               {% endif %}
-                  ">
+                  " >
          <div class="row">
             <!-- side Banner1 -->
             {% if homepage_config.side_banner1 %}
@@ -670,6 +670,20 @@ margin-left: auto;
 {% block scripts %}
 
   {{ block.super }}
+  <script>
+
+function myFunction(x) {
+  $(x).toggleClass("fa-heart-o fa-heart"); 
+
+}
+</script>
+<script>
+
+function myFunction2(x) {
+  $(x).toggleClass("fa-heart-o fa-heart"); 
+
+}
+</script>
 
   <script type="text/javascript">
 

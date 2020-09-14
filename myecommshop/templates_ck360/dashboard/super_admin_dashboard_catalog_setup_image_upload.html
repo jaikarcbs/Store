@@ -200,9 +200,9 @@ $(document).ready(function () {
                 $.each(data.result.files, function (index, file) {
                     $('<p/>').text(file.name).appendTo('#files');
                // $('.picture_list').html($(file.picture_qs).find('.picture_list').html());
-                window.location.href ="{% url 'super_admin_dashboard_upload_image' %}";
 
                 });
+                window.location.href ="{% url 'super_admin_dashboard_upload_image' %}";
             },
             progressall: function (e, data) {
                 var progress = parseInt(data.loaded / data.total * 100, 10);

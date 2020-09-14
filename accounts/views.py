@@ -2603,6 +2603,7 @@ def account_order_details(request, template_name="accounts/order_details.html"):
         completed = Order.COMPLETED
 
         order = None
+        order_placed = request.GET.get('ord')
         if 'orderId' in request.GET:
             order_id = request.GET.get('orderId')
             order = get_object_or_404(Order, pk=order_id)
@@ -2639,7 +2640,8 @@ def account_order_details(request, template_name="accounts/order_details.html"):
                 if is_cod:
                     cod_amt = order.cash_on_delivery_charges
                     order_total += order.cash_on_delivery_charges
-
+        if order_placed:
+            messages.success(request,"Thank You For Ordering! Your Order has been Placed Successfully")
         return render(request, template_name, locals())
 
     return redirect('your_orders')
