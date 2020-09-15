@@ -1754,10 +1754,60 @@ class PaymentGatewayParam(TimeStampedModel):
     def __str__(self):
         return "%s-%s" % (self.payment_gateway,self.key)
 
-   
 
-   
-        
+class DHLAuthToken(TimeStampedModel):
+    """docstring for DHLAuthToken"""
+    auth_token = models.CharField(max_length=255,blank=True,null=True)
+
+
+    class Meta:
+        verbose_name = "DHLAuthToken"
+        verbose_name_plural = "DHLAuthTokens"
 
     
-        
+ 
+class DHLAccount(TimeStampedModel):
+    """docstring for DHLAccount"""
+
+    dhlauthtoken = models.ForeignKey(DHLAuthToken, related_name='accounts', on_delete=models.CASCADE)
+    account_number = models.CharField(max_length=255,blank=True,null=True)
+    status = models.CharField(max_length=255,blank=True,null=True)
+    type = models.CharField(max_length=255,blank=True,null=True)
+    company_name = models.CharField(max_length=255,blank=True,null=True)
+    trading_address = models.CharField(max_length=255,blank=True,null=True)
+    region = models.CharField(max_length=255,blank=True,null=True)
+    postcode = models.CharField(max_length=255,blank=True,null=True)
+    contact_number = models.CharField(max_length=255,blank=True,null=True)
+    vat_number = models.CharField(max_length=255,blank=True,null=True)
+    customer_ref_alias = models.CharField(max_length=255,blank=True,null=True)
+    alternative_ref_alias = models.CharField(max_length=255,blank=True,null=True)
+
+
+    # "accountNumber": "F000001",
+    # "status": "Active",
+    # "type": "Domestic",
+    # "companyName": "DHL Ryton-On-Dunsmore (UK)",
+    # "tradingAddress": "Units 1 & 2, Hillman Way, Ryton-On-Dunsmore, Coventry",
+    # "region": "England",
+    # "postcode": "CV8 3ED",
+    # "contactNumber": "02476 937770",
+    # "VATNumber": "GB12345678",
+    # "customerRefAlias": "Sales Order",
+    # "alternativeRefAlias": "Purchase Order"
+    
+    class Meta:
+        verbose_name = "DHLAccount"
+        verbose_name_plural = "DHLAccounts"
+
+
+class CollectionJob(TimeStampedModel):
+    """docstring for CollectionJob"""
+    # user_name = models.CharField(max_length=255,blank=True,null=True)
+    auth_token = models.CharField(max_length=255,blank=True,null=True)
+    account_number = models.CharField(max_length=255,blank=True,null=True)
+    col_date = models.CharField(max_length=255,blank=True,null=True)
+    col_job_num = models.CharField(max_length=255,blank=True,null=True)
+
+    class Meta:
+        verbose_name = "CollectionJob"
+        verbose_name_plural = "CollectionJobs"
