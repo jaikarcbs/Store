@@ -304,8 +304,15 @@ height: 60px;
                 <div class="col-md-2">
                     <object>
                         <a class="d-prod-fav" href="javascript:addToWishlist('{{ product_slug }}', '{{ vendor_id }}')" data-productslug="{{ product_slug }}" data-vendorid="{{ vendor_id }}">
-                            <i class="fa fa-heart color_light" style="font-size:24px"></i>
-                        </a>
+                            
+
+                    {% if product_slug in wishlist_list %}
+                        <i onclick="myFunction2(this)" style="font-size:24px;" class="fa fa-heart color_light"></i>
+              {% else %}
+                        <i  onclick="myFunction(this)" style="font-size:24px;" class="fa fa-heart-o color_light"></i>
+              {% endif %}
+                    
+                </a>
                     </object>
                 </div>
             </div>
@@ -637,6 +644,20 @@ height: 60px;
 
 {% block scripts %}
     {{ block.super }}
+        <script>
+
+function myFunction(x) {
+  $(x).toggleClass("fa-heart fa-heart"); 
+
+}
+</script>
+<script>
+
+function myFunction2(x) {
+  $(x).toggleClass("fa-heart-o fa-heart"); 
+
+}
+</script>
     <script src="/static/dist/jquery.imgzoom.js" type="text/javascript"></script>
     <script type="text/javascript">
         $(function () {

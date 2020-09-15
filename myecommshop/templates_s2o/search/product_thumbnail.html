@@ -20,9 +20,17 @@
     <!-- <div class="card bg-light border-light" > -->
     <div class="card product_card">
         <div class="text-center" style="position:relative;">
-                <a href="javascript:addToWishlist('{{ p.product_slug }}', '{{ p.vendor_id }}')" data-productslug="{{ p.product_slug }}" data-vendorid="{{ p.vendor_id }}">
-                    <div class="top-right" style="margin-right:-5px;">
-                        <i class="fa fa-heart-o color_light"></i>
+               
+                 
+                  <a href="javascript:addToWishlist('{{ p.product_slug }}', '{{ p.vendor_id }}')" data-productslug="{{ p.product_slug }}" data-vendorid="{{ p.vendor_id }}">
+                <div class="top-right" style="margin-right:-5px;">
+                            
+
+                    {% if p.product_id in wishlist_list %}
+                        <i onclick="myFunction2(this)" class="fa fa-heart color_light"></i>
+              {% else %}
+                        <i  onclick="myFunction(this)" class="fa fa-heart-o color_light"></i>
+              {% endif %}
                     </div>
                 </a>
             
@@ -96,7 +104,20 @@
         </div></div>
     </div>
 
+ <script>
 
+function myFunction(x) {
+  $(x).toggleClass("fa-heart-o fa-heart"); 
+
+}
+</script>
+<script>
+
+function myFunction2(x) {
+  $(x).toggleClass("fa-heart-o fa-heart"); 
+
+}
+</script>
              
 
 
