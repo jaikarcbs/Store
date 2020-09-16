@@ -13,10 +13,17 @@
                     {% if i.vendor_product.product.is_base_product == False and stock == 0 %}
                 <div class="d-prod-outofstock"><span>Out Of Stock</span></div>
                 {% endif %}
-                 <a  class="top-right bg_circular" href="javascript:addToWishlist('{{i.vendor_product.product.slug}}', '{{i.vendor_product.vendor.id}}')" data-productslug="{{i.vendor_product.product.slug}}" data-vendorid="{{i.vendor_product.vendor.id}}"><i
-                class="fa fa-heart-o color_orange"></i></a>
-                  <a  class="top-right bg_circular hidden" href="javascript:addToWishlist('{{i.vendor_product.product.slug}}', '{{i.vendor_product.vendor.id}}')" data-productslug="{{i.vendor_product.product.slug}}" data-vendorid="{{i.vendor_product.vendor.id}}"><i
-                class="fa fa-heart-o color_orange"></i></a>
+                 <a  class="top-right bg_circular" href="javascript:addToWishlist('{{i.vendor_product.product.slug}}', '{{i.vendor_product.vendor.id}}')" data-productslug="{{i.vendor_product.product.slug}}" data-vendorid="{{i.vendor_product.vendor.id}}">
+                 {% if i.vendor_product.product.slug in wishlist_list %}
+                        <i onclick="myFunction2(this)" class="fa fa-heart color_orange"></i>
+              {% else %}
+              {% if request.user.is_authenticated or request.user.is_staff or request.user.is_superuser%}
+                        <i  onclick="myFunction(this)" class="fa fa-heart-o color_orange"></i>
+                        {% else %}
+                        <i  class="fa fa-heart-o color_orange"></i>
+              {% endif %}
+              {% endif %}
+              </a>
                 </div>
 
                 <div class="card-body col-md-9 col-sm-9 " style="margin-top: 13px;">
