@@ -694,7 +694,7 @@ li:hover>.main_sub_ul {
                             {% for node in cats_tree %}
                             {% if node.has_stock %}
                             <li class="main_li" style="padding-left: 5px;">
-                                <a style="color: green;" href="{% url 'browse_site_category_catalog_land' category_slug=node.cat.slug %}"> <i class="fa fa-angle-right pull-right"></i>{{node.cat.name}}{% if node.children %} {% endif %} 
+                                <a style="color: green;" href="{% url 'browse_site_category_catalog_land' category_slug=node.cat.slug %}">{% if node.children %} <i class="fa fa-angle-right pull-right"></i>{% endif %}{{node.cat.name}}  
                                 </a>
                                  {% if node.children %}
                                 <!-- <span class="main_sub_ul"> -->
@@ -702,8 +702,8 @@ li:hover>.main_sub_ul {
                                     {% for child_n in node.children %}
                                     {% if child_n.has_stock %}
                                     <li class="main_li">
-                                        <a href="{% url 'browse_site_category_catalog_land' category_slug=child_n.cat.slug %}">{{ child_n.cat.name }}  <i class="fa fa-angle-right pull-right"></i>
-                                        </a>
+                                        <a href="{% url 'browse_site_category_catalog_land' category_slug=child_n.cat.slug %}">{{ child_n.cat.name }} {% if child_n.children %}  <i class="fa fa-angle-right pull-right"></i>
+                                        {% endif %}</a>
                                         {% if child_n.children %}
                                         <ul class="list_no_style main_ul">
                                             {% for sub_child in child_n.children%}
