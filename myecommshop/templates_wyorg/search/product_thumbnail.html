@@ -36,10 +36,17 @@ max-height: 200px;
         <div class="text-center" style="position:relative;">
                 <a href="javascript:addToWishlist('{{ p.product_slug }}', '{{ p.vendor_id }}')" data-productslug="{{ p.product_slug }}" data-vendorid="{{ p.vendor_id }}">
                     <div class="top-right" style="margin-right:-5px;">
-                    {% if p.product_id in wishlist_list %}
+                    {% if p.product_slug in wishlist_list %}
                         <i onclick="myFunction2(this)" class="fa fa-heart color_light"></i>
               {% else %}
+              {% if request.user.is_authenticated or request.user.is_staff or request.user.is_superuser%}
+
                         <i  onclick="myFunction(this)" class="fa fa-heart-o color_light"></i>
+                        {% else %}
+                        <i class="fa fa-heart-o color_light"></i>
+
+              {% endif %}
+
               {% endif %}
                     </div>
                 </a>

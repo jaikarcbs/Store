@@ -99,7 +99,7 @@ margin-left: 0;
               <input type="hidden" name="action" value="CNEPP_DOCTOR_GST">
               <div class="row" >
                 <div class="col-md-10 form-group">
-                  <input type="text" class="form-control textbox_ecom" placeholder="GST NO" value="{{ user_profile.gst_no|default:"" }}" required>
+                  <input type="text" class="form-control textbox_ecom" placeholder="Vat number" value="{{ user_profile.gst_no|default:"" }}" required>
                 </div>
                 <div class="col-md-1 form-group">
                   <a href="javascript:$('#gst_form').submit();" type="submit" id="auth-cnepp-edit-name-button" >
@@ -295,7 +295,7 @@ margin-left: 0;
                     <div class="d-row">
                       <div class="d-column d-span12">
                         <div id="id_old_phone_number" class="d-section d-padding-mini">
-                          IN +91 {{ user_profile.phone }}
+                          UK +44 {{ user_profile.phone }}
                         </div>
                       </div>
                     </div>
@@ -316,10 +316,10 @@ margin-left: 0;
                             <select name="countryCode" autocomplete="off"
                               id="auth-country-picker" tabindex="-1"
                               class="d-native-dropdown">
-                              <option data-calling-code="91"
-                                data-country-code="IN" value="IN"
-                                data-d-html-content="India +91"
-                              selected="">IN +91</option>
+                              <option data-calling-code="44"
+                                data-country-code="UK" value="UK"
+                                data-d-html-content="United Kingdom +44"
+                              selected="">UK +44</option>
                             </select>
                           </span>
                         </div>
@@ -330,7 +330,7 @@ margin-left: 0;
                           data-validation-id="phoneNumber">
                         </div>
                       </div>
-                      <div class="d-row d-spacing-top-small">
+                      <div class="d-row d-spacing-top-small mt-3">
                         <span class="d-button d-button-span12 d-button-primary auth-requires-verify-modal"
                           id="d-autoid-1">
                           <span class="d-button-inner">

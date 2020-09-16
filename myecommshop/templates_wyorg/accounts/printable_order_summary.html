@@ -1,3 +1,4 @@
+{% load catalog_tags %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -35,57 +36,100 @@
    .color_brown {
     color: #4b2614;
   }
+
+  .font_size_12 {
+    font-size: 12px;
+  }
+
+  .font_size_13 {
+    font-size: 13px;
+   }
+
+  .font_size_14 {
+    font-size: 14px;
+  }
+
+  .font_size_18 {
+    font-size: 18px !important;
+  }
     </style>
-    <div class="text-center pt-5">
-                <img src="/static/dist/images/logo.svg">
-    </div>
-    
+<div class="mt-4">
     <center>
         <b class="h5">
           Details for Order #{{ order.id }}
         </b><br>
         <a href="#" onclick="javascript:window.print();">Print this page for your records.</a>
     </center>
+</div>
     <div class="container">
-        <div class="container mt-5 mb-5 shadow">
-            <ul class="nav nav-tabs nav_product_dtls" role="tablist">
-                <li class="nav-item">
-                    <div class="btn nav-link prod_dtls_link font_size_14  " data-toggle="tab"
-                        href="#order_summary">
-                        ORDER SUMMARY</div>
-
-                </li>
-            </ul>
-            <div class="tab-content">
-                <div id="order_summary" class="container font_size_14 tab-pane active text-justify"><br>
-                    <div class="row">
-                      <div class="col-md-4">
-                            <p class="mb-0">Status</p>
-                            <p class="color_green"><strong>Order Placed</strong></p>
-
-                            <p class="mb-0">Placed On</p>
-                            <p class="color_green"><strong>{{ order.order_date }}</strong></p>
-                      </div>
-                      <div class="col-md-4">
-                            <p class="font_size_13 color_brown"><strong> PAYMENT METHOD </strong></p>
-                            <hr>
-                            <p>{{ payment_method }}</p>
-                      </div>
-                      <div class="col-md-4">
-                            <p class="font_size_13 color_brown"><strong> DELIVERY DATE & TIME </strong></p>
-                            <hr>
-                            <p class="mb-0">Standard Delivery</p>
-                            <p class="color_green"><strong>{{ order.order_date }}</strong></p>
-                        </div>
+        <div class="col-md-8 offset-md-2 mt-5 mb-5 shadow">
+            <div class="container font_size_14">
+                <div class="row">
+                    <div class="col-md-6 mt-4">
+                        <img src="/static/dist/images/logo.svg">
                     </div>
-                    <div class="row mt-4">
-                        <div class="col-md-12">
-                         <p class="font_size_13 color_brown"><strong> ITEMS ORDERED </strong></p>
-                            <hr>
+                    <div class="col-md-6 text-right mt-auto">
+                        <p class="mb-0">Invoice Date</p>
+                        <p class="color_green mb-0"><strong>{{ order.order_date }}</strong></p>
+                    </div>
+                </div>
+                <div class="row mt-4">
+                  <div class="col-md-4">
+                        <p class="font_size_13 color_brown"><strong> ADDRESS </strong></p>
+                        <hr>
+                        <p class="mb-0"><strong>{% get_comp_name request %}</strong></p>
+                        {% if company_profile.phone_1 %}
+                          <p class="mb-0"><strong>{{ company_profile.phone_1 }}</strong></p>
+                        {% endif %}
+                        <p class="mb-0">{{ company_profile.address_1 }}</p>
+                        <p class="mb-0">{{ company_profile.address_2|default_if_none:"" }}</p>
+                        <p class="mb-0">{{ company_profile.city|default_if_none:""}}, {{ company_profile.state.name }} {{ company_profile.zip }}</p>
+                        <p>{{ company_profile.country }}</p>
+                  </div>
+                  <div class="col-md-4 mt-5">
+                        <!-- <p class="mb-0">PAN No</p>
+                        <p class="color_green"><strong>AAAAA1234B</strong></p> -->
+
+                        <p class="mb-0">GST Registration No</p>
+                        <p class="color_green"><strong>{{ order.gst_no }}</strong></p>
+                   </div>
+                   <div class="col-md-4 mt-5 text-right">
+                        <p class="mb-0">Place of Supply</p>
+                        <p class="color_green"><strong>
+                        {{order.shipping_state.name}}</strong></p>
+
+                        <p class="mb-0">Place of Delivery</p>
+                        <p class="color_green"><strong>{{order.shipping_state.name}}</strong></p>
+                    </div>
+                </div>
+                <div class="row mt-5">
+                   <div class="col-md-4">
+                        <p class="mb-0">Order Status</p>
+                        <p class="color_green"><strong>Order Placed</strong></p>
+
+                        <p class="mb-0">Placed On</p>
+                        <p class="color_green"><strong>{{ order.order_date }}</strong></p>
+                    </div>
+                    <div class="col-md-4">
+                        <p class="font_size_13 color_brown"><strong> PAYMENT METHOD </strong></p>
+                        <hr>
+                        <p>{{ payment_method }}</p>
+                    </div>
+                    <div class="col-md-4">
+                        <p class="font_size_13 color_brown"><strong> DELIVERY DATE & TIME </strong></p>
+                        <hr>
+                        <p class="mb-0">Standard Delivery</p>
+                        <p class="color_green"><strong>{{ order.order_date}}</strong></p>
+                    </div> 
+                </div>
+                <div class="mt-5">
+                    <p class="font_size_13 color_brown"><strong> ITEMS ORDERED </strong></p>
+                    <hr>
+                    <div class="row">
+                        <div class="col-md-6">
                          {% for oi in order_items %}
                             <p> <input type="hidden" name="rgkjptjmrrnpqw" value="1">
                               {{ forloop.counter }} of: <i>{{ oi.title }}</i>
-                              <span class="pull-right"><i class="fa fa-inr"></i> {{ oi.item_total }} </span>
                                 
                             </p>
                             <p>by:&nbsp;&nbsp;<a href="{% url 'vendor_catalog' vendor_slug=order.vendor.slug %}">{{ oi.vendor_product.vendor }}</a></p>
@@ -95,34 +139,61 @@
                          {% endfor %}
                             
                         </div>
-                    </div>
-                    <div class="row mt-4">
                         <div class="col-md-6">
-                            <p class="font_size_13 color_brown"><strong> DELIVERY ADDRESS </strong></p>
-                            <hr>
-                            <p><strong>{{ order.shipping_name }}</strong></p>
-                            <p class="color_green">{{ order.shipping_address_1 }}</p>
-                            <p class="mb-0">{{ order.shipping_address_2|default_if_none:"" }}</p>
-                            <p class="mb-0">{{ order.shpping_city.name|default_if_none:""}}, {{ order.shipping_state.name }} {{ order.shipping_zip }}</p>
-                            <p class="mb-0">{{ order.shipping_country }}</p>
-                            
-                        </div>
-                        <div class="col-md-6">
-                            <p class="font_size_13 color_brown"> <strong> INVOICE </strong></p>
-                            <hr>
-                            <p> Items Sub Total: <span class="pull-right"><i class="fa fa-inr"></i> {{ order_items_total }}
-                                </span></p>
-                            <p> Shipping Charges: <span class="pull-right"> <i class="fa fa-inr"></i> {{ order.shipping_charges }} </span></p>
-                            {% if order.payment_method == 'cod' %}
-                                <p> COD Charges: <span class="pull-right"> <i class="fa fa-inr"></i> {{ order.cash_on_delivery_charges }}
-                                </span></p>
-                            {% endif %}
-                            <p><strong>Grand Total: <span class="pull-right"> <i class="fa fa-inr"></i> {{ order.balance_payable_by_payment_method }}
-                                    </span></strong></p>
-                        </div>
-                    </div>
+                            <p><strong>Tax</strong></p>
+            {% if order.vendor_product.get_tax_amount %}
+              {% for tax_class, tax_amount in order.vendor_product.get_tax_amount_split %}          
 
+                    <p> {{ tax_class.get_tax_class_title }}  at {{ tax_class.get_tax_percent }}%  <span class="pull-right"><i class="fa fa-inr"></i>{{ tax_amount}}</span></p>
+              {% endfor %}
+
+
+                <p>Total Tax amount: <span class="pull-right"><i
+                                        class="fa fa-inr"></i>{{
+                                        order.vendor_product.get_tax_amount }}</span></p>
+            {% endif %}
+
+                            <p class="mb-0"><strong>Total Price: </strong><span class="pull-right"><i
+                                        class="fa fa-inr"></i> {{ order_items_total }}
+                                </span></p>
+                        </div>
+                    </div>
                 </div>
+                <div class="row mt-5 pb-5">
+                    <div class="col-md-4">
+                        <p class="font_size_13 color_brown"><strong> SHIPPING ADDRESS </strong></p>
+                        <hr>
+                        <p><strong>{{ order.shipping_name }}</strong></p>
+                        <p class="color_green"><strong>{{ order.shipping_address_1 }}</strong></p>
+                        <p class="mb-0"><strong>{{ order.shipping_address_2|default_if_none:"" }}</strong></p>
+                        <p class="mb-0"><strong>{{ order.phone }}</strong></p>
+                        <p class="mb-0">{{ order.shpping_city.name|default_if_none:""}}, {{ order.shipping_state.name }} {{ order.shipping_zip }}</p>
+                        <p class="mb-0">{{ order.shipping_country }}</p>
+                    </div>
+                    <div class="col-md-4">
+                        <p class="font_size_13 color_brown"><strong> BILLING ADDRESS </strong></p>
+                        <hr>
+                        <p><strong>{{ order.shipping_name }}</strong></p>
+                        <p class="color_green"><strong>{{ order.shipping_address_1 }}</strong></p>
+                        <p class="mb-0"><strong>{{ order.shipping_address_2|default_if_none:"" }}</strong></p>
+                        <p class="mb-0"><strong>{{ order.phone }}</strong></p>
+                        <p class="mb-0">{{ order.shpping_city.name|default_if_none:""}}, {{ order.shipping_state.name }} {{ order.shipping_zip }}</p>
+                        <p class="mb-0">{{ order.shipping_country }}</p>
+                    </div>
+                    <div class="col-md-4">
+                        <p class=" font_size_13 color_brown"> <strong> INVOICE </strong></p>
+                        <hr>
+                        <p> Items Sub Total: <span class="pull-right"><i class="fa fa-inr"></i> {{ order_items_total }}
+                            </span></p>
+                        <p> Shipping Charges: <span class="pull-right"> <i class="fa fa-inr"></i> {{ order.shipping_charges }}  </span></p>
+                        {% if order.payment_method == 'cod' %}
+                            <p> COD Charges: <span class="pull-right"> <i class="fa fa-inr"></i> {{ order.cash_on_delivery_charges }}
+                            </span></p>
+                        {% endif %}
+                        <p><strong>Grand Total: <span class="pull-right"> <i class="fa fa-inr"></i> {{ order.balance_payable_by_payment_method }}
+                                </span></strong></p>
+                    </div>
+                </div>  
             </div>
         </div>
     </div>

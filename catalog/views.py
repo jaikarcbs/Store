@@ -3126,6 +3126,13 @@ def get_sort_list(sorting_list, catalog_sort_order, catalog_rank_sort_order, cat
     return sorting_list
 
 def search_products(request, template_name="search/search.html"):
+    wishlist_list =[]
+    wishlist_items = []
+    if request.user.is_authenticated:
+        wishlist_items = WishlistItem.objects.filter(wishlist__customer=request.user)
+        
+    for wish in wishlist_items:
+        wishlist_list.append(wish.vendor_product.product.id)
     q = None
     page = 1
     no_of_products = settings.PRODUCTS_PER_PAGE
@@ -3321,6 +3328,7 @@ def search_products(request, template_name="search/search.html"):
     # else:
 
     kwargs.update({
+        "wishlist_list":wishlist_list,
         "page": page,
         "products_per_page": no_of_products,
         "instock": availability_facet.get(instock).get('instock'),
