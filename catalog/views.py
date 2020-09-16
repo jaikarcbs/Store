@@ -1325,15 +1325,19 @@ def browse_vendor_catalog(request, vendor_slug, category_slug=None, brand_slug=N
 
 
 def get_servicable_vendors(request,vendor_id):
-    serviceable_list = []
-    serviceable = None
-    if 'user_pref_pincode' in request.session:
-        user_pref_pincode = request.session['user_pref_pincode']
-        if user_pref_pincode:
-            postcodes_split = str(user_pref_pincode).split(" ")
-            outcode = postcodes_split[0]
-            serviceable= VendorZipCode.objects.filter(outward_code=outcode,vendor__id=vendor_id)
-    print(vendor_id,serviceable,'----------')
+    serviceable = False
+    vendor_qs = None
+    if Vendor.objects.filter(id=vendor_id,all_postcode=True).exists():
+        serviceable = True
+    else:
+        if 'user_pref_pincode' in request.session:
+            user_pref_pincode = request.session['user_pref_pincode']
+            if user_pref_pincode:
+                print(Vendor.objects.filter(id=vendor_id,all_postcode=True).exists())
+                postcodes_split = str(user_pref_pincode).split(" ")
+                outcode = postcodes_split[0]
+                serviceable= VendorZipCode.objects.filter(outward_code=outcode,vendor__id=vendor_id)
+
     return serviceable
 
 class VariantProduct(object):
@@ -5108,9 +5112,13 @@ def service_zipcode(request):
                 # vendor = Vendor.objects.get(slug=vendor_slug)
                 # v_zp = VendorZipCode.objects.filter(vendor__slug=str(vendor_slug),outward_code=outcode )
                 if not vendor_slug:
-                    v_zp = VendorZipCode.objects.filter(outward_code=outcode)
+                    v_zp = Vendor.objects.filter(all_postcode=True).exists()
+                    if not v_zp:
+                        v_zp = VendorZipCode.objects.filter(outward_code=outcode,vendor__all_postcode=False)
                 else:
-                    v_zp = VendorZipCode.objects.filter(vendor__slug=vendor_slug, outward_code=outcode)
+                    v_zp = Vendor.objects.filter(slug=vendor_slug,all_postcode=True).exists()
+                    if not v_zp:
+                        v_zp = VendorZipCode.objects.filter(vendor__slug=vendor_slug, outward_code=outcode,vendor__all_postcode=False)
                     
                 # v_zp = VendorZipCode.objects.get(vendor__slug=str(vendor_slug),outward_code=outcode )
                 if not v_zp:

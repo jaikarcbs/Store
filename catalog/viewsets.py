@@ -30,6 +30,7 @@ from django.contrib.auth import authenticate, login
 from django.contrib.auth.models import User
 from django.core.exceptions import ObjectDoesNotExist
 from django.core.serializers.json import DjangoJSONEncoder
+from django.views.decorators.csrf import csrf_exempt
 from django.db import connection
 from django.db.models import Q, Sum
 from django.http import Http404, HttpResponse,JsonResponse
@@ -4687,39 +4688,146 @@ def vendor_list(request):
         raise e
 
 
-@api_view(['GET'])
-def wish_list(request, pk):
+
+class WishlistItemSerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = WishlistItem
+        fields = ['id', 'vendor_product', 'wishlist', ]
+
+
+
+def get_wishlist_details(request,item):
+    data = ObjDict()
+    data.id = item.id
+    data.wishlist_id = item.wishlist.id
+    data.vendor_product_id = item.vendor_product.id
+    vp = VendorProduct.objects.get(id=item.vendor_product.id)
+    data.product = vp.product.title
+    data.vendor = vp.vendor.title
+    data.brand = vp.product.brand
+    data.vp_image = "%s" % (vp.product.image)
+    data.vp_price = str(vp.price_incl_tax)
+    if vp.discount_percent > 0:
+        data.vp_discounted_price = str(vp.get_price())
+        data.vp_discount_percent = str(vp.get_discount_percent())
+    else:
+        data.vp_discounted_price = None
+        data.vp_discount_percent = None
+
+    return data
+
+
+@csrf_exempt
+@api_view(['GET', 'POST'])
+@permission_classes((IsAuthenticated,))
+@authentication_classes((TokenAuthentication,))
+def wish_list(request):
+    '''request body=
+    {
+    "vendor_product":1,
+    "wishlist":1
+    }
+    '''
+
+    if request.method == 'GET':
+        try:
+            wishlist = Wishlist.objects.get(customer=request.user)
+            wishlist_item = WishlistItem.objects.filter(wishlist=wishlist)
+            data = ObjDict()
+            data.rows = []
+            for i in wishlist_item:
+                itmm = get_wishlist_details(request,i)
+                data.rows.append(itmm)
+            json_data = json.dumps(data)
+            return Response(json.loads(json_data))
+        except Exception as e:
+            import traceback; traceback.print_exc();
+            logger.exception("unexpected error!")
+            raise e
+
+    elif request.method == 'POST':
+        serializer = WishlistItemSerializer(data=request.data)
+        if serializer.is_valid(raise_exception=True):
+            serializer.save()
+            return Response(serializer.data, status=status.HTTP_201_CREATED)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+@csrf_exempt
+@api_view(['GET', 'PUT', 'DELETE'])
+@permission_classes((IsAuthenticated,))
+@authentication_classes((TokenAuthentication,))
+def wishlist_detail(request, pk):
+    '''request body=
+    {
+    "vendor_product":1,
+    "wishlist":1
+    }
+    '''
     try:
-        wishlist = Wishlist.objects.get(customer__id=pk)
+        wishlist_item = WishlistItem.objects.get(pk=pk,wishlist__customer=request.user)
+    except WishlistItem.DoesNotExist:
+        return Response(status=status.HTTP_404_NOT_FOUND)
 
-        wishlist_item = WishlistItem.objects.filter(wishlist=wishlist)
-        data = ObjDict()
-        data.rows = []
-        for i in wishlist_item:
-            itmm = ObjDict()
-            itmm.id = i.id
-            itmm.vendor_product_id = i.vendor_product.id
-            vp = VendorProduct.objects.get(id=i.vendor_product.id)
-            itmm.product = vp.product.title
-            itmm.vendor = vp.vendor.title
-            itmm.brand = vp.product.brand
-            itmm.vp_image = "%s" % (vp.product.image)
-            itmm.vp_price = str(vp.price_incl_tax)
-            if vp.discount_percent > 0:
-                itmm.vp_discounted_price = str(vp.get_price())
-                itmm.vp_discount_percent = str(vp.get_discount_percent())
-            else:
-                itmm.vp_discounted_price = None
-                itmm.vp_discount_percent = None
+    if request.method == 'GET':
+        try:
+            data = get_wishlist_details(request,wishlist_item)
+            json_data = json.dumps(data)
+            return Response(json.loads(json_data))
+        except Exception as e:
+            import traceback; traceback.print_exc();
+            logger.exception("unexpected error!")
+            raise e
+      
+    elif request.method == 'PUT':
+        serializer = WishlistItemSerializer(wishlist_item, data=request.data)
+        if serializer.is_valid(raise_exception=True):
+            serializer.save()
+            return Response(serializer.data)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
-            data.rows.append(itmm)
+    elif request.method == 'DELETE':
+        wishlist_item.delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
-        json_data = json.dumps(data)
-        return Response(json.loads(json_data))
-    except Exception as e:
-        import traceback; traceback.print_exc();
-        logger.exception("unexpected error!")
-        raise e
+
+
+
+# @api_view(['GET'])
+# @permission_classes((IsAuthenticated,))
+# @authentication_classes((TokenAuthentication,BasicAuthentication,SessionAuthentication))
+# def wish_list1(request):
+#     try:
+#         wishlist = Wishlist.objects.get(customer=request.user)
+
+#         wishlist_item = WishlistItem.objects.filter(wishlist=wishlist)
+#         data = ObjDict()
+#         data.rows = []
+#         for i in wishlist_item:
+#             itmm = ObjDict()
+#             itmm.id = i.id
+#             itmm.vendor_product_id = i.vendor_product.id
+#             vp = VendorProduct.objects.get(id=i.vendor_product.id)
+#             itmm.product = vp.product.title
+#             itmm.vendor = vp.vendor.title
+#             itmm.brand = vp.product.brand
+#             itmm.vp_image = "%s" % (vp.product.image)
+#             itmm.vp_price = str(vp.price_incl_tax)
+#             if vp.discount_percent > 0:
+#                 itmm.vp_discounted_price = str(vp.get_price())
+#                 itmm.vp_discount_percent = str(vp.get_discount_percent())
+#             else:
+#                 itmm.vp_discounted_price = None
+#                 itmm.vp_discount_percent = None
+
+#             data.rows.append(itmm)
+
+#         json_data = json.dumps(data)
+#         return Response(json.loads(json_data))
+#     except Exception as e:
+#         import traceback; traceback.print_exc();
+#         logger.exception("unexpected error!")
+#         raise e
 
 
 class BrandInfoSerializer(serializers.ModelSerializer):
