@@ -53,4 +53,10 @@ urlpatterns = [
     url(r'^paypal_payment_gateway_failure/$', views.paypal_payment_gateway_failure, name='paypal_payment_gateway_failure'),
     url(r'^paypal_confirmation/$', views.paypal_confirmation, name='paypal_confirmation'),
     url(r'^paypal-transaction-complete/$', views.paypal_payment_complete, name='paypal_payment_complete'),
+    url(r'^address/(?P<address_id>[-\w]+)/delete/$', views.checkout_address_delete, {}, 'checkout_address_delete'),
+    url(r'^validate_postcode/$', views.validate_postcode, {}, 'validate_postcode'),
+    url(r'^address/(?P<address_id>[-\w]+)/(?P<transaction_id>[-\w]+)/update/$', views.checkout_address_update, {}, 'checkout_address_update'),
+    url(r'^address/add/(?P<transaction_id>[-\w]+)/$', views.checkout_address_add, {}, 'checkout_address_add'),
+    url(r'^order/(?P<order_id>[-\w]+)/delete/$', views.checkout_order_delete, {}, 'checkout_order_delete'),
+
 ]

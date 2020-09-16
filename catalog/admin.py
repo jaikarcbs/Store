@@ -457,6 +457,7 @@ class VendorAdmin(admin.ModelAdmin):
         'product_categories_interested_in',
         'website',
         'status',
+        'all_postcode',
     )
     list_filter = ('state', 'company_type',)
     search_fields = ('slug',)

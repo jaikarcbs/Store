@@ -11,7 +11,7 @@ import attr
 
 from django.db.models import Sum
 from facetednav.models import ProductAttributeSummary, CategorySummary
-from catalog.models import Category, Vendor, Brand, Product, ProductCategories, ProductStockSummary
+from catalog.models import Category, Vendor, Brand, Product, ProductCategories, ProductStockSummary,VendorZipCode
 from django.contrib.flatpages.models import FlatPage
 from django.core.cache import cache
 import logging
@@ -19,7 +19,7 @@ logger = logging.getLogger(__name__)
 from catalog import catalog_helper
 from django.shortcuts import get_object_or_404
 from accounts.models import UserProfile
-from checkout.models import ProductStockSummary
+from checkout.models import ProductStockSummary,Order
 from myutils.preffered_vendors import get_pref_vendors
 from django.conf import settings
 from catalog import views as catalog_views
@@ -976,3 +976,18 @@ def get_comp_email(request):
 
 
 
+
+@register.inclusion_tag("tags/serviceable.html")
+def get_servicable_order(request,order_id):
+    serviceable = False
+    order = Order.objects.get(id=order_id)
+    postcodes_split = str(order.shipping_zip).split(" ")
+    outcode = postcodes_split[0]
+    vendor_id = order.vendor.id
+    try:
+        vendor_qs =Vendor.objects.get(id=vendor_id,all_postcode=True)
+    except Vendor.DoesNotExist:
+        vendor_qs= VendorZipCode.objects.filter(outward_code=outcode,vendor__id=vendor_id)
+    if vendor_qs: 
+        serviceable = True
+    return locals()

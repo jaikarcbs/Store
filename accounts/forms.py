@@ -788,6 +788,7 @@ class VendorCreationForm(forms.ModelForm):
             self.fields['city_name'].label = "Town"
             self.fields['zipcode'].label = "Postcode"
             self.fields['pan_number'].label = "Vat Number"
+            self.fields['all_postcode'].label = "Servicing All Postcode"
             self.fields['pan_number'].required=True
             self.fields['gst_registration_no'].widget = forms.HiddenInput()
             self.fields['gst_registration_no'].required = False
@@ -929,6 +930,7 @@ class VendorCreationForm(forms.ModelForm):
             'brands',
             'county',
             'city_name',
+            'all_postcode',
 
 
         )
@@ -941,7 +943,7 @@ class VendorCreationForm(forms.ModelForm):
         if ECOMM_COUNTRY == 'UK':
             postcode = api.is_postcode_valid(data)
             # r = requests.get('https://api.postcodes.io/postcodes/%s/validate' % (data,))
-            print(postcode)
+            # print(postcode)
             # is_valid = r.json().get('result')
             if not postcode:
                 raise forms.ValidationError("Invalid Postcode")
