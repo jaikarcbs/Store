@@ -191,7 +191,12 @@
                  {% if i.vendor_product.product.slug in wishlist_list %}
                         <i onclick="myFunction2(this)" class="fa fa-heart color_orange"></i>
               {% else %}
+          {% if request.user.is_authenticated or request.user.is_staff  or request.user.is_superuser %}
+
                         <i  onclick="myFunction(this)" class="fa fa-heart-o color_orange"></i>
+                        {% else %}
+                        <i class="fa fa-heart-o color_orange"></i>
+              {% endif %}
               {% endif %}
               </a>
                     

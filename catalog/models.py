@@ -356,7 +356,7 @@ class Vendor(TimeStampedModel, TitleSlugDescriptionModel):
     locations = models.ManyToManyField(City, related_name='vendor_locations',blank=True, null=True)
 
     brands = models.ManyToManyField('Brand', related_name='vendor_major_brands', blank=True)
-
+    all_postcode = models.BooleanField(default=False)
 
     def __str__(self):
         return self.title

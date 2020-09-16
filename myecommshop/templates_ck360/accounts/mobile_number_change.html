@@ -102,7 +102,7 @@
                                 <div class="d-alert-content">
                                     <p>
                                         There is another 
-                                        {% get_comp_name request %} account with the mobile number +91 {{ mobile_phone }}.
+                                        {% get_comp_name request %} account with the mobile number +44 {{ mobile_phone }}.
                                     </p>
                                     <p>
                                         If you use this mobile number, all other accounts with this mobile number will
@@ -115,7 +115,7 @@
                     </div>
                     <div class="d-section">
                         <h4 class="d-spacing-mini">
-                            Are you sure you want to use +91 {{ mobile_phone }}?
+                            Are you sure you want to use +44 {{ mobile_phone }}?
                         </h4>
                         <form id="ap_cnepp_account_conflict_warning_customer_actions" method="post"
                               action="{% site_url %}{% url 'login_security' %}?csrfmiddlewaretoken={{ csrf_token }}&action=CHANGE_MOBILE_PHONE_CONFLICT_WARNED_VERIFY&mobile_phone={{ mobile_phone }}"
@@ -125,7 +125,7 @@
                             <input type="hidden" name="mobile_phone" value="{{ mobile_phone }}">
                             <a id="auth-account-conflict-continue-verify-url" class="d-link-normal"
                                href="{% site_url %}{% url 'login_security' %}?csrfmiddlewaretoken={{ csrf_token }}&action=CHANGE_MOBILE_PHONE_CONFLICT_WARNED_VERIFY&mobile_phone={{ mobile_phone }}">
-                                Yes, verify +91 {{ mobile_phone }}
+                                Yes, verify +44 {{ mobile_phone }}
                             </a>
                         </form>
                         <div class="d-section d-spacing-mini">
@@ -296,7 +296,7 @@
                                                 </div>
                                                 <div class="d-row">
                                             <span id="auth-cnepp-old-phone-number">
-                                                IN +91 {{ user_profile.phone }}
+                                                UK +44 {{ user_profile.phone }}
                                             </span>
                                                 </div>
                                                 <div class="d-row d-spacing-top-medium">
@@ -306,7 +306,7 @@
                                                 </div>
                                                 <div class="d-row">
                                             <span id="auth-cnepp-new-phone-number">
-                                                IN +91 {{ mobile_phone }}
+                                                UK +44 {{ mobile_phone }}
                                             </span>
                                                 </div>
                                                 <div class="d-row d-spacing-top-medium">

@@ -169,7 +169,7 @@ def show_cart(request, template_name="cart/cart.html"):
     if request.GET.get('cart_id'):
         cart_id = request.GET.get('cart_id')
     cust_cart_id = cart_id
-    print(cart_id,'cart_id')
+    # print(cart_id,'cart_id')
     vendor_qs = Vendor.objects.filter(status='approved')
     vendor_dict = dict([(str(v.id), v) for v in vendor_qs])
     cart_update_errors = []

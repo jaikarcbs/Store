@@ -1325,15 +1325,19 @@ def browse_vendor_catalog(request, vendor_slug, category_slug=None, brand_slug=N
 
 
 def get_servicable_vendors(request,vendor_id):
-    serviceable_list = []
-    serviceable = None
-    if 'user_pref_pincode' in request.session:
-        user_pref_pincode = request.session['user_pref_pincode']
-        if user_pref_pincode:
-            postcodes_split = str(user_pref_pincode).split(" ")
-            outcode = postcodes_split[0]
-            serviceable= VendorZipCode.objects.filter(outward_code=outcode,vendor__id=vendor_id)
-    print(vendor_id,serviceable,'----------')
+    serviceable = False
+    vendor_qs = None
+    if Vendor.objects.filter(id=vendor_id,all_postcode=True).exists():
+        serviceable = True
+    else:
+        if 'user_pref_pincode' in request.session:
+            user_pref_pincode = request.session['user_pref_pincode']
+            if user_pref_pincode:
+                print(Vendor.objects.filter(id=vendor_id,all_postcode=True).exists())
+                postcodes_split = str(user_pref_pincode).split(" ")
+                outcode = postcodes_split[0]
+                serviceable= VendorZipCode.objects.filter(outward_code=outcode,vendor__id=vendor_id)
+
     return serviceable
 
 class VariantProduct(object):
@@ -3122,6 +3126,13 @@ def get_sort_list(sorting_list, catalog_sort_order, catalog_rank_sort_order, cat
     return sorting_list
 
 def search_products(request, template_name="search/search.html"):
+    wishlist_list =[]
+    wishlist_items = []
+    if request.user.is_authenticated:
+        wishlist_items = WishlistItem.objects.filter(wishlist__customer=request.user)
+        
+    for wish in wishlist_items:
+        wishlist_list.append(wish.vendor_product.product.id)
     q = None
     page = 1
     no_of_products = settings.PRODUCTS_PER_PAGE
@@ -3317,6 +3328,7 @@ def search_products(request, template_name="search/search.html"):
     # else:
 
     kwargs.update({
+        "wishlist_list":wishlist_list,
         "page": page,
         "products_per_page": no_of_products,
         "instock": availability_facet.get(instock).get('instock'),
@@ -5108,9 +5120,13 @@ def service_zipcode(request):
                 # vendor = Vendor.objects.get(slug=vendor_slug)
                 # v_zp = VendorZipCode.objects.filter(vendor__slug=str(vendor_slug),outward_code=outcode )
                 if not vendor_slug:
-                    v_zp = VendorZipCode.objects.filter(outward_code=outcode)
+                    v_zp = Vendor.objects.filter(all_postcode=True).exists()
+                    if not v_zp:
+                        v_zp = VendorZipCode.objects.filter(outward_code=outcode,vendor__all_postcode=False)
                 else:
-                    v_zp = VendorZipCode.objects.filter(vendor__slug=vendor_slug, outward_code=outcode)
+                    v_zp = Vendor.objects.filter(slug=vendor_slug,all_postcode=True).exists()
+                    if not v_zp:
+                        v_zp = VendorZipCode.objects.filter(vendor__slug=vendor_slug, outward_code=outcode,vendor__all_postcode=False)
                     
                 # v_zp = VendorZipCode.objects.get(vendor__slug=str(vendor_slug),outward_code=outcode )
                 if not v_zp:
