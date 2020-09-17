@@ -2722,6 +2722,7 @@ def order_tracking(request, template_name="accounts/order_tracking.html"):
                 if is_cod:
                     cod_amt = order.cash_on_delivery_charges
                     order_total += order.cash_on_delivery_charges
+
         if order_filter == "open":
             open_orders = True
             heading_text = "Open Orders"
@@ -2733,7 +2734,6 @@ def order_tracking(request, template_name="accounts/order_tracking.html"):
                 order_filter = "months-6"
 
             time_filter = True
-
             start = last_six_months_from_today
             end = today
             year = None
@@ -2747,9 +2747,9 @@ def order_tracking(request, template_name="accounts/order_tracking.html"):
             order_item_dict = collections.defaultdict(list)
             order_dict = {}
             check_order_items_list = []
-            for order in orders_qs:
-                order_dict[order.id]=order
-                for oi in order.order_items.all():
+            for ordr in orders_qs:
+                order_dict[ordr.id]=ordr
+                for oi in ordr.order_items.all():
                     check_order_items_list.append(oi)
                     order_item_dict[oi.id].append(oi.vendor_product.product.id)
                     ordered_product_ids.append(oi.vendor_product.product.id)
@@ -2757,6 +2757,7 @@ def order_tracking(request, template_name="accounts/order_tracking.html"):
 
             order_list = order_return_sum(order_dict,return_items_list)
             # print(order_list,"lit")
+
             if order_filter == "last30":
                 start = last_30_days_from_today
             elif order_filter == "months-6":
@@ -2766,7 +2767,6 @@ def order_tracking(request, template_name="accounts/order_tracking.html"):
 
             if year:
                 orders_qs = orders_qs.filter(created__year=year)
-
             else:
                 orders_qs = orders_qs.filter(created__gte=start, created__lte=end)
         order_return_form = OrderReturn2Form()
