@@ -2,7 +2,7 @@ import datetime
 import decimal
 import re
 
-from catalog.models import DeliveryOption, StateProvince, VendorAdminUser
+from catalog.models import DeliveryOption, StateProvince, VendorAdminUser,VendorZipCode
 from coupon.models import Coupon
 from crispy_forms.bootstrap import FormActions
 from crispy_forms.helper import FormHelper
@@ -14,13 +14,16 @@ from django.contrib.auth.models import User
 from django.db.models import Prefetch, Q
 from django.utils import timezone
 from django.utils.translation import ugettext_lazy as _
-
+from accounts.models import UserAddress
 from .models import (CourierPartner, FetchWayBills, NonDeliveryReportData,
                      Order, OrderEditDetail, OrderItem, OrderReturn, Shipment,
                      ShipmentCancelReason, TrackingOrWayBillNumber)
 
 from myecommshop.settings import ECOMM_COUNTRY
 from django.conf import settings
+import phonenumbers
+
+from phonenumbers import NumberParseException
 
 def strip_non_numbers(data):
     """ gets rid of all non-number characters """
@@ -2340,3 +2343,276 @@ class OrderEditDetailForm(forms.ModelForm):
                 Div('comments', css_class='col-md-5'),
             )
             )
+
+
+def validate_address(postcode,transaction_id):
+    orders = Order.objects.filter(transaction_id=transaction_id)
+    zipcode = []
+    vendors = []
+    for order in orders:
+        print(order.vendor,'kkkkkkkkk',order.vendor.id,order.vendor.all_postcode)
+        if not order.vendor.all_postcode:
+            vendors.append(order.vendor.id)
+        else:
+            zipcode.append(True)
+
+    print(vendors,'-------')
+    if vendors:
+        postcodes_split = str(postcode).split(" ")
+        outcode = postcodes_split[0]
+        for vendor in vendors:
+            postcode_qs = VendorZipCode.objects.filter(vendor__id=vendor,outward_code=outcode)
+            if postcode_qs:
+                zipcode.append(True)
+            else:
+                zipcode.append(False)
+
+
+    print(zipcode,'zipcode------')
+    return zipcode
+
+
+class PaypalAddressForm(forms.Form):
+    """docstring for PaypalAddressForm"""
+    shipping_name = forms.CharField(max_length=50,required=True)
+    shipping_address_1 = forms.CharField(max_length=250,required=True)
+    shipping_address_2 = forms.CharField(max_length=250,required=False)
+    shipping_city_name = forms.CharField(max_length=50,required=False)
+    shipping_state_name = forms.CharField(max_length=50,required=False)
+    shipping_county = forms.CharField(max_length=50,required=False)
+    shipping_country = forms.CharField(max_length=50,required=False)
+    shipping_zip = forms.CharField(max_length=10,required=True)
+    shipping_phone_no = forms.CharField(max_length=10,required=True)
+    shipping_address_id = forms.CharField(max_length=10,required=False)
+
+
+    def __init__(self, *args, **kwargs):
+        self.orders = kwargs.pop('order')
+        super(PaypalAddressForm, self).__init__(*args, **kwargs)
+        self.fields['shipping_address_id'].widget = forms.HiddenInput()
+        self.fields['shipping_name'].label='Full Name'
+        self.fields['shipping_address_1'].label='Address Line 1'
+        self.fields['shipping_address_2'].label='Address Line 2'
+        self.fields['shipping_city_name'].label='Town/City'
+        self.fields['shipping_county'].label='County'
+        self.fields['shipping_country'].label='Country'
+        self.fields['shipping_zip'].label='Postcode'
+        self.fields['shipping_phone_no'].label='Phone Number'
+        self.fields['shipping_address_1'].widget.attrs['placeholder'] ='Address Line 1'
+        self.fields['shipping_phone_no'].widget.attrs['placeholder'] ='Enter Number'
+
+        # self.fields['delivery_option'] = forms.ChoiceField(choices=get_delivery_options(),
+        #                                                    widget=forms.RadioSelect())
+        # # select standard shipping
+        # self.fields['delivery_option'].initial = -1
+
+        # self.fields['shipping_charges'].widget.attrs['readonly'] = True
+
+        self.helper = FormHelper()
+        self.helper.form_tag = False
+        self.helper.layout = Layout(
+            Div(
+                Div('shipping_name', css_class="col-md-6"),
+                Div('shipping_phone_no', css_class="col-md-6"),
+                css_class='row'
+            ), 
+            Div(
+                Div('shipping_zip', css_class="col-md-6"),
+                Div('shipping_address_1', css_class="col-md-6"),
+
+                css_class='row'
+            ),
+            Div(
+                Div('shipping_address_2', css_class="col-md-6"),
+                Div('shipping_city_name', css_class="col-md-6"),
+                css_class='row'
+            ), 
+           
+            Div(
+                Div('shipping_county', css_class="col-md-6"),
+                Div('shipping_country', css_class="col-md-6"),
+                css_class='row'
+            ),
+        ) 
+ 
+      
+    def clean_shipping_phone_no(self):
+        if settings.ECOMM_COUNTRY == "UK":
+            phone = self.cleaned_data['shipping_phone_no']
+            country_code = '+44'
+            country_name = 'GB'
+
+            if not phone.startswith(country_code):
+                phone_with_country_code = country_code + phone
+            else:
+                phone=phone
+            try:
+                # if settings.ECOMM_COUNTRY == "UK":
+                z = phonenumbers.parse(phone, country_name)  # phone number must include country code (e.g India '+91')
+                # print(z,'zzzzzz')
+                # print(z.national_number,'djdjdj')
+                # print(phonenumbers.format_number(z, phonenumbers.PhoneNumberFormat.NATIONAL))
+                if phonenumbers.is_possible_number(z) and phonenumbers.is_valid_number(z):
+                    return self.cleaned_data['shipping_phone_no']
+                else:
+                    # self.add_error('phone', 'This number is not valid!')
+                    raise forms.ValidationError('This number is not valid')
+            except NumberParseException as e:
+                raise forms.ValidationError('This number is not valid')
+                # self.add_error('phone', 'This number is not valid!')
+                
+        else:
+            return self.cleaned_data['shipping_phone_no']
+
+
+    def clean_shipping_zip(self):
+        import requests
+        orders = self.orders
+        transaction_id = None
+        for order in orders:
+            transaction_id = order.transaction_id
+            # vendors.append(order.vendor.id)
+
+        shipping_data = self.cleaned_data['shipping_zip']
+        # shipping_data = "SW1W ONY"
+        if ECOMM_COUNTRY == 'UK':
+            if not shipping_data:
+                self.add_error('shipping_data','This field is required')
+            r = requests.get('https://api.postcodes.io/postcodes/%s/validate' % (shipping_data,))
+            # print(r.json())
+            is_valid = r.json().get('result')
+            if not is_valid:
+                raise forms.ValidationError("Invalid Postcode")
+            if is_valid:
+                zipcode = validate_address(shipping_data,transaction_id)
+
+                # postcodes_split = str(shipping_data).split(" ")
+                # outcode = postcodes_split[0]   
+                # zipcode = VendorZipCode.objects.filter(vendor__id__in=vendors,outward_code=outcode)
+                if False in zipcode:
+                    raise forms.ValidationError("The Postcode You Have Entered Is Not Serviceable")
+
+        return shipping_data
+   
+
+class PaypalCheckoutEditAddressForm(forms.ModelForm):
+    # user_profile = forms.CharField(required=False)
+    # country = forms.ChoiceField(choices=[], widget=forms.Select)
+
+    def __init__(self, *args, **kwargs):
+        self.orders = kwargs.pop('order')
+        super(PaypalCheckoutEditAddressForm, self).__init__(*args, **kwargs)
+
+        # country_qs = Country.objects.all()
+        # country_list = [(country.name, country) for country in country_qs]
+
+        # self.fields['country'].choices=country_list
+
+        # if self.initial and 'user' in self.initial:
+        #     self.fields['user_profile'].initial = self.initial.get('user')
+        # # self.fields['address_type'].initial = 'shipping_information'
+        # self.fields['user_profile'].widget = forms.HiddenInput()
+        self.fields['city'].required = True
+        self.fields['name'].required = True
+        self.fields['phone_no'].required = True
+        self.fields['pincode'].required = True
+        self.fields['address_1'].required = True
+        self.fields['address_2'].required = False
+        self.helper = FormHelper()
+        self.helper.form_tag = False
+        self.fields['country'].required = True
+        self.fields['county'].required = False
+        self.fields['city_name'].required = True
+        self.fields['city'].required = False
+        self.fields['city_name'].label = "Town/City"
+        self.fields['pincode'].label = "Postcode"
+
+         
+        self.helper.layout = Layout(
+            HTML('<h2 class="d-spacing-none">Delivery Address</h2>'),
+            Div(
+                Div(
+                    Div(Field('name', css_class='d-input-text'), css_class='d-row d-spacing-large'),
+                    Div(Field('phone_no', css_class='d-input-text'),maxlength='10', css_class='d-row d-spacing-large'),
+                    Div(Field('pincode', css_class='d-input-text', maxlength='8',
+                              placeholder='Enter Postcode'), css_class='d-row d-spacing-large'),
+                    Div(Field('address_1', css_class='d-input-text',
+                              placeholder='Flat / House No. / Floor / Building'), css_class='d-row d-spacing-large'),
+                    Div(Field('address_2', css_class='d-input-text', placeholder='Colony / Street / Locality'),
+                        css_class='d-row d-spacing-large'),
+                    Div(Field('city_name', css_class='d-input-text'), css_class='d-row d-spacing-large'),
+                    Div(Field('county', css_class='d-input-text'), css_class='d-row d-spacing-large'),
+                    Div(Field('country', css_class='d-input-text'), css_class='d-row d-spacing-large'),
+                    css_class='d-input-text-group d-spacing-medium d-spacing-top-medium'
+                ),
+                    Div(Field('user_profile')),
+                css_class='small d-row'
+            )
+        )
+       
+    class Meta:
+        model = UserAddress
+        fields = (
+            # 'user_name',
+            'country',
+            'name',
+            'phone_no',
+            'address_1',
+            'address_2',
+            'city',
+            'pincode',
+            'county',
+            'city_name'
+
+                )
+
+    def clean_phone_no(self):
+        if settings.ECOMM_COUNTRY == "UK":
+            phone = self.cleaned_data['phone_no']
+            country_code = '+44'
+            country_name = 'GB'
+
+            if not phone.startswith(country_code):
+                phone_with_country_code = country_code + phone
+            else:
+                phone=phone
+            try:
+                z = phonenumbers.parse(phone, country_name)  # phone number must include country code (e.g India '+91')
+                if phonenumbers.is_possible_number(z) and phonenumbers.is_valid_number(z):
+                    return self.cleaned_data['phone_no']
+                else:
+                    # self.add_error('phone', 'This number is not valid!')
+                    raise forms.ValidationError('This number is not valid')
+            except NumberParseException as e:
+                raise forms.ValidationError('This number is not valid')
+                # self.add_error('phone', 'This number is not valid!')
+                
+        else:
+            return self.cleaned_data['phone_no']
+
+
+    def clean_pincode(self):
+        import requests
+        orders = self.orders
+        vendors = []
+        # for order in orders:
+        #     vendors.append(order.vendor.id)
+
+        shipping_data = self.cleaned_data['pincode']
+        # shipping_data = "SW1W ONY"
+        if ECOMM_COUNTRY == 'UK':
+            if not shipping_data:
+                self.add_error('shipping_data','This field is required')
+            r = requests.get('https://api.postcodes.io/postcodes/%s/validate' % (shipping_data,))
+            # print(r.json())
+            is_valid = r.json().get('result')
+            if not is_valid:
+                raise forms.ValidationError("Invalid Postcode")
+            # if is_valid:
+            #     postcodes_split = str(shipping_data).split(" ")
+            #     outcode = postcodes_split[0]   
+            #     zipcode = VendorZipCode.objects.filter(vendor__id__in=vendors,outward_code=outcode)
+            #     if not zipcode:
+            #         raise forms.ValidationError("The Postcode You Have Entered Is Not Serviceable")
+
+        return shipping_data

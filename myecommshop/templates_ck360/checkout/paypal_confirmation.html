@@ -3,328 +3,548 @@
 {% load catalog_tags %}
 {% load cache %}
 {% load static %}
+{% load crispy_forms_tags %}
 {% block menu %}
 {% endblock menu %}
 {% block inline_css_style %}
 .desc-div{
-    position: absolute;
-    left: 284px;
+position: absolute;
+left: 284px;
 }
 #confirmation_div{
-    margin-top:30px;
+margin-top:30px;
 }
-
 ul {
-  list-style-type: none;
- }
+list-style-type: none;
+}
+{# #hide_buttons{
+    display:none;
+} #}
 {% endblock inline_css_style %}
 {% block content_body %}
-
-        
-<div  class="panel-collapse " style="margin-bottom:30px;">
-    <div class="panel-body user-profile-col place-order-body font_size_14" id="confirmation_div">
+<div class="container-fluid font_size_14" id="confirmation_div">
+        <div class="row ml-1 mr-1">
+            <div class="col-lg-12 col-md-12 col-sm-12 col-12">
+               
+                <div id="loading" style="display:none;">
+                    <span id="load_text">loading...</span>
+                </div>
+                <div id="form_ajax" style="display:none;">
+                    <span>Form submit successfully.</span>
+                </div>
+                <div id="addr_form_ajax_error" style="display:none;">
+                    <p>There were some errors in the information you entered. Please correct the errors.</p>
+                </div>
+            </div>
+        </div>
         {% if orders %}
 
+        {% if request.user.is_authenticated %}
+        <div class="row">
+        <div class="col-md-4">
+             <h6 style="color: black;">
+                    Select A Delivery Address
+                </h6>
+            </div>
+        <div class="col-md-4">
+                <a href="{% url 'checkout_address_add' transaction_id=transaction_id %}" class="float-right" style="margin-bottom:-10px;">Add New Address</a>
+        </div>
+    </div>
+        <div>
+
+        <div class="row">
+            {% for ua in user_address_default %}
+            {% if ua.address_type == 'shipping_information' %}
+            <div class="col-lg-4" id="shipping_address_div{{ua.id}}">
+                <div class="card card-inverse  mb-2" >
+                  <div class="card-block">
+                    <div class="card-header   d-flex">
+                        <span class="form-check">
+                            <label class="form-check-label">
+                                <input type="radio" class="form-check-input" id="optShipRadio"  name="optShipRadio" value="{{ua.id}}" >
+                                Delivery Address
+                            </label>
+                        </span>
+                        <span class="ml-auto ml-2" >
+                            <a href="{% url 'checkout_address_update' address_id=ua.id transaction_id=transaction_id %}" class="text-dark no_decor action_buttons{{ua.id}}" id="hide_buttons" value="{{ua.id}}" ><i class="fa fa-edit"></i> Edit</a>
+                        </span>
+                         <span class="ml-auto">
+                         <a  class="text-dark no_decor action_buttons{{ua.id}}" href="{% url 'checkout_address_delete' address_id=ua.id %}?transaction_id={{ transaction_id|urlencode }}" id="hide_buttons" onclick="return show_alert()" ><i class="fa fa-trash"></i> Delete</a>
+                        </span>
+                    </div>
+                    <div class="card-body" >
+                        <p id="validation_error{{ua.id}}"></p>
+                        <p><strong> ADDRESS </strong></p>
+                        <p id="FullName" class="mb-0"><strong>{{ ua.name }} </strong></p>
+                        <p id="AddressLineOne" class="mb-0"> {{ ua.address_1 }} </p>
+                        {% if ua.address_2 %}
+                        <p id="AddressLineTwo" class="mb-0"> {{ ua.address_2|default:""  }} </p>
+                        {% endif %}
+                        <p id="CityStatePostalCode" class="mb-0"> {{ ua.city|default:"" }}, {{ ua.county|default:""  }} {{ ua.pincode }} </p>
+                        <p id="Country" class="mb-0"> {{ ua.country|default:""  }} </p>
+                        <p id="PhoneNumber" class="mb-0">{{ ua.phone_no }} </p>
+                    </div>
+            </div>
+            </div>
+            </div>
+            {%endif%}
+            {% endfor %}
+        </div>
+        </div>
+        {% endif %}
+        <br>
+        <hr>
+        <div class="row">
+
+        <div class="col-lg-6 col-md-6 col-sm-6 col-6 ">
+      <div class="card card-inverse   mb-2">
+      <div class="card-block">
+        <div class="card-header delivery_addr_header d-flex">
+            <span class="form-check">
+            <label class="form-check-label">
+                <input type="radio" class="form-check-input" id="optShipRadio1" name="optShipRadio" checked>
+                Delivery To This Address
+            </label>
+        </span>
+    </div>
+    <div class="card-body">
+        <p id="validation_erroron"></p>
+
+        <form action="{% url 'paypal_confirmation' %}?transaction_id={{ transaction_id|urlencode }}" method="post"  id="address_form">
+        
+            {% crispy address_form %}
+            <input type="submit" name="save" class="btn btn_outline_orange" value="Update" id="paypal_address">
+
+            </form>
+
+        </div>
+    </div>
+    </div>
+        </div>
+        <div class="col-lg-6 col-md-6 col-sm-6 col-6 ">
+        
+        </div>
+        </div>
+        <div class="col-lg-12 col-md-12 col-sm-12 col-12 ">
+            <div class="row ml-5">
+                <div class="col-lg-6 col-md-6 col-sm-6 col-12 font_size_14 ml-3">
+                    <input type="checkbox" id="address">
+                    <label class="font_size_14" for="address">Persist Address for Future Use.?</label>
+                </div>
+            </div>
+        </div>
+        <hr>
+        <br>
         {% for order in orders %}
         {% if forloop.first %}
         <div class="col-lg-12 col-md-12 col-sm-12 col-12">
             <div class="row">
-            <div class="col-lg-4 col-md-4 col-sm-4 col-12 checkout-paypal_summary_col font_size_14">
-                <h5>Shipping Address</h5>
-                <p>
-                    {{order.shipping_name}}<br />
-                    {{order.shipping_address_1}}<br />
-                    {{order.shipping_address_2|default:""}}<br />
-                    {{order.shipping_city_name|default:""}}<br />
-                    {{order.shipping_state_name|default:""}}<br />
-                    {{order.shipping_country|default:""}}<br />
-                    {{order.shipping_zip}}<br />
-                    <strong>Phone No:</strong>{{order.shipping_phone_no|default:""}}<br />
-                </p>
+                <div class="col-lg-4 col-md-4 col-sm-4 col-12 checkout-paypal_summary_col font_size_14">
+                    <h5>Shipping Address</h5>
+                    <p>
+                        {{order.shipping_name}}<br />
+                        {{order.shipping_address_1}}<br />
+                        {{order.shipping_address_2|default:""}}<br />
+                        {{order.shipping_city_name|default:""}}<br />
+                        {{order.shipping_state_name|default:""}}<br />
+                        {{order.shipping_country|default:""}}<br />
+                        {{order.shipping_zip}}<br />
+                        <strong>Phone No:</strong>{{order.shipping_phone_no|default:""}}<br />
+                    </p>
+                </div>
+                <div class="col-lg-4 col-md-4 col-sm-4 col-12 checkout-paypal_summary_col font_size_14">
+                    <h5>Billing Address</h5>
+                    <p> {{order.billing_name}}<br />
+                        {% if order.billing_address_1 %}
+                        {{order.billing_address_1|default:""}}<br />
+                        {% endif %}
+                        {% if order.billing_address_2 %}
+                        {{order.billing_address_2|default:""}}<br />
+                        {% endif %}
+                        {% if order.billing_city_name %}
+                        {{order.billing_city_name|default:""}}<br />
+                        {% endif %}
+                        {% if order.billing_state_name %}
+                        {{order.billing_state_name|default:""}}<br />
+                        {% endif %}
+                        {% if order.billing_country %}
+                        {{order.billing_country|default:""}}<br />
+                        {% endif %}
+                        {% if order.billing_zip %}
+                        {{order.billing_zip}}<br />
+                        {% endif %}
+                        {% if order.billing_phone_no %}
+                        <strong>Phone No:</strong>{{order.billing_phone_no|default:""}}<br />
+                        {% endif %}
+                    </p>
+                </div>
+                <div class="col-lg-4 col-md-4 col-sm-4 col-12 ml-auto font_size_14">
+                    {% if order.payment_method %}
+                    <h5>Payment Method</h5>
+                    {% if order.payment_method == "paypal_checkout" %}
+                    <p>Paypal Checkout</p>
+                    {% endif %}
+                    {% if order.payment_method == "paypal_debit_or_credit" %}
+                    <p>Paypal Credit / Debit Card</p>
+                    {% endif %}
+                    {% endif %}
+                    <br />
+                    {% if order.can_avail_credit %}
+                    {% if order.avail_credit %}
+                    <h5>Availed credit</h5>
+                    <p> {{order.avail_credit}} </p>
+                    {% endif %}
+                    {% endif %}
+                    {% if order.can_redeem_reward_points %}
+                    {% if order.redeem_reward_points %}
+                    <h5>Redeemed Reward Points({% get_comp_name request %} Cash)</h5>
+                    <p> {{order.redeem_reward_points}} </p>
+                    {% endif %}
+                    {% endif %}
+                    <h5>Delivery option</h5>
+                    {% if order.delivery_option_title == '-1' %}
+                    <p> Standard Delivery</p>
+                    {% elif order.delivery_option_title == '-2' %}
+                    <p> Click and Collect</p>
+                    {% else %}
+                    <p>{{order.delivery_option_title}}
+                    </p>
+                    {% comment %}
+                    <p>Delivery Parcent: <span>{{order.delivery_option_percent}}</span></p>
+                    {% endcomment %}
+                    {% endif %}
+                </div>
             </div>
-
-            <div class="col-lg-4 col-md-4 col-sm-4 col-12 checkout-paypal_summary_col font_size_14">
-                <h5>Billing Address</h5>
-                <p> {{order.billing_name}}<br />
-                    {% if order.billing_address_1 %}
-                    {{order.billing_address_1|default:""}}<br />
-                    {% endif %}
-                    {% if order.billing_address_2 %}
-                    {{order.billing_address_2|default:""}}<br />
-                    {% endif %}
-                    {% if order.billing_city_name %}
-                    {{order.billing_city_name|default:""}}<br />
-                    {% endif %}
-                    {% if order.billing_state_name %}
-                    {{order.billing_state_name|default:""}}<br />
-                    {% endif %}
-                    {% if order.billing_country %}
-                    {{order.billing_country|default:""}}<br />
-                    {% endif %}
-                    {% if order.billing_zip %}
-                    {{order.billing_zip}}<br />
-                    {% endif %}
-                    {% if order.billing_phone_no %}
-                    <strong>Phone No:</strong>{{order.billing_phone_no|default:""}}<br />
-                    {% endif %}
-                </p>
-            </div>
-            <div class="col-lg-4 col-md-4 col-sm-4 col-12 ml-auto font_size_14">
-                {% if order.payment_method %}
-                <h5>Payment Method</h5>
-                {% if order.payment_method == "paypal_checkout" %}
-                <p>Paypal Checkout</p>
-                {% endif %}
-                {% if order.payment_method == "paypal_debit_or_credit" %}
-                <p>Paypal Credit / Debit Card</p>
-                {% endif %}
-                {% endif %}
-                <br />
-                {% if order.can_avail_credit %}
-                {% if order.avail_credit %}
-                <h5>Availed credit</h5>
-                <p> {{order.avail_credit}} </p>
-                {% endif %}
-                {% endif %}
-                {% if order.can_redeem_reward_points %}
-                {% if order.redeem_reward_points %}
-                <h5>Redeemed Reward Points({% get_comp_name request %} Cash)</h5>
-                <p> {{order.redeem_reward_points}} </p>
-                {% endif %}
-                {% endif %}
-                <h5>Delivery option</h5>
-                {% if order.delivery_option_title == '-1' %}
-                <p> Standard Delivery</p>
-                {% elif order.delivery_option_title == '-2' %}
-                <p> Click and Collect</p>
-                {% else %}
-                <p>{{order.delivery_option_title}}
-                </p>
-                {% comment %}
-                <p>Delivery Parcent: <span>{{order.delivery_option_percent}}</span></p>
-                {% endcomment %}
-                {% endif %}
-            </div>
-        </div>
         </div>
         <hr>
         <br>
-        <div class="col-lg-12 col-md-12 col-sm-12 col-12 ">
-            <div class="row ml-5">
-            <div class="col-lg-6 col-md-6 col-sm-6 col-12 font_size_14 ml-3" >
-                <input type="checkbox" id="address">
-                <label class="font_size_14" for="address">Persist Address for Future Use.?</label>
-            </div>
-        </div>
-        </div>
-        <hr>
+
         <br>
         <div class="col-lg-12 col-md-12 col-sm-12 col-12 ">
             <div class="row">
-
-            {% if order.delivery_instructions %}
-            <h5>Delivery Instructions</h5>
-            <p>{{order.delivery_instructions}}</p>
-            {% endif %}
+                {% if order.delivery_instructions %}
+                <h5>Delivery Instructions</h5>
+                <p>{{order.delivery_instructions}}</p>
+                {% endif %}
+            </div>
         </div>
-    </div>
         {% endif %}
-
-       
-      {% for item in order.order_items.all  %}
-
+        {% for item in order.order_items.all %}
         <div class="col-lg-12 col-md-12 col-sm-12 col-12 order-detail-col font_size_14">
             <div class="row">
-            <div class="col-lg-7 col-md-7 col-sm-7 col-12 left-col">
-                <div class="pull-left product_img">
-                    {% if item.vendor_product.product.image_thumbnail %}
-                    <img class="img-fluid" src="{{ item.vendor_product.product.image_thumbnail.url}}">
-                    {% else %}
-                    <img class="img-fluid" src="/static/dist/images/{{ no_image_placeholder_path }}">
-                    {% endif %}
+                <div class="col-lg-7 col-md-7 col-sm-7 col-12 left-col">
+                    <div class="pull-left product_img">
+                        {% if item.vendor_product.product.image_thumbnail %}
+                        <img class="img-fluid" src="{{ item.vendor_product.product.image_thumbnail.url}}">
+                        {% else %}
+                        <img class="img-fluid" src="/static/dist/images/{{ no_image_placeholder_path }}">
+                        {% endif %}
+                    </div>
+                    <div class="desc-div">
+                        <h6>
+                            <a href="{% url 'catalog_product' product_slug=item.vendor_product.product.slug %}?vendor_slug={{item.vendor_product.vendor.slug}}">
+                                {{ item.vendor_product.product.title }}
+                            </a>
+                        </h6>
+                        <p>by <span> {{item.vendor_product.vendor.title}} </span></p>
+                        <label>Quantity: <span> {{ item.quantity }}</span></label>
+                        <p class="">Price: {% if item.price_excl_tax %}{{ item.price_excl_tax|currency }} {% endif %}</p>
+                        <a href="{% url 'checkout_order_delete' order.id %}" onclick="return show_alert()">Delete</a>
+
+                        <br>
+                        {% get_servicable_order request order.id %}
+                    </div>
                 </div>
-                <div class="desc-div">
-                    <h6>
-                        <a  href="{% url 'catalog_product' product_slug=item.vendor_product.product.slug %}?vendor_slug={{item.vendor_product.vendor.slug}}">
-                            {{ item.vendor_product.product.title }}
-                        </a>
-                    </h6>
-                    <p>by <span> {{item.vendor_product.vendor.title}} </span></p>
-                    <label>Quantity: <span> {{ item.quantity }}</span></label>
-            
-                    <p class="">Price: {% if item.price_excl_tax %}{{ item.price_excl_tax|currency }} {% endif %}</p>
-                </div>
-            </div>
-            <div class="col-lg-4 col-md-4 col-sm-4 col-12 ml-auto font_size_14">
-               
+                <div class="col-lg-4 col-md-4 col-sm-4 col-12 ml-auto font_size_14">
                     {% if item.discount_percent %}
-
-                <p>Discount Percent: <span class="pull-right">{{ item.discount_percent }}</span></p>
-                <p>Discount Price: <span class="pull-right">{{ item.discounted_price|currency }}</span></p>
-            {% endif %}
-
-
-            {% if item.tax_amount %}
-            <h6>Tax:</h6>
-                {% for tax in item.order_item_taxes.all %}
-
-                    <p> {{ tax.tax_class }}  at {{ tax.tax_class_percent }}%  <span class="pull-right">{{ tax.tax_amount|currency }}</span></p>
-
-                {% endfor %}
-
-
-                <h6>Total Tax amount: <span class="pull-right">{{ item.tax_amount|currency }}</span></h6>
-
-            {% endif %}
-
-
-                <p class="total-price"><strong> Total Price:</strong> <span class="pull-right"> {{ item.item_total|currency }}</span></p>
+                    <p>Discount Percent: <span class="pull-right">{{ item.discount_percent }}</span></p>
+                    <p>Discount Price: <span class="pull-right">{{ item.discounted_price|currency }}</span></p>
+                    {% endif %}
+                    {% if item.tax_amount %}
+                    <h6>Tax:</h6>
+                    {% for tax in item.order_item_taxes.all %}
+                    <p> {{ tax.tax_class }} at {{ tax.tax_class_percent }}% <span class="pull-right">{{ tax.tax_amount|currency }}</span></p>
+                    {% endfor %}
+                    <h6>Total Tax amount: <span class="pull-right">{{ item.tax_amount|currency }}</span></h6>
+                    {% endif %}
+                    <p class="total-price"><strong> Total Price:</strong> <span class="pull-right"> {{ item.item_total|currency }}</span></p>
+                </div>
             </div>
-        </div>
         </div>
         <hr>
-
         <div class="col-lg-12 col-md-12 col-sm-12 col-12 paypal_summary_col font_size_14">
             <div class="row" style="margin-top: 20px;margin-bottom: 20px;">
-            
-            <div class="col-lg-4 col-md-4 col-sm-4 col-12 ml-auto">
-                 <h5>Total: </h5>
-            <ul>
-                <li class="mt-2 mb-2">Shipping Charges: <span class="pull-right">{{ order.shipping_charges|currency|default:0.00 }}</span></li>
-
-                {% if order.coupon  %}
-               
-                <li>Coupon discount amount: <span class="pull-right"> {{ order.coupon_discount_amount|currency }}</span></li>
-
-                {% endif %}
-
-                <li>Total: <span class="pull-right">{{item.item_total|currency}}</span></li>
-            </ul>
-        </div>
-        </div>
+                <div class="col-lg-4 col-md-4 col-sm-4 col-12 ml-auto">
+                    <h5>Total: </h5>
+                    <ul>
+                        <li class="mt-2 mb-2">Shipping Charges: <span class="pull-right">{{ order.shipping_charges|currency|default:0.00 }}</span></li>
+                        {% if order.coupon %}
+                        <li>Coupon discount amount: <span class="pull-right"> {{ order.coupon_discount_amount|currency }}</span></li>
+                        {% endif %}
+                        <li>Total: <span class="pull-right">{{item.item_total|currency}}</span></li>
+                    </ul>
+                </div>
+            </div>
         </div>
         <hr>
         {% if order.can_avail_credit and order.avail_credit == True %}
         <div class="col-lg-12 col-md-12 col-sm-12 col-12 paypal_summary_col font_size_14" style="margin-top: 20px; margin-bottom: 20px;">
             <div class="row">
-
-           
-            <div class="col-lg-4 col-md-4 col-sm-4 col-12 ml-auto">
-                <h5>Customer credit</h5>
-                <ul>
-                    <li>Availed credit amount: <span class="pull-right">{{order.availed_credit_amount }}</span></li>
-                    <li>Balance Payable by payment method: <span class="pull-right">{{order.balance_payable_by_payment_method}}</span></li>
-                </ul>
+                <div class="col-lg-4 col-md-4 col-sm-4 col-12 ml-auto">
+                    <h5>Customer credit</h5>
+                    <ul>
+                        <li>Availed credit amount: <span class="pull-right">{{order.availed_credit_amount }}</span></li>
+                        <li>Balance Payable by payment method: <span class="pull-right">{{order.balance_payable_by_payment_method}}</span></li>
+                    </ul>
+                </div>
             </div>
-        </div>
         </div>
         {% endif %}
         {% if order.can_redeem_reward_points and order.redeem_reward_points == True %}
         <div class="col-lg-12 col-md-12 col-sm-12 col-12 paypal_summary_col font_size_14" style="margin-top: 20px; margin-bottom: 20px;">
             <div class="row">
-               
-            <div class="col-lg-4 col-md-4 col-sm-4 col-12 ml-auto">
-                <h5>Reward Points({% get_comp_name request %} Cash)</h5>
-                <ul>
-                    <li>Redeemed Reward Points({% get_comp_name request %} Cash): <span class="pull-right">{{order.redeemed_reward_points }}</span></li>
-                    <li>Balance Payable by payment method: <span class="pull-right">{{order.balance_payable_by_payment_method}}</span></li>
-                </ul>
+                <div class="col-lg-4 col-md-4 col-sm-4 col-12 ml-auto">
+                    <h5>Reward Points({% get_comp_name request %} Cash)</h5>
+                    <ul>
+                        <li>Redeemed Reward Points({% get_comp_name request %} Cash): <span class="pull-right">{{order.redeemed_reward_points }}</span></li>
+                        <li>Balance Payable by payment method: <span class="pull-right">{{order.balance_payable_by_payment_method}}</span></li>
+                    </ul>
+                </div>
             </div>
-        </div>
         </div>
         {% endif %}
         {% endfor %}
         {% endfor %}
-
         <div class="col-lg-12 col-md-12 col-sm-12 col-12 paypal_summary_col font_size_14 float-right">
             <div class="row">
-              
-            <div class="col-lg-4 col-md-4 col-sm-4 col-12 ml-auto">
-                <h5>Grand Total</h5>
-                <ul>
-                    <li><strong> Total: </strong><span class="pull-right">{{grand_total|currency}}</span></li>
-                </ul>
-            </div>
+                <div class="col-lg-4 col-md-4 col-sm-4 col-12 ml-auto">
+                    <h5>Grand Total</h5>
+                    <ul>
+                        <li><strong> Total: </strong><span class="pull-right">{{grand_total|currency}}</span></li>
+                    </ul>
+                </div>
             </div>
         </div>
-
         {% if is_servicable_postcode %}
         <div class="col-lg-12 col-md-12 col-sm-12 col-12 text-center" style="margin-bottom:30px;">
-              <button type="submit" class="btn btn_orange mt-3 mb-3" data-type='save' value="Confirm" id="confirmation_button">Confirm<span aria-hidden="true"></span>
-              </button>
-          </div>
-            {% else %}
-            <div class="col-lg-12 col-md-12 col-sm-12 col-12 text-center" style="margin-bottom:30px;">
-            <h5 style="color:red;">The Address You Have Entered Is Not Serviceable,
-                Please Go to <a type="button" href="{% url 'show_cart' %}" class="btn btn_orange">Cart</a> and Change Address In Paypal</h5>
-
-            </div>
-              {% endif %}
-
-    {% else %}
-         <div class="col-lg-12 col-md-12 col-sm-12 col-12 text-center" style="margin-bottom:30px;">
-            <h5>This Order Already Sbmitted, Continue Shopping <a type="button" href="{% url 'new_home' %}" class="btn btn_orange">Home</a></h5>
-
-            </div>
-    {% endif %}
-
+            <button type="submit" class="btn btn_orange mt-3 mb-3 " data-type='save' value="Confirm" id="confirmation_button">Confirm<span aria-hidden="true"></span>
+            </button>
+        </div>
+        {% else %}
+        <div class="col-lg-12 col-md-12 col-sm-12 col-12 text-center" style="margin-bottom:30px;">
+             <button type="submit" class="btn btn_orange mt-3 mb-3" data-type='save' value="Confirm" id="confirmation_button" disabled>Confirm<span aria-hidden="true"></span>
+            </button>
+        </div>
+        {% endif %}
+        {% else %}
+        <div class="col-lg-12 col-md-12 col-sm-12 col-12 text-center" style="margin-bottom:30px;">
+            <h5>Ther is no Order to Confirm, Continue Shopping <a type="button" href="{% url 'new_home' %}" class="btn btn_orange">Home</a></h5>
+        </div>
+        {% endif %}
+    </div>
 </div>
-</div>  
-
+</div>
 {% endblock content_body %}
 {% block scripts %}
 {{ block.super }}
-
 <script type="text/javascript">
 $(document).ready(function() {
 
-  function block_form() {
-    $.loader({
-      className: "blue-with-image",
-      content: 'processing...'
+    function block_form() {
+        $.loader({
+            className: "blue-with-image",
+            content: 'processing...'
+        });
+
+    }
+
+    function unblock_form() {
+        $.loader('close');
+
+    }
+    $('#confirmation_button').on('click', function() {
+        block_form()
+        var address = $('#address').is(":checked");
+
+        var transaction_id = "{{ transaction_id }}"
+        var data = JSON.stringify({
+            'transaction_id': transaction_id,
+            'address': address,
+        })
+        // console.log(data,'======')
+        $.ajax({
+            type: "POST",
+            url: "{% url 'paypal_payment_complete' %}",
+            data: { 'data': data },
+            dataType: "json",
+            success: function(data) {
+                unblock_form();
+                if (data.status == 1) {
+                    window.location.href = "{% url 'paypal_payment_gateway_success' %}?transaction_id=" + transaction_id;
+                } else {
+                    window.location.href = "{% url 'paypal_payment_gateway_failure' %}";
+
+                }
+            },
+            failure: function(err) {
+
+                unblock_form();
+            }
+        });
+        // $("#address_form").submit();
+
     });
 
-  }
+});
+</script>
+<script type="text/javascript">
+function show_alert() {
+     if(confirm("Do you really want to Delete?")){
+        youDoTheThingsHere();
+        return false;
+    }else{
+       console.log("I cancelled the dialog!");
+       return false;
+    }
+}
 
-  function unblock_form() {
-    $.loader('close');
+// function edit_address_shipping(addr_id){
+//     // console.log(addr_id,'llllll')
+//         $.ajax({
+//             type: "POST",
+//             url: "{% url 'shipping_billing_addr_change' %}?{{ request.GET.urlencode }}&action=shipping_address&addr_id=" + addr_id,
+//             success: function(data) {
+//                 unblock_form();
+//                 $('#shipping_address_div'+addr_id).html(data);
+//                 // $('#collapseTwo').collapse('show');
 
-  }
-$('#confirmation_button').on('click',function() {
-    block_form()
-    var address = $('#address').is(":checked");
+                
+//             },
+//             failure: function(err) {
+//                  unblock_form();
+//                 $("#addr_form_ajax_error").show();
+//                 // render errors in form fields
+//                 var errors = JSON.parse(resp.responseText);
+//                 for (error in errors) {
 
-    var transaction_id = "{{ transaction_id }}"
-    var data = JSON.stringify({
-      'transaction_id': transaction_id,
-        'address':address,
-    })
-    // console.log(data,'======')
+//                     if ($('#div_id_' + error).hasClass('has-error')) {
+//                         //
+//                     } else {
+
+//                         var id = '#id_' + error;
+//                         $(id).parent('div').append("<p class='address_info_error' style='color:red'>" + errors[error] + "</p>");
+//                     }
+//                 }
+//                 setTimeout(function() {
+//                     $("#addr_form_ajax_error").hide();
+//                 }, 5000);
+
+//             }
+//         });
+
+// }
+
+
+
+ // setTimeout(function() {
+ //                $("#addr_form_ajax_error").hide();
+ //            }, 5000);
+
+// var data = $('#address_form').serializeArray()
+
+$(document).ready(function() {
+
+$(function() {
+
+    function block_form() {
+        $.loader({
+            className: "blue-with-image",
+            content: 'processing...'
+        });
+    }
+
+    function unblock_form() {
+        $.loader('close');
+    }
+    
+});
+
+
+// $('input[name="optShipRadio"]:radio').load(function() {
+$('#optShipRadio').load('submit',function() {
+        block_form();
+    data = {
+        'optShipRadio':$('#optShipRadio1').val(),
+        'transaction_id':'{{transaction_id}}',
+        }
+    $(".address_info_error").remove();
     $.ajax({
-      type: "POST",
-      url: "{% url 'paypal_payment_complete' %}",
-      data: {'data':data},
-      dataType: "json",
-      success: function(data) {
+       type : "POST",
+       url:"{% url 'validate_postcode' %}",
+       data: $.param(data),
+       success: function(data){
         unblock_form();
-        if(data.status == 1){
-        window.location.href = "{% url 'paypal_payment_gateway_success' %}?transaction_id=" + transaction_id;
-      }
-      else{
-        window.location.href = "{% url 'paypal_payment_gateway_failure' %}";
-        
-      }
-      },
-      failure: function(err) {
+        if (data.status == 0) {
+            $('#validation_error'+data.addr_id).html("<p class='address_info_error'  style='color:red'>" + data.message + "</p>");
 
-        unblock_form();
-      }
+        } else {
+            // $('#validation_error'+data.addr_id).html("<p class='address_info_error'  style='color:black'>" + data.message + "</p>");
+            // window.location.href = "{% url 'paypal_payment_gateway_failure' %}";
+
+        }
+       },
+
+       failure: function(resp) {
+            unblock_form();
+           console.log(resp,'error')
+           
+       }
+   });
+
     });
-    // $("#checkout_form").submit();
 
+ 
+$('input[name="optShipRadio"]:radio').change(function() {
+    block_form();
+    data = $(this).serializeArray()
+    data.push({name:'transaction_id',value:'{{transaction_id}}'})
+    $(".address_info_error").remove();
+    // $("#hide_buttons").css({
+    //         'display': 'none !important'
+    //     });
+ 
+    $.ajax({
+       type : "POST",
+       url:"{% url 'validate_postcode' %}",
+       data: $.param(data),
+       success: function(data){
+        unblock_form();
+        // $(".action_buttons"+data.addr_id).css({
+        //         'display': 'block'
+        //     });
+        if (data.status == 0) {
+            $('#validation_error'+data.addr_id).html("<p class='address_info_error'  style='color:red'>" + data.message + "</p>");
+                $("#confirmation_button").replaceWith("<button type='submit' class='btn btn_orange mt-3 mb-3' data-type='save' value='Confirm' id='confirmation_button' disabled>Confirm<span aria-hidden='true'></span></button>")
+
+        } else {
+            $('#validation_error'+data.addr_id).html("<p class='address_info_error'  style='color:black'>" + data.message + "</p>");
+            // $('#update_order').html(data.orders)
+            window.location.reload()
+            // window.location.href = "{% url 'paypal_payment_gateway_failure' %}";
+
+        }
+       },
+
+       failure: function(resp) {
+            unblock_form();
+           console.log(resp,'error')
+           
+       }
+   });
+
+    });
 });
 
-});
 
 </script>
 {% endblock scripts %}
