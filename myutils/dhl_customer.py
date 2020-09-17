@@ -398,10 +398,50 @@ class DomesticConsignment(DHLBase):
 # }
 
 
+# countryCode Type
+# String
+# (Max. 3) Mandatory (Y/N)
+# Y
+# Postcode String
+# (Max 15) Address1 String
+# (Max 35) At least one of the three
+# address fields is
+# mandatory.
+# For the most accurate
+# results use ‘Postcode‘.
+# The more address field
+# data provided the more
+# accurate the ServicePoint
+# list will be
+# PostalTown
+# ServicePointTypeList
 
 
 
 
+class ServicePoint(DHLBase):
+    """docstring for ServicePoint"""
+    def __init__(self, country_code, post_code, address1, postal_town, service_point_type_list):
+        self.end_point = "https://services.qa.dhlparcel.co.uk"
+        self.resource ="/v1/servicepointfinder/finder"
+        self.country_code = country_code
+        self.post_code = post_code
+        self.address1 = address1
+        self.postal_town = postal_town
+        self.service_point_type_list = service_point_type_list
+    
+    def get(self, api_key):
+        headers = {"content-type": "application/json", "x-api-key":api_key}
+        address_text = urlencode({'Address1':self.address1})
+        postal_town_text = urlencode({'PostalTown':self.postal_town})
+        service_point_type_list_text = urlencode({'ServicePointTypeList':self.service_point_type_list})
+        url = "{}{}?countryCode={}&PostCode={}&{}&{}&{}".format(self.end_point, self.resource, self.country_code, self.post_code, address_text,postal_town_text, service_point_type_list_text)
+        r = requests.get(url, headers=headers, verify=False)
+        return  r
+
+        
+# https://services.qa.dhlparcel.co.uk//v1/servicepointfinder/finder?countryCode=DEU&PostCode=10785&Addres
+# s1=Potsdamer%20Str.%2069&PostalTown=Berlin&ServicePointTypeList=parcelshop
 
 
 

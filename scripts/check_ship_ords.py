@@ -1,5 +1,5 @@
 import json
-from myutils.dhl_customer import AuthToken,CollectionRequest, CollectionInfo, Address, Delivery, Recipient, InboxReturnDetail, ReturnCustomsDeclaration,Parcel,DomesticConsignment
+from myutils.dhl_customer import AuthToken,CollectionRequest, CollectionInfo, Address, Delivery, Recipient, InboxReturnDetail, ReturnCustomsDeclaration,Parcel,DomesticConsignment,ServicePoint
 from urllib.parse import urlencode
 from checkout.models import DHLAuthToken, DHLAccount, CollectionJob
 from datetime import datetime, timedelta, timezone
@@ -62,7 +62,7 @@ def call_auth_api(dhlauthtoken=None):
 
 
 
-def run():
+def run_one():
 	accounts = []
 	dhlauthtoken = None
 	try:
@@ -182,3 +182,32 @@ def run():
  	# file = 
   #   csvfile = file.read().decode('utf-8')
   #   reader = csv.reader(io.StringIO(csvfile), delimiter=',')
+
+def run():
+
+	servicepoint = ServicePoint(
+		country_code="GBR",
+		post_code="SW1W 0NY",
+		address1="33 Ebury Street",
+		postal_town="London",
+		service_point_type_list="parcelshop"
+		)
+	r = servicepoint.get("3e3cc534-4c99-4b5c-bf76-ca4ab9ea70ad")
+	print("servicepoint req", r.json())
+
+
+
+
+
+	# servicepoint req [
+	# 	{'servicePointID': '53424', 'title': 'Pimlico Food & Wine', 'address': {'addressType': 'parcelShop', 'businessName': 'DHL Servicepoint 53424', 'address1': '97 Tachbrook Street ', 'address2': None, 'address3': None, 'postalTown': 'London', 'county': None, 'zipcode': 'SW1V 2QA', 'threeDigitCountryCode': 'GBR'}, 'latitude': 51.48973, 'longitude': -0.1361261, 'distance': 991, 'parking': False, 'wheelchair': False, 'openingHours': [{'dayDescription': 'Mon-Fri', 'timeDescription': '06:00 - 21:00'}, {'dayDescription': 'Sat', 'timeDescription': '06:00 - 21:00'}, {'dayDescription': 'Sun', 'timeDescription': '06:00 - 21:00'}], 'services': [{'serviceDescription': 'parcelacceptance'}, {'serviceDescription': 'parcelpickup'}]}, 
+	# 	{'servicePointID': '75170', 'title': 'Regency Food and Wine', 'address': {'addressType': 'parcelShop', 'businessName': 'DHL Servicepoint 75170', 'address1': 'A, 10 Regency Place ', 'address2': None, 'address3': None, 'postalTown': 'London', 'county': None, 'zipcode': 'SW1P 2EB', 'threeDigitCountryCode': 'GBR'}, 'latitude': 51.49417, 'longitude': -0.1330635, 'distance': 995, 'parking': False, 'wheelchair': True, 'openingHours': [{'dayDescription': 'Mon-Fri', 'timeDescription': '07:00 - 23:59'}, {'dayDescription': 'Sat', 'timeDescription': '08:00 - 23:59'}, {'dayDescription': 'Sun', 'timeDescription': '08:00 - 23:59'}], 'services': [{'serviceDescription': 'handicappedAccess'}, {'serviceDescription': 'parcelacceptance'}, {'serviceDescription': 'parcelpickup'}]}, 
+	# 	{'servicePointID': '20639', 'title': 'The Paper Shop', 'address': {'addressType': 'parcelShop', 'businessName': 'DHL Servicepoint 20639', 'address1': '47-49 Chelsea Manor St ', 'address2': None, 'address3': None, 'postalTown': 'London', 'county': None, 'zipcode': 'SW3 5RZ', 'threeDigitCountryCode': 'GBR'}, 'latitude': 51.48626, 'longitude': -0.1666445, 'distance': 1671, 'parking': False, 'wheelchair': True, 'openingHours': [{'dayDescription': 'Mon-Fri', 'timeDescription': '07:00 - 17:00'}, {'dayDescription': 'Sat', 'timeDescription': '07:00 - 17:00'}, {'dayDescription': 'Sun', 'timeDescription': '07:00 - 12:30'}], 'services': [{'serviceDescription': 'handicappedAccess'}, {'serviceDescription': 'parcelacceptance'}, {'serviceDescription': 'parcelpickup'}]}, 
+	# 	{'servicePointID': '79945', 'title': 'Costcutter', 'address': {'addressType': 'parcelShop', 'businessName': 'DHL Servicepoint 79945', 'address1': '178 Thessaly Road ', 'address2': None, 'address3': None, 'postalTown': 'London', 'county': None, 'zipcode': 'SW8 4ED', 'threeDigitCountryCode': 'GBR'}, 'latitude': 51.47811, 'longitude': -0.1409199, 'distance': 1959, 'parking': False, 'wheelchair': True, 'openingHours': [{'dayDescription': 'Mon-Fri', 'timeDescription': '06:30 - 23:30'}, {'dayDescription': 'Sat', 'timeDescription': '06:30 - 23:30'}, {'dayDescription': 'Sun', 'timeDescription': '06:30 - 23:30'}], 'services': [{'serviceDescription': 'handicappedAccess'}, {'serviceDescription': 'parcelacceptance'}, {'serviceDescription': 'parcelpickup'}]}, 
+	# 	{'servicePointID': '59602', 'title': 'Charlies', 'address': {'addressType': 'parcelShop', 'businessName': 'DHL Servicepoint 59602', 'address1': '171 Battersea Park Road ', 'address2': None, 'address3': None, 'postalTown': 'London', 'county': None, 'zipcode': 'SW8 4BT', 'threeDigitCountryCode': 'GBR'}, 'latitude': 51.47643, 'longitude': -0.1481886, 'distance': 2096, 'parking': False, 'wheelchair': True, 'openingHours': [{'dayDescription': 'Mon-Fri', 'timeDescription': '06:15 - 19:00'}, {'dayDescription': 'Sat', 'timeDescription': '07:00 - 15:00'}, {'dayDescription': 'Sun', 'timeDescription': '09:00 - 15:00'}], 'services': [{'serviceDescription': 'handicappedAccess'}, {'serviceDescription': 'parcelacceptance'}, {'serviceDescription': 'parcelpickup'}]}, 
+	# 	{'servicePointID': '31106713', 'title': 'Capital Shop', 'address': {'addressType': 'parcelShop', 'businessName': 'DHL Servicepoint 31106713', 'address1': '88 Dean Street ', 'address2': None, 'address3': None, 'postalTown': 'LONDON', 'county': None, 'zipcode': 'W1D 3ST', 'threeDigitCountryCode': 'GBR'}, 'latitude': 51.51397, 'longitude': -0.1336956, 'distance': 2282, 'parking': False, 'wheelchair': True, 'openingHours': [{'dayDescription': 'Mon-Fri', 'timeDescription': '07:00 - 23:00'}, {'dayDescription': 'Sat', 'timeDescription': '07:00 - 23:00'}, {'dayDescription': 'Sun', 'timeDescription': '07:00 - 23:00'}], 'services': [{'serviceDescription': 'handicappedAccess'}, {'serviceDescription': 'parcelacceptance'}, {'serviceDescription': 'parcelpickup'}]}, 
+	# 	{'servicePointID': '59578', 'title': 'Best Food & Wine', 'address': {'addressType': 'parcelShop', 'businessName': 'DHL Servicepoint 59578', 'address1': '52-56 Culvert Road ', 'address2': None, 'address3': None, 'postalTown': 'LONDON', 'county': None, 'zipcode': 'SW11 5AR', 'threeDigitCountryCode': 'GBR'}, 'latitude': 51.47144, 'longitude': -0.1588875, 'distance': 2768, 'parking': False, 'wheelchair': True, 'openingHours': [{'dayDescription': 'Mon-Fri', 'timeDescription': '06:00 - 23:00'}, {'dayDescription': 'Sat', 'timeDescription': '06:00 - 23:00'}, {'dayDescription': 'Sun', 'timeDescription': '06:00 - 22:30'}], 'services': [{'serviceDescription': 'handicappedAccess'}, {'serviceDescription': 'parcelacceptance'}, {'serviceDescription': 'parcelpickup'}]}, 
+	# 	{'servicePointID': '31107414', 'title': 'Tavio Express Covent Garden', 'address': {'addressType': 'parcelShop', 'businessName': 'DHL Servicepoint 31107414', 'address1': '158 Drury Lane ', 'address2': None, 'address3': None, 'postalTown': 'LONDON', 'county': None, 'zipcode': 'WC2B 5QG', 'threeDigitCountryCode': 'GBR'}, 'latitude': 51.51493, 'longitude': -0.1224144, 'distance': 2783, 'parking': False, 'wheelchair': True, 'openingHours': [{'dayDescription': 'Mon-Fri', 'timeDescription': '06:00 - 23:00'}, {'dayDescription': 'Sat', 'timeDescription': '06:00 - 23:00'}, {'dayDescription': 'Sun', 'timeDescription': '06:00 - 23:00'}], 'services': [{'serviceDescription': 'handicappedAccess'}, {'serviceDescription': 'parcelacceptance'}, {'serviceDescription': 'parcelpickup'}]}, 
+	# 	{'servicePointID': '42020', 'title': 'Greenfields Supermarket', 'address': {'addressType': 'parcelShop', 'businessName': 'DHL Servicepoint 42020', 'address1': '25 Crawford Street ', 'address2': None, 'address3': None, 'postalTown': 'London', 'county': None, 'zipcode': 'W1H 1PL', 'threeDigitCountryCode': 'GBR'}, 'latitude': 51.51889, 'longitude': -0.1608804, 'distance': 2788, 'parking': False, 'wheelchair': True, 'openingHours': [{'dayDescription': 'Mon-Fri', 'timeDescription': '08:00 - 22:00'}, {'dayDescription': 'Sat', 'timeDescription': '09:00 - 22:00'}, {'dayDescription': 'Sun', 'timeDescription': '09:00 - 22:00'}], 'services': [{'serviceDescription': 'handicappedAccess'}, {'serviceDescription': 'parcelacceptance'}, {'serviceDescription': 'parcelpickup'}]}, 
+	# 	{'servicePointID': '31107194', 'title': 'Payless Oval Food & Wine', 'address': {'addressType': 'parcelShop', 'businessName': 'DHL Servicepoint 31107194', 'address1': '334 Kennington Park Road ', 'address2': None, 'address3': None, 'postalTown': 'LONDON', 'county': None, 'zipcode': 'SE11 4PP', 'threeDigitCountryCode': 'GBR'}, 'latitude': 51.48171, 'longitude': -0.1126896, 'distance': 2833, 'parking': False, 'wheelchair': True, 'openingHours': [{'dayDescription': 'Mon-Fri', 'timeDescription': '07:00 - 22:00'}, {'dayDescription': 'Sat', 'timeDescription': '07:00 - 22:00'}, {'dayDescription': 'Sun', 'timeDescription': '07:00 - 22:00'}], 'services': [{'serviceDescription': 'handicappedAccess'}, {'serviceDescription': 'parcelacceptance'}, {'serviceDescription': 'parcelpickup'}]}
+	# ]
