@@ -91,7 +91,7 @@
                         <p class="color_green"><strong>AAAAA1234B</strong></p> -->
 
                         <p class="mb-0">GST Registration No</p>
-                        <p class="color_green"><strong>{{ order.gst_no }}</strong></p>
+                        <p class="color_green"><strong>{{ order.gst_no|default_if_none:"" }}</strong></p>
                    </div>
                    <div class="col-md-4 mt-5 text-right">
                         <p class="mb-0">Place of Supply</p>
@@ -163,8 +163,8 @@
                     <div class="col-md-4">
                         <p class="font_size_13 color_brown"><strong> SHIPPING ADDRESS </strong></p>
                         <hr>
-                        <p><strong>{{ order.shipping_name }}</strong></p>
-                        <p class="color_green"><strong>{{ order.shipping_address_1 }}</strong></p>
+                        <p class="color_green"><strong>{{ order.shipping_name }}</strong></p>
+                        <p><strong>{{ order.shipping_address_1 }}</strong></p>
                         <p class="mb-0"><strong>{{ order.shipping_address_2|default_if_none:"" }}</strong></p>
                         <p class="mb-0"><strong>{{ order.phone }}</strong></p>
                         <p class="mb-0">{{ order.shpping_city.name|default_if_none:""}}, {{ order.shipping_state.name }} {{ order.shipping_zip }}</p>
@@ -173,8 +173,8 @@
                     <div class="col-md-4">
                         <p class="font_size_13 color_brown"><strong> BILLING ADDRESS </strong></p>
                         <hr>
-                        <p><strong>{{ order.shipping_name }}</strong></p>
-                        <p class="color_green"><strong>{{ order.shipping_address_1 }}</strong></p>
+                        <p class="color_green"><strong>{{ order.shipping_name }}</strong></p>
+                        <p><strong>{{ order.shipping_address_1 }}</strong></p>
                         <p class="mb-0"><strong>{{ order.shipping_address_2|default_if_none:"" }}</strong></p>
                         <p class="mb-0"><strong>{{ order.phone }}</strong></p>
                         <p class="mb-0">{{ order.shpping_city.name|default_if_none:""}}, {{ order.shipping_state.name }} {{ order.shipping_zip }}</p>
