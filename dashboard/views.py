@@ -1916,6 +1916,7 @@ def superadmin_dashboard_order(request, template_name='dashboard/superadmin_dash
         return render(request, '404.html')
 
     pending_order_count, status_summ_list, keys = get_all_pending_orders()
+    ecomm_country = settings.ECOMM_COUNTRY
 
     # update user dashboard pref *********************************************
     vendors_list = Vendor.objects.filter(
@@ -1985,6 +1986,7 @@ def superadmin_dashboard_order(request, template_name='dashboard/superadmin_dash
             net_banking_total_value = decimal.Decimal(0)
             total_coupon_value = decimal.Decimal(0)
             credit_or_debit_card_total_value = decimal.Decimal(0)
+            paypal_checkout = decimal.Decimal(0)
             redeemed_reward_points_total_value = decimal.Decimal(0)
             for ordr in order_qs:
                 total_value+=ordr.order_total
@@ -1997,6 +1999,8 @@ def superadmin_dashboard_order(request, template_name='dashboard/superadmin_dash
                     net_banking_total_value+=ordr.order_total
                 if ordr.payment_method == 'credit_or_debit_card':
                     credit_or_debit_card_total_value+=ordr.order_total
+                if ordr.payment_method == 'paypal_checkout':
+                    paypal_checkout+=ordr.order_total
                 if ordr.redeemed_reward_points:
                     redeemed_reward_points_total_value+=ordr.redeemed_reward_points
         else:
