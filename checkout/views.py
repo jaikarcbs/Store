@@ -3083,8 +3083,84 @@ def save_address_to_user(request,order):
    
     return user_profile
 
-
 import requests
+
+# def paypal_update_order_items(request,orders,paypal_currency,cid,secret,headers,reference_id,update_url):
+#     paypal_items = []
+#     paypal_order_id = None
+#     item_total =  decimal.Decimal(0)
+#     shipping_charges =  decimal.Decimal(0)
+#     grand_total = decimal.Decimal(0)
+#     shipping_address = {}
+#     for order in  orders:
+#         paypal_order_id = order.paypal_order_id
+#         grand_total += order.order_total
+#         shipping_charges += order.shipping_charges
+#         shipping_address.update( {
+#               "address_line_1": order.shipping_address_1,
+#               "address_line_2": order.shipping_address_2,
+#               "admin_area_2":order.shipping_city_name,
+#               "admin_area_1":order.shipping_county,
+#               "postal_code": order.shipping_zip,
+#               "country_code":order.shipping_country
+#             })
+#     #     for item in order.order_items.all():
+#     #         item_total +=item.item_total
+#     #         paypal_items.append({'name':item.vendor_product.product.title, 'quantity':item.quantity, 'unit_amount':{'currency_code':paypal_currency, 'value':str(item.item_total)}})
+
+#     # total_amount ={
+#     #     'currency_code': paypal_currency,
+#     #     'value':str(grand_total),
+#     #     'breakdown': {
+#     #     'item_total': {'currency_code':paypal_currency, 'value':str(item_total)},
+#     #     'shipping': {'currency_code':paypal_currency, 'value':str(shipping_charges)}
+#     #     }
+#     #     }
+
+#     operation = "replace"
+#     address_path = "/purchase_units/@reference_id=='{}'/shipping/address".format(reference_id)
+#     # item_path = "/purchase_units/@reference_id=='{}'/items".format(reference_id)
+#     # amount_path = "/purchase_units/@reference_id=='{}'/amount".format(reference_id)
+    
+#     # purchase_unit =[ {
+#     #     "op": "replace",
+#     #     "path": "/purchase_units/@reference_id=='default'/shipping/address",
+#     #     "value": {
+#     #       "address_line_1": "123 Townsend St",
+#     #       "address_line_2": "Floor 6",
+#     #       "admin_area_2": "San Francisco",
+#     #       "admin_area_1": "CA",
+#     #       "postal_code": "94107",
+#     #       "country_code": "US"
+#     #     }
+#     #       }
+#      # {
+#      #    "op": operation,
+#      #    "path": item_path,
+#      #    "value": paypal_items
+#      #      },
+#      #        {
+#      #        "op": operation,
+#      #        "path": amount_path,
+#      #        "value": total_amount
+#      #      }
+#     # ]
+
+#     purchase_unit = [
+#         {
+#         "op": operation,
+#         "path": address_path,
+#         "value": shipping_address
+#           }
+#         ]
+#     paypal_data = json.dumps(purchase_unit)
+
+#     print(paypal_data,'asddfffff---')
+#     if update_url:
+#         print(update_url,'-----=======')
+#         paypal_update = requests.patch(update_url, auth=(cid, secret), headers=headers,data=paypal_data)
+#         print(paypal_update.json())
+
 # @login_required
 @csrf_exempt
 def paypal_payment_complete(request):
@@ -3127,8 +3203,6 @@ def paypal_payment_complete(request):
                 self_get = order.paypal_order_url
                 try:
                     paypal_auth = requests.get(self_get, auth=(cid, secret), headers=headers)
-
-                    # print(paypal_auth.status_code)
                     if paypal_auth.status_code==200:
                         paypal_auth = paypal_auth.json()
                         purchase_units = paypal_auth.get('purchase_units',[])
@@ -3136,8 +3210,13 @@ def paypal_payment_complete(request):
                         capture_url = None
                         void_url = None
                         reauthorize_url = None
+                        update_url = None
+                        amount = None
+                        reference_id = None
                         for purchase in purchase_units:
                             payments = purchase.get('payments',None)
+                            reference_id = purchase.get('reference_id',None)
+                            amount = purchase.get('amount',None)
                             if payments:
                                 authorizations = payments.get('authorizations',[])
                                 for auth in authorizations:
@@ -3150,7 +3229,15 @@ def paypal_payment_complete(request):
                                 void_url = link.get('href',None)
                             if link.get('rel') == 'reauthorize':
                                 reauthorize_url = link.get('href',None)
+                            if link.get('rel') == 'up':
+                                update_url = link.get('href',None)
 
+                        # old_order_total = amount.get('value',None)
+                        # print(type(old_order_total),type(grand_total),old_order_total,grand_total)
+                        # if update_url:
+                        #     paypal_update_order_items(request,orders,currency,cid,secret,headers,reference_id,update_url)
+                        # raise Exception('asdf123')
+                        
                         if capture_url:
                             capture_response = None
                             try:
@@ -3158,7 +3245,7 @@ def paypal_payment_complete(request):
                             except Exception as e2:
                                 print(e2)
                                 logger.exception("Unable to capture Payment -",e2)
-                            # print(capture_response)
+                            # print(capture_response.json(),)
                             if capture_response:
                                 status_code = capture_response.status_code
                                 capture = capture_response.json()
@@ -3172,6 +3259,11 @@ def paypal_payment_complete(request):
 
                                 # print(status_code,'status_code')
                                 if status and status_code == 201:
+                                    refund_url = None
+                                    for link in capture.get('links',[]):
+                                        if link.get('rel') == 'refund':
+                                            refund_url = link.get('href',None)
+
                                     payment_dict.update({
                                         'status':status,
                                         'payment_gateway_ref_id':capture.get('id',None),
@@ -3192,7 +3284,7 @@ def paypal_payment_complete(request):
                                         ord_payment = OrderPayment.objects.create(order=ordr,**payment_dict)
                                     
                                     if status == "COMPLETED":
-                                        update_orders = Order.objects.filter(transaction_id=transaction_id).update(status=Order.SUBMITTED)
+                                        update_orders = Order.objects.filter(transaction_id=transaction_id).update(status=Order.SUBMITTED,paypal_refund_url=refund_url)
                                         if not order.used_buy_now_option:
                                             print("Payment is successful. Your order is placed. Now I can Empty the cart ")
                                             cart2.empty_cart(request)
