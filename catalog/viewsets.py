@@ -4726,7 +4726,6 @@ def wish_list(request):
     '''request body=
     {
     "vendor_product":1,
-    "wishlist":1
     }
     '''
 
@@ -4747,6 +4746,9 @@ def wish_list(request):
             raise e
 
     elif request.method == 'POST':
+        wishlist = Wishlist.objects.get(customer=request.user)
+        request.data['wishlist'] = wishlist.id
+        print(request.data,'request')
         serializer = WishlistItemSerializer(data=request.data)
         if serializer.is_valid(raise_exception=True):
             serializer.save()
@@ -4761,7 +4763,6 @@ def wishlist_detail(request, pk):
     '''request body=
     {
     "vendor_product":1,
-    "wishlist":1
     }
     '''
     try:
@@ -4780,6 +4781,8 @@ def wishlist_detail(request, pk):
             raise e
       
     elif request.method == 'PUT':
+        wishlist = Wishlist.objects.get(customer=request.user)
+        request.data['wishlist'] = wishlist.id
         serializer = WishlistItemSerializer(wishlist_item, data=request.data)
         if serializer.is_valid(raise_exception=True):
             serializer.save()
