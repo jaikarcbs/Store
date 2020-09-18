@@ -20,10 +20,10 @@
             {% for cat in category.get_ancestors_qs %}
                 {% if cat.id == category.id %}
                     <li class="nav-item">
-                        <span class="category_link no_padding text-dark nav-link bold" >
+                        <h6><span class="category_link no_padding text-dark nav-link bold" >
                             {{ cat.name }}
                             <!-- <h4 class="nav-link category_link no_padding text-dark nav-link">{{ cat.name }}</h4> -->
-                        </span>
+                        </span></h6>
                     </li>
                     {% if category.get_children %}
                         <ul class="d-unordered-list d-nostyle d-vertical s-ref-indent-two" style="padding-left: 9px;">

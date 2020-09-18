@@ -96,7 +96,7 @@ padding-bottom : 10px !important;
                                                        
                                                         <p class="card-text mb-0"><strong><i class=""></i>
                                                                        
-                                                                    £ {{ oi.item_total }}
+                                                                    {{ oi.item_total|currency }}
                                                                 </strong></p>
                                                                  </div>
                                                                 
@@ -108,24 +108,26 @@ padding-bottom : 10px !important;
     <hr>
                     <div class="row font_size_14">
                         <div class="col-md-3">
-                            <p class="mb-0">Ordered On</p>
-                            <p class="mb-0">{{ order.order_date }}</p>
+                            <p class="mb-0 ml-2"><strong>Ordered On</strong></p>
+                            <p class="mb-0 ml-2">{{ order.order_date }}</p>
                         </div>
                         <div class="col-md-3">
-                            <p class="mb-0">Delivery expected</p>
+                            <p class="mb-0"><strong>Delivery expected</strong></p>
                             <p class="mb-0">by {{ order.delivery_date }}</p>
                         </div>
                         <div class="col-md-3">
-                            <p class="mb-0">Shipping Address</p>
+                            <p class="mb-0"><strong>Shipping Address</strong></p>
                             <p class="mb-0">{{ order.shipping_name }}</p>
                             <p class="mb-0">{{ order.shipping_address_1 }}</p>
+                            {% if order.shipping_address_2 %}
                             <p class="mb-0">{{ order.shipping_address_2 }}</p>
-                            <p class="mb-0">{{ order.shipping_city_name }}, {{ order.shipping_state }}
+                            {% endif  %}
+                            <p class="mb-0">{{ order.shipping_city_name }}, {{ order.shipping_county }}
                                     - {{ order.shipping_zip }}</p>
                                     <p class="mb-0">{{ order.shipping_country }}</p>
                         </div>
-                        <div class="col-md-3 text-right">
-                            <p class="mb-0">Order Total: <strong><i ></i>£ {{ order.order_total }}</strong></p>
+                        <div class="col-md-3  text-right">
+                            <p class="mb-0 mr-2">Order Total: <strong><i ></i>{{ order.order_total|currency }}</strong></p>
                        </div>
                     </div>
 
@@ -218,7 +220,7 @@ padding-bottom : 10px !important;
                                                        
                                                         <p class="card-text mb-0"><strong><i class=""></i>
                                                                        
-                                                                    £ {{ oi.order_item.item_total }}
+                                                                 {{ oi.order_item.item_total|currency }}
                                                                 </strong></p>
                                                                  </div>
                                                         
@@ -254,7 +256,7 @@ padding-bottom : 10px !important;
                             <p class="mb-0">{{ order.order.shipping_name }}</p>
                             <p class="mb-0">{{ order.order.shipping_address_1 }}</p>
                             <p class="mb-0">{{ order.order.shipping_address_2 }}</p>
-                            <p class="mb-0">{{ order.order.shipping_city_name }}, {{ order.order.shipping_state }}
+                            <p class="mb-0">{{ order.order.shipping_city_name }}, {{ order.order.shipping_county }}
                                     - {{ order.order.shipping_zip }}</p>
                                     <p class="mb-0">{{ order.order.shipping_country }}</p>
                         </div>

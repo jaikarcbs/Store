@@ -86,6 +86,7 @@ urlpatterns = [
     # url(r'^order/(?P<order_id>[\d]+)/edit_order/$', views.edit_order, {'template_name': 'dashboard/vendor_order_edit.html'}, 'admin_order_edit'),
     url(r'^ajax/autocomplete/$', order_edit_views.autocomplete, name='ajax_autocomplete'),
     url(r'^ajax/customer_autocomplete/$', views.customer_autocomplete, name='customer_autocomplete'),
+    url(r'^ajax/customer_autocomplete_email/$', views.customer_autocomplete_email, name='customer_autocomplete_email'),
     # url(r'^ajax/product_data/$', views.get_vendor_product_related_data, name='ajax_product_data'),
     # url(r'^order_edit_confirm/$', views.order_edit_confirm, {'order', 'vendor_order_list'}, name='order_edit_confirm'),
     url(r'^(?P<vendor_slug>[\w-]+)/updated_orders/$', order_edit_views.updated_order_list, {'template_name': 'dashboard/updated_order_list.html'}, 'updated_order_list'),

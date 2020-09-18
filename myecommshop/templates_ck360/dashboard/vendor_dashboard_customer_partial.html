@@ -3,17 +3,33 @@
 <br>    
 <form action="." method="post" class="" role="form" id="customer_search_form">{% csrf_token %}
         <div class="row">
-    <div class="col-md-3">
+    <div class="col-md-4">
         {{form.customer_name|as_crispy_field}}
         {{form.customer_id|as_crispy_field}}
     </div>
-    <div class="col-md-3">
+    <div class="col-md-4">
+        {{form.customer_email|as_crispy_field}}
+    </div>
+    <div class="col-md-4" style="margin-top: 29px;">
         <input type="submit" value="Search" name="submit" class="btn btn_outline_orange" />
     </div>
+<!--     <div class="col-md-2">
     </div>
+ -->    </div>
 </form>
+{% if form.non_field_errors %}
+                    <div class="list-unstyled messages">
+                      <div class="alert alert-danger alert-dismissible">
+                        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                          <span aria-hidden="true">&times;</span>
+                        </button>
+                    {{ form.error_messages }} 
+                       {{ form.non_field_errors }}
+                      </div>
+                  </div>
+          {% endif %}
 <br>
-{% if order_list %}
+{% if customer_email %}
 <div class="col-md-12">
     <br>
     <div class="table-responsive">
@@ -50,6 +66,112 @@
                     <th>{{'entry tax title'|capfirst}}</th>
                     <th>{{'entry tax amount'|capfirst}}</th>
                     <th>{{'balance payable by payment method'|capfirst}}</th>
+                    <th>{{'store'|capfirst}}</th>
+                    <th>{{'store_name'|capfirst}}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for email in customer_email %}
+                <tr>
+                    <td>
+                        <a href="{% url 'admin_order_detail' vendor_slug=email.vendor.slug order_id=email.id %}?next={{request.get_full_path|urlencode}}">
+                            <!-- <font color="blue"> {{email.id}}</font> -->
+                        </a>
+                    </td>
+                    <td>{{email.get_status_display}}</td>
+                    <td>{{email.email}}</td>
+                    <td>{{email.phone}}</td>
+                    <td>{{email.shipping_name}}
+                        {{email.shipping_address_1}}
+                        {{email.shipping_address_2}}
+                        {{email.shipping_city}}
+                        {{email.shipping_city_name}}
+                        {{email.shipping_state_name}}
+                        {{email.shipping_state}}
+                        {{email.shipping_country}}
+                        {{email.shipping_zip}}</td>
+                    <td>{{email.billing_name}}
+                        {{email.billing_address_1}}
+                        {{email.billing_address_2}}
+                        {{email.billing_city}}
+                        {{email.billing_city_name}}
+                        {{email.billing_state_name}}
+                        {{email.billing_state}}
+                        {{email.billing_country}}
+                        {{email.billing_zip}}</td>
+                    <td>{{email.order_total}}</td>
+                    <td>{{email.get_payment_method_display}}</td>
+                    <td>{{email.vendor_exact_business_name|default_if_none:email.vendor_title}}</td>
+                    <td>{{email.comments|default:""}}</td>
+                    <td>{{email.airway_bill_no|default:""}}</td>
+                    <td>{{email.order_date}}</td>
+                    <td>{{email.vendor_state_id}}</td>
+                    <td>{{email.delivery_instructions}}</td>
+                    <td>{{email.cash_on_delivery_percent}}</td>
+                    <td>{{email.cash_on_delivery_charges}}</td>
+                    <td>{{email.shipping_charges_slab_from_gms}}</td>
+                    <td>{{email.shipping_charges_slab_to_gms}}</td>
+                    <td>{{email.shipping_charges}}</td>
+                    <td>{{email.delivery_option|default:""}}</td>
+                    <td>{{email.delivery_option_title|default:""}}</td>
+                    <td>{{email.delivery_option_percent}}</td>
+                    <td>{{email.delivery_option_charges}}</td>
+                    <td>{{email.avail_credit}}</td>
+                    <td>{{email.availed_credit_amount}}</td>
+                    <td>{{email.entry_tax_percent}}</td>
+                    <td>{{email.entry_tax|default:""}}</td>
+                    <td>{{email.entry_tax_title|default:""}}</td>
+                    <td>{{email.entry_tax_amount}}</td>
+                    <td>{{email.balance_payable_by_payment_method}}</td>
+                    <td>{{email.vendor.title}}</td>
+                    <td>{{order.user.username}}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+
+{% elif order_list %}
+<div class="col-md-12">
+    <br>
+    <div class="table-responsive">
+        <table id="order_details" class="table table-bordered table-hover">
+            <thead>
+                <tr>
+                    <th>Order #</th>
+                    <th>{{'status'|capfirst}}</th>
+                    <th>{{'email'|capfirst}}</th>
+                    <th>{{'phone'|capfirst}}</th>
+                    <th>Shipping Address</th>
+                    <th>Billing Address</th>
+                    <th>{{'order total'|capfirst}}</th>
+                    <th>{{'payment method'|capfirst}}</th>
+                    <th>{{'vendor business name'|capfirst}}</th>
+                    <th>{{'comments'|capfirst}}</th>
+                    <th>{{'airway bill no'|capfirst}}</th>
+                    <th>{{'order date'|capfirst}}</th>
+                    <th>{{'vendor state id'|capfirst}}</th>
+                    <th>{{'delivery instructions'|capfirst}}</th>
+                    <th>{{'cash on delivery percent'|capfirst}}</th>
+                    <th>{{'cash on delivery charges'|capfirst}}</th>
+                    <th>{{'shipping charges slab from gms'|capfirst}}</th>
+                    <th>{{'shipping charges slab to gms'|capfirst}}</th>
+                    <th>{{'shipping charges'|capfirst}}</th>
+                    <th>{{'delivery option'|capfirst}}</th>
+                    <th>{{'delivery option title'|capfirst}}</th>
+                    <th>{{'delivery option percent'|capfirst}}</th>
+                    <th>{{'delivery option charges'|capfirst}}</th>
+                    <th>{{'avail credit'|capfirst}}</th>
+                    <th>{{'availed credit amount'|capfirst}}</th>
+                    <th>{{'entry tax percent'|capfirst}}</th>
+                    <th>{{'entry tax'|capfirst}}</th>
+                    <th>{{'entry tax title'|capfirst}}</th>
+                    <th>{{'entry tax amount'|capfirst}}</th>
+                    <th>{{'balance payable by payment method'|capfirst}}</th>
+                    <th>{{'store'|capfirst}}</th>
+                    <th>{{'store_name'|capfirst}}</th>
                 </tr>
             </thead>
             <tbody>
@@ -105,6 +227,8 @@
                     <td>{{order.entry_tax_title|default:""}}</td>
                     <td>{{order.entry_tax_amount}}</td>
                     <td>{{order.balance_payable_by_payment_method}}</td>
+                    <td>{{order.vendor.title}}</td>
+                    <td>{{order.user.username}}</td>
                 </tr>
                 {% endfor %}
             </tbody>
@@ -112,3 +236,10 @@
     </div>
 </div>
 {% endif %}
+
+
+
+
+
+
+

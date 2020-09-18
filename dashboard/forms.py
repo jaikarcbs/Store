@@ -1071,15 +1071,43 @@ class CancelAdminForm(forms.ModelForm):
             'comment',
             'cancel_title',
         )
-
+from django.core.exceptions import ValidationError
+from django.core.exceptions import ObjectDoesNotExist
+from django.contrib import messages
 class CustomerSearchForm(forms.Form):
     customer_name = forms.CharField(required=False)
     customer_id = forms.CharField(required=False)
+    customer_email = forms.EmailField(max_length=50,required=False)
     def __init__(self, *args, **kwargs):
         super(CustomerSearchForm, self).__init__(*args, **kwargs)
         self.fields['customer_name'].widget.attrs['placeholder'] = 'Enter Customer Name'
-        self.fields['customer_name'].label = ''
+        self.fields['customer_name'].label = 'Enter Customer Name'
+        self.fields['customer_email'].widget.attrs['placeholder'] = 'Enter Customer email'
+        self.fields['customer_email'].label = 'Enter Customer email'
         self.fields['customer_id'].widget= forms.HiddenInput()
+    
+    # def clean(self):
+    #     # address = self.cleaned_data['address']
+    #     cleaned_data = super(CustomerSearchForm, self).clean()
+    #     customer_email = cleaned_data.get('customer_email')
+    #     customer_id = cleaned_data.get('customer_name')
+    #     lala = Order.objects.all()
+    #     for i in lala:
+    #         if customer_id == i.user.username:
+    #             pass
+    #         else:
+    #             self.add_error('customer_email', 'This user not exits.')
+
+    #             # data = {
+    #             # 'msg':"user is not exits."
+    #             # }
+
+    #     return cleaned_data
+
+
+
+
+
 
 
 class StockRangeForm(forms.Form):
