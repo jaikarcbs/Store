@@ -652,9 +652,10 @@ padding-bottom : 10px !important;
                         </div>
                         {% if order.status == completed %}
                           <div class="d-row">
-                            <div class="d-row">
-                              Package was handed directly to the customer.
+                            <div class="d-row text-center">
+                              <strong>Package was handed directly to the customer.</strong>
                             </div>
+                            <br>
                             <div class="d-row">
                             </div>
                           </div>
@@ -687,7 +688,7 @@ padding-bottom : 10px !important;
                   <div class=" card no_border d-fixed-right-grid-inner d-grid-vertical-align d-grid-top">
                     <div class=" card-body d-fixed-right-grid-col d-col-left" style="padding-right:3.2%;float:left;">
                       <div class="row">
-                        <div class="col-md-9 d-fixed-left-grid d-spacing-none">
+                        <div class="col-md-4 d-fixed-left-grid d-spacing-none">
                           <div class="d-fixed-left-grid-inner" style="padding-left:100px">
                             <div class="d-text-center d-fixed-left-grid-col d-col-left" style="width:100px;margin-left:-100px;float:left;">
                               
@@ -756,10 +757,12 @@ padding-bottom : 10px !important;
                               </div>
                             {# {% endif %}#}
                           </div>
-                        
+                          </div>
+                          </div>
                       {% if not cancelled_orders %}
-                        <div class="col-xs-12 col-sm-12 text-right" style="margin-right:-230px;float:left;padding-top:10px;">
-                          <div class="d-row">
+                        <div class="col-6 col-sm-6 text-right">
+                          <div class="row">
+                              <div class="col-md-6">
                             <div class="d-button-stack">
                               {% if order_return_item %}
                                 <span class="d-button d-button-normal d-spacing-mini d-button-base" id="cancelOrder__1">
@@ -776,17 +779,28 @@ padding-bottom : 10px !important;
                                   {{avail_quantity}}{{oi.quantity}}
                                 {% endcomment %}
                                 <span class="d-button d-button-normal d-spacing-mini d-button-base" id="returnOrReplace">
+                                   {% if not request.user.is_authenticated and not request.user.is_staff and not request.user.is_superuser %}
+                                  <div class="nav-item ml-2 clk_FormReq" id="login" style="padding-top:10px;">
+                                    <a href="{% url 'login' %}">
+                                    Return or replace items
+                                    </a>
+                                  </div>
+                                  {% else %}
                                   <span class="d-button-inner">
-                                    <a id="Return-or-replace-items_1" data-toggle="modal" data-target="#myModal2" data-url="{{ order.get_absolute_url }}" class="d-button-text" role="button">
+                                    <a id="Return-or-replace-items_1" href="" data-toggle="modal" data-target="#myModal2" data-url="{% url 'order_details_partial' order_id=order.id %}" class="d-button-text" role="button">
                                       Return or replace items
                                     </a>
                                   </span>
+                                  {% endif %}
+
                                 </span>
                               {% endif %}
                               {% if oi.can_return %}
                                 c
                               {% endif %}
                             {% endif %}
+                          </div>
+                          </div>
                             {% comment %}
                             {% if order.status != completed and order.status != cancelled %}
                               <span class="d-button d-button-normal d-spacing-mini d-button-base" id="cancelOrder">
@@ -814,6 +828,8 @@ padding-bottom : 10px !important;
                           </span>
                         {% endif %}
                       {% endcomment %}
+                      <div class="col-md-6">
+
                       <span class="d-button d-button-normal d-spacing-mini d-button-base" id="cancelOrder">
                         <span class="d-button-inner">
                       {% if not request.user.is_authenticated and not request.user.is_staff and not request.user.is_superuser %}
@@ -833,6 +849,7 @@ padding-bottom : 10px !important;
                 <!--   </div>
                 </div>
 -->               {% endif %}
+            </div>
             </div>
           </div>
         </div>
@@ -1044,7 +1061,7 @@ var url = button.data('url'); // Extract info from data-* attributes
 // Assign handlers immediately after making the request,
 // and remember the jqxhr object for this request
 var jqxhr = $.get(url, function(data) {
-// alert(data);
+alert(data);
 $("#order_return_modal_body").html("");
 $("#order_return_modal_body").html(data);
 // alert( "success" );
