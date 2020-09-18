@@ -1506,9 +1506,9 @@ def solr_default_params(for_api=None):
                                                           'vendor_status:%s' % Vendor.VENDOR_STATUSES.approved)]
     # if need changes for params update dict after getting default dict
     if for_api:
-        rows=100000,
+        rows=100000
     else:
-        rows=settings.PRODUCTS_PER_PAGE,
+        rows=settings.PRODUCTS_PER_PAGE
     params = {
         "q": "*:*",
         # must specify required fields only to improve performance

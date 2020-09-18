@@ -1381,24 +1381,29 @@ def vendor_dashboard_customer(request, vendor_slug=None, template_name='dashboar
     if not (request.user.is_authenticated and request.user.is_staff == True):
         return render(request, '404.html')
 
-    context = {'vendor_slug':vendor_slug,}
+    vendor_slug, vendor_title, vendor_admin = get_vendor_slug_and_title(
+        request, vendor_slug)
+    context = {'vendor_slug':vendor_slug,'vendor_title':vendor_title,}
 
     if request.method == 'POST':
         form = CustomerSearchForm(request.POST)
 
         if form.is_valid():
-
+            customer_order_qs = None
             customer_id = form.cleaned_data['customer_id']
-            if customer_id:
-                customer_order_qs = Order.objects.filter(user__userprofile__id=int(customer_id),vendor__slug=vendor_slug)
-                context.update({'order_list':customer_order_qs})
-
+            customer_name = form.cleaned_data['customer_name']
             customer_email = form.cleaned_data['customer_email']
-            if customer_email:
-                customer_email = Order.objects.filter(email=customer_email, vendor__slug=vendor_slug)
-
-
-            context.update({'customer_email' : customer_email,'form':form})
+            if customer_id and customer_email:
+                customer_order_qs = Order.objects.filter(user__userprofile__id=int(customer_id),email=customer_email, vendor__slug=vendor_slug)
+            elif customer_id:
+                customer_order_qs = Order.objects.filter(user__userprofile__id=int(customer_id),vendor__slug=vendor_slug)
+            elif customer_email:
+                customer_order_qs = Order.objects.filter(email=customer_email, vendor__slug=vendor_slug)
+           
+            if not customer_order_qs:
+                messages.error(request,"No orders found")
+            
+            context.update({'order_list':customer_order_qs,'form':form})
 
             return render(request, template_name, context)
 
@@ -1450,12 +1455,8 @@ def customer_autocomplete_email(request):
     if request.is_ajax():
         result_list2 = []
         q2 = request.GET.get('search2')
-        print(q2, "tttttttttttttttttttttttt")
         # print(request.GET.get('search'))
-        
-
-        queryset2 = UserProfile.objects.filter(user__email__startswith=q2)
-        print(queryset2,'queryset2queryset2queryset2queryset2queryset2')
+        queryset2 = UserProfile.objects.filter(user__email__icontains=q2)
         customer_qs2 = list(queryset2[:100])
         for customer2 in customer_qs2:
             result_list2.append({"label": customer2.user.email})
@@ -1464,7 +1465,6 @@ def customer_autocomplete_email(request):
         data = {
             'result_list2' : result_list2,
         }
-        print(result_list2, "bbbbbbbbbbbbbbbbbbbbb")
         return JsonResponse(data)
 
 
