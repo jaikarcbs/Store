@@ -34,12 +34,26 @@
                 <object>
                     <a class="d-prod-fav" href="javascript:addToWishlist('{{ p.product.slug }}', '{{ p.vendor.id }}')"
                        data-productslug="{{ p.product.slug }}" data-vendorid="{{ p.vendor.id }}">
-                        <div class="d-fav-icon">
+
+                       {% if product_slug in wishlist_list %}
+                        <i onclick="myFunction2(this)" style="font-size:24px;" class="fa fa-heart color_light"></i>
+
+              {% else %}
+              {% if request.user.is_authenticated or request.user.is_staff or request.user.is_superuser%}
+
+                        <i  onclick="myFunction(this)" style="font-size:24px;" class="fa fa-heart-o color_light"></i>
+                        {% else %}
+                        <i style="font-size:24px;" class="fa fa-heart-o color_light"></i>
+
+              {% endif %}
+
+              {% endif %}
+                        <!-- <div class="d-fav-icon">
                             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
                                  viewBox="0 0 10 18" preserveAspectRatio="xMinYMax meet" fill="#555">
                                 <path d="M7.695 15.35C3.06 11.14 0 8.356 0 4.958 0 2.172 2.178 0 4.95 0 6.516 0 9.164 1.764 9 2.91 9.164 1.763 11.484 0 13.05 0 15.822 0 18 2.172 18 4.958c0 3.398-3.06 6.183-7.695 10.392L9 16.54l-1.305-1.19z"></path>
                             </svg>
-                        </div>
+                        </div> -->
                     </a>
                 </object>
             </a>
@@ -142,4 +156,24 @@
         </div>
     </div>
 </div>
+
+{% block scripts %}
+    {{ block.super }}
+<script>
+
+function myFunction(x) {
+  $(x).toggleClass("fa-heart-o fa-heart"); 
+
+}
+</script>
+<script>
+
+function myFunction2(x) {
+  $(x).toggleClass("fa-heart-o fa-heart"); 
+
+}
+</script>
+
+{% endblock scripts %}
+
 

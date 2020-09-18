@@ -1389,10 +1389,16 @@ def vendor_dashboard_customer(request, vendor_slug=None, template_name='dashboar
         if form.is_valid():
 
             customer_id = form.cleaned_data['customer_id']
+            if customer_id:
+                customer_order_qs = Order.objects.filter(user__userprofile__id=int(customer_id),vendor__slug=vendor_slug)
+                context.update({'order_list':customer_order_qs})
 
-            customer_order_qs = Order.objects.filter(user__userprofile__id=int(customer_id))
+            customer_email = form.cleaned_data['customer_email']
+            if customer_email:
+                customer_email = Order.objects.filter(email=customer_email, vendor__slug=vendor_slug)
 
-            context.update({'order_list':customer_order_qs, 'form':form})
+
+            context.update({'customer_email' : customer_email,'form':form})
 
             return render(request, template_name, context)
 
@@ -1432,10 +1438,36 @@ def customer_autocomplete(request):
         customer_qs = list(queryset[:100])
         for customer in customer_qs:
             result_list.append({"label": customer.user.username, "id": customer.id})
+
+
         data = {
             'result_list': result_list,
         }
         return JsonResponse(data)
+
+
+def customer_autocomplete_email(request):
+    if request.is_ajax():
+        result_list2 = []
+        q2 = request.GET.get('search2')
+        print(q2, "tttttttttttttttttttttttt")
+        # print(request.GET.get('search'))
+        
+
+        queryset2 = UserProfile.objects.filter(user__email__startswith=q2)
+        print(queryset2,'queryset2queryset2queryset2queryset2queryset2')
+        customer_qs2 = list(queryset2[:100])
+        for customer2 in customer_qs2:
+            result_list2.append({"label": customer2.user.email})
+
+
+        data = {
+            'result_list2' : result_list2,
+        }
+        print(result_list2, "bbbbbbbbbbbbbbbbbbbbb")
+        return JsonResponse(data)
+
+
 
 @attr.s
 class VpBrand(object):
