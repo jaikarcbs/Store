@@ -249,8 +249,7 @@ list-style-type: none;
                         <p>by <span> {{item.vendor_product.vendor.title}} </span></p>
                         <label>Quantity: <span> {{ item.quantity }}</span></label>
                         <p class="">Price: {% if item.price_excl_tax %}{{ item.price_excl_tax|currency }} {% endif %}</p>
-                        <a href="{% url 'checkout_order_delete' order.id %}" onclick="return show_alert()">Delete</a>
-
+                        
                         <br>
                         {% get_servicable_order request order.id %}
                     </div>
