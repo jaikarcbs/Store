@@ -20,8 +20,8 @@
             </a>
     {% elif i.banner_type == 'link_to_product' %}
     
-        <a tabindex="-1" href="{% url  'catalog_product' product_slug=i.vendor_product.product.slug %}?vendor_slug={{i.vendor_product.vendor.slug }}">
-           <img class="img-fluid-size " src="{% get_media_prefix %}{{ i.image }}" alt="banner_01" height="{{rcon.height}}px;">
+        <a tabindex="-1" href="{% url  'catalog_product' product_slug=i.vendor_product.product.slug %}?vendor_slug={{i.vendor_product.vendor.slug }}" >
+           <img class="img-fluid-size " src="{% get_media_prefix %}{{ i.image }}" alt="banner_01" height="{{rcon.height}}px;" style="margin-left: -21px;">
         </a>
    
     {% elif i.banner_type == 'link_to_custom' %}
