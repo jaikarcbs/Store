@@ -3,7 +3,7 @@ from accounts.viewsets import (Edit_delete_user_address,
                                RetrieveUserProfileView, get_user_address,
                                get_userprofile_address, my_account,
                                order_cancel, order_return,
-                               user_profile_register,login_security)
+                               user_profile_register)
 from cart.viewsets import (create_cart,
                            reset_password_request_token)
 from catalog.viewsets import (CityList, RetrieveBrandView,
