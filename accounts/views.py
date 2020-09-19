@@ -2642,6 +2642,7 @@ def account_order_details(request, template_name="accounts/order_details.html"):
                     order_total += order.cash_on_delivery_charges
         if order_placed:
             messages.success(request,"Thank You For Ordering! Your Order has been Placed Successfully")
+
         return render(request, template_name, locals())
 
     return redirect('your_orders')

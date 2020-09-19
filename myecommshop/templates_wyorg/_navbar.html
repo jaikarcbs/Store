@@ -71,28 +71,26 @@
 
         <!-- </div> -->
           <div class="d-flex flex-row mb-4">
-            <div class="input-group">
-                <form class="form-search-bar header-form-search mt-3" id="search" action="{% url 'search_products' %}" method="GET">
-                    {% csrf_token %}
-                    <div class="row1">
-                        <div class="col-lg1-12">
-                            <div class="row mr-1">
-                                <div class="search-input-div ">
-                                    <input ype="text" class="form-control product_searchbar ml-auto font_size_14" name="q" placeholder="Search for organics" id="id_q" maxlength="255" autocomplete="off" value="{{ q|default_if_none:"" }}" >
-                                </div>
-                                <div class="input-group-append ">
-                                    <div class="col-lg1-3">
-                                        <button class="form-search-button input-group-text search_icon_part font_size_14 pr-search-btn"  type="submit" style="width: 50px;height: 38px;">
-                                           <img
-                                                src="/static/dist/images/search_glass.svg">
+            <div class="input-group ">
+                <form class=" mt-3" id="search" action="{% url 'search_products' %}" method="GET">
+                                <div class="input-group">
+                                    <input ype="text" class="form-control
+                                    border-0 product_searchbar ml-auto font_size_14" name="q" placeholder="Search for organics" id="id_q" maxlength="255" autocomplete="off" value="{{ q|default_if_none:"" }}" style="width: 45px;height: 38px;">
+                                    <div class="input-group-append">
+                                       <div class="col-lg1-3">
+                                         <button class="input-group-text   
+                                           product  font_size_14 
+                                           search_icon_part" 
+                                           style="width: 45px;height: 38px;" type="submit"
+                                            ><img src="/static/dist/images/search_glass.svg" class="font_size_14">
                                         </button>
+                                       </div>
                                     </div>
                                 </div>
-                            </div>
-                        </div>
-                    </div>
-                    <input type="hidden" name="new_search_request" value="yes" />
-                </form> 
+                                <input type="hidden" name="di" />
+                                <input type="hidden" name="new_search_request" value="yes" />
+                                {% csrf_token %}
+                            </form> 
             </div>
 
             <button class="navbar-toggler  mt-2 ml-2" type="button" data-toggle="collapse" data-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
