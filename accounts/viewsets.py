@@ -748,7 +748,7 @@ class Order_itemsSerializer(serializers.ModelSerializer):
                 'price',
                 # 'weight_in_grams',
                 # 'total_weight_in_grams',
-                # 'tax_amount',
+                'tax_amount',
                 'item_total',
                 # 'universal_product_sku',
                 # 'vendor_sku',
