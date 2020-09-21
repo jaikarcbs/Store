@@ -128,10 +128,8 @@
 
                      <li class="nav-item ml-3 mt-1">
                         {% if request.user.is_authenticated %}
-                        <a href="{% url 'wishlist' %}">
-                            <img src="{% static '/dist/images/wishlist.svg' %}">
-                            
-                        </a>
+                        {% wish_list_box request %}
+                       
                         {% else %}
                         <a id="login" class=" clk_FormReq" href="{% url 'wishlist' %}">
                         <img src="{% static '/dist/images/wishlist.svg' %}"  >
