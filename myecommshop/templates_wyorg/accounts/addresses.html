@@ -174,6 +174,8 @@ position: relative;
                                                         {% endif %}
                                                         <p class="mb-0"> {{ ua.country }}</p>
                                                         <p class="mb-0">{{ ua.city }}, {{ ua.state }} {{ ua.pincode }}</p>
+                                                        
+                                                            <p class="mt-3">GST No - {{ user_profile.gst_no }}</p>
                                                     </div>
                                                     <div class="card-footer border-0 d-flex">
                                                         
@@ -212,6 +214,7 @@ position: relative;
                                                         {% endif %}
                                                         <p class="mb-0"> {{ ua.country }}</p>
                                                         <p class="mb-0">{{ ua.city }}, {{ ua.state }} {{ ua.pincode }}</p>
+                                                        <p class="mt-3">GST No - {{ user_profile.gst_no }}</p>
                                                     </div>
                                                     <div class="card-footer border-0 d-flex">
                                                         
@@ -244,6 +247,7 @@ position: relative;
                                                         {% endif %}
                                                         <p class="mb-0"> {{ ua.country }}</p>
                                                         <p class="mb-0">{{ ua.city }}, {{ ua.state }} {{ ua.pincode }}</p>
+                                                        <p class="mt-3">GST No - {{ user_profile.gst_no }}</p>
                                                     </div>
                                                     <div class="card-footer border-0 d-flex">
                                                         <a  class="color_brown" href="{% url 'address_default_set' address_id=ua.id address_type=ua.address_type%}"onclick="return show_alert_def()">Set
@@ -281,6 +285,7 @@ position: relative;
                                                         {% endif %}
                                                         <p class="mb-0"> {{ ua.country }}</p>
                                                         <p class="mb-0">{{ ua.city }}, {{ ua.state }} {{ ua.pincode }}</p>
+                                                        <p class="mt-3">GST No - {{ user_profile.gst_no }}</p>
                                                     </div>
                                                     <div class="card-footer border-0 d-flex">
                                                         <a  class="color_brown" href="{% url 'address_default_set' address_id=ua.id address_type=ua.address_type%}"onclick="return show_alert_def()">Set

@@ -97,9 +97,13 @@
                     <table class="table table-bordered">
                       <tr>
                         <th>No Of Orders</th>
+                        {% if ecomm_country == "UK" %}
+                        <th>Paypal Checkout</th>
+                        {% else %}
                         <th>Cash on Delivery</th>
                         <th>Net Banking</th>
                         <th>Credit / Debit Card</th>
+                        {% endif %}
                         <th>Reward Points({% get_comp_name request %} Cash)</th>
                         <th>Coupon</th>
                         <th>Total Value</th>
@@ -107,9 +111,13 @@
                   {% if order_qs %}
                       <tr>
                         <td>{{total_orders}}</td>
+                        {% if ecomm_country == "UK" %}
+                        <td>{{paypal_checkout}}</td>
+                        {% else %}
                         <td>{{cod_total_value}}</td>
                         <td>{{net_banking_total_value}}</td>
                         <td>{{credit_or_debit_card_total_value}}</td>
+                        {% endif %}
                         <td>{{redeemed_reward_points_total_value}}</td>
                         <td>{{total_coupon_value}}</td>
                         <td>{{total_value}}</td>
