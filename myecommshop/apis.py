@@ -3,7 +3,8 @@ from accounts.viewsets import (Edit_delete_user_address,
                                RetrieveUserProfileView, get_user_address,
                                get_userprofile_address, my_account,
                                order_cancel, order_return,
-                               user_profile_register)
+                               user_profile_register,login_security_api,user_name_update,
+                               ChangePasswordView)
 from cart.viewsets import (create_cart,
                            reset_password_request_token)
 from catalog.viewsets import (CityList, RetrieveBrandView,
@@ -162,7 +163,11 @@ urlpatterns = [
 
     url(r'^search/$', search_products, name='api-search-products'),
     url(r'^currency/$', get_currency, name='api-currency-symbol'),
-    # url(r'^login_security/$', login_security, name='login_security'),
+    url(r'^login_security_api/$', login_security_api, name='login_security_api'),
+    url(r'^user_name_update/(?P<pk>.*)/$', user_name_update, name='user_name_update'),
+    url(r'^ChangePasswordView/$',  ChangePasswordView.as_view(), name='ChangePasswordView'),
+    # url(r'^UserProfileChangeAPIView/(?P<username>[\w-]+)/$',  UserProfileChangeAPIView.as_view(), name='UserProfileChangeAPIView'),
+
     # url(r', name='api-search-products'),
     # url(r'^vendor/(?P<pk>.*)/facetednav/$', get_facetednav_by_vendor, name='api-faceted-nav-vendor'),
     # url(r'^brand/(?P<pk>.*)/facetednav/$', get_facetednav_by_brand, name='api-faceted-nav-brand'),
@@ -224,3 +229,4 @@ urlpatterns = [
 # url)=>({
 # url:`${search_facet_url}`,
 # url: api/accounts/login_security
+# url: api/accounts/ChangePasswordView

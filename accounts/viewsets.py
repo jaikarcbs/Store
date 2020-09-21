@@ -44,6 +44,9 @@ from objdict import ObjDict
 
 from .models import UserAddress, UserPreferredVendor, UserProfile
 from .views import send_order_cancel_notification
+from rest_framework.generics import UpdateAPIView
+from django.utils.translation import gettext_lazy as _
+
 
 # Get an instance of a logger
 logger = logging.getLogger(__name__)
@@ -284,6 +287,7 @@ class UserProfileSerializer(serializers.HyperlinkedModelSerializer):
         #         user_profile=user_profile, **pref_vendor)
 
         return user_profile
+
 
     # def validate_city(self, value):
     #     # """
@@ -1316,388 +1320,139 @@ def order_return(request,order_id):
         return Response(serializer.errors, status=400)
 
 
+class UserFirstNameLastNameSerializer(serializers.ModelSerializer):
+    first_name = serializers.CharField(max_length=30, required=True)
+    last_name = serializers.CharField(max_length=30, required=True)
+
+    class Meta:
+        model = User
+        fields = ('first_name', 'last_name')
+
+
+@api_view(['POST', 'GET'])
+@permission_classes((IsAuthenticated,))
+@authentication_classes((TokenAuthentication,))
+def login_security_api(request):
+    """
+    Change Name, Email, Phone, Password
+    --------------------------------------
+    """
+    if request.method == "GET":
+        user_detail = UserProfile.objects.get(user = request.user)
+        serializers = UserProfileSerializer(user_detail)
+        return Response(serializers.data)
+
+    elif request.method == 'POST':
+        serializer = UserFirstNameLastNameSerializer(data=request.data) 
+        serializer.save()
+        if serializer.is_valid(raise_exception=True):
+            serializer.save()
+            return Response(serializer.data, status=status.HTTP_201_CREATED)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+from drf_writable_nested.serializers import WritableNestedModelSerializer
+
+
+class UsernameSerializer(WritableNestedModelSerializer):
+    first_name = serializers.CharField(max_length=50, source = "user.first_name")
+    last_name = serializers.CharField(max_length=50, source = "user.last_name")
+    username = serializers.CharField(max_length=50, source = "user.username")
+    class Meta:
+        model = UserProfile
+        fields = ('id', 'first_name', 'last_name', 'username','email', 'phone')
+        # fields = '__all__'
+
+@api_view(['GET', 'PUT'])
+@permission_classes((IsAuthenticated,))
+@authentication_classes((TokenAuthentication,))
+def user_name_update(request, pk, UpdateAPIView):
+
+    try:
+        user_detail = UserProfile.objects.get(pk=pk)
+    except UserProfile.DoesNotExist:
+        return Response(status=status.HTTP_404_NOT_FOUND)
+
+    if request.method == 'GET':
+        serializer = UsernameSerializer(user_detail)
+        return Response(serializer.data)
+
+    elif request.method == 'PUT':
+        serializer = UsernameSerializer(user_detail, data=request.data ,context={'id':pk})
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+
+
+class ChangePasswordSerializer1(serializers.Serializer):
+    old_password = serializers.CharField(max_length=128, write_only=True, required=True)
+    new_password1 = serializers.CharField(max_length=128, write_only=True, required=True)
+    new_password2 = serializers.CharField(max_length=128, write_only=True, required=True)
+
+    def validate_old_password(self, value):
+        user = self.context['request'].user
+        if not user.check_password(value):
+            raise serializers.ValidationError(
+                _('Your old password was entered incorrectly. Please enter it again.')
+            )
+        return value
+
+    def validate(self, data):
+        if data['new_password1'] != data['new_password2']:
+            raise serializers.ValidationError({'new_password2': _("The two password fields didn't match.")})
+        password_validation.validate_password(data['new_password1'], self.context['request'].user)
+        return data
+
+    def save(self, **kwargs):
+        password = self.validated_data['new_password1']
+        user = self.context['request'].user
+        user.set_password(password)
+        user.save()
+        return user
+
+
+@permission_classes((IsAuthenticated,))
+@authentication_classes((TokenAuthentication,))
+class ChangePasswordView(UpdateAPIView):
+    serializer_class = ChangePasswordSerializer1
+
+    def update(self, request, *args, **kwargs):
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        user = serializer.save()
+        # if using drf authtoken, create a new token 
+        if hasattr(user, 'auth_token'):
+            user.auth_token.delete()
+        token, created = Token.objects.get_or_create(user=user)
+        # return new token
+        return Response({'token': token.key}, status=status.HTTP_200_OK)
 
 
 
 
-
-
-
-
-
-
-# from rest_framework import serializers
-
-
-
-# class UserFirstNameLastNameSerializer(serializers.ModelSerializer):
-#     first_name = serializers.CharField(max_length=30, required=True)
-#     last_name = serializers.CharField(max_length=30, required=True)
-
+# class UserProfileChangeSerializer(serializers.ModelSerializer):
+#     username = serializers.CharField(required=False, allow_blank=True, initial="current username")
 #     class Meta:
 #         model = User
-#         fields = ('first_name', 'last_name')
+#         fields = [
+#             'username',
+#             'email',
+#             'password',
+#         ]
 
-# from captcha.fields import CaptchaTextInput, CaptchaField
-# class CaptchaSerializer(serializers.Serializer):
-#     captcha = CaptchaField()
+#     def update(self, instance, validated_data):
+#         instance.username = validated_data.get('username',instance.username)
+#         instance.email = validated_data.get('email',instance.email)
+#         print('instance of username',instance.username)
+#         print('instance of email',instance.email)
+#         return instance 
 
-#     def __init__(self, *args, **kwargs):
-#         super(CaptchaSerializer, self).__init__(*args, **kwargs)
-#         # self.helper.form_show_labels = False
-#         self.fields['captcha'].label = False
-
-# class UserEmailSerializer(serializers.ModelSerializer):
-#     email = serializers.EmailField(required=True)
-#     email_2 = serializers.EmailField(required=True)
-
-#     class Meta:
-#         model = User
-#         fields = ('email', 'email_2')
-
-#     def save(self, commit=True):
-#         instance = super(UserEmailSerializer, self).save(commit=False)
-
-#         if commit:
-#             instance.save()
-#             user_profile = UserProfile.objects.get(user=self.instance)
-#             user_profile.email = instance.email
-#             user_profile.save()
-
-#         return instance
-
-#     def clean_email(self):
-#         email = self.cleaned_data['email']
-#         if not email:
-#             raise serializers.ValidationError('This is a required field !')
-#         if self.instance.pk:
-#             try:
-#                 User.objects.exclude(id=self.instance.pk).get(email=email)
-#                 raise serializers.ValidationError('Another account using this new e-mail id !')
-#             except User.MultipleObjectsReturned:
-#                 raise serializers.ValidationError('Another account using this e-mail id !')
-#             except User.DoesNotExist:
-#                 pass
-#         return self.cleaned_data['email']
-
-#     def clean_email_2(self):
-#         email = self.cleaned_data.get('email')
-#         email_2 = self.cleaned_data.get('email_2')
-#         if not email_2:
-#             raise serializers.ValidationError('Re-enter e-mail required !')
-#         elif email != email_2:
-#             raise serializers.ValidationError('Re-enter e-mail must same as new e-mail.')
-
-#         return self.cleaned_data['email_2']
-
-
-# # removed UserCreationForm
-# class UserMobilPhoneAsUsernameSerializer():
-#     class Meta:
-#         model = User
-#         fields = ('username', )
-
-#     def clean(self):
-#         cleaned_data = super(UserMobilPhoneAsUsernameSerializer, self).clean()
-#         username = cleaned_data.get('username')
-#         if username:
-#             try:
-#                 User.objects.get(username=username)
-#                 raise serializers.ValidationError('Mobile number already in use')
-#             except User.DoesNotExist:
-#                 pass
-
-#         return self.cleaned_data
-
-# # removed PasswordChangeForm
-# class UserPasswordChangeSerializer():
-#     class Meta:
-#         model = User
-#         fields = ('old_password', 'new_password1', 'new_password2')
-#         labels = {
-#             'old_password': 'Current Password:',
-#             'new_password1': 'New password:',
-#             'new_password2': 'Re-enter new password:'
-#         }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-# @api_view(['POST'])
 # @permission_classes((IsAuthenticated,))
 # @authentication_classes((TokenAuthentication,BasicAuthentication,SessionAuthentication))
-# def login_security(request):
-#     """
-#     Change Name, Email, Phone, Password
-#     --------------------------------------
-#     :param request: request
-#     :param template_name: "accounts/login_security.html"
-#     :return: render(request, template_name, locals())
-#     """
-#     user_profile = profile.retrieve(request)
-#     user = request.user
-
-#     is_name = False
-#     is_email = False
-#     is_mobile_phone = False
-#     is_registration_no = False
-#     is_gst = False
-#     is_password = False
-#     default = True
-
-#     nav_link_root_name = "Login & Security"
-
-#     if request.method == "GET":
-#         action = request.GET.get("action")
-#         if action == "CNEPP_NAME":
-#             is_name = True
-#             nav_link_root_name = "Change Your Name"
-#             name_serializer = UserFirstNameLastNameSerializer(instance=user)
-
-#         if action == "CNEPP_EMAIL":
-#             is_email = True
-#             nav_link_root_name = "Change E-mail"
-#             captcha_serializer = CaptchaSerializer()
-
-#         if action == "CNEPP_MOBILE_PHONE":
-#             is_mobile_phone = True
-#             nav_link_root_name = "Change Mobile Number"
-
-#         # if action == "CNEPP_DOCTOR_REGISTRATION":
-#         #     is_registration_no = True
-#         #     nav_link_root_name = "Update Doctor Registration Number"
-#         #     doc_reg_no_form = UserProfileDoctorRegistrationNumberForm(instance=user_profile)
-
-#         # if action == "CNEPP_DOCTOR_GST":
-#         #     is_gst = True
-#         #     nav_link_root_name = "Update Doctor GST"
-#         #     doc_gst_form = UserProfileDoctorGSTForm(instance=user_profile)
-
-#         if action == "CNEPP_PASSWORD":
-#             is_password = True
-#             nav_link_root_name = "Change Password"
-
-#     elif request.method == "POST":
-#         action = request.POST.get("action")
-#         if action == "CNEPP_NAME_CHANGE":
-#             is_name = True
-#             nav_link_root_name = "Change Your Name"
-
-#             name_serializer = UserFirstNameLastNameSerializer(request.POST, instance=user)
-
-#             if name_serializer.is_valid(raise_exception=True):
-#                 name_serializer.save()
-#                 is_name = False
-#                 messages.add_message(request, messages.SUCCESS, "You successfully changed your account! ")
-#                 return redirect('login_security')
-#             else:
-#                 for error in name_serializer.errors:
-#                     messages.add_message(request, messages.ERROR, error)
-
-#         if action == "CNEPP_EMAIL_CHANGE":
-#             is_email = True
-#             nav_link_root_name = "Change E-mail"
-
-#             success = user.check_password(request.POST.get('password'))
-
-#             human = False
-#             captcha_serializer = CaptchaSerializer(request.POST)
-#             is_errors = False
-
-#             # Validate the form: the captcha field will automatically
-#             # check the input
-#             if captcha_serializer.is_valid(raise_exception=True):
-#                 human = True
-
-#             if not success:
-#                 is_errors = True
-#                 messages.add_message(request, messages.ERROR, "Invalid Password!")
-
-#             if not human:
-#                 is_errors = True
-#                 messages.add_message(request, messages.ERROR, "Please Enter text same as Captcha image.")
-
-#             email_form = UserEmailSerializer(request.POST, instance=user)
-#             email = request.POST.get('email')
-#             if email == user.email:
-#                 messages.add_message(request, messages.ERROR, "The new e-mail address you have provided is"
-#                                                               " the same as your current e-mail address.")
-#                 is_errors = True
-
-#             if email_form.is_valid(raise_exception=True) and not is_errors:
-#                 email_form.save()
-#                 is_email = False
-#                 messages.add_message(request, messages.SUCCESS, "You successfully changed your account! ")
-#                 return redirect('login_security')
-#             else:
-#                 captcha_serializer = CaptchaSerializer()
-#                 for key, value in json.loads(email_form.errors.as_json()).iteritems():
-#                     messages.add_message(request, messages.ERROR, value[0]['message'])
-
-#         is_mobile_exist = False
-#         otp_sent = False
-#         otp_verified = False
+# class UserProfileChangeAPIView(UpdateAPIView):
+#     queryset = ''
+#     serializer_class = UserProfileChangeSerializer
+#     lookup_field = 'username'
 
 
-#         if action == "CNEPP_MOBILE_PHONE_CHANGE":
-#             is_mobile_phone = True
-#             nav_link_root_name = "Change Mobile Number"
-
-#             mobile_phone = request.POST.get("mobile_phone")
-
-#             if validate_mobile_phone_number(mobile_phone):
-#                 user_phone_form = UserMobilPhoneAsUsernameSerializer(request.POST, instance=user)
-#                 if not user_phone_form.is_valid(raise_exception=True):
-#                     is_mobile_exist = True
-#                     messages.add_message(request, messages.ERROR,
-#                                          'Mobile number already in use. Another Example-Store account exist.')
-#                 else:
-#                     send_otp = SendOTP()
-#                     if user.email is not None:
-#                         resp = send_otp.send(mobile=mobile_phone, email=user.email)
-#                     else:
-#                         resp = send_otp.send(mobile=mobile_phone)
-#                     # resp = {'message': "386c72726777323731383237", 'type': "success"}
-#                     if resp['type'] == 'success':
-#                         otp_sent = True
-
-#                     data = {'resp' : resp }
-
-#                 return JsonResponse(data , safe=False)
-#             else:
-#                 messages.add_message(request, messages.ERROR, 'Invalid mobile number you have entered.')
-
-#         if action == "CHANGE_MOBILE_PHONE_CONFLICT_WARNED_VERIFY":
-#             # If Mobile Phone Number got conflict then disable other accounts excluding current logged in account
-#             mobile_phone = request.GET.get("mobile_phone")
-
-#             users = User.objects.filter(username=mobile_phone).exclude(id=user.id)
-
-#             account_count = 0
-#             for u in users:
-#                 account_count += 1
-#                 u.username = '{0}_{1}_disabled_by_user__mobile_phone_conflict_acc_{2}'.format(str(u.username), str(mobile_phone), str(account_count))
-#                 u.is_active = False
-#                 u.save()
-
-#             user.is_active = True
-#             user.save()
-#             send_otp = SendOTP()
-#             if user.email is not None:
-#                 resp = send_otp.send(mobile=mobile_phone, email=user.email)
-#             else:
-#                 resp = send_otp.send(mobile=mobile_phone)
-#             # resp = {'message': "386c72726777323731383237", 'type': "success"}
-#             if resp['type'] == 'success':
-#                 otp_sent = True
-
-#             data = {'resp' : resp}
-
-#             return JsonResponse(data)
-
-#         if action == "MOBILE_PHONE_VERIFICATION":
-#             mobile_phone = request.POST.get('mobile_phone')
-#             code = request.POST.get('code')
-#             if len(code) == int(settings.MSG91_OTP_LENGTH):
-#                 send_otp = SendOTP()
-#                 resp = send_otp.verify(mobile=mobile_phone, otp=code)
-#                 # resp = {'message': "386c72726777323731383237", 'type': "success"}
-#                 otp_verified = True
-#             else:
-#                 otp_verified = False
-#             data = {'resp' : resp }
-#             return JsonResponse(data)
-
-#         if action == "CHANGE_PHONE_CONFIRMED":
-#             mobile_phone = request.POST.get('mobile_phone')
-#             password = request.POST.get('password')
-
-#             success = user.check_password(password)
-#             if success:
-#                 user.username = mobile_phone
-#                 user.save()
-#                 user_profile.phone = mobile_phone
-#                 user_profile.save()
-#                 messages.add_message(request, messages.SUCCESS, "You successfully changed your account! ")
-#                 return redirect('login_security')
-#             else:
-#                 otp_verified = True
-
-#             data = {'success' : success, 'otp_verified' : otp_verified}
-#             return JsonResponse(data)
-
-#         # if action == "CNEPP_DOCTOR_REGISTRATION_CHANGE":
-#         #     is_registration_no = True
-#         #     nav_link_root_name = "Update Doctor Registration Number"
-
-#         #     doc_reg_no_form = UserProfileDoctorRegistrationNumberForm(request.POST, instance=user_profile)
-
-#         #     if doc_reg_no_form.is_valid():
-#         #         doc_reg_no_form.save(commit=True)
-
-#         #         is_registration_no = False
-#         #         messages.add_message(request, messages.SUCCESS, "You successfully changed your account! ")
-#         #         return redirect('login_security')
-#         #     else:
-#         #         for key, value in json.loads(doc_reg_no_form.errors.as_json()).iteritems():
-#         #             messages.add_message(request, messages.ERROR, value[0]['message'])
-
-#         # if action == "CNEPP_DOCTOR_GST_CHANGE":
-#         #     is_gst = True
-#         #     nav_link_root_name = "Update Doctor GST"
-
-#         #     doc_gst_form = UserProfileDoctorGSTForm(request.POST, instance=user_profile)
-
-#         #     if doc_gst_form.is_valid():
-#         #         doc_gst_form.save(commit=True)
-
-#         #         is_gst = False
-#         #         messages.add_message(request, messages.SUCCESS, "You successfully changed your account! ")
-#         #         return redirect('login_security')
-#         #     else:
-#         #         for key, value in json.loads(doc_gst_form.errors.as_json()).iteritems():
-#         #             messages.add_message(request, messages.ERROR, value[0]['message'])
-
-#         if action == "CNEPP_PASSWORD_CHANGE":
-#             is_password = True
-#             nav_link_root_name = "Change Password"
-
-#             # This is a very quick tip about how to create a change password view using the built-in PasswordChangeForm.
-#             # For that matter, using a function-based view is easier, because the PasswordChangeForm is slightly
-#             # different. It does not inherit from ModelForm and it takes an user argument in its constructor.
-#             password_change_form = UserPasswordChangeSerializer(request.user, request.POST)
-
-#             if password_change_form.is_valid(raise_exception=True):
-#                 user = password_change_form.save()
-
-#                 # Now an important bit is to call update_session_auth_hash() after you save the form.
-#                 # Otherwise the user’s auth session will be invalidated and she/he will have to log in again.
-#                 update_session_auth_hash(request, user)  # Important!
-
-#                 messages.success(request, 'You successfully changed your account!')
-#                 is_password = False
-#                 return redirect('login_security')
-#             else:
-#                 for key, value in json.loads(password_change_form.errors.as_json()).iteritems():
-#                     messages.add_message(request, messages.ERROR, value[0]['message'])
-
-#     if is_name or is_email or is_mobile_phone or is_registration_no or is_gst or is_password:
-#         user_profile = profile.retrieve(request)
-#         user = user_profile.user
-
-#         default = False
-#     data = {'user_profile' : user_profile, 'user' : user}
-
-#     return JsonResponse(data)
