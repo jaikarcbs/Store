@@ -54,7 +54,6 @@ max-height: 200px;
 
 
 
-
             
             <span class="badge badge_pink top-left" style="margin-left:5px;">{{ p.discount_percent|floatformat }}% off</span>
             <a href="{% url 'catalog_product' product_slug=p.product_slug %}?vendor_slug={{ p.vendor_slug }}">
@@ -69,9 +68,9 @@ max-height: 200px;
               {% endif%}
 
 
-                {% if p.instock == False %}
+               {#  {% if p.instock == False %}
                 <div class=""><span>Out Of Stock</span></div>
-                {% endif %}
+                {% endif %} #}
                 {# wishlist icon #}
             </a>
         </div>
@@ -115,8 +114,17 @@ max-height: 200px;
                 </a>
            
             </div>
-            
-            <div class="mt-3">        
+           
+
+
+        
+{% if  p.vendor_id in v_stock_list1 %}
+
+  {% if p.product_slug in v_stock_list2%}
+  <div class="mt-3">    
+<p>Out of Stock</p></div>
+{% else %}
+<div class="mt-3">        
                 <form method="post" action="." class="form-inline add-prod-to-cart">
                     
                         {% csrf_token %}  
@@ -131,6 +139,28 @@ max-height: 200px;
                     </div>
                 </form>
             </div>
+
+{% endif %}
+{% else %}
+<div class="mt-3">        
+                <form method="post" action="." class="form-inline add-prod-to-cart">
+                    
+                        {% csrf_token %}  
+                        <input type="hidden" id="cart_product_slug" name="product" value="{{p.product_slug}}">
+                        <input type="hidden" id="cart_vendor_id" name="vendor" value="{{p.vendor_id}}">
+                        <div class="col-md-6 col-6 pl-0">
+
+                        <input type="number" class="form-control" id="cart_quantity" name="quantity" value="1" min="1" max="10" size="1.5">
+                        </div>
+                        <div class="col-md-6 col-6 pl-0"> 
+                        <input type="submit" class="btn btn_green btn-block font_size_14" value="+ADD">
+                    </div>
+                </form>
+            </div>
+{% endif %}
+  
+
+            
         </div></div>
     </div>
 
