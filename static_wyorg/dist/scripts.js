@@ -487,6 +487,7 @@ function addToWishlist(product_slug, vendor_id) {
             let response = JSON.parse(resp);
             $.each(response.messages, function (i, item) {
                 addMessage(item.message, item.extra_tags + " alert alert-success ", true);
+                setInterval('location.reload()', 800); 
             });
         })
         .fail(function (resp) {

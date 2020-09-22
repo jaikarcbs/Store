@@ -44,6 +44,9 @@ from objdict import ObjDict
 
 from .models import UserAddress, UserPreferredVendor, UserProfile
 from .views import send_order_cancel_notification
+from rest_framework.generics import UpdateAPIView
+from django.utils.translation import gettext_lazy as _
+
 
 # Get an instance of a logger
 logger = logging.getLogger(__name__)
@@ -284,6 +287,7 @@ class UserProfileSerializer(serializers.HyperlinkedModelSerializer):
         #         user_profile=user_profile, **pref_vendor)
 
         return user_profile
+
 
     # def validate_city(self, value):
     #     # """
@@ -748,7 +752,7 @@ class Order_itemsSerializer(serializers.ModelSerializer):
                 'price',
                 # 'weight_in_grams',
                 # 'total_weight_in_grams',
-                # 'tax_amount',
+                'tax_amount',
                 'item_total',
                 # 'universal_product_sku',
                 # 'vendor_sku',
@@ -814,7 +818,7 @@ class OrderInfoSerializer(serializers.ModelSerializer):
     order_return = Order_returnSerializer(many=True, read_only=True)
     order_date = serializers.SerializerMethodField()
     def get_order_date(self,obj):
-        return obj.order_date.date()
+        return (obj.order_date.strftime("%a %d %B %Y")).upper()
 
     class Meta:
         model = Order
@@ -895,6 +899,7 @@ class OrderInfoSerializer(serializers.ModelSerializer):
                   )
 
 
+
 @api_view(['GET'])
 @permission_classes((IsAuthenticated,))
 @authentication_classes((TokenAuthentication,))
@@ -915,7 +920,7 @@ def my_account(request):
         orderreturnpolicyserializer = OrderreturnpolicyInfoSerializer(order_returnpolicy_qs, many=True, context={'request': request, })
 
         order_serializer = OrderInfoSerializer(orders_qs, many=True, context={'request': request, })
-
+        # print(order_serializer,'order_serializerorder_serializer')
         # my returns **************
         # order_returns_qs = OrderReturn.objects.filter(customer=request.user)
 
@@ -949,7 +954,6 @@ def my_account(request):
 
         # my name **************
         # name = request.user.username
-
         return Response({'my_orders': order_serializer.data,'vp_order_returnpolicy':vp_orderreturnpolicyserializer.data,'order_returnpolicy':orderreturnpolicyserializer.data,
                          'my_credit': customer_credit_dict})
     except Exception as e:
@@ -1314,3 +1318,141 @@ def order_return(request,order_id):
             send_order_cancel_notification(request,order.id,reason)
             return Response(serializer.data, status=201)
         return Response(serializer.errors, status=400)
+
+
+class UserFirstNameLastNameSerializer(serializers.ModelSerializer):
+    first_name = serializers.CharField(max_length=30, required=True)
+    last_name = serializers.CharField(max_length=30, required=True)
+
+    class Meta:
+        model = User
+        fields = ('first_name', 'last_name')
+
+
+@api_view(['POST', 'GET'])
+@permission_classes((IsAuthenticated,))
+@authentication_classes((TokenAuthentication,))
+def login_security_api(request):
+    """
+    Change Name, Email, Phone, Password
+    --------------------------------------
+    """
+    if request.method == "GET":
+        user_detail = UserProfile.objects.get(user = request.user)
+        serializers = UserProfileSerializer(user_detail)
+        return Response(serializers.data)
+
+    elif request.method == 'POST':
+        serializer = UserFirstNameLastNameSerializer(data=request.data) 
+        serializer.save()
+        if serializer.is_valid(raise_exception=True):
+            serializer.save()
+            return Response(serializer.data, status=status.HTTP_201_CREATED)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+from drf_writable_nested.serializers import WritableNestedModelSerializer
+
+
+class UsernameSerializer(WritableNestedModelSerializer):
+    first_name = serializers.CharField(max_length=50, source = "user.first_name")
+    last_name = serializers.CharField(max_length=50, source = "user.last_name")
+    username = serializers.CharField(max_length=50, source = "user.username")
+    class Meta:
+        model = UserProfile
+        fields = ('id', 'first_name', 'last_name', 'username','email', 'phone')
+        # fields = '__all__'
+
+@api_view(['GET', 'PUT'])
+@permission_classes((IsAuthenticated,))
+@authentication_classes((TokenAuthentication,))
+def user_name_update(request, pk, UpdateAPIView):
+
+    try:
+        user_detail = UserProfile.objects.get(pk=pk)
+    except UserProfile.DoesNotExist:
+        return Response(status=status.HTTP_404_NOT_FOUND)
+
+    if request.method == 'GET':
+        serializer = UsernameSerializer(user_detail)
+        return Response(serializer.data)
+
+    elif request.method == 'PUT':
+        serializer = UsernameSerializer(user_detail, data=request.data ,context={'id':pk})
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+
+
+class ChangePasswordSerializer1(serializers.Serializer):
+    old_password = serializers.CharField(max_length=128, write_only=True, required=True)
+    new_password1 = serializers.CharField(max_length=128, write_only=True, required=True)
+    new_password2 = serializers.CharField(max_length=128, write_only=True, required=True)
+
+    def validate_old_password(self, value):
+        user = self.context['request'].user
+        if not user.check_password(value):
+            raise serializers.ValidationError(
+                _('Your old password was entered incorrectly. Please enter it again.')
+            )
+        return value
+
+    def validate(self, data):
+        if data['new_password1'] != data['new_password2']:
+            raise serializers.ValidationError({'new_password2': _("The two password fields didn't match.")})
+        password_validation.validate_password(data['new_password1'], self.context['request'].user)
+        return data
+
+    def save(self, **kwargs):
+        password = self.validated_data['new_password1']
+        user = self.context['request'].user
+        user.set_password(password)
+        user.save()
+        return user
+
+
+@permission_classes((IsAuthenticated,))
+@authentication_classes((TokenAuthentication,))
+class ChangePasswordView(UpdateAPIView):
+    serializer_class = ChangePasswordSerializer1
+
+    def update(self, request, *args, **kwargs):
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        user = serializer.save()
+        # if using drf authtoken, create a new token 
+        if hasattr(user, 'auth_token'):
+            user.auth_token.delete()
+        token, created = Token.objects.get_or_create(user=user)
+        # return new token
+        return Response({'token': token.key}, status=status.HTTP_200_OK)
+
+
+
+
+# class UserProfileChangeSerializer(serializers.ModelSerializer):
+#     username = serializers.CharField(required=False, allow_blank=True, initial="current username")
+#     class Meta:
+#         model = User
+#         fields = [
+#             'username',
+#             'email',
+#             'password',
+#         ]
+
+#     def update(self, instance, validated_data):
+#         instance.username = validated_data.get('username',instance.username)
+#         instance.email = validated_data.get('email',instance.email)
+#         print('instance of username',instance.username)
+#         print('instance of email',instance.email)
+#         return instance 
+
+# @permission_classes((IsAuthenticated,))
+# @authentication_classes((TokenAuthentication,BasicAuthentication,SessionAuthentication))
+# class UserProfileChangeAPIView(UpdateAPIView):
+#     queryset = ''
+#     serializer_class = UserProfileChangeSerializer
+#     lookup_field = 'username'
+
+
