@@ -25,6 +25,19 @@ from django.conf import settings
 from catalog import views as catalog_views
 from search import search
 from django.urls import reverse
+from wishlist.models import Wishlist, WishlistItem
+
+@register.inclusion_tag("tags/wishlist_box.html")
+def wish_list_box(request):
+    # vendor_qs = Vendor.objects.filter(status='approved')
+    # vendor_dict = dict( [ (str(v.id), v) for v in vendor_qs])
+    wishlist_items = WishlistItem.objects.filter(wishlist__customer=request.user)
+    wishlist_item_count=wishlist_items.count()
+
+    return {'wishlist_item_count': wishlist_item_count            # , 'cart_items': cart_items
+            # , 'cart_total':cart_total
+            # , 'vendor_carts': vendor_carts
+            , 'request': request}
 
 
 @register.inclusion_tag("tags/cart_box.html")
