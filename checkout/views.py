@@ -1475,7 +1475,7 @@ def coupon_info_validate(request):
                         initial_data_dict['coupon_code'] = coupon_code
                 address_form = CheckoutAddressForm(initial=initial_data_dict)
                 template = loader.get_template('checkout/address_partial.html')
-                context = {'address_form':address_form,'ecomm_country':ecomm_country,'user_address_default':user_address_default,'shipping_addresses':shipping_addr_qs,'billing_addresses':billimg_addr_qs}
+                context = {'address_form':address_form,'user_profile':user_profile,'ecomm_country':ecomm_country,'user_address_default':user_address_default,'shipping_addresses':shipping_addr_qs,'billing_addresses':billimg_addr_qs}
                 response = template.render(context, request)
 
                 return HttpResponse(response)
@@ -1486,9 +1486,10 @@ def coupon_info_validate(request):
                 initial_data_dict['phone'] = user_address_dict['phone']
                 initial_data_dict['gst_no'] = user_address_dict['gst_no']
                 address_form = CheckoutAddressForm(initial=initial_data_dict)
+
                 template = loader.get_template('checkout/address_partial.html')
 
-                context = {'address_form':address_form,'ecomm_country':ecomm_country}
+                context = {'address_form':address_form,'ecomm_country':ecomm_country,'user_profile':user_profile}
                 response = template.render(context, request)
                 return HttpResponse(response)
         else:
@@ -3513,3 +3514,37 @@ def validate_postcode(request):
         # return HttpResponse(response)
     else:
         raise RuntimeError("should always be a post")
+
+
+
+
+def paypal_refund_amount(request,order_id,amount=None,order_item=None):
+
+    order=get_object_or_404(Order.objects.select_related(), pk=order_id, user=request.user)
+
+    credentials= get_payment_gateway_credential(request,OrderPayment.PAYPAL)
+    cid = credentials.get('client_id')
+    secret = credentials.get('client_secret')
+    currency = credentials.get('currency')
+
+    refund_amount = {}
+    if amount:
+        refund_amount.update({
+            "amount": {
+                "value": str(amount),
+                "currency_code": currency
+            }})
+    refund_response = {}
+    headers = {
+      'Content-Type': 'application/json',
+    }
+    refund_url = order.paypal_refund_url
+    refund_data = json.dumps(refund_amount)
+    if cid and secret and refund_url:
+        try:
+            refund_response = requests.post(refund_url, auth=(cid, secret), headers=headers,data=refund_data)
+        except Exception as e2:
+            print(e2)
+            logger.exception("Unable to process refund -",e2)
+
+    return refund_response
