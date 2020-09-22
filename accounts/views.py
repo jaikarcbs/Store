@@ -3678,7 +3678,7 @@ def order_cancel_partial(request, order_id, template_name="registration/order_ca
                             order.save()
                             send_order_cancel_notification(request,order_id,reason)
                             deduct_reward_points(order)
-                            message = messages.success(request,"Order Cancel request has been submitted.")
+                            message = messages.success(request,"Your order has been successfully cancelled.")
                     else:
                         message = messages.error(request,"Unable to process refund at this time.")
                 else:
@@ -3985,7 +3985,7 @@ def order_item_cancel_partial(request, order_id,item_id, template_name="accounts
                             order.save()
                             deduct_reward_points(order)
                             send_order_cancel_notification(request,order_id,reason)
-                            message = messages.success(request,"Order Cancel request has been submitted.")
+                            message = messages.success(request,"Your order has been successfully cancelled.")
                     else:
                         message = messages.error(request,"Unable to process refund at this time.")
                 else:
