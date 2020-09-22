@@ -2552,6 +2552,7 @@ def make_shop_by_vendor(request,city):
     return shop_by_brand
 
 def shop_by_vendor(request):
+    ecomm_country = settings.ECOMM_COUNTRY
     city = None
     if request.method == 'POST':
         pass
@@ -2563,14 +2564,14 @@ def shop_by_vendor(request):
                 city = City.objects.get(id=city)
                 form = ShoyByVendorForm(initial={'city': city})
 
-            context = {'form': form, 'shop_by_vendor': shop_by_vendor_obj, }
+            context = {'form': form,'ecomm_country': ecomm_country, 'shop_by_vendor': shop_by_vendor_obj, }
 
             tmpl_name = 'catalog/includes/shop_by_vendor.html'
 
             return render(request, tmpl_name, context)
     form = ShoyByVendorForm()
     shop_by_vendor_obj = make_shop_by_vendor(request,city)
-    context = {'form': form, 'shop_by_vendor': shop_by_vendor_obj, }
+    context = {'form': form,'ecomm_country': ecomm_country, 'shop_by_vendor': shop_by_vendor_obj, }
 
     tmpl_name = 'catalog/shop_by_vendor_obj.html'
 
@@ -3128,6 +3129,14 @@ def get_sort_list(sorting_list, catalog_sort_order, catalog_rank_sort_order, cat
 def search_products(request, template_name="search/search.html"):
     wishlist_list =[]
     wishlist_items = []
+    v_stock_list1 = []
+    v_stock_list2 = []
+    v_stocks = ProductStockSummary.objects.filter(quantity=0)
+    for stock in v_stocks:
+
+        v_stock_list1.append(stock.vendor_product.vendor.id)
+        v_stock_list2.append(stock.vendor_product.product.slug)
+    # print(v_stock_list,"hhhhhhhhhhhhhhhh")
     if request.user.is_authenticated:
         wishlist_items = WishlistItem.objects.filter(wishlist__customer=request.user)
         
@@ -3329,6 +3338,9 @@ def search_products(request, template_name="search/search.html"):
 
     kwargs.update({
         "wishlist_list":wishlist_list,
+        'v_stocks':v_stocks,
+        'v_stock_list1':v_stock_list1,
+        'v_stock_list2':v_stock_list2,
         "page": page,
         "products_per_page": no_of_products,
         "instock": availability_facet.get(instock).get('instock'),
@@ -3516,6 +3528,13 @@ from wishlist.models import WishlistItem
 def browse_category_landing(request, category_slug=None, template_name="catalog/browse_site_category_land.html"):
     wishlist_list =[]
     wishlist_items = []
+    v_stock_list1 = []
+    v_stock_list2 = []
+    v_stocks = ProductStockSummary.objects.filter(quantity=0)
+    for stock in v_stocks:
+
+        v_stock_list1.append(stock.vendor_product.vendor.id)
+        v_stock_list2.append(stock.vendor_product.product.slug)
     if request.user.is_authenticated:
         wishlist_items = WishlistItem.objects.filter(wishlist__customer=request.user)
         
@@ -3591,6 +3610,8 @@ def browse_category_landing(request, category_slug=None, template_name="catalog/
 
     kwargs.update({
         "categories": cat_children_ids,
+        'v_stock_list1':v_stock_list1,
+        "v_stock_list2":v_stock_list2,
         "page": page,
         "products_per_page": no_of_products,
         "instock": availability_facet.get(instock).get('instock'),
@@ -3622,7 +3643,13 @@ def browse_category_landing(request, category_slug=None, template_name="catalog/
     return render(request, template_name, locals())
 
 def browse_brand_landing(request, brand_slug=None, template_name="catalog/browse_site_brand_land.html"):
+    v_stock_list1 = []
+    v_stock_list2 = []
+    v_stocks = ProductStockSummary.objects.filter(quantity=0)
+    for stock in v_stocks:
 
+        v_stock_list1.append(stock.vendor_product.vendor.id)
+        v_stock_list2.append(stock.vendor_product.product.slug)
     wishlist_list =[]
     wishlist_items = []
     if request.user.is_authenticated:
@@ -3692,6 +3719,8 @@ def browse_brand_landing(request, brand_slug=None, template_name="catalog/browse
     sorting_list.insert(0, catalog_rank_sort_order.get('brand'))
 
     kwargs.update({
+        'v_stock_list2':v_stock_list2,
+        'v_stock_list1':v_stock_list1,
         "brands": brands,
         "page": page,
         "products_per_page": no_of_products,

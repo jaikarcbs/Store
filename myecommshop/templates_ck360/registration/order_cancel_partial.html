@@ -139,24 +139,18 @@ $(document).ready(function(){
 });
 </script>
 <script type="text/javascript">
-    $(function() {
-        function block_form() {
-            $("#loading").show();
-            $('textarea').attr('disabled', 'disabled');
-            $('input').attr('disabled', 'disabled');
-            $('button').attr('disabled', 'disabled');
+$(function() {
 
-        }
+    function block_form() {
+        $.loader({
+            className: "blue-with-image",
+            content: 'processing...'
+        });
+    }
 
-        function unblock_form() {
-            $('#loading').hide();
-            $('textarea').removeAttr('disabled');
-            $('input').removeAttr('disabled');
-            $('button').removeAttr('disabled');
-            $('.errorlist').remove();
-        }
-
-
+    function unblock_form() {
+        $.loader('close');
+    }
 
 
         // prepare Options Object
@@ -170,7 +164,10 @@ $(document).ready(function(){
             success: function(responseText) {
                 unblock_form();
                 $('#test_div').html(responseText.messages);
-                 window.location.reload(true);
+                 // window.location.reload(true);
+                var order_id = '{{order.id}}'
+                window.location.href = "{% url 'account_order_details' %}?orderId=" + order_id;
+
                 // window.location.href = "{% url 'account_order_details' %}?orderId=" + order.id;
 
             },
