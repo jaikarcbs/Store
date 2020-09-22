@@ -3666,28 +3666,29 @@ def order_cancel_partial(request, order_id, template_name="registration/order_ca
                             issue.quantity = 0
                             issue.save()
                             affected_rows = ProductStockSummary.objects.filter(vendor_product=order_item.vendor_product).update(quantity=F('quantity') + order_item.quantity)
-                    if refund and refund.status_code == 201:
-                        print('Order Cancel Amount Refunded Successfully')
-                        refund = refund.json()
-                        status = refund.get('status','')
-                        refund_id = refund.get('id','')
-                        link = refund.get('links',[])
-                        order_refund = Refund.objects.create(order_cancel=order_cancel,payment_txnid=refund_id,refund_amt=order.order_total,refund_response=refund,refund_date=today)
-                        order.status=4
-                        order.save()
-                        send_order_cancel_notification(request,order_id,reason)
-                        deduct_reward_points(order)
-                        message = "Order Cancel request has been submitted."
+                    if refund:
+                        if refund.status_code == 201:
+                            print('Order Cancel Amount Refunded Successfully')
+                            refund = refund.json()
+                            status = refund.get('status','')
+                            refund_id = refund.get('id','')
+                            link = refund.get('links',[])
+                            order_refund = Refund.objects.create(order_cancel=order_cancel,payment_txnid=refund_id,refund_amt=order.order_total,refund_response=refund,refund_date=today)
+                            order.status=4
+                            order.save()
+                            send_order_cancel_notification(request,order_id,reason)
+                            deduct_reward_points(order)
+                            message = messages.success(request,"Order Cancel request has been submitted.")
                     else:
-                        message = "unable to process refund at this time."
+                        message = messages.error(request,"Unable to process refund at this time.")
                 else:
                     order.status=4
                     order.save()
                     order_cancel = OrderCancel.objects.create(order=order,reason=reason,cancel_date=today)
-                    message = "Order Cancel request has been submitted."
+                    message = messages.success(request,"Order Cancel request has been submitted.")
                     send_order_cancel_notification(request,order_id,reason)
                     deduct_reward_points(order)
-                response = {'message':messages.success(request,message)}
+                response = {'message':message}
                 return HttpResponse(response)
         else:
             print(order_cancel_form_cod.errors)
@@ -3966,32 +3967,33 @@ def order_item_cancel_partial(request, order_id,item_id, template_name="accounts
                         affected_rows = ProductStockSummary.objects.filter(vendor_product=order_item.vendor_product).update(quantity=F('quantity') + order_item.quantity)
                     #refund
                     refund = paypal_refund_amount(request,order_id,order_item.item_total)
-                    if refund and refund.status_code == 201:
-                        print('Order Item Cancel Amount Refunded Successfully')
-                        refund = refund.json()
-                        status = refund.get('status','')
-                        refund_id = refund.get('id','')
-                        link = refund.get('links',[])
-                        order_refund = Refund.objects.create(order_cancel_item=order_cancel,payment_txnid=refund_id,refund_amt=order.order_total,refund_response=refund,refund_date=today)
-                        order_items=OrderItem.objects.filter(id=item_id).delete()
-                        vendor = order_item.vendor_product.vendor
-                        shipping_charges,total=get_shipping_charges_after_cancel_item(request,vendor,order_id) 
-                        order.shipping_charges = shipping_charges
-                        order.paypal_refund_total = round_decimal(order.paypal_refund_total - order_item.item_total)
-                        order.balance_payable_by_payment_method = round_decimal(total + shipping_charges)
-                        order.order_total = round_decimal(total + shipping_charges)
-                        order.save()
-                        deduct_reward_points(order)
-                        send_order_cancel_notification(request,order_id,reason)
-                        message = "Order Cancel request has been submitted."
+                    if refund:
+                        if refund.status_code == 201:
+                            print('Order Item Cancel Amount Refunded Successfully')
+                            refund = refund.json()
+                            status = refund.get('status','')
+                            refund_id = refund.get('id','')
+                            link = refund.get('links',[])
+                            order_refund = Refund.objects.create(order_cancel_item=order_cancel,payment_txnid=refund_id,refund_amt=order.order_total,refund_response=refund,refund_date=today)
+                            order_items=OrderItem.objects.filter(id=item_id).delete()
+                            vendor = order_item.vendor_product.vendor
+                            shipping_charges,total=get_shipping_charges_after_cancel_item(request,vendor,order_id) 
+                            order.shipping_charges = shipping_charges
+                            order.paypal_refund_total = round_decimal(order.paypal_refund_total - order_item.item_total)
+                            order.balance_payable_by_payment_method = round_decimal(total + shipping_charges)
+                            order.order_total = round_decimal(total + shipping_charges)
+                            order.save()
+                            deduct_reward_points(order)
+                            send_order_cancel_notification(request,order_id,reason)
+                            message = messages.success(request,"Order Cancel request has been submitted.")
                     else:
-                        message = "unable to process refund at this time."
+                        message = messages.error(request,"Unable to process refund at this time.")
                 else:
                     order_items=OrderItem.objects.filter(id=item_id).delete()
-                    message = "Order Item Cancel request has been submitted."
+                    message = messages.success(request,"Order Cancel request has been submitted.")
                     deduct_reward_points(order)
                     send_order_cancel_notification(request,order_id,reason)
-                response.update({'message':messages.success(request,message)})
+                response.update({'message':message})
 
             return HttpResponse(response)
         else:
