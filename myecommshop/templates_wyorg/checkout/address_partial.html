@@ -52,11 +52,13 @@
                     <p id="FullName" class="mb-0"><strong>{{ ua.name }} </strong></p>
                     <p id="AddressLineOne" class="mb-0"> {{ ua.address_1 }} </p>
                     {% if ua.address_2 %}
-                    <p id="AddressLineTwo" class="mb-0"> {{ ua.address_2 }} </p>
+                    <p id="AddressLineTwo" class="mb-0"> {{ ua.address_2|default_if_none:""}} </p>
                     {% endif %}
-                    <p id="CityStatePostalCode" class="mb-0"> {{ ua.city }}, {{ ua.state }} {{ ua.pincode }} </p>
+                    <p id="CityStatePostalCode" class="mb-0"> {{ ua.city|default_if_none:"" }}, {{ ua.state }} {{ ua.pincode }} </p>
                     <p id="Country" class="mb-0"> {{ ua.country }} </p>
                     <p id="PhoneNumber" class="mb-0">{{ ua.phone_no }} </p>
+                    <p id="GST No" class="mb-0">GST No - {{ user_profile.gst_no }} </p>
+                    
 
                 </div>
             </div>
@@ -132,6 +134,7 @@
                     <p id="CityStatePostalCode" class="mb-0"> {{ ua.city }}, {{ ua.state }} {{ ua.pincode }} </p>
                     <p id="Country" class="mb-0"> {{ ua.country }} </p>
                     <p id="PhoneNumber" class="mb-0">{{ ua.phone_no }} </p>
+                    <p id="GST No" class="mb-0">GST No - {{ user_profile.gst_no }} </p>
 
                 </div>
             </div>
