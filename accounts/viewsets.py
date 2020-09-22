@@ -1350,26 +1350,30 @@ def login_security_api(request):
             return Response(serializer.data, status=status.HTTP_201_CREATED)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
-from drf_writable_nested.serializers import WritableNestedModelSerializer
 
 
-class UsernameSerializer(WritableNestedModelSerializer):
-    first_name = serializers.CharField(max_length=50, source = "user.first_name")
-    last_name = serializers.CharField(max_length=50, source = "user.last_name")
-    username = serializers.CharField(max_length=50, source = "user.username")
+class UsernameSerializer(serializers.ModelSerializer):
+    first_name = serializers.CharField(max_length=50)
+    last_name = serializers.CharField(max_length=50)
+    username = serializers.CharField(max_length=50)
     class Meta:
-        model = UserProfile
-        fields = ('id', 'first_name', 'last_name', 'username','email', 'phone')
+        model = User
+        fields = ('id', 'first_name', 'last_name', 'username','email')
+        extra_kwargs = {'first_name' : {'required' : False}, 'last_name' : {'required' : False}}
         # fields = '__all__'
 
 @api_view(['GET', 'PUT'])
 @permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication,))
-def user_name_update(request, pk, UpdateAPIView):
-
+@authentication_classes((TokenAuthentication,BasicAuthentication,SessionAuthentication))
+def user_name_update(request, pk):
+    data = request.data
+    print(data,'ddddddddddddddddddddddd')
+    print(data.get("email"))
+    for i in data.items():
+        print(i)
     try:
-        user_detail = UserProfile.objects.get(pk=pk)
-    except UserProfile.DoesNotExist:
+        user_detail = User.objects.get(pk=pk)
+    except User.DoesNotExist:
         return Response(status=status.HTTP_404_NOT_FOUND)
 
     if request.method == 'GET':
@@ -1379,9 +1383,50 @@ def user_name_update(request, pk, UpdateAPIView):
     elif request.method == 'PUT':
         serializer = UsernameSerializer(user_detail, data=request.data ,context={'id':pk})
         if serializer.is_valid():
+            UserProfile.objects.update(email = data.get("email"))
             serializer.save()
             return Response(serializer.data)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+
+# update user mobile number 
+class UsermobilenumberSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = UserProfile
+        fields = ('id', 'phone')
+        extra_kwargs = {'phone' : {'required' : True}}
+        # fields = '__all__'
+
+@api_view(['GET', 'PUT'])
+@permission_classes((IsAuthenticated,))
+@authentication_classes((TokenAuthentication,BasicAuthentication,SessionAuthentication))
+def user_mobile_update(request, pk):
+    data = request.data
+
+    try:
+        user_no = UserProfile.objects.get(pk=pk)
+    except UserProfile.DoesNotExist:
+        return Response(status=status.HTTP_404_NOT_FOUND)
+
+    if request.method == 'GET':
+        serializer = UsermobilenumberSerializer(user_no)
+        return Response(serializer.data)
+
+    elif request.method == 'PUT':
+        serializer = UsermobilenumberSerializer(user_no, data=request.data ,context={'id':pk})
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+
+
+
+
+
+
+
+
 
 
 
@@ -1456,3 +1501,26 @@ class ChangePasswordView(UpdateAPIView):
 #     lookup_field = 'username'
 
 
+class UserSerializerasdf(serializers.ModelSerializer):
+
+    class Meta:
+        model = User
+        fields = ('id','username', 'email', 'first_name', 'last_name')
+        read_only_fields = ('email',)
+@permission_classes((IsAuthenticated,))
+@authentication_classes((TokenAuthentication,BasicAuthentication,SessionAuthentication))      
+class UserProfileUpdateView(generics.UpdateAPIView):
+    serializer_class = UserSerializerasdf
+
+    def get_object(self):
+        fetched_data=self.request.user 
+        print(fetched_data.id)
+        old_user = User.objects.get(pk=fetched_data.id)
+        old_user.username = fetched_data.username
+        old_user.first_name = fetched_data.first_name
+        old_user.username = fetched_data.username
+
+        data = UserProfile.objects.get(user=self.request.user)
+        UserProfile.objects.filter(id=data.id).update(user=fetched_data.username)
+        # UserProfile.objects.filter(user=self.request.user).update(**store)
+        return UserProfile.objects.get(user=self.request.user)
