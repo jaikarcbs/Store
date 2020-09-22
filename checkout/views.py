@@ -3534,10 +3534,10 @@ def paypal_refund_amount(request,order_id,amount=None,order_item=None):
                 "value": str(amount),
                 "currency_code": currency
             }})
-    refund_response = {}
     headers = {
       'Content-Type': 'application/json',
     }
+    refund_response = None
     refund_url = order.paypal_refund_url
     refund_data = json.dumps(refund_amount)
     if cid and secret and refund_url:
