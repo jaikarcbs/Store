@@ -1364,10 +1364,10 @@ class UsernameSerializer(serializers.ModelSerializer):
 
 @api_view(['GET', 'PUT'])
 @permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication,BasicAuthentication,SessionAuthentication))
+@authentication_classes((TokenAuthentication,))
 def user_name_update(request, pk):
     data = request.data
-    print(data,'ddddddddddddddddddddddd')
+    # print(data,'ddddddddddddddddddddddd')
     print(data.get("email"))
     for i in data.items():
         print(i)
@@ -1399,7 +1399,7 @@ class UsermobilenumberSerializer(serializers.ModelSerializer):
 
 @api_view(['GET', 'PUT'])
 @permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication,BasicAuthentication,SessionAuthentication))
+@authentication_classes((TokenAuthentication,))
 def user_mobile_update(request, pk):
     data = request.data
 
@@ -1508,7 +1508,7 @@ class UserSerializerasdf(serializers.ModelSerializer):
         fields = ('id','username', 'email', 'first_name', 'last_name')
         read_only_fields = ('email',)
 @permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication,BasicAuthentication,SessionAuthentication))      
+@authentication_classes((TokenAuthentication,))      
 class UserProfileUpdateView(generics.UpdateAPIView):
     serializer_class = UserSerializerasdf
 
