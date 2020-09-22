@@ -2552,6 +2552,7 @@ def make_shop_by_vendor(request,city):
     return shop_by_brand
 
 def shop_by_vendor(request):
+    ecomm_country = settings.ECOMM_COUNTRY
     city = None
     if request.method == 'POST':
         pass
@@ -2563,14 +2564,14 @@ def shop_by_vendor(request):
                 city = City.objects.get(id=city)
                 form = ShoyByVendorForm(initial={'city': city})
 
-            context = {'form': form, 'shop_by_vendor': shop_by_vendor_obj, }
+            context = {'form': form,'ecomm_country': ecomm_country, 'shop_by_vendor': shop_by_vendor_obj, }
 
             tmpl_name = 'catalog/includes/shop_by_vendor.html'
 
             return render(request, tmpl_name, context)
     form = ShoyByVendorForm()
     shop_by_vendor_obj = make_shop_by_vendor(request,city)
-    context = {'form': form, 'shop_by_vendor': shop_by_vendor_obj, }
+    context = {'form': form,'ecomm_country': ecomm_country, 'shop_by_vendor': shop_by_vendor_obj, }
 
     tmpl_name = 'catalog/shop_by_vendor_obj.html'
 

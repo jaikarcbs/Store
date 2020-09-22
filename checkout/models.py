@@ -295,6 +295,7 @@ class Order(BaseOrderInfo):
     paypal_order_url = models.CharField(max_length=255, blank=True, null=True)
     used_buy_now_option = models.BooleanField(default=False)
     paypal_refund_url = models.CharField(max_length=255,blank=True,null=True)
+    paypal_refund_total = models.DecimalField(max_digits=9, decimal_places=2, default=0.0, blank=True)
     
 
     def save(self, *args, **kwargs):
@@ -1581,8 +1582,32 @@ class OrderCancel(TimeStampedModel):
         return "%s" % self.order
 
 
+
+class OrderCancelItem(TimeStampedModel):
+
+    order = models.ForeignKey(Order, related_name='+',on_delete=models.CASCADE)
+    order_line = models.ForeignKey(OrderItem, null=True, on_delete=models.CASCADE)
+    vendor_product = models.ForeignKey(VendorProduct, blank=True, null=True,on_delete=models.CASCADE)
+    quantity = models.PositiveSmallIntegerField(null=True,blank=True)
+    # order cancel status
+    cancel_status = models.CharField(choices=OrderCancel.CANCEL_STATUSES, max_length=25, default=OrderCancel.INITIATED)
+    refund_opt = models.CharField(choices=OrderCancel.REFUND_OPTIONS, max_length=20, blank=True, null=True)
+    reason = models.TextField(blank=True, null=True)
+    comment = models.TextField(blank=True, null=True)
+    cancel_date = models.DateField()
+
+    class Meta:
+        verbose_name = "CancelItem"
+        verbose_name_plural = "CancelItems"
+
+    def __str__(self):
+        return "returning product-%s quantity-%s" % (self.vendor_product.product, self.quantity)
+
+
+
 class Refund(TimeStampedModel):
     order_cancel = models.OneToOneField(OrderCancel, related_name='+', blank=True, null=True, on_delete=models.CASCADE)
+    order_cancel_item = models.OneToOneField(OrderCancelItem, related_name='+', blank=True, null=True, on_delete=models.CASCADE)
     order_return = models.OneToOneField(OrderReturn, related_name='+', blank=True, null=True, on_delete=models.CASCADE)
     account_no = models.CharField(max_length=50, blank=True, null=True)
     bank = models.CharField(max_length=255, blank=True, null=True)
@@ -1592,6 +1617,7 @@ class Refund(TimeStampedModel):
     refund_date = models.DateField(blank=True, null=True)
     payment_txnid = models.CharField(max_length=255, blank=True, null=True)
     refund_amt = models.DecimalField(max_digits=15, decimal_places=2, default=0, blank=True, null=True)
+    refund_response = models.TextField(blank=True, null=True)
 
 
 class OrderReturnPolicy(models.Model):
@@ -1767,8 +1793,3 @@ class PaymentGatewayParam(TimeStampedModel):
 
    
 
-   
-        
-
-    
-        

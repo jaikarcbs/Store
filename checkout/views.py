@@ -3513,3 +3513,37 @@ def validate_postcode(request):
         # return HttpResponse(response)
     else:
         raise RuntimeError("should always be a post")
+
+
+
+
+def paypal_refund_amount(request,order_id,amount=None,order_item=None):
+
+    order=get_object_or_404(Order.objects.select_related(), pk=order_id, user=request.user)
+
+    credentials= get_payment_gateway_credential(request,OrderPayment.PAYPAL)
+    cid = credentials.get('client_id')
+    secret = credentials.get('client_secret')
+    currency = credentials.get('currency')
+
+    refund_amount = {}
+    if amount:
+        refund_amount.update({
+            "amount": {
+                "value": str(amount),
+                "currency_code": currency
+            }})
+    refund_response = {}
+    headers = {
+      'Content-Type': 'application/json',
+    }
+    refund_url = order.paypal_refund_url
+    refund_data = json.dumps(refund_amount)
+    if cid and secret and refund_url:
+        try:
+            refund_response = requests.post(refund_url, auth=(cid, secret), headers=headers,data=refund_data)
+        except Exception as e2:
+            print(e2)
+            logger.exception("Unable to process refund -",e2)
+
+    return refund_response
