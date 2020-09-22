@@ -1,5 +1,5 @@
 {% load static %}
  <a href="{% url 'wishlist' %}">
                             <img src="{% static '/dist/images/wishlist.svg' %}">
-                           <span class="badge badge_cart" >{{ wishlist_item_count }}</span> 
+                           <div class="badge badge_cart" id="wishCount" >{{ wishlist_item_count }}</div> 
                         </a>
