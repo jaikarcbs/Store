@@ -3666,7 +3666,7 @@ def order_cancel_partial(request, order_id, template_name="registration/order_ca
                             issue.quantity = 0
                             issue.save()
                             affected_rows = ProductStockSummary.objects.filter(vendor_product=order_item.vendor_product).update(quantity=F('quantity') + order_item.quantity)
-                    if refund.status_code == 201:
+                    if refund and refund.status_code == 201:
                         print('Order Cancel Amount Refunded Successfully')
                         refund = refund.json()
                         status = refund.get('status','')
@@ -3966,7 +3966,7 @@ def order_item_cancel_partial(request, order_id,item_id, template_name="accounts
                         affected_rows = ProductStockSummary.objects.filter(vendor_product=order_item.vendor_product).update(quantity=F('quantity') + order_item.quantity)
                     #refund
                     refund = paypal_refund_amount(request,order_id,order_item.item_total)
-                    if refund.status_code == 201:
+                    if refund and refund.status_code == 201:
                         print('Order Item Cancel Amount Refunded Successfully')
                         refund = refund.json()
                         status = refund.get('status','')
