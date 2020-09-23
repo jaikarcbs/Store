@@ -1,65 +1,651 @@
 {% load mptt_tags %}
 {% load catalog_filters %}
 <style type="text/css">
-
 .d-ordered-list.d-nostyle li, .d-unordered-list.d-nostyle li, ol.d-nostyle li, ul.d-nostyle li {
-    list-style: none;
+list-style: none;
 }
 
+.menu > li:hover > a {
+    font-weight: bold;  
+    font-size: 16px;
+    color: bold;
+}
+/* COMMON CSS */
+
+/*body {
+    font-family: 'Cera' !important;
+}
+*/
+
+
+.font_size_14 {
+    font-size: 14px;
+}
+
+
+
+.hidden {
+    display: none;
+}
+
+.product_card:hover {
+    border: none;
+    box-shadow: grey 0px 3px 6px;
+}
+
+.toast_bg_green {
+    background-color: #e2eed8;
+}
+
+.fixed_top_right {
+    position: sticky;
+    right: 0;
+    top: 0;
+    z-index: 1030;
+}
+
+.cursor_pointer {
+    cursor: pointer;
+}
+
+.form-control-sm {
+    height: calc(1.5em + .5rem + 2px) !important;
+}
+
+
+/* END COMMON CSS */
+
+
+/* NAVBAR */
+
+.delivery_link {
+    color: #d6241c !important;
+}
+/*
+.product_searchbar {
+    border: 0px;
+    border-radius: 19.5px;
+    background-color: #f3f3f3;
+}*/
+
+.search_icon_part {
+    border: 0px;
+    border-radius: 19.5px;
+    background-color: #f3f3f3;
+    padding: 0px 3px;
+}
+
+.border_bottom {
+    border-bottom: 1px solid #e8e8e8;
+}
+
+.second_nav .nav-item a {
+    color: #494d5a;
+}
+
+.category .card {
+    border: none;
+    border-radius: 50%;
+    background-color: #f3f3f3;
+    margin-right: 30px;
+    margin-bottom: 10px;
+    font-size: 14px;
+}
+
+.category .card:hover,
+.category_mob .card:hover {
+    background-color: white;
+    border: 1px solid #43b855;
+}
+
+.category_mob .card {
+    border: none;
+    border-radius: 50%;
+    background-color: #f3f3f3;
+    font-size: 14px;
+}
+
+.category_img {
+    background-color: #f3f3f3;
+    border-radius: 50%;
+    padding: 45px 22px;
+}
+
+.category .card-body {
+    padding: 2.25rem !important;
+}
+
+.category h7 {
+    margin-right: 30px;
+}
+
+.badge_red {
+    color: white;
+    background-color: #ff555c;
+    border-radius: 50% !important;
+    width: 30px;
+    height: 30px;
+    overflow: hidden;
+    padding: 1.0em .4em !important;
+    font-size: 10px;
+    position: absolute;
+    margin-top: -10%;
+    margin-left: -2%;
+}
+
+.small_banner_img {
+    width: 355px;
+    height: 185px;
+}
+
+.badge_cart {
+    color: white;
+    background-color: #ff555c;
+    border: 2px solid #ffffff;
+    border-radius: 50% !important;
+    width: 25px;
+    height: 25px;
+    overflow: hidden;
+    padding: 0.6em .4em !important;
+    position: absolute;
+    margin-left: -13px;
+    margin-top: -10px;
+}
+
+.show_password,
+.hide_password {
+    color: gray;
+    position: absolute;
+    margin-top: -1.5rem;
+    margin-left: 28rem;
+}
+
+.checkbox_data_margin {
+    margin-top: 0.1rem !important;
+}
+
+.megamenu-li {
+    position: static !important;
+}
+
+.megamenu {
+    position: absolute;
+    width: 957px;
+    /*height: 747px !important;*/
+    height: auto;
+    left: 0;
+    right: 0;
+    padding: 2% !important;
+    border-radius: 0px !important;
+    margin-top: -2% !important;
+    border: none !important;
+    /*margin-left: 10% !important; */
+
+}
+
+
+/* .dropdown:hover .dropdown-menu, */
+
+.sub-menu {
+    display: block;
+}
+
+.list_no_style {
+    list-style: none;
+    padding: 0;
+    margin: 0 !important;
+}
+
+
+/* .mega-menu {
+    padding: 0 !important;
+    margin-top: 2.4rem !important;
+    width: 71.1rem;
+    height: 25rem;
+    background-color: #7FB180 !important;
+    border: none !important;
+    border-left: 1px dotted gray !important;
+    border-radius: 0px !important;
+    position: fixed !important;
+    margin-left: 81px !important;
+    top: 92px !important;
+} */
+
+
+/* li:focus li a:active {
+    transform: none !important;
+    background: red !important;
+    margin-left: 280px !important;
+    top: 80px !important;
+} */
+
+
+/* .mega-menu.show {
+    transform: none !important;
+    will-change: unset !important;
+} */
+
+.main_ul li {
+    display: block;
+    position: relative;
+    float: left;
+    /* background: #7FB180; */
+}
+
+li>.main_ul {
+    display: none;
+}
+
+.main_ul li a {
+    display: block;
+    padding: 0.5rem;
+    text-decoration: none;
+    white-space: nowrap;
+    color: #FAF8F8;
+}
+
+.main_ul li a:hover {
+    /* background: #b2d0b2; */
+    background: #fed8b1;
+    color: #343a40;
+    text-decoration: none;
+}
+
+li:hover>.main_ul {
+    display: block;
+    position: absolute !important;
+    /* z-index: 100; */
+}
+
+li:hover>.main_sub_ul {
+    /* display: block; */
+    /* position: relative !important; */
+    /* z-index: 100; */
+}
+
+.main_li:hover li {
+    float: none;
+}
+
+.main_li:hover a {
+    /* background: #7FB180; */
+    z-index: 100;
+    /* position: relative; */
+}
+
+
+/* .main_li:hover .main_li a:hover {
+    background: #b2d0b2;
+    color: #343a40;
+    text-decoration: none;
+} */
+
+
+/* .main-navigation li ul li {
+    border-top: 0;
+} */
+
+.main_ul ul ul {
+    left: 100%;
+    top: 0;
+}
+
+.main_ul:before,
+.main_ul:after {
+    content: " ";
+    /* 1 */
+    /* display: block; */
+    /* 2 */
+}
+
+.main_ul:after {
+    /* clear: both; */
+}
+
+
+/* width of the li */
+
+.main_ul li ul {
+    width: 226px;
+}
+
+
+/* END NAVBAR */
+
+
+/* HOME PAGE */
+
+.adds_banner {
+    width: auto;
+    height: 300px;
+}
+
+.sm_banner {
+    width: auto;
+    height: 220px;
+}
+
+.medium_banner {
+    position: relative;
+    opacity: .8;
+    width: auto;
+    height: 415px;
+}
+
+.floating_cards {
+    /* position: absolute; */
+    margin-top: -200px;
+}
+
+.floating_cards .card:hover,
+.wishlist_card:hover {
+    box-shadow: none !important;
+    border: 1px solid #ced4da !important;
+}
+
+.float_card_img {
+    width: auto;
+    height: 150px;
+}
+
+
+/* END HOME PAGE */
+
+
+/* PRODUCT LIST PAGE */
+
+.vertical_navbar li a,
+.popular_searches a {
+    color: inherit;
+}
+
+.brand_input_radius {
+    border: 0px;
+    border-radius: 17px;
+}
+
+.brand_search_icon_part {
+    border: 0px;
+    border-radius: 19.5px;
+    background-color: #ffffff;
+    padding: 0px 3px;
+}
+
+.product_list_banner {
+    width: auto;
+    height: 185px;
+}
+
+.custom_select_width {
+    width: 20%;
+}
+
+
+/* END PRODUCT LIST PAGE */
+
+
+/* PRODUCT DETAILS PAGE */
+
+.product_dtls_img {
+    width: auto;
+    height: 419px;
+}
+
+.hr_green {
+    border-top: 1px solid #499142 !important;
+}
+
+.dtls_sample_img {
+    cursor: pointer;
+    width: 70px;
+    height: 70px;
+}
+
+.hightlight_border {
+    border: 2px solid #499142;
+}
+
+.nav_product_dtls {
+    border-bottom: 1px solid #c8c8c8 !important;
+}
+
+.nav_product_dtls .nav-link.active,
+.nav_pending_orders .nav-link.active {
+    font-weight: bold;
+    border-radius: 0px;
+    border-top: transparent !important;
+    border-left: transparent !important;
+    border-right: transparent !important;
+    border-bottom: 2px solid #499142 !important;
+}
+
+
+/* END PRODUCT DETAILS PAGE */
+
+
+/* MY CART */
+
+.cart_product_img {
+    width: auto;
+    height: 146px;
+}
+
+.qty_width {
+    width: 50%;
+}
+
+
+/* MY CART */
+
+
+/* CHECKOUT PAGE */
+
+.delivery_addr_header {
+    border-bottom: none !important;
+    background-color: transparent !important;
+}
+
+
+/* END CHECKOUT PAGE */
+
+
+/* PROFILE PAGE */
+
+.profile_links li a {
+    color: inherit;
+}
+
+.profile_links .nav-item .nav-link.active,
+.admin_dash_links .nav-item .nav-link.active {
+    font-weight: bold;
+    background-color: #ffffff;
+    border-left: 3px solid #499142;
+}
+
+.list_view_img,
+.catalog_prod_img {
+    width: auto;
+    height: 65px;
+}
+
+.wishlist_prod_img {
+    height: 120px;
+}
+
+.absolute_center {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+
+.ship_address_card,
+.bill_address_card {
+    height: 15rem !important;
+}
+
+.ship_address_card.selected,
+.bill_address_card.selected {
+    border: 1px solid #499142;
+}
+
+.reward_card {
+    height: 140px;
+}
+
+.support_card a {
+    color: #4b2614;
+}
+
+
+/* END PROFILE PAGE */
+
+
+/* ADMIN DASHBOARD */
+
+.admin_dash_card .card-header a {
+    color: #4b2614;
+}
+
+#collapsible_page_configs a,
+#collapsible_catalog_setup a,
+#collapsible_finance a {
+    color: inherit;
+}
+
+.border_radius::after {
+    border-radius: 1.25rem !important;
+}
+
+.dashed_hr {
+    border-top: 1px dashed rgba(0, 0, 0, .1) !important;
+}
+
+
+/* END ADMIN DASHBOARD */
+
+
+/* FOOTER */
+
+.bg_footer {
+    background-color: #382b25;
+}
+
+.bg_footer_darker {
+    background-color: #23140d;
+}
+
+.list_no_style {
+    list-style-type: none;
+    padding-left: 0%;
+}
+
+.footer_links li a {
+    color: #afb1b8;
+}
+
+
+/* END FOOTER */
 </style>
-<!-- submenu start -->
-<!-- Bootstrap files (jQuery first, then Popper.js, then Bootstrap JS) -->
-<div class="dropdown">
-    <li class="nav-item">
-        <a class="dropdown-toggle nav-link" data-toggle="dropdown"><span  class="color_dark"><b>Shop All</b></span></a>
-        <div class="dropdown-menu" style="padding-top: 0px; padding-bottom: 0px;">
-            <ul class="dropdown-item menu d-nostyle" style="padding-left:0.30em; padding-right:0.1em;background-color: transparent;">
-                {% for node in cats_tree %}
-                {% if node.has_stock %}
-                <li><a href="{% url 'browse_site_category_catalog_land' category_slug=node.cat.slug %}">{{node.cat.name}}{% if node.children %} <i class="fa fa-caret-right"></i>{% endif %}</a>
-                    {% if node.children %}
-                    <div class="megadrop">
-                        <div class="row ml-2">
-                            {% for child_n in node.children %}
-                            {% if child_n.has_stock %}
-                            <div class="col-md-3">
-                                <h6 class="mt-2">
-                                    <a href="{% url 'browse_site_category_catalog_land' category_slug=child_n.cat.slug %}"> {{child_n.cat.name}}</a>
-                                </h6>
-                                {% if child_n.children %}
-                                <ul class="d-nostyle" style="padding-left: 11px;">
-                                    {% for sub_child in child_n.children%}
-                                    {% if sub_child.has_stock %}
-                                    <li><a href="{% url 'browse_site_category_catalog_land' category_slug=sub_child.cat.slug %}"> {{sub_child.cat.name}}</a></li>
-                                    {% endif %}
-                                    {% endfor %}
-                                </ul>
-                                {% endif %}
-                            </div>
-                            {% endif %}
-                            {% endfor %}
-                        </div>
-                    </div>
-                    {% endif %}
-                </li>
-                {% endif %}
-                {% endfor %}
-            </ul>
-        </div>
-    </li>
-</div>
 
 {% comment %}
-    
-<li class="nav-item ">
-    <a href="{% url 'new_home'%}" class=" text-decoration-none mr-2 ">
-        <span class="color_dark dropdown-toggle">
-            Shop All
-        </span>
-    </a>
-</li>
+
+
 {% endcomment %}
 
+
+
+
+
+
+
+
+<!-- submenu start -->
+<!-- Bootstrap files (jQuery first, then Popper.js, then Bootstrap JS) -->
+<div id="second_menubar" class=" d-none d-sm-block" >
+            <ul class="nav second_nav main_ul">
+                <li class="nav-item dropdown megamenu-li main_li">
+                    <a class="nav-link dropdown-toggle" href="#" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><span  class="color_dark"><b>Shop All</b></span></a>
+                    <div class="dropdown-menu megamenu shadow"  aria-labelledby="dropdown01" style="margin-left: 10% !important;">
+                        <ul class="sub-menu font_size_14 list_no_style main_ul">
+                            {% for node in cats_tree %}
+                            {% if node.has_stock %}
+                            <li class="main_li" style="padding-left: 5px;">
+                                <a style="color: #f47920;" href="{% url 'browse_site_category_catalog_land' category_slug=node.cat.slug %}">{% if node.children %} <i class="fa fa-angle-right pull-right"></i> {% endif %}{{node.cat.name}} 
+                                </a>
+                                 {% if node.children %}
+                                <!-- <span class="main_sub_ul"> -->
+                                <ul class="list_no_style main_ul">
+                                    {% for child_n in node.children %}
+                                    {% if child_n.has_stock %}
+                                    <li class="main_li">
+                                        <a href="{% url 'browse_site_category_catalog_land' category_slug=child_n.cat.slug %}">{{ child_n.cat.name }} {% if child_n.children %} <i class="fa fa-angle-right pull-right"></i>
+                                        {% endif %}</a>
+                                        {% if child_n.children %}
+                                        <ul class="list_no_style main_ul">
+                                            {% for sub_child in child_n.children%}
+                                            {% if sub_child.has_stock %}
+                                            <li class="main_li"><a style="width: 220px;" href="{% url 'browse_site_category_catalog_land' category_slug=sub_child.cat.slug %}">{{sub_child.cat.name}}</a></li>
+                                            {% endif %}
+                                            {% endfor %}
+                                        </ul>
+                                        {% endif %}
+                                    </li>
+                                {% endif %}
+                                {% endfor %}
+                                </ul>
+                                {% endif %}
+                                <!-- </span> -->
+                            </li>
+                        {% endif %}
+                        {% endfor %}
+                        </ul>
+                    </div>
+                </li>
+            </ul>
+        </div>
+<div id="second_menubar" class=" d-block d-sm-none" >
+            <ul class="nav second_nav main_ul">
+                <li class="nav-item dropdown megamenu-li main_li">
+                    <a class="nav-link dropdown-toggle" href="#" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><span  class="color_dark"><b>Shop All</b></span></a>
+                    <div class="dropdown-menu megamenu shadow"  aria-labelledby="dropdown01">
+                        <ul class="sub-menu font_size_14 list_no_style main_ul">
+                            {% for node in cats_tree %}
+                            {% if node.has_stock %}
+                            <li class="main_li" style="padding-left: 5px;">
+                                <a style="color: #f47920;" href="{% url 'browse_site_category_catalog_land' category_slug=node.cat.slug %}"> <i class="fa fa-angle-right pull-right"></i>{{node.cat.name}}{% if node.children %} {% endif %} 
+                                </a>
+                                 {% if node.children %}
+                                <!-- <span class="main_sub_ul"> -->
+                                <ul class="list_no_style main_ul">
+                                    {% for child_n in node.children %}
+                                    {% if child_n.has_stock %}
+                                    <li class="main_li">
+                                        <a href="{% url 'browse_site_category_catalog_land' category_slug=child_n.cat.slug %}">{{ child_n.cat.name }}  <i class="fa fa-angle-right pull-right"></i>
+                                        </a>
+                                        {% if child_n.children %}
+                                        <ul class="list_no_style main_ul">
+                                            {% for sub_child in child_n.children%}
+                                            {% if sub_child.has_stock %}
+                                            <li class="main_li"><a style="width: 220px;" href="{% url 'browse_site_category_catalog_land' category_slug=sub_child.cat.slug %}">{{sub_child.cat.name}}</a></li>
+                                            {% endif %}
+                                            {% endfor %}
+                                        </ul>
+                                        {% endif %}
+                                    </li>
+                                {% endif %}
+                                {% endfor %}
+                                </ul>
+                                {% endif %}
+                                <!-- </span> -->
+                            </li>
+                        {% endif %}
+                        {% endfor %}
+                        </ul>
+                    </div>
+                </li>
+            </ul>
+        </div>
 <li class="nav-item">
     <a class="nav-link" href="{% url 'shop_by_brand'%}" class=" text-decoration-none mr-2"><span class="color_dark">Shop By Brand</span></a>
 </li>

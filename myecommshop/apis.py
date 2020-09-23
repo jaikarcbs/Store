@@ -3,7 +3,8 @@ from accounts.viewsets import (Edit_delete_user_address,
                                RetrieveUserProfileView, get_user_address,
                                get_userprofile_address, my_account,
                                order_cancel, order_return,
-                               user_profile_register)
+                               user_profile_register,update_user,
+                               ChangePasswordView,user_mobile_update,update_user_email)
 from cart.viewsets import (create_cart,
                            reset_password_request_token)
 from catalog.viewsets import (CityList, RetrieveBrandView,
@@ -26,7 +27,7 @@ from catalog.viewsets import (CityList, RetrieveBrandView,
                               vendor_list_by_city, vendor_menu,
                               vendor_menu_shop_by_brand,
                               vendor_menu_shop_by_cat, vendor_profile,
-                              wish_list,get_company_details,get_currency)
+                              wish_list,wishlist_detail,get_company_details,get_currency)
 from checkout.viewsets import (RetrieveCouponView, RetrieveDeliveryOptionView,
                                RetrieveEntryTaxView, create_order,
                                get_checkout_info, get_delivery_options,
@@ -130,7 +131,8 @@ urlpatterns = [
     url(r'^category_list/$', category_list, name='category_list'),
     url(r'^brand_list/$', brand_list, name='brand_list'),
     url(r'^vendor_list/$', vendor_list, name='vendor_list'),
-    url(r'^wishlist/(?P<pk>.*)/$', wish_list, name='wish_list'),
+    url(r'^wishlist/$', wish_list, name='wish_list'),
+    url(r'^wishlist/(?P<pk>.*)/$', wishlist_detail, name='wishlist_detail'),
 
     url(r'^cart/$', create_cart, name='api-create-user-cart'),
     # url(r'^cart_list/$', get_cart_List, name='api-user-cart'),
@@ -161,6 +163,12 @@ urlpatterns = [
 
     url(r'^search/$', search_products, name='api-search-products'),
     url(r'^currency/$', get_currency, name='api-currency-symbol'),
+    url(r'^update_user/(?P<pk>.*)/$', update_user, name='update_user'),
+    url(r'^changepasswordview/$',  ChangePasswordView.as_view(), name='ChangePasswordView'),
+    url(r'^user_mobile_update/(?P<pk>.*)/$',  user_mobile_update, name='user_mobile_update'),
+    url(r'^update_user_email/(?P<pk>.*)/$',  update_user_email, name='update_user_email'),
+    # url(r'^UserProfileChangeAPIView/(?P<username>[\w-]+)/$',  UserProfileChangeAPIView.as_view(), name='UserProfileChangeAPIView'),
+
     # url(r', name='api-search-products'),
     # url(r'^vendor/(?P<pk>.*)/facetednav/$', get_facetednav_by_vendor, name='api-faceted-nav-vendor'),
     # url(r'^brand/(?P<pk>.*)/facetednav/$', get_facetednav_by_brand, name='api-faceted-nav-brand'),
@@ -221,3 +229,7 @@ urlpatterns = [
 # url:`/api${search_facet_url}`,
 # url)=>({
 # url:`${search_facet_url}`,
+# url: api/accounts/update_user/
+# url: api/accounts/ChangePasswordView
+# url: api/accounts/user_mobile_update/${id}/
+# url: api/accounts/update_user_email/${id}/

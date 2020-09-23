@@ -1,18 +1,38 @@
 {% load crispy_forms_tags %}
 {{ajax_error}}
 <br>    
+{% include 'messages.html' %}
+<div class="error_messages"></div>
 <form action="." method="post" class="" role="form" id="customer_search_form">{% csrf_token %}
+    {% if form.non_field_errors %}
+                    <div class="list-unstyled messages">
+                      <div class="alert alert-danger alert-dismissible">
+                        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                          <span aria-hidden="true">&times;</span>
+                        </button>
+                    {{ form.error_messages }} 
+                       {{ form.non_field_errors }}
+                      </div>
+                  </div>
+          {% endif %}
         <div class="row">
-    <div class="col-md-3">
+    <div class="col-md-4">
         {{form.customer_name|as_crispy_field}}
         {{form.customer_id|as_crispy_field}}
     </div>
-    <div class="col-md-3">
+    <div class="col-md-4">
+        {{form.customer_email|as_crispy_field}}
+    </div>
+    <div class="col-md-4" style="margin-top: 29px;">
         <input type="submit" value="Search" name="submit" class="btn btn_outline_orange" />
     </div>
+<!--     <div class="col-md-2">
     </div>
+ -->    </div>
 </form>
+
 <br>
+
 {% if order_list %}
 <div class="col-md-12">
     <br>
@@ -28,14 +48,12 @@
                     <th>Billing Address</th>
                     <th>{{'order total'|capfirst}}</th>
                     <th>{{'payment method'|capfirst}}</th>
-                    <th>{{'vendor business name'|capfirst}}</th>
+                    <th>{{'store'|capfirst}}</th>
+                    <th>{{'store business name'|capfirst}}</th>
                     <th>{{'comments'|capfirst}}</th>
                     <th>{{'airway bill no'|capfirst}}</th>
                     <th>{{'order date'|capfirst}}</th>
-                    <th>{{'vendor state id'|capfirst}}</th>
                     <th>{{'delivery instructions'|capfirst}}</th>
-                    <th>{{'cash on delivery percent'|capfirst}}</th>
-                    <th>{{'cash on delivery charges'|capfirst}}</th>
                     <th>{{'shipping charges slab from gms'|capfirst}}</th>
                     <th>{{'shipping charges slab to gms'|capfirst}}</th>
                     <th>{{'shipping charges'|capfirst}}</th>
@@ -63,39 +81,40 @@
                     <td>{{order.get_status_display}}</td>
                     <td>{{order.email}}</td>
                     <td>{{order.phone}}</td>
-                    <td>{{order.shipping_name}}
-                        {{order.shipping_address_1}}
-                        {{order.shipping_address_2}}
-                        {{order.shipping_city}}
-                        {{order.shipping_city_name}}
-                        {{order.shipping_state_name}}
-                        {{order.shipping_state}}
-                        {{order.shipping_country}}
-                        {{order.shipping_zip}}</td>
-                    <td>{{order.billing_name}}
-                        {{order.billing_address_1}}
-                        {{order.billing_address_2}}
-                        {{order.billing_city}}
-                        {{order.billing_city_name}}
-                        {{order.billing_state_name}}
-                        {{order.billing_state}}
-                        {{order.billing_country}}
-                        {{order.billing_zip}}</td>
+                        <td>{{order.shipping_name|default:""}}
+                        {{order.shipping_address_1|default:""}}
+                        {{order.shipping_address_2|default:""}}
+                        {{order.shipping_city_name|default:""}}
+                        {{order.shipping_county|default:""}}
+                        {{order.shipping_country|default:""}}
+                        {{order.shipping_zip|default:""}}</td>
+                    <td>{{order.billing_name|default:""}}
+                        {{order.billing_address_1|default:""}}
+                        {{order.billing_address_2|default:""}}
+                        {{order.billing_city_name|default:""}}
+                        {{order.billing_county|default:""}}
+                        {{order.billing_country|default:""}}
+                        {{order.billing_zip|default:""}}</td>
                     <td>{{order.order_total}}</td>
                     <td>{{order.get_payment_method_display}}</td>
+                    <td>{{order.vendor.title}}</td>
                     <td>{{order.vendor_exact_business_name|default_if_none:order.vendor_title}}</td>
                     <td>{{order.comments|default:""}}</td>
                     <td>{{order.airway_bill_no|default:""}}</td>
                     <td>{{order.order_date}}</td>
-                    <td>{{order.vendor_state_id}}</td>
                     <td>{{order.delivery_instructions}}</td>
-                    <td>{{order.cash_on_delivery_percent}}</td>
-                    <td>{{order.cash_on_delivery_charges}}</td>
                     <td>{{order.shipping_charges_slab_from_gms}}</td>
                     <td>{{order.shipping_charges_slab_to_gms}}</td>
                     <td>{{order.shipping_charges}}</td>
                     <td>{{order.delivery_option|default:""}}</td>
-                    <td>{{order.delivery_option_title|default:""}}</td>
+                    <td>
+                        {% if order.delivery_option_title == '-1' %}
+                        Standard Delivery
+                        {% elif order.delivery_option_title == '-2' %}
+                            Click And Collect
+                        {% else %}
+                    {{order.delivery_option_title|default:""}}
+                        {% endif %}</td>
                     <td>{{order.delivery_option_percent}}</td>
                     <td>{{order.delivery_option_charges}}</td>
                     <td>{{order.avail_credit}}</td>
@@ -111,4 +130,12 @@
         </table>
     </div>
 </div>
+
 {% endif %}
+
+
+
+
+
+
+

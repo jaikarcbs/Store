@@ -1,0 +1,186 @@
+{% load crispy_forms_tags %}
+{% load catalog_filters %}
+<style>
+    .table1{
+        width: 100%;
+        max-width: 100%;
+        margin-bottom: 0px;
+    }
+</style>
+
+<div id="test_div" style="padding: 15px;">
+<h4>Cancel Item Form for Order# {{ order.id }} </h4>
+        
+        <div class="mb-3 font_size_13 text-right">
+                            <p class="mb-0"> <strong>Sold By- </strong>{{order.vendor.title}}</p>
+                            <p class="mb-0"><strong>Order Item Value- </strong>{{order_item.item_total}}</p>
+                        </div>
+                         <div class="mb-3 font_size_13">
+                            <p class="mb-0"> <strong> Product Name: </strong> <h5>{{ order_item.vendor_product }}</h5> </p>
+                            <p class="mb-0"> <strong> Quantity: </strong> {{ order_item.quantity }}</p>
+                            <p class="mb-0"> <strong> Order No: </strong> {{ order.id }} </p>
+                            <p> <strong> Ordered On: </strong>{{order.order_date}}</p>
+                            {% if order.avail_credit %}
+                            <p> <strong> Availed Credit Amount: </strong>{{order.availed_credit_amount|currency}}</p>
+
+            {% endif %}
+                            <p class="mb-0"> <strong> Payment Method: </strong>{{order.get_payment_method_display}}</p>
+                            <p> <strong> Order Status: </strong>{{order.get_status_display}}</p>
+                        </div>
+{% comment %}
+asdfghjkl
+    <div class="row">
+        <div class="col-md-12">
+
+                    <h4>Cancel Form for Order# {{ order.id }} </h4>
+
+        </div>
+
+        <div class="col-md-3">
+            <p>Ordered on : {{order.order_date}} </p>
+
+        </div>
+
+        {% if order.avail_credit %}
+        <div class="col-md-3">
+            <p>Availed Credit Amount  : {{order.availed_credit_amount|currency}} </p>
+        </div>
+        {% endif %}
+
+            {% if order.balance_payable_by_payment_method > 0 %}
+            <div class="col-md-3">
+
+            <p>Payment Method :  {{order.get_payment_method_display}} </p>
+            </div>
+            {% endif %}
+
+        <div class="col-md-3">
+            <p>Order Status :  {{order.get_status_display}} </p>
+
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-4">
+        <p><strong>Sold by:</strong> {{order.vendor.title}}</p>
+        </div>
+
+        <div class="col-md-4">
+            <p><strong>Order Value :</strong> {{order.order_total}} </p>
+        </div>
+    </div>
+{% endcomment %}
+
+    <form method="post" action="{% url 'order_item_cancel_partial' order_id=order.id item_id=order_item.id %}" id="order_return_form">
+            {% csrf_token %}
+            {% if order.payment_method == 'cod'  %}
+                {% comment %}
+                    
+                <div class="col-md-12">
+                        <strong>Reason</strong>
+                </div>
+                {% endcomment %}
+            <div class="row">
+                <div class="col-md-12 col-xs-12 col-sm-12">
+                        {{order_cancel_form_cod.reason|as_crispy_field}}
+                        {{  order_cancel_form_cod.order.as_hidden }}
+                </div>
+            </div>  
+            {% else %}
+            {% comment %}
+                <div class="col-md-4"><strong>Return Option</strong></div>
+                <div class="col-md-8"><strong>Cancel Reason</strong></div>
+{% endcomment %}
+                <div class="row">
+            {% comment %}
+                <div class="col-md-4 col-xs-12 col-sm-12">{{order_cancel_form.refund_opt|as_crispy_field}}</div>
+{% endcomment %}
+                <div class="col-md-8 col-xs-12 col-sm-12">{{order_cancel_form.reason|as_crispy_field}}</div>
+                <div class="col-md-8 col-xs-12 col-sm-12">{{  order_cancel_form.order.as_hidden }}</div>
+            </div>
+            {% comment %}
+                {% if refund_form.non_field_errors %}
+                            
+                    {{refund_form.non_field_errors}}    
+
+                {% endif %}
+                <div id="bank_detail"class="table1">
+                    <div class="row bank_detail">
+                        <div class="col-md-3 col-xs-12 col-sm-12">{{refund_form.account_no|as_crispy_field}}<br><p style="color:red;padding:0px;">{{refund_form.account_no.errors|striptags}}</p></div>
+                        <div class="col-md-3 col-xs-12 col-sm-12">{{refund_form.bank|as_crispy_field}}<br><p style="color:red;padding:0px;">{{refund_form.bank.errors|striptags}}</p></div>
+                        <div class="col-md-3 col-xs-12 col-sm-12">{{refund_form.branch_name|as_crispy_field}}<br><p style="color:red;padding:0px;">{{refund_form.branch_name.errors|striptags}}</p></div>
+                        <div class="col-md-3 col-xs-12 col-sm-12">{{refund_form.ifsc_code|as_crispy_field}}<br><p style="color:red;padding:0px;">{{refund_form.ifsc_code.errors|striptags}}</p></div>
+                    </div>
+                </div>
+{% endcomment %}
+            {% comment %}
+                <div class="row">    
+                    <div class="col-md-12 col-xs-12 col-sm-12"style="padding-top:10px;padding-left:15px;"><strong>Refund Amount:</strong>{{order_cancel_form.return_amount_total}}</div>
+                </div>
+{% endcomment %}
+            {% endif %}
+
+            <div class="col-md-12 col-xs-12 col-sm-12"style="padding-top:10px;padding-left:0px;">
+        <input type="submit" value="Submit" class="btn btn_orange"></div>  
+    </form>
+</div>
+
+<script>
+
+$(document).ready(function(){
+    $('#id_refund_opt').on('change', function() {
+      if ( this.value == 'bank_transfer')
+      {
+        $(".bank_detail").show();
+      }
+      else
+      {
+        $(".bank_detail").hide();
+      }
+    });
+});
+</script>
+<script type="text/javascript">
+    $(function() {
+
+    function block_form() {
+        $.loader({
+            className: "blue-with-image",
+            content: 'processing...'
+        });
+    }
+
+    function unblock_form() {
+        $.loader('close');
+    }
+    
+
+
+
+
+        // prepare Options Object
+        var options = {
+
+            beforeSubmit: function(arr, $form, options) {
+                // alert("asdf");
+                //    $( ".pwd_change_error" ).remove();
+                block_form();
+            },
+            success: function(responseText) {
+                unblock_form();
+                $('#test_div').html(responseText.messages);
+                 // window.location.reload(true);
+                var order_id = '{{order.id}}'
+                window.location.href = "{% url 'account_order_details' %}?orderId=" + order_id;
+
+            },
+
+            error: function(resp) {
+                unblock_form();
+            },
+        };
+        $('#order_return_form').ajaxForm(options);
+
+    });
+
+    </script>

@@ -106,6 +106,7 @@ url(r'^password_reset/$',auth_views.PasswordResetView.as_view(form_class=EmailVa
     
     url(r'order_return_amount/$', views.order_return_amount, {}, 'order_return_amount'),
 
+    url(r'^order_item_cancel_partial/(?P<order_id>[-\w]+)/(?P<item_id>[-\w]+)/$', views.order_item_cancel_partial, {'template_name': 'accounts/order_item_cancel_partial.html'}, 'order_item_cancel_partial'),
 
 ]
 # urlpatterns += patterns('django.contrib.auth.views',

@@ -54,7 +54,8 @@ from . import checkout2
 from .forms import (CheckoutAddressForm, CheckoutConfirmationForm,
                     CheckoutCouponForm, CheckoutForm, CheckoutPaymentForm,
                     CheckoutShippingChargesForm)
-from .forms import get_payment_methods
+from .forms import get_payment_methods,PaypalAddressForm,PaypalCheckoutEditAddressForm
+
 from .models import (Cash_On_Delivery_Charges, NoStockError, Order, OrderItem,
                      PaytmPaymentHistory, PayuMoneyPaymentHistory,
                      ProductStockIssue, UserRewardPoint,VendorPayOpt,OrderPayment,PaymentGateway,PaymentGatewayParam)
@@ -1369,6 +1370,7 @@ def shipping_billing_addr_change(request):
             initial_shipping_data_dict['shipping_country'] = shipping_addr_dict['country']
             initial_shipping_data_dict['shipping_zip'] = shipping_addr_dict['pincode']
             initial_shipping_data_dict['shipping_address_id'] = shipping_addr_dict['id']
+           
             address_form = CheckoutAddressForm(initial=initial_shipping_data_dict)
             template = loader.get_template(
                 'checkout/shipping_partial.html')
@@ -1473,7 +1475,7 @@ def coupon_info_validate(request):
                         initial_data_dict['coupon_code'] = coupon_code
                 address_form = CheckoutAddressForm(initial=initial_data_dict)
                 template = loader.get_template('checkout/address_partial.html')
-                context = {'address_form':address_form,'ecomm_country':ecomm_country,'user_address_default':user_address_default,'shipping_addresses':shipping_addr_qs,'billing_addresses':billimg_addr_qs}
+                context = {'address_form':address_form,'user_profile':user_profile,'ecomm_country':ecomm_country,'user_address_default':user_address_default,'shipping_addresses':shipping_addr_qs,'billing_addresses':billimg_addr_qs}
                 response = template.render(context, request)
 
                 return HttpResponse(response)
@@ -1484,9 +1486,10 @@ def coupon_info_validate(request):
                 initial_data_dict['phone'] = user_address_dict['phone']
                 initial_data_dict['gst_no'] = user_address_dict['gst_no']
                 address_form = CheckoutAddressForm(initial=initial_data_dict)
+
                 template = loader.get_template('checkout/address_partial.html')
 
-                context = {'address_form':address_form,'ecomm_country':ecomm_country}
+                context = {'address_form':address_form,'ecomm_country':ecomm_country,'user_profile':user_profile}
                 response = template.render(context, request)
                 return HttpResponse(response)
         else:
@@ -2732,41 +2735,6 @@ def get_pending_reward_points(request, order_items):
 
 
 
-
-
-
-
-  
-    # if request.method == 'POST' and request.is_ajax():
-        
-        
-    #     # print(form_dict,'form_dict')
-    #     order_number = None
-    #     # same payment transaction_id for all orders in same  cart***
-    #     try:
-    #         transaction_id = uuid.uuid1()
-    #         for c in carts.vendor_carts:
-    #             order, order_items = create_order_2(request, form_dict, transaction_id, c)
-    #             order_number = order.id
-    #             checkout_order_dict.update({'order_number': order.id, 'message': '', 'transaction_id': str(transaction_id) })
-    #     except NoStockError as e2:
-    #         logger.exception("error while processing order.",(e2))
-    #         err = "Unable to place order. Product -{0} does not have sufficient stock.".format(e2)
-    #         checkout_order_dict.update({'error':err})
-    #         return render(request, 'checkout/payment_gateway_failure.html', locals())
-
-    #     except Exception as e:
-    #         logger.exception("error while processing order.",e)
-    #         print(e)
-    #         checkout_order_dict.update({'error':e})
-    #         return render(request, 'checkout/payment_gateway_failure.html', locals())
-
-    #         # return render(request, 'checkout/error.html', locals())
-    #     return HttpResponse(json.dumps(checkout_order_dict))
-
-
-
-
 @csrf_exempt
 def paypal_payment_gateway_response(request):
  
@@ -2980,28 +2948,97 @@ def paypal_payment_gateway_response(request):
     return HttpResponse(json.dumps(checkout_order_dict), content_type='application/json')
 
 
+def validate_address(request,postcode,transaction_id):
+    orders = Order.objects.filter(transaction_id=transaction_id)
+    zipcode = []
+    vendors = []
+    for order in orders:
+        if not order.vendor.all_postcode:
+            vendors.append(order.vendor.id)
+        else:
+            zipcode.append(True)
+
+    if vendors:
+        postcodes_split = str(postcode).split(" ")
+        outcode = postcodes_split[0]
+        for vendor in vendors:
+            postcode_qs = VendorZipCode.objects.filter(vendor__id=vendor,outward_code=outcode)
+            if postcode_qs:
+                zipcode.append(True)
+            else:
+                zipcode.append(False)
+
+
+    return zipcode
+
 def paypal_confirmation(request,template_name='checkout/paypal_confirmation.html'):
     transaction_id = request.GET.get('transaction_id', '')
     orders = Order.objects.filter(transaction_id=transaction_id,status=Order.DRAFT)
-    vendors = []
+    # vendors = []
     shipping_zip = None
+    shipping_addr_qs = None
+    billimg_addr_qs = None
     is_servicable_postcode = False
-    grand_total = 0
+    user_address_default = None
+    ecomm_country = settings.ECOMM_COUNTRY
+    grand_total = decimal.Decimal(0)
+    initial_data_dict = {}
+
+    if request.user.is_authenticated:
+        user_profile = profile.retrieve(request)
+        user = request.user
+        user_address_default = UserAddress.objects.filter(
+            user_name__user__username=user)
+        if user_address_default:
+            shipping_addr_qs = UserAddress.objects.filter(
+            user_name__user__username=user,address_type='shipping_information')
+
+            billimg_addr_qs = UserAddress.objects.filter(
+            user_name__user__username=user,address_type='billing_information')
+
     for order in orders:
+        initial_data_dict.update({
+        'shipping_name':order.shipping_name,
+        'shipping_phone_no':order.shipping_phone_no,
+        'shipping_address_1':order.shipping_address_1,
+        'shipping_address_2':order.shipping_address_2,
+        'shipping_city_name':order.shipping_city_name,
+        'shipping_state_name':order.shipping_state_name,
+        'shipping_county':order.shipping_county,
+        'shipping_country':order.shipping_country,
+        'shipping_zip':order.shipping_zip,
+        })
+
         grand_total +=order.order_total 
-        if order.vendor.id not in vendors:
-            vendors.append(order.vendor.id)
         if order.shipping_zip:
             shipping_zip = order.shipping_zip
-    
+
     if shipping_zip:
-        postcodes_split = str(shipping_zip).split(" ")
-        outcode = postcodes_split[0]   
-        zipcode = VendorZipCode.objects.filter(vendor__id__in=vendors,outward_code=outcode).first()
-        if zipcode:
+        zipcode = validate_address(request,shipping_zip,transaction_id)
+        if False in zipcode:
+            is_servicable_postcode = False
+        else:
             is_servicable_postcode = True
 
-    return render(request,template_name,locals())
+    if request.method == 'POST':
+        address_form = PaypalAddressForm(request.POST,order=orders)
+        if address_form.is_valid():
+            with transaction.atomic():
+                shipping_address_id = address_form.cleaned_data.pop('shipping_address_id')
+                orders = Order.objects.filter(transaction_id=transaction_id).update(**address_form.cleaned_data)
+            base_url = reverse('paypal_confirmation')  
+            query_string =  urllib.parse.urlencode({'transaction_id': transaction_id})  
+            url = '{}?{}'.format(base_url, query_string)  
+            return redirect(url) 
+    else:
+        address_form = PaypalAddressForm(initial=initial_data_dict,order=orders)
+    
+    template = loader.get_template('checkout/paypal_confirmation.html')
+    context = {'address_form':address_form,'transaction_id':transaction_id,'orders':orders,'ecomm_country':ecomm_country,'user_address_default':user_address_default,'is_servicable_postcode':is_servicable_postcode,'shipping_addresses':shipping_addr_qs,'grand_total':grand_total,'billing_addresses':billimg_addr_qs}
+    response = template.render(context, request)
+
+    return HttpResponse(response)
+
 
 def save_address_to_user(request,order):
     user_profile = None
@@ -3047,8 +3084,84 @@ def save_address_to_user(request,order):
    
     return user_profile
 
-
 import requests
+
+# def paypal_update_order_items(request,orders,paypal_currency,cid,secret,headers,reference_id,update_url):
+#     paypal_items = []
+#     paypal_order_id = None
+#     item_total =  decimal.Decimal(0)
+#     shipping_charges =  decimal.Decimal(0)
+#     grand_total = decimal.Decimal(0)
+#     shipping_address = {}
+#     for order in  orders:
+#         paypal_order_id = order.paypal_order_id
+#         grand_total += order.order_total
+#         shipping_charges += order.shipping_charges
+#         shipping_address.update( {
+#               "address_line_1": order.shipping_address_1,
+#               "address_line_2": order.shipping_address_2,
+#               "admin_area_2":order.shipping_city_name,
+#               "admin_area_1":order.shipping_county,
+#               "postal_code": order.shipping_zip,
+#               "country_code":order.shipping_country
+#             })
+#     #     for item in order.order_items.all():
+#     #         item_total +=item.item_total
+#     #         paypal_items.append({'name':item.vendor_product.product.title, 'quantity':item.quantity, 'unit_amount':{'currency_code':paypal_currency, 'value':str(item.item_total)}})
+
+#     # total_amount ={
+#     #     'currency_code': paypal_currency,
+#     #     'value':str(grand_total),
+#     #     'breakdown': {
+#     #     'item_total': {'currency_code':paypal_currency, 'value':str(item_total)},
+#     #     'shipping': {'currency_code':paypal_currency, 'value':str(shipping_charges)}
+#     #     }
+#     #     }
+
+#     operation = "replace"
+#     address_path = "/purchase_units/@reference_id=='{}'/shipping/address".format(reference_id)
+#     # item_path = "/purchase_units/@reference_id=='{}'/items".format(reference_id)
+#     # amount_path = "/purchase_units/@reference_id=='{}'/amount".format(reference_id)
+    
+#     # purchase_unit =[ {
+#     #     "op": "replace",
+#     #     "path": "/purchase_units/@reference_id=='default'/shipping/address",
+#     #     "value": {
+#     #       "address_line_1": "123 Townsend St",
+#     #       "address_line_2": "Floor 6",
+#     #       "admin_area_2": "San Francisco",
+#     #       "admin_area_1": "CA",
+#     #       "postal_code": "94107",
+#     #       "country_code": "US"
+#     #     }
+#     #       }
+#      # {
+#      #    "op": operation,
+#      #    "path": item_path,
+#      #    "value": paypal_items
+#      #      },
+#      #        {
+#      #        "op": operation,
+#      #        "path": amount_path,
+#      #        "value": total_amount
+#      #      }
+#     # ]
+
+#     purchase_unit = [
+#         {
+#         "op": operation,
+#         "path": address_path,
+#         "value": shipping_address
+#           }
+#         ]
+#     paypal_data = json.dumps(purchase_unit)
+
+#     print(paypal_data,'asddfffff---')
+#     if update_url:
+#         print(update_url,'-----=======')
+#         paypal_update = requests.patch(update_url, auth=(cid, secret), headers=headers,data=paypal_data)
+#         print(paypal_update.json())
+
 # @login_required
 @csrf_exempt
 def paypal_payment_complete(request):
@@ -3067,35 +3180,44 @@ def paypal_payment_complete(request):
             orders = Order.objects.filter(transaction_id=transaction_id)
             order = None
             checkout_order_list = []
+            grand_total = decimal.Decimal(0)
             for ordr in orders:
+                grand_total += ordr.order_total 
                 order = ordr
                 checkout_order_list.append({'order_number': order.id, 'message': '', 'transaction_id': transaction_id, 'order': order})
 
             credentials= get_payment_gateway_credential(request,OrderPayment.PAYPAL)
             cid = credentials.get('client_id')
             secret = credentials.get('client_secret')
-           
+            currency = credentials.get('currency')
+            capture_amount= json.dumps({
+                  "amount": {
+                    "currency_code": currency,
+                    "value": str(grand_total)
+                  },
+                  "final_capture": True
+                })
+            # print(capture_amount,'capture_amount')
             if cid and secret and order:
                 if save_address:
                     prof = save_address_to_user(request,order)
                 self_get = order.paypal_order_url
                 try:
-                    paypal_auth = None
-                    try:
-                        paypal_auth = requests.get(self_get, auth=(cid, secret), headers=headers).json()
-                    except Exception as e1:
-                        print(e1)
-                        logger.exception("Unable to capture Payment -",e1)
-
-                    # print(paypal_auth,'kddddddddddd')
-                    if paypal_auth:
+                    paypal_auth = requests.get(self_get, auth=(cid, secret), headers=headers)
+                    if paypal_auth.status_code==200:
+                        paypal_auth = paypal_auth.json()
                         purchase_units = paypal_auth.get('purchase_units',[])
                         links = []
                         capture_url = None
                         void_url = None
                         reauthorize_url = None
+                        update_url = None
+                        amount = None
+                        reference_id = None
                         for purchase in purchase_units:
                             payments = purchase.get('payments',None)
+                            reference_id = purchase.get('reference_id',None)
+                            amount = purchase.get('amount',None)
                             if payments:
                                 authorizations = payments.get('authorizations',[])
                                 for auth in authorizations:
@@ -3108,18 +3230,26 @@ def paypal_payment_complete(request):
                                 void_url = link.get('href',None)
                             if link.get('rel') == 'reauthorize':
                                 reauthorize_url = link.get('href',None)
+                            if link.get('rel') == 'up':
+                                update_url = link.get('href',None)
 
+                        # old_order_total = amount.get('value',None)
+                        # print(type(old_order_total),type(grand_total),old_order_total,grand_total)
+                        # if update_url:
+                        #     paypal_update_order_items(request,orders,currency,cid,secret,headers,reference_id,update_url)
+                        # raise Exception('asdf123')
+                        
                         if capture_url:
-                            capture_details = None
+                            capture_response = None
                             try:
-                                capture_details = requests.post(capture_url, auth=(cid, secret), headers=headers)
+                                capture_response = requests.post(capture_url, auth=(cid, secret), headers=headers,data=capture_amount)
                             except Exception as e2:
                                 print(e2)
                                 logger.exception("Unable to capture Payment -",e2)
-                            # print(capture,'capture')
-                            if capture_details:
-                                status_code = capture_details.status_code
-                                capture = capture_details.json()
+                            # print(capture_response.json(),)
+                            if capture_response:
+                                status_code = capture_response.status_code
+                                capture = capture_response.json()
                                 status = capture.get('status',None)
                                 payment_dict = {}
                                 payment_dict.update({
@@ -3130,6 +3260,11 @@ def paypal_payment_complete(request):
 
                                 # print(status_code,'status_code')
                                 if status and status_code == 201:
+                                    refund_url = None
+                                    for link in capture.get('links',[]):
+                                        if link.get('rel') == 'refund':
+                                            refund_url = link.get('href',None)
+
                                     payment_dict.update({
                                         'status':status,
                                         'payment_gateway_ref_id':capture.get('id',None),
@@ -3150,7 +3285,7 @@ def paypal_payment_complete(request):
                                         ord_payment = OrderPayment.objects.create(order=ordr,**payment_dict)
                                     
                                     if status == "COMPLETED":
-                                        update_orders = Order.objects.filter(transaction_id=transaction_id).update(status=Order.SUBMITTED)
+                                        update_orders = Order.objects.filter(transaction_id=transaction_id).update(status=Order.SUBMITTED,paypal_refund_url=refund_url)
                                         if not order.used_buy_now_option:
                                             print("Payment is successful. Your order is placed. Now I can Empty the cart ")
                                             cart2.empty_cart(request)
@@ -3226,3 +3361,190 @@ def paypal_payment_gateway_failure(request,template_name='checkout/payment_gatew
     logger.exception(error)
     message = "There was a error while doing Payment, Try After Some time"
     return render(request,template_name,locals())
+
+
+
+def checkout_address_delete(request,address_id):
+    UserAddress.objects.filter(id=address_id).delete()
+    transaction_id = request.GET.get('transaction_id')
+    base_url = reverse('paypal_confirmation')  
+    query_string =  urllib.parse.urlencode({'transaction_id': transaction_id})  
+    url = '{}?{}'.format(base_url, query_string)  
+    
+    return redirect(url)
+
+
+def checkout_order_delete(request,order_id):
+    order = Order.objects.get(id=order_id)
+    transaction_id = order.transaction_id
+    Order.objects.filter(id=order_id).delete()
+    base_url = reverse('paypal_confirmation')  
+    query_string =  urllib.parse.urlencode({'transaction_id': transaction_id})  
+    url = '{}?{}'.format(base_url, query_string)  
+    
+    return redirect(url)
+
+
+@login_required
+def checkout_address_update(request, address_id,transaction_id, template_name="checkout/checkout_address_update.html"):
+    user_profile = profile.retrieve(request)
+    user = request.user
+    user_addressess = UserAddress.objects.get(id=address_id)
+    initial={'user' : user}
+    base_url = reverse('paypal_confirmation')  
+    query_string =  urllib.parse.urlencode({'transaction_id': transaction_id})  
+    url = '{}?{}'.format(base_url, query_string)
+    orders = Order.objects.filter(transaction_id=transaction_id)
+    if request.method == 'POST':
+        address_form = PaypalCheckoutEditAddressForm(request.POST,instance=user_addressess,order=orders)
+        if address_form.is_valid():
+            with transaction.atomic():
+                address_form.save()
+                form_dict={
+                    'shipping_name':address_form.cleaned_data.get('name'),
+                    'shipping_phone_no':address_form.cleaned_data.get('phone_no'),
+                    'shipping_address_1':address_form.cleaned_data.get('address_1'),
+                    'shipping_address_2':address_form.cleaned_data.get('address_2'),
+                    'shipping_city_name':address_form.cleaned_data.get('city_name'),
+                    'shipping_state_name':address_form.cleaned_data.get('county'),
+                    'shipping_county':address_form.cleaned_data.get('county'),
+                    'shipping_country':address_form.cleaned_data.get('country'),
+                    'shipping_zip':address_form.cleaned_data.get('pincode'),
+                    }
+                orders = Order.objects.filter(transaction_id=transaction_id).update(**form_dict)
+                
+            return redirect(url)
+    else:
+        address_form = PaypalCheckoutEditAddressForm(initial=initial,instance=user_addressess,order=orders)
+    context = {
+        'address_form':address_form,
+        'address_id':address_id,
+        'cancel_url':url,
+        'title':"Update",
+
+    }
+    return render(request, template_name, context)
+
+@login_required
+def checkout_address_add(request, transaction_id, template_name="checkout/checkout_address_update.html"):
+    user_profile = profile.retrieve(request)
+    user = request.user
+    # user_addressess = UserAddress.objects.filter()
+    initial={'user' : user}
+    base_url = reverse('paypal_confirmation')  
+    query_string =  urllib.parse.urlencode({'transaction_id': transaction_id})  
+    url = '{}?{}'.format(base_url, query_string)
+    orders = Order.objects.filter(transaction_id=transaction_id)
+    if request.method == 'POST':
+        address_form = PaypalCheckoutEditAddressForm(request.POST,order=orders)
+        if address_form.is_valid():
+            with transaction.atomic():
+                # address_form.save()
+                UserAddress.objects.create(user_name=user_profile,address_type="shipping_information",**address_form.cleaned_data)
+                form_dict={
+                    'shipping_name':address_form.cleaned_data.get('name'),
+                    'shipping_phone_no':address_form.cleaned_data.get('phone_no'),
+                    'shipping_address_1':address_form.cleaned_data.get('address_1'),
+                    'shipping_address_2':address_form.cleaned_data.get('address_2'),
+                    'shipping_city_name':address_form.cleaned_data.get('city_name'),
+                    'shipping_state_name':address_form.cleaned_data.get('county'),
+                    'shipping_county':address_form.cleaned_data.get('county'),
+                    'shipping_country':address_form.cleaned_data.get('country'),
+                    'shipping_zip':address_form.cleaned_data.get('pincode'),
+                    }
+                orders = Order.objects.filter(transaction_id=transaction_id).update(**form_dict)
+                
+            return redirect(url)
+    else:
+        address_form = PaypalCheckoutEditAddressForm(initial=initial,order=orders)
+    context = {
+        'address_form':address_form,
+        'cancel_url':url,
+        'title':"Add",
+    }
+    return render(request, template_name, context)
+
+
+def validate_postcode(request):
+    if not request.is_ajax():
+        raise RuntimeError("should be ajax call")
+
+    if request.method == 'POST' and request.is_ajax():
+        transaction_id = request.POST.get('transaction_id',None)
+        addr_id = request.POST.get('optShipRadio', '')
+        response = {}
+        form_dict = {}
+        if addr_id and transaction_id:
+            if addr_id == 'on':
+                orders = Order.objects.filter(transaction_id=transaction_id)
+                postcode = None
+                for order in orders:
+                    postcode = order.shipping_zip
+
+                zipcode = validate_address(request,postcode,transaction_id)
+            else:
+                try:
+                    user_address = UserAddress.objects.get(id=addr_id)
+                except UserAddress.DoesNotExist:
+                    pass
+                if user_address:
+                    form_dict.update({
+                    'shipping_name':user_address.name,
+                    'shipping_phone_no':user_address.phone_no,
+                    'shipping_address_1':user_address.address_1,
+                    'shipping_address_2':user_address.address_2,
+                    'shipping_city_name':user_address.city_name,
+                    'shipping_state_name':user_address.county,
+                    'shipping_county':user_address.county,
+                    'shipping_country':user_address.country,
+                    'shipping_zip':user_address.pincode,
+                    })
+                    postcode = user_address.pincode
+                    zipcode = validate_address(request,postcode,transaction_id)
+            
+            if False in zipcode:
+                response.update({'status':0,'addr_id':addr_id,'message':"Sorry, Some item can't be sent to this address."})
+            else:
+                orders = Order.objects.filter(transaction_id=transaction_id).update(**form_dict)
+                response.update({'status':1,'addr_id':addr_id,'message':"The Address Is Serviceable."})
+        else:
+            response.update({'status':0,'message':"Some Error occured."})
+
+        return HttpResponse(json.dumps(response), content_type='application/json')
+        # return HttpResponse(response)
+    else:
+        raise RuntimeError("should always be a post")
+
+
+
+
+def paypal_refund_amount(request,order_id,amount=None,order_item=None):
+
+    order=get_object_or_404(Order.objects.select_related(), pk=order_id, user=request.user)
+
+    credentials= get_payment_gateway_credential(request,OrderPayment.PAYPAL)
+    cid = credentials.get('client_id')
+    secret = credentials.get('client_secret')
+    currency = credentials.get('currency')
+
+    refund_amount = {}
+    if amount:
+        refund_amount.update({
+            "amount": {
+                "value": str(amount),
+                "currency_code": currency
+            }})
+    headers = {
+      'Content-Type': 'application/json',
+    }
+    refund_response = None
+    refund_url = order.paypal_refund_url
+    refund_data = json.dumps(refund_amount)
+    if cid and secret and refund_url:
+        try:
+            refund_response = requests.post(refund_url, auth=(cid, secret), headers=headers,data=refund_data)
+        except Exception as e2:
+            print(e2)
+            logger.exception("Unable to process refund -",e2)
+
+    return refund_response

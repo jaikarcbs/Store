@@ -1126,6 +1126,9 @@ class VendorCartForCheckout(object):
     def get_total(self):
         return self.grand_total
 
+    def get_subtotal(self):
+        return self.subtotal
+
 class CartsForCheckout(object):
 
     """carts for checkout"""
@@ -1135,6 +1138,15 @@ class CartsForCheckout(object):
         total = decimal.Decimal('0.00')
         for cart in self.vendor_carts:
             total += cart.get_total()
+
+        total = round_decimal(total)
+        return total
+
+    @property
+    def subtotal(self):
+        total = decimal.Decimal('0.00')
+        for cart in self.vendor_carts:
+            total += cart.get_subtotal()
 
         total = round_decimal(total)
         return total

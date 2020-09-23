@@ -137,6 +137,9 @@ class CartItem(TimeStampedModel):
     def get_item_total(self):
         return round_decimal(self.quantity * self.get_price())
 
+    def get_item_total_excl_tax(self):
+        return round_decimal(self.quantity * self.get_discounted_price())
+
     def get_discounted_price(self):
         return self.vendor_product.get_discounted_price_excl_tax()
 

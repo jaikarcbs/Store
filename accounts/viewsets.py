@@ -44,6 +44,9 @@ from objdict import ObjDict
 
 from .models import UserAddress, UserPreferredVendor, UserProfile
 from .views import send_order_cancel_notification
+from rest_framework.generics import UpdateAPIView
+from django.utils.translation import gettext_lazy as _
+
 
 # Get an instance of a logger
 logger = logging.getLogger(__name__)
@@ -284,6 +287,7 @@ class UserProfileSerializer(serializers.HyperlinkedModelSerializer):
         #         user_profile=user_profile, **pref_vendor)
 
         return user_profile
+
 
     # def validate_city(self, value):
     #     # """
@@ -748,7 +752,7 @@ class Order_itemsSerializer(serializers.ModelSerializer):
                 'price',
                 # 'weight_in_grams',
                 # 'total_weight_in_grams',
-                # 'tax_amount',
+                'tax_amount',
                 'item_total',
                 # 'universal_product_sku',
                 # 'vendor_sku',
@@ -813,8 +817,27 @@ class OrderInfoSerializer(serializers.ModelSerializer):
     order_items = Order_itemsSerializer(many=True, read_only=True)
     order_return = Order_returnSerializer(many=True, read_only=True)
     order_date = serializers.SerializerMethodField()
+    status_title = serializers.SerializerMethodField()
+
     def get_order_date(self,obj):
-        return obj.order_date.date()
+        return (obj.order_date.strftime("%a %d %B %Y")).upper()
+
+    def get_status_title(self,obj):
+        status = ""
+        if obj.status == 1:
+            status = "SUBMITTED" 
+        if obj.status == 2:
+            status = "PROCESSED"
+        if obj.status == 3:
+            status = "SHIPPED"  
+        if obj.status == 4:
+            status = "CANCELLED"
+        if obj.status == 5:
+            status = "COMPLETED"
+        if obj.status == 6:
+            status = "DRAFT"
+
+        return status
 
     class Meta:
         model = Order
@@ -845,6 +868,7 @@ class OrderInfoSerializer(serializers.ModelSerializer):
                   # 'billing_zip',
                   # 'order_date',
                   'status',
+                  'status_title',
                   # 'ip_address',
                   # 'user',
                   'invoice_document',
@@ -895,6 +919,7 @@ class OrderInfoSerializer(serializers.ModelSerializer):
                   )
 
 
+
 @api_view(['GET'])
 @permission_classes((IsAuthenticated,))
 @authentication_classes((TokenAuthentication,))
@@ -915,7 +940,7 @@ def my_account(request):
         orderreturnpolicyserializer = OrderreturnpolicyInfoSerializer(order_returnpolicy_qs, many=True, context={'request': request, })
 
         order_serializer = OrderInfoSerializer(orders_qs, many=True, context={'request': request, })
-
+        # print(order_serializer,'order_serializerorder_serializer')
         # my returns **************
         # order_returns_qs = OrderReturn.objects.filter(customer=request.user)
 
@@ -949,7 +974,6 @@ def my_account(request):
 
         # my name **************
         # name = request.user.username
-
         return Response({'my_orders': order_serializer.data,'vp_order_returnpolicy':vp_orderreturnpolicyserializer.data,'order_returnpolicy':orderreturnpolicyserializer.data,
                          'my_credit': customer_credit_dict})
     except Exception as e:
@@ -1314,3 +1338,171 @@ def order_return(request,order_id):
             send_order_cancel_notification(request,order.id,reason)
             return Response(serializer.data, status=201)
         return Response(serializer.errors, status=400)
+
+
+
+
+# update user name 
+
+class UsernameSerializer(serializers.ModelSerializer):
+    first_name = serializers.CharField(max_length=50)
+    last_name = serializers.CharField(max_length=50)
+    username = serializers.CharField(max_length=50)
+    class Meta:
+        model = User
+        fields = ('id', 'first_name', 'last_name', 'username')
+        extra_kwargs = {'first_name' : {'required' : False}, 'last_name' : {'required' : False}}
+        # fields = '__all__'
+
+
+@api_view(['GET', 'PUT'])
+@permission_classes((IsAuthenticated,))
+@authentication_classes((TokenAuthentication,))
+def update_user(request, pk):
+    data = request.data
+    try:
+        user_detail = User.objects.get(pk=pk)
+    except User.DoesNotExist:
+        return Response(status=status.HTTP_404_NOT_FOUND)
+
+    if request.method == 'GET':
+        serializer = UsernameSerializer(user_detail)
+        return Response(serializer.data)
+
+    elif request.method == 'PUT':
+        serializer = UsernameSerializer(user_detail, data=request.data ,context={'id':pk})
+        if serializer.is_valid():
+            # UserProfile.objects.update(email = data.get("email"))
+            serializer.save()
+            return Response(serializer.data)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+ 
+# update user email
+
+class UseremailSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = User
+        fields = ('id','email')
+        # fields = '__all__'
+
+                
+@api_view(['GET', 'PUT'])
+@permission_classes((IsAuthenticated,))
+@authentication_classes((TokenAuthentication,))
+def update_user_email(request, pk):
+    data = request.data
+    try:
+        user_detaill = User.objects.get(pk=pk)
+    except User.DoesNotExist:
+        return Response(status=status.HTTP_404_NOT_FOUND)
+
+    if request.method == 'GET':
+        serializer = UseremailSerializer(user_detaill)
+        return Response(serializer.data)
+
+    elif request.method == 'PUT':
+        serializer = UseremailSerializer(user_detaill, data=request.data)
+        if serializer.is_valid(raise_exception=True):
+            UserProfile.objects.update(email = data.get("email"))
+            serializer.save()
+            return Response(serializer.data)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+
+
+
+
+# update user mobile number 
+class UsermobilenumberSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = UserProfile
+        fields = ('id', 'phone')
+        extra_kwargs = {'phone' : {'required' : True}}
+
+
+
+    def validate_phone(self, data):
+        if data:
+            try:
+                UserProfile.objects.get(phone=data)
+                raise serializers.ValidationError("This Mobile Phone Number has been already registered.")
+
+            except UserProfile.MultipleObjectsReturned:
+                raise serializers.ValidationError('This Mobile Phone Number has been already registered.')
+
+            except UserProfile.DoesNotExist:
+                pass
+        else:
+            raise serializers.ValidationError('This is a required field !')
+
+
+        return data
+
+@api_view(['GET', 'PUT'])
+@permission_classes((IsAuthenticated,))
+@authentication_classes((TokenAuthentication,))
+def user_mobile_update(request, pk):
+
+    try:
+        user_no = UserProfile.objects.get(pk=pk)
+    except UserProfile.DoesNotExist:
+        return Response(status=status.HTTP_404_NOT_FOUND)
+
+    if request.method == 'GET':
+        serializer = UsermobilenumberSerializer(user_no)
+        return Response(serializer.data)
+
+    elif request.method == 'PUT':
+        serializer = UsermobilenumberSerializer(user_no, data=request.data ,context={'id':pk})
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+
+
+# change password
+class ChangePasswordSerializer(serializers.Serializer):
+    old_password = serializers.CharField(max_length=128, write_only=True, required=True)
+    new_password1 = serializers.CharField(max_length=128, write_only=True, required=True)
+    new_password2 = serializers.CharField(max_length=128, write_only=True, required=True)
+
+    def validate_old_password(self, value):
+        user = self.context['request'].user
+        if not user.check_password(value):
+            raise serializers.ValidationError(
+                _('Your old password was entered incorrectly. Please enter it again.')
+            )
+        return value
+
+    def validate(self, data):
+        if data['new_password1'] != data['new_password2']:
+            raise serializers.ValidationError({'new_password2': _("The two password fields didn't match.")})
+        password_validation.validate_password(data['new_password1'], self.context['request'].user)
+        return data
+
+    def save(self, **kwargs):
+        password = self.validated_data['new_password1']
+        user = self.context['request'].user
+        user.set_password(password)
+        user.save()
+        return user
+
+
+@permission_classes((IsAuthenticated,))
+@authentication_classes((TokenAuthentication,))
+class ChangePasswordView(UpdateAPIView):
+    serializer_class = ChangePasswordSerializer
+
+    def update(self, request, *args, **kwargs):
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        user = serializer.save()
+        # if using drf authtoken, create a new token 
+        if hasattr(user, 'auth_token'):
+            user.auth_token.delete()
+        token, created = Token.objects.get_or_create(user=user)
+        # return new token
+        return Response({'token': token.key}, status=status.HTTP_200_OK)
+

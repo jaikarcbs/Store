@@ -1381,18 +1381,49 @@ def vendor_dashboard_customer(request, vendor_slug=None, template_name='dashboar
     if not (request.user.is_authenticated and request.user.is_staff == True):
         return render(request, '404.html')
 
-    context = {'vendor_slug':vendor_slug,}
+    vendor_slug, vendor_title, vendor_admin = get_vendor_slug_and_title(
+        request, vendor_slug)
+    context = {'vendor_slug':vendor_slug,'vendor_title':vendor_title,}
 
     if request.method == 'POST':
         form = CustomerSearchForm(request.POST)
 
         if form.is_valid():
-
+            customer_order_qs = None
             customer_id = form.cleaned_data['customer_id']
-
-            customer_order_qs = Order.objects.filter(user__userprofile__id=int(customer_id))
-
-            context.update({'order_list':customer_order_qs, 'form':form})
+            customer_name = form.cleaned_data['customer_name']
+            customer_email = form.cleaned_data['customer_email']
+            search = False
+            if customer_name and customer_email:
+                try:
+                    user_profile = UserProfile.objects.get(user__username=customer_name,email=customer_email)
+                    search = True
+                except UserProfile.DoesNotExist:
+                    messages.error(request,"User Does Not Exist With is this User Name And Email Address") 
+            elif customer_name:
+                try:
+                    user_profile = UserProfile.objects.get(user__username=customer_name)
+                    search = True
+                except UserProfile.DoesNotExist:
+                    messages.error(request,"Enter Valid User Name")
+            elif customer_email:
+                try:
+                    user_profile = User.objects.get(email=customer_email)
+                    search = True
+                except User.DoesNotExist:
+                    messages.error(request,"User Does Not Exist With is this Email Address")
+            if search:
+                if customer_name and customer_email:
+                    customer_order_qs = Order.objects.filter(user__username=customer_name,email=customer_email, vendor__slug=vendor_slug)
+                elif customer_name:
+                    customer_order_qs = Order.objects.filter(user__username=customer_name,vendor__slug=vendor_slug)
+                elif customer_email:
+                    customer_order_qs = Order.objects.filter(email=customer_email, vendor__slug=vendor_slug)
+               
+            # if not customer_order_qs:
+            #     messages.error(request,"No orders found")
+            
+            context.update({'order_list':customer_order_qs,'form':form})
 
             return render(request, template_name, context)
 
@@ -1432,10 +1463,31 @@ def customer_autocomplete(request):
         customer_qs = list(queryset[:100])
         for customer in customer_qs:
             result_list.append({"label": customer.user.username, "id": customer.id})
+
+
         data = {
             'result_list': result_list,
         }
         return JsonResponse(data)
+
+
+def customer_autocomplete_email(request):
+    if request.is_ajax():
+        result_list2 = []
+        q2 = request.GET.get('search2')
+        # print(request.GET.get('search'))
+        queryset2 = UserProfile.objects.filter(user__email__icontains=q2)
+        customer_qs2 = list(queryset2[:100])
+        for customer2 in customer_qs2:
+            result_list2.append({"label": customer2.user.email})
+
+
+        data = {
+            'result_list2' : result_list2,
+        }
+        return JsonResponse(data)
+
+
 
 @attr.s
 class VpBrand(object):
@@ -1884,6 +1936,7 @@ def superadmin_dashboard_order(request, template_name='dashboard/superadmin_dash
         return render(request, '404.html')
 
     pending_order_count, status_summ_list, keys = get_all_pending_orders()
+    ecomm_country = settings.ECOMM_COUNTRY
 
     # update user dashboard pref *********************************************
     vendors_list = Vendor.objects.filter(
@@ -1953,6 +2006,7 @@ def superadmin_dashboard_order(request, template_name='dashboard/superadmin_dash
             net_banking_total_value = decimal.Decimal(0)
             total_coupon_value = decimal.Decimal(0)
             credit_or_debit_card_total_value = decimal.Decimal(0)
+            paypal_checkout = decimal.Decimal(0)
             redeemed_reward_points_total_value = decimal.Decimal(0)
             for ordr in order_qs:
                 total_value+=ordr.order_total
@@ -1965,6 +2019,8 @@ def superadmin_dashboard_order(request, template_name='dashboard/superadmin_dash
                     net_banking_total_value+=ordr.order_total
                 if ordr.payment_method == 'credit_or_debit_card':
                     credit_or_debit_card_total_value+=ordr.order_total
+                if ordr.payment_method == 'paypal_checkout':
+                    paypal_checkout+=ordr.order_total
                 if ordr.redeemed_reward_points:
                     redeemed_reward_points_total_value+=ordr.redeemed_reward_points
         else:
