@@ -16,9 +16,10 @@
                     {% csrf_token %}
                     <fieldset class="fldSet0">
                         <div class="errorlist"></div>
-                        <div class="form-group form-input-div">
-                            <input type="tel" id="id_phone" name="phone" class="ml-2 form-control textbox_ecom form-control-sm" placeholder="Enter Mobile Number*" required>
-
+                        <div class="form-input-div">
+                          <input id="id_phone" name="phone" maxlength="10" type="text" value="" autocomplete="off" class="form-input-fld border-0" placeholder="Enter Mobile Number*" required>
+                          <span class="empty-span"></span>
+                          <!-- <label class="fld-lbl-placehold"><span>Enter Mobile Number</span></label> -->
                         </div>
                         <div class="form-group form-input-div d-none">
                             <input type="number" id="id_otp" name="otp" class="form-control textbox_ecom form-control-sm" placeholder="Enter OTP*" required>
@@ -32,7 +33,7 @@
                             <a id="reg_hide_pwd" href="#" onclick="hide_password('id_password','reg_show_pwd','reg_hide_pwd')" class="hidden"><i class="fa fa-eye hide_password "></i></a>
                         </div>
                         <input type="hidden" name="next" value="{{ next }}" />
-                        <div class="form-btn-space-top">
+                        <div class="form-btn-space-top mt-4">
                             <button class="btn btn_green btn-block border_radius form-btn-next" data-valid="0" type="button">
                                 <span>
                                   <span class="spinner-border spinner-border-sm d-none">
