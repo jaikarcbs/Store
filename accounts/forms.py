@@ -381,9 +381,12 @@ class UserProfileForm(forms.ModelForm):
                         if city is None:
                             district = zipcode.district
                             city = district.cities.filter(is_capital=True).first()
+                            if city:
+                                self.cleaned_data['shipping_city2'] = city.name
+                                self.cleaned_data['billing_city2'] = city.name
 
                         self.cleaned_data['shipping_city'] = city
-                        self.cleaned_data['shipping_city2'] = city.name
+                        # self.cleaned_data['shipping_city2'] = city.name
                         self.cleaned_data['shipping_state'] = zipcode.state
                         self.cleaned_data['shipping_country'] = zipcode.country
 
@@ -393,7 +396,7 @@ class UserProfileForm(forms.ModelForm):
                         if not billing_zip:
                             self.cleaned_data['billing_zip'] = shipping_zip
                             self.cleaned_data['billing_city'] = city
-                            self.cleaned_data['billing_city2'] = city.name
+                            # self.cleaned_data['billing_city2'] = city.name
                             self.cleaned_data['billing_state'] = zipcode.state
                             self.cleaned_data['billing_country'] = zipcode.country
 
