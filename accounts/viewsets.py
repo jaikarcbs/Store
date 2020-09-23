@@ -817,8 +817,27 @@ class OrderInfoSerializer(serializers.ModelSerializer):
     order_items = Order_itemsSerializer(many=True, read_only=True)
     order_return = Order_returnSerializer(many=True, read_only=True)
     order_date = serializers.SerializerMethodField()
+    status_title = serializers.SerializerMethodField()
+
     def get_order_date(self,obj):
         return (obj.order_date.strftime("%a %d %B %Y")).upper()
+
+    def get_status_title(self,obj):
+        status = ""
+        if obj.status == 1:
+            status = "SUBMITTED" 
+        if obj.status == 2:
+            status = "PROCESSED"
+        if obj.status == 3:
+            status = "SHIPPED"  
+        if obj.status == 4:
+            status = "CANCELLED"
+        if obj.status == 5:
+            status = "COMPLETED"
+        if obj.status == 6:
+            status = "DRAFT"
+
+        return status
 
     class Meta:
         model = Order
@@ -849,6 +868,7 @@ class OrderInfoSerializer(serializers.ModelSerializer):
                   # 'billing_zip',
                   # 'order_date',
                   'status',
+                  'status_title',
                   # 'ip_address',
                   # 'user',
                   'invoice_document',
