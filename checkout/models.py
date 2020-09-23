@@ -64,9 +64,9 @@ class BaseOrderInfo(TimeStampedModel):
 
     # shipping information
     shipping_name = models.CharField(max_length=100)
-    shipping_phone_no = models.CharField(max_length=20,blank=True, null=True)
+    shipping_phone_no = models.CharField(max_length=20, blank=True, null=True)
     shipping_address_1 = models.CharField(max_length=255)
-    shipping_address_2 = models.CharField(max_length=255, blank=True,null=True)
+    shipping_address_2 = models.CharField(max_length=255, blank=True, null=True)
 
     shipping_city = models.ForeignKey(City, related_name='+', blank=True, null=True, on_delete=models.PROTECT)
     shipping_city_name = models.CharField(max_length=255, blank=True, null=True)
@@ -79,7 +79,7 @@ class BaseOrderInfo(TimeStampedModel):
 
     # billing information
     billing_name = models.CharField(max_length=100)
-    billing_phone_no = models.CharField(max_length=20,blank=True, null=True)
+    billing_phone_no = models.CharField(max_length=20, blank=True, null=True)
     billing_address_1 = models.CharField(max_length=255)
     billing_address_2 = models.CharField(max_length=255, blank=True)
 
@@ -88,7 +88,7 @@ class BaseOrderInfo(TimeStampedModel):
 
     billing_state_name = models.CharField(max_length=255, blank=True, null=True)
     billing_state = models.ForeignKey(
-        StateProvince, related_name='+', max_length=3, to_field="iso_code", on_delete=models.PROTECT, blank=True,null=True)
+        StateProvince, related_name='+', max_length=3, to_field="iso_code", on_delete=models.PROTECT, blank=True, null=True)
     billing_county = models.CharField(max_length=100, blank=True, null=True)
     billing_country = models.CharField(max_length=50)
     billing_zip = models.CharField(max_length=10)
@@ -122,14 +122,14 @@ class Order(BaseOrderInfo):
     CASH_ON_DELIVERY = 'cod'
     # STORE_CREDIT = 'store_credit'
     PAYTM_WALLET = 'paytm_wallet'
-    PAYPAL_CHECKOUT='paypal_checkout'
-    PAYPAL_CREDIT_DEBIT_CARD= 'paypal_debit_or_credit'
+    PAYPAL_CHECKOUT = 'paypal_checkout'
+    PAYPAL_CREDIT_DEBIT_CARD = 'paypal_debit_or_credit'
 
     # set of possible payment methods
     PAYMENT_METHODS = ((NET_BANKING_PAYMENT, 'Net Banking'),
                        (CREDIT_DEBIT_CARD_PAYMENT, 'Credit / Debit Card'),
                        (CASH_ON_DELIVERY, 'Cash on Delivery'),
-                       (PAYPAL_CHECKOUT, 'Paypal Checkout'),(PAYPAL_CREDIT_DEBIT_CARD, 'Paypal Credit / Debit Card'),)
+                       (PAYPAL_CHECKOUT, 'Paypal Checkout'), (PAYPAL_CREDIT_DEBIT_CARD, 'Paypal Credit / Debit Card'),)
     # (PAYTM_WALLET, 'Paytm Wallet'), )
     # order info
     order_date = models.DateTimeField(auto_now_add=True)
@@ -150,7 +150,7 @@ class Order(BaseOrderInfo):
     vendor_addressline1 = models.CharField(max_length=100, blank=True, null=True)
     vendor_addressline2 = models.CharField(max_length=100, blank=True, null=True)
     # vendor_state = models.ForeignKey(StateProvince, help_text="Used to determine Inter state Tax.", max_length=20, to_field="iso_code", blank=True, null=True)
-    vendor_city = models.ForeignKey(City, blank=True, null=True,on_delete=models.PROTECT)
+    vendor_city = models.ForeignKey(City, blank=True, null=True, on_delete=models.PROTECT)
     vendor_zipcode = models.CharField(max_length=100, blank=True, null=True)
 
     vendor_tin = models.CharField(verbose_name='VAT / TIN', max_length=30, blank=True, null=True)
@@ -199,7 +199,7 @@ class Order(BaseOrderInfo):
     # since this is a faster delivery
     # it will be a percentage on standard delivery
     # *************************************
-    delivery_option = models.ForeignKey(DeliveryOption, blank=True, null=True,on_delete=models.PROTECT)
+    delivery_option = models.ForeignKey(DeliveryOption, blank=True, null=True, on_delete=models.PROTECT)
 
     delivery_option_title = models.CharField(max_length=255, blank=True, null=True)
     delivery_option_percent = models.DecimalField(max_digits=5, decimal_places=2, default=0.0, blank=True)
@@ -209,7 +209,7 @@ class Order(BaseOrderInfo):
     availed_credit_amount = models.DecimalField(max_digits=9, decimal_places=2, default=0.0, blank=True, null=True)
 
     entry_tax_percent = models.DecimalField(max_digits=5, decimal_places=2, default=0.0, blank=True)
-    entry_tax = models.ForeignKey(EntryTax, blank=True, null=True,on_delete=models.PROTECT)
+    entry_tax = models.ForeignKey(EntryTax, blank=True, null=True, on_delete=models.PROTECT)
     entry_tax_title = models.CharField(max_length=255, blank=True, null=True)
     entry_tax_amount = models.DecimalField(max_digits=9, decimal_places=2, default=0.0, blank=True, null=True)
 
@@ -273,10 +273,10 @@ class Order(BaseOrderInfo):
     invoice_document = models.FileField(max_length=1024, blank=True, null=True, upload_to=getOrderDocumentsPath)
     inv_doc_upload_by = models.ForeignKey(User, blank=True, null=True, related_name='+', on_delete=models.SET_NULL)
     # inv_doc_upload_date = models.DateTimeField(blank=True,null=True)
-    courier_partner = models.ForeignKey("CourierPartner",blank=True, null=True,on_delete=models.PROTECT)
+    courier_partner = models.ForeignKey("CourierPartner", blank=True, null=True, on_delete=models.PROTECT)
     super_user_comments = models.TextField(blank=True, null=True)
 
-    cancel_reason = models.ForeignKey(OrderCancelReason, related_name='+', blank=True, null=True,on_delete=models.PROTECT)
+    cancel_reason = models.ForeignKey(OrderCancelReason, related_name='+', blank=True, null=True, on_delete=models.PROTECT)
     cancel_comments = models.CharField(max_length=1024, blank=True, null=True)
     cancel_payment_txnid = models.CharField(max_length=255, blank=True, null=True)
     cancel_title = models.CharField(max_length=255, blank=True, null=True)
@@ -294,8 +294,8 @@ class Order(BaseOrderInfo):
     paypal_order_id = models.CharField(max_length=255, blank=True, null=True)
     paypal_order_url = models.CharField(max_length=255, blank=True, null=True)
     used_buy_now_option = models.BooleanField(default=False)
-    paypal_refund_url = models.CharField(max_length=255,blank=True,null=True)
-    
+    paypal_refund_url = models.CharField(max_length=255, blank=True, null=True)
+    paypal_refund_total = models.DecimalField(max_digits=9, decimal_places=2, default=0.0, blank=True)
 
     def save(self, *args, **kwargs):
 
@@ -394,7 +394,7 @@ class OrderItem(TimeStampedModel):
     # downside is  that product title copy could become stale
     title = models.CharField(max_length=255, blank=True, null=True)
 
-    vendor_product = models.ForeignKey(VendorProduct, blank=True, null=True,on_delete=models.CASCADE)
+    vendor_product = models.ForeignKey(VendorProduct, blank=True, null=True, on_delete=models.CASCADE)
     quantity = models.IntegerField(default=1)
 
     # keep a copy of price_excl_tax, discount_percent
@@ -420,12 +420,10 @@ class OrderItem(TimeStampedModel):
     universal_product_sku = models.CharField(max_length=50, blank=True, null=True)
     vendor_sku = models.CharField(max_length=50, blank=True, null=True)
 
-    hsn_code = models.ForeignKey(HsnCode, blank=True, null=True, on_delete= models.PROTECT)
+    hsn_code = models.ForeignKey(HsnCode, blank=True, null=True, on_delete=models.PROTECT)
 
-    hsn_code_title =  models.CharField( max_length=50, blank=True, null=True)
+    hsn_code_title = models.CharField(max_length=50, blank=True, null=True)
     reward_points = models.DecimalField(max_digits=9, decimal_places=2, default=0, blank=True, null=True)
-
-
 
     def get_product_slug(self):
         return self.vendor_product.product.slug
@@ -502,7 +500,7 @@ class OrderItem(TimeStampedModel):
                             # we can try placing the order again and see if it goes
                             # thru
                             partial_issue_quantity = stock_record.quantity - \
-                                                     stock_record.allocated_quantity
+                                stock_record.allocated_quantity
                             affected_rows = ProductStockRecord.objects.filter(id=stock_record.id, quantity__gte=F(
                                 'allocated_quantity') + partial_issue_quantity).update(
                                 allocated_quantity=F('allocated_quantity') + partial_issue_quantity)
@@ -537,7 +535,7 @@ class OrderItem(TimeStampedModel):
 class OrderItemTax(TimeStampedModel):
     order_item = models.ForeignKey(OrderItem, related_name='order_item_taxes', on_delete=models.CASCADE)
 
-    tax_class = models.ForeignKey(Taxclass, related_name='+',on_delete=models.PROTECT)
+    tax_class = models.ForeignKey(Taxclass, related_name='+', on_delete=models.PROTECT)
 
     tax_class_title = models.CharField(max_length=100)
     tax_class_percent = models.DecimalField(max_digits=9, decimal_places=2, default=0.0)
@@ -553,10 +551,10 @@ class OrderItemTax(TimeStampedModel):
 
 class ProductStockIssue(TimeStampedModel):
     quantity = models.PositiveSmallIntegerField()
-    stock_record = models.ForeignKey(ProductStockRecord,on_delete=models.CASCADE)
-    order_line = models.ForeignKey(OrderItem,on_delete=models.CASCADE)
-    order = models.ForeignKey(Order,on_delete=models.CASCADE)
-    vendor = models.ForeignKey(Vendor,on_delete=models.CASCADE)
+    stock_record = models.ForeignKey(ProductStockRecord, on_delete=models.CASCADE)
+    order_line = models.ForeignKey(OrderItem, on_delete=models.CASCADE)
+    order = models.ForeignKey(Order, on_delete=models.CASCADE)
+    vendor = models.ForeignKey(Vendor, on_delete=models.CASCADE)
 
     def edit_stock_record(self):
         return mark_safe(u'<a href="%s">%s</a>' % (self.stock_record.get_url(), self.stock_record))
@@ -589,7 +587,7 @@ class InvoiceSetup(TimeStampedModel):
     # one time update for existing orders ****
     last_invoice_number = models.PositiveIntegerField(default=0)
 
-    vendor = models.OneToOneField(Vendor, related_name='+', blank=True, null=True, unique=True,on_delete=models.CASCADE)
+    vendor = models.OneToOneField(Vendor, related_name='+', blank=True, null=True, unique=True, on_delete=models.CASCADE)
 
     class Meta:
         verbose_name = "InvoiceSetup"
@@ -608,7 +606,7 @@ class InvoiceSetupException(Exception):
 
 
 class Invoice(TimeStampedModel):
-    order = models.ForeignKey(Order,on_delete=models.CASCADE)
+    order = models.ForeignKey(Order, on_delete=models.CASCADE)
 
     # soundex code for bangalore/bengaluru is B524
     # so then invoice number becomes ( have introduced more hypens )
@@ -654,7 +652,7 @@ class Invoice(TimeStampedModel):
 
     shipping_state_name = models.CharField(max_length=255, blank=True, null=True)
     shipping_state = models.ForeignKey(
-        StateProvince, related_name='+', max_length=3, to_field="iso_code", blank=True, null=True,on_delete=models.PROTECT)
+        StateProvince, related_name='+', max_length=3, to_field="iso_code", blank=True, null=True, on_delete=models.PROTECT)
     shipping_county = models.CharField(max_length=100, blank=True, null=True)
 
     shipping_country = models.CharField(max_length=50, blank=True, null=True)
@@ -670,7 +668,7 @@ class Invoice(TimeStampedModel):
 
     billing_state_name = models.CharField(max_length=255, blank=True, null=True)
     billing_state = models.ForeignKey(
-        StateProvince, related_name='+', max_length=3, to_field="iso_code", blank=True, null=True,on_delete=models.PROTECT)
+        StateProvince, related_name='+', max_length=3, to_field="iso_code", blank=True, null=True, on_delete=models.PROTECT)
     billing_county = models.CharField(max_length=100, blank=True, null=True)
     billing_country = models.CharField(max_length=50, blank=True, null=True)
     billing_zip = models.CharField(max_length=10, blank=True, null=True)
@@ -678,7 +676,7 @@ class Invoice(TimeStampedModel):
     # order info
     order_date = models.DateTimeField(blank=True, null=True)
 
-    user = models.ForeignKey(User, null=True, related_name='+', blank=True,on_delete=models.SET_NULL)
+    user = models.ForeignKey(User, null=True, related_name='+', blank=True, on_delete=models.SET_NULL)
 
     vendor = models.ForeignKey(Vendor, blank=True, null=True, on_delete=models.CASCADE)
     vendor_title = models.CharField(max_length=255, blank=True, null=True)
@@ -715,7 +713,7 @@ class Invoice(TimeStampedModel):
     # since this is a faster delivery
     # it will be a percentage on standard delivery
     # *************************************
-    delivery_option = models.ForeignKey(DeliveryOption, blank=True, null=True,on_delete=models.PROTECT)
+    delivery_option = models.ForeignKey(DeliveryOption, blank=True, null=True, on_delete=models.PROTECT)
     delivery_option_title = models.CharField(max_length=255, blank=True, null=True)
     delivery_option_percent = models.DecimalField(max_digits=5, decimal_places=2, default=0.0, blank=True)
     delivery_option_charges = models.DecimalField(default=0.0, max_digits=7, decimal_places=2, blank=True)
@@ -724,7 +722,7 @@ class Invoice(TimeStampedModel):
     availed_credit_amount = models.DecimalField(max_digits=9, decimal_places=2, default=0.0, blank=True, null=True)
 
     entry_tax_percent = models.DecimalField(max_digits=5, decimal_places=2, default=0.0, blank=True)
-    entry_tax = models.ForeignKey(EntryTax, blank=True, null=True,on_delete=models.PROTECT)
+    entry_tax = models.ForeignKey(EntryTax, blank=True, null=True, on_delete=models.PROTECT)
     entry_tax_title = models.CharField(max_length=255, blank=True, null=True)
     entry_tax_amount = models.DecimalField(max_digits=9, decimal_places=2, default=0.0, blank=True, null=True)
 
@@ -741,7 +739,7 @@ class Invoice(TimeStampedModel):
     coupon_applicable_total = models.DecimalField(max_digits=9, decimal_places=2, default=0.0)
 
     @classmethod
-    def create_from_order(cls, order, user,invoice_number):
+    def create_from_order(cls, order, user, invoice_number):
 
         # check if invoice exists for this order
         # if not create new invoice
@@ -831,7 +829,7 @@ class Invoice(TimeStampedModel):
 
         # print user_profile.__dict__
         inv_no = "%(invoice_number)s" % \
-                {'invoice_number':invoice_number,}
+            {'invoice_number': invoice_number, }
         # inv_no = "%(invdate)s-%(shipping_state)s-%(city_soundex_code)s-%(registered_year_code)s%(nth_customer_in_city)s-%(vendor_id)s-%(curr_invoice_number)s" % \
         #          {'invdate': order.order_date.strftime('%Y%m%d'),
         #           'shipping_state': user_profile.shipping_state_id,
@@ -1012,7 +1010,7 @@ class InvoiceLineItem(TimeStampedModel):
     # downside is  that product title copy could become stale
     title = models.CharField(max_length=255, blank=True, null=True)
 
-    vendor_product = models.ForeignKey(VendorProduct, blank=True, null=True,on_delete=models.CASCADE)
+    vendor_product = models.ForeignKey(VendorProduct, blank=True, null=True, on_delete=models.CASCADE)
     quantity = models.IntegerField(default=1)
 
     # keep a copy of price_excl_tax, discount_percent
@@ -1020,7 +1018,7 @@ class InvoiceLineItem(TimeStampedModel):
     discount_percent = models.DecimalField(max_digits=9, decimal_places=2, default=0)
     discounted_price = models.DecimalField(max_digits=9, decimal_places=2, default=0)
 
-    invoice = models.ForeignKey(Invoice, related_name='line_items',on_delete=models.CASCADE)
+    invoice = models.ForeignKey(Invoice, related_name='line_items', on_delete=models.CASCADE)
 
     # keep a copy of the tax class and percentage
     tax_class = models.ForeignKey(Taxclass, blank=True, null=True, on_delete=models.PROTECT)
@@ -1047,9 +1045,9 @@ class InvoiceLineItem(TimeStampedModel):
 
 
 class InvoiceLineItemTax(TimeStampedModel):
-    invoice_line_item = models.ForeignKey(InvoiceLineItem, related_name='order_item_taxes',on_delete=models.CASCADE)
+    invoice_line_item = models.ForeignKey(InvoiceLineItem, related_name='order_item_taxes', on_delete=models.CASCADE)
 
-    tax_class = models.ForeignKey(Taxclass, related_name='+',on_delete=models.PROTECT)
+    tax_class = models.ForeignKey(Taxclass, related_name='+', on_delete=models.PROTECT)
 
     tax_class_title = models.CharField(max_length=100)
     tax_class_percent = models.DecimalField(max_digits=9, decimal_places=2, default=0.0)
@@ -1064,9 +1062,9 @@ class InvoiceLineItemTax(TimeStampedModel):
 
 
 class OrderPickupRequest(TimeStampedModel):
-    order = models.ForeignKey(Order,on_delete=models.CASCADE)
+    order = models.ForeignKey(Order, on_delete=models.CASCADE)
 
-    vendor_admin = models.ForeignKey(User,on_delete=models.SET_NULL, blank=True,null=True)
+    vendor_admin = models.ForeignKey(User, on_delete=models.SET_NULL, blank=True, null=True)
     comment = models.TextField(blank=True, null=True)
 
     class Meta:
@@ -1078,7 +1076,7 @@ class OrderPickupRequest(TimeStampedModel):
 
 
 class OrderConversation(TimeStampedModel):
-    order = models.ForeignKey(Order,on_delete=models.CASCADE)
+    order = models.ForeignKey(Order, on_delete=models.CASCADE)
     message = models.CharField(max_length=1024)
 
     vendor_admin = models.ForeignKey(User, blank=True, null=True, related_name='+', on_delete=models.SET_NULL)
@@ -1117,21 +1115,21 @@ class OrderReturn(TimeStampedModel):
     ORDER_RETURN_STATUSES = ((SUBMITTED, 'Submitted'), (APPROVED, 'Approved'), (DECLINED, 'Declined'),)
 
     vendor = models.ForeignKey(Vendor, on_delete=models.CASCADE)
-    customer = models.ForeignKey(User,on_delete=models.SET_NULL, blank=True,null=True)
+    customer = models.ForeignKey(User, on_delete=models.SET_NULL, blank=True, null=True)
     order = models.ForeignKey(Order, related_name='order_return', on_delete=models.CASCADE)
 
     comments = models.CharField(max_length=255, blank=True, null=True)
     return_title = models.CharField(max_length=255, blank=True, null=True)
     return_comments = models.CharField(max_length=255, blank=True, null=True)
 
-    reason = models.ForeignKey(OrderReturnReason, related_name='+', blank=True, null=True,on_delete=models.PROTECT)
+    reason = models.ForeignKey(OrderReturnReason, related_name='+', blank=True, null=True, on_delete=models.PROTECT)
 
     # only seen by  vendoradmin in admin app
     # once he approves, record should be posted into returnproductstockrecord
     status = models.PositiveSmallIntegerField(
         choices=ORDER_RETURN_STATUSES, blank=True, null=True)
 
-    refund = models.OneToOneField('Refund', related_name='+', blank=True, null=True,on_delete=models.PROTECT)
+    refund = models.OneToOneField('Refund', related_name='+', blank=True, null=True, on_delete=models.PROTECT)
 
     class Meta:
         verbose_name = "Return"
@@ -1163,7 +1161,7 @@ class OrderReturnItem(TimeStampedModel):
     order_return = models.ForeignKey(OrderReturn, null=True, related_name="returned_items", on_delete=models.CASCADE)
     order = models.ForeignKey(Order, null=True, on_delete=models.CASCADE)
     order_line = models.ForeignKey(OrderItem, null=True, on_delete=models.CASCADE)
-    vendor_product = models.ForeignKey(VendorProduct, blank=True, null=True,on_delete=models.CASCADE)
+    vendor_product = models.ForeignKey(VendorProduct, blank=True, null=True, on_delete=models.CASCADE)
     quantity = models.PositiveSmallIntegerField(null=True)
     stock_record = models.ForeignKey(ProductStockRecord, null=True, on_delete=models.CASCADE)
 
@@ -1182,10 +1180,10 @@ class OrderReturnItem(TimeStampedModel):
 
 
 class ReturnProductStockRecord(TimeStampedModel):
-    order_return = models.ForeignKey(OrderReturn,on_delete=models.CASCADE)
-    order_return_item = models.ForeignKey(OrderReturnItem,on_delete=models.CASCADE)
-    order = models.ForeignKey(Order, null=True,on_delete=models.CASCADE)
-    vendor_product = models.ForeignKey(VendorProduct, blank=True, null=True,on_delete=models.CASCADE)
+    order_return = models.ForeignKey(OrderReturn, on_delete=models.CASCADE)
+    order_return_item = models.ForeignKey(OrderReturnItem, on_delete=models.CASCADE)
+    order = models.ForeignKey(Order, null=True, on_delete=models.CASCADE)
+    vendor_product = models.ForeignKey(VendorProduct, blank=True, null=True, on_delete=models.CASCADE)
     quantity = models.IntegerField(blank=True, null=True, default=0)
     moved_to_main_stock = models.BooleanField(default=False)
 
@@ -1198,8 +1196,8 @@ class ReturnProductStockRecord(TimeStampedModel):
 
 
 class PaytmPaymentHistory(TimeStampedModel):
-    user = models.ForeignKey(User, related_name='paytm_payments', on_delete=models.SET_NULL, blank=True,null=True)
-    orders = models.ManyToManyField(Order, related_name="paytm_orders" )
+    user = models.ForeignKey(User, related_name='paytm_payments', on_delete=models.SET_NULL, blank=True, null=True)
+    orders = models.ManyToManyField(Order, related_name="paytm_orders")
     transaction_id = models.CharField(max_length=64)
     # txndate = models.DateTimeField(auto_now_add=True)
     txnid = models.CharField(max_length=50)
@@ -1225,7 +1223,7 @@ class PaytmPaymentHistory(TimeStampedModel):
 
 
 class PayuMoneyPaymentHistory(TimeStampedModel):
-    user = models.ForeignKey(User, related_name='payumoney_payments', blank=True,null=True, on_delete=models.SET_NULL)
+    user = models.ForeignKey(User, related_name='payumoney_payments', blank=True, null=True, on_delete=models.SET_NULL)
     orders = models.ManyToManyField(Order, related_name="payumoney_orders")
     transaction_id = models.CharField(max_length=64)
     amount = models.FloatField(default=0)
@@ -1295,7 +1293,7 @@ class CourierPartner(TimeStampedModel):
 
 class CourierPartnerUser(TimeStampedModel):
     courierpartner = models.ForeignKey(CourierPartner, on_delete=models.CASCADE)
-    user = models.ForeignKey(User, related_name="+", on_delete=models.SET_NULL,blank=True,null=True)
+    user = models.ForeignKey(User, related_name="+", on_delete=models.SET_NULL, blank=True, null=True)
 
     class Meta:
         verbose_name_plural = "CourierPartnerUsers"
@@ -1323,7 +1321,7 @@ class TrackingOrWayBillNumber(TimeStampedModel):
         (USED, 'Used')
     )
 
-    courierpartner = models.ForeignKey(CourierPartner, related_name='tracking_waybill_numbers',on_delete=models.CASCADE)
+    courierpartner = models.ForeignKey(CourierPartner, related_name='tracking_waybill_numbers', on_delete=models.CASCADE)
     tracking_or_waybill_no = models.CharField(max_length=32)
     payment_mode = models.CharField(choices=PAYMENT_MODES, max_length=8)
     status = models.PositiveSmallIntegerField(choices=STATUSES)
@@ -1410,9 +1408,9 @@ class Shipment(TimeStampedModel):
 
     shipment_type = models.PositiveSmallIntegerField(choices=SHIPMENT_TYPES)
     status = models.PositiveSmallIntegerField(choices=SHIPMENT_STATUSES, default=PICKUP_REGISTERED)
-    courierpartner = models.ForeignKey(CourierPartner, related_name='shipments',on_delete=models.CASCADE)
-    trackingorwaybill = models.ForeignKey(TrackingOrWayBillNumber,on_delete=models.CASCADE)
-    order = models.ForeignKey(Order,on_delete=models.CASCADE)
+    courierpartner = models.ForeignKey(CourierPartner, related_name='shipments', on_delete=models.CASCADE)
+    trackingorwaybill = models.ForeignKey(TrackingOrWayBillNumber, on_delete=models.CASCADE)
+    order = models.ForeignKey(Order, on_delete=models.CASCADE)
     created_by = models.ForeignKey(User, blank=True, null=True, related_name='+', on_delete=models.SET_NULL)
 
     class Meta:
@@ -1457,7 +1455,7 @@ class FetchWayBills(TimeStampedModel):
         (REV, REV),
     )
 
-    courierpartner = models.ForeignKey(CourierPartner,on_delete=models.CASCADE)
+    courierpartner = models.ForeignKey(CourierPartner, on_delete=models.CASCADE)
     type = models.CharField(choices=WAYBILLS_TYPES, max_length=16)
     count = models.PositiveIntegerField(default=0)
     reference_id = models.CharField(max_length=40, blank=True, null=True)
@@ -1478,7 +1476,7 @@ class FetchWayBills(TimeStampedModel):
 
 
 class ShipmentCancelReason(TimeStampedModel):
-    shipment = models.ForeignKey(Shipment,on_delete=models.CASCADE)
+    shipment = models.ForeignKey(Shipment, on_delete=models.CASCADE)
     success = models.NullBooleanField(blank=True, null=True)
     reason = models.CharField(max_length=80, blank=True, null=True)
     comments = models.CharField(max_length=256, blank=True, null=True)
@@ -1504,7 +1502,7 @@ class CourierPartnerZipCode(models.Model):
     )
 
     courierpartner = models.ForeignKey(CourierPartner, related_name='zipcodes', on_delete=models.CASCADE)
-    zipcode = models.ForeignKey(ZipCode, related_name='courierpartners', blank=True, null=True , on_delete=models.CASCADE)
+    zipcode = models.ForeignKey(ZipCode, related_name='courierpartners', blank=True, null=True, on_delete=models.CASCADE)
     pincode = models.CharField(max_length=12, blank=True, null=True)
     active = models.BooleanField(choices=BOOLEAN_CHOICES, default=ENABLED, blank=True)
     route = models.CharField(max_length=16, blank=True, null=True)
@@ -1548,10 +1546,10 @@ class OrderEdit(TimeStampedModel):
 
 class OrderEditDetail(TimeStampedModel):
     order_edit = models.ForeignKey(OrderEdit, related_name='+', on_delete=models.CASCADE)
-    order = models.ForeignKey(Order, related_name='+',on_delete=models.CASCADE)
+    order = models.ForeignKey(Order, related_name='+', on_delete=models.CASCADE)
     order_value = models.DecimalField(max_digits=15, decimal_places=2, default=0)
     comments = models.TextField(blank=True, null=True)
-    coupon_code = models.ForeignKey(Coupon, related_name='+', blank=True, null=True,on_delete=models.SET_NULL)
+    coupon_code = models.ForeignKey(Coupon, related_name='+', blank=True, null=True, on_delete=models.SET_NULL)
 
     class Meta:
         verbose_name = "OrderEditDetail"
@@ -1569,7 +1567,7 @@ class OrderCancel(TimeStampedModel):
     REFUND_OPTIONS = (('bank_transfer', 'Bank Transfer'),
                       ('cust_credit', 'Customer Credit'),)
     refund_opt = models.CharField(choices=REFUND_OPTIONS, max_length=20, blank=True, null=True)
-    order = models.ForeignKey(Order, related_name='+',on_delete=models.CASCADE)
+    order = models.ForeignKey(Order, related_name='+', on_delete=models.CASCADE)
     reason = models.TextField(blank=True, null=True)
     comment = models.TextField(blank=True, null=True)
     cancel_title = models.CharField(max_length=255, blank=True, null=True)
@@ -1581,8 +1579,30 @@ class OrderCancel(TimeStampedModel):
         return "%s" % self.order
 
 
+class OrderCancelItem(TimeStampedModel):
+
+    order = models.ForeignKey(Order, related_name='+', on_delete=models.CASCADE)
+    order_line = models.ForeignKey(OrderItem, null=True, on_delete=models.CASCADE)
+    vendor_product = models.ForeignKey(VendorProduct, blank=True, null=True, on_delete=models.CASCADE)
+    quantity = models.PositiveSmallIntegerField(null=True, blank=True)
+    # order cancel status
+    cancel_status = models.CharField(choices=OrderCancel.CANCEL_STATUSES, max_length=25, default=OrderCancel.INITIATED)
+    refund_opt = models.CharField(choices=OrderCancel.REFUND_OPTIONS, max_length=20, blank=True, null=True)
+    reason = models.TextField(blank=True, null=True)
+    comment = models.TextField(blank=True, null=True)
+    cancel_date = models.DateField()
+
+    class Meta:
+        verbose_name = "CancelItem"
+        verbose_name_plural = "CancelItems"
+
+    def __str__(self):
+        return "returning product-%s quantity-%s" % (self.vendor_product.product, self.quantity)
+
+
 class Refund(TimeStampedModel):
     order_cancel = models.OneToOneField(OrderCancel, related_name='+', blank=True, null=True, on_delete=models.CASCADE)
+    order_cancel_item = models.OneToOneField(OrderCancelItem, related_name='+', blank=True, null=True, on_delete=models.CASCADE)
     order_return = models.OneToOneField(OrderReturn, related_name='+', blank=True, null=True, on_delete=models.CASCADE)
     account_no = models.CharField(max_length=50, blank=True, null=True)
     bank = models.CharField(max_length=255, blank=True, null=True)
@@ -1592,6 +1612,7 @@ class Refund(TimeStampedModel):
     refund_date = models.DateField(blank=True, null=True)
     payment_txnid = models.CharField(max_length=255, blank=True, null=True)
     refund_amt = models.DecimalField(max_digits=15, decimal_places=2, default=0, blank=True, null=True)
+    refund_response = models.TextField(blank=True, null=True)
 
 
 class OrderReturnPolicy(models.Model):
@@ -1600,19 +1621,17 @@ class OrderReturnPolicy(models.Model):
 
 
 class VendorProductOrderReturnPolicy(models.Model):
-    vendor_product = models.OneToOneField(VendorProduct, primary_key=True,on_delete=models.CASCADE)
+    vendor_product = models.OneToOneField(VendorProduct, primary_key=True, on_delete=models.CASCADE)
     return_window = models.PositiveSmallIntegerField(blank=True, null=True)
     policy_details = models.TextField(null=True, blank=True)
-
 
     def __str__(self):
         return "%s" % self.vendor_product_id
 
 
-
 class UserRewardPoint(TimeStampedModel):
     user = models.ForeignKey(User, null=True, related_name='+', on_delete=models.SET_NULL)
-    order = models.ForeignKey(Order, related_name='+',on_delete=models.CASCADE)
+    order = models.ForeignKey(Order, related_name='+', on_delete=models.CASCADE)
     earned_reward_points = models.DecimalField(max_digits=9, decimal_places=2, default=0, blank=True, null=True)
 
     class Meta:
@@ -1634,7 +1653,7 @@ class ShippingChargeReconciliation(TimeStampedModel):
                        (CREDIT_DEBIT_CARD_PAYMENT, 'Credit / Debit Card'),
                        (CASH_ON_DELIVERY, 'Cash on Delivery'),
                        (CHEQUE, 'Cheque'),)
-    courierpartner = models.ForeignKey(CourierPartner,on_delete=models.CASCADE)
+    courierpartner = models.ForeignKey(CourierPartner, on_delete=models.CASCADE)
     from_date = models.DateField()
     thru_date = models.DateField()
     amount = models.CharField(max_length=32, null=True, blank=True)
@@ -1645,25 +1664,24 @@ class ShippingChargeReconciliation(TimeStampedModel):
         choices=PAYMENT_METHODS, max_length=20, blank=True, null=True)
     status = models.PositiveSmallIntegerField(
         choices=SHIPPING_CHARGE_STATUSES, blank=True, null=True)
+
     class Meta:
         verbose_name_plural = "Shipping Charge Reconciliation"
 
     def __str__(self):
         return '%s' % self.courierpartner
 
+
 class VendorDelOpt(TimeStampedModel):
     vendor = models.ForeignKey(Vendor, related_name='+', on_delete=models.CASCADE)
     del_opt = models.ForeignKey(DeliveryOption, related_name='+', on_delete=models.PROTECT)
 
 # percent can be customized for each vendor
-    percent = models.DecimalField(max_digits=5, decimal_places=2,default=0) 
+    percent = models.DecimalField(max_digits=5, decimal_places=2, default=0)
 
     class Meta:
         verbose_name = "VendorDelOpt"
         verbose_name_plural = "VendorDelOpts"
-
-
-
 
 
 class OrderPayment(TimeStampedModel):
@@ -1678,67 +1696,64 @@ class OrderPayment(TimeStampedModel):
     PAYTM_WALLET = 'paytm_wallet'
     PAYTM = 'paytm'
     PAYUMONEY = 'payumoney'
-    PAYPAL='paypal'
-    PAYPAL_CREDIT_DEBIT_CARD= 'paypal_debit_or_credit'
+    PAYPAL = 'paypal'
+    PAYPAL_CREDIT_DEBIT_CARD = 'paypal_debit_or_credit'
 
     # set of possible payment methods
-    PAYMENT_METHODS = ((CASH_ON_DELIVERY, 'Cash on Delivery'),(PAYPAL, 'Paypal'),
-                        (PAYUMONEY, 'Payumoney'),
-                        # (PAYTM, 'Paytm'),
-                        )
+    PAYMENT_METHODS = ((CASH_ON_DELIVERY, 'Cash on Delivery'), (PAYPAL, 'Paypal'),
+                       (PAYUMONEY, 'Payumoney'),
+                       # (PAYTM, 'Paytm'),
+                       )
 
     PAYMENT_TYPES = ((NET_BANKING_PAYMENT, 'Net Banking'),
-                   (CREDIT_CARD_PAYMENT, 'Credit Card'),(DEBIT_CARD_PAYMENT, 'Debit Card'),
-                   (UPI,'Upi'),
-                   )
+                     (CREDIT_CARD_PAYMENT, 'Credit Card'), (DEBIT_CARD_PAYMENT, 'Debit Card'),
+                     (UPI, 'Upi'),
+                     )
     order = models.ForeignKey(Order, related_name='order_payments', on_delete=models.CASCADE)
     payment_method = models.CharField(choices=PAYMENT_METHODS, max_length=50)
-    online_pay_type  = models.CharField(choices=PAYMENT_TYPES, max_length=50,null=True,blank=True)
+    online_pay_type = models.CharField(choices=PAYMENT_TYPES, max_length=50, null=True, blank=True)
     transaction_id = models.CharField(max_length=255)
     status = models.CharField(max_length=30, blank=True, null=True)
-    payment_gateway_ref_id = models.CharField(max_length=255,blank=True,null=True)
+    payment_gateway_ref_id = models.CharField(max_length=255, blank=True, null=True)
     payment_gateway_status = models.CharField(max_length=30, blank=True, null=True)
-    payment_gateway_err_code = models.CharField(max_length=255,blank=True,null=True)
-    payment_gateway_err_description = models.TextField(blank=True,null=True)
-    payment_gateway_tx_ts = models.CharField(max_length=255,blank=True,null=True)
-    payment_gateway_attrs = models.TextField(blank=True,null=True)
-    
+    payment_gateway_err_code = models.CharField(max_length=255, blank=True, null=True)
+    payment_gateway_err_description = models.TextField(blank=True, null=True)
+    payment_gateway_tx_ts = models.CharField(max_length=255, blank=True, null=True)
+    payment_gateway_attrs = models.TextField(blank=True, null=True)
+
     class Meta:
         verbose_name = "OrderPayment"
         verbose_name_plural = "OrderPayments"
 
     def __str__(self):
-        return "%s-%s" % (self.order,self.payment_method)
+        return "%s-%s" % (self.order, self.payment_method)
 
 
 class VendorPayOpt(TimeStampedModel):
-    vendor = models.ForeignKey(Vendor, related_name='+', on_delete=models.CASCADE,blank=True,null=True)
+    vendor = models.ForeignKey(Vendor, related_name='+', on_delete=models.CASCADE, blank=True, null=True)
     pay_opt = models.CharField(choices=OrderPayment.PAYMENT_METHODS, max_length=50)
     is_platform = models.BooleanField(default=False)
-    
+
     class Meta:
         verbose_name = "VendorPayOpt"
         verbose_name_plural = "VendorPayOpts"
 
-
     def __str__(self):
         if self.vendor:
-            return "%s-%s" % (self.pay_opt,self.vendor)
+            return "%s-%s" % (self.pay_opt, self.vendor)
         else:
             return "%s" % (self.pay_opt)
 
 
 class PaymentGateway(TimeStampedModel):
     """docstring for PaymentGateway"""
- 
-    ENV_TYPES = (('production', 'Production'),('test', 'Test'))
+
+    ENV_TYPES = (('production', 'Production'), ('test', 'Test'))
     environment = models.CharField(choices=ENV_TYPES, max_length=50)
     payment_method = models.CharField(choices=OrderPayment.PAYMENT_METHODS, max_length=50)
-    vendor = models.ForeignKey(Vendor, related_name='+', on_delete=models.CASCADE,blank=True,null=True)
+    vendor = models.ForeignKey(Vendor, related_name='+', on_delete=models.CASCADE, blank=True, null=True)
     is_platform = models.BooleanField(default=False)
     is_active = models.BooleanField(default=False)
-
-
 
     class Meta:
         verbose_name = "PaymentGateway"
@@ -1746,79 +1761,20 @@ class PaymentGateway(TimeStampedModel):
 
     def __str__(self):
         if self.vendor:
-            return "%s-%s-%s" % (self.environment,self.payment_method,self.vendor)
+            return "%s-%s-%s" % (self.environment, self.payment_method, self.vendor)
         else:
-            return "%s-%s" % (self.environment,self.payment_method)
+            return "%s-%s" % (self.environment, self.payment_method)
+
 
 class PaymentGatewayParam(TimeStampedModel):
     """docstring for PaymentGatewayParam"""
     payment_gateway = models.ForeignKey(PaymentGateway, related_name='+', on_delete=models.CASCADE)
-    key = models.CharField(max_length=255,blank=True,null=True)
-    value = models.CharField(max_length=255,blank=True,null=True)
-
+    key = models.CharField(max_length=255, blank=True, null=True)
+    value = models.CharField(max_length=255, blank=True, null=True)
 
     class Meta:
         verbose_name = "PaymentGatewayParam"
         verbose_name_plural = "PaymentGatewayParams"
 
-
     def __str__(self):
-        return "%s-%s" % (self.payment_gateway,self.key)
-
-
-class DHLAuthToken(TimeStampedModel):
-    """docstring for DHLAuthToken"""
-    auth_token = models.CharField(max_length=255,blank=True,null=True)
-
-
-    class Meta:
-        verbose_name = "DHLAuthToken"
-        verbose_name_plural = "DHLAuthTokens"
-
-    
- 
-class DHLAccount(TimeStampedModel):
-    """docstring for DHLAccount"""
-
-    dhlauthtoken = models.ForeignKey(DHLAuthToken, related_name='accounts', on_delete=models.CASCADE)
-    account_number = models.CharField(max_length=255,blank=True,null=True)
-    status = models.CharField(max_length=255,blank=True,null=True)
-    type = models.CharField(max_length=255,blank=True,null=True)
-    company_name = models.CharField(max_length=255,blank=True,null=True)
-    trading_address = models.CharField(max_length=255,blank=True,null=True)
-    region = models.CharField(max_length=255,blank=True,null=True)
-    postcode = models.CharField(max_length=255,blank=True,null=True)
-    contact_number = models.CharField(max_length=255,blank=True,null=True)
-    vat_number = models.CharField(max_length=255,blank=True,null=True)
-    customer_ref_alias = models.CharField(max_length=255,blank=True,null=True)
-    alternative_ref_alias = models.CharField(max_length=255,blank=True,null=True)
-
-
-    # "accountNumber": "F000001",
-    # "status": "Active",
-    # "type": "Domestic",
-    # "companyName": "DHL Ryton-On-Dunsmore (UK)",
-    # "tradingAddress": "Units 1 & 2, Hillman Way, Ryton-On-Dunsmore, Coventry",
-    # "region": "England",
-    # "postcode": "CV8 3ED",
-    # "contactNumber": "02476 937770",
-    # "VATNumber": "GB12345678",
-    # "customerRefAlias": "Sales Order",
-    # "alternativeRefAlias": "Purchase Order"
-    
-    class Meta:
-        verbose_name = "DHLAccount"
-        verbose_name_plural = "DHLAccounts"
-
-
-class CollectionJob(TimeStampedModel):
-    """docstring for CollectionJob"""
-    # user_name = models.CharField(max_length=255,blank=True,null=True)
-    auth_token = models.CharField(max_length=255,blank=True,null=True)
-    account_number = models.CharField(max_length=255,blank=True,null=True)
-    col_date = models.CharField(max_length=255,blank=True,null=True)
-    col_job_num = models.CharField(max_length=255,blank=True,null=True)
-
-    class Meta:
-        verbose_name = "CollectionJob"
-        verbose_name_plural = "CollectionJobs"
+        return "%s-%s" % (self.payment_gateway, self.key)

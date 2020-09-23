@@ -533,12 +533,46 @@ def get_cart_info(cart_id,vendor_carts):
     cart_info['shipping_charges'] = shipping_charges
     return cart_info
 
+def add_to_cart_from_api(request,vendor_product,quantity):
+    # get products in cart **************
+    cart_products = cart2.get_cart_items(request)
+
+    # validate if enough stock exists for prod to add to cart***
+    qty_to_add = int(quantity)
+    for cart_item in cart_products:
+        if cart_item.vendor_product_id == vendor_product.id :
+            qty_to_add += cart_item.quantity
+
+    stock_qs=ProductStockSummary.objects.filter(vendor_product = vendor_product)
+    if stock_qs:
+        if stock_qs.first().quantity < qty_to_add:
+            raise cart2.NotEnoughProductStockWithVendorError(vendor_product.product, vendor_product.vendor)
+    # check to see if item is already in cart *************
+    # if present augument the qty
+    product_in_cart = False
+    for cart_item in cart_products:
+        if cart_item.vendor_product_id == vendor_product.id :
+            cart_item.augment_quantity(quantity)
+            product_in_cart = True
+
+    # else add the item to cart ***************************
+    if not product_in_cart:
+        # create and save a new cart item
+        ci = CartItem()
+        ci.vendor_product= vendor_product
+        ci.quantity = quantity
+        ci.cart_id = cart2._cart_id(request)
+
+        if request.user.is_authenticated:
+            ci.user= request.user
+
+        ci.save()
 
 
 
 @api_view(['GET','POST'])
-@permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication,))
+# @permission_classes((IsAuthenticated,))
+# @authentication_classes((TokenAuthentication,))
 def create_cart(request):
     """create_cart --- api
     input json-
@@ -553,16 +587,27 @@ def create_cart(request):
     """
     try:
         user = request.user
-        exist_items=CartItem.objects.filter(user=user)
-        exist_item_dict = {exist_item.vendor_product.id: exist_item  for exist_item in exist_items}
+        exist_items = []
         cart_id = None
+        # if request.user.is_authenticated:
+        #     exist_items=CartItem.objects.filter(user=user)
+        # else:
+        exist_items = cart2.get_cart_items(request, cart_id)
+        if exist_items:
+            cart_id = exist_items.first().cart_id
+        else:
+            cart_id = cart2._cart_id(request)
+
+        exist_item_dict = {exist_item.vendor_product.id: exist_item  for exist_item in exist_items}
         cart_status =status.HTTP_200_OK
         if exist_items:
             cart_id = exist_items.first().cart_id
 
         vendor_qs = Vendor.objects.filter(status='approved')
         vendor_dict = dict([(str(v.id), v) for v in vendor_qs])
-        cart_items = cart2.get_cart_items_by_cartid(cart_id)
+        # cart_items = cart2.get_cart_items_by_cartid(cart_id)
+        cart_items = cart2.get_cart_items(request, cart_id)
+
         vendor_carts = cart2.group_cart_by_vendor(cart_items, vendor_dict)
 
         cart = request.data.get('cart', None)
@@ -572,25 +617,25 @@ def create_cart(request):
             item_dict = {item.get('vendor_product'):item  for item in items}
             vp_ids= [item.get('vendor_product') for item in items]
             new_cart_set = set(vp_ids)
-
-            if exist_items:
-                cart_id = exist_items.first().cart_id
-            else:
-                cart_id = cart2._generate_cart_id()
-
+           
             exist_cart_set = set( [item.vendor_product.id for item in exist_items])
 
             items_to_add = new_cart_set - exist_cart_set
             items_to_remove = exist_cart_set - new_cart_set
             items_to_upd = new_cart_set - items_to_add.union(items_to_remove)
-
+            # print(items_to_remove,items_to_upd,'----------------',items_to_add)
             # add items to cart
             if items_to_add:
                 for vp_id in list(items_to_add):
                     item =item_dict.get(vp_id)
                     quantity = item.get('quantity')
                     vp = get_object_or_404(VendorProduct, id=vp_id)
-                    CartItem.objects.create(user=user, cart_id=cart_id, vendor_product=vp,quantity=quantity)
+                    add_cart = add_to_cart_from_api(request,vp,quantity)
+                    # if request.user.is_authenticated:
+                    #     CartItem.objects.create(user=user, cart_id=cart_id, vendor_product=vp,quantity=quantity)
+                    # else:
+                    #     CartItem.objects.create(cart_id=cart_id, vendor_product=vp,quantity=quantity)
+                    
                     cart_status =status.HTTP_201_CREATED
 
             # remove items from cart
@@ -608,13 +653,19 @@ def create_cart(request):
                     exist_item.save()
                     cart_status =status.HTTP_201_CREATED
 
+            # print(cart_id,quantity)
             # remove items having quantity <= 0
             CartItem.objects.filter(quantity__lte=0, cart_id = cart_id).delete()
             # cart_items =CartItem.objects.filter(cart_id = cart_id)
-            cart_items = cart2.get_cart_items_by_cartid(cart_id)
+            # cart_items = cart2.get_cart_items_by_cartid(cart_id)
+            cart_items = cart2.get_cart_items(request, cart_id)
+
             vendor_carts = cart2.group_cart_by_vendor(cart_items, vendor_dict)
             if coupon_code:
-                coupon_serializer = CouponSerializer(data={'coupon_code': coupon_code, }, user=user, request=request, vendor_carts=vendor_carts)
+                if request.user.is_authenticated:
+                    coupon_serializer = CouponSerializer(data={'coupon_code': coupon_code, }, user=user, request=request, vendor_carts=vendor_carts)
+                else:
+                    coupon_serializer = CouponSerializer(data={'coupon_code': coupon_code, }, request=request, vendor_carts=vendor_carts)
                 if coupon_serializer.is_valid(raise_exception=True):
                     try:
                         coupon = Coupon.objects.get(coupon_code=coupon_code)

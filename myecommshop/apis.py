@@ -3,8 +3,8 @@ from accounts.viewsets import (Edit_delete_user_address,
                                RetrieveUserProfileView, get_user_address,
                                get_userprofile_address, my_account,
                                order_cancel, order_return,
-                               user_profile_register,login_security_api,user_name_update,
-                               ChangePasswordView)
+                               user_profile_register,update_user,
+                               ChangePasswordView,user_mobile_update,update_user_email)
 from cart.viewsets import (create_cart,
                            reset_password_request_token)
 from catalog.viewsets import (CityList, RetrieveBrandView,
@@ -163,9 +163,10 @@ urlpatterns = [
 
     url(r'^search/$', search_products, name='api-search-products'),
     url(r'^currency/$', get_currency, name='api-currency-symbol'),
-    url(r'^login_security_api/$', login_security_api, name='login_security_api'),
-    url(r'^user_name_update/(?P<pk>.*)/$', user_name_update, name='user_name_update'),
-    url(r'^ChangePasswordView/$',  ChangePasswordView.as_view(), name='ChangePasswordView'),
+    url(r'^update_user/(?P<pk>.*)/$', update_user, name='update_user'),
+    url(r'^changepasswordview/$',  ChangePasswordView.as_view(), name='ChangePasswordView'),
+    url(r'^user_mobile_update/(?P<pk>.*)/$',  user_mobile_update, name='user_mobile_update'),
+    url(r'^update_user_email/(?P<pk>.*)/$',  update_user_email, name='update_user_email'),
     # url(r'^UserProfileChangeAPIView/(?P<username>[\w-]+)/$',  UserProfileChangeAPIView.as_view(), name='UserProfileChangeAPIView'),
 
     # url(r', name='api-search-products'),
@@ -228,5 +229,7 @@ urlpatterns = [
 # url:`/api${search_facet_url}`,
 # url)=>({
 # url:`${search_facet_url}`,
-# url: api/accounts/login_security
+# url: api/accounts/update_user/
 # url: api/accounts/ChangePasswordView
+# url: api/accounts/user_mobile_update/${id}/
+# url: api/accounts/update_user_email/${id}/

@@ -267,6 +267,7 @@ class OrderSerializer(serializers.ModelSerializer):
         view_name='city-detail', read_only=True)
 
     order_items = OrderItemSerializer(many=True)
+    status_title = serializers.SerializerMethodField()
 
     # def create(self, validated_data):
     #   print validated_data
@@ -280,6 +281,23 @@ class OrderSerializer(serializers.ModelSerializer):
     #       o_item.save()
 
     #   return order
+    def get_status_title(self,obj):
+        status = ""
+        if obj.status == 1:
+            status = "SUBMITTED" 
+        if obj.status == 2:
+            status = "PROCESSED"
+        if obj.status == 3:
+            status = "SHIPPED"  
+        if obj.status == 4:
+            status = "CANCELLED"
+        if obj.status == 5:
+            status = "COMPLETED"
+        if obj.status == 6:
+            status = "DRAFT"
+
+        return status
+
 
     class Meta:
         model = Order
@@ -309,6 +327,7 @@ class OrderSerializer(serializers.ModelSerializer):
             'billing_zip',
             'order_date',
             'status',
+            'status_title',
             'ip_address',
             'user',
             'transaction_id',
