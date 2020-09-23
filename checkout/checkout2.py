@@ -586,6 +586,7 @@ def create_order_2(request, form_dict, transaction_id, cart):
 
         # final total
         order.order_total = cart.grand_total
+        order.paypal_refund_total = cart.grand_total
 
         # update cash on delivery details , if payment method  chosen is cash_on_delivery
         # payment_method = form_dict['payment_method']

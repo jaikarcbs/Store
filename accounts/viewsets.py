@@ -817,8 +817,27 @@ class OrderInfoSerializer(serializers.ModelSerializer):
     order_items = Order_itemsSerializer(many=True, read_only=True)
     order_return = Order_returnSerializer(many=True, read_only=True)
     order_date = serializers.SerializerMethodField()
+    status_title = serializers.SerializerMethodField()
+
     def get_order_date(self,obj):
         return (obj.order_date.strftime("%a %d %B %Y")).upper()
+
+    def get_status_title(self,obj):
+        status = ""
+        if obj.status == 1:
+            status = "SUBMITTED" 
+        if obj.status == 2:
+            status = "PROCESSED"
+        if obj.status == 3:
+            status = "SHIPPED"  
+        if obj.status == 4:
+            status = "CANCELLED"
+        if obj.status == 5:
+            status = "COMPLETED"
+        if obj.status == 6:
+            status = "DRAFT"
+
+        return status
 
     class Meta:
         model = Order
@@ -849,6 +868,7 @@ class OrderInfoSerializer(serializers.ModelSerializer):
                   # 'billing_zip',
                   # 'order_date',
                   'status',
+                  'status_title',
                   # 'ip_address',
                   # 'user',
                   'invoice_document',
@@ -1320,37 +1340,9 @@ def order_return(request,order_id):
         return Response(serializer.errors, status=400)
 
 
-class UserFirstNameLastNameSerializer(serializers.ModelSerializer):
-    first_name = serializers.CharField(max_length=30, required=True)
-    last_name = serializers.CharField(max_length=30, required=True)
-
-    class Meta:
-        model = User
-        fields = ('first_name', 'last_name')
 
 
-@api_view(['POST', 'GET'])
-@permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication,))
-def login_security_api(request):
-    """
-    Change Name, Email, Phone, Password
-    --------------------------------------
-    """
-    if request.method == "GET":
-        user_detail = UserProfile.objects.get(user = request.user)
-        serializers = UserProfileSerializer(user_detail)
-        return Response(serializers.data)
-
-    elif request.method == 'POST':
-        serializer = UserFirstNameLastNameSerializer(data=request.data) 
-        serializer.save()
-        if serializer.is_valid(raise_exception=True):
-            serializer.save()
-            return Response(serializer.data, status=status.HTTP_201_CREATED)
-        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
-
-
+# update user name 
 
 class UsernameSerializer(serializers.ModelSerializer):
     first_name = serializers.CharField(max_length=50)
@@ -1358,19 +1350,16 @@ class UsernameSerializer(serializers.ModelSerializer):
     username = serializers.CharField(max_length=50)
     class Meta:
         model = User
-        fields = ('id', 'first_name', 'last_name', 'username','email')
+        fields = ('id', 'first_name', 'last_name', 'username')
         extra_kwargs = {'first_name' : {'required' : False}, 'last_name' : {'required' : False}}
         # fields = '__all__'
+
 
 @api_view(['GET', 'PUT'])
 @permission_classes((IsAuthenticated,))
 @authentication_classes((TokenAuthentication,))
-def user_name_update(request, pk):
+def update_user(request, pk):
     data = request.data
-    # print(data,'ddddddddddddddddddddddd')
-    print(data.get("email"))
-    for i in data.items():
-        print(i)
     try:
         user_detail = User.objects.get(pk=pk)
     except User.DoesNotExist:
@@ -1383,10 +1372,45 @@ def user_name_update(request, pk):
     elif request.method == 'PUT':
         serializer = UsernameSerializer(user_detail, data=request.data ,context={'id':pk})
         if serializer.is_valid():
+            # UserProfile.objects.update(email = data.get("email"))
+            serializer.save()
+            return Response(serializer.data)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+ 
+# update user email
+
+class UseremailSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = User
+        fields = ('id','email')
+        # fields = '__all__'
+
+                
+@api_view(['GET', 'PUT'])
+@permission_classes((IsAuthenticated,))
+@authentication_classes((TokenAuthentication,))
+def update_user_email(request, pk):
+    data = request.data
+    try:
+        user_detaill = User.objects.get(pk=pk)
+    except User.DoesNotExist:
+        return Response(status=status.HTTP_404_NOT_FOUND)
+
+    if request.method == 'GET':
+        serializer = UseremailSerializer(user_detaill)
+        return Response(serializer.data)
+
+    elif request.method == 'PUT':
+        serializer = UseremailSerializer(user_detaill, data=request.data)
+        if serializer.is_valid(raise_exception=True):
             UserProfile.objects.update(email = data.get("email"))
             serializer.save()
             return Response(serializer.data)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+
+
 
 
 # update user mobile number 
@@ -1395,13 +1419,30 @@ class UsermobilenumberSerializer(serializers.ModelSerializer):
         model = UserProfile
         fields = ('id', 'phone')
         extra_kwargs = {'phone' : {'required' : True}}
-        # fields = '__all__'
+
+
+
+    def validate_phone(self, data):
+        if data:
+            try:
+                UserProfile.objects.get(phone=data)
+                raise serializers.ValidationError("This Mobile Phone Number has been already registered.")
+
+            except UserProfile.MultipleObjectsReturned:
+                raise serializers.ValidationError('This Mobile Phone Number has been already registered.')
+
+            except UserProfile.DoesNotExist:
+                pass
+        else:
+            raise serializers.ValidationError('This is a required field !')
+
+
+        return data
 
 @api_view(['GET', 'PUT'])
 @permission_classes((IsAuthenticated,))
 @authentication_classes((TokenAuthentication,))
 def user_mobile_update(request, pk):
-    data = request.data
 
     try:
         user_no = UserProfile.objects.get(pk=pk)
@@ -1421,16 +1462,8 @@ def user_mobile_update(request, pk):
 
 
 
-
-
-
-
-
-
-
-
-
-class ChangePasswordSerializer1(serializers.Serializer):
+# change password
+class ChangePasswordSerializer(serializers.Serializer):
     old_password = serializers.CharField(max_length=128, write_only=True, required=True)
     new_password1 = serializers.CharField(max_length=128, write_only=True, required=True)
     new_password2 = serializers.CharField(max_length=128, write_only=True, required=True)
@@ -1460,7 +1493,7 @@ class ChangePasswordSerializer1(serializers.Serializer):
 @permission_classes((IsAuthenticated,))
 @authentication_classes((TokenAuthentication,))
 class ChangePasswordView(UpdateAPIView):
-    serializer_class = ChangePasswordSerializer1
+    serializer_class = ChangePasswordSerializer
 
     def update(self, request, *args, **kwargs):
         serializer = self.get_serializer(data=request.data)
@@ -1473,54 +1506,3 @@ class ChangePasswordView(UpdateAPIView):
         # return new token
         return Response({'token': token.key}, status=status.HTTP_200_OK)
 
-
-
-
-# class UserProfileChangeSerializer(serializers.ModelSerializer):
-#     username = serializers.CharField(required=False, allow_blank=True, initial="current username")
-#     class Meta:
-#         model = User
-#         fields = [
-#             'username',
-#             'email',
-#             'password',
-#         ]
-
-#     def update(self, instance, validated_data):
-#         instance.username = validated_data.get('username',instance.username)
-#         instance.email = validated_data.get('email',instance.email)
-#         print('instance of username',instance.username)
-#         print('instance of email',instance.email)
-#         return instance 
-
-# @permission_classes((IsAuthenticated,))
-# @authentication_classes((TokenAuthentication,BasicAuthentication,SessionAuthentication))
-# class UserProfileChangeAPIView(UpdateAPIView):
-#     queryset = ''
-#     serializer_class = UserProfileChangeSerializer
-#     lookup_field = 'username'
-
-
-class UserSerializerasdf(serializers.ModelSerializer):
-
-    class Meta:
-        model = User
-        fields = ('id','username', 'email', 'first_name', 'last_name')
-        read_only_fields = ('email',)
-@permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication,))      
-class UserProfileUpdateView(generics.UpdateAPIView):
-    serializer_class = UserSerializerasdf
-
-    def get_object(self):
-        fetched_data=self.request.user 
-        print(fetched_data.id)
-        old_user = User.objects.get(pk=fetched_data.id)
-        old_user.username = fetched_data.username
-        old_user.first_name = fetched_data.first_name
-        old_user.username = fetched_data.username
-
-        data = UserProfile.objects.get(user=self.request.user)
-        UserProfile.objects.filter(id=data.id).update(user=fetched_data.username)
-        # UserProfile.objects.filter(user=self.request.user).update(**store)
-        return UserProfile.objects.get(user=self.request.user)
