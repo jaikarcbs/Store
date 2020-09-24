@@ -11,16 +11,17 @@
 {% endcomment %}
 {% endblock menu %}
 {% block content_body %}
-	<!-- breadcrumb start -->
-	<section class="breadcrumb-section breadcrumb-section-xs mt-3">
-		<div class="container-fluid breadcrumb-container">
-			<div class="row">
-				<div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 breadcrumb-col">
-					<a href="{% url 'new_home' %}">Home  </a> <i class="fa fa-chevron-right"></i> <span>Edit Order {{order.id}}</span>
-				</div>
-			</div>
-		</div>
-	</section>
+<!-- breadcrumb start -->
+<section class="breadcrumb-section breadcrumb-section-xs">
+  <div class="container-fluid breadcrumb-container no-bottom-margin">
+    <nav class="breadcrumb breadcrumb_ck360 ">
+      <a href="{% url 'new_home' %}" class="breadcrumb-item">Home </a>
+    <span class="breadcrumb-item active">Edit Order {{order.id}}</span>
+    </nav>
+  </div>
+</section>
+<!-- breadcrumb end -->
+
 <div id="form_wrapper">
     {% include "dashboard/order_edit_partial_form.html" %}
 </div>
