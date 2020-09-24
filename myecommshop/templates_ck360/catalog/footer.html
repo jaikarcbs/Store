@@ -19,7 +19,9 @@
     <div class="col-md-2 col-lg-2">
       <ul class="list_no_style">
         <li class="color_orange pt-1 pb-1">Help</li>
+        {% if request.user.is_superuser %}
         <li class="pt-1 pb-1"> <a href="{% url 'register_vendor' %}" class="no_decor"><span class="color_dark">Store Connect</span></a></li>
+        {% endif %}
       </ul>
     </div>
     <div class="col-md-2 col-lg-2">

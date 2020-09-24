@@ -194,9 +194,9 @@
                 <p>
                     {{ invoice.shipping_name }}
                     <br/> {{ invoice.shipping_address_1 }}
-                    <br/> {{ invoice.shipping_address_2 }}
-                    <br/> {{ invoice.shipping_city_name }} - {{ invoice.shipping_zip }}
-                    <br/> {{ invoice.shipping_state }} {{ invoice.shipping_country }}
+                    <br/> {{ invoice.shipping_address_2|default:"" }}
+                    <br/> {{ invoice.shipping_city_name|default:""  }} - {{ invoice.shipping_zip }}
+                    <br/> {{ invoice.shipping_county|default:""  }} {{ invoice.shipping_country|default:""  }}
                     <br/>
                     <strong>Email: </strong>{{ invoice.email }}
                     <br/>
@@ -212,10 +212,10 @@
             <td>
                 <h4>Billing Address</h4>
                 <p> {{ invoice.billing_name }}
-                    <br/> {{ invoice.billing_address_1 }}
-                    <br/> {{ invoice.billing_address_2 }}
-                    <br/> {{ invoice.billing_city_name }} - {{ invoice.billing_zip }}
-                    <br/> {{ invoice.billing_state }} {{ invoice.billing_country }}
+                    <br/> {{ invoice.billing_address_1|default:"" }}
+                    <br/> {{ invoice.billing_address_2|default:"" }}
+                    <br/> {{ invoice.billing_city_name|default:"" }} - {{ invoice.billing_zip|default:""  }}
+                    <br/> {{ invoice.billing_county|default:"" }} {{ invoice.billing_country|default:"" }}
                     <br/>
                 </p>
             </td>
@@ -250,8 +250,8 @@
                 {#                                        <td>{{ item.total_weight_in_grams }}</td>#}
                 {#                                        <td>{{ item.vendor_sku }}</td>#}
                 <td>{% if item.get_discount_percent %}
-                    {{ item.discounted_price|currency }} {% else %}
-                    {{ 0|currency }} {% endif %}
+                    {{ item.discounted_price|currency|default:"0.00" }} {% else %}
+                    {{ 0|currency|default:"0.00"  }} {% endif %}
                 </td>
                 <td>
                     {% comment %}
@@ -274,7 +274,7 @@
                         <tr>
                             <td style="padding: 0!important;">
                                 {% for oi_tax in item.order_item_taxes.all %}
-                                    {{ oi_tax.tax_class_percent }}%
+                                    {{ oi_tax.tax_class_percent|default:""  }}%
                                 {% endfor %}
                             </td>
                         </tr>
@@ -290,15 +290,15 @@
                         <tr>
                             <td style="padding: 0!important;">
                                 {% for oi_tax in item.order_item_taxes.all %}
-                                    {{ oi_tax.tax_amount|currency }}
+                                    {{ oi_tax.tax_amount|currency|default:"0.00"  }}
                                 {% endfor %}<br/>
                             </td>
                         </tr>
                     </table>
                     <hr style="margin: 0"/>
-                    {{ item.tax_amount|currency }}
+                    {{ item.tax_amount|currency|default:"0.00"  }}
                 </td>
-                <td> {{ item.item_total|currency }}</td>
+                <td> {{ item.item_total|currency|default:"0.00"  }}</td>
             </tr>
         {% endfor %}
 

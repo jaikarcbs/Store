@@ -151,7 +151,7 @@
                                             <div class="d-row no-margin">
                                                 <span class="d-prod-vendorname">seller
                                                     <a title="{{ p.vendor.title }}" class="color_dark" href="{% url 'vendor_catalog' p.vendor.slug %}">
-                                                        {{ p.vendor.title|title }}
+                                                        {{ p.vendor.title|title|truncatechars:15  }}
                                                     </a>
                                                 </span>
                                             </div>
