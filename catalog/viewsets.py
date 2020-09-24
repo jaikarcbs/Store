@@ -801,6 +801,10 @@ class ProductReviewSerializer(serializers.ModelSerializer):
             'is_approved',
             'content',
         )
+    def to_representation(self, instance):
+      representation = super(ProductReviewSerializer, self).to_representation(instance)
+      representation['created'] = instance.created.strftime("%b.%d,%Y, %H:%M %p")
+      return representation
 
 class VendorProductSerializer(serializers.HyperlinkedModelSerializer):
     """
