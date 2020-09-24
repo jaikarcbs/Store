@@ -1506,3 +1506,196 @@ class ChangePasswordView(UpdateAPIView):
         # return new token
         return Response({'token': token.key}, status=status.HTTP_200_OK)
 
+import attr
+import collections
+from accounts.models import CustomerCategoryRewardPoint,CustomerCategoryRewardPointPercentage,RewardPointPercentage
+class RewardSerializer(serializers.Serializer):
+    rewards_list = serializers.ListField(allow_empty=True)
+    earned_reward_points = serializers.DecimalField(max_digits=5, decimal_places=5)
+    redeemed_reward_points = serializers.DecimalField(max_digits=5, decimal_places=5)
+    available_reward_points = serializers.DecimalField(max_digits=5, decimal_places=5)
+    pending_reward_points = serializers.DecimalField(max_digits=5, decimal_places=5)
+
+
+
+
+
+def get_default_percentage(vendor_product):
+    reward_points = vendor_product.get_product_reward_point()
+    product_reward_points = 0
+    if reward_points:
+        product_reward_points=reward_points
+    else:
+        try:
+            prp = RewardPointPercentage.objects.all()
+            if len(prp) > 0:
+                product_rp_percentage = prp.first().reward_point_percentage
+                product_reward_points = get_rp(product_rp_percentage, vendor_product)
+        except RewardPointPercentage.DoesNotExist:
+            pass
+    return product_reward_points
+
+def get_product_reward_points(user, vendor_product):
+
+    product_reward_points = 0
+    user_category = None
+
+    if not user.is_authenticated :
+        product_reward_points = get_default_percentage(vendor_product)
+        return product_reward_points
+
+    try:
+        prof=UserProfile.objects.get(user=user)
+
+    except UserProfile.DoesNotExist:
+        product_reward_points = get_default_percentage(vendor_product)
+        return product_reward_points
+
+    if prof:
+        user_category = prof.customer_cat
+        try:
+            product_reward_points = CustomerCategoryRewardPoint.objects.get(customer_category=user_category,
+                                                                            vendor_product=vendor_product).reward_points
+        except CustomerCategoryRewardPoint.DoesNotExist:
+            try:
+                product_rp_percentage = CustomerCategoryRewardPointPercentage.objects.get(customer_category=user_category).reward_point_percentage
+                product_reward_points = get_rp(product_rp_percentage,vendor_product)
+            except CustomerCategoryRewardPointPercentage.DoesNotExist:
+                reward_points = vendor_product.get_product_reward_point()
+                if reward_points:
+                    product_reward_points=reward_points
+                else:
+                    try:
+                        prp = RewardPointPercentage.objects.all()
+                        if len(prp) > 0:
+                            product_rp_percentage = prp.first().reward_point_percentage
+                            product_reward_points = get_rp(product_rp_percentage, vendor_product)
+                    except RewardPointPercentage.DoesNotExist:
+                        pass
+
+    return product_reward_points
+
+def get_rp(product_rp_percentage,vendor_product):
+    if vendor_product.get_discount_percent() > 0:
+        prod_price=vendor_product.get_discounted_price_incl_tax()
+        rp_discount = round(prod_price * product_rp_percentage / decimal.Decimal(100))
+    else:
+        prod_price=vendor_product.get_price_incl_tax()
+        rp_discount = round(prod_price * product_rp_percentage / decimal.Decimal(100))
+    return rp_discount
+
+def get_orderwise_pending_reward_points(user, order_items):
+    order_reward_dict = collections.defaultdict(list)
+    user_category = None
+    prof=UserProfile.objects.get(user=user)
+    user_category=prof.customer_cat
+    products_in_cust_cat_reward_dict = {}
+    if user_category:
+        products_in_cust_cat = CustomerCategoryRewardPoint.objects.filter(customer_category=user_category).select_related('vendor_product')
+        for prd in products_in_cust_cat:
+            products_in_cust_cat_reward_dict[prd.vendor_product.id]=prd.reward_points
+    for order_item in order_items:
+        vp_id = int(order_item.vendor_product.id)
+        p_reward_point = get_product_reward_points(user, order_item.vendor_product)
+
+        # p_reward_point = order_item.vendor_product.get_product_reward_point()
+        if vp_id in products_in_cust_cat_reward_dict.keys():
+            p_reward_point = products_in_cust_cat_reward_dict[vp_id]
+
+        earned_reward_points = p_reward_point * order_item.quantity
+        order_reward_dict[order_item.order.id].append(earned_reward_points)
+    return order_reward_dict
+
+@attr.s
+class  OrderRewardPoint(object):
+    order_id = attr.ib()
+    order_date = attr.ib()
+    order_status = attr.ib()
+    order_total = attr.ib()
+    redeemed_reward_point = attr.ib(default=decimal.Decimal(0))
+    earned_reward_point = attr.ib(default=decimal.Decimal(0))
+    pending_reward_points = attr.ib(default=decimal.Decimal(0))
+
+@permission_classes((IsAuthenticated,))
+@authentication_classes((TokenAuthentication,))
+class reward_points_api(APIView):
+    def get(self, request):
+        context = []
+        earned_reward_points = 0
+        redeemed_reward_points = 0
+        available_reward_points = 0
+        id_order_dict = {}
+        # providing reward points start
+        rewarding_date = datetime.date(2019, 10, 1)
+        criteria = Q(reward_points__gt=0) | Q(order__redeem_reward_points=True)
+        reward_points_qs = OrderItem.objects.filter(criteria, order__user=request.user,order__order_date__gt=rewarding_date).order_by('-order').select_related('order')
+
+        order_items_qs = OrderItem.objects.filter(order__user=request.user, order__status__in=[1,2,3],order__order_date__gt=rewarding_date).order_by('-order').select_related('order')
+        if order_items_qs:
+            for ord_item in order_items_qs:
+                # print(ord_item.order,"df")
+                id_order_dict[ord_item.order.id]= ord_item.order
+        pending_reward_points_dict = get_orderwise_pending_reward_points(request.user, order_items_qs)
+        order_reward_dict = collections.defaultdict(list)
+        if reward_points_qs:
+            for reward_point in reward_points_qs:
+                # print(reward_point.order)
+                id_order_dict[reward_point.order.id]= reward_point.order
+                order_reward_dict[reward_point.order.id].append(reward_point)
+
+        reward_list = []
+        order_reward_data_dict = {}
+        for order_id, item_rewards in order_reward_dict.items():
+            order_earned_reward = 0
+            for item_reward in item_rewards:
+                order_earned_reward += item_reward.reward_points
+                earned_reward_points += item_reward.reward_points
+            order = id_order_dict[order_id]
+            orderrewardpoint = OrderRewardPoint(
+                order_id = order_id,
+                order_date= order.order_date,
+                order_status = order.get_status_display,
+                order_total= order.order_total,
+                redeemed_reward_point= order.redeemed_reward_points,
+                earned_reward_point= order_earned_reward,
+                )
+            order_reward_data_dict[order_id] = orderrewardpoint
+            redeemed_reward_points += order.redeemed_reward_points
+
+        total_pending_reward_points = 0
+        for order_id, order_reward_values in pending_reward_points_dict.items():
+            pending_reward_points = sum(order_reward_values)
+            if pending_reward_points:
+                total_pending_reward_points = sum(order_reward_values)
+                order = id_order_dict[order_id]
+                if order_id in order_reward_data_dict.keys():
+                    order_rd_obj = order_reward_data_dict[order_id]
+                    order_rd_obj.pending_reward_points = pending_reward_points
+                else:
+                    orderrewardpoint = OrderRewardPoint(
+                        order_id = order_id,
+                        order_date= order.order_date,
+                        order_status = order.get_status_display,
+                        order_total= order.order_total,
+                        redeemed_reward_point= order.redeemed_reward_points,
+                        pending_reward_points= pending_reward_points,
+                        )
+                    order_reward_data_dict[order_id] = orderrewardpoint
+
+        reward_list = sorted(order_reward_data_dict.values(),reverse=True)
+        available_reward_points = earned_reward_points - redeemed_reward_points
+
+        context.append({
+            'rewards_list':reward_list,
+            'earned_reward_points':earned_reward_points,
+            'redeemed_reward_points':redeemed_reward_points,
+            'available_reward_points':available_reward_points,
+            'pending_reward_points':total_pending_reward_points,
+            })
+        # print(context,"lllllllll")
+        results = RewardSerializer(context, many=True).data
+        return Response(results)
+
+
+
+
