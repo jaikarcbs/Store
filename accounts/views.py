@@ -3938,7 +3938,7 @@ def get_shipping_charges_after_cancel_item(request,vendor,order_id):
 
     tup=calc_shp_chargs(vendor,total,total_weight_in_grams)
     shp_chrgs, shp_chrgs_slab_from_gms, shp_chrgs_slab_to_gms, shp_chrgs_slab_from_price, shp_chrgs_slab_to_price, shp_chrgs_type = tup
-    shipping_charges = round_decimal(shp_chrgs) 
+    shipping_charges = decimal.Decimal(shp_chrgs)
     # shipping_charges = get_free_shp_charges(vendor,total,shp_chrgs)
     # print(shipping_charges,shp_chrgs,'----------------------')
     return shipping_charges,total
@@ -3978,7 +3978,7 @@ def order_item_cancel_partial(request, order_id,item_id, template_name="accounts
                             order_items=OrderItem.objects.filter(id=item_id).delete()
                             vendor = order_item.vendor_product.vendor
                             shipping_charges,total=get_shipping_charges_after_cancel_item(request,vendor,order_id) 
-                            order.shipping_charges = shipping_charges
+                            order.shipping_charges = round_decimal(shipping_charges)
                             order.paypal_refund_total = round_decimal(order.paypal_refund_total - order_item.item_total)
                             order.balance_payable_by_payment_method = round_decimal(total + shipping_charges)
                             order.order_total = round_decimal(total + shipping_charges)

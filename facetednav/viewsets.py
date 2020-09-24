@@ -1052,8 +1052,8 @@ def get_landing_page_facetednav(request,data,min_price,max_price):
     return facet_data
 
 @api_view(['GET', 'POST'])
-@permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication,))
+# @permission_classes((IsAuthenticated,))
+# @authentication_classes((TokenAuthentication,))
 def search_products(request):
     try:
         q = None
