@@ -44,7 +44,12 @@
         </button>
         <div class="collapse navbar-collapse" id="navbarSupportedContent">
             <ul class="navbar-nav cloudkart_navbar font_size_14 mt-2">
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'shop_by_vendor'%}" class=" text-decoration-none mr-3"><span class="color_dark">Shop By Store</span></a>
+                </li>
+                {% comment %}
                 {% category_list3 request %}
+                {% endcomment %}
             </ul>
             <ul class="navbar-nav cloudkart_navbars mt-2">
                 <li class="nav-item">
