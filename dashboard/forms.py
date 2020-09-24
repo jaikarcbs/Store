@@ -13,6 +13,7 @@ from accounts.models import UserProfile
 from checkout.forms import get_delivery_options,get_payment_methods
 from checkout.models import PaymentGateway, PaymentGatewayParam
 from django.conf import settings
+from django.core.validators import MinValueValidator
 
 
 class DownloadOrdersForm(forms.Form):
@@ -1128,8 +1129,8 @@ class CustomerSearchForm(forms.Form):
 
 
 class StockRangeForm(forms.Form):
-    from_range = forms.IntegerField(required=False, initial=0)
-    to_range = forms.IntegerField(required=False, initial=0)
+    from_range = forms.IntegerField(required=False, initial=0,min_value=0)
+    to_range = forms.IntegerField(required=False, initial=0,min_value=0)
     def __init__(self, *args, **kwargs):
         super(StockRangeForm, self).__init__(*args, **kwargs)
         self.fields['from_range'].label = 'From Stock'
@@ -1142,8 +1143,8 @@ class StockRangeForm(forms.Form):
 class ProductStockForm(forms.Form):
     vendor_product_id = forms.CharField(required=False)
     product_name = forms.CharField(required=False)
-    old_stock = forms.IntegerField(required=False, initial=0)
-    new_stock = forms.IntegerField(required=False, initial=0)
+    old_stock = forms.IntegerField(required=False, initial=0,min_value=0)
+    new_stock = forms.IntegerField(required=False, initial=0,min_value=0)
     def __init__(self, *args, **kwargs):
         super(ProductStockForm, self).__init__(*args, **kwargs)
         self.fields['vendor_product_id'].widget= forms.HiddenInput()
