@@ -23,7 +23,7 @@
               <li class="nav-item"><a class="nav-link tabs-1 " href="{% url 'superadmin_dashboard_catalog_download' %}">Catalog Download</a></li>
               <li class="nav-item"><a class="nav-link tabs-1 " href="{% url 'page_config' %}">Page Configs</a></li>
               <li class="nav-item"><a class="nav-link tabs-1 " href="{% url 'superadmin_dashboard_finance' %}">Finance</a></li> 
-              <li class="nav-item"><a class="nav-link tabs-1 " href="{% url 'superadmin_gmc_product_list' %}">Google Merchant Center</a></li>
+              <!-- <li class="nav-item"><a class="nav-link tabs-1 " href="{% url 'superadmin_gmc_product_list' %}">Google Merchant Center</a></li> -->
                <li class="nav-item"><a class="nav-link tabs-1 " href="{% url 'dashboard_catalog_setup' %}">Catalog Setup</a></li>
                <li class="nav-item"><a class="nav-link tabs-1 " href="{% url 'super_admin_dashboard_delivery_option' %}">Delivery Option</a></li>
                  <li class="nav-item" class="active"><a class="nav-link tabs-1" href="{% url 'super_admin_dashboard_payment_option' %}">Payment Option</a></li>
@@ -62,7 +62,7 @@
                     <div class="col-md-2"><strong>Location</strong></div>
                     <div class="col-md-10 text-center"><strong>stores</strong></div>
                     {% for locations__name, v_list in vendors_by_location_list %}
-                    <div class="col-md-2"> {{locations__name}} </div>
+                    <div class="col-md-2"> {{locations__name|default:""}} </div>
                     <div class="col-md-10">
                         <table class="table">
                             <thead>
@@ -78,10 +78,10 @@
                                 <tr>
                                     <td>{{v.title}}</td>
                                     <td>{{v.exact_business_name}}</td>
-                                    <td>{{v.addressline1}}
-                                        {{v.addressline2}}
-                                        {{v.state}}
-                                        {{v.city}}
+                                    <td>{{v.addressline1|default:""}}
+                                        {{v.addressline2|default:""}}
+                                        {{v.county|default:""}}
+                                        {{v.city_name}}
                                         {{v.zipcode}} <br>
                                         Ph: {{v.phone_number}} <br>
                                         Fax: {{v.fax}} <br>

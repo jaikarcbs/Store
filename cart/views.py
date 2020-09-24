@@ -14,7 +14,7 @@ from checkout import checkout2
 from django.conf import settings
 from myecommshop.settings import DEFAULT_FALLBACK_CITY
 import json as simplejson
-from catalog.models import Vendor, FreeShippingOrderValue
+from catalog.models import Vendor, FreeShippingOrderValue,ProductStockSummary
 from accounts.models import UserPreferredVendor,UserProfile
 
 from company.models import CompanyProfile
@@ -393,6 +393,21 @@ def show_cart(request, template_name="cart/cart.html"):
         # free_shipping = FreeShippingOrderValue.objects.first()
         # if free_shipping and (total_price >= free_shipping.free_shipping_ordervalue):
         #     shipping_charges = 0
+    v_stock_list1 = []
+    v_stock_list2 = []
+    empty_stock_list=[]
+    v_stocks = ProductStockSummary.objects.filter(quantity=0)
+    for stock in v_stocks:
+
+        v_stock_list1.append(stock.vendor_product.vendor.id)
+        v_stock_list2.append(stock.vendor_product.product.slug)
+    for i in vendor_carts:
+        for item in i.cart_items:
+            if item.vendor_product.vendor.id in v_stock_list1:
+                if item.vendor_product.product.slug in v_stock_list2:
+                    empty_stock_list.append(item.vendor_product.product.title)
+
+            
 
     if settings.ECOMM_COUNTRY != "UK":
         cart_total = cart.get_vendor_carts_total(vendor_carts)
