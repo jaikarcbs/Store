@@ -238,6 +238,7 @@ class RetrieveCouponView(generics.RetrieveAPIView):
     serializer_class = CouponDetailSerializer
 
 
+
 class OrderSerializer(serializers.ModelSerializer):
 
     # vendor_product = VendorProductSerializer()
@@ -281,6 +282,8 @@ class OrderSerializer(serializers.ModelSerializer):
     #       o_item.save()
 
     #   return order
+
+
     def get_status_title(self,obj):
         status = ""
         if obj.status == 1:
@@ -469,6 +472,14 @@ class OrderSerializer(serializers.ModelSerializer):
             'coupon_applicable_total',
 
         )
+
+
+
+    def to_representation(self, instance):
+        representation = super(OrderSerializer, self).to_representation(instance)
+        representation['order_date'] = instance.order_date.strftime("%a %d %B %Y").upper()
+        return representation
+
 
 
 def strip_non_numbers(data):
@@ -1076,7 +1087,7 @@ response-
 
 @api_view(['GET'])
 @permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication,))
+@authentication_classes((TokenAuthentication,BasicAuthentication,SessionAuthentication))
 def get_order(request, pk):
     try:
         order = get_object_or_404(Order, pk=pk)
