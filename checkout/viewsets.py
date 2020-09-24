@@ -1087,7 +1087,7 @@ response-
 
 @api_view(['GET'])
 @permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication,BasicAuthentication,SessionAuthentication))
+@authentication_classes((TokenAuthentication,))
 def get_order(request, pk):
     try:
         order = get_object_or_404(Order, pk=pk)
