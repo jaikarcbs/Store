@@ -313,12 +313,12 @@ def index3(request, category_slug=None, brand_slug=None, template_name="landing_
     wishlist_list =[]
     wishlist_items = []
     if request.user.is_authenticated:
-        if request.user.is_staff == False and request.user.is_superuser ==False:
-            try:
-                user_profile = UserProfile.objects.get(user=request.user)
-                request.session['user_pref_pincode'] = user_profile.shipping_zip
-            except UserProfile.DoesNotExist:
-                pass
+        # if request.user.is_staff == False and request.user.is_superuser ==False:
+        #     try:
+        #         user_profile = UserProfile.objects.get(user=request.user)
+        #         request.session['user_pref_pincode'] = user_profile.shipping_zip
+        #     except UserProfile.DoesNotExist:
+        #         pass
 
         wishlist_items = WishlistItem.objects.filter(wishlist__customer=request.user)
         
