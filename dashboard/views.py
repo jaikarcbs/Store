@@ -1396,43 +1396,27 @@ def vendor_dashboard_customer(request, vendor_slug=None, template_name='dashboar
             customer_name = form.cleaned_data['customer_name']
             customer_email = form.cleaned_data['customer_email']
             search = False
+           
             if customer_name and customer_email:
-                try:
-                    user_profile = UserProfile.objects.get(user__username=customer_name,email=customer_email)
-                    search = True
-                except UserProfile.DoesNotExist:
-                    messages.error(request,"User Does Not Exist With is this User Name And Email Address") 
+                customer_order_qs = Order.objects.filter(user__username=customer_name,email=customer_email, vendor__slug=vendor_slug)
             elif customer_name:
-                try:
-                    user_profile = UserProfile.objects.get(user__username=customer_name)
-                    search = True
-                except UserProfile.DoesNotExist:
-                    messages.error(request,"Enter Valid User Name")
+                customer_order_qs = Order.objects.filter(user__username=customer_name,vendor__slug=vendor_slug)
             elif customer_email:
-                try:
-                    user_profile = User.objects.get(email=customer_email)
-                    search = True
-                except User.DoesNotExist:
-                    messages.error(request,"User Does Not Exist With is this Email Address")
-            if search:
-                if customer_name and customer_email:
-                    customer_order_qs = Order.objects.filter(user__username=customer_name,email=customer_email, vendor__slug=vendor_slug)
-                elif customer_name:
-                    customer_order_qs = Order.objects.filter(user__username=customer_name,vendor__slug=vendor_slug)
-                elif customer_email:
-                    customer_order_qs = Order.objects.filter(email=customer_email, vendor__slug=vendor_slug)
+                customer_order_qs = Order.objects.filter(email=customer_email, vendor__slug=vendor_slug)
                
             # if not customer_order_qs:
             #     messages.error(request,"No orders found")
+            form = CustomerSearchForm(initial={'customer_email':customer_email})
             
             context.update({'order_list':customer_order_qs,'form':form})
 
             return render(request, template_name, context)
 
     else:
-        form = CustomerSearchForm(request.POST)
-        context.update({'form':form})
-        return render(request, template_name, context)
+        form = CustomerSearchForm()
+        
+    context.update({'form':form})
+    return render(request, template_name, context)
 
 
 
@@ -1454,7 +1438,7 @@ def vendor_dashboard_customer(request, vendor_slug=None, template_name='dashboar
     return render(request, template_name, locals())
 
     '''
-    return render(request, template_name, context)
+    # return render(request, template_name, context)
 
 def customer_autocomplete(request):
     if request.is_ajax():

@@ -10,10 +10,10 @@
 <div class="row mt-4 mb-2">
         <div class="col-md-4">
             
-                <strong class="color_brown"> Shipping Address </strong>
+                <strong class="color_brown font_size_14"> Shipping Address </strong>
             
             <hr class="mt-1 mb-2">
-            <div class="ml-1">
+            <div class="ml-1 font_size_14">
             <p>
                 <strong>{{address_dict.shipping_name}} </strong>
             </p>
@@ -36,9 +36,9 @@
             </p>
             </div>
         </div>
-        <div class="col-md-4">
+        <div class="col-md-4 font_size_14">
            
-                <strong class="color_brown"> Billing Address </strong>
+                <strong class="color_brown font_size_14"> Billing Address </strong>
             
             <hr class="mt-1 mb-2">
             <p>
@@ -62,7 +62,7 @@
                 <strong>{{address_dict.billing_zip}}</strong>
             </p>
         </div>
-        <div class="col-md-4 ">
+        <div class="col-md-4 font_size_14">
             {% if paytype_dict.payment_method %}
              <strong class="color_brown"> Payment Method </strong>
             <hr class="mt-1 mb-2">
@@ -242,6 +242,8 @@
                         <p> {{ tax_class.get_tax_class_title }} <!-- at --> <!-- {{ tax_class.get_tax_percent }}% --> : <span class="pull-right">{{ tax_amount|currency }}</span></p>
                         {% endfor %}
                         <p>Total Tax amount : <span class="pull-right">{{ item.get_tax_amount|currency }}</span></p>
+                        {% else %}
+                        <p>Tax amount : <span class="pull-right"><i class="fa fa-inr"></i>0.00</span></p>
                         {% endif %}
 
                         <p ><b>Total Price</b> : <span class="pull-right"><strong>{{ item.get_item_total|currency }}</strong></span></p>
