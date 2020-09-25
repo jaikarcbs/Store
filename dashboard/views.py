@@ -97,6 +97,8 @@ from mascat import models as mascat_models
 from catalog import models as catalog_models
 from myutils import import_csv as myutils
 from . import forms
+from django.contrib.auth.models import User
+
 # Get an instance of a logger
 logger = logging.getLogger(__name__)
 from myutils.shipstation import ShipmentLabel , ShipStationAddress , ShipStationContainer , ShipStationWeight
