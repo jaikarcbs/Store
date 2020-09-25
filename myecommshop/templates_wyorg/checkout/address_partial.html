@@ -1,6 +1,6 @@
 {% load crispy_forms_tags %}
-<div class="row mx-1 mb-2">
-    <div class="col-md-6 mt-3">
+ <div class="ml-4 mb-2">
+    <!-- <div class="col-md-6 mt-3"> --> 
        <h5  style="color: black;">
             <strong>Contact Info</strong>
         </h5>
@@ -13,17 +13,32 @@
         <div id="addr_form_ajax_error" style="display:none;">
             <p>There were some errors in the information you entered. Please correct the errors.</p>
         </div>
-        <div class="pl-1">
+        <div class="row mt-3">
+            <div class="form-group col-md-4">
+                <strong class="color_brown">
+                {{address_form.email|as_crispy_field }}</strong>
+
+                <!-- <input type="email" class="form-control textbox_ecom form-control-sm" required> -->
+            </div>
+            <div class="form-group col-md-4">
+                <strong class="color_brown">
+                {{address_form.phone|as_crispy_field }}</strong>
+
+                <!-- <input type="tel" class="form-control textbox_ecom form-control-sm" required> -->
+            </div>
+            <div class="form-group col-md-4">
+                <strong class="color_brown">
+                {{address_form.gst_no|as_crispy_field }}</strong>
+
+                <!-- <input type="number" class="form-control textbox_ecom form-control-sm" required> -->
+            </div>
         
         <!-- {{coupon_form}} -->
-        {{address_form.email|as_crispy_field }}
-        {{address_form.phone|as_crispy_field }}
-        {{address_form.gst_no|as_crispy_field }}
         {{address_form.coupon_code.as_hidden }}
         
         </div>
-    </div>
-</div>
+     </div>
+<!-- </div> --> 
 
 <div class="row ml-1 mr-1">
     <div class="col-md-6">
