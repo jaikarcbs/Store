@@ -356,8 +356,8 @@ class UserProfileSerializer(serializers.HyperlinkedModelSerializer):
 
 
 @api_view(['POST'])
-# @permission_classes((IsAuthenticated,))
-# @authentication_classes((TokenAuthentication))
+@permission_classes((IsAuthenticated,))
+@authentication_classes((TokenAuthentication,))
 def user_profile_register(request):
     """
     {
@@ -1695,6 +1695,39 @@ class reward_points_api(APIView):
         # print(context,"lllllllll")
         results = RewardSerializer(context, many=True).data
         return Response(results)
+
+
+
+from support.models import HelpTopic, HelpCategory
+
+
+class HelpTopicCategorySerializer(serializers.ModelSerializer):
+    class Meta:
+        model = HelpCategory
+        fields = ('category', 'parent')
+
+
+class HelpTopicSerializer(serializers.ModelSerializer):
+    category = HelpTopicCategorySerializer()
+    class Meta:
+        model = HelpTopic
+        fields = ('category', 'view_or_read', 'popular_topic', 'question', 'answer')
+
+@api_view(['GET'])
+@permission_classes((IsAuthenticated,))
+@authentication_classes((TokenAuthentication,))
+def help_topic_list(request):
+
+    try:
+        if request.method == 'GET':
+            help_topic = HelpTopic.objects.all()
+            serializer = HelpTopicSerializer(help_topic, many=True)
+            return Response(serializer.data)
+    except Exception as e:
+            import traceback; traceback.print_exc();
+            logger.exception("unexpected error!")
+            raise e
+
 
 
 
