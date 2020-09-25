@@ -1730,5 +1730,309 @@ def help_topic_list(request):
 
 
 
+class CreateNewUserSerializer(serializers.HyperlinkedModelSerializer):
+
+
+    class Meta:
+        model = User
+        fields = ('email', 'username', 'password')
+        extra_kwargs = {'password': {'write_only': True}}
+
+
+    def validate(self, data):
+
+        # password1 = data.get('password1')
+        # password2 = data.get('password2')
+        # if password1 != password2:
+        #     raise serializers.ValidationError("Passwords do not match !")
+
+        username = data.get('username')
+        # if username:
+        #     try:
+        #         User.objects.get(username=username)
+        #         raise serializers.ValidationError(
+        #             "This Mobile Phone Number has been already registered.")
+        #     except User.DoesNotExist:
+        #         pass
+        email = data.get('email')
+        if email:
+            try:
+                User.objects.get(email=email)
+                raise serializers.ValidationError(
+                    "This Email has been already registered.")
+            except User.DoesNotExist:
+                pass
+
+
+        user = User(**data)
+
+        # get the password from the data
+        password = data.get('password')
+
+        errors = dict()
+        try:
+            # validate the password and catch the exception
+            validators.validate_password(password=password, user=User)
+
+        # the exception raised here is different than serializers.ValidationError
+        except serializers.ValidationError as e:
+            errors['password'] = list(e.messages)
+
+        if errors:
+            raise serializers.ValidationError(errors)
+
+        # return data
+        return super(CreateNewUserSerializer, self).validate(data)
+
+
+class UserProfileRegisterSerializer1(serializers.HyperlinkedModelSerializer):
+
+    user = CreateNewUserSerializer()
+
+    class Meta:
+        model = UserProfile
+        fields = (
+            # 'url',
+            # 'activation_key',
+            # 'key_expires',
+            'email',
+            # 'city',
+            # 'city_soundex_code',
+            # 'registered_year_code',
+            # 'is_doctor',
+            # 'doctor_registration_no',
+
+            # 'registered_under_gst',
+            # 'gst_no',
+
+            # 'shipping_name',
+            # 'shipping_address_1',
+            # 'shipping_address_2',
+            # 'shipping_state',
+            # 'shipping_city',
+            # 'shipping_city2',
+            # 'shipping_country',
+            'shipping_zip',
+            # 'billing_name',
+            # 'billing_address_1',
+            # 'billing_address_2',
+            # 'billing_state',
+            # 'billing_city',
+            # 'billing_city2',
+            # 'billing_country',
+            # 'billing_zip',
+            'user',
+            # 'nth_customer_in_city',
+            # 'preferred_vendors',
+        )
+        # bad idea. shd be using fields ...
+        # exclude = ('user', 'activation_key', 'key_expires',)
+
+    def create(self, validated_data):
+        # print "in create", validated_data
+        user_data = validated_data.pop('user')
+        user = User(
+            email=user_data['email'],
+            username=user_data['username']
+        )
+        user.set_password(user_data['password'])
+        # user email verification disabled for now **************
+        user.is_active = True
+        # user.is_active = False
+        user.save()
+
+        # preferred_vendors = validated_data.pop('preferred_vendors')
+        user_profile = UserProfile.objects.create(user=user, **validated_data)
+        # for pref_vendor in preferred_vendors:
+        #     UserPreferredVendor.objects.create(
+        #         user_profile=user_profile, **pref_vendor)
+
+        return user_profile
+
+
+    # def validate_city(self, value):
+    #     # """
+    #     # Check that the blog post is about Django.
+    #     # """
+    #     # if 'django' not in value.lower():
+    #     #     raise serializers.ValidationError("Blog post is not about Django")
+    #     # return value
+
+    #     if not value:
+    #         raise serializers.ValidationError(
+    #             'City is required to determine the list of preferred vendors !')
+
+    #     return value
+
+    def validate_email(self, value):
+        if not value:
+            raise serializers.ValidationError('This is a required field !')
+
+        else:
+            try:
+                UserProfile.objects.get(email=value)
+                raise serializers.ValidationError('There is already a user registered with this email id !')
+
+            except UserProfile.MultipleObjectsReturned:
+                raise serializers.ValidationError('There is already a user registered with this email id !')
+
+            except UserProfile.DoesNotExist:
+                pass
+                # return email
+
+        return value
+
+
+
+    # def validate(self, data):
+    #     is_doctor = data['is_doctor']
+    #     doctor_registration_no = data['doctor_registration_no']
+    #     if is_doctor == True and doctor_registration_no.strip() == '':
+    #         raise serializers.ValidationError('This is a required field !')
+
+    #     # # validate
+    #     # if 'registered_under_gst' in data:
+    #     #     registered_under_gst = data['registered_under_gst']
+    #     #     gst_no = data['gst_no']
+    #     #     if registered_under_gst == True and gst_no.strip() == '':
+    #     #         raise serializers.ValidationError('This is a required field !')
+
+    #     return data
+
+
+@api_view(['POST'])
+@permission_classes((IsAuthenticated,))
+@authentication_classes((TokenAuthentication,))
+def new_user_profile_register(request):
+    """
+    {
+    "user" : {
+        "email": "abc@gmail.com",
+        "password" : "asdfasdf11" 
+        },
+          "email": "abc@gmail.com",
+          "shipping_zip": ""
+    }
+
+    """
+
+    # if this is a POST request we need to process the form data
+
+    # create a form instance and populate it with data from the request:
+
+    data = request.data.copy()
+    data['user']['username'] = data.get('email')
+    user_pref_form = UserProfileRegisterSerializer1(
+        data=data, context={'request': request, })
+
+    user_profile_valid = False
+    user_profile_valid = user_pref_form.is_valid()
+
+    if user_profile_valid:
+        user_profile = None
+        username = None
+        email = None
+        activation_key = None
+        key_expires = None
+        with transaction.atomic():
+            email = request.data.get('email',None)
+
+
+            salt = hashlib.sha1(str(random.random()).encode('utf-8')).hexdigest()[:5]
+            activation_key = hashlib.sha1(str(salt + email).encode('utf-8')).hexdigest()
+            key_expires = datetime.datetime.today() + datetime.timedelta(2)
+
+            # save user profile ***********************
+
+            user_profile = user_pref_form.save(
+                activation_key=activation_key, key_expires=key_expires)
+
+            # if none of vendors are selected, select all the preferred vendors for that city
+            # for the customer *********
+
+            # atleastOneVendorSelected=False
+            # for field, value in form_dict.items():
+            #     vendor_id=None
+            #     if field.startswith('vendor:') and value==True:
+            #         atleastOneVendorSelected=True
+
+            # if atleastOneVendorSelected:
+            #     for field, value in form_dict.items():
+            #         vendor_id=None
+            #         if field.startswith('vendor:') and value==True:
+            #             vendor_id=field.split('vendor:',1)[1]
+
+            #             UserPreferredVendor.objects.create(user_profile=user_profile,vendor_id= vendor_id)
+
+            # else:
+            #     for field, value in form_dict.items():
+            #         vendor_id=None
+            #         if field.startswith('vendor:') :
+            #             vendor_id=field.split('vendor:',1)[1]
+
+            #             UserPreferredVendor.objects.create(user_profile=user_profile,vendor_id= vendor_id)
+
+            # ****************************************************
+
+        # print user_profile
+        if user_profile:
+            # print "sending mail"
+            # send mail for email confirmation ***************
+            username = user_profile.user.username
+            email = user_profile.email
+
+            # AccountConfirmationThread(request, username,email, activation_key).start()
+            context = {'username': username, 'SITE_URL': SITE_URL, 'activation_key': activation_key}
+            # comment out user email verification for time being *******************
+            # try:
+
+            #     # pass
+            #     send_mail_util(
+            #         'mailers_inline_css/account-confirmation.html', "Account confirmation", [email], request, context)
+            # except Exception as e:
+            #     logger.exception(
+            #         "error while sending account confirmation mail to customer")
+            # raise e
+
+            context = {'username': username, 'SITE_URL': SITE_URL, }
+            try:
+                # pass
+                send_mail_util('mailers_inline_css/customer-registration.html',
+                               "Customer Registration", EMAIL_SUPERADMIN_USER.split(','), request, context)
+            except Exception as e:
+                logger.exception(
+                    "error while sending customer-registration-mail-to-superadmin")
+                # raise e
+
+            # try:
+            #     mobiles = user_profile.phone
+
+            #     message = "Thank you for choosing Example-Store. We look forward to serve you."
+            #     SendMessage().send(mobiles, message)
+            # except Exception as e:
+            #     logger.exception("error while sending account confirmation message to customer")
+
+        #     # url = reverse('register_success')
+        #     # return HttpResponseRedirect(url)
+        #     return Response(serializer.data, status=status.HTTP_201_CREATED)
+        # else:
+        #     print "some error occured."
+
+        return Response(user_pref_form.data, status=status.HTTP_201_CREATED)
+
+    else:
+        pass
+        # print user_pref_form.errors
+        # print create_user_form.errors
+
+    # else:
+    #     print user_pref_form.errors
+    #     print create_user_form.errors
+
+    # return render_to_response(template_name, locals(),
+    # context_instance=RequestContext(request))
+
+    return Response(user_pref_form.errors, status=status.HTTP_400_BAD_REQUEST)
+
 
 
