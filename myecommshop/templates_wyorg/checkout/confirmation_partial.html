@@ -25,14 +25,14 @@
             </p>
             {% if ua.address_2 %}
             <p>
-                {{address_dict.shipping_address_2}}
+                {{address_dict.shipping_address_2|default_if_none:""}}
             </p>
             {% endif %}
             <p>
-                {{address_dict.shipping_city_name}}, {{address_dict.shipping_state}} {{address_dict.shipping_country}}
+                <strong>{{address_dict.shipping_city_name|default_if_none:""}}, {{address_dict.shipping_state}} {{address_dict.shipping_country}}</strong>
             </p>
             <p>
-                {{address_dict.shipping_zip}}
+                <strong>{{address_dict.shipping_zip}}</strong>
             </p>
             </div>
         </div>
@@ -52,14 +52,14 @@
             </p>
             {% if ua.address_2 %}
             <p>
-                {{address_dict.billing_address_2}}
+                {{address_dict.billing_address_2|default_if_none:""}}
             </p>
             {% endif %}
             <p>
-                {{address_dict.billing_city_name}}, {{address_dict.billing_state}} {{address_dict.billing_country}}
+                <strong>{{address_dict.billing_city_name|default_if_none:""}}, {{address_dict.billing_state}} {{address_dict.billing_country}}</strong>
             </p>
             <p>
-                {{address_dict.billing_zip}}
+                <strong>{{address_dict.billing_zip}}</strong>
             </p>
         </div>
         <div class="col-md-4 ">
@@ -265,7 +265,7 @@
                 <div class="col-md-4 pull-right">
 
                     <p> <strong>Total</strong></p>
-                        <p>Sub total: <span class="pull-right">{{carts.subtotal|currency}}</span></p>
+                        <strong><p>Sub Total: <span class="pull-right">{{carts.subtotal|currency}}</span></p></strong>
                         
                         <p>Shipping Charges : <span class="pull-right">{{ cart.shipping_charges|currency }}</strong></p>
                         {% if cart.entry_tax %}
@@ -281,7 +281,7 @@
                         {% endcomment %}
                         <p>Coupon discount amount : <span class="pull-right">{{ cart.coupon_discount_amount|currency }}</strong></p>
                         {% endif %}
-                        <p>Total: <span class="pull-right"><strong>{{cart.grand_total|currency}}</strong></span></p>
+                        <strong><p>Total: <span class="pull-right">{{cart.grand_total|currency}}</span></p></strong>
 
                     </div>
                 </div>
