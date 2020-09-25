@@ -23,7 +23,7 @@ from django.http import Http404
 from django.shortcuts import get_object_or_404, render_to_response
 from django.template import RequestContext
 from myecommshop.settings import (EMAIL_HOST_USER, EMAIL_SUPERADMIN_USER,
-                                  SITE_URL)
+                                  SITE_URL,ECOMM_COUNTRY)
 from myutils.mail_utils import send_mail_util
 from myutils.msg91 import SendMessage
 from myutils.rest_utils import DefaultsMixin
@@ -46,7 +46,9 @@ from .models import UserAddress, UserPreferredVendor, UserProfile
 from .views import send_order_cancel_notification
 from rest_framework.generics import UpdateAPIView
 from django.utils.translation import gettext_lazy as _
-
+from django.conf import settings
+import myutils.postcodes  as postcodes
+api  = postcodes.Api(debug_http=True)
 
 # Get an instance of a logger
 logger = logging.getLogger(__name__)
@@ -356,8 +358,8 @@ class UserProfileSerializer(serializers.HyperlinkedModelSerializer):
 
 
 @api_view(['POST'])
-@permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication,))
+# @permission_classes((IsAuthenticated,))
+# @authentication_classes((TokenAuthentication,))
 def user_profile_register(request):
     """
     {
@@ -1882,6 +1884,17 @@ class UserProfileRegisterSerializer1(serializers.HyperlinkedModelSerializer):
 
         return value
 
+    def validate_shipping_zip(self, value):
+        if settings.ECOMM_COUNTRY == "UK":
+            if value:
+                postcode_valid = api.is_postcode_valid(value)
+                if postcode_valid:
+                    return value
+                else:
+                    raise serializers.ValidationError('Zipcode Not available !')
+            else:
+                raise serializers.ValidationError('This is a required field !')
+
 
 
     # def validate(self, data):
@@ -1901,8 +1914,8 @@ class UserProfileRegisterSerializer1(serializers.HyperlinkedModelSerializer):
 
 
 @api_view(['POST'])
-@permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication,))
+# @permission_classes((IsAuthenticated,))
+# @authentication_classes((TokenAuthentication,))
 def new_user_profile_register(request):
     """
     {
@@ -1921,6 +1934,7 @@ def new_user_profile_register(request):
     # create a form instance and populate it with data from the request:
 
     data = request.data.copy()
+    # print(data, "ddddddddddddddd")
     data['user']['username'] = data.get('email')
     user_pref_form = UserProfileRegisterSerializer1(
         data=data, context={'request': request, })
