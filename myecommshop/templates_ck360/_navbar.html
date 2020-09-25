@@ -79,11 +79,19 @@
                 </li>
             </ul>
             <ul class="navbar-nav ml-auto font_size_14 d-flex justify-content-between">
-                <li class="nav-item ml-3 mt-3">
-                    <a href="{% url 'wishlist' %}">
-                        <img src="{% static '/images/favourite.svg' %}">
-                    </a>
-                </li>
+                {% if request.user.is_authenticated %}
+                    <li class="nav-item ml-1 mt-2">
+                        {% wish_list_box request %}
+                       
+                    </li>
+                    {% else %}
+                    <li class="nav-item ml-1 mt-2">
+                        <a href="{% url 'wishlist' %}" class="no_decor">
+                            <img src="{% static '/images/favourite.svg' %}">
+                             <span class="badge badge_orange" id="cartCount">0</span>
+                        </a>
+                    </li>
+                    {% endif %}
                 <li class="nav-item ml-4 mt-2">
                     {% cart_box request %}
                 </li>

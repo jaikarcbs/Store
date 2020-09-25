@@ -1630,6 +1630,19 @@ def ajax_login(request, template_name='accounts/login.html'):
             user = authenticate(username=username, password=password)
             if user.is_active:
                 login(request, user)
+                if request.user.is_authenticated and request.user.is_staff == False and request.user.is_superuser ==False:
+                    # CartItem.objects.filter(user=request.user,is_buy_now=True).delete()
+                    cart_item_qs=CartItem.objects.filter(user=request.user,is_buy_now=False).order_by('-created')
+                    cart_id=''
+                    for cart in cart_item_qs[:1]:
+                        cart_id= str(cart.cart_id)
+                    request.session['cart_id'] = cart_id
+
+                    try:
+                        user_profile = UserProfile.objects.get(user=request.user)
+                        request.session['user_pref_pincode'] = user_profile.shipping_zip
+                    except UserProfile.DoesNotExist:
+                        pass
                 if request.POST.get('next'):
                     return HttpResponse(request.POST.get('next', '/'))
                 else:

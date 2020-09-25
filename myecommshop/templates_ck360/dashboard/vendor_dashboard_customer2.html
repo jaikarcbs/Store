@@ -41,10 +41,10 @@ text-align: center;
               <li class="nav-item" ><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_payment_option' vendor_slug=vendor_slug %}">Payment Option</a></li>
                <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_freeshpordval' vendor_slug=vendor_slug %}">Free Shipping Order Value</a></li>
                    
-               <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_mng_shipment' vendor_slug=vendor_slug %}">Manage Shipment</a></li>
-                  <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_payment_gateway' vendor_slug=vendor_slug %}">Payment Gateway</a></li>
                {% comment %}
+               <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_mng_shipment' vendor_slug=vendor_slug %}">Manage Shipment</a></li>
                {% endcomment %}
+                  <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_payment_gateway' vendor_slug=vendor_slug %}">Payment Gateway</a></li>
             </ul>
         
       <div id="form_wrapper">
@@ -106,7 +106,7 @@ jQuery(function() {
 
     $('#form_wrapper').on('keyup', "#id_customer_email", function() {
         var value = $(this).val();
-
+        
         $.ajax({
             url: "{% url 'customer_autocomplete_email' %}",
             data: {

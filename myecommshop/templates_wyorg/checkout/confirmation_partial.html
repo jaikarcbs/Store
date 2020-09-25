@@ -10,10 +10,10 @@
 <div class="row mt-4 mb-2">
         <div class="col-md-4">
             
-                <strong class="color_brown"> Shipping Address </strong>
+                <strong class="color_brown font_size_14"> Shipping Address </strong>
             
             <hr class="mt-1 mb-2">
-            <div class="ml-1">
+            <div class="ml-1 font_size_14">
             <p>
                 <strong>{{address_dict.shipping_name}} </strong>
             </p>
@@ -25,20 +25,20 @@
             </p>
             {% if ua.address_2 %}
             <p>
-                {{address_dict.shipping_address_2}}
+                {{address_dict.shipping_address_2|default_if_none:""}}
             </p>
             {% endif %}
             <p>
-                {{address_dict.shipping_city_name}}, {{address_dict.shipping_state}} {{address_dict.shipping_country}}
+                <strong>{{address_dict.shipping_city_name|default_if_none:""}}, {{address_dict.shipping_state}} {{address_dict.shipping_country}}</strong>
             </p>
             <p>
-                {{address_dict.shipping_zip}}
+                <strong>{{address_dict.shipping_zip}}</strong>
             </p>
             </div>
         </div>
-        <div class="col-md-4">
+        <div class="col-md-4 font_size_14">
            
-                <strong class="color_brown"> Billing Address </strong>
+                <strong class="color_brown font_size_14"> Billing Address </strong>
             
             <hr class="mt-1 mb-2">
             <p>
@@ -52,17 +52,17 @@
             </p>
             {% if ua.address_2 %}
             <p>
-                {{address_dict.billing_address_2}}
+                {{address_dict.billing_address_2|default_if_none:""}}
             </p>
             {% endif %}
             <p>
-                {{address_dict.billing_city_name}}, {{address_dict.billing_state}} {{address_dict.billing_country}}
+                <strong>{{address_dict.billing_city_name|default_if_none:""}}, {{address_dict.billing_state}} {{address_dict.billing_country}}</strong>
             </p>
             <p>
-                {{address_dict.billing_zip}}
+                <strong>{{address_dict.billing_zip}}</strong>
             </p>
         </div>
-        <div class="col-md-4 ">
+        <div class="col-md-4 font_size_14">
             {% if paytype_dict.payment_method %}
              <strong class="color_brown"> Payment Method </strong>
             <hr class="mt-1 mb-2">
@@ -267,7 +267,7 @@
                 <div class="col-md-4 pull-right">
 
                     <p> <strong>Total</strong></p>
-                        <p>Sub total: <span class="pull-right">{{carts.subtotal|currency}}</span></p>
+                        <strong><p>Sub Total: <span class="pull-right">{{carts.subtotal|currency}}</span></p></strong>
                         
                         <p>Shipping Charges : <span class="pull-right">{{ cart.shipping_charges|currency }}</strong></p>
                         {% if cart.entry_tax %}
@@ -283,7 +283,7 @@
                         {% endcomment %}
                         <p>Coupon discount amount : <span class="pull-right">{{ cart.coupon_discount_amount|currency }}</strong></p>
                         {% endif %}
-                        <p>Total: <span class="pull-right"><strong>{{cart.grand_total|currency}}</strong></span></p>
+                        <strong><p>Total: <span class="pull-right">{{cart.grand_total|currency}}</span></p></strong>
 
                     </div>
                 </div>

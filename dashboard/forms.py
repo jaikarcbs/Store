@@ -13,6 +13,7 @@ from accounts.models import UserProfile
 from checkout.forms import get_delivery_options,get_payment_methods
 from checkout.models import PaymentGateway, PaymentGatewayParam
 from django.conf import settings
+from django.core.validators import MinValueValidator
 
 
 class DownloadOrdersForm(forms.Form):
@@ -1074,62 +1075,64 @@ class CancelAdminForm(forms.ModelForm):
 from django.core.exceptions import ValidationError
 from django.core.exceptions import ObjectDoesNotExist
 from django.contrib import messages
+from django.contrib.auth.models import User
+
 class CustomerSearchForm(forms.Form):
     customer_name = forms.CharField(required=False)
     customer_id = forms.CharField(required=False)
-    customer_email = forms.EmailField(max_length=50,required=False)
+    customer_email = forms.EmailField(max_length=50,required=True)
     def __init__(self, *args, **kwargs):
         super(CustomerSearchForm, self).__init__(*args, **kwargs)
-        self.fields['customer_name'].widget.attrs['placeholder'] = 'Enter Customer Name'
+        # self.fields['customer_name'].widget.attrs['placeholder'] = 'Enter Customer Name'
         self.fields['customer_name'].label = 'Enter Customer Name'
         self.fields['customer_email'].widget.attrs['placeholder'] = 'Enter Customer email'
-        self.fields['customer_email'].label = 'Enter Customer email'
+        # self.fields['customer_email'].label = 'Enter Customer email'
         self.fields['customer_id'].widget= forms.HiddenInput()
+        self.fields['customer_name'].widget= forms.HiddenInput()
         self.helper = FormHelper()
         self.helper.form_tag = False
         self.helper.disable_csrf = True
         self.helper.layout = Layout(
              Div(
-                Div(Field('customer_name'), css_class="col-md-6"),
                 Div(Field('customer_email'), css_class="col-md-6"),
                 css_class='row'
             ),  
             
         )
     
-    # def clean(self):
-    #     cleaned_data = super(CustomerSearchForm, self).clean()
-    #     customer_email = cleaned_data.get('customer_email')
-    #     customer_name = cleaned_data.get('customer_name')
-    #     customer_id = cleaned_data.get('customer_id')
-    #     print(customer_id,customer_email,customer_name,'kdddddddddddddd')
-    #     # if not customer_email and not customer_name:
-    #     #     raise forms.ValidationError("Please Enter User Name Or Email Address ") 
+    def clean(self):
+        cleaned_data = super(CustomerSearchForm, self).clean()
+        customer_email = cleaned_data.get('customer_email')
+        # customer_name = cleaned_data.get('customer_name')
+        # customer_id = cleaned_data.get('customer_id')
+        # print(customer_id,customer_email,customer_name,'kdddddddddddddd')
+        # # if not customer_email and not customer_name:
+        # #     raise forms.ValidationError("Please Enter User Name Or Email Address ") 
 
-    #     if customer_name and customer_email:
-    #         try:
-    #             user_profile = UserProfile.objects.get(user__username=customer_name,email=customer_email)
-    #         except UserProfile.DoesNotExist:
-    #             raise forms.ValidationError("User Does Not Exist With is this User Name And Email Address") 
-    #     elif customer_name:
-    #         try:
-    #             user_profile = UserProfile.objects.get(user__username=customer_name)
-    #         except UserProfile.DoesNotExist:
-    #             raise forms.ValidationError("Enter Valid User Name")
-    #     elif customer_email:
-    #         try:
-    #             user_profile = User.objects.get(email=customer_email)
-    #         except User.DoesNotExist:
-    #             raise forms.ValidationError("User Does Not Exist With is this Email Address")
+        # if customer_name and customer_email:
+        #     try:
+        #         user_profile = UserProfile.objects.get(user__username=customer_name,email=customer_email)
+        #     except UserProfile.DoesNotExist:
+        #         raise forms.ValidationError("User Does Not Exist With is this User Name And Email Address") 
+        # elif customer_name:
+        #     try:
+        #         user_profile = UserProfile.objects.get(user__username=customer_name)
+        #     except UserProfile.DoesNotExist:
+        #         raise forms.ValidationError("Enter Valid User Name")
+        if customer_email:
+            try:
+                user_profile = User.objects.get(email=customer_email)
+            except User.DoesNotExist:
+                raise forms.ValidationError("User Does Not Exist With is this Email Address")
 
-    #     return cleaned_data
+        return cleaned_data
 
 
 
 
 class StockRangeForm(forms.Form):
-    from_range = forms.IntegerField(required=False, initial=0)
-    to_range = forms.IntegerField(required=False, initial=0)
+    from_range = forms.IntegerField(required=False, initial=0,min_value=0)
+    to_range = forms.IntegerField(required=False, initial=0,min_value=0)
     def __init__(self, *args, **kwargs):
         super(StockRangeForm, self).__init__(*args, **kwargs)
         self.fields['from_range'].label = 'From Stock'
@@ -1142,8 +1145,8 @@ class StockRangeForm(forms.Form):
 class ProductStockForm(forms.Form):
     vendor_product_id = forms.CharField(required=False)
     product_name = forms.CharField(required=False)
-    old_stock = forms.IntegerField(required=False, initial=0)
-    new_stock = forms.IntegerField(required=False, initial=0)
+    old_stock = forms.IntegerField(required=False, initial=0,min_value=0)
+    new_stock = forms.IntegerField(required=False, initial=0,min_value=0)
     def __init__(self, *args, **kwargs):
         super(ProductStockForm, self).__init__(*args, **kwargs)
         self.fields['vendor_product_id'].widget= forms.HiddenInput()
