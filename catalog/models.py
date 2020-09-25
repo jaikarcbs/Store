@@ -1043,9 +1043,14 @@ class VendorProduct(TimeStampedModel):
         tax_amount = self.get_tax_amount(quantity)
         total_tax_percent = self.get_total_tax_percent()
         tax_splits = []
+        print(self.tax_classes)
+        print(tax_amount)
         for tax_class in self.tax_classes:
-            tax_split_amt = round_decimal(tax_amount * tax_class.get_tax_percent() / total_tax_percent)
-            tax_splits.append((tax_class, tax_split_amt) )
+            if not tax_amount ==0:
+                tax_split_amt = round_decimal(tax_amount * tax_class.get_tax_percent() / total_tax_percent)
+                tax_splits.append((tax_class, tax_split_amt) )
+            else:
+                 tax_splits.append((tax_class, tax_amount) )   
 
         return tax_splits
 

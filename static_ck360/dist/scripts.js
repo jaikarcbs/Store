@@ -485,6 +485,15 @@ function addToWishlist(product_slug, vendor_id) {
         .done(function (resp) {
             // alert( "second success" );
             let response = JSON.parse(resp);
+            // wishlist_count
+            console.log(response,'saas')
+            // jQuery.post("/wishlist/get/", {}, function(response) {
+            //     console.log(response)
+            //     console.log(response.wishlist_item_count,'before')
+            //     let response = JSON.parse(response);
+            //     console.log(response.wishlist_item_count)
+          // });
+            $("a #wishlist_count").html(response.wishlist_item_count);
             $.each(response.messages, function (i, item) {
                 addMessage(item.message, item.extra_tags + " alert alert-success ", true);
             });
