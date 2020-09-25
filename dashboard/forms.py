@@ -1075,6 +1075,8 @@ class CancelAdminForm(forms.ModelForm):
 from django.core.exceptions import ValidationError
 from django.core.exceptions import ObjectDoesNotExist
 from django.contrib import messages
+from django.contrib.auth.models import User
+
 class CustomerSearchForm(forms.Form):
     customer_name = forms.CharField(required=False)
     customer_id = forms.CharField(required=False)
@@ -1098,32 +1100,32 @@ class CustomerSearchForm(forms.Form):
             
         )
     
-    # def clean(self):
-    #     cleaned_data = super(CustomerSearchForm, self).clean()
-    #     customer_email = cleaned_data.get('customer_email')
-    #     customer_name = cleaned_data.get('customer_name')
-    #     customer_id = cleaned_data.get('customer_id')
-    #     print(customer_id,customer_email,customer_name,'kdddddddddddddd')
-    #     # if not customer_email and not customer_name:
-    #     #     raise forms.ValidationError("Please Enter User Name Or Email Address ") 
+    def clean(self):
+        cleaned_data = super(CustomerSearchForm, self).clean()
+        customer_email = cleaned_data.get('customer_email')
+        # customer_name = cleaned_data.get('customer_name')
+        # customer_id = cleaned_data.get('customer_id')
+        # print(customer_id,customer_email,customer_name,'kdddddddddddddd')
+        # # if not customer_email and not customer_name:
+        # #     raise forms.ValidationError("Please Enter User Name Or Email Address ") 
 
-    #     if customer_name and customer_email:
-    #         try:
-    #             user_profile = UserProfile.objects.get(user__username=customer_name,email=customer_email)
-    #         except UserProfile.DoesNotExist:
-    #             raise forms.ValidationError("User Does Not Exist With is this User Name And Email Address") 
-    #     elif customer_name:
-    #         try:
-    #             user_profile = UserProfile.objects.get(user__username=customer_name)
-    #         except UserProfile.DoesNotExist:
-    #             raise forms.ValidationError("Enter Valid User Name")
-    #     elif customer_email:
-    #         try:
-    #             user_profile = User.objects.get(email=customer_email)
-    #         except User.DoesNotExist:
-    #             raise forms.ValidationError("User Does Not Exist With is this Email Address")
+        # if customer_name and customer_email:
+        #     try:
+        #         user_profile = UserProfile.objects.get(user__username=customer_name,email=customer_email)
+        #     except UserProfile.DoesNotExist:
+        #         raise forms.ValidationError("User Does Not Exist With is this User Name And Email Address") 
+        # elif customer_name:
+        #     try:
+        #         user_profile = UserProfile.objects.get(user__username=customer_name)
+        #     except UserProfile.DoesNotExist:
+        #         raise forms.ValidationError("Enter Valid User Name")
+        if customer_email:
+            try:
+                user_profile = User.objects.get(email=customer_email)
+            except User.DoesNotExist:
+                raise forms.ValidationError("User Does Not Exist With is this Email Address")
 
-    #     return cleaned_data
+        return cleaned_data
 
 
 
