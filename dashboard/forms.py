@@ -1078,20 +1078,20 @@ from django.contrib import messages
 class CustomerSearchForm(forms.Form):
     customer_name = forms.CharField(required=False)
     customer_id = forms.CharField(required=False)
-    customer_email = forms.EmailField(max_length=50,required=False)
+    customer_email = forms.EmailField(max_length=50,required=True)
     def __init__(self, *args, **kwargs):
         super(CustomerSearchForm, self).__init__(*args, **kwargs)
-        self.fields['customer_name'].widget.attrs['placeholder'] = 'Enter Customer Name'
+        # self.fields['customer_name'].widget.attrs['placeholder'] = 'Enter Customer Name'
         self.fields['customer_name'].label = 'Enter Customer Name'
         self.fields['customer_email'].widget.attrs['placeholder'] = 'Enter Customer email'
-        self.fields['customer_email'].label = 'Enter Customer email'
+        # self.fields['customer_email'].label = 'Enter Customer email'
         self.fields['customer_id'].widget= forms.HiddenInput()
+        self.fields['customer_name'].widget= forms.HiddenInput()
         self.helper = FormHelper()
         self.helper.form_tag = False
         self.helper.disable_csrf = True
         self.helper.layout = Layout(
              Div(
-                Div(Field('customer_name'), css_class="col-md-6"),
                 Div(Field('customer_email'), css_class="col-md-6"),
                 css_class='row'
             ),  

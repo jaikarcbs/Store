@@ -4,7 +4,7 @@ from accounts.viewsets import (Edit_delete_user_address,
                                get_userprofile_address, my_account,
                                order_cancel, order_return,
                                user_profile_register,update_user,
-                               ChangePasswordView,user_mobile_update,update_user_email,reward_points_api)
+                               ChangePasswordView,user_mobile_update,update_user_email,reward_points_api,help_topic_list)
 from cart.viewsets import (create_cart,
                            reset_password_request_token)
 from catalog.viewsets import (CityList, RetrieveBrandView,
@@ -168,7 +168,7 @@ urlpatterns = [
     url(r'^user_mobile_update/(?P<pk>.*)/$',  user_mobile_update, name='user_mobile_update'),
     url(r'^update_user_email/(?P<pk>.*)/$',  update_user_email, name='update_user_email'),
     url(r'^reward_points_api/$',  reward_points_api.as_view(), name='reward_points_api'),
-    # url(r'^help_topic_list/$',  help_topic_list, name='help_topic_list'),
+    url(r'^help_topic_list/$',  help_topic_list, name='help_topic_list'),
     # url(r'^UserProfileChangeAPIView/(?P<username>[\w-]+)/$',  UserProfileChangeAPIView.as_view(), name='UserProfileChangeAPIView'),
 
     # url(r', name='api-search-products'),

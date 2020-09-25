@@ -17,11 +17,10 @@
           {% endif %}
         <div class="row">
     <div class="col-md-4">
+        {{form.customer_email|as_crispy_field}}
+ 
         {{form.customer_name|as_crispy_field}}
         {{form.customer_id|as_crispy_field}}
-    </div>
-    <div class="col-md-4">
-        {{form.customer_email|as_crispy_field}}
     </div>
     <div class="col-md-4" style="margin-top: 29px;">
         <input type="submit" value="Search" name="submit" class="btn btn_outline_orange" />
