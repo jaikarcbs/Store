@@ -485,8 +485,6 @@ function addToWishlist(product_slug, vendor_id) {
         .done(function (resp) {
             // alert( "second success" );
             let response = JSON.parse(resp);
-            // wishlist_count
-            console.log(response,'saas')
             // jQuery.post("/wishlist/get/", {}, function(response) {
             //     console.log(response)
             //     console.log(response.wishlist_item_count,'before')
