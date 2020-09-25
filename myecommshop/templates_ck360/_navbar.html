@@ -85,9 +85,10 @@
                        
                     </li>
                     {% else %}
-                    <li class="nav-item ml-3 mt-3">
-                        <a href="{% url 'wishlist' %}">
+                    <li class="nav-item ml-1 mt-2">
+                        <a href="{% url 'wishlist' %}" class="no_decor">
                             <img src="{% static '/images/favourite.svg' %}">
+                             <span class="badge badge_orange" id="cartCount">0</span>
                         </a>
                     </li>
                     {% endif %}

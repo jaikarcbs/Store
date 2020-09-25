@@ -106,7 +106,7 @@ jQuery(function() {
 
     $('#form_wrapper').on('keyup', "#id_customer_email", function() {
         var value = $(this).val();
-
+        
         $.ajax({
             url: "{% url 'customer_autocomplete_email' %}",
             data: {
