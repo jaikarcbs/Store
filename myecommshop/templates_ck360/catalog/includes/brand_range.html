@@ -5,8 +5,7 @@
             
            
                 {% for i in rcon.page_chunk.items %}
-                <div class="col-md-2">
-            <div class="card">
+            <div class="card mr-2 ml-2">
                 <div class="card-body p-0 brand_card absolute_center">
            <a tabindex="-1" href="{% url 'browse_site_brand_catalog_land' brand_slug=i.brand.slug %}">
                 {% if i.brand.image %}
@@ -17,7 +16,6 @@
             </a>
             </div>
             </div>
-        </div>
                 
 
                 {%endfor%}
