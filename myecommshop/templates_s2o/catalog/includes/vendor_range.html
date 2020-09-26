@@ -1,0 +1,27 @@
+<section class="categories-section">
+      <div class="container mt-3">
+    <h4 class="text-center"><strong>{{ rcon.page_chunk.title|title }}</strong></h4>
+        <div class="row slider1">
+            
+           
+                {% for i in rcon.page_chunk.items %}
+            <div class="col-md-3">
+            <div class="card">
+                <div class="card-body p-0 brand_card absolute_center">
+           <a tabindex="-1" href="{% url 'vendor_catalog' vendor_slug=i.vendor.slug %}">
+                {% if i.vendor.logo %}
+                <img class="img-fluid" src="{{ i.vendor.logo.url }}" />
+                {% else %}
+                <img class="brad-img-size" src="/static/dist/images/vendor-no-image-176x63.png" />
+                <h5> {{ i.vendor.title }} </h5>
+                {% endif %}
+            </a>
+            </div>
+            </div>
+        </div>
+                
+
+                {%endfor%}
+            </div>
+        </div>
+</section>

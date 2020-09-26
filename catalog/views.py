@@ -719,7 +719,11 @@ def make_homepage_config():
         c = cs[0]
 
         # make page chunks *****
-        homepage_chunk_types = ['banner', 'custom-banner','brand-range', 'cat-range', 'prod-range']
+        if settings.ECOMM_COUNTRY =="UK":
+            homepage_chunk_types = ['banner', 'custom-banner','brand-range', 'cat-range', 'prod-range','vendor-range']
+        else:
+            homepage_chunk_types = ['banner', 'custom-banner','brand-range', 'cat-range', 'prod-range']
+
         page_chunk_dict = make_pagechunks(homepage_chunk_types, {})
 
         # rows *****
