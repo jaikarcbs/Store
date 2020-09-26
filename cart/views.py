@@ -179,6 +179,10 @@ def show_cart(request, template_name="cart/cart.html"):
         delivery_form = CartDeliveryOptionForm(request=request)
 
         # print(postdata,'postdata')
+        if postdata['submit_cart'] == 'Remove All':
+            user_cart = CartItem.objects.filter(user=request.user)
+            user_cart.delete()
+            
         if postdata['submit_cart'] == 'Remove':
             cust_cart_id = postdata['cust_cart_id']
             if not cust_cart_id:

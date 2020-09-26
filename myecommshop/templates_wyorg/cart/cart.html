@@ -120,6 +120,19 @@
                                     {% endfor %}
                                 {% endfor %}
                             <!-- <div class="row  pb-3 pt-3"> -->
+                                <div class="d-flex justify-content-end card-body">
+
+                                  {% if cart_id %}
+                                <form method="post" action="{% url 'show_cart' %}?cart_id={{ cart_id|urlencode}}">
+                                  {% else %}
+                                     <form id="myform" method="post" action=".">
+                                  {% endif %}
+                                  {% csrf_token %}
+
+                                  <input type="submit" name="submit_cart" id="remove_all" style="display: none;" value="Remove All">
+                                  <a href="javascript:submitform()" name="submit_cart" value="Remove All" class="color_maroon" onclick="$('#remove_all').click();">Remove All</a>
+                                 </form>
+                                </div>
                                 
                                 {% if cart_items %}
                                     {% if not request.user.is_authenticated and request.user.is_staff == False %}
