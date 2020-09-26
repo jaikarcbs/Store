@@ -2152,6 +2152,7 @@ CHUNK_TYPES = (
      ('cat-prod-range', 'Category Product Range',  'cat-home-page'),
      ('cat-range', 'Category Range',  'home-page'),
      ('prod-range', 'Product Range',  'home-page'),
+     ('vendor-range', 'Vendor Range',  'home-page'),
      ('vendor-banner', 'Vendor Banner',  'v-home-page'),
      ('custom-banner', 'Custom Banner',  'v-home-page'),
      ('vendor-brand-banner', 'Vendor Brand Banner',  'v-brand-home-page'),
