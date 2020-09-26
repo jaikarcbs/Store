@@ -24,7 +24,7 @@ from .models import UserProfile, UserPreferredVendor, CustomerSummary, Registere
     PlatinumCustomerConfig, CustomerCategoryRewardPointPercentage, RewardPointPercentage,CustomerCartDesc, CustomerCart, CustomerCartItem, CustomerCategoryPricing, EmailSubscriber, CustomerCategoryRewardPoint
 
 from .models import UserProfile,UserAddress, UserPreferredVendor, CustomerSummary, RegisteredYearCode, CustomerCategory, \
-    PlatinumCustomerConfig, CustomerCartDesc, CustomerCart, CustomerCartItem, CustomerCategoryPricing, EmailSubscriber
+    PlatinumCustomerConfig, CustomerCartDesc, CustomerCart, CustomerCartItem, CustomerCategoryPricing, EmailSubscriber, SmsConfigParam, SmsConfig
 
 from checkout.models import OrderReturn, OrderReturnItem, ReturnProductStockRecord
 
@@ -730,3 +730,32 @@ admin.site.register(UserAddress)
 admin.site.register(CustomerCategoryRewardPointPercentage)
 admin.site.register(RewardPointPercentage)
 
+class SmsConfigParamInline(admin.TabularInline):
+
+    model = SmsConfigParam
+    extra = 1
+    list_display = (
+        u'id',
+        'created',
+        'modified',
+        'sms_config',
+        'key',
+        'value',
+        
+    )
+    list_filter = ('sms_config','key',)
+
+class SmsConfigAdmin(admin.ModelAdmin):
+
+    model = SmsConfig
+    list_display = (
+        u'id',
+        'created',
+        'modified',
+        'sms_api_name',
+        'is_active',
+    )
+    search_fields = ('sms_api_name',)
+    inlines = [SmsConfigParamInline, ]
+    
+admin.site.register(SmsConfig,SmsConfigAdmin)

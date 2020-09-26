@@ -52,7 +52,17 @@
   .font_size_18 {
     font-size: 18px !important;
   }
+
     </style>
+
+
+<style type="text/css">
+    
+.border_bottom {
+    border-bottom: 1px solid #e8e8e8;
+}
+
+</style>
 <!-- <div class="mt-4">
     <center>
         <b class="h5">
@@ -69,7 +79,7 @@
                         <img src="/static/dist/images/logo.svg">
                     </div>
                     <div class="col-md-6 text-right mt-auto">
-                        <p class="mb-0">Invoice Date</p>
+                        <p class="mb-0">Order Date</p>
                         <p class="color_green mb-0"><strong>{{ order.order_date }}</strong></p>
                     </div>
                 </div>
@@ -128,10 +138,10 @@
                 </div>
                 <div class="mt-5">
                     <p class="font_size_13 color_brown"><strong> ITEMS ORDERED </strong></p>
-                    <hr>
+                  <hr class="hr_violet">
                     <div class="row">
-                        <div class="col-md-6">
-                         {% for oi in order_items %}
+                      {% for oi in order_items %}
+                        <div class="col-md-6 mt-3">
                             <p> <input type="hidden" name="rgkjptjmrrnpqw" value="1">
                               {{ forloop.counter }} of: <i>{{ oi.title }}</i>
                                 
@@ -144,25 +154,29 @@
                             
                         </div>
                         <div class="col-md-6">
-                            <p><strong>Tax</strong></p>
-            {% if order.vendor_product.get_tax_amount %}
-              {% for tax_class, tax_amount in order.vendor_product.get_tax_amount_split %}          
-
-                    <p> {{ tax_class.get_tax_class_title }}  at {{ tax_class.get_tax_percent }}%  <span class="pull-right"><i class="fa fa-inr"></i>{{ tax_amount}}</span></p>
-              {% endfor %}
+                           
+                           
+            {% if oi.tax_amount %}
+             
 
 
-                <p>Total Tax amount: <span class="pull-right"><i
-                                        class="fa fa-inr"></i>{{
-                                        order.vendor_product.get_tax_amount }}</span></p>
-            {% endif %}
+                <p>Tax Amount: <span class="pull-right"><i
+                                        class="fa fa-inr"></i> {{oi.tax_amount}}</span></p>
+            {% else %}
+                                <p>Tax amount : <span class="pull-right"><i class="fa fa-inr"></i>0.00</span></p>
+                                {% endif %}
 
-                            <p class="mb-0"><strong>Total Price: </strong><span class="pull-right"><i
+                           
+
+                                <p class="mb-0"><strong>Total Price: </strong><span class="pull-right"><i
                                         class="fa fa-inr"></i> {{ order_items_total }}
-                                </span></p>
-                        </div>
+                                </span></p> 
+                            </div>  
+                          {% endfor %}
+                            
+                        
                     </div>
-                  <hr>
+                  <!-- <hr> -->
                 </div>
                 <div class="row mt-5 pb-5">
                     <div class="col-md-4">
