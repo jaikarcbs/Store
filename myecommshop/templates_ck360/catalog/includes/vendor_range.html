@@ -10,10 +10,9 @@
                 <div class="card-body p-0 brand_card absolute_center">
            <a tabindex="-1" href="{% url 'vendor_catalog' vendor_slug=i.vendor.slug %}">
                 {% if i.vendor.logo %}
-                <img class="img-fluid" src="{{ i.vendor.logo.url }}" />
+                <img class="img-fluid" src="{{ i.vendor.logo.url }}"  alt="{{ i.vendor.title }}" />
                 {% else %}
-                <img class="brad-img-size" src="/static/dist/images/vendor-no-image-176x63.png" />
-                <h6> {{ i.vendor.title }} </h6>
+                <img class="brad-img-size" src="/static/dist/images/vendor-no-image-176x63.png" alt="{{ i.vendor.title }} " />
                 {% endif %}
             </a>
             </div>

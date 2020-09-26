@@ -12,8 +12,7 @@
                 {% if i.brand.image %}
                 <img class="img-fluid" src="{{ i.brand.image.url }}" />
                 {% else %}
-                <img class="img-fluid" src="/static/dist/images/brand-no-image-176x63.png" />
-                <h5> {{ i.brand.title }} </h5>
+                <img class="img-fluid" src="/static/dist/images/brand-no-image-176x63.png" alt="{{ i.brand.title }}" />
                 {% endif %}
             </a>
             </div>
