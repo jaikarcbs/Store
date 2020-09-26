@@ -1993,7 +1993,7 @@ class OrderCancel3Form(forms.ModelForm):
             # 'status',
         )
 
-        widgets = {'reason': forms.Textarea(),
+        widgets = {'reason': forms.Textarea(attrs={'rows':6}),
          }
 
 class OrderCancel2Form(forms.ModelForm):
