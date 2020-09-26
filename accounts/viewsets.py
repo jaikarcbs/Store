@@ -1406,7 +1406,7 @@ def update_user_email(request, pk):
     elif request.method == 'PUT':
         serializer = UseremailSerializer(user_detaill, data=request.data)
         if serializer.is_valid(raise_exception=True):
-            UserProfile.objects.update(email = data.get("email"))
+            UserProfile.objects.filter(user_id = pk).update(email = data.get("email"))
             serializer.save()
             return Response(serializer.data)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
@@ -2050,3 +2050,37 @@ def new_user_profile_register(request):
 
 
 
+
+
+
+
+class UserListSerializer(serializers.HyperlinkedModelSerializer):
+    first_name = serializers.CharField()
+    last_name = serializers.CharField()
+    email = serializers.EmailField()
+    password = serializers.CharField(style={'input_type': 'password'})
+    vat_number = serializers.CharField()
+
+
+@api_view(['GET'])
+# @permission_classes((IsAuthenticated))
+# @authentication_classes((TokenAuthentication, BasicAuthentication,SessionAuthentication))
+def user_list(request, pk):
+
+    try:
+        user_data = User.objects.get(pk=pk)
+    except User.DoesNotExist:
+        return Response(status=status.HTTP_404_NOT_FOUND)
+
+    if request.method == 'GET':
+        user_dict = []
+
+        extra_fields = UserProfile.objects.get(user_id = pk)
+
+        user_data1= {'first_name' : user_data.first_name, 'last_name' : user_data.last_name, 
+        'email' : user_data.email, 'phone_no': extra_fields.phone, 'password' : user_data.password , 'vat_number' : extra_fields.gst_no}
+        user_dict.append(user_data1)
+        # print(user_dict,"kkkkkkkkkk")
+
+        serializer = UserListSerializer(user_dict)
+        return Response(user_dict)
