@@ -98,10 +98,13 @@ def add_to_wishlist(request):
                     "message": message.message,
                     "extra_tags": message.tags,
                 })
+            wishlist_items = WishlistItem.objects.filter(wishlist__customer=request.user)
+            wishlist_item_count=wishlist_items.count()
 
             data = {}
             # data['html'] = html
             # data['success'] = True
+            data['wishlist_item_count'] = wishlist_item_count
             data['messages'] = django_messages
             response = simplejson.dumps(data)
             return HttpResponse(response)
@@ -165,3 +168,4 @@ def remove_from_wishlist(request):
     response = simplejson.dumps(context)
 
     return HttpResponse(response)
+
