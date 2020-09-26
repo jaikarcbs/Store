@@ -53,12 +53,14 @@
     font-weight: bold;
 }
 </style>
-<div class="container-fluid my-5">
-    
-            <h5>Super admin Dashboard  - Order Summary</h5>
-                <ul class="nav nav-tabs bg-light navbar_shadow mt-3">
 
-                  <li class="nav-item" ><a class="nav-link" href="{% url 'superadmin_dashboard_vendors' %}">Franchise Summary</a></li>
+ <div class="container-fluid mt-5 mb-5">
+        <h5><strong>Super Admin Dashboard</strong></h5>
+        <div class="row mt-5 pr-3">
+            <div class="col-md-3 col-sm-3">
+                <ul class="nav flex-column tablist admin_dash_links font_size_14 bg-light" role="tablist">
+
+                  <li class="nav-item"><a class="nav-link " href="{% url 'superadmin_dashboard_vendors' %}">Vendor Summary</a></li>
                   <li class="nav-item" ><a class="nav-link active" href="{% url 'superadmin_dashboard_order' %}">Order Summary</a></li>
                   <li class="nav-item"><a class="nav-link" href="{% url 'superadmin_dashboard_customer' %}">Customer</a></li>
                   <li class="nav-item"><a class="nav-link" href="{% url 'superadmin_dashboard_queries' %}">Queries</a></li>
@@ -66,38 +68,57 @@
                   <li class="nav-item"><a class="nav-link" href="{% url 'superadmin_dashboard_catalog' %}">Catalog</a></li>
                   <li class="nav-item"><a class="nav-link" href="{% url 'superadmin_dashboard_order_cancel' %}">Order Cancel</a></li>
                   <li class="nav-item"><a class="nav-link" href="{% url 'custom_cart_view' %}">Custom Cart</a></li>
+
                   <li class="nav-item"><a class="nav-link" href="{% url 'superadmin_dashboard_catalog_download' %}">Catalog Download</a></li>
                   <li class="nav-item"><a class="nav-link" href="{% url 'page_config' %}">Page Configs</a></li>
-                  <li class="nav-item"><a class="nav-link" href="{% url 'superadmin_dashboard_finance' %}">Finance</a></li>
-                   <li class="nav-item" ><a class="nav-link" href="{% url 'superadmin_gmc_product_list'  %}">Google Merchant Center</a></li>
-                   
-            {% if use_shared_catalog == True %}
+                  <li class="nav-item"><a class="nav-link" href="{% url 'superadmin_dashboard_finance' %}">Finance</a></li> 
+                  <li class="nav-item"><a class="nav-link" href="{% url 'superadmin_gmc_product_list' %}">Google Merchant Center</a></li>
+                  
+                  {% if use_shared_catalog == True %}
                   <li class="nav-item" ><a class="nav-link" href="{% url 'shared_catalog_setup' %}">Shared Catalog Setup</a></li>
-            {% else %}
-                   <li class="nav-item" ><a class="nav-link" href="{% url 'dashboard_catalog_setup' %}">Catalog Setup</a></li>
-           {% endif %}
+                  {% else %}
+                    
+                  <li class="nav-item" ><a class="nav-link" href="{% url 'dashboard_catalog_setup' %}">Catalog Setup</a></li>
+                {% endif %}
                   <li class="nav-item" ><a class="nav-link" href="{% url 'super_admin_dashboard_delivery_option' %}">Delivery Option</a></li>
-                  <li class="nav-item" ><a class="nav-link" href="{% url 'super_admin_dashboard_free_shipping_ord_value' %}">Free Shipping Order Value</a></li>
+                   <li class="nav-item" ><a class="nav-link" href="{% url 'super_admin_dashboard_free_shipping_ord_value' %}">Free Shipping Order Value</a></li>
+                  
                 </ul>
+             
+       </div>
+
+            <div class="col-md-9 col-sm-9 shadow">
                
-        <div class="row">
-            <div class="col-md-12 mt-5">
-                <span class="pull-left"><a href="{% url 'pending_order_list_all'  %}" class="btn btn_green">View Pending Orders </a></span>
-               
-            </div>
-            {% comment %}
+        
+<div class="tab-content font_size_14 mt-5 mb-5">
 
-            <div class="col-md-12" id="order_status_summ_div"></div>
-            {% endcomment %}
-        </div>
-
-
-     <div class="card mb-3 mt-3">
-      
-          <div class="card-header font_size_14">
-                <strong>ORDER VALUE</strong>
-            </div>
-            <div class="card-body">
+         <div id="accordion_2">
+          <div class="card admin_dash_card">
+                                <div class="card-header">
+                                    <a class="collapsed card-link" data-toggle="collapse"
+                                        href="#collapse_pending_orders">
+                                        <i class="fa fa-angle-down font_size_18 pull-right"></i>
+                                        <strong>Pending Orders</strong>
+                                    </a>
+                                </div>
+                                <div id="collapse_pending_orders" class="collapse checkout_collapse"
+                                    data-parent="#accordion_2">
+                                    <div class="card-body font_12">
+                                      <a href="{% url 'pending_order_list_all'  %}" class="btn btn_red border_radius col-md-4 col-sm-4 offset-md-4 offset-sm-4">View Pending Orders </a>
+                                        
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="card admin_dash_card">
+                                <div class="card-header">
+                                    <a class="card-link" data-toggle="collapse" href="#collapse_ord_val">
+                                        <i class="fa fa-angle-down font_size_18 pull-right"></i>
+                                        <strong>Order Value</strong>
+                                    </a>
+                                </div>
+                                <div id="collapse_ord_val" class="collapse checkout_collapse"
+                                    data-parent="#accordion_2">
+                                    <div class="card-body">
                     <form action="." method="post">
                       <div class="row">
                       {% csrf_token %}
@@ -109,14 +130,14 @@
                       <div class="col-md-3"> {{  order_value_form.thru_datewise| as_crispy_field }} </div>
                       <div class="col-md-3"> {{  order_value_form.order_status| as_crispy_field }} </div>
                       <div class="col-md-3">
-                          <input type="submit" value="Apply Filter"  class="btn btn_outline_green" style="margin-top: 32px;">
+                          <input type="submit" value="Apply Filter"  class="btn btn_red border_radius btn-sm btn-block" style="margin-top: 32px;">
                           <input type="hidden" name="filter_type" value="datewise">
                         </div>
                         </div>
                   </form>
                 </div>
-                <div style="padding:10px;">
-                    <table class="table table-bordered">
+                <div style="padding:10px;" class="table-responsive">
+                    <table class="table table-bordered ">
                       <tr>
                         <th>No Of Orders</th>
                         <th>Cash on Delivery</th>
@@ -144,13 +165,19 @@
                     </table>
                 </div>
           </div>
-      <div class="card mb-3">
-    
-      
-              <div class="card-header font_size_14">
-                <strong>DOWNLOAD ORDERS</strong>
-            </div>
-            <div class="card-body">
+        </div>
+
+      <div class="card admin_dash_card">
+                                <div class="card-header">
+                                    <a class="collapsed card-link" data-toggle="collapse"
+                                        href="#collapse_download_summ">
+                                        <i class="fa fa-angle-down font_size_18 pull-right"></i>
+                                        <strong>Download Orders</strong>
+                                    </a>
+                                </div>
+           <div id="collapse_download_summ" class="collapse checkout_collapse"
+                                    data-parent="#accordion_2">
+                                    <div class="card-body font_12 text-justify">
               <form action="." method="post">
                 <div class="row">
                     {% csrf_token %}
@@ -160,11 +187,11 @@
                     <div class="col-md-3"> {{  download_form.from_date| as_crispy_field }} </div>
                     <div class="col-md-3"> {{  download_form.thru_date| as_crispy_field }} </div>
                       </div>
-                    <div class="col-md-12"style="padding-top:20px;">
-                      <h5>Select Franchises</h5>
+                    <div class="col-md-12 color_brown"style="padding-top:20px;">
+                      <h5>Select Vendors</h5>
                         <hr>
                     </div>
-                    <div class="col-md-12"style="padding-top:10px;padding-bottom:10px;"><input type="checkbox"id="ckbCheckAllVendors" name="all_vendors"/> All Franchises<br/></div>
+                    <div class="col-md-12"style="padding-top:10px;padding-bottom:10px;"><input type="checkbox"id="ckbCheckAllVendors" name="all_vendors"/> All Vendors<br/></div>
                     <div class="row" style="padding-left:15px;">
                       {% for vendor in vendors_list%}
                         <div class="col-md-3">
@@ -172,7 +199,7 @@
                         </div>
                       {%endfor%}
                         </div>
-                    <div class="col-md-12"style="padding-top:20px;">
+                    <div class="col-md-12 color_brown"style="padding-top:20px;">
                       <h5>Select States</h5>
                         <hr>
                     </div>
@@ -183,13 +210,16 @@
                         </div>
                       {%endfor%}
                     <div class="col-md-12" style="padding-top:20px;">
-                        <input type="submit" name="submit" value="Download" class="btn btn_outline_green">
+                        <input type="submit" name="submit" value="Download" class="col-md-3 col-sm-3 btn btn_red border_radius btn-sm btn-block mt-5">
                          <input type="hidden" name="filter_type" value="orders_download">
                     </div>
                 </form>
                 </div>
               </div>
           </div>
+            </div>
+            </div>
+            </div>
             </div>
             <div class="mb-3"></div>
 {% comment %}
