@@ -78,7 +78,7 @@
     overflow: hidden;
 }
 .slick-slider {
-    margin-bottom: 2px !important;
+    margin-bottom: 1px !important;
 }
 
 {% endblock inline_css_style %}
@@ -188,7 +188,7 @@
 {% block content_header %}
 {% endblock content_header %}
 {% block content_body %}
-<div class="container-fluid">
+<div class="container-fluid ">
 <!-- vendors start -->
 {% if request.user.is_authenticated or request.user.is_staff == False or city %}
 <div class="homepage-wrapper">
@@ -200,7 +200,7 @@
           {% elif homepage_config.main_banner_cols == '2-col'%}col-md-6 
           {% elif homepage_config.main_banner_cols == '3-col'%}col-md-9
           {% else %}col-md-12 
-          {% endif %}autoplay_main_banner">
+          {% endif %}autoplay_main_banner" style="padding-right:0px !important;padding-left:0px !important;">
             {% include "catalog/includes/homepage_banner.html" %}
         </div>
           
@@ -208,7 +208,7 @@
           {% elif homepage_config.sub_banner_cols == '2-col'%}col-md-6 
           {% elif homepage_config.sub_banner_cols == '3-col'%}col-md-9
           {% else %}col-md-12 
-          {% endif %}">
+          {% endif %}" style="padding-left:3px !important;">
           <div class="row">
             <!-- sidebanner 1-->
             {% if homepage_config.side_banner1 %}
