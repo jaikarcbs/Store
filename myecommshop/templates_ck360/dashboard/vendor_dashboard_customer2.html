@@ -41,10 +41,10 @@ text-align: center;
               <li class="nav-item" ><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_payment_option' vendor_slug=vendor_slug %}">Payment Option</a></li>
                <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_freeshpordval' vendor_slug=vendor_slug %}">Free Shipping Order Value</a></li>
                    
-               <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_mng_shipment' vendor_slug=vendor_slug %}">Manage Shipment</a></li>
-                  <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_payment_gateway' vendor_slug=vendor_slug %}">Payment Gateway</a></li>
                {% comment %}
+               <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_mng_shipment' vendor_slug=vendor_slug %}">Manage Shipment</a></li>
                {% endcomment %}
+                  <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_payment_gateway' vendor_slug=vendor_slug %}">Payment Gateway</a></li>
             </ul>
         
       <div id="form_wrapper">
@@ -57,6 +57,8 @@ text-align: center;
 {% block scripts %}
     {{ block.super }}
 <script type="text/javascript">
+$(document).ready(function() {
+
 jQuery(function() {
 
     $('#form_wrapper').on('keyup', "#id_customer_name", function() {
@@ -70,11 +72,19 @@ jQuery(function() {
             dataType: 'json',
             success: function(data) {
                 result_list = data.result_list;
-                console.log(result_list)
+                // console.log(result_list)
                 $("#id_customer_name").autocomplete({
                     source: result_list,
-                    minLength: 2,
+                    minLength: 1,
+                    response: function(event, ui) {
+                        console.log(ui)
+                        if (!ui.content.length) {
+                                var noResult = { value:"",label:"No Result Found" };
+                                ui.content.push(noResult);
+                        }
+                        },
                     select: function(event, ui) {
+                           
                         $("#id_customer_name").val(ui.item.label); // display the selected text
                         $("#id_customer_id").val(ui.item.id); // save selected id to hidden input
                     },
@@ -96,7 +106,7 @@ jQuery(function() {
 
     $('#form_wrapper').on('keyup', "#id_customer_email", function() {
         var value = $(this).val();
-
+        
         $.ajax({
             url: "{% url 'customer_autocomplete_email' %}",
             data: {
@@ -105,10 +115,17 @@ jQuery(function() {
             dataType: 'json',
             success: function(data) {
                 result_list2 = data.result_list2;
-                console.log(result_list2)
+                // console.log(result_list2)
                 $("#id_customer_email").autocomplete({
                     source: result_list2,
-                    minLength: 2,
+                    minLength: 1,
+                    response: function(event, ui) {
+                        console.log(ui)
+                        if (!ui.content.length) {
+                                var noResult = { value:"",label:"No Result Found" };
+                                ui.content.push(noResult);
+                        }
+                        },
                     select: function(event, ui) {
                         $("#id_customer_email").val(ui.item.label); // display the selected text
                         // $("#id_customer_id").val(ui.item.id); // save selected id to hidden input
@@ -120,6 +137,7 @@ jQuery(function() {
         });
     });
 
+});
 });
 
 

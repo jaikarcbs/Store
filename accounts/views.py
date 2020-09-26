@@ -32,7 +32,7 @@ from cart.models import CartItem
 from catalog.forms import ProductReviewForm
 from catalog.models import (City, IntraStateTax, ProductReview,
                             ProductReviewSummary, StateProvince, Vendor,
-                            VendorAdminUser, VendorProduct, ZipCode)
+                            VendorAdminUser, VendorProduct, ZipCode,ProductStockRecord,ProductStockSummary)
 from catalog.views import get_product_reward_points
 from checkout import checkout2
 from checkout.checkout2 import deduct_reward_points
@@ -40,7 +40,9 @@ from checkout.models import (Invoice, InvoiceLineItem, Order, OrderCancel,
                              OrderItem, OrderReturn, OrderReturnItem,
                              OrderReturnPolicy, ProductStockIssue, Refund,
                              ReturnProductStockRecord, Shipment,
-                             VendorProductOrderReturnPolicy)
+                             VendorProductOrderReturnPolicy,OrderCancelItem)
+
+
 from company.models import CompanyProfile
 from customercredit.models import CreditReconciliationSummary, CustomerCredit
 from dateutil.relativedelta import relativedelta
@@ -83,7 +85,7 @@ from wishlist.models import Wishlist, WishlistItem
 from xhtml2pdf import pisa
 
 from . import profile
-from .forms import (ExampleFormSetHelper, OrderCancel2Form, OrderCancel3Form,
+from .forms import (ExampleFormSetHelper, OrderCancel2Form, OrderCancel3Form,OrderCancelItemForm,
                     OrderItemFormSet, OrderReturn2Form, OrderReturnForm,
                     OrderReturnItemForm, OrderReturnItemFormSet, RefundForm,
                     UserCreateForm, UsernameChangeForm,
@@ -94,6 +96,10 @@ from .models import (CustomerCart, CustomerCartDesc, CustomerCartItem,
                      EmailSubscriber, RegisteredYearCode, UserAddress,
                      UserPreferredVendor, UserProfile)
 from catalog.models import Country
+
+from myutils.decimal_utils import round_decimal
+from checkout.views import paypal_refund_amount
+from cart.cart2 import calc_shp_chargs,get_free_shp_charges
 
 # Get an instance of a logger
 logger = logging.getLogger(__name__)
@@ -799,7 +805,7 @@ def send_vendor_account_confirmation(request, username, activation_key, email, v
 
 def register_vendor(request, template_name="registration/register_vendor.html"):
     #company_profile = CompanyProfile.objects.first()
-    if ECOMM_COUNTRY == "UK" and not (request.user.is_authenticated and (request.user.is_staff == True or request.user.is_superuser == True)):
+    if ECOMM_COUNTRY == "UK" and not (request.user.is_authenticated and request.user.is_superuser == True):
         return render(request, '404.html')
     else:
         pass
@@ -1624,6 +1630,19 @@ def ajax_login(request, template_name='accounts/login.html'):
             user = authenticate(username=username, password=password)
             if user.is_active:
                 login(request, user)
+                if request.user.is_authenticated and request.user.is_staff == False and request.user.is_superuser ==False:
+                    # CartItem.objects.filter(user=request.user,is_buy_now=True).delete()
+                    cart_item_qs=CartItem.objects.filter(user=request.user,is_buy_now=False).order_by('-created')
+                    cart_id=''
+                    for cart in cart_item_qs[:1]:
+                        cart_id= str(cart.cart_id)
+                    request.session['cart_id'] = cart_id
+
+                    try:
+                        user_profile = UserProfile.objects.get(user=request.user)
+                        request.session['user_pref_pincode'] = user_profile.shipping_zip
+                    except UserProfile.DoesNotExist:
+                        pass
                 if request.POST.get('next'):
                     return HttpResponse(request.POST.get('next', '/'))
                 else:
@@ -2601,6 +2620,17 @@ def account_order_details(request, template_name="accounts/order_details.html"):
         shipped = Order.SHIPPED
         cancelled = Order.CANCELLED
         completed = Order.COMPLETED
+
+        today = timezone.now()
+        last_7_days_from_today = today + relativedelta(days=-7)
+        last_15_days_from_today = today + relativedelta(days=-15)
+        last_30_days_from_today = today + relativedelta(months=-1)
+        this_month_start = today + relativedelta(months=-1, day=1, hour=0, minute=0, second=0, microsecond=0)
+        last_month_till_prev_month = today + relativedelta(day=1, hour=0, minute=0, second=0, microsecond=0)
+        last_six_months_from_today = today + relativedelta(months=-6, hour=0, minute=0, second=0, microsecond=0)
+        lst_six_months_till_prev_month = today + relativedelta(months=-6, day=1, hour=0, minute=0, second=0,
+                                                               microsecond=0)
+
 
         order = None
         order_placed = request.GET.get('ord')
@@ -3611,6 +3641,8 @@ def order_cancel_partial(request, order_id, template_name="registration/order_ca
                 refund_form  = RefundForm(request.POST,refund_opt=refund_opt)
                 order.status=4
                 order.save()
+                if settings.ECOMM_COUNTRY == "UK":
+                    refund = paypal_refund_amount(request,order_id,order.order_total)
                 deduct_reward_points(order)
                 if refund_form.is_valid():
                     order_cancel = OrderCancel.objects.create(order=order,reason=reason,refund_opt=refund_opt,cancel_date=today)
@@ -3633,13 +3665,43 @@ def order_cancel_partial(request, order_id, template_name="registration/order_ca
                 reason = order_cancel_form_cod.cleaned_data.get('reason')
                 order_id=request.POST.get('order')
                 order=Order.objects.get(id=order_id)
-                order.status=4
-                order.save()
-                send_order_cancel_notification(request,order_id,reason)
-                deduct_reward_points(order)
-                order_cancel = OrderCancel.objects.create(order=order,reason=reason,cancel_date=today)
-                message = "Order Cancel request has been submitted."
-                response = {'message':messages.success(request,message)}
+                
+                if settings.ECOMM_COUNTRY == "UK":
+                    order_cancel = OrderCancel.objects.create(order=order,cancel_status=OrderCancel.CANCELLED,reason=reason,cancel_date=today)
+                    refund = paypal_refund_amount(request,order_id,order.paypal_refund_total)
+                    order_items = OrderItem.objects.filter(order__id=order_id)
+                    for order_item in order_items:
+                        issue_qs = ProductStockIssue.objects.filter(order_line=order_item).select_related('stock_record')
+                        if issue_qs:
+                            # print(order_item.quantity,'order_item.quantity')
+                            issue = issue_qs.first()
+                            affected_rows = ProductStockRecord.objects.filter(id=issue.stock_record.id).update(allocated_quantity=F('allocated_quantity') - order_item.quantity)
+                            issue.quantity = 0
+                            issue.save()
+                            affected_rows = ProductStockSummary.objects.filter(vendor_product=order_item.vendor_product).update(quantity=F('quantity') + order_item.quantity)
+                    if refund:
+                        if refund.status_code == 201:
+                            print('Order Cancel Amount Refunded Successfully')
+                            refund = refund.json()
+                            status = refund.get('status','')
+                            refund_id = refund.get('id','')
+                            link = refund.get('links',[])
+                            order_refund = Refund.objects.create(order_cancel=order_cancel,payment_txnid=refund_id,refund_amt=order.order_total,refund_response=refund,refund_date=today)
+                            order.status=4
+                            order.save()
+                            send_order_cancel_notification(request,order_id,reason)
+                            deduct_reward_points(order)
+                            message = messages.success(request,"Your order has been successfully cancelled.")
+                    else:
+                        message = messages.error(request,"Unable to process refund at this time.")
+                else:
+                    order.status=4
+                    order.save()
+                    order_cancel = OrderCancel.objects.create(order=order,reason=reason,cancel_date=today)
+                    message = messages.success(request,"Order Cancel request has been submitted.")
+                    send_order_cancel_notification(request,order_id,reason)
+                    deduct_reward_points(order)
+                response = {'message':message}
                 return HttpResponse(response)
         else:
             print(order_cancel_form_cod.errors)
@@ -3683,7 +3745,7 @@ def send_order_cancel_notification(request,order_id,reason):
         send_mail_util('mailers_inline_css/customer-order-cancel-notification.html',
                        "Order Cancel Notification for order# %s" % (order.id),
                        [user_email],
-                       request, {'order_id': order_id,'status':'Requested', 'username': user_name, 'SITE_URL': SITE_URL}, email_list)
+                       request, {'order_id': order_id,'status':'Processed', 'username': user_name, 'SITE_URL': SITE_URL}, email_list)
     except Exception as e:
         # log errrors to log file
         logger.exception("error while sending order cancel notification email to customer.")
@@ -3877,3 +3939,80 @@ def get_orderwise_pending_reward_points(user, order_items):
         earned_reward_points = p_reward_point * order_item.quantity
         order_reward_dict[order_item.order.id].append(earned_reward_points)
     return order_reward_dict
+
+def get_shipping_charges_after_cancel_item(request,vendor,order_id):
+    shipping_charges = decimal.Decimal('0.00')
+    total = decimal.Decimal('0.00')
+    total_weight_in_grams = decimal.Decimal('0.00')
+    items = OrderItem.objects.filter(order__id=order_id).select_related('vendor_product')
+    for item in items:
+        total += item.item_total
+        total_weight_in_grams += item.total_weight_in_grams
+
+    tup=calc_shp_chargs(vendor,total,total_weight_in_grams)
+    shp_chrgs, shp_chrgs_slab_from_gms, shp_chrgs_slab_to_gms, shp_chrgs_slab_from_price, shp_chrgs_slab_to_price, shp_chrgs_type = tup
+    shipping_charges = decimal.Decimal(shp_chrgs)
+    # shipping_charges = get_free_shp_charges(vendor,total,shp_chrgs)
+    # print(shipping_charges,shp_chrgs,'----------------------')
+    return shipping_charges,total
+
+def order_item_cancel_partial(request, order_id,item_id, template_name="accounts/order_item_cancel_partial.html"):
+
+    order=get_object_or_404(Order.objects.select_related(), pk=order_id, user=request.user)
+    order_item=get_object_or_404(OrderItem.objects.select_related('vendor_product'), pk=item_id)
+    page_title = 'Order Details for Order #' + order_id
+    today = timezone.now()
+    response = {}
+    if request.method == 'POST':
+        order_cancel_form = OrderCancelItemForm(request.POST)
+        if order_cancel_form.is_valid():
+            with transaction.atomic():
+                reason = order_cancel_form.cleaned_data.get('reason')
+                order_cancel = OrderCancelItem.objects.create(order=order,order_line=order_item,vendor_product=order_item.vendor_product,quantity=order_item.quantity,reason=reason,cancel_status=OrderCancel.CANCELLED,cancel_date=today)
+                if settings.ECOMM_COUNTRY == "UK":
+                    #add back to stock
+                    issue_qs = ProductStockIssue.objects.filter(order_line=order_item).select_related('stock_record')
+                    if issue_qs:
+                        issue = issue_qs.first()
+                        affected_rows = ProductStockRecord.objects.filter(id=issue.stock_record.id).update(allocated_quantity=F('allocated_quantity') - order_item.quantity)
+                        issue.quantity = 0
+                        issue.save()
+                        affected_rows = ProductStockSummary.objects.filter(vendor_product=order_item.vendor_product).update(quantity=F('quantity') + order_item.quantity)
+                    #refund
+                    refund = paypal_refund_amount(request,order_id,order_item.item_total)
+                    if refund:
+                        if refund.status_code == 201:
+                            print('Order Item Cancel Amount Refunded Successfully')
+                            refund = refund.json()
+                            status = refund.get('status','')
+                            refund_id = refund.get('id','')
+                            link = refund.get('links',[])
+                            order_refund = Refund.objects.create(order_cancel_item=order_cancel,payment_txnid=refund_id,refund_amt=order.order_total,refund_response=refund,refund_date=today)
+                            order_items=OrderItem.objects.filter(id=item_id).delete()
+                            vendor = order_item.vendor_product.vendor
+                            shipping_charges,total=get_shipping_charges_after_cancel_item(request,vendor,order_id) 
+                            order.shipping_charges = round_decimal(shipping_charges)
+                            order.paypal_refund_total = round_decimal(order.paypal_refund_total - order_item.item_total)
+                            order.balance_payable_by_payment_method = round_decimal(total + shipping_charges)
+                            order.order_total = round_decimal(total + shipping_charges)
+                            order.save()
+                            deduct_reward_points(order)
+                            send_order_cancel_notification(request,order_id,reason)
+                            message = messages.success(request,"Your order has been successfully cancelled.")
+                    else:
+                        message = messages.error(request,"Unable to process refund at this time.")
+                else:
+                    order_items=OrderItem.objects.filter(id=item_id).delete()
+                    message = messages.success(request,"Order Cancel request has been submitted.")
+                    deduct_reward_points(order)
+                    send_order_cancel_notification(request,order_id,reason)
+                response.update({'message':message})
+
+            return HttpResponse(response)
+        else:
+            print(order_cancel_form.errors)
+
+    else:
+        order_cancel_form = OrderCancelItemForm(initial={'order':order.id,})
+
+    return render(request, template_name, locals())

@@ -2,12 +2,12 @@
 {% load catalog_tags %}
 
 
-<section class="order-detail-section" style="padding:10px;">
+<section class="order-detail-section" style="padding:2px;">
     <div class="row" id="placeholder_div">
 
         <!-- content start -->
         <div class="col-lg-12 col-md-12 col-sm-12 col-12 content-col">
-            <div class="order-box font_size_14"style="overflow-x:auto;">
+            <div class="order-box font_size_14" style="overflow-x:auto;margin-top:-35px">
                 <table class="round-border" cellpadding="0" cellspacing="0">
                     <tbody>
                     <tr class="order-details-head-row">
@@ -16,14 +16,14 @@
                             <p>Ordered on {{ order.order_date }} </p>
 
                         </td>
-                        <td colspan="4">
+                        <td colspan="4 mr-1">
                             <strong>Sold by: {{ order.vendor_exact_business_name|default_if_none:order.vendor_title }} </strong>
                             <div>
-                                {{ order.vendor_addressline1 }} <br/>
+                                {{ order.vendor_addressline1 }} <br>
                                 {% if order.vendor_addressline2 %}{{ order.vendor_addressline2 }}
-                                    <br/>{% endif %}
-                                {{ order.vendor_city|default:"" }} - {{ order.vendor_zipcode|default:"" }} <br/>
-                                {% if order.vendor_state %}{{ order.vendor_state|default:"" }} <br/> {% endif %}
+                                    <br>{% endif %}
+                                {{ order.vendor_city|default:"" }} - {{ order.vendor_zipcode|default:"" }} <br>
+                                {% if order.vendor_state %}{{ order.vendor_state|default:"" }} <br> {% endif %}
 
                                 {% if order.vendor_gst_registration_no %}
 
@@ -39,7 +39,7 @@
                         </td>
                         <td colspan="2" align="right">
                             <div style="padding: 2px">
-                                <img src="{{ site_url }}/static/dist/images/logo.svg"
+                                <img src="{{ site_url }}/static/images/logo.svg"
                                      style="width: 100px; display: inline-block">
                             </div>
                         </td>
@@ -178,7 +178,7 @@
                             <strong>Grand Total:</strong><br/>
                         </td>
                         <td colspan="1">
-                            {{ order.shipping_charges|currency }}<br/>
+                            {{ order.shipping_charges|currency|default:"0.00" }}<br/>
                             {% if order.coupon_code %}
                                 {{ order.coupon_discount_amount|currency }}<br/>
                             {% endif %}

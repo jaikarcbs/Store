@@ -44,6 +44,16 @@
     background-color: #f3f3f3;
     padding: 0px 3px;
 }
+
+.pr-search-btn{
+    border-left-style: none !important;
+    border-top-right-radius :19.5px !important;
+    border-bottom-right-radius :19.5px !important;
+    height: 35px;
+    background-color: #f3f3f3 !important;
+
+    
+}
 </style>
 <div class="container-fluid p-0 shadow">
     <div class="container">
@@ -80,8 +90,8 @@
                                        <div class="col-lg1-3">
                                          <button class="input-group-text   
                                            product  font_size_14 
-                                           search_icon_part" 
-                                           style="width: 45px;height: 38px;" type="submit"
+                                           pr-search-btn border-0" style="width:45px;height: 38px;"
+                                            type="submit"
                                             ><img src="/static/dist/images/search_glass.svg" class="font_size_14">
                                         </button>
                                        </div>
@@ -126,10 +136,8 @@
 
                      <li class="nav-item ml-3 mt-1">
                         {% if request.user.is_authenticated %}
-                        <a href="{% url 'wishlist' %}">
-                            <img src="{% static '/dist/images/wishlist.svg' %}">
-                            
-                        </a>
+                        {% wish_list_box request %}
+                       
                         {% else %}
                         <a id="login" class=" clk_FormReq" href="{% url 'wishlist' %}">
                         <img src="{% static '/dist/images/wishlist.svg' %}"  >

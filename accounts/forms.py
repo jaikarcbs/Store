@@ -11,7 +11,7 @@ from django.contrib.auth.models import User
 from crispy_forms.helper import FormHelper
 from crispy_forms.layout import Layout, Fieldset, ButtonHolder, Submit, Div, Field, HTML
 from django.forms.models import modelformset_factory
-from checkout.models import Order, OrderItem, OrderReturn, OrderReturnItem, OrderReturnReason, OrderCancel,Refund
+from checkout.models import Order, OrderItem, OrderReturn, OrderReturnItem, OrderReturnReason,OrderCancelItem, OrderCancel,Refund
 from checkout.models import ProductStockSummary
 from django.utils.safestring import mark_safe
 # from django.db.models.loading import get_model
@@ -381,9 +381,12 @@ class UserProfileForm(forms.ModelForm):
                         if city is None:
                             district = zipcode.district
                             city = district.cities.filter(is_capital=True).first()
+                            if city:
+                                self.cleaned_data['shipping_city2'] = city.name
+                                self.cleaned_data['billing_city2'] = city.name
 
                         self.cleaned_data['shipping_city'] = city
-                        self.cleaned_data['shipping_city2'] = city.name
+                        # self.cleaned_data['shipping_city2'] = city.name
                         self.cleaned_data['shipping_state'] = zipcode.state
                         self.cleaned_data['shipping_country'] = zipcode.country
 
@@ -393,7 +396,7 @@ class UserProfileForm(forms.ModelForm):
                         if not billing_zip:
                             self.cleaned_data['billing_zip'] = shipping_zip
                             self.cleaned_data['billing_city'] = city
-                            self.cleaned_data['billing_city2'] = city.name
+                            # self.cleaned_data['billing_city2'] = city.name
                             self.cleaned_data['billing_state'] = zipcode.state
                             self.cleaned_data['billing_country'] = zipcode.country
 
@@ -1990,7 +1993,7 @@ class OrderCancel3Form(forms.ModelForm):
             # 'status',
         )
 
-        widgets = {'reason': forms.Textarea(),
+        widgets = {'reason': forms.Textarea(attrs={'rows':6}),
          }
 
 class OrderCancel2Form(forms.ModelForm):
@@ -2022,6 +2025,33 @@ class OrderCancel2Form(forms.ModelForm):
 
         widgets = {'reason': forms.Textarea(),
         'refund_opt': forms.Select(),
+         }
+
+class OrderCancelItemForm(forms.ModelForm):
+    # return_amount_total = forms.CharField(required=False)
+    def __init__(self, *args, **kwargs):
+        super(OrderCancelItemForm, self).__init__(*args, **kwargs)
+        # self.fields['refund'].required = True
+        self.fields['reason'].required = True
+        # self.fields['refund_opt'].required = True
+        # self.fields['return_amount_total'].widget.attrs['readonly'] = True
+        if self.initial and 'order' in self.initial:
+            self.fields['order'].required = self.initial.get('order')
+
+        self.helper = FormHelper()
+        self.helper.form_tag = False
+        self.helper.layout = Layout(
+            Div('reason', css_class='col-md-4'),
+        )
+
+    class Meta:
+        model = OrderCancelItem
+        fields = (
+            'reason',
+            'order',
+        )
+
+        widgets = {'reason': forms.Textarea(),
          }
 
 class UserProfileAddressForm(forms.ModelForm):

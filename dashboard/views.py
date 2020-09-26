@@ -97,6 +97,8 @@ from mascat import models as mascat_models
 from catalog import models as catalog_models
 from myutils import import_csv as myutils
 from . import forms
+from django.contrib.auth.models import User
+
 # Get an instance of a logger
 logger = logging.getLogger(__name__)
 from myutils.shipstation import ShipmentLabel , ShipStationAddress , ShipStationContainer , ShipStationWeight
@@ -1393,24 +1395,28 @@ def vendor_dashboard_customer(request, vendor_slug=None, template_name='dashboar
             customer_id = form.cleaned_data['customer_id']
             customer_name = form.cleaned_data['customer_name']
             customer_email = form.cleaned_data['customer_email']
-            if customer_id and customer_email:
-                customer_order_qs = Order.objects.filter(user__userprofile__id=int(customer_id),email=customer_email, vendor__slug=vendor_slug)
-            elif customer_id:
-                customer_order_qs = Order.objects.filter(user__userprofile__id=int(customer_id),vendor__slug=vendor_slug)
+            search = False
+           
+            if customer_name and customer_email:
+                customer_order_qs = Order.objects.filter(user__username=customer_name,email=customer_email, vendor__slug=vendor_slug)
+            elif customer_name:
+                customer_order_qs = Order.objects.filter(user__username=customer_name,vendor__slug=vendor_slug)
             elif customer_email:
                 customer_order_qs = Order.objects.filter(email=customer_email, vendor__slug=vendor_slug)
-           
-            if not customer_order_qs:
-                messages.error(request,"No orders found")
+               
+            # if not customer_order_qs:
+            #     messages.error(request,"No orders found")
+            form = CustomerSearchForm(initial={'customer_email':customer_email})
             
             context.update({'order_list':customer_order_qs,'form':form})
 
             return render(request, template_name, context)
 
     else:
-        form = CustomerSearchForm(request.POST)
-        context.update({'form':form})
-        return render(request, template_name, context)
+        form = CustomerSearchForm()
+        
+    context.update({'form':form})
+    return render(request, template_name, context)
 
 
 
@@ -1432,7 +1438,7 @@ def vendor_dashboard_customer(request, vendor_slug=None, template_name='dashboar
     return render(request, template_name, locals())
 
     '''
-    return render(request, template_name, context)
+    # return render(request, template_name, context)
 
 def customer_autocomplete(request):
     if request.is_ajax():

@@ -465,8 +465,8 @@ class RetrieveVendorView(generics.ListAPIView):
         return queryset
 
 @api_view(['GET'])
-@permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication,))
+# @permission_classes((IsAuthenticated,))
+# @authentication_classes((TokenAuthentication,))
 def vendor_list_by_city(request, pk):
     """
     get list of vendors by city.
@@ -801,6 +801,10 @@ class ProductReviewSerializer(serializers.ModelSerializer):
             'is_approved',
             'content',
         )
+    def to_representation(self, instance):
+      representation = super(ProductReviewSerializer, self).to_representation(instance)
+      representation['created'] = instance.created.strftime("%b.%d,%Y, %H:%M %p")
+      return representation
 
 class VendorProductSerializer(serializers.HyperlinkedModelSerializer):
     """
@@ -4333,8 +4337,8 @@ def make_pagechunk_json(page_chunk):
     return jpage_chunk
 
 @api_view(['GET'])
-@permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication,))
+# @permission_classes((IsAuthenticated,))
+# @authentication_classes((TokenAuthentication,))
 def orderthankingyou(request):
     try:
         order_thank_you_obj = make_order_thank_you()
@@ -4358,11 +4362,11 @@ def orderthankingyou(request):
 
 
 @api_view(['GET'])
-@permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication,))
+# @permission_classes((IsAuthenticated,))
+# @authentication_classes((TokenAuthentication,))
 def shopbybrand(request):
     try:
-        shop_by_brand = make_shop_by_brand()
+        shop_by_brand = make_shop_by_brand(request)
         data = ObjDict()
         data.brand_page_chunck = []
         if shop_by_brand.page_chunk:
@@ -4384,8 +4388,8 @@ def shopbybrand(request):
 
 from objdict import ObjDict
 @api_view(['GET'])
-@permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication,))
+# @permission_classes((IsAuthenticated,))
+# @authentication_classes((TokenAuthentication,))
 def get_homepage(request):
     home_page = make_homepage_config()
     preferred_vendors = get_pref_vendors(request)
@@ -4580,8 +4584,8 @@ def get_shopby_list_data(request):
 
 
 @api_view(['GET'])
-@permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication,))
+# @permission_classes((IsAuthenticated,))
+# @authentication_classes((TokenAuthentication,))
 def category_list(request):
     try:
         vendor_list,categories_list,brand_list=get_shopby_list_data(request)
@@ -4605,8 +4609,8 @@ def category_list(request):
 
 
 @api_view(['GET'])
-@permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication,))
+# @permission_classes((IsAuthenticated,))
+# @authentication_classes((TokenAuthentication,))
 def brand_list(request):
     try:
 
@@ -4647,8 +4651,8 @@ def brand_list(request):
 
 
 @api_view(['GET'])
-@permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication,))
+# @permission_classes((IsAuthenticated,))
+# @authentication_classes((TokenAuthentication,))
 def vendor_list(request):
     try:
 
@@ -4695,7 +4699,21 @@ class WishlistItemSerializer(serializers.ModelSerializer):
         model = WishlistItem
         fields = ['id', 'vendor_product', 'wishlist', ]
 
+    def create(self, validated_data):
+        vendor_product = validated_data.pop('vendor_product')
+        wishlist = validated_data.pop('wishlist')
+        # user = self.context['request'].user
+        vp_id = None
+        try:
+            vp_id = WishlistItem.objects.get(vendor_product=vendor_product,wishlist=wishlist)
+        except:
+            pass
+        if vp_id:
+            raise serializers.ValidationError({'detail':"Product already Exist In Wishlist"})
 
+        wishlist_item = WishlistItem.objects.create(vendor_product=vendor_product,wishlist=wishlist)
+
+        return wishlist_item
 
 def get_wishlist_details(request,item):
     data = ObjDict()
@@ -4725,7 +4743,7 @@ def get_wishlist_details(request,item):
 def wish_list(request):
     '''request body=
     {
-    "vendor_product":1,
+    "vendor_product":1
     }
     '''
 
@@ -4740,15 +4758,22 @@ def wish_list(request):
                 data.rows.append(itmm)
             json_data = json.dumps(data)
             return Response(json.loads(json_data))
+        except Wishlist.DoesNotExist:
+            msg = {'error':"Wishlist DoesNotExist"}
+            return Response(msg,status=status.HTTP_404_NOT_FOUND)
+        
         except Exception as e:
             import traceback; traceback.print_exc();
             logger.exception("unexpected error!")
             raise e
 
     elif request.method == 'POST':
-        wishlist = Wishlist.objects.get(customer=request.user)
+        try:
+            wishlist = Wishlist.objects.get(customer=request.user)
+        except Wishlist.DoesNotExist:
+            wishlist = Wishlist.objects.create(customer=request.user)
         request.data['wishlist'] = wishlist.id
-        print(request.data,'request')
+        # print(request.data,'request')
         serializer = WishlistItemSerializer(data=request.data)
         if serializer.is_valid(raise_exception=True):
             serializer.save()
@@ -5085,8 +5110,8 @@ class OtherVpsSerializer(serializers.ModelSerializer):
 
 
 @api_view(['GET'])
-@permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication,))
+# @permission_classes((IsAuthenticated,))
+# @authentication_classes((TokenAuthentication,))
 def product_detail_page(request, pk):
 
     cust_category = None
@@ -5150,8 +5175,8 @@ def product_detail_page(request, pk):
 
 
 @api_view(['GET'])
-@permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication,))
+# @permission_classes((IsAuthenticated,))
+# @authentication_classes((TokenAuthentication,))
 def auto_complete(request):
     try:
         url_dict = HAYSTACK_CONNECTIONS.get('default')
@@ -5252,8 +5277,8 @@ def get_landing_page_facetednav(request,data,min_price,max_price):
     return facet_data
 
 @api_view(['GET'])
-@permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication,))
+# @permission_classes((IsAuthenticated,))
+# @authentication_classes((TokenAuthentication,))
 def landing_page_brand_catalog(request,pk):
     try:
         page = request.GET.get("page", 1)
@@ -5322,8 +5347,8 @@ def landing_page_brand_catalog(request,pk):
         raise e
 
 @api_view(['GET'])
-@permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication,))
+# @permission_classes((IsAuthenticated,))
+# @authentication_classes((TokenAuthentication,))
 def landing_page_category_catalog(request,pk):
     try:
         page = request.GET.get("page", 1)
@@ -5428,8 +5453,8 @@ class VendorInfoSerializer2(serializers.ModelSerializer):
 
 
 @api_view(['GET'])
-@permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication,))
+# @permission_classes((IsAuthenticated,))
+# @authentication_classes((TokenAuthentication,))
 def landing_page_vendor_catalog(request,pk):
     try:
 
@@ -5510,8 +5535,8 @@ def landing_page_vendor_catalog(request,pk):
 from django.core.paginator import Paginator, EmptyPage, PageNotAnInteger
 
 @api_view(['GET'])
-@permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication,))
+# @permission_classes((IsAuthenticated,))
+# @authentication_classes((TokenAuthentication,))
 def landing_page_catalog_new(request):
     try:
 
@@ -5583,8 +5608,8 @@ def landing_page_catalog_new(request):
 # landing pages configarations****************************************
 
 @api_view(['GET'])
-@permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication,))
+# @permission_classes((IsAuthenticated,))
+# @authentication_classes((TokenAuthentication,))
 def landing_page_category_rows(request, pk):
     try:
         category = Category.objects.get(id=pk)
@@ -5625,14 +5650,19 @@ def landing_page_category_rows(request, pk):
         json_data = data.dumps()
 
         return Response(json.loads(json_data))
+    except Category.DoesNotExist:
+        logger.exception("Category DoesNotExist!")
+        msg = {'error':"Category DoesNotExist"}
+        return Response(msg,status=status.HTTP_404_NOT_FOUND)
+        
     except Exception as e:
         import traceback; traceback.print_exc();
         logger.exception("unexpected error!")
         raise e
 
 @api_view(['GET'])
-@permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication,))
+# @permission_classes((IsAuthenticated,))
+# @authentication_classes((TokenAuthentication,))
 def landing_page_brand_rows(request, pk):
     try:
         brand = Brand.objects.get(id=pk)
@@ -5672,14 +5702,18 @@ def landing_page_brand_rows(request, pk):
         json_data = data.dumps()
 
         return Response(json.loads(json_data))
+    except Brand.DoesNotExist:
+        msg = {'error':"Brand DoesNotExist"}
+        return Response(msg,status=status.HTTP_404_NOT_FOUND)
+        
     except Exception as e:
         import traceback; traceback.print_exc();
         logger.exception("unexpected error!")
         raise e
 
 @api_view(['GET'])
-@permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication,))
+# @permission_classes((IsAuthenticated,))
+# @authentication_classes((TokenAuthentication,))
 def landing_page_vendor_rows(request, pk):
     try:
         vendor = Vendor.objects.get(id=pk)
@@ -5720,6 +5754,11 @@ def landing_page_vendor_rows(request, pk):
         json_data = data.dumps()
 
         return Response(json.loads(json_data))
+    except Vendor.DoesNotExist:
+        logger.exception("Vendor DoesNotExist!")
+        msg = {'error':"Vendor DoesNotExist"}
+        return Response(msg,status=status.HTTP_404_NOT_FOUND)
+        
     except Exception as e:
         import traceback; traceback.print_exc();
         logger.exception("unexpected error!")
@@ -5770,8 +5809,8 @@ def get_company_details(request):
     #     raise e
 
 @api_view(['GET'])
-@permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication,))
+# @permission_classes((IsAuthenticated,))
+# @authentication_classes((TokenAuthentication,))
 def get_currency(request):
     try:
         data = ObjDict()

@@ -4,22 +4,7 @@
 {% include 'messages.html' %}
 <div class="error_messages"></div>
 <form action="." method="post" class="" role="form" id="customer_search_form">{% csrf_token %}
-        <div class="row">
-    <div class="col-md-4">
-        {{form.customer_name|as_crispy_field}}
-        {{form.customer_id|as_crispy_field}}
-    </div>
-    <div class="col-md-4">
-        {{form.customer_email|as_crispy_field}}
-    </div>
-    <div class="col-md-4" style="margin-top: 29px;">
-        <input type="submit" value="Search" name="submit" class="btn btn_outline_orange" />
-    </div>
-<!--     <div class="col-md-2">
-    </div>
- -->    </div>
-</form>
-{% if form.non_field_errors %}
+    {% if form.non_field_errors %}
                     <div class="list-unstyled messages">
                       <div class="alert alert-danger alert-dismissible">
                         <button type="button" class="close" data-dismiss="alert" aria-label="Close">
@@ -30,6 +15,21 @@
                       </div>
                   </div>
           {% endif %}
+        <div class="row">
+    <div class="col-md-4">
+        {{form.customer_email|as_crispy_field}}
+ 
+        {{form.customer_name|as_crispy_field}}
+        {{form.customer_id|as_crispy_field}}
+    </div>
+    <div class="col-md-4" style="margin-top: 29px;">
+        <input type="submit" value="Search" name="submit" class="btn btn_outline_orange" />
+    </div>
+<!--     <div class="col-md-2">
+    </div>
+ -->    </div>
+</form>
+
 <br>
 
 {% if order_list %}

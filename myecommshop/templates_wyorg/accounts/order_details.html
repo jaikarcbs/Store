@@ -165,7 +165,7 @@ padding-bottom : 10px !important;
                 <div class=" text-center">
 <a href="{% url 'printable_order_summary' %}?orderId={{ order.id }}">
                 <button class="btn btn_green border_radius px-4 py-2" onclick="check_payment_mode()">
-                    Print Invoice
+                    Print Order Details
                 </button></a>
                 </div>
             </div>
@@ -335,7 +335,7 @@ padding-bottom : 10px !important;
                             {% endcomment %}
                             <span class="d-button d-button-normal d-spacing-mini d-button-base" id="returnOrReplace">
                               <span class="d-button-inner">
-                                <a id="Return-or-replace-items_1" data-toggle="modal" data-target="#myModal2" data-url="{{ order.get_absolute_url }}" class="d-button-text" role="button">
+                                <a id="Return-or-replace-items_1" data-toggle="modal" data-target="#myModal2" data-url="{% url 'order_return' order_id=order.id %}" class="d-button-text" role="button">
                                   Return Or Replace Items
                                 </a>
                               </span>

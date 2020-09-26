@@ -23,7 +23,7 @@ from django.http import Http404
 from django.shortcuts import get_object_or_404, render_to_response
 from django.template import RequestContext
 from myecommshop.settings import (EMAIL_HOST_USER, EMAIL_SUPERADMIN_USER,
-                                  SITE_URL)
+                                  SITE_URL,ECOMM_COUNTRY)
 from myutils.mail_utils import send_mail_util
 from myutils.msg91 import SendMessage
 from myutils.rest_utils import DefaultsMixin
@@ -44,6 +44,11 @@ from objdict import ObjDict
 
 from .models import UserAddress, UserPreferredVendor, UserProfile
 from .views import send_order_cancel_notification
+from rest_framework.generics import UpdateAPIView
+from django.utils.translation import gettext_lazy as _
+from django.conf import settings
+import myutils.postcodes  as postcodes
+api  = postcodes.Api(debug_http=True)
 
 # Get an instance of a logger
 logger = logging.getLogger(__name__)
@@ -285,6 +290,7 @@ class UserProfileSerializer(serializers.HyperlinkedModelSerializer):
 
         return user_profile
 
+
     # def validate_city(self, value):
     #     # """
     #     # Check that the blog post is about Django.
@@ -353,7 +359,7 @@ class UserProfileSerializer(serializers.HyperlinkedModelSerializer):
 
 @api_view(['POST'])
 # @permission_classes((IsAuthenticated,))
-# @authentication_classes((TokenAuthentication))
+# @authentication_classes((TokenAuthentication,))
 def user_profile_register(request):
     """
     {
@@ -748,7 +754,7 @@ class Order_itemsSerializer(serializers.ModelSerializer):
                 'price',
                 # 'weight_in_grams',
                 # 'total_weight_in_grams',
-                # 'tax_amount',
+                'tax_amount',
                 'item_total',
                 # 'universal_product_sku',
                 # 'vendor_sku',
@@ -813,8 +819,27 @@ class OrderInfoSerializer(serializers.ModelSerializer):
     order_items = Order_itemsSerializer(many=True, read_only=True)
     order_return = Order_returnSerializer(many=True, read_only=True)
     order_date = serializers.SerializerMethodField()
+    status_title = serializers.SerializerMethodField()
+
     def get_order_date(self,obj):
-        return obj.order_date.date()
+        return (obj.order_date.strftime("%a %d %B %Y")).upper()
+
+    def get_status_title(self,obj):
+        status = ""
+        if obj.status == 1:
+            status = "SUBMITTED" 
+        if obj.status == 2:
+            status = "PROCESSED"
+        if obj.status == 3:
+            status = "SHIPPED"  
+        if obj.status == 4:
+            status = "CANCELLED"
+        if obj.status == 5:
+            status = "COMPLETED"
+        if obj.status == 6:
+            status = "DRAFT"
+
+        return status
 
     class Meta:
         model = Order
@@ -845,6 +870,7 @@ class OrderInfoSerializer(serializers.ModelSerializer):
                   # 'billing_zip',
                   # 'order_date',
                   'status',
+                  'status_title',
                   # 'ip_address',
                   # 'user',
                   'invoice_document',
@@ -895,6 +921,7 @@ class OrderInfoSerializer(serializers.ModelSerializer):
                   )
 
 
+
 @api_view(['GET'])
 @permission_classes((IsAuthenticated,))
 @authentication_classes((TokenAuthentication,))
@@ -915,7 +942,7 @@ def my_account(request):
         orderreturnpolicyserializer = OrderreturnpolicyInfoSerializer(order_returnpolicy_qs, many=True, context={'request': request, })
 
         order_serializer = OrderInfoSerializer(orders_qs, many=True, context={'request': request, })
-
+        # print(order_serializer,'order_serializerorder_serializer')
         # my returns **************
         # order_returns_qs = OrderReturn.objects.filter(customer=request.user)
 
@@ -949,7 +976,6 @@ def my_account(request):
 
         # my name **************
         # name = request.user.username
-
         return Response({'my_orders': order_serializer.data,'vp_order_returnpolicy':vp_orderreturnpolicyserializer.data,'order_returnpolicy':orderreturnpolicyserializer.data,
                          'my_credit': customer_credit_dict})
     except Exception as e:
@@ -1314,3 +1340,747 @@ def order_return(request,order_id):
             send_order_cancel_notification(request,order.id,reason)
             return Response(serializer.data, status=201)
         return Response(serializer.errors, status=400)
+
+
+
+
+# update user name 
+
+class UsernameSerializer(serializers.ModelSerializer):
+    first_name = serializers.CharField(max_length=50)
+    last_name = serializers.CharField(max_length=50)
+    username = serializers.CharField(max_length=50)
+    class Meta:
+        model = User
+        fields = ('id', 'first_name', 'last_name', 'username')
+        extra_kwargs = {'first_name' : {'required' : False}, 'last_name' : {'required' : False}}
+        # fields = '__all__'
+
+
+@api_view(['GET', 'PUT'])
+@permission_classes((IsAuthenticated,))
+@authentication_classes((TokenAuthentication,))
+def update_user(request, pk):
+    data = request.data
+    try:
+        user_detail = User.objects.get(pk=pk)
+    except User.DoesNotExist:
+        return Response(status=status.HTTP_404_NOT_FOUND)
+
+    if request.method == 'GET':
+        serializer = UsernameSerializer(user_detail)
+        return Response(serializer.data)
+
+    elif request.method == 'PUT':
+        serializer = UsernameSerializer(user_detail, data=request.data ,context={'id':pk})
+        if serializer.is_valid():
+            # UserProfile.objects.update(email = data.get("email"))
+            serializer.save()
+            return Response(serializer.data)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+ 
+# update user email
+
+class UseremailSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = User
+        fields = ('id','email')
+        # fields = '__all__'
+
+                
+@api_view(['GET', 'PUT'])
+@permission_classes((IsAuthenticated,))
+@authentication_classes((TokenAuthentication,))
+def update_user_email(request, pk):
+    data = request.data
+    try:
+        user_detaill = User.objects.get(pk=pk)
+    except User.DoesNotExist:
+        return Response(status=status.HTTP_404_NOT_FOUND)
+
+    if request.method == 'GET':
+        serializer = UseremailSerializer(user_detaill)
+        return Response(serializer.data)
+
+    elif request.method == 'PUT':
+        serializer = UseremailSerializer(user_detaill, data=request.data)
+        if serializer.is_valid(raise_exception=True):
+            UserProfile.objects.filter(user_id = pk).update(email = data.get("email"))
+            serializer.save()
+            return Response(serializer.data)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+
+
+
+
+# update user mobile number 
+class UsermobilenumberSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = UserProfile
+        fields = ('id', 'phone')
+        extra_kwargs = {'phone' : {'required' : True}}
+
+
+
+    def validate_phone(self, data):
+        if data:
+            try:
+                UserProfile.objects.get(phone=data)
+                raise serializers.ValidationError("This Mobile Phone Number has been already registered.")
+
+            except UserProfile.MultipleObjectsReturned:
+                raise serializers.ValidationError('This Mobile Phone Number has been already registered.')
+
+            except UserProfile.DoesNotExist:
+                pass
+        else:
+            raise serializers.ValidationError('This is a required field !')
+
+
+        return data
+
+@api_view(['GET', 'PUT'])
+@permission_classes((IsAuthenticated,))
+@authentication_classes((TokenAuthentication,))
+def user_mobile_update(request, pk):
+
+    try:
+        user_no = UserProfile.objects.get(pk=pk)
+    except UserProfile.DoesNotExist:
+        return Response(status=status.HTTP_404_NOT_FOUND)
+
+    if request.method == 'GET':
+        serializer = UsermobilenumberSerializer(user_no)
+        return Response(serializer.data)
+
+    elif request.method == 'PUT':
+        serializer = UsermobilenumberSerializer(user_no, data=request.data ,context={'id':pk})
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+
+
+# change password
+class ChangePasswordSerializer(serializers.Serializer):
+    old_password = serializers.CharField(max_length=128, write_only=True, required=True)
+    new_password1 = serializers.CharField(max_length=128, write_only=True, required=True)
+    new_password2 = serializers.CharField(max_length=128, write_only=True, required=True)
+
+    def validate_old_password(self, value):
+        user = self.context['request'].user
+        if not user.check_password(value):
+            raise serializers.ValidationError(
+                _('Your old password was entered incorrectly. Please enter it again.')
+            )
+        return value
+
+    def validate(self, data):
+        if data['new_password1'] != data['new_password2']:
+            raise serializers.ValidationError({'new_password2': _("The two password fields didn't match.")})
+        password_validation.validate_password(data['new_password1'], self.context['request'].user)
+        return data
+
+    def save(self, **kwargs):
+        password = self.validated_data['new_password1']
+        user = self.context['request'].user
+        user.set_password(password)
+        user.save()
+        return user
+
+
+@permission_classes((IsAuthenticated,))
+@authentication_classes((TokenAuthentication,))
+class ChangePasswordView(UpdateAPIView):
+    serializer_class = ChangePasswordSerializer
+
+    def update(self, request, *args, **kwargs):
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        user = serializer.save()
+        # if using drf authtoken, create a new token 
+        if hasattr(user, 'auth_token'):
+            user.auth_token.delete()
+        token, created = Token.objects.get_or_create(user=user)
+        # return new token
+        return Response({'token': token.key}, status=status.HTTP_200_OK)
+
+import attr
+import collections
+from accounts.models import CustomerCategoryRewardPoint,CustomerCategoryRewardPointPercentage,RewardPointPercentage
+class RewardSerializer(serializers.Serializer):
+    rewards_list = serializers.ListField(allow_empty=True)
+    earned_reward_points = serializers.DecimalField(max_digits=5, decimal_places=5)
+    redeemed_reward_points = serializers.DecimalField(max_digits=5, decimal_places=5)
+    available_reward_points = serializers.DecimalField(max_digits=5, decimal_places=5)
+    pending_reward_points = serializers.DecimalField(max_digits=5, decimal_places=5)
+
+
+
+
+
+def get_default_percentage(vendor_product):
+    reward_points = vendor_product.get_product_reward_point()
+    product_reward_points = 0
+    if reward_points:
+        product_reward_points=reward_points
+    else:
+        try:
+            prp = RewardPointPercentage.objects.all()
+            if len(prp) > 0:
+                product_rp_percentage = prp.first().reward_point_percentage
+                product_reward_points = get_rp(product_rp_percentage, vendor_product)
+        except RewardPointPercentage.DoesNotExist:
+            pass
+    return product_reward_points
+
+def get_product_reward_points(user, vendor_product):
+
+    product_reward_points = 0
+    user_category = None
+
+    if not user.is_authenticated :
+        product_reward_points = get_default_percentage(vendor_product)
+        return product_reward_points
+
+    try:
+        prof=UserProfile.objects.get(user=user)
+
+    except UserProfile.DoesNotExist:
+        product_reward_points = get_default_percentage(vendor_product)
+        return product_reward_points
+
+    if prof:
+        user_category = prof.customer_cat
+        try:
+            product_reward_points = CustomerCategoryRewardPoint.objects.get(customer_category=user_category,
+                                                                            vendor_product=vendor_product).reward_points
+        except CustomerCategoryRewardPoint.DoesNotExist:
+            try:
+                product_rp_percentage = CustomerCategoryRewardPointPercentage.objects.get(customer_category=user_category).reward_point_percentage
+                product_reward_points = get_rp(product_rp_percentage,vendor_product)
+            except CustomerCategoryRewardPointPercentage.DoesNotExist:
+                reward_points = vendor_product.get_product_reward_point()
+                if reward_points:
+                    product_reward_points=reward_points
+                else:
+                    try:
+                        prp = RewardPointPercentage.objects.all()
+                        if len(prp) > 0:
+                            product_rp_percentage = prp.first().reward_point_percentage
+                            product_reward_points = get_rp(product_rp_percentage, vendor_product)
+                    except RewardPointPercentage.DoesNotExist:
+                        pass
+
+    return product_reward_points
+
+def get_rp(product_rp_percentage,vendor_product):
+    if vendor_product.get_discount_percent() > 0:
+        prod_price=vendor_product.get_discounted_price_incl_tax()
+        rp_discount = round(prod_price * product_rp_percentage / decimal.Decimal(100))
+    else:
+        prod_price=vendor_product.get_price_incl_tax()
+        rp_discount = round(prod_price * product_rp_percentage / decimal.Decimal(100))
+    return rp_discount
+
+def get_orderwise_pending_reward_points(user, order_items):
+    order_reward_dict = collections.defaultdict(list)
+    user_category = None
+    prof=UserProfile.objects.get(user=user)
+    user_category=prof.customer_cat
+    products_in_cust_cat_reward_dict = {}
+    if user_category:
+        products_in_cust_cat = CustomerCategoryRewardPoint.objects.filter(customer_category=user_category).select_related('vendor_product')
+        for prd in products_in_cust_cat:
+            products_in_cust_cat_reward_dict[prd.vendor_product.id]=prd.reward_points
+    for order_item in order_items:
+        vp_id = int(order_item.vendor_product.id)
+        p_reward_point = get_product_reward_points(user, order_item.vendor_product)
+
+        # p_reward_point = order_item.vendor_product.get_product_reward_point()
+        if vp_id in products_in_cust_cat_reward_dict.keys():
+            p_reward_point = products_in_cust_cat_reward_dict[vp_id]
+
+        earned_reward_points = p_reward_point * order_item.quantity
+        order_reward_dict[order_item.order.id].append(earned_reward_points)
+    return order_reward_dict
+
+@attr.s
+class  OrderRewardPoint(object):
+    order_id = attr.ib()
+    order_date = attr.ib()
+    order_status = attr.ib()
+    order_total = attr.ib()
+    redeemed_reward_point = attr.ib(default=decimal.Decimal(0))
+    earned_reward_point = attr.ib(default=decimal.Decimal(0))
+    pending_reward_points = attr.ib(default=decimal.Decimal(0))
+
+@permission_classes((IsAuthenticated,))
+@authentication_classes((TokenAuthentication,))
+class reward_points_api(APIView):
+    def get(self, request):
+        context = []
+        earned_reward_points = 0
+        redeemed_reward_points = 0
+        available_reward_points = 0
+        id_order_dict = {}
+        # providing reward points start
+        rewarding_date = datetime.date(2019, 10, 1)
+        criteria = Q(reward_points__gt=0) | Q(order__redeem_reward_points=True)
+        reward_points_qs = OrderItem.objects.filter(criteria, order__user=request.user,order__order_date__gt=rewarding_date).order_by('-order').select_related('order')
+
+        order_items_qs = OrderItem.objects.filter(order__user=request.user, order__status__in=[1,2,3],order__order_date__gt=rewarding_date).order_by('-order').select_related('order')
+        if order_items_qs:
+            for ord_item in order_items_qs:
+                # print(ord_item.order,"df")
+                id_order_dict[ord_item.order.id]= ord_item.order
+        pending_reward_points_dict = get_orderwise_pending_reward_points(request.user, order_items_qs)
+        order_reward_dict = collections.defaultdict(list)
+        if reward_points_qs:
+            for reward_point in reward_points_qs:
+                # print(reward_point.order)
+                id_order_dict[reward_point.order.id]= reward_point.order
+                order_reward_dict[reward_point.order.id].append(reward_point)
+
+        reward_list = []
+        order_reward_data_dict = {}
+        for order_id, item_rewards in order_reward_dict.items():
+            order_earned_reward = 0
+            for item_reward in item_rewards:
+                order_earned_reward += item_reward.reward_points
+                earned_reward_points += item_reward.reward_points
+            order = id_order_dict[order_id]
+            orderrewardpoint = OrderRewardPoint(
+                order_id = order_id,
+                order_date= order.order_date,
+                order_status = order.get_status_display,
+                order_total= order.order_total,
+                redeemed_reward_point= order.redeemed_reward_points,
+                earned_reward_point= order_earned_reward,
+                )
+            order_reward_data_dict[order_id] = orderrewardpoint
+            redeemed_reward_points += order.redeemed_reward_points
+
+        total_pending_reward_points = 0
+        for order_id, order_reward_values in pending_reward_points_dict.items():
+            pending_reward_points = sum(order_reward_values)
+            if pending_reward_points:
+                total_pending_reward_points = sum(order_reward_values)
+                order = id_order_dict[order_id]
+                if order_id in order_reward_data_dict.keys():
+                    order_rd_obj = order_reward_data_dict[order_id]
+                    order_rd_obj.pending_reward_points = pending_reward_points
+                else:
+                    orderrewardpoint = OrderRewardPoint(
+                        order_id = order_id,
+                        order_date= order.order_date,
+                        order_status = order.get_status_display,
+                        order_total= order.order_total,
+                        redeemed_reward_point= order.redeemed_reward_points,
+                        pending_reward_points= pending_reward_points,
+                        )
+                    order_reward_data_dict[order_id] = orderrewardpoint
+
+        reward_list = sorted(order_reward_data_dict.values(),reverse=True)
+        available_reward_points = earned_reward_points - redeemed_reward_points
+
+        context.append({
+            'rewards_list':reward_list,
+            'earned_reward_points':earned_reward_points,
+            'redeemed_reward_points':redeemed_reward_points,
+            'available_reward_points':available_reward_points,
+            'pending_reward_points':total_pending_reward_points,
+            })
+        # print(context,"lllllllll")
+        results = RewardSerializer(context, many=True).data
+        return Response(results)
+
+
+
+from support.models import HelpTopic, HelpCategory
+
+
+class HelpTopicCategorySerializer(serializers.ModelSerializer):
+    class Meta:
+        model = HelpCategory
+        fields = ('category', 'parent')
+
+
+class HelpTopicSerializer(serializers.ModelSerializer):
+    category = HelpTopicCategorySerializer()
+    class Meta:
+        model = HelpTopic
+        fields = ('category', 'view_or_read', 'popular_topic', 'question', 'answer')
+
+@api_view(['GET'])
+@permission_classes((IsAuthenticated,))
+@authentication_classes((TokenAuthentication,))
+def help_topic_list(request):
+
+    try:
+        if request.method == 'GET':
+            help_topic = HelpTopic.objects.all()
+            serializer = HelpTopicSerializer(help_topic, many=True)
+            return Response(serializer.data)
+    except Exception as e:
+            import traceback; traceback.print_exc();
+            logger.exception("unexpected error!")
+            raise e
+
+
+
+class CreateNewUserSerializer(serializers.HyperlinkedModelSerializer):
+
+
+    class Meta:
+        model = User
+        fields = ('email', 'username', 'password')
+        extra_kwargs = {'password': {'write_only': True}}
+
+
+    def validate(self, data):
+
+        # password1 = data.get('password1')
+        # password2 = data.get('password2')
+        # if password1 != password2:
+        #     raise serializers.ValidationError("Passwords do not match !")
+
+        username = data.get('username')
+        # if username:
+        #     try:
+        #         User.objects.get(username=username)
+        #         raise serializers.ValidationError(
+        #             "This Mobile Phone Number has been already registered.")
+        #     except User.DoesNotExist:
+        #         pass
+        email = data.get('email')
+        if email:
+            try:
+                User.objects.get(email=email)
+                raise serializers.ValidationError(
+                    "This Email has been already registered.")
+            except User.DoesNotExist:
+                pass
+
+
+        user = User(**data)
+
+        # get the password from the data
+        password = data.get('password')
+
+        errors = dict()
+        try:
+            # validate the password and catch the exception
+            validators.validate_password(password=password, user=User)
+
+        # the exception raised here is different than serializers.ValidationError
+        except serializers.ValidationError as e:
+            errors['password'] = list(e.messages)
+
+        if errors:
+            raise serializers.ValidationError(errors)
+
+        # return data
+        return super(CreateNewUserSerializer, self).validate(data)
+
+
+class UserProfileRegisterSerializer1(serializers.HyperlinkedModelSerializer):
+
+    user = CreateNewUserSerializer()
+
+    class Meta:
+        model = UserProfile
+        fields = (
+            # 'url',
+            # 'activation_key',
+            # 'key_expires',
+            'email',
+            # 'city',
+            # 'city_soundex_code',
+            # 'registered_year_code',
+            # 'is_doctor',
+            # 'doctor_registration_no',
+
+            # 'registered_under_gst',
+            # 'gst_no',
+
+            # 'shipping_name',
+            # 'shipping_address_1',
+            # 'shipping_address_2',
+            # 'shipping_state',
+            # 'shipping_city',
+            # 'shipping_city2',
+            # 'shipping_country',
+            'shipping_zip',
+            # 'billing_name',
+            # 'billing_address_1',
+            # 'billing_address_2',
+            # 'billing_state',
+            # 'billing_city',
+            # 'billing_city2',
+            # 'billing_country',
+            # 'billing_zip',
+            'user',
+            # 'nth_customer_in_city',
+            # 'preferred_vendors',
+        )
+        # bad idea. shd be using fields ...
+        # exclude = ('user', 'activation_key', 'key_expires',)
+
+    def create(self, validated_data):
+        # print "in create", validated_data
+        user_data = validated_data.pop('user')
+        user = User(
+            email=user_data['email'],
+            username=user_data['username']
+        )
+        user.set_password(user_data['password'])
+        # user email verification disabled for now **************
+        user.is_active = True
+        # user.is_active = False
+        user.save()
+
+        # preferred_vendors = validated_data.pop('preferred_vendors')
+        user_profile = UserProfile.objects.create(user=user, **validated_data)
+        # for pref_vendor in preferred_vendors:
+        #     UserPreferredVendor.objects.create(
+        #         user_profile=user_profile, **pref_vendor)
+
+        return user_profile
+
+
+    # def validate_city(self, value):
+    #     # """
+    #     # Check that the blog post is about Django.
+    #     # """
+    #     # if 'django' not in value.lower():
+    #     #     raise serializers.ValidationError("Blog post is not about Django")
+    #     # return value
+
+    #     if not value:
+    #         raise serializers.ValidationError(
+    #             'City is required to determine the list of preferred vendors !')
+
+    #     return value
+
+    def validate_email(self, value):
+        if not value:
+            raise serializers.ValidationError('This is a required field !')
+
+        else:
+            try:
+                UserProfile.objects.get(email=value)
+                raise serializers.ValidationError('There is already a user registered with this email id !')
+
+            except UserProfile.MultipleObjectsReturned:
+                raise serializers.ValidationError('There is already a user registered with this email id !')
+
+            except UserProfile.DoesNotExist:
+                pass
+                # return email
+
+        return value
+
+    def validate_shipping_zip(self, value):
+        if settings.ECOMM_COUNTRY == "UK":
+            if value:
+                postcode_valid = api.is_postcode_valid(value)
+                if postcode_valid:
+                    return value
+                else:
+                    raise serializers.ValidationError('Zipcode Not available !')
+            else:
+                raise serializers.ValidationError('This is a required field !')
+
+
+
+    # def validate(self, data):
+    #     is_doctor = data['is_doctor']
+    #     doctor_registration_no = data['doctor_registration_no']
+    #     if is_doctor == True and doctor_registration_no.strip() == '':
+    #         raise serializers.ValidationError('This is a required field !')
+
+    #     # # validate
+    #     # if 'registered_under_gst' in data:
+    #     #     registered_under_gst = data['registered_under_gst']
+    #     #     gst_no = data['gst_no']
+    #     #     if registered_under_gst == True and gst_no.strip() == '':
+    #     #         raise serializers.ValidationError('This is a required field !')
+
+    #     return data
+
+
+@api_view(['POST'])
+# @permission_classes((IsAuthenticated,))
+# @authentication_classes((TokenAuthentication,))
+def new_user_profile_register(request):
+    """
+    {
+    "user" : {
+        "email": "abc@gmail.com",
+        "password" : "asdfasdf11" 
+        },
+          "email": "abc@gmail.com",
+          "shipping_zip": ""
+    }
+
+    """
+
+    # if this is a POST request we need to process the form data
+
+    # create a form instance and populate it with data from the request:
+
+    data = request.data.copy()
+    # print(data, "ddddddddddddddd")
+    data['user']['username'] = data.get('email')
+    user_pref_form = UserProfileRegisterSerializer1(
+        data=data, context={'request': request, })
+
+    user_profile_valid = False
+    user_profile_valid = user_pref_form.is_valid()
+
+    if user_profile_valid:
+        user_profile = None
+        username = None
+        email = None
+        activation_key = None
+        key_expires = None
+        with transaction.atomic():
+            email = request.data.get('email',None)
+
+
+            salt = hashlib.sha1(str(random.random()).encode('utf-8')).hexdigest()[:5]
+            activation_key = hashlib.sha1(str(salt + email).encode('utf-8')).hexdigest()
+            key_expires = datetime.datetime.today() + datetime.timedelta(2)
+
+            # save user profile ***********************
+
+            user_profile = user_pref_form.save(
+                activation_key=activation_key, key_expires=key_expires)
+
+            # if none of vendors are selected, select all the preferred vendors for that city
+            # for the customer *********
+
+            # atleastOneVendorSelected=False
+            # for field, value in form_dict.items():
+            #     vendor_id=None
+            #     if field.startswith('vendor:') and value==True:
+            #         atleastOneVendorSelected=True
+
+            # if atleastOneVendorSelected:
+            #     for field, value in form_dict.items():
+            #         vendor_id=None
+            #         if field.startswith('vendor:') and value==True:
+            #             vendor_id=field.split('vendor:',1)[1]
+
+            #             UserPreferredVendor.objects.create(user_profile=user_profile,vendor_id= vendor_id)
+
+            # else:
+            #     for field, value in form_dict.items():
+            #         vendor_id=None
+            #         if field.startswith('vendor:') :
+            #             vendor_id=field.split('vendor:',1)[1]
+
+            #             UserPreferredVendor.objects.create(user_profile=user_profile,vendor_id= vendor_id)
+
+            # ****************************************************
+
+        # print user_profile
+        if user_profile:
+            # print "sending mail"
+            # send mail for email confirmation ***************
+            username = user_profile.user.username
+            email = user_profile.email
+
+            # AccountConfirmationThread(request, username,email, activation_key).start()
+            context = {'username': username, 'SITE_URL': SITE_URL, 'activation_key': activation_key}
+            # comment out user email verification for time being *******************
+            # try:
+
+            #     # pass
+            #     send_mail_util(
+            #         'mailers_inline_css/account-confirmation.html', "Account confirmation", [email], request, context)
+            # except Exception as e:
+            #     logger.exception(
+            #         "error while sending account confirmation mail to customer")
+            # raise e
+
+            context = {'username': username, 'SITE_URL': SITE_URL, }
+            try:
+                # pass
+                send_mail_util('mailers_inline_css/customer-registration.html',
+                               "Customer Registration", EMAIL_SUPERADMIN_USER.split(','), request, context)
+            except Exception as e:
+                logger.exception(
+                    "error while sending customer-registration-mail-to-superadmin")
+                # raise e
+
+            # try:
+            #     mobiles = user_profile.phone
+
+            #     message = "Thank you for choosing Example-Store. We look forward to serve you."
+            #     SendMessage().send(mobiles, message)
+            # except Exception as e:
+            #     logger.exception("error while sending account confirmation message to customer")
+
+        #     # url = reverse('register_success')
+        #     # return HttpResponseRedirect(url)
+        #     return Response(serializer.data, status=status.HTTP_201_CREATED)
+        # else:
+        #     print "some error occured."
+
+        return Response(user_pref_form.data, status=status.HTTP_201_CREATED)
+
+    else:
+        pass
+        # print user_pref_form.errors
+        # print create_user_form.errors
+
+    # else:
+    #     print user_pref_form.errors
+    #     print create_user_form.errors
+
+    # return render_to_response(template_name, locals(),
+    # context_instance=RequestContext(request))
+
+    return Response(user_pref_form.errors, status=status.HTTP_400_BAD_REQUEST)
+
+
+
+
+
+
+
+class UserListSerializer(serializers.HyperlinkedModelSerializer):
+    first_name = serializers.CharField()
+    last_name = serializers.CharField()
+    email = serializers.EmailField()
+    password = serializers.CharField(style={'input_type': 'password'})
+    vat_number = serializers.CharField()
+
+
+@api_view(['GET'])
+# @permission_classes((IsAuthenticated))
+# @authentication_classes((TokenAuthentication, BasicAuthentication,SessionAuthentication))
+def user_list(request, pk):
+
+    try:
+        user_data = User.objects.get(pk=pk)
+    except User.DoesNotExist:
+        return Response(status=status.HTTP_404_NOT_FOUND)
+
+    if request.method == 'GET':
+        user_dict = []
+
+        extra_fields = UserProfile.objects.get(user_id = pk)
+
+        user_data1= {'first_name' : user_data.first_name, 'last_name' : user_data.last_name, 
+        'email' : user_data.email, 'phone_no': extra_fields.phone, 'password' : user_data.password , 'vat_number' : extra_fields.gst_no}
+        user_dict.append(user_data1)
+        # print(user_dict,"kkkkkkkkkk")
+
+        serializer = UserListSerializer(user_dict)
+        return Response(user_dict)

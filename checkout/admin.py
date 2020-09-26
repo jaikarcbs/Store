@@ -312,6 +312,8 @@ class OrderAdmin(admin.ModelAdmin):
         'package_code',
         'paypal_auth_id',
         'paypal_order_id',
+        'paypal_order_url',
+        'paypal_refund_url',
 
         'is_payment_done',
         'mihpayid',
@@ -523,6 +525,8 @@ class OrderAdmin(admin.ModelAdmin):
         ('Paypal', {'fields': (
                     'paypal_auth_id',
                     'paypal_order_id',
+                    'paypal_order_url',
+                    'paypal_refund_url',
                 )}),
 
         ('PayU Payment Gateway', {'fields': (

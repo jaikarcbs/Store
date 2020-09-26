@@ -10,7 +10,26 @@
 {% endblock menu %}
 {% block content_body %}
 
+<div class="container">
+
+        <nav class="breadcrumb breadcrumb_ecom font_size_12">
+           <a href="{% url 'new_home' %}" class="breadcrumb-item"><img src="/static/dist/images/icon_home.svg"></a>
+           <!-- <a href="{% url 'show_cart' %}" class="breadcrumb-item">Cart</a> -->
+           <span class="breadcrumb-item active">Cart</span>
+        </nav>
+</div>
 <!-- cart start -->
+<body>
+            {% for stock_item in empty_stock_list %}
+    <div class="container">
+        <div class="alert alert-danger alert-dismissable">
+
+                {{stock_item}} is Out Of Stock
+           
+        </div>
+    </div>
+            {% endfor %}
+</body>
 <section class="cart-section">
     <div class="container mb-5">
         <div class="container">
@@ -100,6 +119,21 @@
                                         </div>
                                     {% endfor %}
                                 {% endfor %}
+                            <!-- <div class="row  pb-3 pt-3"> -->
+                                <div class="d-flex justify-content-end card-body">
+
+                                  {% if cart_id %}
+                                <form method="post" action="{% url 'show_cart' %}?cart_id={{ cart_id|urlencode}}">
+                                  {% else %}
+                                     <form id="myform" method="post" action=".">
+                                  {% endif %}
+                                  {% csrf_token %}
+
+                                  <input type="submit" name="submit_cart" id="remove_all" style="display: none;" value="Remove All">
+                                  <a href="javascript:submitform()" name="submit_cart" value="Remove All" class="color_maroon" onclick="$('#remove_all').click();">Remove All</a>
+                                 </form>
+                                </div>
+                                
                                 {% if cart_items %}
                                     {% if not request.user.is_authenticated and request.user.is_staff == False %}
                                         <div class="keep-shopping-empty"style="width:200px;">
@@ -151,8 +185,16 @@
                                                 </tr>
                                                 <tr>
                                                     {% if request.user.is_authenticated and request.user.is_staff == False %}
+
+                                                   {% if not empty_stock_list %}
                                                         <td colspan="2"><a href="{% url 'checkout' %}" class="btn  btn_green btn-block border_radius"
                                                         ><strong>Checkout</strong></a></td>
+                                                        {% else %}
+                                                        
+                                                        <td colspan="2"><button id="alertshow" class="btn btnshow  btn_green btn-block border_radius">Checkout</button></td>
+
+                                                    {% endif %} 
+                                                        
                                                     {% else %}
                                                     <td colspan="2">
                                                         You are not signed in.You need to be signed in to checkout.
@@ -187,6 +229,14 @@
     {% block scripts %}
         {{ block.super }}
         <script type="text/javascript">
+        
+    $('#alertshow').click(function(){
+       console.log("jjjjjjjjjj")
+      
+  $(".alert").show();
+
+});
+     $(".alert").hide();
         {% for cart in vendor_carts %}
             {% for item in cart.cart_items %}
                 $('#adds{{ item.id }}').click(function add() {

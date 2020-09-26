@@ -1,9 +1,9 @@
 {% load crispy_forms_tags %}
-<div class="row mx-1 mb-2">
-    <div class="col-md-6 mt-3">
-       <h6  style="color: black;">
-            <strong>Contact Info</strong>
-        </h6>
+ <div class="ml-4 mb-2">
+    <!-- <div class="col-md-6 mt-3"> --> 
+       <h5  style="color: black;">
+            Contact Info
+        </h5>
         <div id="loading" style="display:none;">
             <span id="load_text">loading...</span>
         </div>
@@ -13,29 +13,44 @@
         <div id="addr_form_ajax_error" style="display:none;">
             <p>There were some errors in the information you entered. Please correct the errors.</p>
         </div>
-        <div class="pl-1">
+        <div class="row mt-3">
+            <div class="form-group col-md-4">
+                <strong class="color_brown">
+                {{address_form.email|as_crispy_field }}</strong>
+
+                <!-- <input type="email" class="form-control textbox_ecom form-control-sm" required> -->
+            </div>
+            <div class="form-group col-md-4">
+                <strong class="color_brown">
+                {{address_form.phone|as_crispy_field }}</strong>
+
+                <!-- <input type="tel" class="form-control textbox_ecom form-control-sm" required> -->
+            </div>
+            <div class="form-group col-md-4">
+                <strong class="color_brown">
+                {{address_form.gst_no|as_crispy_field }}</strong>
+
+                <!-- <input type="number" class="form-control textbox_ecom form-control-sm" required> -->
+            </div>
         
         <!-- {{coupon_form}} -->
-        {{address_form.email|as_crispy_field }}
-        {{address_form.phone|as_crispy_field }}
-        {{address_form.gst_no|as_crispy_field }}
         {{address_form.coupon_code.as_hidden }}
         
         </div>
-    </div>
-</div>
+     </div>
+<!-- </div> --> 
 
 <div class="row ml-1 mr-1">
     <div class="col-md-6">
-        <h6  style="color: black;">
-            <strong>Shipping Info</strong>
-        </h6>
+        <h5  style="color: black;">
+            Shipping Info
+        </h5>
         <div id="shipping_address_div">
             {% if user_address_default %}
             {% for ua in user_address_default %}
             {% if ua.address_type == 'shipping_information' %}
             <div class="card first-desktop-address-view mb-2">
-                <div class="card-header delivery_addr_header d-flex">
+                <div class="card-header delivery_addr_header d-flex ">
                     <span class="form-check">
                         <label class="form-check-label">
                             <input type="radio" class="form-check-input" name="optShipRadio" checked>
@@ -47,16 +62,18 @@
                         <a href="javascript: submitform()" class="text-dark no_decor" onclick="$('#edit_address_shipping').click();"><i class="fa fa-edit"></i>Edit</a>
                     </span>
                 </div>
-                <div class="card-body">
+                <div class="card-body font_size_14">
                     <p><strong> ADDRESS </strong></p>
                     <p id="FullName" class="mb-0"><strong>{{ ua.name }} </strong></p>
                     <p id="AddressLineOne" class="mb-0"> {{ ua.address_1 }} </p>
                     {% if ua.address_2 %}
-                    <p id="AddressLineTwo" class="mb-0"> {{ ua.address_2 }} </p>
+                    <p id="AddressLineTwo" class="mb-0"> {{ ua.address_2|default_if_none:""}} </p>
                     {% endif %}
-                    <p id="CityStatePostalCode" class="mb-0"> {{ ua.city }}, {{ ua.state }} {{ ua.pincode }} </p>
+                    <p id="CityStatePostalCode" class="mb-0"> {{ ua.city|default_if_none:"" }}, {{ ua.state }} {{ ua.pincode }} </p>
                     <p id="Country" class="mb-0"> {{ ua.country }} </p>
                     <p id="PhoneNumber" class="mb-0">{{ ua.phone_no }} </p>
+                    <p id="GST No" class="mb-0">GST No - {{ user_profile.gst_no }} </p>
+                    
 
                 </div>
             </div>
@@ -102,9 +119,9 @@
         </div>
     </div>
     <div class="col-md-6" id="blg_address_fldset">
-       <h6  style="color: black;">
-            <strong>Billing Info</strong>
-        </h6>
+       <h5  style="color: black;">
+            Billing Info
+        </h5>
         <div id="billing_address_div">
             {% if user_address_default %}
             {% for ua in user_address_default %}
@@ -122,7 +139,7 @@
                         <a href="javascript: submitform()" class="text-dark no_decor" onclick="$('#edit_address_billing').click();"><i class="fa fa-edit"></i>Edit</a>
                     </span>
                 </div>
-                <div class="card-body">
+                <div class="card-body font_size_14">
                     <p><strong> ADDRESS </strong></p>
                     <p id="FullName" class="mb-0"><strong>{{ ua.name }} </strong></p>
                     <p id="AddressLineOne" class="mb-0"> {{ ua.address_1 }} </p>
@@ -132,6 +149,7 @@
                     <p id="CityStatePostalCode" class="mb-0"> {{ ua.city }}, {{ ua.state }} {{ ua.pincode }} </p>
                     <p id="Country" class="mb-0"> {{ ua.country }} </p>
                     <p id="PhoneNumber" class="mb-0">{{ ua.phone_no }} </p>
+                    <p id="GST No" class="mb-0">GST No - {{ user_profile.gst_no }} </p>
 
                 </div>
             </div>

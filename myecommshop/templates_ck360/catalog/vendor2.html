@@ -91,15 +91,15 @@
                 <div class="card text-left">
                     <div class="card-body">
                         <div class="d-flex">
-                            <span class="col-md-2">
+                            <span class="col-md-3">
                                 {% if vendor.logo %}
                                 <img src="{{ vendor.logo.url }}" class="banner_icon" />
                                 {% else %}
                                 <img src="/static/images/{{ no_image_placeholder_path }}" class="banner_icon" />
                                 {% endif %}
-                            </span>
-                            <span class="col-md-10">
-                                <strong>{{ vendor.title }}</strong>
+                            </span>&nbsp;
+                            <span class="col-md-9">
+                                <h5><strong>{{ vendor.title|title }}</strong></h5>
                                 <p class="font_size_14">
                                     {{ vendor.punch_line|default_if_none:"" }}
                                 </p>
