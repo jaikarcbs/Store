@@ -384,3 +384,34 @@ class UserAddress(TimeStampedModel):
     pincode = models.CharField(max_length=10, blank=True, null=True)
     city_name = models.CharField(max_length=100, blank=True, null=True)
     set_default_address = models.BooleanField(default=False)
+
+
+class SmsConfig(TimeStampedModel):
+    """docstring for SmsConfig"""
+ 
+    sms_api_name = models.CharField(max_length=255)
+    is_active = models.BooleanField(default=False)
+
+    class Meta:
+        verbose_name = "SmsConfig"
+        verbose_name_plural = "SmsConfigs"
+
+    def __str__(self):
+        return self.sms_api_name
+
+class SmsConfigParam(TimeStampedModel):
+    """docstring for SmsConfigParam"""
+    sms_config = models.ForeignKey(SmsConfig, related_name='sms_params', on_delete=models.CASCADE)
+    key = models.CharField(max_length=255,blank=True,null=True)
+    value = models.CharField(max_length=255,blank=True,null=True)
+
+
+    class Meta:
+        verbose_name = "SmsConfigParam"
+        verbose_name_plural = "SmsConfigParams"
+
+
+    def __str__(self):
+        return "%s-%s" % (self.sms_config,self.key)
+
+   
