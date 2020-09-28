@@ -1,6 +1,6 @@
 {% load catalog_filters %}
 
-
+ {% if i.vendor_product.product.slug %}
 <!-- <div class="col-lg-3 col-1 col-sm-6 col-xs-12 thumbnail-widget" 1style="height:{{rcon.height}}px;border:1px solid red;">
     <div class="d-prod-col">
         <div class="d-prod-group ">
@@ -96,6 +96,9 @@
 </style> -->
 <!-- <div class="container mt-5"> -->
   <!-- <div class="row mt-3"> -->
+   
+        
+    
     <div class=" col-sm-3 col-md-4 col-xs-12 mb-3 ">
       <div class="card product_card">
         <div class="text-center" style="position:relative;">
@@ -174,6 +177,7 @@
         </div>
       </div>
     </div>
+   {% endif %}
   <!-- </div> -->
 <!-- </div> -->
 
