@@ -6,43 +6,79 @@ from django.core.serializers.json import DjangoJSONEncoder
 
 from checkout.models import OrderItem, Shipment
 from myecommshop import settings
-
+from accounts.models import SmsConfig
 logger = logging.getLogger(__name__)
 
+def get_sms_params():
+    sms_param_dict = {}
+    sms_config = None
+    try:
+        sms_config = SmsConfig.objects.filter(is_active=True).first()
+    except SmsConfig.DoesNotExists:
+            logger.exception( "Please configure sms")
+    if sms_config:
+        sms_params = sms_config.sms_params.all()
+
+        for sms_param in sms_params:
+            sms_param_dict[sms_param.key]=sms_param.value
+    return sms_param_dict
 
 class SendMessage:
 
     def __init__(self):
+         # dynamic
+        params = get_sms_params()
+        self.sms_url = params.get('provider_url')
+        self.key = params.get('key')
+        self.routeid  = params.get('routeid')
+        self.type  = params.get('type')
+        self.contacts  = params.get('contacts')
+        self.senderid  = params.get('senderid')
+
         # Msg91
-        self.single_sms_url = "https://api.msg91.com/api/sendhttp.php"
-        self.bulk_sms_url = "https://api.msg91.com/api/v2/sendsms"
-        self.AUTHKEY = settings.MSG91_AUTHKEY
-        self.COUNTRY_IN = settings.MSG91_COUNTRY_IN
-        self.SENDER = settings.MSG91_SENDER
-        self.ROUTE = settings.MSG91_ROUTE
-        self.headers = {
-            'authkey': settings.MSG91_AUTHKEY,
-            'Content-Type': "application/json"
-        }
+        # self.single_sms_url = "https://api.msg91.com/api/sendhttp.php"
+        # self.bulk_sms_url = "https://api.msg91.com/api/v2/sendsms"
+        # self.AUTHKEY = settings.MSG91_AUTHKEY
+        # self.COUNTRY_IN = settings.MSG91_COUNTRY_IN
+        # self.SENDER = settings.MSG91_SENDER
+        # self.ROUTE = settings.MSG91_ROUTE
+        # self.headers = {
+        #     'authkey': settings.MSG91_AUTHKEY,
+        #     'Content-Type': "application/json"
+        # }
 
-        self.data = {}
 
-    def send(self, mobiles, message):
+    def send(self,numbers, message):
         try:
-            query_params = {
-                "sender": self.SENDER,
-                "route": self.ROUTE,
-                "mobiles": mobiles,
-                "authkey": self.AUTHKEY,
-                "country": self.COUNTRY_IN,
-                "message": message
-            }
+            sms_url = "%s?" %self.sms_url
+            # print(sms_url)
+            data = {'key':self.key, 'routeid':self.routeid, 'type':self.type,'contacts':numbers, 'senderid':self.senderid,'msg':message}
 
-            response = requests.get(self.single_sms_url, params=query_params)
-            self.data = response.content
-            # self.data = json.loads(response.content)
+            r = requests.get(sms_url, params=data) 
+
+            # print(r)
+            return r
         except Exception as e:
             logger.exception(e)
+
+
+
+    # def send(self, mobiles, message):
+    #     try:
+    #         query_params = {
+    #             "sender": self.SENDER,
+    #             "route": self.ROUTE,
+    #             "mobiles": mobiles,
+    #             "authkey": self.AUTHKEY,
+    #             "country": self.COUNTRY_IN,
+    #             "message": message
+    #         }
+
+    #         response = requests.get(self.single_sms_url, params=query_params)
+    #         self.data = response.content
+    #         # self.data = json.loads(response.content)
+    #     except Exception as e:
+    #         logger.exception(e)
 
     def send_bulk(self, mobiles_list, message_list):
         self.SENDER = "DEALNM"

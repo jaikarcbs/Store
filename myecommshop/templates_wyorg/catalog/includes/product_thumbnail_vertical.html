@@ -1,4 +1,6 @@
 {% load catalog_filters %}
+{% if i.vendor_product.vendor.slug %}
+    
     <div class="vertical-col d-none d-sm-block">
             <div class="row"style="margin:5px;">
                 <div class="col-xs-2 col-xs-2">
@@ -165,3 +167,4 @@
                 </div>
             </div>
        </div>
+{% endif %}
