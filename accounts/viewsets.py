@@ -1289,7 +1289,7 @@ class OrdercancelSerializer(serializers.Serializer):
         
 @api_view(['POST'])
 @permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication))
+@authentication_classes((TokenAuthentication,))
 def order_cancel(request,order_id):
     # {"reason":"sdfdsfsd",
     # "refund_opt":"bank_transfer",
@@ -1406,7 +1406,7 @@ def update_user_email(request, pk):
     elif request.method == 'PUT':
         serializer = UseremailSerializer(user_detaill, data=request.data)
         if serializer.is_valid(raise_exception=True):
-            UserProfile.objects.update(email = data.get("email"))
+            UserProfile.objects.filter(user_id = pk).update(email = data.get("email"))
             serializer.save()
             return Response(serializer.data)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
@@ -1442,8 +1442,8 @@ class UsermobilenumberSerializer(serializers.ModelSerializer):
         return data
 
 @api_view(['GET', 'PUT'])
-@permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication,))
+# @permission_classes((IsAuthenticated,))
+# @authentication_classes((TokenAuthentication,))
 def user_mobile_update(request, pk):
 
     try:
@@ -2050,3 +2050,34 @@ def new_user_profile_register(request):
 
 
 
+
+
+
+
+class UserListSerializer(serializers.HyperlinkedModelSerializer):
+    first_name = serializers.CharField()
+    last_name = serializers.CharField()
+    email = serializers.EmailField()
+    password = serializers.CharField(style={'input_type': 'password'})
+    vat_number = serializers.CharField()
+
+
+@api_view(['GET'])
+# @permission_classes((IsAuthenticated,))
+# @authentication_classes((TokenAuthentication, BasicAuthentication,SessionAuthentication))
+def user_list(request):
+
+    try:
+        user_data = UserProfile.objects.get(user=request.user)
+
+    except UserProfile.DoesNotExist:
+        return Response(status=status.HTTP_404_NOT_FOUND)
+
+    if request.method == 'GET':
+
+        final_dict = {}
+        user_data1= {'first_name' : user_data.user.first_name, 'last_name' : user_data.user.last_name, 
+        'email' : user_data.user.email, 'phone_no': user_data.phone, 'password' : user_data.user.password , 'vat_number' : user_data.gst_no}
+        final_dict.update({'data' : user_data1})
+
+        return Response(final_dict)
