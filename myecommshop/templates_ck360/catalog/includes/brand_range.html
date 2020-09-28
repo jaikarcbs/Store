@@ -14,9 +14,9 @@
                 <div class="card-body p-0 brand_card absolute_center">
            <a tabindex="-1" href="{% url 'browse_site_brand_catalog_land' brand_slug=i.brand.slug %}">
                 {% if i.brand.image %}
-                <img class="img-fluid" src="{{ i.brand.image.url }}" />
+                <img class="img-fluid" src="{{ i.brand.image.url }}" style="max-height:150px; !important">
                 {% else %}
-                <img class="img-fluid" src="/static/dist/images/brand-no-image-176x63.png" alt="{{ i.brand.title }}" />
+                <img class="img-fluid" src="/static/dist/images/brand-no-image-176x63.png" alt="{{ i.brand.title }}" style="max-height:150px; !important">
                 {% endif %}
             </a>
             </div>

@@ -12,6 +12,20 @@
 .slick-slider .slick-arrow.slick-disabled {
     opacity: 0;
 }
+/*.drop-shadow {
+  box-shadow: 0px 0px 43px 0px rgba(0, 0, 0, 0.35);
+}
+
+.slick-slide .drop-shadow {
+  box-shadow: none;
+  transition: box-shadow 0.1s ease-in-out;
+}
+
+.slick-slide.slick-active .drop-shadow {
+  box-shadow: 0px 0px 43px 0px rgba(0, 0, 0, 0.35);
+}
+*/
+
 @media only screen {
   .slick-prev, .slick-next {
     display: -webkit-flex;
@@ -606,10 +620,10 @@ body {
 
 }
 
-/*.brand_card:hover {
+.brand_card:hover {
     box-shadow: grey 0px 2px 5px;
 }
-*/
+
 
 .fruits_veg_card {
     height: 250px;
