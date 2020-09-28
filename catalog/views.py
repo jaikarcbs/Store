@@ -719,7 +719,11 @@ def make_homepage_config():
         c = cs[0]
 
         # make page chunks *****
-        homepage_chunk_types = ['banner', 'custom-banner','brand-range', 'cat-range', 'prod-range']
+        if settings.ECOMM_COUNTRY =="UK":
+            homepage_chunk_types = ['banner', 'custom-banner','brand-range', 'cat-range', 'prod-range','vendor-range']
+        else:
+            homepage_chunk_types = ['banner', 'custom-banner','brand-range', 'cat-range', 'prod-range']
+
         page_chunk_dict = make_pagechunks(homepage_chunk_types, {})
 
         # rows *****
@@ -3424,14 +3428,16 @@ def load_carousel_products(request, template_name='catalog/widgets/row_featured_
 
         if products_type == 'similar':
             row_title = 'Products similar to this item'
-            q = 'product_categories_ids:%s' % category.id
-            extra_kwargs['category'] = 'product_categories_ids:%s' % category.id
+            if category:
+                q = 'product_categories_ids:%s' % category.id
+                extra_kwargs['category'] = 'product_categories_ids:%s' % category.id
             extra_kwargs['mlt_field_list'] = 'product_categories,price,score'
 
         elif products_type == 'related':
             row_title = 'Products related to this item'
             q = 'vendor_product_id:%s' % vendor_product.id
-            extra_kwargs['category'] = '-product_categories_ids:%s' % category.id
+            if category:
+                extra_kwargs['category'] = '-product_categories_ids:%s' % category.id
             extra_kwargs['mlt_field_list'] = 'product_title,product_categories,price,score'
 
         data = search.get_more_like_this_products_solr(q, **extra_kwargs)
