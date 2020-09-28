@@ -1303,7 +1303,7 @@ def order_cancel(request,order_id):
     if request.method == 'POST':
         data_dict = request.data.copy()
         data_dict.update({'order': order_id,"cancel_date":formatedDate})
-        print(data_dict, "mmmmmmmmmmmmm")
+        # print(data_dict, "mmmmmmmmmmmmm")
 
         reason = request.data.get("reason")
         serializer = OrdercancelSerializer(data=[data_dict], many=True,  context={'request': request, })
@@ -1896,6 +1896,7 @@ class UserProfileRegisterSerializer1(serializers.HyperlinkedModelSerializer):
                     raise serializers.ValidationError('Zipcode Not available !')
             else:
                 raise serializers.ValidationError('This is a required field !')
+        return value
 
 
 
@@ -2091,8 +2092,9 @@ def user_list(request):
 
 
 
-# # ----------------------------------------------------------------------
+# # # ----------------------------------------------------------------------
 # class OrdercancelSerializer(serializers.Serializer):
+#     # check your order id for paticular user:- order = Order.objects.filter(user=3)  
 #     refund_opt = serializers.CharField(required=False)
 #     order= serializers.CharField(required=True, allow_blank=True)
 #     reason= serializers.CharField(required=True, allow_blank=True)
@@ -2107,19 +2109,25 @@ def user_list(request):
 #     def create(self, validated_data):
 #         request = self.context.get('request')
 #         # order=get_object_or_404(Order.objects.select_related(), pk=validated_data.get("order"), user=request.user)
-#         order=get_object_or_404(Order.objects.select_related(), pk=request.id, user=request.user)
+#         today = datetime.datetime.now()
+#         formatedDate = today.strftime("%Y-%m-%d")
+#         order=(Order.objects.get(pk=validated_data.get("order"),user=request.user.id))
 #         order_cancel = {"order":order,
-#                 "refund_opt":validated_data.get("refund_opt"),
-#                 "reason":validated_data.get("reason"),
-#                 "cancel_date":validated_data.get("cancel_date")}
+#                         "reason":validated_data.get("reason"),
+#                     "cancel_date":formatedDate}
+#         # order_cancel = {"order":order,
+#         #         "refund_opt":validated_data.get("refund_opt"),
+#                 # "reason":validated_data.get("reason"),
+#         #         "cancel_date":validated_data.get("cancel_date")}
 #         order_cancel = OrderCancel.objects.create(**order_cancel)
 
 #         if validated_data.get("refund_opt") == "bank_transfer":
-#             refund = {"order_cancel":order_cancel,
-#                     "account_no":validated_data.get("account_no"),
-#                     "bank":validated_data.get("bank"),
-#                     "branch_name":validated_data.get("branch_name"),
-#                     "ifsc_code":validated_data.get("ifsc_code")}
+#             refund = {"order_cancel":order_cancel}
+#             # refund = {"order_cancel":order_cancel,
+#             #         "account_no":validated_data.get("account_no"),
+#             #         "bank":validated_data.get("bank"),
+#             #         "branch_name":validated_data.get("branch_name"),
+#             #         "ifsc_code":validated_data.get("ifsc_code")}
 #             Refund.objects.create(**refund)
 #         return validated_data
         
@@ -2133,7 +2141,16 @@ def user_list(request):
 #     # "bank":"sbi",
 #     # "branch_name":"kolar",
 #     # "ifsc_code":"sbi43534534"}
-#     order=get_object_or_404(Order.objects.select_related(), pk=order_id, user=request.user)
+
+# # {
+# # "order" : 39,
+# # "reason": "asdfgh"
+# # }
+
+
+#     # order=get_object_or_404(Order.objects.select_related(), pk=order_id, user=request.user)
+#     print(order_id, request.user.id)
+#     order=(Order.objects.get(pk=order_id,user=request.user.id))
 #     today = datetime.datetime.now()
 #     formatedDate = today.strftime("%Y-%m-%d")
 #     if request.method == 'POST':
