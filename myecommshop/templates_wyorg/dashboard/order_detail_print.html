@@ -253,10 +253,10 @@
               {% endif %}
 
             </div>
-            <div class="col-md-6 border-bottom">
+            <div class="col-md-6 border-bottom mt-3">
                 <p><strong>Tax</strong></p>
                 {% for oi_tax in item.order_item_taxes.all %}
-                    <p>{{ oi_tax.tax_class_title }}% : <span class="pull-right"><i class="fa fa-inr"></i>{{ oi_tax.tax_amount }}</span></p>
+                    <p>{{ oi_tax.tax_class_title }} : <span class="pull-right"><i class="fa fa-inr"></i>{{ oi_tax.tax_amount }}</span></p>
                 {% endfor %}
                 <p class="">Total tax amt: <span class="pull-right"><i class="fa fa-inr"></i> {{ item.tax_amount }}</span></p>
                 <p class="mb-0"><strong>Total Price: </strong><span class="pull-right"><i class="fa fa-inr"></i> {{ item.item_total }} </span></p>
@@ -320,11 +320,11 @@
             </div>
         </div>
     </div>
-    <div class="col-md-8 offset-md-2 mt-5 mb-5 text-center">
-            <a href="#" onclick="javascript:window.print();" class="color_green"><strong> Print</strong></a> | <a href="#" class="color_green"><strong> Email </strong></a>
+  </div>
+  <div class="col-md-8 offset-md-2 mt-5 mb-5 text-center">
+        <a href="#" onclick="javascript:window.print();" class="color_green"><strong> Print</strong></a> | <a href="#" class="color_green"><strong> Email </strong></a>
 
-    </div>
-    
+  </div>
 </div>
 {% endblock content_body %}
 
