@@ -100,14 +100,15 @@ class ProductSerializer(serializers.ModelSerializer):
         )
 
 class VendorInfoSerializer(serializers.ModelSerializer):
-    city = serializers.SerializerMethodField()
+    # city = serializers.SerializerMethodField()
 
-    def get_city(self, obj):
-        return obj.city.name
+    # def get_city(self, obj):
+    #     if obj.city:
+    #         return obj.city.name
 
     class Meta:
         model = Vendor
-        fields = ('id','title','city','zipcode',)
+        fields = ('id','title','city_name','zipcode',)
 
 class CartItemVendorProductSerializer(serializers.ModelSerializer):
     """
