@@ -1351,10 +1351,10 @@ def order_return(request,order_id):
 class UsernameSerializer(serializers.ModelSerializer):
     first_name = serializers.CharField(max_length=50)
     last_name = serializers.CharField(max_length=50)
-    username = serializers.CharField(max_length=50)
+    # username = serializers.CharField(max_length=50)
     class Meta:
         model = User
-        fields = ('id', 'first_name', 'last_name', 'username')
+        fields = ('id', 'first_name', 'last_name')
         extra_kwargs = {'first_name' : {'required' : False}, 'last_name' : {'required' : False}}
         # fields = '__all__'
 
