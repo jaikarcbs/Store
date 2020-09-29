@@ -2907,6 +2907,9 @@ class DelType(TimeStampedModel, TitleDescriptionModel):
         verbose_name = "DelType"
         verbose_name_plural = "DelTypes"
 
+    def __str__(self):
+        return "%s-%s" %(self.del_api_enum, self.title)
+
 
 class DelChoice(TitleDescriptionModel, TimeStampedModel):
     """delivery choices
@@ -2927,6 +2930,9 @@ class DelChoice(TitleDescriptionModel, TimeStampedModel):
     class Meta:
         verbose_name = "DelChoice"
         verbose_name_plural = "DelChoices"
+
+    def __str__(self):
+        return "%s-%s" %(self.del_api_enum, self.title)
 
 
 class ServiceCode(TimeStampedModel, TitleDescriptionModel):
@@ -2984,6 +2990,9 @@ class ServiceCode(TimeStampedModel, TitleDescriptionModel):
         verbose_name = "ServiceCode"
         verbose_name_plural = "ServiceCodes"
 
+    def __str__(self):
+        return "%s-%s" %(self.del_api_enum, self.title)
+
 
 class SvcCodeDelZoneMap(TimeStampedModel):
     """delzones for a service code
@@ -3019,6 +3028,9 @@ class DelZone(TimeStampedModel, TitleDescriptionModel):
     class Meta:
         verbose_name = "DelZone"
         verbose_name_plural = "DelZones"
+
+    def __str__(self):
+        return  self.title
 
 
 class DelZonePostcode(TimeStampedModel):
@@ -3128,6 +3140,9 @@ class DelSlot(TimeStampedModel, TitleDescriptionModel):
     class Meta:
         verbose_name = "DelSlot"
         verbose_name_plural = "DelSlots"
+
+    def __str__(self):
+        return "%s-%s" %(self.del_api_enum, self.title)
 
 
 class SvcCodeDelSlotMap(TimeStampedModel):

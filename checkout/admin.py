@@ -1433,3 +1433,20 @@ class DelApiKeyNameAdmin(admin.ModelAdmin):
     search_fields = ('name', 'del_api_enum')
     
 admin.site.register(DelApiKeyName,DelApiKeyNameAdmin)
+
+class VendorSvcCodeChrgAdmin(admin.ModelAdmin):
+
+    model = VendorSvcCodeChrg
+    list_display = (
+        u'id',
+        'created',
+        'modified',
+        'vendor',
+        'svc_code',
+        'chrgs',
+        'add_chrgs_per_kg',
+    )
+    list_filter = ('vendor','svc_code')
+    search_fields = ('vendor', 'svc_code')
+    
+admin.site.register(VendorSvcCodeChrg,VendorSvcCodeChrgAdmin)
