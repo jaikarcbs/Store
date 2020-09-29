@@ -3528,12 +3528,11 @@ def paypal_refund_amount(request,order_id,amount=None,order_item=None):
     currency = credentials.get('currency')
 
     refund_amount = {}
-    if amount:
-        refund_amount.update({
-            "amount": {
-                "value": str(amount),
-                "currency_code": currency
-            }})
+    refund_amount.update({
+        "amount": {
+            "value": str(amount),
+            "currency_code": currency
+        }})
     headers = {
       'Content-Type': 'application/json',
     }
