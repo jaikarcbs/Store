@@ -2707,7 +2707,9 @@ class DelApiParam(TimeStampedModel):
     """
 
     del_api = models.ForeignKey(DelApi,related_name='+', on_delete=models.CASCADE)
-    key = models.CharField( max_length=50)
+    key = models.ForeignKey("DelApiKeyName",related_name='+', on_delete=models.CASCADE)
+
+    # key = models.CharField( max_length=50)
     val = models.CharField( max_length=255)
 
     class Meta:
@@ -2796,7 +2798,8 @@ class VendorDelApiParam(TimeStampedModel):
     """
 
     vendor_del_api = models.ForeignKey(VendorDelApi,related_name='+', on_delete=models.CASCADE)
-    key = models.CharField( max_length=50)
+    key = models.ForeignKey("DelApiKeyName",related_name='+', on_delete=models.CASCADE)
+    # key = models.CharField( max_length=50)
     val = models.CharField( max_length=255)
 
     class Meta:
