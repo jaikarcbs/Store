@@ -1303,6 +1303,8 @@ def order_cancel(request,order_id):
     if request.method == 'POST':
         data_dict = request.data.copy()
         data_dict.update({'order': order_id,"cancel_date":formatedDate})
+        # print(data_dict, "mmmmmmmmmmmmm")
+
         reason = request.data.get("reason")
         serializer = OrdercancelSerializer(data=[data_dict], many=True,  context={'request': request, })
         if serializer.is_valid(raise_exception=True):
@@ -1349,10 +1351,10 @@ def order_return(request,order_id):
 class UsernameSerializer(serializers.ModelSerializer):
     first_name = serializers.CharField(max_length=50)
     last_name = serializers.CharField(max_length=50)
-    username = serializers.CharField(max_length=50)
+    # username = serializers.CharField(max_length=50)
     class Meta:
         model = User
-        fields = ('id', 'first_name', 'last_name', 'username')
+        fields = ('id', 'first_name', 'last_name')
         extra_kwargs = {'first_name' : {'required' : False}, 'last_name' : {'required' : False}}
         # fields = '__all__'
 
@@ -1894,6 +1896,7 @@ class UserProfileRegisterSerializer1(serializers.HyperlinkedModelSerializer):
                     raise serializers.ValidationError('Zipcode Not available !')
             else:
                 raise serializers.ValidationError('This is a required field !')
+        return value
 
 
 
@@ -2063,9 +2066,10 @@ class UserListSerializer(serializers.HyperlinkedModelSerializer):
 
 
 @api_view(['GET'])
-# @permission_classes((IsAuthenticated,))
-# @authentication_classes((TokenAuthentication, BasicAuthentication,SessionAuthentication))
+@permission_classes((IsAuthenticated,))
+@authentication_classes((TokenAuthentication, ))
 def user_list(request):
+    """ for update phone_no., vat_number use user_profile_id and remain fields will update with user_id"""
 
     try:
         user_data = UserProfile.objects.get(user=request.user)
@@ -2076,8 +2080,70 @@ def user_list(request):
     if request.method == 'GET':
 
         final_dict = {}
-        user_data1= {'first_name' : user_data.user.first_name, 'last_name' : user_data.user.last_name, 
+        user_data1= {'user_id' : user_data.user.id, 'user_profile_id' : user_data.id, 'first_name' : user_data.user.first_name, 'last_name' : user_data.user.last_name, 
         'email' : user_data.user.email, 'phone_no': user_data.phone, 'password' : user_data.user.password , 'vat_number' : user_data.gst_no}
         final_dict.update({'data' : user_data1})
 
         return Response(final_dict)
+
+
+class NewOrdercancelSerializer(serializers.Serializer):
+# check your order id for paticular user:- order = Order.objects.filter(user=id) 
+# """{"reason": "asdfgh"}""" 
+    refund_opt = serializers.CharField(required=False)
+    order= serializers.CharField(required=True, allow_blank=True)
+    reason= serializers.CharField(required=True, allow_blank=True)
+    cancel_date= serializers.CharField(required=True, allow_blank=True)
+
+    order_cancel = serializers.CharField(required=False, allow_blank=True)
+    # account_no = serializers.CharField(required=False, allow_blank=True)
+    # bank = serializers.CharField(required=False, allow_blank=True)
+    # branch_name = serializers.CharField(required=False, allow_blank=True)
+    # ifsc_code = serializers.CharField(required=False, allow_blank=True)
+
+    def create(self, validated_data):
+        request = self.context.get('request')
+        # order=get_object_or_404(Order.objects.select_related(), pk=validated_data.get("order"), user=request.user)
+        today = datetime.datetime.now()
+        formatedDate = today.strftime("%Y-%m-%d")
+        order=(Order.objects.get(pk=validated_data.get("order"),user=request.user.id))
+        order_cancel = {"order":order,
+                        "reason":validated_data.get("reason"),
+                        "cancel_date":formatedDate}
+        order_cancel = OrderCancel.objects.create(**order_cancel)
+
+        if validated_data.get("refund_opt") == "bank_transfer":
+            refund = {"order_cancel":order_cancel}
+            Refund.objects.create(**refund)
+        return validated_data
+        
+@api_view(['POST'])
+@permission_classes((IsAuthenticated,))
+@authentication_classes((TokenAuthentication,))
+def new_order_cancel(request,order_id):
+
+# {
+# "reason": "asdfgh"
+# }
+    # order=get_object_or_404(Order.objects.select_related(), pk=order_id, user=request.user)
+    try:
+        order=(Order.objects.get(pk=order_id,user=request.user.id))
+    except Order.DoesNotExist:
+        return Response(status=status.HTTP_404_NOT_FOUND)
+        
+    today = datetime.datetime.now()
+    formatedDate = today.strftime("%Y-%m-%d")
+    if request.method == 'POST':
+        data_dict = request.data.copy()
+        data_dict.update({'order': order_id,"cancel_date":formatedDate})
+        reason = request.data.get("reason")
+        serializer = NewOrdercancelSerializer(data=[data_dict], many=True,  context={'request': request, })
+        if serializer.is_valid(raise_exception=True):
+            with transaction.atomic():
+                order.status = 4
+                order.save()
+                serializer.save()
+            send_order_cancel_notification(request,order.id,reason)
+            return Response(serializer.data, status=201)
+        return Response(serializer.errors, status=400)
+

@@ -12,6 +12,20 @@
 .slick-slider .slick-arrow.slick-disabled {
     opacity: 0;
 }
+/*.drop-shadow {
+  box-shadow: 0px 0px 43px 0px rgba(0, 0, 0, 0.35);
+}
+
+.slick-slide .drop-shadow {
+  box-shadow: none;
+  transition: box-shadow 0.1s ease-in-out;
+}
+
+.slick-slide.slick-active .drop-shadow {
+  box-shadow: 0px 0px 43px 0px rgba(0, 0, 0, 0.35);
+}
+*/
+
 @media only screen {
   .slick-prev, .slick-next {
     display: -webkit-flex;
@@ -338,7 +352,10 @@ body {
     filter: drop-shadow(0px 3px 3.5px rgba(0, 0, 0, 0.06));
     background-color: #ffffff;
 }
-
+.product_card_home_page:hover {
+    box-shadow: grey 0px 2px 5px;
+}
+ 
 
 .product_card:hover, .list_product_card:hover {
     box-shadow: grey 0px 2px 5px;
@@ -561,6 +578,11 @@ body {
     width: auto;
 
 }
+.img-fluid-size-banner{
+    max-width: 100%;
+    /*width: auto;*/
+
+}
 /* END SHOP_BY_BRAND */
 
 /* PROFILE */
@@ -595,7 +617,13 @@ body {
 
 .brand_card {
     height: 150px;
+
 }
+
+.brand_card:hover {
+    box-shadow: grey 0px 2px 5px;
+}
+
 
 .fruits_veg_card {
     height: 250px;
