@@ -19,29 +19,28 @@
 
 
     <!-- breadcrumb start -->
-    <section class="breadcrumb-section breadcrumb-section-xs">
+    <!-- <section class="breadcrumb-section breadcrumb-section-xs">
         <div class="container breadcrumb-container">
             <div class="row">
                 <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 breadcrumb-col">
-                    <a href="{% url 'new_home' %}">Home </a> <i class="fa fa-chevron-right"></i> <a
-                        href="{% url 'show_cart' %}">Cart </a> <i class="fa fa-chevron-right"></i> <span>Error During Checkout</span>
+                    <a href="{% url 'new_home' %}">Home </a> <i class="fa fa-chevron-right"></i> 
+                    <a href="{% url 'show_cart' %}">Cart </a> <i class="fa fa-chevron-right"></i> <span>Error During Checkout</span>
                 </div>
             </div>
         </div>
-    </section>
+    </section> -->
     <!-- breadcrumb end -->
 
-    <section>
-        <div class="container">
-            <div class="row">
-                <div class="col-xs-12 col-sm-12 col-md-12 col-lg-12">
-
-                    <!-- Error messaging -->
-                    <div id="errors">
-                        <div class="inner">
-                            <p>There were some errors during checkout. Please try placing the <a
-                                    href="{% url 'checkout' %}">Order</a> again.</p>
-                            {% if addr_form.errors or shp_charges_form.errors or payment_method_form.errors or checkout_form.errors or checkout_errors %}
+    <div class="container text-center mb-5">
+        <nav class="breadcrumb breadcrumb_ecom font_size_12">
+           <a href="{% url 'new_home' %}" class="breadcrumb-item"><img src="/static/dist/images/icon_home.svg"></a>
+           <a class="breadcrumb-item" href="{% url 'show_cart' %}">CART</a>
+            <a class="breadcrumb-item active">ERROR DURING CHECKOUT</a>
+        </nav>
+        <strong class="text-danger"> Error during Checkout!</strong>
+        <div class="">
+            <p> Please try placing your order again.</p>
+                {% if addr_form.errors or shp_charges_form.errors or payment_method_form.errors or checkout_form.errors or checkout_errors %}
                                 {{ addr_form.non_field_errors }}
                                 {{ shp_charges_form.non_field_errors }}
                                 {{ payment_method_form.non_field_errors }}
@@ -73,15 +72,11 @@
 
                                 </ul>
                             {% endif %}
-                        </div>
-                    </div>
-                    <!-- /Error messaging -->
-
-
-                </div>
-            </div>
         </div>
-    </section>
+    </div>
+
+
+
 {% endblock content_body %}
 
 {% block scripts %}

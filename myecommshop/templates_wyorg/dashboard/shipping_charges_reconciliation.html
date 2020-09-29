@@ -31,45 +31,66 @@
     font-weight: bold;
 }
 </style>
-<div class="container-fluid mt-5">
-   
-            <h5>Super admin Dashboard  - Returns</h5>
-           
-            <ul class="nav nav-tabs bg-light navbar_shadow mt-3">
+<div class="container-fluid mt-5 mb-5">
+        <h5><strong>Super Admin Dashboard</strong></h5>
+        <div class="row mt-5 pr-3">
+            <div class="col-md-3 col-sm-3">
+                <ul class="nav flex-column tablist admin_dash_links font_size_14 bg-light" role="tablist">
 
-              <li class="nav-item" ><a class="nav-link" href="{% url 'superadmin_dashboard_vendors' %}">Franchise Summary</a></li>
-              <li class="nav-item" ><a class="nav-link" href="{% url 'superadmin_dashboard_order' %}">Order Summary</a></li>
-              <li class="nav-item"><a class="nav-link" href="{% url 'superadmin_dashboard_customer' %}">Customer</a></li>
-              <li class="nav-item"><a class="nav-link" href="{% url 'superadmin_dashboard_queries' %}">Queries</a></li>
-              <li class="nav-item" ><a class="nav-link" href="{% url 'superadmin_dashboard_returns' %}">Returns</a></li>
-              <li class="nav-item"><a class="nav-link" href="{% url 'superadmin_dashboard_catalog' %}">Catalog</a></li>
-              <li class="nav-item"><a class="nav-link" href="{% url 'superadmin_dashboard_order_cancel' %}">Order Cancel</a></li>
-              <li class="nav-item"><a class="nav-link" href="{% url 'custom_cart_view' %}">Custom Cart</a></li>
-              <li class="nav-item"><a class="nav-link" href="{% url 'superadmin_dashboard_catalog_download' %}">Catalog Download</a></li>
-              <li class="nav-item"><a class="nav-link" href="{% url 'page_config' %}">Page Configs</a></li>
-              <li class="nav-item"><a class="nav-link active" href="{% url 'superadmin_dashboard_finance' %}">Finance</a></li>
-              <li class="nav-item" ><a class="nav-link" href="{% url 'superadmin_gmc_product_list'  %}">Google Merchant Center</a></li>
-               <li class="nav-item" ><a class="nav-link" href="{% url 'dashboard_catalog_setup' %}">Catalog Setup</a></li>
-              <li class="nav-item" ><a class="nav-link" href="{% url 'shared_catalog_setup' %}">Shared Catalog Setup</a></li>
+                  <li class="nav-item"><a class="nav-link " href="{% url 'superadmin_dashboard_vendors' %}">Vendor Summary</a></li>
+                  <li class="nav-item" ><a class="nav-link " href="{% url 'superadmin_dashboard_order' %}">Order Summary</a></li>
+                  <li class="nav-item"><a class="nav-link  " href="{% url 'superadmin_dashboard_customer' %}">Customer</a></li>
+                  <li class="nav-item"><a class="nav-link " href="{% url 'superadmin_dashboard_queries' %}">Queries</a></li>
+                  <li class="nav-item"><a class="nav-link " href="{% url 'superadmin_dashboard_returns' %}">Returns</a></li>
+                  <li class="nav-item"><a class="nav-link " href="{% url 'superadmin_dashboard_catalog' %}">Catalog</a></li>
+                  <li class="nav-item"><a class="nav-link " href="{% url 'superadmin_dashboard_order_cancel' %}">Order Cancel</a></li>
+                  <li class="nav-item"><a class="nav-link " href="{% url 'custom_cart_view' %}">Custom Cart</a></li>
 
-              <li class="nav-item" ><a class="nav-link" href="{% url 'super_admin_dashboard_delivery_option' %}">Delivery Option</a></li>
-             <li class="nav-item" ><a class="nav-link" href="{% url 'super_admin_dashboard_free_shipping_ord_value' %}">Free Shipping Order Value</a></li>
-            </ul>
-          </div>
-      <div class="row mt-3 ml-2"> 
-    <a class="stretched-link card btn btn_outline_green" style="margin-left: 1.2%;width: 20pc;" href="{% url 'superadmin_dashboard_finance' %}">
-            Payable to Franchises</a> &nbsp &nbsp
-        
-        <a class="stretched-link card btn btn_outline_green" href="{% url 'shipping_charges_reconciliation' %}">
-           Shipping charges Reconciliation</a>
-    </div>
-     <div class="container-fluid">
-    <div class="card mt-3 mb-3">
+                  <li class="nav-item"><a class="nav-link " href="{% url 'superadmin_dashboard_catalog_download' %}">Catalog Download</a></li>
+                  <li class="nav-item"><a class="nav-link " href="{% url 'page_config' %}">Page Configs</a></li>
+                  <li class="nav-item"><a id="finance_link" class="nav-link cursor_pointer" data-toggle="collapse"
+                            href="#collapsible_finance">
+                            Finance</a>
+                        <div id="collapsible_finance" class="collapse">
+                            <ul class="nav flex-column ml-3">
+                                <li class="nav-item">
+                                    <a class="nav-link" href="{% url 'superadmin_dashboard_finance' %}">&nbsp;&nbsp;Payable to Vendors</a>
+                                    
+                                </li>
+                                <li class="nav-item">
+                                     <a class="nav-link active " href="{% url 'shipping_charges_reconciliation' %}">&nbsp;&nbsp;Shipping charges Reconciliation</a>
+                                    
+                                </li>
+                            </ul>
+                        </div></li> 
+                  <li class="nav-item"><a class="nav-link" href="{% url 'superadmin_gmc_product_list' %}">Google Merchant Center</a></li>
+                  
+                  {% if use_shared_catalog == True %}
+                  <li class="nav-item" ><a class="nav-link" href="{% url 'shared_catalog_setup' %}">Shared Catalog Setup</a></li>
+                  {% else %}
+                    
+                  <li class="nav-item" ><a class="nav-link" href="{% url 'dashboard_catalog_setup' %}">Catalog Setup</a></li>
+                {% endif %}
+                  <li class="nav-item" ><a class="nav-link" href="{% url 'super_admin_dashboard_delivery_option' %}">Delivery Option</a></li>
+                   <li class="nav-item" ><a class="nav-link" href="{% url 'super_admin_dashboard_free_shipping_ord_value' %}">Free Shipping Order Value</a></li>
+                  
+                </ul>
+             
+       </div>
+
+            <div class="col-md-9 col-sm-9 shadow">
       
-              <div class="card-header font_size_14">
-                <strong> SHIPPING CHARGES BY COURIER PARTNER</strong>
-            </div>
-            <div class="card-body">
+             <div id="accordion_12">
+                            <div class="card admin_dash_card mt-3">
+                                <div class="card-header">
+                                    <a class="card-link" data-toggle="collapse" href="#collapse_ship_charges_courier">
+                                        <i class="fa fa-angle-down font_size_18 pull-right"></i>
+                                        <strong>Shipping Charges by Courier Partner</strong>
+                                    </a>
+                                </div>
+                                <div id="collapse_ship_charges_courier" class="collapse checkout_collapse"
+                                    data-parent="#accordion_12">
+                                    <div class="card-body font_12 text-justify">
                     <form action="." method="post">
                       <div class="row">
                       {% csrf_token %}
@@ -80,7 +101,7 @@
                       <div class="col-md-3"> {{  form.from_datewise| as_crispy_field }} </div>
                       <div class="col-md-3"> {{  form.thru_datewise| as_crispy_field }} </div>
                       <div class="col-md-3">
-                          <input type="submit" value="Apply Filter"  class="btn btn_outline_green" style="margin-top: 32px;">
+                          <input type="submit" value="Apply Filter"  class="btn btn_outline_green btn-block border_radius" style="margin-top: 32px;">
                           </div>
                           <input type="hidden" name="filter_type" value="datewise">
                         </div>
@@ -125,15 +146,19 @@
                 </div>
               </div>
             </div>
-        </div> 
+        
 
-    <div class="container-fluid">
-    <div class="card mt-3 mb-5">
-    
-              <div class="card-header font_size_14">
-                <strong>SHIPPING CHARGES RECONCILIATION</strong>
-          </div>
-          <div class="card-body">
+   <div class="card admin_dash_card">
+                                <div class="card-header">
+                                    <a class="collapsed card-link" data-toggle="collapse"
+                                        href="#collapse_ship_charges_recon">
+                                        <i class="fa fa-angle-down font_size_18 pull-right"></i>
+                                        <strong> Shipping Charges Reconciliation </strong>
+                                    </a>
+                                </div>
+                                <div id="collapse_ship_charges_recon" class="collapse checkout_collapse"
+                                    data-parent="#accordion_12">
+                                    <div class="table-responsive card-body font_12">
             <div style="padding:10px;">
                 <table class="table table-bordered"id="courier_list">
                   <thead>
@@ -179,6 +204,8 @@
         </div>
       </div>
     </div>
+</div>
+</div>
 </div>
 {% endblock content_body %}
 

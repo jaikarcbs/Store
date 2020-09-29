@@ -14,58 +14,73 @@
     font-weight: bold;
 }
 </style>
-<div class="container-fluid mt-5">
-    
-            <h5>Super admin Dashboard  - Catalog Download</h5>
-              <ul class="nav nav-tabs bg-light navbar_shadow mt-3">
 
-                <li class="nav-item" ><a class="nav-link" href="{% url 'superadmin_dashboard_vendors' %}">Franchise Summary</a></li>
-                <li class="nav-item" ><a class="nav-link" href="{% url 'superadmin_dashboard_order' %}">Order Summary</a></li>
-                <li class="nav-item"><a class="nav-link" href="{% url 'superadmin_dashboard_customer' %}">Customer</a></li>
-                <li class="nav-item"><a class="nav-link" href="{% url 'superadmin_dashboard_queries' %}">Queries</a></li>
-                <li class="nav-item"><a class="nav-link" href="{% url 'superadmin_dashboard_returns' %}">Returns</a></li>
-                <li class="nav-item"><a class="nav-link" href="{% url 'superadmin_dashboard_catalog' %}">Catalog</a></li>
-                <li class="nav-item"><a class="nav-link" href="{% url 'superadmin_dashboard_order_cancel' %}">Order Cancel</a></li>
-                <li class="nav-item"><a class="nav-link" href="{% url 'custom_cart_view' %}">Custom Cart</a></li>
-                <li class="nav-item"><a class="nav-link active" href="{% url 'superadmin_dashboard_catalog_download' %}">Catalog Download</a></li>
-                <li class="nav-item"><a class="nav-link" href="{% url 'page_config' %}">Page Configs</a></li>
-                <li class="nav-item"><a class="nav-link" href="{% url 'superadmin_dashboard_finance' %}">Finance</a></li>
-                 <li class="nav-item" ><a class="nav-link" href="{% url 'superadmin_gmc_product_list'  %}">Google Merchant Center</a></li>
-                 
-              {% if use_shared_catalog == True %}
-                <li class="nav-item" ><a class="nav-link" href="{% url 'shared_catalog_setup' %}">Shared Catalog Setup</a></li>
-              {% else %}
-               <li class="nav-item" ><a class="nav-link" href="{% url 'dashboard_catalog_setup' %}">Catalog Setup</a></li>
-              {% endif %}
+<div class="container-fluid mt-5 mb-5">
+        <h5><strong>Super Admin Dashboard</strong></h5>
+        <div class="row mt-5 pr-3">
+            <div class="col-md-3 col-sm-3">
+                <ul class="nav flex-column tablist admin_dash_links font_size_14 bg-light" role="tablist">
 
-                <li class="nav-item" ><a class="nav-link" href="{% url 'super_admin_dashboard_delivery_option' %}">Delivery Option</a></li>
-                <li class="nav-item" ><a class="nav-link" href="{% url 'super_admin_dashboard_free_shipping_ord_value' %}">Free Shipping Order Value</a></li>
-              </ul>
-              
-       
-    <div class="card my-5 mb-3">
-            <div class="card-header font_size_14">
-               <strong>FILTER</strong>
-            </div>
+                  <li class="nav-item"><a class="nav-link " href="{% url 'superadmin_dashboard_vendors' %}">Vendor Summary</a></li>
+                  <li class="nav-item" ><a class="nav-link " href="{% url 'superadmin_dashboard_order' %}">Order Summary</a></li>
+                  <li class="nav-item"><a class="nav-link  " href="{% url 'superadmin_dashboard_customer' %}">Customer</a></li>
+                  <li class="nav-item"><a class="nav-link " href="{% url 'superadmin_dashboard_queries' %}">Queries</a></li>
+                  <li class="nav-item"><a class="nav-link " href="{% url 'superadmin_dashboard_returns' %}">Returns</a></li>
+                  <li class="nav-item"><a class="nav-link " href="{% url 'superadmin_dashboard_catalog' %}">Catalog</a></li>
+                  <li class="nav-item"><a class="nav-link" href="{% url 'superadmin_dashboard_order_cancel' %}">Order Cancel</a></li>
+                  <li class="nav-item"><a class="nav-link" href="{% url 'custom_cart_view' %}">Custom Cart</a></li>
+
+                  <li class="nav-item"><a class="nav-link active" href="{% url 'superadmin_dashboard_catalog_download' %}">Catalog Download</a></li>
+                  <li class="nav-item"><a class="nav-link" href="{% url 'page_config' %}">Page Configs</a></li>
+                  <li class="nav-item"><a class="nav-link" href="{% url 'superadmin_dashboard_finance' %}">Finance</a></li> 
+                  <li class="nav-item"><a class="nav-link" href="{% url 'superadmin_gmc_product_list' %}">Google Merchant Center</a></li>
+                  
+                  {% if use_shared_catalog == True %}
+                  <li class="nav-item" ><a class="nav-link" href="{% url 'shared_catalog_setup' %}">Shared Catalog Setup</a></li>
+                  {% else %}
+                    
+                  <li class="nav-item" ><a class="nav-link" href="{% url 'dashboard_catalog_setup' %}">Catalog Setup</a></li>
+                {% endif %}
+                  <li class="nav-item" ><a class="nav-link" href="{% url 'super_admin_dashboard_delivery_option' %}">Delivery Option</a></li>
+                   <li class="nav-item" ><a class="nav-link" href="{% url 'super_admin_dashboard_free_shipping_ord_value' %}">Free Shipping Order Value</a></li>
+                  
+                </ul>
+             
+       </div>
+
+            <div class="col-md-9 col-sm-9 shadow">
+       <div class="tab-content font_size_14 mt-5 mb-5">
+     <div id="accordion_9">
+                            <div class="card admin_dash_card">
+                                <div class="card-header">
+                                    <a class="card-link" data-toggle="collapse" href="#collapse_catalog_download">
+                                        <i class="fa fa-angle-down font_size_18 pull-right"></i>
+                                        <strong>Filter</strong>
+                                    </a>
+                                </div>
+                                <div id="collapse_catalog_download" class="collapse checkout_collapse"
+                                    data-parent="#accordion_9">
+                                    <div class="card-body">
             <div style="padding:10px;">
              
                 <form id="toggle-form"action="."method="post">
                   {% csrf_token %}
                   
                     <div class="col-md-12 text-center">
-                      <input type="radio"  style="margin-left: 1%;" id="radio1" onclick="myFunction()"name="radio" value="vendors_all"  />All Franchises                        
+                      <input type="radio"  style="margin-left: 1%;" id="radio1" onclick="myFunction()"name="radio" value="vendors_all"  />All vendors                        
                       <input type="radio"  style="margin-left: 1%;" id="radio2" name="radio" value="best_prices"  />Best Prices
-                        <input type="radio"  style="margin-left: 1%;" id="radio3" name="radio" value="unique_vendor_product" />Unique Franchise Product
-                        <input type="radio"  style="margin-left: 1%;" id="radio4" name="radio"/ value="multiple_vendor_product" >Two Franchise Product
+                        <input type="radio"  style="margin-left: 1%;" id="radio3" name="radio" value="unique_vendor_product" />Unique Vendor Product
+                        <input type="radio"  style="margin-left: 1%;" id="radio4" name="radio"/ value="multiple_vendor_product" >Two Vendor Product
                     </div>
                    
                   <div id="myDIV">
                     <div class="col-md-12">
-                      <h5>select Franchises</h5>
+                      <p class="color_brown"><strong>Select Vendors</strong></p>
+                      
                         <hr>
                     </div>
                   <div class="col-md-12"style="padding:5px;">
-                    <div class="col-md-12 mr-3"style="padding:15px;"><input type="checkbox" id="ckbCheckAllvendors"name="vendors" value="all_vendors">All Franchises</div>
+                    <div class="col-md-12 mr-3"style="padding:15px;"><input type="checkbox" id="ckbCheckAllvendors"name="vendors" value="all_vendors">All vendors</div>
                     <div class="row" style=" padding-left:15px; ">
                       {% for vendor in vendors_list%}  
                              <div class="col-md-3"> <input type="checkbox" class="vendors"  name="vendors" value="{{vendor.slug}}">{{vendor.title}}</div>
@@ -73,7 +88,7 @@
                   </div>
                   </div>
                   </div>
-                  <input type="submit"value="Download"name="download"class="btn btn_outline_green">
+                  <input type="submit"value="Download"name="download"class="btn btn_green border_radius col-md-3 col-sm-3 mt-3">
                  
 
                 </form>
@@ -82,6 +97,11 @@
         </div>
     </div>
 
+</div>
+</div>
+</div>
+</div>
+</div>
 </div>
 {% endblock %}
 {% block scripts %}
