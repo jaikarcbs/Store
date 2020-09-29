@@ -13,7 +13,9 @@ from .models import Cash_On_Delivery_Charges, Order, OrderItem, ProductStockIssu
     TrackingOrWayBillNumber, Shipment, NonDeliveryReportData, FetchWayBills, \
     ShipmentCancelReason, CourierPartnerZipCode, CourierPartnerUser, OrderReturnPolicy, ShippingChargeReconciliation,VendorProductOrderReturnPolicy
 from .models import Invoice, OrderPickupRequest, OrderConversation, OrderReturnReason, OrderReturnItem, \
-    OrderCancelReason, OrderCancel, Refund,OrderPayment,PaymentGateway,PaymentGatewayParam
+    OrderCancelReason, OrderCancel, Refund,OrderPayment,PaymentGateway,PaymentGatewayParam,\
+    SvcCodeDelZoneMap, DelChoiceSvcCodeMap, SvcCodeDelSlotMap, ServiceCode, DelApi, DelApiParam, VendorDelApi, DelApiKeyName, \
+    VendorDelApiParam, DelType, DelChoice, DelZone, DelZonePostcode ,VendorSvcCodeChrg, DelSlot
 
 
 class CashOnDeliveryChargesAdminForm(NonSuperUserSavePermissionDeniedAdminMixin, forms.ModelForm):
@@ -1189,3 +1191,262 @@ class PaymentGatewayAdmin(admin.ModelAdmin):
     inlines = [PaymentGatewayParamInline, ]
     
 admin.site.register(PaymentGateway,PaymentGatewayAdmin)
+
+
+
+class DelZonePostcodeInline(admin.TabularInline):
+
+    model = DelZonePostcode
+    extra = 1
+    list_display = (
+        u'id',
+        'created',
+        'modified',
+        'del_zone',
+        'postcode',
+        
+    )
+    list_filter = ('del_zone','postcode',)
+
+class DelZoneAdmin(admin.ModelAdmin):
+
+    model = DelZone
+    list_display = (
+        u'id',
+        'created',
+        'modified',
+        'title',
+       
+    )
+    list_filter = ('title',)
+    search_fields = ('title',)
+    inlines = [DelZonePostcodeInline, ]
+    
+admin.site.register(DelZone,DelZoneAdmin)
+
+
+class DelSlotAdmin(admin.ModelAdmin):
+
+    model = DelSlot
+    list_display = (
+        u'id',
+        'created',
+        'modified',
+        'title',
+        'code',
+        'from_time',
+        'till_time',
+        'is_weekday',
+        'is_sat',
+        'is_sunday',
+        'max_num_dels',
+        'del_api_enum',
+    )
+    list_filter = ('title','code', 'del_api_enum')
+    search_fields = ('title', 'code', 'del_api_enum')
+    
+admin.site.register(DelSlot,DelSlotAdmin)
+
+class DelTypeAdmin(admin.ModelAdmin):
+
+    model = DelType
+    list_display = (
+        u'id',
+        'created',
+        'modified',
+        'title',
+        'code',
+        'del_api_enum',
+    )
+    list_filter = ('title','code', 'del_api_enum')
+    search_fields = ('title', 'code', 'del_api_enum')
+    
+admin.site.register(DelType,DelTypeAdmin)
+
+class DelChoiceAdmin(admin.ModelAdmin):
+
+    model = DelChoice
+    list_display = (
+        u'id',
+        'created',
+        'modified',
+        'title',
+        'code',
+        'del_api_enum',
+    )
+    list_filter = ('title','code', 'del_api_enum')
+    search_fields = ('title', 'code', 'del_api_enum')
+    
+admin.site.register(DelChoice,DelChoiceAdmin)
+
+
+
+
+class SvcCodeDelZoneMapInline(admin.TabularInline):
+
+    model = SvcCodeDelZoneMap
+    extra = 1
+    list_display = (
+        u'id',
+        'created',
+        'modified',
+        'svc_code',
+        'del_zone',
+        
+    )
+    list_filter = ('svc_code','del_zone',)
+
+class DelChoiceSvcCodeMapInline(admin.TabularInline):
+
+    model = DelChoiceSvcCodeMap
+    extra = 1
+    list_display = (
+        u'id',
+        'created',
+        'modified',
+        'del_choice',
+        'svc_code',
+        'code',
+        
+    )
+    list_filter = ('del_choice','svc_code','code')
+
+class SvcCodeDelSlotMapInline(admin.TabularInline):
+
+    model = SvcCodeDelSlotMap
+    extra = 1
+    list_display = (
+        u'id',
+        'created',
+        'modified',
+        'svc_code',
+        'del_slot',
+        
+    )
+    list_filter = ('svc_code','del_slot',)
+
+
+class ServiceCodeAdmin(admin.ModelAdmin):
+
+    model = ServiceCode
+    list_display = (
+        u'id',
+        'created',
+        'modified',
+        'title',
+        'chrgs',
+        'max_wt_in_grams',
+        'add_chrgs_per_kg',
+        'code',
+        'override_max_wt',
+        'chrg_type',
+        'del_api_enum',
+        'disp_ord',
+        'is_weekday',
+        'is_sat',
+        'is_sunday',
+        'is_priority_svc',
+    )
+    list_filter = ('title','del_api_enum','code')
+    search_fields = ('title', 'del_api_enum', 'code')
+    inlines = [SvcCodeDelZoneMapInline, DelChoiceSvcCodeMapInline, SvcCodeDelSlotMapInline ]
+    
+admin.site.register(ServiceCode,ServiceCodeAdmin)
+
+
+class DelApiParamInline(admin.TabularInline):
+
+    model = DelApiParam
+    extra = 1
+    list_display = (
+        u'id',
+        'created',
+        'modified',
+        'del_api',
+        'key',
+        'value',
+        
+    )
+    list_filter = ('del_api','key',)
+
+class DelApiAdmin(admin.ModelAdmin):
+
+    model = DelApi
+    list_display = (
+        u'id',
+        'created',
+        'modified',
+        'title',
+        'is_active',
+        'del_api_enum',
+    
+    )
+    list_filter = ('title','del_api_enum')
+    search_fields = ('title', 'del_api_enum')
+    inlines = [DelApiParamInline, ]
+    
+admin.site.register(DelApi,DelApiAdmin)
+
+class VendorDelApiParamInline(admin.TabularInline):
+
+    model = VendorDelApiParam
+    extra = 1
+    list_display = (
+        u'id',
+        'created',
+        'modified',
+        'del_api',
+        'key',
+        'value',
+        
+    )
+    list_filter = ('del_api','key',)
+
+class VendorDelApiAdmin(admin.ModelAdmin):
+
+    model = VendorDelApi
+    list_display = (
+        u'id',
+        'created',
+        'modified',
+        'del_api_enum',
+        'vendor',
+        'is_active',
+    )
+    list_filter = ('del_api_enum',)
+    search_fields = ('del_api_enum', 'vendor')
+    inlines = [VendorDelApiParamInline, ]
+    
+admin.site.register(VendorDelApi,VendorDelApiAdmin)
+
+class DelApiKeyNameAdmin(admin.ModelAdmin):
+
+    model = DelApiKeyName
+    list_display = (
+        u'id',
+        'created',
+        'modified',
+        'name',
+        'del_api_enum',
+    )
+    list_filter = ('name','del_api_enum')
+    search_fields = ('name', 'del_api_enum')
+    
+admin.site.register(DelApiKeyName,DelApiKeyNameAdmin)
+
+class VendorSvcCodeChrgAdmin(admin.ModelAdmin):
+
+    model = VendorSvcCodeChrg
+    list_display = (
+        u'id',
+        'created',
+        'modified',
+        'vendor',
+        'svc_code',
+        'chrgs',
+        'add_chrgs_per_kg',
+    )
+    list_filter = ('vendor','svc_code')
+    search_fields = ('vendor', 'svc_code')
+    
+admin.site.register(VendorSvcCodeChrg,VendorSvcCodeChrgAdmin)
