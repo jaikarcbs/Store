@@ -5,7 +5,7 @@ from crispy_forms.helper import FormHelper
 from django.forms.models import inlineformset_factory
 from crispy_forms.layout import Layout,Field, Fieldset, ButtonHolder, Submit,Button, Div
 from catalog.models import Category, Taxclass, AttributeOption, HsnCode, Product, Brand,  ProductAttribute, ProductVariationAttribute, ProductCategories, IntraStateTax, InterStateTax, VendorShippingChargesGroup, ShippingChargesSlab,ZipCode
-
+from checkout.models import DelApi, DelType, DelZone
 
 
 
@@ -555,3 +555,86 @@ class ZipCodeForm(forms.ModelForm):
             'country',
             )
 
+class DelApiForm(forms.ModelForm):
+
+    def __init__(self, *args,**kwargs):
+        super(DelApiForm, self).__init__(*args, **kwargs)
+        self.helper = FormHelper()
+        self.helper.form_tag = False
+        self.helper.disable_csrf = True
+        self.helper.layout = Layout(
+              Div(
+                Div(Field('title'), css_class="col-md-6"),
+                Div(Field('description'), css_class="col-md-6"),
+                css_class='row'
+            ),
+              
+              Div(
+                Div(Field('is_active'), css_class="col-md-6"),
+                Div(Field('del_api_enum'), css_class="col-md-6"),
+                css_class='row'
+            ),
+             
+        )
+
+
+
+    class Meta:
+        model= DelApi
+        fields = ( 'title','description', 'is_active', 'del_api_enum')
+
+
+
+class DelTypForm(forms.ModelForm):
+
+    def __init__(self, *args,**kwargs):
+        super(DelTypForm, self).__init__(*args, **kwargs)
+        self.helper = FormHelper()
+        self.helper.form_tag = False
+        self.helper.disable_csrf = True
+        self.helper.layout = Layout(
+              Div(
+                Div(Field('title'), css_class="col-md-6"),
+                Div(Field('description'), css_class="col-md-6"),
+                css_class='row'
+            ),
+              
+              Div(
+                Div(Field('code'), css_class="col-md-6"),
+                Div(Field('del_api_enum'), css_class="col-md-6"),
+                css_class='row'
+            ),
+             
+        )
+
+
+
+    class Meta:
+        model= DelType
+        fields = ( 'title','description', 'code', 'del_api_enum')
+
+
+
+
+
+class DelZoneForm(forms.ModelForm):
+
+    def __init__(self, *args,**kwargs):
+        super(DelZoneForm, self).__init__(*args, **kwargs)
+        self.helper = FormHelper()
+        self.helper.form_tag = False
+        self.helper.disable_csrf = True
+        self.helper.layout = Layout(
+              Div(
+                Div(Field('title'), css_class="col-md-6"),
+                Div(Field('description'), css_class="col-md-6"),
+                css_class='row'
+            ),
+             
+        )
+
+
+
+    class Meta:
+        model= DelZone
+        fields = ( 'title','description')

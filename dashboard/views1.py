@@ -25,6 +25,8 @@ from . import forms1
 from myecommshop.settings import USE_SHARED_CATALOG
 from .forms1 import ZipCodeForm 
 from catalog.models import Category, Taxclass, AttributeOption, HsnCode, Product, Brand,  ProductAttribute, ProductVariationAttribute, ProductCategories, IntraStateTax, InterStateTax,ShippingChargesSlab, VendorShippingChargesGroup, Picture,ZipCode
+from checkout.models import DelApi, DelType, DelZone
+from .forms1 import DelApiForm,DelTypForm, DelZoneForm
 
 # Create your views here.
 
@@ -1144,3 +1146,199 @@ def shared_update_index(request):
     }
     return JsonResponse(data)
   return redirect('shared_catalog_setup')
+
+
+
+
+def delivery_api(request, template_name='dashboard/super_admin_dashboard_delivery_api.html'):
+
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+
+    delivery = DelApi.objects.all()
+    return render(request, template_name, locals())
+
+
+def add_delivery_api(request,template_name='dashboard/super_admin_dashboard_delivery_api_form.html'):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+    success_url = reverse('delivery_api')
+    deli = DelApi.objects.all()
+   
+    if request.method == 'POST':
+        form = DelApiForm(request.POST)
+        if form.is_valid():
+            with transaction.atomic():
+                form.save()
+            return HttpResponseRedirect(success_url)
+      
+    else:
+        form = DelApiForm()
+    context = {'deli' : deli, 'form':form,'title':"Add Delivery Api"}
+    return render(request, template_name, context )
+
+
+
+
+def edit_delivery(request,pk,template_name='dashboard/super_admin_dashboard_delivery_api_form.html'):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+
+    success_url = reverse('delivery_api')
+    instance = DelApi.objects.get(pk=pk)
+    if request.method == "POST":
+        form = DelApiForm(request.POST, instance=instance)
+        if form.is_valid():
+            with transaction.atomic():
+                form.save()
+            return HttpResponseRedirect(success_url)
+    else:
+        form = DelApiForm(instance=instance)
+    context = {'form':form,'title':"Update Delivery Api"}
+    return render(request, template_name,context )
+
+
+
+def delete_delivery(request, pk):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+
+    success_url = reverse('delivery_api')
+    deli = DelApi.objects.get(pk=pk)
+    deli.delete()
+    messages.error(request,"Successfully Deleted Delivery Api ")
+    return HttpResponseRedirect(success_url)
+
+
+def delivery_type(request, template_name='dashboard/super_admin_dashboard_delivery_type.html'):
+
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+
+    delivery = DelType.objects.all()
+    return render(request, template_name, locals())
+
+
+def add_delivery_type(request,template_name='dashboard/super_admin_dashboard_delivery_type_form.html'):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+    success_url = reverse('delivery_type')
+    deli = DelType.objects.all()
+   
+    if request.method == 'POST':
+        form = DelTypForm(request.POST)
+        if form.is_valid():
+            with transaction.atomic():
+                form.save()
+            return HttpResponseRedirect(success_url)
+      
+    else:
+        form = DelTypForm()
+    context = {'deli' : deli, 'form':form,'title':"Add Delivery Type"}
+    return render(request, template_name, context )
+
+
+
+
+def edit_delivery_type(request,pk,template_name='dashboard/super_admin_dashboard_delivery_type_form.html'):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+
+    success_url = reverse('delivery_type')
+    instance = DelType.objects.get(pk=pk)
+    if request.method == "POST":
+        form = DelTypForm(request.POST, instance=instance)
+        if form.is_valid():
+            with transaction.atomic():
+                form.save()
+            return HttpResponseRedirect(success_url)
+    else:
+        form = DelTypForm(instance=instance)
+    context = {'form':form,'title':"Update Delivery Type"}
+    return render(request, template_name,context )
+
+
+
+def delete_delivery_type(request, pk):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+
+    success_url = reverse('delivery_type')
+    deli = DelType.objects.get(pk=pk)
+    deli.delete()
+    messages.error(request,"Successfully Deleted Delivery Type ")
+    return HttpResponseRedirect(success_url)
+
+
+
+# ----------------------------------------
+
+
+
+
+
+def delivery_zone(request, template_name='dashboard/super_admin_dashboard_delivery_zone.html'):
+
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+
+    delivery = DelZone.objects.all()
+    return render(request, template_name, locals())
+
+
+def add_delivery_zone(request,template_name='dashboard/super_admin_dashboard_delivery_zone_form.html'):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+    success_url = reverse('delivery_zone')
+    deli = DelZone.objects.all()
+   
+    if request.method == 'POST':
+        form = DelZoneForm(request.POST)
+        if form.is_valid():
+            with transaction.atomic():
+                form.save()
+            return HttpResponseRedirect(success_url)
+      
+    else:
+        form = DelZoneForm()
+    context = {'deli' : deli, 'form':form,'title':"Add Delivery Zone"}
+    return render(request, template_name, context )
+
+
+
+
+def edit_delivery_zone(request,pk,template_name='dashboard/super_admin_dashboard_delivery_zone_form.html'):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+
+    success_url = reverse('delivery_zone')
+    instance = DelZone.objects.get(pk=pk)
+    if request.method == "POST":
+        form = DelZoneForm(request.POST, instance=instance)
+        if form.is_valid():
+            with transaction.atomic():
+                form.save()
+            return HttpResponseRedirect(success_url)
+    else:
+        form = DelZoneForm(instance=instance)
+    context = {'form':form,'title':"Update Delivery Zone"}
+    return render(request, template_name,context )
+
+
+
+def delete_delivery_zone(request, pk):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+
+    success_url = reverse('delivery_zone')
+    deli = DelZone.objects.get(pk=pk)
+    deli.delete()
+    messages.error(request,"Successfully Deleted Delivery Zone ")
+    return HttpResponseRedirect(success_url)
+
+
+
+
+
+
+

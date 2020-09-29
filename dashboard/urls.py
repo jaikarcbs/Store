@@ -278,6 +278,21 @@ urlpatterns = [
     url(r'^(?P<vendor_slug>[\w-]+)/paymentgateway/(?P<pk>\d+)/$', views.vendor_dashboard_edit_paymentgateway, {}, 'vendor_dashboard_edit_paymentgateway'),
     url(r'^(?P<vendor_slug>[\w-]+)/paymentgateway/(?P<pk>\d+)/delete/$', views.delete_vendor_dashboard_paymentgateway, {}, 'delete_vendor_dashboard_paymentgateway'),
     
+    url(r'^superadmin_dashboard_delivery/$', views1.delivery_api, {}, 'delivery_api'),
+    url(r'^superadmin_dashboard_delivery/add/$', views1.add_delivery_api, {}, 'add_delivery_api'),
+    url(r'^superadmin_dashboard_delivery/(?P<pk>\d+)/update/$', views1.edit_delivery, {}, 'edit_delivery'),
+    url(r'^superadmin_dashboard_delivery/(?P<pk>\d+)/delete/$', views1.delete_delivery, {}, 'delete_delivery'),
+
+
+    url(r'^superadmin_dashboard_delivery_type/$', views1.delivery_type, {}, 'delivery_type'),
+    url(r'^superadmin_dashboard_delivery_type/add/$', views1.add_delivery_type, {}, 'add_delivery_type'),
+    url(r'^superadmin_dashboard_delivery_type/(?P<pk>\d+)/update/$', views1.edit_delivery_type, {}, 'edit_delivery_type'),
+    url(r'^superadmin_dashboard_delivery_type/(?P<pk>\d+)/delete/$', views1.delete_delivery_type, {}, 'delete_delivery_type'),
+
+    url(r'^superadmin_dashboard_delivery_zone/$', views1.delivery_zone, {}, 'delivery_zone'),
+    url(r'^superadmin_dashboard_delivery_zone/add/$', views1.add_delivery_zone, {}, 'add_delivery_zone'),
+    url(r'^superadmin_dashboard_delivery_zone/(?P<pk>\d+)/update/$', views1.edit_delivery_zone, {}, 'edit_delivery_zone'),
+    url(r'^superadmin_dashboard_delivery_zone/(?P<pk>\d+)/delete/$', views1.delete_delivery_zone, {}, 'delete_delivery_zone'),
 
 ]
 
