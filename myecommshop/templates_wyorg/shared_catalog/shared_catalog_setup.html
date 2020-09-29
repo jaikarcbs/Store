@@ -37,31 +37,33 @@ text-shadow: rgb(176, 190, 217) 1px 1px, rgb(176, 190, 217) -1px -1px, rgb(176, 
     font-weight: bold;
 }
 </style>
-<div class="container-fluid mt-5">
-    <h5>Super admin Dashboard - Catalog Setup</h5>
+<div class="container-fluid mt-5 mb-5">
+        <h5><strong>Super Admin Dashboard</strong></h5>
+        <div class="row mt-5 pr-3">
+            <div class="col-md-3 col-sm-3">
+                <ul class="nav flex-column tablist admin_dash_links font_size_14 bg-light" role="tablist">
 
-        <ul class="nav nav-tabs bg-light mt-3">
-            <li class="nav-item"><a class="nav-link" href="{% url 'superadmin_dashboard_vendors' %}">Franchise Summary</a></li>
-            <li class="nav-item"><a class="nav-link" href="{% url 'superadmin_dashboard_order' %}">Order Summary</a></li>
-            <li class="nav-item"><a class="nav-link" href="{% url 'superadmin_dashboard_customer' %}">Customer</a></li>
-            <li class="nav-item"><a class="nav-link" href="{% url 'superadmin_dashboard_queries' %}">Queries</a></li>
-            <li class="nav-item"><a class="nav-link" href="{% url 'superadmin_dashboard_returns' %}">Returns</a></li>
-            <li class="nav-item"><a class="nav-link" href="{% url 'superadmin_dashboard_catalog' %}">Catalog</a></li>
-            <li class="nav-item"><a class="nav-link" href="{% url 'superadmin_dashboard_order_cancel' %}">Order Cancel</a></li>
-            <li class="nav-item"><a class="nav-link" href="{% url 'custom_cart_view' %}">Custom Cart</a></li>
-            <li class="nav-item"><a class="nav-link" href="{% url 'superadmin_dashboard_catalog_download' %}">Catalog Download</a></li>
-            <li class="nav-item"><a class="nav-link" href="{% url 'page_config' %}">Page Configs</a></li>
-            <li class="nav-item"><a class="nav-link" href="{% url 'superadmin_dashboard_finance' %}">Finance</a></li>
-            <li class="nav-item"><a class="nav-link" href="{% url 'superadmin_gmc_product_list'  %}">Google Merchant Center</a></li>
-            
-            <li class="nav-item"><a class="nav-link active" href="{% url 'shared_catalog_setup' %}">Shared Catalog Setup</a></li>
-            <li class="nav-item"><a class="nav-link" href="{% url 'super_admin_dashboard_delivery_option' %}">Delivery Option</a></li>
-            <li class="nav-item"><a class="nav-link" href="{% url 'super_admin_dashboard_free_shipping_ord_value' %}">Free Shipping Order Value</a></li>
-        </ul>
-    
-    <a href="{% url 'shared_update_index' %}" id="update_index" class="btn btn_outline_green  active col-md-3 my-3">Update Index</a>
-    <ul class="nav nav-tabs">
-        <li class="nav-item"><a class="nav-link active" href="{% url 'shared_catalog_setup' %}">Category</a></li>
+                  <li class="nav-item"><a class="nav-link " href="{% url 'superadmin_dashboard_vendors' %}">Vendor Summary</a></li>
+                  <li class="nav-item" ><a class="nav-link " href="{% url 'superadmin_dashboard_order' %}">Order Summary</a></li>
+                  <li class="nav-item"><a class="nav-link  " href="{% url 'superadmin_dashboard_customer' %}">Customer</a></li>
+                  <li class="nav-item"><a class="nav-link " href="{% url 'superadmin_dashboard_queries' %}">Queries</a></li>
+                  <li class="nav-item"><a class="nav-link " href="{% url 'superadmin_dashboard_returns' %}">Returns</a></li>
+                  <li class="nav-item"><a class="nav-link " href="{% url 'superadmin_dashboard_catalog' %}">Catalog</a></li>
+                  <li class="nav-item"><a class="nav-link " href="{% url 'superadmin_dashboard_order_cancel' %}">Order Cancel</a></li>
+                  <li class="nav-item"><a class="nav-link " href="{% url 'custom_cart_view' %}">Custom Cart</a></li>
+
+                  <li class="nav-item"><a class="nav-link " href="{% url 'superadmin_dashboard_catalog_download' %}">Catalog Download</a></li>
+                  <li class="nav-item"><a class="nav-link " href="{% url 'page_config' %}">Page Configs</a></li>
+                  <li class="nav-item"><a class="nav-link " href="{% url 'superadmin_dashboard_finance' %}">Finance</a></li> 
+                  <li class="nav-item"><a class="nav-link " href="{% url 'superadmin_gmc_product_list' %}">Google Merchant Center</a></li>
+                  
+                  {% if use_shared_catalog == True %}
+                  <li class="nav-item" >
+                                          <a class="nav-link cursor_pointer" data-toggle="collapse" href="#collapsible_catalog_setup">
+                            Shared Catalog Setup </a>
+                        <div id="collapsible_catalog_setup" class="collapse">
+                            <ul class="nav flex-column ml-3">
+                                <li class="nav-item"><a class="nav-link active" href="{% url 'shared_catalog_setup' %}">Category</a></li>
         <li class="nav-item"><a class="nav-link" href="{% url 'shared_catalog_setup_taxclass' %}">Tax classes</a></li>
         <li class="nav-item"><a class="nav-link" href="{% url 'shared_catalog_setup_hsncode' %}">HsnCode</a></li>
         <li class="nav-item"><a class="nav-link" href="{% url 'shared_catalog_setup_attributeoption' %}">Attribute options</a></li>
@@ -69,40 +71,69 @@ text-shadow: rgb(176, 190, 217) 1px 1px, rgb(176, 190, 217) -1px -1px, rgb(176, 
         <li class="nav-item"><a class="nav-link" href="{% url 'shared_catalog_setup_product' %}">Products</a></li>
         <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'shared_catalog_setup_shipping_charges' %}">Shipping Charges Group</a></li>
         <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'shared_upload_image' %}">Upload Image</a></li>
-        <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'shared_catalog_setup_zipcodes' %}">Zipcode</a></li>
-    </ul>
+                            </ul>
+                        </div></li>
+                  {% else %}
+                    
+                  <li class="nav-item" >
+                                          <a class="nav-link cursor_pointer" data-toggle="collapse" href="#collapsible_catalog_setup1">
+                            Catalog Setup </a>
+                        <div id="collapsible_catalog_setup1" class="collapse">
+                            <ul class="nav flex-column ml-3">
+                                <li class="nav-item"><a class="nav-link active" href="{% url 'dashboard_catalog_setup' %}">Category</a></li>
+              <li class="nav-item"><a class="nav-link" href="{% url 'dashboard_catalog_setup_taxclass' %}">Tax classes</a></li> 
+              <li class="nav-item"><a class="nav-link" href="{% url 'dashboard_catalog_setup_hsncode' %}">HsnCode</a></li>
+              <li class="nav-item"><a class="nav-link" href="{% url 'dashboard_catalog_setup_attributeoption' %}">Attribute options</a></li>
+              <li class="nav-item"><a class="nav-link" href="{% url 'dashboard_catalog_setup_brand' %}">Brand</a></li>
+              <li class="nav-item"><a class="nav-link" href="{% url 'dashboard_catalog_setup_product' %}">Products</a></li>
+               <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'super_admin_dashboard_upload_image' %}">Upload Image</a></li>
+               <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'super_admin_catalog_setup_shipping_charges' %}">Shipping Charges Group</a></li>
+                            </ul>
+                        </div></li>
+                {% endif %}
+                  <li class="nav-item" ><a class="nav-link" href="{% url 'super_admin_dashboard_delivery_option' %}">Delivery Option</a></li>
+                   <li class="nav-item" ><a class="nav-link" href="{% url 'super_admin_dashboard_free_shipping_ord_value' %}">Free Shipping Order Value</a></li>
+                  
+                </ul>
+             
+       </div>
+
+            <div class="col-md-9 col-sm-9 shadow">
+                 <div class="tab-content font_size_14 mt-5 mb-5">
+    <a href="{% url 'shared_update_index' %}" id="update_index" class="btn btn_green border_radius  active col-md-3 my-3">Update Index</a>
+    
     <br>
     {% include "messages.html" %}
     <div class="container-fluid">
         <div class="row">
-            <div class="col-md-3  mt-auto">
+            <div class="col-md-4  mt-auto">
                 <form action="." method="POST" id="csv_form" enctype="multipart/form-data">
                     {{ form.as_p }}
                     {% csrf_token %}
-                    <input type="submit" class="btn btn_outline_green btn-block active upload-btn" value="Upload Category Csv">
+                    <input type="submit" class="btn btn_outline_green border_radius btn-block active upload-btn" value="Upload Category Csv">
                 </form>
             </div>
-            <div class="col-md-3 mt-auto">
-                <a href="{% url 'super_admin_dashboard_category_download_csvfile' %}" class="btn btn_outline_green btn-block active btn-block ">Download Csv Template</a>
+            <div class="col-md-4 mt-auto">
+                <a href="{% url 'super_admin_dashboard_category_download_csvfile' %}" class="btn btn_outline_green border_radius btn-block active btn-block ">Download Csv Template</a>
             </div>
-            <div class="col-md-3 mt-auto">
-                <a href="{% url 'super_admin_dashboard_category_download_data' %}" class="btn btn_outline_green btn-block active btn-block ">Download Data</a>
-            </div>
-            <!-- <div class="col-md-4 mt-auto">
-                <a href="{% url 'super_admin_dashboard_category_download_csvfile' %}" class="btn btn_outline_green btn-block active btn-block ">Download data</a>
-            </div> -->
-            <div class="col-md-3 mt-auto">
-                <a href="{% url 'shared_catalog_setup_add_category' %}" class="btn btn_green btn-block active">Add Category</a>
+            <div class="col-md-4 mt-auto">
+                <a href="{% url 'shared_catalog_setup_add_category' %}" class="btn btn_green border_radius btn-block active">Add Category</a>
             </div>
             </dir>
         </div>
         <br>
-        <div class="card mb-5">
-            <div class="card-header">
-                <strong>CATEGORY LIST</strong>
-            </div>
-            <div style="padding:10px;">
-                <div class="card-body">
+        <div id="accordion_13">
+                            <div class="card admin_dash_card mt-5">
+                                <div class="card-header">
+                                    <a class="collapsed card-link" data-toggle="collapse"
+                                        href="#collapse_category_list">
+                                        <i class="fa fa-angle-down font_size_18 pull-right"></i>
+                                        <strong>Category List</strong>
+                                    </a>
+                                </div>
+                                <div id="collapse_category_list" class="collapse checkout_collapse"
+                                    data-parent="#accordion_13">
+                                    <div class="table-responsive card-body font_12">
                     <table class="table table-bordered" id="courier_list" class="display" cellspacing="0" width="100%">
                         <thead>
                             <tr>
@@ -118,7 +149,7 @@ text-shadow: rgb(176, 190, 217) 1px 1px, rgb(176, 190, 217) -1px -1px, rgb(176, 
                                 <td>{{category.name}}</td>
                                 <td>{{category.parent|default_if_none:""}}</td>
                                 <td>{{category.is_active|yesno:"Yes,No"}}</td>
-                                <td><a class="btn btn-outline-success" href="{% url 'shared_catalog_setup_edit_category' pk=category.pk %}"> Edit</a> <a class="btn btn-outline-danger" href="{% url 'shared_catalog_setup_delete_category' pk=category.pk  %}"> Delete</a></td>
+                                <td><a class="btn btn_outline_green" href="{% url 'shared_catalog_setup_edit_category' pk=category.pk %}"> Edit</a> <a class="btn btn-outline-danger" href="{% url 'shared_catalog_setup_delete_category' pk=category.pk  %}"> Delete</a></td>
                             </tr>
                             {% endfor %}
                         </tbody>
@@ -127,6 +158,10 @@ text-shadow: rgb(176, 190, 217) 1px 1px, rgb(176, 190, 217) -1px -1px, rgb(176, 
             </div>
         </div>
     </div>
+</div>
+</div>
+</div>
+</div>
 </div>
 </div>
 {% endblock content_body %}

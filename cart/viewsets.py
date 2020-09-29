@@ -909,6 +909,6 @@ class reset_password_request_token(GenericAPIView):
             form = PasswordResetForm({'email': user.email})
             if form.is_valid():
                 form.save(email_template_name='registration/password_reset_email.html')
-            return Response({'status': 'Ok'})
+            return Response({'status': 'Ok','message':'We have sent a mail to the email address, Please check your mail.'})
         except User.DoesNotExist:
             return Response({'email': 'This email does not exist'}, status=status.HTTP_400_BAD_REQUEST)

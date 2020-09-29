@@ -726,8 +726,12 @@ def order_detail(request, vendor_slug, order_id, template_name='dashboard/order_
 def order_detail_print(request, vendor_slug, order_id, template_name='dashboard/order_detail_print.html'):
 
     allow_admin_users_only(request)
+    order_items_total = decimal.Decimal(0.00)
+
 
     order, order_items = get_order_and_order_items(request, order_id)
+    for oi in order_items:
+        order_items_total += oi.item_total
 
     return render(request, template_name, locals())
 

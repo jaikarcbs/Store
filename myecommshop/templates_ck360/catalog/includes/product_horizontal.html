@@ -1,4 +1,6 @@
 {% load catalog_filters %}
+{% load catalog_tags %}
+
 {% load static %}
 
 
@@ -184,8 +186,8 @@
 
 
   
-        <div class="col-md-3 mb-2">
-            <div class="card border-0 product_card" style="margin-top: 2px;">
+        <div class="ml-2 mr-2 mb-2">
+            <div class="card border-0 product_card_home_page" style="margin-top: 2px;">
                 <div class="text-center" style="position:relative;">
                     <a  class="top-right bg_circular" href="javascript:addToWishlist('{{i.vendor_product.product.slug}}', '{{i.vendor_product.vendor.id}}')" data-productslug="{{i.vendor_product.product.slug}}" data-vendorid="{{i.vendor_product.vendor.id}}">
                  {% if i.vendor_product.product.slug in wishlist_list %}
@@ -206,7 +208,7 @@
 
                href="{% url 'catalog_product' product_slug=i.vendor_product.product.slug %}?vendor_slug={{ i.vendor_product.vendor.slug }} ">
               <img class="card-img-top product_img  img-fluid text-dark thumb-img-fluid" src="{%if i.vendor_product.product.image_thumbnail %}{{ MEDIA_URL }}{{ i.vendor_product.product.image_thumbnail }}{% else %}/static/dist/images/{{ no_image_placeholder_path }}{% endif %}"
-                alt="Card image" style="max-height:200px;margin-top:0px;">
+                alt="Card image" style="max-height:200px;margin-top:1px;">
               </a>
                     
                 </div>
@@ -224,8 +226,8 @@
                         </option>
                         <option value="">10.29 5kg</option>
                     </select>
+        {% get_cart_product_count request i.vendor_product.product.slug i.vendor_product.vendor.slug %}
                     {% endcomment %}
-
 
       <form method="post" action="." class="form-inline add-prod-to-cart">
                     {% csrf_token %}

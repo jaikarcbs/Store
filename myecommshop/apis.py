@@ -7,7 +7,7 @@ from accounts.viewsets import (Edit_delete_user_address,
                                ChangePasswordView,user_mobile_update,
                                update_user_email,reward_points_api,
                                help_topic_list,new_user_profile_register,
-                               user_list)
+                               user_list,new_order_cancel)
 from cart.viewsets import (create_cart,
                            reset_password_request_token)
 from catalog.viewsets import (CityList, RetrieveBrandView,
@@ -173,7 +173,9 @@ urlpatterns = [
     url(r'^reward_points_api/$',  reward_points_api.as_view(), name='reward_points_api'),
     url(r'^help_topic_list/$',  help_topic_list, name='help_topic_list'),
     url(r'^newuserprofile/register/$', new_user_profile_register, name='api-new-register'),
-    url(r'^user_list/(?P<pk>.*)/$',  user_list, name='user_list'),
+    url(r'^user_list/$',  user_list, name='user_list'),
+    url(r'^new_order_cancel/(?P<order_id>.*)/$', new_order_cancel, name='api-new_order_cancel'),
+
     # url(r'^UserProfileChangeAPIView/(?P<username>[\w-]+)/$',  UserProfileChangeAPIView.as_view(), name='UserProfileChangeAPIView'),
 
     # url(r', name='api-search-products'),
@@ -236,9 +238,11 @@ urlpatterns = [
 # url:`/api${search_facet_url}`,
 # url)=>({
 # url:`${search_facet_url}`,
-# url: api/accounts/update_user/
-# url: api/accounts/ChangePasswordView
-# url: api/accounts/user_mobile_update/${id}/
-# url: api/accounts/update_user_email/${id}/
-# url: api/accounts/reward_points_api/
+# url: api/update_user/
+# url: api/ChangePasswordView
+# url: api/user_mobile_update/${id}/
+# url: api/update_user_email/${id}/
+# url: api/reward_points_api/
 # url: api/newuserprofile/register/
+# url: api/user_list/
+# url: api/new_order_cancel/${id}/

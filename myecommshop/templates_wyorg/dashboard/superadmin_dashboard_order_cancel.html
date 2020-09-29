@@ -6,58 +6,86 @@
 {% block content_body %}
 
 
-<div class="container-fluid mt-5">
-    
-        <h5>Super admin Dashboard  - Order Cancel</h5>
-            <ul class="nav nav-tabs border-0 bg-light navbar_shadow mt-3">
-              <li class="nav-item" ><a class="nav-link  " href="{% url 'superadmin_dashboard_vendors' %}">Franchise Summary</a></li>
-              <li class="nav-item" ><a class="nav-link  " href="{% url 'superadmin_dashboard_order' %}">Order Summary</a></li>
-              <li class="nav-item"><a class="nav-link  " href="{% url 'superadmin_dashboard_customer' %}">Customer</a></li>
-              <li class="nav-item"><a class="nav-link  " href="{% url 'superadmin_dashboard_queries' %}">Queries</a></li>
-              <li class="nav-item"><a class="nav-link  " href="{% url 'superadmin_dashboard_returns' %}">Returns</a></li>
-              <li class="nav-item"><a class="nav-link  " href="{% url 'superadmin_dashboard_catalog' %}">Catalog</a></li>
-              <li class="nav-item"><a class="nav-link active" href="{% url 'superadmin_dashboard_order_cancel' %}">Order Cancel</a></li>
-              <li class="nav-item"><a class="nav-link  " href="{% url 'custom_cart_view' %}">Custom Cart</a></li>
-              <li class="nav-item"><a class="nav-link  " href="{% url 'superadmin_dashboard_catalog_download' %}">Catalog Download</a></li>
-              <li class="nav-item"><a class="nav-link  " href="{% url 'page_config' %}">Page Configs</a></li>
-              <li class="nav-item"><a class="nav-link" href="{% url 'superadmin_dashboard_finance' %}">Finance</a></li>
-              <li class="nav-item" ><a class="nav-link " href="{% url 'superadmin_gmc_product_list'  %}">Google Merchant Center</a></li>
-              
-              {% if use_shared_catalog == True %}
-              <li class="nav-item" ><a class="nav-link" href="{% url 'shared_catalog_setup' %}">Shared Catalog Setup</a></li>
-              {% else %}
-              <li class="nav-item"><a class="nav-link " href="{% url 'dashboard_catalog_setup' %}">Catalog Setup</a></li>
-              {% endif %}
-              <li class="nav-item"><a class="nav-link   " href="{% url 'super_admin_dashboard_delivery_option' %}">Delivery Option</a></li>
-              <li class="nav-item"><a class="nav-link " href="{% url 'super_admin_dashboard_free_shipping_ord_value' %}">Free Shipping Order Value</a></li>
-            </ul>
-        
 
+<div class="container-fluid mt-5 mb-5">
+        <h5><strong>Super Admin Dashboard</strong></h5>
+        <div class="row mt-5 pr-3">
+            <div class="col-md-3 col-sm-3">
+                <ul class="nav flex-column tablist admin_dash_links font_size_14 bg-light" role="tablist">
+
+                  <li class="nav-item"><a class="nav-link " href="{% url 'superadmin_dashboard_vendors' %}">Vendor Summary</a></li>
+                  <li class="nav-item" ><a class="nav-link " href="{% url 'superadmin_dashboard_order' %}">Order Summary</a></li>
+                  <li class="nav-item"><a class="nav-link  " href="{% url 'superadmin_dashboard_customer' %}">Customer</a></li>
+                  <li class="nav-item"><a class="nav-link " href="{% url 'superadmin_dashboard_queries' %}">Queries</a></li>
+                  <li class="nav-item"><a class="nav-link " href="{% url 'superadmin_dashboard_returns' %}">Returns</a></li>
+                  <li class="nav-item"><a class="nav-link " href="{% url 'superadmin_dashboard_catalog' %}">Catalog</a></li>
+                  <li class="nav-item"><a class="nav-link active" href="{% url 'superadmin_dashboard_order_cancel' %}">Order Cancel</a></li>
+                  <li class="nav-item"><a class="nav-link" href="{% url 'custom_cart_view' %}">Custom Cart</a></li>
+
+                  <li class="nav-item"><a class="nav-link " href="{% url 'superadmin_dashboard_catalog_download' %}">Catalog Download</a></li>
+                  <li class="nav-item"><a class="nav-link" href="{% url 'page_config' %}">Page Configs</a></li>
+                  <li class="nav-item"><a class="nav-link" href="{% url 'superadmin_dashboard_finance' %}">Finance</a></li> 
+                  <li class="nav-item"><a class="nav-link" href="{% url 'superadmin_gmc_product_list' %}">Google Merchant Center</a></li>
+                  
+                  {% if use_shared_catalog == True %}
+                  <li class="nav-item" ><a class="nav-link" href="{% url 'shared_catalog_setup' %}">Shared Catalog Setup</a></li>
+                  {% else %}
+                    
+                  <li class="nav-item" ><a class="nav-link" href="{% url 'dashboard_catalog_setup' %}">Catalog Setup</a></li>
+                {% endif %}
+                  <li class="nav-item" ><a class="nav-link" href="{% url 'super_admin_dashboard_delivery_option' %}">Delivery Option</a></li>
+                   <li class="nav-item" ><a class="nav-link" href="{% url 'super_admin_dashboard_free_shipping_ord_value' %}">Free Shipping Order Value</a></li>
+                  
+                </ul>
+             
+       </div>
+
+            <div class="col-md-9 col-sm-9 shadow">
+               <div class="tab-content font_size_14 mt-5 mb-5">
+<div id="accordion_7">
+                            <div class="card admin_dash_card">
+                                <div class="card-header">
+                                    <a class="card-link" data-toggle="collapse" href="#collapse_status">
+                                        <i class="fa fa-angle-down font_size_18 pull-right"></i>
+                                        <strong>Status</strong>
+                                    </a>
+                                </div>
+                                <div id="collapse_status" class="collapse checkout_collapse" data-parent="#accordion_7">
+                                    <div class="card-body">
     
       {% for status,count in cancel_summary.items %}
+      <div class="col-md-3 col-sm-3 card" name="loc_status_card">
+                                            <div class="card-body">
+                                                <span class="font_size_18">
+                                                    <strong>{{count}}</strong>
+                                                </span>
+                                                <span class="pull-right text-right font_size_18 color_light1">
+                                                    <strong>{{status}}</strong>
+                                                </span>
+                                            </div>
+                                        </div>
+                                        <br>
           
-            <div class="card" style="margin-top: 4%;">
-              <div class="card-header font_size_14">
-                <strong>
-                  {{status}}
-                </strong>
-              </div>
-              <div class="card-body">
-              {{count}}
-              </div>
-            </div>
-          </div>
+            
 
       {% endfor %}
     </div>
-    <div class="container-fluid">
+  </div>
+</div>
+    
+    
 
-    <div class="card mt-5 mb-5">
-              <div class="card-header font_size_14">
-      <strong> ORDER CANCELS</strong>
-    </div>
-    <div class="card-body">
-      <table class="table table-bordered" id="cancel_orders">
+    <div class="card admin_dash_card">
+                                <div class="card-header">
+                                    <a class="collapsed card-link" data-toggle="collapse" href="#collapse_order_cancel">
+                                        <i class="fa fa-angle-down font_size_18 pull-right"></i>
+                                        <strong>Cancelled Orders</strong>
+                                    </a>
+                                </div>
+                                <div id="collapse_order_cancel" class="collapse checkout_collapse"
+                                    data-parent="#accordion_7">
+                                    <div class="table-responsive card-body font_12">
+      <table class="table table-bordered " id="cancel_orders">
         <thead>
           <tr>
                 <th>Customer</th>
@@ -89,6 +117,11 @@
       </div>
     </div>
 </div>
+</div>
+</div>
+</div>
+</div>
+
 {% endblock content_body %}
 
 {% block scripts %}

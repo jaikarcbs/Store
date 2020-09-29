@@ -4913,7 +4913,7 @@ def superadmin_gmc_product_apply_cust_labels(request, template_name='catalog/sup
         context = {'gmc_qs':gmc_qs,'form':form,}
         return render(request, template_name,context )
 
-
+from django.db.models import Count
 
 def add_to_cart_thumbnail(request):
     product_slug = request.POST.get('product', None)
@@ -4984,9 +4984,17 @@ def add_to_cart_thumbnail(request):
                 "message": message.message,
                 "extra_tags": message.tags,
             })
+        cart_item_count = 0
+        v_prod_id = "%s-%s" % (product_slug, vendor_id)
+        vendor_product = VendorProduct.objects.get(product__slug=product_slug,vendor__id=vendor_id)
+        cart_items= CartItem.objects.filter(cart_id=cart.cart2._cart_id(request),vendor_product=vendor_product)
+        for cart_item in cart_items:
+            cart_item_count += cart_item.quantity 
 
         data = {}
         data['html'] = html
+        data['product_count'] = cart_item_count
+        data['v_prod_id'] = v_prod_id
         data['success'] = True
         data['messages'] = django_messages
         response = json.dumps(data)

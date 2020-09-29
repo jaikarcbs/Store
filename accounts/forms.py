@@ -2027,16 +2027,17 @@ class OrderCancel2Form(forms.ModelForm):
         'refund_opt': forms.Select(),
          }
 
-class OrderCancelItemForm(forms.ModelForm):
-    # return_amount_total = forms.CharField(required=False)
+class OrderCancelItemForm(forms.Form):
+    reason = forms.CharField(widget=forms.Textarea(),required=True)
+
     def __init__(self, *args, **kwargs):
         super(OrderCancelItemForm, self).__init__(*args, **kwargs)
         # self.fields['refund'].required = True
-        self.fields['reason'].required = True
+        # self.fields['reason'].required = True
         # self.fields['refund_opt'].required = True
         # self.fields['return_amount_total'].widget.attrs['readonly'] = True
-        if self.initial and 'order' in self.initial:
-            self.fields['order'].required = self.initial.get('order')
+        # if self.initial and 'order' in self.initial:
+        #     self.fields['order'].required = self.initial.get('order')
 
         self.helper = FormHelper()
         self.helper.form_tag = False
@@ -2044,15 +2045,15 @@ class OrderCancelItemForm(forms.ModelForm):
             Div('reason', css_class='col-md-4'),
         )
 
-    class Meta:
-        model = OrderCancelItem
-        fields = (
-            'reason',
-            'order',
-        )
+    # class Meta:
+    #     model = OrderCancelItem
+    #     fields = (
+    #         'reason',
+    #         # 'order',
+    #     )
 
-        widgets = {'reason': forms.Textarea(),
-         }
+    #     widgets = {'reason': forms.Textarea(),
+    #      }
 
 class UserProfileAddressForm(forms.ModelForm):
     user_profile = forms.CharField(required=False)

@@ -141,7 +141,7 @@
                   <hr class="hr_violet">
                     <div class="row">
                       {% for oi in order_items %}
-                        <div class="col-md-6 mt-3">
+                        <div class="col-md-6 mt-3 border-bottom">
                             <p> <input type="hidden" name="rgkjptjmrrnpqw" value="1">
                               {{ forloop.counter }} of: <i>{{ oi.title }}</i>
                                 
@@ -150,29 +150,21 @@
                             {% if oi.product.sku %} 
                                 <p class="font_size_13">Product SKU: {{ oi.product.sku}}</p>
                             {% endif %}   
-                         {% endfor %}
                             
                         </div>
-                        <div class="col-md-6">
+                        <div class="col-md-6 border-bottom mt-3">
+                        <p><strong>Tax</strong></p>
+                        {% for oi_tax in oi.order_item_taxes.all %}
+                            <p>{{ oi_tax.tax_class_title }} : <span class="pull-right"><i class="fa fa-inr"></i>{{ oi_tax.tax_amount }}</span></p>
+                        {% endfor %}
+                        <p class="">Total tax amt: <span class="pull-right"><i class="fa fa-inr"></i> {{ oi.tax_amount }}</span></p>
+                        <p class="mb-0"><strong>Total Price: <span class="pull-right"><i class="fa fa-inr"></i> {{ oi.item_total }} </span></strong></p>
+
+
+                        </div>
+                      {% endfor %}  
                            
-                           
-            {% if oi.tax_amount %}
-             
-
-
-                <p>Tax Amount: <span class="pull-right"><i
-                                        class="fa fa-inr"></i> {{oi.tax_amount}}</span></p>
-            {% else %}
-                                <p>Tax amount : <span class="pull-right"><i class="fa fa-inr"></i>0.00</span></p>
-                                {% endif %}
-
-                           
-
-                                <p class="mb-0"><strong>Total Price: </strong><span class="pull-right"><i
-                                        class="fa fa-inr"></i> {{ order_items_total }}
-                                </span></p> 
-                            </div>  
-                          {% endfor %}
+            
                             
                         
                     </div>
@@ -207,8 +199,20 @@
                         <p> Items Sub Total: <span class="pull-right"><i class="fa fa-inr"></i> {{ order_items_total }}
                             </span></p>
                         <p> Shipping Charges: <span class="pull-right"> <i class="fa fa-inr"></i> {{ order.shipping_charges }}  </span></p>
-                        {% if order.payment_method == 'cod' %}
+                        {% if order.coupon_code %}
+                            <p>Coupon discount amount: <span class="pull-right"> <i class="fa fa-inr"></i> {{ order.coupon_discount_amount }}
+                            </span></p>
+                        {% endif %}
+                        {% if order.entry_tax_id %}
+                            <p>Entry Tax: <span class="pull-right"> <i class="fa fa-inr"></i> {{ order.entry_tax_amount}}
+                            </span></p>
+                        {% endif %}
+                        {% if order.payment_method == "cod" and order.balance_payable_by_payment_method > 0 %}
                             <p> COD Charges: <span class="pull-right"> <i class="fa fa-inr"></i> {{ order.cash_on_delivery_charges }}
+                            </span></p>
+                        {% endif %}
+                        {% if order.avail_credit %}
+                            <p>Availed Credit Amount:<span class="pull-right"> <i class="fa fa-inr"></i> {{ order.availed_credit_amount }}
                             </span></p>
                         {% endif %}
                         <p><strong>Grand Total: <span class="pull-right"> <i class="fa fa-inr"></i> {{ order.balance_payable_by_payment_method }}

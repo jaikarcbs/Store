@@ -8,10 +8,10 @@ from cart import cart2
 register = template.Library()
 import collections
 import attr
-
+from cart.models import CartItem
 from django.db.models import Sum
 from facetednav.models import ProductAttributeSummary, CategorySummary
-from catalog.models import Category, Vendor, Brand, Product, ProductCategories, ProductStockSummary,VendorZipCode
+from catalog.models import Category, Vendor,VendorProduct, Brand, Product, ProductCategories, ProductStockSummary,VendorZipCode
 from django.contrib.flatpages.models import FlatPage
 from django.core.cache import cache
 import logging
@@ -1003,4 +1003,24 @@ def get_servicable_order(request,order_id):
         vendor_qs= VendorZipCode.objects.filter(outward_code=outcode,vendor__id=vendor_id)
     if vendor_qs: 
         serviceable = True
+    return locals()
+
+
+
+
+@register.inclusion_tag("tags/cart_product_count.html")
+def get_cart_product_count(request,product_slug,vendor_slug):
+    print(product_slug,vendor_slug)
+    # vendor_product = get_object_or_404(VendorProduct,produ=vp_id)
+    vendor_product = VendorProduct.objects.get(product__slug=product_slug,vendor__slug=vendor_slug)
+    # vendor_qs = Vendor.objects.(status='approved')
+    v_prod_id = "%s-%s" %(product_slug,vendor_product.vendor.id)
+    cart_item_count = 0
+    cart_items= CartItem.objects.filter(cart_id=cart2._cart_id(request),vendor_product=vendor_product)
+    for cart_item in cart_items:
+        cart_item_count += cart_item.quantity 
+    # cart_items = cart2.get_cart_items(request)
+    # cart_total = cart2.get_vendor_carts_total(vendor_carts)
+    # cart_item_count = cart2.cart_distinct_item_count(cart_items)
+    print(cart_item_count,v_prod_id,'---')
     return locals()
