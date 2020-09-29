@@ -301,11 +301,15 @@ color: green;
                                                         <div class="col-md-3 col-xs-6 col-sm-6">
                                                             <div class="d-row d-size-mini">
                                                                 <span class="mb-0">
-                                                                    {% if order.order.status == shipped %}
-                                                                    Shipped To
-                                                                    {% else %}
-                                                                    Ship To
-                                                                    {% endif %}
+                                                    {% if order.order.status == shipped %}
+                                                            Shipped To
+                                                    
+                                                    
+                                                    {% elif order.order.status == completed %}
+                                                            Shipped To 
+                                                    {% else %}
+                                                            Ship To
+                                                    {% endif %}
                                                                 </span>
                                                             </div>
                                                             <div class="d-row d-size-base">
