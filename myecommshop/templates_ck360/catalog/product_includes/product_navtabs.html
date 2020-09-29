@@ -43,14 +43,14 @@
         <!-- Tab panes -->
         <div class="tab-content">
             <!-- description tab start -->
-            <div role="tabpanel" class="tab-pane fade in active" id="description">
+            <div role="tabpanel" class="tab-pane  active" id="description">
                 <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 desc-col">
                     <div class="col-lg-8 col-md-8 col-sm-12 col-xs-12 prod-info">
                         <h4>Product Information</h4>
                         <p>
-                            {% if vendor_product.product.detail_description %}
+                            {% if vendor_product.product.description %}
                             {# {% markdown %} {# can omit "STYLE" to use the "default" style #}
-                            {{ vendor_product.product.detail_description|markdown:"STYLE" }}
+                            {{ vendor_product.product.description|markdown:"STYLE" }}
                             {# {% endmarkdown %}#}
                             {% endif %}
                         </p>
@@ -58,7 +58,7 @@
                 </div>
             </div>
             {% if vendor_product.product.technical_sheet_filepath %}
-            <div role="tabpanel" class="tab-pane fade in" id="technical_sheet">
+            <div role="tabpanel" class="tab-pane " id="technical_sheet">
                 <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 desc-col">
                     <div class="col-lg-8 col-md-8 col-sm-12 col-xs-12 prod-info">
                         <h4>Technical Specs</h4>
@@ -69,7 +69,7 @@
             </div>
             {% endif %}
             {% if vendor_product.product.brochure_url %}
-            <div role="tabpanel" class="tab-pane fade in " id="product_brochure">
+            <div role="tabpanel" class="tab-pane  " id="product_brochure">
                 <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 desc-col">
                     <div class="col-lg-8 col-md-8 col-sm-12 col-xs-12 prod-info">
                         <h4>Brochure</h4>
@@ -80,7 +80,7 @@
             </div>
             {% endif %}
             {% if vendor_product.product.directions_for_use_url %}
-            <div role="tabpanel" class="tab-pane fade in " id="directions_to_use">
+            <div role="tabpanel" class="tab-pane  " id="directions_to_use">
                 <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 desc-col">
                     <div class="col-lg-8 col-md-8 col-sm-12 col-xs-12 prod-info">
                         <h4>Directions for use</h4>
@@ -92,7 +92,7 @@
             {% endif %}
             <!-- description tab end -->
             <!-- review tab start -->
-            <div role="tabpanel" class="tab-pane fade in" id="prod_reviews">
+            <div role="tabpanel" class="tab-pane " id="prod_reviews">
                 <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 review-tab">
                     {% if product_rating %}
                         <h4>{{ product_rating }} / 5.0</h4>

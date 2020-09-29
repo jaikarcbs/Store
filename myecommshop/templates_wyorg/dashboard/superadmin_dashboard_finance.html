@@ -28,45 +28,54 @@ color:#474747;
     font-weight: bold;
 }
 </style>
-<div class="container-fluid mt-5">
-    
-            <h5>Super admin Dashboard - Finance</h5>
-                <ul class="nav nav-tabs bg-light navbar_shadow mt-3">
-                    <li class="nav-item"><a class="nav-link" href="{% url 'superadmin_dashboard_vendors' %}">Franchise Summary</a></li>
-                    <li class="nav-item"><a class="nav-link" href="{% url 'superadmin_dashboard_order' %}">Order Summary</a></li>
-                    <li class="nav-item"><a class="nav-link" href="{% url 'superadmin_dashboard_customer' %}">Customer</a></li>
-                    <li class="nav-item"><a class="nav-link" href="{% url 'superadmin_dashboard_queries' %}">Queries</a></li>
-                    <li class="nav-item"><a class="nav-link" href="{% url 'superadmin_dashboard_returns' %}">Returns</a></li>
-                    <li class="nav-item"><a class="nav-link" href="{% url 'superadmin_dashboard_catalog' %}">Catalog</a></li>
-                    <li class="nav-item"><a class="nav-link" href="{% url 'superadmin_dashboard_order_cancel' %}">Order Cancel</a></li>
-                    <li class="nav-item"><a class="nav-link" href="{% url 'custom_cart_view' %}">Custom Cart</a></li>
-                    <li class="nav-item"><a class="nav-link" href="{% url 'superadmin_dashboard_catalog_download' %}">Catalog Download</a></li>
-                    <li class="nav-item"><a class="nav-link" href="{% url 'page_config' %}">Page Configs</a></li>
-                    <li class="nav-item"><a class="nav-link active" href="{% url 'superadmin_dashboard_finance' %}">Finance</a></li>
-                    <li class="nav-item" ><a class="nav-link" href="{% url 'superadmin_gmc_product_list'  %}">Google Merchant Center</a></li>
-                     
-                    {% if use_shared_catalog == True %}
-                    <li class="nav-item" ><a class="nav-link" href="{% url 'shared_catalog_setup' %}">Shared Catalog Setup</a></li>
-                    {% else %}
-                     <li class="nav-item" ><a class="nav-link" href="{% url 'dashboard_catalog_setup' %}">Catalog Setup</a></li>
-                    {% endif %}
-                    <li class="nav-item" ><a class="nav-link" href="{% url 'super_admin_dashboard_delivery_option' %}">Delivery Option</a></li>
-                    <li class="nav-item" ><a class="nav-link" href="{% url 'super_admin_dashboard_free_shipping_ord_value' %}">Free Shipping Order Value</a></li>
+<div class="container-fluid mt-5 mb-5">
+        <h5><strong>Super Admin Dashboard</strong></h5>
+        <div class="row mt-5 pr-3">
+            <div class="col-md-3 col-sm-3">
+                <ul class="nav flex-column tablist admin_dash_links font_size_14 bg-light" role="tablist">
+
+                  <li class="nav-item"><a class="nav-link " href="{% url 'superadmin_dashboard_vendors' %}">Vendor Summary</a></li>
+                  <li class="nav-item" ><a class="nav-link " href="{% url 'superadmin_dashboard_order' %}">Order Summary</a></li>
+                  <li class="nav-item"><a class="nav-link  " href="{% url 'superadmin_dashboard_customer' %}">Customer</a></li>
+                  <li class="nav-item"><a class="nav-link " href="{% url 'superadmin_dashboard_queries' %}">Queries</a></li>
+                  <li class="nav-item"><a class="nav-link " href="{% url 'superadmin_dashboard_returns' %}">Returns</a></li>
+                  <li class="nav-item"><a class="nav-link " href="{% url 'superadmin_dashboard_catalog' %}">Catalog</a></li>
+                  <li class="nav-item"><a class="nav-link " href="{% url 'superadmin_dashboard_order_cancel' %}">Order Cancel</a></li>
+                  <li class="nav-item"><a class="nav-link " href="{% url 'custom_cart_view' %}">Custom Cart</a></li>
+
+                  <li class="nav-item"><a class="nav-link " href="{% url 'superadmin_dashboard_catalog_download' %}">Catalog Download</a></li>
+                  <li class="nav-item"><a class="nav-link " href="{% url 'page_config' %}">Page Configs</a></li>
+                  <li class="nav-item"><a class="nav-link active" href="{% url 'superadmin_dashboard_finance' %}">Finance</a></li> 
+                  <li class="nav-item"><a class="nav-link" href="{% url 'superadmin_gmc_product_list' %}">Google Merchant Center</a></li>
+                  
+                  {% if use_shared_catalog == True %}
+                  <li class="nav-item" ><a class="nav-link" href="{% url 'shared_catalog_setup' %}">Shared Catalog Setup</a></li>
+                  {% else %}
+                    
+                  <li class="nav-item" ><a class="nav-link" href="{% url 'dashboard_catalog_setup' %}">Catalog Setup</a></li>
+                {% endif %}
+                  <li class="nav-item" ><a class="nav-link" href="{% url 'super_admin_dashboard_delivery_option' %}">Delivery Option</a></li>
+                   <li class="nav-item" ><a class="nav-link" href="{% url 'super_admin_dashboard_free_shipping_ord_value' %}">Free Shipping Order Value</a></li>
+                  
                 </ul>
+             
+       </div>
+
+            <div class="col-md-9 col-sm-9 shadow">
                 
     <div class="row mt-3">
-    <a class="stretched-link card btn btn_outline_green" style="margin-left: 1.2%;width: 20pc;" href="{% url 'superadmin_dashboard_finance' %}">
-            Payable to Franchises</a> &nbsp &nbsp
+    <a class="stretched-link card btn btn_outline_red" style="margin-left: 1.2%;width: 20pc;" href="{% url 'superadmin_dashboard_finance' %}">
+            Payable to Vendors</a> &nbsp &nbsp
         
-        <a class="stretched-link card btn btn_outline_green" href="{% url 'shipping_charges_reconciliation' %}">
+        <a class="stretched-link card btn btn_outline_red" href="{% url 'shipping_charges_reconciliation' %}">
            Shipping charges Reconciliation</a>
         
-    </div></div>
-    <div class="container-fluid">
+    </div>
+    
     <div class="card mt-3 mb-3">
 
               <div class="card-header font_size_14">
-               <strong>PAYABLE TO FRANCHISE AND COMMISSION</strong>
+               <strong>PAYABLE TO VENDOR AND COMMISSION</strong>
                 </div>
                 <div class="card-body">
                     <form action="." method="post">
@@ -78,7 +87,7 @@ color:#474747;
                         <div class="col-md-3"> {{ form.from_datewise| as_crispy_field }} </div>
                         <div class="col-md-3"> {{ form.thru_datewise| as_crispy_field }} </div>
                         <div class="col-md-3">
-                            <input type="submit" value="Apply Filter" class="btn btn_outline_green" style="margin-top: 32px;">
+                            <input type="submit" value="Apply Filter" class="btn btn_outline_red" style="margin-top: 32px;">
                         </div>
                             <input type="hidden" name="filter_type" value="datewise">
                         </div>
@@ -87,10 +96,10 @@ color:#474747;
                 <div style="padding:10px;">
                     <table class="table table-bordered">
                         <tr>
-                            <th>Franchise</th>
+                            <th>Vendor</th>
                             <th>No Of Orders</th>
                             <th>Total Order Amount</th>
-                            <th>Total Payable Amount To Franchise</th>
+                            <th>Total Payable Amount To Vendor</th>
                             <th>Commission</th>
                             <th>Action</th>
                         </tr>
@@ -122,9 +131,8 @@ color:#474747;
                     </table>
                 </div>
             </div>
-        </div>
-    </div>
-    <div class="container-fluid">
+        
+    
     <div class="card mt-3 mb-5">
     
               <div class="card-header font_size_14">
@@ -135,7 +143,7 @@ color:#474747;
                         <table class="table table-bordered" id="payable_list">
                             <thead>
                                 <tr>
-                                    <th>Franchise</th>
+                                    <th>Vendor</th>
                                     <th>From Date</th>
                                     <th>Thru Date</th>
                                     <th>Payabale Amount</th>

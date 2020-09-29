@@ -1,16 +1,22 @@
 <section class="categories-section">
       <div class="container mt-2">
     <h4 class="text-center"><strong>{{ rcon.page_chunk.title|title }}</strong></h4>
-        <div class="row vendor-logos-slide">
+    {% if rcon.cols == '1-col' %}
+    <div class="row mt-3 slider_col_1">
+    {% elif rcon.cols == '2-col' %}
+    <div class="row mt-3 slider_col_2">
+    {% else %}
+    <div class="row vendor-logos-slide">
+    {% endif %}
         {% for i in rcon.page_chunk.items %}
-            <div class="card mr-2 ml-2">
-                <div class="card-body p-0 brand_card absolute_center">
+            <div class="card " style="margin:2px;">
+                <div class="card-body p-0  brand_card absolute_center">
            <a tabindex="-1" href="{% url 'vendor_catalog' vendor_slug=i.vendor.slug %}">
                 {% if i.vendor.logo %}
-                <img class="img-fluid" src="{{ i.vendor.logo.url }}"  alt="{{ i.vendor.title }}" />
+                <img class="img-fluid" src="{{ i.vendor.logo.url }}"  alt="{{ i.vendor.title }}" style="max-height:150px; !important">
                 {% else %}
                 <span>
-                <img class="brad-img-size" src="/static/dist/images/vendor-no-image-176x63.png" alt="" /><h6 style="color:blue;">{{ i.vendor.title }}</h6> </span>
+                <img class="brad-img-size" src="/static/dist/images/vendor-no-image-176x63.png" alt="" style="max-height:150px; !important"><h6 style="color:blue;">{{ i.vendor.title }}</h6> </span>
                 {% endif %}
             </a>
             </div>

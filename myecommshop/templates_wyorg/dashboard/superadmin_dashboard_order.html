@@ -104,7 +104,7 @@
                                 <div id="collapse_pending_orders" class="collapse checkout_collapse"
                                     data-parent="#accordion_2">
                                     <div class="card-body font_12">
-                                      <a href="{% url 'pending_order_list_all'  %}" class="btn btn_red border_radius col-md-4 col-sm-4 offset-md-4 offset-sm-4">View Pending Orders </a>
+                                      <a href="{% url 'pending_order_list_all'  %}" class="btn btn_green border_radius col-md-4 col-sm-4 offset-md-4 offset-sm-4">View Pending Orders </a>
                                         
                                     </div>
                                 </div>
@@ -130,7 +130,7 @@
                       <div class="col-md-3"> {{  order_value_form.thru_datewise| as_crispy_field }} </div>
                       <div class="col-md-3"> {{  order_value_form.order_status| as_crispy_field }} </div>
                       <div class="col-md-3">
-                          <input type="submit" value="Apply Filter"  class="btn btn_red border_radius btn-sm btn-block" style="margin-top: 32px;">
+                          <input type="submit" value="Apply Filter"  class="btn btn_green border_radius btn-sm btn-block" style="margin-top: 32px;">
                           <input type="hidden" name="filter_type" value="datewise">
                         </div>
                         </div>
@@ -210,7 +210,7 @@
                         </div>
                       {%endfor%}
                     <div class="col-md-12" style="padding-top:20px;">
-                        <input type="submit" name="submit" value="Download" class="col-md-3 col-sm-3 btn btn_red border_radius btn-sm btn-block mt-5">
+                        <input type="submit" name="submit" value="Download" class="col-md-3 col-sm-3 btn btn_green border_radius btn-sm btn-block mt-5">
                          <input type="hidden" name="filter_type" value="orders_download">
                     </div>
                 </form>
