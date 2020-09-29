@@ -1012,6 +1012,7 @@ $('.add-prod-to-cart').on('submit', function(e) {
         $("a #cartCount").html(response.cart_item_count);
       });
       unblock_form();
+      // $('#product_cart_count-'+resp.v_prod_id).html(resp.product_count+' in basket')
 
       $.each(resp.messages, function(i, item) {
         //addMessage(item.message, item.extra_tags + " alert alert-success alert-dismissible ", true);
