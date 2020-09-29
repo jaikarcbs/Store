@@ -191,9 +191,9 @@ padding-bottom : 10px !important;
               <div class="d-box-inner">
                 <span class="d-button d-button-normal d-spacing-mini d-button-base" id="cancelOrder">
                   <span class="d-button-inner">
-                    <a id="Cancel_order_1__1" href="" class="d-button-text" data-toggle="modal" data-target="#myModal2" data-url="{% url 'order_cancel_partial' order_id=order.id %}" role="button" style="width:250px;">
-                      Cancel this order 
-                    </a>
+                    <a id="Cancel_order_1__1" href="" class="d-button-text" data-toggle="modal" data-target="#myModal2" data-url="{% url 'order_cancel_partial' order_id=order.id %}" role="button" style="width:250px;"><button class="btn btn_outline_green border_radius px-4 py-2"> Cancel this order</button></a>
+                       
+                    
                   </span>
                 </span>
               </div>
@@ -335,9 +335,7 @@ padding-bottom : 10px !important;
                             {% endcomment %}
                             <span class="d-button d-button-normal d-spacing-mini d-button-base" id="returnOrReplace">
                               <span class="d-button-inner">
-                                <a id="Return-or-replace-items_1" data-toggle="modal" data-target="#myModal2" data-url="{% url 'order_return' order_id=order.id %}" class="d-button-text" role="button">
-                                  Return Or Replace Items
-                                </a>
+                                <a id="Return-or-replace-items_1" data-toggle="modal" data-target="#myModal2" data-url="{% url 'order_return' order_id=order.id %}" class="d-button-text" role="button"><button class="btn btn_outline_green border_radius px-4 py-2"> Return Or Replace Items</button></a>
                               </span>
                             </span>
                             {% endif %}
@@ -376,7 +374,7 @@ padding-bottom : 10px !important;
 
                                 <span class="d-button d-button-normal d-spacing-mini d-button-base " id="cancelOrder">
                                   <span class="d-button-inner">
-                                    <a id="Cancel_order_1__1" href="" class="d-button-text" data-toggle="modal" data-target="#myModal2" data-url="{% url 'order_product_review' vpId=oi.vendor_product_id %}" role="button" style="width:250px;float:left;">
+                                    <a id="Cancel_order_1__1" href="" class="d-button-text mt-3 ml-3" data-toggle="modal" data-target="#myModal2" data-url="{% url 'order_product_review' vpId=oi.vendor_product_id %}" role="button" style="width:250px;float:left;">
                                       Write A Product Review
                                     </a>
                                   </span>
