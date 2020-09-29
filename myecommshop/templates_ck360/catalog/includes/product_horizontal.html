@@ -1,4 +1,6 @@
 {% load catalog_filters %}
+{% load catalog_tags %}
+
 {% load static %}
 
 
@@ -224,8 +226,8 @@
                         </option>
                         <option value="">10.29 5kg</option>
                     </select>
+        {% get_cart_product_count request i.vendor_product.product.slug i.vendor_product.vendor.slug %}
                     {% endcomment %}
-
 
       <form method="post" action="." class="form-inline add-prod-to-cart">
                     {% csrf_token %}

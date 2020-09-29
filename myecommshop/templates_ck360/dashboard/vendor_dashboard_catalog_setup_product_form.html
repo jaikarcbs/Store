@@ -167,10 +167,11 @@ color:#474747;
     </table>
       <hr>
 
+     {{ inter_formset.management_form }}
+{% comment %}
      <br>
    <h4 class=" mb-2">Inter State Taxclass</h4>
    <hr>
-     {{ inter_formset.management_form }}
       {{ inter_formset.non_form_errors.as_ul }}
     <table id="formset" class="form">
     {% for form in inter_formset.forms %}
@@ -198,6 +199,8 @@ color:#474747;
     {% endfor %}
     </table>
       <hr>
+{% endcomment %}
+
 
       <br>
       <input type="submit"value="Save" class="btn btn_orange">
