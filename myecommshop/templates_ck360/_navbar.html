@@ -59,14 +59,9 @@
         </button>
         <div class="collapse navbar-collapse" id="navbarSupportedContent">
             <ul class="navbar-nav cloudkart_navbar font_size_14 mt-2">
-                {% block submenu %}
                 <li class="nav-item">
                     <a class="nav-link" href="{% url 'shop_by_vendor'%}" class=" text-decoration-none mr-3"><span class="color_dark"><strong>Shop By Store</strong></span></a>
                 </li>
-                {% endblock submenu %}
-                {% comment %}
-                {% category_list3 request %}
-                {% endcomment %}
             </ul>
             {% if vendor_slug %}
 

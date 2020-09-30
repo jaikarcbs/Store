@@ -1111,17 +1111,17 @@ def vendor_category_list3(request,vendor_slug):
         else:
             stock_dict[cat.id]=False
     cats_tree_key = "cats_tree"
-
-    # if settings.ECOMM_COUNTRY=="UK":
-    #     cache.delete(cats_tree_key)
-    
-    # cache.delete(cats_tree_key)
-    if settings.USE_CACHE:
-        print("used cache", )
-        cats_tree = cache.get(cats_tree_key)
-        # print(cats_tree)
+    cats_tree = None
+    if settings.ECOMM_COUNTRY=="UK":
+        cache.delete(cats_tree_key)
     else:
-        cats_tree = None
+        # cache.delete(cats_tree_key)
+        if settings.USE_CACHE:
+            print("used cache", )
+            cats_tree = cache.get(cats_tree_key)
+            # print(cats_tree)
+        else:
+            cats_tree = None
     if cats_tree:
         logger.debug("getting category tree from cache")
         print("getting category tree from cache")
