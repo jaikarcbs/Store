@@ -25,8 +25,8 @@ from . import forms1
 from myecommshop.settings import USE_SHARED_CATALOG
 from .forms1 import ZipCodeForm 
 from catalog.models import Category, Taxclass, AttributeOption, HsnCode, Product, Brand,  ProductAttribute, ProductVariationAttribute, ProductCategories, IntraStateTax, InterStateTax,ShippingChargesSlab, VendorShippingChargesGroup, Picture,ZipCode
-from checkout.models import DelApi, DelType, DelZone
-from .forms1 import DelApiForm,DelTypForm, DelZoneForm
+from checkout.models import DelApi, DelType, DelZone, DelSlot
+from .forms1 import DelApiForm,DelTypForm, DelZoneForm,DelSlotForm
 
 # Create your views here.
 
@@ -1270,13 +1270,6 @@ def delete_delivery_type(request, pk):
     return HttpResponseRedirect(success_url)
 
 
-
-# ----------------------------------------
-
-
-
-
-
 def delivery_zone(request, template_name='dashboard/super_admin_dashboard_delivery_zone.html'):
 
     if not (request.user.is_authenticated and request.user.is_superuser == True):
@@ -1337,8 +1330,67 @@ def delete_delivery_zone(request, pk):
     return HttpResponseRedirect(success_url)
 
 
+# ----------------------------------------
+
+
+
+def delivery_slot(request, template_name='dashboard/super_admin_dashboard_delivery_slot.html'):
+
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+
+    delivery = DelSlot.objects.all()
+    return render(request, template_name, locals())
 
 
 
 
+
+def add_delivery_slot(request,template_name='dashboard/super_admin_dashboard_delivery_slot_form.html'):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+    success_url = reverse('delivery_slot')
+    deli = DelZone.objects.all()
+   
+    if request.method == 'POST':
+        form = DelSlotForm(request.POST)
+        if form.is_valid():
+            with transaction.atomic():
+                form.save()
+            return HttpResponseRedirect(success_url)
+      
+    else:
+        form = DelSlotForm()
+    context = {'deli' : deli, 'form':form,'title':"Add Delivery Slot"}
+    return render(request, template_name, context )
+
+
+def edit_delivery_slot(request,pk,template_name='dashboard/super_admin_dashboard_delivery_slot_form.html'):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+
+    success_url = reverse('delivery_slot')
+    instance = DelSlot.objects.get(pk=pk)
+    if request.method == "POST":
+        form = DelSlotForm(request.POST, instance=instance)
+        if form.is_valid():
+            with transaction.atomic():
+                form.save()
+            return HttpResponseRedirect(success_url)
+    else:
+        form = DelSlotForm(instance=instance)
+    context = {'form':form,'title':"Update Delivery Slot"}
+    return render(request, template_name,context )
+
+
+
+def delete_delivery_slot(request, pk):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+
+    success_url = reverse('delivery_slot')
+    deli = DelSlot.objects.get(pk=pk)
+    deli.delete()
+    messages.error(request,"Successfully Deleted Delivery Slot ")
+    return HttpResponseRedirect(success_url)
 

@@ -294,6 +294,13 @@ urlpatterns = [
     url(r'^superadmin_dashboard_delivery_zone/(?P<pk>\d+)/update/$', views1.edit_delivery_zone, {}, 'edit_delivery_zone'),
     url(r'^superadmin_dashboard_delivery_zone/(?P<pk>\d+)/delete/$', views1.delete_delivery_zone, {}, 'delete_delivery_zone'),
 
+    url(r'^superadmin_dashboard_delivery_slot/$', views1.delivery_slot, {}, 'delivery_slot'),
+    url(r'^superadmin_dashboard_delivery_slot/add/$', views1.add_delivery_slot, {}, 'add_delivery_slot'),
+    url(r'^superadmin_dashboard_delivery_slot/(?P<pk>\d+)/update/$', views1.edit_delivery_slot, {}, 'edit_delivery_slot'),
+    url(r'^superadmin_dashboard_delivery_slot/(?P<pk>\d+)/delete/$', views1.delete_delivery_slot, {}, 'delete_delivery_slot'),
+
+
+
 ]
 
   

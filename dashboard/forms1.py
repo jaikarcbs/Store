@@ -5,7 +5,7 @@ from crispy_forms.helper import FormHelper
 from django.forms.models import inlineformset_factory
 from crispy_forms.layout import Layout,Field, Fieldset, ButtonHolder, Submit,Button, Div
 from catalog.models import Category, Taxclass, AttributeOption, HsnCode, Product, Brand,  ProductAttribute, ProductVariationAttribute, ProductCategories, IntraStateTax, InterStateTax, VendorShippingChargesGroup, ShippingChargesSlab,ZipCode
-from checkout.models import DelApi, DelType, DelZone
+from checkout.models import DelApi, DelType, DelZone, DelSlot
 
 
 
@@ -638,3 +638,46 @@ class DelZoneForm(forms.ModelForm):
     class Meta:
         model= DelZone
         fields = ( 'title','description')
+
+
+
+
+
+
+
+class DelSlotForm(forms.ModelForm):
+
+    def __init__(self, *args,**kwargs):
+        super(DelSlotForm, self).__init__(*args, **kwargs)
+        self.helper = FormHelper()
+        self.helper.form_tag = False
+        self.helper.disable_csrf = True
+        self.helper.layout = Layout(
+              Div(
+                Div(Field('title'), css_class="col-md-6"),
+                Div(Field('description'), css_class="col-md-6"),
+                css_class='row'
+            ),              
+              Div(
+                Div(Field('code'), css_class="col-md-6"),
+                Div(Field('from_time'), css_class="col-md-6"),
+                css_class='row'
+            ),              Div(
+                Div(Field('till_time'), css_class="col-md-6"),
+                Div(Field('is_weekday'), css_class="col-md-6"),
+                css_class='row'
+            ),              Div(
+                Div(Field('is_sat'), css_class="col-md-6"),
+                Div(Field('is_sunday'), css_class="col-md-6"),
+                css_class='row'
+            ),              Div(
+                Div(Field('max_num_dels'), css_class="col-md-6"),
+                Div(Field('del_api_enum'), css_class="col-md-6"),
+                css_class='row'
+            ),
+             
+        )
+
+    class Meta:
+        model= DelSlot
+        fields = ( 'title','description','code','from_time','till_time','is_weekday','is_sat','is_sunday','max_num_dels','del_api_enum')
