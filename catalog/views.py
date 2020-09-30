@@ -2345,10 +2345,10 @@ def make_shop_by_brand(request):
             # pass
             v_indx = req_splits.index("vendor")
             vendor_slug = req_splits[v_indx+1]
-            # print(vendor_slug)
         except Exception as e:
             pass
 
+    print(vendor_slug,'-----------')
     model_name, rel_model_name = get_models_by_page_type('shop-by-brand')
     page_chunk_types = get_related_chunk_types('shop-by-brand')
     page_chunk_dict = make_pagechunks(page_chunk_types, {})
@@ -2379,7 +2379,10 @@ def make_shop_by_brand(request):
     #     serviceable_list = get_user_pref_postcode(request)
     #     brand_qs = Brand.objects.filter(vendor__id__in=serviceable_list).order_by('title')
     # else:
-    brand_qs = Brand.objects.all().order_by('title')
+    if vendor_slug:
+        brand_qs = Brand.objects.filter(vendor__slug=vendor_slug).order_by('title')
+    else:
+        brand_qs = Brand.objects.all().order_by('title')
 
     brand_letters_dict = collections.defaultdict(list)
     for b in brand_qs:
@@ -2429,6 +2432,95 @@ def shop_by_brand(request):
     shop_by_brand_obj = make_shop_by_brand(request)
 
     context = {'shop_by_brand': shop_by_brand_obj, }
+
+    return render(request, 'catalog/shop_by_brand.html', context)
+
+
+def make_vendor_shop_by_brand(request,vendor_slug):
+
+    model_name, rel_model_name = get_models_by_page_type('shop-by-brand')
+    page_chunk_types = get_related_chunk_types('shop-by-brand')
+    page_chunk_dict = make_pagechunks(page_chunk_types, {})
+
+    @attr.s
+    class PShopByBrand(object):
+        """docstring for PShopByBrand"""
+        height = attr.ib()
+        mobile_view_height = attr.ib()
+        page_chunk = attr.ib()
+        groups = attr.ib(default=attr.Factory(list))
+
+    @attr.s
+    class PBrandGroup(object):
+        """docstring for VendorGroup"""
+
+        starting_letter = attr.ib()
+        brands = attr.ib(default=attr.Factory(list))
+
+    @attr.s
+    class PBrand(object):
+        """docstring for PVendor"""
+
+        img_url = attr.ib()
+        brand_title = attr.ib()
+        brand_slug = attr.ib()
+    # if settings.ECOMM_COUNTRY == "UK":
+    #     serviceable_list = get_user_pref_postcode(request)
+    #     brand_qs = Brand.objects.filter(vendor__id__in=serviceable_list).order_by('title')
+    # else:
+    if vendor_slug:
+        brand_qs = Brand.objects.filter(vendor__slug=vendor_slug).order_by('title')
+    else:
+        brand_qs = Brand.objects.all().order_by('title')
+
+    brand_letters_dict = collections.defaultdict(list)
+    for b in brand_qs:
+        brand_letters_dict[b.title.title()[0]].append(b)
+
+    brand_starting_letters = []
+    for start_letter, brands in sorted(brand_letters_dict.items()):
+        brand_urls_list = []
+        for b in brands:
+            pbrand = PBrand(
+                img_url=b.image,
+                brand_title=b.title.title(),
+                brand_slug=b.slug,
+            )
+            brand_urls_list.append(pbrand)
+        brand_group = PBrandGroup(
+            starting_letter=start_letter,
+            brands=brand_urls_list,
+        )
+        brand_starting_letters.append(brand_group)
+    page_chunk = None
+    banner_height = None
+    todays_date = datetime.datetime.today()
+    mobile_view_banner_height = 0
+    try:
+        cs = model_name.objects.get(page_chunk__start__lte=todays_date, page_chunk__end__gte=todays_date)
+        banner_height = cs.height
+        mobile_view_banner_height = cs.mobile_view_height
+
+        if cs:
+            for page_chunk in page_chunk_dict.values():
+                page_chunk = page_chunk
+                break
+    except model_name.DoesNotExist:
+        pass
+
+    shop_by_brand = PShopByBrand(
+        height=banner_height,
+        mobile_view_height=mobile_view_banner_height,
+        page_chunk=page_chunk,
+        groups=brand_starting_letters,
+    )
+
+    return shop_by_brand
+
+def vendor_shop_by_brand(request,vendor_slug):
+    shop_by_brand_obj = make_vendor_shop_by_brand(request,vendor_slug)
+
+    context = {'shop_by_brand': shop_by_brand_obj,'vendor_slug':vendor_slug }
 
     return render(request, 'catalog/shop_by_brand.html', context)
 
@@ -3634,12 +3726,15 @@ def browse_category_landing(request, category_slug=None, template_name="catalog/
     products = build_products(request, cust_category, data)
 
 
-
-
     if page < 2:
         cat_page_config_list = []
         for slug in cat_children_slugs:
             cat_page_config_list.append(make_page_config('cat-home-page', category_slug=slug))
+    
+    vendor_slug = None
+    if settings.ECOMM_COUNTRY=="UK" and category.vendor:
+        vendor_slug = category.vendor.slug
+
     return render(request, template_name, locals())
 
 def browse_brand_landing(request, brand_slug=None, template_name="catalog/browse_site_brand_land.html"):
@@ -3750,6 +3845,10 @@ def browse_brand_landing(request, brand_slug=None, template_name="catalog/browse
 
     if page < 2 and brand:
         brand_page_config = make_page_config('brand-home-page', None, None, brand.slug)
+    
+    vendor_slug = None
+    if settings.ECOMM_COUNTRY=="UK" and brand.vendor:
+        vendor_slug = brand.vendor.slug
 
     return render(request, template_name, locals())
 

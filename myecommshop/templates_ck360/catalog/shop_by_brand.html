@@ -40,7 +40,11 @@
 }
 
 {% endblock inline_css_style %}
-
+{% block header %}
+<div class="container-fluid p-0 m-0 mb-2">
+  {% include "_subnavbar.html" %}
+</div>
+{% endblock header %}
 
 {% block menu %}
 {% comment %}

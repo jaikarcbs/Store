@@ -27,6 +27,21 @@
 .product_search:hover {
     background-color: #d6600b;
 }
+.product_search_vendor {
+    cursor: pointer;
+    position: absolute;
+    margin-left: 460px;
+    color: #ffffff;
+    background-color: #f47920;
+    padding: 10px;
+    border: 1px solid #f47920;
+    border-radius: 3px;
+}
+
+.product_search_vendor:hover {
+    background-color: #d6600b;
+}
+
 
 
 .d-ordered-list.d-nostyle li, .d-unordered-list.d-nostyle li, ol.d-nostyle li, ul.d-nostyle li {
@@ -44,13 +59,17 @@
         </button>
         <div class="collapse navbar-collapse" id="navbarSupportedContent">
             <ul class="navbar-nav cloudkart_navbar font_size_14 mt-2">
+                {% block submenu %}
                 <li class="nav-item">
-                    <a class="nav-link" href="{% url 'shop_by_vendor'%}" class=" text-decoration-none mr-3"><span class="color_dark">Shop By Store</span></a>
+                    <a class="nav-link" href="{% url 'shop_by_vendor'%}" class=" text-decoration-none mr-3"><span class="color_dark"><strong>Shop By Store</strong></span></a>
                 </li>
+                {% endblock submenu %}
                 {% comment %}
                 {% category_list3 request %}
                 {% endcomment %}
             </ul>
+            {% if vendor_slug %}
+
             <ul class="navbar-nav cloudkart_navbars mt-2">
                 <li class="nav-item">
                     <form class="form-inline my-2 my-lg-0" id="search" action="{% url 'search_products' %}" method="GET">
@@ -83,8 +102,32 @@
                     </a>
                 </li>
             </ul>
+            {% else %}
+            <ul class="navbar-nav cloudkart_navbars mt-2 ml-2">
+                <li class="nav-item">
+                    <form class="form-inline my-2 my-lg-0" id="search" action="{% url 'search_products' %}" method="GET">
+                        <input type="text" class="form-control form-control-lg product_searchbar_vendor font_size_13" name="q" id="id_q" maxlength="255" autocomplete="off" value="{{ q|default_if_none:"" }}"
+                  placeholder="Search for products here...">
+                        <button class="fa fa-search product_search_vendor product font_size_12 pr-search-btn" type="submit"></button>
+                        <input type="hidden" name="di" />
+                        <input type="hidden" name="new_search_request" value="yes" />
+                    {% csrf_token %}
+                    </form>
+                    
+                </li>
+            </ul>
+            <ul class="navbar-nav cloudkart_navbar mt-2 ml-2">
+                <li class="nav-item" style="list-style: none ">
+                    <a href="#" class="nav-link delivery_link city-navbar font_size_14 ml-4">
+                        <i class="fa fa-map-marker"></i>&nbsp;
+                        <span class="mb-0">Deliver to</span><br>
+                        <span class="mb-0 color_pink">{{ request.session.user_pref_pincode }}</span>
+                    </a>
+                </li>
+            </ul>
+            {% endif %}
             <ul class="navbar-nav ml-auto font_size_14 d-flex justify-content-between">
-                <li class="nav-item ml-3 mt-3">
+                <li class="nav-item ml-2 mt-3">
                     <a href="{% url 'wishlist' %}">
                         <img src="{% static '/images/favourite.svg' %}">
                     </a>

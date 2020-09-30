@@ -48,8 +48,9 @@
                 <li class="nav-item">
                     <a class="nav-link" href="{% url 'shop_by_vendor'%}" class=" text-decoration-none mr-3"><span class="color_dark">Shop By Store</span></a>
                 </li>
-                {% endcomment %}
                 {% category_list3 request %}
+                {% endcomment %}
+                {% vendor_category_list3 request vendor_slug %}
             </ul>
             <ul class="navbar-nav cloudkart_navbars mt-2">
                 <li class="nav-item">

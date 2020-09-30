@@ -200,6 +200,20 @@ body {
     border-bottom-right-radius :5px !important;
 }
 
+.product_searchbar_vendor {
+    width: 500px !important;
+    font-style: normal !important;
+    border: 1px solid #ced4da !important;
+    /*font-family: 'Poppins' !important;*/
+    /*border-right:none !important;*/
+    /*border-right-style: none !important;*/
+    /*border-left-radius: 5px !important;*/
+    border-top-left-radius :5px !important;
+    border-top-right-radius :5px !important;
+    border-bottom-left-radius :5px !important;
+    border-bottom-right-radius :5px !important;
+}
+
 .pr-search-btn{
     border-left-style: none !important;
     
@@ -228,6 +242,16 @@ body {
 }
 
 .product_search:focus{
+    outline: none !important;
+}
+
+.product_search_vendor {
+    position: absolute;
+    /* margin-top: -25px; */
+    margin-left: 460px;
+}
+
+.product_search_vendor:focus{
     outline: none !important;
 }
 
