@@ -55,7 +55,7 @@
             {% if node.children and forloop %}
             <li class="nav-item">
                 <span class="cat-submenu-icon d-list-item ">
-                      <a role="button" class="cat-menu-caret-icon d-link-normal s-navigation-item nav-link"  data-toggle="collapse" href="#{{ node.cat.slug }}" data-target="#{{ node.cat.slug }}"  aria-expanded="true" aria-controls="{{ node.cat.slug }}"><i class=" fa fa-chevron-right" style="color: #3a3c4b;"></i>{{ node.cat.name }} </a>
+                      <a role="button" class="cat-menu-caret-icon d-link-normal s-navigation-item nav-link"  data-toggle="collapse" href="#{{ node.cat.slug }}" data-target="#{{ node.cat.slug }}"  aria-expanded="true" aria-controls="{{ node.cat.slug }}"><i class=" fa fa-chevron-right" style="color: #3a3c4b;"></i>&nbsp;{{ node.cat.name }} </a>
                 </span>
             </li>
             <ul class="collapse nav flex-column category_filter ml-3 vertical_navbar category_filter" id="{{ node.cat.slug }}" aria-labelledby="{{ node.cat.slug }}">
@@ -69,7 +69,7 @@
                     {% if child_node.children %}
                     <li class="d-spacing-micro nav-item">
                         <span class="cat-submenu-icon d-list-item ">
-                            <a  data-toggle="collapse" class="cat-menu-caret-icon d-link-normal s-navigation-item nav-link" href="#{{child_node.cat.slug }}" data-target="#{{child_node.cat.slug }}"  aria-expanded="true" aria-controls="{{ child_node.cat.slug }}"><i class=" fa fa-chevron-right" style="color: #3a3c4b;"></i> {{ child_node.cat.name }} {% if child_node.product_count %}
+                            <a  data-toggle="collapse" class="cat-menu-caret-icon d-link-normal s-navigation-item nav-link" href="#{{child_node.cat.slug }}" data-target="#{{child_node.cat.slug }}"  aria-expanded="true" aria-controls="{{ child_node.cat.slug }}"><i class=" fa fa-chevron-right" style="color: #3a3c4b;"></i>&nbsp;{{ child_node.cat.name }} {% if child_node.product_count %}
                                  ({{child_node.product_count }})   
                                 {% endif %}
 
@@ -111,7 +111,7 @@
             {% elif node.children and forloop.counter == 2 %}
             <li class="d-spacing-micro nav-item">
                 <span class="cat-submenu-icon d-list-item ">
-                     <a role="button" class="cat-menu-caret-icon d-link-normal s-navigation-item nav-link"  data-toggle="collapse" href="#{{ node.cat.slug }}" data-target="#{{ node.cat.slug }}"><i class=" fa fa-chevron-right" style="color: #3a3c4b;"></i>{{ node.cat.name }}</a>
+                     <a role="button" class="cat-menu-caret-icon d-link-normal s-navigation-item nav-link"  data-toggle="collapse" href="#{{ node.cat.slug }}" data-target="#{{ node.cat.slug }}"><i class=" fa fa-chevron-right" style="color: #3a3c4b;"></i>&nbsp;{{ node.cat.name }}</a>
                    
                     </a>
                 </span>
