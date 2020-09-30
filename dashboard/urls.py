@@ -300,6 +300,10 @@ urlpatterns = [
     url(r'^superadmin_dashboard_delivery_slot/(?P<pk>\d+)/delete/$', views1.delete_delivery_slot, {}, 'delete_delivery_slot'),
 
 
+    url(r'^superadmin_dashboard_delivery_choice/$', views1.delivery_choice, {}, 'delivery_choice'),
+    url(r'^superadmin_dashboard_delivery_choice/add/$', views1.add_delivery_choice, {}, 'add_delivery_choice'),
+    url(r'^superadmin_dashboard_delivery_choice/(?P<pk>\d+)/update/$', views1.edit_delivery_choice, {}, 'edit_delivery_choice'),
+    url(r'^superadmin_dashboard_delivery_choice/(?P<pk>\d+)/delete/$', views1.delete_delivery_choice, {}, 'delete_delivery_choice'),
 
 ]
 

@@ -25,8 +25,8 @@ from . import forms1
 from myecommshop.settings import USE_SHARED_CATALOG
 from .forms1 import ZipCodeForm 
 from catalog.models import Category, Taxclass, AttributeOption, HsnCode, Product, Brand,  ProductAttribute, ProductVariationAttribute, ProductCategories, IntraStateTax, InterStateTax,ShippingChargesSlab, VendorShippingChargesGroup, Picture,ZipCode
-from checkout.models import DelApi, DelType, DelZone, DelSlot
-from .forms1 import DelApiForm,DelTypForm, DelZoneForm,DelSlotForm
+from checkout.models import DelApi, DelType, DelZone, DelSlot, DelChoice
+from .forms1 import DelApiForm,DelTypForm, DelZoneForm,DelSlotForm, DelChoiceForm
 
 # Create your views here.
 
@@ -1330,8 +1330,6 @@ def delete_delivery_zone(request, pk):
     return HttpResponseRedirect(success_url)
 
 
-# ----------------------------------------
-
 
 
 def delivery_slot(request, template_name='dashboard/super_admin_dashboard_delivery_slot.html'):
@@ -1350,7 +1348,7 @@ def add_delivery_slot(request,template_name='dashboard/super_admin_dashboard_del
     if not (request.user.is_authenticated and request.user.is_superuser == True):
         return render(request, '404.html')
     success_url = reverse('delivery_slot')
-    deli = DelZone.objects.all()
+    deli = DelSlot.objects.all()
    
     if request.method == 'POST':
         form = DelSlotForm(request.POST)
@@ -1394,3 +1392,64 @@ def delete_delivery_slot(request, pk):
     messages.error(request,"Successfully Deleted Delivery Slot ")
     return HttpResponseRedirect(success_url)
 
+
+# ----------------------------------------
+def delivery_choice(request, template_name='dashboard/super_admin_dashboard_delivery_choice.html'):
+
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+
+    delivery = DelChoice.objects.all()
+    return render(request, template_name, locals())
+
+
+
+
+
+def add_delivery_choice(request,template_name='dashboard/super_admin_dashboard_delivery_choice_form.html'):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+    success_url = reverse('delivery_choice')
+    deli = DelChoice.objects.all()
+   
+    if request.method == 'POST':
+        form = DelChoiceForm(request.POST)
+        if form.is_valid():
+            with transaction.atomic():
+                form.save()
+            return HttpResponseRedirect(success_url)
+      
+    else:
+        form = DelChoiceForm()
+    context = {'deli' : deli, 'form':form,'title':"Add Delivery choice"}
+    return render(request, template_name, context )
+
+
+def edit_delivery_choice(request,pk,template_name='dashboard/super_admin_dashboard_delivery_choice_form.html'):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+
+    success_url = reverse('delivery_choice')
+    instance = DelChoice.objects.get(pk=pk)
+    if request.method == "POST":
+        form = DelChoiceForm(request.POST, instance=instance)
+        if form.is_valid():
+            with transaction.atomic():
+                form.save()
+            return HttpResponseRedirect(success_url)
+    else:
+        form = DelChoiceForm(instance=instance)
+    context = {'form':form,'title':"Update Delivery Choice"}
+    return render(request, template_name,context )
+
+
+
+def delete_delivery_choice(request, pk):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+
+    success_url = reverse('delivery_choice')
+    deli = DelChoice.objects.get(pk=pk)
+    deli.delete()
+    messages.error(request,"Successfully Deleted Delivery Choice ")
+    return HttpResponseRedirect(success_url)

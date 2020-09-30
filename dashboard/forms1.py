@@ -5,7 +5,7 @@ from crispy_forms.helper import FormHelper
 from django.forms.models import inlineformset_factory
 from crispy_forms.layout import Layout,Field, Fieldset, ButtonHolder, Submit,Button, Div
 from catalog.models import Category, Taxclass, AttributeOption, HsnCode, Product, Brand,  ProductAttribute, ProductVariationAttribute, ProductCategories, IntraStateTax, InterStateTax, VendorShippingChargesGroup, ShippingChargesSlab,ZipCode
-from checkout.models import DelApi, DelType, DelZone, DelSlot
+from checkout.models import DelApi, DelType, DelZone, DelSlot, DelChoice
 
 
 
@@ -681,3 +681,27 @@ class DelSlotForm(forms.ModelForm):
     class Meta:
         model= DelSlot
         fields = ( 'title','description','code','from_time','till_time','is_weekday','is_sat','is_sunday','max_num_dels','del_api_enum')
+
+
+
+class DelChoiceForm(forms.ModelForm):
+    def __init__(self, *args, **kwargs):
+        super(DelChoiceForm, self).__init__(*args, **kwargs)
+        self.helper = FormHelper()
+        self.helper.form_tag = False
+        self.helper.disable_csrf = True
+        self.helper.layout = Layout(
+              Div(
+                Div(Field('title'), css_class="col-md-6"),
+                Div(Field('description'), css_class="col-md-6"),
+                css_class='row'
+            ),              
+              Div(
+                Div(Field('code'), css_class="col-md-6"),
+                Div(Field('del_api_enum'), css_class="col-md-6"),
+                css_class='row'
+            ),   
+        )
+    class Meta:
+            model = DelChoice
+            fields = ('title', 'description', 'code', 'del_api_enum')
