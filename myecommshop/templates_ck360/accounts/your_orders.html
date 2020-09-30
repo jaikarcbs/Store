@@ -146,13 +146,13 @@ text-align: right;
                                   {% if not request.user.is_authenticated and not request.user.is_staff and not request.user.is_superuser %}
                                   <div class="nav-item ml-2 clk_FormReq" id="login" style="padding-top:10px;">
                                     <a href="{% url 'login' %}">
-                                    <u> Cancel Item </u>
+                                    <u> Cancel Order </u>
                                     </a>
                                   </div>
                                   {% else %}
 
                                     <a class="text-dark font_size_14" id="Cancel_order_1__1" href="" data-toggle="modal" data-target="#myModal2" data-url="{% url 'order_cancel_partial' order_id=order.order.id %}" role="button">
-                                        <u> Cancel Item </u></a>
+                                        <u> Cancel Order </u></a>
                                     {% endif %}
 
                                     <p class="font_size_14">

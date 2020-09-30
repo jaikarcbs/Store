@@ -246,6 +246,7 @@ urlpatterns = [
     url(r'^dashboard/google-merchant-center-products/search/gmc_batch_select_product$', views.gmc_batch_select_product, name='gmc_batch_select_product'),
     url(r'^dashboard/google-merchant-center-products/search/superadmin_dashboard_gmcproduct_delete/(?P<id>[-\d]+)$', views.superadmin_dashboard_gmcproduct_delete, name='superadmin_dashboard_gmcproduct_delete'),
     url(r'^dashboard/google-merchant-center-products/search/superadmin_gmc_product_apply_cust_labels', views.superadmin_gmc_product_apply_cust_labels, name='superadmin_gmc_product_apply_cust_labels'),
+    url(r'^shop_by_brand/(?P<vendor_slug>[-\w]+)/$', views.vendor_shop_by_brand, name='vendor_shop_by_brand'),
 
 
 
