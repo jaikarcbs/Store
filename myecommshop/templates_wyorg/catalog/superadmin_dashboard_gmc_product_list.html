@@ -13,245 +13,404 @@ border-radius:5px;
 color:#474747;
 }
 table.dataTable tr th.select-checkbox.selected::after {
-    content: "✔";
-    margin-top: -11px;
-    margin-left: -4px;
-    text-align: center;
-    text-shadow: rgb(176, 190, 217) 1px 1px, rgb(176, 190, 217) -1px -1px, rgb(176, 190, 217) 1px -1px, rgb(176, 190, 217) -1px 1px;
+content: "✔";
+margin-top: -11px;
+margin-left: -4px;
+text-align: center;
+text-shadow: rgb(176, 190, 217) 1px 1px, rgb(176, 190, 217) -1px -1px, rgb(176, 190, 217) 1px -1px, rgb(176, 190, 217) -1px 1px;
 }
 {% endblock inline_css_style %}
 {% block content_body %}
 <style type="text/css">
-  .btn_green, .btn_outline_green:hover {
+.btn_green,
+.btn_outline_green:hover {
     background-color: #499142;
     color: white;
     font-weight: bold;
 }
 
-.btn_outline_green, .btn_green:hover {
+.btn_outline_green,
+.btn_green:hover {
     background-color: #ffffff;
     border: 1px solid #499142;
     color: #499142;
     font-weight: bold;
 }
 </style>
-  
 <script src="https://cdn.datatables.net/select/1.3.1/js/dataTables.select.min.js"></script>
-
 <script src="https://cdn.datatables.net/1.10.20/js/jquery.dataTables.min.js"></script>
 <script src="https://cdn.datatables.net/1.10.20/css/jquery.dataTables.min.css"></script>
 <script src="https://cdn.datatables.net/select/1.3.1/css/select.dataTables.min.css"></script>
-
 <div class="container-fluid mt-5 mb-5">
-        <h5><strong>Super Admin Dashboard</strong></h5>
-        <div class="row mt-5 pr-3">
-            <div class="col-md-3 col-sm-3">
-                <ul class="nav flex-column tablist admin_dash_links font_size_14 bg-light" role="tablist">
-
-                  <li class="nav-item"><a class="nav-link " href="{% url 'superadmin_dashboard_vendors' %}">Vendor Summary</a></li>
-                  <li class="nav-item" ><a class="nav-link " href="{% url 'superadmin_dashboard_order' %}">Order Summary</a></li>
-                  <li class="nav-item"><a class="nav-link  " href="{% url 'superadmin_dashboard_customer' %}">Customer</a></li>
-                  <li class="nav-item"><a class="nav-link " href="{% url 'superadmin_dashboard_queries' %}">Queries</a></li>
-                  <li class="nav-item"><a class="nav-link " href="{% url 'superadmin_dashboard_returns' %}">Returns</a></li>
-                  <li class="nav-item"><a class="nav-link " href="{% url 'superadmin_dashboard_catalog' %}">Catalog</a></li>
-                  <li class="nav-item"><a class="nav-link " href="{% url 'superadmin_dashboard_order_cancel' %}">Order Cancel</a></li>
-                  <li class="nav-item"><a class="nav-link " href="{% url 'custom_cart_view' %}">Custom Cart</a></li>
-
-                  <li class="nav-item"><a class="nav-link " href="{% url 'superadmin_dashboard_catalog_download' %}">Catalog Download</a></li>
-                  <li class="nav-item"><a class="nav-link " href="{% url 'page_config' %}">Page Configs</a></li>
-                  <li class="nav-item"><a class="nav-link " href="{% url 'superadmin_dashboard_finance' %}">Finance</a></li> 
-                  <li class="nav-item"><a class="nav-link active" href="{% url 'superadmin_gmc_product_list' %}">Google Merchant Center</a></li>
-                  
-                  {% if use_shared_catalog == True %}
-                  <li class="nav-item" ><a class="nav-link" href="{% url 'shared_catalog_setup' %}">Shared Catalog Setup</a></li>
-                  {% else %}
-                    
-                  <li class="nav-item" ><a class="nav-link" href="{% url 'dashboard_catalog_setup' %}">Catalog Setup</a></li>
-                {% endif %}
-                  <li class="nav-item" ><a class="nav-link" href="{% url 'super_admin_dashboard_delivery_option' %}">Delivery Option</a></li>
-                   <li class="nav-item" ><a class="nav-link" href="{% url 'super_admin_dashboard_free_shipping_ord_value' %}">Free Shipping Order Value</a></li>
-                  
-                </ul>
-             
-       </div>
-
-            <div class="col-md-9 col-sm-9 shadow">
-               <div class="tab-content font_size_14 mt-5 mb-5">
-{% include "messages.html" %}
- <div id="accordion_12">
-                            <div class="row ml-1">
-      <a href="{% url 'gmc_insert'%}?action=publish" class="btn btn_green border_radius btn-block active col-md-3 mt-3">Sync To Gmc</a>
-&nbsp;&nbsp;&nbsp;
-      <a href="{% url 'gmc_list'%}" class="btn btn_green border_radius btn-block active col-md-3 mt-3">GMC List</a>
-     </div>   
-                            <div class="card admin_dash_card mt-5">
-                                <div class="card-header">
-                                    <a class="collapsed card-link" data-toggle="collapse"
-                                        href="#collapse_google_merchant">
-                                        <i class="fa fa-angle-down font_size_18 pull-right"></i>
-                                        <strong>Google Merchant Center Products</strong>
-                                    </a>
-                                </div>
-                                <div id="collapse_google_merchant" class="collapse checkout_collapse"
-                                    data-parent="#accordion_12">
-                                    <div class="card-body font_12 text-justify">
-
-
-
-
-    
-                  <form id="toggle-form" action="."method="post">
-                     {% csrf_token %}
-                         {% if form.errors %}
-                       <div class="alert alert-{{ alert_tag }} alert-dismissible" style="background-color:#ff0000d9 ;color: white;width:99%;">
-                      <button type="button" class="close" data-dismiss="alert" aria-label="Close">
-                        <span aria-hidden="true">&times;</span>
-                      </button>
-                      {% for field in form %}
-                        {% if field.errors %}
-                          {% for error in field.errors %}
-                            <li><a href="#id_{{ field.name }}" class="error">{{ error|escape }}</a></li>
-                            {% endfor %}
-                         {% endif %}
-                       {% endfor %}
-                        {% if form.non_field_errors %}
-                        {{ form.non_field_errors }}
-                    {% endif %}
-
+    <h5><strong>Super Admin Dashboard</strong></h5>
+    <div class="row mt-5 pr-3">
+        <div class="col-md-3 col-sm-3">
+            <ul class="nav flex-column tablist admin_dash_links font_size_14 bg-light" role="tablist">
+                <li class="nav-item">
+                    <div id="vendor_summary_link" class="nav-link  cursor_pointer" data-toggle="tab" href="#vendor_summary" onclick="location.href='{% url 'superadmin_dashboard_vendors' %}'">
+                        Franchise Summary</div>
+                </li>
+                <li class="nav-item">
+                    <div id="order_summary_link" class="nav-link cursor_pointer" data-toggle="tab" href="#order_summary" onclick="location.href='{% url 'superadmin_dashboard_order' %}'">
+                        Order Summary
                     </div>
-                      {% endif %}
-
-                   <div class="row">
-                  
-                    <div class="col-md-12">
-                       <h6 class="color_brown"><strong>Select Vendors</strong></h6>
-                        <hr>
-                    <div class="col-md-12"style="padding:10px;">
-                      <input type="checkbox" id="ckbCheckAllvendors"name="vendors" >All vendors</div>
-                      <div class="row" style="padding-left:10px;">
-                      {% for vendor in vendors_list%} 
-                             <div class="col-md-3"> <input type="checkbox" class="vendors"name="vendors" value="{{vendor.id}}">{{vendor.title}}</div>
-
-                      {%endfor%}
-                  </div>
-                  </div>
-                    <div class="col-md-12"  >
-                      <br>
-                      <h6 class="color_brown mt-5"><strong>Select Brand</strong></h6>
-                        <hr>
-                        <div class="row" >
-                    <div class="col-md-12" style="padding:10px;">
-                      <input type="checkbox" id="ckbCheckAllbrands" name="brands" >All brand</div>
-                      {% for brand in brand_list%}  
-                             <div class="col-md-3"> <input type="checkbox" class="brands"name="brands" value="{{brand.title}}">{{brand.title}}</div>
-                             
-                      {%endfor%}
-                  </div>
-                </div>
-                </div>
-              <br>
-              <div >
-              <h6 class="color_brown"><strong>Enter Price Range</strong></h6>
-                                            <hr>
-              <div class="row">
-                  <div class="col-md-3" >
-                    {{form.price_range_start|as_crispy_field}}
-                  </div>
-
-                  <div class="col-md-3" >
-                    {{form.price_range_end|as_crispy_field}}
-                  </div>
-                <div class="col-md-3"  style="padding-top:30px;">
-                  <input type="submit"value="Add Product" name="download"class="btn btn_outline_green  border_radius btn-block" >
-                </div>
-                <div class="col-md-3"  style="padding-top:30px;">
-                  <a href="{% url 'superadmin_gmc_product_apply_cust_labels' %}" class="btn btn_outline_green border_radius btn-block">Apply Custom Labels</a>
-                 </div>
-                </div>
-                </form>
-              </div>
-                  <hr>
-            <form id="toggle-form" action="{% url 'gmc_batch_select_product' %}" method="post">
-                 {% csrf_token %}
-                 
-                <div class="row mt-5">
-                  <div class="col-md-4">
-                <input type="submit" name="filter_type" value="Unpublish"  class="btn btn_outline_green btn-block border_radius" style="margin-top:  20px;"> &nbsp;&nbsp;</div>
-<div class="col-md-4">
-                <input type="submit" name="filter_type" value="Publish"  class="btn btn_outline_green btn-block border_radius" style="margin-top:  20px;" > &nbsp;&nbsp;
-              </div>
-              <div class="col-md-4">
-
-                <input type="submit" name="filter_type" value="Delete"  class="btn btn-outline-danger btn-block border_radius" style="margin-top:  20px;" > &nbsp;&nbsp;
-               </div>
-             </div>
-              
-              <table class="table table-bordered " id="courier_list" class="display" cellspacing="0" width="100%">
-              
-              <thead>
-                <tr>
-                  <th><input type="checkbox" id="selectAll" class="select-checkbox"></th>
-                  <th>Vendor Product</th>
-                  <th>Publish</th>
-                  <th>custom Label 0</th>
-                  <th>custom Label 1</th>
-                  <th>custom Label 2</th>
-                  <th>custom Label 3</th>
-                  <th>custom Label 4</th>
-                </tr>
-              </thead>
-              <tbody>
-                {% for del in gmc_qs %}
-                <tr>
-                   <td><input type ="checkbox" class="vendors" name="checks" value="{{del.offer_id}}" ></td>
-
-                  <td>{{ del.vendor_product}}</td>
-                  <td>{{ del.publish }}</td>
-                  {% if del.cust_lbl0 %}
-                  <td>{{ del.cust_lbl0|default_if_none:"" }}</td>
-                  {% else %}
-                  <td>{{ del.cust_lbl0_from_fld|default_if_none:"" }}</td>
-                  {% endif %}
-
-                   {% if del.cust_lbl1 %}
-                  <td>{{ del.cust_lbl1|default_if_none:"" }}</td>
-                  {% else %}
-                  <td>{{ del.cust_lbl1_from_fld|default_if_none:"" }}</td>
-                  {% endif %}
-
-                   {% if del.cust_lbl2 %}
-                  <td>{{ del.cust_lbl2|default_if_none:"" }}</td>
-                  {% else %}
-                  <td>{{ del.cust_lbl2_from_fld|default_if_none:"" }}</td>
-                  {% endif %}
-
-                   {% if del.cust_lbl3 %}
-                  <td>{{ del.cust_lbl3|default_if_none:"" }}</td>
-                  {% else %}
-                  <td>{{ del.cust_lbl3_from_fld|default_if_none:"" }}</td>
-                  {% endif %}
-
-                   {% if del.cust_lbl4 %}
-                  <td>{{ del.cust_lbl4|default_if_none:"" }}</td>
-                  {% else %}
-                  <td>{{ del.cust_lbl4_from_fld|default_if_none:"" }}</td>
-                  {% endif %}
-
-                  
-                </tr>
-                {% endfor %}
-              </tbody>
-
-            </table>
-            </form>
-          </div>
+                </li>
+                <li class="nav-item">
+                    <div id="customer_link" class="nav-link cursor_pointer" data-toggle="tab" href="#customer" onclick="location.href='{% url 'superadmin_dashboard_customer' %}'">Customer
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <div id="queries_link" class="nav-link cursor_pointer" data-toggle="tab" href="#queries" onclick="location.href='{% url 'superadmin_dashboard_queries' %}'">Queries
+                    </div>
+                </li>
+                <li class=" nav-item">
+                    <div id="returns_link" class="nav-link  cursor_pointer" data-toggle="tab" href="#returns" onclick="location.href='{% url 'superadmin_dashboard_returns' %}'">Returns
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <div id="catalog_link" class="nav-link  cursor_pointer" data-toggle="tab" href="#catalog" onclick="location.href='{% url 'superadmin_dashboard_catalog' %}'">Catalog
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <div id="order_cancel_link" class="nav-link  cursor_pointer" data-toggle="tab" href="#order_cancel" onclick="location.href='{% url 'superadmin_dashboard_order_cancel' %}'">Order
+                        Cancel
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <div id="custom_cart_link" class="nav-link  cursor_pointer" data-toggle="tab" href="#custom_cart" onclick="location.href='{% url 'custom_cart_view' %}'">Custom Cart</div>
+                </li>
+                <li class="nav-item">
+                    <div id="catalog_download_link" class="nav-link cursor_pointer" data-toggle="tab" href="#catalog_download" onclick="location.href='{% url 'superadmin_dashboard_catalog_download' %}'">
+                        Catalog Download
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <div id="page_configs_link" class="nav-link cursor_pointer" data-toggle="collapse" href="#collapsible_page_configs"> Page Configs</div>
+                    <div id="collapsible_page_configs" class="collapse">
+                        <ul class="nav flex-column ml-3">
+                            <li class="nav-item">
+                                <a id="home_page_link" class="nav-link" data-toggle="tab" href="#page_configs" onclick="location.href='{% url 'home_page_config_list'%}'">&nbsp;&nbsp; Home
+                                    Page </a>
+                            </li>
+                            <li class="nav-item">
+                                <a id="category_landing_link" class="nav-link" data-toggle="tab" href="#page_configs" onclick="location.href='{% url 'landing_page_config_list' page_type_slug='cat-home-page'%}'">&nbsp;&nbsp;
+                                    Category
+                                    Landing Page Config </a>
+                            </li>
+                            <li class="nav-item">
+                                <a id="brand_landing_link" class="nav-link" data-toggle="tab" href="#page_configs" onclick="location.href='{% url 'landing_page_config_list' page_type_slug='brand-home-page'%}'">&nbsp;&nbsp;
+                                    Brand
+                                    Landing Page Config </a>
+                            </li>
+                            <li class="nav-item">
+                                <a id="vendor_landing_link" class="nav-link" data-toggle="tab" href="#page_configs" onclick="location.href='{% url 'landing_page_config_list' page_type_slug='v-home-page'%}'">&nbsp;&nbsp;
+                                    Franchise
+                                    Landing Page Config </a>
+                            </li>
+                            <li class="nav-item">
+                                <a id="vendor_brand_config_link" class="nav-link" data-toggle="tab" href="#page_configs" onclick="location.href='{% url 'landing_page_config_list' page_type_slug='v-brand-home-page'%}'">&nbsp;&nbsp;
+                                    Franchise Brand
+                                    Page Config </a>
+                            </li>
+                            <li class="nav-item">
+                                <a id="vendor_cat_config_link" class="nav-link" data-toggle="tab" href="#page_configs" onclick="location.href='{% url 'landing_page_config_list' page_type_slug='v-cat-home-page'%}'">&nbsp;&nbsp;
+                                    Franchise
+                                    Category Page Config </a>
+                            </li>
+                            <li class="nav-item">
+                                <a id="shop_by_brand_config_link" class="nav-link" data-toggle="tab" href="#page_configs" onclick="location.href='{% url 'special_landing_page_config_list' page_type_slug='shop-by-brand'%}'">&nbsp;&nbsp;
+                                    Shop By
+                                    Brand Banner Config </a>
+                            </li>
+                            <li class="nav-item">
+                                <a id="shop_by_vendor_config_link" class="nav-link" data-toggle="tab" href="#page_configs" onclick="location.href='{% url 'special_landing_page_config_list' page_type_slug='shop-by-vendor'%}'">&nbsp;&nbsp;
+                                    Shop By
+                                    Franchise Banner Config </a>
+                            </li>
+                            <li class="nav-item">
+                                <a id="order_thank_u_config" class="nav-link" data-toggle="tab" href="#page_configs" onclick="location.href='{% url 'special_landing_page_config_list' page_type_slug='order-thank-you-banner'%}'">&nbsp;&nbsp;
+                                    Order Thank
+                                    You Banner Config </a>
+                            </li>
+                        </ul>
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <div id="finance_link" class="nav-link cursor_pointer" data-toggle="collapse" href="#collapsible_finance">
+                        Finance</div>
+                    <div id="collapsible_finance" class="collapse">
+                        <ul class="nav flex-column ml-3">
+                            <li class="nav-item">
+                                <a id="finance_vendor_payable" class="nav-link " data-toggle="tab" href="#vendor_payable" onclick="location.href='{% url 'superadmin_dashboard_finance'%}'">&nbsp;&nbsp;
+                                    Payable to Franchise </a>
+                            </li>
+                            <li class="nav-item">
+                                <a id="finance_shipping_charges" class="nav-link " data-toggle="tab" href="#shipping_charges" onclick="location.href='{% url 'shipping_charges_reconciliation'%}'">&nbsp;&nbsp;
+                                    Shipping
+                                    Charges Reconciliation </a>
+                            </li>
+                        </ul>
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <div id="google_merchant_link" class="nav-link active cursor_pointer" data-toggle="tab" href="#google_merchant" onclick="location.href='{% url 'superadmin_gmc_product_list'%}'">Google Merchant
+                        Center</div>
+                </li>
+                {% if use_shared_catalog == True %}
+                <li class="nav-item">
+                    <div class="nav-link cursor_pointer" data-toggle="collapse" href="#collapsible_catalog_setup">
+                        Shared Catalog Setup </div>
+                    <div id="collapsible_catalog_setup" class="collapse">
+                        <ul class="nav flex-column ml-3">
+                            <li class="nav-item">
+                                <a id="category_link" class="nav-link" data-toggle="tab" href="#cat_setup_category" onclick="location.href='{% url 'shared_catalog_setup'%}'">&nbsp;&nbsp;
+                                    Category
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a id="tax_classes_link" class="nav-link" data-toggle="tab" href="#cat_setup_tax_classes" onclick="location.href='{% url 'shared_catalog_setup_taxclass'%}'">&nbsp;&nbsp;
+                                    Tax Classes </a>
+                            </li>
+                            <li class="nav-item">
+                                <a id="hsn_code_link" class="nav-link" data-toggle="tab" href="#cat_setup_hsn_code" onclick="location.href='{% url 'shared_catalog_setup_hsncode'%}'">&nbsp;&nbsp;
+                                    HSN Code </a>
+                            </li>
+                            <li class="nav-item">
+                                <a id="attr_options_link" class="nav-link" data-toggle="tab" href="#cat_setup_attr_options" onclick="location.href='{% url 'shared_catalog_setup_attributeoption'%}'">&nbsp;&nbsp;
+                                    Attribute Options </a>
+                            </li>
+                            <li class="nav-item">
+                                <a id="brand_link" class="nav-link" data-toggle="tab" href="#cat_setup_brand" onclick="location.href='{% url 'shared_catalog_setup_brand'%}'">&nbsp;&nbsp;
+                                    Brand
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a id="products_link" class="nav-link" data-toggle="tab" href="#cat_setup_products" onclick="location.href='{% url 'shared_catalog_setup_product'%}'">&nbsp;&nbsp;
+                                    Products
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a id="upload_image_link" class="nav-link" data-toggle="tab" href="#cat_setup_upload_image" onclick="location.href='{% url 'shared_upload_image'%}'">&nbsp;&nbsp;
+                                    Upload Image </a>
+                            </li>
+                            <li class="nav-item">
+                                <a id="shipping_charges_group_link" class="nav-link" data-toggle="tab" href="#cat_setup_ship_charge_grp" onclick="location.href='{% url 'shared_catalog_setup_shipping_charges'%}'">&nbsp;&nbsp;
+                                    Shipping
+                                    Charges Group </a>
+                            </li>
+                        </ul>
+                    </div>
+                </li>
+                {% else %}
+                <li class="nav-item">
+                    <div class="nav-link cursor_pointer" data-toggle="collapse" href="#collapsible_catalog_setup">
+                        Catalog Setup </div>
+                    <div id="collapsible_catalog_setup" class="collapse">
+                        <ul class="nav flex-column ml-3">
+                            <li class="nav-item">
+                                <a id="category_link" class="nav-link" data-toggle="tab" href="#cat_setup_category" onclick="location.href='{% url 'dashboard_catalog_setup'%}'">&nbsp;&nbsp;
+                                    Category
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a id="tax_classes_link" class="nav-link" data-toggle="tab" href="#cat_setup_tax_classes" onclick="location.href='{% url 'dashboard_catalog_setup_taxclass'%}'">&nbsp;&nbsp;
+                                    Tax Classes </a>
+                            </li>
+                            <li class="nav-item">
+                                <a id="hsn_code_link" class="nav-link" data-toggle="tab" href="#cat_setup_hsn_code" onclick="location.href='{% url 'dashboard_catalog_setup_hsncode'%}'">&nbsp;&nbsp;
+                                    HSN Code </a>
+                            </li>
+                            <li class="nav-item">
+                                <a id="attr_options_link" class="nav-link" data-toggle="tab" href="#cat_setup_attr_options" onclick="location.href='{% url 'dashboard_catalog_setup_attributeoption'%}'">&nbsp;&nbsp;
+                                    Attribute Options </a>
+                            </li>
+                            <li class="nav-item">
+                                <a id="brand_link" class="nav-link" data-toggle="tab" href="#cat_setup_brand" onclick="location.href='{% url 'dashboard_catalog_setup_brand'%}'">&nbsp;&nbsp;
+                                    Brand
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a id="products_link" class="nav-link" data-toggle="tab" href="#cat_setup_products" onclick="location.href='{% url 'dashboard_catalog_setup_product'%}'">&nbsp;&nbsp;
+                                    Products
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a id="upload_image_link" class="nav-link" data-toggle="tab" href="#cat_setup_upload_image" onclick="location.href='{% url 'super_admin_dashboard_upload_image'%}'">&nbsp;&nbsp;
+                                    Upload Image </a>
+                            </li>
+                            <li class="nav-item">
+                                <a id="shipping_charges_group_link" class="nav-link" data-toggle="tab" href="#cat_setup_ship_charge_grp" onclick="location.href='{% url 'super_admin_catalog_setup_shipping_charges'%}'">&nbsp;&nbsp;
+                                    Shipping
+                                    Charges Group </a>
+                            </li>
+                        </ul>
+                    </div>
+                </li>
+                {% endif %}
+                <li class="nav-item">
+                    <div id="delivery_opt_link" class="nav-link cursor_pointer" data-toggle="tab" href="#delivery_opt" onclick="location.href='{% url 'super_admin_dashboard_delivery_option'%}'">
+                        Delivery Option </div>
+                </li>
+                <li class="nav-item">
+                    <div id="free_shipping_link" class="nav-link cursor_pointer" data-toggle="tab" href="#free_shipping" onclick="location.href='{% url 'super_admin_dashboard_free_shipping_ord_value'%}'">
+                        Free
+                        Shipping
+                        Order Value
+                    </div>
+                </li>
+            </ul>
         </div>
-      </div>
+        <div class="col-md-9 col-sm-9 shadow">
+            <div class="tab-content font_size_14 mt-5 mb-5">
+                {% include "messages.html" %}
+                <div id="accordion_12">
+                    <div class="row ml-1">
+                        <a href="{% url 'gmc_insert'%}?action=publish" class="btn btn_green border_radius btn-block active col-md-3 mt-3">Sync To Gmc</a>
+                        &nbsp;&nbsp;&nbsp;
+                        <a href="{% url 'gmc_list'%}" class="btn btn_green border_radius btn-block active col-md-3 mt-3">GMC List</a>
+                    </div>
+                    <div class="card admin_dash_card mt-5">
+                        <div class="card-header">
+                            <a class="collapsed card-link" data-toggle="collapse" href="#collapse_google_merchant">
+                                <i class="fa fa-angle-down font_size_18 pull-right"></i>
+                                <strong>Google Merchant Center Products</strong>
+                            </a>
+                        </div>
+                        <div id="collapse_google_merchant" class="collapse checkout_collapse" data-parent="#accordion_12">
+                            <div class="card-body font_12 text-justify">
+                                <form id="toggle-form" action="." method="post">
+                                    {% csrf_token %}
+                                    {% if form.errors %}
+                                    <div class="alert alert-{{ alert_tag }} alert-dismissible" style="background-color:#ff0000d9 ;color: white;width:99%;">
+                                        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                                            <span aria-hidden="true">&times;</span>
+                                        </button>
+                                        {% for field in form %}
+                                        {% if field.errors %}
+                                        {% for error in field.errors %}
+                                        <li><a href="#id_{{ field.name }}" class="error">{{ error|escape }}</a></li>
+                                        {% endfor %}
+                                        {% endif %}
+                                        {% endfor %}
+                                        {% if form.non_field_errors %}
+                                        {{ form.non_field_errors }}
+                                        {% endif %}
+                                    </div>
+                                    {% endif %}
+                                    <div class="row">
+                                        <div class="col-md-12">
+                                            <h6 class="color_brown"><strong>Select Vendors</strong></h6>
+                                            <hr>
+                                            <div class="col-md-12" style="padding:10px;">
+                                                <input type="checkbox" id="ckbCheckAllvendors" name="vendors">All vendors</div>
+                                            <div class="row" style="padding-left:10px;">
+                                                {% for vendor in vendors_list%}
+                                                <div class="col-md-3"> <input type="checkbox" class="vendors" name="vendors" value="{{vendor.id}}">{{vendor.title}}</div>
+                                                {%endfor%}
+                                            </div>
+                                        </div>
+                                        <div class="col-md-12">
+                                            <br>
+                                            <h6 class="color_brown mt-5"><strong>Select Brand</strong></h6>
+                                            <hr>
+                                            <div class="row">
+                                                <div class="col-md-12" style="padding:10px;">
+                                                    <input type="checkbox" id="ckbCheckAllbrands" name="brands">All brand</div>
+                                                {% for brand in brand_list%}
+                                                <div class="col-md-3"> <input type="checkbox" class="brands" name="brands" value="{{brand.title}}">{{brand.title}}</div>
+                                                {%endfor%}
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <br>
+                                    <div>
+                                        <h6 class="color_brown"><strong>Enter Price Range</strong></h6>
+                                        <hr>
+                                        <div class="row">
+                                            <div class="col-md-3">
+                                                {{form.price_range_start|as_crispy_field}}
+                                            </div>
+                                            <div class="col-md-3">
+                                                {{form.price_range_end|as_crispy_field}}
+                                            </div>
+                                            <div class="col-md-3" style="padding-top:30px;">
+                                                <input type="submit" value="Add Product" name="download" class="btn btn_outline_green  border_radius btn-block">
+                                            </div>
+                                            <div class="col-md-3" style="padding-top:30px;">
+                                                <a href="{% url 'superadmin_gmc_product_apply_cust_labels' %}" class="btn btn_outline_green border_radius btn-block">Apply Custom Labels</a>
+                                            </div>
+                                        </div>
+                                </form>
+                            </div>
+                            <hr>
+                            <form id="toggle-form" action="{% url 'gmc_batch_select_product' %}" method="post">
+                                {% csrf_token %}
+                                <div class="row mt-5">
+                                    <div class="col-md-4">
+                                        <input type="submit" name="filter_type" value="Unpublish" class="btn btn_outline_green btn-block border_radius" style="margin-top:  20px;"> &nbsp;&nbsp;</div>
+                                    <div class="col-md-4">
+                                        <input type="submit" name="filter_type" value="Publish" class="btn btn_outline_green btn-block border_radius" style="margin-top:  20px;"> &nbsp;&nbsp;
+                                    </div>
+                                    <div class="col-md-4">
+                                        <input type="submit" name="filter_type" value="Delete" class="btn btn-outline-danger btn-block border_radius" style="margin-top:  20px;"> &nbsp;&nbsp;
+                                    </div>
+                                </div>
+                                <table class="table table-bordered " id="courier_list" class="display" cellspacing="0" width="100%">
+                                    <thead>
+                                        <tr>
+                                            <th><input type="checkbox" id="selectAll" class="select-checkbox"></th>
+                                            <th>Vendor Product</th>
+                                            <th>Publish</th>
+                                            <th>custom Label 0</th>
+                                            <th>custom Label 1</th>
+                                            <th>custom Label 2</th>
+                                            <th>custom Label 3</th>
+                                            <th>custom Label 4</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for del in gmc_qs %}
+                                        <tr>
+                                            <td><input type="checkbox" class="vendors" name="checks" value="{{del.offer_id}}"></td>
+                                            <td>{{ del.vendor_product}}</td>
+                                            <td>{{ del.publish }}</td>
+                                            {% if del.cust_lbl0 %}
+                                            <td>{{ del.cust_lbl0|default_if_none:"" }}</td>
+                                            {% else %}
+                                            <td>{{ del.cust_lbl0_from_fld|default_if_none:"" }}</td>
+                                            {% endif %}
+                                            {% if del.cust_lbl1 %}
+                                            <td>{{ del.cust_lbl1|default_if_none:"" }}</td>
+                                            {% else %}
+                                            <td>{{ del.cust_lbl1_from_fld|default_if_none:"" }}</td>
+                                            {% endif %}
+                                            {% if del.cust_lbl2 %}
+                                            <td>{{ del.cust_lbl2|default_if_none:"" }}</td>
+                                            {% else %}
+                                            <td>{{ del.cust_lbl2_from_fld|default_if_none:"" }}</td>
+                                            {% endif %}
+                                            {% if del.cust_lbl3 %}
+                                            <td>{{ del.cust_lbl3|default_if_none:"" }}</td>
+                                            {% else %}
+                                            <td>{{ del.cust_lbl3_from_fld|default_if_none:"" }}</td>
+                                            {% endif %}
+                                            {% if del.cust_lbl4 %}
+                                            <td>{{ del.cust_lbl4|default_if_none:"" }}</td>
+                                            {% else %}
+                                            <td>{{ del.cust_lbl4_from_fld|default_if_none:"" }}</td>
+                                            {% endif %}
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
-  </div>
 </div>
-</div>
-
 </div>
 </div>
 </div>
@@ -260,41 +419,37 @@ table.dataTable tr th.select-checkbox.selected::after {
 </div>
 </div>
 {% endblock content_body %}
-
 {% block scripts %}
-
 {{ block.super }}
-
 <script type="text/javascript">
-$(document).ready(function () {
-    $("#ckbCheckAllvendors").click(function () {
+$(document).ready(function() {
+    $("#ckbCheckAllvendors").click(function() {
         $(".vendors").prop('checked', $(this).prop('checked'));
     });
 });
 </script>
-
 <script type="text/javascript">
-$(document).ready(function () {
-    $("#ckbCheckAllbrands").click(function () {
+$(document).ready(function() {
+    $("#ckbCheckAllbrands").click(function() {
         $(".brands").prop('checked', $(this).prop('checked'));
     });
 });
 </script>
-  
-
 <!-- <script type="text/javascript" src="https://cdn.datatables.net/1.10.20/js/jquery.dataTables.min.js"></script>
 <script type="text/javascript" src="https://cdn.datatables.net/1.10.20/js/jquery.dataTables.min.js"></script> -->
-
 <script type="text/javascript">
-$(document).ready(function () { 
+$(document).ready(function() {
     var oTable = $('#courier_list').dataTable({
-        "lengthMenu": [[10, 25, 50,100,500,1000, -1], [10, 25, 50,100,500,1000, "All"]]
+        "lengthMenu": [
+            [10, 25, 50, 100, 500, 1000, -1],
+            [10, 25, 50, 100, 500, 1000, "All"]
+        ]
 
     });
 
     var allPages = oTable.fnGetNodes();
 
-    $('body').on('click', '#selectAll', function () {
+    $('body').on('click', '#selectAll', function() {
         if ($(this).hasClass('allChecked')) {
             $('input[type="checkbox"]', allPages).prop('checked', false);
         } else {
@@ -311,10 +466,4 @@ $(document).ready(function () {
     } );
 } );
 </script -->>
-
-
 {% endblock scripts %}
-
-
-    
-   
