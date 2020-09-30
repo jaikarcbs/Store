@@ -7,7 +7,11 @@
 }
 .category_filter .nav-item .nav-link.active {
     color: #f47920;
-}       
+}
+.cat-submenu-icon i{
+    color: #3a3c4b;
+
+}
 </style>
 <li class="nav-item">
     <a class="nav-link border_bottom mb-2">
@@ -50,26 +54,37 @@
             {% for node in search_categories_tree %}
             {% if node.children and forloop %}
             <li class="nav-item">
-                <span class="d-list-item">
-                    <a data-routing="off" class="d-link-normal s-navigation-item nav-link" href="{% url_replace url=search_url_full_path key='ref_rfcid' value=node.cat.id %}">{{ node.cat.name }} 
-                    </a>
+                <span class="cat-submenu-icon d-list-item ">
+                      <a role="button" class="cat-menu-caret-icon d-link-normal s-navigation-item nav-link"  data-toggle="collapse" href="#{{ node.cat.slug }}" data-target="#{{ node.cat.slug }}"  aria-expanded="true" aria-controls="{{ node.cat.slug }}"><i class=" fa fa-chevron-right" style="color: #3a3c4b;"></i>&nbsp;{{ node.cat.name }} </a>
                 </span>
             </li>
-            <ul class="nav flex-column category_filter ml-3 vertical_navbar category_filter">
-                <div aria-live="polite" class="d-row d-expander-container d-expander-extend-container">
+            <ul class="collapse nav flex-column category_filter ml-3 vertical_navbar category_filter" id="{{ node.cat.slug }}" aria-labelledby="{{ node.cat.slug }}">
+                <div aria-live="polite" class="d-row d-expander-container d-expander-extend-container" >
+                     <li class="d-spacing-micro nav-item">
+                        <span class="d-list-item ">
+                    <a data-routing="off" class="d-link-normal s-navigation-item nav-link" href="{% url_replace url=search_url_full_path key='ref_rfcid' value=node.cat.id %}">All {{ node.cat.name }} 
+                    </a>
+                </span></li>
                     {% for child_node in node.children %}
                     {% if child_node.children %}
                     <li class="d-spacing-micro nav-item">
-                        <span class="d-list-item">
-                            <a data-routing="off" class="d-link-normal s-navigation-item nav-link" href="{% url_replace url=search_url_full_path key='ref_rfcid' value=child_node.cat.id %}">{{ child_node.cat.name }} {% if child_node.product_count %}
+                        <span class="cat-submenu-icon d-list-item ">
+                            <a  data-toggle="collapse" class="cat-menu-caret-icon d-link-normal s-navigation-item nav-link" href="#{{child_node.cat.slug }}" data-target="#{{child_node.cat.slug }}"  aria-expanded="true" aria-controls="{{ child_node.cat.slug }}"><i class=" fa fa-chevron-right" style="color: #3a3c4b;"></i>&nbsp;{{ child_node.cat.name }} {% if child_node.product_count %}
                                  ({{child_node.product_count }})   
                                 {% endif %}
 
                             </a>
                         </span>
                     </li>
-                    <ul class="nav flex-column category_filter ml-3 vertical_navbar category_filter">
+                    <ul class="collapse nav flex-column category_filter ml-3 vertical_navbar category_filter" id="{{ child_node.cat.slug }}" aria-labelledby="{{ child_node.cat.slug }}">
                         <div aria-live="polite" class="d-row d-expander-container d-expander-extend-container">
+                            <li class="nav-item">
+                            <span class="d-list-item">
+                            <a data-routing="off" class="d-link-normal s-navigation-item nav-link" href="{% url_replace url=search_url_full_path key='ref_rfcid' value=child_node.cat.id %}">All {{ child_node.cat.name }} {% if child_node.product_count %}
+                                 ({{child_node.product_count }})   
+                                {% endif %}
+                            </a>
+                        </span>
                             {% for sub_child_node in child_node.children %}
                             {% if sub_child_node.has_stock %}
                             <li class="nav-item">
@@ -95,12 +110,13 @@
             </ul>
             {% elif node.children and forloop.counter == 2 %}
             <li class="d-spacing-micro nav-item">
-                <span class="d-list-item">
-                    <a data-routing="off" class="d-link-normal s-navigation-item nav-link" href="{% url_replace url=search_url_full_path key='ref_rfcid' value=node.cat.id %}">{{ node.cat.name }}
+                <span class="cat-submenu-icon d-list-item ">
+                     <a role="button" class="cat-menu-caret-icon d-link-normal s-navigation-item nav-link"  data-toggle="collapse" href="#{{ node.cat.slug }}" data-target="#{{ node.cat.slug }}"><i class=" fa fa-chevron-right" style="color: #3a3c4b;"></i>&nbsp;{{ node.cat.name }}</a>
+                   
                     </a>
                 </span>
             </li>
-            <ul class="nav flex-column category_filter ml-3 vertical_navbar category_filter">
+            <ul class="collapse nav flex-column category_filter ml-3 vertical_navbar category_filter" id="{{ node.cat.slug }}" >
                 <div aria-live="polite" class="d-row d-expander-container d-expander-extend-container">
                     {% for child_node in node.children %}
                     {% if child_node.has_stock %}

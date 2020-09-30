@@ -1,4 +1,5 @@
 {% load catalog_filters %}
+
 {% load static %}
 
 
@@ -184,7 +185,7 @@
 
 
   
-        <div class="ml-2 mr-2 mb-2">
+        <div class="ml-2 mr-2 mb-2 basket_item">
             <div class="card border-0 product_card_home_page" style="margin-top: 2px;">
                 <div class="text-center" style="position:relative;">
                     <a  class="top-right bg_circular" href="javascript:addToWishlist('{{i.vendor_product.product.slug}}', '{{i.vendor_product.vendor.id}}')" data-productslug="{{i.vendor_product.product.slug}}" data-vendorid="{{i.vendor_product.vendor.id}}">
@@ -224,8 +225,8 @@
                         </option>
                         <option value="">10.29 5kg</option>
                     </select>
+        {% get_cart_product_count request i.vendor_product.product.slug i.vendor_product.vendor.slug %}
                     {% endcomment %}
-
 
       <form method="post" action="." class="form-inline add-prod-to-cart">
                     {% csrf_token %}

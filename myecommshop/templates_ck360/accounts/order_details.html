@@ -649,11 +649,7 @@ list-style-type: none;
                               <div class="d-row">
                                 <span class="d-size-small d-color-price">
                                   <span style="text-decoration: inherit; white-space: nowrap;">
-                                    <span class="fa fa-inr currencyINR"></span>
-                                    <span class="currencyINRFallback" style="display:none">
-                                      Rs.
-                                    </span>
-                                    {{ oi.item_total }}
+                                    {{ oi.item_total|currency }}
                                   </span>
                                 </span>
                               </div>

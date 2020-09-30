@@ -15,7 +15,14 @@
     {% endblock %}
     {% html_header_title_build site_name=site_name q=q category=category brand=brand %}
 {% endblock %}
+{% if vendor_slug %}
 
+{% block header %}
+<div class="container-fluid p-0 m-0 mb-2">
+  {% include "_subnavbar.html" %}
+</div>
+{% endblock header %}
+{% endif %}
 {% block menu %}
 {% endblock menu %}
 

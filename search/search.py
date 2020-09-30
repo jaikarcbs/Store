@@ -1562,6 +1562,10 @@ def solr_query_parms_build(q, **kwargs):
         "facet.field": ["product_categories_ids", "product_brand_id", "vendor_id"],
         "facet.mincount": 1,
     })
+
+    if settings.ECOMM_COUNTRY =="UK":
+        params.update({"qf": "product_title^4.3 product_categories^2.4 product_brand^1.4",})
+    
     filter_query = params.get('fq')
 # print(filter_query)
 
