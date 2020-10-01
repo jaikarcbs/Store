@@ -12,7 +12,7 @@
 {% load static %}
   <div class="d-prod-col">
     <div class="card no_border product_card border-0">
-      <div class="text-center" style="position:relative;height:225px;">
+      <div class="text-center" style="position:relative;height:303px;">
          <a href="javascript:addToWishlist('{{ p.product_slug }}', '{{ p.vendor_id }}')" data-productslug="{{ p.product_slug }}" data-vendorid="{{ p.vendor_id }}" id="{{ p.product_slug }}" class="top-right bg_circular" onclick="toggle_favourite('{{ p.product_slug }}','{{ p.product_slug }}')">
                     {% if p.product_id in wishlist_list %}
                         <i onclick="myFunction2(this)" class="fa fa-heart color_orange"></i>
@@ -87,7 +87,7 @@
               <input class="btn btn-small btn_orange btn-block font_size_12" type="submit" value="Add to Cart">
             </div>
           </div>
-           <div class="row mt-2">
+           <div class="row mb-2 ml-5">
             <div class="basket_item text-center ml-3">
             {% get_cart_product_count request p.product_slug p.vendor_id %}
             </div>

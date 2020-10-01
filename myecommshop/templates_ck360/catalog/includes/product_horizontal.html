@@ -186,7 +186,7 @@
 
   
         <div class="d-prod-col ml-2 mr-2 mb-2 basket_item">
-            <div class="card border-0 product_card" style="margin-top: 2px;">
+            <div class="card border-0 product_card_home_page" style="margin-top: 2px;">
                 <div class="text-center" style="position:relative;height:225px;">
                     <a  class="top-right bg_circular" href="javascript:addToWishlist('{{i.vendor_product.product.slug}}', '{{i.vendor_product.vendor.id}}')" data-productslug="{{i.vendor_product.product.slug}}" data-vendorid="{{i.vendor_product.vendor.id}}">
                  {% if i.vendor_product.product.slug in wishlist_list %}
@@ -237,7 +237,7 @@
                         <input class="btn btn-small btn_orange btn-block font_size_12" type="submit" value="Add to Cart">
                         </div>
                     </div>
-                    <div class="row ml-2 text-center add_to_basket_button">
+                    <div class="row ml-2 text-center add_to_basket_button mb-3">
                       <div class="col-sm-12 " >
                       {% get_cart_product_count request i.vendor_product.product.slug i.vendor_product.vendor.id %}
                       </div>
