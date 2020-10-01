@@ -94,6 +94,7 @@ class HomePageConfigForm(forms.Form):
     mobile_view_sub_banner1_height = forms.CharField(max_length=50, required=False, initial=100)
     sub_banner2_height = forms.CharField(max_length=50, required=False, initial=100)
     mobile_view_sub_banner2_height = forms.CharField(max_length=50, required=False, initial=50)
+    is_full_width = forms.BooleanField(initial=False, required=False)
 
     def __init__(self, *args, **kwargs):
         super(HomePageConfigForm, self).__init__(*args, **kwargs)
@@ -282,12 +283,14 @@ class  RowChunkForm(forms.Form):
     height= forms.CharField(max_length=50, required=False)
     mobile_view_height= forms.CharField(max_length=50, required=False,initial='0')
     align= forms.ChoiceField(choices=ALIGNMENT_CHOICES,initial=ALIGNMENT_CHOICES[1], required=False)
+    is_full_width = forms.BooleanField(initial=False,required=False)
     def __init__(self, *args, **kwargs):
         super( RowChunkForm, self).__init__(*args, **kwargs)
         self.fields['cols'].label = 'Column'
         self.fields['seq_no'].label = 'Sequence No.'
         self.fields['mobile_view_height'].label = 'Mobile View Height'
         self.fields['height'].label = 'Web View Height'
+        self.fields['is_full_width'].label = 'Full Width'
         if self.initial:
             if "seq_no" in self.initial:
                 self.fields['seq_no'].initial= self.initial.get('seq_no')
@@ -299,6 +302,8 @@ class  RowChunkForm(forms.Form):
                 self.fields['mobile_view_height'].initial= self.initial.get('mobile_view_height')
             if "align" in self.initial:
                 self.fields['align'].initial= self.initial.get('align')
+            if "is_full_width" in self.initial:
+                self.fields['is_full_width'].initial= self.initial.get('is_full_width')
 
         # page_chunk_choices = PageChunk.objects.filter(is_active = True )
         # self.fields['page_chunk'] = forms.ModelChoiceField(queryset=page_chunk_choices, required=False)

@@ -82,6 +82,13 @@ jQuery(function() {
                 $("input[id$='-vendor_product_name']").autocomplete({
                     source: result_list,
                     minLength: 3,
+                     response: function(event, ui) {
+                        // console.log(ui)
+                        if (!ui.content.length) {
+                                var noResult = { value:"",label:"No Result Found" };
+                                ui.content.push(noResult);
+                        }
+                        },
                     select: function(event, ui) {
                         var id_parts = this.id.split("-");
                         var form_id = id_parts[1];
@@ -124,7 +131,14 @@ jQuery(function() {
                 result_list = data.result_list;
                 $("input[id$='-brand_name']").autocomplete({
                     source: result_list,
-                    minLength: 3,
+                    minLength: 2,
+                     response: function(event, ui) {
+                        // console.log(ui)
+                        if (!ui.content.length) {
+                                var noResult = { value:"",label:"No Result Found" };
+                                ui.content.push(noResult);
+                        }
+                        },
                     select: function(event, ui) {
                         var id_parts = this.id.split("-");
                         var form_id = id_parts[1];
@@ -169,6 +183,13 @@ jQuery(function() {
                 $("input[id$='-vendor_name']").autocomplete({
                     source: result_list,
                     minLength: 3,
+                     response: function(event, ui) {
+                        // console.log(ui)
+                        if (!ui.content.length) {
+                                var noResult = { value:"",label:"No Result Found" };
+                                ui.content.push(noResult);
+                        }
+                        },
                     select: function(event, ui) {
                         var id_parts = this.id.split("-");
                         var form_id = id_parts[1];
@@ -213,6 +234,13 @@ jQuery(function() {
                 $("#id_vendor").autocomplete({
                     source: result_list,
                     minLength: 3,
+                     response: function(event, ui) {
+                        // console.log(ui)
+                        if (!ui.content.length) {
+                                var noResult = { value:"",label:"No Result Found" };
+                                ui.content.push(noResult);
+                        }
+                        },
                     select: function(event, ui) {
                         $("#id_vendor").val(ui.item.label); // display the selected text
                         $("#id_vendor_id").val(ui.item.id); // save selected id to hidden input
@@ -286,6 +314,13 @@ jQuery(function() {
                 $("input[id$='-category_name']").autocomplete({
                     source: result_list,
                     minLength: 3,
+                    response: function(event, ui) {
+                        // console.log(ui)
+                        if (!ui.content.length) {
+                                var noResult = { value:"",label:"No Result Found" };
+                                ui.content.push(noResult);
+                        }
+                        },
                     select: function(event, ui) {
                         var id_parts = this.id.split("-");
                         var form_id = id_parts[1];
