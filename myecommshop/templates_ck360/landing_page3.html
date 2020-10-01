@@ -81,7 +81,7 @@
     margin-bottom: 1px !important;
 }
 .container-fluid {
-   padding: 0 !important;
+   padding: 0px !important;
 }
 .header-banner {padding-right: 0; padding-left: 0;}
 .carousel-item .img-fluid {
@@ -213,7 +213,7 @@ container mt-2 {% endif %} header-banner" >
           {% elif homepage_config.main_banner_cols == '2-col'%}col-md-6 
           {% elif homepage_config.main_banner_cols == '3-col'%}col-md-9
           {% else %}col-md-12 
-          {% endif %}" >
+          {% endif %} mb-2 autoplay_main_banner" >
             {% include "catalog/includes/homepage_banner.html" %}
         </div>
       
@@ -221,7 +221,7 @@ container mt-2 {% endif %} header-banner" >
           {% elif homepage_config.sub_banner_cols == '2-col'%}col-md-6 
           {% elif homepage_config.sub_banner_cols == '3-col'%}col-md-9
           {% else %}col-md-12 
-          {% endif %}" style="padding-left:3px !important;">
+          {% endif %}" style="padding:1px !important;">
           <div class="row">
             <!-- sidebanner 1-->
             {% if homepage_config.side_banner1 %}

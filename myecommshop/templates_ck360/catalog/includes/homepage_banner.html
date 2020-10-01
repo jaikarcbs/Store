@@ -1,7 +1,7 @@
 
 {% load static %}
 
-<div id="demo" class="carousel slide mb-3" data-ride="carousel">
+<div id="demo" class="carousel slide " data-ride="carousel" style="max-height:{{homepage_config.height}}px;">
     <!-- Indicators -->
     <ul class="carousel-indicators">
         {% for i in homepage_config.main_banner.items %}
