@@ -245,3 +245,20 @@ def html_header_title_build(site_name, q, category, brand):
 @register.simple_tag
 def get_bootstrap_alert_msg_css_name(tags):
     return 'danger' if tags == 'error' else tags
+
+from cart.models import CartItem
+from catalog.models import VendorProduct
+from cart import cart2
+
+@register.inclusion_tag("tags/cart_product_count.html")
+def get_cart_product_count(request,product_slug,vendor_slug):
+    # vendor_product = get_object_or_404(VendorProduct,produ=vp_id)
+    vendor_product = VendorProduct.objects.get(product__slug=product_slug,vendor__slug=vendor_slug)
+    # vendor_qs = Vendor.objects.(status='approved')
+    v_prod_id = "%s-%s" %(product_slug,vendor_product.vendor.id)
+    cart_item_count = 0
+    cart_items= CartItem.objects.filter(cart_id=cart2._cart_id(request),vendor_product=vendor_product)
+    for cart_item in cart_items:
+        cart_item_count += cart_item.quantity 
+
+    return locals()

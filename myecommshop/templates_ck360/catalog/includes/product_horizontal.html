@@ -225,7 +225,7 @@
                         </option>
                         <option value="">10.29 5kg</option>
                     </select>
-        {% get_cart_product_count request i.vendor_product.product.slug i.vendor_product.vendor.slug %}
+        
                     {% endcomment %}
 
       <form method="post" action="." class="form-inline add-prod-to-cart">
@@ -233,7 +233,13 @@
               {# {{ form.quantity.as_hidden }}#}
               <input type="hidden" id="cart_product.slug" name="product" value="{{i.vendor_product.product.slug}}">
               <input type="hidden" id="cart_vendor_id" name="vendor" value="{{i.vendor_product.vendor_id}}">
-                    <div class="row">
+
+                    <div class="row ml-2">
+                      <div class="basket_item text-center " >
+                      {% get_cart_product_count request i.vendor_product.product.slug i.vendor_product.vendor.slug %}
+                      </div>
+                    </div>
+                    <div class="row mt-2">
                         <div class="col-md-6 col-sm-6 col-6">
                             <div class="input-group input-group-sm ck_input_group">
                                 <div class="input-group-prepend">
@@ -243,8 +249,8 @@
                             </div>
                         </div>
                         <div class="col-md-6 col-sm-6 col-6 pl-0">
-        <input class="btn btn-small btn_orange btn-block font_size_12" type="submit" value="Add to Cart">
-        </div>
+                        <input class="btn btn-small btn_orange btn-block font_size_12" type="submit" value="Add to Cart">
+                        </div>
                     </div>
                        </form>
                 </div>

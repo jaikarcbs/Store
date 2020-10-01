@@ -67,6 +67,11 @@
             <input type="hidden" id="cart_vendor_id" name="vendor" value="{{i.vendor_product.vendor_id}}">
             <div style="margin-left:20px;">
                 
+            <div class="row mt-1">
+                      <div class="basket_item text-center" style="margin-left:50px;">
+                      {% get_cart_product_count request i.vendor_product.product.slug i.vendor_product.vendor.slug %}
+                      </div>
+                  </div>
             </div>
             <div class="row mt-3" style="margin-left: 20px;">
                 <div class="col-md-6 col-sm-6 col-6">
