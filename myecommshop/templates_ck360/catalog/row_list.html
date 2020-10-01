@@ -24,6 +24,7 @@
                         <td>Sequence Number</td>
                         <td>Columns</td>
                         <td>Align</td>
+                        <td>Full Width</td>
                     </tr>
 
                 </thead>
@@ -42,6 +43,7 @@
                         <td>{{row_chunk.seq_no}}</td>
                         <td>{{row_chunk.cols}}</td>
                         <td>{{row_chunk.align}}</td>
+                        <td>{{row_chunk.is_full_width|yesno:"Yes,No"}}</td>
                     </tr>
                         
                     {% endif %}

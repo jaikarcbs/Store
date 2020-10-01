@@ -25,7 +25,11 @@
 {% endcomment %}
 <section class="categories-section">
 
-<div class="container mt-2">
+        {% if rcon.is_full_width %}
+            <div class="container-fluid mt-2" >
+        {% else %}
+            <div class="container mt-2" >
+        {% endif %}
     <h4 class="text-center"><strong> {{ rcon.page_chunk.title|title }}</strong></h4>
     {% if rcon.cols == '1-col' %}
     <div class="row mt-3 slider_col_1">

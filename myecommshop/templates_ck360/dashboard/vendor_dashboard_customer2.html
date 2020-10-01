@@ -77,7 +77,7 @@ jQuery(function() {
                     source: result_list,
                     minLength: 1,
                     response: function(event, ui) {
-                        console.log(ui)
+                        // console.log(ui)
                         if (!ui.content.length) {
                                 var noResult = { value:"",label:"No Result Found" };
                                 ui.content.push(noResult);
@@ -120,7 +120,7 @@ jQuery(function() {
                     source: result_list2,
                     minLength: 1,
                     response: function(event, ui) {
-                        console.log(ui)
+                        // console.log(ui)
                         if (!ui.content.length) {
                                 var noResult = { value:"",label:"No Result Found" };
                                 ui.content.push(noResult);

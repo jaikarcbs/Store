@@ -1,5 +1,4 @@
 {% load catalog_filters %}
-{% load catalog_tags %}
 
 {% load static %}
 
@@ -186,7 +185,7 @@
 
 
   
-        <div class="ml-2 mr-2 mb-2">
+        <div class="ml-2 mr-2 mb-2 basket_item">
             <div class="card border-0 product_card_home_page" style="margin-top: 2px;">
                 <div class="text-center" style="position:relative;">
                     <a  class="top-right bg_circular" href="javascript:addToWishlist('{{i.vendor_product.product.slug}}', '{{i.vendor_product.vendor.id}}')" data-productslug="{{i.vendor_product.product.slug}}" data-vendorid="{{i.vendor_product.vendor.id}}">

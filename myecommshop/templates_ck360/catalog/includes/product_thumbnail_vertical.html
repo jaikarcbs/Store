@@ -53,6 +53,7 @@
                 </div>
             </a>
                     <p><small>Price inclusive of taxes</small></p>
+                     
             {% elif i.vendor_product.product.is_base_product %}
             <a class="d-prod-variantlink" href="{% url 'catalog_product' product_slug=i.vendor_product.product.slug %}?vendor_slug={{i.vendor_product.vendor.slug}}">
                 Choose available choices
@@ -64,6 +65,9 @@
             {# {{ form.quantity.as_hidden }}#}
             <input type="hidden" id="cart_product.slug" name="product" value="{{i.vendor_product.product.slug}}">
             <input type="hidden" id="cart_vendor_id" name="vendor" value="{{i.vendor_product.vendor_id}}">
+            <div style="margin-left:20px;">
+                
+            </div>
             <div class="row mt-3" style="margin-left: 20px;">
                 <div class="col-md-6 col-sm-6 col-6">
                     <div class="input-group input-group-sm ck_input_group">
