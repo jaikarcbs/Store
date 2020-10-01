@@ -4975,7 +4975,7 @@ def add_to_cart_thumbnail(request):
 
     else:
         html = ''
-        messages.add_message(request, messages.INFO, "product added to cart.")
+        messages.add_message(request, messages.INFO, "Product added to cart.")
 
         django_messages = []
         for message in messages.get_messages(request):
