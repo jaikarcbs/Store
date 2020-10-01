@@ -175,6 +175,7 @@ def home_page_config_list(request, template_name="catalog/homepage_config_object
             mobile_view_sub_banner2_height = homepage_form.cleaned_data.get('mobile_view_sub_banner2_height')
             main_banner_cols = homepage_form.cleaned_data.get('main_banner_cols')
             sub_banner_cols = homepage_form.cleaned_data.get('sub_banner_cols')
+            is_full_width = homepage_form.cleaned_data.get('is_full_width')
 
             homepageconfig.height = height
             homepageconfig.mobile_view_height = mobile_view_height
@@ -184,6 +185,7 @@ def home_page_config_list(request, template_name="catalog/homepage_config_object
             homepageconfig.mobile_view_sub_banner2_height = mobile_view_sub_banner2_height
             homepageconfig.main_banner_cols = main_banner_cols
             homepageconfig.sub_banner_cols = sub_banner_cols
+            homepageconfig.is_full_width = is_full_width
             homepageconfig.save()
 
             success_url = reverse('page_config')
@@ -205,6 +207,7 @@ def home_page_config_list(request, template_name="catalog/homepage_config_object
                 'mobile_view_height':homepageconfig.mobile_view_height,
                 'main_banner_cols':homepageconfig.main_banner_cols,
                 'sub_banner_cols':homepageconfig.sub_banner_cols,
+                'is_full_width':homepageconfig.is_full_width,
             }
 
         homepage_form = HomePageConfigForm(initial=initial_form_content)
@@ -1197,9 +1200,11 @@ def create_row_chunks(request,  page_type_slug, page_id, row_id, template_name="
             height = form.cleaned_data.get("height")
             mobile_view_height = form.cleaned_data.get("mobile_view_height")
             align = form.cleaned_data.get("align")
+            full_width = form.cleaned_data.get("is_full_width")
+
             with transaction.atomic():
                 row_instance = Row.objects.get(id=row_id)
-                row_chunk_instance = RowChunk.objects.create(row=row_instance, seq_no=seq_no, cols=cols, height=height, mobile_view_height=mobile_view_height, align=align)
+                row_chunk_instance = RowChunk.objects.create(row=row_instance, seq_no=seq_no, cols=cols, height=height, mobile_view_height=mobile_view_height, align=align,is_full_width=full_width)
 
 
             success_url = reverse('detail_row', kwargs={'page_type_slug':page_type_slug, 'page_id':page_id, 'pk':row_id})
@@ -1238,6 +1243,7 @@ def update_row_chunks(request,  page_type_slug, page_id, row_id, pk, template_na
             height = form.cleaned_data.get("height")
             mobile_view_height = form.cleaned_data.get("mobile_view_height")
             align = form.cleaned_data.get("align")
+            is_full_width = form.cleaned_data.get("is_full_width")
             # row_instance = Row.objects.get(id=row_id)
             with transaction.atomic():
                 instance.seq_no = seq_no
@@ -1245,6 +1251,7 @@ def update_row_chunks(request,  page_type_slug, page_id, row_id, pk, template_na
                 instance.height = height
                 instance.mobile_view_height = mobile_view_height
                 instance.align = align
+                instance.is_full_width = is_full_width
                 instance.save()
 
             # success_url = reverse('page_config')
@@ -1259,7 +1266,7 @@ def update_row_chunks(request,  page_type_slug, page_id, row_id, pk, template_na
             return render(request, template_name, context)
 
     else:
-        form = RowChunkForm(initial={'seq_no':instance.seq_no, 'cols':instance.cols, 'height':instance.height,'mobile_view_height':instance.mobile_view_height, 'align':instance.align,})
+        form = RowChunkForm(initial={'seq_no':instance.seq_no, 'cols':instance.cols, 'height':instance.height,'mobile_view_height':instance.mobile_view_height, 'align':instance.align,'is_full_width':instance.is_full_width})
         context.update({'form':form})
         return render(request, template_name, context)
 

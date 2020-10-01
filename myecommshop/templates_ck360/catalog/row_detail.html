@@ -59,6 +59,7 @@
                         <th>Columns</th>
                         <th>Height</th>
                         <th>Mobile View Height</th>
+                        <th>Full Width</th>
                         <th>Action</th>
                     </thead>
                     <tbody>
@@ -85,6 +86,8 @@
                             <td>{{chunk_item.cols|default_if_none:""}}</td>
                             <td>{{chunk_item.height|default_if_none:""}}</td>
                             <td>{{chunk_item.mobile_view_height|default_if_none:""}}</td>
+                            <td>{{chunk_item.is_full_width|yesno:"Yes,No"}}</td>
+
                             <td><a href="{% url 'update_row_chunks' page_type_slug=page_type_slug page_id=page_id  row_id=object.id pk=chunk_item.id%}">
                                     <font color="blue">Update</font>
                                 </a> | <a href="{% url 'delete_row_chunks' page_type_slug=page_type_slug page_id=page_id  row_id=object.id pk=chunk_item.id%}">

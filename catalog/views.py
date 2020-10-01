@@ -642,6 +642,7 @@ def make_rows(chunk_types, page_chunk_dict, config_instance):
         height = attr.ib()
         mobile_view_height = attr.ib()
         align = attr.ib()
+        is_full_width = attr.ib()
 
     # code starts here ****
     todays_date = datetime.datetime.today()
@@ -655,7 +656,7 @@ def make_rows(chunk_types, page_chunk_dict, config_instance):
                                          page_chunk__chunk_type__in=chunk_types).values('row_id', 'row__seq_no',
                                                                                         'page_chunk_id', 'seq_no',
                                                                                         'cols', 'height',
-                                                                                        'mobile_view_height', 'align')
+                                                                                        'mobile_view_height', 'align','is_full_width')
     r_dict = collections.defaultdict(list)
     for r_chunk in row_chunks:
         r_dict[r_chunk.get('row_id')].append(r_chunk)
@@ -681,6 +682,7 @@ def make_homepage_config():
     @attr.s
     class PHomePageConfig(object):
         """docstring for HomePageConfig"""
+        is_full_width = attr.ib()
         height = attr.ib()
         mobile_view_height = attr.ib()
         sub_banner1_height = attr.ib()
@@ -697,7 +699,7 @@ def make_homepage_config():
     # code starts here *********
     cs = HomePageConfig.objects.values('height', 'mobile_view_height', 'mobile_view_sub_banner1_height',
                                        'mobile_view_sub_banner2_height', 'sub_banner1_height', 'sub_banner2_height',
-                                       'main_banner_cols', 'sub_banner_cols', )
+                                       'main_banner_cols', 'sub_banner_cols','is_full_width' )
     config_instance = HomePageConfig.objects.first()
     todays_date = datetime.datetime.today()
     m_banner = HomePageMainBanner.objects.filter(page_chunk__start__lte=todays_date,
@@ -5074,7 +5076,7 @@ def add_to_cart_thumbnail(request):
 
     else:
         html = ''
-        messages.add_message(request, messages.INFO, "product added to cart.")
+        messages.add_message(request, messages.INFO, "Product added to cart.")
 
         django_messages = []
         for message in messages.get_messages(request):

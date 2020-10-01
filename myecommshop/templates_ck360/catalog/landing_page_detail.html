@@ -89,6 +89,7 @@
                                         <th>Sequence Number</th>
                                         <th>Columns</th>
                                         <th>Align</th>
+                                        <th>Full Width</th>
                                         <th>Start</th>
                                         <th>End</th>
                                         <th>Row-Chunk Actions</th>
@@ -115,6 +116,8 @@
                                         <td>{{row_chunk.seq_no}}</td>
                                         <td>{{row_chunk.cols}}</td>
                                         <td>{{row_chunk.align}}</td>
+                                        <td>{{row_chunk.is_full_width|yesno:"Yes,No"}}</td>
+
                                         <td>{{row_chunk.page_chunk.start}}</td>
                                         <td>{{row_chunk.page_chunk.end}}</td>
                                         <td><a href="{% url 'update_row_chunks' page_type_slug=page_type_slug page_id=object.id  row_id=object.id pk=row_chunk.id%}">

@@ -67,6 +67,13 @@ $(function() {
                 $("#id_vendor_name").autocomplete({
                     source: result_list,
                     minLength: 3,
+                     response: function(event, ui) {
+                        // console.log(ui)
+                        if (!ui.content.length) {
+                                var noResult = { value:"",label:"No Result Found" };
+                                ui.content.push(noResult);
+                        }
+                        },
                     select: function(event, ui) {
                         $("#id_vendor_name").val(ui.item.label); // display the selected text
                         $("#id_vendor_id").val(ui.item.id); // save selected id to hidden input
@@ -91,7 +98,14 @@ $(function() {
                 result_list = data.result_list;
                 $("#id_brand_name").autocomplete({
                     source: result_list,
-                    minLength: 3,
+                    minLength: 2,
+                     response: function(event, ui) {
+                        // console.log(ui)
+                        if (!ui.content.length) {
+                                var noResult = { value:"",label:"No Result Found" };
+                                ui.content.push(noResult);
+                        }
+                        },
                     select: function(event, ui) {
                         $("#id_brand_name").val(ui.item.label); // display the selected text
                         $("#id_brand_id").val(ui.item.id); // save selected id to hidden input
@@ -117,6 +131,13 @@ $(function() {
                 $("#id_category_name").autocomplete({
                     source: result_list,
                     minLength: 3,
+                     response: function(event, ui) {
+                        // console.log(ui)
+                        if (!ui.content.length) {
+                                var noResult = { value:"",label:"No Result Found" };
+                                ui.content.push(noResult);
+                        }
+                        },
                     select: function(event, ui) {
                         $("#id_category_name").val(ui.item.label); // display the selected text
                         $("#id_category_id").val(ui.item.id); // save selected id to hidden input
