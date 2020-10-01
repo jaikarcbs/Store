@@ -559,6 +559,7 @@ def create_order_2(request, form_dict, transaction_id, cart):
 
         if not checkout_form.is_valid():
             logger.error(checkout_form.errors)
+            print(checkout_form.errors)
             raise Exception("error")
         order = checkout_form.save(commit=False)
 

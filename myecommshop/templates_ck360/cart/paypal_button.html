@@ -26,12 +26,16 @@ function order_payment_authorize(authorization,authorizationID,orderID) {
     // event.preventDefault();
     block_form();
     var delivery_option = {{ delivery_option }};
+    var delivery_type = {{ delivery_type }};
+    var delivery_slot = {{ delivery_slot }};
 
     var data = JSON.stringify({
             'orderID': orderID,
             'authorizationID': authorizationID,
             'authorization': authorization,
-            'delivery_option': delivery_option
+            'delivery_option': delivery_option,
+            'delivery_type': delivery_type,
+            'delivery_slot': delivery_slot
         })
 
     if ('{{cart_id}}' != "None") {
@@ -40,6 +44,8 @@ function order_payment_authorize(authorization,authorizationID,orderID) {
         'authorizationID': authorizationID,
         'authorization': authorization,
         'delivery_option': delivery_option,
+        'delivery_type': delivery_type,
+        'delivery_slot': delivery_slot,
         'cart_id': '{{cart_id}}',
       })
     }
@@ -86,8 +92,8 @@ function order_payment_authorize(authorization,authorizationID,orderID) {
     },
     onError: function(err) {
       // Show an error page here, when an error occurs
-      // console.log(err)
-      window.location.href = "{% url 'paypal_payment_gateway_failure' %}";
+      console.log(err)
+      // window.location.href = "{% url 'paypal_payment_gateway_failure' %}";
 
     },
     onApprove: function(data, actions) {

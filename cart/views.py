@@ -297,8 +297,12 @@ def show_cart(request, template_name="cart/cart.html"):
             # return HttpResponseRedirect("%s&coupon_code=%s" % (checkout_url, coupon_code))
 
         if postdata['submit_cart'] == 'delivery_option' and settings.ECOMM_COUNTRY == "UK":
+            print("ahhhdhjs")
             postdata = request.POST.copy()
-            delivery_form = CartDeliveryOptionForm(request.POST,request=request)
+            # print(postdata)
+            # del_choice=delivery_option
+            # print("jjkddjsjkskjkdskd", request.POST)
+            delivery_form = CartDeliveryOptionForm(request.POST,request=request,del_choice=postdata['delivery_option'])
             coupon_code = postdata.get('coupon_code', '')
             currency = settings.CURRENCY_SYMBOL
             cart_total = 0
@@ -320,20 +324,37 @@ def show_cart(request, template_name="cart/cart.html"):
                 payment_gateway_credential = get_payment_gateway_credential(request,pay_method)
             
             paypal_currency = payment_gateway_credential.get('currency')
-
+            delivery_type = -1
+            delivery_slot = -1
+            if not delivery_form.is_valid():
+                print(delivery_form,errors,"errors")
             if delivery_form.is_valid():
                 delivery_option = delivery_form.cleaned_data['delivery_option']
+                delivery_choice = delivery_form.cleaned_data['delivery_type']
+
+                delivery_type = delivery_choice
+                delivery_slot = delivery_form.cleaned_data['delivery_slot']
+
+                delivery_args = {
+                    'svc_code_id':delivery_option,
+                    'del_choice_id':delivery_choice,
+                    'del_slot_id':delivery_slot,
+                }
+                request.session['del_choice_id']=delivery_choice
+                request.session['del_slot_id']=delivery_slot
+                # print(delivery_form.cleaned_data,"delivery_form.cleaned_data")
+                # delivery_form = CartDeliveryOptionForm(request.POST,request=request, del_choice=delivery_option)
                 # if delivery_option and delivery_option !='-1' and delivery_option !='-2':
                 #     shipping_charges = get_rates(request,delivery_option)
                 # print(cart_id,'_id')
                 if cart_id:
                     carts = cart.get_carts_for_checkout(request, shipping_state=None,
-                                                    payment_method=None,delivery_option_id=delivery_option,
-                                                     avail_credit=None,cart_id=cart_id, coupon_code=coupon_code, redeem_reward_points=None)
+                                                    payment_method=None,delivery_option_id='-1',
+                                                     avail_credit=None,cart_id=cart_id, coupon_code=coupon_code, redeem_reward_points=None, delivery_args=delivery_args)
                 else:
                     carts = cart.get_carts_for_checkout(request, shipping_state=None,
-                                                                        payment_method=None,delivery_option_id=delivery_option,
-                                                                         avail_credit=None, coupon_code=coupon_code, redeem_reward_points=None)
+                                                                        payment_method=None,delivery_option_id='-1',
+                                                                         avail_credit=None, coupon_code=coupon_code, redeem_reward_points=None, delivery_args=delivery_args)
 
 
                 for c in carts.vendor_carts:
@@ -345,6 +366,8 @@ def show_cart(request, template_name="cart/cart.html"):
                         # paypal_dict.paypal_items.append({'name':item.vendor_product.product.title,'tax':{'currency_code':paypal_currency, 'value':str(item.get_tax_amount_per_item())}, 'quantity':item.quantity, 'unit_amount':{'currency_code':paypal_currency, 'value':str(item.get_price())}})
                         paypal_items.append({'name':item.vendor_product.product.title, 'quantity':item.quantity, 'unit_amount':{'currency_code':paypal_currency, 'value':str(item.get_price())}})
 
+                cart_total = "{:.2f}".format(cart_total)
+                shipping_charges = "{:.2f}".format(shipping_charges)
                 total_amount ={
                     'currency_code': paypal_currency,
                     'value':str(cart_total),
@@ -373,7 +396,15 @@ def show_cart(request, template_name="cart/cart.html"):
                 
                 return HttpResponseBadRequest(json.dumps(errors_dict))
     else:
-        delivery_form = CartDeliveryOptionForm(request=request)
+        delivery_option = None
+        delivery_type = None
+        delivery_slot = None
+
+        print(request.session.get('del_choice_id'),"request.session.get('del_choice_id')")
+        print(request.session.get('del_slot_id'),"request.session.get('del_slot_id')")
+        if request.is_ajax():
+            delivery_option = request.GET.get('delivery_option')
+        delivery_form = CartDeliveryOptionForm(request=request, del_choice=delivery_option)
 
     page_title = 'Shopping Cart'
     # user cart ******************************
@@ -527,6 +558,7 @@ def show_cart(request, template_name="cart/cart.html"):
 
     return render(request, template_name, locals())
 
+# def get_deltype_and_slot_form():
 
 def get_cart(request):
     vendor_qs = Vendor.objects.filter(status='approved')

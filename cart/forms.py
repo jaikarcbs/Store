@@ -141,10 +141,14 @@ def shistation_delivery_options(request):
     # print(choices)
     return choices
 
+from checkout.models import DelChoiceSvcCodeMap, SvcCodeDelSlotMap
 class CartDeliveryOptionForm(forms.Form):
        
     def __init__(self, *args, **kwargs):
         self.request = kwargs.pop("request")
+        self.del_choice = None
+        if 'del_choice' in kwargs:
+            self.del_choice = kwargs.pop("del_choice")
         super(CartDeliveryOptionForm, self).__init__(*args, **kwargs)
 
         if settings.ECOMM_COUNTRY == "UK":
@@ -153,9 +157,30 @@ class CartDeliveryOptionForm(forms.Form):
         else:
             self.fields['delivery_option'] = forms.ChoiceField(choices=get_delivery_options(),
                                                                widget=forms.RadioSelect(),initial='-1', required = True,)
+        if self.del_choice and self.del_choice not in [-1,-2]:
+            deltypes = DelChoiceSvcCodeMap.objects.filter(svc_code_id=self.del_choice)
+            delslots = SvcCodeDelSlotMap.objects.filter(svc_code_id=self.del_choice)
+        else:
+            deltypes = []
+            delslots = []
+        del_type_choices = []
+        # del_type_choices = [(-1,"Type One"),]
+        for opt in deltypes:
+            del_type_choices.append((opt.id, opt.del_choice.title))
+        del_slot_choices = []
+        del_slot_choices = [(-1,"General")]
+        for opt in delslots:
+            del_slot_choices.append((opt.id, opt.del_slot.title))
+        self.fields['delivery_type'] = forms.ChoiceField(choices=del_type_choices,widget=forms.RadioSelect(), required = False)
+        self.fields['delivery_slot'] = forms.ChoiceField(choices=del_slot_choices,widget=forms.RadioSelect(attrs = {'onclick' : "submitForm();",}), required = False)
+        # if not self.del_choice:
+        #     self.fields['delivery_type'].widget = forms.HiddenInput()
+        #     self.fields['delivery_slot'].widget = forms.HiddenInput()
             
         # select standard shipping
         self.fields['delivery_option'].initial = -1
+        # self.fields['delivery_type'].initial = -1
+        self.fields['delivery_slot'].initial = -1
             # self.fields['avail_credit'].widget = forms.HiddenInput()
 
         self.helper = FormHelper()
