@@ -5,7 +5,7 @@ from crispy_forms.helper import FormHelper
 from django.forms.models import inlineformset_factory
 from crispy_forms.layout import Layout,Field, Fieldset, ButtonHolder, Submit,Button, Div
 from catalog.models import Category, Taxclass, AttributeOption, HsnCode, Product, Brand,  ProductAttribute, ProductVariationAttribute, ProductCategories, IntraStateTax, InterStateTax, VendorShippingChargesGroup, ShippingChargesSlab,ZipCode
-from checkout.models import DelApi, DelType, DelZone, DelSlot, DelChoice
+from checkout.models import DelApi, DelType, DelZone, DelSlot, DelChoice, DelApiParam, DelZonePostcode, ServiceCode
 
 
 
@@ -555,36 +555,6 @@ class ZipCodeForm(forms.ModelForm):
             'country',
             )
 
-class DelApiForm(forms.ModelForm):
-
-    def __init__(self, *args,**kwargs):
-        super(DelApiForm, self).__init__(*args, **kwargs)
-        self.helper = FormHelper()
-        self.helper.form_tag = False
-        self.helper.disable_csrf = True
-        self.helper.layout = Layout(
-              Div(
-                Div(Field('title'), css_class="col-md-6"),
-                Div(Field('description'), css_class="col-md-6"),
-                css_class='row'
-            ),
-              
-              Div(
-                Div(Field('is_active'), css_class="col-md-6"),
-                Div(Field('del_api_enum'), css_class="col-md-6"),
-                css_class='row'
-            ),
-             
-        )
-
-
-
-    class Meta:
-        model= DelApi
-        fields = ( 'title','description', 'is_active', 'del_api_enum')
-
-
-
 class DelTypForm(forms.ModelForm):
 
     def __init__(self, *args,**kwargs):
@@ -612,35 +582,6 @@ class DelTypForm(forms.ModelForm):
     class Meta:
         model= DelType
         fields = ( 'title','description', 'code', 'del_api_enum')
-
-
-
-
-
-class DelZoneForm(forms.ModelForm):
-
-    def __init__(self, *args,**kwargs):
-        super(DelZoneForm, self).__init__(*args, **kwargs)
-        self.helper = FormHelper()
-        self.helper.form_tag = False
-        self.helper.disable_csrf = True
-        self.helper.layout = Layout(
-              Div(
-                Div(Field('title'), css_class="col-md-6"),
-                Div(Field('description'), css_class="col-md-6"),
-                css_class='row'
-            ),
-             
-        )
-
-
-
-    class Meta:
-        model= DelZone
-        fields = ( 'title','description')
-
-
-
 
 
 
@@ -705,3 +646,173 @@ class DelChoiceForm(forms.ModelForm):
     class Meta:
             model = DelChoice
             fields = ('title', 'description', 'code', 'del_api_enum')
+
+
+
+
+# ______________________________________
+
+class DelApiForm(forms.ModelForm):
+
+    def __init__(self, *args,**kwargs):
+        super(DelApiForm, self).__init__(*args, **kwargs)
+        self.helper = FormHelper()
+        self.helper.form_tag = False
+        self.helper.disable_csrf = True
+        self.helper.layout = Layout(
+              Div(
+                Div(Field('title'), css_class="col-md-6"),
+                Div(Field('description'), css_class="col-md-6"),
+                css_class='row'
+            ),
+              
+              Div(
+                Div(Field('is_active'), css_class="col-md-6"),
+                Div(Field('del_api_enum'), css_class="col-md-6"),
+                css_class='row'
+            ),
+             
+        )
+
+    class Meta:
+        model= DelApi
+        fields = ( 'title','description', 'is_active', 'del_api_enum')
+
+
+
+
+# class DelApiParamForm(forms.ModelForm):
+#     def __init__(self, *args, **kwargs):
+#         super(DelApiParamForm, self).__init__(*args, **kwargs)
+#         self.helper = FormHelper()
+#         self.helper.form_show_labels = False 
+#         self.helper.form_tag = False
+#         self.helper.disable_csrf = True
+#         self.helper.layout = Layout(
+#             Div(
+#                 Div('key', css_class="col-md-6"),
+#                 Div('value', css_class="col-md-6"),     
+#                 css_class='row'
+#             ),
+#         ) 
+ 
+#     class Meta:
+#         model = DelApiParam
+#         fields = ('del_api', 'key','value')
+class DelApiParamForm(forms.ModelForm):
+    def __init__(self, *args, **kwargs):
+        super(DelApiParamForm, self).__init__(*args, **kwargs)
+        self.helper = FormHelper()
+        self.helper.form_show_labels = False 
+        self.helper.form_tag = False
+        self.helper.disable_csrf = True
+        self.helper.layout = Layout(
+            Div(
+                Div('key', css_class="col-md-6"),
+                Div('val', css_class="col-md-6"),
+
+                css_class='row'
+            ),
+        ) 
+ 
+    class Meta:
+        model = DelApiParam
+        fields = ('key','val')
+
+
+
+
+class DelZoneForm(forms.ModelForm):
+
+    def __init__(self, *args,**kwargs):
+        super(DelZoneForm, self).__init__(*args, **kwargs)
+        self.helper = FormHelper()
+        self.helper.form_tag = False
+        self.helper.disable_csrf = True
+        self.helper.layout = Layout(
+              Div(
+                Div(Field('title'), css_class="col-md-6"),
+                Div(Field('description'), css_class="col-md-6"),
+                css_class='row'
+            ),
+             
+        )
+
+
+
+    class Meta:
+        model= DelZone
+        fields = ( 'title','description')
+
+class DelZonePostcodeForm(forms.ModelForm):
+    def __init__(self, *args, **kwargs):
+        super(DelZonePostcodeForm, self).__init__(*args, **kwargs)
+        self.helper = FormHelper()
+        self.helper.form_show_labels = False 
+        self.helper.form_tag = False
+        self.helper.disable_csrf = True
+        self.fields['postcode'].required  = False
+        self.helper.layout = Layout(
+            Div(
+                Div('postcode', css_class="col-md-6"),
+            ),
+        ) 
+ 
+    class Meta:
+        model = DelZonePostcode
+        fields = ("postcode",)
+
+# ServiceCode form
+# DelChoiceSvcCode formset
+# SvcCodeDelZoneMap formset
+# SvcCodeDelSlotMap formset
+
+
+
+
+
+class ServiceCodeForm(forms.ModelForm):
+
+    def __init__(self, *args,**kwargs):
+        super(ServiceCodeForm, self).__init__(*args, **kwargs)
+        self.helper = FormHelper()
+        self.helper.form_tag = False
+        self.helper.disable_csrf = True
+        self.helper.layout = Layout(
+              Div(
+                Div(Field('title'), css_class="col-md-6"),
+                Div(Field('description'), css_class="col-md-6"),
+                css_class='row'
+            ),              
+              Div(
+                Div(Field('chrgs'), css_class="col-md-6"),
+                Div(Field('max_wt_in_grams'), css_class="col-md-6"),
+                css_class='row'
+            ),              Div(
+                Div(Field('add_chrgs_per_kg'), css_class="col-md-6"),
+                Div(Field('code'), css_class="col-md-6"),
+                css_class='row'
+            ),              Div(
+                Div(Field('override_max_wt'), css_class="col-md-6"),
+                Div(Field('chrg_type'), css_class="col-md-6"),
+                css_class='row'
+            ),              Div(
+                Div(Field('del_api_enum'), css_class="col-md-6"),
+                Div(Field('disp_ord'), css_class="col-md-6"),
+                css_class='row'
+            ),          Div(       
+                Div(Field('is_weekday'), css_class="col-md-6"),
+                Div(Field('is_sat'), css_class="col-md-6"),
+                css_class='row'
+            ), Div(
+                Div(Field('is_weekday'), css_class="col-md-6"),
+                Div(Field('is_sat'), css_class="col-md-6"),
+                css_class='row'
+            )
+            )
+
+    class Meta:
+        model= ServiceCode
+        fields = ( 'title','description','chrgs','max_wt_in_grams','add_chrgs_per_kg','code','override_max_wt','chrg_type','del_api_enum','disp_ord','is_weekday','is_sat','is_weekday','is_sat')
+
+
