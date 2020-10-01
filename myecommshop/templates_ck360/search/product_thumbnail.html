@@ -73,11 +73,7 @@
           {# {{ form.quantity.as_hidden }}#}
           <input type="hidden" id="cart_product_slug" name="product" value="{{p.product_slug}}">
           <input type="hidden" id="cart_vendor_id" name="vendor" value="{{p.vendor_id}}">
-          <div class="row">
-            <div class="basket_item text-center ml-3">
-            {% get_cart_product_count request p.product_slug vendor_slug %}
-            </div>
-          </div>
+         
           <div class="row">
             <div class="col-md-6 col-sm-6 col-6">
               <div class="input-group input-group-sm ck_input_group">
@@ -89,6 +85,11 @@
             </div>
             <div class="col-md-6 col-sm-6 col-6 pl-0">
               <input class="btn btn-small btn_orange btn-block font_size_12" type="submit" value="Add to Cart">
+            </div>
+          </div>
+           <div class="row mt-2">
+            <div class="basket_item text-center ml-3">
+            {% get_cart_product_count request p.product_slug p.vendor_id %}
             </div>
           </div>
         </form>

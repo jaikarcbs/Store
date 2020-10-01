@@ -185,9 +185,9 @@
 
 
   
-        <div class="ml-2 mr-2 mb-2 basket_item">
-            <div class="card border-0 product_card_home_page" style="margin-top: 2px;">
-                <div class="text-center" style="position:relative;">
+        <div class="d-prod-col ml-2 mr-2 mb-2 basket_item">
+            <div class="card border-0 product_card" style="margin-top: 2px;">
+                <div class="text-center" style="position:relative;height:225px;">
                     <a  class="top-right bg_circular" href="javascript:addToWishlist('{{i.vendor_product.product.slug}}', '{{i.vendor_product.vendor.id}}')" data-productslug="{{i.vendor_product.product.slug}}" data-vendorid="{{i.vendor_product.vendor.id}}">
                  {% if i.vendor_product.product.slug in wishlist_list %}
                         <i onclick="myFunction2(this)" class="fa fa-heart color_orange"></i>
@@ -218,27 +218,12 @@
                href="{% url 'catalog_product' product_slug=i.vendor_product.product.slug %}?vendor_slug={{ i.vendor_product.vendor.slug }} ">
                     <p class="card-text color_mattgreen limit_prod_name"><strong>{{i.vendor_product.product.title|truncatechars:20}}</strong>
                     </p></a>
-                    {% comment %}
-                      
-                    <select class="custom-select custom-select-sm mb-3">
-                        <option value=""><span class="color_orange">22.49</span> <span class="ml-auto">10kg</span>
-                        </option>
-                        <option value="">10.29 5kg</option>
-                    </select>
-        
-                    {% endcomment %}
-
+                    
       <form method="post" action="." class="form-inline add-prod-to-cart">
                     {% csrf_token %}
               {# {{ form.quantity.as_hidden }}#}
               <input type="hidden" id="cart_product.slug" name="product" value="{{i.vendor_product.product.slug}}">
               <input type="hidden" id="cart_vendor_id" name="vendor" value="{{i.vendor_product.vendor_id}}">
-
-                    <div class="row ml-2">
-                      <div class="basket_item text-center " >
-                      {% get_cart_product_count request i.vendor_product.product.slug i.vendor_product.vendor.slug %}
-                      </div>
-                    </div>
                     <div class="row mt-2">
                         <div class="col-md-6 col-sm-6 col-6">
                             <div class="input-group input-group-sm ck_input_group">
@@ -252,6 +237,12 @@
                         <input class="btn btn-small btn_orange btn-block font_size_12" type="submit" value="Add to Cart">
                         </div>
                     </div>
+                    <div class="row ml-2 text-center add_to_basket_button">
+                      <div class="col-sm-12 " >
+                      {% get_cart_product_count request i.vendor_product.product.slug i.vendor_product.vendor.id %}
+                      </div>
+                    </div>
+
                        </form>
                 </div>
             </div>
