@@ -92,8 +92,8 @@ function order_payment_authorize(authorization,authorizationID,orderID) {
     },
     onError: function(err) {
       // Show an error page here, when an error occurs
-      console.log(err)
-      // window.location.href = "{% url 'paypal_payment_gateway_failure' %}";
+      // console.log(err)
+      window.location.href = "{% url 'paypal_payment_gateway_failure' %}";
 
     },
     onApprove: function(data, actions) {
