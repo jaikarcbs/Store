@@ -25,8 +25,9 @@ from . import forms1
 from myecommshop.settings import USE_SHARED_CATALOG
 from .forms1 import ZipCodeForm 
 from catalog.models import Category, Taxclass, AttributeOption, HsnCode, Product, Brand,  ProductAttribute, ProductVariationAttribute, ProductCategories, IntraStateTax, InterStateTax,ShippingChargesSlab, VendorShippingChargesGroup, Picture,ZipCode
-from checkout.models import DelApi, DelType, DelZone, DelSlot, DelChoice, DelApiParam, DelZonePostcode, ServiceCode
-from .forms1 import DelApiForm,DelTypForm, DelZoneForm,DelSlotForm, DelChoiceForm, DelApiParamForm, DelZonePostcodeForm
+from checkout.models import DelApi, DelType, DelZone, DelSlot, DelChoice, DelApiParam, DelZonePostcode, ServiceCode,ConsignStatus,SvcCodeDelZoneMap,SvcCodeDelSlotMap, DelChoiceSvcCodeMap
+from .forms1 import DelApiForm,DelTypForm, DelZoneForm,DelSlotForm, DelChoiceForm, DelApiParamForm, DelZonePostcodeForm,ConsignStatusForm,DelChoiceSvcCodeMapForm,SvcCodeDelZoneMapForm,SvcCodeDelSlotMapForm,ServiceCodeForm
+
 
 # Create your views here.
 
@@ -1337,9 +1338,6 @@ def delete_delivery_choice(request, pk):
 
 
 
-# ____________________________________________
-
-
 
 def delivery_api(request, template_name='dashboard/super_admin_dashboard_delivery_api.html'):
 
@@ -1624,6 +1622,71 @@ def delete_delivery_zone(request, pk):
 
 
 
+
+
+def consignstatus_list(request, template_name= 'dashboard/super_admin_dashboard_consignstatus.html'):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+
+    consign =   ConsignStatus.objects.all()
+    return render(request, template_name, locals())
+
+
+def add_consignstatus(request, template_name='dashboard/super_admin_dashboard_consignstatus_form.html'):
+
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+    success_url = reverse('consignstatus_list')
+    consign = ConsignStatus.objects.all()
+   
+    if request.method == 'POST':
+        form = ConsignStatusForm(request.POST)
+        if form.is_valid():
+            with transaction.atomic():
+                form.save()
+            return HttpResponseRedirect(success_url)
+      
+    else:
+        form = ConsignStatusForm()
+    context = {'consign' : consign, 'form':form,'title':"Add Consign Status"}
+    return render(request, template_name, context )
+
+
+
+
+def edit_consignstatus(request,pk,template_name='dashboard/super_admin_dashboard_consignstatus_form.html'):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+
+    success_url = reverse('consignstatus_list')
+    instance = ConsignStatus.objects.get(pk=pk)
+    if request.method == "POST":
+        form = ConsignStatusForm(request.POST, instance=instance)
+        if form.is_valid():
+            with transaction.atomic():
+                form.save()
+            return HttpResponseRedirect(success_url)
+    else:
+        form = ConsignStatusForm(instance=instance)
+    context = {'form':form,'title':"Update Consign Status"}
+    return render(request, template_name,context )
+
+
+
+def delete_consignstatus(request, pk):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+
+    success_url = reverse('consignstatus_list')
+    consignstatus = ConsignStatus.objects.get(pk=pk)
+    consignstatus.delete()
+    messages.error(request,"Successfully Deleted Consign Status")
+    return HttpResponseRedirect(success_url)
+
+
+
+# ____________________________________________
+
 def servicecode_list(request, template_name='dashboard/super_admin_dashboard_servicecode.html'):
 
     if not (request.user.is_authenticated and request.user.is_superuser == True):
@@ -1631,4 +1694,177 @@ def servicecode_list(request, template_name='dashboard/super_admin_dashboard_ser
 
     delivery = ServiceCode.objects.all()
     return render(request, template_name, locals())
+# DelChoiceSvcCode
+# SvcCodeDelZoneMap
+# SvcCodeDelSlotMap
 
+# ProductAttributeFormset= modelformset_factory(ProductAttribute,form=forms.ProductAttributeForm,can_delete=True, extra=1)
+# ProductVariationAttributeFormset= modelformset_factory(ProductVariationAttribute,form=forms.ProductVariationAttributeForm,can_delete=True, extra=1)
+# ProductCategoriesFormset = modelformset_factory(ProductCategories,form=forms.ProductCategoriesForm, can_delete=True, extra=1)
+# IntraStateTaxFormset = modelformset_factory(IntraStateTax,form=forms.IntraStateTaxForm,can_delete=True,  extra=1)
+# InterStateTaxFormset = modelformset_factory(InterStateTax,form=forms.InterStateTaxForm,can_delete=True,  extra=1)
+
+DelChoiceSvcCodeMapFormset= modelformset_factory(DelChoiceSvcCodeMap,form=DelChoiceSvcCodeMapForm,can_delete=True, extra=1)
+SvcCodeDelZoneMapFormset= modelformset_factory(SvcCodeDelZoneMap,form=SvcCodeDelZoneMapForm,can_delete=True, extra=1)
+SvcCodeDelSlotMapFormset = modelformset_factory(SvcCodeDelSlotMap,form=SvcCodeDelSlotMapForm, can_delete=True, extra=1)
+
+def add_servicecode(request,template_name='dashboard/super_admin_dashboard_servicecode_form.html'):
+        if not (request.user.is_authenticated and request.user.is_superuser == True):
+            return render(request, '404.html')
+
+        success_url = reverse('servicecode_list')
+        product_qs = ServiceCode.objects.all()
+
+        if request.method == 'POST':
+            form = ServiceCodeForm(request.POST)
+            svccode_formset =DelChoiceSvcCodeMapFormset(request.POST,prefix='svccode')
+            delzone_formset =SvcCodeDelZoneMapFormset(request.POST,prefix='delzone')
+            delslot_formset =SvcCodeDelSlotMapFormset(request.POST,prefix='delslot')
+            # form = ProductForm(request.POST,request.FILES,vendor_slug=vendor_slug)
+            # attr_formset =ProductAttributeFormset(request.POST,prefix='attr')
+            # variation_att_formset =ProductVariationAttributeFormset(request.POST,prefix='varattr')
+            # categories_formset =ProductCategoriesFormset(request.POST,prefix='cat')
+            # intra_formset =IntraStateTaxFormset(request.POST,prefix='intra')
+            # inter_formset =InterStateTaxFormset(request.POST,prefix='inter')
+
+
+
+
+
+            if form.is_valid() and svccode_formset.is_valid() and delzone_formset.is_valid() and delslot_formset.is_valid():
+                with transaction.atomic():
+                    product = form.save(commit=False)
+                    product.save()
+                    for attr_form in svccode_formset:
+                        attr = attr_form.cleaned_data
+                        if attr:
+                            attribute = attr_form.save(commit=False)
+                            attribute.svc_code = product
+                            attribute.save()
+
+                    for var_form in delzone_formset:
+                        var = var_form.cleaned_data
+                        if var:
+                            var_attribute = var_form.save(commit=False)
+                            var_attribute.svc_code = product
+                            var_attribute.save()
+
+                    for cat_form in delslot_formset:
+                        cat = cat_form.cleaned_data
+                        if cat:
+                            categories = cat_form.save(commit=False)
+                            categories.svc_code = product
+                            categories.save()
+
+                return HttpResponseRedirect(success_url)
+
+        else:
+            form = ServiceCodeForm()
+            svccode_formset =DelChoiceSvcCodeMapFormset(prefix='svccode')
+            delzone_formset =SvcCodeDelZoneMapFormset(prefix='delzone')
+            delslot_formset =SvcCodeDelSlotMapFormset(prefix='delslot')
+        context = {'product_qs':product_qs,'form':form,'attr_formset':svccode_formset,'variation_att_formset':delzone_formset,'categories_formset':delslot_formset,'title':"Add Serviece Code"}
+        return render(request, template_name,context )
+
+
+
+
+
+
+
+def edit_servservicecode(request,pk,template_name='dashboard/super_admin_dashboard_servicecode_form.html'):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+    success_url = reverse('servicecode_list')
+    instance = ServiceCode.objects.get(pk=pk)
+
+    att_insance = DelChoiceSvcCodeMap.objects.filter(svc_code=instance)
+    var_instance= SvcCodeDelZoneMap.objects.filter(svc_code=instance)
+    cat_instance=SvcCodeDelSlotMap.objects.filter(svc_code=instance)
+
+
+    if request.method == 'POST':
+        form = ServiceCodeForm(request.POST, instance=instance)
+        svccode_formset =DelChoiceSvcCodeMapFormset(request.POST,prefix='svccode')
+        delzone_formset =SvcCodeDelZoneMapFormset(request.POST,prefix='delzone')
+        delslot_formset =SvcCodeDelSlotMapFormset(request.POST,prefix='delslot')
+
+
+        if form.is_valid() and svccode_formset.is_valid() and delzone_formset.is_valid() and delslot_formset.is_valid():
+            with transaction.atomic():
+                product = form.save(commit=False)
+                product.save()
+
+                for attr_form in svccode_formset:
+                    attr = attr_form.cleaned_data
+                    if attr.get('id'):
+                        if not attr.get('DELETE'):
+                            attr_up_dict= attr.copy()
+                            attr_up_dict['id']=attr.get('id').id
+                            attr_up_dict.pop('DELETE')
+                            DelChoiceSvcCodeMap.objects.filter(id=attr.get('id').id).update(**attr_up_dict)
+                        else:
+                            DelChoiceSvcCodeMap.objects.filter(id=attr.get('id').id).delete()
+                    else:
+                        if attr.get('code'):
+                            attribute = attr_form.save(commit=False)
+                            attribute.svc_code = product
+                            attribute.save()
+
+                for var_form in delzone_formset:
+                    var = var_form.cleaned_data
+                    if var.get('id'):
+                        if not var.get('DELETE'):
+                            var_up_dict= var.copy()
+                            var_up_dict['id']=var.get('id').id
+                            var_up_dict.pop('DELETE')
+                            SvcCodeDelZoneMap.objects.filter(id=var.get('id').id).update(**var_up_dict)
+                        else:
+                            SvcCodeDelZoneMap.objects.filter(id=var.get('id').id).delete()
+                    
+                    else:
+                        if var.get('del_zone'):
+                            var_attribute = var_form.save(commit=False)
+                            var_attribute.svc_code = product
+                            var_attribute.save()
+
+                for cat_form in delslot_formset:
+                    cat = cat_form.cleaned_data
+                    if cat.get('id'):
+                        if not cat.get('DELETE'):
+                            cat_up_dict= cat.copy()
+                            cat_up_dict['id']=cat.get('id').id
+                            cat_up_dict.pop('DELETE')
+                            SvcCodeDelSlotMap.objects.filter(id=cat.get('id').id).update(**cat_up_dict)
+                        else:
+                            SvcCodeDelSlotMap.objects.filter(id=cat.get('id').id).delete()
+                    
+                    else:
+                        if cat.get('del_slot'):
+                            categories = cat_form.save(commit=False)
+                            categories.svc_code = product
+                            categories.save()
+
+
+            return HttpResponseRedirect(success_url)
+
+    else:
+        form = ServiceCodeForm(instance=instance)
+        svccode_formset =DelChoiceSvcCodeMapFormset(prefix='svccode')
+        delzone_formset =SvcCodeDelZoneMapFormset(prefix='delzone')
+        delslot_formset =SvcCodeDelSlotMapFormset(prefix='delslot')
+
+    context = {'instance':instance,'form':form,'attr_formset':svccode_formset,'variation_att_formset':delzone_formset,'categories_formset':delslot_formset,'title':"Update Service Code"}
+    return render(request, template_name,context )
+
+
+
+def delete_servicecode(request, pk,vendor_slug=None):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+    else:
+        success_url = reverse('servicecode_list')
+        product = ServiceCode.objects.get(pk=pk)
+        product.delete()
+        messages.error(request,"Successfully Deleted Service Code ")
+        return HttpResponseRedirect(success_url)

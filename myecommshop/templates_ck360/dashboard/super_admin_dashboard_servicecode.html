@@ -61,6 +61,7 @@ text-shadow: rgb(176, 190, 217) 1px 1px, rgb(176, 190, 217) -1px -1px, rgb(176, 
       <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'delivery_slot' %}">Delivery Slot</a></li>
       <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'delivery_choice' %}">Delivery choice</a></li>
       <li class="nav-item"><a class="nav-link active" href="{% url 'servicecode_list' %}">Service Code</a></li>
+      <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'consignstatus_list' %}">Consign Status</a></li>
 
     </ul>
 
@@ -70,7 +71,7 @@ text-shadow: rgb(176, 190, 217) 1px 1px, rgb(176, 190, 217) -1px -1px, rgb(176, 
     {% include "messages.html" %}
     <div class="container-fluid">
         <div>
-            <!-- <a href="{% url 'add_delivery_api' %}" class="btn btn_orange active col-md-3">Add delivery api</a> -->
+            <a href="{% url 'add_servicecode' %}" class="btn btn_orange active col-md-3">Add Service Code</a>
         </div>
         <br>
         <div class="card mb-5">
@@ -82,21 +83,21 @@ text-shadow: rgb(176, 190, 217) 1px 1px, rgb(176, 190, 217) -1px -1px, rgb(176, 
                     <table class="table table-bordered" id="courier_list" class="display" cellspacing="0" width="100%">
                         <thead>
                             <tr>
-                                <th>title</th>
-                                <th>description</th>
-                                <th>chrgs</th>
-                                <th>max_wt_in_grams</th>
-                                <th>add_chrgs_per_kg</th>
-                                <th>code</th>
-                                <th>override_max_wt</th>
-                                <th>chrg_type</th>
-                                <th>del_api_enum</th>
-                                <th>disp_ord</th>
-                                <th>is_weekday</th>
-                                <th>is_sat</th>
-                                <th>is_weekday</th>
-                                <th>is_sat</th>
-                                <th>action</th>
+                                <th>Title</th>
+                                <th>Description</th>
+                                <th>Chrgs</th>
+                                <th>Max Wt In Grams</th>
+                                <th>Add Chrgs Per Kg</th>
+                                <th>Code</th>
+                                <th>Override Max Wt</th>
+                                <th>Chrg Type</th>
+                                <th>Del Api Enum</th>
+                                <th>Disp Ord</th>
+                                <th>Is Weekday</th>
+                                <th>Is Sat</th>
+                                <th>Is Weekday</th>
+                                <th>Is Sat</th>
+                                <th>Action</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -117,7 +118,7 @@ text-shadow: rgb(176, 190, 217) 1px 1px, rgb(176, 190, 217) -1px -1px, rgb(176, 
                                 <td>{{deli.is_weekday}}</td>
                                 <td>{{deli.is_sat}}</td>
                                 <td>
-                                    <!-- <a class="btn btn-outline-success" href="{% url 'edit_delivery' pk=deli.pk %}"> Edit</a> <a class="btn btn-outline-danger" href="{% url 'delete_delivery' pk=deli.pk  %}"> Delete</a></td> -->
+                                    <a class="btn btn-outline-success" href="{% url 'edit_servservicecode' pk=deli.pk %}"> Edit</a> <a class="btn btn-outline-danger" href="{% url 'delete_servicecode' pk=deli.pk  %}"> Delete</a></td>
                             </tr>
                             {% endfor %}
                         </tbody>
@@ -169,19 +170,3 @@ $(document).ready(function() {
 </script>
 {% endblock scripts %}
 
-
-
-  title
-  description
-  chrgs
-  max_wt_in_grams
-  add_chrgs_per_kg
-  code
-  override_max_wt
-  chrg_type
-  del_api_enum
-  disp_ord
-  is_weekday
-  is_sat
-  is_weekday
-  is_sat
