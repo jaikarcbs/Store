@@ -2737,7 +2737,7 @@ def get_pending_reward_points(request, order_items):
 
 @csrf_exempt
 def paypal_payment_gateway_response(request):
-    print("you called me right??")
+    # print("you called me right??")
     checkout_dict = {}
     vendor_qs = Vendor.objects.filter(status='approved')
     vendor_dict = dict([(str(v.id), v) for v in vendor_qs])
@@ -2778,7 +2778,7 @@ def paypal_payment_gateway_response(request):
                     'del_choice_id':delivery_type,
                     'del_slot_id':delivery_slot,
                 }
-    print("delivery_args",delivery_args)
+    # print("delivery_args",delivery_args)
     delivery_option_percent = None
     delivery_option_title = None
     carrier_code = None
@@ -3358,9 +3358,6 @@ def paypal_payment_gateway_success(request,template_name='checkout/paypal_paymen
 # @login_required
 def paypal_payment_gateway_cancel(request,template_name='checkout/payment_gateway_cancel.html'):
     message = "Payment Cancelled"
-    del_choice_id = request.session.get('del_choice_id')
-    del_slot_id = request.session.get('del_slot_id')
-    print(del_choice_id, del_slot_id, "del_choice_id-del_slot_id")
     return render(request,template_name,locals())
 
 
@@ -3371,9 +3368,6 @@ def paypal_payment_gateway_failure(request,template_name='checkout/payment_gatew
     status="FAILED"
     print(error)
     logger.exception(error)
-    del_choice_id = request.session.get('del_choice_id')
-    del_slot_id = request.session.get('del_slot_id')
-    print(del_choice_id, del_slot_id, "del_choice_id-del_slot_id")
     message = "There was a error while doing Payment, Try After Some time"
     return render(request,template_name,locals())
 

@@ -948,7 +948,7 @@ class VendorCartForCheckout(object):
 
         for cart_item in vendor_cart_items:
             total_weight_in_grams += cart_item.get_total_weight_in_grams()
-            print("cart_item.get_total_weight_in_grams()", cart_item.get_total_weight_in_grams())
+            # print("cart_item.get_total_weight_in_grams()", cart_item.get_total_weight_in_grams())
             total_product_price +=cart_item.get_item_total()
 
         self.total_weight_in_grams = total_weight_in_grams
@@ -975,6 +975,7 @@ class VendorCartForCheckout(object):
             vendor_del_api = VendorDelApi.objects.get(is_active=True, vendor_id=self.vendor_id)
         except VendorDelApi.DoesNotExist:
             print("delivery api for vendor Does not defined ")
+            raise Exception("delivery api for vendor Does not defined ")
             
         if settings.ECOMM_COUNTRY == "UK" and vendor_del_api.del_api_enum != "self" :
             delivery_data = get_delivery_data(delivery_args, self.vendor_id, vendor_del_api, self.total_weight_in_grams)
@@ -1281,7 +1282,7 @@ class CartsForCheckout(object):
         self.shipping_option = shipping_option
         self.delivery_args = delivery_args
 
-        print("self.delivery_args", self.delivery_args)
+        # print("self.delivery_args", self.delivery_args)
         # if available_reward_points > 0 :
         #     redeem_reward_points = True
 
@@ -1381,7 +1382,7 @@ class CartsForCheckout(object):
 
 
 def get_carts_for_checkout(request, shipping_state=None, delivery_option_id=None, payment_method=None, avail_credit=None, coupon_code=None, cart_id=None, redeem_reward_points=None,delivery_args={}):
-    print(delivery_args,"delivery_args")
+    # print(delivery_args,"delivery_args")
     # cust cat ***
     customer_cat = None
     vendorwise_wallet_balance_dict = {}
@@ -1575,6 +1576,8 @@ def get_delivery_data(delivery_args, vendor_id, vendor_del_api, total_weight_in_
             svc_code_instance = ServiceCode.objects.get(id=svc_code_id,del_api_enum=del_api_enum)
         except ServiceCode.DoesNotExist:
             # raise e
+            raise Exception("service code is not defined")
+            
             print("service code is not defined")
         # raise e
     if vendorsvccodechrg_instance:
@@ -1594,7 +1597,7 @@ def get_delivery_data(delivery_args, vendor_id, vendor_del_api, total_weight_in_
 
 
     if total_weight_in_grams > max_wt_in_grams:
-        print("weight exceeds max weight")
+        # print("weight exceeds max weight")
         excess_weight_in_grams = total_weight_in_grams - max_wt_in_grams
         excess_weight_in_kg = excess_weight_in_grams/decimal.Decimal(1000.0)
         add_ship_charge = excess_weight_in_kg * sum_add_chrgs_per_kg
@@ -1602,7 +1605,7 @@ def get_delivery_data(delivery_args, vendor_id, vendor_del_api, total_weight_in_
    
 
     sum_ship_charge = sum_basic_ship_charge + add_ship_charge
-    print(sum_basic_ship_charge, add_ship_charge, total_weight_in_grams, max_wt_in_grams)
+    # print(sum_basic_ship_charge, add_ship_charge, total_weight_in_grams, max_wt_in_grams)
     deliverydata = DeliveryData(
         svc_code_id = svc_code_id,
         del_choice_id = del_choice_id,
