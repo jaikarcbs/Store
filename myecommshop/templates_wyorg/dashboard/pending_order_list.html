@@ -32,45 +32,39 @@
 </style>
 
     <!-- breadcrumb start -->
-<section class="breadcrumb-section">
-    <div class="container-fluid breadcrumb-container mt-3">
-        <div class="row">
-            <div class="col-lg-6 col-md-6 col-sm-6 col-xs-12 breadcrumb-col">
+    <div class="container">
+
      <nav class="breadcrumb breadcrumb_ecom font_size_12 mt-3">
         <a class="breadcrumb-item" href="{% url 'new_home' %}"><img src="/static/dist/images/icon_home.svg"></a>
+        {% if request.user.is_superuser %}
+        <a  class="breadcrumb-item" href="{% url 'superadmin_dashboard_order' %}">Order Summary</a>
+          {% else %}
+ <a  class="breadcrumb-item" href="{% url 'vendor_dashboard_order' vendor_slug=vendor_slug %}">Order Summary</a>{%endif%}
+
         <span class="breadcrumb-item active">Pending Orders</span>
     </nav>
-            </div>
+           
 
-            <div class="col-xs-6 col-sm-6 col-md-6 col-lg-6">
-
-                <div class="box-tools pull-right">
-
-                    {% if request.user.is_superuser %}
-
-                    <a  href="{% url 'superadmin_dashboard_order' %}">Back to Dashboard</a>
-                    {% else %}
-
-                    <a  href="{% url 'vendor_dashboard_order' vendor_slug=vendor_slug %}">Back to Dashboard</a>
-                    {% endif %}
-
-
-
-                    {% comment %}
-
-                        {% if request.user.is_superuser %}
-
-                        <a  href="{% url 'superuser_dashboard' %}">Back to Dashboard</a>
-                        {% else %}
-
-                        <a  href="{% url 'vendor_dashboard2' %}">Back to Dashboard</a>
+           
+    
+<div class="container-fluid mt-5 mb-5">
+            <h5><strong>Pending Orders</strong></h5>
+            <div class="card border-0 shadow mt-5">
+                <div class="card-body">
+                    <ul class="nav nav-tabs nav_pending_orders" role="tablist">
+                        <li class="nav-item">
+                            <div class="btn nav-link active font_size_14 active" data-toggle="tab" onclick="location.href='{% url 'pending_order_list_all' %}'">
+                                Pending Orders
+                            </div>
+                        </li>
+                          {% if request.user.is_superuser %}
+                        <li class="nav-item">
+                            <div class="btn nav-link font_size_14" data-toggle="tab" onclick="location.href='{% url 'updated_order_list' vendor_slug=vendor_slug %}'">
+                                Updated Orders
+                            </div>
+                        </li>
                         {% endif %}
-                    {% endcomment %}
-                </div>
-            </div>
-        </div>
-    </div>
-</section>
+                    </ul>
 <!-- breadcrumb end -->
 
 <section class="">
@@ -87,20 +81,16 @@
                                 <tr>
                                     <td > {{ form.order_status.label_tag }} </td>
                                    <td style="padding-top:20px"> {{ form.order_status }} </td>
+                                   
                                     <td style ="padding: 5px;">
-                                        <input type="submit" value="Filter" class="btn btn-outline-success ml-2"> </td>
+                                        <input type="submit" value="Apply Filter" class="btn btn_green border_radius btn-sm btn-block"> </td>
                                 </tr>
                             </tbody>
                         </table>
                     </div>
                 </form>
             </div>
-             {% if request.user.is_superuser %}
-            <div class="col-md-3 text-right mt-3">
-                <a class="btn btn_outline_green " href="{% url 'updated_order_list' vendor_slug=vendor_slug %}">Updated Orders</a>
-
-            </div>
-            {% endif %}
+             
         </div>
 
         <div class="row1 mb-4">
@@ -163,9 +153,9 @@
                                     {% comment %}
                                     {% endcomment %}
                                         
-                                                <a href="{% url 'admin_order_detail' vendor_slug=order.vendor.slug order_id=order.id %}"><font color="blue"> Detail</font></a>
+                                                <a  class="color_green" href="{% url 'admin_order_detail' vendor_slug=order.vendor.slug order_id=order.id %}"><strong> Detail</strong></a>
                                                 {%if  request.user.is_superuser  and order.get_status_display == 'Submitted' or order.get_status_display == 'Processed' %}
-                                                &nbsp;&nbsp;<a href="{% url 'admin_order_edit' order_id=order.id %}"><font color="#6798C4"><i class="fa fa-edit fa-lg"></i></font></a>
+                                                <a class="color_orange" href="{% url 'admin_order_edit' order_id=order.id %}"><strong>Edit</strong></a>
                                                 {%endif%}
                                             </td>
                                         
@@ -191,9 +181,9 @@
                                     &nbsp;&nbsp;
                                         {%if  request.user.is_superuser and order.visible_to_vendor == False  and order.get_status_display == 'Submitted'  %}
                                         {% if vendor_slug %}
-                                        <a href="{% url 'visile_to_vendor_slug' order_id=order.id vendor_slug=order.vendor.slug  %}" class="btn btn_outline_green" ><font color="#6798C4"></font>Visible To Vendor</a>
+                                        <a href="{% url 'visile_to_vendor_slug' order_id=order.id vendor_slug=order.vendor.slug  %}" class="btn btn_green border_radius" ><font color="#6798C4"></font>Visible To Vendor</a>
                                        {% else %}
-                                       <a href="{% url 'visile_to_vendor' order_id=order.id  %}" class="btn btn_outline_green" ><font color="#6798C4"></font>Visible To Franchise</a>
+                                       <a href="{% url 'visile_to_vendor' order_id=order.id  %}" class="btn btn_green border_radius" ><font color="#6798C4"></font>Visible To Franchise</a>
 
                                          {%endif%}
                                          {%endif%}
@@ -260,7 +250,10 @@
 
     </div>
 </section>
-
+</div>
+</div>
+</div>
+</div>
 
 {% endblock content_body %}
 

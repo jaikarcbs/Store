@@ -7769,9 +7769,11 @@ body {
 
 /* END HOME PAGE */
 
+
 /* PRODUCT LIST PAGE */
 
-.vertical_navbar li a, .popular_searches a {
+.vertical_navbar li a,
+.popular_searches a {
     color: inherit;
 }
 
@@ -7796,7 +7798,45 @@ body {
     width: 20%;
 }
 
+
 /* END PRODUCT LIST PAGE */
+
+
+/* PRODUCT DETAILS PAGE */
+
+.product_dtls_img {
+    width: auto;
+    height: 419px;
+}
+
+.hr_green {
+    border-top: 1px solid #499142 !important;
+}
+
+.dtls_sample_img {
+    cursor: pointer;
+    width: 70px;
+    height: 70px;
+}
+
+.hightlight_border {
+    border: 2px solid #499142;
+}
+
+.nav_product_dtls {
+    border-bottom: 1px solid #c8c8c8 !important;
+}
+
+.nav_product_dtls .nav-link.active,
+.nav_pending_orders .nav-link.active {
+    font-weight: bold;
+    border-radius: 0px;
+    border-top: transparent !important;
+    border-left: transparent !important;
+    border-right: transparent !important;
+    border-bottom: 2px solid #499142 !important;
+}
+
 
 /* FOOTER */
 
@@ -7968,7 +8008,10 @@ body {
     color: inherit;
 }
 
-.profile_links .nav-item .nav-link.active {
+.profile_links .nav-item .nav-link.active,
+.admin_dash_links .nav-item .nav-link.active,
+.pending_ord_dtls_link .nav-item .nav-link.active {
+    font-weight: bold;
     background-color: #ffffff;
     border-left: 3px solid #499142;
 }

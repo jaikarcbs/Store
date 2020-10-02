@@ -2,7 +2,7 @@
 {% load i18n %}
 
 {% if cart_item_count %}
-<p class="font_size_14" id="product_cart_count" style="color:#f47920;"><strong>{{cart_item_count}} in basket </strong></p>
+<p class="font_size_14 text-center mt-3" id="product_cart_count" style="color:blue;"><strong>{{cart_item_count}} in basket </strong></p>
 {% else %}
-<p class="font_size_14" id="product_cart_count" style="color:#f47920;padding:1px;"> &nbsp; <p>
+<p class="product_cart font_size_14 text-center" id="product_cart_count" style="color:blue;"> &nbsp; <p>
 {% endif %}
