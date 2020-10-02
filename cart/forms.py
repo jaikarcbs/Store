@@ -158,7 +158,8 @@ class CartDeliveryOptionForm(forms.Form):
             self.fields['delivery_option'] = forms.ChoiceField(choices=get_delivery_options(),
                                                                widget=forms.RadioSelect(),initial='-1', required = True,)
         del_slot_choices = []
-        if self.del_choice and self.del_choice not in [-1,-2]:
+        print(self.del_choice,"self.del_choice")
+        if self.del_choice and self.del_choice not in ["-1","-2"]:
             servicecode_instance = ServiceCode.objects.get(id=self.del_choice)
             deltypes = DelChoiceSvcCodeMap.objects.filter(svc_code_id=self.del_choice)
             delslots = SvcCodeDelSlotMap.objects.filter(svc_code_id=self.del_choice)
@@ -182,24 +183,27 @@ class CartDeliveryOptionForm(forms.Form):
                     next_date = today_date + timedelta(days=2)
                 # pass
             del_slots_options =[]
+            # self.fields['reload_form'] = forms.BooleanField(required=False, initial=False)
+        
 
             for del_slot in delslots:
                 if current_time_plus_two.time() < del_slot.del_slot.from_time:
                     del_slots_options.append(del_slot)
 
             for del_slot_opt in del_slots_options:
-                curr_date_slot = "%s %s" %(str(today_date.date()), del_slot_opt.del_slot.title)
+                curr_date_slot = "%s - %s" %(del_slot_opt.del_slot.title, str(today_date.date()))
                 curr_date_slot_id = "1-%s" %(del_slot_opt.id)
                 del_slot_choices.append((curr_date_slot_id, curr_date_slot))
             for del_slot in delslots:
                 # print(next_date)
                 next_date_slot_id = "2-%s" %(del_slot.id)
 
-                next_date_slot = "%s %s" %(str(next_date.date()), del_slot.del_slot.title)
+                next_date_slot = "%s - %s" %(del_slot.del_slot.title, str(next_date.date()) )
                 del_slot_choices.append((next_date_slot_id, next_date_slot))
 
 
         else:
+            # self.fields['reload_form'] = forms.BooleanField(required=False, initial=True)
             deltypes = []
             delslots = []
         del_type_choices = []

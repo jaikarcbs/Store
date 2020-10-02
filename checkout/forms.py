@@ -32,11 +32,11 @@ def strip_non_numbers(data):
 
 def get_delivery_options():
     options = ServiceCode.objects.all()
-
-    if settings.ALLOW_CLICK_AND_COLLECT:
-        choices = [(-1, 'Standard Delivery'),(-2, 'Click and Collect'),]
-    else:
-        choices = [(-1, 'Standard Delivery'),]
+    choices=[]
+    # if settings.ALLOW_CLICK_AND_COLLECT:
+    #     choices = [(-1, 'Standard Delivery'),(-2, 'Click and Collect'),]
+    # else:
+    #     choices = [(-1, 'Standard Delivery'),]
 
     for opt in options:
         choices.append((opt.id, opt.title))
