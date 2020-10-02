@@ -1582,10 +1582,10 @@ class OrderCancel(TimeStampedModel):
 class OrderCancelItem(TimeStampedModel):
 
 
-    order = models.ForeignKey(Order, related_name='+', on_delete=models.CASCADE)
-    order_line = models.ForeignKey(OrderItem, null=True, on_delete=models.CASCADE)
-    vendor_product = models.ForeignKey(VendorProduct, blank=True, null=True, on_delete=models.CASCADE)
-    quantity = models.PositiveSmallIntegerField(null=True, blank=True)
+
+    order = models.ForeignKey(Order, related_name='+',on_delete=models.CASCADE)
+    vendor_product = models.ForeignKey(VendorProduct,related_name='+', blank=True, null=True,on_delete=models.CASCADE)
+    quantity = models.PositiveSmallIntegerField(null=True,blank=True)
 
     # order cancel status
     cancel_status = models.CharField(choices=OrderCancel.CANCEL_STATUSES, max_length=25, default=OrderCancel.INITIATED)
@@ -1595,11 +1595,11 @@ class OrderCancelItem(TimeStampedModel):
     cancel_date = models.DateField()
 
     class Meta:
-        verbose_name = "CancelItem"
-        verbose_name_plural = "CancelItems"
+        verbose_name = "OrderCancelItem"
+        verbose_name_plural = "OrderCancelItems"
 
     def __str__(self):
-        return "returning product-%s quantity-%s" % (self.vendor_product.product, self.quantity)
+        return "Order# %s product-%s quantity-%s" % (self.order.id,self.vendor_product.product, self.quantity)
 
 
 class Refund(TimeStampedModel):

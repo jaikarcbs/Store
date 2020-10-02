@@ -12,17 +12,17 @@
 	height: auto;
 	background: #e2eed8;
     /*opacity: 0.9;*/
-	border-radius: 2px;
+	border-radius: 3px;
 	/*-moz-border-radius: 10px;*/
 	/*-webkit-border-radius: 10px;*/
-	color: #333;
-	padding-top: 10px;
-	padding-bottom: 10px;
+	color: #212529;
+	padding-top: 7px;
+	padding-bottom: 7px;
 	padding-left: 6px;
 	padding-right: 6px;
 	font-family: lucida Grande;
 	font-size: 14px;
-	border: 1px solid #999;
+	border: 1px solid rgba(0,0,0,.125);
 	display: block;
 	position: relative;
 	margin: 0 0 12px 0;

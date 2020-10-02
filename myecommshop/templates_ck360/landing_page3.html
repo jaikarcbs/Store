@@ -80,6 +80,14 @@
 .slick-slider {
     margin-bottom: 1px !important;
 }
+.container-fluid {
+   padding: 0px !important;
+}
+{# .header-banner {padding-right: 0; padding-left: 0;} #}
+.carousel-item {
+  width:100%;
+  {# height:100%; #}
+}
 
 {% endblock inline_css_style %}
 {% block head_title %} {% endblock %}
@@ -194,21 +202,25 @@
 <div class="homepage-wrapper">
 {% if homepage_config.main_banner %}
 <div class="d-none d-sm-block">
+    
+<div class="{% if homepage_config.is_full_width %} container-fluid header-banner mt-2 {% else %}
+container mt-2 {% endif %}" >
+
   <div class="row">
     <!-- home page banner -->
         <div class="{% if homepage_config.main_banner_cols == '1-col' %}col-md-3
           {% elif homepage_config.main_banner_cols == '2-col'%}col-md-6 
           {% elif homepage_config.main_banner_cols == '3-col'%}col-md-9
           {% else %}col-md-12 
-          {% endif %}autoplay_main_banner" style="padding-right:0px !important;padding-left:0px !important;">
+          {% endif %} mb-2 autoplay_main_banner" >
             {% include "catalog/includes/homepage_banner.html" %}
         </div>
-          
+      
         <div class="{% if homepage_config.sub_banner_cols == '1-col' %}col-md-3
           {% elif homepage_config.sub_banner_cols == '2-col'%}col-md-6 
           {% elif homepage_config.sub_banner_cols == '3-col'%}col-md-9
           {% else %}col-md-12 
-          {% endif %}" style="padding-left:3px !important;">
+          {% endif %}" style="padding:1px !important;">
           <div class="row">
             <!-- sidebanner 1-->
             {% if homepage_config.side_banner1 %}
@@ -224,6 +236,7 @@
             {% endif %}
         </div>
       </div>
+    </div>
     </div>
     </div>
 

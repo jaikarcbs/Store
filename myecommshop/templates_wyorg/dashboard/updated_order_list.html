@@ -14,24 +14,42 @@
 {% block content_body %}
   <!-- breadcrumb start -->
 <!-- <div class="container"> -->
-  <section class="breadcrumb-section">
-    <div class="container-fluid breadcrumb-container">
-      <div class="row">
-        <div class="col-lg-6 col-md-6 col-sm-6 col-xs-12 breadcrumb-col">
-     <nav class="breadcrumb breadcrumb_ecom font_size_12 mt-3">
-      <a class="breadcrumb-item" href="{% url 'new_home' %}">
-        <img src="/static/dist/images/icon_home.svg"> </a> 
-         <a class="breadcrumb-item" href="{% url 'pending_order_list' vendor_slug=vendor_slug %}">Pending Orders List  </a> 
-         <span class="breadcrumb-item">Edited Order List</span>
-      </nav>
-        </div>
-      </div>
-    </div>
-  </section>
-<!-- </div> -->
-  <section class="breadcrumb-section">
+  <div class="container">
 
-    <div class="container-fluid breadcrumb-container">
+     <nav class="breadcrumb breadcrumb_ecom font_size_12 mt-3">
+        <a class="breadcrumb-item" href="{% url 'new_home' %}"><img src="/static/dist/images/icon_home.svg"></a>
+       
+        <a  class="breadcrumb-item" href="{% url 'pending_order_list_all' %}">Pending Orders List</a>
+          
+
+        <span class="breadcrumb-item active">Updated Order List</span>
+    </nav>
+           
+
+           
+    
+<div class="container-fluid mt-5 mb-5">
+            <h5><strong>Updated Orders</strong></h5>
+            <div class="card border-0 shadow mt-5">
+                <div class="card-body">
+                    <ul class="nav nav-tabs nav_pending_orders" role="tablist">
+                        <li class="nav-item">
+                            <div class="btn nav-link  font_size_14 " data-toggle="tab" onclick="location.href='{% url 'pending_order_list_all' %}'">
+                                Pending Orders
+                            </div>
+                        </li>
+                          {% if request.user.is_superuser %}
+                        <li class="nav-item">
+                            <div class="btn nav-link active font_size_14" data-toggle="tab" onclick="location.href='{% url 'updated_order_list' vendor_slug=vendor_slug %}'">
+                                Updated Orders
+                            </div>
+                        </li>
+                        {% endif %}
+                    </ul>
+<!-- </div> -->
+ 
+
+   
 
       <div class="row mb-4">
   
@@ -43,7 +61,7 @@
         <th>Franchise Name</th>
         <th>Original Order Value</th>
         <th>New Order Value</th>
-        <th>Diff Amount</thead>
+        <th>Diff Amount</th>
       </thead>
       <tbody>
       {% for object in object_list %}
@@ -67,5 +85,11 @@
 
 </div>
 </div>
-</section>
+
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
 {% endblock %} 

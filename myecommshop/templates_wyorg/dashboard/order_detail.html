@@ -5,34 +5,21 @@
 {% load crispy_forms_tags %}
 
 {% block content_body %}
+
 <!-- breadcrumb start -->
-<section class="breadcrumb-section">
-    <div class="container-fluid breadcrumb-container">
-        <div class="row">
-            <div class="col-lg-6 col-md-6 col-sm-6 col-xs-12 breadcrumb-col">
-            <nav class="breadcrumb breadcrumb_ecom font_size_12 mt-3">
-                <a class="breadcrumb-item" href="{% url 'new_home' %}"><img src="/static/dist/images/icon_home.svg"></a> 
-                <span class="breadcrumb-item">Process Order</span>
-            </nav>
-            </div>
-            <div class="col-xs-6 col-sm-6 col-md-6 col-lg-6">
+<div class="container pl-0 pr-0">
+<nav class="breadcrumb breadcrumb_ecom font_size_12 mt-3">
+        <a class="breadcrumb-item" href="{% url 'new_home' %}"><img src="/static/dist/images/icon_home.svg"></a>
+        {% if request.user.is_superuser %}
+        <a  class="breadcrumb-item" href="{% url 'superadmin_dashboard_order' %}">Order Summary</a>
+          {% else %}
+ <a  class="breadcrumb-item" href="{% url 'vendor_dashboard_order' vendor_slug=vendor_slug %}">Order Summary</a>{%endif%}
+<a class="breadcrumb-item" href="{% url 'pending_order_list' vendor_slug=vendor_slug %}">Pending Orders</a>
+        <span class="breadcrumb-item active"> Order Detail</span>
+    </nav>
 
-                <div class="pull-right">
-                    <a  href="{% url 'pending_order_list' vendor_slug=vendor_slug %}">Pending Orders</a>
-                </div>
-            </div>
-
-        </div>
-    </div>
-</section>
 <!-- breadcrumb end -->
-
-
-<section class="order-detail-section" >
-
-    <div class="container-fluid">
-
-        {% if messages %}
+ {% if messages %}
         <ul class="messages">
             {% for message in messages %}
             <li{% if message.tags %} class="{{ message.tags }}"{% endif %}>
@@ -42,248 +29,227 @@
             {% endfor %}
         </ul>
         {% endif %}
+ <h5 class="mt-5 heading"><strong>Order Details</strong></h5>
 
-        <div class="row">
+        <div class="card font_size_14 bg-white border-0 mt-3 mb-5">
+            <div class="card-header bg_lightgreen border-0">
+                <div class="row pl-3 pr-3">
+                    <p class="mb-0"><strong>ORDER NO: </strong> <strong class="color_green">{{ order.id }}</strong></p>
+                    <p class="mb-0 ml-auto"><strong>ORDERED ON: </strong> <strong class="color_green">{{order.order_date}}</strong>
+                    </p>
+                </div>
+            </div>
 
-{% comment %}
 
+       
 
-# I. Order Details:   -- pending
-
-# Please change the sequence of tabs similar to below + some changes in Airway bill no.
-
-# 1. Order Details.
-# 2. Pickup Request.
-# 3. Airway Bill No.
-#     - Shipping document including Upload & AWB
-#     - Download Option for Vendor
-# 4. Upload Shipment Dispatch Document
-# 5. Update Order Status.
-# 6. Upload Invoice Document
-#     - Upload Vendor Invoice
-# 7. Download Invoice
-# 8. Queries - Support
-
-{% endcomment %}
-
-                <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 heading-col order-detail-heading">
-                    <h4>Order Details for #{{ order.id }} </h4>
-                    <p>Ordered on {{order.order_date}} </p>
-
-</div>
-                    <!-- Nav tabs -->
-                    <ul class="nav nav-tabs" >
+       <div class="row card-body">
+                <div class="col-md-3 col-sm-3 col-3 bg-light pl-0">
+                    <ul class="nav flex-column tablist pending_ord_dtls_link" role="tablist">
                         <li class="nav-item">
-                            <a class="nav-link active" href="{% url 'admin_order_detail' vendor_slug=vendor_slug order_id=order_id %}" aria-controls="order_detail" >Order Detail</a>
+                            <div class="nav-link active prod_dtls_link cursor_pointer active" data-toggle="tab" onclick="location.href='{% url 'admin_order_detail' vendor_slug=vendor_slug order_id=order_id %}'" href="#order_detail">
+                                Order Detail
+                            </div>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link " href="{% url 'admin_order_pickup_request' vendor_slug=vendor_slug order_id=order_id %}" aria-controls="pickup_request" >Pickup Request</a>
+                            <div class="nav-link prod_dtls_link cursor_pointer" onclick="location.href='{% url 'admin_order_pickup_request' vendor_slug=vendor_slug order_id=order_id %}'"  >
+                                Pickup Request
+                            </div>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link " href="{% url 'admin_update_airway_bill_no' vendor_slug=vendor_slug order_id=order_id %}" aria-controls="update_airway_bill_no" >Update Airway Bill No.</a>
+                            <div class="nav-link prod_dtls_link cursor_pointer" onclick="location.href='{% url 'admin_update_courier_partner' vendor_slug=vendor_slug order_id=order_id %}'">
+                                Update Courier Partner
+                            </div>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link " href="{% url 'admin_upload_ship_dispatch_doc' vendor_slug=vendor_slug order_id=order_id %}" aria-controls="upload_ship_dispatch_doc" >Upload Shipment Dispatch Document</a>
+                            <div class="nav-link prod_dtls_link cursor_pointer" onclick="location.href='{% url 'admin_update_order_status' vendor_slug=vendor_slug order_id=order_id %}'">
+                                Update Order Status
+                            </div>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link " href="{% url 'admin_update_order_status' vendor_slug=vendor_slug order_id=order_id %}" aria-controls="update_order_status" >Update Order Status</a>
+                            <div class="nav-link prod_dtls_link cursor_pointer" onclick="location.href='{% url 'admin_upload_ship_dispatch_doc' vendor_slug=vendor_slug order_id=order_id %}'">
+                                Upload Shipment Dispatch
+                            </div>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link " href="{% url 'admin_upload_invoice_doc' vendor_slug=vendor_slug order_id=order_id %}" aria-controls="upload_invoice_doc" >Upload Franchise Invoice Document</a>
+                            <div class="nav-link prod_dtls_link cursor_pointer" onclick="location.href='{% url 'admin_update_airway_bill_no' vendor_slug=vendor_slug order_id=order_id %}'">
+                                Update Airway Bill No
+                            </div>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link " href="{% url 'admin_update_courier_partner' vendor_slug=vendor_slug order_id=order_id %}" aria-controls="upload_ship_dispatch_doc" >Update Courier Partner</a>
+                            <div class="nav-link prod_dtls_link cursor_pointer" onclick="location.href='{% url 'admin_upload_invoice_doc' vendor_slug=vendor_slug order_id=order_id %}'">
+                                Upload Franchise Invoice Document
+                            </div>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link " href="{% url 'admin_download_invoice' vendor_slug=vendor_slug order_id=order_id %}" aria-controls="download_invoice" >Download Invoice</a>
+                            <div class="nav-link prod_dtls_link cursor_pointer" onclick="location.href='{% url 'admin_download_invoice' vendor_slug=vendor_slug order_id=order_id %}'">
+                                Download Invoice
+                            </div>
                         </li>
-
                         <li class="nav-item">
-                            <a class="nav-link " href="{% url 'admin_order_queries' vendor_slug=vendor_slug order_id=order_id %}" aria-controls="queries" >Queries - Support</a>
+                            <div class="nav-link prod_dtls_link cursor_pointer" onclick="location.href='{% url 'admin_order_queries' vendor_slug=vendor_slug order_id=order_id %}'">
+                                Queries-support
+                            </div>
                         </li>
                     </ul>
-
                 </div>
-        </div>
+
+               <div class="col-md-9 col-sm-9 col-9 shadow">
+                    <div class="tab-content bg-white mt-5 mb-5">
+                        <div id="order_detail" class="container tab-pane active">
+
+               
+                    <!-- Nav tabs -->
+                    
+               
 
         <div class="row" id="placeholder_div">
 
-            <div class="col-md-12 mt-3 mb-4">
-                <a target="_blank" class="pull-right btn btn_green" href="{% url 'admin_order_detail_print' vendor_slug=vendor_slug order_id=order_id %}">View Printable Version</a>
-            </div>
-
+           
             <!-- content start -->
 
             <div class="col-md-12 ">
-                <div class=" col-md-12 bg-light container-fluid border" >
-
-                    <div class="col-lg-6 mt-3">
-
-                      Sold by : <h5>{{order.vendor_exact_business_name|default_if_none:order.vendor_title}} </h5>
-                        <div >
-                             {{order.vendor_addressline1}} <br/> {{order.vendor_addressline2}} <br/> {{order.vendor_city}} - {{order.vendor_zipcode}} <br/> {{order.vendor_state}} <br/> {{order.vendor_country}} <br/>
-
-
-                            {% if order.vendor_gst_registration_no %}
-
-                                VAT No. : {{order.vendor_gst_registration_no}} <br>
-
-                            {% else %}
-
-                                VAT / TIN: {{order.vendor_tin}} <br>
-                                {% comment %}
-
-                                TAN: {{order.vendor_tan}} <br>
-                                {% endcomment %}
-
+                
+                <hr>
+                 <div class="row mt-5 mb-5">
+                    {% for item in order_items %}
+                                <div class="col-md-6 col-sm-6 col-6">
+                                    <p >
+                                        <a class="color_brown font_14" href="{% url 'catalog_product' product_slug=item.get_product_slug %}?vendor_slug={{order.vendor.slug}}" > <strong> {{ item.title }}</strong></a></p>
+                                    <p>Quantity:<span class="pull-right"> {{ item.quantity }} </span></p>
+                                      {% if item.hsn_code_title %}
+                                <p>HSN Code: <span class="pull-right"> {{item.hsn_code_title}}</span></p>
+                           
                             {% endif %}
-                        </div>
-
-                    </div>
-<br>
-                </div>
-                <div class="col-md-12 container-fluid bg-light border mt-1">
-                <div class=" col-md-12  row  mt-3">
-                    <div class="col-md-4">
-                       <h6> <b>Shipping Address</b></h6>
-                        <p>
-                            {{order.shipping_name}}
-                            <br/> {{order.shipping_address_1}}
-                            <br/> {{order.shipping_address_2}}
-                            <br/> {{order.shipping_city_name}}
-                            <br/> {{order.shipping_state}}
-                            <br/> {{order.shipping_country}}
-                            <br/> {{order.shipping_zip}}
-                            <br/>
-                            <strong>Email: </strong>{{order.email}}
-                            <br/>
-                            <strong>Ph: </strong> {{order.phone}}
-                            <br/>
-                            <strong>VAT No: </strong> {{order.gst_no}}
-                        </p>
-                    </div>
-                    <div class="col-md-4">
-                        <strong>Billing Address</strong>
-                        <p> {{order.billing_name}}
-                            <br/> {{order.billing_address_1}}
-                            <br/> {{order.billing_address_2}}
-                            <br/> {{order.billing_city_name}}
-                            <br/> {{order.billing_state}}
-                            <br/> {{order.billing_country}}
-                            <br/> {{order.billing_zip}}
-                            <br/>
-                        </p>
-                    </div>
-                    <div class="col-md-4">
-
-                        {% if order.avail_credit %}
-                        <h6><strong> Availed Credit Amount </strong></h6>
-                        <p> {{order.availed_credit_amount|currency}} </p>
-                        {% endif %}
-                        {% if order.balance_payable_by_payment_method > 0 %}
-                       <h6><strong>Payment Method</strong></h6> 
-                        <p> {{order.get_payment_method_display}} </p>
-                        {% endif %}
-                         <h6><b>Order Status</b></h6> 
-                        <p> {{order.get_status_display}} </p>
-                    </div>
-                </div></div></div>
-                {% for item in order_items %}
-                <div class="container-fluid ml-3 mt-3">
-                <div class="col-lg-12 row">
-                    <div class="col-lg-6 left-col">
-                        <div class="desc-div">
-                            <h5>
-                                    <a href="{% url 'catalog_product' product_slug=item.get_product_slug %}?vendor_slug={{order.vendor.slug}}" style="color:darkorange">
-                                  {{ item.title }}
-                                </a>
-                                </h5>
-                            <p>by <span> {{order.vendor_exact_business_name|default_if_none:order.vendor_title}} </span></p>
-                            <label>Quantity: <span> {{ item.quantity }}</span></label>
-                            <p class="">Price: {{ item.price_excl_tax|currency }}</p>
-
-                            {% if item.hsn_code_title %}
-
-                            <p>HSN Code: {{item.hsn_code_title}} </p>
-                            {% endif %}
-
-
-                           <p>{{'weight in grams'|capfirst}}: {{item.weight_in_grams}}</p>
-                            <p>{{'total weight in grams'|capfirst}}:{{item.total_weight_in_grams}}</p>
-                            <p>{{'universal product sku'|capfirst}}:{{item.universal_product_sku}}</p>
-                            <p>{{'Franchise sku'|capfirst}}:{{item.vendor_sku }}</p>
-
-
-                        </div>
-                    </div>
-                    <div class="col-lg-6  right-col">
-                        <div class="col-lg-8" style="padding-top:30px">
-                        {% if item.discount_percent %}
-
-                            <p>Discount Percent: <span class="pull-right">{{ item.discount_percent }}</span></p>
-                            <p>Discount Price: <span class="pull-right">{{ item.discounted_price|currency }}</span></p>
-                        {% endif %}
-
-                        <p>Tax :</p>
-                        {% for oi_tax in item.order_item_taxes.all %}
-                                <p>{{oi_tax.tax_class_title}}  at  {{oi_tax.tax_class_percent}}%
-                                                                <span class="pull-right">{{oi_tax.tax_amount|currency}}</span></p>
-
-                        {% endfor %}
-
-                            <p>Total Tax Amount: <span class="pull-right">{{ item.tax_amount|currency }}</span></p>
-
-                        {% comment %}
-                        {% if item.tax_class_percent %}
-
-                            <p>Tax Percent: <span class="pull-right">{{ item.tax_class_percent }}</span></p>
-                            <p>Tax Amount: <span class="pull-right">{{ item.tax_amount|currency }}</span></p>
-                        {% endif %}
-                        {% endcomment %}
-                            <strong class="total-price">Total Price: <span class="pull-right"> {{ item.item_total|currency }}</span></strong>
-                        </div>
-                </div></div>
-                   <hr> </div>
-                {% endfor %}
-
-<div class="container-fluid">
-                <div class="col-md-12 bg-light border" style="margin-top: 20px;">
-                    <div class="col-lg-4 col-md-4">
-                        <h6><strong> Order Summary</strong></h6>
-                        <ul>
-                            <li>Shipping Charges: <span>{{ order.shipping_charges|currency }}</span></li>
-
-                            {% if order.coupon_code %}
-                            <li>Coupon discount amount: <span>{{ order.coupon_discount_amount|currency }}</span></li>
+                              <p>{{'weight in grams'|capfirst}}: <span class="pull-right">{{item.weight_in_grams}}</span></p>
+                            <p>{{'total weight in grams'|capfirst}}:<span class="pull-right">{{item.total_weight_in_grams}}</span></p>
+                            <p>{{'universal product sku'|capfirst}}:<span class="pull-right">{{item.universal_product_sku}}</span></p>
+                            <p>{{'Franchise sku'|capfirst}}:<span class="pull-right">{{item.vendor_sku }}</span></p>
+                                    
+                                   
+                                </div>
+                                <div class="col-md-6 col-sm-6 col-6">
+                        
+                            <p>Price:<span class="pull-right"> {{ item.item_total|currency }}</span></p>
+                            {% if item.discount_percent %}
+                                    <p>Discount Percent: <span class="pull-right ">23.73</span></p>
+                                    <p>Discount Price: <span class=" pull-right ">₹38.14</span>
+                                    </p>
+                                    {% endif %}
+                                    <p>Tax:</p>
+                                     {% for oi_tax in item.order_item_taxes.all %}
+                                    <p>{{oi_tax.tax_class_title}} at {{oi_tax.tax_class_percent}}% <span class="pull-right">{{oi_tax.tax_amount|currency}}</span></p>
+                                    {% endfor %}
+                                    <p>Total Tax Amount: <span class="pull-right">{{ item.tax_amount|currency }}</span></p>
+                                    <p><strong class="text-black">Total Price: <span
+                                                class="pull-right">{{ item.item_total|currency }}</span></strong></p>
+                                </div>
+                                {% endfor %}
+                            </div>
+                            <hr class="hr_violet_dashed">
+                            <div class="row mb-5 mt-5">
+                                <div class="col-md-6 col-sm-6 col-6">
+                                    <p class="cursor_pointer color_brown"> <strong> STOCKIST </strong></p>
+                                    <hr>
+                                    <strong> {{order.vendor_exact_business_name|default_if_none:order.vendor_title}} </strong>
+                                   
+                      
+                             
+                                    <div>
+                                        <p class="mb-0"> {{order.vendor_addressline1}}, </p>
+                                        <p class="mb-0"> {{order.vendor_addressline2}} </p>
+                                        <p class="mb-0"> {{order.vendor_city}} - {{order.vendor_state}} - {{order.vendor_country}} - {{order.vendor_zipcode}} </p>
+                                        {% if order.vendor_gst_registration_no %}
+                                        <p class="mb-0"> VAT No. : {{order.vendor_gst_registration_no}} </p>
+                                        {% else %}
+                                        <p class="mb-0"> VAT / TIN: {{order.vendor_tin|default_if_none:""}} </p>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                <div class="col-md-6 col-sm-6 col-6">
+                                    <p class="color_brown"> <strong> ORDER SUMMARY </strong></p>
+                                    <hr>
+                                    <p>Shipping Charges: <span class="pull-right">{{ order.shipping_charges|currency }}</span></p>
+                                    {% if order.coupon_code %}
+                            <p>Coupon discount amount: <span class="pull-right">{{ order.coupon_discount_amount|currency }}</span></p>
 
                             {% endif %}
 
                             {% if order.entry_tax_id %}
-                            <li>Entry Tax: <span>{{ order.entry_tax_amount|currency }}</span></li>
+                            <p>Entry Tax: <span class="pull-right">{{ order.entry_tax_amount|currency }}</span></p>
                             {% endif %}
                             {% if order.payment_method == "cod" and order.balance_payable_by_payment_method > 0 %}
-                            <li>Cash on Delivery charges: <span> {{ order.cash_on_delivery_charges|currency }}</span></li>
+                            <p>Cash on Delivery charges: <span class="pull-right"> {{ order.cash_on_delivery_charges|currency }}</span></p>
                             {% endif %}
                             {% if order.avail_credit %}
-                            <li>Availed Credit Amount: <span>{{ order.availed_credit_amount|currency }}</span></li>
+                            <p>Availed Credit Amount: <span class="pull-right">{{ order.availed_credit_amount|currency }}</span></p>
                             {% endif %}
                             {% if order.balance_payable_by_payment_method > 0 %}
-                            <li>Balance amount paid by payment method: <span>{{ order.balance_payable_by_payment_method|currency }}</span></li>
+                            <p>Balance amount paid by payment method: <span class="pull-right">{{ order.balance_payable_by_payment_method|currency }}</span></p>
                             {% endif %}
-                            <li>Grand Total: <span>{{ order.order_total|currency }}</span></li>
-                        </ul>
-                    </div>
-                </div>
-            </div>
-</div>
-            <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 summary-col mb-4" style="margin-top: 20px;">
-                <p><b>For more info on  orders or returns , please visit {% get_comp_url request %}/myaccount</b></p>
-                <p>Purchased on {% get_comp_name request %}</p>
-            </div>
+                            <strong><p>Grand Total: <span class="pull-right">{{ order.order_total|currency }}</span></p></strong>
+                                    
+                                </div>
+                            </div>
+                            <hr class="hr_violet_dashed">
+                            <div class="row mb-5 mt-5">
+                                <div class="col-md-4 col-sm-4 col-4">
+                                    <p class="color_brown"> <strong> Shipping Address </strong></p>
+                                    <hr>
+                                    <p class="mb-0"><strong>{{order.shipping_name}}</strong></p>
+                                    <p class="mb-0">{{order.shipping_address_1}}</p>
+                                    <p class="mb-0">{{order.shipping_address_2}}</p>
+                                    <p class="mb-0">{{order.shipping_city_name}}</p>
+                                    <p class="mb-0">{{order.shipping_state}}</p>
+                                    <p class="mb-0">{{order.shipping_country}} - {{order.shipping_zip}}</p>
+                                    <p class="mb-0"><strong class="color_dark">E-Mail:</strong> {{order.email}}</p>
+                                    <p class="mb-0"><strong class="color_dark">Ph:</strong> {{order.phone}}</p>
+                                    <p class="mb-0"><strong class="color_dark">GST NO:</strong> {{order.gst_no}} </p>
+                                </div>
+                                <div class="col-md-4 col-sm-4 col-4">
+                                    <p class="color_brown"> <strong> Billing Address </strong></p>
+                                    <hr>
+                                    <p class="mb-0"><strong>{{order.billing_name}}</strong></p>
+                                    <p class="mb-0"><strong>{{order.billing_address_1}}</strong></p>
+                                    <p class="mb-0">{{order.billing_address_2}}</p>
+                                    <p class="mb-0">{{order.billing_city_name}}</p>
+                                    <p class="mb-0">{{order.billing_state}}</p>
+                                    <p class="mb-0">{{order.billing_country}} - {{order.billing_zip}}
+ </p>
+
+
+                                </div>
+                                <div class="col-md-4 col-sm-4 col-4">
+                                    {% if order.avail_credit %}
+                        <p class="color_brown"> <strong> Availed Credit Amount </strong></p>
+                        <hr>
+                        <p> {{order.availed_credit_amount|currency}} </p><br>
+                        {% endif %}
+                        {% if order.balance_payable_by_payment_method > 0 %}
+                       <p class="color_brown"> <strong>Payment Method</strong></p> 
+                       <hr>
+                        <p> {{order.get_payment_method_display}} </p><br>
+                        {% endif %}
+                                    
+
+                                    <p class="color_brown"> <strong> Order Status </strong></p>
+                                    <hr>
+                                    <p>{{order.get_status_display}}</p>
+                                </div>
+                            </div>
+     
+
+            <button class="btn btn_green border_radius btn-block" onclick="location.href='{% url 'admin_order_detail_print' vendor_slug=vendor_slug order_id=order_id %}'">VIEW PDF</button>
             <!-- content end -->
         </div>
     </div>
-</section>
+</div>
+</div>
+    </div>
+</div>
+</div>
+</div>
+</div>
 {% endblock content_body %}
 
 

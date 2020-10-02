@@ -2310,7 +2310,7 @@ class RowChunk(TimeStampedModel):
     mobile_view_height= models.DecimalField(verbose_name='Mobile View Height of Page Chunk in px', max_digits=15, decimal_places=2,default=0)
 
     align = models.CharField(choices=ALIGNMENT_CHOICES, max_length=20,blank=True,null=True,default='horizontal')
-
+    is_full_width = models.BooleanField(default=False)
     class Meta:
         verbose_name = "RowChunk"
         verbose_name_plural = "RowChunks"
@@ -2333,6 +2333,7 @@ class HomePageConfig(TimeStampedModel):
     mobile_view_sub_banner2_height= models.DecimalField(verbose_name='Mobile View Height of Sub Banner2 in px', max_digits=15, decimal_places=2,default=100)
     main_banner_cols = models.CharField(choices=CHUNK_LAYOUT_TYPES, max_length=15,default='3-col')
     sub_banner_cols = models.CharField(choices=CHUNK_LAYOUT_TYPES, max_length=15,default='1-col')
+    is_full_width = models.BooleanField(default=False)
 
     class Meta:
         verbose_name = "HomePageConfig"

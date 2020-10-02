@@ -1,5 +1,9 @@
 <section class="categories-section">
-      <div class="container mt-2">
+         {% if rcon.is_full_width %}
+            <div class="container-fluid mt-2 ml-2 mr-2" >
+        {% else %}
+            <div class="container mt-2" >
+        {% endif %}
     <h4 class="text-center"><strong>{{ rcon.page_chunk.title|title }}</strong></h4>
     {% if rcon.cols == '1-col' %}
     <div class="row mt-3 slider_col_1">
@@ -9,7 +13,7 @@
     <div class="row vendor-logos-slide">
     {% endif %}
         {% for i in rcon.page_chunk.items %}
-            <div class="card " style="margin:2px;">
+            <div class="card ml-2 mr-2" style="margin:2px;">
                 <div class="card-body p-0  brand_card absolute_center">
            <a tabindex="-1" href="{% url 'vendor_catalog' vendor_slug=i.vendor.slug %}">
                 {% if i.vendor.logo %}

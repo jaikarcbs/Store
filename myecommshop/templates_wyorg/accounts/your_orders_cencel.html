@@ -82,6 +82,15 @@ padding: 10px;
 h2 {
 color: green;
 }
+
+.nav_product_dtls .nav-link.active, .nav_pending_orders .nav-link.active {
+    font-weight: bold;
+    border-radius: 0px;
+    border-top: transparent !important;
+    border-left: transparent !important;
+    border-right: transparent !important;
+    border-bottom: 2px solid #499142 !important;
+}
 </style>
 <div id="yourOrders" role="main">
 <section id="yourOrderContent">
@@ -142,9 +151,9 @@ color: green;
                         <br>
                         
                         
-                        <h5 class="d-spacing-medium"><strong>
+                        <!-- <h5 class="d-spacing-medium"><strong>
                         {{ heading_text }}</strong>
-                        </h5>
+                        </h5> -->
                         <div class="col-xs-12 col-md-12">
                             <div class="d-row d-spacing-medium search-bar">
                                 <form id="orderSearchForm" method="get" action="." class="form-container">
@@ -181,21 +190,21 @@ color: green;
                     {% if not search %}
                         <div class="row mt-5">
                             <div class="col-md-12 col-xs-12 col-sm-12 d-column d-col-padding">
-                                <ul class="nav nav-tabs tab-pane d-unordered-list d-nostyle d-horizontal">
+                                <ul class="nav nav-tabs nav_pending_orders" role="tablist">
                                     {% for filter in order_filters %}
-                                        <li role="tab">
+                                        <li role="nav-item" class="btn nav-link font_size_14">
                                             <a {% if not order_filter == filter.filter %}
                                             href="{% url 'your_orders' %}?orderFilter={{ filter.filter }}"{% endif %}>
                                             {{ filter.text }} &nbsp;
                                         </a>
                                     </li>
                                 {% endfor %}
-                                <li role="tab"><a href="{% url 'your_orders_cencel' %}">Cancel Requests</a></li>
+                                <li role="nav-item" class="btn nav-link font_size_14 active"><a href="{% url 'your_orders_cencel' %}">Cancel Requests</a></li>
                             </ul>
                         </div>
                     </div>
                     {% if time_filter %}
-                        <div class="d-row d-spacing-base top-controls d-span12 d-col-padding">
+                        <div class="d-row d-spacing-base top-controls d-span12 d-col-padding mt-3">
                             <label for="orderFilter"
                                 class="d-form-label num-orders-for-orders-by-date aok-inline-block d-text-normal">
                                 <span class="num-orders">{{ orders_qs|length }} orders</span> placed in
@@ -273,7 +282,7 @@ color: green;
                             <br>
                         {% endfor %}
                         {% elif orders_qs|length %}
-                        <div class="col-md-12 col-xs-12 col-sm-12 d-col-padding">
+                        <div class="col-md-12 col-xs-12 col-sm-12 d-col-padding mt-5">
                             {% for order in order_cancel_qs %}
                                 <div class="d-box-group d-spacing-base order card">
 

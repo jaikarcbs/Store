@@ -587,7 +587,7 @@ def order_pickup_request(request, vendor_slug, order_id, template_name='dashboar
     # order, order_items = get_order_and_order_items(request, order_id)
 
     pickup_request = None
-
+    order_date=Order.objects.get(id=order_id)
     pickup_request_qs = OrderPickupRequest.objects.filter(
         order_id=order_id).order_by('-created')
 
