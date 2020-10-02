@@ -12,6 +12,14 @@
   list-style:none;
   
 }
+#id_delivery_type{
+  list-style:none;
+  
+}
+#id_delivery_slot{
+  list-style:none;
+  
+}
 {% endblock inline_css_style %}
 
 {% block content_body %}
@@ -173,19 +181,24 @@
             </tbody>
           </tr>
           {% if ecomm_country == "UK" %}
+            {% if cart_id %}
+            <form method="post" action="{% url 'show_cart' %}?cart_id={{ cart_id|urlencode }}" class="form-inline" id="delivery_form">
+            {% else %}
+            <form method="post" action="{% url 'show_cart' %}" class="form-inline" id="delivery_form">
+            {% endif %}
           <tr>
-            <tbody>
-              {% if cart_id %}
-              <form method="post" action="{% url 'show_cart' %}?cart_id={{ cart_id|urlencode }}" class="form-inline" id="delivery_form">
-              {% else %}
-              <form method="post" action="{% url 'show_cart' %}" class="form-inline" id="delivery_form">
-              {% endif %}
               <td>Delivery Option</td>
-              <td>
-                {{delivery_form.delivery_option}}</td>
-                </form>
-            </tbody>
+              <td>{{delivery_form.delivery_option}}</td>
           </tr>
+          <tr  id="del_type_label">
+              <td >Delivery Type</td>
+              <td>{{delivery_form.delivery_type}}</td>
+          </tr>
+          <tr id="del_slot_label">
+              <td >Delivery Slot</td>
+              <td>{{delivery_form.delivery_slot}}</td>
+          </tr>
+          </form>
           {% endif %}
         </table>
         <div id="cart_update_total"> 
@@ -207,7 +220,6 @@
         </table>
           {% if ecomm_country == "UK" %}
         <div class="d-flex mt-3">
-          
             <div class="col-md-12 pr-0">
                 {% include 'cart/paypal_button.html' %}
             </div>
@@ -592,6 +604,7 @@ $(document).ready(function() {
 });
 
 
+
 $(function () {
     function block_form() {
         $.loader({
@@ -606,33 +619,57 @@ $(function () {
        
     }
 
+  
+});
+function submitForm(){
+    block_form();
 
+    data = $(this).serializeArray()
+    // data = new FormData(this);
+      delivery_type = $('input[name="delivery_type"]:radio:checked').val()
+      delivery_slot = $('input[name="delivery_slot"]:radio:checked').val()
+
+
+    data.push({name:'submit_cart',value:'delivery_option'})
+    data.push({name:'delivery_type', value:delivery_type})
+    data.push({name:'delivery_slot', value:delivery_slot})
+    console.log(data)
+    var options = {
+        data: data,
+        success: function(data) {
+            unblock_form();
+            // var response = JSON.parse(resp);
+            // console.log(data,'datasssss')
+           $('#cart_update_total').html($(data).find('#cart_update_total').html());
+
+        },
+
+        error: function(resp) {
+            unblock_form();
+           
+        },
+    };
+    $('#delivery_form').ajaxSubmit(options);
+
+}
+// $('#id_delivery_slot').click(submitForm);
 
 $('input[name="delivery_option"]:radio').change(function() {
-    // debugger;
-        block_form();
-
-        // prepare Options Object
-        data = $(this).serializeArray()
-        data.push({name:'submit_cart',value:'delivery_option'})
-        var options = {
-            data: data,
-            success: function(data) {
-                unblock_form();
-                // var response = JSON.parse(resp);
-                // console.log(data,'datasssss')
-               $('#cart_update_total').html($(data).find('#cart_update_total').html());
-
-            },
-
-            error: function(resp) {
-                unblock_form();
-               
-            },
-        };
-        $('#delivery_form').ajaxSubmit(options);
-
-    });
+        delivery_option = $('input[name="delivery_option"]:radio:checked').val()
+        $.ajax({
+            dataType: 'html',
+            url: '',
+            method: 'GET',
+            data: {
+                'delivery_option': delivery_option,
+            }
+        }).done(function(response) {
+            $('#id_delivery_type').html($(response).find('#id_delivery_type').html());
+            $('#id_delivery_slot').html($(response).find('#id_delivery_slot').html());
+            // $('#id_delivery_type').append('name="delivery_type"')
+            // $('#id_delivery_slot').change(submitForm);
+        }).fail(function(xhr, err) {
+        });
 
 });
 

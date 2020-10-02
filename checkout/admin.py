@@ -15,7 +15,7 @@ from .models import Cash_On_Delivery_Charges, Order, OrderItem, ProductStockIssu
 from .models import Invoice, OrderPickupRequest, OrderConversation, OrderReturnReason, OrderReturnItem, \
     OrderCancelReason, OrderCancel, Refund,OrderPayment,PaymentGateway,PaymentGatewayParam,\
     SvcCodeDelZoneMap, DelChoiceSvcCodeMap, SvcCodeDelSlotMap, ServiceCode, DelApi, DelApiParam, VendorDelApi, DelApiKeyName, \
-    VendorDelApiParam, DelType, DelChoice, DelZone, DelZonePostcode ,VendorSvcCodeChrg, DelSlot
+    VendorDelApiParam, DelType, DelChoice, DelZone, DelZonePostcode ,VendorSvcCodeChrg, DelSlot, ConsignStatus
 
 
 class CashOnDeliveryChargesAdminForm(NonSuperUserSavePermissionDeniedAdminMixin, forms.ModelForm):
@@ -1450,3 +1450,21 @@ class VendorSvcCodeChrgAdmin(admin.ModelAdmin):
     search_fields = ('vendor', 'svc_code')
     
 admin.site.register(VendorSvcCodeChrg,VendorSvcCodeChrgAdmin)
+
+class ConsignStatusAdmin(admin.ModelAdmin):
+
+    model = ConsignStatus
+    list_display = (
+        u'id',
+        'created',
+        'modified',
+        'title',
+        'code',
+        'del_api_enum',
+        'disp_ord',
+        'milestone_type',
+    )
+    list_filter = ('title','del_api_enum')
+    search_fields = ('title', 'del_api_enum')
+    
+admin.site.register(ConsignStatus,ConsignStatusAdmin)

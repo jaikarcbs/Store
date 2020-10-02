@@ -7606,7 +7606,7 @@ def vendor_dashboard_mng_shipment(request, vendor_slug=None, template_name='dash
 
     context = {'vendor_slug':vendor_slug,}
     vendor_title = Vendor.objects.get(slug=vendor_slug).title
-    order_qs=Order.objects.filter(vendor__slug = vendor_slug)
+    order_qs=Order.objects.filter(vendor__slug = vendor_slug, del_api_enum="dhl_uk")
     context.update({'order_list':order_qs, 'vendor_title':vendor_title})
     return render(request, template_name, context)
 

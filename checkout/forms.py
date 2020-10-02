@@ -17,7 +17,7 @@ from django.utils.translation import ugettext_lazy as _
 from accounts.models import UserAddress
 from .models import (CourierPartner, FetchWayBills, NonDeliveryReportData,
                      Order, OrderEditDetail, OrderItem, OrderReturn, Shipment,
-                     ShipmentCancelReason, TrackingOrWayBillNumber)
+                     ShipmentCancelReason, TrackingOrWayBillNumber,ServiceCode)
 
 from myecommshop.settings import ECOMM_COUNTRY
 from django.conf import settings
@@ -31,7 +31,7 @@ def strip_non_numbers(data):
     return non_numbers.sub('', data)
 
 def get_delivery_options():
-    options = DeliveryOption.objects.all()
+    options = ServiceCode.objects.all()
 
     if settings.ALLOW_CLICK_AND_COLLECT:
         choices = [(-1, 'Standard Delivery'),(-2, 'Click and Collect'),]
@@ -121,10 +121,10 @@ class PayPalCheckoutForm(forms.ModelForm):
             'shipping_charges_slab_from_gms',
             'shipping_charges_slab_to_gms',
             'shipping_charges',
-            'delivery_option',
-            'delivery_option_title',
-            'delivery_option_percent',
-            'delivery_option_charges',
+            # 'delivery_option',
+            # 'delivery_option_title',
+            # 'delivery_option_percent',
+            # 'delivery_option_charges',
             'avail_credit',
             'availed_credit_amount',
             'redeem_reward_points',
@@ -205,10 +205,10 @@ class CheckoutForm(forms.ModelForm):
             'shipping_charges_slab_from_gms',
             'shipping_charges_slab_to_gms',
             'shipping_charges',
-            'delivery_option',
-            'delivery_option_title',
-            'delivery_option_percent',
-            'delivery_option_charges',
+            # 'delivery_option',
+            # 'delivery_option_title',
+            # 'delivery_option_percent',
+            # 'delivery_option_charges',
             'avail_credit',
             'availed_credit_amount',
             'redeem_reward_points',

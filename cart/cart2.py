@@ -8,7 +8,7 @@ from catalog.models import (DeliveryOption, EntryTax, FreeShippingOrderValue,Ven
                             Product, ProductStockSummary, ShippingChargesSlab,
                             Taxclass, Vendor, VendorProduct,
                             VendorShippingChargesGroup)
-from checkout.models import Cash_On_Delivery_Charges, OrderItem
+from checkout.models import Cash_On_Delivery_Charges, OrderItem, VendorDelApi
 from coupon.models import Coupon
 from customercredit.models import CreditReconciliationSummary, CustomerCredit
 from customercredit.views import get_available_credit_for_order
@@ -24,6 +24,7 @@ from django.utils import timezone
 import pytz
 import attr
 from django.conf import settings
+
 # not needed yet but we will later
 CART_ID_SESSION_KEY = 'cart_id'
 # get the current user's cart id, sets new one if blank
@@ -778,7 +779,7 @@ class VendorCartForCheckout(object):
 
     """VendorCart for checkout"""
 
-    def __init__(self, shipping_option, vendor_id,  vendor, vendor_stateprovince_id, vendor_cart_items, shipping_charges_slabs, vendor_ship_charge_group, cash_on_delivery_percent, credit_summary, avilable_wallet_amout, entry_tax_dict, delivery_option=None, shipping_state=None, payment_method=None, avail_credit=None, coupon=None, tax_class_dict=None, customer_cat=None, available_reward_points=None, redeem_reward_points=None, cod_applicable=None):
+    def __init__(self, shipping_option, vendor_id,  vendor, vendor_stateprovince_id, vendor_cart_items, shipping_charges_slabs, vendor_ship_charge_group, cash_on_delivery_percent, credit_summary, avilable_wallet_amout, entry_tax_dict, delivery_option=None, shipping_state=None, payment_method=None, avail_credit=None, coupon=None, tax_class_dict=None, customer_cat=None, available_reward_points=None, redeem_reward_points=None, cod_applicable=None,delivery_args={}):
         super(VendorCartForCheckout, self).__init__()
 
         self.vendor_id = vendor_id
@@ -801,6 +802,9 @@ class VendorCartForCheckout(object):
         self.can_redeem_reward_points = False
         self.cod_applicable = cod_applicable
         self.shipping_option = shipping_option
+        self.delivery_args = delivery_args
+
+        print("vendor carts for checkout",self.delivery_args)
         # print avail_credit
 
         # print credit_summary.__dict__
@@ -944,6 +948,7 @@ class VendorCartForCheckout(object):
 
         for cart_item in vendor_cart_items:
             total_weight_in_grams += cart_item.get_total_weight_in_grams()
+            # print("cart_item.get_total_weight_in_grams()", cart_item.get_total_weight_in_grams())
             total_product_price +=cart_item.get_item_total()
 
         self.total_weight_in_grams = total_weight_in_grams
@@ -956,40 +961,37 @@ class VendorCartForCheckout(object):
         shipping_charges_slab_to_price = 0
         shipping_charge_type = None
         shipping_charges = 0
+        self.svc_code_id = delivery_args.get("svc_code_id")
+        self.del_choice_id = delivery_args.get("del_choice_id")
+        self.del_slot_id = delivery_args.get("del_slot_id")
+        # for c_item in self.cart_items:
+        #     c_item.del_choice_id = self.del_choice_id
+        #     c_item.del_slot_id = self.del_slot_id
+        #     c_item.save()
 
-        # if vendor_ship_charge_group.charges_apply_type == VendorShippingChargesGroup.PRICE:
-        #     for slab in shipping_charges_slabs:
-        #         if slab.from_price <= total_product_price <= slab.to_price:
-        #             shipping_charges_slab_from_price = slab.from_price
-        #             shipping_charges_slab_to_price = slab.to_price
-        #             shipping_charge_type = slab.shipping_charge_type
-        #             shipping_charges = slab.amount
-        #             break
-        # if vendor_ship_charge_group.charges_apply_type == VendorShippingChargesGroup.WEIGHT:
-        #     for slab in shipping_charges_slabs:
-        #         if slab.from_grams <= total_weight_in_grams <= slab.to_grams:
-        #             shipping_charges_slab_from_gms = slab.from_grams
-        #             shipping_charges_slab_to_gms = slab.to_grams
-        #             shipping_charge_type = slab.shipping_charge_type
-        #             shipping_charges = slab.amount
-        #             break
-        # if vendor_ship_charge_group.charges_apply_type == VendorShippingChargesGroup.PRICE_WEIGHT:
-        #     for slab in shipping_charges_slabs:
-        #         if slab.from_grams <= total_weight_in_grams <= slab.to_grams \
-        #                 and slab.from_price <= total_product_price <= slab.to_price:
-        #             shipping_charges_slab_from_gms = slab.from_grams
-        #             shipping_charges_slab_to_gms = slab.to_grams
-        #             shipping_charges_slab_from_price = slab.from_price
-        #             shipping_charges_slab_to_price = slab.to_price
-        #             shipping_charge_type = slab.shipping_charge_type
-        #             shipping_charges = slab.amount
-        #             break
-        tup=calc_shp_chargs(vendor, total_product_price, total_weight_in_grams)
-        shipping_charges, shipping_charges_slab_from_gms, shipping_charges_slab_to_gms, shipping_charges_slab_from_price, shipping_charges_slab_to_price, shipping_charge_type = tup
+        # UDATED DELIVERY METHOD CODE PART
+        try:
+            # pass
+            vendor_del_api = VendorDelApi.objects.get(is_active=True, vendor_id=self.vendor_id)
+        except VendorDelApi.DoesNotExist:
+            print("delivery api for vendor Does not defined ")
+            raise Exception("delivery api for vendor Does not defined ")
+            
+        if settings.ECOMM_COUNTRY == "UK" and vendor_del_api.del_api_enum != "self" :
+            delivery_data = get_delivery_data(delivery_args, self.vendor_id, vendor_del_api, self.total_weight_in_grams)
+            # print(delivery_data, "delivery_data")
+            if delivery_data:
+                shipping_charges = delivery_data.sum_ship_charge
+
+            shipping_charges = get_free_shp_charges(vendor,total_product_price,shipping_charges)
+               
+        else:
+            tup=calc_shp_chargs(vendor, total_product_price, total_weight_in_grams)
+            shipping_charges, shipping_charges_slab_from_gms, shipping_charges_slab_to_gms, shipping_charges_slab_from_price, shipping_charges_slab_to_price, shipping_charge_type = tup
 
 
-        if self.delivery_option:
-            shipping_charges = round_decimal( shipping_charges + (shipping_charges * self.delivery_option.percent / decimal.Decimal(100)) )
+            if self.delivery_option:
+                shipping_charges = round_decimal( shipping_charges + (shipping_charges * self.delivery_option.percent / decimal.Decimal(100)) )
 
 
         self.shipping_charges = shipping_charges
@@ -1009,9 +1011,16 @@ class VendorCartForCheckout(object):
             self.shipping_charges = decimal.Decimal('0.00')
         else:
             self.grand_total = self.subtotal + self.shipping_charges
+
+
         # customer credit ****************************
         # availed_credit_amount = decimal.Decimal('0.00')
         #-----------------------------------------------
+
+
+        
+
+
         if redeem_reward_points and available_reward_points > 0:
 
             if available_reward_points >= self.grand_total:
@@ -1257,7 +1266,7 @@ class CartsForCheckout(object):
 
         return can_redeem_reward_points
 
-    def __init__(self, shipping_option, cart_items, cash_on_delivery_percent, credit_summaries, vendorwise_wallet_balance_dict, entry_tax_dict, delivery_option=None , shipping_state=None, payment_method=None, avail_credit=None , coupon = None , tax_class_dict=None, customer_cat=None, available_reward_points=None, redeem_reward_points=None, cod_applicable=None):
+    def __init__(self, shipping_option, cart_items, cash_on_delivery_percent, credit_summaries, vendorwise_wallet_balance_dict, entry_tax_dict, delivery_option=None , shipping_state=None, payment_method=None, avail_credit=None , coupon = None , tax_class_dict=None, customer_cat=None, available_reward_points=None, redeem_reward_points=None, cod_applicable=None,delivery_args={}):
 
         super(CartsForCheckout, self).__init__()
 
@@ -1271,7 +1280,9 @@ class CartsForCheckout(object):
         self.available_reward_points = available_reward_points
         self.cod_applicable = cod_applicable
         self.shipping_option = shipping_option
+        self.delivery_args = delivery_args
 
+        # print("self.delivery_args", self.delivery_args)
         # if available_reward_points > 0 :
         #     redeem_reward_points = True
 
@@ -1354,7 +1365,7 @@ class CartsForCheckout(object):
             except Exception as e:
                 raise e
 
-            vendor_cart = VendorCartForCheckout(shipping_option,vendor_id, vendor, vendor_stateprovince_id, vendor_cart_items, shipping_charges_slabs, vendor_ship_charge_group, cash_on_delivery_percent, credit_summary,avilable_wallet_amout, entry_tax_dict, delivery_option=delivery_option, shipping_state=shipping_state, payment_method=payment_method, avail_credit=avail_credit, coupon = coupon2, tax_class_dict=tax_class_dict, customer_cat=customer_cat, available_reward_points=available_reward_points, redeem_reward_points=redeem_reward_points, cod_applicable=cod_applicable)
+            vendor_cart = VendorCartForCheckout(shipping_option,vendor_id, vendor, vendor_stateprovince_id, vendor_cart_items, shipping_charges_slabs, vendor_ship_charge_group, cash_on_delivery_percent, credit_summary,avilable_wallet_amout, entry_tax_dict, delivery_option=delivery_option, shipping_state=shipping_state, payment_method=payment_method, avail_credit=avail_credit, coupon = coupon2, tax_class_dict=tax_class_dict, customer_cat=customer_cat, available_reward_points=available_reward_points, redeem_reward_points=redeem_reward_points, cod_applicable=cod_applicable,delivery_args=delivery_args)
 
             self.vendor_carts.append(vendor_cart)
         #******************************************
@@ -1370,8 +1381,8 @@ class CartsForCheckout(object):
 
 
 
-def get_carts_for_checkout(request, shipping_state=None, delivery_option_id=None, payment_method=None, avail_credit=None, coupon_code=None, cart_id=None, redeem_reward_points=None):
-
+def get_carts_for_checkout(request, shipping_state=None, delivery_option_id=None, payment_method=None, avail_credit=None, coupon_code=None, cart_id=None, redeem_reward_points=None,delivery_args={}):
+    # print(delivery_args,"delivery_args")
     # cust cat ***
     customer_cat = None
     vendorwise_wallet_balance_dict = {}
@@ -1383,9 +1394,9 @@ def get_carts_for_checkout(request, shipping_state=None, delivery_option_id=None
         available_reward_points = get_customer_available_reward_point(request.user)
     # fetch delivery option
     delivery_option=None
-    if delivery_option_id and delivery_option_id !='-1' and delivery_option_id !='-2':
-        # if settings.ECOMM_COUNTRY != "UK":
-        delivery_option = DeliveryOption.objects.get(pk=delivery_option_id)
+    # if delivery_option_id and delivery_option_id !='-1' and delivery_option_id !='-2':
+    #     # if settings.ECOMM_COUNTRY != "UK":
+    #     delivery_option = DeliveryOption.objects.get(pk=delivery_option_id)
 
         # else:
         #     dp = delivery_option_id.split("-")
@@ -1455,7 +1466,7 @@ def get_carts_for_checkout(request, shipping_state=None, delivery_option_id=None
     #     shipping_option = 'free'
     # else:
     #     shipping_option = 'no'
-    carts = CartsForCheckout(shipping_option,cart_items, cash_on_delivery_percent, credit_summaries,vendorwise_wallet_balance_dict, entry_tax_dict, delivery_option= delivery_option, shipping_state=shipping_state, payment_method=payment_method, avail_credit=avail_credit, coupon = coupon, tax_class_dict=tax_class_dict, customer_cat=customer_cat, available_reward_points=available_reward_points, redeem_reward_points=redeem_reward_points, cod_applicable=cod_applicable)
+    carts = CartsForCheckout(shipping_option,cart_items, cash_on_delivery_percent, credit_summaries,vendorwise_wallet_balance_dict, entry_tax_dict, delivery_option= delivery_option, shipping_state=shipping_state, payment_method=payment_method, avail_credit=avail_credit, coupon = coupon, tax_class_dict=tax_class_dict, customer_cat=customer_cat, available_reward_points=available_reward_points, redeem_reward_points=redeem_reward_points, cod_applicable=cod_applicable, delivery_args=delivery_args)
 
     return carts
 
@@ -1509,3 +1520,109 @@ def get_customer_available_reward_point(user):
     available_reward_points = earned_reward_points - redeemed_reward_points
 
     return available_reward_points
+
+
+import attr
+from checkout.models import DelChoiceSvcCodeMap, SvcCodeDelSlotMap, ServiceCode, VendorSvcCodeChrg,VendorDelApi
+
+@attr.s
+class DeliveryData(object):
+    svc_code_id = attr.ib()
+    del_slot_id = attr.ib()
+    del_choice_id = attr.ib()
+    # vnd_del_api_id = attr.ib() #0 if no del api or self delivery
+
+    sum_ship_charge = attr.ib(default=decimal.Decimal(0.0))
+    api_svc_chrgs = attr.ib(default=decimal.Decimal(0.0))
+    api_svc_max_wt_in_grams = attr.ib(default=decimal.Decimal(0.0))
+    api_svc_add_chrgs_per_kg = attr.ib(default=decimal.Decimal(0.0))
+    api_svc_override_max_wt = attr.ib(default=decimal.Decimal(0.0))
+    api_svc_chrg_type = attr.ib(default="weight")
+    api_svc_del_api_enum = attr.ib(default="self")
+    api_svc_is_weekday = attr.ib(default=False)
+    api_svc_is_sat = attr.ib(default=False)
+    api_svc_is_sunday = attr.ib(default=False)
+    api_svc_is_priority_svc = attr.ib(default=False)
+    vnd_svc_chrgs = attr.ib(default=decimal.Decimal(0.0))
+    vnd_svc_add_chrgs_per_kg = attr.ib(default=decimal.Decimal(0.0))
+
+
+def get_delivery_data(delivery_args, vendor_id, vendor_del_api, total_weight_in_grams):
+    # print(delivery_args, vendor_id)
+    svc_code_id = delivery_args.get('svc_code_id')
+    del_choice_id = delivery_args.get('del_choice_id')
+    del_slot_id = delivery_args.get('del_slot_id')
+    if svc_code_id and svc_code_id not in ["-1", "-2"] and  del_choice_id and del_choice_id not in ["-1", "-2"] and del_slot_id and del_slot_id not in ["-1", "-2"] :
+        pass
+    else:
+        return None
+
+
+    svc_code_instance = None
+    vendorsvccodechrg_instance = None
+    add_ship_charge = decimal.Decimal(0.0) 
+    vendor_ship_charge = decimal.Decimal(0.0)
+    api_ship_charge = decimal.Decimal(0.0)
+    max_wt_in_grams = decimal.Decimal(0.0)
+    vendor_add_chrg_per_kg = decimal.Decimal(0.0)
+    api_add_chrg_per_kg = decimal.Decimal(0.0)
+    del_api_enum = vendor_del_api.del_api_enum
+    # vnd_del_api_instance = VendorDelApi.objects.get(is_active=True, vendor_id=vendor_id)
+    try:
+        vendorsvccodechrg_instance = VendorSvcCodeChrg.objects.select_related('svc_code').get(svc_code_id=svc_code_id, vendor_id=vendor_id)
+    except VendorSvcCodeChrg.DoesNotExist:
+        print("vendor service code is not defined")
+        try:
+            svc_code_instance = ServiceCode.objects.get(id=svc_code_id,del_api_enum=del_api_enum)
+        except ServiceCode.DoesNotExist:
+            # raise e
+            raise Exception("service code is not defined")
+            
+            print("service code is not defined")
+        # raise e
+    if vendorsvccodechrg_instance:
+        svc_code_instance = vendorsvccodechrg_instance.svc_code
+        vendor_ship_charge = vendorsvccodechrg_instance.chrgs
+        vendor_add_chrg_per_kg = vendorsvccodechrg_instance.add_chrgs_per_kg
+
+    if svc_code_instance:
+        del_api_enum = svc_code_instance.del_api_enum
+        max_wt_in_grams = svc_code_instance.max_wt_in_grams
+        api_ship_charge = svc_code_instance.chrgs
+        api_add_chrg_per_kg = svc_code_instance.add_chrgs_per_kg
+
+    # we may change the below logic ???
+    sum_basic_ship_charge = vendor_ship_charge + api_ship_charge
+    sum_add_chrgs_per_kg = vendor_add_chrg_per_kg + api_add_chrg_per_kg
+
+
+    if total_weight_in_grams > max_wt_in_grams:
+        # print("weight exceeds max weight")
+        excess_weight_in_grams = total_weight_in_grams - max_wt_in_grams
+        excess_weight_in_kg = excess_weight_in_grams/decimal.Decimal(1000.0)
+        add_ship_charge = excess_weight_in_kg * sum_add_chrgs_per_kg
+        
+   
+
+    sum_ship_charge = sum_basic_ship_charge + add_ship_charge
+    # print(sum_basic_ship_charge, add_ship_charge, total_weight_in_grams, max_wt_in_grams)
+    deliverydata = DeliveryData(
+        svc_code_id = svc_code_id,
+        del_choice_id = del_choice_id,
+        del_slot_id = del_slot_id,
+        # vnd_del_api_id = vnd_del_api_instance.id,
+        sum_ship_charge = sum_ship_charge,
+        api_svc_chrgs = api_ship_charge,
+        api_svc_max_wt_in_grams = max_wt_in_grams,
+        api_svc_add_chrgs_per_kg = api_add_chrg_per_kg,
+        api_svc_override_max_wt = svc_code_instance.override_max_wt,
+        api_svc_chrg_type = svc_code_instance.chrg_type, 
+        api_svc_del_api_enum = svc_code_instance.del_api_enum, 
+        api_svc_is_weekday = svc_code_instance.is_weekday, 
+        api_svc_is_sat = svc_code_instance.is_sat, 
+        api_svc_is_sunday = svc_code_instance.is_sunday, 
+        api_svc_is_priority_svc = svc_code_instance.is_priority_svc, 
+        vnd_svc_chrgs = vendor_ship_charge,
+        vnd_svc_add_chrgs_per_kg = vendor_add_chrg_per_kg,
+        )
+    return deliverydata

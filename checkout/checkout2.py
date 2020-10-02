@@ -1,7 +1,7 @@
 from catalog.models import Vendor, VendorAdminUser
 from cart import cart2
 from executive.views import calculate_commission_for_executive
-from .models import Order, OrderItem , OrderItemTax,OrderPayment
+from .models import Order, OrderItem , OrderItemTax,OrderPayment,ServiceCode, ConsignStatus,DelChoiceSvcCodeMap,SvcCodeDelSlotMap
 from .forms import CheckoutForm,PayPalCheckoutForm
 from myecommshop import settings
 from django.urls import reverse
@@ -25,7 +25,7 @@ from coupon.models import CouponUser
 from  django.utils.http import urlencode
 logger = logging.getLogger(__name__)
 import urllib
-
+from datetime import datetime
 class NotEnoughCreditError(Exception):
     pass
 
@@ -76,6 +76,7 @@ def process_2(request, form_dict):
     # same payment transaction_id for all orders in same  cart***
     transaction_id = uuid.uuid1()
     for cart in carts.vendor_carts:
+
         order, order_items = create_order_2(request, form_dict, transaction_id, cart)
         # update_reward_points(request, order_items)
         checkout_order_list.append({'order_number': order.id, 'message': '', 'transaction_id': transaction_id, 'order': order, 'order_items': order_items, })
@@ -559,6 +560,7 @@ def create_order_2(request, form_dict, transaction_id, cart):
 
         if not checkout_form.is_valid():
             logger.error(checkout_form.errors)
+            print(checkout_form.errors)
             raise Exception("error")
         order = checkout_form.save(commit=False)
 
@@ -568,7 +570,7 @@ def create_order_2(request, form_dict, transaction_id, cart):
         order.shipping_charges_slab_from_gms = cart.shipping_charges_slab_from_gms
         order.shipping_charges_slab_from_price = cart.shipping_charges_slab_from_price
         order.shipping_charges_slab_to_price = cart.shipping_charges_slab_to_price
-        order.shipping_charge_type = cart.shipping_charge_type
+        # order.shipping_charge_type = cart.shipping_charge_type
 
         # update entry tax
         order.entry_tax = cart.entry_tax
@@ -630,6 +632,40 @@ def create_order_2(request, form_dict, transaction_id, cart):
             order.delivery_option_title = form_dict.get('delivery_option_title', None)
             order.delivery_option_charges = decimal.Decimal(0)
 
+        # cart.svc_code_id
+        # cart.del_choice_id
+        # cart.del_slot_id
+        svc_code_instance = None
+        delchoicesvccodemap = None
+        svccodedelslotmap = None
+        consignstatus = None
+        try:
+            svc_code_instance = ServiceCode.objects.get(id=cart.svc_code_id)
+        except Exception as e:
+            raise Exception("service code is not defined")
+
+        try:
+            delchoicesvccodemap = DelChoiceSvcCodeMap.objects.get(id=cart.del_choice_id)
+        except Exception as e:
+            raise Exception("Delivery Choice for this service code is not defined")
+
+        try:
+            svccodedelslotmap = SvcCodeDelSlotMap.objects.get(id=cart.del_slot_id)
+        except Exception as e:
+            raise Exception("Delivery Slot for this service code is not defined")
+        
+        try:
+            consignstatus = ConsignStatus.objects.get(del_api_enum=svc_code_instance.del_api_enum, milestone_type="st", code=1)
+        except Exception as e:
+            raise Exception("Consignment Status is not defined")
+        order.del_api_enum = svc_code_instance.del_api_enum
+        order.svc_code = svc_code_instance
+        order.del_choice_id = delchoicesvccodemap.del_choice_id
+        order.del_slot_id = svccodedelslotmap.del_slot_id
+        consign_status_instance  = consignstatus
+        order.cnsgn_status = consign_status_instance
+        order.cnsgn_status_dt = datetime.now()
+        order.delivery_option_title = svc_code_instance.title
         # update shipping city name, billing city name
         # shipping_city = form_dict.get('shipping_city_back', None)
         # if shipping_city:
