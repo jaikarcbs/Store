@@ -1026,7 +1026,7 @@ $('.add-prod-to-cart').on('submit', function(e) {
       unblock_form();
       // $('#product_cart_count-'+resp.v_prod_id).html(resp.product_count+' in basket')
       // $(curr_obj).find('.basket_item').html("<p class='font_size_14' id='product_cart_count' style='color:#f47920;'><strong>"+resp.product_count+" in basket  </strong></p>")
-      $(curr_obj).find('#product_cart_count').html("<p class='font_size_14 mt-3' id='product_cart_count  ' style='color:blue;'><strong>"+resp.product_count+" in basket  </strong></p>")
+      $(curr_obj).find('#product_cart_count').html("<p class='font_size_14 mt-3' id='product_cart_count  ' ><strong style='color:green;font-size: 16px;'>"+resp.product_count+" in basket  </strong></p>")
 
       // $.each(resp.messages, function(i, item) {
       //   //addMessage(item.message, item.extra_tags + " alert alert-success alert-dismissible ", true);
