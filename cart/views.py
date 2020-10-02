@@ -398,17 +398,14 @@ def show_cart(request, template_name="cart/cart.html"):
         # if free_shipping and (total_price >= free_shipping.free_shipping_ordervalue):
         #     shipping_charges = 0
     v_stock_list1 = []
-    v_stock_list2 = []
     empty_stock_list=[]
     v_stocks = ProductStockSummary.objects.filter(quantity=0)
     for stock in v_stocks:
 
-        v_stock_list1.append(stock.vendor_product.vendor.id)
-        v_stock_list2.append(stock.vendor_product.product.slug)
+        v_stock_list1.append(stock.vendor_product.id)
     for i in vendor_carts:
         for item in i.cart_items:
-            if item.vendor_product.vendor.id in v_stock_list1:
-                if item.vendor_product.product.slug in v_stock_list2:
+            if item.vendor_product.id in v_stock_list1:
                     empty_stock_list.append(item.vendor_product.product.title)
 
             
