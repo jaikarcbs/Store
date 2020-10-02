@@ -60,6 +60,8 @@ text-shadow: rgb(176, 190, 217) 1px 1px, rgb(176, 190, 217) -1px -1px, rgb(176, 
       <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'delivery_zone' %}">Delivery Zone</a></li>
       <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'delivery_slot' %}">Delivery Slot</a></li>
       <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'delivery_choice' %}">Delivery choice</a></li>
+      <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'servicecode_list' %}">Service Code</a></li>
+      
 
     </ul>
 
@@ -69,7 +71,7 @@ text-shadow: rgb(176, 190, 217) 1px 1px, rgb(176, 190, 217) -1px -1px, rgb(176, 
     {% include "messages.html" %}
     <div class="container-fluid">
         <div>
-            <a href="{% url 'add_delivery_slot' %}" class="btn btn_orange active col-md-3">Add delivery api</a>
+            <a href="{% url 'add_delivery_api' %}" class="btn btn_orange active col-md-3">Add delivery api</a>
         </div>
         <br>
         <div class="card mb-5">
@@ -96,7 +98,7 @@ text-shadow: rgb(176, 190, 217) 1px 1px, rgb(176, 190, 217) -1px -1px, rgb(176, 
                                 <td>{{deli.is_active}}</td>
                                 <td>{{deli.del_api_enum}}</td>
                                 <td>
-                                    <a class="btn btn-outline-success" href="{% url 'edit_delivery_zone' pk=deli.pk %}"> Edit</a> <a class="btn btn-outline-danger" href="{% url 'delete_delivery_zone' pk=deli.pk  %}"> Delete</a></td>
+                                    <a class="btn btn-outline-success" href="{% url 'edit_delivery' pk=deli.pk %}"> Edit</a> <a class="btn btn-outline-danger" href="{% url 'delete_delivery' pk=deli.pk  %}"> Delete</a></td>
                             </tr>
                             {% endfor %}
                         </tbody>
