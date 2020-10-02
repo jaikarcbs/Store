@@ -163,7 +163,11 @@
 <body>
 {% block header %}
 <div class="container-fluid p-0 m-0 mb-2">
+{% if vendor_slug %}
+  {% include "_subnavbar.html" %}
+  {% else %}
   {% include "_navbar.html" %}
+  {% endif %}
 </div>
 {% endblock header %}
 {% block menu %} {% endblock menu %}
@@ -378,7 +382,7 @@ function mycloseNav() {
 
 <script type="text/javascript">
 $(document).on('click', '.cat-menu-caret-icon', function() {
-   $(this).find(".fa").toggleClass('fa-chevron-right fa-chevron-down');
+   $(this).find(".fa").toggleClass('fa-angle-right fa-angle-down');
 });
     
 </script>
