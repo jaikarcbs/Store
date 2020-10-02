@@ -163,7 +163,11 @@
 <body>
 {% block header %}
 <div class="container-fluid p-0 m-0 mb-2">
+{% if vendor_slug %}
+  {% include "_subnavbar.html" %}
+  {% else %}
   {% include "_navbar.html" %}
+  {% endif %}
 </div>
 {% endblock header %}
 {% block menu %} {% endblock menu %}
@@ -378,7 +382,7 @@ function mycloseNav() {
 
 <script type="text/javascript">
 $(document).on('click', '.cat-menu-caret-icon', function() {
-   $(this).find(".fa").toggleClass('fa-chevron-right fa-chevron-down');
+   $(this).find(".fa").toggleClass('fa-angle-right fa-angle-down');
 });
     
 </script>
@@ -1009,7 +1013,7 @@ $('.add-prod-to-cart').on('submit', function(e) {
   // prepare Options Object
  if($('#user_pref_pincode').val()){
   block_form();
-       
+  var curr_obj = this
   var options = {
     url: "{% url 'add_to_cart_thumbnail' %}",
 
@@ -1021,21 +1025,21 @@ $('.add-prod-to-cart').on('submit', function(e) {
       });
       unblock_form();
       // $('#product_cart_count-'+resp.v_prod_id).html(resp.product_count+' in basket')
-      // console.log($(this).parent('.basket_item').find('#product_cart_count'),'ooooooo')
-      // $(this).parent('.homepage-redesign').find('#product_cart_count').html("<p class='font_size_14' id='product_cart_count' style='color:#f47920;'><strong>"+resp.product_count+" in basket  </strong></p>")
+      // $(curr_obj).find('.basket_item').html("<p class='font_size_14' id='product_cart_count' style='color:#f47920;'><strong>"+resp.product_count+" in basket  </strong></p>")
+      $(curr_obj).find('#product_cart_count').html("<p class='font_size_14 mt-3' id='product_cart_count  ' ><strong style='color:green;font-size: 16px;'>"+resp.product_count+" in basket  </strong></p>")
 
-      $.each(resp.messages, function(i, item) {
-        //addMessage(item.message, item.extra_tags + " alert alert-success alert-dismissible ", true);
-        console.log(item.extra_tags)
-        if (item.extra_tags == 'info') {
-          $().toastmessage('showSuccessToast', item.message);
-        } else if (item.extra_tags == 'error') {
-          $().toastmessage('showErrorToast', item.message);
-        } else {
-          $().toastmessage('showWarningToast', item.message);
-        }
+      // $.each(resp.messages, function(i, item) {
+      //   //addMessage(item.message, item.extra_tags + " alert alert-success alert-dismissible ", true);
+      //   console.log(item.extra_tags)
+      //   if (item.extra_tags == 'info') {
+      //     $(curr_obj).toastmessage('showSuccessToast', item.message);
+      //   } else if (item.extra_tags == 'error') {
+      //     $().toastmessage('showErrorToast', item.message);
+      //   } else {
+      //     $().toastmessage('showWarningToast', item.message);
+      //   }
 
-      });
+      // });
     },
 
     error: function(resp) {

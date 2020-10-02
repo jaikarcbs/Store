@@ -3977,8 +3977,8 @@ def update_order(request,order,item_id,order_item,total,shipping_charges):
 def order_item_cancel_partial(request, order_id,item_id, template_name="accounts/order_item_cancel_partial.html"):
 
     order=get_object_or_404(Order.objects.select_related(), pk=order_id, user=request.user)
-    order_item=get_object_or_404(OrderItem.objects.select_related('vendor_product'), pk=item_id)
-    page_title = 'Order Details for Order #' + order_id
+    order_item=get_object_or_404(OrderItem.objects.select_related('vendor_product'), pk=item_id,order=order)
+    page_title = 'Order Item Details for Order #' + order_id
     today = timezone.now()
     response = {}
     if request.method == 'POST':
@@ -3998,6 +3998,7 @@ def order_item_cancel_partial(request, order_id,item_id, template_name="accounts
                             refund = paypal_refund_amount(request,order_id,refund_amt)
                             
                         elif shipping_charges == order_item.item_total:
+                                order_cancel_item = OrderCancelItem.objects.create(order=order,vendor_product=order_item.vendor_product,quantity=order_item.quantity,reason=reason,cancel_status=OrderCancel.CANCELLED,cancel_date=today)
                                 update_order(request,order,item_id,order_item,total,shipping_charges)
                                 send_order_cancel_notification(request,order_id,reason)
                                 print('you are going to cancel your order hence we deduct shipping charges')
@@ -4014,8 +4015,9 @@ def order_item_cancel_partial(request, order_id,item_id, template_name="accounts
                         status = refund.get('status','')
                         refund_id = refund.get('id','')
                         link = refund.get('links',[])
-                        order_cancel_item = OrderCancelItem.objects.create(order=order,order_line=order_item,vendor_product=order_item.vendor_product,quantity=order_item.quantity,reason=reason,cancel_status=OrderCancel.CANCELLED,cancel_date=today)
+                        order_cancel_item = OrderCancelItem.objects.create(order=order,vendor_product=order_item.vendor_product,quantity=order_item.quantity,reason=reason,cancel_status=OrderCancel.CANCELLED,cancel_date=today)
                         order_refund = Refund.objects.create(order_cancel_item=order_cancel_item,payment_txnid=refund_id,refund_amt=refund_amt,refund_response=refund,refund_date=today)
+                       
                         update_order(request,order,item_id,order_item,total,shipping_charges)
                         print('you are going to cancel your order hence we deduct shipping charges')
                         send_order_cancel_notification(request,order_id,reason)
@@ -4023,7 +4025,7 @@ def order_item_cancel_partial(request, order_id,item_id, template_name="accounts
                     elif refund and refund.status_code != 201:
                         message = messages.error(request,"Unable to process cancel at this time.")
                 else:
-                    order_cancel = OrderCancelItem.objects.create(order=order,order_line=order_item,vendor_product=order_item.vendor_product,quantity=order_item.quantity,reason=reason,cancel_status=OrderCancel.CANCELLED,cancel_date=today)
+                    order_cancel = OrderCancelItem.objects.create(order=order,vendor_product=order_item.vendor_product,quantity=order_item.quantity,reason=reason,cancel_status=OrderCancel.CANCELLED,cancel_date=today)
                     order_items=OrderItem.objects.filter(id=item_id).delete()
                     message = messages.success(request,"Order Cancel request has been submitted.")
                     deduct_reward_points(order)
@@ -4035,6 +4037,6 @@ def order_item_cancel_partial(request, order_id,item_id, template_name="accounts
             print(order_cancel_form.errors)
 
     else:
-        order_cancel_form = OrderCancelItemForm(initial={'order':order.id,})
+        order_cancel_form = OrderCancelItemForm()
 
     return render(request, template_name, locals())

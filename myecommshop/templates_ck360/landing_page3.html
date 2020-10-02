@@ -15,6 +15,7 @@
   <meta name="keywords" content="{{ company_profile.meta_keywords }}">
 {% endblock meta_seo %}
 {% block inline_css_style %}
+
   .flex-container {
   /* We first create a flex layout context */
   display: flex;
@@ -88,7 +89,6 @@
   width:100%;
   {# height:100%; #}
 }
-
 
 {% endblock inline_css_style %}
 {% block head_title %} {% endblock %}
@@ -197,7 +197,7 @@
 {% block content_header %}
 {% endblock content_header %}
 {% block content_body %}
-<div class="container-fluid ">
+<div class="container-fluid " style="overflow-x: hidden;">
 <!-- vendors start -->
 {% if request.user.is_authenticated or request.user.is_staff == False or city %}
 <div class="homepage-wrapper">

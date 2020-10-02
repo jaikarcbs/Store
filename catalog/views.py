@@ -5246,7 +5246,7 @@ def service_zipcode(request):
             postcode = postdata.get('user_pref_pincode', None)
             vendor_slug = postdata.get('vendor', None)
         # print(pin,"fdffdfddf")
-            r = requests.get('https://api.postcodes.io/postcodes/%s/validate' % (postcode,))
+            r = requests.get('https://api.postcodes.io/postcodes/%s/validate' % (postcode,),verify=False)
             is_valid = r.json().get('result')
             if not is_valid:
                 data['success'] = False

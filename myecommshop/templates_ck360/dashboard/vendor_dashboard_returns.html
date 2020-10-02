@@ -51,6 +51,7 @@
       ORDER RETURNS</strong>
     </div>
        <div class="card-body">
+        {% if returns %}
       <table class="table table-bordered" id="return_orders">
         <thead>
           <tr>
@@ -91,6 +92,9 @@
 
         </tbody>
       </table>
+      {% else %}
+      <p class="text-center">No data available</p>
+      {% endif %}
 
 
 {% comment %}
