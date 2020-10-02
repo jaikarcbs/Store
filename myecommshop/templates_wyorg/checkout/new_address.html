@@ -59,6 +59,13 @@
     }
     {%endblock%}
 {% block content_body %}
+
+<style type="text/css">
+    
+.font_size_14 {
+    font-size: 14px;
+}
+</style>
         <div class="d-section">
             <div class="d-section d-spacing-medium d-text-left address-narrow-container-desktop">
                 <div class="d-section d-spacing-medium">
@@ -138,7 +145,7 @@
                         </div>
                     </div>
                 {% endif %}
-                <div class="d-section">
+                <div class="d-section font_size_14">
                     <form method="post"
                           action="{% url 'new_address' %}?cart_id={{cart_id|urlencode}}&coupon_code={{coupon_code|urlencode}}&csrfmiddlewaretoken={{ csrf_token }}&action=NEW_ADDRESS&address_type={{address_type}}">
                         {% csrf_token %}
