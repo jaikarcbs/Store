@@ -56,8 +56,12 @@ function order_payment_authorize(authorization,authorizationID,orderID) {
         window.location.href = "{% url 'paypal_confirmation' %}?transaction_id=" + data.transaction_id;
       }
       else{
+        if(data.type == 'nostock'){
+          $('.no-stock-error').html("<div class='alert alert-danger'><p class='no-stock-error'>"+data.error +".</p></div>")
+        }
+        else{
         window.location.href = "{% url 'paypal_payment_gateway_failure' %}";
-
+      }
       }
       },
       failure: function(err) {

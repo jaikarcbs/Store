@@ -1849,6 +1849,17 @@ def add_review(request):
         # response = json.dumps({'success': 'False', 'html': html})
     # return HttpResponse(response, content_type='application/javascript; charset=utf-8')
 
+def get_basket_count(request,vendor_id,product_slug):
+    cart_item_count = 0
+    v_prod_id = "%s-%s" % (product_slug, vendor_id)
+    vendor_product = VendorProduct.objects.get(product__slug=product_slug,vendor__id=vendor_id)
+    cart_items= CartItem.objects.filter(cart_id=cart.cart2._cart_id(request),vendor_product=vendor_product)
+    for cart_item in cart_items:
+        cart_item_count += cart_item.quantity 
+
+    return cart_item_count
+
+
 def add_to_cart(request):
     # postdata = request.POST.copy()
     # form = ProductAddToCartForm(request, postdata)
@@ -1917,9 +1928,13 @@ def add_to_cart(request):
                     "extra_tags": message.tags,
                 })
 
+            basket_item_count = get_basket_count(request,vendor_id,product_slug)
+            
+
             data = {}
             data['html'] = html
             data['success'] = True
+            data['basket_item_count'] = basket_item_count
             data['messages'] = django_messages
             response = json.dumps(data)
             return HttpResponse(response)
@@ -3473,7 +3488,13 @@ def search_products(request, template_name="search/search.html"):
         search_categories_tree = category_tree_left_facet([cat.get('id') for cat in categories_list], cat_count_dict)
 
     products = build_products(request, cust_category, data)
+    
+    vendor_slug = None
 
+    for vendor_id in vendors:
+        if len(vendors) == 1:
+            vendor = get_object_or_404(Vendor,pk=vendor_id)
+            vendor_slug = vendor.slug
 
     return render(request, template_name, locals())
 
@@ -5085,17 +5106,12 @@ def add_to_cart_thumbnail(request):
                 "message": message.message,
                 "extra_tags": message.tags,
             })
-        cart_item_count = 0
-        v_prod_id = "%s-%s" % (product_slug, vendor_id)
-        vendor_product = VendorProduct.objects.get(product__slug=product_slug,vendor__id=vendor_id)
-        cart_items= CartItem.objects.filter(cart_id=cart.cart2._cart_id(request),vendor_product=vendor_product)
-        for cart_item in cart_items:
-            cart_item_count += cart_item.quantity 
+
+        basket_item_count = get_basket_count(request,vendor_id,product_slug)
 
         data = {}
         data['html'] = html
-        data['product_count'] = cart_item_count
-        data['v_prod_id'] = v_prod_id
+        data['product_count'] = basket_item_count
         data['success'] = True
         data['messages'] = django_messages
         response = json.dumps(data)

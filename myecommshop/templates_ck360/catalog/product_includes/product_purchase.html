@@ -31,6 +31,9 @@
                             {# <i class="d-icon d-icon-cart"></i>#}
                             <input class="btn btn_orange btn-block mt-3" type="submit" id =
                             "add-prod-to-cart" value="Add to Cart">
+                    <div class="basket_item text-center">
+                    {% get_cart_product_count request vendor_product.product.slug vendor_product.vendor_id %}
+                    </div>
                             
                 </form>
             </div>
