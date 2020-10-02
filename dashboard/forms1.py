@@ -5,7 +5,7 @@ from crispy_forms.helper import FormHelper
 from django.forms.models import inlineformset_factory
 from crispy_forms.layout import Layout,Field, Fieldset, ButtonHolder, Submit,Button, Div
 from catalog.models import Category, Taxclass, AttributeOption, HsnCode, Product, Brand,  ProductAttribute, ProductVariationAttribute, ProductCategories, IntraStateTax, InterStateTax, VendorShippingChargesGroup, ShippingChargesSlab,ZipCode
-from checkout.models import DelApi, DelType, DelZone, DelSlot, DelChoice, DelApiParam, DelZonePostcode, ServiceCode
+from checkout.models import DelApi, DelType, DelZone, DelSlot, DelChoice, DelApiParam, DelZonePostcode, ServiceCode, ConsignStatus,SvcCodeDelZoneMap,SvcCodeDelSlotMap,DelChoiceSvcCodeMap
 
 
 
@@ -771,6 +771,41 @@ class DelZonePostcodeForm(forms.ModelForm):
 
 
 
+
+class ConsignStatusForm(forms.ModelForm):
+
+    def __init__(self,*args, **kwargs):
+        super(ConsignStatusForm, self).__init__(*args, **kwargs)
+        self.helper = FormHelper()
+        self.helper.form_tag = False
+        self.helper.disable_csrf = True
+        self.helper.layout = Layout(
+            Div(
+                Div(Field('title'), css_class='col-md-6'),
+                Div(Field('description'), css_class='col-md-6'),
+                css_class = 'row'
+            ),
+            Div(
+                Div(Field('code'), css_class='col-md-6'),
+                Div(Field('del_api_enum'), css_class='col-md-6'),
+                css_class = 'row'
+
+                ),
+            Div(
+                Div(Field('disp_ord'), css_class='col-md-6'),
+                Div(Field('milestone_type'), css_class='col-md-6'),
+                css_class = 'row'
+
+                ),
+
+            )      
+    class Meta:
+        model = ConsignStatus
+        fields = ('title', 'description', 'code', 'del_api_enum', 'disp_ord', 'milestone_type')
+
+
+
+
 class ServiceCodeForm(forms.ModelForm):
 
     def __init__(self, *args,**kwargs):
@@ -816,3 +851,64 @@ class ServiceCodeForm(forms.ModelForm):
         fields = ( 'title','description','chrgs','max_wt_in_grams','add_chrgs_per_kg','code','override_max_wt','chrg_type','del_api_enum','disp_ord','is_weekday','is_sat','is_weekday','is_sat')
 
 
+
+class DelChoiceSvcCodeMapForm(forms.ModelForm):
+
+    def __init__(self,*args, **kwargs):
+        super(DelChoiceSvcCodeMapForm, self).__init__(*args, **kwargs)
+        self.helper = FormHelper()
+        self.helper.form_tag = False
+        self.helper.disable_csrf = True
+        self.helper.form_show_labels = False 
+        
+        self.helper.layout = Layout(
+            Div(
+                Div(Field('del_choice'), css_class='col-md-6'),
+                Div(Field('code'), css_class='col-md-6'),
+                css_class = 'row'
+            ),
+        )      
+    class Meta:
+        model = DelChoiceSvcCodeMap
+        fields = ('del_choice', 'code')
+
+
+class SvcCodeDelZoneMapForm(forms.ModelForm):
+
+    def __init__(self,*args, **kwargs):
+        super(SvcCodeDelZoneMapForm, self).__init__(*args, **kwargs)
+        self.helper = FormHelper()
+        self.helper.form_tag = False
+        self.helper.disable_csrf = True
+        self.helper.form_show_labels = False 
+
+        self.helper.layout = Layout(
+            Div(
+                Div(Field('del_zone'), css_class='col-md-6'),
+                css_class = 'row'
+            ),
+        )      
+    class Meta:
+        model = SvcCodeDelZoneMap
+        fields = ('del_zone',)
+
+
+
+class SvcCodeDelSlotMapForm(forms.ModelForm):
+
+    def __init__(self,*args, **kwargs):
+        super(SvcCodeDelSlotMapForm, self).__init__(*args, **kwargs)
+        self.helper = FormHelper()
+        self.helper.form_tag = False
+        self.helper.disable_csrf = True
+        self.helper.form_show_labels = False 
+
+        self.helper.layout = Layout(
+            Div(
+                Div(Field('del_slot'), css_class='col-md-6'),
+                css_class = 'row'
+            ),
+        )      
+    class Meta:
+        model = SvcCodeDelSlotMap
+        fields = ('del_slot',)

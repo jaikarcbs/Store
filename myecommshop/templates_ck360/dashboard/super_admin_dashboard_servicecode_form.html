@@ -1,0 +1,216 @@
+{% extends "landing_page_base2.html" %}
+{% load crispy_forms_tags %}
+{% load static %}
+{% block inline_css_style %}
+/* set the CSS */
+.toolTip {
+position: absolute;
+min-width: 80px;
+border: 1px solid grey;
+padding: 14px;
+margin-left:10px;
+text-align: center;
+border-radius:5px;
+color:#474747;
+}
+
+.form-check {
+    display: none !important;
+  }
+  .delete-row {
+    position: relative;
+    bottom: 20px;
+    left: 2px;
+
+}
+
+
+{% endblock inline_css_style %}
+{% block content_body %}
+
+<div class="container-fluid mt-3" >
+   
+            <h5>Store Dashboard - Service Code</h5>
+
+{% include "messages.html" %}
+
+      <h4 class="text-center">{{title}}</h4>
+      <hr>
+<form method="post" action="" enctype="multipart/form-data" >
+           {% csrf_token %}
+          <div class="container">
+         {% crispy form %}
+           <br>
+      
+    <h4 class=" mb-2">Serviece Code</h4>
+    <hr>
+     {{ attr_formset.management_form }}
+    {{ attr_formset.non_form_errors.as_ul }}
+    <table id="formset" class="form">
+    {% for form in attr_formset.forms %}
+      {% if forloop.first %}
+      <thead><tr>
+        {% for field in form.visible_fields %}
+        <th>{{ field.label|capfirst }}</th>
+        {% endfor %}
+      </tr></thead>
+      {% endif %}
+      <tr class="{% cycle row1 row2 %} attr_formset">
+      {% for field in form.visible_fields %}
+        <td>
+        {# Include the hidden fields in the form #}
+        {% if forloop.first %}
+          {% for hidden in form.hidden_fields %}
+          {{ hidden }}
+          {% endfor %}
+        {% endif %}
+          {{ field.errors.as_ul }}
+          {{ field|as_crispy_field  }}
+        </td>
+      {% endfor %}
+      </tr>
+    {% endfor %}
+    </table>
+      <hr>
+
+      <br>
+     <h4 class=" mb-2">Delivery Zone </h4>
+     <hr>
+     {{ variation_att_formset.management_form }}
+   {{ variation_att_formset.non_form_errors.as_ul }}
+    <table id="formset" class="form">
+    {% for form in variation_att_formset.forms %}
+      {% if forloop.first %}
+      <thead><tr>
+        {% for field in form.visible_fields %}
+        <th>{{ field.label|capfirst }}</th>
+        {% endfor %}
+      </tr></thead>
+      {% endif %}
+      <tr class="{% cycle row1 row2 %} variation_att_formset">
+      {% for field in form.visible_fields %}
+        <td>
+        {# Include the hidden fields in the form #}
+        {% if forloop.first %}
+          {% for hidden in form.hidden_fields %}
+          {{ hidden }}
+          {% endfor %}
+        {% endif %}
+          {{ field.errors.as_ul }}
+          {{ field|as_crispy_field  }}
+        </td>
+      {% endfor %}
+      </tr>
+    {% endfor %}
+    </table>
+      <hr>
+      <br>
+    <h4 class=" mb-2">Delivery Slot</h4>
+    <hr>
+     {{ categories_formset.management_form }}
+    {{ categories_formset.non_form_errors.as_ul }}
+    <table id="formset" class="form">
+    {% for form in categories_formset.forms %}
+      {% if forloop.first %}
+      <thead><tr>
+        {% for field in form.visible_fields %}
+        <th>{{ field.label|capfirst }}</th>
+        {% endfor %}
+      </tr></thead>
+      {% endif %}
+      <tr class="{% cycle row1 row2 %} categories_formset">
+      {% for field in form.visible_fields %}
+        <td>
+        {# Include the hidden fields in the form #}
+        {% if forloop.first %}
+          {% for hidden in form.hidden_fields %}
+          {{ hidden }}
+          {% endfor %}
+        {% endif %}
+          {{ field.errors.as_ul }}
+          {{ field|as_crispy_field  }}
+        </td>
+      {% endfor %}
+      </tr>
+    {% endfor %}
+    </table>
+      <hr>
+       <br>
+      <hr>
+
+      <input type="submit"value="Save" class="btn btn_orange">
+<a href="{% url 'servicecode_list' %}" class="btn btn-defult" style="width: 97px;">Cancel</a>
+</div>
+
+</form>
+
+
+{% endblock content_body %}
+
+{% block scripts %}
+
+
+{{ block.super }}
+<script type="text/javascript" src="/static/dist/jquery.formset.js"></script>
+
+<script type="text/javascript">
+    $('.attr_formset').formset({
+        addText: 'Add More',
+        deleteText: 'Remove',
+        prefix: 'svccode'
+    });
+</script>
+
+<script type="text/javascript">
+    $('.variation_att_formset').formset({
+        addText: 'Add More',
+        deleteText: 'Remove',
+        prefix: 'delzone'
+    });
+</script>
+
+<script type="text/javascript">
+    $('.categories_formset').formset({
+        addText: 'Add More',
+        deleteText: 'Remove',
+        prefix: 'delslot'
+    });
+</script>
+
+
+
+<script>
+
+function cloneMore(selector, type) {
+    var newElement = $(selector).clone(true);
+    var total = $('#id_' + type + '-TOTAL_FORMS').val();
+    newElement.find(':input').each(function() {
+        var name = $(this).attr('name').replace('-' + (total-1) + '-','-' + total + '-');
+        var id = 'id_' + name;
+        $(this).attr({'name': name, 'id': id}).val('').removeAttr('checked');
+    });
+    newElement.find('label').each(function() {
+        var newFor = $(this).attr('for').replace('-' + (total-1) + '-','-' + total + '-');
+        $(this).attr('for', newFor);
+    });
+    total++;
+    $('#id_' + type + '-TOTAL_FORMS').val(total);
+    $(selector).after(newElement);
+}
+
+
+     $('#add_more_cat').click(function() {
+        cloneMore('div.categories_formset:last', 'delslot');
+    });
+     $('#add_more_attr').click(function() {
+        cloneMore('div.attr_formset:last', 'svccode');
+    });
+    $('#add_more_var').click(function() {
+        cloneMore('div.variation_att_formset:last', 'delzone');
+    }); 
+     
+</script>
+
+{% endblock scripts %}
+               
+                   

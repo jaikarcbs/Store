@@ -308,9 +308,16 @@ urlpatterns = [
     url(r'^superadmin_dashboard_delivery_choice/(?P<pk>\d+)/delete/$', views1.delete_delivery_choice, {}, 'delete_delivery_choice'),
 
     url(r'^superadmin_dashboard_service_code/$', views1.servicecode_list, {}, 'servicecode_list'),
-    # url(r'^pdf_data/$', views.pdf_data, {}, 'pdf_data'),
+
+    url(r'^superadmin_dashboard_service_code/add/$', views1.add_servicecode, {}, 'add_servicecode'),
+    url(r'^superadmin_dashboard_service_code/(?P<pk>\d+)/update/$', views1.edit_servservicecode, {}, 'edit_servservicecode'),
+    url(r'^superadmin_dashboard_service_code/(?P<pk>\d+)/delete/$', views1.delete_servicecode, {}, 'delete_servicecode'),
+
+    url(r'^superadmin_dashboard_consign_status/$', views1.consignstatus_list, {}, 'consignstatus_list'),
+    url(r'^superadmin_dashboard_consign_status/add/$', views1.add_consignstatus, {}, 'add_consignstatus'),
+    url(r'^superadmin_dashboard_consign_status/(?P<pk>\d+)/update/$', views1.edit_consignstatus, {}, 'edit_consignstatus'),
+    url(r'^superadmin_dashboard_consign_status/(?P<pk>\d+)/delete/$', views1.delete_consignstatus, {}, 'delete_consignstatus'),
+
 
 ]
-
-  
 

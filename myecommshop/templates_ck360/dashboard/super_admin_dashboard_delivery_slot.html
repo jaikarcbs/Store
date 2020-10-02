@@ -61,6 +61,7 @@ text-shadow: rgb(176, 190, 217) 1px 1px, rgb(176, 190, 217) -1px -1px, rgb(176, 
       <li class="nav-item"><a class="nav-link active" href="{% url 'delivery_slot' %}">Delivery Slot</a></li>
       <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'delivery_choice' %}">Delivery Choice</a></li>
       <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'servicecode_list' %}">Service Code</a></li>
+      <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'consignstatus_list' %}">Consign Status</a></li>
       
     </ul>
 
@@ -82,17 +83,17 @@ text-shadow: rgb(176, 190, 217) 1px 1px, rgb(176, 190, 217) -1px -1px, rgb(176, 
                     <table class="table table-bordered responsive-table" id="courier_list" class="display" cellspacing="0" width="100%">
                         <thead>
                             <tr>
-                                <th>title</th>
-                                <th>description</th>
-                                <th>code</th>
-                                <th>from_time</th>
-                                <th>till_time</th>
-                                <th>is_weekday</th>
-                                <th>is_sat</th>
-                                <th>is_sunday</th>
-                                <th>max_num_dels</th>
-                                <th>del_api_enum</th>
-                                <th>action</th>
+                                <th>Title</th>
+                                <th>Description</th>
+                                <th>Code</th>
+                                <th>From Time</th>
+                                <th>Till Time</th>
+                                <th>Is Weekday</th>
+                                <th>Is Sat</th>
+                                <th>Is Sunday</th>
+                                <th>Max Num Dels</th>
+                                <th>Del Api Enum</th>
+                                <th>Action</th>
                             </tr>
                         </thead>
                         <tbody>
