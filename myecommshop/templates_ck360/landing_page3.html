@@ -83,7 +83,6 @@
 }
 .container-fluid {
    padding: 0px !important;
-   overflow-x: hidden;
 }
 {# .header-banner {padding-right: 0; padding-left: 0;} #}
 .carousel-item {
@@ -198,7 +197,7 @@
 {% block content_header %}
 {% endblock content_header %}
 {% block content_body %}
-<div class="container-fluid ">
+<div class="container-fluid " style="overflow-x: hidden;">
 <!-- vendors start -->
 {% if request.user.is_authenticated or request.user.is_staff == False or city %}
 <div class="homepage-wrapper">
