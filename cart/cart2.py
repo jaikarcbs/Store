@@ -118,7 +118,7 @@ class NotEnoughProductStockWithVendorError(Exception):
         if settings.ECOMM_COUNTRY == "UK":
             return str("Store -%s does not have enough stock of product -%s" % (self.vendor.title, self.product.title))
         else:
-            return str("Vendor -%s does not have enough stock of product -%s" % (self.vendor.title, self.product.title))
+            return str("Franchise -%s does not have enough stock of product -%s" % (self.vendor.title, self.product.title))
 
 # add an item to the cart*
 def add_to_cart(request, product_slug, vendor_id, quantity):
