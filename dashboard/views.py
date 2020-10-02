@@ -7606,7 +7606,32 @@ def vendor_dashboard_mng_shipment(request, vendor_slug=None, template_name='dash
 
     context = {'vendor_slug':vendor_slug,}
     vendor_title = Vendor.objects.get(slug=vendor_slug).title
-    order_qs=Order.objects.filter(vendor__slug = vendor_slug, del_api_enum="dhl_uk")
+    order_qs=Order.objects.filter(vendor__slug = vendor_slug, del_api_enum="self", status=Order.SUBMITTED)
+    context.update({'order_list':order_qs, 'vendor_title':vendor_title})
+    return render(request, template_name, context)
+
+def vendor_dashboard_mng_dhl_shipment(request, vendor_slug=None, template_name='dashboard/vendor_dashboard_mng_dhl_shipment.html'):
+
+    allow_admin_users_only(request)
+
+    # if not (request.user.is_authenticated and request.user.is_staff == True):
+    #     return render(request, '404.html')
+
+    context = {'vendor_slug':vendor_slug,}
+    vendor_title = Vendor.objects.get(slug=vendor_slug).title
+    order_qs=Order.objects.filter(vendor__slug = vendor_slug, del_api_enum="dhl_uk", status=Order.SUBMITTED)
+    context.update({'order_list':order_qs, 'vendor_title':vendor_title})
+    return render(request, template_name, context)
+def collection_requests(request, vendor_slug=None, template_name='dashboard/collection_requests.html'):
+
+    allow_admin_users_only(request)
+
+    # if not (request.user.is_authenticated and request.user.is_staff == True):
+    #     return render(request, '404.html')
+
+    context = {'vendor_slug':vendor_slug,}
+    vendor_title = Vendor.objects.get(slug=vendor_slug).title
+    order_qs=Order.objects.filter(vendor__slug = vendor_slug, del_api_enum="dhl_uk", status=Order.SUBMITTED)
     context.update({'order_list':order_qs, 'vendor_title':vendor_title})
     return render(request, template_name, context)
 
@@ -7646,7 +7671,7 @@ def vendor_dashboard_mng_shipment_onhold(request, vendor_slug=None, template_nam
 
 
 
-def download_shipment_label(request, vendor_slug=None, order_id=None, template_name='dashboard/download_shipment_label.html'):
+def download_shipment_label(request, vendor_slug=None, order_id=None, template_name='dashboard/delivery_label.html'):
 
     allow_admin_users_only(request)
 
@@ -7681,29 +7706,32 @@ def download_shipment_label(request, vendor_slug=None, order_id=None, template_n
                 residential=None,
 
                 )
-    shipmentlabel = ShipmentLabel(order_id=order.id, carrier_code=order.carrier_code, service_code=order.service_code,  test_label=True,confirmation="none")
+    '''
+    GET THE DELIVERY RELATED PARAMAS AND DOWNLOAD THE LABEL
+    '''
+    # shipmentlabel = ShipmentLabel(order_id=order.id, carrier_code=order.carrier_code, service_code=order.service_code,  test_label=True,confirmation="none")
     # shipstationorder = ShipmentLabel(order_key=None, order_number=order.id, carrier_code=order.carrier_code, service_code=order.service_code, package_code=order.package_code,)
-    order_items = order.order_items.all()
-    total_weight = 0
-    for order_item in order_items:
-        total_weight += order_item.total_weight_in_grams
-    print(total_weight, "total_weight")
-    shipstationweight = ShipStationWeight(units="grams",value=total_weight)
+    # order_items = order.order_items.all()
+    # total_weight = 0
+    # for order_item in order_items:
+    #     total_weight += order_item.total_weight_in_grams
+    # print(total_weight, "total_weight")
+    # shipstationweight = ShipStationWeight(units="grams",value=total_weight)
                
-    shipmentlabel.set_weight(shipstationweight)
+    # shipmentlabel.set_weight(shipstationweight)
                
 
 
-    # shipmentlabel.set_customer_details(order.user.username, order.email)
-    shipmentlabel.set_ship_to_address(ship_address)
-    shipmentlabel.set_ship_from_address(ship_from_address)
+    # # shipmentlabel.set_customer_details(order.user.username, order.email)
+    # shipmentlabel.set_ship_to_address(ship_address)
+    # shipmentlabel.set_ship_from_address(ship_from_address)
 
 
-    r = shipmentlabel.create_label('c87c1deac55a46d4bd82be8c48f8d20e', 'aafc37acdca845a8b6b3291101313ca5')
-    print(r, "r")
-    print(r.labelData)
-    assert False
-    context.update({'order_list':order_qs})
+    # r = shipmentlabel.create_label('c87c1deac55a46d4bd82be8c48f8d20e', 'aafc37acdca845a8b6b3291101313ca5')
+    # print(r, "r")
+    # print(r.labelData)
+    # assert False
+    # context.update({'order_list':order_qs})
     return render(request, template_name, context)
 
 
