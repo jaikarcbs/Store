@@ -2933,13 +2933,19 @@ def build_facet(request, search_url_full_path, data, show_extra_filters, categor
 
             for br in brand_qs:
                 br["checked"] = False
-                bid = u'%s' % br.get("title")
+                if settings.ECOMM_COUNTRY == "UK":
+                    bid = u'%s' % br.get("id")
+                else:
+                    bid = u'%s' % br.get("title")
                 if bid in brands:
                     br["checked"] = True
 
                 br["product_count"] = Product.objects.filter(brand_info__id=br.get('id')).count()
 
-                url_param = build_list_values_to_url_multi_value_parameter(brands, br, 'title')
+                if settings.ECOMM_COUNTRY == "UK":
+                    url_param = build_list_values_to_url_multi_value_parameter(brands, br, 'id')
+                else:
+                    url_param = build_list_values_to_url_multi_value_parameter(brands, br, 'title')
                 if url_param != '':
                     br['url'] = replace_or_delete_query_param(search_url_full_path, {'ref_rfb': url_param, 'exf': ''})
                 else:
@@ -3454,7 +3460,6 @@ def search_products(request, template_name="search/search.html"):
     #             "vendors":serviceable_list,
     #         })
     # else:
-
     kwargs.update({
         "wishlist_list":wishlist_list,
         
@@ -3489,11 +3494,13 @@ def search_products(request, template_name="search/search.html"):
     products = build_products(request, cust_category, data)
     
     vendor_slug = None
-
-    for vendor_id in vendors:
-        if len(vendors) == 1:
-            vendor = get_object_or_404(Vendor,pk=vendor_id)
-            vendor_slug = vendor.slug
+    if settings.ECOMM_COUNTRY == "UK":
+        if len(vendor_list) == 1:
+            for vendor in vendor_list:
+                vendor_slug = vendor.get('slug',None)
+        elif len(vendors) == 1:
+                vendor = Vendor.objects.filter(id__in=vendors).first()
+                vendor_slug = vendor.slug
 
     return render(request, template_name, locals())
 
@@ -3796,12 +3803,19 @@ def browse_brand_landing(request, brand_slug=None, template_name="catalog/browse
     no_image_placeholder_path = NO_IMAGE_PLACEHOLDER_NAME_200x100
 
     brand = get_object_or_404(Brand, slug=brand_slug)
-    brands.append(u'%s' % brand.title)
+    if settings.ECOMM_COUNTRY == "UK":
+        brands.append(u'%s' % brand.id)
+    else:
+        brands.append(u'%s' % brand.title)
 
     search_url_full_path = replace_url_path(request.get_full_path(), reverse('search_products'))
     search_url_full_path = replace_or_delete_query_param(
         search_url_full_path, {'exf': '', 'ref_ct_so_ord': 'brd_rnk_srt'}, replace=True, delete=False)
-    search_url_full_path = replace_or_delete_query_param(search_url_full_path, {'ref_rfb': brand.title},
+    if settings.ECOMM_COUNTRY == "UK":
+        search_url_full_path = replace_or_delete_query_param(search_url_full_path, {'ref_rfb': brand.id},
+                                                         replace=True, delete=False)
+    else:
+        search_url_full_path = replace_or_delete_query_param(search_url_full_path, {'ref_rfb': brand.title},
                                                          replace=True, delete=False)
     search_url_full_path = replace_or_delete_query_param(search_url_full_path, {'page': ''}, replace=False, delete=True)
 
@@ -3878,7 +3892,10 @@ def browse_brand_landing(request, brand_slug=None, template_name="catalog/browse
     vendor_slug = None
     if settings.ECOMM_COUNTRY=="UK" and brand.vendor:
         vendor_slug = brand.vendor.slug
-
+    # if settings.ECOMM_COUNTRY == "UK" and len(vendor_list) == 1:
+    #     for vendor in vendor_list:
+    #         vendor_slug = vendor.get('slug',None) 
+            
     return render(request, template_name, locals())
 
 def browse_vendor_landing(request, vendor_slug=None, template_name="catalog/vendor2.html"):
