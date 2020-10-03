@@ -84,7 +84,7 @@ text-shadow: rgb(176, 190, 217) 1px 1px, rgb(176, 190, 217) -1px -1px, rgb(176, 
                         <thead>
                             <tr>
                                 <th>Title</th>
-                                <th>Description</th>
+                                <!-- <th>Description</th> -->
                                 <th>Code</th>
                                 <th>From Time</th>
                                 <th>Till Time</th>
@@ -100,13 +100,13 @@ text-shadow: rgb(176, 190, 217) 1px 1px, rgb(176, 190, 217) -1px -1px, rgb(176, 
                             {% for deli in delivery %}
                             <tr>
                                 <td>{{deli.title}}</td>
-                                <td>{{deli.description}}</td>
+                                <!-- <td>{{deli.description}}</td> -->
                                 <td>{{deli.code}}</td>
                                 <td>{{deli.from_time}}</td>
                                 <td>{{deli.till_time}}</td>
-                                <td>{{deli.is_weekday}}</td>
-                                <td>{{deli.is_sat}}</td>
-                                <td>{{deli.is_sunday}}</td>
+                                <td>{{deli.is_weekday|yesno:"Yes,No"}}</td>
+                                <td>{{deli.is_sat|yesno:"Yes,No"}}</td>
+                                <td>{{deli.is_sunday|yesno:"Yes,No"}}</td>
                                 <td>{{deli.max_num_dels}}</td>
                                 <td>{{deli.del_api_enum}}</td>
                                 <td>

@@ -325,7 +325,11 @@ urlpatterns = [
     url(r'^(?P<vendor_slug>[\w-]+)/vendorsvccodecharg/(?P<pk>\d+)/$', views1.edit_vendor_vendorsvccodechrg, {}, 'edit_vendor_vendorsvccodechrg'),
     url(r'^(?P<vendor_slug>[\w-]+)/vendorsvccodecharg/(?P<pk>\d+)/delete/$', views1.delete_vendor_vendorsvccodechrg, {}, 'delete_vendor_vendorsvccodechrg'),
     
-
+    url(r'^(?P<vendor_slug>[\w-]+)/vendordelapi/$', views1.vendor_dashboard_vendordelapi, {}, 'vendor_dashboard_vendordelapi'),
+    url(r'^(?P<vendor_slug>[\w-]+)/vendordelapi/add/$', views1.vendor_dashboard_add_vendordelapi, {}, 'vendor_dashboard_add_vendordelapi'),
+    url(r'^(?P<vendor_slug>[\w-]+)/vendordelapi/(?P<pk>\d+)/$', views1.vendor_dashboard_edit_vendordelapi, {}, 'vendor_dashboard_edit_vendordelapi'),
+    url(r'^(?P<vendor_slug>[\w-]+)/vendordelapi/(?P<pk>\d+)/delete/$', views1.delete_vendor_dashboard_vendordelapi, {}, 'delete_vendor_dashboard_vendordelapi'),
+    
 
 ]
 

@@ -59,7 +59,8 @@
 
             </ul>   
             <ul class="nav nav-tabs">
-                  <li class="nav-item"><a class="nav-link tabs-2" href="{% url 'vendor_dashboard_vendorsvccodechrg' vendor_slug=vendor_slug %}">Vendor Svc Code Charges</a></li>
+                  <li class="nav-item"><a class="nav-link tabs-2" href="{% url 'vendor_dashboard_vendorsvccodechrg' vendor_slug=vendor_slug %}">Store Svc Code Charges</a></li>
+                  <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_vendordelapi' vendor_slug=vendor_slug %}">Store Order Api</a></li>
                   </ul>
   <br>
      <div>
@@ -69,7 +70,7 @@
 
         <div class="card mb-3">
             <div class="card-header" >
-                <span>Vendor Service Code charges</span>
+                <span>Store Service Code charges</span>
           </div>
             <div style="padding:10px;">
               <div class="card-body">
@@ -77,10 +78,10 @@
               <table class="table table-bordered" id="courier_list" class="display" cellspacing="0" width="100%">
               <thead>
                 <tr>
-                  <th>vendor Type</th>
-                  <th>svc_code</th>
-                  <th>chrgs</th>
-                  <th>add_chrgs_per_kg</th>
+                  <th>Store Type</th>
+                  <th>Svc Code</th>
+                  <th>Chrgs</th>
+                  <th>Add Chrgs Per Kg</th>
                   <th>Actions</th>
                   
                 </tr>

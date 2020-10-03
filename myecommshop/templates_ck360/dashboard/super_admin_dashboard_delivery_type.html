@@ -84,7 +84,7 @@ text-shadow: rgb(176, 190, 217) 1px 1px, rgb(176, 190, 217) -1px -1px, rgb(176, 
                         <thead>
                             <tr>
                                 <th>Title</th>
-                                <th>Description</th>
+                                <!-- <th>Description</th> -->
                                 <th>Code</th>
                                 <th>Del Api Enum</th>
                                 <th>Action</th>
@@ -94,8 +94,8 @@ text-shadow: rgb(176, 190, 217) 1px 1px, rgb(176, 190, 217) -1px -1px, rgb(176, 
                             {% for deli in delivery %}
                             <tr>
                                 <td>{{deli.title}}</td>
-                                <td>{{deli.description}}</td>
-                                <td>{{deli.code}}</td>
+                                <!-- <td>{{deli.description}}</td> -->
+                                <td>{{deli.code| default_if_none:" "}}</td>
                                 <td>{{deli.del_api_enum}}</td>
                                 <td>
                                     <a class="btn btn-outline-success" href="{% url 'edit_delivery_type' pk=deli.pk %}"> Edit</a> <a class="btn btn-outline-danger" href="{% url 'delete_delivery_type' pk=deli.pk  %}"> Delete</a></td>

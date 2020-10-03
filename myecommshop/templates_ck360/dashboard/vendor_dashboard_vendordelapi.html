@@ -1,0 +1,127 @@
+{% extends "landing_page_base2.html" %}
+{% load crispy_forms_tags %}
+{% block inline_css_style %}
+/* set the CSS */
+.toolTip {
+position: absolute;
+min-width: 80px;
+border: 1px solid grey;
+padding: 14px;
+margin-left:10px;
+text-align: center;
+border-radius:5px;
+color:#474747;
+}
+table.dataTable tr th.select-checkbox.selected::after {
+    content: "✔";
+    margin-top: -11px;
+    margin-left: -4px;
+    text-align: center;
+    text-shadow: rgb(176, 190, 217) 1px 1px, rgb(176, 190, 217) -1px -1px, rgb(176, 190, 217) 1px -1px, rgb(176, 190, 217) -1px 1px;
+}
+{% endblock inline_css_style %}
+{% block content_body %}
+
+
+<div class="container-fluid mt-5">
+    
+ <h5>Store Delivery Api Dashboard  -  {{vendor_title}}</h5>
+            
+            <ul class="nav nav-tabs  bg-light mt-3 mb-3">
+              <li class="nav-item" ><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_order' vendor_slug=vendor_slug %}">Order Summary</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_customer' vendor_slug=vendor_slug %}">Customer</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_queries' vendor_slug=vendor_slug %}">Queries</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_returns' vendor_slug=vendor_slug %}">Returns</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_catalog' vendor_slug=vendor_slug %}">Catalog</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_order_cancel' vendor_slug=vendor_slug %}">Order Cancel</a></li>
+              <li class="nav-item" ><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_catalog_setup' vendor_slug=vendor_slug %}">Catalog Setup</a></li>
+              <li class="nav-item" ><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_delivery_option' vendor_slug=vendor_slug %}">Delivery Option</a></li> 
+                 <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_payment_option' vendor_slug=vendor_slug %}">Payment Option</a></li>
+                  <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_freeshpordval' vendor_slug=vendor_slug %}">Free Shipping Order Value</a></li>
+                    
+                  <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_mng_shipment' vendor_slug=vendor_slug %}">Manage Delivery</a></li>
+                  <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_payment_gateway' vendor_slug=vendor_slug %}">Payment Gateway</a></li>
+                  <li class="nav-item"><a class="nav-link tabs-2" href="{% url 'vendor_dashboard_vendorsvccodechrg' vendor_slug=vendor_slug %}">Delivery Config</a></li>
+
+
+            </ul>
+            <ul class="nav nav-tabs">
+                  <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_vendorsvccodechrg' vendor_slug=vendor_slug %}">Store Svc Code Charges</a></li>
+                  <li class="nav-item"><a class="nav-link tabs-2" href="{% url 'vendor_dashboard_vendordelapi' vendor_slug=vendor_slug %}">Store Order Api</a></li>
+                  </ul>
+<br>
+
+{% include "messages.html" %}
+ 
+
+<div class="container-fluid">
+ 
+     <div class="col-md-4 mt-auto">
+      <a href="{% url 'vendor_dashboard_add_vendordelapi' vendor_slug=vendor_slug %}" class="btn btn_orange btn-block active">Add Store Delivery Api</a>
+    </div></div>
+      <br>
+
+
+       <div class="card mb-3">
+              <div class="card-header">
+          <strong>Store Delivey Api LIST</strong>
+          </div>
+            <div style="padding:10px;">
+              <div class="card-body">
+                  
+              <table class="table table-bordered" id="product_list" class="display" cellspacing="0" width="100%">
+              <thead>
+                <tr>
+                  <th>Store</th>
+                  <th>Is Active</th>
+                  <th>Del Api enum </th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for p in pay %}
+               <tr>
+                <td>{{p.vendor|default:""}}</td>
+                <td>{{p.is_active|yesno:"Yes,No"}}</td>
+                <td>{{p.del_api_enum}}</td>
+                {% comment %}
+                {% endcomment %}
+                <td><a class="btn btn-outline-success" href="{% url 'vendor_dashboard_edit_vendordelapi' vendor_slug=vendor_slug pk=p.pk %}" > Edit</a> <a class="btn btn-outline-danger" href="{% url 'delete_vendor_dashboard_vendordelapi' vendor_slug=vendor_slug pk=p.pk %}"> Delete</a></td>
+                </tr>
+               {% endfor %}
+              </tbody>
+
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+
+{% endblock content_body %}
+
+{% block scripts %}
+
+{{ block.super }}
+
+
+
+<script type="text/javascript">
+$(document).ready(function () { 
+    var oTable = $('#product_list').dataTable({
+        "lengthMenu": [[10, 25, 50,100,500,1000, -1], [10, 25, 50,100,500,1000, "All"]]
+
+    });
+
+ 
+});
+</script>
+
+{% endblock scripts %}
+
+
+    
+   

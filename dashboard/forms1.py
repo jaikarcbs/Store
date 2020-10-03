@@ -5,7 +5,7 @@ from crispy_forms.helper import FormHelper
 from django.forms.models import inlineformset_factory
 from crispy_forms.layout import Layout,Field, Fieldset, ButtonHolder, Submit,Button, Div
 from catalog.models import Category, Taxclass, AttributeOption, HsnCode, Product, Brand,  ProductAttribute, ProductVariationAttribute, ProductCategories, IntraStateTax, InterStateTax, VendorShippingChargesGroup, ShippingChargesSlab,ZipCode
-from checkout.models import DelApi, DelType, DelZone, DelSlot, DelChoice, DelApiParam, DelZonePostcode, ServiceCode, ConsignStatus,SvcCodeDelZoneMap,SvcCodeDelSlotMap,DelChoiceSvcCodeMap,VendorSvcCodeChrg
+from checkout.models import DelApi, DelType, DelZone, DelSlot, DelChoice, DelApiParam, DelZonePostcode, ServiceCode, ConsignStatus,SvcCodeDelZoneMap,SvcCodeDelSlotMap,DelChoiceSvcCodeMap,VendorSvcCodeChrg,VendorDelApi,VendorDelApiParam
 
 
 
@@ -649,9 +649,6 @@ class DelChoiceForm(forms.ModelForm):
 
 
 
-
-# ______________________________________
-
 class DelApiForm(forms.ModelForm):
 
     def __init__(self, *args,**kwargs):
@@ -927,17 +924,58 @@ class VendorSvcCodeChrgForm(forms.ModelForm):
 
         self.helper.layout = Layout(
             Div(
-                Div(Field('vendor'), css_class='col-md-6'),
+                # Div(Field('vendor'), css_class='col-md-6'),
                 Div(Field('svc_code'), css_class='col-md-6'),
+                Div(Field('chrgs'), css_class='col-md-6'),
                 css_class = 'row'
             ),
             Div(
-                Div(Field('chrgs'), css_class='col-md-6'),
                 Div(Field('add_chrgs_per_kg'), css_class='col-md-6'),
                 css_class = 'row'
             ),
         )      
     class Meta:
         model = VendorSvcCodeChrg
-        fields = ('vendor','svc_code','chrgs','add_chrgs_per_kg')
+        fields = ('svc_code','chrgs','add_chrgs_per_kg')
 
+
+class VendorDelApiForm(forms.ModelForm):
+
+    def __init__(self,*args, **kwargs):
+        super(VendorDelApiForm, self).__init__(*args, **kwargs)
+        self.helper = FormHelper()
+        self.helper.form_tag = False
+        self.helper.disable_csrf = True
+        self.helper.form_show_labels = True 
+
+        self.helper.layout = Layout(
+            Div(
+                Div(Field('is_active'), css_class='col-md-6'),
+                Div(Field('del_api_enum'), css_class='col-md-6'),
+                css_class = 'row'
+            ),
+        )      
+    class Meta:
+        model = VendorDelApi
+        fields = ('is_active','del_api_enum')
+
+
+class VendorDelApiParamForm(forms.ModelForm):
+
+    def __init__(self,*args, **kwargs):
+        super(VendorDelApiParamForm, self).__init__(*args, **kwargs)
+        self.helper = FormHelper()
+        self.helper.form_tag = False
+        self.helper.disable_csrf = True
+        self.helper.form_show_labels = False 
+
+        self.helper.layout = Layout(
+            Div(
+                Div(Field('key'), css_class='col-md-6'),
+                Div(Field('val'), css_class='col-md-6'),
+                css_class = 'row'
+            ),
+        )      
+    class Meta:
+        model = VendorDelApiParam
+        fields = ('key','val')

@@ -84,7 +84,7 @@ text-shadow: rgb(176, 190, 217) 1px 1px, rgb(176, 190, 217) -1px -1px, rgb(176, 
                         <thead>
                             <tr>
                                 <th>Title</th>
-                                <th>Description</th>
+                                <!-- <th>Description</th> -->
                                 <th>Chrgs</th>
                                 <th>Max Wt In Grams</th>
                                 <th>Add Chrgs Per Kg</th>
@@ -95,8 +95,8 @@ text-shadow: rgb(176, 190, 217) 1px 1px, rgb(176, 190, 217) -1px -1px, rgb(176, 
                                 <th>Disp Ord</th>
                                 <th>Is Weekday</th>
                                 <th>Is Sat</th>
-                                <th>Is Weekday</th>
-                                <th>Is Sat</th>
+                                <th>Is Sunday</th>
+                                <th>Is Priority Svc</th>
                                 <th>Action</th>
                             </tr>
                         </thead>
@@ -104,19 +104,19 @@ text-shadow: rgb(176, 190, 217) 1px 1px, rgb(176, 190, 217) -1px -1px, rgb(176, 
                             {% for deli in delivery %}
                             <tr>
                                 <td>{{deli.title}}</td>
-                                <td>{{deli.description}}</td>
+                                <!-- <td>{{deli.description}}</td> -->
                                 <td>{{deli.chrgs}}</td>
                                 <td>{{deli.max_wt_in_grams}}</td>
                                 <td>{{deli.add_chrgs_per_kg}}</td>
-                                <td>{{deli.code}}</td>
+                                <td>{{deli.code| default_if_none:" "}}</td>
                                 <td>{{deli.override_max_wt}}</td>
                                 <td>{{deli.chrg_type}}</td>
                                 <td>{{deli.del_api_enum}}</td>
                                 <td>{{deli.disp_ord}}</td>
-                                <td>{{deli.is_weekday}}</td>
-                                <td>{{deli.is_sat}}</td>
-                                <td>{{deli.is_weekday}}</td>
-                                <td>{{deli.is_sat}}</td>
+                                <td>{{deli.is_weekday | yesno:"Yes,No"}}</td>
+                                <td>{{deli.is_sat | yesno:"Yes,No"}}</td>
+                                <td>{{deli.is_sunday | yesno:"Yes,No"}}</td>
+                                <td>{{deli.is_priority_svc | yesno:"Yes,No"}}</td>
                                 <td>
                                     <a class="btn btn-outline-success" href="{% url 'edit_servservicecode' pk=deli.pk %}"> Edit</a> <a class="btn btn-outline-danger" href="{% url 'delete_servicecode' pk=deli.pk  %}"> Delete</a></td>
                             </tr>
