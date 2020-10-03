@@ -2021,7 +2021,7 @@ def vendor_dashboard_edit_vendordelapi(request,pk,vendor_slug,template_name='das
                 # pay_method = form.cleaned_data.pop('payment_method')
                 # p = VendorDelApi.objects.filter(id=pk).update(vendor=vendor,payment_method=pay_method,**form.cleaned_data)
                 for p_form in param_formset:
-                    key_id = p_form.cleaned_data.get('id')
+                    key_id = p_form.cleaned_data.get('key')
                     if key_id:
                         if p_form.cleaned_data.get('id'):
                             if not p_form.cleaned_data.get('DELETE'):

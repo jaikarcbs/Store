@@ -25,7 +25,7 @@ table.dataTable tr th.select-checkbox.selected::after {
 
 <div class="container-fluid mt-5">
     
- <h5>Store Delivery Api Dashboard  -  {{vendor_title}}</h5>
+ <h5>Store Dashboard  -  {{vendor_title}}</h5>
             
             <ul class="nav nav-tabs  bg-light mt-3 mb-3">
               <li class="nav-item" ><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_order' vendor_slug=vendor_slug %}">Order Summary</a></li>
@@ -41,14 +41,14 @@ table.dataTable tr th.select-checkbox.selected::after {
                     
                   <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_mng_shipment' vendor_slug=vendor_slug %}">Manage Delivery</a></li>
                   <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_payment_gateway' vendor_slug=vendor_slug %}">Payment Gateway</a></li>
-                  <li class="nav-item"><a class="nav-link tabs-2" href="{% url 'vendor_dashboard_vendorsvccodechrg' vendor_slug=vendor_slug %}">Delivery Config</a></li>
+                  <li class="nav-item"><a class="nav-link tabs-2" href="{% url 'vendor_dashboard_vendordelapi' vendor_slug=vendor_slug %}">Delivery Config</a></li>
 
 
             </ul>
             <ul class="nav nav-tabs">
-                  <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_vendorsvccodechrg' vendor_slug=vendor_slug %}">Store Svc Code Charges</a></li>
-                  <li class="nav-item"><a class="nav-link tabs-2" href="{% url 'vendor_dashboard_vendordelapi' vendor_slug=vendor_slug %}">Store Order Api</a></li>
-                  </ul>
+                <li class="nav-item"><a class="nav-link tabs-2" href="{% url 'vendor_dashboard_vendordelapi' vendor_slug=vendor_slug %}">Delivery API</a></li>
+                <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_vendorsvccodechrg' vendor_slug=vendor_slug %}">Delivery Charges</a></li>
+            </ul>
 <br>
 
 {% include "messages.html" %}
@@ -56,8 +56,8 @@ table.dataTable tr th.select-checkbox.selected::after {
 
 <div class="container-fluid">
  
-     <div class="col-md-4 mt-auto">
-      <a href="{% url 'vendor_dashboard_add_vendordelapi' vendor_slug=vendor_slug %}" class="btn btn_orange btn-block active">Add Store Delivery Api</a>
+     <div>
+      <a href="{% url 'vendor_dashboard_add_vendordelapi' vendor_slug=vendor_slug %}" class="btn btn_orange btn-block active col-md-3">Add Store Delivery Api</a>
     </div></div>
       <br>
 
