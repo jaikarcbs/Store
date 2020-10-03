@@ -53,6 +53,8 @@ class CompanyProfileAdmin(admin.ModelAdmin):
         'facebook_url',
         'twitter_url',
         'linkedin_url',
+        'instagram_url',
+        'pinterest_url',
         'time_interval_in_secs',
     )
     # list_filter = ('created', 'modified')
