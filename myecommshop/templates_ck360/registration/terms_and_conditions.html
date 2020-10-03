@@ -31,14 +31,10 @@
         <h5> Terms and Conditions </h5>
         <div class="card mt-3">
             <div class="card-body text-justify">
-                <span class="color_orange">PLEASE READ THE FOLLOWING TERMS AND CONDITIONS OF USE CAREFULLY BEFORE USING
-                    THIS WEBSITE.</span> All
-                users of this site agree that access to and use of this site are subject to the following terms
-                and conditions and other applicable law. If you do not agree to these terms and conditions,
-                please do not use this site.
+                <span class="color_orange">{{ flatpage.title }}</span> {{flatpage.content}}
             </div>
         </div>
-    
+        {% comment %}
         <button type="button" class="btn btn_outline_orange mt-3" data-toggle="collapse" data-target="#demo">
             Warranty Disclaimer
         </button>
@@ -51,6 +47,7 @@
                 deserunt mollit anim id est laborum.
             </div>
         </div>
+        {% endcomment %}
     </div>
 
 {% endblock content_body %}
