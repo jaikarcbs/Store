@@ -27,7 +27,13 @@
 .product_search:hover {
     background-color: #d6600b;
 }
-
+.comp_logo{
+    height: 70px;
+    width: 100%;
+}
+.wishlist_cart{
+  height: 30px;
+}
 
 .d-ordered-list.d-nostyle li, .d-unordered-list.d-nostyle li, ol.d-nostyle li, ul.d-nostyle li {
     list-style: none;
@@ -37,7 +43,7 @@
     <nav class="navbar navbar-expand-lg navbar-light navbar_shadow">
     <!-- Brand -->
         <a class="navbar-brand" href="{% url 'new_home' %}">
-            <img src="{% static '/images/logo.svg' %}" alt="logo">
+            <img src="{% static '/images/logo.svg' %}" class="comp_logo" alt="logo">
         </a>
         <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
             <span class="navbar-toggler-icon"></span>
@@ -93,7 +99,7 @@
                     {% else %}
                     <li class="nav-item ml-1 mt-2">
                         <a href="{% url 'wishlist' %}" class="no_decor">
-                            <img src="{% static '/images/favourite.svg' %}">
+                            <img src="{% static '/images/favourite.svg' %}" class="wishlist_cart">
                              <span class="badge badge_orange" id="wishlist_count">0</span>
                         </a>
                     </li>

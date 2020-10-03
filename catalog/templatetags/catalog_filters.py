@@ -247,7 +247,7 @@ def get_bootstrap_alert_msg_css_name(tags):
     return 'danger' if tags == 'error' else tags
 
 from cart.models import CartItem
-from catalog.models import VendorProduct
+from catalog.models import VendorProduct,Category,Brand
 from cart import cart2
 
 @register.inclusion_tag("tags/cart_product_count.html")
@@ -262,3 +262,26 @@ def get_cart_product_count(request,product_slug,vendor_id):
         cart_item_count += cart_item.quantity 
 
     return locals()
+
+
+
+@register.inclusion_tag("tags/left_facet_vendor_name.html")
+def get_vendor_name(request,cat_slug):
+    vendor_title = None
+    category = Category.objects.get(slug=cat_slug)
+    if category.vendor:
+        vendor_title = category.vendor.title
+
+    return locals()
+
+
+@register.inclusion_tag("tags/left_facet_vendor_name.html")
+def get_brand_vendor_name(request,brand_slug):
+    vendor_title = None
+    brand = Brand.objects.get(slug=brand_slug)
+    if brand.vendor:
+        vendor_title = brand.vendor.title
+
+    return locals()
+
+
