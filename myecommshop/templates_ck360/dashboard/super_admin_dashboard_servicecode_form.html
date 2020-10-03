@@ -39,7 +39,71 @@ color:#474747;
 <form method="post" action="" enctype="multipart/form-data" >
            {% csrf_token %}
           <div class="container">
-         {% crispy form %}
+          <div class="row">
+              <div class="col-md-6 form-group mb-3 1">
+                      {{ form.chrgs|as_crispy_field }}
+              </div>
+              <div class="col-md-6 form-group mb-3 2">
+                      {{ form.max_wt_in_grams|as_crispy_field }}
+              </div>
+          </div> 
+          <div class="row">
+              <div class="col-md-6 form-group mb-3 1">
+                      {{ form.add_chrgs_per_kg|as_crispy_field }}
+              </div>
+              <div class="col-md-6 form-group mb-3 2">
+                      {{ form.code|as_crispy_field }}
+              </div>
+          </div>
+          <div class="row">
+              <div class="col-md-6 form-group mb-3 1">
+                      {{ form.override_max_wt|as_crispy_field }}
+              </div>
+              <div class="col-md-6 form-group mb-3 2">
+                      {{ form.chrg_type|as_crispy_field }}
+              </div>
+          </div>  
+           <div class="row">
+              <div class="col-md-6 form-group mb-3 1">
+                      {{ form.del_api_enum|as_crispy_field }}
+              </div>
+              <div class="col-md-6 form-group mb-3 2">
+                      {{ form.disp_ord|as_crispy_field }}
+              </div>
+          </div>   
+          <div class="row">
+              <div id="week"  onchange="valueChanged()" class="col-md-6 form-group mb-3 1">
+                      {{ form.is_weekday|as_crispy_field }}
+              </div>
+              <div id="sat" onchange="valueChanged2()" class="col-md-6 form-group mb-3 2">
+                      {{ form.is_sat|as_crispy_field }}
+              </div>
+          </div>   
+          <div class="row">
+              <div id="sun" onchange="valueChanged3()" class="col-md-6 form-group mb-3 1">
+                      {{ form.is_sunday|as_crispy_field }}
+              </div>
+              <div id="pri" onchange="valueChanged4()" class="col-md-6 form-group mb-3 2">
+                      {{ form.is_priority_svc|as_crispy_field }}
+              </div>
+          </div>
+
+           <!-- {{ form.chrgs|as_crispy_field }} -->
+            <!-- {{ form.max_wt_in_grams|as_crispy_field }} -->
+
+            <!-- {{ form.add_chrgs_per_kg|as_crispy_field }} -->
+            <!-- {{ form.code|as_crispy_field }} -->
+            <!-- {{ form.override_max_wt|as_crispy_field }} -->
+            <!-- {{ form.chrg_type|as_crispy_field }} -->
+            <!-- {{ form.del_api_enum|as_crispy_field }} -->
+            <!-- {{ form.disp_ord|as_crispy_field }} -->
+            <!-- {{ form.is_weekday|as_crispy_field }} -->
+            <!-- {{ form.is_sat|as_crispy_field }} -->
+            <!-- {{ form.is_sunday|as_crispy_field }} -->
+            <!-- {{ form.is_priority_svc|as_crispy_field }} -->
+          </div>
+
+         <!-- {% crispy form %} -->
            <br>
       
     <h4 class=" mb-2">Serviece Code</h4>
@@ -209,6 +273,113 @@ function cloneMore(selector, type) {
         cloneMore('div.variation_att_formset:last', 'delzone');
     }); 
      
+</script>
+
+<script>
+// function myFunction() {
+//   document.getElementById("myCheck").disabled = true;
+// }
+// if document.querySelector('#week:checked') === null
+//   alert("week selected")
+
+
+
+// const cb = document.getElementById('week');
+// console.log(cb.checked);
+// alert(cd.checked)
+
+
+
+
+// function myFunction() {
+//   var checkBox = document.getElementById("week");
+//   if (checkBox.checked == true){
+//     document.getElementById("sat").disabled = true;
+//   } else {
+//      text.style.display = "none";
+//   }
+// }
+
+// $(function() {
+// if ($('#week').prop('checked', true)) {
+//   $("#sat").attr("disabled", true);
+//   $("#sun").attr("disabled", true);
+//   $("#pri").attr("disabled", true);
+//   }
+// });
+  // $("#id_is_sat").attr("disabled", true);
+
+    // if( $("#id_is_weekday").is(":checked") )
+    // }
+    //   alert('it working')
+    // }
+
+
+// $(document).ready(function()
+// {  
+//     if( $("#id_is_weekday").is(":checked") )
+//     {
+//       alert('it working')
+//     }
+
+// });
+
+
+
+
+
+function valueChanged() {
+  if($('#id_is_weekday').is(":checked")){   
+      $("#id_is_sat").attr("disabled", true);
+      $("#id_is_sunday").attr("disabled", true);
+      $("#id_is_priority_svc").attr("disabled", true);
+  }else
+  {
+      $("#id_is_sat").attr("disabled", false);
+      $("#id_is_sunday").attr("disabled", false);
+      $("#id_is_priority_svc").attr("disabled", false);
+}
+};
+
+
+function valueChanged2() {
+  if($('#id_is_sat').is(":checked")){   
+      $("#id_is_weekday").attr("disabled", true);
+      $("#id_is_sunday").attr("disabled", true);
+      $("#id_is_priority_svc").attr("disabled", true);
+  }else
+  {
+      $("#id_is_weekday").attr("disabled", false);
+      $("#id_is_sunday").attr("disabled", false);
+      $("#id_is_priority_svc").attr("disabled", false);
+}
+};
+
+function valueChanged3() {
+  if($('#id_is_sunday').is(":checked")){   
+      $("#id_is_sat").attr("disabled", true);
+      $("#id_is_weekday").attr("disabled", true);
+      $("#id_is_priority_svc").attr("disabled", true);
+  }else
+  {
+      $("#id_is_sat").attr("disabled", false);
+      $("#id_is_weekday").attr("disabled", false);
+      $("#id_is_priority_svc").attr("disabled", false);
+}
+};
+
+function valueChanged4() {
+  if($('#id_is_priority_svc').is(":checked")){   
+      $("#id_is_sat").attr("disabled", true);
+      $("#id_is_sunday").attr("disabled", true);
+      $("#id_is_weekday").attr("disabled", true);
+  }else
+  {
+      $("#id_is_sat").attr("disabled", false);
+      $("#id_is_sunday").attr("disabled", false);
+      $("#id_is_weekday").attr("disabled", false);
+}
+};
 </script>
 
 {% endblock scripts %}

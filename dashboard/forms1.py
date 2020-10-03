@@ -810,44 +810,63 @@ class ServiceCodeForm(forms.ModelForm):
         self.helper = FormHelper()
         self.helper.form_tag = False
         self.helper.disable_csrf = True
-        self.helper.layout = Layout(
-              Div(
-                Div(Field('title'), css_class="col-md-6"),
-                Div(Field('description'), css_class="col-md-6"),
-                css_class='row'
-            ),              
-              Div(
-                Div(Field('chrgs'), css_class="col-md-6"),
-                Div(Field('max_wt_in_grams'), css_class="col-md-6"),
-                css_class='row'
-            ),              Div(
-                Div(Field('add_chrgs_per_kg'), css_class="col-md-6"),
-                Div(Field('code'), css_class="col-md-6"),
-                css_class='row'
-            ),              Div(
-                Div(Field('override_max_wt'), css_class="col-md-6"),
-                Div(Field('chrg_type'), css_class="col-md-6"),
-                css_class='row'
-            ),              Div(
-                Div(Field('del_api_enum'), css_class="col-md-6"),
-                Div(Field('disp_ord'), css_class="col-md-6"),
-                css_class='row'
-            ),          Div(       
-                Div(Field('is_weekday'), css_class="col-md-6"),
-                Div(Field('is_sat'), css_class="col-md-6"),
-                css_class='row'
-            ), Div(
-                Div(Field('is_sunday'), css_class="col-md-6"),
-                Div(Field('is_priority_svc'), css_class="col-md-6"),
-                css_class='row'
-            )
-            )
+        # self.helper.layout = Layout(
+        #       Div(
+        #         Div(Field('title'), css_class="col-md-6"),
+        #         Div(Field('description'), css_class="col-md-6"),
+        #         css_class='row'
+        #     ),              
+        #       Div(
+        #         Div(Field('chrgs'), css_class="col-md-6"),
+        #         Div(Field('max_wt_in_grams'), css_class="col-md-6"),
+        #         css_class='row'
+        #     ),              Div(
+        #         Div(Field('add_chrgs_per_kg'), css_class="col-md-6"),
+        #         Div(Field('code'), css_class="col-md-6"),
+        #         css_class='row'
+        #     ),              Div(
+        #         Div(Field('override_max_wt'), css_class="col-md-6"),
+        #         Div(Field('chrg_type'), css_class="col-md-6"),
+        #         css_class='row'
+        #     ),              Div(
+        #         Div(Field('del_api_enum'), css_class="col-md-6"),
+        #         Div(Field('disp_ord'), css_class="col-md-6"),
+        #         css_class='row'
+        #     ),          Div(       
+        #         Div(Field('is_weekday'), css_class="col-md-6"),
+        #         Div(Field('is_sat'), css_class="col-md-6"),
+        #         css_class='row'
+        #     ), Div(
+        #         Div(Field('is_sunday'), css_class="col-md-6"),
+        #         Div(Field('is_priority_svc'), css_class="col-md-6"),
+        #         css_class='row'
+        #     )
+        #     )
 
     class Meta:
         model= ServiceCode
         fields = ( 'title','description','chrgs','max_wt_in_grams','add_chrgs_per_kg','code','override_max_wt','chrg_type','del_api_enum','disp_ord','is_weekday','is_sat','is_sunday','is_priority_svc')
 
+    # def clean(self):
+    #     is_weekday =self.cleaned_data.get('is_weekday')
+    #     is_sat =self.cleaned_data.get('is_sat')
+    #     is_sunday =self.cleaned_data.get('is_sunday')
+    #     is_priority_svc =self.cleaned_data.get('is_priority_svc')
+    #     print(is_weekday)
+    #     print(is_sat,"gggggg")
+    #     print(is_sunday,"gggggg")
+    #     # slug = slugify(name)
 
+    #     if is_weekday == True:
+    #         self.fields['is_sat'].widget.attrs['readonly'] = True
+    #         self.fields['is_sunday'].widget.attrs['readonly'] = True
+    #         self.fields['is_priority_svc'].widget.attrs['readonly'] = True
+    #         # sat == False
+    #         # sun == False
+    #         # pri == False
+
+    #     return self.cleaned_data
+            
 
 class DelChoiceSvcCodeMapForm(forms.ModelForm):
 
