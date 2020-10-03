@@ -1,0 +1,8 @@
+{% load static %}
+{% load i18n %}
+
+{% if stock %}
+<p></p>
+{% else %}
+<p style="color:red">Out of stock  {% if balance_stock %} - Only {{balance_stock}} left  {% endif %}</p>
+{% endif %}

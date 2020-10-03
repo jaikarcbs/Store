@@ -247,7 +247,7 @@ def get_bootstrap_alert_msg_css_name(tags):
     return 'danger' if tags == 'error' else tags
 
 from cart.models import CartItem
-from catalog.models import VendorProduct,Category,Brand
+from catalog.models import VendorProduct,Category,Brand,ProductStockSummary
 from cart import cart2
 
 @register.inclusion_tag("tags/cart_product_count.html")
@@ -285,3 +285,15 @@ def get_brand_vendor_name(request,brand_slug):
     return locals()
 
 
+@register.inclusion_tag("tags/product_stock.html")
+def check_product_stock(request,vp_id,qty):
+    vendor_product = VendorProduct.objects.get(id=vp_id)
+    balance_stock = None
+    try:
+        stock = ProductStockSummary.objects.get(vendor_product=vendor_product,quantity__gte=qty)
+    except:
+        stock_qty = ProductStockSummary.objects.get(vendor_product=vendor_product)
+        balance_stock = stock_qty.quantity
+        stock = None
+    
+    return locals()
