@@ -920,7 +920,7 @@ class VendorSvcCodeChrgForm(forms.ModelForm):
         self.helper = FormHelper()
         self.helper.form_tag = False
         self.helper.disable_csrf = True
-        self.helper.form_show_labels = False 
+        self.helper.form_show_labels = True 
 
         self.helper.layout = Layout(
             Div(
