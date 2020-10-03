@@ -970,15 +970,19 @@ class VendorCartForCheckout(object):
         #     c_item.save()
 
         # UDATED DELIVERY METHOD CODE PART
-        try:
-            # pass
-            vendor_del_api = VendorDelApi.objects.get(is_active=True, vendor_id=self.vendor_id)
-        except VendorDelApi.DoesNotExist:
-            print("delivery api for vendor Does not defined ")
-            raise Exception("delivery api for vendor Does not defined ")
-            
-        if settings.ECOMM_COUNTRY == "UK" and vendor_del_api.del_api_enum != "self" :
-            delivery_data = get_delivery_data(delivery_args, self.vendor_id, vendor_del_api, self.total_weight_in_grams)
+        # try:
+        #     # pass
+        #     vendor_del_api = VendorDelApi.objects.get(is_active=True, vendor_id=self.vendor_id)
+        # except VendorDelApi.DoesNotExist:
+        #     print("delivery api for vendor Does not defined ")
+        #     raise Exception("delivery api for vendor Does not defined ")
+        # if self.svc_code_id and self.svc_code_id not in ['-1', '-2']:
+        del_api_enum = None
+        if self.svc_code_id and self.svc_code_id not in ["-1", "-2"]:
+            svc_code_instance = ServiceCode.objects.get(id=self.svc_code_id)
+            del_api_enum = svc_code_instance.del_api_enum
+        if settings.ECOMM_COUNTRY == "UK":# and vendor_del_api.del_api_enum != "self" :
+            delivery_data = get_delivery_data(delivery_args, self.vendor_id, del_api_enum, self.total_weight_in_grams)
             # print(delivery_data, "delivery_data")
             if delivery_data:
                 shipping_charges = delivery_data.sum_ship_charge
@@ -1547,12 +1551,12 @@ class DeliveryData(object):
     vnd_svc_add_chrgs_per_kg = attr.ib(default=decimal.Decimal(0.0))
 
 
-def get_delivery_data(delivery_args, vendor_id, vendor_del_api, total_weight_in_grams):
+def get_delivery_data(delivery_args, vendor_id, del_api_enum, total_weight_in_grams):
     # print(delivery_args, vendor_id)
     svc_code_id = delivery_args.get('svc_code_id')
     del_choice_id = delivery_args.get('del_choice_id')
     del_slot_id = delivery_args.get('del_slot_id')
-    if svc_code_id and svc_code_id not in ["-1", "-2"] and  del_choice_id and del_choice_id not in ["-1", "-2"] and del_slot_id and del_slot_id not in ["-1", "-2"] :
+    if svc_code_id and svc_code_id not in ["-1", "-2"]:
         pass
     else:
         return None
@@ -1566,14 +1570,13 @@ def get_delivery_data(delivery_args, vendor_id, vendor_del_api, total_weight_in_
     max_wt_in_grams = decimal.Decimal(0.0)
     vendor_add_chrg_per_kg = decimal.Decimal(0.0)
     api_add_chrg_per_kg = decimal.Decimal(0.0)
-    del_api_enum = vendor_del_api.del_api_enum
-    # vnd_del_api_instance = VendorDelApi.objects.get(is_active=True, vendor_id=vendor_id)
+    # del_api_enum = vendor_del_api.del_api_enum
     try:
         vendorsvccodechrg_instance = VendorSvcCodeChrg.objects.select_related('svc_code').get(svc_code_id=svc_code_id, vendor_id=vendor_id)
     except VendorSvcCodeChrg.DoesNotExist:
         print("vendor service code is not defined")
         try:
-            svc_code_instance = ServiceCode.objects.get(id=svc_code_id,del_api_enum=del_api_enum)
+            svc_code_instance = ServiceCode.objects.get(id=svc_code_id)
         except ServiceCode.DoesNotExist:
             # raise e
             raise Exception("service code is not defined")

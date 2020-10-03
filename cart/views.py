@@ -297,7 +297,7 @@ def show_cart(request, template_name="cart/cart.html"):
             # return HttpResponseRedirect("%s&coupon_code=%s" % (checkout_url, coupon_code))
 
         if postdata['submit_cart'] == 'delivery_option' and settings.ECOMM_COUNTRY == "UK":
-            print("ahhhdhjs")
+            # print("ahhhdhjs")
             postdata = request.POST.copy()
             # print(postdata)
             # del_choice=delivery_option
@@ -330,18 +330,29 @@ def show_cart(request, template_name="cart/cart.html"):
                 print(delivery_form,errors,"errors")
             if delivery_form.is_valid():
                 delivery_option = delivery_form.cleaned_data['delivery_option']
-                delivery_choice = delivery_form.cleaned_data['delivery_type']
+                delivery_choice = delivery_form.cleaned_data.get('delivery_type')
 
                 delivery_type = delivery_choice
-                delivery_slot = delivery_form.cleaned_data['delivery_slot']
+                delivery_slot_text = delivery_form.cleaned_data.get('delivery_slot')
+                if delivery_slot_text:
+                    del_slot_splits = delivery_slot_text.split("-")
+
+                    delivery_slot = del_slot_splits[1] 
+                    delivery_slot_date = del_slot_splits[0] 
 
                 delivery_args = {
                     'svc_code_id':delivery_option,
                     'del_choice_id':delivery_choice,
                     'del_slot_id':delivery_slot,
                 }
-                request.session['del_choice_id']=delivery_choice
-                request.session['del_slot_id']=delivery_slot
+                if not delivery_type:
+                    delivery_type = -1
+
+                if not delivery_slot:
+                    delivery_slot = -1
+                print("delivery_args", delivery_args)
+                # request.session['del_choice_id']=delivery_choice
+                # request.session['del_slot_id']=delivery_slot
                 # print(delivery_form.cleaned_data,"delivery_form.cleaned_data")
                 # delivery_form = CartDeliveryOptionForm(request.POST,request=request, del_choice=delivery_option)
                 # if delivery_option and delivery_option !='-1' and delivery_option !='-2':
@@ -400,8 +411,8 @@ def show_cart(request, template_name="cart/cart.html"):
         delivery_type = None
         delivery_slot = None
 
-        print(request.session.get('del_choice_id'),"request.session.get('del_choice_id')")
-        print(request.session.get('del_slot_id'),"request.session.get('del_slot_id')")
+        # print(request.session.get('del_choice_id'),"request.session.get('del_choice_id')")
+        # print(request.session.get('del_slot_id'),"request.session.get('del_slot_id')")
         if request.is_ajax():
             delivery_option = request.GET.get('delivery_option')
         delivery_form = CartDeliveryOptionForm(request=request, del_choice=delivery_option)

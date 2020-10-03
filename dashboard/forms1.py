@@ -840,15 +840,15 @@ class ServiceCodeForm(forms.ModelForm):
                 Div(Field('is_sat'), css_class="col-md-6"),
                 css_class='row'
             ), Div(
-                Div(Field('is_weekday'), css_class="col-md-6"),
-                Div(Field('is_sat'), css_class="col-md-6"),
+                Div(Field('is_sunday'), css_class="col-md-6"),
+                Div(Field('is_priority_svc'), css_class="col-md-6"),
                 css_class='row'
             )
             )
 
     class Meta:
         model= ServiceCode
-        fields = ( 'title','description','chrgs','max_wt_in_grams','add_chrgs_per_kg','code','override_max_wt','chrg_type','del_api_enum','disp_ord','is_weekday','is_sat','is_weekday','is_sat')
+        fields = ( 'title','description','chrgs','max_wt_in_grams','add_chrgs_per_kg','code','override_max_wt','chrg_type','del_api_enum','disp_ord','is_weekday','is_sat','is_sunday','is_priority_svc')
 
 
 

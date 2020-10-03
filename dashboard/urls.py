@@ -55,6 +55,8 @@ urlpatterns = [
     url(r'^(?P<vendor_slug>[\w-]+)/vendor_dashboard_mng_shipment_cancelled/$', views.vendor_dashboard_mng_shipment_cancelled, {}, 'vendor_dashboard_mng_shipment_cancelled'),
     url(r'^(?P<vendor_slug>[\w-]+)/vendor_dashboard_mng_shipment_onhold/$', views.vendor_dashboard_mng_shipment_onhold, {}, 'vendor_dashboard_mng_shipment_onhold'),
     url(r'^(?P<vendor_slug>[\w-]+)/order/(?P<order_id>[\d]+)/download_shipment_label/$', views.download_shipment_label, {}, 'download_shipment_label'),
+    url(r'^(?P<vendor_slug>[\w-]+)/vendor_dashboard_mng_dhl_shipment/$', views.vendor_dashboard_mng_dhl_shipment, {}, 'vendor_dashboard_mng_dhl_shipment'),
+    url(r'^(?P<vendor_slug>[\w-]+)/collection_requests/$', views.collection_requests, {}, 'collection_requests'),
 
      url(r'^dashboard_mng_shipment/$', views.dashboard_mng_shipment, {}, 'dashboard_mng_shipment'),
     url(r'^dashboard_mng_shipment_shipped/$', views.dashboard_mng_shipment_shipped, {}, 'dashboard_mng_shipment_shipped'),
@@ -306,6 +308,7 @@ urlpatterns = [
     url(r'^superadmin_dashboard_delivery_choice/(?P<pk>\d+)/delete/$', views1.delete_delivery_choice, {}, 'delete_delivery_choice'),
 
     url(r'^superadmin_dashboard_service_code/$', views1.servicecode_list, {}, 'servicecode_list'),
+
     url(r'^superadmin_dashboard_service_code/add/$', views1.add_servicecode, {}, 'add_servicecode'),
     url(r'^superadmin_dashboard_service_code/(?P<pk>\d+)/update/$', views1.edit_servservicecode, {}, 'edit_servservicecode'),
     url(r'^superadmin_dashboard_service_code/(?P<pk>\d+)/delete/$', views1.delete_servicecode, {}, 'delete_servicecode'),
