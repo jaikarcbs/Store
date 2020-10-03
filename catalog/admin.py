@@ -81,7 +81,7 @@ class AdminFormWithRequestMixin(object):
         class AdminFormWithRequest(AdminForm):
 
             def __new__(cls, *args, **kwargs):
-                kwargs['request'] = request
+                # kwargs['request'] = request
                 return AdminForm(*args, **kwargs)
 
         return AdminFormWithRequest
@@ -89,10 +89,10 @@ class AdminFormWithRequestMixin(object):
 
 class NonSuperUserSavePermissionDeniedAdminMixin(object):
 
-    def clean(self):
-        if not self.request.user.is_superuser:
-            raise ValidationError(
-                "you do not have permission to make changes !")
+    # def clean(self):
+    #     if not self.request.user.is_superuser:
+    #         raise ValidationError(
+    #             "you do not have permission to make changes !")
 
     def __init__(self, *args, **kwargs):
         self.request = kwargs.pop('request', None)

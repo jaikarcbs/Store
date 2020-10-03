@@ -801,7 +801,7 @@ $(function() {
                 e.preventDefault();
                 $(".add_to_cart_error").remove();
            if($('#user_pref_pincode').val()){
-
+                var curr_obj =this
                 block_form();
 
                 // prepare Options Object
@@ -814,19 +814,19 @@ $(function() {
                             $("a #cartCount").html(response.cart_item_count);
                         });
                         unblock_form();
+                        $(curr_obj).find('#product_cart_count').html("<p class='font_size_14 mt-3' id='product_cart_count  ' ><strong style='color:green;font-size: 16px;'>"+resp.basket_item_count+" in basket  </strong></p>")
+                        // $.each(resp.messages, function (i, item) {
+                        //     //addMessage(item.message, item.extra_tags + " alert alert-success alert-dismissible ", true);
+                        //     console.log(item.extra_tags)
+                        //     if (item.extra_tags == 'info') {
+                        //         $().toastmessage('showSuccessToast', item.message);
+                        //     } else if (item.extra_tags == 'error') {
+                        //         $().toastmessage('showErrorToast', item.message);
+                        //     } else {
+                        //         $().toastmessage('showWarningToast', item.message);
+                        //     }
 
-                        $.each(resp.messages, function (i, item) {
-                            //addMessage(item.message, item.extra_tags + " alert alert-success alert-dismissible ", true);
-                            console.log(item.extra_tags)
-                            if (item.extra_tags == 'info') {
-                                $().toastmessage('showSuccessToast', item.message);
-                            } else if (item.extra_tags == 'error') {
-                                $().toastmessage('showErrorToast', item.message);
-                            } else {
-                                $().toastmessage('showWarningToast', item.message);
-                            }
-
-                        });
+                        // });
                     },
 
                     error: function (resp) {

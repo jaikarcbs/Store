@@ -113,6 +113,7 @@ urlpatterns = [
     # url(r'^pages/', include('django.contrib.flatpages.urls')),
 
     url(r'about-us/', views.flatpage, {'url': '/about-us/'}, name='about-us'),
+    url(r'contact-us/', views.flatpage, {'url': '/contact-us/'}, name='contact-us'),
     url(r'privacy-policy/', views.flatpage, {'url': '/privacy-policy/'}, name='privacy-policy'),
     url(r'terms-and-cond/', views.flatpage, {'url': '/terms-and-cond/'}, name='terms-and-cond'),
 
