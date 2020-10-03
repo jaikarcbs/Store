@@ -1,6 +1,7 @@
 {% extends "landing_page_base2.html" %}
 {% load crispy_forms_tags %}
 {% block inline_css_style %}
+{% load static %}
 /* set the CSS */
 .toolTip {
 position: absolute;
@@ -44,7 +45,27 @@ color:#474747;
 
 {{ block.super }}
 
+<link rel="stylesheet" href="{% static 'dist/flatpickr.css' %} ">
 
+<script src=" {% static 'dist/flatpickr.js' %} " charset="UTF-8"></script>
+
+<script type="text/javascript">
+
+$("#id_from_time").flatpickr({
+    enableTime: true,
+    noCalendar: true,
+    dateFormat: "H:i",
+
+});
+
+$("#id_till_time").flatpickr({
+    enableTime: true,
+    noCalendar: true,
+    dateFormat: "H:i",
+
+});
+
+</script>
 
 {% endblock scripts %}
                
