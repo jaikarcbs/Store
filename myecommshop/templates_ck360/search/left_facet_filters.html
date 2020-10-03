@@ -216,9 +216,9 @@
                 {% endif %}
                 {% endfor %}
                 <span class="d-color-base s-ref-small-padding-left s-ref-price-currency">£</span>
-                <input type="text" maxlength="9" id="id_min-price" placeholder=" Min" name="min-price" {% if price_range_facet.checked %} value="{{ price_range_facet|get_item:'min-price' }}" {% endif %} class="d-input-text d-spacing-top-mini s-ref-price-range s-ref-price-padding" style="width:80px;"> &nbsp;
+                <input type="text" maxlength="9" id="id_min-price" placeholder=" Min" name="min-price" {% if price_range_facet.checked %} value="{{ price_range_facet|get_item:'min-price' }}" {% endif %} class="d-input-text d-spacing-top-mini s-ref-price-range s-ref-price-padding" style="width:70px;"> &nbsp;
                 <span class="d-color-base s-ref-small-padding-left s-ref-price-currency">£</span>
-                <input type="text" maxlength="9" id="id_max-price" placeholder=" Max" name="max-price" {% if price_range_facet.checked %} value="{{ price_range_facet|get_item:'max-price' }}" {% endif %} class="d-input-text d-spacing-top-mini s-ref-price-range s-ref-price-padding" style="width:80px;">
+                <input type="text" maxlength="9" id="id_max-price" placeholder=" Max" name="max-price" {% if price_range_facet.checked %} value="{{ price_range_facet|get_item:'max-price' }}" {% endif %} class="d-input-text d-spacing-top-mini s-ref-price-range s-ref-price-padding" style="width:70px;">
                 <span class="d-button d-spacing-top-mini d-button-base s-small-margin-left">
                     <span class="d-button-inner">
                         <input class="d-button-input mt-2 ml-2" type="submit"  value="Go" >
