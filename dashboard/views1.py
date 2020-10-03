@@ -25,8 +25,8 @@ from . import forms1
 from myecommshop.settings import USE_SHARED_CATALOG
 from .forms1 import ZipCodeForm 
 from catalog.models import Category, Taxclass, AttributeOption, HsnCode, Product, Brand,  ProductAttribute, ProductVariationAttribute, ProductCategories, IntraStateTax, InterStateTax,ShippingChargesSlab, VendorShippingChargesGroup, Picture,ZipCode
-from checkout.models import DelApi, DelType, DelZone, DelSlot, DelChoice, DelApiParam, DelZonePostcode, ServiceCode,ConsignStatus,SvcCodeDelZoneMap,SvcCodeDelSlotMap, DelChoiceSvcCodeMap
-from .forms1 import DelApiForm,DelTypForm, DelZoneForm,DelSlotForm, DelChoiceForm, DelApiParamForm, DelZonePostcodeForm,ConsignStatusForm,DelChoiceSvcCodeMapForm,SvcCodeDelZoneMapForm,SvcCodeDelSlotMapForm,ServiceCodeForm
+from checkout.models import DelApi, DelType, DelZone, DelSlot, DelChoice, DelApiParam, DelZonePostcode, ServiceCode,ConsignStatus,SvcCodeDelZoneMap,SvcCodeDelSlotMap, DelChoiceSvcCodeMap, VendorSvcCodeChrg
+from .forms1 import DelApiForm,DelTypForm, DelZoneForm,DelSlotForm, DelChoiceForm, DelApiParamForm, DelZonePostcodeForm,ConsignStatusForm,DelChoiceSvcCodeMapForm,SvcCodeDelZoneMapForm,SvcCodeDelSlotMapForm,ServiceCodeForm,VendorSvcCodeChrgForm
 
 
 # Create your views here.
@@ -1577,7 +1577,7 @@ def edit_delivery_zone(request,pk,template_name='dashboard/super_admin_dashboard
                 py = DelZone.objects.filter(id=pk).update(title=pay_method,**form.cleaned_data)
 
                 for p_form in param_formset:
-                    print(p_form.cleaned_data.get('id'),"bbbbbbbbbbbbbbbbb")
+                    # print(p_form.cleaned_data.get('id'),"bbbbbbbbbbbbbbbbb")
                     if p_form.cleaned_data.get('id'):
                         if not p_form.cleaned_data.get('DELETE'):
                             s_up_dict= p_form.cleaned_data.copy()
@@ -1760,9 +1760,9 @@ def add_servicecode(request,template_name='dashboard/super_admin_dashboard_servi
 
         else:
             form = ServiceCodeForm()
-            svccode_formset =DelChoiceSvcCodeMapFormset(prefix='svccode')
-            delzone_formset =SvcCodeDelZoneMapFormset(prefix='delzone')
-            delslot_formset =SvcCodeDelSlotMapFormset(prefix='delslot')
+            svccode_formset =DelChoiceSvcCodeMapFormset(prefix='svccode', queryset=DelChoiceSvcCodeMap.objects.none())
+            delzone_formset =SvcCodeDelZoneMapFormset(prefix='delzone', queryset=SvcCodeDelZoneMap.objects.none())
+            delslot_formset =SvcCodeDelSlotMapFormset(prefix='delslot', queryset=SvcCodeDelSlotMap.objects.none())
         context = {'product_qs':product_qs,'form':form,'attr_formset':svccode_formset,'variation_att_formset':delzone_formset,'categories_formset':delslot_formset,'title':"Add Serviece Code"}
         return render(request, template_name,context )
 
@@ -1850,9 +1850,9 @@ def edit_servservicecode(request,pk,template_name='dashboard/super_admin_dashboa
 
     else:
         form = ServiceCodeForm(instance=instance)
-        svccode_formset =DelChoiceSvcCodeMapFormset(prefix='svccode')
-        delzone_formset =SvcCodeDelZoneMapFormset(prefix='delzone')
-        delslot_formset =SvcCodeDelSlotMapFormset(prefix='delslot')
+        svccode_formset =DelChoiceSvcCodeMapFormset(prefix='svccode', queryset=DelChoiceSvcCodeMap.objects.none())
+        delzone_formset =SvcCodeDelZoneMapFormset(prefix='delzone', queryset=SvcCodeDelZoneMap.objects.none())
+        delslot_formset =SvcCodeDelSlotMapFormset(prefix='delslot', queryset=SvcCodeDelSlotMap.objects.none())
 
     context = {'instance':instance,'form':form,'attr_formset':svccode_formset,'variation_att_formset':delzone_formset,'categories_formset':delslot_formset,'title':"Update Service Code"}
     return render(request, template_name,context )
@@ -1868,3 +1868,86 @@ def delete_servicecode(request, pk,vendor_slug=None):
         product.delete()
         messages.error(request,"Successfully Deleted Service Code ")
         return HttpResponseRedirect(success_url)
+
+
+
+# _____________________________________________________________
+
+
+
+
+def vendor_dashboard_vendorsvccodechrg(request,vendor_slug, template_name='dashboard/vendor_dashboard_vendorsvccodechrg.html'):
+    assert vendor_slug
+    allow_admin_users_only(request)
+    vendor = get_object_or_404(Vendor, slug=vendor_slug)
+    vendor_slug, vendor_title, vendor_admin = get_vendor_slug_and_title(request, vendor_slug)
+
+    payment_qs =VendorSvcCodeChrg.objects.filter(vendor=vendor)
+    return render(request, template_name, locals())
+
+
+def add_vendor_vendorsvccodechrg(request,vendor_slug,template_name='dashboard/vendor_dashboard_vendorsvccodechrg_form.html'):
+    assert vendor_slug
+
+    allow_admin_users_only(request)
+    vendor = get_object_or_404(Vendor, slug=vendor_slug)
+    vendor_slug, vendor_title, vendor_admin = get_vendor_slug_and_title(request, vendor_slug)
+
+    success_url = reverse('vendor_dashboard_vendorsvccodechrg',kwargs={"vendor_slug":vendor_slug})
+    payment_qs =VendorSvcCodeChrg.objects.filter(vendor=vendor)
+    instance = None
+    if request.method == 'POST':
+        form = VendorSvcCodeChrgForm(request.POST,instance=instance)
+        if form.is_valid():
+            with transaction.atomic():
+                # payment_method = form.cleaned_data.get('payment_method')
+                form.save()
+                obj = form.save(commit=False)
+                obj.vendor = vendor
+                obj.save()
+                # VendorPayOpt.objects.create(vendor=vendor,pay_opt=payment_method)
+            return HttpResponseRedirect(success_url)
+      
+    else:
+        form = VendorSvcCodeChrgForm(instance=instance)
+    context = {'payment_qs':payment_qs,'form':form,'vendor_slug':vendor_slug,'title':"Add Vendor Service Code Charges"}
+    return render(request, template_name,context )
+
+
+def edit_vendor_vendorsvccodechrg(request,pk,vendor_slug,template_name='dashboard/vendor_dashboard_vendorsvccodechrg_form.html'):
+    # assert vendor_slug
+
+    allow_admin_users_only(request)
+    vendor = get_object_or_404(Vendor, slug=vendor_slug)
+    vendor_slug, vendor_title, vendor_admin = get_vendor_slug_and_title(request, vendor_slug)
+
+    success_url = reverse('vendor_dashboard_vendorsvccodechrg',kwargs={"vendor_slug":vendor_slug})
+    instance =VendorSvcCodeChrg.objects.get(pk=pk)
+
+    if request.method == "POST":
+        form = VendorSvcCodeChrgForm(request.POST, instance=instance)
+        if form.is_valid():
+            with transaction.atomic():
+                form.save()
+
+
+                return HttpResponseRedirect(success_url)
+    else:
+        form = VendorSvcCodeChrgForm(instance=instance)
+    context = {'form':form,'vendor_slug':vendor_slug,'title':"Update Vendor Service Code Charges"}
+    return render(request, template_name,context )
+
+
+def delete_vendor_vendorsvccodechrg(request,pk,vendor_slug):
+    assert vendor_slug
+
+    allow_admin_users_only(request)
+    vendor = get_object_or_404(Vendor, slug=vendor_slug)
+    vendor_slug, vendor_title, vendor_admin = get_vendor_slug_and_title(request, vendor_slug)
+
+    success_url = reverse('vendor_dashboard_vendorsvccodechrg',kwargs={"vendor_slug":vendor_slug})
+    dl =VendorSvcCodeChrg.objects.get(pk=pk)
+    dl.delete()
+    messages.error(request,"Successfully Deleted Vendor Service Code Charges ")
+    return HttpResponseRedirect(success_url)
+

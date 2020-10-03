@@ -316,5 +316,13 @@ urlpatterns = [
     url(r'^superadmin_dashboard_consign_status/(?P<pk>\d+)/delete/$', views1.delete_consignstatus, {}, 'delete_consignstatus'),
 
 
+
+    url(r'^(?P<vendor_slug>[\w-]+)/vendorsvccodecharg/$', views1.vendor_dashboard_vendorsvccodechrg, {}, 'vendor_dashboard_vendorsvccodechrg'),
+    url(r'^(?P<vendor_slug>[\w-]+)/vendorsvccodecharg/add/$', views1.add_vendor_vendorsvccodechrg, {}, 'add_vendor_vendorsvccodechrg'),
+    url(r'^(?P<vendor_slug>[\w-]+)/vendorsvccodecharg/(?P<pk>\d+)/$', views1.edit_vendor_vendorsvccodechrg, {}, 'edit_vendor_vendorsvccodechrg'),
+    url(r'^(?P<vendor_slug>[\w-]+)/vendorsvccodecharg/(?P<pk>\d+)/delete/$', views1.delete_vendor_vendorsvccodechrg, {}, 'delete_vendor_vendorsvccodechrg'),
+    
+
+
 ]
 

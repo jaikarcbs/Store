@@ -5,7 +5,7 @@ from crispy_forms.helper import FormHelper
 from django.forms.models import inlineformset_factory
 from crispy_forms.layout import Layout,Field, Fieldset, ButtonHolder, Submit,Button, Div
 from catalog.models import Category, Taxclass, AttributeOption, HsnCode, Product, Brand,  ProductAttribute, ProductVariationAttribute, ProductCategories, IntraStateTax, InterStateTax, VendorShippingChargesGroup, ShippingChargesSlab,ZipCode
-from checkout.models import DelApi, DelType, DelZone, DelSlot, DelChoice, DelApiParam, DelZonePostcode, ServiceCode, ConsignStatus,SvcCodeDelZoneMap,SvcCodeDelSlotMap,DelChoiceSvcCodeMap
+from checkout.models import DelApi, DelType, DelZone, DelSlot, DelChoice, DelApiParam, DelZonePostcode, ServiceCode, ConsignStatus,SvcCodeDelZoneMap,SvcCodeDelSlotMap,DelChoiceSvcCodeMap,VendorSvcCodeChrg
 
 
 
@@ -912,3 +912,32 @@ class SvcCodeDelSlotMapForm(forms.ModelForm):
     class Meta:
         model = SvcCodeDelSlotMap
         fields = ('del_slot',)
+
+
+class VendorSvcCodeChrgForm(forms.ModelForm):
+
+    def __init__(self,*args, **kwargs):
+        # self.vendor_slug = kwargs.pop('vendor_slug')
+        # self.instance = kwargs.pop('instance')
+        super(VendorSvcCodeChrgForm, self).__init__(*args, **kwargs)
+        self.helper = FormHelper()
+        self.helper.form_tag = False
+        self.helper.disable_csrf = True
+        self.helper.form_show_labels = False 
+
+        self.helper.layout = Layout(
+            Div(
+                Div(Field('vendor'), css_class='col-md-6'),
+                Div(Field('svc_code'), css_class='col-md-6'),
+                css_class = 'row'
+            ),
+            Div(
+                Div(Field('chrgs'), css_class='col-md-6'),
+                Div(Field('add_chrgs_per_kg'), css_class='col-md-6'),
+                css_class = 'row'
+            ),
+        )      
+    class Meta:
+        model = VendorSvcCodeChrg
+        fields = ('vendor','svc_code','chrgs','add_chrgs_per_kg')
+
