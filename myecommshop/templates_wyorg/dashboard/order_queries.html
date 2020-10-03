@@ -6,128 +6,129 @@
 
 {% block content_body %}
 <!-- breadcrumb start -->
-<section class="breadcrumb-section">
-    <div class="container-fluid breadcrumb-container">
-        <div class="row">
-            <div class="col-lg-6 col-md-6 col-sm-6 col-xs-12 breadcrumb-col">
-            <nav class="breadcrumb breadcrumb_ecom font_size_12 mt-3">
-                <a class="breadcrumb-item" href="{% url 'new_home' %}"><img src="/static/dist/images/icon_home.svg"></a> 
-                 <span class="breadcrumb-item" >Process Order</span>
-            </nav>
-            </div>
-            <div class="col-xs-6 col-sm-6 col-md-6 col-lg-6">
+<div class="container pl-0 pr-0">
+<nav class="breadcrumb breadcrumb_ecom font_size_12 mt-3">
+        <a class="breadcrumb-item" href="{% url 'new_home' %}"><img src="/static/dist/images/icon_home.svg"></a>
+        {% if request.user.is_superuser %}
+        <a  class="breadcrumb-item" href="{% url 'superadmin_dashboard_order' %}">Order Summary</a>
+          {% else %}
+ <a  class="breadcrumb-item" href="{% url 'vendor_dashboard_order' vendor_slug=vendor_slug %}">Order Summary</a>{%endif%}
+<a class="breadcrumb-item" href="{% url 'pending_order_list' vendor_slug=vendor_slug %}">Pending Orders</a>
+        <span class="breadcrumb-item active"> Order Detail</span>
+    </nav>
 
-                <div class="pull-right">
-                    <a  href="{% url 'pending_order_list'  vendor_slug=vendor_slug %}">Pending Orders</a>
-                </div>
-            </div>
-
-        </div>
-    </div>
-</section>
 <!-- breadcrumb end -->
 
+ <h5 class="mt-5 heading"><strong>Order Details</strong></h5>
 
-<section class="order-detail-section" >
-
-    <div class="container-fluid">
-
-        <div class="row">
-
-                <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 heading-col order-detail-heading">
-                    <h4>Order Details for #{{ order_id }} </h4>
-                    {% comment %}
-
-                    <p>Ordered on {{order.order_date}} </p>
-                    {% endcomment %}
-
-
-                    <!-- Nav tabs -->
-                    <ul class="nav nav-tabs" >
-                        <li class="nav-item  " >
-                            <a class="nav-link " href="{% url 'admin_order_detail' vendor_slug=vendor_slug order_id=order_id %}" aria-controls="order_detail" >Order Detail</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link " href="{% url 'admin_order_pickup_request' vendor_slug=vendor_slug order_id=order_id %}" aria-controls="pickup_request" >Pickup Request</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link " href="{% url 'admin_update_airway_bill_no' vendor_slug=vendor_slug order_id=order_id %}" aria-controls="update_airway_bill_no" >Update Airway Bill No.</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link " href="{% url 'admin_upload_ship_dispatch_doc' vendor_slug=vendor_slug order_id=order_id %}" aria-controls="upload_ship_dispatch_doc" >Upload Shipment Dispatch Document</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link " href="{% url 'admin_update_order_status' vendor_slug=vendor_slug order_id=order_id %}" aria-controls="update_order_status" >Update Order Status</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link " href="{% url 'admin_upload_invoice_doc' vendor_slug=vendor_slug order_id=order_id %}" aria-controls="upload_invoice_doc" >Upload Vendor Invoice Document</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link " href="{% url 'admin_update_courier_partner' vendor_slug=vendor_slug order_id=order_id %}" aria-controls="upload_ship_dispatch_doc" >Update Courier Partner</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link " href="{% url 'admin_download_invoice' vendor_slug=vendor_slug order_id=order_id %}" aria-controls="download_invoice" >Download Invoice</a>
-                        </li>
-
-                        <li class="nav-item">
-                            <a class="nav-link active" href="{% url 'admin_order_queries' vendor_slug=vendor_slug order_id=order_id %}" aria-controls="queries" >Queries - Support</a>
-                        </li>
-                    </ul>
-
+        <div class="card font_size_14 bg-white border-0 mt-3 mb-5">
+            <div class="card-header bg_lightgreen border-0">
+                <div class="row pl-3 pr-3">
+                    <p class="mb-0"><strong>ORDER NO: </strong> <strong class="color_green">{{ order.id }}</strong></p>
+                    <p class="mb-0 ml-auto"><strong>ORDERED ON: </strong> <strong class="color_green">{{order.order_date}}</strong>
+                    </p>
                 </div>
-        </div>
-
-        <div class="col-md-12 " id="placeholder_div">
-
-            <!-- content start -->
-
-            {% include "messages.html" %}
-
-            <div>
-
-
-                {% for conv in conversations %}
-
-                    {% if conv.vendor_admin %}
-                        <div class="card card-info">
-                            <div class="card-heading">
-                                <h3 class="card-title">{{conv.vendor_admin}} -- {{conv.created}}</h3>
-                            </div>
-                            <div class="card-body">
-                                {{conv.message}}
-                            </div>
-                        </div>
-
-                    {% endif %}
-
-                    {% if conv.super_user %}
-                        <div class="card card-info">
-                            <div class="card-heading">
-                                <h3 class="card-title">{{conv.super_user}} -- {{conv.created}}</h3>
-                            </div>
-                            <div class="card-body">
-                                {{conv.message}}
-                            </div>
-                        </div>
-
-                    {% endif %}
-
-                {% endfor %}
             </div>
 
-            <form method="post" action="{% url 'admin_order_queries'  vendor_slug=vendor_slug order_id=order_id %}" id="order_status_form"   >
 
-                <div class="col-lg-6 mt-3 mb-4">
+       
 
-                            {% crispy conversation_form %}
-                        <input type="submit" value="Update" class="btn btn_green ">
+       <div class="row card-body">
+                <div class="col-md-3 col-sm-3 col-3 bg-light pl-0">
+                    <ul class="nav flex-column tablist pending_ord_dtls_link" role="tablist">
+                        <li class="nav-item">
+                            <div class="nav-link  prod_dtls_link cursor_pointer " data-toggle="tab" onclick="location.href='{% url 'admin_order_detail' vendor_slug=vendor_slug order_id=order_id %}'" href="#order_detail">
+                                Order Detail
+                            </div>
+                        </li>
+                        <li class="nav-item">
+                            <div class="nav-link prod_dtls_link cursor_pointer" onclick="location.href='{% url 'admin_order_pickup_request' vendor_slug=vendor_slug order_id=order_id %}'"  >
+                                Pickup Request
+                            </div>
+                        </li>
+                        <li class="nav-item">
+                            <div class="nav-link  prod_dtls_link cursor_pointer" onclick="location.href='{% url 'admin_update_courier_partner' vendor_slug=vendor_slug order_id=order_id %}'">
+                                Update Courier Partner
+                            </div>
+                        </li>
+                        <li class="nav-item">
+                            <div class="nav-link prod_dtls_link cursor_pointer" onclick="location.href='{% url 'admin_update_order_status' vendor_slug=vendor_slug order_id=order_id %}'">
+                                Update Order Status
+                            </div>
+                        </li>
+                        <li class="nav-item">
+                            <div class="nav-link  prod_dtls_link cursor_pointer" onclick="location.href='{% url 'admin_upload_ship_dispatch_doc' vendor_slug=vendor_slug order_id=order_id %}'">
+                                Upload Shipment Dispatch
+                            </div>
+                        </li>
+                        <li class="nav-item">
+                            <div class="nav-link  prod_dtls_link cursor_pointer" onclick="location.href='{% url 'admin_update_airway_bill_no' vendor_slug=vendor_slug order_id=order_id %}'">
+                                Update Airway Bill No
+                            </div>
+                        </li>
+                        <li class="nav-item">
+                            <div class="nav-link  prod_dtls_link cursor_pointer" onclick="location.href='{% url 'admin_upload_invoice_doc' vendor_slug=vendor_slug order_id=order_id %}'">
+                                Upload Franchise Invoice Document
+                            </div>
+                        </li>
+                        <li class="nav-item">
+                            <div class="nav-link prod_dtls_link cursor_pointer" onclick="location.href='{% url 'admin_download_invoice' vendor_slug=vendor_slug order_id=order_id %}'">
+                                Download Invoice
+                            </div>
+                        </li>
+                        <li class="nav-item">
+                            <div class="nav-link active prod_dtls_link cursor_pointer" onclick="location.href='{% url 'admin_order_queries' vendor_slug=vendor_slug order_id=order_id %}'">
+                                Queries-support
+                            </div>
+                        </li>
+                    </ul>
                 </div>
 
-            </form>
-            <!-- content end -->
-        </div>
+               <div class="col-md-9 col-sm-9 col-9 shadow">
+                 {% include "messages.html" %}
+                    <div class="tab-content bg-white mt-5 mb-5">
+        <div class="row" id="placeholder_div">
+            <div id="query_support" class="container pb-5  ">
+                            <div class="row">
+                                <div class="col-md-6 col-sm-6 col-6">
+                                    <p class="color_brown"><strong>MESSAGES</strong></p>
+                                    <hr>
+                                    <!-- <p>No requests yet.</p> -->
+                                    {% for conv in conversations %}
+
+                    {% if conv.vendor_admin %}
+                                    <strong>{{conv.vendor_admin}} -- {{conv.created}} :</strong>
+                                    <p> {{conv.message}}</p>
+                                    {% endif %}
+                                    {% if conv.super_user %}
+                                     <strong>{{conv.super_user}} -- {{conv.created}} :</strong>
+                                    <p> {{conv.message}}</p>
+                                    {% endif %}
+                                    {% endfor %}
+
+                                </div>
+                                <div class="col-md-6 col-sm-6 col-6">
+                                      <form method="post" action="{% url 'admin_order_queries'  vendor_slug=vendor_slug order_id=order_id %}" id="order_status_form"   >
+                                           {% csrf_token %}
+                                    <div class="form-group mt-5">
+                                        {{conversation_form.message|add_class:"form-control font_size_14"}}
+                                        
+                                    </div>
+                                    <input type="submit" value="Send" class="btn btn_green border_radius btn-sm btn-block ">
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+
+ 
     </div>
-</section>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+
 {% endblock content_body %}
 
 
