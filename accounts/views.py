@@ -3990,23 +3990,23 @@ def order_item_cancel_partial_old(request, order_id,item_id, template_name="acco
                     refund = None
                     vendor = order_item.vendor_product.vendor
                     refund_amt = order_item.item_total
+                    old_order_value = order.order_total
                     shipping_charges,total=get_shipping_charges_after_cancel_item(request,vendor,order_id,item_id) 
-                    if not order.shipping_charges:
-                        if shipping_charges < order_item.item_total:
-                            refund_amt = round_decimal(order_item.item_total - shipping_charges)
-                            print('you are going to cancel your order hence we deduct shipping charges')
-                            refund = paypal_refund_amount(request,order_id,refund_amt)
-                            
-                        elif shipping_charges == order_item.item_total:
-                                order_cancel_item = OrderCancelItem.objects.create(order=order,vendor_product=order_item.vendor_product,quantity=order_item.quantity,reason=reason,cancel_status=OrderCancel.CANCELLED,cancel_date=today)
-                                update_order(request,order,item_id,order_item,total,shipping_charges)
-                                send_order_cancel_notification(request,order_id,reason)
-                                print('you are going to cancel your order hence we deduct shipping charges')
-                                message = messages.success(request,"Your order has been successfully cancelled.")
-                        else:
-                            message = messages.error(request,"Unable to process cancel at this time.")
-                    else:
+                    new_order_value = round_decimal(total + shipping_charges)
+                    print(new_order_value,'new_order_value',old_order_value,'s',shipping_charges)
+                    if new_order_value < old_order_value:
+                        refund_amt = round_decimal(order_item.item_total - shipping_charges)
+                        print('you are going to cancel your order hence we deduct shipping charges')
                         refund = paypal_refund_amount(request,order_id,refund_amt)
+                        
+                    elif new_order_value < old_order_value:
+                            order_cancel_item = OrderCancelItem.objects.create(order=order,vendor_product=order_item.vendor_product,quantity=order_item.quantity,reason=reason,cancel_status=OrderCancel.CANCELLED,cancel_date=today)
+                            update_order(request,order,item_id,order_item,total,shipping_charges)
+                            send_order_cancel_notification(request,order_id,reason)
+                            print('you are going to cancel your order hence we deduct shipping charges')
+                            message = messages.success(request,"Your order has been successfully cancelled.")
+                    else:
+                        message = messages.error(request,"Unable to process cancel at this time.")
 
                     #refund
                     if refund and refund.status_code == 201:
@@ -4078,7 +4078,9 @@ def order_item_cancel_partial(request, order_id,item_id, template_name="accounts
                     refund = None
                     vendor = order_item.vendor_product.vendor
                     refund_amt = order_item.item_total
+                    old_order_value = order.order_total
                     shipping_charges,total=get_shipping_charges_after_cancel_item(request,vendor,order_id,item_id) 
+                    new_order_value = round_decimal(total + shipping_charges)
                     if not order.shipping_charges:
                         if shipping_charges:
                             print('shipping charges Applied,Unable to cancel')
@@ -4086,8 +4088,7 @@ def order_item_cancel_partial(request, order_id,item_id, template_name="accounts
                             refund = paypal_refund_amount(request,order_id,refund_amt)
                     else:
                         refund = paypal_refund_amount(request,order_id,refund_amt)
-
-                    #refund
+                    
                     if refund and refund.status_code == 201:
                         print('Order Item Cancel Amount Refunded Successfully')
                         refund = refund.json()
