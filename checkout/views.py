@@ -2929,15 +2929,15 @@ def paypal_payment_gateway_response(request):
         except NoStockError as e2:
             print(e2)
             logger.exception("error while processing order.",(e2))
-            err = "Unable to place order. Product -{0} does not have sufficient stock.".format(e2)
-            checkout_order_dict.update({'status':0,'error':err})
-            return render(request, 'checkout/payment_gateway_failure.html', locals())
+            err = "Unable to checkout. Product -{0} does not have sufficient stock.".format(e2)
+            checkout_order_dict.update({'status':0,'error':err,'type':'nostock'})
+            # return render(request, 'checkout/payment_gateway_failure.html', locals())
 
         except Exception as e:
             logger.exception("error while processing order.",e)
             print(e)
             checkout_order_dict.update({'status':0,'error':e})
-            return render(request, 'checkout/payment_gateway_failure.html', locals())
+            # return render(request, 'checkout/payment_gateway_failure.html', locals())
 
     
 
@@ -3356,10 +3356,14 @@ def paypal_payment_gateway_cancel(request,template_name='checkout/payment_gatewa
 @csrf_exempt
 def paypal_payment_gateway_failure(request,template_name='checkout/payment_gateway_failure.html'):
     error = request.POST.get('error', '')
+    err_type = request.GET.get('type', '')
     status="FAILED"
+    if err_type == 'nostock':
+        message = "Some product in your basket does not have enough to place order."
+    else:
+        message = "There was a error while doing Payment, Try After Some time"
     print(error)
     logger.exception(error)
-    message = "There was a error while doing Payment, Try After Some time"
     return render(request,template_name,locals())
 
 

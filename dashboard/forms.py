@@ -274,29 +274,41 @@ class OrderStatusUpdateForm(forms.ModelForm):
             'cancel_reason',
             'cancel_payment_txnid',
         )
+        if settings.ECOMM_COUNTRY == "UK":
+            widgets = {
+                'id': forms.HiddenInput(),
+                'status': forms.RadioSelect(),
 
-        widgets = {
-            'id': forms.HiddenInput(),
-            'status': forms.RadioSelect(),
+                'cancel_comments': forms.Textarea(),
+            }
+        else:
+            widgets = {
+                'id': forms.HiddenInput(),
+                'cancel_title': forms.TextInput(attrs={'placeholder': 'Enter Cancel Title'}),
+                
+                'cancel_payment_txnid': forms.TextInput(attrs={'placeholder': 'Enter Cancel Payment TXNID'}),
 
-            'cancel_comments': forms.Textarea(),
-        }
+                'cancel_comments': forms.Textarea(attrs={'placeholder': 'Comments here...'}),
+            }
+                
 
     def __init__(self, *args, **kwargs):
         super(OrderStatusUpdateForm, self).__init__(*args, **kwargs)
 
         self.helper = FormHelper()
         self.helper.form_tag = False
-        self.helper.layout = Layout(
-            Div('status', css_class='col-md-2'),
-            Div('cancel_title', css_class='col-md-2'),
-            Div('cancel_payment_txnid', css_class='col-md-2'),
-            Div('cancel_reason', css_class='col-md-2'),
-            Div('cancel_comments', css_class='col-md-4'),
+        if settings.ECOMM_COUNTRY == "UK":
+            self.helper.layout = Layout(
+                Div('status', css_class='col-md-2'),
+                Div('cancel_title', css_class='col-md-2'),
+                Div('cancel_payment_txnid', css_class='col-md-2'),
+                Div('cancel_reason', css_class='col-md-2'),
+                Div('cancel_comments', css_class='col-md-4'),
 
 
 
-        )
+            )
+
 
     def clean_status(self):
 
@@ -371,11 +383,13 @@ class AirwayBillNoUpdateForm(forms.ModelForm):
             'airway_bill_no',
             'airway_bill_no_document',
         )
+        if not settings.ECOMM_COUNTRY == "UK":
+            widgets = {
+                'id': forms.HiddenInput(),
+                'airway_bill_no':forms.TextInput(attrs={'placeholder': 'Enter Airway Bill No*'}),
+                'comments':forms.Textarea(attrs={'placeholder': 'Comments here...'})
 
-        widgets = {
-            'id': forms.HiddenInput(),
-
-        }
+            }
 
 
 class InvoiceDocUploadForm(forms.ModelForm):
@@ -453,12 +467,21 @@ class OrderConversationForm(forms.ModelForm):
             # 'vendor_admin',
             # 'super_user',
         )
+        if not settings.ECOMM_COUNTRY == "UK":
+            widgets = {
+                'message': forms.Textarea(attrs={'placeholder': 'Comments here...'}),
 
+            }
 
 class OrderPickupRequestForm(forms.ModelForm):
     class Meta:
         model = OrderPickupRequest
         fields = (u'id', 'comment',)
+        if not settings.ECOMM_COUNTRY == "UK":
+            widgets = {
+                'comment': forms.Textarea(attrs={'placeholder': 'Comments here...'}),
+
+            }
 
         # TODO: Define form fields here
 

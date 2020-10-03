@@ -37,7 +37,7 @@
                 <div class="col-md-3 col-sm-3 col-3 bg-light pl-0">
                     <ul class="nav flex-column tablist pending_ord_dtls_link" role="tablist">
                         <li class="nav-item">
-                            <div class="nav-link  prod_dtls_link cursor_pointer active" data-toggle="tab" onclick="location.href='{% url 'admin_order_detail' vendor_slug=vendor_slug order_id=order_id %}'" href="#order_detail">
+                            <div class="nav-link  prod_dtls_link cursor_pointer " data-toggle="tab" onclick="location.href='{% url 'admin_order_detail' vendor_slug=vendor_slug order_id=order_id %}'" href="#order_detail">
                                 Order Detail
                             </div>
                         </li>
@@ -85,6 +85,7 @@
                 </div>
 
                <div class="col-md-9 col-sm-9 col-9 shadow">
+                  {% include "messages.html" %}
                     <div class="tab-content bg-white mt-5 mb-5">
        
             <div id="pickup_request" class="container pb-5 ">
@@ -99,7 +100,7 @@
                                    {% endfor %}
                                 </div>
                                 <div class="col-md-6 col-sm-6 col-6">
-                                     {% include "messages.html" %}
+                                   
 
             <form method="post" action="{% url 'admin_order_pickup_request' vendor_slug=vendor_slug order_id=order_id %}" id="order_status_form"   >
   <div class="col-md-12 mt-3 mb-4">

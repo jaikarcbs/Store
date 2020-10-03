@@ -37,6 +37,8 @@ class CompanyProfile(TimeStampedModel, TitleDescriptionModel):
     facebook_url = models.URLField(blank=True, null=True)
     twitter_url = models.URLField(blank=True, null=True)
     linkedin_url = models.URLField(blank=True, null=True)
+    instagram_url = models.URLField(blank=True, null=True)
+    pinterest_url = models.URLField(blank=True, null=True)
 
     time_interval_in_secs = models.IntegerField(default=10)
 

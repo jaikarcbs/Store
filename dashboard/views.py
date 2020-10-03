@@ -635,7 +635,7 @@ def order_queries(request, vendor_slug, order_id, template_name='dashboard/order
 
     allow_admin_users_only(request)
 
-    # order, order_items = get_order_and_order_items(request, order_id)
+    order, order_items = get_order_and_order_items(request, order_id)
 
     conversations = OrderConversation.objects.filter(
         order_id=order_id).order_by('created')

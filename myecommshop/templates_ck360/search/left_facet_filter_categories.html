@@ -46,10 +46,11 @@
         <div id="n-title" class="">
             <a class="nav-link border_bottom mb-2">
                 <strong class="orange_border_bottom">
-                    Categories
+                    Categories 
                 </strong>
             </a>
         </div>
+        {% if vendor_slug %}
         <ul class="nav flex-column ml-3 font_size_14 vertical_navbar  ">
             {% for node in search_categories_tree %}
             {% if node.children and forloop %}
@@ -142,6 +143,100 @@
             {% endif %}
             {% endfor %}
         </ul>
+        {% else %}
+        <ul class="nav flex-column ml-3 font_size_14 vertical_navbar  ">
+            {% for node in search_categories_tree %}
+            {% if node.children and forloop %}
+            <li class="nav-item">
+                <span class="cat-submenu-icon d-list-item ">
+                      <a role="button" class="cat-menu-caret-icon d-link-normal s-navigation-item nav-link"  data-toggle="collapse" href="#{{ node.cat.slug }}" data-target="#{{ node.cat.slug }}"  aria-expanded="true" aria-controls="{{ node.cat.slug }}"><i class=" fa fa-angle-right fa-lg" style="color: #3a3c4b;"></i>&nbsp;{{ node.cat.name }} {% get_vendor_name request node.cat.slug %} </a>
+                </span>
+            </li>
+            <ul class="collapse nav flex-column  ml-3 vertical_navbar " id="{{ node.cat.slug }}" aria-labelledby="{{ node.cat.slug }}">
+                <div aria-live="polite" class="d-row d-expander-container d-expander-extend-container" >
+                     <li class="d-spacing-micro nav-item">
+                        <span class="d-list-item ">
+                    <a data-routing="off" class="d-link-normal s-navigation-item nav-link" href="{% url_replace url=search_url_full_path key='ref_rfcid' value=node.cat.id %}">All {{ node.cat.name }}
+                    </a>
+                </span></li>
+                    {% for child_node in node.children %}
+                    {% if child_node.children %}
+                    <li class="d-spacing-micro nav-item">
+                        <span class="cat-submenu-icon d-list-item ">
+                            <a  data-toggle="collapse" class="cat-menu-caret-icon d-link-normal s-navigation-item nav-link" href="#{{child_node.cat.slug }}" data-target="#{{child_node.cat.slug }}"  aria-expanded="true" aria-controls="{{ child_node.cat.slug }}"><i class=" fa fa-angle-right fa-lg" style="color: #3a3c4b; margin-left:-10px;"></i>&nbsp;{{ child_node.cat.name }} {% if child_node.product_count %}
+                                 ({{child_node.product_count }})   
+                                {% endif %}
+
+                            </a>
+                        </span>
+                    </li>
+                    <ul class="collapse nav flex-column  vertical_navbar " id="{{ child_node.cat.slug }}" aria-labelledby="{{ child_node.cat.slug }}">
+                        <div aria-live="polite" class="d-row d-expander-container d-expander-extend-container">
+                            <li class="nav-item">
+                            <span class="d-list-item">
+                            <a data-routing="off" class="d-link-normal s-navigation-item nav-link" href="{% url_replace url=search_url_full_path key='ref_rfcid' value=child_node.cat.id %}">All {{ child_node.cat.name }} {% if child_node.product_count %}
+                                 ({{child_node.product_count }})   
+                                {% endif %}
+                            </a>
+                        </span>
+                            {% for sub_child_node in child_node.children %}
+                            {% if sub_child_node.has_stock %}
+                            <li class="nav-item">
+                                <span class="d-list-item">
+                                    <a class="d-link-normal s-ref-text-link nav-link" href="{% url_replace url=search_url_full_path key='ref_rfcid' value=sub_child_node.cat.id %}">{{ sub_child_node.cat.name }} ({{sub_child_node.product_count }})
+                                    </a>
+                                </span>
+                            </li>
+                            {% endif %}
+                            {% endfor %}
+                        </div>
+                    </ul>
+                    {% elif child_node.has_stock %}
+                    <li class="nav-item">
+                        <span class="d-list-item ">
+                            <a class="d-link-normal s-ref-text-link nav-link " href="{% url_replace url=search_url_full_path key='ref_rfcid' value=child_node.cat.id %}">{{ child_node.cat.name }} ({{child_node.product_count }})
+                            </a>
+                        </span>
+                    </li>
+                    {% endif %}
+                    {% endfor %}
+                </div>
+            </ul>
+            {% elif node.children and forloop.counter == 2 %}
+            <li class="d-spacing-micro nav-item">
+                <span class="cat-submenu-icon d-list-item ">
+                     <a role="button" class="cat-menu-caret-icon d-link-normal s-navigation-item nav-link"  data-toggle="collapse" href="#{{ node.cat.slug }}" data-target="#{{ node.cat.slug }}"><i class=" fa fa-angle-right fa-lg" style="color: #3a3c4b;"></i>&nbsp;{{ node.cat.name }}{% get_vendor_name request node.cat.slug %}</a>
+                   
+                    </a>
+                </span>
+            </li>
+            <ul class="collapse nav flex-column  ml-3 vertical_navbar " id="{{ node.cat.slug }}" >
+                <div aria-live="polite" class="d-row d-expander-container d-expander-extend-container">
+                    {% for child_node in node.children %}
+                    {% if child_node.has_stock %}
+                    <li class="nav-item">
+                        <span class="d-list-item">
+                            <a class="d-link-normal s-ref-text-link nav-link" href="{% url_replace url=search_url_full_path key='ref_rfcid' value=child_node.cat.id %}">{{ child_node.cat.name }} ({{ child_node.product_count }})
+
+                            </a>
+                        </span>
+                    </li>
+                    {% endif %}
+                    {% endfor %}
+                </div>
+            </ul>
+            {% elif node.has_stock %}
+            <li class="d-spacing-micro nav-item">
+                <span class="d-list-item">
+                    <a data-routing="off" class="d-link-normal s-navigation-item color_dark nav-link" href="{% url_replace url=search_url_full_path key='ref_rfcid' value=node.cat.id %}">{{ node.cat.name }}{% get_vendor_name request node.cat.slug %}&nbsp;({{node.product_count }})
+
+                    </a>
+                </span>
+            </li>
+            {% endif %}
+            {% endfor %}
+        </ul>
+            {% endif %}
     </div>
 </li>
 {% endif %}

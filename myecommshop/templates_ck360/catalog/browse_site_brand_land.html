@@ -57,7 +57,11 @@
     <section class="breadcrumb-section breadcrumb-section-xs">
       <div class="container-fluid breadcrumb-container no-bottom-margin">
         <nav class="breadcrumb breadcrumb_ck360 ">
+          {% if vendor_slug %}
+          <a href="{% url 'vendor_shop_by_brand' vendor_slug %}" class="breadcrumb-item">Home </a>
+          {% else %}
           <a href="{% url 'shop_by_brand' %}" class="breadcrumb-item">Home </a>
+          {% endif %}
          {% for c in category.get_ancestors_qs %}
             {% if forloop.last %}
             <span class="breadcrumb-item active"> {{ c.name }}</span>

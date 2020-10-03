@@ -19,10 +19,16 @@
         </nav>
 </div>
 <!-- cart start -->
+
+    
+
+    
+
+
 <body>
             {% for stock_item in empty_stock_list %}
     <div class="container">
-        <div class="alert alert-danger alert-dismissable">
+        <div class="alert alert-danger alert-dismissable" style="display:none;">
 
                 {{stock_item}} is Out Of Stock
            
@@ -34,17 +40,18 @@
     <div class="container mb-5">
         <div class="container">
             {% if cart_items %}
-                <h5 class="mt-5 heading"><strong>My Cart</strong> ({{cart_summary}} items)</h5>
-                <div class="row">
+            <div class="row">
                     <div class="col-xs-12 col-sm-12 col-md-12 col-lg-12">
                         {% if cart_update_errors %}
-                            <p>There were some errors while modifying your cart.</p>
+                           
                             {% for error in cart_update_errors %}
                                 <div class="alert alert-danger">{{error}}</div>
                             {% endfor %}
                         {% endif %}
                     </div>
                 </div>
+                <h5 class="mt-5 heading"><strong>My Cart</strong> ({{cart_summary}} items)</h5>
+                
                 <hr class="hr_violet">
                 <div class="container_fluid">
                     <div class="row">
@@ -229,14 +236,16 @@
     {% block scripts %}
         {{ block.super }}
         <script type="text/javascript">
-        
-    $('#alertshow').click(function(){
-       console.log("jjjjjjjjjj")
+  $('#alertshow').click(function(){
+       
       
   $(".alert").show();
 
+     
 });
-     $(".alert").hide();
+
+        
+  
         {% for cart in vendor_carts %}
             {% for item in cart.cart_items %}
                 $('#adds{{ item.id }}').click(function add() {
