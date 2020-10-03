@@ -1,17 +1,18 @@
 {% load static %}
+{% load flatpages %}
 <div class="container pt-5 pb-5">
   <div class="row font_size_14">
     <div class="col-md-3 col-lg-3">
       <ul class="list_no_style">
         <li class="pt-1 pb-1"><a href="#"><img src="{% static '/images/logo_name.svg' %}"></a></li>
-        <li class="pt-1 pb-1"><a href="{% url 'privacy_policy' %}" class="no_decor"><span class="color_dark">Privacy Policy</span></a></li>
-        <li class="pt-1 pb-1"><a href="{% url 'terms_and_conditions' %}" class="no_decor"><span class="color_dark">Terms and Conditions</span></a></li>
+        <li class="pt-1 pb-1"><a href="/privacy-policy/" class="no_decor"><span class="color_dark">Privacy Policy</span></a></li>
+        <li class="pt-1 pb-1"><a href="/terms-and-cond/" class="no_decor"><span class="color_dark">Terms and Conditions</span></a></li>
       </ul>
     </div>
     <div class="col-md-3 col-lg-3">
       <ul class="list_no_style">
         <li class="color_orange pt-1 pb-1">Information</li>
-        <li class="pt-1 pb-1"> <a href="{% url 'about_us' %}" class="no_decor"><span class="color_dark">About Us</span></a></li>
+        <li class="pt-1 pb-1"> <a href="/about-us/" class="no_decor"><span class="color_dark">About Us</span></a></li>
         <li class="pt-1 pb-1"> <a href="{% url 'help_center' %}" class="no_decor"><span class="color_dark">Contact Us</span></a>
         </li>
       </ul>

@@ -123,7 +123,15 @@
         url: login_form.attr('action'),
         data: login_form.serialize(),
         success: function(data) {
+          if(data == 'staff'){
+            location.href = "{% url 'vendor_dashboard_redirect' %}"
+          }
+          else if(data == 'admin'){
+            location.href = "{% url 'superadmin_dashboard_vendors' %}"
+          }
+          else{
           location.href = data;
+          }
           setTimeout(function() {
             $('.loginSignup-login').remove();
           }, 1500);
