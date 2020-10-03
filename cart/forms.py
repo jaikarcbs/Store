@@ -169,19 +169,25 @@ class CartDeliveryOptionForm(forms.Form):
             today_weekday = today_date.weekday()
             # if servicecode_instance.is_weekday:
             if servicecode_instance.is_sat:
-                if today_weekday == 4:
+                if today_weekday == 5:
+                    next_date = today_date + timedelta(days=2)
+                else:
                     next_date = today_date + timedelta(days=1)
 
             elif servicecode_instance.is_sunday:
-                next_date = today_date + timedelta(days=1)
-            else:
-                if today_weekday  in [6, 0, 1, 2, 3]:
-                    next_date = today_date.timedelta(days=1)
-                elif today_weekday == 4:
-                    next_date = today_date + timedelta(days=3)
-                else:
+
+                if today_weekday == 4:
                     next_date = today_date + timedelta(days=2)
-                # pass
+                else:
+                    next_date = today_date + timedelta(days=1)
+            else:
+                if today_weekday == 4:
+                    next_date = today_date + timedelta(days=3)
+                elif today_weekday == 5:
+                    next_date = today_date + timedelta(days=2)
+                else:
+                    next_date = today_date.timedelta(days=1)
+
             del_slots_options =[]
             # self.fields['reload_form'] = forms.BooleanField(required=False, initial=False)
         
@@ -210,11 +216,31 @@ class CartDeliveryOptionForm(forms.Form):
         # del_type_choices = [(-1,"Type One"),]
         for opt in deltypes:
             del_type_choices.append((opt.id, opt.del_choice.title))
-        # del_slot_choices = []
-        # for opt in delslots:
-        #     del_slot_choices.append((opt.id, opt.del_slot.title))
-        self.fields['delivery_type'] = forms.ChoiceField(choices=del_type_choices,widget=forms.RadioSelect(), required = False)
+        if del_slot_choices:
+            # pass
+            self.fields['show_slot'] = forms.BooleanField(required=False, initial=True)
+        else:
+            self.fields['show_slot'] = forms.BooleanField(required=False, initial=False)
+            # SvcCodeDelSlotMap
+       
+        if del_type_choices:
+            # pass
+            self.fields['show_choice'] = forms.BooleanField(required=False, initial=True)
+        else:
+            self.fields['show_choice'] = forms.BooleanField(required=False, initial=False)
+            
+        # if del_slot_choices and del_type_choices:
+        self.fields['delivery_type'] = forms.ChoiceField(choices=del_type_choices,widget=forms.RadioSelect(attrs = {'onclick' : "submitForm();",}), required = False)
         self.fields['delivery_slot'] = forms.ChoiceField(choices=del_slot_choices,widget=forms.RadioSelect(attrs = {'onclick' : "submitForm();",}), required = False)
+        
+        # if not del_type_choices and del_slot_choices:
+        #     self.fields['delivery_type'] = forms.ChoiceField(choices=del_type_choices,widget=forms.RadioSelect(), required = False)
+        #     self.fields['delivery_slot'] = forms.ChoiceField(choices=del_slot_choices,widget=forms.RadioSelect(attrs = {'onclick' : "submitForm();",}), required = False)
+        
+        # if not del_slot_choices and del_type_choices:
+        #     self.fields['delivery_type'] = forms.ChoiceField(choices=del_type_choices,widget=forms.RadioSelect(attrs = {'onclick' : "submitForm();",}), required = False)
+        #     self.fields['delivery_slot'] = forms.ChoiceField(choices=del_slot_choices,widget=forms.RadioSelect(), required = False)
+        
         # if not self.del_choice:
         #     self.fields['delivery_type'].widget = forms.HiddenInput()
         #     self.fields['delivery_slot'].widget = forms.HiddenInput()
@@ -222,7 +248,7 @@ class CartDeliveryOptionForm(forms.Form):
         # select standard shipping
         self.fields['delivery_option'].initial = -1
         # self.fields['delivery_type'].initial = -1
-        self.fields['delivery_slot'].initial = -1
+        # self.fields['delivery_slot'].initial = -1
             # self.fields['avail_credit'].widget = forms.HiddenInput()
 
         self.helper = FormHelper()

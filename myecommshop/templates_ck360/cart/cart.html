@@ -190,13 +190,14 @@
               <td>Delivery Option</td>
               <td>{{delivery_form.delivery_option}}</td>
           </tr>
-          <tr>
-              <td >Delivery Choice</td>
-              <td>{{delivery_form.delivery_type}}</td>
-          </tr>
-          <tr>
+          <tr id="del_slot_tr" class="d-none">
               <td >Delivery Slot</td>
-              <td>{{delivery_form.delivery_slot}}</td>
+              <td>{{delivery_form.delivery_slot}}{{delivery_form.show_slot.as_hidden}}</td>
+
+          </tr>
+          <tr id="del_choice_tr" class="d-none">
+              <td >Delivery Choice</td>
+              <td>{{delivery_form.delivery_type}}{{delivery_form.show_choice.as_hidden}}</td>
           </tr>
           </form>
           {% endif %}
@@ -666,8 +667,21 @@ $('input[name="delivery_option"]:radio').change(function() {
         }).done(function(response) {
             $('#id_delivery_type').html($(response).find('#id_delivery_type').html());
             $('#id_delivery_slot').html($(response).find('#id_delivery_slot').html());
-            // $('#id_delivery_type').append('name="delivery_type"')
-            // $('#id_delivery_slot').change(submitForm);
+            // 
+            show_slot = $(response).find('#id_show_slot').val()
+            if (show_slot == "True"){
+              $('#del_slot_tr').removeClass('d-none');
+            }else{
+              $('#del_slot_tr').removeClass('d-none');
+              $('#del_slot_tr').addClass('d-none');
+            }
+            show_choice = $(response).find('#id_show_choice').val()
+            if (show_choice == "True"){
+              $('#del_choice_tr').removeClass('d-none');
+            }else{
+              $('#del_choice_tr').removeClass('d-none');
+              $('#del_choice_tr').addClass('d-none');
+            }
         }).fail(function(xhr, err) {
         });
 

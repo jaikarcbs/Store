@@ -330,21 +330,26 @@ def show_cart(request, template_name="cart/cart.html"):
                 print(delivery_form,errors,"errors")
             if delivery_form.is_valid():
                 delivery_option = delivery_form.cleaned_data['delivery_option']
-                delivery_choice = delivery_form.cleaned_data['delivery_type']
+                delivery_choice = delivery_form.cleaned_data.get('delivery_type')
 
                 delivery_type = delivery_choice
-                delivery_slot_text = delivery_form.cleaned_data['delivery_slot']
+                delivery_slot_text = delivery_form.cleaned_data.get('delivery_slot')
+                if delivery_slot_text:
+                    del_slot_splits = delivery_slot_text.split("-")
 
-                del_slot_splits = delivery_slot_text.split("-")
-
-                delivery_slot = del_slot_splits[1] 
-                delivery_slot_date = del_slot_splits[0] 
+                    delivery_slot = del_slot_splits[1] 
+                    delivery_slot_date = del_slot_splits[0] 
 
                 delivery_args = {
                     'svc_code_id':delivery_option,
                     'del_choice_id':delivery_choice,
                     'del_slot_id':delivery_slot,
                 }
+                if not delivery_type:
+                    delivery_type = -1
+
+                if not delivery_slot:
+                    delivery_slot = -1
                 print("delivery_args", delivery_args)
                 # request.session['del_choice_id']=delivery_choice
                 # request.session['del_slot_id']=delivery_slot
