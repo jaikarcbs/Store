@@ -1637,16 +1637,23 @@ def ajax_login(request, template_name='accounts/login.html'):
                     for cart in cart_item_qs[:1]:
                         cart_id= str(cart.cart_id)
                     request.session['cart_id'] = cart_id
-
                     try:
                         user_profile = UserProfile.objects.get(user=request.user)
                         request.session['user_pref_pincode'] = user_profile.shipping_zip
                     except UserProfile.DoesNotExist:
                         pass
-                if request.POST.get('next'):
-                    return HttpResponse(request.POST.get('next', '/'))
+                data = '/'
+                if request.user.is_staff == True and request.user.is_superuser == False:
+                    data = 'staff'
+                elif request.user.is_superuser == True:
+                    data = 'admin'
                 else:
-                    return HttpResponse('/')
+                    data = '/'
+
+                if request.POST.get('next'):
+                    return HttpResponse(request.POST.get('next', data))
+                else:
+                    return HttpResponse(data)
             else:
                 # Return a 'disabled account' error message
                 return HttpResponseBadRequest(json.dumps("User is Inactive."))
