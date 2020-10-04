@@ -13,19 +13,16 @@
 {% endblock menu %}
 {% block content_body %}
 	<!-- breadcrumb start -->
-	<section class="breadcrumb-section">
-		<div class="container-fluid breadcrumb-container">
-		  <div class="row">
-			<div class="col-lg-6 col-md-6 col-sm-6 col-xs-12 breadcrumb-col">
-             <nav class="breadcrumb breadcrumb_ecom font_size_12 mt-3">
-
-					<a class="breadcrumb-item" href="{% url 'new_home' %}"><img src="/static/dist/images/icon_home.svg"></a> 
-                     <span class="breadcrumb-item">Edit Order {{order.id}}</span>
-              </nav>
-			</div>
-		</div>
-		</div>
-	</section>
+    <div class="container">
+	   <nav class="breadcrumb breadcrumb_ecom font_size_12 mt-3">
+        <a class="breadcrumb-item" href="{% url 'new_home' %}"><img src="/static/dist/images/icon_home.svg"></a>
+        {% if request.user.is_superuser %}
+        <a  class="breadcrumb-item" href="{% url 'superadmin_dashboard_order' %}">Order Summary</a>
+          {% else %}
+ <a  class="breadcrumb-item" href="{% url 'vendor_dashboard_order' vendor_slug=vendor_slug %}">Order Summary</a>{%endif%}
+<a class="breadcrumb-item" href="{% url 'pending_order_list_all'  %}">Pending Orders</a>
+        <span class="breadcrumb-item active"> Edit Order {{order.id}}</span>
+    </nav>
 <div id="form_wrapper">
     {% include "dashboard/order_edit_partial_form.html" %}
 </div>
