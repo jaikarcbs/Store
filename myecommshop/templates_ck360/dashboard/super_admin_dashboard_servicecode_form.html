@@ -83,7 +83,7 @@ color:#474747;
               <div id="sun" onchange="valueChanged3()" class="col-md-6 form-group mb-3 1">
                       {{ form.is_sunday|as_crispy_field }}
               </div>
-              <div id="pri" onchange="valueChanged4()" class="col-md-6 form-group mb-3 2">
+              <div  class="col-md-6 form-group mb-3 2">
                       {{ form.is_priority_svc|as_crispy_field }}
               </div>
           </div>
@@ -332,12 +332,12 @@ function valueChanged() {
   if($('#id_is_weekday').is(":checked")){   
       $("#id_is_sat").attr("disabled", true);
       $("#id_is_sunday").attr("disabled", true);
-      $("#id_is_priority_svc").attr("disabled", true);
+      // $("#id_is_priority_svc").attr("disabled", true);
   }else
   {
       $("#id_is_sat").attr("disabled", false);
       $("#id_is_sunday").attr("disabled", false);
-      $("#id_is_priority_svc").attr("disabled", false);
+      // $("#id_is_priority_svc").attr("disabled", false);
 }
 };
 
@@ -346,12 +346,12 @@ function valueChanged2() {
   if($('#id_is_sat').is(":checked")){   
       $("#id_is_weekday").attr("disabled", true);
       $("#id_is_sunday").attr("disabled", true);
-      $("#id_is_priority_svc").attr("disabled", true);
+      // $("#id_is_priority_svc").attr("disabled", true);
   }else
   {
       $("#id_is_weekday").attr("disabled", false);
       $("#id_is_sunday").attr("disabled", false);
-      $("#id_is_priority_svc").attr("disabled", false);
+      // $("#id_is_priority_svc").attr("disabled", false);
 }
 };
 
@@ -359,27 +359,27 @@ function valueChanged3() {
   if($('#id_is_sunday').is(":checked")){   
       $("#id_is_sat").attr("disabled", true);
       $("#id_is_weekday").attr("disabled", true);
-      $("#id_is_priority_svc").attr("disabled", true);
+      // $("#id_is_priority_svc").attr("disabled", true);
   }else
   {
       $("#id_is_sat").attr("disabled", false);
       $("#id_is_weekday").attr("disabled", false);
-      $("#id_is_priority_svc").attr("disabled", false);
+      // $("#id_is_priority_svc").attr("disabled", false);
 }
 };
 
-function valueChanged4() {
-  if($('#id_is_priority_svc').is(":checked")){   
-      $("#id_is_sat").attr("disabled", true);
-      $("#id_is_sunday").attr("disabled", true);
-      $("#id_is_weekday").attr("disabled", true);
-  }else
-  {
-      $("#id_is_sat").attr("disabled", false);
-      $("#id_is_sunday").attr("disabled", false);
-      $("#id_is_weekday").attr("disabled", false);
-}
-};
+// function valueChanged4() {
+//   if($('#id_is_priority_svc').is(":checked")){   
+//       $("#id_is_sat").attr("disabled", true);
+//       $("#id_is_sunday").attr("disabled", true);
+//       $("#id_is_weekday").attr("disabled", true);
+//   }else
+//   {
+//       $("#id_is_sat").attr("disabled", false);
+//       $("#id_is_sunday").attr("disabled", false);
+//       $("#id_is_weekday").attr("disabled", false);
+// }
+// };
 </script>
 
 {% endblock scripts %}
