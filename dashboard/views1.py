@@ -25,8 +25,8 @@ from . import forms1
 from myecommshop.settings import USE_SHARED_CATALOG
 from .forms1 import ZipCodeForm 
 from catalog.models import Category, Taxclass, AttributeOption, HsnCode, Product, Brand,  ProductAttribute, ProductVariationAttribute, ProductCategories, IntraStateTax, InterStateTax,ShippingChargesSlab, VendorShippingChargesGroup, Picture,ZipCode
-from checkout.models import DelApi, DelType, DelZone, DelSlot, DelChoice, DelApiParam, DelZonePostcode, ServiceCode,ConsignStatus,SvcCodeDelZoneMap,SvcCodeDelSlotMap, DelChoiceSvcCodeMap, VendorSvcCodeChrg,VendorDelApi,VendorDelApiParam
-from .forms1 import DelApiForm,DelTypForm, DelZoneForm,DelSlotForm, DelChoiceForm, DelApiParamForm, DelZonePostcodeForm,ConsignStatusForm,DelChoiceSvcCodeMapForm,SvcCodeDelZoneMapForm,SvcCodeDelSlotMapForm,ServiceCodeForm,VendorSvcCodeChrgForm,VendorDelApiForm,VendorDelApiParamForm
+from checkout.models import DelApi, DelType, DelZone, DelSlot, DelChoice, DelApiParam, DelZonePostcode, ServiceCode,ConsignStatus,SvcCodeDelZoneMap,SvcCodeDelSlotMap, DelChoiceSvcCodeMap, VendorSvcCodeChrg,VendorDelApi,VendorDelApiParam,DelApiKeyName
+from .forms1 import DelApiForm,DelTypForm, DelZoneForm,DelSlotForm, DelChoiceForm, DelApiParamForm, DelZonePostcodeForm,ConsignStatusForm,DelChoiceSvcCodeMapForm,SvcCodeDelZoneMapForm,SvcCodeDelSlotMapForm,ServiceCodeForm,VendorSvcCodeChrgForm,VendorDelApiForm,VendorDelApiParamForm,DelApiKeyNameForm
 
 
 # Create your views here.
@@ -1685,7 +1685,6 @@ def delete_consignstatus(request, pk):
 
 
 
-# ____________________________________________
 
 def servicecode_list(request, template_name='dashboard/super_admin_dashboard_servicecode.html'):
 
@@ -2058,4 +2057,66 @@ def delete_vendor_dashboard_vendordelapi(request,pk,vendor_slug):
     dl =VendorDelApi.objects.get(pk=pk)
     dl.delete()
     messages.success(request,"Successfully Deleted Store Delivery Api")
+    return HttpResponseRedirect(success_url)
+
+
+
+
+def delapikeyname_list(request, template_name= 'dashboard/super_admin_dashboard_deliveryapikeyname.html'):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+
+    consign =   DelApiKeyName.objects.all()
+    return render(request, template_name, locals())
+
+
+def add_delapikeyname(request, template_name='dashboard/super_admin_dashboard_deliveryapikeyname_form.html'):
+
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+    success_url = reverse('delapikeyname_list')
+    consign = DelApiKeyName.objects.all()
+   
+    if request.method == 'POST':
+        form = DelApiKeyNameForm(request.POST)
+        if form.is_valid():
+            with transaction.atomic():
+                form.save()
+            return HttpResponseRedirect(success_url)
+      
+    else:
+        form = DelApiKeyNameForm()
+    context = {'consign' : consign, 'form':form,'title':"Add Delivery Api Key Name"}
+    return render(request, template_name, context )
+
+
+
+
+def edit_delapikeyname(request,pk,template_name='dashboard/super_admin_dashboard_deliveryapikeyname_form.html'):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+
+    success_url = reverse('delapikeyname_list')
+    instance = DelApiKeyName.objects.get(pk=pk)
+    if request.method == "POST":
+        form = DelApiKeyNameForm(request.POST, instance=instance)
+        if form.is_valid():
+            with transaction.atomic():
+                form.save()
+            return HttpResponseRedirect(success_url)
+    else:
+        form = DelApiKeyNameForm(instance=instance)
+    context = {'form':form,'title':"Update Delivery Api Key Name"}
+    return render(request, template_name,context )
+
+
+
+def delete_delapikeynam(request, pk):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+
+    success_url = reverse('delapikeyname_list')
+    consignstatus = DelApiKeyName.objects.get(pk=pk)
+    consignstatus.delete()
+    messages.error(request,"Successfully Deleted Delivery Api Key Name")
     return HttpResponseRedirect(success_url)
