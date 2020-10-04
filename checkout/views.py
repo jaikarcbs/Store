@@ -2737,7 +2737,7 @@ def get_pending_reward_points(request, order_items):
 
 @csrf_exempt
 def paypal_payment_gateway_response(request):
- 
+    # print("you called me right??")
     checkout_dict = {}
     vendor_qs = Vendor.objects.filter(status='approved')
     vendor_dict = dict([(str(v.id), v) for v in vendor_qs])
@@ -2746,7 +2746,9 @@ def paypal_payment_gateway_response(request):
     payment_method = None
     redeem_reward_points = None
     avail_credit = False
-
+    # del_choice_id = request.session.get('del_choice_id')
+    # del_slot_id = request.session.get('del_slot_id')
+    # print(del_choice_id, del_slot_id, "del_choice_id-del_slot_id")
     userprofile_ins = None
     if request.user.is_authenticated:
         user = request.user
@@ -2769,7 +2771,14 @@ def paypal_payment_gateway_response(request):
 
     coupon_code = data.get('coupon_code', None)
     delivery_option = data.get('delivery_option', '')
-
+    delivery_type = data.get('delivery_type', '')
+    delivery_slot = data.get('delivery_slot', '')
+    delivery_args = {
+                    'svc_code_id':delivery_option,
+                    'del_choice_id':delivery_type,
+                    'del_slot_id':delivery_slot,
+                }
+    # print("delivery_args",delivery_args)
     delivery_option_percent = None
     delivery_option_title = None
     carrier_code = None
@@ -2784,9 +2793,9 @@ def paypal_payment_gateway_response(request):
         form_dict['delivery_option'] = delivery_option
 
     if cart_id:
-        carts = cart2.get_carts_for_checkout(request, shipping_state=shipping_state, delivery_option_id=delivery_option, avail_credit=avail_credit, payment_method=payment_method,cart_id=cart_id, coupon_code=coupon_code, redeem_reward_points=redeem_reward_points)
+        carts = cart2.get_carts_for_checkout(request, shipping_state=shipping_state, delivery_option_id=delivery_option, avail_credit=avail_credit, payment_method=payment_method,cart_id=cart_id, coupon_code=coupon_code, redeem_reward_points=redeem_reward_points, delivery_args=delivery_args)
     else:
-        carts = cart2.get_carts_for_checkout(request, shipping_state=shipping_state, delivery_option_id=delivery_option, avail_credit=avail_credit, payment_method=payment_method, coupon_code=coupon_code, redeem_reward_points=redeem_reward_points)
+        carts = cart2.get_carts_for_checkout(request, shipping_state=shipping_state, delivery_option_id=delivery_option, avail_credit=avail_credit, payment_method=payment_method, coupon_code=coupon_code, redeem_reward_points=redeem_reward_points, delivery_args=delivery_args)
         # del_opt = delivery_option.split("-")
         # delivery_option_percent = int(del_opt[2])
         # delivery_option_title = del_opt[1]
@@ -3551,3 +3560,4 @@ def paypal_refund_amount(request,order_id,amount=None,order_item=None):
             logger.exception("Unable to process refund -",e2)
 
     return refund_response
+

@@ -55,6 +55,8 @@ urlpatterns = [
     url(r'^(?P<vendor_slug>[\w-]+)/vendor_dashboard_mng_shipment_cancelled/$', views.vendor_dashboard_mng_shipment_cancelled, {}, 'vendor_dashboard_mng_shipment_cancelled'),
     url(r'^(?P<vendor_slug>[\w-]+)/vendor_dashboard_mng_shipment_onhold/$', views.vendor_dashboard_mng_shipment_onhold, {}, 'vendor_dashboard_mng_shipment_onhold'),
     url(r'^(?P<vendor_slug>[\w-]+)/order/(?P<order_id>[\d]+)/download_shipment_label/$', views.download_shipment_label, {}, 'download_shipment_label'),
+    url(r'^(?P<vendor_slug>[\w-]+)/vendor_dashboard_mng_dhl_shipment/$', views.vendor_dashboard_mng_dhl_shipment, {}, 'vendor_dashboard_mng_dhl_shipment'),
+    url(r'^(?P<vendor_slug>[\w-]+)/collection_requests/$', views.collection_requests, {}, 'collection_requests'),
 
      url(r'^dashboard_mng_shipment/$', views.dashboard_mng_shipment, {}, 'dashboard_mng_shipment'),
     url(r'^dashboard_mng_shipment_shipped/$', views.dashboard_mng_shipment_shipped, {}, 'dashboard_mng_shipment_shipped'),
@@ -278,8 +280,64 @@ urlpatterns = [
     url(r'^(?P<vendor_slug>[\w-]+)/paymentgateway/(?P<pk>\d+)/$', views.vendor_dashboard_edit_paymentgateway, {}, 'vendor_dashboard_edit_paymentgateway'),
     url(r'^(?P<vendor_slug>[\w-]+)/paymentgateway/(?P<pk>\d+)/delete/$', views.delete_vendor_dashboard_paymentgateway, {}, 'delete_vendor_dashboard_paymentgateway'),
     
+    url(r'^superadmin_dashboard_delivery/$', views1.delivery_api, {}, 'delivery_api'),
+    url(r'^superadmin_dashboard_delivery/add/$', views1.add_delivery_api, {}, 'add_delivery_api'),
+    url(r'^superadmin_dashboard_delivery/(?P<pk>\d+)/update/$', views1.edit_delivery, {}, 'edit_delivery'),
+    url(r'^superadmin_dashboard_delivery/(?P<pk>\d+)/delete/$', views1.delete_delivery, {}, 'delete_delivery'),
+
+
+    url(r'^superadmin_dashboard_delivery_type/$', views1.delivery_type, {}, 'delivery_type'),
+    url(r'^superadmin_dashboard_delivery_type/add/$', views1.add_delivery_type, {}, 'add_delivery_type'),
+    url(r'^superadmin_dashboard_delivery_type/(?P<pk>\d+)/update/$', views1.edit_delivery_type, {}, 'edit_delivery_type'),
+    url(r'^superadmin_dashboard_delivery_type/(?P<pk>\d+)/delete/$', views1.delete_delivery_type, {}, 'delete_delivery_type'),
+
+    url(r'^superadmin_dashboard_delivery_zone/$', views1.delivery_zone, {}, 'delivery_zone'),
+    url(r'^superadmin_dashboard_delivery_zone/add/$', views1.add_delivery_zone, {}, 'add_delivery_zone'),
+    url(r'^superadmin_dashboard_delivery_zone/(?P<pk>\d+)/update/$', views1.edit_delivery_zone, {}, 'edit_delivery_zone'),
+    url(r'^superadmin_dashboard_delivery_zone/(?P<pk>\d+)/delete/$', views1.delete_delivery_zone, {}, 'delete_delivery_zone'),
+
+    url(r'^superadmin_dashboard_delivery_slot/$', views1.delivery_slot, {}, 'delivery_slot'),
+    url(r'^superadmin_dashboard_delivery_slot/add/$', views1.add_delivery_slot, {}, 'add_delivery_slot'),
+    url(r'^superadmin_dashboard_delivery_slot/(?P<pk>\d+)/update/$', views1.edit_delivery_slot, {}, 'edit_delivery_slot'),
+    url(r'^superadmin_dashboard_delivery_slot/(?P<pk>\d+)/delete/$', views1.delete_delivery_slot, {}, 'delete_delivery_slot'),
+
+
+    url(r'^superadmin_dashboard_delivery_choice/$', views1.delivery_choice, {}, 'delivery_choice'),
+    url(r'^superadmin_dashboard_delivery_choice/add/$', views1.add_delivery_choice, {}, 'add_delivery_choice'),
+    url(r'^superadmin_dashboard_delivery_choice/(?P<pk>\d+)/update/$', views1.edit_delivery_choice, {}, 'edit_delivery_choice'),
+    url(r'^superadmin_dashboard_delivery_choice/(?P<pk>\d+)/delete/$', views1.delete_delivery_choice, {}, 'delete_delivery_choice'),
+
+    url(r'^superadmin_dashboard_service_code/$', views1.servicecode_list, {}, 'servicecode_list'),
+
+    url(r'^superadmin_dashboard_service_code/add/$', views1.add_servicecode, {}, 'add_servicecode'),
+    url(r'^superadmin_dashboard_service_code/(?P<pk>\d+)/update/$', views1.edit_servservicecode, {}, 'edit_servservicecode'),
+    url(r'^superadmin_dashboard_service_code/(?P<pk>\d+)/delete/$', views1.delete_servicecode, {}, 'delete_servicecode'),
+
+    url(r'^superadmin_dashboard_consign_status/$', views1.consignstatus_list, {}, 'consignstatus_list'),
+    url(r'^superadmin_dashboard_consign_status/add/$', views1.add_consignstatus, {}, 'add_consignstatus'),
+    url(r'^superadmin_dashboard_consign_status/(?P<pk>\d+)/update/$', views1.edit_consignstatus, {}, 'edit_consignstatus'),
+    url(r'^superadmin_dashboard_consign_status/(?P<pk>\d+)/delete/$', views1.delete_consignstatus, {}, 'delete_consignstatus'),
+
+
+
+    url(r'^(?P<vendor_slug>[\w-]+)/vendorsvccodecharg/$', views1.vendor_dashboard_vendorsvccodechrg, {}, 'vendor_dashboard_vendorsvccodechrg'),
+    url(r'^(?P<vendor_slug>[\w-]+)/vendorsvccodecharg/add/$', views1.add_vendor_vendorsvccodechrg, {}, 'add_vendor_vendorsvccodechrg'),
+    url(r'^(?P<vendor_slug>[\w-]+)/vendorsvccodecharg/(?P<pk>\d+)/$', views1.edit_vendor_vendorsvccodechrg, {}, 'edit_vendor_vendorsvccodechrg'),
+    url(r'^(?P<vendor_slug>[\w-]+)/vendorsvccodecharg/(?P<pk>\d+)/delete/$', views1.delete_vendor_vendorsvccodechrg, {}, 'delete_vendor_vendorsvccodechrg'),
+    
+    url(r'^(?P<vendor_slug>[\w-]+)/vendordelapi/$', views1.vendor_dashboard_vendordelapi, {}, 'vendor_dashboard_vendordelapi'),
+    url(r'^(?P<vendor_slug>[\w-]+)/vendordelapi/add/$', views1.vendor_dashboard_add_vendordelapi, {}, 'vendor_dashboard_add_vendordelapi'),
+    url(r'^(?P<vendor_slug>[\w-]+)/vendordelapi/(?P<pk>\d+)/$', views1.vendor_dashboard_edit_vendordelapi, {}, 'vendor_dashboard_edit_vendordelapi'),
+    url(r'^(?P<vendor_slug>[\w-]+)/vendordelapi/(?P<pk>\d+)/delete/$', views1.delete_vendor_dashboard_vendordelapi, {}, 'delete_vendor_dashboard_vendordelapi'),
+    
+    url(r'^(?P<vendor_slug>[\w-]+)/dhl_collection_request/$', views.dhl_collection_request, {}, 'dhl_collection_request'),
+    url(r'^(?P<vendor_slug>[\w-]+)/dhl_collection_request/add/$', views.add_dhl_collection_request, {}, 'add_dhl_collection_request'),
+    url(r'^(?P<vendor_slug>[\w-]+)/dhl_collection_request/(?P<pk>\d+)/$', views.edit_dhl_collection_request, {}, 'edit_dhl_collection_request'),
+    url(r'^(?P<vendor_slug>[\w-]+)/dhl_collection_request/(?P<pk>\d+)/delete/$', views.delete_dhl_collection_request, {}, 'delete_dhl_collection_request'),
+    
 
 ]
 
-  
+
+
 

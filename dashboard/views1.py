@@ -25,6 +25,9 @@ from . import forms1
 from myecommshop.settings import USE_SHARED_CATALOG
 from .forms1 import ZipCodeForm 
 from catalog.models import Category, Taxclass, AttributeOption, HsnCode, Product, Brand,  ProductAttribute, ProductVariationAttribute, ProductCategories, IntraStateTax, InterStateTax,ShippingChargesSlab, VendorShippingChargesGroup, Picture,ZipCode
+from checkout.models import DelApi, DelType, DelZone, DelSlot, DelChoice, DelApiParam, DelZonePostcode, ServiceCode,ConsignStatus,SvcCodeDelZoneMap,SvcCodeDelSlotMap, DelChoiceSvcCodeMap, VendorSvcCodeChrg,VendorDelApi,VendorDelApiParam
+from .forms1 import DelApiForm,DelTypForm, DelZoneForm,DelSlotForm, DelChoiceForm, DelApiParamForm, DelZonePostcodeForm,ConsignStatusForm,DelChoiceSvcCodeMapForm,SvcCodeDelZoneMapForm,SvcCodeDelSlotMapForm,ServiceCodeForm,VendorSvcCodeChrgForm,VendorDelApiForm,VendorDelApiParamForm
+
 
 # Create your views here.
 
@@ -1144,3 +1147,916 @@ def shared_update_index(request):
     }
     return JsonResponse(data)
   return redirect('shared_catalog_setup')
+
+
+
+def delivery_type(request, template_name='dashboard/super_admin_dashboard_delivery_type.html'):
+
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+
+    delivery = DelType.objects.all()
+    return render(request, template_name, locals())
+
+
+def add_delivery_type(request,template_name='dashboard/super_admin_dashboard_delivery_type_form.html'):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+    success_url = reverse('delivery_type')
+    deli = DelType.objects.all()
+   
+    if request.method == 'POST':
+        form = DelTypForm(request.POST)
+        if form.is_valid():
+            with transaction.atomic():
+                form.save()
+            return HttpResponseRedirect(success_url)
+      
+    else:
+        form = DelTypForm()
+    context = {'deli' : deli, 'form':form,'title':"Add Delivery Type"}
+    return render(request, template_name, context )
+
+
+
+
+def edit_delivery_type(request,pk,template_name='dashboard/super_admin_dashboard_delivery_type_form.html'):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+
+    success_url = reverse('delivery_type')
+    instance = DelType.objects.get(pk=pk)
+    if request.method == "POST":
+        form = DelTypForm(request.POST, instance=instance)
+        if form.is_valid():
+            with transaction.atomic():
+                form.save()
+            return HttpResponseRedirect(success_url)
+    else:
+        form = DelTypForm(instance=instance)
+    context = {'form':form,'title':"Update Delivery Type"}
+    return render(request, template_name,context )
+
+
+
+def delete_delivery_type(request, pk):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+
+    success_url = reverse('delivery_type')
+    deli = DelType.objects.get(pk=pk)
+    deli.delete()
+    messages.error(request,"Successfully Deleted Delivery Type ")
+    return HttpResponseRedirect(success_url)
+
+
+
+
+def delivery_slot(request, template_name='dashboard/super_admin_dashboard_delivery_slot.html'):
+
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+
+    delivery = DelSlot.objects.all()
+    return render(request, template_name, locals())
+
+
+
+
+
+def add_delivery_slot(request,template_name='dashboard/super_admin_dashboard_delivery_slot_form.html'):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+    success_url = reverse('delivery_slot')
+    deli = DelSlot.objects.all()
+   
+    if request.method == 'POST':
+        form = DelSlotForm(request.POST)
+        if form.is_valid():
+            with transaction.atomic():
+                form.save()
+            return HttpResponseRedirect(success_url)
+      
+    else:
+        form = DelSlotForm()
+    context = {'deli' : deli, 'form':form,'title':"Add Delivery Slot"}
+    return render(request, template_name, context )
+
+
+def edit_delivery_slot(request,pk,template_name='dashboard/super_admin_dashboard_delivery_slot_form.html'):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+
+    success_url = reverse('delivery_slot')
+    instance = DelSlot.objects.get(pk=pk)
+    if request.method == "POST":
+        form = DelSlotForm(request.POST, instance=instance)
+        if form.is_valid():
+            with transaction.atomic():
+                form.save()
+            return HttpResponseRedirect(success_url)
+    else:
+        form = DelSlotForm(instance=instance)
+    context = {'form':form,'title':"Update Delivery Slot"}
+    return render(request, template_name,context )
+
+
+
+def delete_delivery_slot(request, pk):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+
+    success_url = reverse('delivery_slot')
+    deli = DelSlot.objects.get(pk=pk)
+    deli.delete()
+    messages.error(request,"Successfully Deleted Delivery Slot ")
+    return HttpResponseRedirect(success_url)
+
+
+# ----------------------------------------
+def delivery_choice(request, template_name='dashboard/super_admin_dashboard_delivery_choice.html'):
+
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+
+    delivery = DelChoice.objects.all()
+    return render(request, template_name, locals())
+
+
+
+
+
+def add_delivery_choice(request,template_name='dashboard/super_admin_dashboard_delivery_choice_form.html'):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+    success_url = reverse('delivery_choice')
+    deli = DelChoice.objects.all()
+   
+    if request.method == 'POST':
+        form = DelChoiceForm(request.POST)
+        if form.is_valid():
+            with transaction.atomic():
+                form.save()
+            return HttpResponseRedirect(success_url)
+      
+    else:
+        form = DelChoiceForm()
+    context = {'deli' : deli, 'form':form,'title':"Add Delivery choice"}
+    return render(request, template_name, context )
+
+
+def edit_delivery_choice(request,pk,template_name='dashboard/super_admin_dashboard_delivery_choice_form.html'):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+
+    success_url = reverse('delivery_choice')
+    instance = DelChoice.objects.get(pk=pk)
+    if request.method == "POST":
+        form = DelChoiceForm(request.POST, instance=instance)
+        if form.is_valid():
+            with transaction.atomic():
+                form.save()
+            return HttpResponseRedirect(success_url)
+    else:
+        form = DelChoiceForm(instance=instance)
+    context = {'form':form,'title':"Update Delivery Choice"}
+    return render(request, template_name,context )
+
+
+
+def delete_delivery_choice(request, pk):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+
+    success_url = reverse('delivery_choice')
+    deli = DelChoice.objects.get(pk=pk)
+    deli.delete()
+    messages.error(request,"Successfully Deleted Delivery Choice ")
+    return HttpResponseRedirect(success_url)
+
+
+
+
+
+
+def delivery_api(request, template_name='dashboard/super_admin_dashboard_delivery_api.html'):
+
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+
+    delivery = DelApi.objects.all()
+    return render(request, template_name, locals())
+
+DeliveryApiParamFormset = modelformset_factory(DelApiParam, form=DelApiParamForm, can_delete=True, extra=1)
+
+
+def add_delivery_api(request,template_name='dashboard/super_admin_dashboard_delivery_api_form.html'):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+    success_url = reverse('delivery_api')
+    if request.method == 'POST':
+        form=DelApiForm(request.POST)
+        formset = DeliveryApiParamFormset(request.POST,prefix='param')
+
+
+        if form.is_valid() and formset.is_valid():
+            with transaction.atomic():
+                deli = form.cleaned_data.get('del_api_enum')
+                delivery_a = form.save(commit=False)
+                # delivery_a.del_api =deli
+                delivery_a.save()
+                for param_form in formset:
+                    param = param_form.cleaned_data
+                    if param:
+                        payment_param = param_form.save(commit=False)
+                        payment_param.del_api = delivery_a
+                        payment_param.save()
+            return HttpResponseRedirect(success_url)
+
+    else:
+        form=DelApiForm()
+        formset = DeliveryApiParamFormset(prefix='param', queryset=DelApiParam.objects.none())
+    
+    context = {'form':form,'slab_formset':formset,'title':"Add DelApi"}
+    return render(request, template_name,context )
+
+
+    # deli = DelApi.objects.all()
+   
+    #     form = DelApiForm(request.POST)
+    #     if form.is_valid():
+    #         with transaction.atomic():
+    #             form.save()
+    #         return HttpResponseRedirect(success_url)
+      
+    # else:
+    #     form = DelApiForm()
+    # context = {'deli' : deli, 'form':form,'title':"Add Delivery Api"}
+    # return render(request, template_name, context )
+
+
+
+
+
+
+def edit_delivery(request,pk,template_name='dashboard/super_admin_dashboard_delivery_api_form.html'):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+   
+    success_url = reverse('delivery_api')
+    instance = DelApi.objects.get(pk=pk)
+    param_insance = DelApiParam.objects.filter(del_api=instance)
+    
+    if request.method == 'POST':
+        form = DelApiForm(request.POST,instance=instance)
+        param_formset =DeliveryApiParamFormset(request.POST,prefix='param')
+   
+        if form.is_valid() and param_formset.is_valid():
+            with transaction.atomic():
+                pay_method = form.cleaned_data.pop('del_api_enum')
+                py = DelApi.objects.filter(id=pk).update(del_api_enum=pay_method,**form.cleaned_data)
+
+                for p_form in param_formset:
+                    print(p_form.cleaned_data.get('id'),"bbbbbbbbbbbbbbbbb")
+                    if p_form.cleaned_data.get('id'):
+                        if not p_form.cleaned_data.get('DELETE'):
+                            s_up_dict= p_form.cleaned_data.copy()
+                            s_up_dict['id']=p_form.cleaned_data.get('id').id
+                            key=p_form.cleaned_data.get('key')
+                            s_up_dict.pop('DELETE')
+                            if key:
+                                DelApiParam.objects.filter(id=p_form.cleaned_data.get('id').id).update(**s_up_dict)
+                        else:
+                            DelApiParam.objects.filter(id=p_form.cleaned_data.get('id').id).delete()
+                    else:
+                        key=p_form.cleaned_data.get('key')
+                        if key:
+                            s_insta = p_form.save(commit=False)
+                            s_insta.del_api = instance
+                            s_insta.save()
+
+            return HttpResponseRedirect(success_url)
+        else:
+            print(form.errors)
+            print(param_formset.errors)
+
+    else:
+        form = DelApiForm(instance=instance)
+        param_formset =DeliveryApiParamFormset(prefix='param',queryset=param_insance)
+    context = {'instance':instance,'form':form,'slab_formset':param_formset,'title':"Update DelApi"}
+    return render(request, template_name,context )
+
+
+# def edit_delivery(request,pk,template_name='dashboard/super_admin_dashboard_delivery_api_form.html'):
+#     if not (request.user.is_authenticated and request.user.is_superuser == True):
+#         return render(request, '404.html')
+
+#     success_url = reverse('delivery_api')
+#     instance = DelApi.objects.get(pk=pk)
+#     if request.method == "POST":
+#         form = DelApiForm(request.POST, instance=instance)
+#         if form.is_valid():
+#             with transaction.atomic():
+#                 form.save()
+#             return HttpResponseRedirect(success_url)
+#     else:
+#         form = DelApiForm(instance=instance)
+#     context = {'form':form,'title':"Update Delivery Api"}
+#     return render(request, template_name,context )
+
+
+
+def delete_delivery(request, pk):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+
+    success_url = reverse('delivery_api')
+    deli = DelApi.objects.get(pk=pk)
+    deli.delete()
+    messages.error(request,"Successfully Deleted Delivery Api ")
+    return HttpResponseRedirect(success_url)
+
+
+# ____________________________________________
+
+
+def delivery_zone(request, template_name='dashboard/super_admin_dashboard_delivery_zone.html'):
+
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+
+    delivery = DelZone.objects.all()
+    return render(request, template_name, locals())
+
+DeliveryZoneParamFormset = modelformset_factory(DelZonePostcode, form=DelZonePostcodeForm, can_delete=True, extra=1)
+
+
+
+# def add_delivery_zone(request,template_name='dashboard/super_admin_dashboard_delivery_zone_form.html'):
+#     if not (request.user.is_authenticated and request.user.is_superuser == True):
+#         return render(request, '404.html')
+#     success_url = reverse('delivery_zone')
+#     deli = DelZone.objects.all()
+   
+#     if request.method == 'POST':
+#         form = DelZoneForm(request.POST)
+#         if form.is_valid():
+#             with transaction.atomic():
+#                 form.save()
+#             return HttpResponseRedirect(success_url)
+      
+#     else:
+#         form = DelZoneForm()
+#     context = {'deli' : deli, 'form':form,'title':"Add Delivery Zone"}
+#     return render(request, template_name, context )
+
+def add_delivery_zone(request,template_name='dashboard/super_admin_dashboard_delivery_zone_form.html'):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+    success_url = reverse('delivery_zone')
+    if request.method == 'POST':
+        form=DelZoneForm(request.POST)
+        formset = DeliveryZoneParamFormset(request.POST,prefix='param')
+
+
+        if form.is_valid() and formset.is_valid():
+            with transaction.atomic():
+                deli = form.cleaned_data.get('title')
+                delivery_a = form.save(commit=False)
+                # delivery_a.del_api =deli
+                delivery_a.save()
+                for param_form in formset:
+                    param = param_form.cleaned_data
+                    if param:
+                        payment_param = param_form.save(commit=False)
+                        payment_param.del_zone = delivery_a
+                        payment_param.save()
+            return HttpResponseRedirect(success_url)
+
+    else:
+        form=DelZoneForm()
+        formset = DeliveryZoneParamFormset(prefix='param', queryset=DelZonePostcode.objects.none())
+    
+    context = {'form':form,'slab_formset':formset,'title':"Add DelZone"}
+    return render(request, template_name,context )
+
+
+
+# def edit_delivery_zone(request,pk,template_name='dashboard/super_admin_dashboard_delivery_zone_form.html'):
+#     if not (request.user.is_authenticated and request.user.is_superuser == True):
+#         return render(request, '404.html')
+
+#     success_url = reverse('delivery_zone')
+#     instance = DelZone.objects.get(pk=pk)
+#     if request.method == "POST":
+#         form = DelZoneForm(request.POST, instance=instance)
+#         if form.is_valid():
+#             with transaction.atomic():
+#                 form.save()
+#             return HttpResponseRedirect(success_url)
+#     else:
+#         form = DelZoneForm(instance=instance)
+#     context = {'form':form,'title':"Update Delivery Zone"}
+#     return render(request, template_name,context )
+
+def edit_delivery_zone(request,pk,template_name='dashboard/super_admin_dashboard_delivery_zone_form.html'):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+   
+    success_url = reverse('delivery_zone')
+    instance = DelZone.objects.get(pk=pk)
+    param_insance = DelZonePostcode.objects.filter(del_zone=instance)
+    
+    if request.method == 'POST':
+        form = DelZoneForm(request.POST,instance=instance)
+        param_formset =DeliveryZoneParamFormset(request.POST,prefix='param')
+   
+        if form.is_valid() and param_formset.is_valid():
+            with transaction.atomic():
+                pay_method = form.cleaned_data.pop('title')
+                py = DelZone.objects.filter(id=pk).update(title=pay_method,**form.cleaned_data)
+
+                for p_form in param_formset:
+                    # print(p_form.cleaned_data.get('id'),"bbbbbbbbbbbbbbbbb")
+                    if p_form.cleaned_data.get('id'):
+                        if not p_form.cleaned_data.get('DELETE'):
+                            s_up_dict= p_form.cleaned_data.copy()
+                            s_up_dict['id']=p_form.cleaned_data.get('id').id
+                            s_up_dict.pop('DELETE')
+                            DelZonePostcode.objects.filter(id=p_form.cleaned_data.get('id').id).update(**s_up_dict)
+                        else:
+                            DelZonePostcode.objects.filter(id=p_form.cleaned_data.get('id').id).delete()
+                    else:
+                        s_insta = p_form.save(commit=False)
+                        s_insta.del_zone = instance
+                        s_insta.save()
+
+            return HttpResponseRedirect(success_url)
+        else:
+            print(form.errors)
+            print(param_formset.errors)
+
+    else:
+        form = DelZoneForm(instance=instance)
+        param_formset =DeliveryZoneParamFormset(prefix='param',queryset=param_insance)
+    context = {'instance':instance,'form':form,'slab_formset':param_formset,'title':"Update DelZone"}
+    return render(request, template_name,context )
+
+
+
+
+
+def delete_delivery_zone(request, pk):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+
+    success_url = reverse('delivery_zone')
+    deli = DelZone.objects.get(pk=pk)
+    deli.delete()
+    messages.error(request,"Successfully Deleted Delivery Zone ")
+    return HttpResponseRedirect(success_url)
+
+
+
+
+
+
+
+
+
+def consignstatus_list(request, template_name= 'dashboard/super_admin_dashboard_consignstatus.html'):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+
+    consign =   ConsignStatus.objects.all()
+    return render(request, template_name, locals())
+
+
+def add_consignstatus(request, template_name='dashboard/super_admin_dashboard_consignstatus_form.html'):
+
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+    success_url = reverse('consignstatus_list')
+    consign = ConsignStatus.objects.all()
+   
+    if request.method == 'POST':
+        form = ConsignStatusForm(request.POST)
+        if form.is_valid():
+            with transaction.atomic():
+                form.save()
+            return HttpResponseRedirect(success_url)
+      
+    else:
+        form = ConsignStatusForm()
+    context = {'consign' : consign, 'form':form,'title':"Add Consign Status"}
+    return render(request, template_name, context )
+
+
+
+
+def edit_consignstatus(request,pk,template_name='dashboard/super_admin_dashboard_consignstatus_form.html'):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+
+    success_url = reverse('consignstatus_list')
+    instance = ConsignStatus.objects.get(pk=pk)
+    if request.method == "POST":
+        form = ConsignStatusForm(request.POST, instance=instance)
+        if form.is_valid():
+            with transaction.atomic():
+                form.save()
+            return HttpResponseRedirect(success_url)
+    else:
+        form = ConsignStatusForm(instance=instance)
+    context = {'form':form,'title':"Update Consign Status"}
+    return render(request, template_name,context )
+
+
+
+def delete_consignstatus(request, pk):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+
+    success_url = reverse('consignstatus_list')
+    consignstatus = ConsignStatus.objects.get(pk=pk)
+    consignstatus.delete()
+    messages.error(request,"Successfully Deleted Consign Status")
+    return HttpResponseRedirect(success_url)
+
+
+
+# ____________________________________________
+
+def servicecode_list(request, template_name='dashboard/super_admin_dashboard_servicecode.html'):
+
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+
+    delivery = ServiceCode.objects.all()
+    return render(request, template_name, locals())
+# DelChoiceSvcCode
+# SvcCodeDelZoneMap
+# SvcCodeDelSlotMap
+
+# ProductAttributeFormset= modelformset_factory(ProductAttribute,form=forms.ProductAttributeForm,can_delete=True, extra=1)
+# ProductVariationAttributeFormset= modelformset_factory(ProductVariationAttribute,form=forms.ProductVariationAttributeForm,can_delete=True, extra=1)
+# ProductCategoriesFormset = modelformset_factory(ProductCategories,form=forms.ProductCategoriesForm, can_delete=True, extra=1)
+# IntraStateTaxFormset = modelformset_factory(IntraStateTax,form=forms.IntraStateTaxForm,can_delete=True,  extra=1)
+# InterStateTaxFormset = modelformset_factory(InterStateTax,form=forms.InterStateTaxForm,can_delete=True,  extra=1)
+
+DelChoiceSvcCodeMapFormset= modelformset_factory(DelChoiceSvcCodeMap,form=DelChoiceSvcCodeMapForm,can_delete=True, extra=1)
+SvcCodeDelZoneMapFormset= modelformset_factory(SvcCodeDelZoneMap,form=SvcCodeDelZoneMapForm,can_delete=True, extra=1)
+SvcCodeDelSlotMapFormset = modelformset_factory(SvcCodeDelSlotMap,form=SvcCodeDelSlotMapForm, can_delete=True, extra=1)
+
+def add_servicecode(request,template_name='dashboard/super_admin_dashboard_servicecode_form.html'):
+        if not (request.user.is_authenticated and request.user.is_superuser == True):
+            return render(request, '404.html')
+
+        success_url = reverse('servicecode_list')
+        product_qs = ServiceCode.objects.all()
+
+        if request.method == 'POST':
+            form = ServiceCodeForm(request.POST)
+            svccode_formset =DelChoiceSvcCodeMapFormset(request.POST,prefix='svccode')
+            delzone_formset =SvcCodeDelZoneMapFormset(request.POST,prefix='delzone')
+            delslot_formset =SvcCodeDelSlotMapFormset(request.POST,prefix='delslot')
+            # form = ProductForm(request.POST,request.FILES,vendor_slug=vendor_slug)
+            # attr_formset =ProductAttributeFormset(request.POST,prefix='attr')
+            # variation_att_formset =ProductVariationAttributeFormset(request.POST,prefix='varattr')
+            # categories_formset =ProductCategoriesFormset(request.POST,prefix='cat')
+            # intra_formset =IntraStateTaxFormset(request.POST,prefix='intra')
+            # inter_formset =InterStateTaxFormset(request.POST,prefix='inter')
+
+
+
+
+
+            if form.is_valid() and svccode_formset.is_valid() and delzone_formset.is_valid() and delslot_formset.is_valid():
+                with transaction.atomic():
+                    product = form.save(commit=False)
+                    product.save()
+                    for attr_form in svccode_formset:
+                        attr = attr_form.cleaned_data
+                        if attr:
+                            attribute = attr_form.save(commit=False)
+                            attribute.svc_code = product
+                            attribute.save()
+
+                    for var_form in delzone_formset:
+                        var = var_form.cleaned_data
+                        if var:
+                            var_attribute = var_form.save(commit=False)
+                            var_attribute.svc_code = product
+                            var_attribute.save()
+
+                    for cat_form in delslot_formset:
+                        cat = cat_form.cleaned_data
+                        if cat:
+                            categories = cat_form.save(commit=False)
+                            categories.svc_code = product
+                            categories.save()
+
+                return HttpResponseRedirect(success_url)
+
+        else:
+            form = ServiceCodeForm()
+            svccode_formset =DelChoiceSvcCodeMapFormset(prefix='svccode', queryset=DelChoiceSvcCodeMap.objects.none())
+            delzone_formset =SvcCodeDelZoneMapFormset(prefix='delzone', queryset=SvcCodeDelZoneMap.objects.none())
+            delslot_formset =SvcCodeDelSlotMapFormset(prefix='delslot', queryset=SvcCodeDelSlotMap.objects.none())
+        context = {'product_qs':product_qs,'form':form,'attr_formset':svccode_formset,'variation_att_formset':delzone_formset,'categories_formset':delslot_formset,'title':"Add Serviece Code"}
+        return render(request, template_name,context )
+
+
+
+
+
+
+
+def edit_servservicecode(request,pk,template_name='dashboard/super_admin_dashboard_servicecode_form.html'):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+    success_url = reverse('servicecode_list')
+    instance = ServiceCode.objects.get(pk=pk)
+
+    att_insance = DelChoiceSvcCodeMap.objects.filter(svc_code=instance)
+    var_instance= SvcCodeDelZoneMap.objects.filter(svc_code=instance)
+    cat_instance=SvcCodeDelSlotMap.objects.filter(svc_code=instance)
+
+
+    if request.method == 'POST':
+        form = ServiceCodeForm(request.POST, instance=instance)
+        svccode_formset =DelChoiceSvcCodeMapFormset(request.POST,prefix='svccode')
+        delzone_formset =SvcCodeDelZoneMapFormset(request.POST,prefix='delzone')
+        delslot_formset =SvcCodeDelSlotMapFormset(request.POST,prefix='delslot')
+
+
+        if form.is_valid() and svccode_formset.is_valid() and delzone_formset.is_valid() and delslot_formset.is_valid():
+            with transaction.atomic():
+                product = form.save(commit=False)
+                product.save()
+
+                for attr_form in svccode_formset:
+                    attr = attr_form.cleaned_data
+                    if attr.get('id'):
+                        if not attr.get('DELETE'):
+                            attr_up_dict= attr.copy()
+                            attr_up_dict['id']=attr.get('id').id
+                            attr_up_dict.pop('DELETE')
+                            DelChoiceSvcCodeMap.objects.filter(id=attr.get('id').id).update(**attr_up_dict)
+                        else:
+                            DelChoiceSvcCodeMap.objects.filter(id=attr.get('id').id).delete()
+                    else:
+                        if attr.get('code'):
+                            attribute = attr_form.save(commit=False)
+                            attribute.svc_code = product
+                            attribute.save()
+
+                for var_form in delzone_formset:
+                    var = var_form.cleaned_data
+                    if var.get('id'):
+                        if not var.get('DELETE'):
+                            var_up_dict= var.copy()
+                            var_up_dict['id']=var.get('id').id
+                            var_up_dict.pop('DELETE')
+                            SvcCodeDelZoneMap.objects.filter(id=var.get('id').id).update(**var_up_dict)
+                        else:
+                            SvcCodeDelZoneMap.objects.filter(id=var.get('id').id).delete()
+                    
+                    else:
+                        if var.get('del_zone'):
+                            var_attribute = var_form.save(commit=False)
+                            var_attribute.svc_code = product
+                            var_attribute.save()
+
+                for cat_form in delslot_formset:
+                    cat = cat_form.cleaned_data
+                    if cat.get('id'):
+                        if not cat.get('DELETE'):
+                            cat_up_dict= cat.copy()
+                            cat_up_dict['id']=cat.get('id').id
+                            cat_up_dict.pop('DELETE')
+                            SvcCodeDelSlotMap.objects.filter(id=cat.get('id').id).update(**cat_up_dict)
+                        else:
+                            SvcCodeDelSlotMap.objects.filter(id=cat.get('id').id).delete()
+                    
+                    else:
+                        if cat.get('del_slot'):
+                            categories = cat_form.save(commit=False)
+                            categories.svc_code = product
+                            categories.save()
+
+
+            return HttpResponseRedirect(success_url)
+
+    else:
+        form = ServiceCodeForm(instance=instance)
+        svccode_formset =DelChoiceSvcCodeMapFormset(prefix='svccode', queryset=DelChoiceSvcCodeMap.objects.none())
+        delzone_formset =SvcCodeDelZoneMapFormset(prefix='delzone', queryset=SvcCodeDelZoneMap.objects.none())
+        delslot_formset =SvcCodeDelSlotMapFormset(prefix='delslot', queryset=SvcCodeDelSlotMap.objects.none())
+
+    context = {'instance':instance,'form':form,'attr_formset':svccode_formset,'variation_att_formset':delzone_formset,'categories_formset':delslot_formset,'title':"Update Service Code"}
+    return render(request, template_name,context )
+
+
+
+def delete_servicecode(request, pk,vendor_slug=None):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+    else:
+        success_url = reverse('servicecode_list')
+        product = ServiceCode.objects.get(pk=pk)
+        product.delete()
+        messages.error(request,"Successfully Deleted Service Code ")
+        return HttpResponseRedirect(success_url)
+
+
+
+
+def vendor_dashboard_vendorsvccodechrg(request,vendor_slug, template_name='dashboard/vendor_dashboard_vendorsvccodechrg.html'):
+    assert vendor_slug
+    allow_admin_users_only(request)
+    vendor = get_object_or_404(Vendor, slug=vendor_slug)
+    vendor_slug, vendor_title, vendor_admin = get_vendor_slug_and_title(request, vendor_slug)
+
+    payment_qs =VendorSvcCodeChrg.objects.filter(vendor=vendor)
+    return render(request, template_name, locals())
+
+
+def add_vendor_vendorsvccodechrg(request,vendor_slug,template_name='dashboard/vendor_dashboard_vendorsvccodechrg_form.html'):
+    assert vendor_slug
+
+    allow_admin_users_only(request)
+    vendor = get_object_or_404(Vendor, slug=vendor_slug)
+    vendor_slug, vendor_title, vendor_admin = get_vendor_slug_and_title(request, vendor_slug)
+
+    success_url = reverse('vendor_dashboard_vendorsvccodechrg',kwargs={"vendor_slug":vendor_slug})
+    payment_qs =VendorSvcCodeChrg.objects.filter(vendor=vendor)
+    instance = None
+    if request.method == 'POST':
+        form = VendorSvcCodeChrgForm(request.POST,instance=instance)
+        if form.is_valid():
+            with transaction.atomic():
+                # payment_method = form.cleaned_data.get('payment_method')
+                obj = form.save(commit=False)
+                obj.vendor = vendor
+                obj.save()
+                form.save()
+                # VendorPayOpt.objects.create(vendor=vendor,pay_opt=payment_method)
+            return HttpResponseRedirect(success_url)
+      
+    else:
+        form = VendorSvcCodeChrgForm(instance=instance)
+    context = {'payment_qs':payment_qs,'form':form,'vendor_slug':vendor_slug,'title':"Add Store Service Code Charges"}
+    return render(request, template_name,context )
+
+
+def edit_vendor_vendorsvccodechrg(request,pk,vendor_slug,template_name='dashboard/vendor_dashboard_vendorsvccodechrg_form.html'):
+    # assert vendor_slug
+
+    allow_admin_users_only(request)
+    vendor = get_object_or_404(Vendor, slug=vendor_slug)
+    vendor_slug, vendor_title, vendor_admin = get_vendor_slug_and_title(request, vendor_slug)
+
+    success_url = reverse('vendor_dashboard_vendorsvccodechrg',kwargs={"vendor_slug":vendor_slug})
+    instance =VendorSvcCodeChrg.objects.get(pk=pk)
+
+    if request.method == "POST":
+        form = VendorSvcCodeChrgForm(request.POST, instance=instance)
+        if form.is_valid():
+            with transaction.atomic():
+                form.save()
+
+
+                return HttpResponseRedirect(success_url)
+    else:
+        form = VendorSvcCodeChrgForm(instance=instance)
+    context = {'form':form,'vendor_slug':vendor_slug,'title':"Update Store Service Code Charges"}
+    return render(request, template_name,context )
+
+
+def delete_vendor_vendorsvccodechrg(request,pk,vendor_slug):
+    assert vendor_slug
+
+    allow_admin_users_only(request)
+    vendor = get_object_or_404(Vendor, slug=vendor_slug)
+    vendor_slug, vendor_title, vendor_admin = get_vendor_slug_and_title(request, vendor_slug)
+
+    success_url = reverse('vendor_dashboard_vendorsvccodechrg',kwargs={"vendor_slug":vendor_slug})
+    dl =VendorSvcCodeChrg.objects.get(pk=pk)
+    dl.delete()
+    messages.error(request,"Successfully Deleted Store Service Code Charges ")
+    return HttpResponseRedirect(success_url)
+
+# ----- VendorDelApi formset ----
+
+VendorDelApi
+
+
+def vendor_dashboard_vendordelapi(request,vendor_slug, template_name='dashboard/vendor_dashboard_vendordelapi.html'):
+    allow_admin_users_only(request)
+    vendor = get_object_or_404(Vendor, slug=vendor_slug)
+    vendor_slug, vendor_title, vendor_admin = get_vendor_slug_and_title(request, vendor_slug)
+
+    pay = VendorDelApi.objects.filter(vendor=vendor)
+    for p in pay:
+        print(pay,'gggggggggggggggggggg', p.vendor)
+    return render(request, template_name, locals())
+
+# VendorDelApiForm
+# VendorDelApiParamForm
+
+VendorDelApiParamFormFormset = modelformset_factory(VendorDelApiParam,form=VendorDelApiParamForm,can_delete=True, extra=1)
+
+
+def vendor_dashboard_add_vendordelapi(request,vendor_slug,template_name='dashboard/vendor_dashboard_vendordelapi_form.html'):
+
+    allow_admin_users_only(request)
+
+    success_url = reverse('vendor_dashboard_vendordelapi',kwargs={"vendor_slug":vendor_slug})
+    vendor = get_object_or_404(Vendor, slug=vendor_slug)
+    pay = VendorDelApi.objects.filter(vendor=vendor)
+
+    if request.method == 'POST':
+        form = VendorDelApiForm(request.POST)
+        param_formset =VendorDelApiParamFormFormset(request.POST,prefix='param')
+        
+        if form.is_valid() and param_formset.is_valid():
+            with transaction.atomic():
+                # pay_method = form.cleaned_data.get('payment_method')
+                payment = form.save(commit=False)
+                payment.vendor=vendor
+                # payment.payment_method=pay_method
+                payment.save()
+                for param_form in param_formset:
+                    param = param_form.cleaned_data
+                    if param:
+                        payparam = param_form.save(commit=False)
+                        payparam.vendor_del_api = payment
+                        payparam.save()
+
+            return HttpResponseRedirect(success_url)
+        else:
+            print(form.errors)
+            print(param_formset.errors)
+    else:
+        form = VendorDelApiForm()
+        param_formset =VendorDelApiParamFormFormset(prefix='param',queryset=VendorDelApiParam.objects.none())
+    
+    context = {'instance':pay,'vendor_slug':vendor_slug,'form':form,'slab_formset':param_formset,'title':"Add Store Delivery Api"}
+    return render(request, template_name,context )
+
+
+
+def vendor_dashboard_edit_vendordelapi(request,pk,vendor_slug,template_name='dashboard/vendor_dashboard_vendordelapi_form.html'):
+    allow_admin_users_only(request)
+    success_url = reverse('vendor_dashboard_vendordelapi',kwargs={"vendor_slug":vendor_slug})
+    vendor = get_object_or_404(Vendor, slug=vendor_slug)
+    instance = VendorDelApi.objects.get(pk=pk)
+    param_insance = VendorDelApiParam.objects.filter(vendor_del_api=instance)
+    
+    if request.method == 'POST':
+        form = VendorDelApiForm(request.POST,instance=instance)
+        param_formset =VendorDelApiParamFormFormset(request.POST,prefix='param')
+   
+        if form.is_valid() and param_formset.is_valid():
+            with transaction.atomic():
+                # pay_method = form.cleaned_data.pop('payment_method')
+                # p = VendorDelApi.objects.filter(id=pk).update(vendor=vendor,payment_method=pay_method,**form.cleaned_data)
+                for p_form in param_formset:
+                    key_id = p_form.cleaned_data.get('key')
+                    if key_id:
+                        if p_form.cleaned_data.get('id'):
+                            if not p_form.cleaned_data.get('DELETE'):
+                                p_up_dict= p_form.cleaned_data.copy()
+                                p_up_dict['id']=p_form.cleaned_data.get('id').id
+                                p_up_dict.pop('DELETE')
+                                VendorDelApiParam.objects.filter(id=p_form.cleaned_data.get('id').id).update(**p_up_dict)
+                            else:
+                                VendorDelApiParam.objects.filter(id=p_form.cleaned_data.get('id').id).delete()
+                        else:
+                            s_insta = p_form.save(commit=False)
+                            s_insta.vendor_del_api = instance
+                            s_insta.save()
+            return HttpResponseRedirect(success_url)
+        else:
+            print(param_formset.errors)
+
+    else:
+        form = VendorDelApiForm(instance=instance)
+        param_formset =VendorDelApiParamFormFormset(prefix='param',queryset=param_insance)
+    context = {'instance':instance,'vendor_slug':vendor_slug,'form':form,'slab_formset':param_formset,'title':"Update Store Delivery Api"}
+    return render(request, template_name,context )
+
+
+def delete_vendor_dashboard_vendordelapi(request,pk,vendor_slug):
+
+    allow_admin_users_only(request)
+    
+    success_url = reverse('vendor_dashboard_vendordelapi',kwargs={"vendor_slug":vendor_slug})
+    instance = VendorDelApi.objects.get(pk=pk)
+    vendor = get_object_or_404(Vendor, slug=vendor_slug)
+
+    dl =VendorDelApi.objects.get(pk=pk)
+    dl.delete()
+    messages.success(request,"Successfully Deleted Store Delivery Api")
+    return HttpResponseRedirect(success_url)
