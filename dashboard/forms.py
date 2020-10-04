@@ -6,12 +6,14 @@ from support.models import Query, Conversation
 import re
 from django.utils.encoding import force_text
 from django.utils.text import slugify
-from checkout.models import Order,OrderPayment, OrderConversation,VendorDelOpt,VendorPayOpt, OrderPickupRequest,ShippingChargeReconciliation, OrderReturn,Refund, OrderReturnItem, OrderEdit, OrderCancel, Invoice
+from checkout.models import Order,OrderPayment, OrderConversation,VendorDelOpt,VendorPayOpt, \
+        OrderPickupRequest,ShippingChargeReconciliation, OrderReturn,Refund, OrderReturnItem, \
+        OrderEdit, OrderCancel, Invoice
 from .models import SuperAdminDashboardPref, VendorAdminDashboardPref
 from catalog.models import Vendor,Category,ProductAttribute,ProductVariationAttribute,ProductCategories,IntraStateTax,InterStateTax,DeliveryOption,VenFreeShpOrdVal,VendorShippingChargesGroup,ShippingChargesSlab,VendorZipCode,FreeShippingOrderValue,VendorProduct,Taxclass,AttributeOption,Brand,HsnCode, ProductStockSummary, StateProvince, Country, District, Product, City, PayableToVendor
 from accounts.models import UserProfile
 from checkout.forms import get_delivery_options,get_payment_methods
-from checkout.models import PaymentGateway, PaymentGatewayParam
+from checkout.models import PaymentGateway, PaymentGatewayParam, CollectionRequest
 from django.conf import settings
 from django.core.validators import MinValueValidator
 
@@ -2429,3 +2431,41 @@ class PaymentGatewayParamForm(forms.ModelForm):
     class Meta:
         model = PaymentGatewayParam
         fields = ('key','value')
+
+class CollectionRequestForm(forms.ModelForm):
+
+    def __init__(self,*args, **kwargs):
+        # self.vendor_slug = kwargs.pop('vendor_slug')
+        # self.instance = kwargs.pop('instance')
+        super(CollectionRequestForm, self).__init__(*args, **kwargs)
+        self.helper = FormHelper()
+        self.helper.form_tag = False
+        self.helper.disable_csrf = True
+        
+
+        self.helper.layout = Layout(
+            Div(
+                # Div(Field('vendor'), css_class='col-md-6'),
+                Div(Field('collection_date'), css_class='col-md-6'),
+                Div(Field('closed_for_lunch'), css_class='col-md-6'),
+                css_class = 'row'
+            ),
+            Div(
+                Div(Field('earliest_time'), css_class='col-md-6'),
+                Div(Field('latest_time'), css_class='col-md-6'),
+                css_class = 'row'
+            ),
+            Div(
+                Div(Field('special_instructions'), css_class='col-md-6'),
+                css_class = 'row'
+            ),
+        )      
+    class Meta:
+        model = CollectionRequest
+        fields = (
+            'collection_date',
+            'closed_for_lunch',
+            'earliest_time',
+            'latest_time',
+            'special_instructions',
+            )

@@ -87,9 +87,11 @@ from .forms import (AirwayBillNoUpdateForm, AttributeoptionForm, BrandForm,
                     ShippingChargeReconUpdateForm, StockRangeForm,
                     SuperAdminDaywiseFilterForm, SuperAdminMonthwiseFilterForm,
                     TaxclassForm, VendorAdminDaywiseFilterForm,
-                    VendorAdminMonthwiseFilterForm,CsvImportForm,DeliveryOptionForm,VendorZipCodeForm,VenFreeShpOrdValForm,FreeShippingOrderValueForm,VendorDelOptForm,VendorPayOptForm,SuperAdminVendorPayOptForm)
+                    VendorAdminMonthwiseFilterForm,CsvImportForm,DeliveryOptionForm,VendorZipCodeForm,VenFreeShpOrdValForm,
+                    FreeShippingOrderValueForm,VendorDelOptForm,VendorPayOptForm,SuperAdminVendorPayOptForm,CollectionRequestForm)
 from .models import SuperAdminDashboardPref, VendorAdminDashboardPref
-from checkout.models import VendorDelOpt,VendorPayOpt,PaymentGateway, PaymentGatewayParam
+from checkout.models import VendorDelOpt,VendorPayOpt,PaymentGateway, PaymentGatewayParam,CollectionRequest
+
 from dashboard.forms import PaymentGatewayForm, PaymentGatewayParamForm, VendorPaymentGatewayForm
 from catalog.models import VendorOrderComm
 from myutils.decimal_utils import round_decimal
@@ -7622,6 +7624,7 @@ def vendor_dashboard_mng_dhl_shipment(request, vendor_slug=None, template_name='
     order_qs=Order.objects.filter(vendor__slug = vendor_slug, del_api_enum="dhl_uk", status=Order.SUBMITTED)
     context.update({'order_list':order_qs, 'vendor_title':vendor_title})
     return render(request, template_name, context)
+
 def collection_requests(request, vendor_slug=None, template_name='dashboard/collection_requests.html'):
 
     allow_admin_users_only(request)
@@ -7631,8 +7634,8 @@ def collection_requests(request, vendor_slug=None, template_name='dashboard/coll
 
     context = {'vendor_slug':vendor_slug,}
     vendor_title = Vendor.objects.get(slug=vendor_slug).title
-    order_qs=Order.objects.filter(vendor__slug = vendor_slug, del_api_enum="dhl_uk", status=Order.SUBMITTED)
-    context.update({'order_list':order_qs, 'vendor_title':vendor_title})
+    # order_qs=Order.objects.filter(vendor__slug = vendor_slug, del_api_enum="dhl_uk", status=Order.SUBMITTED)
+    context.update({'order_list':[], 'vendor_title':vendor_title})
     return render(request, template_name, context)
 
 def vendor_dashboard_mng_shipment_shipped(request, vendor_slug=None, template_name='dashboard/vendor_dashboard_mng_shipment_shipped.html'):
@@ -8066,3 +8069,78 @@ def super_admin_dashboard_delete_payment_option(request,pk):
     messages.error(request,"Successfully Deleted Payment Option ")
     return HttpResponseRedirect(success_url)
 
+def dhl_collection_request(request,vendor_slug, template_name='dashboard/dhl_collection_request.html'):
+    assert vendor_slug
+    allow_admin_users_only(request)
+    vendor = get_object_or_404(Vendor, slug=vendor_slug)
+    vendor_slug, vendor_title, vendor_admin = get_vendor_slug_and_title(request, vendor_slug)
+
+    payment_qs = CollectionRequest.objects.filter(vendor=vendor)
+    return render(request, template_name, locals())
+
+
+def add_dhl_collection_request(request,vendor_slug,template_name='dashboard/dhl_collection_request_form.html'):
+    assert vendor_slug
+
+    allow_admin_users_only(request)
+    vendor = get_object_or_404(Vendor, slug=vendor_slug)
+    vendor_slug, vendor_title, vendor_admin = get_vendor_slug_and_title(request, vendor_slug)
+
+    success_url = reverse('dhl_collection_request',kwargs={"vendor_slug":vendor_slug})
+    payment_qs = CollectionRequest.objects.filter(vendor=vendor)
+    instance = None
+    if request.method == 'POST':
+        form = CollectionRequestForm(request.POST,instance=instance)
+        if form.is_valid():
+            with transaction.atomic():
+                # payment_method = form.cleaned_data.get('payment_method')
+                obj = form.save(commit=False)
+                obj.vendor = vendor
+                obj.save()
+                form.save()
+                # call api here
+                # VendorPayOpt.objects.create(vendor=vendor,pay_opt=payment_method)
+            return HttpResponseRedirect(success_url)
+      
+    else:
+        form = CollectionRequestForm(instance=instance)
+    context = {'payment_qs':payment_qs,'form':form,'vendor_slug':vendor_slug,'title':"Add Store Service Code Charges"}
+    return render(request, template_name,context )
+
+
+def edit_dhl_collection_request(request,pk,vendor_slug,template_name='dashboard/dhl_collection_request_form.html'):
+    # assert vendor_slug
+
+    allow_admin_users_only(request)
+    vendor = get_object_or_404(Vendor, slug=vendor_slug)
+    vendor_slug, vendor_title, vendor_admin = get_vendor_slug_and_title(request, vendor_slug)
+
+    success_url = reverse('dhl_collection_request',kwargs={"vendor_slug":vendor_slug})
+    instance = CollectionRequest.objects.get(pk=pk)
+
+    if request.method == "POST":
+        form = CollectionRequestForm(request.POST, instance=instance)
+        if form.is_valid():
+            with transaction.atomic():
+                form.save()
+
+
+                return HttpResponseRedirect(success_url)
+    else:
+        form = CollectionRequestForm(instance=instance)
+    context = {'form':form,'vendor_slug':vendor_slug,'title':"Update Store Service Code Charges"}
+    return render(request, template_name,context )
+
+
+def delete_dhl_collection_request(request,pk,vendor_slug):
+    assert vendor_slug
+
+    allow_admin_users_only(request)
+    vendor = get_object_or_404(Vendor, slug=vendor_slug)
+    vendor_slug, vendor_title, vendor_admin = get_vendor_slug_and_title(request, vendor_slug)
+
+    success_url = reverse('dhl_collection_request',kwargs={"vendor_slug":vendor_slug})
+    dl = CollectionRequest.objects.get(pk=pk)
+    dl.delete()
+    messages.error(request,"Successfully Deleted Store Service Code Charges ")
+    return HttpResponseRedirect(success_url)

@@ -330,6 +330,14 @@ urlpatterns = [
     url(r'^(?P<vendor_slug>[\w-]+)/vendordelapi/(?P<pk>\d+)/$', views1.vendor_dashboard_edit_vendordelapi, {}, 'vendor_dashboard_edit_vendordelapi'),
     url(r'^(?P<vendor_slug>[\w-]+)/vendordelapi/(?P<pk>\d+)/delete/$', views1.delete_vendor_dashboard_vendordelapi, {}, 'delete_vendor_dashboard_vendordelapi'),
     
+    url(r'^(?P<vendor_slug>[\w-]+)/dhl_collection_request/$', views.dhl_collection_request, {}, 'dhl_collection_request'),
+    url(r'^(?P<vendor_slug>[\w-]+)/dhl_collection_request/add/$', views.add_dhl_collection_request, {}, 'add_dhl_collection_request'),
+    url(r'^(?P<vendor_slug>[\w-]+)/dhl_collection_request/(?P<pk>\d+)/$', views.edit_dhl_collection_request, {}, 'edit_dhl_collection_request'),
+    url(r'^(?P<vendor_slug>[\w-]+)/dhl_collection_request/(?P<pk>\d+)/delete/$', views.delete_dhl_collection_request, {}, 'delete_dhl_collection_request'),
+    
 
 ]
+
+
+
 

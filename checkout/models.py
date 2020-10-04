@@ -3166,3 +3166,121 @@ class SvcCodeDelSlotMap(TimeStampedModel):
     class Meta:
         verbose_name = "SvcCodeDelSlotMap"
         verbose_name_plural = "SvcCodeDelSlotMaps"
+
+# extra models
+class CollectionRequest(TimeStampedModel):
+    """
+    Description: Model Description
+    """
+    vendor = models.ForeignKey(Vendor, related_name='+', on_delete=models.CASCADE)
+    collection_date  = models.DateField(blank=True, null=True)
+    closed_for_lunch  = models.BooleanField(default=False)
+    earliest_time   = models.TimeField(blank=True, null=True)
+    latest_time   = models.TimeField(blank=True, null=True)
+    special_instructions = models.CharField(max_length=255)
+    collection_job_number = models.CharField(max_length=255)
+    booking_message = models.CharField(max_length=255)
+
+    
+
+    class Meta:
+        verbose_name = "CollectionRequest"
+        verbose_name_plural = "CollectionRequests"
+
+
+class Consignment(TimeStampedModel):
+    """
+    Description: Model Description
+    """
+    collection_req = models.ForeignKey(CollectionRequest, related_name='+', on_delete=models.CASCADE)
+    consignment_number = models.CharField(max_length=255, blank=True, null=True)
+    service_key = models.CharField(max_length=5, blank=True, null=True)
+    pre_del_notification = models.CharField(max_length=255, blank=True, null=True)
+    order = models.ForeignKey(Order, related_name='+', on_delete=models.CASCADE)
+    identifier_type = models.CharField(max_length=255, blank=True, null=True)
+    identifier_value = models.CharField(max_length=255, blank=True, null=True)
+    label_file = models.FileField(upload_to='dhl_api/label',blank=True,null=True)
+    label_base64 = models.CharField(max_length=1024, blank=True, null=True)
+    
+    # # sending with consignment request
+    items = models.IntegerField(blank=True,null=True)
+    total_weight = models.DecimalField(max_digits=5, decimal_places=2)
+    customer_reference = models.CharField(max_length=20, blank=True, null=True)
+    alternative_reference = models.CharField(max_length=20, blank=True, null=True)
+    extended_cover_units =  models.PositiveSmallIntegerField(default=0)
+    exchange_on_delivery = models.BooleanField(default=False)
+    bookin = models.BooleanField(default=False)
+    in_box_return = models.BooleanField(default=False)
+    label_format = models.CharField(max_length=25, default="PDF200dpi6x4")
+
+    class Meta:
+        verbose_name = "Consignment"
+        verbose_name_plural = "Consignments"
+
+class DelAddress(TimeStampedModel):
+    """
+    Description: Model Description
+    """
+    
+    consignment = models.ForeignKey(Consignment, related_name='+', on_delete=models.CASCADE)
+    business_name = models.CharField(max_length=35, blank=True, null=True)
+    address1 = models.CharField(max_length=35, blank=True, null=True)
+    address2 = models.CharField(max_length=35, blank=True, null=True) 
+    address3 = models.CharField(max_length=35, blank=True, null=True)
+    postal_town = models.CharField(max_length=35, blank=True, null=True)
+    county = models.CharField(max_length=35, blank=True, null=True)
+    postcode = models.CharField(max_length=15, blank=True, null=True) 
+    country_code = models.CharField(max_length=20, blank=True, null=True) 
+    address_type = models.CharField(max_length=50, blank=True, null=True) 
+    
+
+    class Meta:
+        verbose_name = "DelAddress"
+        verbose_name_plural = "DelAddresses"
+
+class DelContactInfo(TimeStampedModel):
+    """
+    Description: Model Description
+    """
+    PHONE = 'phone'
+    EMAIL = 'email'
+    NONE = 'none'
+    pre_del_note_types = ((PHONE, 'Phone'), (EMAIL, 'Email'), (NONE, 'None'))
+
+    DELIVERY = 'delivery_address'
+    RECIPIENT = 'recipient_address'
+    contact_types = ((DELIVERY, 'Delivery Address'), (RECIPIENT, 'Recipient Address'))
+
+    MOBILE = 'mobile'
+    LANDLINE = 'phone'
+    contact_number_types = ((MOBILE, 'Mobile'), (LANDLINE, 'Landline'))
+
+    contact_type = models.CharField(choices=contact_types, max_length=20)
+    contact_number_type = models.CharField(choices=contact_number_types, max_length=20, blank=True, null=True) 
+    local_contact_name = models.CharField(max_length=35, blank=True, null=True)
+    local_contact_number = models.CharField(max_length=35, blank=True, null=True)
+    local_contact_email = models.CharField(max_length=60, blank=True, null=True)
+    pre_delivery_notification_type = models.CharField(choices=pre_del_note_types, max_length=20, blank=True, null=True) 
+    special_instructions = models.CharField(max_length=60, blank=True, null=True)
+    secure_location = models.CharField(max_length=60, blank=True, null=True)
+
+
+
+    class Meta:
+        verbose_name = "DelContactInfo"
+        verbose_name_plural = "DelContactInfos"
+
+
+class DhlAuthToken(TimeStampedModel):
+    """
+    Description: Model Description
+    # update authtoken each time in single record
+    """
+    vendor = models.ForeignKey(Vendor, related_name='+', on_delete=models.CASCADE)
+    auth_token = models.CharField(max_length=255)
+    
+
+    class Meta:
+        pass
+# parcels
+
