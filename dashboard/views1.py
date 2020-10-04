@@ -1949,7 +1949,7 @@ def delete_vendor_vendorsvccodechrg(request,pk,vendor_slug):
 
 # ----- VendorDelApi formset ----
 
-VendorDelApi
+
 
 
 def vendor_dashboard_vendordelapi(request,vendor_slug, template_name='dashboard/vendor_dashboard_vendordelapi.html'):
@@ -1958,8 +1958,7 @@ def vendor_dashboard_vendordelapi(request,vendor_slug, template_name='dashboard/
     vendor_slug, vendor_title, vendor_admin = get_vendor_slug_and_title(request, vendor_slug)
 
     pay = VendorDelApi.objects.filter(vendor=vendor)
-    for p in pay:
-        print(pay,'gggggggggggggggggggg', p.vendor)
+
     return render(request, template_name, locals())
 
 # VendorDelApiForm
@@ -2021,7 +2020,7 @@ def vendor_dashboard_edit_vendordelapi(request,pk,vendor_slug,template_name='das
         if form.is_valid() and param_formset.is_valid():
             with transaction.atomic():
                 # pay_method = form.cleaned_data.pop('payment_method')
-                # p = VendorDelApi.objects.filter(id=pk).update(vendor=vendor,payment_method=pay_method,**form.cleaned_data)
+                vendrdelapi = VendorDelApi.objects.filter(id=pk).update(vendor=vendor,**form.cleaned_data)
                 for p_form in param_formset:
                     key_id = p_form.cleaned_data.get('key')
                     if key_id:

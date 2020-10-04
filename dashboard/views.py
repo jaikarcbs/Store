@@ -7971,13 +7971,15 @@ def vendor_dashboard_edit_paymentgateway(request,pk,vendor_slug,template_name='d
                             p_up_dict= p_form.cleaned_data.copy()
                             p_up_dict['id']=p_form.cleaned_data.get('id').id
                             p_up_dict.pop('DELETE')
-                            PaymentGatewayParam.objects.filter(id=p_form.cleaned_data.get('id').id).update(**p_up_dict)
+                            if p_form.cleaned_data.get('key'):
+                                PaymentGatewayParam.objects.filter(id=p_form.cleaned_data.get('id').id).update(**p_up_dict)
                         else:
                             PaymentGatewayParam.objects.filter(id=p_form.cleaned_data.get('id').id).delete()
                     else:
-                        s_insta = p_form.save(commit=False)
-                        s_insta.payment_gateway = instance
-                        s_insta.save()
+                        if p_form.cleaned_data.get('key'):
+                            s_insta = p_form.save(commit=False)
+                            s_insta.payment_gateway = instance
+                            s_insta.save()
             return HttpResponseRedirect(success_url)
         else:
             print(param_formset.errors)
