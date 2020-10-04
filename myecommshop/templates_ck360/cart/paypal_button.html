@@ -57,7 +57,7 @@ function order_payment_authorize(authorization,authorizationID,orderID) {
       }
       else{
         if(data.type == 'nostock'){
-          $('.no-stock-error').html("<div class='alert alert-danger'><p class='no-stock-error'>"+data.error +".</p></div>")
+          $('.no-stock-error').html("<div class='alert alert-danger alert-dismissable'><p class='no-stock-error'>"+data.error +".</p></div>")
         }
         else{
         window.location.href = "{% url 'paypal_payment_gateway_failure' %}";
