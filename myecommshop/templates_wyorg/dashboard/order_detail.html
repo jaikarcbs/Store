@@ -158,7 +158,7 @@
                                     <div>
                                         <p class="mb-0"> {{order.vendor_addressline1}}, </p>
                                         <p class="mb-0"> {{order.vendor_addressline2}} </p>
-                                        <p class="mb-0"> {{order.vendor_city}} - {{order.vendor_state}} - {{order.vendor_country}} - {{order.vendor_zipcode}} </p>
+                                        <p class="mb-0"><strong> {{order.vendor_city}} - {{order.vendor_state}} - {{order.vendor_country}} - {{order.vendor_zipcode}}</strong></p>
                                         {% if order.vendor_gst_registration_no %}
                                         <p class="mb-0"> VAT No. : {{order.vendor_gst_registration_no}} </p>
                                         {% else %}
@@ -199,9 +199,9 @@
                                     <p class="mb-0"><strong>{{order.shipping_name}}</strong></p>
                                     <p class="mb-0">{{order.shipping_address_1}}</p>
                                     <p class="mb-0">{{order.shipping_address_2}}</p>
-                                    <p class="mb-0">{{order.shipping_city_name}}</p>
-                                    <p class="mb-0">{{order.shipping_state}}</p>
-                                    <p class="mb-0">{{order.shipping_country}} - {{order.shipping_zip}}</p>
+                                    <p class="mb-0"><strong>{{order.shipping_city_name}}</strong></p>
+                                    <p class="mb-0"><strong>{{order.shipping_state}}</strong></p>
+                                    <p class="mb-0"><strong>{{order.shipping_country}} - {{order.shipping_zip}}</strong></p>
                                     <p class="mb-0"><strong class="color_dark">E-Mail:</strong> {{order.email}}</p>
                                     <p class="mb-0"><strong class="color_dark">Ph:</strong> {{order.phone}}</p>
                                     <p class="mb-0"><strong class="color_dark">GST NO:</strong> {{order.gst_no}} </p>
@@ -212,9 +212,9 @@
                                     <p class="mb-0"><strong>{{order.billing_name}}</strong></p>
                                     <p class="mb-0"><strong>{{order.billing_address_1}}</strong></p>
                                     <p class="mb-0">{{order.billing_address_2}}</p>
-                                    <p class="mb-0">{{order.billing_city_name}}</p>
-                                    <p class="mb-0">{{order.billing_state}}</p>
-                                    <p class="mb-0">{{order.billing_country}} - {{order.billing_zip}}
+                                    <p class="mb-0"><strong>{{order.billing_city_name}}</strong></p>
+                                    <p class="mb-0"><strong>{{order.billing_state}}</strong></p>
+                                    <p class="mb-0"><strong>{{order.billing_country}} - {{order.billing_zip}}</strong>
  </p>
 
 

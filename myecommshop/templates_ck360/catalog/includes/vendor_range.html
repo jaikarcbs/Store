@@ -1,26 +1,22 @@
-<section class="categories-section">
-         {% if rcon.is_full_width %}
-            <div class="container-fluid mt-2 ml-2 mr-2" >
-        {% else %}
-            <div class="container mt-2" >
-        {% endif %}
+    <div class="{% if rcon.is_full_width %} container-fluid p-0 mt-2
+                    {% else %}container mt-2 {% endif %}" >
     <h4 class="text-center"><strong>{{ rcon.page_chunk.title|title }}</strong></h4>
     {% if rcon.cols == '1-col' %}
-    <div class="row mt-3 slider_col_1">
+    <div class="row mt-2 slider_col_1">
     {% elif rcon.cols == '2-col' %}
-    <div class="row mt-3 slider_col_2">
+    <div class="row mt-2 slider_col_2">
     {% else %}
-    <div class="row vendor-logos-slide">
+    <div class="row mt-2 vendor-logos-slide">
     {% endif %}
         {% for i in rcon.page_chunk.items %}
-            <div class="card ml-2 mr-2" style="margin:2px;">
-                <div class="card-body p-0  brand_card absolute_center">
+            <div class="brand_card border-0"  style="margin:2px;">
            <a tabindex="-1" href="{% url 'vendor_catalog' vendor_slug=i.vendor.slug %}">
+                <div class="p-0 absolute_center ">
                 {% if i.vendor.logo %}
-                <img class="img-fluid" src="{{ i.vendor.logo.url }}"  alt="{{ i.vendor.title }}" style="max-height:150px; !important">
+                <img class="img-fluid" src="{{ i.vendor.logo.url }}"  alt="{{ i.vendor.title }}"   style="height: 150px;padding: 11px;">
                 {% else %}
                 <span>
-                <img class="brad-img-size" src="/static/dist/images/vendor-no-image-176x63.png" alt="" style="max-height:150px; !important"><h6 style="color:blue;">{{ i.vendor.title }}</h6> </span>
+                <img class="brad-img-size" src="/static/dist/images/vendor-no-image-176x63.png" alt="" style="height: 150px;padding: 11px;"><h6 style="color:blue;">{{ i.vendor.title }}</h6> </span>
                 {% endif %}
             </a>
             </div>

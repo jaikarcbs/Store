@@ -20,6 +20,15 @@
 
 <div class="container-fluid mt-5">
   <p class="no-stock-error"></p>
+     {% for stock_item in empty_stock_list %}
+    <div class="container">
+        <div class="alert alert-danger alert-dismissable" style="display:none;">
+
+                {{stock_item}} is Out Of Stock
+           
+        </div>
+    </div>
+    {% endfor %}
   <div class="row">
     <div class="col-md-8">
       <h5>My Basket({{cart_summary}})</h5>
@@ -67,7 +76,8 @@
                     <p>
                       <span class="product-name">{{item.get_title}}</span>
                     </p>
-                    <p class="d-flex mt-5 font_size_14">
+                    {% check_product_stock request item.vendor_product.id item.quantity %}
+                    <p class="d-flex mt-4 font_size_14">
                       {% if cart_id %}
                       <form method="post" action="{% url 'show_cart' %}?cart_id={{ cart_id|urlencode }}" class="form-inline">
                         {% else %}

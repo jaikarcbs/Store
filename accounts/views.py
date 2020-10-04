@@ -864,7 +864,7 @@ def register_vendor(request, template_name="registration/register_vendor.html"):
 
             # VendorAccountConfirmationThread(request, un, activation_key, email, vendor, user).start()
 
-            context =  { 'username' :  un, 'SITE_URL': SITE_URL,'activation_key': activation_key,'ecomm_country': ecomm_country}
+            context =  { 'username' :  un,'password' :pw, 'SITE_URL': SITE_URL,'activation_key': activation_key,'ecomm_country': ecomm_country}
             try:
                 send_mail_util('mailers_inline_css/vendor-account-confirmation.html', "Vendor Account confirmation",  [email], request, context)
             except Exception as e:
@@ -1637,16 +1637,23 @@ def ajax_login(request, template_name='accounts/login.html'):
                     for cart in cart_item_qs[:1]:
                         cart_id= str(cart.cart_id)
                     request.session['cart_id'] = cart_id
-
                     try:
                         user_profile = UserProfile.objects.get(user=request.user)
                         request.session['user_pref_pincode'] = user_profile.shipping_zip
                     except UserProfile.DoesNotExist:
                         pass
-                if request.POST.get('next'):
-                    return HttpResponse(request.POST.get('next', '/'))
+                data = '/'
+                if request.user.is_staff == True and request.user.is_superuser == False:
+                    data = 'staff'
+                elif request.user.is_superuser == True:
+                    data = 'admin'
                 else:
-                    return HttpResponse('/')
+                    data = '/'
+
+                if request.POST.get('next'):
+                    return HttpResponse(request.POST.get('next', data))
+                else:
+                    return HttpResponse(data)
             else:
                 # Return a 'disabled account' error message
                 return HttpResponseBadRequest(json.dumps("User is Inactive."))
@@ -3717,7 +3724,13 @@ def order_cancel_partial(request, order_id, template_name="registration/order_ca
 
 def send_order_cancel_notification(request,order_id,reason):
     email_list = []
-    order=Order.objects.get(id=order_id)
+    today = timezone.now().date()
+    data =[]
+    # order=Order.objects.get(id=order_id)
+    order = Order.objects.select_related().filter(id=order_id).first()
+    order_items = OrderItem.objects.select_related().filter(order=order)
+    data.append({'order': order, 'order_items': order_items})
+
     vendor_admin = VendorAdminUser.objects.select_related().filter(vendor_id=order.vendor_id).first()
     if EMAIL_SUPERADMIN_USER:
 
@@ -3745,7 +3758,7 @@ def send_order_cancel_notification(request,order_id,reason):
         send_mail_util('mailers_inline_css/customer-order-cancel-notification.html',
                        "Order Cancel Notification for order# %s" % (order.id),
                        [user_email],
-                       request, {'order_id': order_id,'status':'Processed', 'username': user_name, 'SITE_URL': SITE_URL}, email_list)
+                       request, {'order_id': order_id,'data': data,'today':today,'items':None,'status':'Processed', 'username': user_name, 'SITE_URL': SITE_URL}, email_list)
     except Exception as e:
         # log errrors to log file
         logger.exception("error while sending order cancel notification email to customer.")
@@ -3940,6 +3953,58 @@ def get_orderwise_pending_reward_points(user, order_items):
         order_reward_dict[order_item.order.id].append(earned_reward_points)
     return order_reward_dict
 
+
+def send_item_order_cancel_notification(request,order,order_item,reason):
+    email_list = []
+    today = timezone.now().date()
+    order_id = order.id
+    data = []
+    order = Order.objects.select_related().filter(id=order_id).first()
+    data.append({'order': order, 'order_items': order_item})
+
+    vendor_admin = VendorAdminUser.objects.select_related().filter(vendor_id=order.vendor_id).first()
+    if EMAIL_SUPERADMIN_USER:
+
+        email_list = EMAIL_SUPERADMIN_USER.split(',')
+
+    if settings.ECOMM_COUNTRY == "UK":
+        if vendor_admin:
+            email_list.append(vendor_admin.user.email)
+    else:
+        if vendor_admin and order.visible_to_vendor==True:
+            email_list.append(vendor_admin.user.email)
+        else:
+            pass
+
+    user_name = ""
+    user_email = ""
+    if request.user.first_name:
+        user_name += request.user.first_name
+    if user_name and request.user.first_name:
+        user_name += " " + request.user.last_name
+
+    user_email = order.email
+    try:
+        logger.error("order cancel notification to customer")
+        send_mail_util('mailers_inline_css/customer-order-cancel-notification.html',
+                       "Order Cancel Notification for order# %s" % (order.id),
+                       [user_email],
+                       request, {'order_id': order_id,'data': data,'today':today,'items':order_item,'status':'Processed', 'username': user_name, 'SITE_URL': SITE_URL}, email_list)
+    except Exception as e:
+        # log errrors to log file
+        logger.exception("error while sending order cancel notification email to customer.")
+        # raise e
+
+    try:
+        logger.error("order notification to admin")
+        send_mail_util('mailers_inline_css/order-cancel-notification.html', "Order Cancel Notification", email_list,
+                       request, {'order_id': order_id, 'username': user_name, 'reason' : reason, 'SITE_URL': SITE_URL})
+    except Exception as e:
+        # log errors to log file
+        logger.exception("error while sending order notification email to admins.")
+
+
+
 def get_shipping_charges_after_cancel_item(request,vendor,order_id,item_id):
     shipping_charges = decimal.Decimal('0.00')
     total = decimal.Decimal('0.00')
@@ -4002,7 +4067,7 @@ def order_item_cancel_partial_old(request, order_id,item_id, template_name="acco
                     elif new_order_value < old_order_value:
                             order_cancel_item = OrderCancelItem.objects.create(order=order,vendor_product=order_item.vendor_product,quantity=order_item.quantity,reason=reason,cancel_status=OrderCancel.CANCELLED,cancel_date=today)
                             update_order(request,order,item_id,order_item,total,shipping_charges)
-                            send_order_cancel_notification(request,order_id,reason)
+                            send_item_order_cancel_notification(request,order,order_item,reason)
                             print('you are going to cancel your order hence we deduct shipping charges')
                             message = messages.success(request,"Your order has been successfully cancelled.")
                     else:
@@ -4020,7 +4085,7 @@ def order_item_cancel_partial_old(request, order_id,item_id, template_name="acco
                        
                         update_order(request,order,item_id,order_item,total,shipping_charges)
                         print('you are going to cancel your order hence we deduct shipping charges')
-                        send_order_cancel_notification(request,order_id,reason)
+                        send_item_order_cancel_notification(request,order,order_item,reason)
                         message = messages.success(request,"Your order has been successfully cancelled.")
                     elif refund and refund.status_code != 201:
                         message = messages.error(request,"Unable to process cancel at this time.")
@@ -4029,7 +4094,7 @@ def order_item_cancel_partial_old(request, order_id,item_id, template_name="acco
                     order_items=OrderItem.objects.filter(id=item_id).delete()
                     message = messages.success(request,"Order Cancel request has been submitted.")
                     deduct_reward_points(order)
-                    send_order_cancel_notification(request,order_id,reason)
+                    send_item_order_cancel_notification(request,order,order_item,reason)
                 response.update({'message':message})
 
             return HttpResponse(response)
@@ -4046,14 +4111,17 @@ def order_item_cancel_partial_old(request, order_id,item_id, template_name="acco
 
 def update_order(request,order,item_id,order_item,total,shipping_charges):
     #add back to stock
-    issue_qs = ProductStockIssue.objects.filter(order_line=order_item).select_related('stock_record')
-    if issue_qs:
-        issue = issue_qs.first()
-        affected_rows = ProductStockRecord.objects.filter(id=issue.stock_record.id).update(allocated_quantity=F('allocated_quantity') - order_item.quantity)
-        issue.quantity = 0
-        issue.save()
-        affected_rows = ProductStockSummary.objects.filter(vendor_product=order_item.vendor_product).update(quantity=F('quantity') + order_item.quantity)
-
+    try:
+        issue_qs = ProductStockIssue.objects.filter(order_line=order_item).select_related('stock_record')
+        if issue_qs:
+            issue = issue_qs.first()
+            affected_rows = ProductStockRecord.objects.filter(id=issue.stock_record.id).update(allocated_quantity=F('allocated_quantity') - order_item.quantity)
+            issue.quantity = 0
+            issue.save()
+            affected_rows = ProductStockSummary.objects.filter(vendor_product=order_item.vendor_product).update(quantity=F('quantity') + order_item.quantity)
+    except Exception as e:
+        print("not able to add stock back",e)
+        
     order_items=OrderItem.objects.filter(id=item_id).delete()
     order.shipping_charges = round_decimal(shipping_charges)
     order.paypal_refund_total = round_decimal(order.paypal_refund_total - order_item.item_total)
@@ -4099,7 +4167,7 @@ def order_item_cancel_partial(request, order_id,item_id, template_name="accounts
                         order_refund = Refund.objects.create(order_cancel_item=order_cancel_item,payment_txnid=refund_id,refund_amt=refund_amt,refund_response=refund,refund_date=today)
                         update_order(request,order,item_id,order_item,total,shipping_charges)
                         # print('you are going to cancel your order hence we deduct shipping charges')
-                        send_order_cancel_notification(request,order_id,reason)
+                        send_item_order_cancel_notification(request,order,order_item,reason)
                         message = messages.success(request,"Your order has been successfully cancelled.")
                     elif refund and refund.status_code != 201:
                         message = messages.error(request,"Unable to process cancel at this time.")
@@ -4112,7 +4180,7 @@ def order_item_cancel_partial(request, order_id,item_id, template_name="accounts
                     order_items=OrderItem.objects.filter(id=item_id).delete()
                     message = messages.success(request,"Order Cancel request has been submitted.")
                     deduct_reward_points(order)
-                    send_order_cancel_notification(request,order_id,reason)
+                    send_item_order_cancel_notification(request,order,order_item,reason)
                 response.update({'message':message})
 
             return HttpResponse(response)

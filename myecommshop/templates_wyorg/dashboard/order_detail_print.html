@@ -180,8 +180,8 @@
             {% endif %}
             <p class="mb-0">{{ company_profile.address_1 }}</p>
             <p class="mb-0">{{ company_profile.address_2|default_if_none:"" }}</p>
-            <p class="mb-0">{{ company_profile.city|default_if_none:""}}, {{ company_profile.state.name }} {{ company_profile.zip }}</p>
-            <p>{{ company_profile.country }}</p>
+            <p class="mb-0"><strong>{{ company_profile.city|default_if_none:""}}, {{ company_profile.state.name }} {{ company_profile.zip }}</strong></p>
+            <p><strong>{{ company_profile.country }}</strong></p>
 
           </div>
           <div class="col-md-4 mt-5">
@@ -272,11 +272,11 @@
                 <p class="font_size_13 color_brown"><strong> SHIPPING ADDRESS </strong></p>
                 <hr>
                 <p class="color_green"><strong>{{ order.shipping_name }}</strong></p>
-                <p><strong>{{ order.shipping_address_1 }}</strong></p>
-                <p class="mb-0"><strong>{{ order.shipping_address_2|default_if_none:"" }}</strong></p>
-                <p class="mb-0"><strong>{{ order.phone }}</strong></p>
-                <p class="mb-0">{{ order.shpping_city.name|default_if_none:""}}, {{ order.shipping_state.name }} {{ order.shipping_zip }}</p>
-                <p class="mb-0">{{ order.shipping_country }}</p>
+                <p>{{ order.shipping_address_1 }}</p>
+                <p class="mb-0">{{ order.shipping_address_2|default_if_none:"" }}</p>
+                <p class="mb-0">{{ order.phone }}</p>
+                <p class="mb-0"><strong>{{ order.shpping_city.name|default_if_none:""}}, {{ order.shipping_state.name }} {{ order.shipping_zip }}</strong></p>
+                <p class="mb-0"><strong>{{ order.shipping_country }}</strong></p>
 
 
             </div>
@@ -284,11 +284,12 @@
                 <p class="font_size_13 color_brown"><strong> BILLING ADDRESS </strong></p>
                 <hr>
                 <p class="color_green"><strong>{{ order.shipping_name }}</strong></p>
-                <p><strong>{{ order.shipping_address_1 }}</strong></p>
-                <p class="mb-0"><strong>{{ order.shipping_address_2|default_if_none:"" }}</strong></p>
-                <p class="mb-0"><strong>{{ order.phone }}</strong></p>
-                <p class="mb-0">{{ order.shpping_city.name|default_if_none:""}}, {{ order.shipping_state.name }} {{ order.shipping_zip }}</p>
-                <p class="mb-0">{{ order.shipping_country }}</p>
+                <p>{{ order.shipping_address_1 }}</p>
+                <p class="mb-0">{{ order.shipping_address_2|default_if_none:"" }}</p>
+                <p class="mb-0">{{ order.phone }}</p>
+                <p class="mb-0"><strong>{{ order.shpping_city.name|default_if_none:""}}, {{ order.shipping_state.name }} {{ order.shipping_zip }}</strong></p>
+                <p class="mb-0"><strong>
+                {{ order.shipping_country }}</strong></p>
                 {% if order.user.userprofile.gst_no %}
                     <p class="mt-3">GST No - {{ order.user.userprofile.gst_no }}</p>
                 {% endif %}
