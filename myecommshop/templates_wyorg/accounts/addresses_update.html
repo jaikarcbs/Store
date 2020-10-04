@@ -59,10 +59,17 @@
 
 {% block content_body %}
 
+<style type="text/css">
+    
+.font_size_14 {
+    font-size: 14px;
+}
+</style>
+
 {% if new_address_form %}
         <div class="container">
            
-            <nav class="breadcrumb font_size_12" style="background-color: transparent; ">
+            <nav class="breadcrumb font_size_14" style="background-color: transparent; ">
             <a href="{% url 'new_home' %}" class="breadcrumb-item text-dark"><i class="fa fa-home mt-1"></i></a>
             <a href="{% url 'your_addresses' %}" class="breadcrumb-item text-dark"><span>Your Addresses</span> </a>
             <span class="breadcrumb-item" style="color: #808080;">Edit Address </span>
@@ -194,13 +201,13 @@
                 {% endif %}
                  
                      <h5><strong> Shipping & Billing Form </strong></h5>
-        <hr> <div class="card border-0 shadow col-md-8  offset-md-2 ">
+        <hr> <div class="card border-0 shadow col-md-8  offset-md-2">
             <div class="card-body">
                     <form method="post"
                           action="{% url 'your_address_update' address_id=address_id %}">
                         {% csrf_token %}
                         <input type="hidden" name="action" value="NEW_ADDRESS">
-                        <div class="d-row">
+                        <div class="d-row font_size_14">
                             {% crispy new_address_form %}
                         </div>
                         <div class="text-center">
