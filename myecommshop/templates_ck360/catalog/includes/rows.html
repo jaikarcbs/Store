@@ -1,6 +1,6 @@
 {% for conf in homepage_config.rows %}
     {% if conf.seq_no %}
-        <div class="row homepage-redesign m-0">
+        <div class="row homepage-redesign mt-3 mb-3 ml-0 mr-0">
             {% for rcon in conf.items %}
                 {% if rcon.page_chunk.chunk_type == 'banner' or rcon.page_chunk.chunk_type == 'custom-banner' %}
                 {% if rcon.is_full_width %}
