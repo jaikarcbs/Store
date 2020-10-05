@@ -5,7 +5,7 @@ from crispy_forms.helper import FormHelper
 from django.forms.models import inlineformset_factory
 from crispy_forms.layout import Layout,Field, Fieldset, ButtonHolder, Submit,Button, Div
 from catalog.models import Category, Taxclass, AttributeOption, HsnCode, Product, Brand,  ProductAttribute, ProductVariationAttribute, ProductCategories, IntraStateTax, InterStateTax, VendorShippingChargesGroup, ShippingChargesSlab,ZipCode
-from checkout.models import DelApi, DelType, DelZone, DelSlot, DelChoice, DelApiParam, DelZonePostcode, ServiceCode, ConsignStatus,SvcCodeDelZoneMap,SvcCodeDelSlotMap,DelChoiceSvcCodeMap,VendorSvcCodeChrg,VendorDelApi,VendorDelApiParam
+from checkout.models import DelApi, DelType, DelZone, DelSlot, DelChoice, DelApiParam, DelZonePostcode, ServiceCode, ConsignStatus,SvcCodeDelZoneMap,SvcCodeDelSlotMap,DelChoiceSvcCodeMap,VendorSvcCodeChrg,VendorDelApi,VendorDelApiParam,DelApiKeyName
 
 
 
@@ -998,3 +998,25 @@ class VendorDelApiParamForm(forms.ModelForm):
     class Meta:
         model = VendorDelApiParam
         fields = ('key','val')
+
+
+
+class DelApiKeyNameForm(forms.ModelForm):
+
+    def __init__(self,*args, **kwargs):
+        super(DelApiKeyNameForm, self).__init__(*args, **kwargs)
+        self.helper = FormHelper()
+        self.helper.form_tag = False
+        self.helper.disable_csrf = True
+        self.helper.form_show_labels = True 
+
+        self.helper.layout = Layout(
+            Div(
+                Div(Field('del_api_enum'), css_class='col-md-6'),
+                Div(Field('name'), css_class='col-md-6'),
+                css_class = 'row'
+            ),
+        )      
+    class Meta:
+        model = DelApiKeyName
+        fields = ('del_api_enum','name')

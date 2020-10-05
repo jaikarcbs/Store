@@ -336,8 +336,14 @@ urlpatterns = [
     url(r'^(?P<vendor_slug>[\w-]+)/dhl_collection_request/(?P<pk>\d+)/delete/$', views.delete_dhl_collection_request, {}, 'delete_dhl_collection_request'),
     
 
-]
 
+    url(r'^superadmin_dashboard_delapikeyname/$', views1.delapikeyname_list, {}, 'delapikeyname_list'),
+    url(r'^superadmin_dashboard_delapikeyname/add/$', views1.add_delapikeyname, {}, 'add_delapikeyname'),
+    url(r'^superadmin_dashboard_delapikeyname/(?P<pk>\d+)/update/$', views1.edit_delapikeyname, {}, 'edit_delapikeyname'),
+    url(r'^superadmin_dashboard_delapikeyname/(?P<pk>\d+)/delete/$', views1.delete_delapikeynam, {}, 'delete_delapikeynam'),
+
+
+]
 
 
 
