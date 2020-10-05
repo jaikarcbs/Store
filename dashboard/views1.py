@@ -1693,15 +1693,7 @@ def servicecode_list(request, template_name='dashboard/super_admin_dashboard_ser
 
     delivery = ServiceCode.objects.all()
     return render(request, template_name, locals())
-# DelChoiceSvcCode
-# SvcCodeDelZoneMap
-# SvcCodeDelSlotMap
 
-# ProductAttributeFormset= modelformset_factory(ProductAttribute,form=forms.ProductAttributeForm,can_delete=True, extra=1)
-# ProductVariationAttributeFormset= modelformset_factory(ProductVariationAttribute,form=forms.ProductVariationAttributeForm,can_delete=True, extra=1)
-# ProductCategoriesFormset = modelformset_factory(ProductCategories,form=forms.ProductCategoriesForm, can_delete=True, extra=1)
-# IntraStateTaxFormset = modelformset_factory(IntraStateTax,form=forms.IntraStateTaxForm,can_delete=True,  extra=1)
-# InterStateTaxFormset = modelformset_factory(InterStateTax,form=forms.InterStateTaxForm,can_delete=True,  extra=1)
 
 DelChoiceSvcCodeMapFormset= modelformset_factory(DelChoiceSvcCodeMap,form=DelChoiceSvcCodeMapForm,can_delete=True, extra=1)
 SvcCodeDelZoneMapFormset= modelformset_factory(SvcCodeDelZoneMap,form=SvcCodeDelZoneMapForm,can_delete=True, extra=1)
@@ -1719,12 +1711,6 @@ def add_servicecode(request,template_name='dashboard/super_admin_dashboard_servi
             svccode_formset =DelChoiceSvcCodeMapFormset(request.POST,prefix='svccode')
             delzone_formset =SvcCodeDelZoneMapFormset(request.POST,prefix='delzone')
             delslot_formset =SvcCodeDelSlotMapFormset(request.POST,prefix='delslot')
-            # form = ProductForm(request.POST,request.FILES,vendor_slug=vendor_slug)
-            # attr_formset =ProductAttributeFormset(request.POST,prefix='attr')
-            # variation_att_formset =ProductVariationAttributeFormset(request.POST,prefix='varattr')
-            # categories_formset =ProductCategoriesFormset(request.POST,prefix='cat')
-            # intra_formset =IntraStateTaxFormset(request.POST,prefix='intra')
-            # inter_formset =InterStateTaxFormset(request.POST,prefix='inter')
 
 
 

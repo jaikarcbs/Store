@@ -58,23 +58,28 @@
                   <th>Closed For Lunch</th>
                   <th>Earliest Time</th>
                   <th>Latest Time</th>
+                  <th>Collection Job Number</th>
+                    {% comment %}
                   <th>Actions</th>
+                    {% endcomment %}
                   
                 </tr>
               </thead>
               <tbody>
                 {% for payment in payment_qs %}
+
                 <tr>
                 <td>{{payment.collection_date}}</td>
                 <td>{{payment.closed_for_lunch|yesno}}</td>
                 <td>{{payment.earliest_time}}</td>
                 <td>{{payment.latest_time}}</td>
-                <td>
-                    
-                  <a class="btn btn-outline-success" href="{% url 'edit_dhl_collection_request' vendor_slug=vendor_slug pk=payment.pk %}" > Edit</a> <a class="btn btn-outline-danger" href="{% url 'delete_dhl_collection_request' vendor_slug=vendor_slug pk=payment.pk  %}"> Delete</a>
+                <td>{{payment.collection_job_number}}</td>
                   {% comment %}
-                  {% endcomment %}
+                <td>
+                      
+                  <a class="btn btn-outline-success" href="{% url 'edit_dhl_collection_request' vendor_slug=vendor_slug pk=payment.pk %}" > Edit</a> <a class="btn btn-outline-danger" href="{% url 'delete_dhl_collection_request' vendor_slug=vendor_slug pk=payment.pk  %}"> Delete</a>
                 </td>
+                  {% endcomment %}
                 </tr>
                {% endfor %}
               </tbody>
