@@ -1,0 +1,396 @@
+{% extends "landing_page_base2.html" %}
+{% load crispy_forms_tags %}
+{% load static %}
+{% block inline_css_style %}
+/* set the CSS */
+.toolTip {
+position: absolute;
+min-width: 80px;
+border: 1px solid grey;
+padding: 14px;
+margin-left:10px;
+text-align: center;
+border-radius:5px;
+color:#474747;
+}
+
+.form-check {
+    display: none !important;
+  }
+  .delete-row {
+    position: relative;
+    bottom: 20px;
+    left: 2px;
+
+}
+
+
+{% endblock inline_css_style %}
+{% block content_body %}
+
+<div class="container-fluid mt-3" >
+   
+            <h5>Store Dashboard - Service Code</h5>
+
+{% include "messages.html" %}
+
+      <h4 class="text-center">{{title}}</h4>
+      <hr>
+<form method="post" action="" enctype="multipart/form-data" >
+           {% csrf_token %}
+          <div class="container">
+          <div class="row">
+              <div class="col-md-6 form-group mb-3 1">
+                      {{ form.title|as_crispy_field }}
+              </div>
+              <div class="col-md-6 form-group mb-3 2">
+                      {{ form.description|as_crispy_field }}
+              </div>
+          </div> 
+            <div class="row">
+              <div class="col-md-6 form-group mb-3 1">
+                      {{ form.chrgs|as_crispy_field }}
+              </div>
+              <div class="col-md-6 form-group mb-3 2">
+                      {{ form.max_wt_in_grams|as_crispy_field }}
+              </div>
+          </div> 
+          <div class="row">
+              <div class="col-md-6 form-group mb-3 1">
+                      {{ form.add_chrgs_per_kg|as_crispy_field }}
+              </div>
+              <div class="col-md-6 form-group mb-3 2">
+                      {{ form.code|as_crispy_field }}
+              </div>
+          </div>
+          <div class="row">
+              <div class="col-md-6 form-group mb-3 1">
+                      {{ form.override_max_wt|as_crispy_field }}
+              </div>
+              <div class="col-md-6 form-group mb-3 2">
+                      {{ form.chrg_type|as_crispy_field }}
+              </div>
+          </div>  
+           <div class="row">
+              <div class="col-md-6 form-group mb-3 1">
+                      {{ form.del_api_enum|as_crispy_field }}
+              </div>
+              <div class="col-md-6 form-group mb-3 2">
+                      {{ form.disp_ord|as_crispy_field }}
+              </div>
+          </div>   
+          <div class="row">
+              <div id="week"  onchange="valueChanged()" class="col-md-6 form-group mb-3 1">
+                      {{ form.is_weekday|as_crispy_field }}
+              </div>
+              <div id="sat" onchange="valueChanged2()" class="col-md-6 form-group mb-3 2">
+                      {{ form.is_sat|as_crispy_field }}
+              </div>
+          </div>   
+          <div class="row">
+              <div id="sun" onchange="valueChanged3()" class="col-md-6 form-group mb-3 1">
+                      {{ form.is_sunday|as_crispy_field }}
+              </div>
+              <div  class="col-md-6 form-group mb-3 2">
+                      {{ form.is_priority_svc|as_crispy_field }}
+              </div>
+          </div>
+
+           <!-- {{ form.chrgs|as_crispy_field }} -->
+            <!-- {{ form.max_wt_in_grams|as_crispy_field }} -->
+
+            <!-- {{ form.add_chrgs_per_kg|as_crispy_field }} -->
+            <!-- {{ form.code|as_crispy_field }} -->
+            <!-- {{ form.override_max_wt|as_crispy_field }} -->
+            <!-- {{ form.chrg_type|as_crispy_field }} -->
+            <!-- {{ form.del_api_enum|as_crispy_field }} -->
+            <!-- {{ form.disp_ord|as_crispy_field }} -->
+            <!-- {{ form.is_weekday|as_crispy_field }} -->
+            <!-- {{ form.is_sat|as_crispy_field }} -->
+            <!-- {{ form.is_sunday|as_crispy_field }} -->
+            <!-- {{ form.is_priority_svc|as_crispy_field }} -->
+          </div>
+
+         <!-- {% crispy form %} -->
+           <br>
+              <div class="container">
+
+    <h4 class=" mb-2">Delivery Charge</h4>
+    <hr>
+     {{ attr_formset.management_form }}
+    {{ attr_formset.non_form_errors.as_ul }}
+    <table id="formset" class="form">
+    {% for form in attr_formset.forms %}
+      {% if forloop.first %}
+      <thead><tr>
+        {% for field in form.visible_fields %}
+        <th>{{ field.label|capfirst }}</th>
+        {% endfor %}
+      </tr></thead>
+      {% endif %}
+      <tr class="{% cycle row1 row2 %} attr_formset">
+      {% for field in form.visible_fields %}
+        <td>
+        {# Include the hidden fields in the form #}
+        {% if forloop.first %}
+          {% for hidden in form.hidden_fields %}
+          {{ hidden }}
+          {% endfor %}
+        {% endif %}
+          {{ field.errors.as_ul }}
+          {{ field|as_crispy_field  }}
+        </td>
+      {% endfor %}
+      </tr>
+    {% endfor %}
+    </table>
+      <hr>
+
+      <br>
+     <h4 class=" mb-2">Delivery Zone </h4>
+     <hr>
+     {{ variation_att_formset.management_form }}
+   {{ variation_att_formset.non_form_errors.as_ul }}
+    <table id="formset" class="form">
+    {% for form in variation_att_formset.forms %}
+      {% if forloop.first %}
+      <thead><tr>
+        {% for field in form.visible_fields %}
+        <th>{{ field.label|capfirst }}</th>
+        {% endfor %}
+      </tr></thead>
+      {% endif %}
+      <tr class="{% cycle row1 row2 %} variation_att_formset">
+      {% for field in form.visible_fields %}
+        <td>
+        {# Include the hidden fields in the form #}
+        {% if forloop.first %}
+          {% for hidden in form.hidden_fields %}
+          {{ hidden }}
+          {% endfor %}
+        {% endif %}
+          {{ field.errors.as_ul }}
+          {{ field|as_crispy_field  }}
+        </td>
+      {% endfor %}
+      </tr>
+    {% endfor %}
+    </table>
+      <hr>
+      <br>
+    <h4 class=" mb-2">Delivery Slot</h4>
+    <hr>
+     {{ categories_formset.management_form }}
+    {{ categories_formset.non_form_errors.as_ul }}
+    <table id="formset" class="form">
+    {% for form in categories_formset.forms %}
+      {% if forloop.first %}
+      <thead><tr>
+        {% for field in form.visible_fields %}
+        <th>{{ field.label|capfirst }}</th>
+        {% endfor %}
+      </tr></thead>
+      {% endif %}
+      <tr class="{% cycle row1 row2 %} categories_formset">
+      {% for field in form.visible_fields %}
+        <td>
+        {# Include the hidden fields in the form #}
+        {% if forloop.first %}
+          {% for hidden in form.hidden_fields %}
+          {{ hidden }}
+          {% endfor %}
+        {% endif %}
+          {{ field.errors.as_ul }}
+          {{ field|as_crispy_field  }}
+        </td>
+      {% endfor %}
+      </tr>
+    {% endfor %}
+    </table>
+      <hr>
+       <br>
+      <hr>
+
+      <input type="submit"value="Save" class="btn btn_orange">
+<a href="{% url 'servicecode_list' %}" class="btn btn-defult" style="width: 97px;">Cancel</a>
+</div>
+</div>
+</form>
+
+
+{% endblock content_body %}
+
+{% block scripts %}
+
+
+{{ block.super }}
+<script type="text/javascript" src="/static/dist/jquery.formset.js"></script>
+
+<script type="text/javascript">
+    $('.attr_formset').formset({
+        addText: 'Add More',
+        deleteText: 'Remove',
+        prefix: 'svccode'
+    });
+</script>
+
+<script type="text/javascript">
+    $('.variation_att_formset').formset({
+        addText: 'Add More',
+        deleteText: 'Remove',
+        prefix: 'delzone'
+    });
+</script>
+
+<script type="text/javascript">
+    $('.categories_formset').formset({
+        addText: 'Add More',
+        deleteText: 'Remove',
+        prefix: 'delslot'
+    });
+</script>
+
+
+
+<script>
+
+function cloneMore(selector, type) {
+    var newElement = $(selector).clone(true);
+    var total = $('#id_' + type + '-TOTAL_FORMS').val();
+    newElement.find(':input').each(function() {
+        var name = $(this).attr('name').replace('-' + (total-1) + '-','-' + total + '-');
+        var id = 'id_' + name;
+        $(this).attr({'name': name, 'id': id}).val('').removeAttr('checked');
+    });
+    newElement.find('label').each(function() {
+        var newFor = $(this).attr('for').replace('-' + (total-1) + '-','-' + total + '-');
+        $(this).attr('for', newFor);
+    });
+    total++;
+    $('#id_' + type + '-TOTAL_FORMS').val(total);
+    $(selector).after(newElement);
+}
+
+
+     $('#add_more_cat').click(function() {
+        cloneMore('div.categories_formset:last', 'delslot');
+    });
+     $('#add_more_attr').click(function() {
+        cloneMore('div.attr_formset:last', 'svccode');
+    });
+    $('#add_more_var').click(function() {
+        cloneMore('div.variation_att_formset:last', 'delzone');
+    }); 
+     
+</script>
+
+<script>
+// function myFunction() {
+//   document.getElementById("myCheck").disabled = true;
+// }
+// if document.querySelector('#week:checked') === null
+//   alert("week selected")
+
+
+
+// const cb = document.getElementById('week');
+// console.log(cb.checked);
+// alert(cd.checked)
+
+
+
+
+// function myFunction() {
+//   var checkBox = document.getElementById("week");
+//   if (checkBox.checked == true){
+//     document.getElementById("sat").disabled = true;
+//   } else {
+//      text.style.display = "none";
+//   }
+// }
+
+// $(function() {
+// if ($('#week').prop('checked', true)) {
+//   $("#sat").attr("disabled", true);
+//   $("#sun").attr("disabled", true);
+//   $("#pri").attr("disabled", true);
+//   }
+// });
+  // $("#id_is_sat").attr("disabled", true);
+
+    // if( $("#id_is_weekday").is(":checked") )
+    // }
+    //   alert('it working')
+    // }
+
+
+// $(document).ready(function()
+// {  
+//     if( $("#id_is_weekday").is(":checked") )
+//     {
+//       alert('it working')
+//     }
+
+// });
+
+
+
+
+
+function valueChanged() {
+  if($('#id_is_weekday').is(":checked")){   
+      $("#id_is_sat").attr("disabled", true);
+      $("#id_is_sunday").attr("disabled", true);
+      // $("#id_is_priority_svc").attr("disabled", true);
+  }else
+  {
+      $("#id_is_sat").attr("disabled", false);
+      $("#id_is_sunday").attr("disabled", false);
+      // $("#id_is_priority_svc").attr("disabled", false);
+}
+};
+
+
+function valueChanged2() {
+  if($('#id_is_sat').is(":checked")){   
+      $("#id_is_weekday").attr("disabled", true);
+      $("#id_is_sunday").attr("disabled", true);
+      // $("#id_is_priority_svc").attr("disabled", true);
+  }else
+  {
+      $("#id_is_weekday").attr("disabled", false);
+      $("#id_is_sunday").attr("disabled", false);
+      // $("#id_is_priority_svc").attr("disabled", false);
+}
+};
+
+function valueChanged3() {
+  if($('#id_is_sunday').is(":checked")){   
+      $("#id_is_sat").attr("disabled", true);
+      $("#id_is_weekday").attr("disabled", true);
+      // $("#id_is_priority_svc").attr("disabled", true);
+  }else
+  {
+      $("#id_is_sat").attr("disabled", false);
+      $("#id_is_weekday").attr("disabled", false);
+      // $("#id_is_priority_svc").attr("disabled", false);
+}
+};
+
+// function valueChanged4() {
+//   if($('#id_is_priority_svc').is(":checked")){   
+//       $("#id_is_sat").attr("disabled", true);
+//       $("#id_is_sunday").attr("disabled", true);
+//       $("#id_is_weekday").attr("disabled", true);
+//   }else
+//   {
+//       $("#id_is_sat").attr("disabled", false);
+//       $("#id_is_sunday").attr("disabled", false);
+//       $("#id_is_weekday").attr("disabled", false);
+// }
+// };
+</script>
+
+{% endblock scripts %}
+               
+                   
