@@ -47,6 +47,7 @@ class AuthToken(DHLBase):
 
 class CollectRequest(DHLBase):
     """docstring for CollectRequest"""
+
     def __init__(self, user_name, authentication_token, account_number, collection_date, closed_for_lunch, earliest_time, latest_time, special_instructions=None):
         self.end_point = "https://services.qa.dhlparcel.co.uk"
         self.resource = "/v1/collection/collectionrequests" 
@@ -75,6 +76,7 @@ class CollectRequest(DHLBase):
 
     def as_dict(self):
         d = super(CollectRequest, self).as_dict()
+
         # d.pop("end_point")
         # d.pop("resource")
         return d
