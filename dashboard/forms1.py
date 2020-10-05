@@ -5,7 +5,7 @@ from crispy_forms.helper import FormHelper
 from django.forms.models import inlineformset_factory
 from crispy_forms.layout import Layout,Field, Fieldset, ButtonHolder, Submit,Button, Div
 from catalog.models import Category, Taxclass, AttributeOption, HsnCode, Product, Brand,  ProductAttribute, ProductVariationAttribute, ProductCategories, IntraStateTax, InterStateTax, VendorShippingChargesGroup, ShippingChargesSlab,ZipCode
-
+from checkout.models import DelApi, DelType, DelZone, DelSlot, DelChoice, DelApiParam, DelZonePostcode, ServiceCode, ConsignStatus,SvcCodeDelZoneMap,SvcCodeDelSlotMap,DelChoiceSvcCodeMap,VendorSvcCodeChrg,VendorDelApi,VendorDelApiParam,DelApiKeyName
 
 
 
@@ -555,3 +555,610 @@ class ZipCodeForm(forms.ModelForm):
             'country',
             )
 
+class DelTypForm(forms.ModelForm):
+
+    def __init__(self, *args,**kwargs):
+        super(DelTypForm, self).__init__(*args, **kwargs)
+        self.helper = FormHelper()
+        self.helper.form_tag = False
+        self.helper.disable_csrf = True
+        self.helper.layout = Layout(
+              Div(
+                Div(Field('title'), css_class="col-md-6"),
+                Div(Field('description'), css_class="col-md-6"),
+                css_class='row'
+            ),
+              
+              Div(
+                Div(Field('code'), css_class="col-md-6"),
+                Div(Field('del_api_enum'), css_class="col-md-6"),
+                css_class='row'
+            ),
+             
+        )
+
+
+
+    class Meta:
+        model= DelType
+        fields = ( 'title','description', 'code', 'del_api_enum')
+
+
+    def clean(self):
+        title =self.cleaned_data.get('title')
+        del_api_enum =self.cleaned_data.get('del_api_enum')
+        msg = '%s Already Exist For %s' % (title, del_api_enum)
+        if title:
+            if self.instance.pk:
+                try:
+                    consign = DelType.objects.exclude(id=self.instance.pk).get(title=title,del_api_enum=del_api_enum)
+                    if consign:
+                        raise forms.ValidationError(msg)
+                except DelType.MultipleObjectsReturned:
+                    raise forms.ValidationError(msg)
+                except DelType.DoesNotExist:
+                    pass
+            else:
+                consign = DelType.objects.filter(title=title, del_api_enum=del_api_enum)
+                if consign:
+                    raise forms.ValidationError(msg)
+
+        return self.cleaned_data
+
+
+
+
+
+class DelSlotForm(forms.ModelForm):
+
+    def __init__(self, *args,**kwargs):
+        super(DelSlotForm, self).__init__(*args, **kwargs)
+        self.helper = FormHelper()
+        self.helper.form_tag = False
+        self.helper.disable_csrf = True
+        self.helper.layout = Layout(
+              Div(
+                Div(Field('title'), css_class="col-md-6"),
+                Div(Field('description'), css_class="col-md-6"),
+                css_class='row'
+            ),              
+              Div(
+                Div(Field('code'), css_class="col-md-6"),
+                Div(Field('from_time'), css_class="col-md-6"),
+                css_class='row'
+            ),              Div(
+                Div(Field('till_time'), css_class="col-md-6"),
+                Div(Field('is_weekday'), css_class="col-md-6"),
+                css_class='row'
+            ),              Div(
+                Div(Field('is_sat'), css_class="col-md-6"),
+                Div(Field('is_sunday'), css_class="col-md-6"),
+                css_class='row'
+            ),              Div(
+                Div(Field('max_num_dels'), css_class="col-md-6"),
+                Div(Field('del_api_enum'), css_class="col-md-6"),
+                css_class='row'
+            ),
+             
+        )
+
+    class Meta:
+        model= DelSlot
+        fields = ( 'title','description','code','from_time','till_time','is_weekday','is_sat','is_sunday','max_num_dels','del_api_enum')
+
+    def clean(self):
+        title =self.cleaned_data.get('title')
+        del_api_enum =self.cleaned_data.get('del_api_enum')
+        msg = '%s Already Exist For %s' % (title, del_api_enum)
+        if title:
+            if self.instance.pk:
+                try:
+                    consign = DelSlot.objects.exclude(id=self.instance.pk).get(title=title,del_api_enum=del_api_enum)
+                    if consign:
+                        raise forms.ValidationError(msg)
+                except DelSlot.MultipleObjectsReturned:
+                    raise forms.ValidationError(msg)
+                except DelSlot.DoesNotExist:
+                    pass
+            else:
+                consign = DelSlot.objects.filter(title=title, del_api_enum=del_api_enum)
+                if consign:
+                    raise forms.ValidationError(msg)
+
+        return self.cleaned_data
+
+
+
+
+
+
+class DelChoiceForm(forms.ModelForm):
+    def __init__(self, *args, **kwargs):
+        super(DelChoiceForm, self).__init__(*args, **kwargs)
+        self.helper = FormHelper()
+        self.helper.form_tag = False
+        self.helper.disable_csrf = True
+        self.helper.layout = Layout(
+              Div(
+                Div(Field('title'), css_class="col-md-6"),
+                Div(Field('description'), css_class="col-md-6"),
+                css_class='row'
+            ),              
+              Div(
+                Div(Field('code'), css_class="col-md-6"),
+                Div(Field('del_api_enum'), css_class="col-md-6"),
+                css_class='row'
+            ),   
+        )
+    class Meta:
+            model = DelChoice
+            fields = ('title', 'description', 'code', 'del_api_enum')
+
+    def clean(self):
+        title =self.cleaned_data.get('title')
+        del_api_enum =self.cleaned_data.get('del_api_enum')
+        msg = '%s Already Exist For %s' % (title, del_api_enum)
+        if title:
+            if self.instance.pk:
+                try:
+                    consign = DelChoice.objects.exclude(id=self.instance.pk).get(title=title,del_api_enum=del_api_enum)
+                    if consign:
+                        raise forms.ValidationError(msg)
+                except DelChoice.MultipleObjectsReturned:
+                    raise forms.ValidationError(msg)
+                except DelChoice.DoesNotExist:
+                    pass
+            else:
+                consign = DelChoice.objects.filter(title=title, del_api_enum=del_api_enum)
+                if consign:
+                    raise forms.ValidationError(msg)
+
+        return self.cleaned_data
+
+
+
+
+
+class DelApiForm(forms.ModelForm):
+
+    def __init__(self, *args,**kwargs):
+        super(DelApiForm, self).__init__(*args, **kwargs)
+        self.helper = FormHelper()
+        self.helper.form_tag = False
+        self.helper.disable_csrf = True
+        self.helper.layout = Layout(
+              Div(
+                Div(Field('title'), css_class="col-md-6"),
+                Div(Field('description'), css_class="col-md-6"),
+                css_class='row'
+            ),
+              
+              Div(
+                Div(Field('is_active'), css_class="col-md-6"),
+                Div(Field('del_api_enum'), css_class="col-md-6"),
+                css_class='row'
+            ),
+             
+        )
+
+    class Meta:
+        model= DelApi
+        fields = ( 'title','description', 'is_active', 'del_api_enum')
+
+
+    def clean(self):
+        title =self.cleaned_data.get('title')
+        del_api_enum =self.cleaned_data.get('del_api_enum')
+        msg = '%s Already Exist For %s' % (title, del_api_enum)
+        if title:
+            if self.instance.pk:
+                try:
+                    consign = DelApi.objects.exclude(id=self.instance.pk).get(title=title,del_api_enum=del_api_enum)
+                    if consign:
+                        raise forms.ValidationError(msg)
+                except DelApi.MultipleObjectsReturned:
+                    raise forms.ValidationError(msg)
+                except DelApi.DoesNotExist:
+                    pass
+            else:
+                consign = DelApi.objects.filter(title=title, del_api_enum=del_api_enum)
+                if consign:
+                    raise forms.ValidationError(msg)
+
+        return self.cleaned_data
+
+
+# class DelApiParamForm(forms.ModelForm):
+#     def __init__(self, *args, **kwargs):
+#         super(DelApiParamForm, self).__init__(*args, **kwargs)
+#         self.helper = FormHelper()
+#         self.helper.form_show_labels = False 
+#         self.helper.form_tag = False
+#         self.helper.disable_csrf = True
+#         self.helper.layout = Layout(
+#             Div(
+#                 Div('key', css_class="col-md-6"),
+#                 Div('value', css_class="col-md-6"),     
+#                 css_class='row'
+#             ),
+#         ) 
+ 
+#     class Meta:
+#         model = DelApiParam
+#         fields = ('del_api', 'key','value')
+class DelApiParamForm(forms.ModelForm):
+    def __init__(self, *args, **kwargs):
+        super(DelApiParamForm, self).__init__(*args, **kwargs)
+        self.helper = FormHelper()
+        self.helper.form_show_labels = False 
+        self.helper.form_tag = False
+        self.helper.disable_csrf = True
+        self.helper.layout = Layout(
+            Div(
+                Div('key', css_class="col-md-6"),
+                Div('val', css_class="col-md-6"),
+
+                css_class='row'
+            ),
+        ) 
+ 
+    class Meta:
+        model = DelApiParam
+        fields = ('key','val')
+
+
+
+
+class DelZoneForm(forms.ModelForm):
+
+    def __init__(self, *args,**kwargs):
+        super(DelZoneForm, self).__init__(*args, **kwargs)
+        self.helper = FormHelper()
+        self.helper.form_tag = False
+        self.helper.disable_csrf = True
+        self.helper.layout = Layout(
+              Div(
+                Div(Field('title'), css_class="col-md-6"),
+                Div(Field('description'), css_class="col-md-6"),
+                css_class='row'
+            ),
+             
+        )
+
+
+
+    class Meta:
+        model= DelZone
+        fields = ( 'title','description')
+
+
+    def clean(self):
+        title = self.cleaned_data.get("title")
+        if title:
+            na = DelZone.objects.filter(title=title)
+            if na:
+                raise forms.ValidationError('%s Already Exist' % (title))
+        return self.cleaned_data
+
+
+
+class DelZonePostcodeForm(forms.ModelForm):
+    def __init__(self, *args, **kwargs):
+        super(DelZonePostcodeForm, self).__init__(*args, **kwargs)
+        self.helper = FormHelper()
+        self.helper.form_show_labels = False 
+        self.helper.form_tag = False
+        self.helper.disable_csrf = True
+        self.fields['postcode'].required  = False
+        self.helper.layout = Layout(
+            Div(
+                Div('postcode', css_class="col-md-6"),
+            ),
+        ) 
+ 
+    class Meta:
+        model = DelZonePostcode
+        fields = ("postcode",)
+
+
+
+class ConsignStatusForm(forms.ModelForm):
+
+    def __init__(self,*args, **kwargs):
+        super(ConsignStatusForm, self).__init__(*args, **kwargs)
+        self.helper = FormHelper()
+        self.helper.form_tag = False
+        self.helper.disable_csrf = True
+        self.helper.layout = Layout(
+            Div(
+                Div(Field('title'), css_class='col-md-6'),
+                Div(Field('description'), css_class='col-md-6'),
+                css_class = 'row'
+            ),
+            Div(
+                Div(Field('code'), css_class='col-md-6'),
+                Div(Field('del_api_enum'), css_class='col-md-6'),
+                css_class = 'row'
+
+                ),
+            Div(
+                Div(Field('disp_ord'), css_class='col-md-6'),
+                Div(Field('milestone_type'), css_class='col-md-6'),
+                css_class = 'row'
+
+                ),
+
+            )      
+    class Meta:
+        model = ConsignStatus
+        fields = ('title', 'description', 'code', 'del_api_enum', 'disp_ord', 'milestone_type')
+
+
+    def clean(self):
+        title =self.cleaned_data.get('title')
+        del_api_enum =self.cleaned_data.get('del_api_enum')
+        msg = '%s Already Exist For %s' % (title, del_api_enum)
+        if title:
+            if self.instance.pk:
+                try:
+                    consign = ConsignStatus.objects.exclude(id=self.instance.pk).get(title=title,del_api_enum=del_api_enum)
+                    if consign:
+                        raise forms.ValidationError(msg)
+                except ConsignStatus.MultipleObjectsReturned:
+                    raise forms.ValidationError(msg)
+                except ConsignStatus.DoesNotExist:
+                    pass
+            else:
+                consign = ConsignStatus.objects.filter(title=title, del_api_enum=del_api_enum)
+                if consign:
+                    raise forms.ValidationError(msg)
+
+        return self.cleaned_data
+
+
+class ServiceCodeForm(forms.ModelForm):
+
+    def __init__(self, *args,**kwargs):
+        super(ServiceCodeForm, self).__init__(*args, **kwargs)
+        self.helper = FormHelper()
+        self.helper.form_tag = False
+        self.helper.disable_csrf = True
+        # self.helper.layout = Layout(
+        #       Div(
+        #         Div(Field('title'), css_class="col-md-6"),
+        #         Div(Field('description'), css_class="col-md-6"),
+        #         css_class='row'
+        #     ),              
+        #       Div(
+        #         Div(Field('chrgs'), css_class="col-md-6"),
+        #         Div(Field('max_wt_in_grams'), css_class="col-md-6"),
+        #         css_class='row'
+        #     ),              Div(
+        #         Div(Field('add_chrgs_per_kg'), css_class="col-md-6"),
+        #         Div(Field('code'), css_class="col-md-6"),
+        #         css_class='row'
+        #     ),              Div(
+        #         Div(Field('override_max_wt'), css_class="col-md-6"),
+        #         Div(Field('chrg_type'), css_class="col-md-6"),
+        #         css_class='row'
+        #     ),              Div(
+        #         Div(Field('del_api_enum'), css_class="col-md-6"),
+        #         Div(Field('disp_ord'), css_class="col-md-6"),
+        #         css_class='row'
+        #     ),          Div(       
+        #         Div(Field('is_weekday'), css_class="col-md-6"),
+        #         Div(Field('is_sat'), css_class="col-md-6"),
+        #         css_class='row'
+        #     ), Div(
+        #         Div(Field('is_sunday'), css_class="col-md-6"),
+        #         Div(Field('is_priority_svc'), css_class="col-md-6"),
+        #         css_class='row'
+        #     )
+        #     )
+
+    class Meta:
+        model= ServiceCode
+        fields = ( 'title','description','chrgs','max_wt_in_grams','add_chrgs_per_kg','code','override_max_wt','chrg_type','del_api_enum','disp_ord','is_weekday','is_sat','is_sunday','is_priority_svc')
+
+    def clean(self):
+        title =self.cleaned_data.get('title')
+        del_api_enum =self.cleaned_data.get('del_api_enum')
+        msg = '%s Already Exist For %s' % (title, del_api_enum)
+        if title:
+            if self.instance.pk:
+                try:
+                    consign = ServiceCode.objects.exclude(id=self.instance.pk).get(title=title,del_api_enum=del_api_enum)
+                    if consign:
+                        raise forms.ValidationError(msg)
+                except ServiceCode.MultipleObjectsReturned:
+                    raise forms.ValidationError(msg)
+                except ServiceCode.DoesNotExist:
+                    pass
+            else:
+                consign = ServiceCode.objects.filter(title=title, del_api_enum=del_api_enum)
+                if consign:
+                    raise forms.ValidationError(msg)
+
+        return self.cleaned_data
+
+
+
+
+
+
+    
+
+class DelChoiceSvcCodeMapForm(forms.ModelForm):
+
+    def __init__(self,*args, **kwargs):
+        super(DelChoiceSvcCodeMapForm, self).__init__(*args, **kwargs)
+        self.helper = FormHelper()
+        self.helper.form_tag = False
+        self.helper.disable_csrf = True
+        self.helper.form_show_labels = False 
+        
+        self.helper.layout = Layout(
+            Div(
+                Div(Field('del_choice'), css_class='col-md-6'),
+                Div(Field('code'), css_class='col-md-6'),
+                css_class = 'row'
+            ),
+        )      
+    class Meta:
+        model = DelChoiceSvcCodeMap
+        fields = ('del_choice', 'code')
+
+
+class SvcCodeDelZoneMapForm(forms.ModelForm):
+
+    def __init__(self,*args, **kwargs):
+        super(SvcCodeDelZoneMapForm, self).__init__(*args, **kwargs)
+        self.helper = FormHelper()
+        self.helper.form_tag = False
+        self.helper.disable_csrf = True
+        self.helper.form_show_labels = False 
+
+        self.helper.layout = Layout(
+            Div(
+                Div(Field('del_zone'), css_class='col-md-6'),
+                css_class = 'row'
+            ),
+        )      
+    class Meta:
+        model = SvcCodeDelZoneMap
+        fields = ('del_zone',)
+
+
+
+class SvcCodeDelSlotMapForm(forms.ModelForm):
+
+    def __init__(self,*args, **kwargs):
+        super(SvcCodeDelSlotMapForm, self).__init__(*args, **kwargs)
+        self.helper = FormHelper()
+        self.helper.form_tag = False
+        self.helper.disable_csrf = True
+        self.helper.form_show_labels = False 
+
+        self.helper.layout = Layout(
+            Div(
+                Div(Field('del_slot'), css_class='col-md-6'),
+                css_class = 'row'
+            ),
+        )      
+    class Meta:
+        model = SvcCodeDelSlotMap
+        fields = ('del_slot',)
+
+
+class VendorSvcCodeChrgForm(forms.ModelForm):
+
+    def __init__(self,*args, **kwargs):
+        # self.vendor_slug = kwargs.pop('vendor_slug')
+        # self.instance = kwargs.pop('instance')
+        super(VendorSvcCodeChrgForm, self).__init__(*args, **kwargs)
+        self.helper = FormHelper()
+        self.helper.form_tag = False
+        self.helper.disable_csrf = True
+        self.helper.form_show_labels = True 
+
+        self.helper.layout = Layout(
+            Div(
+                # Div(Field('vendor'), css_class='col-md-6'),
+                Div(Field('svc_code'), css_class='col-md-6'),
+                Div(Field('chrgs'), css_class='col-md-6'),
+                css_class = 'row'
+            ),
+            Div(
+                Div(Field('add_chrgs_per_kg'), css_class='col-md-6'),
+                css_class = 'row'
+            ),
+        )      
+    class Meta:
+        model = VendorSvcCodeChrg
+        fields = ('svc_code','chrgs','add_chrgs_per_kg')
+
+
+class VendorDelApiForm(forms.ModelForm):
+
+    def __init__(self,*args, **kwargs):
+        super(VendorDelApiForm, self).__init__(*args, **kwargs)
+        self.helper = FormHelper()
+        self.helper.form_tag = False
+        self.helper.disable_csrf = True
+        self.helper.form_show_labels = True 
+
+        self.helper.layout = Layout(
+            Div(
+                Div(Field('is_active'), css_class='col-md-6'),
+                Div(Field('del_api_enum'), css_class='col-md-6'),
+                css_class = 'row'
+            ),
+        )      
+    class Meta:
+        model = VendorDelApi
+        fields = ('is_active','del_api_enum')
+
+
+class VendorDelApiParamForm(forms.ModelForm):
+
+    def __init__(self,*args, **kwargs):
+        super(VendorDelApiParamForm, self).__init__(*args, **kwargs)
+        self.helper = FormHelper()
+        self.helper.form_tag = False
+        self.helper.disable_csrf = True
+        self.helper.form_show_labels = False 
+
+        self.helper.layout = Layout(
+            Div(
+                Div(Field('key'), css_class='col-md-6'),
+                Div(Field('val'), css_class='col-md-6'),
+                css_class = 'row'
+            ),
+        )      
+    class Meta:
+        model = VendorDelApiParam
+        fields = ('key','val')
+
+
+
+class DelApiKeyNameForm(forms.ModelForm):
+
+    def __init__(self,*args, **kwargs):
+        super(DelApiKeyNameForm, self).__init__(*args, **kwargs)
+        self.helper = FormHelper()
+        self.helper.form_tag = False
+        self.helper.disable_csrf = True
+        self.helper.form_show_labels = True 
+
+        self.helper.layout = Layout(
+            Div(
+                Div(Field('del_api_enum'), css_class='col-md-6'),
+                Div(Field('name'), css_class='col-md-6'),
+                css_class = 'row'
+            ),
+        )      
+    class Meta:
+        model = DelApiKeyName
+        fields = ('del_api_enum','name')
+
+
+    def clean(self):
+        name =self.cleaned_data.get('name')
+        del_api_enum =self.cleaned_data.get('del_api_enum')
+        msg = '%s Already Exist For %s' % (name, del_api_enum)
+        if name:
+            if self.instance.pk:
+                try:
+                    consign = DelApiKeyName.objects.exclude(id=self.instance.pk).get(name=name,del_api_enum=del_api_enum)
+                    if consign:
+                        raise forms.ValidationError(msg)
+                except DelApiKeyName.MultipleObjectsReturned:
+                    raise forms.ValidationError(msg)
+                except DelApiKeyName.DoesNotExist:
+                    pass
+            else:
+                consign = DelApiKeyName.objects.filter(name=name, del_api_enum=del_api_enum)
+                if consign:
+                    raise forms.ValidationError(msg)
+
+        return self.cleaned_data

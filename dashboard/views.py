@@ -87,9 +87,11 @@ from .forms import (AirwayBillNoUpdateForm, AttributeoptionForm, BrandForm,
                     ShippingChargeReconUpdateForm, StockRangeForm,
                     SuperAdminDaywiseFilterForm, SuperAdminMonthwiseFilterForm,
                     TaxclassForm, VendorAdminDaywiseFilterForm,
-                    VendorAdminMonthwiseFilterForm,CsvImportForm,DeliveryOptionForm,VendorZipCodeForm,VenFreeShpOrdValForm,FreeShippingOrderValueForm,VendorDelOptForm,VendorPayOptForm,SuperAdminVendorPayOptForm)
+                    VendorAdminMonthwiseFilterForm,CsvImportForm,DeliveryOptionForm,VendorZipCodeForm,VenFreeShpOrdValForm,
+                    FreeShippingOrderValueForm,VendorDelOptForm,VendorPayOptForm,SuperAdminVendorPayOptForm,CollectionRequestForm)
 from .models import SuperAdminDashboardPref, VendorAdminDashboardPref
-from checkout.models import VendorDelOpt,VendorPayOpt,PaymentGateway, PaymentGatewayParam
+from checkout.models import VendorDelOpt,VendorPayOpt,PaymentGateway, PaymentGatewayParam,CollectionRequest,VendorDelApiParam, DhlAuthToken
+
 from dashboard.forms import PaymentGatewayForm, PaymentGatewayParamForm, VendorPaymentGatewayForm
 from catalog.models import VendorOrderComm
 from myutils.decimal_utils import round_decimal
@@ -98,11 +100,11 @@ from catalog import models as catalog_models
 from myutils import import_csv as myutils
 from . import forms
 from django.contrib.auth.models import User
-
+import requests
 # Get an instance of a logger
 logger = logging.getLogger(__name__)
 from myutils.shipstation import ShipmentLabel , ShipStationAddress , ShipStationContainer , ShipStationWeight
-
+from myutils.dhl_customer import AuthToken, CollectRequest
 # from . import order_edit
 # from .order_edit import make_initial_order_edit_obj, make_updated_order_edit_object
 
@@ -587,7 +589,7 @@ def order_pickup_request(request, vendor_slug, order_id, template_name='dashboar
     # order, order_items = get_order_and_order_items(request, order_id)
 
     pickup_request = None
-    order_date=Order.objects.get(id=order_id)
+
     pickup_request_qs = OrderPickupRequest.objects.filter(
         order_id=order_id).order_by('-created')
 
@@ -635,7 +637,7 @@ def order_queries(request, vendor_slug, order_id, template_name='dashboard/order
 
     allow_admin_users_only(request)
 
-    order, order_items = get_order_and_order_items(request, order_id)
+    # order, order_items = get_order_and_order_items(request, order_id)
 
     conversations = OrderConversation.objects.filter(
         order_id=order_id).order_by('created')
@@ -7606,8 +7608,34 @@ def vendor_dashboard_mng_shipment(request, vendor_slug=None, template_name='dash
 
     context = {'vendor_slug':vendor_slug,}
     vendor_title = Vendor.objects.get(slug=vendor_slug).title
-    order_qs=Order.objects.filter(vendor__slug = vendor_slug)
+    order_qs=Order.objects.filter(vendor__slug = vendor_slug, del_api_enum="self", status=Order.SUBMITTED)
     context.update({'order_list':order_qs, 'vendor_title':vendor_title})
+    return render(request, template_name, context)
+
+def vendor_dashboard_mng_dhl_shipment(request, vendor_slug=None, template_name='dashboard/vendor_dashboard_mng_dhl_shipment.html'):
+
+    allow_admin_users_only(request)
+
+    # if not (request.user.is_authenticated and request.user.is_staff == True):
+    #     return render(request, '404.html')
+
+    context = {'vendor_slug':vendor_slug,}
+    vendor_title = Vendor.objects.get(slug=vendor_slug).title
+    order_qs=Order.objects.filter(vendor__slug = vendor_slug, del_api_enum="dhl_uk", status=Order.SUBMITTED)
+    context.update({'order_list':order_qs, 'vendor_title':vendor_title})
+    return render(request, template_name, context)
+
+def collection_requests(request, vendor_slug=None, template_name='dashboard/collection_requests.html'):
+
+    allow_admin_users_only(request)
+
+    # if not (request.user.is_authenticated and request.user.is_staff == True):
+    #     return render(request, '404.html')
+
+    context = {'vendor_slug':vendor_slug,}
+    vendor_title = Vendor.objects.get(slug=vendor_slug).title
+    # order_qs=Order.objects.filter(vendor__slug = vendor_slug, del_api_enum="dhl_uk", status=Order.SUBMITTED)
+    context.update({'order_list':[], 'vendor_title':vendor_title})
     return render(request, template_name, context)
 
 def vendor_dashboard_mng_shipment_shipped(request, vendor_slug=None, template_name='dashboard/vendor_dashboard_mng_shipment_shipped.html'):
@@ -7646,7 +7674,7 @@ def vendor_dashboard_mng_shipment_onhold(request, vendor_slug=None, template_nam
 
 
 
-def download_shipment_label(request, vendor_slug=None, order_id=None, template_name='dashboard/download_shipment_label.html'):
+def download_shipment_label(request, vendor_slug=None, order_id=None, template_name='dashboard/delivery_label.html'):
 
     allow_admin_users_only(request)
 
@@ -7681,29 +7709,32 @@ def download_shipment_label(request, vendor_slug=None, order_id=None, template_n
                 residential=None,
 
                 )
-    shipmentlabel = ShipmentLabel(order_id=order.id, carrier_code=order.carrier_code, service_code=order.service_code,  test_label=True,confirmation="none")
+    '''
+    GET THE DELIVERY RELATED PARAMAS AND DOWNLOAD THE LABEL
+    '''
+    # shipmentlabel = ShipmentLabel(order_id=order.id, carrier_code=order.carrier_code, service_code=order.service_code,  test_label=True,confirmation="none")
     # shipstationorder = ShipmentLabel(order_key=None, order_number=order.id, carrier_code=order.carrier_code, service_code=order.service_code, package_code=order.package_code,)
-    order_items = order.order_items.all()
-    total_weight = 0
-    for order_item in order_items:
-        total_weight += order_item.total_weight_in_grams
-    print(total_weight, "total_weight")
-    shipstationweight = ShipStationWeight(units="grams",value=total_weight)
+    # order_items = order.order_items.all()
+    # total_weight = 0
+    # for order_item in order_items:
+    #     total_weight += order_item.total_weight_in_grams
+    # print(total_weight, "total_weight")
+    # shipstationweight = ShipStationWeight(units="grams",value=total_weight)
                
-    shipmentlabel.set_weight(shipstationweight)
+    # shipmentlabel.set_weight(shipstationweight)
                
 
 
-    # shipmentlabel.set_customer_details(order.user.username, order.email)
-    shipmentlabel.set_ship_to_address(ship_address)
-    shipmentlabel.set_ship_from_address(ship_from_address)
+    # # shipmentlabel.set_customer_details(order.user.username, order.email)
+    # shipmentlabel.set_ship_to_address(ship_address)
+    # shipmentlabel.set_ship_from_address(ship_from_address)
 
 
-    r = shipmentlabel.create_label('c87c1deac55a46d4bd82be8c48f8d20e', 'aafc37acdca845a8b6b3291101313ca5')
-    print(r, "r")
-    print(r.labelData)
-    assert False
-    context.update({'order_list':order_qs})
+    # r = shipmentlabel.create_label('c87c1deac55a46d4bd82be8c48f8d20e', 'aafc37acdca845a8b6b3291101313ca5')
+    # print(r, "r")
+    # print(r.labelData)
+    # assert False
+    # context.update({'order_list':order_qs})
     return render(request, template_name, context)
 
 
@@ -8038,3 +8069,211 @@ def super_admin_dashboard_delete_payment_option(request,pk):
     messages.error(request,"Successfully Deleted Payment Option ")
     return HttpResponseRedirect(success_url)
 
+def dhl_collection_request(request,vendor_slug, template_name='dashboard/dhl_collection_request.html'):
+    assert vendor_slug
+    allow_admin_users_only(request)
+    vendor = get_object_or_404(Vendor, slug=vendor_slug)
+    vendor_slug, vendor_title, vendor_admin = get_vendor_slug_and_title(request, vendor_slug)
+
+    payment_qs = CollectionRequest.objects.filter(vendor=vendor)
+    return render(request, template_name, locals())
+
+def get_authtoken(request,vd_dict):
+    
+    username  = vd_dict.get('username')
+    password  = vd_dict.get('password')
+    secret  = vd_dict.get('secret')
+    authtoken_req = AuthToken(username=username, password=password)
+    r = authtoken_req.get(secret)
+    print("authtoken req", r.json())
+    accounts = r.json()[0].get("accounts")
+    account  = accounts[0]
+    account_no = account.get("accountNumber")
+    auth_token = r.json()[0].get("authenticationToken")
+
+    return {
+    'account_no':account_no,
+    'auth_token':auth_token,
+    }
+
+def get_collection_job_number(request, col_req_obj,vd_dict):
+    vendor_id = col_req_obj.vendor_id
+    # print("vendior id", vendor_id)
+    dhlauthtoken = None
+    account_no = None
+    auth_token = None
+    earliest_time = col_req_obj.earliest_time.strftime('%H:%M')
+    latest_time = col_req_obj.latest_time.strftime('%H:%M')
+    # print(earliest_time, latest_time , type(earliest_time))
+
+    # print(col_req_obj.earliest_time,col_req_obj.latest_time )
+    try:
+        dhlauthtoken = DhlAuthToken.objects.get(vendor_id=vendor_id)
+        account_no =dhlauthtoken.account_no
+        auth_token =dhlauthtoken.auth_token
+    except Exception as e:
+        print(e,"auth token record error")
+        auth_dict = get_authtoken(request, vd_dict)
+        auth_token = auth_dict.get('auth_token',None)
+        account_no = auth_dict.get('account_no',None)
+        dhlauthtoken = DhlAuthToken.objects.create(vendor_id=vendor_id, auth_token=auth_token,account_no=account_no)
+
+    username  = vd_dict.get('username')
+    secret  = vd_dict.get('secret')
+    collectrequest = CollectRequest(
+                          user_name = username,
+                          authentication_token = auth_token,
+                          account_number = account_no, 
+                          collection_date = str(col_req_obj.collection_date),
+                          closed_for_lunch = col_req_obj.closed_for_lunch,
+                          earliest_time = earliest_time,
+                          latest_time = latest_time,
+                          special_instructions = col_req_obj.special_instructions,
+                          )
+
+    # try:
+    r2 = collectrequest.post(secret)
+    # except requests.exceptions.ConnectionError as e2:
+    #     print(e2,"aaash")
+        # r2 = None
+
+    # except Exception as e:
+    #     r2 = None
+        # print(type(e).__name__)
+        # print(e,"r2 collect req")
+        
+    print(r2,"ashshh")
+    # assert False
+    # if r2:
+    print(r2.status_code)
+    if r2.status_code == 401:
+        # try:
+        auth_dict = get_authtoken(request, vd_dict)
+        auth_token = auth_dict.get('auth_token',None)
+        account_no = auth_dict.get('account_no',None)
+        dhlauthtoken = DhlAuthToken.objects.get(vendor_id=vendor_id)
+        dhlauthtoken.auth_token = auth_token
+        dhlauthtoken.account_no = account_no
+        dhlauthtoken.save()
+        collectrequest.authentication_token = auth_token
+        collectrequest.account_number = account_no
+        print(collectrequest.__dict__)
+        
+        r2 = collectrequest.post(secret)
+        print(r2.status_code,"asagasgg")
+        # except Exception as e:
+            # raise e
+            # print(e,"aasasasja")
+    elif r2.status_code == 200:
+        print("collection req", r2.json())
+        collectionjobnumber = r2.json().get("collectionJobNumber")
+        booking_message = r2.json().get("bookingMessage")
+        print(collectionjobnumber)
+        return {
+            'collectionjobnumber':collectionjobnumber,
+            'booking_message':booking_message,
+
+        }
+    else:
+        print(r2.status_code,"hshsjha")
+        return {}
+    # else:
+    #     return {}
+
+
+    # if dhlauthtoken:
+    #     if dhlauthtoken.auth_token != auth_token:
+    #         dhlauthtoken.auth_token = auth_token
+    #         dhlauthtoken.account_no = account_no
+    #         dhlauthtoken.save()
+    #     else:
+    #         pass
+
+    # else:
+    #     dhlauthtoken = DhlAuthToken.objects.create(vendor_id=vendor_id, auth_token=auth_token,account_no=account_no)
+     
+    # return dhlauthtoken.auth_token, dhlauthtoken.account_no
+
+
+def add_dhl_collection_request(request,vendor_slug,template_name='dashboard/dhl_collection_request_form.html'):
+    assert vendor_slug
+
+    allow_admin_users_only(request)
+    vendor = get_object_or_404(Vendor, slug=vendor_slug)
+    vendor_slug, vendor_title, vendor_admin = get_vendor_slug_and_title(request, vendor_slug)
+
+    success_url = reverse('dhl_collection_request',kwargs={"vendor_slug":vendor_slug})
+    payment_qs = CollectionRequest.objects.filter(vendor=vendor)
+    instance = None
+    if request.method == 'POST':
+        form = CollectionRequestForm(request.POST,instance=instance)
+        if form.is_valid():
+            with transaction.atomic():
+                # payment_method = form.cleaned_data.get('payment_method')
+                obj = form.save(commit=False)
+                obj.vendor = vendor
+                # obj.save()
+                # form.save(commit=False)
+
+                vendor_del_api_config_qs  = VendorDelApiParam.objects.filter(vendor_del_api__vendor_id=vendor.id)
+                vd_dict = {}
+                for vd in vendor_del_api_config_qs:
+                    vd_dict[vd.key.name] = vd.val
+              
+                collect_dict = get_collection_job_number(request, obj, vd_dict)
+                collectionjobnumber = collect_dict.get('collectionjobnumber')
+                booking_message = collect_dict.get('booking_message')
+                if collectionjobnumber:
+                    obj.collection_job_number = collectionjobnumber
+                    obj.booking_message = booking_message
+                    obj.save()
+                else:
+                    form = CollectionRequestForm(request.POST,instance=instance)
+                    context = {'payment_qs':payment_qs,'form':form,'vendor_slug':vendor_slug,'title':"Add DHL Collection request","msgs":['Can not create collection request! ',' Please try after some times']}
+                    return render(request, template_name,context )
+
+
+            return HttpResponseRedirect(success_url)
+      
+    else:
+        form = CollectionRequestForm(instance=instance)
+    context = {'payment_qs':payment_qs,'form':form,'vendor_slug':vendor_slug,'title':"Add DHL Collection request"}
+    return render(request, template_name,context )
+
+
+def edit_dhl_collection_request(request,pk,vendor_slug,template_name='dashboard/dhl_collection_request_form.html'):
+    # assert vendor_slug
+
+    allow_admin_users_only(request)
+    vendor = get_object_or_404(Vendor, slug=vendor_slug)
+    vendor_slug, vendor_title, vendor_admin = get_vendor_slug_and_title(request, vendor_slug)
+
+    success_url = reverse('dhl_collection_request',kwargs={"vendor_slug":vendor_slug})
+    instance = CollectionRequest.objects.get(pk=pk)
+
+    if request.method == "POST":
+        form = CollectionRequestForm(request.POST, instance=instance)
+        if form.is_valid():
+            with transaction.atomic():
+                form.save()
+
+
+                return HttpResponseRedirect(success_url)
+    else:
+        form = CollectionRequestForm(instance=instance)
+    context = {'form':form,'vendor_slug':vendor_slug,'title':"Update DHL Collection request"}
+    return render(request, template_name,context )
+
+
+def delete_dhl_collection_request(request,pk,vendor_slug):
+    assert vendor_slug
+
+    allow_admin_users_only(request)
+    vendor = get_object_or_404(Vendor, slug=vendor_slug)
+    vendor_slug, vendor_title, vendor_admin = get_vendor_slug_and_title(request, vendor_slug)
+
+    success_url = reverse('dhl_collection_request',kwargs={"vendor_slug":vendor_slug})
+    dl = CollectionRequest.objects.get(pk=pk)
+    dl.delete()
+    messages.error(request,"Successfully Deleted DHL Collection request ")
+    return HttpResponseRedirect(success_url)

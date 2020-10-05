@@ -1,27 +1,19 @@
 {% for conf in homepage_config.rows %}
     {% if conf.seq_no %}
-        <div class="row homepage-redesign">
+        <div class="row homepage-redesign mt-3 mb-3 ml-0 mr-0">
             {% for rcon in conf.items %}
                 {% if rcon.page_chunk.chunk_type == 'banner' or rcon.page_chunk.chunk_type == 'custom-banner' %}
-                   
-                        {% if rcon.cols == '1-col' %}
-                          <div class="col-md-3 ">
-                        {% elif rcon.cols == '2-col'%}
-                          <div class="col-md-6 ">
-                        {% elif rcon.cols == '3-col'%}
-                          <div class="col-md-9 ">
-                        {% else %}
-                          <div class="col-md-12 ">
-                        {% endif %}
+                {% if rcon.is_full_width %}
+                <div class="col-md-12 " >
+                {% else %}
+                    <div class="{% if rcon.cols == '1-col' %} col-md-3 
+                        {% elif rcon.cols == '2-col'%}col-md-6 
+                        {% elif rcon.cols == '3-col'%}col-md-9 
+                        {% else %}col-md-12 
+                        {% endif %} ">
+                {% endif %}
                         <div class="row">
-                            {% if rcon.is_full_width %}
-                                <div class="container-fluid mt-2" style="padding:0px;">
-                            {% else %}
-                                <div class="container mt-2">
-                            {% endif %}
-                                    {% comment %}
-                                    <h4 class="text-center"><strong>{{ rcon.page_chunk.title|title }}</strong></h4>
-                                    {% endcomment %}
+                            <div class="{% if rcon.is_full_width %} container-fluid p-0 {% else %}container p-1 {% endif %} mt-2 ">
                             {% include "catalog/includes/extra_banners.html" %}
                         </div>
                     </div>
@@ -43,31 +35,23 @@
                     </div>
                     {% endcomment %}
                 {% elif rcon.page_chunk.chunk_type == 'cat-range' %}
-                    {% if rcon.cols == '1-col' %}
-                      <div class="col-md-3"style="min-height:{{rcon.height}}px;">
-                    {% elif rcon.cols == '2-col'%}
-                      <div class="col-md-6"style="min-height:{{rcon.height}}px;">
-                    {% elif rcon.cols == '3-col'%}
-                      <div class="col-md-9"style="min-height:{{rcon.height}}px;">
-                    {% else %}
-                      <div class="col-md-12"style="min-height:{{rcon.height}}px;">
-                    {% endif %}
+                    <div class="{% if rcon.cols == '1-col' %}col-md-3
+                      {% elif rcon.cols == '2-col'%}col-md-6 
+                      {% elif rcon.cols == '3-col'%}col-md-9
+                      {% else %}col-md-12 
+                      {% endif %}"style="min-height:{{rcon.height}}px;" >
                         {% include "catalog/includes/cat_range.html" %}
                     </div>
                 {% elif rcon.page_chunk.chunk_type == 'prod-range' %}
                     {% if rcon.align == 'horizontal' %}
-                        {% if rcon.cols == '1-col' %}
-                          <div class="col-md-3" style="min-height:{{rcon.height}}px;">
-                        {% elif rcon.cols == '2-col'%}
-                          <div class="col-md-6" style="min-height:{{rcon.height}}px;">
-                        {% elif rcon.cols == '3-col'%}
-                          <div class="col-md-9" style="min-height:{{rcon.height}}px;">
-                        {% else %}
-                          <div class="col-md-12" style="min-height:{{rcon.height}}px;">
-                        {% endif %}
-                               <div class="row">
+                            <div class="{% if rcon.cols == '1-col' %}col-md-3
+                                  {% elif rcon.cols == '2-col'%}col-md-6 
+                                  {% elif rcon.cols == '3-col'%}col-md-9
+                                  {% else %}col-md-12 
+                                  {% endif %}"style="min-height:{{rcon.height}}px;" >
+                               <div class="row p-0 m-0">
                                  {% if rcon.is_full_width %}
-                                        <div class="container-fluid mt-2" >
+                                        <div class="container-fluid p-0 mt-2" >
                                     {% else %}
                                         <div class="container mt-2" >
                                     {% endif %}
@@ -76,8 +60,11 @@
                                     <div class="row mt-3 slider_col_1">
                                     {% elif rcon.cols == '2-col' %}
                                     <div class="row mt-3 slider_col_2">
+                                    {% elif rcon.cols == '3-col' %}
+                                    <div class="row mt-3 slider_col_3" style=";margin-right:-39px;margin-left:0px;">
                                     {% else %}
-                                    <div class="row mt-3 slider1">
+
+                                    <div class="row mt-3 {% if rcon.is_full_width %} slider {% else %}slider1 {% endif %}">
 
                                     {% endif %}
                                     {% for i in rcon.page_chunk.items %}
@@ -91,17 +78,13 @@
 
                         </div>
                     {% else %}
-                        {% if rcon.cols == '1-col' %}
-                          <div class="col-md-3"style="min-height:{{rcon.height}}px;">
-                        {% elif rcon.cols == '2-col'%}
-                          <div class="col-md-6"style="min-height:{{rcon.height}}px;">
-                        {% elif rcon.cols == '3-col'%}
-                          <div class="col-md-9"style="min-height:{{rcon.height}}px;">
-                        {% else %}
-                          <div class="col-md-12"style="min-height:{{rcon.height}}px;">
-                        {% endif %}
+                        <div class="{% if rcon.cols == '1-col' %}col-md-3
+                      {% elif rcon.cols == '2-col'%}col-md-6 
+                      {% elif rcon.cols == '3-col'%}col-md-9
+                      {% else %}col-md-12 
+                      {% endif %}"style="min-height:{{rcon.height}}px;" >
                             {% if rcon.is_full_width %}
-                                <div class="container-fluid mt-2" >
+                                <div class="container-fluid mt-2 p-0" >
                             {% else %}
                                 <div class="container mt-2" >
                             {% endif %}
@@ -121,28 +104,22 @@
                     {% endif %}
 
                 {% elif rcon.page_chunk.chunk_type == 'vendor-range' %}
-                    {% if rcon.cols == '1-col' %}
-                      <div class="col-md-3"style="min-height:{{rcon.height}}px;">
-                    {% elif rcon.cols == '2-col'%}
-                      <div class="col-md-6"style="min-height:{{rcon.height}}px;">
-                    {% elif rcon.cols == '3-col'%}
-                      <div class="col-md-9"style="min-height:{{rcon.height}}px;">
-                    {% else %}
-                      <div class="col-md-12"style="min-height:{{rcon.height}}px;">
-                    {% endif %}
+                 <div class="{% if rcon.cols == '1-col' %}col-md-3
+                      {% elif rcon.cols == '2-col'%}col-md-6 
+                      {% elif rcon.cols == '3-col'%}col-md-9
+                      {% else %}col-md-12 
+                      {% endif %}" style="min-height:{{rcon.height}}px;" >
                         {% include "catalog/includes/vendor_range.html" %}
                     </div>
                 {% else %}
-                    {% if rcon.cols == '1-col' %}
-                      <div class="col-md-3"style="min-height:{{rcon.height}}px;">
-                    {% elif rcon.cols == '2-col'%}
-                      <div class="col-md-6"style="min-height:{{rcon.height}}px;">
-                    {% elif rcon.cols == '3-col'%}
-                      <div class="col-md-9"style="min-height:{{rcon.height}}px;">
-                    {% else %}
-                      <div class="col-md-12"style="min-height:{{rcon.height}}px;">
-                    {% endif %}
+                 <div class="{% if rcon.cols == '1-col' %}col-md-3
+                      {% elif rcon.cols == '2-col'%}col-md-6 
+                      {% elif rcon.cols == '3-col'%}col-md-9
+                      {% else %}col-md-12 
+                      {% endif %}" style="min-height:{{rcon.height}}px;" >
                         {% include "catalog/includes/brand_range.html" %}
+                    </div>
+                    </div>
                     </div>
                 {% endif %}
             {%endfor%}

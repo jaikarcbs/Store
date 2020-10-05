@@ -84,7 +84,7 @@ def get_pref_vendors(request):
 
 
 
-        print("all approved vendors")
+        # print("all approved vendors")
         return Vendor.objects.filter(status='approved')
     def get_vendors_from_city(city, pincode=None):
         # assert city

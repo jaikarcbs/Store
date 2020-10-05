@@ -1,0 +1,99 @@
+{% extends "landing_page_base2.html" %}
+{% load crispy_forms_tags %}
+{% block inline_css_style %}
+{% load static %}
+
+
+/* set the CSS */
+.toolTip {
+position: absolute;
+min-width: 80px;
+border: 1px solid grey;
+padding: 14px;
+margin-left:10px;
+text-align: center;
+border-radius:5px;
+color:#474747;
+}
+
+{% endblock inline_css_style %}
+{% block content_body %}
+
+<div class="container-fluid mt-3" >
+    
+            <h5>Store Dashboard - Collection Request</h5>
+
+{% include "messages.html" %}
+
+
+      <h4 class="text-center">{{title}}</h4>
+      {% if msgs %}
+      <div class="list-unstyled messages">
+              <div class="alert alert-danger alert-dismissible">
+                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                  <span aria-hidden="true">&times;</span>
+                </button>
+                {% for message in msgs %}
+                  {{ message }}
+                  <br>
+                {% endfor %}
+
+              </div>
+      </div>
+      {% endif %}
+      <hr>
+<form method="post" action="" enctype="multipart/form-data" >
+           {% csrf_token %}
+           <div class="container">
+           {% crispy form %}
+      <br>
+
+
+<input type="submit"value="Save" class="btn btn_orange">
+<a href="{% url 'dhl_collection_request' vendor_slug=vendor_slug   %}" class="btn btn-defult" style="width: 97px;">Cancel</a>
+</div>
+</form>
+
+
+
+
+{% endblock content_body %}
+
+{% block scripts %}
+
+{{ block.super }}
+<link rel="stylesheet" href="{% static 'dist/flatpickr.css' %} ">
+<script src=" {% static 'dist/flatpickr.js' %} " charset="UTF-8"></script>
+<script type="text/javascript">
+$("#id_earliest_time").flatpickr({
+    enableTime: true,
+    noCalendar: true,
+    dateFormat: "H:i",
+
+});
+
+$("#id_latest_time").flatpickr({
+    enableTime: true,
+    noCalendar: true,
+    dateFormat: "H:i",
+
+});
+</script>
+
+<script type="text/javascript">
+	$(function() {
+
+  // body...
+
+  $("#id_collection_date").datepicker();
+
+});
+
+
+
+</script>
+
+
+{% endblock scripts %}
+               
+                   

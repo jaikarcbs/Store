@@ -253,13 +253,19 @@ from cart import cart2
 @register.inclusion_tag("tags/cart_product_count.html")
 def get_cart_product_count(request,product_slug,vendor_id):
     # vendor_product = get_object_or_404(VendorProduct,produ=vp_id)
-    vendor_product = VendorProduct.objects.get(product__slug=product_slug,vendor__id=vendor_id)
-    # vendor_qs = Vendor.objects.(status='approved')
-    v_prod_id = "%s-%s" %(product_slug,vendor_product.vendor.id)
     cart_item_count = 0
-    cart_items= CartItem.objects.filter(cart_id=cart2._cart_id(request),vendor_product=vendor_product)
-    for cart_item in cart_items:
-        cart_item_count += cart_item.quantity 
+    vendor_product = None
+    v_prod_id = None
+    try:
+        vendor_product = VendorProduct.objects.get(product__slug=product_slug,vendor__id=vendor_id)
+    except:
+        pass
+    # vendor_qs = Vendor.objects.(status='approved')
+    if vendor_product:
+        v_prod_id = "%s-%s" %(product_slug,vendor_product.vendor.id)
+        cart_items= CartItem.objects.filter(cart_id=cart2._cart_id(request),vendor_product=vendor_product)
+        for cart_item in cart_items:
+            cart_item_count += cart_item.quantity 
 
     return locals()
 

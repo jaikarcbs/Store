@@ -1,0 +1,153 @@
+{% extends "landing_page_base2.html" %}
+{% load crispy_forms_tags %}
+{% block inline_css_style %}
+/* set the CSS */
+.toolTip {
+position: absolute;
+min-width: 80px;
+border: 1px solid grey;
+padding: 14px;
+margin-left:10px;
+text-align: center;
+border-radius:5px;
+color:#474747;
+}
+table.dataTable tr th.select-checkbox.selected::after {
+content: "✔";
+margin-top: -11px;
+margin-left: -4px;
+text-align: center;
+text-shadow: rgb(176, 190, 217) 1px 1px, rgb(176, 190, 217) -1px -1px, rgb(176, 190, 217) 1px -1px, rgb(176, 190, 217) -1px 1px;
+}
+{% endblock inline_css_style %}
+{% block content_body %}
+{% comment %}
+<script src="https://cdn.datatables.net/select/1.3.1/js/dataTables.select.min.js"></script>
+<script src="https://cdn.datatables.net/1.10.20/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.10.20/css/jquery.dataTables.min.css"></script>
+<script src="https://cdn.datatables.net/select/1.3.1/css/select.dataTables.min.css"></script>
+{% endcomment %}
+<div class="container-fluid  mt-5">
+    <h5>Super admin Dashboard - Delivery Api</h5>
+      <ul class="nav nav-tabs border-0 bg-light navbar_shadow mt-3 mb-5">
+
+              <li class="nav-item" ><a class="nav-link tabs-1" href="{% url 'superadmin_dashboard_vendors' %}">Store Summary</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'superadmin_dashboard_order' %}">Order Summary</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1 " href="{% url 'superadmin_dashboard_customer' %}">Customer</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1 " href="{% url 'superadmin_dashboard_queries' %}">Queries</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1 " href="{% url 'superadmin_dashboard_returns' %}">Returns</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1 " href="{% url 'superadmin_dashboard_catalog' %}">Catalog</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1 " href="{% url 'superadmin_dashboard_order_cancel' %}">Order Cancel</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1 " href="{% url 'custom_cart_view' %}">Custom Cart</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1 " href="{% url 'superadmin_dashboard_catalog_download' %}">Catalog Download</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1 " href="{% url 'page_config' %}">Page Configs</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1 " href="{% url 'superadmin_dashboard_finance' %}">Finance</a></li>
+              <!-- <li class="nav-item"><a class="nav-link tabs-1 " href="{% url 'superadmin_gmc_product_list'  %}">Google Merchant Center</a></li> -->
+              <li class="nav-item"><a class="nav-link tabs-1 " href="{% url 'dashboard_catalog_setup' %}">Catalog Setup</a></li>
+              <li class="nav-item"><a class="nav-link tabs-1  " href="{% url 'super_admin_dashboard_delivery_option' %}">Delivery Option</a></li>
+                <li class="nav-item" class="active"><a class="nav-link tabs-1" href="{% url 'super_admin_dashboard_payment_option' %}">Payment Option</a></li>
+               <li class="nav-item"><a class="nav-link tabs-1 " href="{% url 'super_admin_dashboard_free_shipping_ord_value' %}">Free Shipping Order Value</a></li>
+               <!-- <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'dashboard_mng_shipment'%}">Manage Shipment</a></li> -->
+              <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'super_admin_catalog_setup_paymentgateway' %}">Payment Gateway</a></li>
+      <li class="nav-item"><a class="nav-link tabs-2" href="{% url 'delivery_api' %}">Delivery Config</a></li>
+    </ul>
+
+
+
+    <ul class="nav nav-tabs">
+      <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'delivery_api' %}">Delivery Api</a></li>
+      <li class="nav-item"><a class="nav-link active " href="{% url 'delivery_type' %}">Delivery Type</a></li>
+      <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'delivery_zone' %}">Delivery Zone</a></li>
+      <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'delivery_slot' %}">Delivery Slot</a></li>
+      <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'delivery_choice' %}">Delivery choice</a></li>
+      <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'servicecode_list' %}">Service Code</a></li>
+      <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'consignstatus_list' %}">Consign Status</a></li>
+      <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'delapikeyname_list' %}">Delivery Api Key</a></li>
+
+
+    </ul>
+
+
+
+    <br>
+    {% include "messages.html" %}
+    <div class="container-fluid">
+        <div>
+            <a href="{% url 'add_delivery_type' %}" class="btn btn_orange active col-md-3">Add delivery type</a>
+        </div>
+        <br>
+        <div class="card mb-5">
+            <div class="card-header">
+                <strong>Delivery Type List</strong>
+            </div>
+            <div style="padding:10px;">
+                <div class="card-body">
+                    <table class="table table-bordered" id="courier_list" class="display" cellspacing="0" width="100%">
+                        <thead>
+                            <tr>
+                                <th>Title</th>
+                                <!-- <th>Description</th> -->
+                                <th>Code</th>
+                                <th>Del Api Enum</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for deli in delivery %}
+                            <tr>
+                                <td>{{deli.title}}</td>
+                                <!-- <td>{{deli.description}}</td> -->
+                                <td>{{deli.code| default_if_none:" "}}</td>
+                                <td>{{deli.del_api_enum}}</td>
+                                <td>
+                                    <a class="btn btn-outline-success" href="{% url 'edit_delivery_type' pk=deli.pk %}"> Edit</a> <a class="btn btn-outline-danger" href="{% url 'delete_delivery_type' pk=deli.pk  %}"> Delete</a></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+{% endblock content_body %}
+{% block scripts %}
+{{ block.super }}
+<script type="text/javascript">
+$(document).ready(function() {
+    $("#ckbCheckAllvendors").click(function() {
+        $(".vendors").prop('checked', $(this).prop('checked'));
+    });
+});
+</script>
+<script type="text/javascript">
+$(document).ready(function() {
+    $("#ckbCheckAllbrands").click(function() {
+        $(".brands").prop('checked', $(this).prop('checked'));
+    });
+});
+</script>
+<script type="text/javascript">
+$(document).ready(function() {
+    var oTable = $('#courier_list').dataTable({
+        "lengthMenu": [
+            [10, 25, 50, 100, 500, 1000, -1],
+            [10, 25, 50, 100, 500, 1000, "All"]
+        ]
+
+    });
+
+    var allPages = oTable.fnGetNodes();
+
+    $('body').on('click', '#selectAll', function() {
+        if ($(this).hasClass('allChecked')) {
+            $('input[type="checkbox"]', allPages).prop('checked', false);
+        } else {
+            $('input[type="checkbox"]', allPages).prop('checked', true);
+        }
+        $(this).toggleClass('allChecked');
+    })
+});
+</script>
+{% endblock scripts %}
