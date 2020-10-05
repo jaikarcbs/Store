@@ -23,6 +23,7 @@ import logging
 from accounts.models import UserProfile, CustomerCategoryRewardPoint
 from coupon.models import CouponUser
 from  django.utils.http import urlencode
+from company.models import CompanyProfile
 logger = logging.getLogger(__name__)
 import urllib
 from datetime import datetime
@@ -352,7 +353,13 @@ def send_order_notification(request, checkout_order_list):
 
                 order = Order.objects.select_related().filter(id=order_number)[0]
                 order_items = OrderItem.objects.select_related().filter(order=order)
-                data.append({'order': order, 'order_items': order_items})
+                total_items = decimal.Decimal('0.0')
+                total_items_price = decimal.Decimal('0.0')
+                company = CompanyProfile.objects.first()
+                for item in order_items:
+                    total_items +=item.quantity 
+                    total_items_price +=item.item_total 
+                data.append({'order': order, 'order_items': order_items,'total_items':total_items,'total_items_price':total_items_price,'company':company})
 
                 # ctx = RequestContext(request,data)
                 # message = get_template('checkout/receipt.html').render(ctx)
@@ -639,38 +646,39 @@ def create_order_2(request, form_dict, transaction_id, cart):
         delchoicesvccodemap = None
         svccodedelslotmap = None
         consignstatus = None
-        try:
-            svc_code_instance = ServiceCode.objects.get(id=cart.svc_code_id)
-        except Exception as e:
-            raise Exception("service code is not defined")
-
-        delchoicesvccodemap = None
-        if cart.del_choice_id and str(cart.del_choice_id) not in ['-1','-2']:
+        if settings.ECOMM_COUNTRY == "UK":
             try:
-                delchoicesvccodemap = DelChoiceSvcCodeMap.objects.get(id=cart.del_choice_id)
+                svc_code_instance = ServiceCode.objects.get(id=cart.svc_code_id)
             except Exception as e:
-                raise Exception("Delivery Choice for this service code is not defined")
+                raise Exception("service code is not defined")
 
-        svccodedelslotmap = None
-        if cart.del_slot_id and str(cart.del_slot_id) not in ['-1','-2']:
+            delchoicesvccodemap = None
+            if cart.del_choice_id and str(cart.del_choice_id) not in ['-1','-2']:
+                try:
+                    delchoicesvccodemap = DelChoiceSvcCodeMap.objects.get(id=cart.del_choice_id)
+                except Exception as e:
+                    raise Exception("Delivery Choice for this service code is not defined")
+
+            svccodedelslotmap = None
+            if cart.del_slot_id and str(cart.del_slot_id) not in ['-1','-2']:
+                try:
+                    svccodedelslotmap = SvcCodeDelSlotMap.objects.get(id=cart.del_slot_id)
+                except Exception as e:
+                    raise Exception("Delivery Slot for this service code is not defined")
+            
+
             try:
-                svccodedelslotmap = SvcCodeDelSlotMap.objects.get(id=cart.del_slot_id)
+                consignstatus = ConsignStatus.objects.get(del_api_enum=svc_code_instance.del_api_enum, milestone_type="st")
             except Exception as e:
-                raise Exception("Delivery Slot for this service code is not defined")
-        
-
-        try:
-            consignstatus = ConsignStatus.objects.get(del_api_enum=svc_code_instance.del_api_enum, milestone_type="st")
-        except Exception as e:
-            raise Exception("Consignment Status is not defined")
-        order.del_api_enum = svc_code_instance.del_api_enum
-        order.svc_code = svc_code_instance
-        order.del_choice_id = delchoicesvccodemap.del_choice_id if delchoicesvccodemap else None 
-        order.del_slot_id = svccodedelslotmap.del_slot_id if svccodedelslotmap else None
-        consign_status_instance  = consignstatus
-        order.cnsgn_status = consign_status_instance
-        order.cnsgn_status_dt = datetime.now()
-        order.delivery_option_title = svc_code_instance.title
+                raise Exception("Consignment Status is not defined")
+            order.del_api_enum = svc_code_instance.del_api_enum
+            order.svc_code = svc_code_instance
+            order.del_choice_id = delchoicesvccodemap.del_choice_id if delchoicesvccodemap else None 
+            order.del_slot_id = svccodedelslotmap.del_slot_id if svccodedelslotmap else None
+            consign_status_instance  = consignstatus
+            order.cnsgn_status = consign_status_instance
+            order.cnsgn_status_dt = datetime.now()
+            order.delivery_option_title = svc_code_instance.title
         # update shipping city name, billing city name
         # shipping_city = form_dict.get('shipping_city_back', None)
         # if shipping_city:

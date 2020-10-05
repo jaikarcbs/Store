@@ -36,9 +36,14 @@
         {% else %}
         {% endif %}
     {% endcomment %}
+    {% if rcon.page_chunk.vendor__slug  %}
+            <a tabindex="-1"  href="{% url 'browse_vendor_category_catalog_land' vendor_slug=rcon.page_chunk.vendor__slug category_slug=i.category.slug %}">
+        {% else %}
             <a tabindex="-1" href="{% url 'browse_site_category_catalog_land' category_slug=i.category.slug %}">
+        {% endif %}
             <img class="img-fluid-size " src="{% get_media_prefix %}{{ i.image }}" alt="banner_01" height="{{rcon.height}}px;">
         </a>
+            
     {% endif %}
 </div>
 
