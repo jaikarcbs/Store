@@ -122,15 +122,6 @@ class BaseOrderInfo(TimeStampedModel):
     shipping_name = models.CharField(max_length=100)
     shipping_phone_no = models.CharField(max_length=20, blank=True, null=True)
     shipping_address_1 = models.CharField(max_length=255)
-<<<<<<< HEAD
-    shipping_address_2 = models.CharField(max_length=255, blank=True, null=True)
-
-    shipping_city = models.ForeignKey(City, related_name='+', blank=True, null=True, on_delete=models.PROTECT)
-    shipping_city_name = models.CharField(max_length=255, blank=True, null=True)
-
-    shipping_state_name = models.CharField(max_length=255, blank=True, null=True)
-    shipping_state = models.ForeignKey(StateProvince, related_name='+', max_length=3, to_field="iso_code", on_delete=models.PROTECT, blank=True, null=True)
-=======
     shipping_address_2 = models.CharField(
         max_length=255, blank=True, null=True)
 
@@ -153,7 +144,7 @@ class BaseOrderInfo(TimeStampedModel):
         on_delete=models.PROTECT,
         blank=True,
         null=True)
->>>>>>> 8ff4d073d0ad2fb6e04dc32a30e350b1cbfa1ab0
+
     shipping_county = models.CharField(max_length=100, blank=True, null=True)
     shipping_country = models.CharField(max_length=50)
     shipping_zip = models.CharField(max_length=10)
@@ -175,9 +166,6 @@ class BaseOrderInfo(TimeStampedModel):
     billing_state_name = models.CharField(
         max_length=255, blank=True, null=True)
     billing_state = models.ForeignKey(
-<<<<<<< HEAD
-        StateProvince, related_name='+', max_length=3, to_field="iso_code", on_delete=models.PROTECT, blank=True, null=True)
-=======
         StateProvince,
         related_name='+',
         max_length=3,
@@ -185,7 +173,7 @@ class BaseOrderInfo(TimeStampedModel):
         on_delete=models.PROTECT,
         blank=True,
         null=True)
->>>>>>> 8ff4d073d0ad2fb6e04dc32a30e350b1cbfa1ab0
+
     billing_county = models.CharField(max_length=100, blank=True, null=True)
     billing_country = models.CharField(max_length=50)
     billing_zip = models.CharField(max_length=10)
@@ -389,20 +377,14 @@ class Order(BaseOrderInfo):
     PAYPAL_CHECKOUT = 'paypal_checkout'
     PAYPAL_CREDIT_DEBIT_CARD = 'paypal_debit_or_credit'
 
-<<<<<<< HEAD
-    # set of possible payment methods
-    PAYMENT_METHODS = ((NET_BANKING_PAYMENT, 'Net Banking'),
-                       (CREDIT_DEBIT_CARD_PAYMENT, 'Credit / Debit Card'),
-                       (CASH_ON_DELIVERY, 'Cash on Delivery'),
-                       (PAYPAL_CHECKOUT, 'Paypal Checkout'), (PAYPAL_CREDIT_DEBIT_CARD, 'Paypal Credit / Debit Card'),)
-=======
+
     PAYMENT_METHODS = (
         (NET_BANKING_PAYMENT, 'Net Banking'),
         (CREDIT_DEBIT_CARD_PAYMENT, 'Credit / Debit Card'),
         (CASH_ON_DELIVERY, 'Cash on Delivery'),
         (PAYPAL_CHECKOUT, 'Paypal Checkout'),
         (PAYPAL_CREDIT_DEBIT_CARD, 'Paypal Credit / Debit Card'), )
->>>>>>> 8ff4d073d0ad2fb6e04dc32a30e350b1cbfa1ab0
+
     # (PAYTM_WALLET, 'Paytm Wallet'), )
 
     # commenting out this section --- this needs to be moved out to a lookup table -- consgn status model
@@ -465,12 +447,10 @@ class Order(BaseOrderInfo):
     vendor_addressline2 = models.CharField(
         max_length=100, blank=True, null=True)
     # vendor_state = models.ForeignKey(StateProvince, help_text="Used to determine Inter state Tax.", max_length=20, to_field="iso_code", blank=True, null=True)
-<<<<<<< HEAD
-    vendor_city = models.ForeignKey(City, blank=True, null=True, on_delete=models.PROTECT)
-=======
+
     vendor_city = models.ForeignKey(
         City, blank=True, null=True, on_delete=models.PROTECT)
->>>>>>> 8ff4d073d0ad2fb6e04dc32a30e350b1cbfa1ab0
+
     vendor_zipcode = models.CharField(max_length=100, blank=True, null=True)
 
     vendor_tin = models.CharField(
@@ -524,12 +504,9 @@ class Order(BaseOrderInfo):
     # since this is a faster delivery
     # it will be a percentage on standard delivery
     # *************************************
-<<<<<<< HEAD
-    delivery_option = models.ForeignKey(DeliveryOption, blank=True, null=True, on_delete=models.PROTECT)
-=======
     delivery_option = models.ForeignKey(
         DeliveryOption, blank=True, null=True, on_delete=models.PROTECT)
->>>>>>> 8ff4d073d0ad2fb6e04dc32a30e350b1cbfa1ab0
+
 
     delivery_option_title = models.CharField(
         max_length=255, blank=True, null=True)
@@ -539,12 +516,6 @@ class Order(BaseOrderInfo):
         default=0.0, max_digits=7, decimal_places=2, blank=True)
 
     avail_credit = models.BooleanField(default=False)
-<<<<<<< HEAD
-    availed_credit_amount = models.DecimalField(max_digits=9, decimal_places=2, default=0.0, blank=True, null=True)
-
-    entry_tax_percent = models.DecimalField(max_digits=5, decimal_places=2, default=0.0, blank=True)
-    entry_tax = models.ForeignKey(EntryTax, blank=True, null=True, on_delete=models.PROTECT)
-=======
     availed_credit_amount = models.DecimalField(
         max_digits=9, decimal_places=2, default=0.0, blank=True, null=True)
 
@@ -553,7 +524,7 @@ class Order(BaseOrderInfo):
         max_digits=5, decimal_places=2, default=0.0, blank=True)
     entry_tax = models.ForeignKey(
         EntryTax, blank=True, null=True, on_delete=models.PROTECT)
->>>>>>> 8ff4d073d0ad2fb6e04dc32a30e350b1cbfa1ab0
+
     entry_tax_title = models.CharField(max_length=255, blank=True, null=True)
     entry_tax_amount = models.DecimalField(
         max_digits=9, decimal_places=2, default=0.0, blank=True, null=True)
