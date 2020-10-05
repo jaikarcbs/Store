@@ -3275,6 +3275,7 @@ class DhlAuthToken(TimeStampedModel):
     """
     vendor = models.ForeignKey(Vendor, related_name='+', on_delete=models.CASCADE)
     auth_token = models.CharField(max_length=255)
+    account_no = models.CharField(max_length=255)
     
 
     class Meta:
