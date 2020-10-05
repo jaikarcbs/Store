@@ -22,7 +22,7 @@
        
         <section class="container">
             <img src="../images/logo.svg" style="width: 100px;">
-            <h6 class="mt-3" style="color: #003d80"><strong>Your {% get_comp_name request%} grocery order confirmation</strong></h6>
+            <h4 class="mt-3" style="color: #003d80"><strong>Your {% get_comp_name request%} grocery order confirmation</strong></h4>
             <hr>
             <p style="font-size: 13px;"><strong>Dear Mr {{username}},</strong></p>
             <div class="row" style="font-size: 13px;">
@@ -61,12 +61,10 @@
                     </p>
                     <p style="color: #003d80"><strong>Payment summary</strong></p>
                     <p>
-                        {% comment %}
-                        <span><strong>Total left to pay:</strong></span>
-                        {% endcomment %}
                         <span><strong>Total Amount Paid:</strong></span>
                         <span class="pull-right"><strong>{{ order.order_total|currency }}</strong></span>
                     </p>
+                    {% if order.availed_credit_amount %}
                     <p class="mb-0"><strong>Clubcard points collected for this visit</strong></p>
                     <p class="mb-0">
                         <span>Clubcard points</span>
@@ -85,6 +83,7 @@
                         <span class="pull-right"><strong>{{ order.order_total|currency }}</strong></span>
                     </p>
                     <p style="color: #1477a1; font-size: 11px;">More about Clubcard</p>
+                    {% endif %}
                 </div>
             </div>
             <div class="mt-4" style="font-size: 13px;">
