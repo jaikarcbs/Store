@@ -91,7 +91,7 @@
                 </div>
             </div>
             <div class="mt-4" style="font-size: 13px;">
-                <p>You can make changes to your delivery order in <a href="{{SITE_URL}}/{% url 'your_orders' %}" target="_blank"> My Orders</a> where you can add or remove products, change delivery time, write notes to your picker or cancel completely.</p>
+                <p>You can make changes to your delivery order in <a href="{{SITE_URL}}{% url 'your_orders' %}" target="_blank"> My Orders</a> where you can add or remove products, change delivery time, write notes to your picker or cancel completely.</p>
                 <p>You can amend this order until: <strong>23:46 on Wednesday 14th October</strong></p>
                 <p class="mb-0"><strong>Your order items</strong></p>
                 <p>Below is a list of all the products which you have ordered.</p>
@@ -126,7 +126,7 @@
 
                 <p class="mb-0"><strong>Changed your mind</strong></p>
                 <p>We'd like you to be happy with everything you purchase from {{a.company.title}} . Should you change your mind about your purchase, please return the product with your proof of purchase, within 30 days, and we'll happily offer a replacement or refund.
-                    There are some products for which we cannot accept change of mind, or may not offer you a full refund - full details can be found in our <a href="{{SITE_URL}}/{% url 'help_center' %}" target="_blank">Returns Policy</a> . Our Returns Policy is in addition to and does not affect your legal rights, including
+                    There are some products for which we cannot accept change of mind, or may not offer you a full refund - full details can be found in our <a href="{{SITE_URL}}{% url 'help_center' %}" target="_blank">Returns Policy</a> . Our Returns Policy is in addition to and does not affect your legal rights, including
                     your right to return faulty products.</p>
                 <p>If you change your mind about any item in your order, simply hand it back to the driver at the time of delivery or member of staff when using Click+Collect. You may also return items to any {{a.company.title}}  store. We ask that perishable food items
                     are returned within their use by date. Please also let us have the tags, labels and any accessories.</p>
@@ -144,7 +144,7 @@
                 <p>This is an email from {{a.company.title}} (Company Number 519500). Registered in {{a.company.country}}. Registered Office: {{a.company.address_1}}, {{a.company.address_2}}  {{a.company.city}}, {{a.company.zip}}. VAT Registration Number:GB 220 4302 31. .
                 </p>
 
-                <a href="{{SITE_URL}}/{% url 'new_home' %}" target="_blank">Grocery Home page(Opens in a new window)</a> | <a href="{{SITE_URL}}/{% url 'help_center' %}" target="_blank">Help(Opens in a new window)</a> | <a href="{{SITE_URL}}/{% url 'help_center' %}" target="_blank">Contact us(Opens in a new
+                <a href="{{SITE_URL}}{% url 'new_home' %}" target="_blank">Grocery Home page(Opens in a new window)</a> | <a href="{{SITE_URL}}{% url 'help_center' %}" target="_blank">Help(Opens in a new window)</a> | <a href="{{SITE_URL}}{% url 'help_center' %}" target="_blank">Contact us(Opens in a new
                     window)</a> | <a href="{{SITE_URL}}/privacy-policy/" target="_blank">Pricing policy(Opens in a new window)</a>
             </div>
         </section>
