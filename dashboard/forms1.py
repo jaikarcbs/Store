@@ -584,6 +584,29 @@ class DelTypForm(forms.ModelForm):
         fields = ( 'title','description', 'code', 'del_api_enum')
 
 
+    def clean(self):
+        title =self.cleaned_data.get('title')
+        del_api_enum =self.cleaned_data.get('del_api_enum')
+        msg = '%s Already Exist For %s' % (title, del_api_enum)
+        if title:
+            if self.instance.pk:
+                try:
+                    consign = DelType.objects.exclude(id=self.instance.pk).get(title=title,del_api_enum=del_api_enum)
+                    if consign:
+                        raise forms.ValidationError(msg)
+                except DelType.MultipleObjectsReturned:
+                    raise forms.ValidationError(msg)
+                except DelType.DoesNotExist:
+                    pass
+            else:
+                consign = DelType.objects.filter(title=title, del_api_enum=del_api_enum)
+                if consign:
+                    raise forms.ValidationError(msg)
+
+        return self.cleaned_data
+
+
+
 
 
 class DelSlotForm(forms.ModelForm):
@@ -623,6 +646,30 @@ class DelSlotForm(forms.ModelForm):
         model= DelSlot
         fields = ( 'title','description','code','from_time','till_time','is_weekday','is_sat','is_sunday','max_num_dels','del_api_enum')
 
+    def clean(self):
+        title =self.cleaned_data.get('title')
+        del_api_enum =self.cleaned_data.get('del_api_enum')
+        msg = '%s Already Exist For %s' % (title, del_api_enum)
+        if title:
+            if self.instance.pk:
+                try:
+                    consign = DelSlot.objects.exclude(id=self.instance.pk).get(title=title,del_api_enum=del_api_enum)
+                    if consign:
+                        raise forms.ValidationError(msg)
+                except DelSlot.MultipleObjectsReturned:
+                    raise forms.ValidationError(msg)
+                except DelSlot.DoesNotExist:
+                    pass
+            else:
+                consign = DelSlot.objects.filter(title=title, del_api_enum=del_api_enum)
+                if consign:
+                    raise forms.ValidationError(msg)
+
+        return self.cleaned_data
+
+
+
+
 
 
 class DelChoiceForm(forms.ModelForm):
@@ -646,6 +693,29 @@ class DelChoiceForm(forms.ModelForm):
     class Meta:
             model = DelChoice
             fields = ('title', 'description', 'code', 'del_api_enum')
+
+    def clean(self):
+        title =self.cleaned_data.get('title')
+        del_api_enum =self.cleaned_data.get('del_api_enum')
+        msg = '%s Already Exist For %s' % (title, del_api_enum)
+        if title:
+            if self.instance.pk:
+                try:
+                    consign = DelChoice.objects.exclude(id=self.instance.pk).get(title=title,del_api_enum=del_api_enum)
+                    if consign:
+                        raise forms.ValidationError(msg)
+                except DelChoice.MultipleObjectsReturned:
+                    raise forms.ValidationError(msg)
+                except DelChoice.DoesNotExist:
+                    pass
+            else:
+                consign = DelChoice.objects.filter(title=title, del_api_enum=del_api_enum)
+                if consign:
+                    raise forms.ValidationError(msg)
+
+        return self.cleaned_data
+
+
 
 
 
@@ -676,6 +746,26 @@ class DelApiForm(forms.ModelForm):
         fields = ( 'title','description', 'is_active', 'del_api_enum')
 
 
+    def clean(self):
+        title =self.cleaned_data.get('title')
+        del_api_enum =self.cleaned_data.get('del_api_enum')
+        msg = '%s Already Exist For %s' % (title, del_api_enum)
+        if title:
+            if self.instance.pk:
+                try:
+                    consign = DelApi.objects.exclude(id=self.instance.pk).get(title=title,del_api_enum=del_api_enum)
+                    if consign:
+                        raise forms.ValidationError(msg)
+                except DelApi.MultipleObjectsReturned:
+                    raise forms.ValidationError(msg)
+                except DelApi.DoesNotExist:
+                    pass
+            else:
+                consign = DelApi.objects.filter(title=title, del_api_enum=del_api_enum)
+                if consign:
+                    raise forms.ValidationError(msg)
+
+        return self.cleaned_data
 
 
 # class DelApiParamForm(forms.ModelForm):
@@ -741,6 +831,17 @@ class DelZoneForm(forms.ModelForm):
         model= DelZone
         fields = ( 'title','description')
 
+
+    def clean(self):
+        title = self.cleaned_data.get("title")
+        if title:
+            na = DelZone.objects.filter(title=title)
+            if na:
+                raise forms.ValidationError('%s Already Exist' % (title))
+        return self.cleaned_data
+
+
+
 class DelZonePostcodeForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super(DelZonePostcodeForm, self).__init__(*args, **kwargs)
@@ -758,14 +859,6 @@ class DelZonePostcodeForm(forms.ModelForm):
     class Meta:
         model = DelZonePostcode
         fields = ("postcode",)
-
-# ServiceCode form
-# DelChoiceSvcCode formset
-# SvcCodeDelZoneMap formset
-# SvcCodeDelSlotMap formset
-
-
-
 
 
 
@@ -801,6 +894,26 @@ class ConsignStatusForm(forms.ModelForm):
         fields = ('title', 'description', 'code', 'del_api_enum', 'disp_ord', 'milestone_type')
 
 
+    def clean(self):
+        title =self.cleaned_data.get('title')
+        del_api_enum =self.cleaned_data.get('del_api_enum')
+        msg = '%s Already Exist For %s' % (title, del_api_enum)
+        if title:
+            if self.instance.pk:
+                try:
+                    consign = ConsignStatus.objects.exclude(id=self.instance.pk).get(title=title,del_api_enum=del_api_enum)
+                    if consign:
+                        raise forms.ValidationError(msg)
+                except ConsignStatus.MultipleObjectsReturned:
+                    raise forms.ValidationError(msg)
+                except ConsignStatus.DoesNotExist:
+                    pass
+            else:
+                consign = ConsignStatus.objects.filter(title=title, del_api_enum=del_api_enum)
+                if consign:
+                    raise forms.ValidationError(msg)
+
+        return self.cleaned_data
 
 
 class ServiceCodeForm(forms.ModelForm):
@@ -847,26 +960,33 @@ class ServiceCodeForm(forms.ModelForm):
         model= ServiceCode
         fields = ( 'title','description','chrgs','max_wt_in_grams','add_chrgs_per_kg','code','override_max_wt','chrg_type','del_api_enum','disp_ord','is_weekday','is_sat','is_sunday','is_priority_svc')
 
-    # def clean(self):
-    #     is_weekday =self.cleaned_data.get('is_weekday')
-    #     is_sat =self.cleaned_data.get('is_sat')
-    #     is_sunday =self.cleaned_data.get('is_sunday')
-    #     is_priority_svc =self.cleaned_data.get('is_priority_svc')
-    #     print(is_weekday)
-    #     print(is_sat,"gggggg")
-    #     print(is_sunday,"gggggg")
-    #     # slug = slugify(name)
+    def clean(self):
+        title =self.cleaned_data.get('title')
+        del_api_enum =self.cleaned_data.get('del_api_enum')
+        msg = '%s Already Exist For %s' % (title, del_api_enum)
+        if title:
+            if self.instance.pk:
+                try:
+                    consign = ServiceCode.objects.exclude(id=self.instance.pk).get(title=title,del_api_enum=del_api_enum)
+                    if consign:
+                        raise forms.ValidationError(msg)
+                except ServiceCode.MultipleObjectsReturned:
+                    raise forms.ValidationError(msg)
+                except ServiceCode.DoesNotExist:
+                    pass
+            else:
+                consign = ServiceCode.objects.filter(title=title, del_api_enum=del_api_enum)
+                if consign:
+                    raise forms.ValidationError(msg)
 
-    #     if is_weekday == True:
-    #         self.fields['is_sat'].widget.attrs['readonly'] = True
-    #         self.fields['is_sunday'].widget.attrs['readonly'] = True
-    #         self.fields['is_priority_svc'].widget.attrs['readonly'] = True
-    #         # sat == False
-    #         # sun == False
-    #         # pri == False
+        return self.cleaned_data
 
-    #     return self.cleaned_data
-            
+
+
+
+
+
+    
 
 class DelChoiceSvcCodeMapForm(forms.ModelForm):
 
@@ -1020,3 +1140,25 @@ class DelApiKeyNameForm(forms.ModelForm):
     class Meta:
         model = DelApiKeyName
         fields = ('del_api_enum','name')
+
+
+    def clean(self):
+        name =self.cleaned_data.get('name')
+        del_api_enum =self.cleaned_data.get('del_api_enum')
+        msg = '%s Already Exist For %s' % (name, del_api_enum)
+        if name:
+            if self.instance.pk:
+                try:
+                    consign = DelApiKeyName.objects.exclude(id=self.instance.pk).get(name=name,del_api_enum=del_api_enum)
+                    if consign:
+                        raise forms.ValidationError(msg)
+                except DelApiKeyName.MultipleObjectsReturned:
+                    raise forms.ValidationError(msg)
+                except DelApiKeyName.DoesNotExist:
+                    pass
+            else:
+                consign = DelApiKeyName.objects.filter(name=name, del_api_enum=del_api_enum)
+                if consign:
+                    raise forms.ValidationError(msg)
+
+        return self.cleaned_data
