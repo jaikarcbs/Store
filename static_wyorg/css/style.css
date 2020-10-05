@@ -8093,3 +8093,19 @@ body {
 
     color: #3c763d;
 }
+
+.scroll_btn_left {
+    position: absolute;
+    margin-top: 10%;
+}
+
+.scroll_btn_right {
+    position: absolute;
+    margin-top: 10%;
+    /*margin-left: 20%;*/
+}
+
+.fa-angle-left,
+.fa-angle-right {
+    font-size: 25px !important;
+}

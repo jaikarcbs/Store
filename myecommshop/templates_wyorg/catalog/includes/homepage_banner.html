@@ -1,5 +1,6 @@
 
 {% load static %}
+
 <div id="demo" class="carousel slide mb-3" data-ride="carousel" style="max-height:{{homepage_config.height}}px;">
     <!-- Indicators -->
     <ul class="carousel-indicators">
@@ -95,11 +96,13 @@
     </div>
     <!-- Left and right controls -->
     <a class="carousel-control-prev" href="#demo" data-slide="prev">
-        <span class="carousel-control-prev-icon"></span>
+        <button class="btn btn-dark scroll_btn_left"><i class="fa fa-angle-left"></i></button>
+        <!-- <span class="carousel-control-prev-icon"></span> -->
     
     </a>
     <a class="carousel-control-next" href="#demo" data-slide="next">
-        <span class="carousel-control-next-icon"></span>   
+        <button class="btn btn-dark scroll_btn_right"><i class="fa fa-angle-right"></i></button>
+        <!-- <span class="carousel-control-next-icon"></span>    -->
     </a>
 </div>
 
