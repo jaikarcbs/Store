@@ -23,6 +23,7 @@ import logging
 from accounts.models import UserProfile, CustomerCategoryRewardPoint
 from coupon.models import CouponUser
 from  django.utils.http import urlencode
+from company.models import CompanyProfile
 logger = logging.getLogger(__name__)
 import urllib
 from datetime import datetime
@@ -352,7 +353,13 @@ def send_order_notification(request, checkout_order_list):
 
                 order = Order.objects.select_related().filter(id=order_number)[0]
                 order_items = OrderItem.objects.select_related().filter(order=order)
-                data.append({'order': order, 'order_items': order_items})
+                total_items = decimal.Decimal('0.0')
+                total_items_price = decimal.Decimal('0.0')
+                company = CompanyProfile.objects.first()
+                for item in order_items:
+                    total_items +=item.quantity 
+                    total_items_price +=item.item_total 
+                data.append({'order': order, 'order_items': order_items,'total_items':total_items,'total_items_price':total_items_price,'company':company})
 
                 # ctx = RequestContext(request,data)
                 # message = get_template('checkout/receipt.html').render(ctx)
