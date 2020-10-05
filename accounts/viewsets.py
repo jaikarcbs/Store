@@ -1444,8 +1444,8 @@ class UsermobilenumberSerializer(serializers.ModelSerializer):
         return data
 
 @api_view(['GET', 'PUT'])
-# @permission_classes((IsAuthenticated,))
-# @authentication_classes((TokenAuthentication,))
+@permission_classes((IsAuthenticated,))
+@authentication_classes((TokenAuthentication,))
 def user_mobile_update(request, pk):
 
     try:

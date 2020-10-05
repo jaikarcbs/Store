@@ -1,6 +1,15 @@
 {% if top_brands %}
 <div class="container mt-5">
-  <h6>Top Brands</h6>
+  <h5>Top Brands</h5>
+  {% comment %}
+  <div class="row mt-2" >
+    <div class="col-md-12 d-flex justify-content-end">
+      <a tabindex="-1" href="{% url 'shop_by_brand' %}">
+        <h6 class="" style="color:#f47920;">View All Brands</h6>
+      </a>
+    </div>
+  {% endcomment %}
+  </div>
   <div class="row ">
     {% for item in top_brands|slice:":6" %}
     <div class="col-md-2">
@@ -18,13 +27,7 @@
     </div>
     {%endfor%}
   </div>
-  <div class="row mt-2" >
-    <div class="col-md-12 d-flex justify-content-end">
-      <a tabindex="-1" href="{% url 'shop_by_brand' %}">
-        <h6 class="">All Brands</h6>
-      </a>
-    </div>
-  </div>
+  
 </div>
 {% endif %}
 {% comment %}

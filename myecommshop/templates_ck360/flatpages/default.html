@@ -4,7 +4,11 @@
 {% endblock %}
 
 {% block content_body %}
-<div class="container-fluid">
+<div class="container mt-4">
+{{ flatpage.title }}
+<br>
+<div style="margin:10px;">
   {{flatpage.content}}
+</div>
 </div>
 {% endblock %}

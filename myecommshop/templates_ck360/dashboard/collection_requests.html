@@ -1,0 +1,121 @@
+{% extends "landing_page_base2.html" %}
+{% block inline_css_style %}
+/* set the CSS */
+.bar {
+fill: steelblue;
+}
+.bar:hover {
+fill: brown;
+}
+.axis--x path {
+display: none;
+}
+.toolTip {
+position: absolute;
+display: none;
+min-width: 80px;
+height: auto;
+background: none repeat scroll 0 0 #ffffff;
+border: 1px solid #6F257F;
+padding: 14px;
+text-align: center;
+}
+{% endblock inline_css_style %}
+
+
+{% block content_body %}
+<div class="container-fluid mt-5">
+    
+            <h5>Store Dashboard - {{vendor_title}}</h5>
+
+        
+
+<div class="col-md-12">
+    <br>
+    <div class="card mb-3">
+              <div class="card-header">
+          <strong>COLLECTION REQUESTS</strong>
+          </div>
+       {% if order_list %}
+            <div style="padding:10px;">
+              <div class="panel-body">
+    <div class="table-responsive">
+        <table id="mng_shipment" class="table table-bordered table-hover">
+            <thead>
+                <tr>
+                    <th>Order </th>
+
+                    <th>{{'Consign Status'|capfirst}}</th>
+                    
+                    <th>Shipping Address</th>
+                    
+                    <th>{{'order total'|capfirst}}</th>
+                    <th>{{'order date'|capfirst}}</th>
+                    <th>Action</th>
+                    
+                </tr>
+            </thead>
+            <tbody>
+                {% for order in order_list %}
+                <tr>
+                    <td>
+                         {{order.id}}
+                    </td>
+                    <td>{{order.cnsgn_status.title}}</td>
+                    
+                    <td>{{order.shipping_name|default_if_none:""}}
+                        {{order.shipping_address_1|default_if_none:""}}
+                        {{order.shipping_address_2|default_if_none:""}}
+                        {{order.shipping_city|default_if_none:""}}
+                        {{order.shipping_city_name|default_if_none:""}}
+                        {{order.shipping_state_name|default_if_none:""}}
+                        {{order.shipping_state|default_if_none:""}}
+                        {{order.shipping_country|default_if_none:""}}
+                        {{order.shipping_zip|default_if_none:""}}</td>
+                    
+                    <td>{{order.order_total}}</td>
+                   
+                    <td>{{order.order_date}}</td>
+                    
+                    <td>
+                        {% if order.get_status_display != "Shipped"  %}
+                            {% if order.get_status_display != "Cancelled"  %}
+                        {% comment %}
+                            
+                        {% endcomment %}
+                                
+                                <a class="btn btn-outline-success" href="{% url 'download_shipment_label' vendor_slug=vendor_slug order_id=order.id %}" > Download Label</a>
+                            {% endif %}
+                        {% endif %}
+                    </td>
+
+                    
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+</div>
+</div>
+{% endif %}
+       
+    </div>
+
+{% endblock content_body %}
+
+{% block scripts %}
+    {{ block.super }}
+
+
+<script type="text/javascript">
+$(document).ready(function () { 
+    var oTable = $('#mng_shipment').dataTable({
+        "lengthMenu": [[10, 25, 50,100,500,1000, -1], [10, 25, 50,100,500,1000, "All"]]
+
+    });
+
+
+});
+</script>
+{% endblock scripts %}

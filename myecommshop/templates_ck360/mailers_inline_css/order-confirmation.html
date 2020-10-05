@@ -1,616 +1,156 @@
 {% load catalog_filters %}
 {% load catalog_tags %}
 {% load static %}
-
 <html>
 
 <head>
     <title>Order Confirmation</title>
-    <link href='https://fonts.googleapis.com/css?family=Open+Sans:300,400,600,700,800' rel='stylesheet' type='text/css'>
+    <link href="https://fonts.googleapis.com/css?family=Open+Sans:300,400,600,700,800" rel="stylesheet" type="text/css">
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/font-awesome/4.5.0/css/font-awesome.min.css">
-    <link href='https://fonts.googleapis.com/css?family=Poppins' rel='stylesheet'>
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <!-- Tell the browser to be responsive to screen width -->
     <meta content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" name="viewport">
-    <style type="text/css">
-        body {
-            margin: 0;
-            font-family: Open Sans;
-            font-weight: 400;
-            color: #666666;
-            font-family: 'Poppins';
-        }
-
-
-        /*generic css start*/
-
-        .top-margin30 {
-            margin-top: 30px
-        }
-
-        .bottom-margin30 {
-            margin-bottom: 30px;
-        }
-
-        .no-margin {
-            margin: 0;
-        }
-
-        .pull-right {
-            float: right;
-        }
-
-        .pull-left {
-            float: left;
-        }
-
-        .pull-center {
-            text-align: center !important;
-        }
-
-        .full-width {
-            width: 100%;
-        }
-
-        .font-14 {
-            font-size: 14px;
-        }
-
-        .font-18 {
-            font-size: 18px;
-        }
-
-        .text-right {
-            text-align: right;
-        }
-
-        .show-mobile {
-            display: none;
-        }
-
-        .bold-font {
-            font-weight: 700;
-        }
-
-
-        /*generic css end*/
-
-        .container {
-            max-width: 700px;
-            margin: 0 auto;
-            border: 1px solid #dddddd;
-            margin-top: 30px;
-        }
-
-        header {
-            background-color: #f5f5f5;
-            padding: 10px;
-        }
-
-        header div img {
-            width: 100px;
-        }
-
-        .confirmation-section {
-            background-color: #ffffff;
-            padding: 30px 15px;
-        }
-
-        .confirmation-section h5 {
-            font-size: 14px;
-        }
-
-        .confirmation-section p {
-            margin-top: 20px;
-            font-size: 14px;
-        }
-
-        .address-section {
-            padding: 30px 15px 5px;
-            border-bottom: 1px solid #eeeeee;
-        }
-
-        .address-section .billing-addr {
-            display: inline-block;
-            /* width: 49%; */
-        }
-
-        .address-section .billing-addr h4 {
-            font-weight: 400;
-        }
-
-        .address-section .billing-addr p {
-            font-size: 14px;
-            line-height: 23px;
-            margin-top: 0;
-        }
-
-        .address-section .billing-addr p span {
-            color: #333333;
-            font-weight: 700;
-            line-height: 40px;
-            font-size: 15px;
-        }
-
-        .seller-info-section {
-            padding: 20px 15px 5px;
-            border-bottom: 1px solid #eeeeee;
-        }
-
-        .seller-info-section .seller-addr h4 {
-            font-weight: 400;
-        }
-
-        .seller-info-section .seller-addr p {
-            font-size: 14px;
-            line-height: 23px;
-            margin-top: 0;
-        }
-
-        .seller-info-section .seller-addr p span {
-            color: #333333;
-            font-weight: 700;
-            line-height: 40px;
-            font-size: 15px;
-        }
-
-        .seller-info-section .payment-method {
-            display: inline-block;
-            width: 49%;
-        }
-
-        .seller-info-section .payment-method h4 {
-            font-weight: 400;
-        }
-
-        .seller-info-section .payment-method p {
-            font-size: 14px;
-            line-height: 23px;
-            margin-top: 0;
-        }
-
-        .seller-info-section .payment-method p span {
-            color: #333333;
-            font-weight: 700;
-            line-height: 40px;
-            font-size: 15px;
-        }
-
-        .order-detail-section {
-            padding: 10px;
-            border-bottom: 1px solid #eeeeee
-        }
-
-        .order-detail-section .table {
-            width: 100%;
-            border: 1px solid #dddddd;
-            border-collapse: collapse;
-        }
-
-        .order-detail-section .table thead tr {
-            background-color: #f5f5f5;
-        }
-
-        .order-detail-section .table thead tr th {
-            text-align: center;
-            font-size: 13px;
-            border-right: 1px solid #eeeeee;
-            /* color: #ffffff; */
-            padding: 8px;
-            border-bottom: 1px solid #eeeeee;
-        }
-
-        .order-detail-section .table tbody tr td {
-            text-align: center;
-            font-size: 13px;
-            border-bottom: 1px solid #eeeeee;
-            border-right: 1px solid #eeeeee;
-            padding: 8px;
-        }
-
-        .order-detail-section .table tbody .total-tr td {
-            border: none;
-            text-align: left;
-        }
-
-        .order-detail-section .table tbody .total-tr td ul {
-            padding: 0;
-            margin: 0;
-            list-style-type: none;
-        }
-
-        .order-detail-section .table tbody .total-tr td ul li {
-            margin-bottom: 8px;
-        }
-
-        .footer {
-            text-align: center;
-            font-size: 13px;
-            font-weight: 700;
-        }
-
-        .footer a {
-            text-decoration: none;
-            color: #17a2b8;
-        }
-
-        .visible-xs {
-            display: none;
-        }
-
-        @media screen and (max-width: 480px) {
-            .hidden-xs {
-                display: none;
-            }
-
-            .visible-xs {
-                display: block;
-                padding: 0 32px 0 20px;
-            }
-
-            .visible-xs p {
-                font-size: 13px;
-            }
-
-            .visible-xs p label {
-                font-weight: 700;
-            }
-        }
-
-        .color_dark {
-            color: #010101;
-        }
-
-        .color_orange {
-            color: #f47920 !important;
-        }
-
-        .table-responsive {
-            display: block;
-            width: 100%;
-            overflow-x: auto;
-            -webkit-overflow-scrolling: touch;
-        }
-
-        a {
-            color: #17a2b8;
-        }
-    </style>
 </head>
 
-<body>
-    {% for a in data %}
+<body style="margin: 0;font-family: Open Sans;font-weight: 400;color: #666666;">
+
+    {% for a in data %} 
     {% with a.order as order %}
-
-    <div class="container">
-        <header>
-            <div>
-                <img src="{{SITE_URL}}/static/images/logo.svg">
-            </div>
-        </header>
-        <section class="confirmation-section">
-            <div>
-                <h5 class="no-margin">Hi {{username}},</h5>
-                <p> Thank you for your order. Your Order Number is <strong class="color_dark">#{{ order.id }}</strong>.
-                </p>
-            </div>
-        </section>
-
-        <section class="address-section">
-            <div class="billing-addr">
-                <h4 class="no-margin">Order Date: {{order.order_date|date:"D d M Y"}}</h4>
-            </div>
-        </section>
-        <section class="address-section">
-            <div class="billing-addr">
-                <h4 class="no-margin color_orange">Billing Address:</h4>
-                <p>
-                    <span>{{order.billing_name}}</span>
-                    <br> {{order.billing_address_1}}
-                    <br /> {{order.billing_address_2}}
-                    <br /> {{order.billing_city_name}} - {{order.billing_zip}}
-                    <br /> {{order.billing_state}}
-                    <br /> {{order.billing_country}}
-                    <br /> <strong>Email: </strong>{{order.email}}
-                    <br /> <strong>Ph: </strong> {{order.phone}}
-                </p>
-            </div>
-            <div class="billing-addr">
-                <h4 class="no-margin color_orange">Shipping Address:</h4>
-                <p>
-                    <span>{{order.shipping_name}}</span>
-                    <br> {{order.shipping_address_1}}
-                    <br /> {{order.shipping_address_2}}
-                    <br /> {{order.shipping_city_name}} - {{order.shipping_zip}}
-                    <br /> {{order.shipping_state}}
-                    <br /> {{order.shipping_country}}
-                </p>
-            </div>
-        </section>
-        <section class="seller-info-section">
-            <div class="seller-addr">
-                <h4 class="no-margin color_orange">Sold By:</h4>
-                <p>
-                    <span>{{order.vendor_exact_business_name|default_if_none:order.vendor_title}} </span> <br>
-                    {{order.vendor_addressline1}} <br />
-                    {{order.vendor_addressline2}} <br />
-                    {{order.vendor_city}} - {{order.vendor_zipcode}} <br />
-                    {{order.vendor_state_id}} <br />
-                    {{order.vendor_country}} <br>
-
-                    {% if order.vendor_gst_registration_no %}
-
-                    GST No. : {{order.vendor_gst_registration_no}} <br>
-
-                    {% else %}
-
-                    VAT / TIN: {{order.vendor_tin}} <br>
-                    {% endif %}
-                    {% comment %}
-
-                    <br /> TIN: {{order.vendor_tin}}
-                    <br> TAN: {{order.vendor_tan}}
-                    {% endcomment %}
-                </p>
-            </div>
-        </section>
-        <section class="order-detail-section">
-            <div class="table-responsive">
-
-                <table class="table">
-                    <thead>
-                        <tr>
-                            <th>Name</th>
-                            <th>Item Price</th>
-                            <th>Discount(%)</th>
-                            <th>Discounted Price</th>
-                            <th>Qty</th>
-                            {% comment %}
-
-                            <th>Tax(%)</th>
-                            {% endcomment %}
-                            <th>Tax amount</th>
-                            <th>Subtotal</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for item in a.order_items %}
-                        <tr>
-                            <td> {{ item.title }}
-
-                                {% if item.hsn_code_title %}
-                                <p>HSN Code: <strong>{{item.hsn_code_title}}</strong> </p>
-                                {% endif %}
-
-                            </td>
-                            {% comment %}
-                            <td> <a
-                                    href="{% url 'catalog_product' vendor_slug=order.vendor.slug product_slug=item.get_product_slug %}">
-                                    {{ item.title }} </a> </td>
-                            <td class="text-right">{{ item.price_excl_tax|currency }}</td>
-                            <td>{{ item.price|currency }}</td>
-                            {% endcomment %}
-                            <td>{{ item.price_excl_tax|currency }}</td>
-                            <td>{{ item.discount_percent }}</td>
-                            <td>{{ item.discounted_price|currency }}</td>
-                            <td>{{ item.quantity }}</td>
-                            {% comment %}
-
-                            <td>{{ item.tax_class_percent }}</td>
-                            {% endcomment %}
-                            <td style="font-size: x-small;">
-                                {% comment %}
-                                {{ item.tax_amount|currency }}
-                                {% endcomment %}
-
-                                {% for oi_tax in item.order_item_taxes.all %}
-                                <p>{{oi_tax.tax_class_title}} at {{oi_tax.tax_class_percent}}%
-                                    <span class="pull-right">{{oi_tax.tax_amount|currency}}</span></p>
-
-                                {% endfor %}
-                                <p>Total Tax Amount: <span class="pull-right">{{ item.tax_amount|currency }}</span>
-                                </p>
-
-                            </td>
-                            {% comment %}
-                            <td class="text-right">{{ item.weight_in_grams }}</td>
-                            <td class="text-right">{{ item.total_weight_in_grams }}</td>
-                            {% endcomment %}
-                            <td>{{ item.item_total|currency }}</td>
-                        </tr>
-                        {% endfor %} {% comment %}
-                        <tr>
-                            <td>Product 2</td>
-                            <td><i class="fa fa-inr"></i> 72.00</td>
-                            <td>1</td>
-                            <td><i class="fa fa-inr"></i> 72.00</td>
-                        </tr>
-                        {% endcomment %}
-
-                        <tr>
-                            <td colspan="5"></td>
-                            <td> Shipping Charges </td>
-                            <td class="pull-right"> {{ order.shipping_charges|currency }} </td>
-                        </tr>
-
-
-                        {% if order.coupon_code %}
-                        <tr>
-                            <td colspan="5"></td>
-                            <td> Coupon discount amount </td>
-                            <td class="pull-right"> {{ order.coupon_discount_amount|currency }} </td>
-                        </tr>
-                        {% endif %}
-
-                        {% if order.entry_tax_id %}
-                        <tr>
-                            <td colspan="5"></td>
-                            <td> Entry Tax </td>
-                            <td class="pull-right"> {{ order.entry_tax_amount|currency }} </td>
-                        </tr>
-                        {% endif %}
-
-                        {% if order.payment_method == "cod" and order.balance_payable_by_payment_method > 0 %}
-                        <tr>
-                            <td colspan="5"></td>
-                            <td> Cash on Delivery Charges </td>
-                            <td class="pull-right"> {{ order.cash_on_delivery_charges|currency }} </td>
-                        </tr>
-                        {% endif %}
-
-                        <tr>
-                            <td colspan="5"></td>
-                            <td> Order Total </td>
-                            <td class="pull-right"> {{ order.order_total|currency }} </td>
-                        </tr>
-
-                        {% if order.avail_credit %}
-                        <tr>
-                            <td colspan="5"></td>
-                            <td> Availed Credit Amount </td>
-                            <td class="pull-right"> {{ order.availed_credit_amount|currency }} </td>
-                        </tr>
-
-                        {% if order.balance_payable_by_payment_method > 0 %}
-                        <tr>
-                            <td colspan="5"></td>
-                            <td>Balance Amount paid by Payment method</td>
-                            <td class="pull-right"> {{ order.balance_payable_by_payment_method|currency }} </td>
-                        </tr>
-                        {% endif %}
-                        {% endif %}
-
-                        {% comment %}
-
-                        <tr>
-                            <td colspan="5"></td>
-                            <td>
-                                <ul style="padding: 0;margin: 0;list-style-type: none;">
-                                    <li style="margin-bottom: 8px;" class="bold-font">Shipping Charges</li>
-
-                                    {% if order.coupon_code %}
-
-                                    <li style="margin-bottom: 8px;" class="bold-font">Coupon discount amount</li>
-                                    {% endif %}
-
-                                    {% if order.entry_tax_id %}
-                                    <li style="margin-bottom: 8px;" class="bold-font">Entry Tax</li>
-                                    {% endif %}
-                                    {% if order.payment_method == "cod" and order.balance_payable_by_payment_method > 0 %}
-                                    <li style="margin-bottom: 8px;" class="bold-font">Cash on Delivery Charges</li>
-                                    {% endif %}
-                                    <li style="margin-bottom: 8px;" class="bold-font">Order Total</li>
-                                    {% if order.avail_credit %}
-                                    <li style="margin-bottom: 8px;" class="bold-font">Availed Credit Amount</li>
-                                    {% if order.balance_payable_by_payment_method > 0 %}
-                                    <li style="margin-bottom: 8px;" class="bold-font">Balance Amount paid by Payment
-                                        method</li>
-                                    {% endif %}
-                                    {% endif %}
-                                </ul>
-                            </td>
-                            <td class="pull-center">
-                                <ul style="padding: 0;margin: 0;list-style-type: none;">
-                                    <li style="margin-bottom: 8px;">{{ order.shipping_charges|currency }}</li>
-
-                                    {% if order.coupon_code %}
-                                    <li style="margin-bottom: 8px;">{{ order.coupon_discount_amount|currency }}</li>
-
-                                    {% endif %}
-
-                                    {% if order.entry_tax_id %}
-                                    <li style="margin-bottom: 8px;">{{ order.entry_tax_amount|currency }}</li>
-                                    {% endif %}
-
-                                    {% if order.payment_method == "cod" and order.balance_payable_by_payment_method > 0 %}
-                                    <li style="margin-bottom: 8px;">{{ order.cash_on_delivery_charges|currency }}
-                                    </li>
-                                    {% endif %}
-
-                                    <li style="margin-bottom: 8px;" class="bold-font">
-                                        {{ order.order_total|currency }}
-                                    </li>
-
-                                    {% if order.avail_credit %}
-                                    <li style="margin-bottom: 8px;">{{ order.availed_credit_amount|currency }}</li>
-                                    {% if order.balance_payable_by_payment_method > 0 %}
-                                    <li style="margin-bottom: 8px;">
-                                        {{ order.balance_payable_by_payment_method|currency }}</li>
-
-                                    {% endif %}
-                                    {% endif %}
-                                </ul>
-                            </td>
-                        </tr>
-                        {% endcomment %}
-
-
-
-                    </tbody>
-                </table>
-
-                {% comment %}
-                <div class="visible-xs">
+    <div class="container" style="max-width: 700px;margin: 0 auto;border: 1px solid #dddddd; margin-top: 30px;padding: 10px;">
+       
+        <section class="container">
+            <img src="{{SITE_URL}}/static/images/logo.svg" style="width: 100px;">
+            <h4 class="mt-3" style="color: #003d80"><strong>Your {% get_comp_name request%} grocery order confirmation</strong></h4>
+            <hr>
+            <p style="font-size: 13px;"><strong>Dear Mr {{username}},</strong></p>
+            <div class="row" style="font-size: 13px;">
+                <div class="col-md-6" style="border-right: 1px solid #dddddd;;">
+                    <p style="color: #003d80"><strong>Thank you for shopping with {% get_comp_name request%}</strong></p>
+                    <p class="mb-0" style="color: #003d80">Your grocery order number is: <strong>{{ order.id }}</strong></p>
+                    <p class="mb-0" style="color: #003d80">We will be delivering on:</p>
+                    <p style="font-size: 12px;"><strong>{{order.delivery_date}}</strong></p>
+                    <p class="mb-0" style="font-size: 12px;color: #003d80"><strong>We will be delivering to:</strong></p>
+                    <p><strong>home</strong></p>
+                    <p style="color: #1477a1;">{{order.shipping_address_1}}</p>
+                    <p style="color: #1477a1;">{{order.shipping_address_2}}</p>
+                    <p style="color: #1477a1;">{{order.city_name}}</p>
+                    <p style="color: #1477a1;">{{order.county}}</p>
+                    <p style="color: #1477a1;">{{order.shipping_zip}}</p>
+                    <p class="mb-0">Contact phone numbers:</p>
+                    <p class="mb-0">Daytime:  {{order.phone}}</p>
+                    <p class="mb-0">Evening:  {{order.phone}}</p>
+                    <p class="mb-0">Mobile:  {{order.phone}}</p>
+                    <p>Your groceries will arrive <strong>Without Bags</strong></p>
+                    <p><strong>Amending your order</strong></p>
+                </div>
+                 <div class="col-md-6">
+                    <p style="color: #003d80"><strong>Order summary</strong></p>
+                    <p class="text-danger mb-0">
+                        <span>Total Savings:</span>
+                        <span class="pull-right">£0.00</span>
+                    </p>
+                    <p class="mb-0">
+                        <span><strong>Guide price</strong><span class="text-danger">*</span></span>
+                        <span class="pull-right">({{ a.total_items }} items) <strong> {{ a.total_items_price|currency }}</strong></span>
+                    </p>
+                    <p class="mb-0">
+                        <span>Pick, pack & deliver:</span>
+                        <span class="pull-right">{{ order.shipping_charges|currency }}</span>
+                    </p>
                     <p>
-                        <label>Shipping Charges: </label> <span class="pull-right">
-                            {{ order.shipping_charges|currency }} </span></p>
-                    {% if order.entry_tax_id %}
+                        <span><strong>Subtotal:</strong></span>
+                        <span class="pull-right"><strong>{{ order.order_total|currency }}</strong></span>
+                    </p>
+                    <p style="color: #003d80"><strong>Payment summary</strong></p>
                     <p>
-                        <label>Entry Tax: </label> <span class="pull-right">
-                            {{ order.entry_tax_amount|currency }} </span></p>
-                    {% endif %}
-                    {% if order.payment_method == "cod" and order.balance_payable_by_payment_method > 0 %}
+                        <span><strong>Total Amount Paid:</strong></span>
+                        <span class="pull-right"><strong>{{ order.order_total|currency }}</strong></span>
+                    </p>
+                    {% if order.availed_credit_amount %}
+                    <p class="mb-0"><strong>Clubcard points collected for this visit</strong></p>
+                    <p class="mb-0">
+                        <span>Clubcard points</span>
+                        <span class="pull-right">53</span>
+                    </p>
+                    <p class="mb-0">
+                        <span>Green Clubcard points</span>
+                        <span class="pull-right">0</span>
+                    </p>
                     <p>
-                        <label>Cash on Delivery Charges: </label> <span
-                            class="pull-right">{{ order.cash_on_delivery_charges|currency }}</span></p>
-                    {% endif %}
-                    <p>
-                        <label>Order Total: </label> <span class="pull-right bold-font">
-                            {{ order.order_total|currency }}</span></p>
-                    {% if order.avail_credit %}
-                    <p>
-                        <label>Availed Credit Amount: </label> <span
-                            class="pull-right">{{ order.availed_credit_amount|currency }}</span></p>
-                    {% if order.balance_payable_by_payment_method > 0 %}
-                    <p>
-                        <label>Balance Amount paid by Payment method: </label> <span
-                            class="pull-right">{{ order.balance_payable_by_payment_method|currency }}</span></p>
-                    {% endif %}
+                        <span>Promotional Clubcard points</span>
+                        <span class="pull-right">0</span>
+                    </p>
+                    <p class="mb-0">
+                        <span><strong>Total Clubcard points</strong></span>
+                        <span class="pull-right"><strong>{{ order.order_total|currency }}</strong></span>
+                    </p>
+                    <p style="color: #1477a1; font-size: 11px;">More about Clubcard</p>
                     {% endif %}
                 </div>
-                {% endcomment %}
+            </div>
+            <div class="mt-4" style="font-size: 13px;">
+                <p>You can make changes to your delivery order in <a href="{{SITE_URL}}{% url 'your_orders' %}" target="_blank"> My Orders</a> where you can add or remove products, change delivery time, write notes to your picker or cancel completely.</p>
+                <p>You can amend this order until: <strong>23:46 on Wednesday 14th October</strong></p>
+                <p class="mb-0"><strong>Your order items</strong></p>
+                <p>Below is a list of all the products which you have ordered.</p>
+            </div>
+            <table class="table table-bordered" style="font-size: 13px;">
+                {% for item in a.order_items %}
+                <tr>
+                    <thead>
+                        <th>Quantity</th>
+                        <th>Product</th>
+                        <th>Price</th>
+                        <th>Total</th>
+                    </thead>
+                </tr>
+                <tr>
+                    <tbody>
+                        <td>{{ item.quantity }}</td>
+                        <td> {{ item.title }}</td>
+                        <td>{{ item.price_excl_tax|currency }}</td>
+                        <td>{{ item.item_total|currency }}</td>
+                    </tbody>
+                </tr>
+                {% endfor %}
+            </table>
+            <div class="text-justify" style="font-size: 13px;">
+                <p><span class="text-danger">*</span>Why might the guide price be different to my final bill?</p>
+                <p class="mb-0 ml-5">1. The price you'll pay for products is the price of the product on the day of delivery / collection across both online and in store purchases.</p>
+                <p class="mb-0 ml-5">2. Between placing an order and having it delivered there may be new promotions or other price changes on products in your basket - you will be notified online if you do not qualify for promotions.</p>
+                <p class="mb-0 ml-5">3. Loose produce (eg. Fruit and vegetables) is charged by weight so it is chosen by quantity of produce - the price can vary as the weight of the product does.</p>
+                <p class="ml-5">4. Pre-packed, weighed items like meat, poultry and cheese may also result in a slight variation in price.</p>
+                <p>If you're not happy with the price of any items, simply return them to your driver for a full refund.</p>
+
+                <p class="mb-0"><strong>Changed your mind</strong></p>
+                <p>We'd like you to be happy with everything you purchase from {{a.company.title}} . Should you change your mind about your purchase, please return the product with your proof of purchase, within 30 days, and we'll happily offer a replacement or refund.
+                    There are some products for which we cannot accept change of mind, or may not offer you a full refund - full details can be found in our <a href="{{SITE_URL}}{% url 'help_center' %}" target="_blank">Returns Policy</a> . Our Returns Policy is in addition to and does not affect your legal rights, including
+                    your right to return faulty products.</p>
+                <p>If you change your mind about any item in your order, simply hand it back to the driver at the time of delivery or member of staff when using Click+Collect. You may also return items to any {{a.company.title}}  store. We ask that perishable food items
+                    are returned within their use by date. Please also let us have the tags, labels and any accessories.</p>
+                <p>Please note, that we may not provide you with a full refund if you have handled the goods beyond what is necessary to establish the nature, characteristics and functioning of the goods.</p>
+
+                <p class="mb-0"><strong>Your refund</strong></p>
+                <p>If you've handed the item(s) back to the delivery driver or a member of staff when using Click+Collect, we'll arrange for a refund. If you return it to a store, you can choose either a refund or an exchange. We'll refund your money in
+                    the same way you paid for your product, and no later than 14 days after you return the item.</p>
+                <p>If you have any questions, please contact our customer helpline on 0800 323 4040 from a landline, or 0330 123 4040 from a mobile, 7am to 11pm Monday to Saturday and 10am to 6pm Sunday.</p>
+
+                <p class="mb-0" style="color: #003d80;"><strong>Kind Regards,</strong></p>
+                <p style="color: #003d80;"><strong>{% get_comp_name request%}</strong></p>
+
+                <hr class="mt-5">
+                <p>This is an email from {{a.company.title}} (Company Number 519500). Registered in {{a.company.country}}. Registered Office: {{a.company.address_1}}, {{a.company.address_2}}  {{a.company.city}}, {{a.company.zip}}. VAT Registration Number:GB 220 4302 31. .
+                </p>
+
+                <a href="{{SITE_URL}}{% url 'new_home' %}" target="_blank">Grocery Home page(Opens in a new window)</a> | <a href="{{SITE_URL}}{% url 'help_center' %}" target="_blank">Help(Opens in a new window)</a> | <a href="{{SITE_URL}}{% url 'help_center' %}" target="_blank">Contact us(Opens in a new
+                    window)</a> | <a href="{{SITE_URL}}/privacy-policy/" target="_blank">Pricing policy(Opens in a new window)</a>
             </div>
         </section>
-        <section class="footer">
-            <div>
-                <p>For more info on orders or returns, please visit <a href="{{SITE_URL}}"
-                        target="_blank">{{SITE_URL}}</a></p>
-                <p>Purchased on <a href="{{SITE_URL}}" class="color_orange">{% get_comp_name request%}</a></p>
-            </div>
-        </section>
-        <!-- <div class="payment-method">
-                <h4 class="no-margin">Payment Information</h4>
-                <p>
-                    <span>Payment Method:</span> <br>
-                    Cash on Delivery
-                </p>
-                <h4 class="no-margin">Other Info</h4>
-                <p>
-                    <span>Order Date:</span> <br>
-                    May 12, 2016, 2:24 PM
-                </p>
-                <p>
-                    <span>Order Status:</span> <br>
-                    Submitted
-                </p>
-            </div> -->
     </div>
 
-    {% endwith %}
-    {% endfor %}
+    {% endwith %} {% endfor %}
 </body>
 
 </html>
-
-

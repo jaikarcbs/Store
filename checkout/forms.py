@@ -17,7 +17,7 @@ from django.utils.translation import ugettext_lazy as _
 from accounts.models import UserAddress
 from .models import (CourierPartner, FetchWayBills, NonDeliveryReportData,
                      Order, OrderEditDetail, OrderItem, OrderReturn, Shipment,
-                     ShipmentCancelReason, TrackingOrWayBillNumber)
+                     ShipmentCancelReason, TrackingOrWayBillNumber,ServiceCode)
 
 from myecommshop.settings import ECOMM_COUNTRY
 from django.conf import settings
@@ -31,12 +31,12 @@ def strip_non_numbers(data):
     return non_numbers.sub('', data)
 
 def get_delivery_options():
-    options = DeliveryOption.objects.all()
-
-    if settings.ALLOW_CLICK_AND_COLLECT:
-        choices = [(-1, 'Standard Delivery'),(-2, 'Click and Collect'),]
-    else:
-        choices = [(-1, 'Standard Delivery'),]
+    options = ServiceCode.objects.all().order_by('disp_ord')
+    choices=[]
+    # if settings.ALLOW_CLICK_AND_COLLECT:
+    #     choices = [(-1, 'Standard Delivery'),(-2, 'Click and Collect'),]
+    # else:
+    #     choices = [(-1, 'Standard Delivery'),]
 
     for opt in options:
         choices.append((opt.id, opt.title))
@@ -121,10 +121,10 @@ class PayPalCheckoutForm(forms.ModelForm):
             'shipping_charges_slab_from_gms',
             'shipping_charges_slab_to_gms',
             'shipping_charges',
-            'delivery_option',
-            'delivery_option_title',
-            'delivery_option_percent',
-            'delivery_option_charges',
+            # 'delivery_option',
+            # 'delivery_option_title',
+            # 'delivery_option_percent',
+            # 'delivery_option_charges',
             'avail_credit',
             'availed_credit_amount',
             'redeem_reward_points',
@@ -205,10 +205,10 @@ class CheckoutForm(forms.ModelForm):
             'shipping_charges_slab_from_gms',
             'shipping_charges_slab_to_gms',
             'shipping_charges',
-            'delivery_option',
-            'delivery_option_title',
-            'delivery_option_percent',
-            'delivery_option_charges',
+            # 'delivery_option',
+            # 'delivery_option_title',
+            # 'delivery_option_percent',
+            # 'delivery_option_charges',
             'avail_credit',
             'availed_credit_amount',
             'redeem_reward_points',
@@ -2350,13 +2350,12 @@ def validate_address(postcode,transaction_id):
     zipcode = []
     vendors = []
     for order in orders:
-        print(order.vendor,'kkkkkkkkk',order.vendor.id,order.vendor.all_postcode)
         if not order.vendor.all_postcode:
             vendors.append(order.vendor.id)
         else:
             zipcode.append(True)
 
-    print(vendors,'-------')
+    # print(vendors,'-------')
     if vendors:
         postcodes_split = str(postcode).split(" ")
         outcode = postcodes_split[0]
@@ -2368,7 +2367,7 @@ def validate_address(postcode,transaction_id):
                 zipcode.append(False)
 
 
-    print(zipcode,'zipcode------')
+    # print(zipcode,'zipcode------')
     return zipcode
 
 

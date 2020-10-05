@@ -265,12 +265,17 @@ class CartItemSerializer(serializers.ModelSerializer):
 
     vendor_product = CartItemVendorProductSerializer()
     line_count = serializers.SerializerMethodField()
+    save_amount = serializers.SerializerMethodField()
 
     def get_line_count(self, obj):
         if obj.vendor_product.discount_percent > 0:
             return obj.quantity * obj.vendor_product.get_discounted_price_incl_tax()
         else:
             return obj.quantity * obj.vendor_product.price_incl_tax
+    def get_save_amount(self, obj):
+        if obj.vendor_product.discount_percent > 0:
+            return obj.vendor_product.price_incl_tax - obj.vendor_product.get_discounted_price_incl_tax()
+
 
     class Meta:
         model = CartItem
@@ -281,6 +286,7 @@ class CartItemSerializer(serializers.ModelSerializer):
             'quantity',
             'vendor_product',
             'line_count',
+            'save_amount'
 
         )
 
