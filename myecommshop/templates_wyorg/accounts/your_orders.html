@@ -636,6 +636,9 @@ color: green;
                                                                         </span>
                                                                     {% endif %}
                                                                     {% if  order.order.status == completed %}
+                                                                    {% if oi.can_return %}
+                                                                        
+                                                                    
                           
                             {% comment %}
                             {{avail_quantity}}{{oi.quantity}}
@@ -646,8 +649,7 @@ color: green;
                               </span>
                             </span>
                            
-                            {% endif %}
-                                                                    
+                            {% endif %}{% endif %}
                                                                     {% comment %}
                                                                     
                                                                     {% if order.status == submitted or order.status == processed %}
