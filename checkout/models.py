@@ -822,6 +822,13 @@ class Order(BaseOrderInfo):
     def get_absolute_url(self):
         return ('order_details_partial', (), {'order_id': self.id})
 
+    def get_consignment_number(self):
+        consignments = self.order_consign_number.all()
+        if consignments:
+            return consignments[0]
+        else:
+            return None
+
 
 class OrderItem(TimeStampedModel):
     # keep a copy of product title so we dont have to query product table while
@@ -3254,7 +3261,7 @@ class Consignment(TimeStampedModel):
     consignment_number = models.CharField(max_length=255, blank=True, null=True)
     service_key = models.CharField(max_length=5, blank=True, null=True)
     pre_del_notification = models.CharField(max_length=255, blank=True, null=True)
-    order = models.ForeignKey(Order, related_name='+', on_delete=models.CASCADE)
+    order = models.ForeignKey(Order, related_name='order_consign_number', on_delete=models.CASCADE)
     identifier_type = models.CharField(max_length=255, blank=True, null=True)
     identifier_value = models.CharField(max_length=255, blank=True, null=True)
     label_file = models.FileField(upload_to='dhl_api/label',blank=True,null=True)

@@ -643,10 +643,10 @@ body {
     border-radius: 0% !important;
 }
 
-.brand_card {
-    height: 150px;
+/*.brand_card {
+    height: 200px;
 
-}
+}*/
 
 .brand_card:hover {
     box-shadow: grey 0px 2px 5px;

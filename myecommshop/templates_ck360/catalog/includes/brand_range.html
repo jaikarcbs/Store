@@ -1,17 +1,17 @@
 <div class="{% if rcon.is_full_width %} container-fluid p-0 mt-2
-                    {% else %}container mt-2 {% endif %}">
+                    {% else %}container mt-2 {% endif %} ">
     <h4 class="text-center"><strong>{{ rcon.page_chunk.title|title }}</strong></h4>
     <div class="row mt-2 {% if rcon.cols == '1-col' %} slider_col_1
     {% elif rcon.cols == '2-col' %} slider_col_2 {% else %} vendor-logos-slide  {% endif %}">
         {% for i in rcon.page_chunk.items %}
-            <div class="mt-2">
-        <div class="brand_card border-0 " style="margin:2px;">
+            <div class="card border-0 mt-2">
+        <div class="card-body brand_card border-0  " style="margin:2px;">
                 <a tabindex="-1" href="{% url 'browse_site_brand_catalog_land' brand_slug=i.brand.slug %}">
             <div class="p-0 absolute_center">
                     {% if i.brand.image %}
-                    <img class="img-fluid" src="{{ i.brand.image.url }}" style="height: 150px;padding: 11px;">
+                    <img class="img-fluid mx-auto d-block" src="{{ i.brand.image.url }}" style="max-height: 200px;">
                     {% else %}
-                    <img class="img-fluid" src="/static/dist/images/brand-no-image-176x63.png" alt="{{ i.brand.title }}" style="height: 150px;padding: 11px;">
+                    <img class="img-fluid" src="/static/dist/images/brand-no-image-176x63.png" alt="{{ i.brand.title }}" style="max-height: 200px;">
                     {% endif %}
             </div>
                 </a>
