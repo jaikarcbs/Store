@@ -592,11 +592,12 @@ color: green;
                                 
                               </div>
                             </div>
+                            
                                                                 </div>
                                                             </div>
                                                         </div>
                                                     </div>
-                                                    <div class="col-md-3 col-xs-12 col-sm-12"style="padding-top:10px;padding-left:23px;">
+                                                    <div class="col-md-3 col-xs-12 col-sm-12"style="">
                                                         {% if not cancelled_orders %}
                                                             <div class="d-fixed-right-grid-col d-col-right"
                                                                 style="float:left;">
@@ -612,8 +613,9 @@ color: green;
                                                                                         data-toggle="modal"
                                                                                         data-target="#myModal2"
                                                                                         data-url="{% url 'order_return_details_partial' order_id=order.order.id %}"
-                                                                                        role="button"style="width:250px;">
-                                                                                        View Return/Replace Status
+                                                                                        role="button">
+                                                                                        <button class="btn btn_outline_green border_radius px-4 py-2"> View Return/Replace Status</button>
+                                                                                        
                                                                                     </a>
                                                                                 </span>
                                                                                 {% comment %}
@@ -634,27 +636,25 @@ color: green;
                                                                             {% endcomment %}
                                                                         </span>
                                                                     {% endif %}
-                                                                    {% if order.order.status == completed %}
-                                                                        {% if oi.can_return %}
-                                                                            
-                                                                            {% if  order_return_item.quantity < oi.order_item.quantity  and  oi.order_item.quantity|sub:oi.return_quantity_sum %}
-                                                                                <span class="d-button d-button-normal d-spacing-mini d-button-base"
-                                                                                    id="returnOrReplace">
-                                                                                    <span class="d-button-inner">
-                                                                                        <a id="Return-or-replace-items_1"
-                                                                                            data-toggle="modal"
-                                                                                            data-target="#myModal2"
-                                                                                            data-url="{{ order.order.get_absolute_url }}"
-                                                                                            class="d-button-text"
-                                                                                            role="button">
-                                                                                            Return or Replace Items
-                                                                                        </a>
-                                                                                    </span>
-                                                                                </span>
-                                                                            {% endif %}
-                                                                        {% endif %}
-                                                                    {% endif %}
+                                                                    {% if  not order_return_item%}
+                                                                        
                                                                     
+                                                                    
+                                                                    {% if  order.order.status == completed %}
+                                                                    {% if oi.can_return %}
+                                                                        
+                                                                    
+                          
+                            {% comment %}
+                            {{avail_quantity}}{{oi.quantity}}
+                            {% endcomment %}
+                            <span class="d-button d-button-normal d-spacing-mini d-button-base" id="returnOrReplace">
+                              <span class="d-button-inner">
+                                <a id="Return-or-replace-items_1" data-toggle="modal" data-target="#myModal2" data-url="{% url 'order_return' order_id=order.order.id %}" class="d-button-text" role="button"><button class="btn btn_outline_green border_radius px-4 py-2"> Return or Replace item</button></a>
+                              </span>
+                            </span>
+                           
+                            {% endif %}{% endif %}{% endif %}
                                                                     {% comment %}
                                                                     
                                                                     {% if order.status == submitted or order.status == processed %}
