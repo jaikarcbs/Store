@@ -68,6 +68,7 @@
                         <span><strong>Total Amount Paid:</strong></span>
                         <span class="pull-right"><strong>{{ order.order_total|currency }}</strong></span>
                     </p>
+                    {% comment %}
                     {% if order.availed_credit_amount %}
                     <p class="mb-0"><strong>Clubcard points collected for this visit</strong></p>
                     <p class="mb-0">
@@ -88,6 +89,7 @@
                     </p>
                     <p style="color: #1477a1; font-size: 11px;">More about Clubcard</p>
                     {% endif %}
+                    {% endcomment %}
                 </div>
             </div>
             <div class="mt-4" style="font-size: 13px;">
@@ -141,7 +143,7 @@
                 <p style="color: #003d80;"><strong>{% get_comp_name request%}</strong></p>
 
                 <hr class="mt-5">
-                <p>This is an email from {{a.company.title}} (Company Number 519500). Registered in {{a.company.country}}. Registered Office: {{a.company.address_1}}, {{a.company.address_2}}  {{a.company.city}}, {{a.company.zip}}. VAT Registration Number:GB 220 4302 31. .
+                <p>This is an email from {{a.company.title}} (Company Number 519500). Registered in {{a.company.country}}. Registered Office: {{a.company.address_1}}, {{a.company.address_2}}  {{a.company.city}}, {{a.company.zip}}. VAT Registration Number:{{a.company.vat_number}} .
                 </p>
 
                 <a href="{{SITE_URL}}{% url 'new_home' %}" target="_blank">Grocery Home page(Opens in a new window)</a> | <a href="{{SITE_URL}}{% url 'help_center' %}" target="_blank">Help(Opens in a new window)</a> | <a href="{{SITE_URL}}{% url 'help_center' %}" target="_blank">Contact us(Opens in a new

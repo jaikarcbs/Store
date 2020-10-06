@@ -2178,3 +2178,82 @@ def get_payment_methods(request):
         traceback.print_exc()
         logger.exception("unexpected error!")
         raise e
+
+
+# from checkout.models import OrderPayment
+# from checkout.views import get_payment_gateway_credential
+# import requests
+# import json
+# @api_view(['POST'])
+# @permission_classes((IsAuthenticated,))
+# @authentication_classes((TokenAuthentication,BasicAuthentication,SessionAuthentication))
+# def paypal_order_create(request):
+#     '''
+#     {
+#     "intent": "AUTHORIZE",
+#     "purchase_units": [
+#         {
+#             "amount": {
+#                 "currency_code": "GBP",
+#                 "value": "315.90",
+#                 "breakdown": {
+#                     "item_total": {
+#                         "currency_code": "GBP",
+#                         "value": "285.00"
+#                     },
+#                     "shipping": {
+#                         "currency_code": "GBP",
+#                         "value": "30.90"
+#                     }
+#                 }
+#             },
+#             "items": [
+#                 {
+#                     "name": "Ancient Kerala Mango Pickle Nirapara",
+#                     "quantity": 1,
+#                     "unit_amount": {
+#                         "currency_code": "GBP",
+#                         "value": "95.00"
+#                     }
+#                 },
+#                 {
+#                     "name": "Apple - Shimla",
+#                     "quantity": 2,
+#                     "unit_amount": {
+#                         "currency_code": "GBP",
+#                         "value": "95.00"
+#                     }
+#                 }
+#             ]
+#         }
+#     ]
+# }
+
+# test = https://api.sandbox.paypal.com/v2/checkout/orders
+# live = https://api.paypal.com/v2/checkout/orders
+
+#     '''
+#     try:
+#         postdata = request.data.copy()
+#         headers = {
+#           'Content-Type': 'application/json',
+#         }
+#         credentials= get_payment_gateway_credential(request,OrderPayment.PAYPAL)
+#         cid = credentials.get('client_id')
+#         secret = credentials.get('client_secret')
+#         currency = credentials.get('currency')
+#         url = credentials.get('url')
+#         order_url = 'https://api.sandbox.paypal.com/v2/checkout/orders'
+#         print(postdata,'postdata')
+#         if cid and secret and postdata:
+#             postdata = json.dumps(postdata)
+#             order_response = requests.post(order_url, auth=(cid, secret), headers=headers,data=postdata)
+#             print(order_response,'djdjdj')
+#             if order_response.status_code == 201:
+#                 return Response(order_response.json(),status=status.HTTP_201_CREATED)
+#             return Response(order_response.json(),status=status.HTTP_400_BAD_REQUEST)
+#     except Exception as e:
+#         import traceback
+#         traceback.print_exc()
+#         logger.exception("unexpected error!")
+#         raise e

@@ -4900,6 +4900,7 @@ class ProductDetailSerializer(serializers.ModelSerializer):
         fields = (
             'id',
             'title',
+            'description',
             'slug',
             'detail_description',
             'manufacturer',
