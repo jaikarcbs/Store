@@ -78,12 +78,16 @@ text-align: center;
                     <th>Order </th>
 
                     <th>{{'Consign Status'|capfirst}}</th>
+                    <th> Consignment Number</th>
                     
                     <th>Shipping Address</th>
                     
                     <th>{{'order total'|capfirst}}</th>
                     <th>{{'order date'|capfirst}}</th>
+                    {% comment %}
+                      
                     <th>Action</th>
+                    {% endcomment %}
                     
                 </tr>
             </thead>
@@ -94,6 +98,21 @@ text-align: center;
                          {{order.id}}
                     </td>
                     <td>{{order.cnsgn_status.title}}</td>
+                    <td id="form_wrapper"> 
+                      {% if not order.get_consignment_number%}
+                       <input class="btn btn_orange" id="{{order.id}}-consign_req_button" type="submit" value="create consigment">
+                      <div hidden >
+                       <form method="post" action="." class="form-inline">
+                          {% csrf_token %}
+                          <input type="hidden" name="order_id" value="{{ order.id}}" />
+                          <input type="submit" name="submit_cart" value="ConsignCreate">
+                        </form>
+                      </div> 
+                      {% else %}
+                      {{order.get_consignment_number}}
+                      {% endif %}
+
+                     </td>
                     
                     <td>{{order.shipping_name|default_if_none:""}}
                         {{order.shipping_address_1|default_if_none:""}}
@@ -109,17 +128,17 @@ text-align: center;
                    
                     <td>{{order.order_date}}</td>
                     
+                        {% comment %}
                     <td>
                         {% if order.get_status_display != "Shipped"  %}
                             {% if order.get_status_display != "Cancelled"  %}
-                        {% comment %}
                             
-                        {% endcomment %}
                                 
                                 <a class="btn btn-outline-success" href="#" > Create Consignment</a>
                             {% endif %}
                         {% endif %}
                     </td>
+                        {% endcomment %}
 
                     
                 </tr>
@@ -149,5 +168,31 @@ $(document).ready(function () {
 
 
 });
+</script>
+<script >
+  $('#form_wrapper').on('click', "input[id$='-consign_req_button']", function() {
+          var id_part = this.id
+          var id_parts = id_part.split("-")
+          var order_id = id_parts[0]
+          var data = []
+          data.push({name:'order_id',value:order_id})
+          $.ajax({
+             type : "POST", 
+             data: $.param(data),
+             success: function(data){
+              alert("success")
+             },
+
+             failure: function(err) {
+              console.log(err,'errors')
+              alert("failure")
+                 
+             }
+         
+          });
+    });
+
+
+
 </script>
 {% endblock scripts %}

@@ -77,8 +77,8 @@ class CollectRequest(DHLBase):
     def as_dict(self):
         d = super(CollectRequest, self).as_dict()
 
-        # d.pop("end_point")
-        # d.pop("resource")
+        d.pop("endPoint")
+        d.pop("resource")
         return d
 
     def post(self, api_key):
