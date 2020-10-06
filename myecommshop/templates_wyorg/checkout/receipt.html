@@ -104,8 +104,8 @@
                        <p class="mb-0"><strong>{{ order.shipping_name }}</strong></p>
                         <p class="mb-0">{{ order.shipping_address_1|default_if_none:"" }}</p>
                         <p class="mb-0">{{ order.shipping_address_2|default_if_none:"" }}</p>
-                        <p class="mb-0">{{ order.shipping_city_name|default_if_none:"" }}, {{ order.shipping_state }}- {{ order.shipping_zip }}</p>
-                        <p class="mb-0">{{ order.shipping_country }}</p>
+                        <p class="mb-0"><strong>{{ order.shipping_city_name|default_if_none:"" }}, {{ order.shipping_state }}- {{ order.shipping_zip }}</strong></p>
+                        <p class="mb-0"><strong>{{ order.shipping_country }}</strong></p>
                     </div>
                     <div class="col-md-4">
                         <p class="font_13 color_brown"> <strong> PAYMENT METHOD </strong></p>
