@@ -1,6 +1,6 @@
 <div class="{% if rcon.is_full_width %} container-fluid p-0 mt-2
                     {% else %}container mt-2 {% endif %} ">
-    <h4 class="text-center"><strong>{{ rcon.page_chunk.title|title }}</strong></h4>
+    <h6 class="{% if rcon.page_chunk.is_center %} text-center {% endif %}" style="font-size:{{rcon.page_chunk.font_size}}px;"> {% if rcon.page_chunk.is_bold %}<strong>{{ rcon.page_chunk.title|title }}</strong> {% else %}{{ rcon.page_chunk.title|title }}{% endif %} </h6>
     <div class="row mt-2 {% if rcon.cols == '1-col' %} slider_col_1
     {% elif rcon.cols == '2-col' %} slider_col_2 {% else %} vendor-logos-slide  {% endif %}">
         {% for i in rcon.page_chunk.items %}

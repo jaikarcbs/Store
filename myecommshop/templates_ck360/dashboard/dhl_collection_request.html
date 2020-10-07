@@ -32,13 +32,30 @@
 </style>
 {% endblock inline_css_style %}
 {% block content_body %}
-<div class="container-fluid mt-5">
+{% comment %}
+  
+<section class="breadcrumb-section breadcrumb-section-xs">
+  <div class="container-fluid breadcrumb-container no-bottom-margin">
+    <nav class="breadcrumb breadcrumb_ck360 ">
+      <a href="{% url 'new_home' %}" class="breadcrumb-item">Home </a>
+       
+    <a class="breadcrumb-item" href="{% url 'vendor_dashboard_mng_dhl_shipment' vendor_slug=vendor_slug %}">DHL Delivery </a>
+    <span class="breadcrumb-item active"> Collection Requests</span>
+    </nav>
+  </div>
+</section>
+{% endcomment %}
+<div class="container-fluid mt-3">
    
             <h5>Store Dashboard - {{ vendor_title }}</h5>
+            <div class="box-tools pull-right" style="margin-left: 924px;">
+
+
+                    <a  href="{% url 'vendor_dashboard_mng_dhl_shipment' vendor_slug=vendor_slug%}">Back to Order List</a>
+                </div>
             
             
-  <br>
-  <div class="container-fluid">
+  
      <div>
       <a href="{% url 'add_dhl_collection_request' vendor_slug=vendor_slug %}" class="btn btn_orange btn-block active col-md-3">Add Collection Request</a>
     </div>
@@ -89,7 +106,6 @@
         </div>
       </div>
     </div>
-  </div>
 </div>
 
 

@@ -7600,17 +7600,60 @@ def delete_super_admin_catalog_setup_shipping_charges(request,pk):
 
 
 def vendor_dashboard_mng_shipment(request, vendor_slug=None, template_name='dashboard/vendor_dashboard_mng_shipment.html'):
-
     allow_admin_users_only(request)
 
-    # if not (request.user.is_authenticated and request.user.is_staff == True):
-    #     return render(request, '404.html')
-
-    context = {'vendor_slug':vendor_slug,}
+    # vendor_slug = None
+    vendor_admin = None
+    order_list = None
     vendor_title = Vendor.objects.get(slug=vendor_slug).title
-    order_qs=Order.objects.filter(vendor__slug = vendor_slug, del_api_enum="self", status=Order.SUBMITTED)
-    context.update({'order_list':order_qs, 'vendor_title':vendor_title})
-    return render(request, template_name, context)
+    order_status = None
+
+    # if this is a POST request we need to process the form data
+    if request.method == 'POST':
+        # create a form instance and populate it with data from the request:
+        form = OrderFilterForm(request.POST)
+        # check whether it's valid:
+        if form.is_valid():
+            # process the data in form.cleaned_data as required
+            # ...
+            # redirect to a new URL:
+            # return HttpResponseRedirect('/thanks/')
+            order_status = form.cleaned_data.get(
+                'order_status', Order.SUBMITTED)
+
+    # if a GET (or any other method) we'll create a blank form
+    else:
+        initial = {'order_status': Order.SUBMITTED, }
+        order_status = Order.SUBMITTED
+        form = OrderFilterForm(initial=initial)
+
+    orders = Order.objects.filter(status__in=[order_status],del_api_enum="self",).select_related('vendor').select_related('vendor_city').select_related('coupon')
+
+    for ords in orders:
+        if request.user.is_staff == True and request.user.is_superuser == False and ords.visible_to_vendor==True:
+
+            vendor_admin = get_object_or_404(
+                VendorAdminUser.objects.select_related(), user=request.user)
+            vendor_slug = vendor_admin.vendor.slug
+
+            if settings.ECOMM_COUNTRY == "UK":
+                order_list = Order.objects.filter(status__in=[order_status],del_api_enum="self", vendor__slug=vendor_slug).select_related('vendor')
+            else:
+                order_list = Order.objects.filter(status__in=[order_status],del_api_enum="self", vendor__slug=vendor_slug,visible_to_vendor=True).select_related('vendor')
+            # pending_orders = Order.objects.filter( status__in=[Order.SUBMITTED, Order.PROCESSED, Order.SHIPPED, Order.CANCELLED], vendor__slug=vendor_slug)
+
+        if request.user.is_superuser == True:
+            if vendor_slug :
+                order_list = Order.objects.filter(
+                    status__in=[order_status],del_api_enum="self", vendor__slug=vendor_slug).select_related('vendor')
+            else:
+                order_list = Order.objects.filter(
+                    status__in=[order_status],del_api_enum="self",).select_related('vendor')
+
+        # pending_orders = Order.objects.filter( status__in=[Order.SUBMITTED, Order.PROCESSED, Order.SHIPPED, Order.CANCELLED])
+
+    return render(request, template_name, locals())
+
 
 from checkout.models import Consignment, DelAddress, DelContactInfo, DelChoiceSvcCodeMap
 def vendor_dashboard_mng_dhl_shipment(request, vendor_slug=None, template_name='dashboard/vendor_dashboard_mng_dhl_shipment.html'):
