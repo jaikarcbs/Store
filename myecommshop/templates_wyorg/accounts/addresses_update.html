@@ -207,7 +207,7 @@
                           action="{% url 'your_address_update' address_id=address_id %}">
                         {% csrf_token %}
                         <input type="hidden" name="action" value="NEW_ADDRESS">
-                        <div class="d-row font_size_14">
+                        <div class="d-row">
                             {% crispy new_address_form %}
                         </div>
                         <div class="text-center">
