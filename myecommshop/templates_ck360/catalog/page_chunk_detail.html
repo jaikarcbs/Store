@@ -101,6 +101,12 @@
             {{object.limit_to|default_if_none:""}}</div>
         <div class="col-md-3"><strong>Created by :</strong>
             {{object.created_by|default_if_none:""}}</div>
+            <div class="col-md-3"><strong>Bold :</strong>
+            {{object.is_bold|yesno:"Yes,No"}}</div>
+            <div class="col-md-3"><strong>Center :</strong>
+            {{object.is_center|yesno:"Yes,No"}}</div>
+            <div class="col-md-3"><strong>Font Size :</strong>
+            {{object.font_size|default_if_none:""}}</div>
         <div class="col-md-12">
             <div class="table-responsive">
                 <table class="table table-bordered">
