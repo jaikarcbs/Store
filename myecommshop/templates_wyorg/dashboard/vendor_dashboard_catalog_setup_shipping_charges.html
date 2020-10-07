@@ -52,7 +52,7 @@ table.dataTable tr th.select-checkbox.selected::after {
               <li class="nav-item" ><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_delivery_option' vendor_slug=vendor_slug %}">Delivery Option</a></li> 
                  <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_payment_option' vendor_slug=vendor_slug %}">Payment Option</a></li>
                   <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_freeshpordval' vendor_slug=vendor_slug %}">Free Shipping Order Value</a></li>
-
+               <li class="nav-item"><a class="nav-link " href="{% url 'vendor_dashboard_vendordelapi' vendor_slug=vendor_slug %}">Delivery Config</a></li>
             </ul>
         {% if use_shared_catalog == False %}
 

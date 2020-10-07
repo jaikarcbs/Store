@@ -259,8 +259,56 @@ text-shadow: rgb(176, 190, 217) 1px 1px, rgb(176, 190, 217) -1px -1px, rgb(176, 
                     </div>
                 </li>
                 <li class="nav-item">
-                    <div id="delivery_config_link" class="nav-link cursor_pointer" data-toggle="tab" href="#delivery_config">
-                        Delivery Config
+                    <div class="nav-link cursor_pointer" data-toggle="collapse" href="#collapsible_delivery_config">
+                        Delivery Config </div>
+                    <div id="collapsible_delivery_config" class="collapse">
+                        <ul class="nav flex-column ml-3">
+                            <li class="nav-item">
+                                <a id="category_link" class="nav-link" data-toggle="tab" href="#delivery_api" onclick="location.href='{% url 'delivery_api'%}'">&nbsp;&nbsp;
+                                    Delivery Api
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a id="tax_classes_link" class="nav-link " data-toggle="tab" href="#delivery_type" onclick="location.href='{% url 'delivery_type'%}'">&nbsp;&nbsp;
+                                    Add Delivery Type </a>
+                            </li>
+                            <li class="nav-item">
+                                <a id="tax_classes_link" class="nav-link" data-toggle="tab" href="#delivery_zone" onclick="location.href='{% url 'delivery_zone'%}'">&nbsp;&nbsp;
+                                    Delivery Zone</a>
+                            </li>
+
+ <!--                            <li class="nav-item">
+                                <a id="tax_classes_link" class="nav-link" data-toggle="tab" href="#cat_setup_tax_classes" onclick="location.href='{% url 'dashboard_catalog_setup_taxclass'%}'">&nbsp;&nbsp;
+                                    Tax Classes </a>
+                            </li> -->
+<!--                             <li class="nav-item">
+                                <a id="hsn_code_link" class="nav-link" data-toggle="tab" href="#cat_setup_hsn_code" onclick="location.href='{% url 'dashboard_catalog_setup_hsncode'%}'">&nbsp;&nbsp;
+                                    HSN Code </a>
+                            </li>
+                            <li class="nav-item">
+                                <a id="attr_options_link" class="nav-link" data-toggle="tab" href="#cat_setup_attr_options" onclick="location.href='{% url 'dashboard_catalog_setup_attributeoption'%}'">&nbsp;&nbsp;
+                                    Attribute Options </a>
+                            </li>
+                            <li class="nav-item">
+                                <a id="brand_link" class="nav-link" data-toggle="tab" href="#cat_setup_brand" onclick="location.href='{% url 'dashboard_catalog_setup_brand'%}'">&nbsp;&nbsp;
+                                    Brand
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a id="products_link" class="nav-link" data-toggle="tab" href="#cat_setup_products" onclick="location.href='{% url 'dashboard_catalog_setup_product'%}'">&nbsp;&nbsp;
+                                    Products
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a id="upload_image_link" class="nav-link" data-toggle="tab" href="#cat_setup_upload_image" onclick="location.href='{% url 'super_admin_dashboard_upload_image'%}'">&nbsp;&nbsp;
+                                    Upload Image </a>
+                            </li>
+                            <li class="nav-item">
+                                <a id="shipping_charges_group_link" class="nav-link " data-toggle="tab" href="#cat_setup_ship_charge_grp" onclick="location.href='{% url 'super_admin_catalog_setup_shipping_charges'%}'">&nbsp;&nbsp;
+                                    Shipping
+                                    Charges Group </a>
+                            </li> -->
+                        </ul>
                     </div>
                 </li>
       

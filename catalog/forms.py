@@ -126,6 +126,9 @@ class PageChunkForm(forms.Form):
     is_active = forms.BooleanField(initial=True)
     limit_to = forms.CharField(initial=10)
     created_by = forms.ChoiceField(required=True)
+    is_bold = forms.BooleanField(initial=True,required=False)
+    is_center = forms.BooleanField(initial=True,required=False)
+    font_size = forms.IntegerField(initial=16)
     def __init__(self, *args, **kwargs):
         choices_chunk_types = get_chunk_types()
         # vendor = None

@@ -260,6 +260,47 @@ text-align: center;
                         Order Value
                     </div>
                 </li>
+                <li class="nav-item">
+                    <div class="nav-link cursor_pointer" data-toggle="collapse" href="#collapsible_delivery_config">
+                        Delivery Config </div>
+                    <div id="collapsible_delivery_config" class="collapse">
+                        <ul class="nav flex-column ml-3">
+                            <li class="nav-item">
+                                <a id="category_link" class="nav-link " data-toggle="tab" href="#delivery_api" onclick="location.href='{% url 'delivery_api'%}'">&nbsp;&nbsp;
+                                    Delivery Api
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a id="tax_classes_link" class="nav-link" data-toggle="tab" href="#delivery_zone" onclick="location.href='{% url 'delivery_zone'%}'">&nbsp;&nbsp;
+                                    Delivery Zone</a>
+                            </li>
+                            <li class="nav-item">
+                                <a id="tax_classes_link" class="nav-link " data-toggle="tab" href="#delivery_type" onclick="location.href='{% url 'delivery_type'%}'">&nbsp;&nbsp;
+                                    Delivery Type </a>
+                            </li>
+                            <li class="nav-item">
+                                <a id="tax_classes_link" class="nav-link" data-toggle="tab" href="#delivery_slot" onclick="location.href='{% url 'delivery_slot'%}'">&nbsp;&nbsp;
+                                    Delivery Slot </a>
+                            </li>
+                            <li class="nav-item">
+                                <a id="delivery_choice" class="nav-link" data-toggle="tab" href="#delivery_choice" onclick="location.href='{% url 'delivery_choice'%}'">&nbsp;&nbsp;
+                                    Delivery Choice </a>
+                            </li>
+                         <li class="nav-item">
+                                <a id="servicecode_list" class="nav-link" data-toggle="tab" href="#servicecode_list" onclick="location.href='{% url 'servicecode_list'%}'">&nbsp;&nbsp;
+                                    Service Code </a>
+                            </li>
+                         <li class="nav-item">
+                                <a id="consignstatus_list" class="nav-link" data-toggle="tab" href="#consignstatus_list" onclick="location.href='{% url 'consignstatus_list'%}'">&nbsp;&nbsp;
+                                      Consign Status</a>
+                            </li>
+                         <li class="nav-item">
+                                <a id="delapikeyname_list" class="nav-link" data-toggle="tab" href="#delapikeyname_list" onclick="location.href='{% url 'delapikeyname_list'%}'">&nbsp;&nbsp;
+                                      Delivery Api Key</a>
+                            </li>
+                        </ul>
+                    </div>
+                </li>
             </ul>
         </div>
         <div class="col-md-9 col-sm-9 shadow">
