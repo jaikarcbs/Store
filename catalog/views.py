@@ -491,6 +491,9 @@ def make_pagechunks(chunk_types, kwargs):
         brand__slug = attr.ib()
         brand__title = attr.ib()
         limit_to = attr.ib()
+        is_bold = attr.ib()
+        is_center = attr.ib()
+        font_size = attr.ib()
         id = attr.ib()
         items = attr.ib(default=attr.Factory(list))
 
@@ -538,6 +541,9 @@ def make_pagechunks(chunk_types, kwargs):
         'brand__title',
         # 'is_active',
         'limit_to',
+        'is_bold',
+        'is_center',
+        'font_size',
     )
     if 'vendor' in kwargs.keys():
         vendor = kwargs['vendor']

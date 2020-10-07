@@ -323,6 +323,9 @@ def save_page_chunk(page_record, page_chunk_object, instance_id, chunk_items_dic
         pagechunk_instance.is_active = page_chunk_object.is_active
         pagechunk_instance.limit_to = page_chunk_object.limit_to
         pagechunk_instance.created_by = page_chunk_object.created_by
+        pagechunk_instance.is_bold = page_chunk_object.is_bold
+        pagechunk_instance.is_center = page_chunk_object.is_center
+        pagechunk_instance.font_size = page_chunk_object.font_size
         pagechunk_instance.save()
 
         deleted_items_list = []
@@ -472,6 +475,9 @@ def make_page_chunk_object(form_cleaned_data, formset_cleaned_data_list):
         is_active = form_cleaned_data.get('is_active'),
         limit_to = form_cleaned_data.get('limit_to'),
         created_by = form_cleaned_data.get('created_by'),
+        is_bold = form_cleaned_data.get('is_bold'),
+        is_center = form_cleaned_data.get('is_center'),
+        font_size = form_cleaned_data.get('font_size'),
         page_chunks = []
        )
     for data_dict in formset_cleaned_data_list:
@@ -530,6 +536,9 @@ class PageChunkObj(object):
     is_active = attr.ib(default=None)
     limit_to = attr.ib(default=None)
     created_by = attr.ib(default=None)
+    is_bold = attr.ib(default=None)
+    is_center = attr.ib(default=None)
+    font_size = attr.ib(default=None)
     page_chunks = attr.ib(default=attr.Factory(list))
 
 @attr.s
@@ -951,6 +960,9 @@ def create_pagechunk_initials(instance):
         'is_active':instance.is_active,
         'limit_to':instance.limit_to,
         'created_by':instance.created_by,
+        'is_bold':instance.is_bold,
+        'is_center':instance.is_center,
+        'font_size':instance.font_size,
     }
     items = instance.chunk_items.all().select_related('vendor_product').select_related('brand').select_related('category')
     for item in items:

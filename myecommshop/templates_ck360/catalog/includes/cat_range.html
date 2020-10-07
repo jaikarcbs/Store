@@ -30,7 +30,7 @@
         {% else %}
             <div class="container mt-2" >
         {% endif %}
-    <h4 class="text-center"><strong> {{ rcon.page_chunk.title|title }}</strong></h4>
+    <h6 class="{% if rcon.page_chunk.is_center %} text-center {% endif %}" style="font-size:{{rcon.page_chunk.font_size}}px;"> {% if rcon.page_chunk.is_bold %}<strong>{{ rcon.page_chunk.title|title }}</strong> {% else %}{{ rcon.page_chunk.title|title }}{% endif %} </h6>
     {% if rcon.cols == '1-col' %}
     <div class="row mt-2 slider_col_1">
     {% elif rcon.cols == '2-col' %}

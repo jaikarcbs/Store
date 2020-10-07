@@ -1,5 +1,7 @@
 {% load catalog_tags %}
 {% load static %}
+<!DOCTYPE html>
+
 <html>
 
 <head>
@@ -11,34 +13,36 @@
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <!-- Tell the browser to be responsive to screen width -->
     <meta content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" name="viewport">
+        <meta http-equiv="Content-Type" content="text/html charset=UTF-8" />
+
 </head>
 
 <body style="margin: 0;font-family: Open Sans;font-weight: 400;color: #666666;">
 
-    <div class="container" style="max-width: 700px;margin: 0 auto;border: 1px solid #dddddd; margin-top: 30px;padding: 20px;">
+    <table cellpadding="0" cellspacing="0" border="0" class="container" style="max-width: 700px;margin: 0 auto;border: 1px solid #dddddd; margin-top: 30px;padding: 20px;">
        
-        <section class="container">
+        <tbody class="container">
             <img src="{{SITE_URL}}{% static 'images/logo.svg' %}" style="width: 100px;">
-            <p class="mt-4" style="font-size: 13px;"><strong>Hi, {{username}}</strong></p>
-            <div class="text-justify" style="font-size: 13px;">
-                <p>We are delighted to welcome <strong>{% get_comp_name request %}</strong> to CloudKart360 family!!!</p>
+            <p class="mt-4" style="font-size: 13px;"><b>Hi, {{username}}</b></p>
+            <tr class="text-justify" style="font-size: 13px;">
+                <p>We are delighted to welcome <b>{% get_comp_name request %}</b> to CloudKart360 family!!!</p>
                 <p>Thank you for on-boarding with CloudKart360. Your digital store will be running 365 days a year, 24/7 allowing your customers to show anywhere anytime. </p>
                 <p>To activate your account, click this link within
                 48 hours <a href="{{SITE_URL}}/accounts/vendor_admin_confirm/{{activation_key}}/" style="text-decoration: none;color: #010101;font-size: 13px;">{{SITE_URL}}/accounts/vendor_admin_confirm/{{activation_key}}</a></p>
                 <p>You can access the store admin backend using the following credentials:</p>
-                <p class="mb-0"><strong>Username:{{username}}</strong></p>
-                <p><strong>Password:{{password}}</strong></p>
+                <p class="mb-0"><b>Username:{{username}}</b></p>
+                <p><b>Password:{{password}}</b></p>
                 <p>Please access the store set up document from <a href="#/">here</a>.</p>
                 <p>Hurray!, you have now access to CloudKart360’s vast customer base. You can either upload your own catalogue or clone from our vast catalogs. You have now free access to our payment gateway & delivery partner networks, along with the provision
                     to integrate your preferred payment gateway partners as well. Set up your own store offers and avail the services of our marketing team for promotions.
                 </p>
                 <p>Your store will be free to opt out from this subscription anytime you wish. </p>
                 <p>We wish you busy days ahead!!! Happy Sales!!!</p>
-                <p class="mb-0" style="color: #f47920;"><strong>Regards,</strong></p>
-                <p style="color: #f47920;"><strong>Team CloudKart360</strong></p>
-            </div>
-        </section>
-    </div>
+                <p class="mb-0" style="color: #f47920;"><b>Regards,</b></p>
+                <p style="color: #f47920;"><b>Team CloudKart360</b></p>
+            </tr>
+        </tbody>
+    </table>
 
 </body>
 

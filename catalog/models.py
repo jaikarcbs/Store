@@ -2227,6 +2227,9 @@ class  PageChunk(TimeFramedModel, TimeStampedModel, TitleDescriptionModel):
     is_active = models.BooleanField(default=True)
     limit_to = models.PositiveSmallIntegerField(default=10)
     created_by = models.ForeignKey(User, on_delete=models.SET_NULL, blank=True,null=True)
+    is_bold = models.BooleanField(default=True)
+    is_center = models.BooleanField(default=True)
+    font_size = models.PositiveSmallIntegerField(default=16)
 
     class Meta:
         verbose_name = "PageChunk"
