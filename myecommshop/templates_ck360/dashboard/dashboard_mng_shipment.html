@@ -78,43 +78,160 @@ text-align: center;
     <div class="table-responsive">
         <table id="mng_shipment" class="table table-bordered table-hover">
             <thead>
-                <tr>
-                    <th>Order </th>
-                    <th>{{'status'|capfirst}}</th>
-                    
-                    <th>Shipping Address</th>
-                    
-                    <th>{{'order total'|capfirst}}</th>
-                    <th>{{'order date'|capfirst}}</th>
-     
-                </tr>
-            </thead>
-            <tbody>
-                {% for order in order_list %}
-                <tr>
-                    <td>
-                         {{order.id}}
-                    </td>
-                    <td>{{order.get_status_display}}</td>
-                    
-                    <td>{{order.shipping_name|default_if_none:""}}
-                        {{order.shipping_address_1|default_if_none:""}}
-                        {{order.shipping_address_2|default_if_none:""}}
-                        {{order.shipping_city|default_if_none:""}}
-                        {{order.shipping_city_name|default_if_none:""}}
-                        {{order.shipping_state_name|default_if_none:""}}
-                        {{order.shipping_state|default_if_none:""}}
-                        {{order.shipping_country|default_if_none:""}}
-                        {{order.shipping_zip|default_if_none:""}}</td>
-                    
-                    <td>{{order.order_total}}</td>
-                   
-                    <td>{{order.order_date}}</td>
-                 
-                    
-                </tr>
-                {% endfor %}
-            </tbody>
+                        <tr>
+                            <th>Order #</th>
+                            <th>Action</th>
+                                <th>{{'status'|capfirst}}</th>
+                                <th>{{'email'|capfirst}}</th>
+                                <th>{{'phone'|capfirst}}</th>
+                                <th>Shipping Address</th>
+                                <th>Billing Address</th>
+                                <th>{{'created'|capfirst}}</th>
+                                <th>{{'modified'|capfirst}}</th>
+                                <th>{{'order total'|capfirst}}</th>
+                                <th>{{'payment method'|capfirst}}</th>
+                                <th>{{'store business name'|capfirst}}</th>
+                                <th>{{'comments'|capfirst}}</th>
+                                <th>{{'airway bill no'|capfirst}}</th>
+
+                                <th>{{'order date'|capfirst}}</th>
+                                <th>{{'user'|capfirst}}</th>
+                                <th>{{'store state id'|capfirst}}</th>
+                                <th>{{'delivery instructions'|capfirst}}</th>
+                                <th>{{'cash on delivery percent'|capfirst}}</th>
+                                <th>{{'cash on delivery charges'|capfirst}}</th>
+                                <th>{{'shipping charges slab from gms'|capfirst}}</th>
+                                <th>{{'shipping charges slab to gms'|capfirst}}</th>
+                                <th>{{'shipping charges'|capfirst}}</th>
+                                <th>{{'delivery option'|capfirst}}</th>
+                                <th>{{'delivery option title'|capfirst}}</th>
+                                <th>{{'delivery option percent'|capfirst}}</th>
+                                <th>{{'delivery option charges'|capfirst}}</th>
+                                <th>{{'avail credit'|capfirst}}</th>
+                                <th>{{'availed credit amount'|capfirst}}</th>
+                                <th>{{'entry tax percent'|capfirst}}</th>
+                                <th>{{'entry tax'|capfirst}}</th>
+                                <th>{{'entry tax title'|capfirst}}</th>
+                                <th>{{'entry tax amount'|capfirst}}</th>
+                                <th>{{'balance payable by payment method'|capfirst}}</th>
+
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for order in pending_orders %}
+                            <tr>
+                                <td>
+                                    {{order.id}}
+                                </td>
+                                <td>
+                                    {% comment %}
+                                        
+                                    <table>
+                                        <tr>
+                                            <td>
+                                    {% endcomment %}
+                                    {% comment %}
+                                    {% endcomment %}
+                                        
+                                                <a href="{% url 'admin_order_detail' vendor_slug=order.vendor.slug order_id=order.id %}"><font color="blue"> Detail</font></a>
+                                                {%if  request.user.is_superuser  and order.get_status_display == 'Submitted' or order.get_status_display == 'Processed' %}
+                                                &nbsp;&nbsp;<a href="{% url 'admin_order_edit' order_id=order.id %}"><font color="#6798C4"><i class="fa fa-edit fa-lg"></i></font></a>
+                                                {%endif%}
+                                            </td>
+                                        
+                                        {% comment %}
+                                        </tr>
+                                            
+                                        {%if  request.user.is_superuser  and order.get_status_display == 'Submitted' or order.get_status_display == 'Processed' %}
+                                        <tr>
+                                            <th>
+                                                <!-- <input type="submit" value="Edit" class="btn btn-primary"> -->
+                                                <a href="{% url 'admin_order_edit' order_id=order.id %}"><font color="#6798C4"><i class="fa fa-edit fa-2x"></i></font></a>
+                                            </th>
+                                        </tr>
+                                        {%endif%}
+                                    </table>
+                                        {% endcomment %}
+
+
+
+
+                                </td>
+                                <td>{{order.get_status_display}} 
+                                    &nbsp;&nbsp;
+                                    {% comment %}
+                                        {%if  request.user.is_superuser and order.visible_to_vendor == False  and order.get_status_display == 'Submitted'  %}
+                                        {% if vendor_slug %}
+                                        <a href="{% url 'visile_to_vendor_slug' order_id=order.id vendor_slug=order.vendor.slug  %}" class="btn btn_orange" ><font color="#6798C4"></font>Visible To Store</a>
+                                       {% else %}
+                                       <a href="{% url 'visile_to_vendor' order_id=order.id  %}" class="btn btn_orange" ><font color="#6798C4"></font>Visible To Store</a>
+
+                                         {%endif%}
+                                         {%endif%}
+                                    {% endcomment %}
+
+                                </td>
+                                <td>{{order.email}}</td>
+                                <td>{{order.phone}}</td>
+                                <td>{{order.shipping_name}}
+                                    {{order.shipping_address_1}}
+                                    {{order.shipping_address_2}}
+                                    {{order.shipping_city}}
+                                    {{order.shipping_city_name}}
+                                    {{order.shipping_state_name}}
+                                    {{order.shipping_state}}
+                                    {{order.shipping_country}}
+                                {{order.shipping_zip}}</td>
+                                <td>{{order.billing_name}}
+                                    {{order.billing_address_1}}
+                                    {{order.billing_address_2}}
+                                    {{order.billing_city}}
+                                    {{order.billing_city_name}}
+                                    {{order.billing_state_name}}
+                                    {{order.billing_state}}
+                                    {{order.billing_country}}
+                                {{order.billing_zip}}</td>
+                                <td>{{order.created}}</td>
+                                <td>{{order.modified}}</td>
+                                <td>{{order.order_total}}</td>
+                                <td>{{order.get_payment_method_display}}</td>
+                                <td>{{order.vendor_exact_business_name|default_if_none:order.vendor_title}}</td>
+                                <td>{{order.comments|default:""}}</td>
+                                <td>{{order.airway_bill_no|default:""}}</td>
+                                <td>{{order.order_date}}</td>
+                                <td>{{order.user}}</td>
+                                <td>{{order.vendor_state_id}}</td>
+
+                                <td>{{order.delivery_instructions}}</td>
+                                <td>{{order.cash_on_delivery_percent}}</td>
+                                <td>{{order.cash_on_delivery_charges}}</td>
+                                <td>{{order.shipping_charges_slab_from_gms}}</td>
+                                <td>{{order.shipping_charges_slab_to_gms}}</td>
+                                <td>{{order.shipping_charges}}</td>
+                                <td>{{order.delivery_option|default:""}}</td>
+                                <td>
+                                    {% if order.delivery_option_title == "-1" %}
+                                          <p>Standard Delivery</p>
+                                    {% elif order.delivery_option_title == "-2" %}
+                                          <p>Click And Collect</p>
+                                    {% else %}
+                                      <p>{{order.delivery_option_title|default:""}}</p>
+                                    {% endif %}
+                                </td>
+                                <td>{{order.delivery_option_percent}}</td>
+                                <td>{{order.delivery_option_charges}}</td>
+                                <td>{{order.avail_credit}}</td>
+                                <td>{{order.availed_credit_amount}}</td>
+                                <td>{{order.entry_tax_percent}}</td>
+                                <td>{{order.entry_tax|default:""}}</td>
+                                <td>{{order.entry_tax_title|default:""}}</td>
+                                <td>{{order.entry_tax_amount}}</td>
+                                <td>{{order.balance_payable_by_payment_method}}</td>
+
+
+                            </tr>
+                        {% endfor %}
+                    </tbody>
         </table>
     </div>
 </div>

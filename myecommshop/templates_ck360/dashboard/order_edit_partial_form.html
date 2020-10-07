@@ -193,7 +193,12 @@
     <div class="col-md-12 no-padding text-center">
       {# <input type="submit" value="Save" class="btn btn-info" name="save" /> #}
       <input type="submit" value="Save" class="btn btn_orange" />
-      <input type='button' value='Cancel' class='btn btn-defult' onclick=location.href="{% url 'pending_order_list' vendor_slug=order.vendor.slug%}";>
+
+      {% if order.vendor.slug in request.path %}
+      <input type='button' value='Cancel' class='btn btn-defult' onclick=location.href="{% url 'vendor_dashboard_mng_shipment' vendor_slug=order.vendor.slug%}";>
+      {% else %}
+       <input type='button' value='Cancel' class='btn btn-defult' onclick=location.href="{% url 'pending_order_list' vendor_slug=order.vendor.slug%}";>
+      {% endif %}
     </div></div>
   </div>
 </section>
