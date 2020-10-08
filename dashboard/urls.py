@@ -344,6 +344,8 @@ urlpatterns = [
 
     url(r'^superadmin_dashboard_order_list/$', order_edit_views.order_item_list, {}, 'order_item_list'),
     # url(r'^order1/(?P<order_id>[\d]+)/edit_order2/$', order_edit_views.order_edit2, {'template_name': 'dashboard/order_edit_partial_form2.html'}, 'admin_order_edit'),
+    url(r'^(?P<vendor_slug>[\w-]+)/user_list/$', views1.user_data_list, {}, 'user_data_list'),
+
 
 ]
 
