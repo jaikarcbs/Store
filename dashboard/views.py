@@ -6427,6 +6427,43 @@ def clone_catalog_data(request,vendor_slug):
                             )
                 cat_rec.save()
                 # cat_recs_to_add.append(cat_rec)
+
+            elif c_slug in cat_list:
+                parent = None
+                if cat.parent:
+                    try:
+                        slug_str = "%s %s " % (cat.parent.name,vendor)
+                        cp_slug = slugify(force_text(slug_str))
+                        parent = Category.objects.get(vendor=vendor,slug=cp_slug)
+                    except:
+                        chld_cat = Category(
+                            vendor=vendor,
+                            name=cat.parent.name,
+                            slug=cp_slug,
+                            description=cat.parent.description,
+                            is_active=cat.parent.is_active,
+                            meta_keywords=cat.parent.meta_keywords,
+                            meta_description=cat.parent.meta_description,
+                            commission_percent=cat.parent.commission_percent,
+                            show_in_main_menu=cat.parent.show_in_main_menu,
+                            menu_order=cat.parent.menu_order,
+                            show_in_faceted_nav=cat.parent.show_in_faceted_nav,
+                            parent=None,
+                            image=cat.parent.image,
+                            )
+                        parent = chld_cat.save()
+
+                cat_updt = Category.objects.get(slug=c_slug,vendor=vendor)
+                cat_updt.meta_keywords=cat.meta_keywords
+                cat_updt.meta_description=cat.meta_description
+                cat_updt.commission_percent=cat.commission_percent
+                cat_updt.show_in_main_menu=cat.show_in_main_menu
+                cat_updt.menu_order=cat.menu_order
+                cat_updt.show_in_faceted_nav=cat.show_in_faceted_nav
+                cat_updt.parent=parent
+                cat_updt.image=cat.image
+                cat_updt.save()
+
         # Category.objects.bulk_create(cat_recs_to_add,100)
       
         #---BRAND-----
@@ -6450,7 +6487,19 @@ def clone_catalog_data(request,vendor_slug):
                     catgry = Category.objects.get(vendor=vendor,slug=c_slug)
                     if catgry:
                         brand_rec.categories.add(catgry)
-                  
+            elif b_slug in brand_list:
+                brand_updte = Brand.objects.get(slug=b_slug,vendor=vendor)
+                brand_updte.description=brand.description
+                brand_updte.image=brand.image
+                brand_updte.is_top_brand=brand.is_top_brand
+                brand_updte.save()
+                for m_cat in brand.categories.all():
+                    slug_str = "%s %s " % (m_cat.name,vendor)
+                    c_slug = slugify(force_text(slug_str))
+                    catgry = Category.objects.get(vendor=vendor,slug=c_slug)
+                    if catgry:
+                        brand_updte.categories.add(catgry)
+
         #---PRODUCT-----
         prod_recs_to_add = []
         for prod in mascat_products:

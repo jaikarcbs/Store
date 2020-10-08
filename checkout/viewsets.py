@@ -2180,10 +2180,40 @@ def get_payment_methods(request):
         raise e
 
 
-# from checkout.models import OrderPayment
-# from checkout.views import get_payment_gateway_credential
+from checkout.models import OrderPayment,PaymentGateway,PaymentGatewayParam
+from checkout.views import get_payment_gateway_credential
+import json
+@api_view(['GET'])
+@permission_classes((IsAuthenticated,))
+@authentication_classes((TokenAuthentication,))
+def get_payment_credential(request,pg_method):
+    # pg_method = OrderPayment.PAYPAL
+
+    try:
+        credentials= get_payment_gateway_credential(request,pg_method)
+        return Response(credentials)
+    except Exception as e:
+        import traceback
+        traceback.print_exc()
+        logger.exception("unexpected error!")
+        raise e
+
+@api_view(['GET'])
+@permission_classes((IsAuthenticated,))
+@authentication_classes((TokenAuthentication,))
+def get_vendor_payment_credential(request,pg_method,vendor_id):
+    
+    try:
+        credentials= get_payment_gateway_credential(request,pg_method,vendor_id)
+        return Response(credentials)
+    except Exception as e:
+        import traceback
+        traceback.print_exc()
+        logger.exception("unexpected error!")
+        raise e
+
+
 # import requests
-# import json
 # @api_view(['POST'])
 # @permission_classes((IsAuthenticated,))
 # @authentication_classes((TokenAuthentication,BasicAuthentication,SessionAuthentication))
