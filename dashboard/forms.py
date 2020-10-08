@@ -2493,3 +2493,21 @@ class CollectionRequestForm(forms.ModelForm):
             'latest_time',
             'special_instructions',
             )
+
+
+
+
+class OrderItemEditForm(forms.Form):
+    vendor_product_name = forms.CharField(max_length=255, required=False)
+    quantity = forms.CharField(max_length=20, initial=1)
+    price = forms.CharField(max_length=20, initial=0, required=False)
+    delete_item = forms.BooleanField(initial=False, required=False)
+
+
+OrderItemEditFormset = forms.formset_factory(OrderItemEditForm, extra=0)
+
+
+
+class CustomerDataForm(forms.Form):
+    phone = forms.CharField(max_length=20)
+    vendor_product_name = forms.CharField(max_length=255, required=False)

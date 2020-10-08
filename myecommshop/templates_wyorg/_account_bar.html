@@ -90,6 +90,9 @@
                 <a class="dropdown-item" href="{% url 'vendor_dashboard_redirect' %}">
                     Dashboard
                 </a>
+                <a class="dropdown-item" href="{% url 'order_item_list' %}">
+                    User Store
+                </a>
             {% endif %}
             {% if request.user.is_superuser %}
                 <a class="dropdown-item" href="{% url THEME_ADMIN_URL|default:"admin:index" %}">
@@ -97,6 +100,9 @@
                 </a>
                 <a class="dropdown-item" href="{% url 'superadmin_dashboard_vendors' %}">
                     Dashboard
+                </a>          
+                <a class="dropdown-item" href="{% url 'order_item_list' %}">
+                    User Store
                 </a>
             {% endif %}
                 <a class="dropdown-item" id="account_logout" href="{% url 'ajax_logout' %}">
@@ -129,4 +135,3 @@
 {% endif %}
 
 
-    

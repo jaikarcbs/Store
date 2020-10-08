@@ -342,6 +342,8 @@ urlpatterns = [
     url(r'^superadmin_dashboard_delapikeyname/(?P<pk>\d+)/update/$', views1.edit_delapikeyname, {}, 'edit_delapikeyname'),
     url(r'^superadmin_dashboard_delapikeyname/(?P<pk>\d+)/delete/$', views1.delete_delapikeynam, {}, 'delete_delapikeynam'),
 
+    url(r'^superadmin_dashboard_order_list/$', order_edit_views.order_item_list, {}, 'order_item_list'),
+    # url(r'^order1/(?P<order_id>[\d]+)/edit_order2/$', order_edit_views.order_edit2, {'template_name': 'dashboard/order_edit_partial_form2.html'}, 'admin_order_edit'),
 
 ]
 
