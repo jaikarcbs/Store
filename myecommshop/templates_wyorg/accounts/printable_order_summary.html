@@ -142,17 +142,22 @@
                     <div class="row">
                       {% for oi in order_items %}
                         <div class="col-md-6 mt-3 border-bottom">
-                            <p> <input type="hidden" name="rgkjptjmrrnpqw" value="1">
+                            <p class="mb-1"> <input type="hidden" name="rgkjptjmrrnpqw" value="1">
                               {{ forloop.counter }} of: <i>{{ oi.title }}</i>
                                 
                             </p>
-                            <p>by:&nbsp;&nbsp;<a href="{% url 'vendor_catalog' vendor_slug=order.vendor.slug %}">{{ oi.vendor_product.vendor }}</a></p>
+                            <p class="mb-1">by:&nbsp;&nbsp;<a href="{% url 'vendor_catalog' vendor_slug=order.vendor.slug %}">{{ oi.vendor_product.vendor }}</a></p>
                             {% if oi.product.sku %} 
                                 <p class="font_size_13">Product SKU: {{ oi.product.sku}}</p>
-                            {% endif %}   
+                            {% endif %} 
+                            <p class="mb-1">Unit Cost : &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <strong>{{ oi.price }}</strong> 
+                            <p class="mb-1">Discount Percent :  &nbsp;&nbsp; &nbsp;&nbsp;<strong>{{ oi.discount_percent }}</strong></p> 
+                            <p class="mb-1">Discount Price :  &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;<strong>{{ oi.discounted_price }}</strong></p>
                             
                         </div>
                         <div class="col-md-6 border-bottom mt-3">
+                        <p>Item Quantity : <span class="pull-right">{{ oi.quantity }}</span></p>
+                        <p>Item Cost : <span class="pull-right"><strong><i class="fa fa-inr"></i> {{ oi.get_item_total_excl_tax }}</strong></span></p>
                         <p><strong>Tax</strong></p>
                         {% for oi_tax in oi.order_item_taxes.all %}
                             <p>{{ oi_tax.tax_class_title }} : <span class="pull-right"><i class="fa fa-inr"></i>{{ oi_tax.tax_amount }}</span></p>
@@ -175,9 +180,9 @@
                         <p class="font_size_13 color_brown"><strong> SHIPPING ADDRESS </strong></p>
                         <hr>
                         <p class="color_green"><strong>{{ order.shipping_name }}</strong></p>
-                        <p>{{ order.shipping_address_1 }}</p>
+                        <p>{{ order.phone }}</p>
+                        <p class="mb-0">{{ order.shipping_address_1 }}</p>
                         <p class="mb-0">{{ order.shipping_address_2|default_if_none:"" }}</p>
-                        <p class="mb-0">{{ order.phone }}</p>
                         <p class="mb-0"><strong>{{ order.shpping_city.name|default_if_none:""}}, {{ order.shipping_state.name }} {{ order.shipping_zip }}</strong></p>
                         <p class="mb-0"><strong>{{ order.shipping_country }}</strong></p>
                         <!-- <p class="mt-3">GST No - {{ order.gst_no|default_if_none:"" }}</p> -->
@@ -186,9 +191,10 @@
                         <p class="font_size_13 color_brown"><strong> BILLING ADDRESS </strong></p>
                         <hr>
                         <p class="color_green"><strong>{{ order.shipping_name }}</strong></p>
-                        <p>{{ order.shipping_address_1 }}</p>
+                        <p>{{ order.phone }}</p>
+
+                        <p class="mb-0">{{ order.shipping_address_1 }}</p>
                         <p class="mb-0">{{ order.shipping_address_2|default_if_none:"" }}</p>
-                        <p class="mb-0">{{ order.phone }}</p>
                         <p class="mb-0"><strong>{{ order.shpping_city.name|default_if_none:""}}, {{ order.shipping_state.name }} {{ order.shipping_zip }}</strong></p>
                         <p class="mb-0"><strong>{{ order.shipping_country }}</strong></p>
                         <p class="mt-3">GST No - {{ order.gst_no|default_if_none:"" }}</p>

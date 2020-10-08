@@ -337,8 +337,11 @@ def make_order_thank_you():
 
 
 def receipt(request, template_name='checkout/receipt.html'):
+    # order_id = request.GET.get('orderId')
     order_thank_you_obj = make_order_thank_you()
     results = request.session.get('order_number', '')
+    order_items_total = decimal.Decimal(0.00)
+    # order_items = None
     if results:
         data = []
         total_reward_points = 0
@@ -350,15 +353,20 @@ def receipt(request, template_name='checkout/receipt.html'):
                     id=order_number)[0]
                 order_items = OrderItem.objects.select_related().filter(
                     order=order)
+                
+
                 # update_reward_points(request, order_items)
                 data.append({'order': order, 'order_items': order_items})
                 total_reward_points+= get_pending_reward_points(request, order_items)
 
+        
         del request.session['order_number']
     else:
         cart_url = reverse('show_cart')
         return HttpResponseRedirect(cart_url)
 
+    for oi in order_items:
+        order_items_total += oi.item_total
     context = {
         'results': results,
         'data': data,
@@ -367,6 +375,7 @@ def receipt(request, template_name='checkout/receipt.html'):
         'order_items': order_items,
         'rewarded': total_reward_points,
         'order_thank_you': order_thank_you_obj,
+        'order_items_total':order_items_total
     }
     return render(request, template_name, context)
 
