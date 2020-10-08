@@ -16,7 +16,15 @@
   <div class="container-fluid breadcrumb-container no-bottom-margin">
     <nav class="breadcrumb breadcrumb_ck360 ">
       <a href="{% url 'new_home' %}" class="breadcrumb-item">Home </a>
+       {% if vendor_slug != "None" and vendor_slug in request.path %}
+    <a class="breadcrumb-item" href="{% url 'vendor_dashboard_mng_shipment' vendor_slug=vendor_slug %}"> Manage Delivery </a>
+      {% else %}
     <a class="breadcrumb-item" href="{% url 'pending_order_list' vendor_slug=vendor_slug %}">Pending Orders List </a>
+      {% endif %}
+
+      {% comment %}
+        
+      {% endcomment %}
     <span class="breadcrumb-item active"> Edited Order List</span>
     </nav>
   </div>

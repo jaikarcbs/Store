@@ -246,8 +246,10 @@ def import_categories(file,app,vendor=None):
                             category = my_category_cache[category_slug]
                         else:
                             try:
-                                category = app.Category.objects.get(slug=category_slug)
-
+                                if vendor and app == catalog_models:
+                                    category = app.Category.objects.get(slug=category_slug,vendor=vendor)
+                                else:
+                                    category = app.Category.objects.get(slug=category_slug)
                             except ObjectDoesNotExist:
                                 objects_added_modified += 1
                                 if vendor and app == catalog_models:
@@ -354,7 +356,8 @@ def import_products(file,app):
     # print reader
     csvfile = file.read().decode('utf-8')
     reader = csv.reader(io.StringIO(csvfile), delimiter=',')
- 
+    logger.error("Uploading Product Catalog")
+
 
     for row in reader:
         # print row
@@ -566,6 +569,10 @@ def import_products(file,app):
                 elif field == "weight_in_grams":
                     if value:
                         weight_in_grams = value
+                    else:
+                        error_in_row = True
+                        record_error += "Please Enter weight_in_grams ! ;"
+
 
                 # variants******************
                 elif field == "is_base_product":
@@ -629,14 +636,21 @@ def import_products(file,app):
                     image_url_slug = None
                     image_url = None
                     img_temp = None
+                    fetch_image = False
 
                     if value and not error_in_row:
                         # TODO: images will be in filesystem
                         # read image from filesystem and save upload
                         # instead of from the internet
                         image_url_slug = value
+                        if slug in prod_dict:
+                            product = prod_dict[slug]
+                            if product and image_url_slug != product.image1_slug:
+                                fetch_image = True
+                        else:
+                            fetch_image = True
 
-                        if image_url_slug in picture_dict and picture_dict[image_url_slug]:
+                        if fetch_image and image_url_slug in picture_dict and picture_dict[image_url_slug]:
 
                             picture = None
                             picture = picture_dict[image_url_slug]
@@ -662,14 +676,21 @@ def import_products(file,app):
                     image_url2_slug = None
                     image_url2 = None
                     img_temp2 = None
+                    fetch_image2 = False
 
                     if value and not error_in_row:
                         # TODO: images will be in filesystem
                         # read image from filesystem and save upload
                         # instead of from the internet
                         image_url2_slug = value
+                        if slug in prod_dict:
+                            product = prod_dict[slug]
+                            if product and image_url2_slug != product.image2_slug:
+                                fetch_image2 = True
+                        else:
+                            fetch_image2 = True
 
-                        if image_url2_slug in picture_dict and picture_dict[image_url2_slug]:
+                        if fetch_image2 and image_url2_slug in picture_dict and picture_dict[image_url2_slug]:
 
                             picture = None
                             picture = picture_dict[image_url2_slug]
@@ -696,14 +717,20 @@ def import_products(file,app):
                     image_url3_slug = None
                     image_url3 = None
                     img_temp3 = None
+                    fetch_image3 =False
 
                     if value and not error_in_row:
                         # TODO: images will be in filesystem
                         # read image from filesystem and save upload
                         # instead of from the internet
                         image_url3_slug = value
-
-                        if image_url3_slug in picture_dict and picture_dict[image_url3_slug]:
+                        if slug in prod_dict:
+                            product = prod_dict[slug]
+                            if product and image_url3_slug != product.image3_slug:
+                                fetch_image3 = True
+                        else:
+                            fetch_image3 = True
+                        if fetch_image3 and image_url3_slug in picture_dict and picture_dict[image_url3_slug]:
 
                             picture = None
                             picture = picture_dict[image_url3_slug]
@@ -729,15 +756,21 @@ def import_products(file,app):
                     image_url4_slug = None
                     image_url4 = None
                     img_temp4 = None
+                    fetch_image4 = False
 
                     if value and not error_in_row:
                         # TODO: images will be in filesystem
                         # read image from filesystem and save upload
                         # instead of from the internet
                         image_url4_slug = value
+                        if slug in prod_dict:
+                            product = prod_dict[slug]
+                            if product and image_url4_slug != product.image4_slug :
+                                fetch_image4 = True
+                        else:
+                            fetch_image4 = True
 
-                        if image_url4_slug in picture_dict and picture_dict[image_url4_slug]:
-
+                        if fetch_image4 and image_url4_slug in picture_dict and picture_dict[image_url4_slug]:
                             picture = None
                             picture = picture_dict[image_url4_slug]
 
@@ -793,6 +826,7 @@ def import_products(file,app):
                         # technical_sheet_filepath, brochure_url, directions_for_use_url, tax_class, weight_in_grams,
                         # is_base_product, is_a_product_variant, base_product, sku, hsn_code, meta_keywords,
                         # meta_description, and categories, intra_state_taxes, inter_state_taxes)
+                        logger.error("updating Product")
                         category_updated = False
                         inter_state_taxes_updated = False
                         intra_state_taxes_updated = False
@@ -857,6 +891,18 @@ def import_products(file,app):
                             if meta_description:
                                 product.meta_description = meta_description
                                 update_fields.append('meta_description')
+                            if image_url_slug:
+                                product.image1_slug = image_url_slug
+                                update_fields.append('image1_slug')
+                            if image_url2_slug:
+                                product.image2_slug = image_url2_slug
+                                update_fields.append('image2_slug')
+                            if image_url3_slug:
+                                product.image3_slug = image_url3_slug
+                                update_fields.append('image3_slug')
+                            if image_url4_slug:
+                                product.image4_slug = image_url4_slug
+                                update_fields.append('image4_slug')
 
                             if cats:
                                 ecats = []
@@ -1003,6 +1049,8 @@ def import_products(file,app):
                             # technical_sheet_filepath # brochure_url # directions_for_use_url
                             # stock_alert_threshold_qty # is_base_product # is_a_product_variant
                             # base_product # hsn_code
+                            logger.error("Adding Product")
+
                             product = app.Product.objects.create(
                                 title=name, slug=slug, description=description, detail_description=detail_description,
                                 manufacturer=manufacturer, brand_info=brand_info,
@@ -1011,7 +1059,8 @@ def import_products(file,app):
                                 weight_in_grams=weight_in_grams, is_base_product=is_base_product,
                                 cod_not_applicable=cod_not_applicable, is_a_product_variant=is_a_product_variant,
                                 base_product=base_product, sku=sku, hsn_code=hsn_code, meta_keywords=meta_keywords,
-                                meta_description=meta_description)
+                                meta_description=meta_description,image1_slug=image_url_slug,image2_slug=image_url2_slug,image3_slug=image_url3_slug,image4_slug=image_url4_slug)
+
 
                             for cat in cats:
                                 app.ProductCategories.objects.create(product=product, category=cat)
@@ -2848,17 +2897,18 @@ def import_brands(file,app,vendor=None):
     csvfile = file.read().decode('utf-8')
     reader = csv.reader(io.StringIO(csvfile), delimiter=',')
 
-    picture_qs = Picture.objects.all()
-    picture_dict = dict([(pict.slug, pict) for pict in picture_qs])
 
     if vendor and app==catalog_models:
+        picture_qs = Picture.objects.filter(vendor=vendor)
         cat_qs = app.Category.objects.filter(vendor=vendor)
         brand_qs = app.Brand.objects.filter(vendor=vendor)
     else:
+        picture_qs = Picture.objects.all()
         cat_qs = app.Category.objects.all()
         brand_qs = app.Brand.objects.all()
     my_category_cache = dict([(str(cat.slug), cat) for cat in cat_qs])
 
+    picture_dict = dict([(pict.slug, pict) for pict in picture_qs])
     brand_dict = dict([(brand.slug, brand) for brand in brand_qs])
     columnDict = {}
     for row in reader:
@@ -2938,14 +2988,21 @@ def import_brands(file,app,vendor=None):
                     image_url_slug = None
                     image_url = None
                     img_temp = None
+                    fetch_image = False
 
                     if value and not error_in_row:
                         # TODO: images will be in filesystem
                         # read image from filesystem and save upload
                         # instead of from the internet
                         image_url_slug = value
+                        if slug in brand_dict:
+                            brand = brand_dict[slug]
+                            if brand and image_url_slug != brand.image_slug:
+                                fetch_image = True
+                        else:
+                            fetch_image = True
 
-                        if image_url_slug in picture_dict and picture_dict[image_url_slug]:
+                        if fetch_image and image_url_slug in picture_dict and picture_dict[image_url_slug]:
 
                             picture = None
                             picture = picture_dict[image_url_slug]
@@ -2970,15 +3027,18 @@ def import_brands(file,app,vendor=None):
                 elif field == "is_top_brand":
                     if value:
                         is_top_brand = value
+
             if name and not error_in_row:
                 try:
                     if slug in brand_dict:
                         brand = app.Brand.objects.get(slug=slug)
                         if brand:
+                            # logger.error("updating Brand")
                             # brand.categories=category
                             brand.description=description
                             # brand.image=image_url
                             brand.is_top_brand=is_top_brand
+                            brand.image_slug=image_url_slug
                             if image_url and img_temp:
                                 brand.image.save(
                                     "image.jpg", File(img_temp), save=True)
@@ -2989,12 +3049,13 @@ def import_brands(file,app,vendor=None):
                             objects_added_modified += 1
                     else:
                         with transaction.atomic():
+                            logger.error("Adding Brand")
                             if vendor and app == catalog_models:
                                 brand = app.Brand.objects.create(
-                                    title=name,slug=slug,vendor=vendor,description=description,is_top_brand=is_top_brand)
+                                    title=name,slug=slug,vendor=vendor,description=description,is_top_brand=is_top_brand,image_slug=image_url_slug)
                             else:
                                 brand = app.Brand.objects.create(
-                                    title=name,slug=slug,description=description,is_top_brand=is_top_brand)
+                                    title=name,slug=slug,description=description,is_top_brand=is_top_brand,image_slug=image_url_slug)
                             
                             if image_url and img_temp:
                                 brand.image.save(
@@ -3028,7 +3089,7 @@ def vendor_import_products(file,vendor):
     objects_added_modified = 0
     # ******************
 
-    picture_qs = Picture.objects.all()
+    picture_qs = Picture.objects.filter(vendor=vendor)
     picture_dict = dict([(pict.slug, pict) for pict in picture_qs])
 
     prod_qs = Product.objects.filter(vendor=vendor)
@@ -3062,6 +3123,7 @@ def vendor_import_products(file,vendor):
     # tax_class_cache={}
     # print file
     # print reader
+    logger.error("Uploading Product Catalog")
     csvfile = file.read().decode('utf-8')
     reader = csv.reader(io.StringIO(csvfile), delimiter=',')
  
@@ -3262,6 +3324,10 @@ def vendor_import_products(file,vendor):
                 elif field == "weight_in_grams":
                     if value:
                         weight_in_grams = value
+                    else:
+                        error_in_row = True
+                        record_error += "Please Enter weight_in_grams ! ;"
+
 
                 # variants******************
                 elif field == "is_base_product":
@@ -3325,14 +3391,21 @@ def vendor_import_products(file,vendor):
                     image_url_slug = None
                     image_url = None
                     img_temp = None
+                    fetch_image = False
 
                     if value and not error_in_row:
                         # TODO: images will be in filesystem
                         # read image from filesystem and save upload
                         # instead of from the internet
                         image_url_slug = value
+                        if slug in prod_dict:
+                            product = prod_dict[slug]
+                            if product and image_url_slug != product.image1_slug:
+                                fetch_image = True
+                        else:
+                            fetch_image = True
 
-                        if image_url_slug in picture_dict and picture_dict[image_url_slug]:
+                        if fetch_image and image_url_slug in picture_dict and picture_dict[image_url_slug]:
 
                             picture = None
                             picture = picture_dict[image_url_slug]
@@ -3358,14 +3431,21 @@ def vendor_import_products(file,vendor):
                     image_url2_slug = None
                     image_url2 = None
                     img_temp2 = None
+                    fetch_image2 = False
 
                     if value and not error_in_row:
                         # TODO: images will be in filesystem
                         # read image from filesystem and save upload
                         # instead of from the internet
                         image_url2_slug = value
+                        if slug in prod_dict:
+                            product = prod_dict[slug]
+                            if product and image_url2_slug != product.image2_slug:
+                                fetch_image2 = True
+                        else:
+                            fetch_image2 = True
 
-                        if image_url2_slug in picture_dict and picture_dict[image_url2_slug]:
+                        if fetch_image2 and image_url2_slug in picture_dict and picture_dict[image_url2_slug]:
 
                             picture = None
                             picture = picture_dict[image_url2_slug]
@@ -3392,14 +3472,21 @@ def vendor_import_products(file,vendor):
                     image_url3_slug = None
                     image_url3 = None
                     img_temp3 = None
+                    fetch_image3 = False
 
                     if value and not error_in_row:
                         # TODO: images will be in filesystem
                         # read image from filesystem and save upload
                         # instead of from the internet
                         image_url3_slug = value
+                        if slug in prod_dict:
+                            product = prod_dict[slug]
+                            if product and image_url3_slug != product.image3_slug:
+                                fetch_image3 = True
+                        else:
+                            fetch_image3 = True
 
-                        if image_url3_slug in picture_dict and picture_dict[image_url3_slug]:
+                        if fetch_image3  and image_url3_slug in picture_dict and picture_dict[image_url3_slug]:
 
                             picture = None
                             picture = picture_dict[image_url3_slug]
@@ -3425,14 +3512,21 @@ def vendor_import_products(file,vendor):
                     image_url4_slug = None
                     image_url4 = None
                     img_temp4 = None
+                    fetch_image4 = False
 
                     if value and not error_in_row:
                         # TODO: images will be in filesystem
                         # read image from filesystem and save upload
                         # instead of from the internet
                         image_url4_slug = value
+                        if slug in prod_dict:
+                            product = prod_dict[slug]
+                            if product and image_url4_slug != product.image4_slug:
+                                fetch_image4 = True
+                        else:
+                            fetch_image4 = True
 
-                        if image_url4_slug in picture_dict and picture_dict[image_url4_slug]:
+                        if fetch_image4 and image_url4_slug in picture_dict and picture_dict[image_url4_slug]:
 
                             picture = None
                             picture = picture_dict[image_url4_slug]
@@ -3490,6 +3584,7 @@ def vendor_import_products(file,vendor):
                         # technical_sheet_filepath, brochure_url, directions_for_use_url, tax_class, weight_in_grams,
                         # is_base_product, is_a_product_variant, base_product, sku, hsn_code, meta_keywords,
                         # meta_description, and categories, intra_state_taxes, inter_state_taxes)
+                        logger.error("updating Product")
                         category_updated = False
                         inter_state_taxes_updated = False
                         intra_state_taxes_updated = False
@@ -3554,6 +3649,7 @@ def vendor_import_products(file,vendor):
                             if meta_description:
                                 product.meta_description = meta_description
                                 update_fields.append('meta_description')
+                            
 
                             if cats:
                                 ecats = []
@@ -3664,21 +3760,33 @@ def vendor_import_products(file,vendor):
                                 product.image.save(
                                     "image.jpg", File(img_temp), save=True)
                                 # update_fields.append('image')
+                                if image_url_slug:
+                                    product.image1_slug = image_url_slug
+                                    update_fields.append('image1_slug')
 
                             if image_url2 and img_temp2:
                                 product.image2.save(
                                     "image2.jpg", File(img_temp2), save=True)
+                                if image_url2_slug:
+                                    product.image2_slug = image_url2_slug
+                                    update_fields.append('image2_slug')
                                 # update_fields.append('image2')
 
                             if image_url3 and img_temp3:
                                 product.image3.save(
                                     "image3.jpg", File(img_temp3), save=True)
                                 # update_fields.append('image3')
+                                if image_url3_slug:
+                                    product.image3_slug = image_url3_slug
+                                    update_fields.append('image3_slug')
 
                             if image_url4 and img_temp4:
                                 product.image4.save(
                                     "image4.jpg", File(img_temp4), save=True)
                                 # update_fields.append('image4')
+                                if image_url4_slug:
+                                    product.image4_slug = image_url4_slug
+                                    update_fields.append('image4_slug')
 
                             if description or detail_description or manufacturer or brand or technical_sheet_filepath \
                                     or brochure_url or directions_for_use_url or tax_class or weight_in_grams\
@@ -3700,6 +3808,8 @@ def vendor_import_products(file,vendor):
                             # technical_sheet_filepath # brochure_url # directions_for_use_url
                             # stock_alert_threshold_qty # is_base_product # is_a_product_variant
                             # base_product # hsn_code
+                            logger.error("Adding Product")
+
                             product = Product.objects.create(
                                 title=name, slug=slug,vendor=vendor, description=description, detail_description=detail_description,
                                 manufacturer=manufacturer, brand_info=brand_info,
@@ -3722,20 +3832,27 @@ def vendor_import_products(file,vendor):
                                 product.image.save(
                                     "image.jpg", File(img_temp), save=True)
                                 # product.save()
+                                product.image1_slug=image_url_slug
                             if image_url2 and img_temp2:
                                 product.image2.save(
                                     "image2.jpg", File(img_temp2), save=True)
                                 # product.save()
+                                product.image2_slug=image_url2_slug
                             if image_url3 and img_temp3:
                                 product.image3.save(
                                     "image3.jpg", File(img_temp3), save=True)
                                 # product.save()
+                                product.image3_slug=image_url3_slug
                             if image_url4 and img_temp4:
                                 product.image4.save(
                                     "image4.jpg", File(img_temp4), save=True)
                                 # product.save()
+                                product.image4_slug=image_url4_slug
 
                             if img_temp or img_temp2 or img_temp3 or img_temp4:
+                                product.save()
+
+                            if image_url_slug or image_url2_slug or image_url3_slug or image_url4_slug:
                                 product.save()
 
                             # attach product

@@ -353,7 +353,7 @@ def send_order_notification(request, checkout_order_list):
 
                 order = Order.objects.select_related().filter(id=order_number)[0]
                 order_items = OrderItem.objects.select_related().filter(order=order)
-                total_items = decimal.Decimal('0.0')
+                total_items = 0
                 total_items_price = decimal.Decimal('0.0')
                 company = CompanyProfile.objects.first()
                 for item in order_items:

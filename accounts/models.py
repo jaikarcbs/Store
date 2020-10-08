@@ -168,6 +168,9 @@ class UserProfile(TimeStampedModel):
     # one time populate for existing customers
     nth_customer_in_city = models.PositiveSmallIntegerField(default=0)
 
+    # store user only have access to create and print invoice on store shopping
+    is_store_emp = models.BooleanField(default=False)
+
     # vendor = models.ForeignKey(Vendor, blank=True, null=True)
     customer_cat = models.ForeignKey(CustomerCategory, related_name='+', blank=True, null=True, on_delete=models.SET_NULL)
 

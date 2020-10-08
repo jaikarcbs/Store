@@ -100,6 +100,7 @@ table.dataTable tr th.select-checkbox.selected::after {
                   <th>Store</th>
                   <th>Categories</th>
                   <th>Top Brand</th>
+                  <th>Image</th>
                   <th>Actions</th>
                 </tr>
               </thead>
@@ -115,6 +116,12 @@ table.dataTable tr th.select-checkbox.selected::after {
                   {% endfor %}
                   </td>
                 <td>{{brand.is_top_brand}}</td>
+                 <td>{% if brand.image %}
+                  <img src="{{brand.image.url}}" style="width:auto;height:60px">
+                {% else %}
+                  <img src="{{brand.image}}">
+                {% endif %}
+                 </td>
                 <td><a class="btn btn-outline-success" href="{% url 'vendor_dashboard_catalog_setup_edit_brand' vendor_slug=vendor_slug pk=brand.pk %}" > Edit</a> <a class="btn btn-outline-danger" href="{% url 'vendor_dashboard_catalog_setup_delete_brand' vendor_slug=vendor_slug pk=brand.pk  %}"> Delete</a></td>
                 </tr>
                {% endfor %}

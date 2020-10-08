@@ -9,10 +9,14 @@ from django.utils.html import strip_tags
 # from weasyprint import HTML
 import logging
 logger = logging.getLogger(__name__)
+from email.mime.image import MIMEImage
+from django.conf import settings
 
 from django.core.mail import send_mail as core_send_mail
 from django.core.mail import EmailMultiAlternatives
 import threading
+import os
+from django.templatetags.static import static
 
 class EmailThread(threading.Thread):
     def __init__(self, subject, body, from_email, recipient_list, fail_silently, html):
@@ -27,7 +31,16 @@ class EmailThread(threading.Thread):
     def run (self):
         msg = EmailMultiAlternatives(self.subject, self.body, self.from_email, self.recipient_list)
         if self.html:
+            msg.mixed_subtype = 'related'
             msg.attach_alternative(self.html, "text/html")
+            if settings.ECOMM_COUNTRY == "UK":
+                filename = '/static_ck360/images/logo_png.png'
+                image_name = 'logo_png.png'
+                image_file = open(settings.BASE_DIR + filename, 'rb')
+                msg_image = MIMEImage(image_file.read(),_subtype="png")
+                image_file.close()
+                msg_image.add_header('Content-ID', '<%s>' % image_name)
+                msg.attach(msg_image)
         msg.send(self.fail_silently)
       
 def send_mail_util(template_name, subject, to_list, request, context_dict, bcc_list=None):

@@ -15,7 +15,61 @@
     <!-- Tell the browser to be responsive to screen width -->
     <meta content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" name="viewport">
         <meta http-equiv="Content-Type" content="text/html charset=UTF-8" />
+<style type="text/css">
+.table {
+    width: 100%;
+    border: 1px solid #dddddd;
+    border-collapse: collapse;
+}
+.table thead tr th {
+            text-align: center;
+            font-size: 13px;
+            border-right: 1px solid #eeeeee;
+            /* color: #ffffff; */
+            padding: 8px;
+            border-bottom: 1px solid #eeeeee;
+        }
+        .table tbody tr td {
+            text-align: center;
+            font-size: 13px;
+            border-bottom: 1px solid #eeeeee;
+            border-right: 1px solid #eeeeee;
+            padding: 8px;
+        }
+        @media screen and (max-width: 480px) {
+     .table-bordered {
+                display: block;
+                width: 100%;
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+            }
+            }
 
+table.column-1-2 {
+          margin-right: 25px;
+      }
+      /* Most mobile clinets supports css @media queries so you can define styles for theme here */
+      @media only screen and (max-width: 640px) {
+        .container {
+            width: 100% !important;
+            max-width: 100% !important;
+        }
+        table.column-1-2 {
+            float: none !important;
+            margin-right: 0 !important;
+            width: 100% !important;
+            text-align: center !important;
+        }
+      }
+
+      /* Override the .container width for email clients supporting <style> and @media queries */
+      @media only screen and (min-width: 641px) {
+        .container {
+            max-width: 600px !important;
+        }
+      }
+ 
+</style>
 </head>
 
 <body style="margin: 0;font-family: Open Sans;font-weight: 400;color: #666666;">
@@ -23,34 +77,38 @@
     {% for a in data %} 
     {% with a.order as order %}
     <div class="container" style="max-width: 700px;margin: 0 auto;border: 1px solid #dddddd; margin-top: 30px;padding: 10px;">
-       
-        <section class="container">
-            <img src="{{SITE_URL}}/static/images/logo.svg" style="width: 100px;">
+            <img src="cid:logo_png.png" class="img-fluid" style="width: 100px;">
             <h4 class="mt-3" style="color: #003d80"><strong>Your {% get_comp_name request%} grocery order confirmation</strong></h4>
             <hr>
             <p style="font-size: 13px;"><strong>Dear Mr {{username}},</strong></p>
-            <div class="row" style="font-size: 13px;">
-                <div class="col-md-6" style="border-right: 1px solid #dddddd;;">
-                    <p style="color: #003d80"><strong>Thank you for shopping with {% get_comp_name request%}</strong></p>
+            <table class="column-1-2" width="300" align="left" style="border-collapse: collapse;border-right:1px solid  #dddddd;" cellspacing="0" cellpadding="0" border="0">
+                <tbody>
+                  <tr>
+                    <td valign="top">
+                     <p style="color: #003d80"><strong>Thank you for shopping with {% get_comp_name request%}</strong></p>
                     <p class="mb-0" style="color: #003d80">Your grocery order number is: <strong>{{ order.id }}</strong></p>
                     <p class="mb-0" style="color: #003d80">We will be delivering on:</p>
                     <p style="font-size: 12px;"><strong>{{order.delivery_date}}</strong></p>
                     <p class="mb-0" style="font-size: 12px;color: #003d80"><strong>We will be delivering to:</strong></p>
                     <p><strong>home</strong></p>
                     <p style="color: #1477a1;">{{order.shipping_address_1}}</p>
-                    <p style="color: #1477a1;">{{order.shipping_address_2}}</p>
-                    <p style="color: #1477a1;">{{order.city_name}}</p>
-                    <p style="color: #1477a1;">{{order.county}}</p>
+                    <p style="color: #1477a1;">{{order.shipping_address_2|default:""}}</p>
+                    <p style="color: #1477a1;">{{order.city_name|default:""}}</p>
+                    <p style="color: #1477a1;">{{order.county|default:""}}</p>
                     <p style="color: #1477a1;">{{order.shipping_zip}}</p>
                     <p class="mb-0">Contact phone numbers:</p>
-                    <p class="mb-0">Daytime:  {{order.phone}}</p>
-                    <p class="mb-0">Evening:  {{order.phone}}</p>
-                    <p class="mb-0">Mobile:  {{order.phone}}</p>
+                    <p class="mb-0">Daytime:  {{order.phone|default:""}}</p>
+                    <p class="mb-0">Evening:  {{order.phone|default:""}}</p>
+                    <p class="mb-0">Mobile:  {{order.phone|default:""}}</p>
                     <p>Your groceries will arrive <strong>Without Bags</strong></p>
                     <p><strong>Amending your order</strong></p>
-                </div>
-                 <div class="col-md-6">
-                    <p style="color: #003d80"><strong>Order summary</strong></p>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            <div style=" background: #fff;">
+            <div >
+              <p style="color: #003d80"><strong>Order summary</strong></p>
                     <p class="text-danger mb-0">
                         <span>Total Savings:</span>
                         <span class="pull-right">£0.00</span>
@@ -61,7 +119,7 @@
                     </p>
                     <p class="mb-0">
                         <span>Pick, pack & deliver:</span>
-                        <span class="pull-right">{{ order.shipping_charges|currency }}</span>
+                        <span class="pull-right">{{ order.shipping_charges|currency|default:"0.00" }}</span>
                     </p>
                     <p>
                         <span><strong>Subtotal:</strong></span>
@@ -72,38 +130,20 @@
                         <span><strong>Total Amount Paid:</strong></span>
                         <span class="pull-right"><strong>{{ order.order_total|currency }}</strong></span>
                     </p>
-                    {% comment %}
-                    {% if order.availed_credit_amount %}
-                    <p class="mb-0"><strong>Clubcard points collected for this visit</strong></p>
-                    <p class="mb-0">
-                        <span>Clubcard points</span>
-                        <span class="pull-right">53</span>
-                    </p>
-                    <p class="mb-0">
-                        <span>Green Clubcard points</span>
-                        <span class="pull-right">0</span>
-                    </p>
-                    <p>
-                        <span>Promotional Clubcard points</span>
-                        <span class="pull-right">0</span>
-                    </p>
-                    <p class="mb-0">
-                        <span><strong>Total Clubcard points</strong></span>
-                        <span class="pull-right"><strong>{{ order.order_total|currency }}</strong></span>
-                    </p>
-                    <p style="color: #1477a1; font-size: 11px;">More about Clubcard</p>
-                    {% endif %}
-                    {% endcomment %}
                 </div>
-            </div>
-            <div class="mt-4" style="font-size: 13px;">
+              </div>
+              <br>
+            <table width="100%"  cellspacing="0" cellpadding="0" border="0" class="mt-4" style="font-size: 13px;">
+                <tbody>
+                <tr>
                 <p>You can make changes to your delivery order in <a href="{{SITE_URL}}{% url 'your_orders' %}" target="_blank"> My Orders</a> where you can add or remove products, change delivery time, write notes to your picker or cancel completely.</p>
-                <p>You can amend this order until: <strong>23:46 on Wednesday 14th October</strong></p>
+                <p>You can amend this order until: <strong>{{order.delivery_date}}</strong></p>
                 <p class="mb-0"><strong>Your order items</strong></p>
                 <p>Below is a list of all the products which you have ordered.</p>
-            </div>
+            </tr>
+</tbody>
+            </table>
             <table class="table table-bordered" style="font-size: 13px;">
-                {% for item in a.order_items %}
                 <tr>
                     <thead>
                         <th>Quantity</th>
@@ -112,6 +152,7 @@
                         <th>Total</th>
                     </thead>
                 </tr>
+                {% for item in a.order_items %}
                 <tr>
                     <tbody>
                         <td>{{ item.quantity }}</td>
@@ -147,13 +188,12 @@
                 <p style="color: #003d80;"><strong>{% get_comp_name request%}</strong></p>
 
                 <hr class="mt-5">
-                <p>This is an email from {{a.company.title}} (Company Number 519500). Registered in {{a.company.country}}. Registered Office: {{a.company.address_1}}, {{a.company.address_2}}  {{a.company.city}}, {{a.company.zip}}. VAT Registration Number:{{a.company.vat_number}} .
+                <p>This is an email from {{a.company.title}}. Registered in {{a.company.country}}. Registered Office: {{a.company.address_1}}, {{a.company.address_2}}  {{a.company.city}}, {{a.company.zip}}. VAT Registration Number:{{a.company.vat_number|default:""}} .
                 </p>
 
                 <a href="{{SITE_URL}}{% url 'new_home' %}" target="_blank">Grocery Home page(Opens in a new window)</a> | <a href="{{SITE_URL}}{% url 'help_center' %}" target="_blank">Help(Opens in a new window)</a> | <a href="{{SITE_URL}}{% url 'help_center' %}" target="_blank">Contact us(Opens in a new
                     window)</a> | <a href="{{SITE_URL}}/privacy-policy/" target="_blank">Pricing policy(Opens in a new window)</a>
             </div>
-        </section>
     </div>
 
     {% endwith %} {% endfor %}

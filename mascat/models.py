@@ -110,6 +110,7 @@ class Category(MPTTModel, TimeStampedModel):
     show_in_faceted_nav = models.BooleanField(default=True)
 
     image = models.ImageField(upload_to="category/images/", max_length=1024, blank=True, null=True)
+    image_slug = models.CharField(max_length=200, blank=True, null=True)
 
     class MPTTMeta:
         order_insertion_by = ['name']
@@ -188,6 +189,8 @@ class Brand(TitleSlugDescriptionModel, TimeStampedModel):
     # categories = TreeManyToManyField(Category, through='BrandCategory')
     image = models.ImageField(upload_to="brand/images/", max_length=1024, blank=True, null=True)
     is_top_brand = models.BooleanField(default=False)
+    image_slug = models.CharField(max_length=200, blank=True, null=True)
+
     class Meta:
         verbose_name = "Brand"
         verbose_name_plural = "Brands"
@@ -260,6 +263,11 @@ class Product(TimeStampedModel, TitleDescriptionModel):
                                          upload_to=get_thumbnail_upload_path, blank=True, null=True)
 
     image_caption = models.CharField(max_length=200, blank=True, null=True)
+    image1_slug = models.CharField(max_length=200, blank=True, null=True)
+    image2_slug = models.CharField(max_length=200, blank=True, null=True)
+    image3_slug = models.CharField(max_length=200, blank=True, null=True)
+    image4_slug = models.CharField(max_length=200, blank=True, null=True)
+
 
     objects = models.Manager()
     active = ActiveProductManager()

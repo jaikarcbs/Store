@@ -406,6 +406,7 @@ class Category(MPTTModel, TimeStampedModel):
 
     image = models.ImageField(upload_to="category/images/", max_length=1024, blank=True, null=True)
     vendor = models.ForeignKey(Vendor,related_name='vendor_categories', on_delete=models.CASCADE,blank=True, null=True)
+    image_slug = models.CharField(max_length=200, blank=True, null=True)
 
     class MPTTMeta:
         order_insertion_by = ['name']
@@ -598,6 +599,10 @@ class Product(TimeStampedModel, TitleDescriptionModel):
                                          upload_to=get_thumbnail_upload_path, blank=True, null=True)
 
     image_caption = models.CharField(max_length=200, blank=True, null=True)
+    image1_slug = models.CharField(max_length=200, blank=True, null=True)
+    image2_slug = models.CharField(max_length=200, blank=True, null=True)
+    image3_slug = models.CharField(max_length=200, blank=True, null=True)
+    image4_slug = models.CharField(max_length=200, blank=True, null=True)
 
     objects = models.Manager()
     active = ActiveProductManager()
@@ -1487,6 +1492,7 @@ class Brand(TitleDescriptionModel, TimeStampedModel):
     slug = models.SlugField(max_length=255)
     # categories = TreeManyToManyField(Category, through='BrandCategory')
     image = models.ImageField(upload_to="brand/images/", max_length=1024, blank=True, null=True)
+    image_slug = models.CharField(max_length=200, blank=True, null=True)
     is_top_brand = models.BooleanField(default=False)
     vendor = models.ForeignKey(Vendor,related_name='vendor_brands', on_delete=models.CASCADE,blank=True, null=True)
     class Meta:

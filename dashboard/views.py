@@ -6427,6 +6427,43 @@ def clone_catalog_data(request,vendor_slug):
                             )
                 cat_rec.save()
                 # cat_recs_to_add.append(cat_rec)
+
+            elif c_slug in cat_list:
+                parent = None
+                if cat.parent:
+                    try:
+                        slug_str = "%s %s " % (cat.parent.name,vendor)
+                        cp_slug = slugify(force_text(slug_str))
+                        parent = Category.objects.get(vendor=vendor,slug=cp_slug)
+                    except:
+                        chld_cat = Category(
+                            vendor=vendor,
+                            name=cat.parent.name,
+                            slug=cp_slug,
+                            description=cat.parent.description,
+                            is_active=cat.parent.is_active,
+                            meta_keywords=cat.parent.meta_keywords,
+                            meta_description=cat.parent.meta_description,
+                            commission_percent=cat.parent.commission_percent,
+                            show_in_main_menu=cat.parent.show_in_main_menu,
+                            menu_order=cat.parent.menu_order,
+                            show_in_faceted_nav=cat.parent.show_in_faceted_nav,
+                            parent=None,
+                            image=cat.parent.image,
+                            )
+                        parent = chld_cat.save()
+
+                cat_updt = Category.objects.get(slug=c_slug,vendor=vendor)
+                cat_updt.meta_keywords=cat.meta_keywords
+                cat_updt.meta_description=cat.meta_description
+                cat_updt.commission_percent=cat.commission_percent
+                cat_updt.show_in_main_menu=cat.show_in_main_menu
+                cat_updt.menu_order=cat.menu_order
+                cat_updt.show_in_faceted_nav=cat.show_in_faceted_nav
+                cat_updt.parent=parent
+                cat_updt.image=cat.image
+                cat_updt.save()
+
         # Category.objects.bulk_create(cat_recs_to_add,100)
       
         #---BRAND-----
@@ -6450,7 +6487,19 @@ def clone_catalog_data(request,vendor_slug):
                     catgry = Category.objects.get(vendor=vendor,slug=c_slug)
                     if catgry:
                         brand_rec.categories.add(catgry)
-                  
+            elif b_slug in brand_list:
+                brand_updte = Brand.objects.get(slug=b_slug,vendor=vendor)
+                brand_updte.description=brand.description
+                brand_updte.image=brand.image
+                brand_updte.is_top_brand=brand.is_top_brand
+                brand_updte.save()
+                for m_cat in brand.categories.all():
+                    slug_str = "%s %s " % (m_cat.name,vendor)
+                    c_slug = slugify(force_text(slug_str))
+                    catgry = Category.objects.get(vendor=vendor,slug=c_slug)
+                    if catgry:
+                        brand_updte.categories.add(catgry)
+
         #---PRODUCT-----
         prod_recs_to_add = []
         for prod in mascat_products:
@@ -7600,17 +7649,60 @@ def delete_super_admin_catalog_setup_shipping_charges(request,pk):
 
 
 def vendor_dashboard_mng_shipment(request, vendor_slug=None, template_name='dashboard/vendor_dashboard_mng_shipment.html'):
-
     allow_admin_users_only(request)
 
-    # if not (request.user.is_authenticated and request.user.is_staff == True):
-    #     return render(request, '404.html')
-
-    context = {'vendor_slug':vendor_slug,}
+    # vendor_slug = None
+    vendor_admin = None
+    order_list = None
     vendor_title = Vendor.objects.get(slug=vendor_slug).title
-    order_qs=Order.objects.filter(vendor__slug = vendor_slug, del_api_enum="self", status=Order.SUBMITTED)
-    context.update({'order_list':order_qs, 'vendor_title':vendor_title})
-    return render(request, template_name, context)
+    order_status = None
+
+    # if this is a POST request we need to process the form data
+    if request.method == 'POST':
+        # create a form instance and populate it with data from the request:
+        form = OrderFilterForm(request.POST)
+        # check whether it's valid:
+        if form.is_valid():
+            # process the data in form.cleaned_data as required
+            # ...
+            # redirect to a new URL:
+            # return HttpResponseRedirect('/thanks/')
+            order_status = form.cleaned_data.get(
+                'order_status', Order.SUBMITTED)
+
+    # if a GET (or any other method) we'll create a blank form
+    else:
+        initial = {'order_status': Order.SUBMITTED, }
+        order_status = Order.SUBMITTED
+        form = OrderFilterForm(initial=initial)
+
+    orders = Order.objects.filter(status__in=[order_status],del_api_enum="self",).select_related('vendor').select_related('vendor_city').select_related('coupon')
+
+    for ords in orders:
+        if request.user.is_staff == True and request.user.is_superuser == False and ords.visible_to_vendor==True:
+
+            vendor_admin = get_object_or_404(
+                VendorAdminUser.objects.select_related(), user=request.user)
+            vendor_slug = vendor_admin.vendor.slug
+
+            if settings.ECOMM_COUNTRY == "UK":
+                order_list = Order.objects.filter(status__in=[order_status],del_api_enum="self", vendor__slug=vendor_slug).select_related('vendor')
+            else:
+                order_list = Order.objects.filter(status__in=[order_status],del_api_enum="self", vendor__slug=vendor_slug,visible_to_vendor=True).select_related('vendor')
+            # pending_orders = Order.objects.filter( status__in=[Order.SUBMITTED, Order.PROCESSED, Order.SHIPPED, Order.CANCELLED], vendor__slug=vendor_slug)
+
+        if request.user.is_superuser == True:
+            if vendor_slug :
+                order_list = Order.objects.filter(
+                    status__in=[order_status],del_api_enum="self", vendor__slug=vendor_slug).select_related('vendor')
+            else:
+                order_list = Order.objects.filter(
+                    status__in=[order_status],del_api_enum="self",).select_related('vendor')
+
+        # pending_orders = Order.objects.filter( status__in=[Order.SUBMITTED, Order.PROCESSED, Order.SHIPPED, Order.CANCELLED])
+
+    return render(request, template_name, locals())
+
 
 from checkout.models import Consignment, DelAddress, DelContactInfo, DelChoiceSvcCodeMap
 def vendor_dashboard_mng_dhl_shipment(request, vendor_slug=None, template_name='dashboard/vendor_dashboard_mng_dhl_shipment.html'):
