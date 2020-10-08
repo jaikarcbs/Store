@@ -1565,6 +1565,7 @@ class ProductForm(forms.ModelForm):
         self.vendor_slug = kwargs.pop('vendor_slug')
         super(ProductForm, self).__init__(*args, **kwargs)
         self.fields['title'].required = True
+        self.fields['weight_in_grams'].required = True
         self.fields['brand_info'].queryset = Brand.objects.filter(vendor__slug=self.vendor_slug) 
         self.fields['base_product'].queryset = Product.objects.filter(vendor__slug=self.vendor_slug) 
         self.helper = FormHelper()
@@ -1645,18 +1646,18 @@ class ProductForm(forms.ModelForm):
                 Div(Field('weight_in_grams'), css_class="col-md-6"),
                 css_class='row'
             ),
-              Div(
-                Div(Field('technical_sheet_filepath'), css_class="col-md-6"),
-                css_class='row'
-            ),
-              Div(
-                Div(Field('brochure_url'), css_class="col-md-6"),
-                css_class='row'
-            ),
-              Div(
-                Div(Field('directions_for_use_url'), css_class="col-md-6"),
-                css_class='row'
-            ),
+            #   Div(
+            #     Div(Field('technical_sheet_filepath'), css_class="col-md-6"),
+            #     css_class='row'
+            # ),
+            #   Div(
+            #     Div(Field('brochure_url'), css_class="col-md-6"),
+            #     css_class='row'
+            # ),
+            #   Div(
+            #     Div(Field('directions_for_use_url'), css_class="col-md-6"),
+            #     css_class='row'
+            # ),
               Div(
                 Div(Field('stock_alert_threshold_qty'), css_class="col-md-6"),
                 css_class='row'
@@ -1726,8 +1727,12 @@ class ProductForm(forms.ModelForm):
         is_base_product = self.cleaned_data.get("is_base_product")
         is_a_product_variant = self.cleaned_data.get("is_a_product_variant")
         base_product = self.cleaned_data.get("base_product")
+        weight_in_grams = self.cleaned_data.get("weight_in_grams")
 
         # import pdb; pdb.set_trace()
+        if not weight_in_grams:
+            raise forms.ValidationError("Please Enter weight_in_grams !" )
+            
         if is_base_product == True and is_a_product_variant==True:
             raise forms.ValidationError(
                 "A Product cannot be a base product and a variant product at the same time !" )
