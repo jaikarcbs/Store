@@ -1,0 +1,105 @@
+{% extends "landing_page_base2.html" %}
+{% load crispy_forms_tags %}
+{% block inline_css_style %}
+/* set the CSS */
+<style type="text/css">
+.bar {
+    fill: steelblue;
+}
+
+.bar:hover {
+    fill: brown;
+}
+
+.axis--x path {
+    display: none;
+}
+
+.toolTip {
+    position: absolute;
+    display: none;
+    min-width: 80px;
+    height: auto;
+    background: none repeat scroll 0 0 #ffffff;
+    border: 1px solid #6F257F;
+    padding: 14px;
+    text-align: center;
+}
+
+.label {
+    font-size: 13px;
+}
+</style>
+{% endblock inline_css_style %}
+{% block content_body %}
+<div class="container-fluid mt-5">
+    
+            <h5>Franchise Dashboard - {{ vendor_title }}</h5>
+            
+    </div>
+   
+<div class="container-fluid">
+  <br>
+
+      <br>
+
+        <div class="card mb-4">
+            <div class="card-header">
+                <strong>STORE ORDER LIST </strong>
+          </div>
+            <div style="padding:10px;">
+              <div class="card-body">
+                  
+              <table class="table table-bordered" id="courier_list" class="display" cellspacing="0" width="100%">
+                   <thead>
+                      <tr>
+                          <th>Store Product</th>
+                          <th>Quantity</th>
+                          <th>Price</th>
+                         
+                          <!-- <th>Action</th> -->
+                      </tr>
+                  </thead>
+                  <tbody>
+                      {% for order in order_item %}
+                      <tr>
+                          <td>{{order.vendor_product.product.title}}</td>
+                          <td>{{order.quantity}}</td>
+                          <td>{{order.price}}</td>
+                        
+                      </tr>
+                      {% endfor %}
+                  </tbody>
+
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+
+{% endblock content_body %}
+
+{% block scripts %}
+
+{{ block.super }}
+
+<script type="text/javascript" src="https://cdn.datatables.net/1.10.20/js/jquery.dataTables.min.js"></script>
+<script type="text/javascript" src="https://cdn.datatables.net/1.10.20/js/jquery.dataTables.min.js"></script>
+
+<script type="text/javascript">
+$(document).ready(function () { 
+    var oTable = $('#courier_list').dataTable({
+        "lengthMenu": [[10, 25, 50,100,500,1000, -1], [10, 25, 50,100,500,1000, "All"]]
+
+    });
+
+});
+</script>
+
+{% endblock scripts %}
+
+

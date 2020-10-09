@@ -1162,3 +1162,42 @@ class DelApiKeyNameForm(forms.ModelForm):
                     raise forms.ValidationError(msg)
 
         return self.cleaned_data
+
+
+
+
+class UserCreateForm2(forms.Form):
+    username = forms.CharField(max_length=30)
+    useremail = forms.EmailField(max_length=50)
+    password = forms.CharField(widget=forms.PasswordInput())
+    password_confirmation = forms.CharField(widget=forms.PasswordInput())
+    phone = forms.CharField(max_length=15)
+
+    def clean_useremail(self):
+        email = self.cleaned_data['useremail']
+        # if not self.cleaned_data['useremail'] :
+        #     raise forms.ValidationError('This is a required field !')
+
+        try:
+            User._default_manager.get(email=email)
+            raise forms.ValidationError('There is already a user registered with this emailid !')
+
+        except User.MultipleObjectsReturned:
+            raise forms.ValidationError('There is already a user registered with this emailid !')
+
+        except User.DoesNotExist:
+            pass
+            # return email
+
+        return self.cleaned_data['useremail']
+
+    def clean_password(self):
+        if self.data['password'] != self.data['password_confirmation']:
+            raise forms.ValidationError('Passwords are not the same')
+        return self.data['password']
+
+    def clean(self, *args, **kwargs):
+        
+        # self.clean_pincode()
+        self.clean_password()
+        return super(UserCreateForm2, self).clean(*args, **kwargs)
