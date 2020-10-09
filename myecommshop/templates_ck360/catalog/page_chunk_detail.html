@@ -126,8 +126,8 @@
                             <td>{{chunk_item.image|default_if_none:""}}</td>
                             <td>{{chunk_item.vendor_product|default_if_none:""}}</td>
                             <td>{{chunk_item.vendor|default_if_none:""}}</td>
-                            <td>{{chunk_item.category|default_if_none:""}}</td>
-                            <td>{{chunk_item.brand|default_if_none:""}}</td>
+                            <td>{% if chunk_item.category %}{{chunk_item.category|default_if_none:""}}-{{chunk_item.category.vendor.title|default_if_none:""}}{% endif %}</td>
+                            <td>{% if chunk_item.brand %}{{chunk_item.brand|default_if_none:""}}-{{chunk_item.brand.vendor.title|default_if_none:""}}{% endif %}</td>
                             <td>{{chunk_item.custom_url|default_if_none:""}}</td>
                         </tr>
                         {% endfor %}
