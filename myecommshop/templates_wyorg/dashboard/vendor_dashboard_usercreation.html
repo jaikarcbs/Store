@@ -62,7 +62,7 @@
   <br>
   
      <div>
-      <!-- <a href="{% url 'vendor_dashboard_delivery_option_add' vendor_slug=vendor_slug %}" class="btn btn_green btn-block active col-md-3">Add User</a> -->
+      <a href="{% url 'add_user_data' vendor_slug=vendor_slug %}" class="btn btn_green btn-block active col-md-3">Add User</a>
     </div>
       <br>
 
@@ -78,9 +78,10 @@
                 <tr>
                   <th>Username </th>
                   <th>Email</th>
-                  <th>Password</th>
+                  <!-- <th>Password</th> -->
                   <th>Phone</th>
-                  
+                  <!-- <th>Active</th> -->
+                  <th>Action</th>
                 </tr>
               </thead>
               <tbody>
@@ -88,11 +89,15 @@
                 <tr>
                 <td>{{user.user.username}}</td>
                 <td>{{user.user.email}}</td>
-                <td>**********</td>
+                <!-- <td>**********</td> -->
                 <td>{{user.phone}}</td>
-                {% comment %}
-                <table></table>d><a class="btn btn-outline-success" href="{% url 'vendor_dashboard_delivery_option_edit' vendor_slug=vendor_slug pk=delivery.pk %}" > Edit</a> <a class="btn  btn-outline-danger" href="{% url 'vendor_dashboard_delivery_option_delete' vendor_slug=vendor_slug pk=delivery.pk  %}"> Delete</a></td>
-                {% endcomment %}
+                <!-- <td>{{user.user.is_active| yesno:"Yes,No"}}</td> -->
+                <td>
+                  {% if user.user.is_active ==  True %}
+                  <a class="btn btn-outline-danger" href="{% url 'deactivate_user' vendor_slug=vendor_slug pk=user.user.pk %}" > deactive</a></td>
+                  {% else %}
+                  <a class="btn btn-outline-success"  href="{% url 'activate_user' vendor_slug=vendor_slug pk=user.user.pk %}"> active</a></td>
+                  {% endif %}
                 </tr>
                {% endfor %}
               </tbody>
@@ -104,8 +109,6 @@
     </div>
   </div>
 </div>
-
-
 
 {% endblock content_body %}
 

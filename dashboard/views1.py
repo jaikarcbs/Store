@@ -28,6 +28,7 @@ from catalog.models import Category, Taxclass, AttributeOption, HsnCode, Product
 from checkout.models import DelApi, DelType, DelZone, DelSlot, DelChoice, DelApiParam, DelZonePostcode, ServiceCode,ConsignStatus,SvcCodeDelZoneMap,SvcCodeDelSlotMap, DelChoiceSvcCodeMap, VendorSvcCodeChrg,VendorDelApi,VendorDelApiParam,DelApiKeyName
 from .forms1 import DelApiForm,DelTypForm, DelZoneForm,DelSlotForm, DelChoiceForm, DelApiParamForm, DelZonePostcodeForm,ConsignStatusForm,DelChoiceSvcCodeMapForm,SvcCodeDelZoneMapForm,SvcCodeDelSlotMapForm,ServiceCodeForm,VendorSvcCodeChrgForm,VendorDelApiForm,VendorDelApiParamForm,DelApiKeyNameForm,UserCreateForm2
 from accounts.models import UserProfile
+from django.contrib.auth.models import User
 
 # Create your views here.
 
@@ -2116,8 +2117,50 @@ def delete_delapikeynam(request, pk):
 def user_data_list(request,vendor_slug, template_name= 'dashboard/vendor_dashboard_usercreation.html'):
     if not (request.user.is_authenticated and request.user.is_superuser == True):
         return render(request, '404.html')
-
+    vendor = get_object_or_404(Vendor, slug=vendor_slug)
+    vendor_slug, vendor_title, vendor_admin = get_vendor_slug_and_title(request, vendor_slug)
     user_data =   UserProfile.objects.all()
     return render(request, template_name, locals())
 
 
+def add_user_data(request,vendor_slug, template_name='dashboard/vendor_dashboard_update_user_data.html'):
+
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+    success_url = reverse('user_data_list' ,kwargs={"vendor_slug":vendor_slug})
+    user = User.objects.all()
+   
+    if request.method == 'POST':
+        form = UserCreateForm2(request.POST)
+        if form.is_valid():
+            print(form.cleaned_data )
+            f = form.cleaned_data 
+            with transaction.atomic():
+                save_user = User.objects.create(username=f['username'], email=f['email'],password=f['password'])
+                save_userprofile = UserProfile.objects.create(user_id = save_user.id , email=f['email'],phone=f['phone'])
+                # save_user.save(force_insert=True)
+                print(save_user, 'bbbbbb')
+                print(save_userprofile, 'bbbbbb')
+            return HttpResponseRedirect(success_url)
+      
+    else:
+        form = UserCreateForm2()
+    context = {'user' : user, 'form':form, 'vendor_slug' : vendor_slug, 'title':"Add User Details"}
+    return render(request, template_name, context )
+
+
+
+
+def activate_user(request, pk,vendor_slug):
+    success_url = reverse('user_data_list' ,kwargs={"vendor_slug":vendor_slug})
+    user = User.objects.get(pk=pk)
+    user.is_active = True
+    user.save()
+    return HttpResponseRedirect(success_url)
+
+def deactivate_user(request, pk,vendor_slug):
+    success_url = reverse('user_data_list' ,kwargs={"vendor_slug":vendor_slug})
+    user = User.objects.get(pk=pk)
+    user.is_active = False
+    user.save()
+    return HttpResponseRedirect(success_url)
