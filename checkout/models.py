@@ -727,6 +727,9 @@ class Order(BaseOrderInfo):
     # pg_tx_ts = models.CharField(max_length=255, blank=True, null=True)
     # pg_attrs = models.TextField(blank=True, null=True)
 
+    # boolean variable for on store purchase order
+    on_store_purchase = models.BooleanField(default=False)
+
 
     def save(self, *args, **kwargs):
 

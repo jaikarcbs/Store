@@ -26,8 +26,8 @@ from myecommshop.settings import USE_SHARED_CATALOG
 from .forms1 import ZipCodeForm 
 from catalog.models import Category, Taxclass, AttributeOption, HsnCode, Product, Brand,  ProductAttribute, ProductVariationAttribute, ProductCategories, IntraStateTax, InterStateTax,ShippingChargesSlab, VendorShippingChargesGroup, Picture,ZipCode
 from checkout.models import DelApi, DelType, DelZone, DelSlot, DelChoice, DelApiParam, DelZonePostcode, ServiceCode,ConsignStatus,SvcCodeDelZoneMap,SvcCodeDelSlotMap, DelChoiceSvcCodeMap, VendorSvcCodeChrg,VendorDelApi,VendorDelApiParam,DelApiKeyName
-from .forms1 import DelApiForm,DelTypForm, DelZoneForm,DelSlotForm, DelChoiceForm, DelApiParamForm, DelZonePostcodeForm,ConsignStatusForm,DelChoiceSvcCodeMapForm,SvcCodeDelZoneMapForm,SvcCodeDelSlotMapForm,ServiceCodeForm,VendorSvcCodeChrgForm,VendorDelApiForm,VendorDelApiParamForm,DelApiKeyNameForm
-
+from .forms1 import DelApiForm,DelTypForm, DelZoneForm,DelSlotForm, DelChoiceForm, DelApiParamForm, DelZonePostcodeForm,ConsignStatusForm,DelChoiceSvcCodeMapForm,SvcCodeDelZoneMapForm,SvcCodeDelSlotMapForm,ServiceCodeForm,VendorSvcCodeChrgForm,VendorDelApiForm,VendorDelApiParamForm,DelApiKeyNameForm,UserCreateForm2
+from accounts.models import UserProfile
 
 # Create your views here.
 
@@ -2106,3 +2106,18 @@ def delete_delapikeynam(request, pk):
     consignstatus.delete()
     messages.error(request,"Successfully Deleted Delivery Api Key Name")
     return HttpResponseRedirect(success_url)
+
+
+
+
+
+
+
+def user_data_list(request,vendor_slug, template_name= 'dashboard/vendor_dashboard_usercreation.html'):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+
+    user_data =   UserProfile.objects.all()
+    return render(request, template_name, locals())
+
+

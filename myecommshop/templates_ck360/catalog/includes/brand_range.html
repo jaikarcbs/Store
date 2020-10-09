@@ -5,8 +5,8 @@
     {% elif rcon.cols == '2-col' %} slider_col_2 {% else %} vendor-logos-slide  {% endif %}">
         {% for i in rcon.page_chunk.items %}
             <div class="card border-0 mt-2">
+        <a tabindex="-1" href="{% url 'browse_site_brand_catalog_land' brand_slug=i.brand.slug %}">
         <div class="card-body brand_card border-0  " style="margin:2px;">
-                <a tabindex="-1" href="{% url 'browse_site_brand_catalog_land' brand_slug=i.brand.slug %}">
             <div class="p-0 absolute_center">
                     {% if i.brand.image %}
                     <img class="img-fluid mx-auto d-block" src="{{ i.brand.image.url }}" style="max-height: 200px;">
@@ -14,8 +14,8 @@
                     <img class="img-fluid" src="/static/dist/images/brand-no-image-176x63.png" alt="{{ i.brand.title }}" style="max-height: 200px;">
                     {% endif %}
             </div>
-                </a>
         </div>
+        </a>
         </div>
         {%endfor%}
     </div>

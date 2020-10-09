@@ -100,6 +100,8 @@ from catalog import models as catalog_models
 from myutils import import_csv as myutils
 from . import forms
 from django.contrib.auth.models import User
+from django.db.models import ProtectedError
+
 import requests
 # Get an instance of a logger
 logger = logging.getLogger(__name__)
@@ -5136,9 +5138,16 @@ def delete_category(request, pk,vendor_slug=None):
         return render(request, '404.html')
     else:
         success_url = reverse('vendor_dashboard_catalog_setup',kwargs={"vendor_slug":vendor_slug})
-        cat = Category.objects.get(pk=pk)
-        cat.delete()
-        messages.error(request,"Successfully Deleted Category ")
+        try:
+            cat = Category.objects.get(pk=pk)
+            cat.delete()
+            messages.error(request,"Successfully Deleted Category ")
+        except ProtectedError as e2:
+            messages.error(request, "Unable to delete Record Since it is being referenced elsewhere. Please delete referenced records and then try deleting again !")
+        except Exception as e:
+            logger.exception("Unable to delete Record. Unexpected Error occurred.")
+            messages.error(request, "Unable to delete Record. Unexpected Error occurred.")
+    
         return HttpResponseRedirect(success_url)
 
 
@@ -5206,9 +5215,16 @@ def delete_taxclass(request, pk,vendor_slug=None):
         return render(request, '404.html')
     else:
         success_url = reverse('vendor_dashboard_catalog_setup_taxclass',kwargs={"vendor_slug":vendor_slug})
-        tax = Taxclass.objects.get(pk=pk)
-        tax.delete()
-        messages.error(request,"Successfully Deleted Taxclass ")
+        try:
+            tax = Taxclass.objects.get(pk=pk)
+            tax.delete()
+            messages.error(request,"Successfully Deleted Taxclass ")
+        except ProtectedError as e2:
+            messages.error(request, "Unable to delete Record Since it is being referenced elsewhere. Please delete referenced records and then try deleting again !")
+        except Exception as e:
+            logger.exception("Unable to delete Record. Unexpected Error occurred.")
+            messages.error(request, "Unable to delete Record. Unexpected Error occurred.")
+    
         return HttpResponseRedirect(success_url)
 
 
@@ -5292,9 +5308,16 @@ def delete_attributeoption(request, pk,vendor_slug=None):
         return render(request, '404.html')
     else:
         success_url = reverse('vendor_dashboard_catalog_setup_attributeoption',kwargs={"vendor_slug":vendor_slug})
-        attrop =AttributeOption.objects.get(pk=pk)
-        attrop.delete()
-        messages.error(request,"Successfully Deleted AttributeOption ")
+        try:
+            attrop =AttributeOption.objects.get(pk=pk)
+            attrop.delete()
+            messages.error(request,"Successfully Deleted AttributeOption ")
+        except ProtectedError as e2:
+            messages.error(request, "Unable to delete Record Since it is being referenced elsewhere. Please delete referenced records and then try deleting again !")
+        except Exception as e:
+            logger.exception("Unable to delete Record. Unexpected Error occurred.")
+            messages.error(request, "Unable to delete Record. Unexpected Error occurred.")
+    
         return HttpResponseRedirect(success_url)
 
 
@@ -5409,9 +5432,16 @@ def delete_brand(request, pk,vendor_slug=None):
         return render(request, '404.html')
     else:
         success_url = reverse('vendor_dashboard_catalog_setup_brand',kwargs={"vendor_slug":vendor_slug})
-        brand =Brand.objects.get(pk=pk)
-        brand.delete()
-        messages.error(request,"Successfully Deleted Brand ")
+        try:
+            brand =Brand.objects.get(pk=pk)
+            brand.delete()
+            messages.error(request,"Successfully Deleted Brand ")
+        except ProtectedError as e2:
+            messages.error(request, "Unable to delete Record Since it is being referenced elsewhere. Please delete referenced records and then try deleting again !")
+        except Exception as e:
+            logger.exception("Unable to delete Record. Unexpected Error occurred.")
+            messages.error(request, "Unable to delete Record. Unexpected Error occurred.")
+    
         return HttpResponseRedirect(success_url)
 
 
@@ -5510,9 +5540,16 @@ def delete_hsncode(request, pk,vendor_slug=None):
         return render(request, '404.html')
     else:
         success_url = reverse('vendor_dashboard_catalog_setup_hsncode',kwargs={"vendor_slug":vendor_slug})
-        hsncode = HsnCode.objects.get(pk=pk)
-        hsncode.delete()
-        messages.error(request,"Successfully Deleted Hsncode ")
+        try:
+            hsncode = HsnCode.objects.get(pk=pk)
+            hsncode.delete()
+            messages.error(request,"Successfully Deleted Hsncode ")
+        except ProtectedError as e2:
+            messages.error(request, "Unable to delete Record Since it is being referenced elsewhere. Please delete referenced records and then try deleting again !")
+        except Exception as e:
+            logger.exception("Unable to delete Record. Unexpected Error occurred.")
+            messages.error(request, "Unable to delete Record. Unexpected Error occurred.")
+    
         return HttpResponseRedirect(success_url)
 
 
@@ -5819,9 +5856,16 @@ def delete_product(request, pk,vendor_slug=None):
         return render(request, '404.html')
     else:
         success_url = reverse('vendor_dashboard_catalog_setup_product',kwargs={"vendor_slug":vendor_slug})
-        product = Product.objects.get(pk=pk)
-        product.delete()
-        messages.error(request,"Successfully Deleted Product ")
+        try:
+            product = Product.objects.get(pk=pk)
+            product.delete()
+            messages.error(request,"Successfully Deleted Product ")
+        except ProtectedError as e2:
+            messages.error(request, "Unable to delete Record Since it is being referenced elsewhere. Please delete referenced records and then try deleting again !")
+        except Exception as e:
+            logger.exception("Unable to delete Record. Unexpected Error occurred.")
+            messages.error(request, "Unable to delete Record. Unexpected Error occurred.")
+    
         return HttpResponseRedirect(success_url)
 
 
@@ -5917,9 +5961,16 @@ def delete_vendor_product(request, pk,vendor_slug=None):
 
 
     success_url = reverse('vendor_dashboard_catalog_setup_vendor_product',kwargs={"vendor_slug":vendor_slug})
-    vendor_product = VendorProduct.objects.get(pk=pk)
-    vendor_product.delete()
-    messages.error(request,"Successfully Deleted VendorProduct ")
+    try:
+        vendor_product = VendorProduct.objects.get(pk=pk)
+        vendor_product.delete()
+        messages.error(request,"Successfully Deleted VendorProduct ")
+    except ProtectedError as e2:
+            messages.error(request, "Unable to delete Record Since it is being referenced elsewhere. Please delete referenced records and then try deleting again !")
+    except Exception as e:
+        logger.exception("Unable to delete Record. Unexpected Error occurred.")
+        messages.error(request, "Unable to delete Record. Unexpected Error occurred.")
+    
     return HttpResponseRedirect(success_url)
 
 
@@ -6427,6 +6478,43 @@ def clone_catalog_data(request,vendor_slug):
                             )
                 cat_rec.save()
                 # cat_recs_to_add.append(cat_rec)
+
+            elif c_slug in cat_list:
+                parent = None
+                if cat.parent:
+                    try:
+                        slug_str = "%s %s " % (cat.parent.name,vendor)
+                        cp_slug = slugify(force_text(slug_str))
+                        parent = Category.objects.get(vendor=vendor,slug=cp_slug)
+                    except:
+                        chld_cat = Category(
+                            vendor=vendor,
+                            name=cat.parent.name,
+                            slug=cp_slug,
+                            description=cat.parent.description,
+                            is_active=cat.parent.is_active,
+                            meta_keywords=cat.parent.meta_keywords,
+                            meta_description=cat.parent.meta_description,
+                            commission_percent=cat.parent.commission_percent,
+                            show_in_main_menu=cat.parent.show_in_main_menu,
+                            menu_order=cat.parent.menu_order,
+                            show_in_faceted_nav=cat.parent.show_in_faceted_nav,
+                            parent=None,
+                            image=cat.parent.image,
+                            )
+                        parent = chld_cat.save()
+
+                cat_updt = Category.objects.get(slug=c_slug,vendor=vendor)
+                cat_updt.meta_keywords=cat.meta_keywords
+                cat_updt.meta_description=cat.meta_description
+                cat_updt.commission_percent=cat.commission_percent
+                cat_updt.show_in_main_menu=cat.show_in_main_menu
+                cat_updt.menu_order=cat.menu_order
+                cat_updt.show_in_faceted_nav=cat.show_in_faceted_nav
+                cat_updt.parent=parent
+                cat_updt.image=cat.image
+                cat_updt.save()
+
         # Category.objects.bulk_create(cat_recs_to_add,100)
       
         #---BRAND-----
@@ -6450,7 +6538,19 @@ def clone_catalog_data(request,vendor_slug):
                     catgry = Category.objects.get(vendor=vendor,slug=c_slug)
                     if catgry:
                         brand_rec.categories.add(catgry)
-                  
+            elif b_slug in brand_list:
+                brand_updte = Brand.objects.get(slug=b_slug,vendor=vendor)
+                brand_updte.description=brand.description
+                brand_updte.image=brand.image
+                brand_updte.is_top_brand=brand.is_top_brand
+                brand_updte.save()
+                for m_cat in brand.categories.all():
+                    slug_str = "%s %s " % (m_cat.name,vendor)
+                    c_slug = slugify(force_text(slug_str))
+                    catgry = Category.objects.get(vendor=vendor,slug=c_slug)
+                    if catgry:
+                        brand_updte.categories.add(catgry)
+
         #---PRODUCT-----
         prod_recs_to_add = []
         for prod in mascat_products:
@@ -6814,9 +6914,16 @@ def delete_delivery_option(request, pk):
         return render(request, '404.html')
 
     success_url = reverse('super_admin_dashboard_delivery_option')
-    dl =DeliveryOption.objects.get(pk=pk)
-    dl.delete()
-    messages.error(request,"Successfully Deleted Delivery ")
+    try:
+        dl =DeliveryOption.objects.get(pk=pk)
+        dl.delete()
+        messages.error(request,"Successfully Deleted Delivery ")
+    except ProtectedError as e2:
+            messages.error(request, "Unable to delete Record Since it is being referenced elsewhere. Please delete referenced records and then try deleting again !")
+    except Exception as e:
+        logger.exception("Unable to delete Record. Unexpected Error occurred.")
+        messages.error(request, "Unable to delete Record. Unexpected Error occurred.")
+    
     return HttpResponseRedirect(success_url)
 
 
@@ -6887,9 +6994,16 @@ def delete_vendor_delivery_option(request,pk,vendor_slug):
     vendor_slug, vendor_title, vendor_admin = get_vendor_slug_and_title(request, vendor_slug)
 
     success_url = reverse('vendor_dashboard_delivery_option',kwargs={"vendor_slug":vendor_slug})
-    dl =VendorDelOpt.objects.get(pk=pk)
-    dl.delete()
-    messages.error(request,"Successfully Deleted Vendor Delivery ")
+    try:
+        dl =VendorDelOpt.objects.get(pk=pk)
+        dl.delete()
+        messages.error(request,"Successfully Deleted Vendor Delivery ")
+    except ProtectedError as e2:
+            messages.error(request, "Unable to delete Record Since it is being referenced elsewhere. Please delete referenced records and then try deleting again !")
+    except Exception as e:
+        logger.exception("Unable to delete Record. Unexpected Error occurred.")
+        messages.error(request, "Unable to delete Record. Unexpected Error occurred.")
+    
     return HttpResponseRedirect(success_url)
 
 
