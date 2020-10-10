@@ -420,7 +420,7 @@ class Category(MPTTModel, TimeStampedModel):
 
     def save(self, *args, **kwargs):
         if self.vendor:
-            slug_str = "%s %s " % (self.name, self.vendor)
+            slug_str = "%s %s " % (self.name, self.vendor.slug)
         else:
             slug_str = self.name
         self.slug = slugify(force_text(slug_str))
@@ -748,7 +748,7 @@ class Product(TimeStampedModel, TitleDescriptionModel):
         # Force an UPDATE SQL query if we're editing the image to avoid
         # integrity exception
         if self.vendor:
-            slug_str = "%s %s " % (self.title, self.vendor)
+            slug_str = "%s %s " % (self.title, self.vendor.slug)
         else:
             slug_str = self.title
         self.slug = slugify(force_text(slug_str))
@@ -1506,7 +1506,7 @@ class Brand(TitleDescriptionModel, TimeStampedModel):
 
     def save(self, *args, **kwargs):
         if self.vendor:
-            slug_str = "%s %s " % (self.title, self.vendor)
+            slug_str = "%s %s " % (self.title, self.vendor.slug)
         else:
             slug_str = self.title
         self.slug = slugify(force_text(slug_str))
