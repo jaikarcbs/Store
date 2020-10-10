@@ -959,15 +959,3 @@ def send_order_edit_notification(request,order_edit_id,order_id):
 
 
 #     return  initial_order_items
-
-
-
-def order_item_list(request, template_name= 'dashboard/super_admin_dashboard_order_item.html'):
-    if not (request.user.is_authenticated and request.user.is_superuser == True):
-        return render(request, '404.html')
-
-    order_item =   OrderItem.objects.all()
-    vendor_title = 'User Store'
-    return render(request, template_name, locals())
-
-

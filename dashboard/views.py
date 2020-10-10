@@ -2310,13 +2310,20 @@ def vendor_dashboard_redirect(request):
         vendor_admin = VendorAdminUser.objects.select_related(
             'vendor').get(user=request.user,  vendor__status='approved')
         vendor_slug = vendor_admin.vendor.slug
-
-        return HttpResponseRedirect(reverse('vendor_dashboard_order', args=[vendor_slug, ]))
+        user_profile = None
+        try:
+            user_profile =  UserProfile.objects.get(user=request.user, is_store_emp=True)
+        except UserProfile.DoesNotExist:
+            # raise e
+            pass
+        if user_profile:
+            return HttpResponseRedirect(reverse('store_purchased_orders', args=[vendor_slug, ]))
+        else:
+            return HttpResponseRedirect(reverse('vendor_dashboard_order', args=[vendor_slug, ]))
         # return redirect('vendor_dashboard_order', vendor_slug=vendor_slug)
 
     except VendorAdminUser.DoesNotExist:
         raise Http404("")
-
 
 def add_query(request, vendor_slug, query_id, template_name='dashboard/query_form.html'):
 

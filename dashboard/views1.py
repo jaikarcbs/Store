@@ -31,8 +31,8 @@ from accounts.models import UserProfile
 from django.contrib.auth.models import User
 import attr
 # Create your views here.
-
-
+from accounts.forms import UserCreateForm
+from checkout.models import Order
 
 def shared_catalog_setup(request, template_name='shared_catalog/shared_catalog_setup.html'):
 
@@ -2164,10 +2164,28 @@ def add_user_data(request,vendor_slug, template_name='dashboard/vendor_dashboard
             print(form.cleaned_data )
             f = form.cleaned_data 
             with transaction.atomic():
-                save_user = User.objects.create(username=f['username'], email=f['email'], is_active=True)
-                save_user.set_password(f['password'])
-                save_userprofile = UserProfile.objects.create(user_id = save_user.id , email=f['email'],phone=f['phone'], is_store_emp=True)
-                save_vendor_userprofile = VendorAdminUser.objects.create(vendor=vendor,user=save_user)
+                form_dict = {}
+                form_dict['username'] = f['username']
+                form_dict['password1'] = f['password']
+                form_dict['password2'] = f['password']
+                user_form = UserCreateForm(form_dict)
+                # user_form = UserCreationForm(form_dict)
+                # user_form.is_valid()
+                # print(user_form.errors)
+                user = user_form.save(commit=False)
+                user.is_active = True
+                user.is_staff = True
+                user.email = f['email']
+                user.save()
+
+
+                # save_user = User.objects.create(username=f['username'], email=f['email'], is_active=True)
+                # print(f['password'], "f['password']",save_user)
+                # assert False
+                # user = User.objects.get(username=f['username'])
+                # user.set_password(f['password'])
+                save_userprofile = UserProfile.objects.create(user_id = user.id , email=f['email'],phone=f['phone'], is_store_emp=True)
+                save_vendor_userprofile = VendorAdminUser.objects.create(vendor=vendor,user=user)
 
                 # save_user.save(force_insert=True)
                 # print(save_user, 'bbbbbb')
@@ -2195,3 +2213,12 @@ def deactivate_user(request, pk,vendor_slug):
     user.is_active = False
     user.save()
     return HttpResponseRedirect(success_url)
+
+
+def store_purchased_orders(request, vendor_slug, template_name= 'dashboard/super_admin_dashboard_order_item.html'):
+    # if not (request.user.is_authenticated and request.user.is_superuser == True):
+    #     return render(request, '404.html')
+
+    order_item =   Order.objects.filter(on_store_purchase=True)
+    vendor_title = 'User Store'
+    return render(request, template_name, locals())
