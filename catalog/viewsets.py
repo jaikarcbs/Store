@@ -71,6 +71,8 @@ from .models import (AttributeOption, Brand, BrandRange, BrandRangeItem,
                      VendorBrandRange, VendorBrandRangeItem,
                      VendorCategoryRange, VendorCategoryRangeItem,
                      VendorProduct, VendorRange, VendorRangeItem, ZipCode)
+from collections import Counter
+
 
 # from myutils.preffered_vendors import get_preferred_vendors
 
@@ -4993,7 +4995,6 @@ class VendorProductVariantsSerializer(serializers.ModelSerializer):
         fields = ('id', 'vendor', 'product', 'price_excl_tax', 'price_incl_tax', 'discount_percent', 'sku', 'is_product_in_stock', 'discounted_price_incl_tax')
 
 
-
 class VendorProductDetailPageSerializer(serializers.ModelSerializer):
 
     product = ProductDetailSerializer()
@@ -5004,6 +5005,7 @@ class VendorProductDetailPageSerializer(serializers.ModelSerializer):
     product_reviews = serializers.SerializerMethodField()
     variants = serializers.SerializerMethodField()
     price_excl_tax = serializers.SerializerMethodField()
+    rating_details = serializers.SerializerMethodField()
 
     def get_variants(self, obj):
 
@@ -5080,9 +5082,26 @@ class VendorProductDetailPageSerializer(serializers.ModelSerializer):
     def get_discounted_price_incl_tax(self, obj):
         return obj.get_discounted_price_incl_tax()
 
+    def get_rating_details(self, obj):
+        rating_detail = []
+        queryset = obj.reviews.filter(is_approved=True)
+        for i in queryset:
+          # print(i.rating, i.user)
+          rating_detail.append(i.rating)
+        data = dict(Counter(rating_detail))
+        rating_details = data
+
+        return rating_details
+
+
+
+
     class Meta:
         model = VendorProduct
-        fields = ('id', 'vendor', 'product', 'price_excl_tax', 'price_incl_tax', 'discount_percent', 'sku', 'is_product_in_stock', 'discounted_price_incl_tax', 'review_summary', 'product_reviews', 'variants',)
+        fields = ('id', 'vendor', 'product', 'price_excl_tax', 'price_incl_tax', 'discount_percent', 'sku', 'is_product_in_stock', 'discounted_price_incl_tax', 'review_summary', 'product_reviews', 'variants','rating_details',)
+
+
+
 
 class OtherVpsSerializer(serializers.ModelSerializer):
     # product = ProductDetailSerializer()
