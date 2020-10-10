@@ -62,13 +62,13 @@
   <br>
   
      <div>
-      <a href="{% url 'add_user_data' vendor_slug=vendor_slug %}" class="btn btn_green btn-block active col-md-3">Add User</a>
+      <a href="{% url 'add_user_data' vendor_slug=vendor_slug %}" class="btn btn_green btn-block active col-md-3">Add Employee</a>
     </div>
       <br>
 
         <div class="card mb-4">
             <div class="card-header">
-                <strong>USER LIST</strong>
+                <strong>STORE EMPLOYEE LIST</strong>
           </div>
             <div style="padding:10px;">
               <div class="card-body">
@@ -85,18 +85,18 @@
                 </tr>
               </thead>
               <tbody>
-                {% for user in user_data %}
+                {% for user in user_data_list %}
                 <tr>
-                <td>{{user.user.username}}</td>
-                <td>{{user.user.email}}</td>
+                <td>{{user.username}}</td>
+                <td>{{user.email}}</td>
                 <!-- <td>**********</td> -->
                 <td>{{user.phone}}</td>
-                <!-- <td>{{user.user.is_active| yesno:"Yes,No"}}</td> -->
+                <!-- <td>{{user.is_active| yesno:"Yes,No"}}</td> -->
                 <td>
-                  {% if user.user.is_active ==  True %}
-                  <a class="btn btn-outline-danger" href="{% url 'deactivate_user' vendor_slug=vendor_slug pk=user.user.pk %}" > deactive</a></td>
+                  {% if user.is_active ==  True %}
+                  <a class="btn btn-outline-danger" href="{% url 'deactivate_user' vendor_slug=vendor_slug pk=user.id %}" > Deactivate</a></td>
                   {% else %}
-                  <a class="btn btn-outline-success"  href="{% url 'activate_user' vendor_slug=vendor_slug pk=user.user.pk %}"> active</a></td>
+                  <a class="btn btn-outline-success"  href="{% url 'activate_user' vendor_slug=vendor_slug pk=user.id %}"> Activate</a></td>
                   {% endif %}
                 </tr>
                {% endfor %}
@@ -115,9 +115,6 @@
 {% block scripts %}
 
 {{ block.super }}
-
-<script type="text/javascript" src="https://cdn.datatables.net/1.10.20/js/jquery.dataTables.min.js"></script>
-<script type="text/javascript" src="https://cdn.datatables.net/1.10.20/js/jquery.dataTables.min.js"></script>
 
 <script type="text/javascript">
 $(document).ready(function () { 

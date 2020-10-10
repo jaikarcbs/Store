@@ -17,40 +17,24 @@ color:#474747;
 {% block content_body %}
 
 <div class="container-fluid mt-3" >
- 
-            <h5>Store Dashboard - User Store</h5>
-           
-{% include "messages.html" %}
-      <h4 class="text-center">{{title}}</h4>
-      <hr>
-<form method="post" action="" enctype="multipart/form-data" >
-           {% csrf_token %}
-          <div class="container mb-5">
-             {{form.username|as_crispy_field}}
-             {{form.email|as_crispy_field}}
-             {{form.is_active|as_crispy_field}}
-             {{form.password|as_crispy_field}}
-             {{form.password_confirmation|as_crispy_field}}
-             {{form.phone|as_crispy_field}}
-      <br>
-      <div style="margin-left: 40%;">
-<input type="submit" value="Save" class="btn btn_green">
-<a href="{% url 'user_data_list' vendor_slug=vendor_slug  %}" class="btn btn-secondary" style="width: 97px;">Cancel</a>
+    <h5>Store Dashboard - Store Employee</h5>
+    {% include "messages.html" %}
+    <h4 class="text-center">{{title}}</h4>
+    <hr>
+    <form method="post" action="" enctype="multipart/form-data" >
+         {% csrf_token %}
+        <div class="container mb-5">
+            {% crispy form %}
+            <br>
+            <div style="margin-left: 40%;">
+              <input type="submit" value="Save" class="btn btn_green">
+              <a href="{% url 'user_data_list' vendor_slug=vendor_slug  %}" class="btn btn-secondary" style="width: 97px;">Cancel</a>
+            </div>
+        </div>
+      </form>
 </div>
-</div>
-</form>
-
-
-
-
 {% endblock content_body %}
-
 {% block scripts %}
-
 {{ block.super }}
-
-
-
 {% endblock scripts %}
-               
                    
