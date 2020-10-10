@@ -51,7 +51,8 @@ from django.contrib import messages
 from django.contrib.auth import (authenticate, login, logout,
                                  update_session_auth_hash)
 from django.contrib.auth.decorators import login_required
-from django.contrib.auth.forms import (AuthenticationForm, PasswordChangeForm,
+from accounts.forms import AuthenticationForm
+from django.contrib.auth.forms import (PasswordChangeForm,
                                        SetPasswordForm, UserCreationForm)
 from django.contrib.auth.models import User
 from django.core.exceptions import ObjectDoesNotExist, ValidationError
@@ -1628,7 +1629,18 @@ def ajax_login(request, template_name='accounts/login.html'):
         if form.is_valid():
             username = form.cleaned_data['username']
             password = form.cleaned_data['password']
-            user = authenticate(username=username, password=password)
+            if settings.ECOMM_COUNTRY == "IN":
+                if '@' in username:
+                    user=User.objects.get(email=username)
+
+
+                    user = authenticate(username=user, password=password)
+                else:
+                    user = authenticate(username=username, password=password)
+            else:
+                user = authenticate(username=username, password=password)        
+
+                
             if user.is_active:
                 login(request, user)
                 if request.user.is_authenticated and request.user.is_staff == False and request.user.is_superuser ==False:
