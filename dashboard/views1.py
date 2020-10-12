@@ -2218,7 +2218,7 @@ def deactivate_user(request, pk,vendor_slug):
 def store_purchased_orders(request, vendor_slug, template_name= 'dashboard/super_admin_dashboard_order_item.html'):
     # if not (request.user.is_authenticated and request.user.is_superuser == True):
     #     return render(request, '404.html')
-
-    order_item =   Order.objects.filter(on_store_purchase=True)
+    allow_admin_users_only(request)
+    store_orders =   Order.objects.filter(on_store_purchase=True)
     vendor_title = 'User Store'
     return render(request, template_name, locals())
