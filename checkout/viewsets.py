@@ -386,6 +386,20 @@ class OrderSerializer(serializers.ModelSerializer):
             'coupon_discount_amount',
             'coupon_discount_type',
             'coupon_applicable_total',
+            'paypal_auth_id',
+            'paypal_order_id',
+            'paypal_order_url',
+            'used_buy_now_option',
+            'del_api_enum',
+            'cnsgn_status',
+            'cnsgn_status_dt',
+            'del_type',
+            'del_type_dt',
+            'del_choice',
+            'svc_code',
+            'exp_del_dt',
+            'del_slot',
+            'paypal_refund_url',
 
             'order_items',
         )
@@ -2180,10 +2194,55 @@ def get_payment_methods(request):
         raise e
 
 
-# from checkout.models import OrderPayment
-# from checkout.views import get_payment_gateway_credential
+from checkout.models import OrderPayment,PaymentGateway,PaymentGatewayParam
+from checkout.views import get_payment_gateway_credential
+import json
+
+def get_pg_credential(request,pg_method,vendor_id=None):
+    if vendor_id:
+        credentials= get_payment_gateway_credential(request,pg_method,vendor_id)
+    else:
+        credentials= get_payment_gateway_credential(request,pg_method)
+
+    client_id =credentials.get('client_id',None)
+    currency =credentials.get('currency',None)
+    if client_id and currency:
+        sdk= "https://www.paypal.com/sdk/js?client-id={0}&currency={1}&intent=authorize&commit=false".format(client_id,currency)
+        credentials.update({"sdk_url":sdk})
+
+    return credentials
+
+@api_view(['GET'])
+# @permission_classes((IsAuthenticated,))
+# @authentication_classes((TokenAuthentication,))
+def get_payment_credential(request,pg_method):
+    # pg_method = OrderPayment.PAYPAL
+
+    try:
+        credentials= get_pg_credential(request,pg_method)
+        return Response(credentials)
+    except Exception as e:
+        import traceback
+        traceback.print_exc()
+        logger.exception("unexpected error!")
+        raise e
+
+@api_view(['GET'])
+# @permission_classes((IsAuthenticated,))
+# @authentication_classes((TokenAuthentication,))
+def get_vendor_payment_credential(request,pg_method,vendor_id):
+    
+    try:
+        credentials= get_pg_credential(request,pg_method,vendor_id)
+        return Response(credentials)
+    except Exception as e:
+        import traceback
+        traceback.print_exc()
+        logger.exception("unexpected error!")
+        raise e
+
+
 # import requests
-# import json
 # @api_view(['POST'])
 # @permission_classes((IsAuthenticated,))
 # @authentication_classes((TokenAuthentication,BasicAuthentication,SessionAuthentication))

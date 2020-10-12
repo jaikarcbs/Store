@@ -21,6 +21,8 @@ from mascat import models as mascat_models
 import csv
 from catalog import models as catalog_models
 from . import forms
+from django.db.models import ProtectedError
+
 # Create your views here.
 
 
@@ -108,9 +110,16 @@ def delete_category(request, pk):
         return render(request, '404.html')
 
     success_url = reverse('dashboard_catalog_setup')
-    cat = models.Category.objects.get(pk=pk)
-    cat.delete()
-    messages.error(request,"Successfully Deleted Category ")
+    try:
+        cat = models.Category.objects.get(pk=pk)
+        cat.delete()
+        messages.error(request,"Successfully Deleted Category ")
+    except ProtectedError as e2:
+            messages.error(request, "Unable to delete Record Since it is being referenced elsewhere. Please delete referenced records and then try deleting again !")
+    except Exception as e:
+        logger.exception("Unable to delete Record. Unexpected Error occurred.")
+        messages.error(request, "Unable to delete Record. Unexpected Error occurred.")
+    
     return HttpResponseRedirect(success_url)
 
 
@@ -167,9 +176,16 @@ def delete_taxclass(request, pk):
         return render(request, '404.html')
 
     success_url = reverse('dashboard_catalog_setup_taxclass')
-    tax = models.Taxclass.objects.get(pk=pk)
-    tax.delete()
-    messages.error(request,"Successfully Deleted Taxclass ")
+    try:
+        tax = models.Taxclass.objects.get(pk=pk)
+        tax.delete()
+        messages.error(request,"Successfully Deleted Taxclass ")
+    except ProtectedError as e2:
+            messages.error(request, "Unable to delete Record Since it is being referenced elsewhere. Please delete referenced records and then try deleting again !")
+    except Exception as e:
+        logger.exception("Unable to delete Record. Unexpected Error occurred.")
+        messages.error(request, "Unable to delete Record. Unexpected Error occurred.")
+    
     return HttpResponseRedirect(success_url)
 
 
@@ -228,9 +244,16 @@ def delete_attributeoption(request, pk):
         return render(request, '404.html')
 
     success_url = reverse('dashboard_catalog_setup_attributeoption')
-    attrop = models.AttributeOption.objects.get(pk=pk)
-    attrop.delete()
-    messages.error(request,"Successfully Deleted AttributeOption ")
+    try:
+        attrop = models.AttributeOption.objects.get(pk=pk)
+        attrop.delete()
+        messages.error(request,"Successfully Deleted AttributeOption ")
+    except ProtectedError as e2:
+            messages.error(request, "Unable to delete Record Since it is being referenced elsewhere. Please delete referenced records and then try deleting again !")
+    except Exception as e:
+        logger.exception("Unable to delete Record. Unexpected Error occurred.")
+        messages.error(request, "Unable to delete Record. Unexpected Error occurred.")
+    
     return HttpResponseRedirect(success_url)
 
 
@@ -311,9 +334,16 @@ def delete_brand(request, pk):
         return render(request, '404.html')
 
     success_url = reverse('dashboard_catalog_setup_brand')
-    brand = models.Brand.objects.get(pk=pk)
-    brand.delete()
-    messages.error(request,"Successfully Deleted Brand ")
+    try:
+        brand = models.Brand.objects.get(pk=pk)
+        brand.delete()
+        messages.error(request,"Successfully Deleted Brand ")
+    except ProtectedError as e2:
+            messages.error(request, "Unable to delete Record Since it is being referenced elsewhere. Please delete referenced records and then try deleting again !")
+    except Exception as e:
+        logger.exception("Unable to delete Record. Unexpected Error occurred.")
+        messages.error(request, "Unable to delete Record. Unexpected Error occurred.")
+    
     return HttpResponseRedirect(success_url)
 
 
@@ -391,9 +421,16 @@ def delete_hsncode(request, pk):
         return render(request, '404.html')
 
     success_url = reverse('dashboard_catalog_setup_hsncode')
-    hsncode = models.HsnCode.objects.get(pk=pk)
-    hsncode.delete()
-    messages.error(request,"Successfully Deleted Hsncode ")
+    try:
+        hsncode = models.HsnCode.objects.get(pk=pk)
+        hsncode.delete()
+        messages.error(request,"Successfully Deleted Hsncode ")
+    except ProtectedError as e2:
+            messages.error(request, "Unable to delete Record Since it is being referenced elsewhere. Please delete referenced records and then try deleting again !")
+    except Exception as e:
+        logger.exception("Unable to delete Record. Unexpected Error occurred.")
+        messages.error(request, "Unable to delete Record. Unexpected Error occurred.")
+    
     return HttpResponseRedirect(success_url)
 
 
@@ -652,9 +689,16 @@ def delete_product(request, pk):
         return render(request, '404.html')
 
     success_url = reverse('dashboard_catalog_setup_product')
-    product = models.Product.objects.get(pk=pk)
-    product.delete()
-    messages.error(request,"Successfully Deleted Product ")
+    try:
+        product = models.Product.objects.get(pk=pk)
+        product.delete()
+        messages.error(request,"Successfully Deleted Product ")
+    except ProtectedError as e2:
+            messages.error(request, "Unable to delete Record Since it is being referenced elsewhere. Please delete referenced records and then try deleting again !")
+    except Exception as e:
+        logger.exception("Unable to delete Record. Unexpected Error occurred.")
+        messages.error(request, "Unable to delete Record. Unexpected Error occurred.")
+    
     return HttpResponseRedirect(success_url)
 
 

@@ -1165,8 +1165,18 @@ def brand_autocomplete(request):
 
         result_list = []
         for brand in brands:
-
-            result_list.append({"label":brand.title, "id":brand.id})
+            if settings.ECOMM_COUNTRY == "UK":
+                vendor = brand.vendor.title if brand.vendor else None
+                brand_vendor = brand.title
+                if vendor:
+                    brand_vendor = "%s-%s"%(brand.title,vendor)
+                result_list.append({
+                    "label":brand_vendor,
+                     "id":brand.id
+                     })
+            else:
+                result_list.append({"label":brand.title, "id":brand.id})
+        
         data = {
             'result_list': result_list,
         }
@@ -1186,7 +1196,14 @@ def categ_autocomplete(request):
             category_ids.append(category.id)
         result_list = []
         for category in categorys:
-            result_list.append({"label":category.name, "id":category.id})
+            if settings.ECOMM_COUNTRY == "UK":
+                vendor = category.vendor.title if category.vendor else None
+                cat_vendor = category.name
+                if vendor:
+                    cat_vendor = "%s-%s"%(category.name,vendor)
+                result_list.append({"label":cat_vendor, "id":category.id})
+            else:
+                result_list.append({"label":category.name, "id":category.id})
         data = {
             'result_list': result_list,
         }

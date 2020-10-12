@@ -24,14 +24,15 @@ from catalog import models as catalog_models
 from . import forms1 
 from myecommshop.settings import USE_SHARED_CATALOG
 from .forms1 import ZipCodeForm 
-from catalog.models import Category, Taxclass, AttributeOption, HsnCode, Product, Brand,  ProductAttribute, ProductVariationAttribute, ProductCategories, IntraStateTax, InterStateTax,ShippingChargesSlab, VendorShippingChargesGroup, Picture,ZipCode
+from catalog.models import Category, Taxclass, AttributeOption, HsnCode, Product, Brand,  ProductAttribute, ProductVariationAttribute, ProductCategories, IntraStateTax, InterStateTax,ShippingChargesSlab, VendorShippingChargesGroup, Picture,ZipCode,VendorAdminUser
 from checkout.models import DelApi, DelType, DelZone, DelSlot, DelChoice, DelApiParam, DelZonePostcode, ServiceCode,ConsignStatus,SvcCodeDelZoneMap,SvcCodeDelSlotMap, DelChoiceSvcCodeMap, VendorSvcCodeChrg,VendorDelApi,VendorDelApiParam,DelApiKeyName
-from .forms1 import DelApiForm,DelTypForm, DelZoneForm,DelSlotForm, DelChoiceForm, DelApiParamForm, DelZonePostcodeForm,ConsignStatusForm,DelChoiceSvcCodeMapForm,SvcCodeDelZoneMapForm,SvcCodeDelSlotMapForm,ServiceCodeForm,VendorSvcCodeChrgForm,VendorDelApiForm,VendorDelApiParamForm,DelApiKeyNameForm
-
-
+from .forms1 import DelApiForm,DelTypForm, DelZoneForm,DelSlotForm, DelChoiceForm, DelApiParamForm, DelZonePostcodeForm,ConsignStatusForm,DelChoiceSvcCodeMapForm,SvcCodeDelZoneMapForm,SvcCodeDelSlotMapForm,ServiceCodeForm,VendorSvcCodeChrgForm,VendorDelApiForm,VendorDelApiParamForm,DelApiKeyNameForm,UserCreateForm2
+from accounts.models import UserProfile
+from django.contrib.auth.models import User
+import attr
 # Create your views here.
-
-
+from accounts.forms import UserCreateForm
+from checkout.models import Order
 
 def shared_catalog_setup(request, template_name='shared_catalog/shared_catalog_setup.html'):
 
@@ -2106,3 +2107,118 @@ def delete_delapikeynam(request, pk):
     consignstatus.delete()
     messages.error(request,"Successfully Deleted Delivery Api Key Name")
     return HttpResponseRedirect(success_url)
+
+@attr.s
+class UserData(object):
+    """docstring for UserData"""
+    id = attr.ib()
+    username = attr.ib()
+    email = attr.ib()
+    phone = attr.ib()
+    is_active = attr.ib()
+
+
+
+
+
+
+
+
+def user_data_list(request,vendor_slug, template_name= 'dashboard/vendor_dashboard_usercreation.html'):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+    vendor = get_object_or_404(Vendor, slug=vendor_slug)
+    vendor_slug, vendor_title, vendor_admin = get_vendor_slug_and_title(request, vendor_slug)
+    user_profiles = UserProfile.objects.filter(is_store_emp=True).select_related('user')
+    us_pf_dict = {}
+    for us_pf in user_profiles:
+        us_pf_dict[us_pf.user.id]=us_pf.phone
+    vendor_user_data = VendorAdminUser.objects.filter(vendor=vendor, user_id__in=us_pf_dict.keys())
+    vendor_users = [vud.user for vud in vendor_user_data ]
+    user_data_list =  []
+    for ud in vendor_users:
+        userdata_obj = UserData(
+            id = ud.id,
+            username = ud.username,
+            email = ud.email,
+            is_active = ud.is_active,
+            phone = us_pf_dict.get(ud.id,None),
+            )
+        user_data_list.append(userdata_obj)
+    # user_data =   UserProfile.objects.all()
+
+    return render(request, template_name, locals())
+
+
+def add_user_data(request,vendor_slug, template_name='dashboard/vendor_dashboard_update_user_data.html'):
+
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+    success_url = reverse('user_data_list' ,kwargs={"vendor_slug":vendor_slug})
+    user = User.objects.all()
+    vendor = get_object_or_404(Vendor, slug=vendor_slug)
+    
+    if request.method == 'POST':
+        form = UserCreateForm2(request.POST)
+        if form.is_valid():
+            print(form.cleaned_data )
+            f = form.cleaned_data 
+            with transaction.atomic():
+                form_dict = {}
+                form_dict['username'] = f['username']
+                form_dict['password1'] = f['password']
+                form_dict['password2'] = f['password']
+                user_form = UserCreateForm(form_dict)
+                # user_form = UserCreationForm(form_dict)
+                # user_form.is_valid()
+                # print(user_form.errors)
+                user = user_form.save(commit=False)
+                user.is_active = True
+                user.is_staff = True
+                user.email = f['email']
+                user.save()
+
+
+                # save_user = User.objects.create(username=f['username'], email=f['email'], is_active=True)
+                # print(f['password'], "f['password']",save_user)
+                # assert False
+                # user = User.objects.get(username=f['username'])
+                # user.set_password(f['password'])
+                save_userprofile = UserProfile.objects.create(user_id = user.id , email=f['email'],phone=f['phone'], is_store_emp=True)
+                save_vendor_userprofile = VendorAdminUser.objects.create(vendor=vendor,user=user)
+
+                # save_user.save(force_insert=True)
+                # print(save_user, 'bbbbbb')
+                # print(save_userprofile, 'bbbbbb')
+            return HttpResponseRedirect(success_url)
+      
+    else:
+        form = UserCreateForm2()
+    context = {'user' : user, 'form':form, 'vendor_slug' : vendor_slug, 'title':"Add Store Employee"}
+    return render(request, template_name, context )
+
+
+
+
+def activate_user(request, pk,vendor_slug):
+    success_url = reverse('user_data_list' ,kwargs={"vendor_slug":vendor_slug})
+    user = User.objects.get(pk=pk)
+    user.is_active = True
+    user.save()
+    return HttpResponseRedirect(success_url)
+
+def deactivate_user(request, pk,vendor_slug):
+    success_url = reverse('user_data_list' ,kwargs={"vendor_slug":vendor_slug})
+    user = User.objects.get(pk=pk)
+    user.is_active = False
+    user.save()
+    return HttpResponseRedirect(success_url)
+
+
+def store_purchased_orders(request, vendor_slug, template_name= 'dashboard/super_admin_dashboard_order_item.html'):
+    # if not (request.user.is_authenticated and request.user.is_superuser == True):
+    #     return render(request, '404.html')
+    allow_admin_users_only(request)
+    store_orders =   Order.objects.filter(on_store_purchase=True)
+    vendor_title = 'User Store'
+    return render(request, template_name, locals())

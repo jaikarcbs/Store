@@ -10,8 +10,8 @@
     {% endif %}
         {% for i in rcon.page_chunk.items %}
             <div class="card border-0 "  style="margin:2px;">
-            <div class="card-body  brand_card border-0 "  style="margin:2px;">
            <a tabindex="-1" href="{% url 'vendor_catalog' vendor_slug=i.vendor.slug %}">
+            <div class="card-body  brand_card border-0 "  style="margin:2px;">
                 <div class="p-0 absolute_center ">
                 {% if i.vendor.logo %}
                 <img class="img-fluid mx-auto d-block" src="{{ i.vendor.logo.url }}"  alt="{{ i.vendor.title }}"   style="max-height: 200px;">
@@ -20,8 +20,8 @@
                 <img class="brad-img-size" src="/static/dist/images/vendor-no-image-176x63.png" alt="" style="max-height: 200px;"><h6 style="color:blue;">{{ i.vendor.title }}</h6> </span>
                 {% endif %}
             </div>
-            </a>
             </div>
+            </a>
         </div>
                 
 
