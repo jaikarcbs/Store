@@ -2110,7 +2110,7 @@ class UserProfileAddressForm(forms.ModelForm):
                         css_class='d-input-text-group d-spacing-medium d-spacing-top-medium'
                     ),
                         Div(Field('user_profile')),
-                    css_class='small d-row'
+                    css_class='font_size_14 d-row'
                 )
             )
         else:   
@@ -2133,7 +2133,7 @@ class UserProfileAddressForm(forms.ModelForm):
                         css_class='d-input-text-group d-spacing-medium d-spacing-top-medium'
                     ),
                         Div(Field('user_profile')),
-                    css_class='small d-row'
+                    css_class='font_size_14 d-row'
                 )
             )
     class Meta:

@@ -70,7 +70,7 @@
             </div>
         </div>
     </section>
-<nav class="breadcrumb breadcrumb_ecom font_size_12">
+<nav class="breadcrumb breadcrumb_ecom font_size_14">
     <a class="breadcrumb-item" href="{% url 'new_home' %}"><img src="/static/dist/images/icon_home.svg"></a>
     {% for c in category.get_ancestors_qs %}
     {% if forloop.last %}
@@ -87,7 +87,7 @@
     <!-- breadcrumb end -->
     <section id="facetednav_whole">
         <div class="container-fluid">
-            <nav class="breadcrumb breadcrumb_ecom font_size_12" style="margin-left: 5.8%;">
+            <nav class="breadcrumb breadcrumb_ecom font_size_14" style="margin-left: 5.8%;">
                 <a class="breadcrumb-item" href="{% url 'new_home' %}"><img src="/static/dist/images/icon_home.svg"></a>
                 {% for c in category.get_ancestors_qs %}
                 {% if forloop.last %}
