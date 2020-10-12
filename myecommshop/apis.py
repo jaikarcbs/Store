@@ -178,6 +178,10 @@ urlpatterns = [
     url(r'^pg_credential/(?P<pg_method>.*)/$', get_payment_credential, name='api-get_payment_credential'),
     url(r'^pg_vendor_credential/(?P<pg_method>.*)/(?P<vendor_id>.*)/$', get_vendor_payment_credential, name='api-get_vendor_payment_credential'),
 
+
+    # url(r'^realated_similar_product/(?P<pk>.*)/$', realated_similar_product, name='realated_similar_product'),
+
+
     # url(r'^UserProfileChangeAPIView/(?P<username>[\w-]+)/$',  UserProfileChangeAPIView.as_view(), name='UserProfileChangeAPIView'),
 
     # url(r', name='api-search-products'),
