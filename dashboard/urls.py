@@ -349,7 +349,11 @@ urlpatterns = [
     url(r'^(?P<vendor_slug>[\w-]+)/activateuser/(?P<pk>\d+)/$', views1.activate_user, {}, 'activate_user'),
 
     url(r'^(?P<vendor_slug>[\w-]+)/store_purchased_orders/$', views1.store_purchased_orders, {}, 'store_purchased_orders'),
+    url(r'^(?P<vendor_slug>[\w-]+)/store_purchased_orders/add/$', views1.purchase_create_order, {}, 'purchase_create_order'),
+    url(r'^(?P<vendor_slug>[\w-]+)/ajax/vp_autocomplete/$', views1.vp_autocomplete, name='vp_autocomplete'),
+    url(r'^(?P<vendor_slug>[\w-]+)/ajax/vp_price/$', views1.get_vp_price, name='get_vp_price'),
 
+    url(r'^(?P<vendor_slug>[\w-]+)/bill_view/(?P<pk>\d+)/$', views1.bill_view, {}, 'bill_view'),
 ]
 
 

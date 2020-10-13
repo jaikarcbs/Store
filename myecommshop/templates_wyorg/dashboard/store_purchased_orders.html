@@ -40,7 +40,10 @@
    
 <div class="container-fluid">
   <br>
-
+  <div>
+      <a href="{% url 'purchase_create_order' vendor_slug=vendor_slug %}" class="btn btn_green btn-block active col-md-3">Add Order</a>
+    </div>
+  
       <br>
 
         <div class="card mb-4">
@@ -57,7 +60,7 @@
                           <th>Customer Contact</th>
                           <th>Total</th>
                          
-                          <!-- <th>Action</th> -->
+                          <th>Action</th>
                       </tr>
                   </thead>
                   <tbody>
@@ -66,7 +69,9 @@
                           <td>{{order.id}}</td>
                           <td>{{order.phone}}</td>
                           <td>{{order.order_total}}</td>
-                        
+                        <td>
+                            <a class="btn btn-outline-success" href="{% url 'bill_view' vendor_slug=vendor_slug pk=order.id %}"> Bill View</a>
+                         {#  <a href="{% url 'bill_view' vendor_slug=vendor_slug pk=order.id %}" class="btn btn_green btn-block active">Bill View</a></td> #}
                       </tr>
                       {% endfor %}
                   </tbody>
@@ -87,8 +92,6 @@
 
 {{ block.super }}
 
-<script type="text/javascript" src="https://cdn.datatables.net/1.10.20/js/jquery.dataTables.min.js"></script>
-<script type="text/javascript" src="https://cdn.datatables.net/1.10.20/js/jquery.dataTables.min.js"></script>
 
 <script type="text/javascript">
 $(document).ready(function () { 
