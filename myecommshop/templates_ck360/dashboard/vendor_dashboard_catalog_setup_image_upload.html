@@ -20,6 +20,10 @@ table.dataTable tr th.select-checkbox.selected::after {
     text-align: center;
     text-shadow: rgb(176, 190, 217) 1px 1px, rgb(176, 190, 217) -1px -1px, rgb(176, 190, 217) 1px -1px, rgb(176, 190, 217) -1px 1px;
 }
+.bar {
+    height: 18px;
+    background: green;
+}
 {% endblock inline_css_style %}
 {% block styles %}
     {{ block.super }}
@@ -74,7 +78,14 @@ table.dataTable tr th.select-checkbox.selected::after {
             </ul>
     
 <br>
-{% include "messages.html" %}
+<div class="list-unstyled messages" style="display:none;">
+        <div class="alert alert-success alert-dismissible">
+          <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+          </button>
+            Image Uploaded Successfully
+        </div>
+</div>
 
 <div class="container-fluid">
   <div>
@@ -82,7 +93,8 @@ table.dataTable tr th.select-checkbox.selected::after {
     <!-- The global progress bar -->
     <br>
     <div id="progress" class="progress">
-        <div class="progress-bar progress-bar-success"></div>
+        <div class="progress-bar progress-bar-success" style="width: 0%;"></div>
+    <div class="bar" style="width: 0%;"></div>
     </div>
     <div id="files"></div>
 
@@ -223,6 +235,9 @@ $(document).ready(function () {
         var url ="{% url 'vendor_dashboard_upload_image' vendor_slug=vendor_slug %}";
         var csrftoken = $.cookie('csrftoken');
         $('#fileupload').fileupload({
+            // limitMultiFileUploadSize: 4000000,
+            // limitMultiFileUploadSizeOverhead: 40000,
+            sequentialUploads:true,
             url: url,
             crossDomain: false,
             beforeSend: function(xhr, settings) {
@@ -232,20 +247,31 @@ $(document).ready(function () {
             },
             dataType: 'json',
             done: function (e, data) {
+
                 $.each(data.result.files, function (index, file) {
                     $('<p/>').text(file.name).appendTo('#files');
 
                 });
-                    window.location.href ="{% url 'vendor_dashboard_upload_image' vendor_slug=vendor_slug %}";
+                    
+            },
+            stop: function (e) {
+
+              // window.location.href ="{% url 'vendor_dashboard_upload_image' vendor_slug=vendor_slug %}?msg=True";
+              window.location.reload(true)
+              $('.messages').css('display','block')
+
+
             },
             progressall: function (e, data) {
                 var progress = parseInt(data.loaded / data.total * 100, 10);
-                $('#progress .progress-bar').css(
-                    'width',
-                    progress + '%'
-                );
 
-            }
+            $('.progress-bar').width(progress+'%')
+              $('#progress .progress-bar').css(
+                            'width',
+                            progress + '%'
+                            );
+
+                    }
         }).prop('disabled', !$.support.fileInput)
             .parent().addClass($.support.fileInput ? undefined : 'disabled');
     });
