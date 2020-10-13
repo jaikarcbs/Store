@@ -8050,6 +8050,28 @@ body {
 
 /* END PROFILE PAGE */
 
+
+.custom-control-label::before {
+    background-color: transparent;
+}
+
+.custom-control-input:checked~.custom-control-label::before {
+    /*color: #ffffff !important;*/
+    border-color:#28a745 !important;
+    background-color: #28a745 !important;
+    box-shadow: none;
+}
+
+/*.custom-checkbox .custom-control-input:checked~.custom-control-label::after {
+    background-image: none !important;
+}*/
+
+.custom-control-label::after {
+    /* background-color: #ffffff; */
+    /* border: 1px solid #f47920; */
+    border-radius: .25rem;
+}
+
 .rating-box {
     position: relative;
     vertical-align: middle;
@@ -8109,3 +8131,4 @@ body {
 .fa-angle-right {
     font-size: 25px !important;
 }
+
