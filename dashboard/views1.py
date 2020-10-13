@@ -1836,9 +1836,9 @@ def edit_servservicecode(request,pk,template_name='dashboard/super_admin_dashboa
 
     else:
         form = ServiceCodeForm(instance=instance)
-        svccode_formset =DelChoiceSvcCodeMapFormset(prefix='svccode', queryset=DelChoiceSvcCodeMap.objects.none())
-        delzone_formset =SvcCodeDelZoneMapFormset(prefix='delzone', queryset=SvcCodeDelZoneMap.objects.none())
-        delslot_formset =SvcCodeDelSlotMapFormset(prefix='delslot', queryset=SvcCodeDelSlotMap.objects.none())
+        svccode_formset =DelChoiceSvcCodeMapFormset(prefix='svccode', queryset=att_insance)
+        delzone_formset =SvcCodeDelZoneMapFormset(prefix='delzone', queryset=var_instance)
+        delslot_formset =SvcCodeDelSlotMapFormset(prefix='delslot', queryset=cat_instance)
 
     context = {'instance':instance,'form':form,'attr_formset':svccode_formset,'variation_att_formset':delzone_formset,'categories_formset':delslot_formset,'title':"Update Service Code"}
     return render(request, template_name,context )
