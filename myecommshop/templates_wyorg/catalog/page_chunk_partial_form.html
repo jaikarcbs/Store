@@ -86,10 +86,19 @@
                 <div class="col-md-3">
                     {{form.created_by|as_crispy_field}}
                 </div>
+                <div class="col-md-3">
+                    {{form.is_bold|as_crispy_field}}
+                </div>
+                <div class="col-md-3">
+                    {{form.is_center|as_crispy_field}}
+                </div>
+                <div class="col-md-3">
+                    {{form.font_size|as_crispy_field}}
+                </div>
             </div>
-            
+            <div class="col-md-12">
                 <hr>
-           
+            </div>
             {{ formset.management_form }}
             {% for ff in formset %}
             <div class="row">
@@ -121,3 +130,18 @@
 {{ form.media }}
 {% endblock %}
 {% endcomment %}
+<link rel="stylesheet" href="{% static 'dist/flatpickr.css' %} ">
+
+<script src=" {% static 'dist/flatpickr.js' %} " charset="UTF-8"></script>
+
+
+<script type="text/javascript">
+
+    $(".datetimepicker").flatpickr({
+        enableTime: true,
+        dateFormat: "Y-m-d H:i",
+        defaultDate: "00:00"
+
+    });
+
+</script>
