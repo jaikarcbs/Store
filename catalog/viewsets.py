@@ -5811,7 +5811,7 @@ def landing_page_brand_rows(request, pk):
 # @authentication_classes((TokenAuthentication,))
 def landing_page_vendor_rows(request, pk):
     try:
-        vendor = Vendor.objects.get(id=productsk)
+        vendor = Vendor.objects.get(id=pk)
         vendor_page_config = make_page_config(
             'v-home-page', vendor.slug, None, None)
         data = ObjDict()
