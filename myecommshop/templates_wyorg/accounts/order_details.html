@@ -50,6 +50,7 @@ background-color : #f3f3f3;
 padding-top : 10px !important;
 padding-bottom : 10px !important;
 }
+
 {% endblock inline_css_style %}
 {% block content_body %}
 
@@ -57,7 +58,22 @@ padding-bottom : 10px !important;
   .Status{
     align-items: center;
   }
+
+  .lightgreen{
+    background-color: #def2e1;
+
+  }
 </style>
+
+<div class="container">
+  <nav class="breadcrumb breadcrumb_ecom font_size_14">
+          <a href="{% url 'new_home' %}" class="breadcrumb-item"><img src="/static/dist/images/icon_home.svg"></a>
+          <a href="{% url 'your_account' %}" class="breadcrumb-item">Your account</a>
+          <a href="{% url 'your_orders' %}" class="breadcrumb-item">Your orders</a>
+          <span class="breadcrumb-item active">Order details</span>
+  </nav>
+</div>
+
 <div id="yourOrders" role="main">
   <div class="d-section wishlist">
     <div class="container-fluid d-spacing-medium d-col-padding" style="margin-top: 18px">
@@ -104,25 +120,18 @@ padding-bottom : 10px !important;
             </ul>
           </div>
           {% endcomment %}
-<div class="container">
-  <nav class="breadcrumb breadcrumb_ecom font_size_12">
-          <a href="{% url 'new_home' %}" class="breadcrumb-item"><img src="/static/dist/images/icon_home.svg"></a>
-          <a href="{% url 'your_account' %}" class="breadcrumb-item">Your account</a>
-          <a href="{% url 'your_orders' %}" class="breadcrumb-item">Your orders</a>
-          <span class="breadcrumb-item active">Order details</span>
-  </nav>
-</div>
         
 
      <div class="container mt-5 mb-5">
         <h5><strong>Order Details</strong></h5>
-        <hr>
+      
         <div class="card font_size_14 border-0 shadow">
-            <div class="card-header border-0">
+            <div class="card-header border-0 lightgreen">
                 <div class="row pl-3 pr-3">
-                    <p class="mb-0"><span>ORDER NO: </span> <strong>{{ order.id }}</strong></p>
-                    <p class="mb-0  mx-auto color_green"><span>ORDER STATUS: </span> <strong>{{ order.get_status_display }}</strong></p>
-                    <p class="mb-0"><span>ORDERED ON: </span> <strong>{{ order.order_date }}</strong>
+                    <p class="mb-0"><strong><span>ORDER NO: </span> <span class="color_green">{{ order.id }}</span></strong></p>
+                    <p class="mb-0  mx-auto"><strong><span>ORDER STATUS: </span><span class="color_green">{{ order.get_status_display }}</span></strong></p>
+                    <p class="mb-0"><strong><span>ORDERED ON: </span> 
+                      <span class="color_green">{{ order.order_date }}</span></strong>
                     </p>
                 </div>
             </div>

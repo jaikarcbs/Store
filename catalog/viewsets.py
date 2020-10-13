@@ -71,6 +71,9 @@ from .models import (AttributeOption, Brand, BrandRange, BrandRangeItem,
                      VendorBrandRange, VendorBrandRangeItem,
                      VendorCategoryRange, VendorCategoryRangeItem,
                      VendorProduct, VendorRange, VendorRangeItem, ZipCode)
+from collections import Counter
+from search.search import get_more_like_this_products_solr
+from search import search
 
 # from myutils.preffered_vendors import get_preferred_vendors
 
@@ -4900,6 +4903,7 @@ class ProductDetailSerializer(serializers.ModelSerializer):
         fields = (
             'id',
             'title',
+            'description',
             'slug',
             'detail_description',
             'manufacturer',
@@ -4992,7 +4996,6 @@ class VendorProductVariantsSerializer(serializers.ModelSerializer):
         fields = ('id', 'vendor', 'product', 'price_excl_tax', 'price_incl_tax', 'discount_percent', 'sku', 'is_product_in_stock', 'discounted_price_incl_tax')
 
 
-
 class VendorProductDetailPageSerializer(serializers.ModelSerializer):
 
     product = ProductDetailSerializer()
@@ -5003,6 +5006,8 @@ class VendorProductDetailPageSerializer(serializers.ModelSerializer):
     product_reviews = serializers.SerializerMethodField()
     variants = serializers.SerializerMethodField()
     price_excl_tax = serializers.SerializerMethodField()
+    rating_details = serializers.SerializerMethodField()
+    related_similar_prods = serializers.SerializerMethodField()
 
     def get_variants(self, obj):
 
@@ -5079,9 +5084,99 @@ class VendorProductDetailPageSerializer(serializers.ModelSerializer):
     def get_discounted_price_incl_tax(self, obj):
         return obj.get_discounted_price_incl_tax()
 
+    def get_rating_details(self, obj):
+        # print(obj,obj.product ,obj.product.id,obj.product.title,"jjj")
+
+        # vpid = VendorProduct.objects.get(product_id=obj.product.id)
+        # print(vpid,vpid.id, 'dddddddddddddd')
+        rating_detail = []
+        queryset = obj.reviews.filter(is_approved=True)
+        for i in queryset:
+          # print(i.rating, i.user)
+          rating_detail.append(i.rating)
+        data = dict(Counter(rating_detail))
+        rating_details = data
+
+        return rating_details
+
+    def get_related_similar_prods(self, obj):
+        vendor_product_data = VendorProduct.objects.get(product_id=obj.product.id)
+        vpid = None
+        products_type = "related"
+        vendor_product = None
+        category = None
+        category_slug = None
+        vendor_slug = None
+        row_title = ''
+
+        products = []
+
+        extra_kwargs = {'products_type': products_type}
+
+        cust_category = None
+        # Customer category related discount
+        user = None
+        request = self.context.get("request")
+
+        if request.user.is_authenticated and not request.user.is_staff and not request.user.is_superuser:
+          cust = UserProfile.objects.select_related('customer_cat').get(user=request.user)
+          cust_category = cust.customer_cat
+          print(cust_category,"gggggg")
+
+        if request.method == 'GET':
+            vpid = vendor_product_data.id
+            products_type = request.GET.get('products')
+
+            vendor_product = get_object_or_404(VendorProduct, pk=vpid)
+
+            exclude_product_fq = '-vendor_product_id:%s' % vendor_product.id
+
+            extra_kwargs['exclude_product_fq'] = exclude_product_fq
+
+            category_qs = vendor_product.product.categories.all()
+
+            q = '*:*'
+            if category_qs.count() > 0:
+                category = category_qs.first()
+                category_slug = category.slug
+
+            if products_type == 'similar':
+                if settings.ECOMM_COUNTRY == "UK":
+                    row_title = 'Products related to this category'
+                else:
+                    row_title = 'Products similar to this item'
+
+                if category:
+                    q = 'product_categories_ids:%s' % category.id
+                    extra_kwargs['category'] = 'product_categories_ids:%s' % category.id
+                extra_kwargs['mlt_field_list'] = 'product_categories,price,score'
+
+            elif products_type == 'related':
+                q = 'vendor_product_id:%s' % vendor_product.id
+                if settings.ECOMM_COUNTRY == "UK":
+                    row_title = 'Products related to this item'
+                    extra_kwargs['mlt_field_list'] = 'product_title,price,score'
+                else:
+                    row_title = 'Products related to this item'
+                    if category:
+                        extra_kwargs['category'] = '-product_categories_ids:%s' % category.id
+                    extra_kwargs['mlt_field_list'] = 'product_title,product_categories,price,score'
+
+            data = search.get_more_like_this_products_solr(q, **extra_kwargs)
+
+            response = data.get('response')
+            if response:
+                products = build_products(request, cust_category, data)
+
+        return products
+
+
     class Meta:
         model = VendorProduct
-        fields = ('id', 'vendor', 'product', 'price_excl_tax', 'price_incl_tax', 'discount_percent', 'sku', 'is_product_in_stock', 'discounted_price_incl_tax', 'review_summary', 'product_reviews', 'variants',)
+        fields = ('id', 'vendor', 'product', 'price_excl_tax', 'price_incl_tax', 'discount_percent', 'sku', 'is_product_in_stock', 'discounted_price_incl_tax', 'review_summary', 'product_reviews', 'variants','rating_details','related_similar_prods',)
+
+
+
 
 class OtherVpsSerializer(serializers.ModelSerializer):
     # product = ProductDetailSerializer()
@@ -5716,7 +5811,7 @@ def landing_page_brand_rows(request, pk):
 # @authentication_classes((TokenAuthentication,))
 def landing_page_vendor_rows(request, pk):
     try:
-        vendor = Vendor.objects.get(id=pk)
+        vendor = Vendor.objects.get(id=productsk)
         vendor_page_config = make_page_config(
             'v-home-page', vendor.slug, None, None)
         data = ObjDict()

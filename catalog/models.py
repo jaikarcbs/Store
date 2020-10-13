@@ -406,6 +406,7 @@ class Category(MPTTModel, TimeStampedModel):
 
     image = models.ImageField(upload_to="category/images/", max_length=1024, blank=True, null=True)
     vendor = models.ForeignKey(Vendor,related_name='vendor_categories', on_delete=models.CASCADE,blank=True, null=True)
+    image_slug = models.CharField(max_length=200, blank=True, null=True)
 
     class MPTTMeta:
         order_insertion_by = ['name']
@@ -419,7 +420,7 @@ class Category(MPTTModel, TimeStampedModel):
 
     def save(self, *args, **kwargs):
         if self.vendor:
-            slug_str = "%s %s " % (self.name, self.vendor)
+            slug_str = "%s %s " % (self.name, self.vendor.slug)
         else:
             slug_str = self.name
         self.slug = slugify(force_text(slug_str))
@@ -598,6 +599,10 @@ class Product(TimeStampedModel, TitleDescriptionModel):
                                          upload_to=get_thumbnail_upload_path, blank=True, null=True)
 
     image_caption = models.CharField(max_length=200, blank=True, null=True)
+    image1_slug = models.CharField(max_length=200, blank=True, null=True)
+    image2_slug = models.CharField(max_length=200, blank=True, null=True)
+    image3_slug = models.CharField(max_length=200, blank=True, null=True)
+    image4_slug = models.CharField(max_length=200, blank=True, null=True)
 
     objects = models.Manager()
     active = ActiveProductManager()
@@ -743,7 +748,7 @@ class Product(TimeStampedModel, TitleDescriptionModel):
         # Force an UPDATE SQL query if we're editing the image to avoid
         # integrity exception
         if self.vendor:
-            slug_str = "%s %s " % (self.title, self.vendor)
+            slug_str = "%s %s " % (self.title, self.vendor.slug)
         else:
             slug_str = self.title
         self.slug = slugify(force_text(slug_str))
@@ -1487,6 +1492,7 @@ class Brand(TitleDescriptionModel, TimeStampedModel):
     slug = models.SlugField(max_length=255)
     # categories = TreeManyToManyField(Category, through='BrandCategory')
     image = models.ImageField(upload_to="brand/images/", max_length=1024, blank=True, null=True)
+    image_slug = models.CharField(max_length=200, blank=True, null=True)
     is_top_brand = models.BooleanField(default=False)
     vendor = models.ForeignKey(Vendor,related_name='vendor_brands', on_delete=models.CASCADE,blank=True, null=True)
     class Meta:
@@ -1500,7 +1506,7 @@ class Brand(TitleDescriptionModel, TimeStampedModel):
 
     def save(self, *args, **kwargs):
         if self.vendor:
-            slug_str = "%s %s " % (self.title, self.vendor)
+            slug_str = "%s %s " % (self.title, self.vendor.slug)
         else:
             slug_str = self.title
         self.slug = slugify(force_text(slug_str))
@@ -2227,6 +2233,9 @@ class  PageChunk(TimeFramedModel, TimeStampedModel, TitleDescriptionModel):
     is_active = models.BooleanField(default=True)
     limit_to = models.PositiveSmallIntegerField(default=10)
     created_by = models.ForeignKey(User, on_delete=models.SET_NULL, blank=True,null=True)
+    is_bold = models.BooleanField(default=True)
+    is_center = models.BooleanField(default=True)
+    font_size = models.PositiveSmallIntegerField(default=16)
 
     class Meta:
         verbose_name = "PageChunk"

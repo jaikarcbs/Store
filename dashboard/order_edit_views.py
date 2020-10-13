@@ -510,3 +510,452 @@ def send_order_edit_notification(request,order_edit_id,order_id):
         # log errors to log file
         logger.exception("error while sending order edit notification email to admins.")
         # raise e
+
+
+
+
+
+
+
+
+
+
+# ________________________________________________________________________________________________
+
+
+
+# def persist_data_to_db1(request, order_data_list):
+#     orders_list = {}
+#     with transaction.atomic():
+#         cancel_base_order = True
+#         for order_data_obj in order_data_list:
+#             if base_order.vendor_id == order_data_obj.vendor_detail_data.vendor.id :
+#                 cancel_base_order = False
+#                 base_order = update_order_record(request, base_order, order_data_obj, base_order)
+#                 # if the order save succeeded
+#                 if base_order.pk:
+#                     orders_list[base_order]={
+#                     'coupon_code' : order_data_obj.coupon_data.coupon,
+#                     'comments' : order_data_obj.comments,
+#                     }
+#                     original_order_items_qs = OrderItem.objects.filter(order=base_order)
+#                     orginal_order_item_dict = {}
+#                     for original_order_item in original_order_items_qs:
+#                         orginal_order_item_dict[original_order_item.vendor_product.id] = original_order_item
+
+#                     current_order_item_list =[]
+#                     for ord_item in order_data_obj.order_items_data:
+#                         current_order_item_list.append(ord_item.vendor_product.id)
+
+#                     for old_item_id, old_item_value in orginal_order_item_dict.items():
+#                         if old_item_id not in current_order_item_list:
+#                             # removable_item = orginal_order_item_dict[old_item_id]
+#                             old_item_value.delete()
+
+#                     for ord_item in order_data_obj.order_items_data:
+#                         if ord_item.vendor_product.id in orginal_order_item_dict.keys():
+#                             oi = orginal_order_item_dict[ord_item.vendor_product.id]
+#                             if ord_item.delete_item:
+#                                 oi.delete()
+#                                 continue
+#                         else:
+#                             oi = OrderItem()
+
+#                         oi.title = ord_item.title
+#                         oi.vendor_product = ord_item.vendor_product
+#                         oi.quantity = ord_item.quantity
+#                         oi.price_excl_tax = ord_item.price
+#                         oi.discount_percent = ord_item.discount_percent
+#                         oi.discounted_price = ord_item.discounted_price
+#                         oi.order = base_order
+#                         oi.price = ord_item.price
+#                         oi.tax_amount = ord_item.tax_amount_sum
+#                         oi.item_total = ord_item.item_total
+#                         oi.weight_in_grams = ord_item.weight_in_grams
+#                         oi.total_weight_in_grams = ord_item.total_weight_in_grams
+#                         oi.universal_product_sku = ord_item.universal_product_sku
+#                         oi.vendor_sku = ord_item.vendor_sku
+#                         oi.hsn_code = ord_item.hsn_code
+#                         oi.hsn_code_title = ord_item.hsn_code_title
+#                         oi.save()
+#                         OrderItemTax.objects.filter(order_item = oi).delete()
+#                         for tx in ord_item.tax_class_data:
+#                             OrderItemTax.objects.create(order_item = oi , tax_class = tx.tax_class, tax_class_title = tx.tax_class_title , tax_class_percent = tx.tax_class_percent , tax_amount = tx.tax_amount)
+#             else:
+#                 new_order = Order()
+#                 # new_order = update_order_record(request, new_order, order_data_obj, base_order)
+#                 # if the order save succeeded
+#                 if new_order.pk:
+#                     orders_list[new_order]={
+#                     'coupon_code' : order_data_obj.coupon_data.coupon,
+#                     'comments' : order_data_obj.comments,
+#                     }
+#                     for ord_item in order_data_obj.order_items_data:
+#                         if not ord_item.delete_item:
+#                             oi = OrderItem()
+#                             oi.title = ord_item.title
+#                             oi.vendor_product = ord_item.vendor_product
+#                             oi.quantity = ord_item.quantity
+#                             oi.price_excl_tax = ord_item.price
+#                             oi.discount_percent = ord_item.discount_percent
+#                             oi.discounted_price = ord_item.discounted_price
+#                             oi.order = new_order
+#                             oi.price = ord_item.price
+#                             oi.tax_amount = ord_item.tax_amount_sum
+#                             oi.item_total = ord_item.item_total
+#                             oi.weight_in_grams = ord_item.weight_in_grams
+#                             oi.total_weight_in_grams = ord_item.total_weight_in_grams
+#                             oi.universal_product_sku = ord_item.universal_product_sku
+#                             oi.vendor_sku = ord_item.vendor_sku
+#                             oi.hsn_code = ord_item.hsn_code
+#                             oi.hsn_code_title = ord_item.hsn_code_title
+#                             oi.save()
+#                             OrderItemTax.objects.filter(order_item = oi).delete()
+#                             for tx in ord_item.tax_class_data:
+#                                 OrderItemTax.objects.create(order_item = oi , tax_class = tx.tax_class, tax_class_title = tx.tax_class_title , tax_class_percent = tx.tax_class_percent , tax_amount = tx.tax_amount)
+#         # order_edit_insta  = OrderEdit.objects.create(order=base_order,
+#         #                             original_order_value = overall_data.original_order_value,
+#         #                             new_order_value = overall_data.new_order_value ,
+#         #                             diff_amount = overall_data.diff_amount ,
+#         #                             )
+
+#         # for order_inst, sum_dict in orders_list.items():
+
+#         #     OrderEditDetail.objects.create(
+#         #         comments = sum_dict.get('comments'),
+#         #         coupon_code = sum_dict.get('coupon_code'),
+#         #         order_edit=order_edit_insta,
+#         #         order=order_inst,
+#         #         order_value =order_inst.order_total
+#         #     )
+#         if cancel_base_order:
+#             print("cancelling the original order")
+#             base_order.status = Order.CANCELLED
+#             base_order.save()
+#     return order_edit_insta.id
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+# def make_order_edit_obj1(base_order,order_detail, order_summary, initial_order):
+#     """
+#         contact=make_contact_info()
+#         shp_addr = make_shp_addr()
+#         blg_addr = make_blg_addr()
+#         items=make_order_items()
+#         order = make_order_obj()
+#     """
+
+#     order_data_list = []
+#     vendor_ids = order_detail.keys()
+
+#     grand_total = decimal.Decimal(0.00)
+#     shipping_charge_slab_qs = ShippingChargesSlab.objects.filter(vendor_shipping_charges_group__vendor__id__in=vendor_ids, vendor_shipping_charges_group__is_active=True).select_related('vendor_shipping_charges_group__vendor')
+#     ship_charge_dict = collections.defaultdict(list)
+#     for ship_charge in shipping_charge_slab_qs:
+#         ship_charge_dict[ship_charge.vendor_shipping_charges_group.vendor.id].append(ship_charge)
+#     # same for all orders**********************
+#     contact = make_contact_info(initial_order)
+
+#     shipping_address = make_ship_addr(initial_order)
+
+#     billing_address = make_bill_addr(initial_order)
+
+#     # differs for different orders
+#     for vendor_id, order_items in order_detail.items():
+#         order_summ_data = order_summary.get(vendor_id)
+
+#         total_items_price = decimal.Decimal(0.0)
+#         total_order_weight = decimal.Decimal(0.0)
+#         order_total = decimal.Decimal(0.0)
+#         coupon_applicable_amount = decimal.Decimal(0.0)
+#         order_items_data_list = []
+#         for order_item in order_items:
+#             order_item_obj = make_order_item_obj(order_item)
+
+
+#             order_items_data_list.append(order_item_obj)
+
+#             if not order_item_obj.delete_item:
+#                 total_items_price += order_item_obj.item_total
+#                 total_order_weight += order_item_obj.total_weight_in_grams
+#                 order_total += order_item_obj.item_total
+#             coupon_applicable_amount += order_item_obj.item_total
+
+#         vendor_detail = make_vendor_detail(vendor_id)
+
+#         shipping_charges = make_shipping_charges(vendor_id, total_items_price, total_order_weight, ship_charge_dict)
+#         order_total += shipping_charges.shipping_charges
+
+#         delivery_option_obj = make_delivery_option_obj(base_order, total_items_price)
+#         order_total += delivery_option_obj.delivery_option_charges
+
+#         coupon_obj = make_coupon_obj(vendor_id, order_summ_data, coupon_applicable_amount)
+#         order_total -= coupon_obj.coupon_discount_amount
+
+#         payment_method_obj = make_payment_method_obj(order_summ_data,total_items_price)
+#         order_total += payment_method_obj.cash_on_delivery_charges
+
+#         comments = None
+#         if order_summ_data:
+#             comments = order_summ_data.get('comments')
+#         if not comments:
+#             comments = None
+
+#         order_data_obj  = OrderObj(
+#             # order_id =
+#             contact_data = contact,
+#             shipping_address_data = shipping_address,
+#             billing_address_data = billing_address,
+#             payment_method_data = payment_method_obj,
+#             coupon_data = coupon_obj,
+#             delivery_option_data = delivery_option_obj,#include cash on delivery here
+#             shipping_charge_data = shipping_charges,
+#             vendor_detail_data = vendor_detail,
+#             order_total = round_decimal(order_total),
+#             order_items_data = order_items_data_list,
+#             comments = comments,
+#             )
+#         order_data_list.append(order_data_obj)
+#         grand_total += order_total
+#     diff_amount = abs(base_order.order_total - grand_total)
+#     overall_data = OrderEditTx(
+#         grand_total = round_decimal(grand_total),
+#         original_order_value = round_decimal(base_order.order_total),
+#         new_order_value = round_decimal(grand_total),
+#         diff_amount = round_decimal(diff_amount),
+#         )
+
+#     return order_data_list, overall_data
+
+
+
+# def get_form_init1(item_formset_cleaned_data_list):
+
+#     order_detail = collections.defaultdict(list)
+#     initial_order_items = []
+#     initial_order_finals = []
+
+#     # coupon_code_on_order_dict = {}
+#     order_summary = {}
+
+#     message = None
+#     for item_formset_dict in item_formset_cleaned_data_list:
+
+#         vendor_product_id = item_formset_dict.get('vendor_product_id')
+#         # print(vendor_product_id)
+#         if vendor_product_id:
+#             vendor_product = VendorProduct.objects.get(id=vendor_product_id)
+#             quantity = int(item_formset_dict.get('quantity'))
+#             try:
+#                 stock_qs=ProductStockSummary.objects.get(vendor_product = vendor_product)
+
+#             except ProductStockSummary.DoesNotExist:
+#                 message = "Vendor -%s does not have enough stock of product -%s" % (vendor_product.vendor.title, vendor_product.product.title)
+#                 # message = NotEnoughProductStockWithVendorError(vendor_product.vendor, vendor_product.product )
+
+#             if stock_qs.quantity < quantity:
+#                 # message =  NotEnoughProductStockWithVendorError(vendor_product.vendor, vendor_product.product )
+#                 avail_quantity = stock_qs.quantity
+#                 message = "Vendor -%s does not have enough stock of product -%s. %s is available.  \n Do you want to continue with available quantity?" % (vendor_product.vendor.title, vendor_product.product.title, avail_quantity)
+#                 quantity = avail_quantity
+
+#             intra_state_taxes = IntraStateTax.objects.filter(product_id=vendor_product.product_id) \
+#                 .select_related('tax_class')
+#             tax_classes = []
+#             if intra_state_taxes:
+#                 tax_classes = [t.tax_class for t in intra_state_taxes]
+#             vendor_product.set_tax_classes(tax_classes)
+
+#             order_detail[vendor_product.vendor.id].append(
+#                 {
+#                     'vendor_product_name': item_formset_dict.get('vendor_product_name'),
+#                     'vendor_product_id': item_formset_dict.get('vendor_product_id'),
+#                     'quantity': quantity,
+#                     'product_title': vendor_product.product.title,
+#                     'vendor_title': vendor_product.vendor.title,
+#                     'price': vendor_product.get_price(),
+#                     'weight_in_grams': vendor_product.get_product_weight_in_grams(),
+#                     'total_weight_in_grams': vendor_product.get_total_weight_in_grams(quantity),
+#                     'item_total': vendor_product.get_item_total(quantity),
+#                     'discount_percent': vendor_product.get_discount_percent(),
+#                     'discounted_price': vendor_product.get_discounted_price_excl_tax(),
+#                     'tax_amount': vendor_product.get_tax_amount(quantity),
+#                     'delete_item': item_formset_dict.get('delete_item'),
+#                 })
+
+
+#     order_data_list = make_order_edit_obj1(order_detail )
+
+#     for vendor_id, order_item in order_detail.items():
+
+#         for item in order_item:
+
+#             tmp_dict = {
+#                 'vendor_product_name': item.get('vendor_product_name'),
+#                 'vendor_product_id': item.get('vendor_product_id'),
+#                 'quantity': item.get('quantity'),
+#                 'product_title': item.get('product_title'),
+#                 'vendor_title': item.get('vendor_title'),
+#                 # 'price_excl_tax' : item.get('price_excl_tax'),
+#                 'price': item.get('price'),
+#                 'disp_quantity': item.get('quantity'),
+#                 'weight_in_grams': item.get('weight_in_grams'),
+#                 'total_weight_in_grams': item.get('total_weight_in_grams'),
+#                 'item_total': item.get('item_total'),
+#                 'discount_percent': item.get('discount_percent'),
+#                 'discounted_price': item.get('discounted_price'),
+#                 'tax_amount': item.get('tax_amount'),
+#                 'delete_item': item.get('delete_item'),
+#             }
+#             initial_order_items.append(tmp_dict)
+#         # coupon_code = coupon_code_on_order_dict.get('vendor_name')
+
+#     for order_data_obj in order_data_list:
+
+#         ord_dict = {
+#             'vendor_name': order_data_obj.vendor_detail_data.vendor_title,
+#             'vendor_id': order_data_obj.vendor_detail_data.vendor.id,
+#             'payment_method': order_data_obj.payment_method_data.payment_method,
+#             'delivery_option': order_data_obj.delivery_option_data.delivery_option,
+#             'shipping_charges': order_data_obj.shipping_charge_data.shipping_charges,
+#             'cash_on_delivery_charges': order_data_obj.payment_method_data.cash_on_delivery_charges,
+#             'availed_credit_amount': 0,
+#             'balance_payable_by_payment_method': order_data_obj.order_total,
+#             'coupon_code': order_data_obj.coupon_data.coupon_code,
+#             'coupon_discount_amount': order_data_obj.coupon_data.coupon_discount_amount,
+#             'order_total': order_data_obj.order_total,
+#             'comments': order_data_obj.comments,
+#         }
+
+#         initial_order_finals.append(ord_dict)
+#     return order_detail, initial_order_items, initial_order_finals, order_data_list, message
+
+
+# def order_edit2(request, order_id, template_name="order_edit_partial_form2.html"):
+#     if not (request.user.is_authenticated and request.user.is_superuser == True):
+#         return render(request, '404.html')
+#     order = get_object_or_404(Order.objects.select_related(), pk=order_id)
+
+#     order_items_qs = OrderItem.objects.filter(order=order)
+
+#     if request.method == 'POST':
+#         if request.is_ajax():
+
+#             item_formset = OrderItemDataFormset(request.POST, prefix='item')
+#             order_detail = collections.defaultdict(list)
+#             order_items_list = []
+
+#             if item_formset.is_valid():
+#                 item_formset_cleaned_data_list = []
+#                 for item_form in item_formset:
+#                     item_form_cleaned_data_dict = item_form.cleaned_data
+#                     item_formset_cleaned_data_list.append(item_form_cleaned_data_dict)
+
+
+
+#                 # review: pass only cleaned_data of form, formset etc
+#                 # form_cleaned_data_dict = form.cleaned_data
+
+#                 order_detail, initial_order_items, initial_order_finals, order_data_list, messages = get_form_init1(form_cleaned_data_dict, item_formset_cleaned_data_list, summ_formset_cleaned_data_list, order)
+
+#                 item_formset = OrderItemDataFormset(initial=initial_order_items, prefix='item')
+#                 item_formset.extra = 1
+#                 context = {'item_formset': item_formset, 'messages':messages}
+#                 tmpl_name = 'dashboard/order_edit_partial_form2.html'
+#                 return render(request, tmpl_name, context)
+#             else:
+#                 print(item_formset.errors)
+#                 context = {'item_formset': item_formset }
+#                 tmpl_name = 'dashboard/order_edit_partial_form2.html'
+#                 return render(request, tmpl_name, context)
+#         else:
+
+#             item_formset = OrderItemDataFormset(request.POST, prefix='item')
+
+
+#             if item_formset.is_valid() :
+#                 item_formset_cleaned_data_list = []
+#                 for item_form in item_formset:
+#                     item_form_cleaned_data_dict = item_form.cleaned_data
+#                     item_formset_cleaned_data_list.append(item_form_cleaned_data_dict)
+
+
+#                 order_detail, initial_order_items, initial_order_finals, order_data_list, messages = get_form_init1(item_formset_cleaned_data_list)
+#                 order_edit_id = persist_data_to_db1(request, order_data_list)  # order_edit_data, order, address_data, comments_data)
+
+#                 success_url = reverse('updated_order_detail', kwargs={'order_edit_id': order_edit_id, 'vendor_slug':order.vendor.slug})
+#                 return HttpResponseRedirect(success_url)
+#             else:
+#                 print(item_formset.errors)
+
+#     else:
+#         # GET or any other request
+#         # review: move to function --make_init_data
+#         initial_order, initial_order_items, initial_order_finals = make_init_data1(order, order_items_qs)
+#         # review: order_edit_tx
+
+
+
+
+#         # review: item_formset
+#         # review: summ_formset
+#         item_formset = OrderItemDataFormset(initial=initial_order_items, prefix='item')
+#         item_formset.extra = 1
+
+
+#         context = {'item_formset': item_formset, }
+#         return render(request, template_name, context)
+
+#     # form = OrderDataForm()
+#     # item_formset = OrderItemDataFormset(prefix='item')
+#     # summ_formset = OrderFinalSummaryFormset(prefix='summ')
+#     context = {'item_formset': item_formset}
+#     return render(request, template_name, context)
+
+
+# def make_init_data1(order_items_qs):
+#     initial_order_items = []
+#     initial_order_finals = []
+#     vendor = order_items_qs[0].vendor_product.vendor
+#     vendor_name = vendor.title
+#     vendor_id = vendor.id
+#     for oi in order_items_qs:
+#         if oi.quantity:
+#             item_dict = {
+#                 'vendor_product_name': oi.vendor_product.get_title(),
+#                 'vendor_product_id': oi.vendor_product.id,
+#                 'quantity': oi.quantity,
+#                 'product_title': oi.vendor_product.product.title,
+#                 'vendor_title': oi.vendor_product.vendor.title,
+#                 'price': oi.vendor_product.get_price(),
+#                 'disp_quantity': oi.quantity,
+#                 'weight_in_grams': oi.vendor_product.get_product_weight_in_grams(),
+#                 'total_weight_in_grams': oi.total_weight_in_grams,
+#                 'item_total': oi.item_total,
+#                 'discount_percent': oi.discount_percent,
+#                 'discounted_price': oi.discounted_price,
+#                 'tax_amount': oi.tax_amount,
+#                 'delete_item': False,
+#             }
+#             initial_order_items.append(item_dict)
+
+
+#     return  initial_order_items

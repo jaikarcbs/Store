@@ -491,6 +491,9 @@ def make_pagechunks(chunk_types, kwargs):
         brand__slug = attr.ib()
         brand__title = attr.ib()
         limit_to = attr.ib()
+        is_bold = attr.ib()
+        is_center = attr.ib()
+        font_size = attr.ib()
         id = attr.ib()
         items = attr.ib(default=attr.Factory(list))
 
@@ -538,6 +541,9 @@ def make_pagechunks(chunk_types, kwargs):
         'brand__title',
         # 'is_active',
         'limit_to',
+        'is_bold',
+        'is_center',
+        'font_size',
     )
     if 'vendor' in kwargs.keys():
         vendor = kwargs['vendor']
@@ -3548,18 +3554,26 @@ def load_carousel_products(request, template_name='catalog/widgets/row_featured_
             category_slug = category.slug
 
         if products_type == 'similar':
-            row_title = 'Products similar to this item'
+            if settings.ECOMM_COUNTRY == "UK":
+                row_title = 'Products related to this category'
+            else:
+                row_title = 'Products similar to this item'
+
             if category:
                 q = 'product_categories_ids:%s' % category.id
                 extra_kwargs['category'] = 'product_categories_ids:%s' % category.id
             extra_kwargs['mlt_field_list'] = 'product_categories,price,score'
 
         elif products_type == 'related':
-            row_title = 'Products related to this item'
             q = 'vendor_product_id:%s' % vendor_product.id
-            if category:
-                extra_kwargs['category'] = '-product_categories_ids:%s' % category.id
-            extra_kwargs['mlt_field_list'] = 'product_title,product_categories,price,score'
+            if settings.ECOMM_COUNTRY == "UK":
+                row_title = 'Products related to this item'
+                extra_kwargs['mlt_field_list'] = 'product_title,price,score'
+            else:
+                row_title = 'Products related to this item'
+                if category:
+                    extra_kwargs['category'] = '-product_categories_ids:%s' % category.id
+                extra_kwargs['mlt_field_list'] = 'product_title,product_categories,price,score'
 
         data = search.get_more_like_this_products_solr(q, **extra_kwargs)
 

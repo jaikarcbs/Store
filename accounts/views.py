@@ -51,7 +51,8 @@ from django.contrib import messages
 from django.contrib.auth import (authenticate, login, logout,
                                  update_session_auth_hash)
 from django.contrib.auth.decorators import login_required
-from django.contrib.auth.forms import (AuthenticationForm, PasswordChangeForm,
+from accounts.forms import AuthenticationForm
+from django.contrib.auth.forms import (PasswordChangeForm,
                                        SetPasswordForm, UserCreationForm)
 from django.contrib.auth.models import User
 from django.core.exceptions import ObjectDoesNotExist, ValidationError
@@ -99,6 +100,7 @@ from catalog.models import Country
 
 from myutils.decimal_utils import round_decimal
 from checkout.views import paypal_refund_amount
+from cart import cart2
 from cart.cart2 import calc_shp_chargs,get_free_shp_charges
 
 # Get an instance of a logger
@@ -1627,7 +1629,18 @@ def ajax_login(request, template_name='accounts/login.html'):
         if form.is_valid():
             username = form.cleaned_data['username']
             password = form.cleaned_data['password']
-            user = authenticate(username=username, password=password)
+            if settings.ECOMM_COUNTRY == "IN":
+                if '@' in username:
+                    user=User.objects.get(email=username)
+
+
+                    user = authenticate(username=user, password=password)
+                else:
+                    user = authenticate(username=username, password=password)
+            else:
+                user = authenticate(username=username, password=password)        
+
+                
             if user.is_active:
                 login(request, user)
                 if request.user.is_authenticated and request.user.is_staff == False and request.user.is_superuser ==False:
@@ -4005,18 +4018,33 @@ def send_item_order_cancel_notification(request,order,order_item,reason):
 
 
 
-def get_shipping_charges_after_cancel_item(request,vendor,order_id,item_id):
+def get_shipping_charges_after_cancel_item(request,vendor,order,item_id):
     shipping_charges = decimal.Decimal('0.00')
     total = decimal.Decimal('0.00')
     total_weight_in_grams = decimal.Decimal('0.00')
-    items = OrderItem.objects.exclude(id=item_id).filter(order__id=order_id).select_related('vendor_product')
+    items = OrderItem.objects.exclude(id=item_id).filter(order__id=order.id).select_related('vendor_product')
+    total = 0
+    total_weight_in_grams = 0
     for item in items:
         total += item.item_total
         total_weight_in_grams += item.total_weight_in_grams
+   
+    delivery_args = {
+        'svc_code_id':order.svc_code.id if order.svc_code else None,
+        'del_choice_id':order.del_choice.id if order.del_choice else None,
+        'del_slot_id':order.del_slot.id if order.del_slot else None,
+    }                        
+   
+    del_api_enum = order.del_api_enum,
+    delivery_data = cart2.get_delivery_data(delivery_args,vendor.id,del_api_enum,total_weight_in_grams)
+    # print(delivery_data, "delivery_data")
+    if delivery_data:
+        shipping_charges = delivery_data.sum_ship_charge
 
-    tup=calc_shp_chargs(vendor,total,total_weight_in_grams)
-    shp_chrgs, shp_chrgs_slab_from_gms, shp_chrgs_slab_to_gms, shp_chrgs_slab_from_price, shp_chrgs_slab_to_price, shp_chrgs_type = tup
+    shp_chrgs = get_free_shp_charges(vendor,total,shipping_charges)
+    # tup=calc_shp_chargs(vendor,total,total_weight_in_grams)
     shipping_charges = decimal.Decimal(shp_chrgs)
+
     # shipping_charges = get_free_shp_charges(vendor,total,shp_chrgs)
     # print(shipping_charges,shp_chrgs,'----------------------')
     return shipping_charges,total
@@ -4056,7 +4084,7 @@ def order_item_cancel_partial_old(request, order_id,item_id, template_name="acco
                     vendor = order_item.vendor_product.vendor
                     refund_amt = order_item.item_total
                     old_order_value = order.order_total
-                    shipping_charges,total=get_shipping_charges_after_cancel_item(request,vendor,order_id,item_id) 
+                    shipping_charges,total=get_shipping_charges_after_cancel_item(request,vendor,order,item_id) 
                     new_order_value = round_decimal(total + shipping_charges)
                     print(new_order_value,'new_order_value',old_order_value,'s',shipping_charges)
                     if new_order_value < old_order_value:
@@ -4147,7 +4175,7 @@ def order_item_cancel_partial(request, order_id,item_id, template_name="accounts
                     vendor = order_item.vendor_product.vendor
                     refund_amt = order_item.item_total
                     old_order_value = order.order_total
-                    shipping_charges,total=get_shipping_charges_after_cancel_item(request,vendor,order_id,item_id) 
+                    shipping_charges,total=get_shipping_charges_after_cancel_item(request,vendor,order,item_id) 
                     new_order_value = round_decimal(total + shipping_charges)
                     if not order.shipping_charges:
                         if shipping_charges:

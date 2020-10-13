@@ -1,7 +1,9 @@
 {% load catalog_filters %}
 {% load catalog_tags %}
 {% load static %}
+<!DOCTYPE html>
 <html>
+
 
 <head>
     <title>Store On-Boarding</title>
@@ -12,6 +14,7 @@
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <!-- Tell the browser to be responsive to screen width -->
     <meta content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" name="viewport">
+    <meta http-equiv="Content-Type" content="text/html charset=UTF-8" />
 </head>
 
 <body style="margin: 0;font-family: Open Sans;font-weight: 400;color: #666666;">
@@ -19,38 +22,41 @@
     <div class="container" style="max-width: 700px;margin: 0 auto;border: 1px solid #dddddd; margin-top: 30px;padding: 20px;">
        
         <section class="container" >
-            <img src="{{SITE_URL}}{% static 'images/logo.svg' %}" style="width: 100px;">
-            <p class="mt-4" style="font-size: 13px;"><strong>Hi, {{username}}</strong></p>
+
+            <img src="cid:logo_png.png" class="img-fluid" style="width: 100px;">
+            
+            <p class="mt-4" style="font-size: 13px;"><b>Hi, {{username}}</b></p>
             <div class="text-justify" style="font-size: 13px;">
                 <p>Greetings from CloudKart360!!!</p>
-                <p>As per your request, the cancellation of your return for CloudKart360 <strong>Order No. {{order_id}} </strong>has been successfully processed.</p>
+                <p>As per your request, the cancellation of your return for CloudKart360 <b>Order No. {{order_id}} </b>has been successfully processed.</p>
                 <p>The Cancellation details are as follows:</p>
                 {% if return_id %}
-                <p class="mb-0"><strong>Return ID:</strong>{{return_id}}</p>
+                <p class="mb-0"><b>Return ID:</b>{{return_id}}</p>
                 {% endif %}
-                <p><strong>Return Cancellation Date:</strong>{{today}}</p>
+                <p><b>Return Cancellation Date:</b>{{today}}</p>
                 {% if items %}
-                <p class="mb-0"><strong>{{items.vendor_product.product.title}}</strong></p>
-                <p class="mb-0"><strong>Qty.:</strong>{{items.quantity}}</p>
-                <p class="mb-0"><strong>MRP:</strong>{{items.price}}</p>
-                <p class="mb-0"><strong>Sub Total:</strong>{{items.item_total|currency}}</p>
+                <p class="mb-0"><b>{{items.vendor_product.product.title}}</b></p>
+                <p class="mb-0"><b>Qty.:</b>{{items.quantity}}</p>
+                <p class="mb-0"><b>MRP:</b>{{items.price}}</p>
+                <p class="mb-0"><b>Sub Total:</b>{{items.item_total|currency}}</p>
+                <p><b>Grand Total:</b>{{items.item_total|currency}}</p>
                 {% else %}
                  {% for a in data %}
                     {% with a.order as order %}
                 {% for item in a.order_items %}
-                <p class="mb-0"><strong>{{item.vendor_product.product.title}}</strong></p>
-                <p class="mb-0"><strong>Qty.:</strong>{{item.quantity}}</p>
-                <p class="mb-0"><strong>MRP:</strong>{{item.price}}</p>
-                <p class="mb-0"><strong>Sub Total:</strong>{{item.item_total|currency}}</p>
+                <p class="mb-0"><b>{{item.vendor_product.product.title}}</b></p>
+                <p class="mb-0"><b>Qty.:</b>{{item.quantity}}</p>
+                <p class="mb-0"><b>MRP:</b>{{item.price}}</p>
+                <p class="mb-0"><b>Sub Total:</b>{{item.item_total|currency}}</p>
                 {% endfor %}
-                <p><strong>Grand Total:</strong>{{order.order_total|currency}}</p>
+                <p><b>Grand Total:</b>{{order.order_total|currency}}</p>
                 {% endwith %}
                 {% endfor %}
                 {% endif %}
-                <p><strong>Please Note:</strong> The shipping charge will be deducted from the order cancellation refund.</p>
+                <p><b>Please Note:</b> The shipping charge will be deducted from the order cancellation refund.</p>
                 <p>Thank you for shopping at CloudKart360</p>
-                <p class="mb-0" style="color: #f47920;"><strong>Best Regards,</strong></p>
-                <p style="color: #f47920;"><strong>Team CloudKart360</strong></p>
+                <p class="mb-0" style="color: #f47920;"><b>Best Regards,</b></p>
+                <p style="color: #f47920;"><b>Team CloudKart360</b></p>
             </div>
         </section>
     </div>

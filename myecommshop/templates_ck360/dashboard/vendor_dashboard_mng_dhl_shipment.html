@@ -75,15 +75,46 @@ text-align: center;
         <table id="mng_shipment" class="table table-bordered table-hover">
             <thead>
                 <tr>
-                    <th>Order </th>
+                    <th>Order #</th>
 
                     <th>{{'Consign Status'|capfirst}}</th>
-                    
-                    <th>Shipping Address</th>
-                    
-                    <th>{{'order total'|capfirst}}</th>
-                    <th>{{'order date'|capfirst}}</th>
+                    <th> Consignment Number</th>
+                    <th>{{'email'|capfirst}}</th>
+                                <th>{{'phone'|capfirst}}</th>
+                                <th>Shipping Address</th>
+                                <th>Billing Address</th>
+                                <th>{{'created'|capfirst}}</th>
+                                <th>{{'modified'|capfirst}}</th>
+                                <th>{{'order total'|capfirst}}</th>
+                                <th>{{'payment method'|capfirst}}</th>
+                                <th>{{'store business name'|capfirst}}</th>
+                                <th>{{'comments'|capfirst}}</th>
+                                <th>{{'airway bill no'|capfirst}}</th>
+
+                                <th>{{'order date'|capfirst}}</th>
+                                <th>{{'user'|capfirst}}</th>
+                                <th>{{'store state id'|capfirst}}</th>
+                                <th>{{'delivery instructions'|capfirst}}</th>
+                                <th>{{'cash on delivery percent'|capfirst}}</th>
+                                <th>{{'cash on delivery charges'|capfirst}}</th>
+                                <th>{{'shipping charges slab from gms'|capfirst}}</th>
+                                <th>{{'shipping charges slab to gms'|capfirst}}</th>
+                                <th>{{'shipping charges'|capfirst}}</th>
+                                <th>{{'delivery option'|capfirst}}</th>
+                                <th>{{'delivery option title'|capfirst}}</th>
+                                <th>{{'delivery option percent'|capfirst}}</th>
+                                <th>{{'delivery option charges'|capfirst}}</th>
+                                <th>{{'avail credit'|capfirst}}</th>
+                                <th>{{'availed credit amount'|capfirst}}</th>
+                                <th>{{'entry tax percent'|capfirst}}</th>
+                                <th>{{'entry tax'|capfirst}}</th>
+                                <th>{{'entry tax title'|capfirst}}</th>
+                                <th>{{'entry tax amount'|capfirst}}</th>
+                                <th>{{'balance payable by payment method'|capfirst}}</th>
+                    {% comment %}
+                      
                     <th>Action</th>
+                    {% endcomment %}
                     
                 </tr>
             </thead>
@@ -94,32 +125,90 @@ text-align: center;
                          {{order.id}}
                     </td>
                     <td>{{order.cnsgn_status.title}}</td>
+                    <td id="form_wrapper"> 
+                      {% if not order.get_consignment_number%}
+                       <input class="btn btn_orange" id="{{order.id}}-consign_req_button" type="submit" value="create consigment">
+                      <div hidden >
+                       <form method="post" action="." class="form-inline">
+                          {% csrf_token %}
+                          <input type="hidden" name="order_id" value="{{ order.id}}" />
+                          <input type="submit" name="submit_cart" value="ConsignCreate">
+                        </form>
+                      </div> 
+                      {% else %}
+                      {{order.get_consignment_number}}
+                      {% endif %}
+
+                     </td>
                     
-                    <td>{{order.shipping_name|default_if_none:""}}
-                        {{order.shipping_address_1|default_if_none:""}}
-                        {{order.shipping_address_2|default_if_none:""}}
-                        {{order.shipping_city|default_if_none:""}}
-                        {{order.shipping_city_name|default_if_none:""}}
-                        {{order.shipping_state_name|default_if_none:""}}
-                        {{order.shipping_state|default_if_none:""}}
-                        {{order.shipping_country|default_if_none:""}}
-                        {{order.shipping_zip|default_if_none:""}}</td>
+                    <td>{{order.email}}</td>
+                                <td>{{order.phone}}</td>
+                                <td>{{order.shipping_name}}
+                                    {{order.shipping_address_1}}
+                                    {{order.shipping_address_2}}
+                                    {{order.shipping_city}}
+                                    {{order.shipping_city_name}}
+                                    {{order.shipping_state_name}}
+                                    {{order.shipping_state}}
+                                    {{order.shipping_country}}
+                                {{order.shipping_zip}}</td>
+                                <td>{{order.billing_name}}
+                                    {{order.billing_address_1}}
+                                    {{order.billing_address_2}}
+                                    {{order.billing_city}}
+                                    {{order.billing_city_name}}
+                                    {{order.billing_state_name}}
+                                    {{order.billing_state}}
+                                    {{order.billing_country}}
+                                {{order.billing_zip}}</td>
+                                <td>{{order.created}}</td>
+                                <td>{{order.modified}}</td>
+                                <td>{{order.order_total}}</td>
+                                <td>{{order.get_payment_method_display}}</td>
+                                <td>{{order.vendor_exact_business_name|default_if_none:order.vendor_title}}</td>
+                                <td>{{order.comments|default:""}}</td>
+                                <td>{{order.airway_bill_no|default:""}}</td>
+                                <td>{{order.order_date}}</td>
+                                <td>{{order.user}}</td>
+                                <td>{{order.vendor_state_id}}</td>
+
+                                <td>{{order.delivery_instructions}}</td>
+                                <td>{{order.cash_on_delivery_percent}}</td>
+                                <td>{{order.cash_on_delivery_charges}}</td>
+                                <td>{{order.shipping_charges_slab_from_gms}}</td>
+                                <td>{{order.shipping_charges_slab_to_gms}}</td>
+                                <td>{{order.shipping_charges}}</td>
+                                <td>{{order.delivery_option|default:""}}</td>
+                                <td>
+                                    {% if order.delivery_option_title == "-1" %}
+                                          <p>Standard Delivery</p>
+                                    {% elif order.delivery_option_title == "-2" %}
+                                          <p>Click And Collect</p>
+                                    {% else %}
+                                      <p>{{order.delivery_option_title|default:""}}</p>
+                                    {% endif %}
+                                </td>
+                                <td>{{order.delivery_option_percent}}</td>
+                                <td>{{order.delivery_option_charges}}</td>
+                                <td>{{order.avail_credit}}</td>
+                                <td>{{order.availed_credit_amount}}</td>
+                                <td>{{order.entry_tax_percent}}</td>
+                                <td>{{order.entry_tax|default:""}}</td>
+                                <td>{{order.entry_tax_title|default:""}}</td>
+                                <td>{{order.entry_tax_amount}}</td>
+                                <td>{{order.balance_payable_by_payment_method}}</td>
                     
-                    <td>{{order.order_total}}</td>
-                   
-                    <td>{{order.order_date}}</td>
-                    
+                        {% comment %}
                     <td>
                         {% if order.get_status_display != "Shipped"  %}
                             {% if order.get_status_display != "Cancelled"  %}
-                        {% comment %}
                             
-                        {% endcomment %}
                                 
                                 <a class="btn btn-outline-success" href="#" > Create Consignment</a>
                             {% endif %}
                         {% endif %}
                     </td>
+                        {% endcomment %}
 
                     
                 </tr>
@@ -149,5 +238,31 @@ $(document).ready(function () {
 
 
 });
+</script>
+<script >
+  $('#form_wrapper').on('click', "input[id$='-consign_req_button']", function() {
+          var id_part = this.id
+          var id_parts = id_part.split("-")
+          var order_id = id_parts[0]
+          var data = []
+          data.push({name:'order_id',value:order_id})
+          $.ajax({
+             type : "POST", 
+             data: $.param(data),
+             success: function(data){
+              alert("success")
+             },
+
+             failure: function(err) {
+              console.log(err,'errors')
+              alert("failure")
+                 
+             }
+         
+          });
+    });
+
+
+
 </script>
 {% endblock scripts %}

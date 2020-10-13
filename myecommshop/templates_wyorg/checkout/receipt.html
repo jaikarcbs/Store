@@ -60,7 +60,7 @@
 }
 </style>
 <div class="container">
-        <nav class="breadcrumb breadcrumb_ecom font_size_12">
+        <nav class="breadcrumb breadcrumb_ecom font_size_14">
             <a class="breadcrumb-item" href="{% url 'new_home' %}"><img src="/static/dist/images/icon_home.svg"></a>
             <span class="breadcrumb-item active">Order Receipt</span>
        </nav>
@@ -104,8 +104,8 @@
                        <p class="mb-0"><strong>{{ order.shipping_name }}</strong></p>
                         <p class="mb-0">{{ order.shipping_address_1|default_if_none:"" }}</p>
                         <p class="mb-0">{{ order.shipping_address_2|default_if_none:"" }}</p>
-                        <p class="mb-0">{{ order.shipping_city_name|default_if_none:"" }}, {{ order.shipping_state }}- {{ order.shipping_zip }}</p>
-                        <p class="mb-0">{{ order.shipping_country }}</p>
+                        <p class="mb-0"><strong>{{ order.shipping_city_name|default_if_none:"" }}, {{ order.shipping_state }}- {{ order.shipping_zip }}</strong></p>
+                        <p class="mb-0"><strong>{{ order.shipping_country }}</strong></p>
                     </div>
                     <div class="col-md-4">
                         <p class="font_13 color_brown"> <strong> PAYMENT METHOD </strong></p>
@@ -133,10 +133,8 @@
                     <div class="col-md-4">
                       <p class="font_13 color_brown"> <strong> INVOICE </strong></p>
                       <hr>
-                       {% for oi in order_items %}
-                        <p> Items Sub Total: <span class="pull-right"><i class="fa fa-inr"></i> {{ oi.item_total }}
+                        <p> Items Sub Total: <span class="pull-right"><i class="fa fa-inr"></i> {{ order_items_total }}
                             </span></p>
-                       {% endfor %}
 
                       <p> Shipping Charges: <span class="pull-right"> <i class="fa fa-inr"></i> {{ order.shipping_charges }} </span></p>
                       {% if order.payment_method == 'cod' %}
@@ -151,7 +149,7 @@
             <div class="card-footer">
               <div class="row">
                 <div class="col-md-6">
-                    <a href="" class="btn btn_outline_green border_radius btn-block"> CONTINUE SHOPPING </a>
+                    <a href="{% url 'new_home' %}" class="btn btn_outline_green border_radius btn-block"> CONTINUE SHOPPING </a>
                 </div>
                 <div class="col-md-6">
                   <a href="{% url 'printable_order_summary' %}?orderId={{ order.id }}" class="btn btn_green border_radius btn-block"   onclick="check_payment_mode()">
@@ -242,10 +240,18 @@
             </div>
         </div>
     </section>
+ 
 
 {% endblock %}
 
 {% block scripts %}
+<script type="text/javascript">
+    history.pushState(null, null, location.href);
+    history.back();
+    history.forward();
+    window.onpopstate = function () { history.go(1); };
+</script>
+
 
     {{ block.super }}
     <!-- Event snippet for Order Success conversion page -->

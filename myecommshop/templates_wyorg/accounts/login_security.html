@@ -18,6 +18,18 @@
 {% endblock inline_css_style %}
 {% block content_body %}
 
+<div class="container">  
+ <nav class="breadcrumb breadcrumb_ecom font_size_14">
+    <a class="breadcrumb-item" href="{% url 'new_home' %}"><img src="/static/dist/images/icon_home.svg"></a>
+    <a class="breadcrumb-item" href="{% url 'your_account' %}"><span>Your Account</span></a>
+    {% if not default %}
+    <a class="breadcrumb-item"  href="{% url 'login_security' %}"><span>Login &amp; Security</span></a>
+      {% endif %}
+    <span class="breadcrumb-item active">{{ nav_link_root_name }}</span>
+</nav>
+</div>
+
+
 <div class="container-fluid mt-2 mb-2">
   {% comment %}
   <nav aria-label="breadcrumb">
@@ -30,16 +42,6 @@
     </ol>
   </nav>
   {% endcomment %}
-<div class="container">  
- <nav class="breadcrumb breadcrumb_ecom font_size_12">
-    <a class="breadcrumb-item" href="{% url 'new_home' %}"><img src="/static/dist/images/icon_home.svg"></a>
-    <a class="breadcrumb-item" href="{% url 'your_account' %}"><span>Your Account</span></a>
-    {% if not default %}
-    <a class="breadcrumb-item"  href="{% url 'login_security' %}"><span>Login &amp; Security</span></a>
-      {% endif %}
-    <span class="breadcrumb-item active">{{ nav_link_root_name }}</span>
-</nav>
-</div>
 
 
 <div class="container mt-5 mb-5">
@@ -102,11 +104,11 @@
                                 <div class="col-md-6 form-group">
 
                                     <label for="firstname" class="mb-0"><strong> First Name </strong></label>
-                                    <input type="text" class="form-control textbox_ecom" value="{{ user.first_name }}" id="firstname" required readonly>
+                                    <input type="text" class="form-control textbox_ecom shadow-none" value="{{ user.first_name }}" id="firstname" required readonly>
                                 </div>
                                 <div class="col-md-5 form-group">
                                     <label for="lastname" class="mb-0"><strong> Last Name </strong></label>
-                                    <input type="text" class="form-control textbox_ecom" value="{{ user.last_name }}" id="lastname" required readonly>
+                                    <input type="text" class="form-control textbox_ecom shadow-none" value="{{ user.last_name }}" id="lastname" required readonly>
                                 </div>
                                 <div class="col-md-1 form-group">
                                    <a href="javascript:$('#name_form').submit();" type="submit" id="auth-cnepp-edit-name-button"class="color_green" >
@@ -124,7 +126,7 @@
                 
                 <div class="col-md-10 form-group">
                    <label for="emailId" class="mb-0"><strong> E-Mail Address </strong></label>
-                  <input type="text" class="form-control textbox_ecom"  value="{{ user.email }}" required readonly>
+                  <input type="text" class="form-control textbox_ecom shadow-none"  value="{{ user.email }}" required readonly>
                 </div>
                 <div class="col-md-1 form-group">
                   <a href="javascript:$('#email_form').submit();" type="submit" id="auth-cnepp-edit-name-button" class="color_green"><i class="fa fa-edit"></i></a>
@@ -139,7 +141,7 @@
                 <input type="hidden" name="action" value="CNEPP_MOBILE_PHONE">
                 <div class="col-md-10 form-group">
                   <label for="mobileNo" class="mb-0"><strong> Mobile Number </strong></label>
-                  <input type="text" class="form-control textbox_ecom"  value="{{ user_profile.phone }}" required readonly>
+                  <input type="text" class="form-control textbox_ecom shadow-none"  value="{{ user_profile.phone }}" required readonly>
                 </div>
                 <div class="col-md-1 form-group">
                   <a href="javascript:$('#mobile_phone_form').submit();" type="submit" id="auth-cnepp-edit-name-button" class="color_green"><i class="fa fa-edit"></i></a>
@@ -157,7 +159,7 @@
               <div class="row" >
                 <div class="col-md-10 form-group">
                    <label for="label" class="mb-0"><strong> GST Number </strong></label>
-                  <input type="text" class="form-control textbox_ecom" value="{% if user_profile.gst_no %}{{ user_profile.gst_no }} {% else %} {% endif %}" required readonly>
+                  <input type="text" class="form-control textbox_ecom shadow-none" value="{% if user_profile.gst_no %}{{ user_profile.gst_no }} {% else %} {% endif %}" required readonly>
                 </div>
                 <div class="col-md-1 form-group">
                   <a href="javascript:$('#gst_form').submit();" type="submit" id="auth-cnepp-edit-name-button"  class="color_green"><i class="fa fa-edit"></i></a>
@@ -172,7 +174,7 @@
               <div class="row" >
                 <div class="col-md-10 form-group">
                   <label for="password" class="mb-0"><strong> Password </strong></label>
-                  <input type="text" class="form-control textbox_ecom"  value="********" required readonly>
+                  <input type="text" class="form-control textbox_ecom shadow-none"  value="********" required readonly>
                 </div>
                 <div class="col-md-1 form-group">
                   <a href="javascript:$('#password_form').submit();" type="submit" id="auth-cnepp-edit-name-button" class="color_green"><i class="fa fa-edit"></i></a>
@@ -194,10 +196,10 @@
         {% csrf_token %}
         <input type="hidden" name="action" value="CNEPP_NAME_CHANGE">
         <div class="form-group">
-          {{name_form.first_name|add_class:"form-control textbox_ecom form-control-sm"}}
+          {{name_form.first_name|add_class:"form-control textbox_ecom form-control-sm shadow-none"}}
         </div>
         <div class="form-group">
-          {{name_form.last_name|add_class:"form-control textbox_ecom form-control-sm"}}
+          {{name_form.last_name|add_class:"form-control textbox_ecom form-control-sm shadow-none"}}
         </div>
         <div class="modal-footer border-0 pb-4">
              <div class="row">       
@@ -548,7 +550,7 @@
                 <label class="d-form-label">Old e-mail:</label>
               </div>
               <div class="form-group">
-                 <input type="text" id="id_email_old" class="form-control textbox_ecom form-control-sm"
+                 <input type="text" id="id_email_old" class="form-control textbox_ecom form-control-sm shadow-none"
                                 value="{{ user.email }}" disabled>
                
               </div>
@@ -557,14 +559,14 @@
             <div class="d-section d-spacing-large">
               
               <div class="form-group d-spacing-large">
-                <input type="email" id="id_email" autocomplete="off" name="email" tabindex="2" class="form-control textbox_ecom form-control-sm" placeholder="Enter New E-mail Id*">
+                <input type="email" id="id_email" autocomplete="off" name="email" tabindex="2" class="form-control textbox_ecom form-control-sm shadow-none" placeholder="Enter New E-mail Id*">
               </div>
             </div>
          
             <div class="d-section d-spacing-large">
              
               <div class="form-group d-spacing-large">
-                <input type="email" id="id_email_2" autocomplete="off" name="email_2" tabindex="2" class="form-control textbox_ecom form-control-sm"
+                <input type="email" id="id_email_2" autocomplete="off" name="email_2" tabindex="2" class="form-control textbox_ecom form-control-sm shadow-none"
                                 placeholder="Re-Enter New E-mail Id*">
               </div>
             </div>
@@ -572,7 +574,7 @@
             <div class="d-section d-spacing-large">
               
               <div class="form-group ">
-                <input type="password" maxlength="1024" id="id_password" name="password" tabindex="1" class="form-control textbox_ecom form-control-sm"
+                <input type="password" maxlength="1024" id="id_password" name="password" tabindex="1" class="form-control textbox_ecom form-control-sm shadow-none"
                                 placeholder="Enter Password*" autocomplete="off" />
               </div>
             </div>
@@ -638,7 +640,7 @@
                     <div class="d-row">
                       
                       <div class="">
-                        <input type="tel" maxlength="50" id="id_mobile_phone" name="mobile_phone" tabindex="1" class="form-control textbox_ecom form-control-sm auth-required-field auth-require-phone-validation" data-validation-id="phoneNumber" placeholder="Enter New Mobile Number*">
+                        <input type="tel" maxlength="50" id="id_mobile_phone" name="mobile_phone" tabindex="1" class="form-control textbox_ecom form-control-sm shadow-none auth-required-field auth-require-phone-validation" data-validation-id="phoneNumber" placeholder="Enter New Mobile Number*">
                       </div>
                     </div>
                     <br>
@@ -707,10 +709,10 @@
             <input type="hidden" name="action" value="CNEPP_DOCTOR_GST_CHANGE">
             <div class="d-row">
               <div class="form-group">
-              {{ doc_gst_form.registered_under_gst|add_class:"form-control textbox_ecom form-control-sm" }}
+              {{ doc_gst_form.registered_under_gst|add_class:"form-control textbox_ecom form-control-sm shadow-none" }}
               </div>
                <div class="form-group">
-              {{ doc_gst_form.gst_no|add_class:"form-control textbox_ecom form-control-sm" }}
+              {{ doc_gst_form.gst_no|add_class:"form-control textbox_ecom form-control-sm shadow-none" }}
             </div>
             </div>
              <div class="modal-footer border-0 pb-4">
@@ -750,7 +752,7 @@
                 </label>
               </div>
               <div class="form-group">
-                <input type="password" maxlength="1024" id="id_old_password" name="old_password" tabindex="1" class="form-control textbox_ecom form-control-sm" placeholder="Enter Current Password*" autocomplete="off" />
+                <input type="password" maxlength="1024" id="id_old_password" name="old_password" tabindex="1" class="form-control textbox_ecom form-control-sm shadow-none" placeholder="Enter Current Password*" autocomplete="off" />
               </div>
             </div>
             <div class="d-section d-spacing-large" >
@@ -760,7 +762,7 @@
                 </label>
               </div>
               <div class="form-group">
-                <input type="password" maxlength="1024" id="id_new_password1" name="new_password1" tabindex="1" class="form-control textbox_ecom form-control-sm"
+                <input type="password" maxlength="1024" id="id_new_password1" name="new_password1" tabindex="1" class="form-control textbox_ecom form-control-sm shadow-none"
                                 placeholder="Enter New Password*" autocomplete="off" />
               </div>
             </div>
@@ -771,7 +773,7 @@
                 </label>
               </div>
               <div class="form-group">
-                <input type="password" maxlength="1024" id="id_new_password2" name="new_password2" tabindex="1" class="form-control textbox_ecom form-control-sm"
+                <input type="password" maxlength="1024" id="id_new_password2" name="new_password2" tabindex="1" class="form-control textbox_ecom form-control-sm shadow-none"
                                 placeholder="Re-Enter New Password*" autocomplete="off" />
               </div>
             </div>

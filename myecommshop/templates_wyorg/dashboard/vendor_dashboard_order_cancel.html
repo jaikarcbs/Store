@@ -47,6 +47,8 @@
               <li class="nav-item" ><a class="nav-link " href="{% url 'vendor_dashboard_delivery_option' vendor_slug=vendor_slug %}">Delivery Option</a></li> 
                  <li class="nav-item"><a class="nav-link " href="{% url 'vendor_dashboard_payment_option' vendor_slug=vendor_slug %}">Payment Option</a></li>
                  <li class="nav-item"><a class="nav-link " href="{% url 'vendor_dashboard_freeshpordval' vendor_slug=vendor_slug %}">Free Shipping Order Value</a></li>
+               <li class="nav-item"><a class="nav-link " href="{% url 'vendor_dashboard_vendordelapi' vendor_slug=vendor_slug %}">Delivery Config</a></li>
+               <li class="nav-item"><a class="nav-link " href="{% url 'user_data_list' vendor_slug=vendor_slug %}">Manage Store Users</a></li>
             </ul>
       {% for status,count in cancel_summary.items %}
           <div class="col-md-4 mb-4">
