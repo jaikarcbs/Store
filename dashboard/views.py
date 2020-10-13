@@ -7431,6 +7431,11 @@ def vendor_dashboard_upload_image(request,vendor_slug,template_name='dashboard/v
     vendor = get_object_or_404(Vendor, slug=vendor_slug)
     vendor_slug, vendor_title, vendor_admin = get_vendor_slug_and_title(request, vendor_slug)
     success_url = reverse('vendor_dashboard_upload_image',kwargs={"vendor_slug":vendor_slug})
+    msg = request.GET.get('msg',None)
+    if msg:
+        message = "Image Uploaded Successfully"
+        messages.success(request,message)
+
     if request.method == 'POST':
         response = {'files': []}
         # Loop through our files in the files list uploaded
@@ -7447,7 +7452,7 @@ def vendor_dashboard_upload_image(request,vendor_slug,template_name='dashboard/v
                 new_image.save()
                 # Save output for return as JSON
                 picture_qs =Picture.objects.filter(vendor=vendor)
-                message = "Image Uploaded Successfully"
+                # message = "Image Uploaded Successfully"
                 response['files'].append({
                     'name': '%s' % image.name,
                     'size': '%d' % image.size,
@@ -7456,9 +7461,8 @@ def vendor_dashboard_upload_image(request,vendor_slug,template_name='dashboard/v
                     'deleteUrl': '\/image\/delete\/%s' % image.name,
                     "deleteType": 'DELETE',
                     "picture_qs": list(picture_qs.values()),
-                    'message':messages.success(request,message),
+                    # 'message':messages.success(request,message),
                 })
-            # message = "Image Uploaded Successfully"
             # response['files'].append({'message':messages.success(request,message),
             #     })
             # return render(request, template_name,locals() )
@@ -7493,6 +7497,10 @@ def super_admin_dashboard_upload_image(request,template_name='dashboard/super_ad
         return render(request, '404.html')
     success_url = reverse('super_admin_dashboard_upload_image')
     picture_qs =Picture.objects.all()
+    msg = request.GET.get('msg',None)
+    if msg:
+        message = "Image Uploaded Successfully"
+        messages.success(request,message)
 
     if request.method == 'POST':
         response = {'files': []}
@@ -7509,7 +7517,7 @@ def super_admin_dashboard_upload_image(request,template_name='dashboard/super_ad
                     "%s-%s%s" % (image.name, datetime.now(), ext), image)
                 new_image.save()
                 # Save output for return as JSON
-                message = "Image Uploaded Successfully"
+                # message = "Image Uploaded Successfully"
                 
                 response['files'].append({
                     'name': '%s' % image.name,
@@ -7519,7 +7527,7 @@ def super_admin_dashboard_upload_image(request,template_name='dashboard/super_ad
                     'deleteUrl': '\/image\/delete\/%s' % image.name,
                     "deleteType": 'DELETE',
                     "picture_qs": list(picture_qs.values()),
-                    'message':messages.success(request,message),
+                    # 'message':messages.success(request,message),
 
                 })
             # return render(request, template_name,locals() )

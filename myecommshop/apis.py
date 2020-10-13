@@ -35,7 +35,7 @@ from checkout.viewsets import (RetrieveCouponView, RetrieveDeliveryOptionView,
                                RetrieveEntryTaxView, create_order,
                                get_checkout_info, get_delivery_options,
                                get_order, get_payment_methods,
-                               update_order_payment_status,get_payment_credential,get_vendor_payment_credential)
+                               update_order_payment_status,get_payment_credential,get_vendor_payment_credential,paypal_order_create)
 from django.conf.urls import include, url
 from django.contrib import admin
 from facetednav.viewsets import (get_facetednav, search_products)
@@ -177,6 +177,7 @@ urlpatterns = [
     url(r'^new_order_cancel/(?P<order_id>.*)/$', new_order_cancel, name='api-new_order_cancel'),
     url(r'^pg_credential/(?P<pg_method>.*)/$', get_payment_credential, name='api-get_payment_credential'),
     url(r'^pg_vendor_credential/(?P<pg_method>.*)/(?P<vendor_id>.*)/$', get_vendor_payment_credential, name='api-get_vendor_payment_credential'),
+    url(r'^paypal/order/$', paypal_order_create, name='api-create-paypal-order'),
 
 
     # url(r'^realated_similar_product/(?P<pk>.*)/$', realated_similar_product, name='realated_similar_product'),
