@@ -55,6 +55,14 @@
 </style>
 {% endblock inline_css_style %}
 {% block content_body %}
+
+<div class="container">
+  <nav class="breadcrumb breadcrumb_ecom font_size_14">
+  <a class="breadcrumb-item" href="{% url 'new_home' %}"><img src="/static/dist/images/icon_home.svg"></a>
+  <a class="breadcrumb-item" href="{% url 'your_account' %}"><span>Your Account</span> </a>
+  <span class="breadcrumb-item active">Reward Points({% get_comp_name request %} Cash)</span>
+  </nav>
+</div>
 <section class="d-section application">
   <div class="container-fluid d-spacing-medium" style="margin-top: 18px">
     <div class="d-row">
@@ -74,13 +82,7 @@
   <a href="{% url 'your_account' %}" class="breadcrumb-item text-dark"><span>Your Account</span> </a>
   <span class="breadcrumb-item" style="color: #808080;">Reward Points(example-store Cash)</span>
   </nav> -->
-<div class="container">
-  <nav class="breadcrumb breadcrumb_ecom font_size_12">
-  <a class="breadcrumb-item" href="{% url 'new_home' %}"><img src="/static/dist/images/icon_home.svg"></a>
-  <a class="breadcrumb-item" href="{% url 'your_account' %}"><span>Your Account</span> </a>
-  <span class="breadcrumb-item active">Reward Points({% get_comp_name request %} Cash)</span>
-  </nav>
-</div>
+
 
     </div>
   </div>
