@@ -720,11 +720,20 @@ def make_vendor_cart(vend_id,c_items,coupon,vendor, is_coupon_applied):
 
     # calculate shipping charges
     #
-    tup=calc_shp_chargs(vendor, total_product_price, total_weight_in_grams)
-    shp_chrgs, shp_chrgs_slab_from_gms, shp_chrgs_slab_to_gms, shp_chrgs_slab_from_price, shp_chrgs_slab_to_price, shp_chrgs_type = tup
+    # tup=calc_shp_chargs(vendor, total_product_price, total_weight_in_grams)
+    # shp_chrgs, shp_chrgs_slab_from_gms, shp_chrgs_slab_to_gms, shp_chrgs_slab_from_price, shp_chrgs_slab_to_price, shp_chrgs_type = tup
 
-    shipping_option = get_free_shp_opt(shp_chrgs)
+    # shipping_option = get_free_shp_opt(shp_chrgs)
 
+    shipping_charges = 0
+    shipping_option = get_free_shp_opt(shipping_charges)
+    shp_chrgs = decimal.Decimal('0.00')
+    shp_chrgs_slab_from_gms = 0
+    shp_chrgs_slab_to_gms = 0
+    shp_chrgs_slab_from_price = 0
+    shp_chrgs_slab_to_price = 0
+    shp_chrgs_type = None
+    shp_chrgs = 0
     # coupon discount ***********
     #
     coupon_discount_amount, is_coupon_applied = calc_coupon_disc(coupon, is_coupon_applied,vend_id,c_items, cart_total)
