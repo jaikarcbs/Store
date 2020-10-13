@@ -14,10 +14,10 @@
 {% block head_title_base %}
     {% block head_title %}
         {% if q %}
-            {{ q }} - Buy Products online at Example Store |
+            {{ q }} - Buy Products online at {% get_comp_name request %} |
         {% else %}
             Buy {% if brand %}{{ brand.title|default_if_none:"" }}{% endif %} {% if category %}
-            {{ category.name|default_if_none:"" }}{% endif %} Example Store at
+            {{ category.name|default_if_none:"" }}{% endif %} {% get_comp_name request %} at
         {% endif %}
     {% endblock %}
     {{ site_name|default_if_none:"{% get_comp_name request %}" }}

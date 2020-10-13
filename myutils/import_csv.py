@@ -660,11 +660,12 @@ def import_products(file,app):
 
                                 image_url = "%s%s" % (DOMAIN_PREFIX, picture.file.url)
 
-                                result = requests.get(image_url)
+                                # result = requests.get(image_url)
 
-                                img_temp = NamedTemporaryFile(delete=True)
-                                img_temp.write(result.content)
-                                img_temp.flush()
+                                # img_temp = NamedTemporaryFile(delete=True)
+                                # img_temp.write(result.content)
+                                # img_temp.flush()
+                                img_temp = picture.file
                             except Exception as e:
                                 # print e
                                 logger.exception("error fetching file -%s" % image_url)
@@ -700,11 +701,12 @@ def import_products(file,app):
 
                                 image_url2 = "%s%s" % (DOMAIN_PREFIX, picture.file.url)
 
-                                result = requests.get(image_url2)
+                                # result = requests.get(image_url2)
 
-                                img_temp2 = NamedTemporaryFile(delete=True)
-                                img_temp2.write(result.content)
-                                img_temp2.flush()
+                                # img_temp2 = NamedTemporaryFile(delete=True)
+                                # img_temp2.write(result.content)
+                                # img_temp2.flush()
+                                img_temp2 = picture.file
                             except Exception as e:
                                 # print e
                                 logger.exception("error fetching file -%s" % image_url2)
@@ -740,11 +742,12 @@ def import_products(file,app):
 
                                 image_url3 = "%s%s" % (DOMAIN_PREFIX, picture.file.url)
 
-                                result = requests.get(image_url3)
+                                # result = requests.get(image_url3)
 
-                                img_temp3 = NamedTemporaryFile(delete=True)
-                                img_temp3.write(result.content)
-                                img_temp3.flush()
+                                # img_temp3 = NamedTemporaryFile(delete=True)
+                                # img_temp3.write(result.content)
+                                # img_temp3.flush()
+                                img_temp3 = picture.file
                             except Exception as e:
                                 # print e
                                 logger.exception("error fetching file -%s" % image_url3)
@@ -779,11 +782,12 @@ def import_products(file,app):
 
                                 image_url4 = "%s%s" % (DOMAIN_PREFIX, picture.file.url)
 
-                                result = requests.get(image_url4)
+                                # result = requests.get(image_url4)
 
-                                img_temp4 = NamedTemporaryFile(delete=True)
-                                img_temp4.write(result.content)
-                                img_temp4.flush()
+                                # img_temp4 = NamedTemporaryFile(delete=True)
+                                # img_temp4.write(result.content)
+                                # img_temp4.flush()
+                                img_temp4 = picture.file
                             except Exception as e:
                                 # print e
                                 logger.exception("error fetching file -%s" % image_url4)
@@ -3019,11 +3023,12 @@ def import_brands(file,app,vendor=None):
 
                                 image_url = "%s%s" % (DOMAIN_PREFIX, picture.file.url)
 
-                                result = requests.get(image_url)
+                                # result = requests.get(image_url)
 
-                                img_temp = NamedTemporaryFile(delete=True)
-                                img_temp.write(result.content)
-                                img_temp.flush()
+                                # img_temp = NamedTemporaryFile(delete=True)
+                                # img_temp.write(result.content)
+                                # img_temp.flush()
+                                img_temp = picture.file
                             except Exception as e:
                                 # print e
                                 logger.exception("error fetching file -%s" % image_url)
@@ -3040,15 +3045,17 @@ def import_brands(file,app,vendor=None):
                     if slug in brand_dict:
                         brand = app.Brand.objects.get(slug=slug)
                         if brand:
-                            # logger.error("updating Brand")
+                            logger.error("updating Brand")
                             # brand.categories=category
                             brand.description=description
                             # brand.image=image_url
                             brand.is_top_brand=is_top_brand
-                            brand.image_slug=image_url_slug
                             if image_url and img_temp:
                                 brand.image.save(
                                     "image.jpg", File(img_temp), save=True)
+                                brand.image_slug=image_url_slug
+                                # brand.image = File(img_temp, img_temp.name)
+                                # brand.image = img_temp
                             brand.save()
                             if category:
                                 brand.categories.add(category)
@@ -3059,15 +3066,16 @@ def import_brands(file,app,vendor=None):
                             logger.error("Adding Brand")
                             if vendor and app == catalog_models:
                                 brand = app.Brand.objects.create(
-                                    title=name,slug=slug,vendor=vendor,description=description,is_top_brand=is_top_brand,image_slug=image_url_slug)
+                                    title=name,slug=slug,vendor=vendor,description=description,is_top_brand=is_top_brand)
                             else:
                                 brand = app.Brand.objects.create(
-                                    title=name,slug=slug,description=description,is_top_brand=is_top_brand,image_slug=image_url_slug)
+                                    title=name,slug=slug,description=description,is_top_brand=is_top_brand)
                             
                             if image_url and img_temp:
                                 brand.image.save(
                                     "image.jpg", File(img_temp), save=True)
                             if img_temp:
+                                brand.image_slug=image_url_slug
                                 brand.save()
                             if category:
                                 brand.categories.add(category)
@@ -3422,11 +3430,12 @@ def vendor_import_products(file,vendor):
 
                                 image_url = "%s%s" % (DOMAIN_PREFIX, picture.file.url)
 
-                                result = requests.get(image_url)
+                                # result = requests.get(image_url)
 
-                                img_temp = NamedTemporaryFile(delete=True)
-                                img_temp.write(result.content)
-                                img_temp.flush()
+                                # img_temp = NamedTemporaryFile(delete=True)
+                                # img_temp.write(result.content)
+                                # img_temp.flush()
+                                img_temp = picture.file
                             except Exception as e:
                                 # print e
                                 logger.exception("error fetching file -%s" % image_url)
@@ -3462,11 +3471,12 @@ def vendor_import_products(file,vendor):
 
                                 image_url2 = "%s%s" % (DOMAIN_PREFIX, picture.file.url)
 
-                                result = requests.get(image_url2)
+                                # result = requests.get(image_url2)
 
-                                img_temp2 = NamedTemporaryFile(delete=True)
-                                img_temp2.write(result.content)
-                                img_temp2.flush()
+                                # img_temp2 = NamedTemporaryFile(delete=True)
+                                # img_temp2.write(result.content)
+                                # img_temp2.flush()
+                                img_temp2 = picture.file
                             except Exception as e:
                                 # print e
                                 logger.exception("error fetching file -%s" % image_url2)
@@ -3503,11 +3513,12 @@ def vendor_import_products(file,vendor):
 
                                 image_url3 = "%s%s" % (DOMAIN_PREFIX, picture.file.url)
 
-                                result = requests.get(image_url3)
+                                # result = requests.get(image_url3)
 
-                                img_temp3 = NamedTemporaryFile(delete=True)
-                                img_temp3.write(result.content)
-                                img_temp3.flush()
+                                # img_temp3 = NamedTemporaryFile(delete=True)
+                                # img_temp3.write(result.content)
+                                # img_temp3.flush()
+                                img_temp3 = picture.file
                             except Exception as e:
                                 # print e
                                 logger.exception("error fetching file -%s" % image_url3)
@@ -3543,11 +3554,12 @@ def vendor_import_products(file,vendor):
 
                                 image_url4 = "%s%s" % (DOMAIN_PREFIX, picture.file.url)
 
-                                result = requests.get(image_url4)
+                                # result = requests.get(image_url4)
 
-                                img_temp4 = NamedTemporaryFile(delete=True)
-                                img_temp4.write(result.content)
-                                img_temp4.flush()
+                                # img_temp4 = NamedTemporaryFile(delete=True)
+                                # img_temp4.write(result.content)
+                                # img_temp4.flush()
+                                img_temp4 = picture.file
                             except Exception as e:
                                 # print e
                                 logger.exception("error fetching file -%s" % image_url4)

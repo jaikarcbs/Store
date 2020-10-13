@@ -227,17 +227,49 @@ def html_header_title_build(site_name, q, category, brand):
     :return:
     """
 
-    title = "Buy Products at Example Store at %s.com" % site_name
+    title = "Buy Products  at %s.com" % site_name
     try:
         if q:
-            title = "%s - Buy Products at Example Store at - %s.com" \
+            title = "%s - Buy Products  at - %s.com" \
                     % (q, site_name)
         if category:
-            title = '%s - Buy %s Example Store - %s.com' % (category.name, category.name, site_name)
+            title = '%s - Buy %s  - %s.com' % (category.name, category.name, site_name)
         if brand:
-            title = '%s - Buy %s Example Store - %s.com' % (brand.title, brand.title, site_name)
+            title = '%s - Buy %s  - %s.com' % (brand.title, brand.title, site_name)
     except:
         pass
+
+    return title
+
+@register.simple_tag
+def html_header_store_title_build(site_name, q,vendor_slug, category, brand):
+    """
+    :param site_name:
+    :param q:
+    :param category:
+    :param brand:
+    :return:
+    """
+    title = "Buy Products at %s.com" % (site_name)
+    if vendor_slug:
+        vendor = Vendor.objects.get(slug=vendor_slug)
+        title = "Buy Products at %s at %s.com" % (vendor,site_name)
+        try:
+            if q:
+                title = "%s - Buy Products at %s at - %s.com" \
+                        % (q,vendor,site_name)
+            if category:
+                if vendor:
+                    title = '%s - Buy %s %s - %s.com' % (category.name,vendor.title, category.name, site_name)
+                else:
+                    title = '%s - Buy  %s - %s.com' % (category.name,category.name, site_name)
+            if brand:
+                if vendor:
+                    title = '%s - Buy %s %s - %s.com' % (brand.title,brand.title, site_name)
+                else:
+                    title = '%s - Buy  %s - %s.com' % (brand.title,vendor.title, brand.title, site_name)
+        except:
+            pass
 
     return title
 
