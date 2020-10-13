@@ -1,0 +1,388 @@
+{% load catalog_filters %}
+{% load catalog_tags %}
+{% load crispy_forms_tags %}
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="utf-8">
+    <title>Invoice for order# {{ invoice.order_id }}</title>
+    <style>
+        body {
+            margin: 0 !important;
+        }
+
+        .invoice-box {
+            max-width: 800px;
+            margin: auto;
+            padding: 30px;
+        {#border: 1px solid #eee;#}{#box-shadow: 0 0 10px rgba(0, 0, 0, .15);#} font-size: 10pt;
+            /*line-height: 24px;*/
+            font-family: 'Helvetica Neue', 'Helvetica', Helvetica, Arial, sans-serif;
+            color: #555;
+        }
+
+        table {
+            *border-collapse: collapse; /* IE7 and lower */
+            border-collapse: collapse;
+            border-spacing: 0;
+        }
+
+        table tr, table td, table th {
+            padding: 2px !important;
+        }
+
+        a {
+            text-decoration: none;
+            color: #555;
+        }
+
+        .invoice-box table {
+            width: 100%;
+            line-height: inherit;
+            text-align: left;
+        }
+
+        .invoice-box table td {
+            padding: 2px;
+            vertical-align: top;
+            word-wrap: break-word;
+        }
+
+        .invoice-box > table:nth-child(2), .invoice-box > table:nth-child(2) td, .invoice-box > table:nth-child(2) th {
+            border: 1px solid #555;
+            border-collapse: collapse;
+        }
+
+        .invoice-box table td h1, .invoice-box table td h2, .invoice-box table td h3,
+        .invoice-box table td h4, .invoice-box table td h5, .invoice-box table td h6,
+        .invoice-box table td p {
+            margin-top: 5px !important;
+            margin-bottom: 5px !important;
+        }
+
+        .invoice-box table td p.company-name {
+            font-size: 9px;
+        }
+
+        .divider {
+            border-top: 0.5px solid #555;
+            border-collapse: collapse;
+        }
+
+        /*    .invoice-box table tr td:nth-child(2) {
+            text-align: right;
+        }*/
+
+        .invoice-box table tr.top table td {
+            padding-bottom: 20px;
+        }
+
+        .invoice-box table tr.top table td.title {
+            font-size: 45px;
+            line-height: 45px;
+            color: #333;
+        }
+
+        .invoice-box table tr.information table td {
+            padding-bottom: 40px;
+        }
+
+        .invoice-box table tr.heading td {
+            background: #eee;
+            border-bottom: 1px solid #ddd;
+            font-weight: bold;
+        }
+
+        .invoice-box table tr.details td {
+            padding-bottom: 20px;
+        }
+
+        .invoice-box table tr.item td {
+            border-bottom: 1px solid #eee;
+        }
+
+        .invoice-box table tr.item.last td {
+            border-bottom: none;
+        }
+
+        .invoice-box table tr.total td:nth-child(1) {
+            border-top: 2px solid #eee;
+            font-weight: bold;
+        }
+
+        .border-only {
+            border: 1px solid #555 !important;
+            border-collapse: collapse;
+        }
+
+        table td {
+            border: none !important;
+        }
+
+        @media only screen and (max-width: 600px) {
+            .invoice-box table tr.top table td {
+                width: 100%;
+                display: block;
+                text-align: center;
+            }
+
+            .invoice-box table tr.information table td {
+                width: 100%;
+                display: block;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="invoice-box" cellpadding="0" cellspacing="0">
+    <table>
+        <caption style="text-align: center">
+            <h3> Tax Invoice </h3>
+        </caption>
+        <tbody>
+        <tr class="border-only">
+            <td>
+                <b>Sold by:</b> <br>
+                {{ invoice.vendor_exact_business_name|default_if_none:invoice.vendor.title }} <br>
+                {{ invoice.vendor_addressline1 }} <br>
+                {{ invoice.vendor_addressline2 }} <br>
+                {{ invoice.vendor_city }} - {{ invoice.vendor_zipcode }} <br>
+                {{ invoice.vendor_state }} <br>
+                {{ invoice.vendor_country }} <br>
+
+                {% if invoice.vendor_gst_registration_no %}
+
+                    GST Registration No. :  {{ invoice.vendor_gst_registration_no }}
+                    <br>
+
+                {% else %}
+
+                    VAT / TIN Number:  {{ invoice.vendor_tin }} <br>
+                    {% comment %}
+
+                                                                    TAN:  {{order.vendor_tan}} <br>
+                                                                    {% endcomment %}
+
+                {% endif %}
+                {% comment %}
+
+                                                            <br> VAT/TIN Number: {{invoice.vendor_tin}}
+                                                            <br> CST Number: {{invoice.vendor_cst}}
+                                                            {% endcomment %}
+
+            </td>
+            <td>
+                Invoice no.: {{ invoice.invoice_number }}
+                <br> Order no.: {{ invoice.order_id }}
+                <br> Date: {{ invoice.created }}
+                <br>
+                <br> {% if invoice.avail_credit %} Availed Credit Amount :
+                {{ invoice.availed_credit_amount|currency }}
+                <br> {% endif %} {% if invoice.balance_payable_by_payment_method > 0 %}
+                Payment
+                Method :
+                {{ invoice.get_payment_method_display }}
+                <br> {% endif %}
+            </td>
+        </tr>
+        <tr class="border-only">
+            <td>
+                <h4>Shipping Address</h4>
+                <p>
+                    {{ invoice.shipping_name }}
+                    <br/> {{ invoice.shipping_address_1|default_if_none:"" }}
+                    <br/> {{ invoice.shipping_address_2|default_if_none:"" }}
+                    <br/> {{ invoice.shipping_city_name|default_if_none:"" }}  {{ invoice.shipping_zip }}
+                    <br/> {{ invoice.shipping_state|default_if_none:"" }} {{ invoice.shipping_country }}
+                    <br/>
+                    <strong>Email: </strong>{{ invoice.email }}
+                    <br/>
+                    <strong>Ph: </strong> {{ invoice.phone }}
+                    {% if invoice.gst_no %}
+                        <br/>
+                        <strong>GST Registration No. : </strong>
+                        {{ invoice.user.userprofile.gst_no }}
+                        <br/>
+                    {% endif %}
+                </p>
+            </td>
+            <td>
+                <h4>Billing Address</h4>
+                <p> {{ invoice.billing_name }}
+                    <br/> {{ invoice.billing_address_1|default_if_none:"" }}
+                    <br/> {{ invoice.billing_address_2|default_if_none:"" }}
+                    <br/> {{ invoice.billing_city_name|default_if_none:"" }}  {{ invoice.billing_zip }}
+                    <br/> {{ invoice.billing_state|default_if_none:"" }} {{ invoice.billing_country }}
+                    <br/>
+                </p>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+    <table cellpadding="0" cellspacing="0" class="table-border-only">
+        <thead>
+        <tr class="heading">
+            <td>Item</td>
+            <td>Quantity</td>
+            <td>Price</td>
+            {#                                    <td>Total Weight (gms)</td>#}
+            {#                                    <td>Vendor Sku</td>#}
+            <td>Discounted Price</td>
+            <td>Tax Type</td>
+            <td>Tax Rate</td>
+            <td>Tax Amount</td>
+            <td>Total</td>
+        </tr>
+        </thead>
+        <tbody>
+        {% for item in invoice.line_items.all %}
+            <tr>
+                <td> {{ item.title }}
+                    {% if item.vendor_product.product.hsn_code %}
+                        <br/> HSN Code : {{ item.vendor_product.product.hsn_code }}
+                    {% endif %}
+                </td>
+                <td> {{ item.quantity }}</td>
+                <td> {{ item.price_excl_tax|currency }}</td>
+                {#                                        <td>{{ item.total_weight_in_grams }}</td>#}
+                {#                                        <td>{{ item.vendor_sku }}</td>#}
+                <td>{% if item.discounted_price %}
+                    {{ item.discounted_price|currency }} {% else %}
+                    {{ 0|currency }} {% endif %}
+                </td>
+                <td>
+                    {% comment %}
+
+
+                                                        {% if item.tax_class_percent %} {{ item.tax_amount|currency }} {% endif %}
+                                                        {% endcomment %}
+                    <table>
+                        <tr>
+                            <td style="padding: 0!important;">
+                                {% for oi_tax in item.order_item_taxes.all %}
+                                    {{ oi_tax.tax_class_title }}
+                                {% endfor %}
+                            </td>
+                        </tr>
+                    </table>
+                </td>
+                <td>
+                    <table>
+                        <tr>
+                            <td style="padding: 0!important;">
+                                {% for oi_tax in item.order_item_taxes.all %}
+                                    {{ oi_tax.tax_class_percent }}%
+                                {% endfor %}
+                            </td>
+                        </tr>
+                    </table>
+                </td>
+                <td>
+                    {% comment %}
+
+
+                                                        {% if item.tax_class_percent %} {{ item.tax_amount|currency }} {% endif %}
+                                                        {% endcomment %}
+                    <table>
+                        <tr>
+                            <td style="padding: 0!important;">
+                                {% for oi_tax in item.order_item_taxes.all %}
+                                    {{ oi_tax.tax_amount|currency }}
+                                {% endfor %}<br/>
+                            </td>
+                        </tr>
+                    </table>
+                    <hr style="margin: 0"/>
+                    {% if item.tax_amount %}
+                        {{ item.tax_amount|currency }}
+                     {% else %}
+                        0
+                    {% endif %}
+                </td>
+                <td> {{ item.item_total|currency }}</td>
+            </tr>
+        {% endfor %}
+
+
+        <tr class="border-only">
+            <td colspan="4" style="border: none">
+            </td>
+            <td colspan="3" style="border: none">
+                
+                {% if invoice.coupon_code %}
+                    Coupon discount<br/>
+                {% endif %}
+                {% if invoice.entry_tax_id %}
+                    Entry Tax<br/>
+                {% endif %}
+                {% if invoice.payment_method == "cod" and invoice.balance_payable_by_payment_method > 0 %}
+                    Cash on delivery charges<br/>
+                {% endif %}
+                {% if invoice.avail_credit %}
+                    Availed Credit amount<br/>
+                {% endif %}
+                
+                <strong>Grand Total</strong><br/>
+            </td>
+            <td colspan="1" style="border: none">
+                
+                {% if invoice.coupon_code %}
+                    {{ invoice.coupon_discount_amount|currency }}<br/>
+                {% endif %}
+                {% if invoice.entry_tax_id %}
+                    {{ invoice.entry_tax_amount|currency }}<br/>
+                {% endif %}
+                {% if invoice.payment_method == "cod" and invoice.balance_payable_by_payment_method > 0 %}
+                    {{ invoice.cash_on_delivery_charges|currency }}<br/>
+                {% endif %}
+                {% if invoice.avail_credit %}
+                    {{ invoice.availed_credit_amount|currency }}<br/>
+                {% endif %}
+                
+                
+                <strong>{{ invoice.order_total|currency }}</strong><br/>
+            </td>
+        </tr>
+        </tbody>
+        <tfoot>
+        <tr style="border: none">
+            <td colspan="3" style="vertical-align:middle; border: none">
+
+                <p><b>For more info on orders or returns , please visit
+                    {% get_comp_url request %}/myaccount</b></p>
+                <p>Purchased on {% get_comp_name request %}</p>
+                <p class="company-name">{% get_comp_name request %}</p>
+            </td>
+            <td colspan="2" align="center" style="vertical-align: middle">
+                <p style="margin: 0!important;">Ordered Through</p>
+                <div style="padding: 2px; width: 75px">
+                    <img src="{{ site_url }}/static/dist/images/logo_dark.png"
+                         style="width: 100%;">
+                </div>
+            </td>
+            <td colspan="3" align="center" style="vertical-align: middle; padding: 5px">
+                <img src="{% if invoice.vendor.signature_seal %}{{ MEDIA_URL }}{{ invoice.vendor.signature_seal }} {% endif %}"
+                     width="75" height="75">
+                <p><b>
+                    {{ invoice.vendor_exact_business_name|default_if_none:invoice.vendor_title }}
+                </b></p>
+                <p style="font-size: 9px"><b>
+                    Authorized Signature
+                </b></p>
+            </td>
+        </tr>
+        <tr class="divider">
+            <td colspan="8">
+                {#                                        <div class="divider"></div>#}
+                <p style="font-size: 9px">E. & O.E.</p>
+            </td>
+        </tr>
+        </tfoot>
+    </table>
+</div>
+</body>
+
+</html>
