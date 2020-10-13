@@ -75,8 +75,14 @@ table.dataTable tr th.select-checkbox.selected::after {
     
 <br>
 
-{% include "messages.html" %}
-
+<div class="list-unstyled messages" style="display:none;">
+        <div class="alert alert-success alert-dismissible">
+          <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+          </button>
+            Image Uploaded Successfully
+        </div>
+</div>
 <div class="container-fluid">
   <div>
     <input id="fileupload" type="file" name="file" multiple>
@@ -190,6 +196,7 @@ $(document).ready(function () {
         var url ="{% url 'super_admin_dashboard_upload_image' %}";
         var csrftoken = $.cookie('csrftoken');
         $('#fileupload').fileupload({
+            sequentialUploads:true,
             url: url,
             crossDomain: false,
             beforeSend: function(xhr, settings) {
@@ -204,7 +211,12 @@ $(document).ready(function () {
                // $('.picture_list').html($(file.picture_qs).find('.picture_list').html());
 
                 });
-                window.location.href ="{% url 'super_admin_dashboard_upload_image' %}";
+            },
+            stop: function (e) {
+              // window.location.href ="{% url 'super_admin_dashboard_upload_image' %}?msg=True";
+               window.location.reload(true)
+              $('.messages').css('display','block')
+
             },
             progressall: function (e, data) {
                 var progress = parseInt(data.loaded / data.total * 100, 10);

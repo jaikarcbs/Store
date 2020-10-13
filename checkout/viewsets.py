@@ -26,6 +26,7 @@ from rest_framework.decorators import (api_view, authentication_classes,
                                        permission_classes)
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
+import uuid
 
 from . import checkout2
 from .models import (Cash_On_Delivery_Charges, NoStockError, Order, OrderItem,
@@ -2316,3 +2317,247 @@ def get_vendor_payment_credential(request,pg_method,vendor_id):
 #         traceback.print_exc()
 #         logger.exception("unexpected error!")
 #         raise e
+
+@api_view(['POST'])
+def paypal_order_create(request):
+    # print("you called me right??")
+    ''' 
+    if not cart id -
+    body ={
+            "orderID": "orderID",
+            "authorizationID": "authorizationID",
+            "authorization": "authorization",
+            "delivery_option": "delivery_option",
+            "delivery_type": "delivery_type",
+            "delivery_slot": "delivery_slot"
+        }
+
+    if cart id --
+    body={
+        "orderID": "orderID",
+        "authorizationID": "authorizationID",
+        "authorization": "authorization",
+        "delivery_option": "delivery_option",
+        "delivery_type": "delivery_type",
+        "delivery_slot": "delivery_slot",
+        "cart_id": "cart_id"
+      }
+    
+    '''
+    checkout_dict = {}
+    vendor_qs = Vendor.objects.filter(status='approved')
+    vendor_dict = dict([(str(v.id), v) for v in vendor_qs])
+    ecomm_country = settings.ECOMM_COUNTRY
+    shipping_state = None
+    payment_method = None
+    redeem_reward_points = None
+    avail_credit = False
+    # del_choice_id = request.session.get('del_choice_id')
+    # del_slot_id = request.session.get('del_slot_id')
+    # print(del_choice_id, del_slot_id, "del_choice_id-del_slot_id")
+    userprofile_ins = None
+    if request.user.is_authenticated:
+        user = request.user
+        userprofile_ins = UserProfile.objects.get(user__username=user)
+
+    postdata=request.POST.get('data')
+    data = json.loads(postdata)
+    used_buy_now_option = False
+    cart_id = data.get('cart_id',None)
+    if cart_id:
+        used_buy_now_option = True
+
+    # transaction_id = data.get('transaction_id', None)
+    authorization_id = data.get('authorizationID', None)
+    paypal_orderid = data.get('orderID', None)
+    paypal_data = data.get('authorization', None)
+    # print(paypal_data,'paypal_data')
+    form_dict = {}
+    response = {}
+
+    coupon_code = data.get('coupon_code', None)
+    delivery_option = data.get('delivery_option', '')
+    delivery_type = data.get('delivery_type', '')
+    delivery_slot = data.get('delivery_slot', '')
+    delivery_args = {
+                    'svc_code_id':delivery_option,
+                    'del_choice_id':delivery_type,
+                    'del_slot_id':delivery_slot,
+                }
+    # print("delivery_args",delivery_args)
+    delivery_option_percent = None
+    delivery_option_title = None
+    carrier_code = None
+    service_code = None
+    package_code = None
+    if str(delivery_option) == '-1' or str(delivery_option) == '-2' :
+        form_dict['delivery_option'] = None
+        delivery_option_title= str(delivery_option)
+        delivery_option= str(delivery_option)
+        
+    else:
+        form_dict['delivery_option'] = delivery_option
+
+    if cart_id:
+        carts = cart2.get_carts_for_checkout(request, shipping_state=shipping_state, delivery_option_id=delivery_option, avail_credit=avail_credit, payment_method=payment_method,cart_id=cart_id, coupon_code=coupon_code, redeem_reward_points=redeem_reward_points, delivery_args=delivery_args)
+    else:
+        carts = cart2.get_carts_for_checkout(request, shipping_state=shipping_state, delivery_option_id=delivery_option, avail_credit=avail_credit, payment_method=payment_method, coupon_code=coupon_code, redeem_reward_points=redeem_reward_points, delivery_args=delivery_args)
+        # del_opt = delivery_option.split("-")
+        # delivery_option_percent = int(del_opt[2])
+        # delivery_option_title = del_opt[1]
+        # carrier_code = del_opt[0]
+        # service_code = del_opt[1]
+
+    order = None
+    checkout_order_dict ={}
+    order_items = []
+    form_dict.update({
+        'delivery_option_title':delivery_option_title,
+        'delivery_option_percent':delivery_option_percent,
+        'avail_credit':avail_credit,
+        'coupon_code':coupon_code,
+        'redeem_reward_points':redeem_reward_points,
+        'carrier_code':carrier_code,
+        'service_code':service_code,
+        'package_code':package_code,
+        })
+
+    if paypal_data:
+
+        payer = paypal_data.get('payer',None)
+        payer_name = payer.get('name','')
+        status = None
+        billing_name = None
+        if payer_name:
+            name = payer_name.get('given_name','')
+            surname = payer_name.get('surname','')
+            billing_name ='%s %s' %(name,surname)
+
+        billing_address = payer.get('address','')
+        purchase_units = paypal_data.get('purchase_units',[])
+        shipping = None
+        shipping_address = None
+        shipping_name = None
+        paypal_payment = None
+        payee = None
+        paypal_order_url = None
+
+        for purchase in purchase_units:
+            shipping = purchase.get('shipping',None)
+            paypal_payment = purchase.get('payments',None)
+            payee = purchase.get('payee',None)
+
+        if shipping:
+            shipping_address = shipping.get('address','')
+            shipping_name = shipping.get('name','')
+
+
+        if shipping_name:
+            form_dict.update({
+            'shipping_name':shipping_name.get('full_name',''),
+            })
+        if shipping_address:
+            form_dict.update({
+            'shipping_address_1':shipping_address.get('address_line_1',''),
+            'shipping_address_2':shipping_address.get('address_line_2',''),
+            'shipping_city_name':shipping_address.get('admin_area_2',''),
+            'shipping_state_name':shipping_address.get('admin_area_1',''),
+            'shipping_county':shipping_address.get('admin_area_1',''),
+            'shipping_country':shipping_address.get('country_code',''),
+            'shipping_zip':shipping_address.get('postal_code',''),
+            })
+        if billing_name:
+            form_dict.update({
+            'billing_name':billing_name,
+            })
+
+        if billing_address:
+            form_dict.update({
+            # 'billing_name':billing_name,
+            'billing_address_1':billing_address.get('address_line_1',''),
+            'billing_address_2':billing_address.get('address_line_2',''),
+            'billing_city_name':billing_address.get('admin_area_2',''),
+            'billing_state_name':billing_address.get('admin_area_1',''),
+            'billing_county':billing_address.get('admin_area_1',''),
+            'billing_country':billing_address.get('country_code',''),
+            'billing_zip':billing_address.get('postal_code',''),
+            })
+
+        for link in paypal_data.get('links',[]):
+            if link.get('rel') == 'self':
+                paypal_order_url = link.get('href') 
+
+        form_dict.update({
+        'payment_method':Order.PAYPAL_CHECKOUT,
+        'status' :Order.DRAFT,
+        'used_buy_now_option' :used_buy_now_option,
+        'paypal_auth_id':authorization_id,
+        'paypal_order_id':paypal_orderid,
+        'paypal_order_url':paypal_order_url,
+        })
+        
+
+        payer_number = None
+        payer_id = None
+        email_address = None
+        refund_url = None
+        update_url = None 
+        payment_gateway_ref_id = None
+        payment_gateway_status = None
+
+        payer_phone = payer.get('phone')
+        if payer_phone:
+            phone_number = payer_phone.get('phone_number')
+            payer_number = phone_number.get('national_number','')
+
+        if payer:
+            payer.get('payer_id',None)
+            payer.get('email_address','')
+
+        if userprofile_ins:
+            form_dict.update({
+            'email':userprofile_ins.email,
+            'phone':userprofile_ins.phone,
+            'shipping_phone_no':userprofile_ins.phone,
+            })
+        else:
+            if payer_number:
+                 form_dict.update({
+                    'phone':payer_number,
+                    'shipping_phone_no':payer_number,
+                    })
+            if payer:
+                 form_dict.update({
+                    'email':payer.get('email_address',''),
+                    })
+
+        
+        order_number = None
+        # same payment transaction_id for all orders in same  cart***
+        try:
+            transaction_id = uuid.uuid1()
+            for c in carts.vendor_carts:
+                order, order_items = checkout2.create_order_2(request, form_dict, transaction_id, c)
+                order_number = order.id
+                checkout_order_dict.update({'status':1,'order_number': order.id, 'message': '', 'transaction_id': str(transaction_id) })
+                response.update({'status':HTTP_201_CREATED,"message":"Your order needs confirmation"})
+        except NoStockError as e2:
+            print(e2)
+            logger.exception("error while processing order.",(e2))
+            err = "Unable to checkout. Product -{0} does not have sufficient stock.".format(e2)
+            checkout_order_dict.update({'status':0,'error':err,'type':'nostock'})
+            # return render(request, 'checkout/payment_gateway_failure.html', locals())
+
+        except Exception as e:
+            logger.exception("error while processing order.",e)
+            print(e)
+            checkout_order_dict.update({'status':0,'error':e})
+            # return render(request, 'checkout/payment_gateway_failure.html', locals())
+
+    
+
+    else:
+        checkout_order_dict.update({'status':0,"message":"Your order needs confirmation"})
+        logger.exception("Unable to Place Order")
+
+    return HttpResponse(json.dumps(checkout_order_dict), content_type='application/json')
