@@ -12,7 +12,7 @@ from checkout.models import (Order, OrderCancel, OrderItem, OrderReturn,
                              OrderReturnItem, OrderReturnPolicy, Refund,
                              VendorProductOrderReturnPolicy)
 # from myutils.preffered_vendors import get_preferred_vendors
-from checkout.viewsets import UserAddressSerializer
+from checkout.viewsets import UserAddressSerializer, NewUserAddressSerializer
 from customercredit.models import CreditReconciliationSummary, CustomerCredit
 from django.conf.urls import include, url
 from django.contrib.auth import authenticate, login
@@ -1169,7 +1169,7 @@ def get_user_address(request, address_type):
         state_qs = StateProvince.objects.all()
         state_list = [{"iso_code":state.iso_code,"name":state.name} for state in state_qs]
 
-        serializer = UserAddressSerializer(user_addressess, many=True, context={'request': request, })
+        serializer = NewUserAddressSerializer(user_addressess, many=True, context={'request': request, })
         address_types = UserAddress.ADDRESS_TYPES
         address_type_list = [{"name":address_type[1],"value":address_type[0]} for address_type in address_types]
         # for address_type in address_types:
@@ -1188,7 +1188,7 @@ def get_user_address(request, address_type):
     elif request.method == 'POST':
         user_profile = UserProfile.objects.get(user=request.user)
         request.data['user_name'] = user_profile.pk
-        serializer = UserAddressSerializer(data=request.data,  context={'request': request, })
+        serializer = NewUserAddressSerializer(data=request.data,  context={'request': request, })
         if serializer.is_valid(raise_exception=True):
             serializer.save()
             return Response(serializer.data, status=201)

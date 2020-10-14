@@ -1741,6 +1741,128 @@ class UserAddressSerializer(serializers.ModelSerializer):
         return instance
 
 
+class NewUserAddressSerializer(serializers.ModelSerializer):
+    # state_title = serializers.SerializerMethodField()
+
+    class Meta:
+        model = UserAddress
+        fields = (
+            'id',
+            'user_name',
+            'address_type',
+            'name',
+            'phone_no',
+            'address_1',
+            'address_2',
+            # 'state',
+            # 'state_title',
+            'city',
+            'country',
+            'pincode',
+            'set_default_address',
+        )
+
+    # def get_state_title(self, obj):
+    #     if obj.state:
+    #         return obj.state.name
+
+    def validate_address_type(self, value):
+        if settings.ECOMM_COUNTRY == "UK":
+
+            if not value:
+                raise serializers.ValidationError('This field may not be blank.')
+
+        return value
+
+    # def validate_state(self, value):
+
+    #     if not value:
+    #         raise serializers.ValidationError('This field may not be blank.')
+
+    #     return value
+
+    def validate_city(self, value):
+        if settings.ECOMM_COUNTRY == "UK":
+
+            if not value:
+                raise serializers.ValidationError('This field may not be blank.')
+
+        return value
+
+    def validate_country(self, value):
+        if settings.ECOMM_COUNTRY == "UK":
+
+            if not value:
+                raise serializers.ValidationError('This field may not be blank.')
+
+        return value
+
+    def validate_pincode(self, value):
+        if settings.ECOMM_COUNTRY == "UK":
+            if not value:
+                raise serializers.ValidationError('This field may not be blank.')
+
+        return value
+
+    def validate_name(self, value):
+
+        if not value:
+            raise serializers.ValidationError('This field may not be blank.')
+
+        return value
+
+    def validate_phone_no(self, value):
+
+        if not value:
+            raise serializers.ValidationError('This field may not be blank.')
+
+        stripped_phone = strip_non_numbers(value)
+        if len(stripped_phone) < 10:
+            raise serializers.ValidationError(
+                'Enter a valid phone number with area code.(e.g 555-555-5555)')
+        if len(stripped_phone) > 10:
+            raise serializers.ValidationError(
+                'Enter a valid phone number with area code.(e.g 555-555-5555)')
+
+        return value
+
+    def validate_address_1(self, value):
+
+        if not value:
+            raise serializers.ValidationError('This field may not be blank.')
+
+        return value
+
+    def create(self, validated_data):
+        useraddress = UserAddress.objects.create(**validated_data)
+        return useraddress
+
+    def update(self, instance, validated_data):
+        set_default_address = validated_data.get('set_default_address')
+        user_name = validated_data.get('user_name')
+        address_type = validated_data.get('address_type')
+        if set_default_address:
+            try:
+                user_address_ins = UserAddress.objects.get(
+                    user_name=user_name, set_default_address=True, address_type=address_type)
+                user_address_ins.set_default_address = False
+                user_address_ins.save()
+            except Exception as e:
+                pass
+            validated_data['set_default_address'] = set_default_address
+            address = UserAddress.objects.filter(id=instance.id).update(**validated_data)
+        else:
+            address = UserAddress.objects.filter(id=instance.id).update(**validated_data)
+
+        return instance
+
+
+
+
+
+
+
+
 @api_view(['GET', 'POST'])
 @permission_classes((IsAuthenticated,))
 @authentication_classes((TokenAuthentication,))
