@@ -1169,7 +1169,11 @@ def get_user_address(request, address_type):
         state_qs = StateProvince.objects.all()
         state_list = [{"iso_code":state.iso_code,"name":state.name} for state in state_qs]
 
-        serializer = NewUserAddressSerializer(user_addressess, many=True, context={'request': request, })
+        if settings.ECOMM_COUNTRY == 'UK':
+            serializer = NewUserAddressSerializer(user_addressess, many=True, context={'request': request, })
+        else:
+            serializer = UserAddressSerializer(user_addressess, many=True, context={'request': request, })
+
         address_types = UserAddress.ADDRESS_TYPES
         address_type_list = [{"name":address_type[1],"value":address_type[0]} for address_type in address_types]
         # for address_type in address_types:
@@ -1188,7 +1192,10 @@ def get_user_address(request, address_type):
     elif request.method == 'POST':
         user_profile = UserProfile.objects.get(user=request.user)
         request.data['user_name'] = user_profile.pk
-        serializer = NewUserAddressSerializer(data=request.data,  context={'request': request, })
+        if settings.ECOMM_COUNTRY =="UK":
+            serializer = NewUserAddressSerializer(data=request.data,  context={'request': request, })
+        else:
+            serializer = UserAddressSerializer(data=request.data,  context={'request': request, })
         if serializer.is_valid(raise_exception=True):
             serializer.save()
             return Response(serializer.data, status=201)
@@ -1206,7 +1213,7 @@ def Edit_delete_user_address(request,pk):
     #     "address_type": "shipping_information",
     #     "phone_no": "9916177378",
     #     "state": "KA",
-    #     "set_default_address": false
+    #     "set_default_address": True
     # }
 
     # for edit user address
@@ -1231,7 +1238,10 @@ def Edit_delete_user_address(request,pk):
         raise Http404
 
     if request.method == 'GET':
-        serializer = UserAddressSerializer(user_addressess, context={'request': request, })
+        if settings.ECOMM_COUNTRY == 'UK':
+            serializer = NewUserAddressSerializer(user_addressess, context={'request': request, })
+        else:
+            serializer = UserAddressSerializer(user_addressess, context={'request': request, })
         state_qs = StateProvince.objects.all()
         state_list = [{"iso_code":state.iso_code,"name":state.name} for state in state_qs]
         address_types = UserAddress.ADDRESS_TYPES
@@ -1251,7 +1261,10 @@ def Edit_delete_user_address(request,pk):
     elif request.method == 'PUT':
         # user_profile = UserProfile.objects.get(user=request.user)
         # request.data['user_name'] = user_profile.pk
-        serializer = UserAddressSerializer(user_addressess,data=request.data)
+        if settings.ECOMM_COUNTRY == 'UK':
+            serializer = UserAddressSerializer(user_addressess,data=request.data)
+        else:
+            serializer = UserAddressSerializer(user_addressess,data=request.data)
         if serializer.is_valid(raise_exception=True):
             serializer.save()
             return Response(serializer.data, status=201)

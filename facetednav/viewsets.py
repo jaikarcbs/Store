@@ -614,7 +614,10 @@ def build_facet_api(request, search_url_full_path, data, show_extra_filters, cat
 
             for br in brand_qs:
                 br["checked"] = False
-                bid = u'%s' % br.get("title")
+                if settings.ECOMM_COUNTRY == "UK":
+                    bid = u'%s' % br.get("id")
+                else:
+                    bid = u'%s' % br.get("title")
                 if bid in brands:
                     br["checked"] = True
 
@@ -1251,8 +1254,9 @@ def search_products(request):
             "max-price": max_price,
             "for_api": 'all_products',
         })
-
+        print('asdf')
         data = search.get_products_solr(q, **kwargs)
+        print('asdf data')
 
         response = data.get('response')
         products_found = response.get('numFound')
@@ -1275,7 +1279,17 @@ def search_products(request):
         # facetednav_data = get_landing_page_facetednav(request,data,min_price,max_price)
         facetednav_data = facetednav(search_url_full_path,sort_facet,categories_list, brand_list, vendor_list, discount_percent_facet, availability_facet, new_arrivals_facet,review_rating_facet,price_range_facet)
         json_data = facetednav_data.dumps()
+        vendor_slug = None
+        if settings.ECOMM_COUNTRY == "UK":
+            if len(vendor_list) == 1:
+                for vendor in vendor_list:
+                    vendor_slug = vendor.get('slug',None)
+            elif len(vendors) == 1:
+                    vendor = Vendor.objects.filter(id__in=vendors).first()
+                    vendor_slug = vendor.slug
+
         result = {
+        "vendor_slug":vendor_slug,
         "products":result_page,
         "facetednav":json.loads(json_data)
         }

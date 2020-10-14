@@ -4,6 +4,16 @@
 {% load catalog_tags %}
 {% load crispy_forms_tags %}
 {% block content_body %}
+<style>
+.dashed_hr {
+    border-top: 1px dashed gray !important;
+}
+
+.dashed_u {
+    border-bottom: 1px dashed gray !important;
+}
+       
+</style>
     <div class="container">
         <div class="col-md-4 offset-md-4 shadow mt-5 mb-5 pt-5 pb-5">
             <p class="mb-0">{{ invoice.vendor_exact_business_name|default_if_none:invoice.vendor.title }}</p>
