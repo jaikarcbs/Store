@@ -459,7 +459,7 @@ li:hover>.main_sub_ul {
 .admin_dash_links .nav-item .nav-link.active {
     font-weight: bold;
     background-color: #ffffff;
-    border-left: 3px solid #499142;
+    border-left: 3px solid #FFA500;
 }
 
 .list_view_img,
@@ -545,20 +545,35 @@ li:hover>.main_sub_ul {
 }
 
 
+
+
+
+.profile_links .nav-item .nav-link.active,
+.admin_dash_links .nav-item .nav-link.active,
+.pending_ord_dtls_link .nav-item .nav-link.active {
+    font-weight: bold;
+    background-color: #ffffff;
+    border-left: 3px solid #FFA500;
+}
+.mega {
+    width: 68rem !important;
+}
+
+
+/* END FOOTER */
 /* END FOOTER */
 </style>
 
+
+
+
+
+
+
+
+
+
 {% comment %}
-
-
-{% endcomment %}
-
-
-
-
-
-
-
 
 <!-- submenu start -->
 <!-- Bootstrap files (jQuery first, then Popper.js, then Bootstrap JS) -->
@@ -604,6 +619,103 @@ li:hover>.main_sub_ul {
                 </li>
             </ul>
         </div>
+{% endcomment %}
+
+
+<div id="second_menubar" class=" d-none d-sm-block">
+<ul class="nav second_nav">
+    <li class="nav-item dropdown">
+        <a class="nav-link dropdown-toggle" href="#" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><strong>Shop All</strong></a>
+        <div class="dropdown-menu mega shadow" aria-labelledby="dropdown01">
+            <div class="row">
+                <div class="col-md-3 col-sm-3">
+                    <ul class="nav flex-column tablist admin_dash_links font_size_14 bg-light" role="tablist">
+                        {% for node in cats_tree %}
+                        {% if node.has_stock %}
+                        <li class="nav-item">
+                          {% if node.children %}
+                            <div id="key_id" class="nav-link cursor_pointer" data-toggle="tab" href=#{{node.cat.slug}} onclick="set_local_storage('key_id','{{node.cat.id}}')">{{node.cat.name}}</div>
+                          {% else %}
+                            <div id="key_id" class="nav-link cursor_pointer" data-toggle="tab" onclick='window.location.assign("{% url 'browse_site_category_catalog_land' category_slug=node.cat.slug %}")'>
+                                {{node.cat.name}}</div>
+                        {% endif %}
+                        </li>
+                        {% endif %}
+                        {% empty %}
+                            <div id="key_id" class="nav-link cursor_pointer" data-toggle="tab"></div>
+                        {% endfor %}
+                    </ul>
+                </div>
+                <div class="col-md-4 col-sm-4">
+                    <div class="tab-content font_size_14">
+                        {% for node in cats_tree %}
+                        <div id="{{node.cat.slug}}" class="tab-pane">
+                            {% if node.children %}
+                            <ul class="nav flex-column tablist admin_dash_links font_size_14 bg-light" role="tablist">
+                                {% for child_n in node.children %}
+                                {% if child_n.has_stock %}
+                                <li class="nav-item">
+                                {% if child_n.children %}
+                                    <div id="key_value" class="nav-link cursor_pointer" data-toggle="tab" href=#{{child_n.cat.slug}} onclick="set_local_storage('key_value','{{child_n.cat.id}}')">
+                                            {{ child_n.cat.name }}</div>
+                                {% else %}
+                                    <div id="key_value" class="nav-link cursor_pointer" data-toggle="tab" onclick='window.location.assign("{% url 'browse_site_category_catalog_land' category_slug=child_n.cat.slug %}")'>{{ child_n.cat.name }}</div>{% endif %}
+
+                                </li>
+                                {% endif %}
+                                {% empty %}
+                              </li>
+                                    <div id="key_value" class="nav-link cursor_pointer" data-toggle="tab" href=#{{child_n.cat.slug}}>
+                                        <a href="{% url 'browse_site_category_catalog_land' category_slug=child_n.cat.slug %}">
+                                             </a></div>
+                                </li>
+                                {% endfor %}
+                            </ul>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                <div class="col-md-4 col-sm-4">
+                    <div class="tab-content font_size_14">
+                        {% for node in cats_tree %}
+                        {% for child_n in node.children %}
+                        {% for sub_child in child_n.children%}
+                        <div id="{{child_n.cat.slug}}" class="tab-pane fade">
+                            <ul class="nav flex-column tablist admin_dash_links font_size_14 bg-light" role="tablist">
+                                {% if sub_child.has_stock %}
+                                <li class="nav-item">
+                                    <div id="" class="nav-link cursor_pointer" data-toggle="tab">
+                                        <a style="width: 220px;" onclick='window.location.assign("{% url 'browse_site_category_catalog_land' category_slug=sub_child.cat.slug %}")'>{{sub_child.cat.name}}</a></div>
+                                </li>
+                                {% endif %}
+                            </ul>
+                        </div>
+                        {% empty %}
+                        <div id="{{child_n.cat.slug}}" class="tab-pane fade">
+                            <ul class="nav flex-column tablist admin_dash_links font_size_14 bg-light" role="tablist">
+                                <li class="nav-item">
+                                    <div id="" class="nav-link cursor_pointer" data-toggle="tab" href="#" onclick="set_local_storage('key_value','child_n.cat.id')">
+                                    </div>
+                                </li>
+                            </ul>
+                        </div>
+                        {% endfor %}
+                        {% endfor %}
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </li>
+</ul>
+</div>
+
+
+
+
+
+
 <div id="second_menubar" class=" d-block d-sm-none" >
             <ul class="nav second_nav main_ul">
                 <li class="nav-item dropdown megamenu-li main_li">
@@ -785,3 +897,11 @@ li:hover>.main_sub_ul {
     </ul>
 </div>
 {% endcomment %}
+
+<script type="text/javascript">
+function set_local_storage(menu_id, tab_id) {
+    console.log('Inside set_local_storage...')
+    localStorage.setItem("menu", menu_id);
+    localStorage.setItem("tab", tab_id);
+}
+</script>
