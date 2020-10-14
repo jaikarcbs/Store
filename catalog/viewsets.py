@@ -4614,6 +4614,72 @@ def category_list(request):
 @api_view(['GET'])
 # @permission_classes((IsAuthenticated,))
 # @authentication_classes((TokenAuthentication,))
+def category_list_by_vendor(request,vendor_slug):
+    try:
+        vendor_list,categories_list,brand_list=get_shopby_list_data(request)
+        category_slugs = [cat.get('slug') for cat in categories_list]
+        cat_qs = Category.objects.filter(is_active=True, slug__in=category_slugs,vendor__slug=vendor_slug)
+
+        cat_and_desc = Category.objects.get_queryset_descendants(cat_qs, True)
+
+        cat_family = Category.objects.get_queryset_ancestors(cat_and_desc, True)
+
+        cat_hier = build_cat_hier(request, cat_family)
+
+        cat_serializer = CategoryInfo2Serializer(cat_hier, context={'request': request, }, many=True)
+        return Response({"vendor_slug":vendor_slug,"shop_by_categories": cat_serializer.data,})
+
+        # return JsonResponse(categories_list,safe=False)
+    except Exception as e:
+        import traceback; traceback.print_exc();
+        logger.exception("unexpected error!")
+        raise e
+
+@api_view(['GET'])
+# @permission_classes((IsAuthenticated,))
+# @authentication_classes((TokenAuthentication,))
+def brand_list_by_vendor(request,vendor_slug):
+    try:
+
+        vendor_list,categories_list,brand_list=get_shopby_list_data(request)
+        # return JsonResponse(brand_list,safe=False)
+        brand_id_list = [brand.get('id') for brand in brand_list]
+        brand_qs = Brand.objects.filter(vendor__slug=vendor_slug).order_by('title')
+        brand_letters_dict = collections.defaultdict(list)
+        data = ObjDict()
+        data.vendor_slug = vendor_slug
+
+        for b in brand_qs:
+            brand_letters_dict[b.title.title()[0]].append(b)
+
+        data.rows = []
+        for start_letter, brands in sorted(brand_letters_dict.items()):
+            rww= ObjDict()
+            rww.letter= start_letter
+            rww.brands=[]
+            for b in brands:
+                itmm = ObjDict()
+                itmm.id=b.id
+                itmm.name=b.title
+                itmm.slug=b.slug
+                itmm.url= request.build_absolute_uri(reverse('landing-page-brand-catalog', args=[b.id, ]))
+                itmm.img_url= str(b.image)
+
+                rww.brands.append(itmm)
+                # pbrand = PBrand
+            data.rows.append(rww)
+
+        json_data = json.dumps(data)
+        return Response(json.loads(json_data))
+
+    except Exception as e:
+        import traceback; traceback.print_exc();
+        logger.exception("unexpected error!")
+        raise e
+
+@api_view(['GET'])
+# @permission_classes((IsAuthenticated,))
+# @authentication_classes((TokenAuthentication,))
 def brand_list(request):
     try:
 
@@ -5384,7 +5450,10 @@ def landing_page_brand_catalog(request,pk):
         no_image_placeholder_path = NO_IMAGE_PLACEHOLDER_NAME_200x100
 
         brand = get_object_or_404(Brand, id=pk)
-        brands.append(u'%s' % brand.title)
+        if settings.ECOMM_COUNTRY == "UK":
+            brands.append(u'%s' % brand.id)
+        else:
+            brands.append(u'%s' % brand.title)
 
         sort_order = "popularrank"
         instock = "default"
@@ -5422,13 +5491,18 @@ def landing_page_brand_catalog(request,pk):
         result_page = paginator.paginate_queryset(products, request)
         facetednav_data = get_landing_page_facetednav(request,data,min_price,max_price)
 
-        brand = Brand.objects.get(pk=pk)
+        # brand = Brand.objects.get(pk=pk)
         brand_serializer = BrandInfoSerializer1(
         brand, context={'request': request, })
         # brand_page_config = make_page_config('v-home-page', brand.slug, None, None)
         # rows = landing_page_rows(request,brand_page_config)
         # "rows":rows,
+        vendor_slug = None
+        if brand.vendor:
+          vendor_slug = brand.vendor.slug
+
         result = {
+        'vendor_slug':vendor_slug,
         "details":brand_serializer.data,
         "products":result_page,
         "facetednav":facetednav_data
@@ -5508,13 +5582,18 @@ def landing_page_category_catalog(request,pk):
         result_page = paginator.paginate_queryset(products, request)
         facetednav_data = get_landing_page_facetednav(request,data,min_price,max_price)
 
-        category = Category.objects.get(pk=pk)
+        # category = Category.objects.get(pk=pk)
         category_serializer = CategoryInfoSerializer(
         category, context={'request': request, })
         # category_page_config = make_page_config('v-home-page', category.slug, None, None)
         # rows = landing_page_rows(request,category_page_config)
         # "rows":rows,
+        vendor_slug = None
+        if category.vendor:
+          vendor_slug = category.vendor.slug
+
         result = {
+        'vendor_slug':vendor_slug,
         "details":category_serializer.data,
         "products":result_page,
         "facetednav":facetednav_data

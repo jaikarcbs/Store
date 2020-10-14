@@ -30,7 +30,7 @@ from catalog.viewsets import (CityList, RetrieveBrandView,
                               vendor_list_by_city, vendor_menu,
                               vendor_menu_shop_by_brand,
                               vendor_menu_shop_by_cat, vendor_profile,
-                              wish_list,wishlist_detail,get_company_details,get_currency)
+                              wish_list,wishlist_detail,get_company_details,get_currency,category_list_by_vendor,brand_list_by_vendor)
 from checkout.viewsets import (RetrieveCouponView, RetrieveDeliveryOptionView,
                                RetrieveEntryTaxView, create_order,
                                get_checkout_info, get_delivery_options,
@@ -136,6 +136,8 @@ urlpatterns = [
     url(r'^vendor_list/$', vendor_list, name='vendor_list'),
     url(r'^wishlist/$', wish_list, name='wish_list'),
     url(r'^wishlist/(?P<pk>.*)/$', wishlist_detail, name='wishlist_detail'),
+    url(r'^category_list/(?P<vendor_slug>.*)/$', category_list_by_vendor, name='category_list_by_vendor'),
+    url(r'^brand_list/(?P<vendor_slug>.*)/$', brand_list_by_vendor, name='brand_list_by_vendor'),
 
     url(r'^cart/$', create_cart, name='api-create-user-cart'),
     # url(r'^cart_list/$', get_cart_List, name='api-user-cart'),

@@ -2323,7 +2323,7 @@ def purchase_create_order(request, vendor_slug, template_name="dashboard/purchas
 
         else:
             print(form.errors)
-            print(formset.errors)
+            print(item_formset.errors)
 
     else:
 
@@ -2379,6 +2379,9 @@ def bill_view(request, vendor_slug, pk, template_name= 'dashboard/bill_view.html
     order_id = pk
     order = get_object_or_404(Order, pk=order_id)
     order_items = order.order_items.all()
+    tot_qty = 0
+    for oi in order_items:
+        tot_qty += oi.quantity
     try:
         order_completed=Order.objects.filter(id=order_id,status=Order.SHIPPED)
     except Order.DoesNotExist:

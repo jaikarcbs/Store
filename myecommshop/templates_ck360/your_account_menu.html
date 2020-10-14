@@ -1,56 +1,56 @@
 {% load static %}
 <div class="card">
     <div class="card-body">
-        <table>
+        <table class="table table-borderless" >
             <tbody class="profile_links">
-                <tr class="mt-5">
-                    <td class="text-center "><img src="{% static '/images/avatar.png' %}" class="profile_pic"></td>
-                    <td>
-                        <strong class="limit_prod_name d-prod-title"> {{request.user.username|truncatechars:25}} </strong>
-                        <p class="font_size_12 limit_prod_name d-prod-title text-muted mb-3">{{request.user.email|truncatechars:25}}</p>
+                <tr class="mt-4 " >
+                    <td class=""><img src="{% static '/images/avatar.png' %}" class="profile_pic"></td>
+                    <td class="">
+                        <strong class="limit_prod_name d-prod-title "> {{request.user.username|truncatechars:28}} </strong>
+                        <p class="font_size_12 limit_prod_name d-prod-title text-muted mb-3">{{request.user.email|truncatechars:28}}</p>
                     </td>
                 </tr>
-                <tr id="profile_info" class="mt-5" onclick="show_hightlight(this)">
+                <tr id="profile_info"  onclick="show_hightlight(this)" style="margin-top:10px;">
                     <td class="text-center"><i class="fa fa-user"></i></td>
-                    <td class="font_size_14 mt-5">
+                    <td class="font_size_14 ">
                         <a href="{% url 'login_security' %}" class="no_decor"> Profile Info </a>
                     </td>
                 </tr>
-                <tr id="order_list" class="mt-5" onclick="show_hightlight(this)">
+                <tr id="order_list"  onclick="show_hightlight(this)" style="margin-top:10px;">
                     <td class="text-center"><i class="fa fa-file-text-o"></td>
-                    <td class="font_size_14 mt-5">
+                    <td class="font_size_14 ">
                         <a href="{% url 'your_orders' %}" class="no_decor">Order List</a>
                     </td>
                 </tr>
-                <tr id="tracking" class="mt-5" onclick="show_hightlight(this)">
+                <tr id="tracking" class="" onclick="show_hightlight(this)">
                     <td class="text-center"><i class="fa fa-map-signs" aria-hidden="true"></i></td>
-                    <td class="font_size_14 mt-5"> <a href="{% url 'order_tracking' %}" class="no_decor">Tracking</a></td>
+                    <td class="font_size_14 "> <a href="{% url 'order_tracking' %}" class="no_decor">Tracking</a></td>
                 </tr>
-                <tr id="wishlist" class="mt-5" onclick="show_hightlight(this)">
+                <tr id="wishlist" class="" onclick="show_hightlight(this)">
                     <td class="text-center"><i class="fa fa-heart-o"></td>
-                    <td class="font_size_14 mt-5">
+                    <td class="font_size_14 ">
                         <a href="{% url 'wishlist' %}" class="no_decor">Whish List</a></td>
                 </tr>
-                <tr id="address" class="mt-5" onclick="show_hightlight(this)">
+                <tr id="address" class="" onclick="show_hightlight(this)">
                     <td class="text-center"><i class="fa fa-home"></i></td>
-                    <td class="font_size_14 mt-5">
+                    <td class="font_size_14 ">
                         <a href="{% url 'your_addresses' %}" class="no_decor">Your Address</a></td>
                 </tr>
-                <tr id="reward_points" class="mt-5" onclick="show_hightlight(this)">
+                <tr id="reward_points" class="" onclick="show_hightlight(this)">
                     <td class="text-center"><i class="fa fa-trophy"></i></td>
-                    <td class="font_size_14 mt-5">
+                    <td class="font_size_14 ">
                         <a href="{% url 'reward_points' %}" class="no_decor">Reward Points</a></td>
                 </tr>
                 {% comment %}
                 <tr>
                     <td class="text-center"><img src="{% static '/images/Tracking.svg'%}"></td>
-                    <td class="font_size_14 mt-5">
+                    <td class="font_size_14 ">
                         <a href="{% url 'credits_usage' %}" class="no_decor">Credit Usage</a></td>
                 </tr>
                 {% endcomment %}
-                <tr id="support" class="mt-5" onclick="show_hightlight(this)">
+                <tr id="support" class="" onclick="show_hightlight(this)">
                     <td class="text-center"><i class="fa fa-fax"></i></td>
-                    <td class="font_size_14 mt-5">
+                    <td class="font_size_14 ">
                         <a href="{% url 'help_center' %}" class="no_decor">Support</a></td>
                 </tr>
             </tbody>
