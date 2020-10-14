@@ -37,12 +37,12 @@
 
 
 {% block content_body %}
-<div class="container-fluid mt-5 mb-5">
+<div class="container mt-5 mb-5">
     <div class="row">
-        <div class="col-md-3">
+        <div class="col-md-4">
             {% include 'your_account_menu.html'%}
         </div>
-        <div class="col-md-9">
+        <div class="col-md-8">
             <div class="d-section">
                 <div class="container-fluid d-spacing-medium" style="margin-top: 18px">
                     <div class="d-row d-col-padding">
@@ -104,7 +104,7 @@
                     <h5>Wish list ({{ wishlist_items|length }}) items</h5><br>
                     <div class="row">
                         {% for item in wishlist_items %}
-                        <div class="col-md-3 mb-2">
+                        <div class="col-md-4 mb-2">
                             <div class="d-prod-col">
                                 <div class="card no_border product_card border-0">
                                     {% with p=item.vendor_product %}
