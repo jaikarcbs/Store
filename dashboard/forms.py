@@ -2519,7 +2519,7 @@ class CustomerDataForm(forms.Form):
     name = forms.CharField(max_length=255, required=False)
     phone = forms.CharField(max_length=20)
     email = forms.CharField(max_length=255, required=False)
-    grand_total = forms.IntegerField(initial=0,min_value=0, required=False, label=False)
+    grand_total = forms.DecimalField(initial=0,min_value=0, required=False, label=False)
     def __init__(self, *args, **kwargs):
         super(CustomerDataForm, self).__init__(*args, **kwargs)
         self.fields['grand_total'].widget.attrs['readonly'] = True
@@ -2531,7 +2531,7 @@ class PurchaseItemForm(forms.Form):
     vendor_product_id = forms.CharField(max_length=20, required=False)
     price = forms.CharField(max_length=20, required=False)
     quantity = forms.IntegerField(required=False, initial=0,min_value=0)
-    item_total = forms.IntegerField(required=False, initial=0,min_value=0)  # quantity*price
+    item_total = forms.DecimalField(required=False, initial=0,min_value=0)  # quantity*price
 
     def __init__(self, *args, **kwargs):
         super(PurchaseItemForm, self).__init__(*args, **kwargs)

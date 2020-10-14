@@ -304,7 +304,7 @@ $('#save').on('click', function () {
     for (var i = 0, len = elements.length; i < len; i++) {
         // elements[i].style ...
         console.log(elements[i].value)
-        grand_total += parseInt(elements[i].value)
+        grand_total += parseFloat(elements[i].value)
 
     }
      $('#id_grand_total').val(grand_total);
