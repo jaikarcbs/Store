@@ -1741,8 +1741,9 @@ class UserAddressSerializer(serializers.ModelSerializer):
         return instance
 
 
+
+
 class NewUserAddressSerializer(serializers.ModelSerializer):
-    # state_title = serializers.SerializerMethodField()
 
     class Meta:
         model = UserAddress
@@ -1754,17 +1755,13 @@ class NewUserAddressSerializer(serializers.ModelSerializer):
             'phone_no',
             'address_1',
             'address_2',
-            # 'state',
-            # 'state_title',
             'city',
             'country',
             'pincode',
             'set_default_address',
         )
 
-    # def get_state_title(self, obj):
-    #     if obj.state:
-    #         return obj.state.name
+
 
     def validate_address_type(self, value):
         if settings.ECOMM_COUNTRY == "UK":
@@ -1773,13 +1770,6 @@ class NewUserAddressSerializer(serializers.ModelSerializer):
                 raise serializers.ValidationError('This field may not be blank.')
 
         return value
-
-    # def validate_state(self, value):
-
-    #     if not value:
-    #         raise serializers.ValidationError('This field may not be blank.')
-
-    #     return value
 
     def validate_city(self, value):
         if settings.ECOMM_COUNTRY == "UK":
