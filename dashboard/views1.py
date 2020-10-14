@@ -2323,7 +2323,7 @@ def purchase_create_order(request, vendor_slug, template_name="dashboard/purchas
 
         else:
             print(form.errors)
-            print(formset.errors)
+            print(item_formset.errors)
 
     else:
 
