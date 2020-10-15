@@ -342,11 +342,16 @@ text-shadow: rgb(176, 190, 217) 1px 1px, rgb(176, 190, 217) -1px -1px, rgb(176, 
                                         <div class="col-md-12">
                                             <h6 class="color_brown"><strong>Select Vendors</strong></h6>
                                             <hr>
-                                            <div class="col-md-12" style="padding:10px;">
-                                                <input type="checkbox" id="ckbCheckAllvendors" name="vendors">All vendors</div>
+                                            <div class="col-md-12 custom-control custom-checkbox" style="padding:10px;">
+                                                <input type="checkbox" 
+                                                class="checkboxinput custom-control-input" id="ckbCheckAllvendors" name="vendors">
+                                                <label for="ckbCheckAllvendors" class="custom-control-label">All vendors</label>
+                                            </div>
                                             <div class="row" style="padding-left:10px;">
                                                 {% for vendor in vendors_list%}
-                                                <div class="col-md-3"> <input type="checkbox" class="vendors" name="vendors" value="{{vendor.id}}">{{vendor.title}}</div>
+                                                <div class="col-md-3 custom-control custom-checkbox"> <input type="checkbox" class="checkboxinput custom-control-input vendors" id="{{vendor.id}}" name="vendors" value="{{vendor.id}}">
+                                                <label for="{{vendor.id}}" class="custom-control-label">{{vendor.title}}</label>
+                                            </div>
                                                 {%endfor%}
                                             </div>
                                         </div>
@@ -355,10 +360,15 @@ text-shadow: rgb(176, 190, 217) 1px 1px, rgb(176, 190, 217) -1px -1px, rgb(176, 
                                             <h6 class="color_brown mt-5"><strong>Select Brand</strong></h6>
                                             <hr>
                                             <div class="row">
-                                                <div class="col-md-12" style="padding:10px;">
-                                                    <input type="checkbox" id="ckbCheckAllbrands" name="brands">All brand</div>
+                                                <div class="col-md-12 custom-control custom-checkbox ml-3" style="padding:10px;">
+                                                    <input type="checkbox" class="checkboxinput custom-control-input" id="ckbCheckAllbrands" name="brands">
+                                                    <label for="ckbCheckAllbrands" class="custom-control-label">All brand</label>
+                                                </div>
                                                 {% for brand in brand_list%}
-                                                <div class="col-md-3"> <input type="checkbox" class="brands" name="brands" value="{{brand.title}}">{{brand.title}}</div>
+                                                <div class="col-md-3 custom-control custom-checkbox">
+                                                     <input type="checkbox" class=" checkboxinput custom-control-input brands" id="{{brand.title}}" name="brands" value="{{brand.title}}">      
+                                                     <label for="{{brand.title}}" class="custom-control-label">{{brand.title}}</label>
+                                                </div>
                                                 {%endfor%}
                                             </div>
                                         </div>

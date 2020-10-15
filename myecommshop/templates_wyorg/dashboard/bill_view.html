@@ -15,6 +15,7 @@
        
 </style>
     <div class="container">
+        <input type='button' value='<< Back' class='btn btn_outline_green mt-3 pull-right' onclick=location.href="{% url 'store_purchased_orders' vendor_slug=vendor_slug%}";>
         <div class="col-md-4 offset-md-4 shadow mt-5 mb-5 pt-5 pb-5">
             <p class="mb-0">{{ invoice.vendor_exact_business_name|default_if_none:invoice.vendor.title }}</p>
             <p class="mb-0"> {{ invoice.vendor.addressline1 }}</p>
