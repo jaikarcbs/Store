@@ -11,9 +11,9 @@
             <div class="col-lg-2 col-md-2 category-col ">
                 <a tabindex="-1" href="{% url 'browse_site_category_catalog_land' category_slug=i.category.slug %}">
                     {% if i.category.image %}
-                    <img class="card-body"src="{{ i.category.image.url }}" />
+                    <img class="img-fluid" style="max-height:200px" src="{{ i.category.image.url }}" />
                     {% else %}
-                    <img class="img-responsive" src="/static/dist/images/{{ no_image_placeholder_path }}" />
+                    <img class="img-fluid" src="/static/dist/images/{{ no_image_placeholder_path }}" />
                     {% endif %}
                     <h6> {{ i.category.name }} </h6>
                 </a>
