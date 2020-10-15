@@ -27,6 +27,7 @@ from rest_framework.decorators import (api_view, authentication_classes,
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 import uuid
+from rest_framework.views import APIView
 
 from . import checkout2
 from .models import (Cash_On_Delivery_Charges, NoStockError, Order, OrderItem,
@@ -38,6 +39,7 @@ from django.forms.models import model_to_dict
 from django.conf import settings
 from checkout import forms as checkout
 # from accounts.viewsets import UserAddressSerializer
+from rest_framework.renderers import JSONRenderer,TemplateHTMLRenderer
 
 logger = logging.getLogger(__name__)
 
@@ -2354,6 +2356,19 @@ def get_vendor_payment_credential(request,pg_method,vendor_id):
         logger.exception("unexpected error!")
         raise e
 
+
+class PaypalButton(APIView):
+    """
+    A view that returns a Paypal Button.
+    """
+    renderer_classes = [TemplateHTMLRenderer]
+
+    def get(self, request, *args, **kwargs):
+        pg_method = OrderPayment.PAYPAL
+        credentials= get_pg_credential(request,pg_method)
+        client_id =credentials.get('client_id',None)
+        currency =credentials.get('currency',None)
+        return Response({'credentials': credentials,'client_id':client_id,'currency':currency}, template_name='checkout/api_paypal_button.html')
 
 # import requests
 # @api_view(['POST'])
