@@ -2401,3 +2401,31 @@ def bill_view(request, vendor_slug, pk, template_name= 'dashboard/bill_view.html
 
 
     return render(request, template_name, locals())
+
+
+def update_vp_stock(request, vendor_slug):
+    if request.is_ajax():
+        vp_id = request.POST.get('vp_id')
+        stock = request.POST.get('stock')
+        # print(vp_id, stock, "vp_id - stock")
+
+        try:
+            pss_instance = catalog_models.ProductStockSummary.objects.get(vendor_product_id=vp_id)
+            # print(pss_instance.quantity, "pss_instance.quantity")
+            old_qty = pss_instance.quantity
+            pss_instance.quantity =  old_qty + int(stock)
+            pss_instance.save()
+            # print(pss_instance.quantity, "pss_instance.quantity later")
+            msg = "Stock for %s is updated with %s " %(pss_instance.vendor_product.product.title, stock)
+            data = {
+                'pass': 1,
+                'msg':msg,
+            }
+        except Exception as e:
+            msg = "Some Error Occured while updating the stock"
+            data = {
+                'pass': 0,
+                'msg':msg,
+            }
+        
+        return JsonResponse(data)

@@ -61,7 +61,7 @@ position: relative;
       <div class="container-fluid">
         {% if is_default_view %}
         <div class="mb-2 d-flex justify-content-between">
-          <div><strong>Your Addresses</strong></div>
+          <div><strong>Addresses</strong></div>
           <div><a class="" href="{% url 'your_addresses' %}?csrfmiddlewaretoken={{ csrf_token }}&action=NEW_ADDRESS">
               + Add Address</a></div>
         </div>
