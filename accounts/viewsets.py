@@ -1262,9 +1262,14 @@ def Edit_delete_user_address(request,pk):
         # user_profile = UserProfile.objects.get(user=request.user)
         # request.data['user_name'] = user_profile.pk
         if settings.ECOMM_COUNTRY == 'UK':
-            serializer = UserAddressSerializer(user_addressess,data=request.data)
+            serializer = NewUserAddressSerializer(user_addressess,data=request.data)
         else:
             serializer = UserAddressSerializer(user_addressess,data=request.data)
+
+
+
+
+
         if serializer.is_valid(raise_exception=True):
             serializer.save()
             return Response(serializer.data, status=201)
