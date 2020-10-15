@@ -498,7 +498,7 @@ class OrderAdmin(admin.ModelAdmin):
         ('Payment Method', {'fields': ('payment_method',
                                        'balance_payable_by_payment_method',)}),
         ('Delivery Option', {'fields': (
-            'shipping_charge_type',
+            # 'shipping_charge_type',
             'shipping_charges_slab_from_gms',
             'shipping_charges_slab_to_gms',
             'shipping_charges_slab_from_price',
@@ -570,9 +570,7 @@ class OrderAdmin(admin.ModelAdmin):
         ),
         ('Courier Partner', {'fields': (
             'courier_partner',
-            'carrier_code',
-            'service_code',
-            'package_code',
+            
         )
         }
         ),

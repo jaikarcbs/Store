@@ -73,7 +73,7 @@ padding-bottom : 10px !important;
                     class="yo-critical-feature"
                     title="{{ oi.order_item.title }}"
                     width="90" height="68"
-                    src="{% if oi.order_item.vendor_product.product.image and oi.order_item.vendor_product.product.image_thumbnail %}{{ oi.order_item.vendor_product.product.image_thumbnail.url }}{% else %}/static/dist/images/{{ no_image_placeholder_path }}{% endif %}"
+                    src="{% if oi.vendor_product.product.image and oi.vendor_product.product.image_thumbnail %}{{ oi.vendor_product.product.image_thumbnail.url }}{% else %}/static/dist/images/{{ no_image_placeholder_path }}{% endif %}"
                     onError="this.onerror=null;this.src='/static/dist/images/{{ no_image_placeholder_path }}';">
                 </a>
             </div>
@@ -189,16 +189,16 @@ padding-bottom : 10px !important;
                         {% for oi in order.order_item_list %}
                             {% with order_return_item=oi.order_item.orderreturnitem_set.all|first %}
                         <div class="col-md-3">
-                                                            <a class="d-link-normal"
-                                                                href="{% url 'catalog_product' product_slug=oi.order_item.vendor_product.product.slug %}?vendor_slug={{ oi.order_item.vendor_product.vendor.slug }}">
-                                                                <img alt="{{ oi.order_item.title }}"
-                                                                aria-hidden="true"
-                                                                class="yo-critical-feature"
-                                                                title="{{ oi.order_item.title }}"
-                                                                width="90" height="68"
-                                                                src="{% if oi.order_item.vendor_product.product.image and oi.order_item.vendor_product.product.image_thumbnail %}{{ oi.order_item.vendor_product.product.image_thumbnail.url }}{% else %}/static/dist/images/{{ no_image_placeholder_path }}{% endif %}"
-                                                                onError="this.onerror=null;this.src='/static/dist/images/{{ no_image_placeholder_path }}';">
-                                                            </a>
+                                    <a class="d-link-normal"
+                                        href="{% url 'catalog_product' product_slug=oi.order_item.vendor_product.product.slug %}?vendor_slug={{ oi.order_item.vendor_product.vendor.slug }}">
+                                        <img alt="{{ oi.order_item.title }}"
+                                        aria-hidden="true"
+                                        class="yo-critical-feature"
+                                        title="{{ oi.order_item.title }}"
+                                        width="90" height="68"
+                                        src="{% if oi.order_item.vendor_product.product.image and oi.order_item.vendor_product.product.image_thumbnail %}{{ oi.order_item.vendor_product.product.image_thumbnail.url }}{% else %}/static/dist/images/{{ no_image_placeholder_path }}{% endif %}"
+                                        onError="this.onerror=null;this.src='/static/dist/images/{{ no_image_placeholder_path }}';">
+                                    </a>
                                                         </div>
                                                     
                                                     <div class="col-md-3">

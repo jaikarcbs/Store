@@ -1,6 +1,6 @@
 {% load crispy_forms_tags %}
 
-<form method="post" action="{% url 'order_return' order_id %}" id="order_return_form" style="padding: 15px;">
+<form method="post" action="{% url 'order_return_new' order_id %}" id="order_return_form" style="padding: 15px;">
     {% csrf_token %}
         <div>
 
@@ -41,28 +41,21 @@
                     {% endif %}
 
                         <div class="row"style="padding-top:10px;">
-                            <div class="col-md-2"><strong>Store Product</strong><br>{{form.vendor_product_name.value}}   {{form.vendor_product_name.as_hidden}} {{form.order_item_id.as_hidden}}</div>
+                            <div class="col-md-4"><strong>Store Product</strong><br>{{form.vendor_product_name.value}}   {{form.vendor_product_name.as_hidden}} {{form.order_item_id.as_hidden}}</div>
 
                             <div class="col-md-2"> <strong>Item Total</strong><br>{{form.item_total.value}}  {{form.item_total.as_hidden}}  </div>
                             <div class="col-md-2"><strong>Ordered Quantity</strong><br>{{ form.vendor_product.as_hidden }}
                                             {{form.quantity.value}} {{form.quantity.as_hidden}} {{form.actual_order_quantity.value.as_hidden}}{{form.actual_order_quantity.as_hidden}}
-                                        {{form.refund_amount}}</div>
+                                        {{form.refund_amt}}</div>
                             <div class="col-md-2"> {{form.quantity_to_return|as_crispy_field}} <br><p style="color:red;">{{form.quantity_to_return.errors|striptags}}</p>
                                  </div>
                             <div class="col-md-2"> {{form.return_opt|as_crispy_field}} <br><p style="color:red;">{{form.return_opt.errors|striptags}}</p></div>
-                            <div class="col-md-2 return_opt">{{form.refund_opt|as_crispy_field}}<br><p style="color:red;">{{form.refund_opt.errors|striptags}}</p></div>
-
+                            
                         </div>
                     {% endfor %}
-                    <div class="row refund_detail">
-                        <div class="col-md-3">{{order_return_form.account_no|as_crispy_field}}<br><p style="color:red;">{{order_return_form.account_no.errors|striptags}}</p></div>
-                        <div class="col-md-3">{{order_return_form.bank|as_crispy_field}}<br><p style="color:red;">{{order_return_form.bank.errors|striptags}}</p></div>
-                        <div class="col-md-3">{{order_return_form.branch_name|as_crispy_field}}<br><p style="color:red;">{{order_return_form.branch_name.errors|striptags}}</p></div>
-                        <div class="col-md-3">{{order_return_form.ifsc_code|as_crispy_field}}<br><p style="color:red;">{{order_return_form.ifsc_code.errors|striptags}}</p></div>
-                    </div>
                     <div class="row tot_refunt_amount">
                         <div class="col-md-12">Refund Amount:{{order_return_form.return_amount_total}}</div>
-                        <div class="col-md-12"> <input type="submit" value="Submit" class="btn btn-primary"></div> 
+                        <div class="col-md-12"> <input type="submit" value="Submit" class="btn btn_orange"></div> 
                     </div>
 
                     </tbody>
