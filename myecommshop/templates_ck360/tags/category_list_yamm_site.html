@@ -455,12 +455,12 @@ li:hover>.main_sub_ul {
     color: inherit;
 }
 
-.profile_links .nav-item .nav-link.active,
+/*.profile_links .nav-item .nav-link.active,
 .admin_dash_links .nav-item .nav-link.active {
     font-weight: bold;
-    background-color: #ffffff;
-    border-left: 3px solid #FFA500;
-}
+/*    background-color: #ffffff;
+    border-left: 3px solid #FFA500;*/
+}*/
 
 .list_view_img,
 .catalog_prod_img {
@@ -545,20 +545,22 @@ li:hover>.main_sub_ul {
 }
 
 
-
-
-
-.profile_links .nav-item .nav-link.active,
-.admin_dash_links .nav-item .nav-link.active,
-.pending_ord_dtls_link .nav-item .nav-link.active {
-    font-weight: bold;
-    background-color: #ffffff;
-    border-left: 3px solid #FFA500;
+.admin_dash_links : hover{
+  background-color: red;
 }
+
+
 .mega {
     width: 68rem !important;
 }
 
+
+.main_ul2 :hover {
+    /* background: #b2d0b2; */
+    background: #fed8b1 !important;
+    color: #343a40 !important;
+    text-decoration: none;
+}
 
 /* END FOOTER */
 /* END FOOTER */
@@ -573,7 +575,7 @@ li:hover>.main_sub_ul {
 
 
 
-
+{% comment %}
 <!-- submenu start -->
 <!-- Bootstrap files (jQuery first, then Popper.js, then Bootstrap JS) -->
 <div id="second_menubar" class=" d-none d-sm-block" >
@@ -619,23 +621,23 @@ li:hover>.main_sub_ul {
             </ul>
         </div>
 
-{% comment %}
+{% endcomment %}
 
 <div id="second_menubar" class=" d-none d-sm-block">
-<ul class="nav second_nav">
+<ul class="nav second_nav main_ul">
     <li class="nav-item dropdown">
         <a class="nav-link dropdown-toggle" href="#" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><strong>Shop All</strong></a>
         <div class="dropdown-menu mega shadow" aria-labelledby="dropdown01">
             <div class="row">
                 <div class="col-md-3 col-sm-3">
-                    <ul class="nav flex-column tablist admin_dash_links font_size_14 bg-light" role="tablist">
+                    <ul class="nav flex-column tablist admin_dash_links font_size_14 " role="tablist">
                         {% for node in cats_tree %}
                         {% if node.has_stock %}
                         <li class="nav-item">
                           {% if node.children %}
-                            <div id="key_id" class="nav-link cursor_pointer" data-toggle="tab" href=#{{node.cat.slug}} onclick="set_local_storage('key_id','{{node.cat.id}}')">{{node.cat.name}}</div>
+                            <div id="key_id" class="nav-link cursor_pointer" data-toggle="tab" href=#{{node.cat.slug}} onclick="set_local_storage('key_id','{{node.cat.id}}')" style="color:  #f47920;margin-left: 23px;" onMouseOver="this.style.background='#fed8b1'" onMouseOut="this.style.background='#FFFFFF'">{{node.cat.name}}{% if node.children %} <i class="fa fa-angle-right pull-right"></i> {% endif %}</div>
                           {% else %}
-                            <div id="key_id" class="nav-link cursor_pointer" data-toggle="tab" onclick='window.location.assign("{% url 'browse_site_category_catalog_land' category_slug=node.cat.slug %}")'>
+                            <div id="key_id" class="nav-link cursor_pointer" data-toggle="tab" onclick='window.location.assign("{% url 'browse_site_category_catalog_land' category_slug=node.cat.slug %}")' style="color:  #f47920;margin-left: 23px;" onMouseOver="this.style.background='#fed8b1'" onMouseOut="this.style.background='#FFFFFF'">
                                 {{node.cat.name}}</div>
                         {% endif %}
                         </li>
@@ -650,15 +652,16 @@ li:hover>.main_sub_ul {
                         {% for node in cats_tree %}
                         <div id="{{node.cat.slug}}" class="tab-pane">
                             {% if node.children %}
-                            <ul class="nav flex-column tablist admin_dash_links font_size_14 bg-light" role="tablist">
+                            <ul class="nav flex-column tablist admin_dash_links font_size_14" role="tablist">
                                 {% for child_n in node.children %}
                                 {% if child_n.has_stock %}
                                 <li class="nav-item">
                                 {% if child_n.children %}
-                                    <div id="key_value" class="nav-link cursor_pointer" data-toggle="tab" href=#{{child_n.cat.slug}} onclick="set_local_storage('key_value','{{child_n.cat.id}}')">
-                                            {{ child_n.cat.name }}</div>
+                                    <div id="key_value" class="nav-link cursor_pointer color_dark" data-toggle="tab" href=#{{child_n.cat.slug}} onclick="set_local_storage('key_value','{{child_n.cat.id}}')" onMouseOver="this.style.background='#fed8b1'" onMouseOut="this.style.background='#FFFFFF'" style="color: #494d5a; margin-left: -53px;  width: 205px !important;">
+                                            {{ child_n.cat.name }}{% if child_n.children %} <i class="fa fa-angle-right pull-right"></i>
+                                        {% endif %}</div>
                                 {% else %}
-                                    <div id="key_value" class="nav-link cursor_pointer" data-toggle="tab" onclick='window.location.assign("{% url 'browse_site_category_catalog_land' category_slug=child_n.cat.slug %}")'>{{ child_n.cat.name }}</div>{% endif %}
+                                    <div id="key_value" class="nav-link cursor_pointer color_dark" data-toggle="tab" onclick='window.location.assign("{% url 'browse_site_category_catalog_land' category_slug=child_n.cat.slug %}")' onMouseOver="this.style.background='#fed8b1'" onMouseOut="this.style.background='#FFFFFF'" style="color: #494d5a; margin-left: -53px;  width: 205px !important;">{{ child_n.cat.name }}</div>{% endif %}
 
                                 </li>
                                 {% endif %}
@@ -681,11 +684,12 @@ li:hover>.main_sub_ul {
                         {% for child_n in node.children %}
                         {% for sub_child in child_n.children%}
                         <div id="{{child_n.cat.slug}}" class="tab-pane fade">
-                            <ul class="nav flex-column tablist admin_dash_links font_size_14 bg-light" role="tablist">
+                            <ul class="nav flex-column tablist admin_dash_links font_size_14 " role="tablist">
                                 {% if sub_child.has_stock %}
                                 <li class="nav-item">
                                     <div id="" class="nav-link cursor_pointer" data-toggle="tab">
-                                        <a style="width: 220px;" onclick='window.location.assign("{% url 'browse_site_category_catalog_land' category_slug=sub_child.cat.slug %}")'>{{sub_child.cat.name}}</a></div>
+                                        <a style="width: 220px; margin-top: -7px; color: #494d5a; margin-left: -226px;" 
+                                        onclick='window.location.assign("{% url 'browse_site_category_catalog_land' category_slug=sub_child.cat.slug %}")' onMouseOver="this.style.background='#fed8b1'" onMouseOut="this.style.background='#FFFFFF'" >{{sub_child.cat.name}}</a></div>
                                 </li>
                                 {% endif %}
                             </ul>
@@ -710,7 +714,6 @@ li:hover>.main_sub_ul {
 </ul>
 </div>
 
-{% endcomment %}
 
 
 
