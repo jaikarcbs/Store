@@ -4,7 +4,7 @@
 {% block content_body %}
 
 <div class="container">
-    <nav class="breadcrumb breadcrumb_ecom font_size_12 mt-3">
+    <nav class="breadcrumb breadcrumb_ecom font_size_14">
             <a class="breadcrumb-item" href="{% url 'new_home' %}"><img src="/static/dist/images/icon_home.svg"></a>
             <a class="breadcrumb-item" href="{% url 'page_config' %}"><span>Page Configs</span></a>
                 <!-- <span href="{% url 'page_config' %}"> Page Configs </span> 
@@ -86,10 +86,19 @@
                 <div class="col-md-3">
                     {{form.created_by|as_crispy_field}}
                 </div>
+                <div class="col-md-3">
+                    {{form.is_bold|as_crispy_field}}
+                </div>
+                <div class="col-md-3">
+                    {{form.is_center|as_crispy_field}}
+                </div>
+                <div class="col-md-3">
+                    {{form.font_size|as_crispy_field}}
+                </div>
             </div>
-            
+            <div class="col-md-12">
                 <hr>
-           
+            </div>
             {{ formset.management_form }}
             {% for ff in formset %}
             <div class="row">
@@ -121,3 +130,18 @@
 {{ form.media }}
 {% endblock %}
 {% endcomment %}
+<link rel="stylesheet" href="{% static 'dist/flatpickr.css' %} ">
+
+<script src=" {% static 'dist/flatpickr.js' %} " charset="UTF-8"></script>
+
+
+<script type="text/javascript">
+
+    $(".datetimepicker").flatpickr({
+        enableTime: true,
+        dateFormat: "Y-m-d H:i",
+        defaultDate: "00:00"
+
+    });
+
+</script>

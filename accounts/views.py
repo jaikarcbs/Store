@@ -3780,7 +3780,7 @@ def send_order_cancel_notification(request,order_id,reason):
     try:
         logger.error("order notification to admin")
         send_mail_util('mailers_inline_css/order-cancel-notification.html', "Order Cancel Notification", email_list,
-                       request, {'order_id': order_id, 'username': user_name, 'reason' : reason, 'SITE_URL': SITE_URL})
+                       request, {'order_id': order_id,'data': data,'items':None, 'username': user_name, 'reason' : reason, 'SITE_URL': SITE_URL})
     except Exception as e:
         # log errors to log file
         logger.exception("error while sending order notification email to admins.")
@@ -4011,7 +4011,7 @@ def send_item_order_cancel_notification(request,order,order_item,reason):
     try:
         logger.error("order notification to admin")
         send_mail_util('mailers_inline_css/order-cancel-notification.html', "Order Cancel Notification", email_list,
-                       request, {'order_id': order_id, 'username': user_name, 'reason' : reason, 'SITE_URL': SITE_URL})
+                       request, {'order_id': order_id, 'username': user_name,'items':order_item, 'reason' : reason, 'SITE_URL': SITE_URL})
     except Exception as e:
         # log errors to log file
         logger.exception("error while sending order notification email to admins.")

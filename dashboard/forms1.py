@@ -6,7 +6,8 @@ from django.forms.models import inlineformset_factory
 from crispy_forms.layout import Layout,Field, Fieldset, ButtonHolder, Submit,Button, Div
 from catalog.models import Category, Taxclass, AttributeOption, HsnCode, Product, Brand,  ProductAttribute, ProductVariationAttribute, ProductCategories, IntraStateTax, InterStateTax, VendorShippingChargesGroup, ShippingChargesSlab,ZipCode
 from checkout.models import DelApi, DelType, DelZone, DelSlot, DelChoice, DelApiParam, DelZonePostcode, ServiceCode, ConsignStatus,SvcCodeDelZoneMap,SvcCodeDelSlotMap,DelChoiceSvcCodeMap,VendorSvcCodeChrg,VendorDelApi,VendorDelApiParam,DelApiKeyName
-
+from django.contrib.auth.models import User
+from accounts.models import UserProfile
 
 
 class CategoryForm(forms.ModelForm):
@@ -1168,32 +1169,67 @@ class DelApiKeyNameForm(forms.ModelForm):
 
 class UserCreateForm2(forms.Form):
     username = forms.CharField(max_length=30)
-    useremail = forms.EmailField(max_length=50)
+    email = forms.EmailField(max_length=50, required=False)
+    # is_active = forms.BooleanField()
     password = forms.CharField(widget=forms.PasswordInput())
     password_confirmation = forms.CharField(widget=forms.PasswordInput())
     phone = forms.CharField(max_length=15)
 
+    def __init__(self,*args, **kwargs):
+        super(UserCreateForm2, self).__init__(*args, **kwargs)
+        self.helper = FormHelper()
+        self.helper.form_tag = False
+        self.helper.disable_csrf = True
+        self.helper.form_show_labels = True 
+
+        self.helper.layout = Layout(
+            Div(
+                Div(Field('username'), css_class='col-md-6'),
+                Div(Field('phone'), css_class='col-md-6'),
+                css_class = 'row'
+            ),
+            Div(
+                Div(Field('email'), css_class='col-md-6'),
+                css_class = 'row'
+            ),
+            Div(
+                Div(Field('password'), css_class='col-md-6'),
+                Div(Field('password_confirmation'), css_class='col-md-6'),
+                css_class = 'row'
+            ),
+        )      
+
     def clean_useremail(self):
-        email = self.cleaned_data['useremail']
-        # if not self.cleaned_data['useremail'] :
-        #     raise forms.ValidationError('This is a required field !')
-
-        try:
-            User._default_manager.get(email=email)
-            raise forms.ValidationError('There is already a user registered with this emailid !')
-
-        except User.MultipleObjectsReturned:
-            raise forms.ValidationError('There is already a user registered with this emailid !')
-
-        except User.DoesNotExist:
+        email = self.cleaned_data['email']
+        if not self.cleaned_data['email'] :
             pass
+        else:
+
+            try:
+                User._default_manager.get(email=email)
+                raise forms.ValidationError('There is already a user registered with this emailid !')
+
+            except User.MultipleObjectsReturned:
+                raise forms.ValidationError('There is already a user registered with this emailid !')
+
+            except User.DoesNotExist:
+                pass
             # return email
 
-        return self.cleaned_data['useremail']
+        return self.cleaned_data['email']
+
+    def clean_phone(self):
+        phone = self.cleaned_data['phone']
+        if phone:
+            vali = UserProfile.objects.filter(phone=phone)
+            if vali:
+                raise forms.ValidationError('There is already registered with phone number')
+        return self.cleaned_data['phone']
+
 
     def clean_password(self):
         if self.data['password'] != self.data['password_confirmation']:
-            raise forms.ValidationError('Passwords are not the same')
+            raise forms.ValidationError('Passwords are not same')
         return self.data['password']
 
     def clean(self, *args, **kwargs):

@@ -2507,6 +2507,8 @@ class OrderItemEditForm(forms.Form):
     quantity = forms.CharField(max_length=20, initial=1)
     price = forms.CharField(max_length=20, initial=0, required=False)
     delete_item = forms.BooleanField(initial=False, required=False)
+    
+
 
 
 OrderItemEditFormset = forms.formset_factory(OrderItemEditForm, extra=0)
@@ -2514,5 +2516,34 @@ OrderItemEditFormset = forms.formset_factory(OrderItemEditForm, extra=0)
 
 
 class CustomerDataForm(forms.Form):
+    name = forms.CharField(max_length=255, required=False)
     phone = forms.CharField(max_length=20)
+    email = forms.CharField(max_length=255, required=False)
+    grand_total = forms.DecimalField(initial=0,min_value=0, required=False, label=False)
+    def __init__(self, *args, **kwargs):
+        super(CustomerDataForm, self).__init__(*args, **kwargs)
+        self.fields['grand_total'].widget.attrs['readonly'] = True
+        # self.fields['grand_total'].widget.attrs['label'] = ''
+        # self.fields['grand_total'].widget.attrs['class'] = 'col-md-2'
+
+class PurchaseItemForm(forms.Form):
     vendor_product_name = forms.CharField(max_length=255, required=False)
+    vendor_product_id = forms.CharField(max_length=20, required=False)
+    price = forms.CharField(max_length=20, required=False)
+    quantity = forms.IntegerField(required=False, initial=0,min_value=0)
+    item_total = forms.DecimalField(required=False, initial=0,min_value=0)  # quantity*price
+
+    def __init__(self, *args, **kwargs):
+        super(PurchaseItemForm, self).__init__(*args, **kwargs)
+        self.helper = FormHelper()
+        self.helper.form_show_labels = False 
+        self.helper.form_tag = False
+        self.helper.disable_csrf = True
+       
+        self.fields['price'].widget.attrs['readonly'] = True
+        self.fields['item_total'].widget.attrs['readonly'] = True
+        self.fields['vendor_product_id'].widget = forms.HiddenInput()
+        self.fields['item_total'].widget.attrs['class'] = 'item_total'
+
+
+PurchaseItemFormset = forms.formset_factory(PurchaseItemForm, extra=0)

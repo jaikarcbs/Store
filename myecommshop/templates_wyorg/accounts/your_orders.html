@@ -95,6 +95,13 @@ color: green;
     border-bottom: 2px solid #499142 !important;
 }
 </style>
+ <div class="container">
+        <nav class="breadcrumb breadcrumb_ecom font_size_14 ">
+            <a class="breadcrumb-item" href="{% url 'new_home' %}"><img src="/static/dist/images/icon_home.svg"></a>
+            <a class="breadcrumb-item" href="{% url 'your_account' %}"><span>Your Account</span> </a>
+            <span class="breadcrumb-item active">Your Orders</span>
+        </nav>
+    </div>
 <div id="yourOrders" role="main">
 <section id="yourOrderContent">
     <div class="container-fluid">
@@ -107,13 +114,7 @@ color: green;
                 </ol>
             </nav>
         {% endcomment %}
-    <div class="container">
-        <nav class="breadcrumb breadcrumb_ecom font_size_12 ">
-            <a class="breadcrumb-item" href="{% url 'new_home' %}"><img src="/static/dist/images/icon_home.svg"></a>
-            <a class="breadcrumb-item" href="{% url 'your_account' %}"><span>Your Account</span> </a>
-            <span class="breadcrumb-item active">Your Orders</span>
-        </nav>
-    </div>
+   
     </div>
 </div>
 <div class="container mt-5 mb-5">

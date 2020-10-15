@@ -15,7 +15,7 @@
     font-weight: bold;
 }
 </style>
-<div class="container mt-3">
+<div class="container">
     <form action="" method="post">{% csrf_token %}
         {% comment %}
         <div class="col-md-12">
@@ -26,7 +26,7 @@
             <br>
         </div>
         {% endcomment %}
-     <nav class="breadcrumb breadcrumb_ecom font_size_12 mt-3">
+     <nav class="breadcrumb breadcrumb_ecom font_size_14">
         <a class="breadcrumb-item" href="{% url 'new_home' %}"><img src="/static/dist/images/icon_home.svg"></a>
         <a class="breadcrumb-item" href="{% url 'superadmin_dashboard_vendors' %}"><span>Dasboard</span></a>
             <!-- <span href="{% url 'page_config' %}"> Page Configs </span> -->

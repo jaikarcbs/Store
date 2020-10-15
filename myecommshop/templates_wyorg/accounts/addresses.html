@@ -57,6 +57,13 @@ position: relative;
 {% endblock inline_css_style %}
 {% block content_body %}
 {% if is_default_view %}
+    <div class="container">
+        <nav class="breadcrumb breadcrumb_ecom font_size_14">
+            <a class="breadcrumb-item" href="{% url 'new_home' %}"><img src="/static/dist/images/icon_home.svg"></a>
+            <a class="breadcrumb-item" href="{% url 'your_account' %}"><span>Your Account</span> </a>
+            <span class="breadcrumb-item active">Your Addresses</span>
+        </nav>
+    </div>
     <div class="d-section">
         <div class="d-section d-spacing-medium d-text-left container-fluid">
             <!--             <nav class="breadcrumb font_size_12" style="background-color: transparent; ">
@@ -64,13 +71,7 @@ position: relative;
                 <a href="{% url 'your_account' %}" class="breadcrumb-item text-dark"><span>Your Account</span> </a>
                 <span class="breadcrumb-item" style="color: #808080;">Your Addresses</span>
             </nav> -->
-            <div class="container">
-                <nav class="breadcrumb breadcrumb_ecom font_size_12">
-                    <a class="breadcrumb-item" href="{% url 'new_home' %}"><img src="/static/dist/images/icon_home.svg"></a>
-                    <a class="breadcrumb-item" href="{% url 'your_account' %}"><span>Your Account</span> </a>
-                    <span class="breadcrumb-item active">Your Addresses</span>
-                </nav>
-            </div>
+            
             {% comment %}
             <div class="d-section d-spacing-medium">
                 <div class="d-subheader d-breadcrumb d-spacing-small">

@@ -342,11 +342,19 @@ urlpatterns = [
     url(r'^superadmin_dashboard_delapikeyname/(?P<pk>\d+)/update/$', views1.edit_delapikeyname, {}, 'edit_delapikeyname'),
     url(r'^superadmin_dashboard_delapikeyname/(?P<pk>\d+)/delete/$', views1.delete_delapikeynam, {}, 'delete_delapikeynam'),
 
-    url(r'^superadmin_dashboard_order_list/$', order_edit_views.order_item_list, {}, 'order_item_list'),
     # url(r'^order1/(?P<order_id>[\d]+)/edit_order2/$', order_edit_views.order_edit2, {'template_name': 'dashboard/order_edit_partial_form2.html'}, 'admin_order_edit'),
     url(r'^(?P<vendor_slug>[\w-]+)/user_list/$', views1.user_data_list, {}, 'user_data_list'),
+    url(r'^(?P<vendor_slug>[\w-]+)/add_user_data/add/$', views1.add_user_data, {}, 'add_user_data'),
+    url(r'^(?P<vendor_slug>[\w-]+)/deactivateuser/(?P<pk>\d+)/$', views1.deactivate_user, {}, 'deactivate_user'),
+    url(r'^(?P<vendor_slug>[\w-]+)/activateuser/(?P<pk>\d+)/$', views1.activate_user, {}, 'activate_user'),
 
+    url(r'^(?P<vendor_slug>[\w-]+)/store_purchased_orders/$', views1.store_purchased_orders, {}, 'store_purchased_orders'),
+    url(r'^(?P<vendor_slug>[\w-]+)/store_purchased_orders/add/$', views1.purchase_create_order, {}, 'purchase_create_order'),
+    url(r'^(?P<vendor_slug>[\w-]+)/ajax/vp_autocomplete/$', views1.vp_autocomplete, name='vp_autocomplete'),
+    url(r'^(?P<vendor_slug>[\w-]+)/ajax/vp_price/$', views1.get_vp_price, name='get_vp_price'),
+    url(r'^(?P<vendor_slug>[\w-]+)/ajax/vp_stock/$', views1.update_vp_stock, name='update_vp_stock'),
 
+    url(r'^(?P<vendor_slug>[\w-]+)/bill_view/(?P<pk>\d+)/$', views1.bill_view, {}, 'bill_view'),
 ]
 
 

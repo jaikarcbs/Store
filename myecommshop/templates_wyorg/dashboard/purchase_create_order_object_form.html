@@ -1,0 +1,420 @@
+{% extends "landing_page_base2.html" %}
+{% load crispy_forms_tags %}
+{% load i18n %}
+{% load catalog_tags %}
+{% load cache %}
+{% block menu %}
+{% comment %}
+    
+    {% cache 86400 site_wide_menu %}
+    {% endcache %}
+{% endcomment %}
+{% endblock menu %}
+{% block content_body %}
+<style>
+    .ui-autocomplete {
+        z-index:2147483647 !important;
+    }
+
+</style>
+<!-- breadcrumb start -->
+<div class="container-fluid mt-5 mb-5">
+<section class="breadcrumb-section breadcrumb-section-xs">
+  <div class="container-fluid breadcrumb-container no-bottom-margin">
+    <nav class="breadcrumb breadcrumb_ck360 ">
+      <a href="{% url 'store_purchased_orders' vendor_slug=vendor_slug%}" class="breadcrumb-item">Home </a>
+    <span class="breadcrumb-item active">Add Order</span>
+    </nav>
+  </div>
+</section>
+<!-- breadcrumb end -->
+
+
+
+<div id="form_wrapper">
+    <div class="update_stock modal fade" id="update_stock" >
+      <div class="modal-dialog modal-md forgot_modal_pos">
+        <div class="modal-content forgot_modal_content">
+            <div class="modal-header border-0">
+                <h5 class="modal-title" id="exampleModalLongTitle">Update Stock</h5>
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+            </div>
+                
+        <form autocomplete="off" id="update_stock-form" name="reset-password-form"
+                                  action="{% url 'update_vp_stock' vendor_slug=vendor_slug%}" data-valid="0" method="post" role="form">
+                                {% csrf_token %}
+          <div class="modal-body">
+            <div class="errorlist"></div>
+              <div class="form-group form-input-div">
+                <input type="text" id="id_vp_name" name="vp_name"  class="form-control textbox_ecom form-control-sm" placeholder="Enter Product Name*" >
+                  <br>
+                <input type="number" id="id_vp_id" name="vp_id"  class="form-control textbox_ecom form-control-sm" readonly hidden>
+              </div>
+              <div class="form-group form-input-div">
+                <input type="number" id="id_stock" name="stock" class="form-control textbox_ecom form-control-sm" placeholder="Enter Stock*" min=0>
+              </div>
+          </div>
+          <div class="modal-footer border-0 pt-0">
+            <span class="loader up_stock-loader hidden">
+                <svg class="circular" viewBox="25 25 50 50">
+                  <circle stroke="#fff" class="path" cx="50" cy="50" r="10" fill="none" stroke-width="3" stroke-miterlimit="10"></circle>
+                </svg>
+              </span>
+            <button type="submit" class="btn btn_green border_radius btn-block">
+            Update</button>
+          </div>
+            </form>
+        </div>
+      </div>
+    </div>
+
+    {{ajax_error}}
+<form action="." method="post" class="" role="form" id="edit_form">{% csrf_token %}
+  <section class="signup-section">
+      
+    <div class="container-fluid mt-3">
+      <div class="card">
+        <div class="card-header" role="tab" id="headingTwo">
+          <h5><strong>
+          Customer Info</strong>
+          </h5>
+      </div>
+      <div class="card-body">
+           
+            <div id="loading" style="display:none;">
+              <span id="load_text">loading...</span>
+            </div>
+            <div id="form_ajax" style="display:none;">
+              <span>Form submit successfully.</span>
+            </div>
+            <div id="addr_form_ajax_error" style="display:none;">
+              <p>There were some errors in the information you entered. Please correct the errors.</p>
+            </div>
+
+          <div class="row">
+          <div class="col-md-4">
+            {{form.name|as_crispy_field }}
+          </div>
+          <div class="col-md-4">
+            {{form.email|as_crispy_field }}
+          </div>
+          <div class="col-md-4">
+            {{form.phone|as_crispy_field }}
+          </div>
+        </div>
+        </div>
+
+    <div class="col-md-12 mt-3">
+    <div class="card ">
+      <div class="card-header" role="tab" id="headingTwo">
+        
+          <h5 ><strong>
+          Items Purchased
+          </strong></h5>
+      </div>
+      <div class="card-body">
+        {% if messages %}
+        <div class="col-md-12"> 
+        <font style="color:red;">{{messages}}</font>
+          
+        </div>
+        {% endif %}
+        {{ item_formset.management_form }}
+
+         {{ item_formset.non_form_errors.as_ul }}
+    <table id="formset" class="form">
+    {% for form in item_formset.forms %}
+      {% if forloop.first %}
+      <thead><tr>
+        {% for field in form.visible_fields %}
+        <th>{{ field.label|capfirst }}</th>
+        {% endfor %}
+      </tr></thead>
+      {% endif %}
+      <tr class="{% cycle row1 row2 %} formset_row">
+      {% for field in form.visible_fields %}
+        <td>
+        {% if forloop.first %}
+          {% for hidden in form.hidden_fields %}
+          {{ hidden }}
+          {% endfor %}
+        {% endif %}
+          {{ field.errors.as_ul }}
+          {{ field|as_crispy_field  }}
+        </td>
+      {% endfor %}
+      </tr>
+    {% endfor %}
+    </table>
+<br>
+<div class="row pull-right p-2">
+    <input type="button" value="update stock" id="id_update_stock_btn" class="btn btn_outline_green pr-2" style="height:38px;"> &nbsp;&nbsp;
+    <input type="button" value="Total" id="save" class="btn btn_outline_green pr-2" style="height:38px;"> &nbsp;&nbsp;{{form.grand_total|as_crispy_field }}
+  
+
+</div>
+      </div>
+
+    </div></div>
+   
+
+  <div class="row mt-3 mb-3">
+    <div class="col-md-12 no-padding text-center">
+      
+      <input type="submit" value="Save" class="btn btn_green" />
+      <input type='button' value='Cancel' class='btn btn-defult' onclick=location.href="{% url 'store_purchased_orders' vendor_slug=vendor_slug%}";>
+
+      
+    </div></div>
+  </div>
+</section>
+</form>
+
+</div>
+</div>
+{% endblock content_body%}
+
+{% block scripts %}
+	{{block.super}}
+<script type="text/javascript">
+
+jQuery(function() {
+
+    $('#form_wrapper').on('keyup', "input[id$='-vendor_product_name']",  function(){
+        var value = $(this).val();
+        $.ajax({
+            url: "{% url 'vp_autocomplete' vendor_slug=vendor_slug %}",
+            data: {
+              'search': value ,
+            },
+            dataType: 'json',
+            success: function (data) {
+                result_list = data.result_list;
+                $("input[id$='-vendor_product_name']").autocomplete({
+                source: result_list,
+                minLength: 3,
+                select: function (event, ui) {
+                	var id_parts=this.id.split("-");
+                	var form_id = id_parts[1];
+                	console.log(form_id)
+                	var vendor_product_name_id = "id_item-"+form_id+"-vendor_product_name"
+                    var vendor_product_id_id = "id_item-"+form_id+"-vendor_product_id"
+                    var qty_id = "id_item-"+form_id+"-quantity"
+                    var price_id = "id_item-"+form_id+"-price"
+                	var item_total_id = "id_item-"+form_id+"-item_total"
+
+
+                    var new_vendor_product_name_id = "item-"+form_id+"-id_item-0-vendor_product_name"
+                    var new_vendor_product_id_id = "item-"+form_id+"-id_item-0-vendor_product_id"
+                    var new_qty_id = "item-"+form_id+"-id_item-0-quantity"
+                    var new_price_id = "item-"+form_id+"-id_item-0-price"
+                    var new_item_total_id = "item-"+form_id+"-id_item-0-item_total"
+
+                    if(document.getElementById(vendor_product_name_id)){
+                        $('#'+vendor_product_name_id).val(ui.item.label); // display the selected text
+                    }else{
+                        $('#'+new_vendor_product_name_id).val(ui.item.label); // display the selected text
+                    }
+
+                    if(document.getElementById(vendor_product_id_id)){
+                        $('#'+vendor_product_id_id).val(ui.item.id); // display the selected text
+                    }else{
+                        $('#'+new_vendor_product_id_id).val(ui.item.id); // display the selected text
+                    }
+
+                    var last_price = null;
+                    
+                    $.ajax({
+                            url: "{% url 'get_vp_price' vendor_slug=vendor_slug %}",
+                            data: {
+                              'vp_id': ui.item.id ,
+                            },
+                            dataType: 'json',
+                            success: function (data) {
+                                price = data.price;
+                                // alert(price)
+                                if(document.getElementById(qty_id)){
+                                    var qty = $('#'+qty_id).val()
+                                }else{
+                                    var qty = $('#'+new_qty_id).val()
+                                    if (!qty){
+                                        $('#'+new_qty_id).val(1)
+                                        var qty = 1
+                                    }
+                                }
+
+                                var item_total = price * qty
+                                if(document.getElementById(item_total_id)){
+                                    $('#'+item_total_id).val(item_total); // display the selected text
+                                }else{
+                                    $('#'+new_item_total_id).val(item_total); // display the selected text
+                                }
+                                last_price = item_total
+                                if(document.getElementById(price_id)){
+                                    $('#'+price_id).val(price); // display the selected text
+                                }else{
+                                    $('#'+new_price_id).val(price); // display the selected text
+                                }
+
+                            }
+
+
+                        });
+                
+                } ,
+
+          
+				});
+            }
+        });
+
+    });
+   
+
+
+});
+$('#form_wrapper').on('change', "input[id$='-quantity']",  function(){
+    var id_parts=this.id.split("-");
+    var form_id = id_parts[1];
+
+    var qty_id = "id_item-"+form_id+"-quantity"
+    var price_id = "id_item-"+form_id+"-price"
+    var item_total_id = "id_item-"+form_id+"-item_total"
+
+    var new_qty_id = "item-"+form_id+"-id_item-0-quantity"
+    var new_price_id = "item-"+form_id+"-id_item-0-price"
+    var new_item_total_id = "item-"+form_id+"-id_item-0-item_total"
+  
+
+    if(document.getElementById(qty_id)){
+        var qty = $('#'+qty_id).val()
+    }else{
+        var qty = $('#'+new_qty_id).val()
+    }
+
+    if(document.getElementById(price_id)){
+        var price = $('#'+price_id).val(); // display the selected text
+    }else{
+        var price = $('#'+new_price_id).val(); // display the selected text
+    }
+    var item_total = price * qty
+
+    if(document.getElementById(item_total_id)){
+        $('#'+item_total_id).val(item_total); // display the selected text
+    }else{
+        $('#'+new_item_total_id).val(item_total); // display the selected text
+    }
+   
+
+});
+
+$('#save').on('click', function () {
+    var grand_total = 0
+    var elements = document.getElementsByClassName("item_total");
+    for (var i = 0, len = elements.length; i < len; i++) {
+        // console.log(elements[i].value)
+        grand_total += parseFloat(elements[i].value)
+
+    }
+     $('#id_grand_total').val(grand_total);
+});
+
+$('#id_update_stock_btn').on('click', function () {
+    // show modal update stock
+    $('#update_stock').modal('show');
+});
+
+$('#update_stock-form').on('submit', function(e) {
+    // submit update stock
+    e.preventDefault();
+    var vp_name = $('#id_vp_name');
+    var divFirst = $('#update_stock-form').find('div:first');
+    var data = $('#update_stock-form').serialize()
+    // console.log(data)
+      $.ajax({
+        type: "POST",
+        url: $('#update_stock-form').attr('action'),
+        data: data,
+        success: function(data) {
+          var pass = data.pass;
+          var msg = data.msg;
+          if (pass == 0){
+                var msgNote = document.getElementById("msg_note");
+                if (msgNote) {
+                  msgNote.remove(); 
+                }
+                if (!divFirst.find('span').hasClass('msg-error')) {
+                  vp_name.addClass('form-fld-error');
+                  divFirst.append("<span class='msg-error' id='msg_note'><span style='color:red'>"+msg  +"</span></span>");
+                }
+
+          }else{
+                var msgNote = document.getElementById("msg_note");
+                if (msgNote) {
+                  msgNote.remove(); 
+                }
+                if (!divFirst.find('span').hasClass('msg-success')) {
+                    vp_name.addClass('form-fld-error');
+                    divFirst.append("<span class='msg-success' id='msg_note'><span style='color:green'>"+msg+"</span></span>");
+                  }
+                
+              setTimeout(function() {
+                $('#update_stock').modal('hide');
+              }, 3000);
+
+          }
+
+        },
+      });
+  });
+
+
+$('#form_wrapper').on('keyup', "input[id='id_vp_name']", function() {
+    // modal vp type autocomplete
+    var value = $(this).val();
+
+    $.ajax({
+        url: "{% url 'ajax_autocomplete' %}",
+        data: {
+            'search': value,
+        },
+        dataType: 'json',
+        success: function(data) {
+            result_list = data.result_list;
+            $("input[id='id_vp_name']").autocomplete({
+                source: result_list,
+                minLength: 3,
+                select: function(event, ui) {
+                    $('#id_vp_name').val(ui.item.label); // display the selected text
+                    $('#id_vp_id').val(ui.item.id); // save selected id to hidden input
+                },
+
+            });
+       
+        }
+    });
+});
+
+$('.modal').on('hidden.bs.modal', function () {
+    // clear the form on modal hide
+    var msgNote = document.getElementById("msg_note");
+    if (msgNote) {
+        msgNote.remove(); 
+    }
+    $(this).find('form').trigger('reset');
+});
+
+</script>
+
+
+
+<script type="text/javascript" src="/static/dist/jquery.formset.js"></script>
+
+<script type="text/javascript">
+    $('.formset_row').formset({
+        addText: 'Add More',
+        deleteText: 'Remove',
+        prefix: 'item'
+    });
+</script>
+{% endblock scripts %}

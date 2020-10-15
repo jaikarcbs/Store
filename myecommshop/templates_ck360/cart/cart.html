@@ -101,7 +101,8 @@
                           {% endif %}
                           <input type="hidden" name="vendor_id" value="{{ cart.vendor.id }}" />
                           <input type="hidden" name="vendor_product_slug" value="{{ item.vendor_product.product.slug }}" />
-                          <input type="submit" name="submit_cart" value="Move to wishlist">
+                          <span >
+                          <button type="submit" name="submit_cart" class="btn btn-default" value="Move to wishlist"><i class="fa fa-heart-o"> Move to wishlist</i></button></span>
                     </p>&nbsp;
                     <p class="d-flex mt-3 font_size_14">
                       {% if cart_id %}
@@ -117,7 +118,8 @@
                           {% else %}
                           <input type="hidden" name="cust_cart_id" value="" />
                           {% endif %}
-                          <input type="submit" name="submit_cart" value="Remove">
+                          <span style="ml-4">
+                          <button type="submit" name="submit_cart" class="btn btn-default" value="Remove"><i class="fa fa-trash"> Remove</i></button></span>
                     </p>
                     </form>
                   </td>

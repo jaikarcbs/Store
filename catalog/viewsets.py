@@ -71,6 +71,9 @@ from .models import (AttributeOption, Brand, BrandRange, BrandRangeItem,
                      VendorBrandRange, VendorBrandRangeItem,
                      VendorCategoryRange, VendorCategoryRangeItem,
                      VendorProduct, VendorRange, VendorRangeItem, ZipCode)
+from collections import Counter
+from search.search import get_more_like_this_products_solr
+from search import search
 
 # from myutils.preffered_vendors import get_preferred_vendors
 
@@ -4611,6 +4614,72 @@ def category_list(request):
 @api_view(['GET'])
 # @permission_classes((IsAuthenticated,))
 # @authentication_classes((TokenAuthentication,))
+def category_list_by_vendor(request,vendor_slug):
+    try:
+        vendor_list,categories_list,brand_list=get_shopby_list_data(request)
+        category_slugs = [cat.get('slug') for cat in categories_list]
+        cat_qs = Category.objects.filter(is_active=True, slug__in=category_slugs,vendor__slug=vendor_slug)
+
+        cat_and_desc = Category.objects.get_queryset_descendants(cat_qs, True)
+
+        cat_family = Category.objects.get_queryset_ancestors(cat_and_desc, True)
+
+        cat_hier = build_cat_hier(request, cat_family)
+
+        cat_serializer = CategoryInfo2Serializer(cat_hier, context={'request': request, }, many=True)
+        return Response({"vendor_slug":vendor_slug,"shop_by_categories": cat_serializer.data,})
+
+        # return JsonResponse(categories_list,safe=False)
+    except Exception as e:
+        import traceback; traceback.print_exc();
+        logger.exception("unexpected error!")
+        raise e
+
+@api_view(['GET'])
+# @permission_classes((IsAuthenticated,))
+# @authentication_classes((TokenAuthentication,))
+def brand_list_by_vendor(request,vendor_slug):
+    try:
+
+        vendor_list,categories_list,brand_list=get_shopby_list_data(request)
+        # return JsonResponse(brand_list,safe=False)
+        brand_id_list = [brand.get('id') for brand in brand_list]
+        brand_qs = Brand.objects.filter(vendor__slug=vendor_slug).order_by('title')
+        brand_letters_dict = collections.defaultdict(list)
+        data = ObjDict()
+        data.vendor_slug = vendor_slug
+
+        for b in brand_qs:
+            brand_letters_dict[b.title.title()[0]].append(b)
+
+        data.rows = []
+        for start_letter, brands in sorted(brand_letters_dict.items()):
+            rww= ObjDict()
+            rww.letter= start_letter
+            rww.brands=[]
+            for b in brands:
+                itmm = ObjDict()
+                itmm.id=b.id
+                itmm.name=b.title
+                itmm.slug=b.slug
+                itmm.url= request.build_absolute_uri(reverse('landing-page-brand-catalog', args=[b.id, ]))
+                itmm.img_url= str(b.image)
+
+                rww.brands.append(itmm)
+                # pbrand = PBrand
+            data.rows.append(rww)
+
+        json_data = json.dumps(data)
+        return Response(json.loads(json_data))
+
+    except Exception as e:
+        import traceback; traceback.print_exc();
+        logger.exception("unexpected error!")
+        raise e
+
+@api_view(['GET'])
+# @permission_classes((IsAuthenticated,))
+# @authentication_classes((TokenAuthentication,))
 def brand_list(request):
     try:
 
@@ -4993,7 +5062,6 @@ class VendorProductVariantsSerializer(serializers.ModelSerializer):
         fields = ('id', 'vendor', 'product', 'price_excl_tax', 'price_incl_tax', 'discount_percent', 'sku', 'is_product_in_stock', 'discounted_price_incl_tax')
 
 
-
 class VendorProductDetailPageSerializer(serializers.ModelSerializer):
 
     product = ProductDetailSerializer()
@@ -5004,6 +5072,8 @@ class VendorProductDetailPageSerializer(serializers.ModelSerializer):
     product_reviews = serializers.SerializerMethodField()
     variants = serializers.SerializerMethodField()
     price_excl_tax = serializers.SerializerMethodField()
+    rating_details = serializers.SerializerMethodField()
+    related_similar_prods = serializers.SerializerMethodField()
 
     def get_variants(self, obj):
 
@@ -5080,9 +5150,99 @@ class VendorProductDetailPageSerializer(serializers.ModelSerializer):
     def get_discounted_price_incl_tax(self, obj):
         return obj.get_discounted_price_incl_tax()
 
+    def get_rating_details(self, obj):
+        # print(obj,obj.product ,obj.product.id,obj.product.title,"jjj")
+
+        # vpid = VendorProduct.objects.get(product_id=obj.product.id)
+        # print(vpid,vpid.id, 'dddddddddddddd')
+        rating_detail = []
+        queryset = obj.reviews.filter(is_approved=True)
+        for i in queryset:
+          # print(i.rating, i.user)
+          rating_detail.append(i.rating)
+        data = dict(Counter(rating_detail))
+        rating_details = data
+
+        return rating_details
+
+    def get_related_similar_prods(self, obj):
+        vendor_product_data = VendorProduct.objects.get(product_id=obj.product.id)
+        vpid = None
+        products_type = "related"
+        vendor_product = None
+        category = None
+        category_slug = None
+        vendor_slug = None
+        row_title = ''
+
+        products = []
+
+        extra_kwargs = {'products_type': products_type}
+
+        cust_category = None
+        # Customer category related discount
+        user = None
+        request = self.context.get("request")
+
+        if request.user.is_authenticated and not request.user.is_staff and not request.user.is_superuser:
+          cust = UserProfile.objects.select_related('customer_cat').get(user=request.user)
+          cust_category = cust.customer_cat
+          print(cust_category,"gggggg")
+
+        if request.method == 'GET':
+            vpid = vendor_product_data.id
+            products_type = request.GET.get('products')
+
+            vendor_product = get_object_or_404(VendorProduct, pk=vpid)
+
+            exclude_product_fq = '-vendor_product_id:%s' % vendor_product.id
+
+            extra_kwargs['exclude_product_fq'] = exclude_product_fq
+
+            category_qs = vendor_product.product.categories.all()
+
+            q = '*:*'
+            if category_qs.count() > 0:
+                category = category_qs.first()
+                category_slug = category.slug
+
+            if products_type == 'similar':
+                if settings.ECOMM_COUNTRY == "UK":
+                    row_title = 'Products related to this category'
+                else:
+                    row_title = 'Products similar to this item'
+
+                if category:
+                    q = 'product_categories_ids:%s' % category.id
+                    extra_kwargs['category'] = 'product_categories_ids:%s' % category.id
+                extra_kwargs['mlt_field_list'] = 'product_categories,price,score'
+
+            elif products_type == 'related':
+                q = 'vendor_product_id:%s' % vendor_product.id
+                if settings.ECOMM_COUNTRY == "UK":
+                    row_title = 'Products related to this item'
+                    extra_kwargs['mlt_field_list'] = 'product_title,price,score'
+                else:
+                    row_title = 'Products related to this item'
+                    if category:
+                        extra_kwargs['category'] = '-product_categories_ids:%s' % category.id
+                    extra_kwargs['mlt_field_list'] = 'product_title,product_categories,price,score'
+
+            data = search.get_more_like_this_products_solr(q, **extra_kwargs)
+
+            response = data.get('response')
+            if response:
+                products = build_products(request, cust_category, data)
+
+        return products
+
+
     class Meta:
         model = VendorProduct
-        fields = ('id', 'vendor', 'product', 'price_excl_tax', 'price_incl_tax', 'discount_percent', 'sku', 'is_product_in_stock', 'discounted_price_incl_tax', 'review_summary', 'product_reviews', 'variants',)
+        fields = ('id', 'vendor', 'product', 'price_excl_tax', 'price_incl_tax', 'discount_percent', 'sku', 'is_product_in_stock', 'discounted_price_incl_tax', 'review_summary', 'product_reviews', 'variants','rating_details','related_similar_prods',)
+
+
+
 
 class OtherVpsSerializer(serializers.ModelSerializer):
     # product = ProductDetailSerializer()
@@ -5290,7 +5450,10 @@ def landing_page_brand_catalog(request,pk):
         no_image_placeholder_path = NO_IMAGE_PLACEHOLDER_NAME_200x100
 
         brand = get_object_or_404(Brand, id=pk)
-        brands.append(u'%s' % brand.title)
+        if settings.ECOMM_COUNTRY == "UK":
+            brands.append(u'%s' % brand.id)
+        else:
+            brands.append(u'%s' % brand.title)
 
         sort_order = "popularrank"
         instock = "default"
@@ -5328,13 +5491,18 @@ def landing_page_brand_catalog(request,pk):
         result_page = paginator.paginate_queryset(products, request)
         facetednav_data = get_landing_page_facetednav(request,data,min_price,max_price)
 
-        brand = Brand.objects.get(pk=pk)
+        # brand = Brand.objects.get(pk=pk)
         brand_serializer = BrandInfoSerializer1(
         brand, context={'request': request, })
         # brand_page_config = make_page_config('v-home-page', brand.slug, None, None)
         # rows = landing_page_rows(request,brand_page_config)
         # "rows":rows,
+        vendor_slug = None
+        if brand.vendor:
+          vendor_slug = brand.vendor.slug
+
         result = {
+        'vendor_slug':vendor_slug,
         "details":brand_serializer.data,
         "products":result_page,
         "facetednav":facetednav_data
@@ -5414,13 +5582,18 @@ def landing_page_category_catalog(request,pk):
         result_page = paginator.paginate_queryset(products, request)
         facetednav_data = get_landing_page_facetednav(request,data,min_price,max_price)
 
-        category = Category.objects.get(pk=pk)
+        # category = Category.objects.get(pk=pk)
         category_serializer = CategoryInfoSerializer(
         category, context={'request': request, })
         # category_page_config = make_page_config('v-home-page', category.slug, None, None)
         # rows = landing_page_rows(request,category_page_config)
         # "rows":rows,
+        vendor_slug = None
+        if category.vendor:
+          vendor_slug = category.vendor.slug
+
         result = {
+        'vendor_slug':vendor_slug,
         "details":category_serializer.data,
         "products":result_page,
         "facetednav":facetednav_data

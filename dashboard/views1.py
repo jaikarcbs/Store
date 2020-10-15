@@ -15,7 +15,7 @@ from django.forms import modelformset_factory,formset_factory
 from django.forms.models import inlineformset_factory
 from . forms import ProductForm,ProductFilterForm
 from dashboard.forms import CsvImportForm
-from .forms import CategoryForm,TaxclassForm,AttributeoptionForm,BrandForm,HsnCodeForm, ShippingChargesSlabForm,SuperVendorShippingChargesGroupForm
+from .forms import CategoryForm,TaxclassForm,AttributeoptionForm,BrandForm,HsnCodeForm, ShippingChargesSlabForm,SuperVendorShippingChargesGroupForm, CustomerDataForm, PurchaseItemForm
 from myutils import import_csv as myutils
 from myutils.import_csv import import_zipcodes
 
@@ -24,14 +24,17 @@ from catalog import models as catalog_models
 from . import forms1 
 from myecommshop.settings import USE_SHARED_CATALOG
 from .forms1 import ZipCodeForm 
-from catalog.models import Category, Taxclass, AttributeOption, HsnCode, Product, Brand,  ProductAttribute, ProductVariationAttribute, ProductCategories, IntraStateTax, InterStateTax,ShippingChargesSlab, VendorShippingChargesGroup, Picture,ZipCode
-from checkout.models import DelApi, DelType, DelZone, DelSlot, DelChoice, DelApiParam, DelZonePostcode, ServiceCode,ConsignStatus,SvcCodeDelZoneMap,SvcCodeDelSlotMap, DelChoiceSvcCodeMap, VendorSvcCodeChrg,VendorDelApi,VendorDelApiParam,DelApiKeyName
+from catalog.models import Category, Taxclass, AttributeOption, HsnCode, Product, Brand,  ProductAttribute, ProductVariationAttribute, ProductCategories, IntraStateTax, InterStateTax,ShippingChargesSlab, VendorShippingChargesGroup, Picture,ZipCode,VendorAdminUser
+from checkout.models import DelApi, DelType, DelZone, DelSlot, DelChoice, DelApiParam, DelZonePostcode, ServiceCode,ConsignStatus,SvcCodeDelZoneMap,SvcCodeDelSlotMap, DelChoiceSvcCodeMap, VendorSvcCodeChrg,VendorDelApi,VendorDelApiParam,DelApiKeyName, Order,OrderItem,OrderItemTax, Invoice
 from .forms1 import DelApiForm,DelTypForm, DelZoneForm,DelSlotForm, DelChoiceForm, DelApiParamForm, DelZonePostcodeForm,ConsignStatusForm,DelChoiceSvcCodeMapForm,SvcCodeDelZoneMapForm,SvcCodeDelSlotMapForm,ServiceCodeForm,VendorSvcCodeChrgForm,VendorDelApiForm,VendorDelApiParamForm,DelApiKeyNameForm,UserCreateForm2
 from accounts.models import UserProfile
-
+from django.contrib.auth.models import User
+import attr
 # Create your views here.
-
-
+from accounts.forms import UserCreateForm
+from datetime import datetime
+import decimal
+# from checkout.models import Order
 
 def shared_catalog_setup(request, template_name='shared_catalog/shared_catalog_setup.html'):
 
@@ -1835,9 +1838,9 @@ def edit_servservicecode(request,pk,template_name='dashboard/super_admin_dashboa
 
     else:
         form = ServiceCodeForm(instance=instance)
-        svccode_formset =DelChoiceSvcCodeMapFormset(prefix='svccode', queryset=DelChoiceSvcCodeMap.objects.none())
-        delzone_formset =SvcCodeDelZoneMapFormset(prefix='delzone', queryset=SvcCodeDelZoneMap.objects.none())
-        delslot_formset =SvcCodeDelSlotMapFormset(prefix='delslot', queryset=SvcCodeDelSlotMap.objects.none())
+        svccode_formset =DelChoiceSvcCodeMapFormset(prefix='svccode', queryset=att_insance)
+        delzone_formset =SvcCodeDelZoneMapFormset(prefix='delzone', queryset=var_instance)
+        delslot_formset =SvcCodeDelSlotMapFormset(prefix='delslot', queryset=cat_instance)
 
     context = {'instance':instance,'form':form,'attr_formset':svccode_formset,'variation_att_formset':delzone_formset,'categories_formset':delslot_formset,'title':"Update Service Code"}
     return render(request, template_name,context )
@@ -2107,6 +2110,16 @@ def delete_delapikeynam(request, pk):
     messages.error(request,"Successfully Deleted Delivery Api Key Name")
     return HttpResponseRedirect(success_url)
 
+@attr.s
+class UserData(object):
+    """docstring for UserData"""
+    id = attr.ib()
+    username = attr.ib()
+    email = attr.ib()
+    phone = attr.ib()
+    is_active = attr.ib()
+
+
 
 
 
@@ -2116,8 +2129,303 @@ def delete_delapikeynam(request, pk):
 def user_data_list(request,vendor_slug, template_name= 'dashboard/vendor_dashboard_usercreation.html'):
     if not (request.user.is_authenticated and request.user.is_superuser == True):
         return render(request, '404.html')
+    vendor = get_object_or_404(Vendor, slug=vendor_slug)
+    vendor_slug, vendor_title, vendor_admin = get_vendor_slug_and_title(request, vendor_slug)
+    user_profiles = UserProfile.objects.filter(is_store_emp=True).select_related('user')
+    us_pf_dict = {}
+    for us_pf in user_profiles:
+        us_pf_dict[us_pf.user.id]=us_pf.phone
+    vendor_user_data = VendorAdminUser.objects.filter(vendor=vendor, user_id__in=us_pf_dict.keys())
+    vendor_users = [vud.user for vud in vendor_user_data ]
+    user_data_list =  []
+    for ud in vendor_users:
+        userdata_obj = UserData(
+            id = ud.id,
+            username = ud.username,
+            email = ud.email,
+            is_active = ud.is_active,
+            phone = us_pf_dict.get(ud.id,None),
+            )
+        user_data_list.append(userdata_obj)
+    # user_data =   UserProfile.objects.all()
 
-    user_data =   UserProfile.objects.all()
     return render(request, template_name, locals())
 
 
+def add_user_data(request,vendor_slug, template_name='dashboard/vendor_dashboard_update_user_data.html'):
+
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+    success_url = reverse('user_data_list' ,kwargs={"vendor_slug":vendor_slug})
+    user = User.objects.all()
+    vendor = get_object_or_404(Vendor, slug=vendor_slug)
+    
+    if request.method == 'POST':
+        form = UserCreateForm2(request.POST)
+        if form.is_valid():
+            print(form.cleaned_data )
+            f = form.cleaned_data 
+            with transaction.atomic():
+                form_dict = {}
+                form_dict['username'] = f['username']
+                form_dict['password1'] = f['password']
+                form_dict['password2'] = f['password']
+                user_form = UserCreateForm(form_dict)
+                # user_form = UserCreationForm(form_dict)
+                # user_form.is_valid()
+                # print(user_form.errors)
+                user = user_form.save(commit=False)
+                user.is_active = True
+                user.is_staff = True
+                user.email = f['email']
+                user.save()
+
+
+                # save_user = User.objects.create(username=f['username'], email=f['email'], is_active=True)
+                # print(f['password'], "f['password']",save_user)
+                # assert False
+                # user = User.objects.get(username=f['username'])
+                # user.set_password(f['password'])
+                save_userprofile = UserProfile.objects.create(user_id = user.id , email=f['email'],phone=f['phone'], is_store_emp=True)
+                save_vendor_userprofile = VendorAdminUser.objects.create(vendor=vendor,user=user)
+
+                # save_user.save(force_insert=True)
+                # print(save_user, 'bbbbbb')
+                # print(save_userprofile, 'bbbbbb')
+            return HttpResponseRedirect(success_url)
+      
+    else:
+        form = UserCreateForm2()
+    context = {'user' : user, 'form':form, 'vendor_slug' : vendor_slug, 'title':"Add Store Employee"}
+    return render(request, template_name, context )
+
+
+
+
+def activate_user(request, pk,vendor_slug):
+    success_url = reverse('user_data_list' ,kwargs={"vendor_slug":vendor_slug})
+    user = User.objects.get(pk=pk)
+    user.is_active = True
+    user.save()
+    return HttpResponseRedirect(success_url)
+
+def deactivate_user(request, pk,vendor_slug):
+    success_url = reverse('user_data_list' ,kwargs={"vendor_slug":vendor_slug})
+    user = User.objects.get(pk=pk)
+    user.is_active = False
+    user.save()
+    return HttpResponseRedirect(success_url)
+
+
+def store_purchased_orders(request, vendor_slug, template_name= 'dashboard/store_purchased_orders.html'):
+    # if not (request.user.is_authenticated and request.user.is_superuser == True):
+    #     return render(request, '404.html')
+    vendor = get_object_or_404(Vendor, slug=vendor_slug)
+
+    allow_admin_users_only(request)
+    store_orders =   Order.objects.filter(on_store_purchase=True)
+    vendor_title = vendor.title
+    return render(request, template_name, locals())
+
+PurchaseItemFormset = formset_factory(PurchaseItemForm, can_delete=True, extra=1)
+
+def purchase_create_order(request, vendor_slug, template_name="dashboard/purchase_create_order_object_form.html"):
+    allow_admin_users_only(request)
+
+    vendor = get_object_or_404(Vendor.objects.select_related('state').select_related('state__country'), slug=vendor_slug)
+    # success_url = reverse('store_purchased_orders' ,kwargs={"vendor_slug":vendor_slug})
+
+    if request.method == 'POST':
+        form = CustomerDataForm(request.POST)
+        item_formset = PurchaseItemFormset(request.POST, prefix='item')
+        if form.is_valid() and item_formset.is_valid():
+            item_formset_cleaned_data_list = []
+            with transaction.atomic():
+                order_obj = Order.objects.create(
+                    on_store_purchase=True,
+                    shipping_name=form.cleaned_data.get('name'),
+                    email=form.cleaned_data.get('email'),
+                    phone=form.cleaned_data.get('phone'),
+                    order_date=datetime.now(),
+                    delivery_date=datetime.now(),
+                    transaction_id="abcd",
+                    vendor=vendor,
+                    del_api_enum="self",
+                    shipping_address_1=vendor.addressline1,
+                    shipping_country=vendor.state.country.name,
+                    shipping_zip=vendor.zipcode,
+                    billing_name=form.cleaned_data.get('name'),
+                    billing_address_1=vendor.addressline1,
+                    billing_country=vendor.state.country.name,
+                    billing_zip=vendor.zipcode,
+                    ip_address = "not found",
+                    )
+                if request.META.get('REMOTE_ADDR') and request.META.get('REMOTE_ADDR') != '':
+                    order_obj.ip_address = request.META.get('REMOTE_ADDR')
+                o_total = 0
+                for item_form in item_formset:
+                    item_form_cleaned_data_dict = item_form.cleaned_data
+                    vp_id = item_form.cleaned_data.get('vendor_product_id')
+                    qty = item_form.cleaned_data.get('quantity')
+                    if vp_id:
+                        vp = catalog_models.VendorProduct.objects.select_related('product').get(id=vp_id)
+                        intra_state_taxes = catalog_models.IntraStateTax.objects.filter(product_id=vp.product_id) \
+                            .select_related('tax_class')
+                        tax_classes = []
+                        if intra_state_taxes:
+                            tax_classes = [t.tax_class for t in intra_state_taxes]
+                        vp.set_tax_classes(tax_classes)
+                        oi = OrderItem()
+                        oi.title = vp.product.title
+                        oi.quantity = qty
+                        oi.vendor_product = vp
+                        # create order item for each cart item
+                        oi.price_excl_tax = vp.get_price_excl_tax()
+                        oi.discount_percent = vp.get_discount_percent()
+                        oi.discounted_price = vp.get_discounted_price_excl_tax()
+                        oi.order = order_obj
+
+                        oi.tax_class = None
+                        oi.tax_class_title = None
+                        oi.tax_class_percent = decimal.Decimal(0)
+                        # oi.tax_class = vp.get_tax_class()
+                        # oi.tax_class_title = vp.get_tax_class_title()
+                        # oi.tax_class_percent = vp.get_tax_percent()
+                        oi.price = vp.get_price()
+
+                        oi.tax_amount = vp.get_tax_amount()
+                        oi.item_total = vp.get_price()*qty
+                        o_total += vp.get_price()*qty
+
+                        oi.weight_in_grams = vp.product.get_weight_in_grams()
+                        oi.total_weight_in_grams = vp.product.get_weight_in_grams()*qty
+
+                        oi.universal_product_sku = vp.product.get_universal_product_sku()
+                        oi.vendor_sku = vp.get_vendor_sku()
+
+                        oi.hsn_code = vp.product.get_hsn_code()
+                        oi.hsn_code_title = vp.product.get_hsn_code().title if vp.product.get_hsn_code() else None
+
+                        oi.save()
+
+
+                        for tax_class, tax_amount in vp.get_tax_split(qty):
+
+                            OrderItemTax.objects.create(order_item = oi , tax_class = tax_class, tax_class_title = tax_class.get_tax_class_title() , tax_class_percent = tax_class.get_tax_percent() , tax_amount = tax_amount)
+                order_obj.order_total = o_total
+                order_obj.save()
+                order_obj.status=Order.SHIPPED
+                order_obj.save()
+            success_url = reverse('bill_view' ,kwargs={"vendor_slug":vendor_slug, "pk":order_obj.id})
+            return HttpResponseRedirect(success_url)
+                    # order_items.append(oi)
+
+
+        else:
+            print(form.errors)
+            print(item_formset.errors)
+
+    else:
+
+        form = CustomerDataForm()
+        item_formset = PurchaseItemFormset(initial=[], prefix='item')
+        item_formset.extra = 1
+        context = {'form': form, 'item_formset': item_formset,'vendor_slug':vendor_slug }
+        return render(request, template_name, context)
+
+    context = {'form': form, 'item_formset': item_formset,'vendor_slug':vendor_slug}
+    return render(request, template_name, context)
+
+
+def vp_autocomplete(request, vendor_slug):
+    if request.is_ajax():
+        q = request.GET.get('search')
+        # print(request.GET.get('search'))
+        queryset = catalog_models.VendorProduct.objects.filter(vendor__slug=vendor_slug, vendor__status='approved', product__title__icontains=q).select_related('product').select_related('vendor')
+        vps = list(queryset[:100])
+        vp_ids = []
+        for vp in vps:
+            vp_ids.append(vp.id)
+        stock_qs = catalog_models.ProductStockSummary.objects.filter(vendor_product_id__in=vp_ids, quantity__gt=0)
+        stock_dict = {}
+        for st in stock_qs:
+            stock_dict[st.vendor_product_id] = True
+        result_list = []
+        for vp in vps:
+            if stock_dict.get(vp.id, None):
+                result_list.append({"label": vp.get_title(), "id": vp.id})
+        data = {
+            'result_list': result_list,
+        }
+        # print("data is",data)
+        return JsonResponse(data)
+
+def get_vp_price(request, vendor_slug):
+    if request.is_ajax():
+        vp_id = request.GET.get('vp_id')
+        vp = catalog_models.VendorProduct.objects.get(id=vp_id)
+       
+        data = {
+            'vp_id': vp_id,
+            'price': vp.get_price(),
+        }
+        # print("data is",data)
+        return JsonResponse(data)
+
+def bill_view(request, vendor_slug, pk, template_name= 'dashboard/bill_view.html'):
+    vendor = get_object_or_404(Vendor, slug=vendor_slug)
+    vendor_title = vendor.title
+    allow_admin_users_only(request)
+    order_id = pk
+    order = get_object_or_404(Order, pk=order_id)
+    order_items = order.order_items.all()
+    tot_qty = 0
+    for oi in order_items:
+        tot_qty += oi.quantity
+    try:
+        order_completed=Order.objects.filter(id=order_id,status=Order.SHIPPED)
+    except Order.DoesNotExist:
+        pass
+    invoice = None
+    try:
+        invoice = Invoice.objects.get(order_id=order_id)
+
+
+    except Invoice.DoesNotExist:
+        # invoice does not yet exist for this order_id
+
+        invoice_number = "%s%s" %(order.order_date.strftime("%d%b%Y%a%I%M%S%p").upper(), order_id) 
+        invoice = Invoice.create_from_order(order, request.user,invoice_number)
+        messages.add_message(request, messages.SUCCESS, 'Invoice -%s generated successfully !' % invoice.invoice_number)
+     
+
+
+    return render(request, template_name, locals())
+
+
+def update_vp_stock(request, vendor_slug):
+    if request.is_ajax():
+        vp_id = request.POST.get('vp_id')
+        stock = request.POST.get('stock')
+        # print(vp_id, stock, "vp_id - stock")
+
+        try:
+            pss_instance = catalog_models.ProductStockSummary.objects.get(vendor_product_id=vp_id)
+            # print(pss_instance.quantity, "pss_instance.quantity")
+            old_qty = pss_instance.quantity
+            pss_instance.quantity =  old_qty + int(stock)
+            pss_instance.save()
+            # print(pss_instance.quantity, "pss_instance.quantity later")
+            msg = "Stock for %s is updated with %s " %(pss_instance.vendor_product.product.title, stock)
+            data = {
+                'pass': 1,
+                'msg':msg,
+            }
+        except Exception as e:
+            msg = "Some Error Occured while updating the stock"
+            data = {
+                'pass': 0,
+                'msg':msg,
+            }
+        
+        return JsonResponse(data)

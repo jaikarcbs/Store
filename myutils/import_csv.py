@@ -236,7 +236,7 @@ def import_categories(file,app,vendor=None):
                 else:
                     if column:
                         if vendor and app==catalog_models:
-                            slug_str = "%s %s " % (column,vendor)
+                            slug_str = "%s %s " % (column,vendor.slug)
                             category_slug = slugify(force_text(slug_str))
                         else:
                             category_slug = slugify(force_text(column))
@@ -247,7 +247,7 @@ def import_categories(file,app,vendor=None):
                         else:
                             try:
                                 if vendor and app == catalog_models:
-                                    category = app.Category.objects.get(slug=category_slug,vendor=vendor)
+                                    category = app.Category.objects.get(slug=category_slug,vendor__slug=vendor.slug)
                                 else:
                                     category = app.Category.objects.get(slug=category_slug)
                             except ObjectDoesNotExist:
@@ -660,11 +660,12 @@ def import_products(file,app):
 
                                 image_url = "%s%s" % (DOMAIN_PREFIX, picture.file.url)
 
-                                result = requests.get(image_url)
+                                # result = requests.get(image_url)
 
-                                img_temp = NamedTemporaryFile(delete=True)
-                                img_temp.write(result.content)
-                                img_temp.flush()
+                                # img_temp = NamedTemporaryFile(delete=True)
+                                # img_temp.write(result.content)
+                                # img_temp.flush()
+                                img_temp = picture.file
                             except Exception as e:
                                 # print e
                                 logger.exception("error fetching file -%s" % image_url)
@@ -700,11 +701,12 @@ def import_products(file,app):
 
                                 image_url2 = "%s%s" % (DOMAIN_PREFIX, picture.file.url)
 
-                                result = requests.get(image_url2)
+                                # result = requests.get(image_url2)
 
-                                img_temp2 = NamedTemporaryFile(delete=True)
-                                img_temp2.write(result.content)
-                                img_temp2.flush()
+                                # img_temp2 = NamedTemporaryFile(delete=True)
+                                # img_temp2.write(result.content)
+                                # img_temp2.flush()
+                                img_temp2 = picture.file
                             except Exception as e:
                                 # print e
                                 logger.exception("error fetching file -%s" % image_url2)
@@ -740,11 +742,12 @@ def import_products(file,app):
 
                                 image_url3 = "%s%s" % (DOMAIN_PREFIX, picture.file.url)
 
-                                result = requests.get(image_url3)
+                                # result = requests.get(image_url3)
 
-                                img_temp3 = NamedTemporaryFile(delete=True)
-                                img_temp3.write(result.content)
-                                img_temp3.flush()
+                                # img_temp3 = NamedTemporaryFile(delete=True)
+                                # img_temp3.write(result.content)
+                                # img_temp3.flush()
+                                img_temp3 = picture.file
                             except Exception as e:
                                 # print e
                                 logger.exception("error fetching file -%s" % image_url3)
@@ -779,11 +782,12 @@ def import_products(file,app):
 
                                 image_url4 = "%s%s" % (DOMAIN_PREFIX, picture.file.url)
 
-                                result = requests.get(image_url4)
+                                # result = requests.get(image_url4)
 
-                                img_temp4 = NamedTemporaryFile(delete=True)
-                                img_temp4.write(result.content)
-                                img_temp4.flush()
+                                # img_temp4 = NamedTemporaryFile(delete=True)
+                                # img_temp4.write(result.content)
+                                # img_temp4.flush()
+                                img_temp4 = picture.file
                             except Exception as e:
                                 # print e
                                 logger.exception("error fetching file -%s" % image_url4)
@@ -1137,16 +1141,19 @@ def import_inventory(file, vendor):
     reader = csv.reader(io.StringIO(csvfile), delimiter=',')
 
     # build a dictionary of products by slug
-    prod_qs = Product.objects.all()
+    if settings.ECOMM_COUNTRY == "UK":
+        prod_qs = Product.objects.filter(vendor__slug=vendor.slug)
+    else:
+        prod_qs = Product.objects.all()
     prod_dict = dict([(prod.slug, prod) for prod in prod_qs])
 
     # build a dictionary of current vendors products by product slug
-    vendor_prod_qs = VendorProduct.objects.select_related('product').filter(vendor=vendor)
+    vendor_prod_qs = VendorProduct.objects.select_related('product').filter(vendor__slug=vendor.slug)
     vendor_prod_dict = dict([(vendor_prod.product.slug, vendor_prod) for vendor_prod in vendor_prod_qs])
 
     # build vendor product vp_stock_dict *****
     stock_qs = ProductStockRecord.objects.filter(
-        vendor_product__vendor=vendor, quantity__gt=F('allocated_quantity')) \
+        vendor_product__vendor__slug=vendor.slug, quantity__gt=F('allocated_quantity')) \
         .order_by('vendor_product_id', '-created')
 
     vp_stock_dict = {}
@@ -1216,7 +1223,7 @@ def import_inventory(file, vendor):
                             product_slug = None
                             product_slug = slugify(force_text(value))
 
-                            slug_str = "%s %s " % (value,vendor)
+                            slug_str = "%s %s " % (value,vendor.slug)
                             p_slug = slugify(force_text(slug_str))
 
                             if product_slug in prod_dict or p_slug in prod_dict:
@@ -1312,14 +1319,18 @@ def import_vendor_price(file, vendor):
     # ******************
 
     # build a dictionary of products by slug
-    prod_qs = Product.objects.all()
+    # prod_qs = Product.objects.all()
+    if settings.ECOMM_COUNTRY == "UK":
+        prod_qs = Product.objects.filter(vendor__slug=vendor.slug)
+    else:
+        prod_qs = Product.objects.all()
 
     prod_dict = dict([(prod.slug, prod) for prod in prod_qs])
 
     # build a dictionary of current vendors products by product slug
     # pr = Product.objects.filter(vendor=vendor).delete()
     # raise Exception('delete')
-    vendor_prod_qs = VendorProduct.objects.select_related('product').filter(vendor=vendor)
+    vendor_prod_qs = VendorProduct.objects.select_related('product').filter(vendor__slug=vendor.slug)
     vendor_prod_dict = dict([(vendor_prod.product.slug, vendor_prod) for vendor_prod in vendor_prod_qs])
 
     # customer category pricing ***
@@ -1386,7 +1397,7 @@ def import_vendor_price(file, vendor):
                         if value:
                             product_slug = None
                             product_slug = slugify(force_text(value))
-                            slug_str = "%s %s " % (value,vendor)
+                            slug_str = "%s %s " % (value,vendor.slug)
                             p_slug = slugify(force_text(slug_str))
                             if product_slug in prod_dict or p_slug in prod_dict:
                                 try:
@@ -2899,9 +2910,9 @@ def import_brands(file,app,vendor=None):
 
 
     if vendor and app==catalog_models:
-        picture_qs = Picture.objects.filter(vendor=vendor)
-        cat_qs = app.Category.objects.filter(vendor=vendor)
-        brand_qs = app.Brand.objects.filter(vendor=vendor)
+        picture_qs = Picture.objects.filter(vendor__slug=vendor.slug)
+        cat_qs = app.Category.objects.filter(vendor__slug=vendor.slug)
+        brand_qs = app.Brand.objects.filter(vendor__slug=vendor.slug)
     else:
         picture_qs = Picture.objects.all()
         cat_qs = app.Category.objects.all()
@@ -2960,10 +2971,10 @@ def import_brands(file,app,vendor=None):
                         # print category_slug
                         category_slug = None
                         if vendor and app==catalog_models:
-                            category_slug = slugify(force_text("%s %s " % (value,vendor)))
+                            category_slug = slugify(force_text("%s %s " % (value,vendor.slug)))
                             # tmp_cats = [slugify(force_text("%s %s " % (cat,vendor))) for cat in tmp_cats if cat]
                         else:
-                            category_slug = slugify(force_text(value,vendor))
+                            category_slug = slugify(force_text(value))
                             # tmp_cats = [slugify(force_text(cat)) for cat in tmp_cats if cat]
                         if category_slug in my_category_cache:
                             category = my_category_cache[category_slug]
@@ -2975,7 +2986,7 @@ def import_brands(file,app,vendor=None):
                 elif field == "title":
                     name = value
                     if vendor and app==catalog_models:
-                        slug_str = "%s %s " % (value,vendor)
+                        slug_str = "%s %s " % (value,vendor.slug)
                     else:
                         slug_str = value
 
@@ -3012,11 +3023,12 @@ def import_brands(file,app,vendor=None):
 
                                 image_url = "%s%s" % (DOMAIN_PREFIX, picture.file.url)
 
-                                result = requests.get(image_url)
+                                # result = requests.get(image_url)
 
-                                img_temp = NamedTemporaryFile(delete=True)
-                                img_temp.write(result.content)
-                                img_temp.flush()
+                                # img_temp = NamedTemporaryFile(delete=True)
+                                # img_temp.write(result.content)
+                                # img_temp.flush()
+                                img_temp = picture.file
                             except Exception as e:
                                 # print e
                                 logger.exception("error fetching file -%s" % image_url)
@@ -3033,15 +3045,17 @@ def import_brands(file,app,vendor=None):
                     if slug in brand_dict:
                         brand = app.Brand.objects.get(slug=slug)
                         if brand:
-                            # logger.error("updating Brand")
+                            logger.error("updating Brand")
                             # brand.categories=category
                             brand.description=description
                             # brand.image=image_url
                             brand.is_top_brand=is_top_brand
-                            brand.image_slug=image_url_slug
                             if image_url and img_temp:
                                 brand.image.save(
                                     "image.jpg", File(img_temp), save=True)
+                                brand.image_slug=image_url_slug
+                                # brand.image = File(img_temp, img_temp.name)
+                                # brand.image = img_temp
                             brand.save()
                             if category:
                                 brand.categories.add(category)
@@ -3052,15 +3066,16 @@ def import_brands(file,app,vendor=None):
                             logger.error("Adding Brand")
                             if vendor and app == catalog_models:
                                 brand = app.Brand.objects.create(
-                                    title=name,slug=slug,vendor=vendor,description=description,is_top_brand=is_top_brand,image_slug=image_url_slug)
+                                    title=name,slug=slug,vendor=vendor,description=description,is_top_brand=is_top_brand)
                             else:
                                 brand = app.Brand.objects.create(
-                                    title=name,slug=slug,description=description,is_top_brand=is_top_brand,image_slug=image_url_slug)
+                                    title=name,slug=slug,description=description,is_top_brand=is_top_brand)
                             
                             if image_url and img_temp:
                                 brand.image.save(
                                     "image.jpg", File(img_temp), save=True)
                             if img_temp:
+                                brand.image_slug=image_url_slug
                                 brand.save()
                             if category:
                                 brand.categories.add(category)
@@ -3089,16 +3104,16 @@ def vendor_import_products(file,vendor):
     objects_added_modified = 0
     # ******************
 
-    picture_qs = Picture.objects.filter(vendor=vendor)
+    picture_qs = Picture.objects.filter(vendor__slug=vendor.slug)
     picture_dict = dict([(pict.slug, pict) for pict in picture_qs])
 
-    prod_qs = Product.objects.filter(vendor=vendor)
+    prod_qs = Product.objects.filter(vendor__slug=vendor.slug)
     prod_dict = dict([(prod.slug, prod) for prod in prod_qs])
 
-    brand_qs = Brand.objects.filter(vendor=vendor)
+    brand_qs = Brand.objects.filter(vendor__slug=vendor.slug)
     brand_dict = dict([(brand.slug, brand) for brand in brand_qs])
 
-    cat_qs = Category.objects.filter(vendor=vendor)
+    cat_qs = Category.objects.filter(vendor__slug=vendor.slug)
     my_category_cache = dict([(str(cat.slug), cat) for cat in cat_qs])
 
     tax_class_qs = Taxclass.objects.all()
@@ -3107,7 +3122,7 @@ def vendor_import_products(file,vendor):
     hsn_code_qs = HsnCode.objects.all()
     hsn_code_cache = dict([(code.slug, code) for code in hsn_code_qs])
 
-    attr_opt_qs = AttributeOption.objects.filter(vendor=vendor)
+    attr_opt_qs = AttributeOption.objects.filter(vendor__slug=vendor.slug)
     attr_cache = dict([(attr_opt.slug, attr_opt) for attr_opt in attr_opt_qs])
 
     # reader = csv.reader(file)
@@ -3224,7 +3239,7 @@ def vendor_import_products(file,vendor):
                     if value:
                         cats = []
                         tmp_cats = value.split(',')
-                        tmp_cats = [slugify(force_text("%s %s " % (cat,vendor))) for cat in tmp_cats if cat]
+                        tmp_cats = [slugify(force_text("%s %s " % (cat,vendor.slug))) for cat in tmp_cats if cat]
                         for cat in tmp_cats:
                             if cat in my_category_cache and my_category_cache[cat]:
                                 cats.append(my_category_cache[cat])
@@ -3235,7 +3250,7 @@ def vendor_import_products(file,vendor):
                 # read brand_info
                 elif field == "brand_info":
                     if value:
-                        slug_str = "%s %s " % (value,vendor)
+                        slug_str = "%s %s " % (value,vendor.slug)
                         value = slugify(force_text(slug_str))
                         if value in brand_dict:
                             brand_info = brand_dict[value]
@@ -3245,7 +3260,7 @@ def vendor_import_products(file,vendor):
 
                 elif field == "title":
                     name = value
-                    slug_str = "%s %s " % (value,vendor)
+                    slug_str = "%s %s " % (value,vendor.slug)
                     slug = slugify(force_text(slug_str))
 
                 elif field == "hsn_code":
@@ -3363,7 +3378,7 @@ def vendor_import_products(file,vendor):
 
                 elif field == "base_product":
                     if value:
-                        slug_str = "%s %s " % (value,vendor)
+                        slug_str = "%s %s " % (value,vendor.slug)
                         base_product_slug = slugify(force_text(slug_str))
                         if base_product_slug in prod_dict:
                             base_product = prod_dict[base_product_slug]
@@ -3415,11 +3430,12 @@ def vendor_import_products(file,vendor):
 
                                 image_url = "%s%s" % (DOMAIN_PREFIX, picture.file.url)
 
-                                result = requests.get(image_url)
+                                # result = requests.get(image_url)
 
-                                img_temp = NamedTemporaryFile(delete=True)
-                                img_temp.write(result.content)
-                                img_temp.flush()
+                                # img_temp = NamedTemporaryFile(delete=True)
+                                # img_temp.write(result.content)
+                                # img_temp.flush()
+                                img_temp = picture.file
                             except Exception as e:
                                 # print e
                                 logger.exception("error fetching file -%s" % image_url)
@@ -3455,11 +3471,12 @@ def vendor_import_products(file,vendor):
 
                                 image_url2 = "%s%s" % (DOMAIN_PREFIX, picture.file.url)
 
-                                result = requests.get(image_url2)
+                                # result = requests.get(image_url2)
 
-                                img_temp2 = NamedTemporaryFile(delete=True)
-                                img_temp2.write(result.content)
-                                img_temp2.flush()
+                                # img_temp2 = NamedTemporaryFile(delete=True)
+                                # img_temp2.write(result.content)
+                                # img_temp2.flush()
+                                img_temp2 = picture.file
                             except Exception as e:
                                 # print e
                                 logger.exception("error fetching file -%s" % image_url2)
@@ -3496,11 +3513,12 @@ def vendor_import_products(file,vendor):
 
                                 image_url3 = "%s%s" % (DOMAIN_PREFIX, picture.file.url)
 
-                                result = requests.get(image_url3)
+                                # result = requests.get(image_url3)
 
-                                img_temp3 = NamedTemporaryFile(delete=True)
-                                img_temp3.write(result.content)
-                                img_temp3.flush()
+                                # img_temp3 = NamedTemporaryFile(delete=True)
+                                # img_temp3.write(result.content)
+                                # img_temp3.flush()
+                                img_temp3 = picture.file
                             except Exception as e:
                                 # print e
                                 logger.exception("error fetching file -%s" % image_url3)
@@ -3536,11 +3554,12 @@ def vendor_import_products(file,vendor):
 
                                 image_url4 = "%s%s" % (DOMAIN_PREFIX, picture.file.url)
 
-                                result = requests.get(image_url4)
+                                # result = requests.get(image_url4)
 
-                                img_temp4 = NamedTemporaryFile(delete=True)
-                                img_temp4.write(result.content)
-                                img_temp4.flush()
+                                # img_temp4 = NamedTemporaryFile(delete=True)
+                                # img_temp4.write(result.content)
+                                # img_temp4.flush()
+                                img_temp4 = picture.file
                             except Exception as e:
                                 # print e
                                 logger.exception("error fetching file -%s" % image_url4)
@@ -3555,7 +3574,7 @@ def vendor_import_products(file,vendor):
                     prod_attr = None
                     # field
                     # treat rest as product attributes
-                    slug_str = "%s %s " % (field,vendor)
+                    slug_str = "%s %s " % (field,vendor.slug)
                     attr_slug = slugify(force_text(slug_str))
                     if attr_slug in attr_cache and attr_cache[attr_slug]:
                         attr = attr_cache[attr_slug]
