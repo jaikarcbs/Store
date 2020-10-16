@@ -42,7 +42,9 @@
         <div class="col-md-4">
             <p><strong>Order Value :</strong> {{order.order_total}} </p>
             <p><strong>Shipping Charge : </strong>{{order.shipping_charges}} </p>
+            {% if order.cash_on_delivery_charges %}
             <p><strong>Cash On Delivery Charge : </strong>{{order.cash_on_delivery_charges}} </p>
+            {% endif %}
         </div>
         <div class="col-md-4">
         </div>
@@ -123,6 +125,10 @@ $(document).ready(function(){
             success: function(responseText) {
                 unblock_form();
                 $('#test_div').html(responseText);
+                console.log(responseText,'aa')
+                // var order_id = '{{order.id}}'
+                // window.location.href = "{% url 'account_order_details' %}?orderId=" + order_id;
+
 
             },
 
@@ -143,6 +149,12 @@ $('#form_wrapper').on('change', "select[id$='-return_opt']",  function(){
     var selectedCountry = $(this).children("option:selected").val();
     var id_parts = this.id.split("-");
     var form_id = id_parts[1];
+    var sum = $('#id_return_amount_total').val()
+    if(sum){
+        sum = parseFloat(sum)
+    }else{
+        sum = 0.00
+    }
     var order_item_ids = "id_form-"+form_id+"-order_item_id"
     var order_item_id = $('#'+order_item_ids).val();
     if (selectedCountry == 'return')
@@ -159,8 +171,12 @@ $('#form_wrapper').on('change', "select[id$='-return_opt']",  function(){
             dataType: 'json',
             success: function (data) {
                 refund_amount = data.refund_amount;
-                var refund_am = "id_form-"+form_id+"-refund_amount"
+                // console.log("id_form-"+form_id+"-refund_amt")
+                var refund_am = "id_form-"+form_id+"-refund_amt"
                 $('#'+refund_am).val(refund_amount); // save selected id to hidden input
+                sum += parseFloat(refund_amount);
+                // console.log(sum,'parseFloat')
+                $('#id_return_amount_total').val(sum); 
                 
             }
         });
@@ -177,7 +193,7 @@ $('#form_wrapper').on('change', "select[id$='-return_opt']",  function(){
             dataType: 'json',
             success: function (data) {
                 refund_amount = data.refund_amount;
-                var refund_am = "id_form-"+form_id+"-refund_amount"
+                var refund_am = "id_form-"+form_id+"-refund_amt"
                 $('#'+refund_am).val(refund_amount); // save selected id to hidden input
                 
             }
@@ -186,9 +202,47 @@ $('#form_wrapper').on('change', "select[id$='-return_opt']",  function(){
 });
 
 
+$('#form_wrapper').on('change', "input[id$='-quantity_to_return']",  function(){
+    // alert('asdf')
+    var selectedCountry = $(this).children("option:selected").val();
+    var id_parts = this.id.split("-");
+    var form_id = id_parts[1];
+    var sum = $('#id_return_amount_total').val()
+    if(sum){
+        sum = parseFloat(sum)
+    }else{
+        sum = 0.00
+    }
+    var order_item_ids = "id_form-"+form_id+"-order_item_id"
+    var order_item_id = $('#'+order_item_ids).val();
+    if (selectedCountry == 'return')
+    {
+
+        var qnt1 = "id_form-"+form_id+"-quantity_to_return"
+        var quantity_to_return = $("#"+qnt1).val()
+        $.ajax({
+            url: "{% url 'order_return_amount' %}",
+            data: {
+              'quantity_to_return': quantity_to_return ,
+              'order_item_id': order_item_id ,
+            },
+            dataType: 'json',
+            success: function (data) {
+                refund_amount = data.refund_amount;
+                var refund_am = "id_form-"+form_id+"-refund_amt"
+                $('#'+refund_am).val(refund_amount); // save selected id to hidden input
+                sum += parseFloat(refund_amount);
+                $('#id_return_amount_total').val(sum); 
+                
+            }
+        });
+    }
+    
+});
+
 </script>
 <script type="text/javascript">
-$('#form_wrapper').on('click', "select[id$='-refund_opt']",  function(){
+$('#form_wrapper').on('click', "select[id$='-return_opt']",  function(){
     var selectedCountry = $(this).children("option:selected").val();
     if (selectedCountry)
     {
