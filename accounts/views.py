@@ -2713,6 +2713,12 @@ def account_order_details(request, template_name="accounts/order_details.html"):
     return redirect('your_orders')
 
 
+@attr.s
+class TrackerData(object):
+    """docstring for TrackerData"""
+    date = attr.ib(default=None)
+    status = attr.ib(default=None)
+
 @login_required
 def order_tracking(request, template_name="accounts/order_tracking.html"):
     orders_qs = []
@@ -2735,7 +2741,8 @@ def order_tracking(request, template_name="accounts/order_tracking.html"):
     last_six_months_from_today = today + relativedelta(months=-6, hour=0, minute=0, second=0, microsecond=0)
     lst_six_months_till_prev_month = today + relativedelta(months=-6, day=1, hour=0, minute=0, second=0,
                                                            microsecond=0)
-
+   
+    
     if request.method == 'GET':
         order_items_sub_total = decimal.Decimal(0.00)
         shipping_amt = decimal.Decimal(0.00)
@@ -2757,6 +2764,58 @@ def order_tracking(request, template_name="accounts/order_tracking.html"):
             order = get_object_or_404(Order, pk=order_id)
 
         if order:
+
+            store_ord_status_track_dict = {
+                1:1,
+                2:35,
+                3:65,
+                4:35,
+                5:100,
+                6:1,
+            }
+
+            order_consigns_qs = order.order_consigns.all().select_related('status').order_by('status__disp_ord')
+            trackerdata_list = []
+            ord_date = order.order_date.strftime("%b %d %Y")
+            if order.del_api_enum == "self":
+                order_consigns_qs = order_consigns_qs.exclude(status__code=1)
+            for order_consign in order_consigns_qs:
+                trackerdata = TrackerData(
+                    date = order_consign.status_dt.strftime("%b %d %Y"),
+                    status = order_consign.status.title,
+                    )
+                trackerdata_list.append(trackerdata)
+                
+            show_last = False
+            ord_exp_del_dt =  order.delivery_date.strftime("%b %d") if order.delivery_date else None
+            if order.del_api_enum == "self":
+                bar_width = store_ord_status_track_dict.get(order.status)
+                rest_col = 4 - len(trackerdata_list)
+                rest_col_md = rest_col*3
+                if rest_col:
+                    for i in range(0, rest_col-1):
+                        trackerdata = TrackerData()
+                        trackerdata_list.append(trackerdata)
+
+                if not order.status in [4,6]:
+                    show_last = True
+                else:
+                    show_last = False
+            else:
+                bar_width = 1
+                rest_col = 3 - len(trackerdata_list)
+                rest_col_md = rest_col*3
+                if rest_col:
+                    for i in range(0, rest_col-1):
+                        trackerdata = TrackerData()
+                        trackerdata_list.append(trackerdata)
+
+                if not order.status in [4,6]:
+                    show_last = True
+                else:
+                    show_last = False
+
+
             order_items = order.order_items.all()
             order_items_list = list(order_items)
             avail_return_items_list = get_return_items_list(order_items_list)

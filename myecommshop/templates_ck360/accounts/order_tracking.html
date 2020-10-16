@@ -59,6 +59,44 @@ padding-bottom : 10px !important;
     </div>
     {% if order_items %}
     <div class="col-md-8">
+        <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-11 col-11">
+                            <div class="progress">
+                                <div class="progress-bar bg_green" style="width:{{bar_width}}%"></div>
+                            </div>
+                        </div>
+                        {% if show_last %}
+                        <div class="col-md-1  col-1 pl-0">
+                            <img src="{% static '/images/delivered_flag.svg'%}" class="delivery_flag">
+                        </div>
+                        {% endif %}
+
+                    </div>
+                    
+                    <div class="row font_size_14">
+                        <div class="col-md-3">
+                            <p class="mb-0">Submitted</p>
+                            <p class="text-muted">{{ord_date}}</p>
+                        </div>
+                        {% for trackerdata in trackerdata_list  %}
+                            <div class="col-md-3">
+                                <p class="mb-0">{{trackerdata.status|default_if_none:""}}</p>
+                                <p class="text-muted">{{trackerdata.date|default_if_none:""}}</p>
+                            </div>
+                        {% endfor %}
+
+                        {% if show_last %}
+                        {% if ord_exp_del_dt %}
+                            
+                            <div class="col-md-3 pull-right">
+                                <p class="mb-0">Delivered on {{ord_exp_del_dt}}</p>
+                            </div>
+                        {% endif %}
+                            
+                        {% endif %}
+                    </div>
+                   
             <div id="orderDetails" class="">
                 {% for oi in order_items %}
                 <div class="card no_border">
