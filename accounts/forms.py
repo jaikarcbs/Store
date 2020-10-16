@@ -2179,7 +2179,7 @@ class UserProfileAddressForm(forms.ModelForm):
         self.fields['user_profile'].widget = forms.HiddenInput()
         self.fields['state'].required = True
         self.fields['city'].required = True
-        self.fields['address_type'].required = True
+        # self.fields['address_type'].required = True
         self.fields['name'].required = True
         self.fields['phone_no'].required = True
         self.fields['pincode'].required = True
@@ -2203,7 +2203,7 @@ class UserProfileAddressForm(forms.ModelForm):
                 Div(
                     Div(
                         Div(Field('country', css_class='d-input-text'), css_class='d-row d-spacing-large'),
-                        Div(Field('address_type', css_class='d-input-text'), css_class='d-row d-spacing-large'),
+                        # Div(Field('address_type', css_class='d-input-text'), css_class='d-row d-spacing-large'),
                         Div(Field('name', css_class='d-input-text'), css_class='d-row d-spacing-large'),
                         Div(Field('phone_no', css_class='d-input-text'), css_class='d-row d-spacing-large'),
                         Div(Field('pincode', css_class='d-input-text', maxlength='8',
@@ -2226,7 +2226,7 @@ class UserProfileAddressForm(forms.ModelForm):
                 Div(
                     Div(
                         Div(Field('country', css_class='d-input-text'), css_class='d-row d-spacing-large'),
-                        Div(Field('address_type', css_class='d-input-text'), css_class='d-row d-spacing-large'),
+                        # Div(Field('address_type', css_class='d-input-text'), css_class='d-row d-spacing-large'),
                         Div(Field('name', css_class='d-input-text'), css_class='d-row d-spacing-large'),
                         Div(Field('phone_no', css_class='d-input-text'), css_class='d-row d-spacing-large'),
                         Div(Field('pincode', css_class='d-input-text', maxlength='6',

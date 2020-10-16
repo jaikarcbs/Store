@@ -3230,12 +3230,17 @@ def address_update(request, address_id, template_name="accounts/addresses_update
     user_profile = profile.retrieve(request)
     user = request.user
     user_addressess = UserAddress.objects.get(id=address_id)
+    print(user_addressess, user_addressess.address_type,"jjjjjjjjj")
     initial={'user' : user}
     if request.method == 'POST':
         new_address_form = UserProfileAddressForm(request.POST,instance=user_addressess)
         if new_address_form.is_valid():
             with transaction.atomic():
                 new_address_form.save()
+                auto_save_user_addressess = UserAddress.objects.get(id=address_id)
+                auto_save_user_addressess.address_type = 'shipping_information'
+                auto_save_user_addressess.save()
+
 
         return redirect('your_addresses')
     else:
@@ -3253,10 +3258,11 @@ def address_default_set(request, address_id,address_type):
     user_address = UserAddress.objects.get(id=address_id)
     user_address_already_set=None
     if address_type == 'shipping_information':
+
         try:
             user_address_already_set = UserAddress.objects.get(user_name__user__username=user,set_default_address=True,address_type='shipping_information')
         except UserAddress.DoesNotExist:
-            UserAddress.objects.filter(user_name__user__username=user,address_type='shipping_information').update(set_default_address=True)
+            UserAddress.objects.filter(id=address_id,address_type='shipping_information').update(set_default_address=True)
 
         if user_address_already_set:
             with transaction.atomic():
@@ -3377,6 +3383,9 @@ def addresses(request, template_name="accounts/addresses.html"):
                     user_address=new_address_form.save(commit=False)
                     user_address.user_name=user_profile
                     user_address.save()
+                    auto_save_data = UserAddress.objects.get(id=user_address.id)
+                    auto_save_data.address_type = "shipping_information"
+                    auto_save_data.save()
                     return redirect('your_addresses')
         
     else:
