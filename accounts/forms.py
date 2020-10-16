@@ -1380,6 +1380,56 @@ class OrderReturn2Form(forms.ModelForm):
                     'ifsc_code', "enter ifsc code")
 
 
+class OrderReturn3Form(forms.ModelForm):
+    return_amount_total = forms.DecimalField(required=False)
+    def __init__(self, *args, **kwargs):
+        # self.refund_opt=None
+        # if 'refund_opt' in kwargs:
+        #     self.refund_opt=kwargs.pop("refund_opt")
+        super(OrderReturn3Form, self).__init__(*args, **kwargs)
+        self.fields['reason'].required = True
+        self.fields['comments'].required = False
+        self.fields['return_amount_total'].widget.attrs['readonly'] = True
+
+
+    class Meta:
+        model = OrderReturn
+        fields = (
+            'comments',
+            'reason',
+            'return_amount_total',
+            # 'vendor',
+            # 'customer',
+            # 'order',
+            # 'status',
+        )
+
+        widgets = {'comments': forms.Textarea(), }
+
+    # def clean(self):
+    #     cleaned_data = super(OrderReturn2Form, self).clean()
+    #     if self.refund_opt == 'bank_transfer':
+    #         account_no=cleaned_data.get("account_no")
+    #         bank = cleaned_data.get("bank")
+    #         branch_name = cleaned_data.get("branch_name")
+    #         ifsc_code = cleaned_data.get("ifsc_code")
+    #         if not account_no:
+    #             self.add_error(
+    #                 'account_no', "enter account no")
+    #         if not bank:
+    #             self.add_error(
+    #                 'bank', "enter bank name")
+    #         if not branch_name:
+    #             self.add_error(
+    #                 'branch_name', "enter branch name")
+    #         if not ifsc_code:
+    #             self.add_error(
+    #                 'ifsc_code', "enter ifsc code")
+
+
+RETURN_ITEM_OPTIONS = ((None, '-----------'),('return', 'Return Item'),)
+
+
 class OrderReturnItemForm(forms.ModelForm):
     vendor_product_name = forms.CharField(required=False)
     quantity_to_return = forms.IntegerField(required=False)
@@ -1393,6 +1443,13 @@ class OrderReturnItemForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super(OrderReturnItemForm, self).__init__(*args, **kwargs)
+        self.fields['refund_amt'].widget=forms.HiddenInput()
+        if settings.ECOMM_COUNTRY == "UK":
+            self.fields['refund_opt'].widget=forms.HiddenInput()
+            # self.fields['refund_amount'].initial=
+            self.fields['return_opt'] = forms.ChoiceField(choices=RETURN_ITEM_OPTIONS,required=False,)
+
+
 
     class Meta:
         model = OrderReturnItem
@@ -1402,6 +1459,7 @@ class OrderReturnItemForm(forms.ModelForm):
             'actual_order_quantity',
             'quantity',
             'refund_amount',
+            'refund_amt',
 
             'quantity_to_return',
             # 'return_this_item',
@@ -1728,6 +1786,11 @@ class UserProfileDoctorGSTForm(forms.ModelForm):
     class Meta:
         model = UserProfile
         fields = ('registered_under_gst', 'gst_no')
+        if settings.ECOMM_COUNTRY == "UK":
+            labels = {
+            'registered_under_gst': 'Registration Under VAT:',
+            'gst_no': 'VAT No:',
+        }
 
     def __init__(self, *args, **kwargs):
         super(UserProfileDoctorGSTForm, self).__init__(*args, **kwargs)
@@ -1746,7 +1809,10 @@ class UserProfileDoctorGSTForm(forms.ModelForm):
         gst_no = self.cleaned_data.get('gst_no', None)
         if registered_under_gst:
             if not gst_no:
-                raise forms.ValidationError('GST number required !')
+                if settings.ECOMM_COUNTRY == "UK":
+                    raise forms.ValidationError('VAT number required !')
+                else:
+                    raise forms.ValidationError('GST number required !')
 
         return self.cleaned_data['gst_no']
 
