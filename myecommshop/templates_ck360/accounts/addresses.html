@@ -52,6 +52,12 @@ position: relative;
 }
 {% endblock inline_css_style %}
 {% block content_body %}
+<style type="text/css">
+
+.adj_line {
+  margin-left: 65px;
+}
+</style>
 <div class="container mt-5 mb-5">
   <div class="row">
     <div class="col-md-4 ">
@@ -61,16 +67,17 @@ position: relative;
       <div class="container-fluid">
         {% if is_default_view %}
         <div class="mb-2 d-flex justify-content-between">
-          <div><strong>Your Addresses</strong></div>
-          <div><a class="" href="{% url 'your_addresses' %}?csrfmiddlewaretoken={{ csrf_token }}&action=NEW_ADDRESS">
+          <div><strong>Addresses</strong></div>
+          <div style="border: 1px solid lightblue;border-radius: 3px;"><a class="px-1" href="{% url 'your_addresses' %}?csrfmiddlewaretoken={{ csrf_token }}&action=NEW_ADDRESS" style="color: black;">
               + Add Address</a></div>
         </div>
+        {% comment %}
         <div class="row mb-3">
           {% for user_def in user_addressess_default %}
           <div class="col-md-4 ">
             <div class="card bg-light border-light ">
               <div class="card-body ">
-                <h5 class="card-title">{{ user_def.name }}</h5>
+                <h5 class="card-title ">{{ user_def.name }}</h5>
                 <h6><i class="fa fa-check" style="color:green;" aria-hidden="true"></i> {% if user_def.address_type == "shipping_information" %} Shipping Information {% else %} Billing Information {% endif %}</h6>
                 <ul class="list-unstyled">
                   <li>{{ user_def.name |default_if_none:""}}</li>
@@ -80,6 +87,9 @@ position: relative;
                   <li>{{ user_def.country |default_if_none:""}}</li>
                   <li>Ph: {{ user_def.phone_no |default_if_none:""}}</li>
                 </ul>
+                <p><a class="d-link-normal" href="{% url 'your_address_delete' address_id=user_def.id %}" onclick="return show_alert()">
+                    &nbsp; | &nbsp; Delete
+                  </a></p>
                 <p><a class="d-link-normal" href="{% url 'your_address_update' address_id=user_def.id %}">
                     Edit
                   </a></p>
@@ -88,36 +98,90 @@ position: relative;
           </div>
           {% endfor %}
         </div>
+        {% endcomment %}
+
+
+
         <div class="row mb-3">
-          {% for ua in user_addressess %}
-          <div class="col-md-4">
-            <div class="card  bg-light border-light ">
-              <div class="card-body ">
-                <h5 class="card-title">{{ ua.name }}</h5>
-                <h6> {% if ua.address_type == "shipping_information" %} Shipping Information {% else %} Billing Information {% endif %}</h6>
+          {% for user_def in user_addressess_default %}
+          <div class="col-md-4 ">
+            <div class="  border-light ">
+              <div class="card-body " style="border: 1px solid lightblue;border-radius: 4px;width: 305px;">
+                {% comment %}
+                <h6>{% if user_def.address_type == "shipping_information" %} <h5> Default Shipping Address: </h5>{% else %} Billing Address: {% endif %}</h6>
+                {% endcomment %}
+                <h5 class="card-title">{{ user_def.name}}</h5>
                 <ul class="list-unstyled">
-                  <li>{{ ua.name |default_if_none:""}}</li>
-                  <li>{{ ua.address_1 |default_if_none:""}}</li>
-                  <li>{{ ua.address_2 |default_if_none:""}}</li>
-                  <li>{{ ua.city |default_if_none:""}} {{ ua.state |default_if_none:""}} {{ ua.pincode |default_if_none:""}}</li>
-                  <li>{{ ua.country |default_if_none:""}}</li>
-                  <li>Ph: {{ ua.phone_no |default_if_none:""}}</li>
+                  <!-- <li>{{ user_def.name |default_if_none:""}}</li> -->
+                  <li>{{ user_def.phone_no |default_if_none:""}}</li>
+                  <li>{{ user_def.address_1 |default_if_none:""}}</li>
+                  <li>{{ user_def.address_2 |default_if_none:""}}</li>
+                  <li>{{ user_def.city |default_if_none:""}} {{ user_def.state |default_if_none:""}} {{ user_def.pincode |default_if_none:""}}</li>
+                  <li>{{ user_def.country |default_if_none:""}}</li>
                 </ul>
-                <p><a class="d-link-normal" href="{% url 'your_address_update' address_id=ua.id %}">
-                    Edit
-                  </a>
-                  <a class="d-link-normal" href="{% url 'your_address_delete' address_id=ua.id %}" onclick="return show_alert()">
-                    &nbsp; | &nbsp; Delete
-                  </a>
-                  <a class="d-link-normal" href="{% url 'address_default_set' address_id=ua.id address_type=ua.address_type%}" onclick="return show_alert_def()">
-                    &nbsp; | &nbsp; Set as Default
-                  </a></p>
+                <div class="row">
+                  <div class="col-md-6">
+                          <a class="d-link-normal" href="{% url 'your_address_delete' address_id=user_def.id %}" onclick="return show_alert()"  style="margin-left: 30px;">
+                              <svg aria-hidden="true" focusable="false" data-prefix="far" data-icon="trash-alt" class="svg-inline--fa fa-trash-alt fa-w-14" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512" style="height: 15px;margin-top: -4px;color: lightgray;"><path fill="currentColor" d="M268 416h24a12 12 0 0 0 12-12V188a12 12 0 0 0-12-12h-24a12 12 0 0 0-12 12v216a12 12 0 0 0 12 12zM432 80h-82.41l-34-56.7A48 48 0 0 0 274.41 0H173.59a48 48 0 0 0-41.16 23.3L98.41 80H16A16 16 0 0 0 0 96v16a16 16 0 0 0 16 16h16v336a48 48 0 0 0 48 48h288a48 48 0 0 0 48-48V128h16a16 16 0 0 0 16-16V96a16 16 0 0 0-16-16zM171.84 50.91A6 6 0 0 1 177 48h94a6 6 0 0 1 5.15 2.91L293.61 80H154.39zM368 464H80V128h288zm-212-48h24a12 12 0 0 0 12-12V188a12 12 0 0 0-12-12h-24a12 12 0 0 0-12 12v216a12 12 0 0 0 12 12z" ></path></svg> <span>   DELETE</span>
+                          </a>
+                  </div>
+                  <div class="col-md-6">
+                          <a class="d-link-normal" href="{% url 'your_address_update' address_id=user_def.id %}" style="margin-left: 29px;">
+                           <i class="fa fa-edit " style="color: lightgray;" ></i> <span> EDIT</span>
+                          </a>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
           {% endfor %}
         </div>
-        {% endif %}
+
+        <div class="row mb-3">
+          {% for ua in user_addressess %}
+          <div class="col-md-6 mt-2">
+            <div class=" border-light ">
+              <div class="card-body "style="border: 1px solid lightblue;border-radius: 4px;width: 305px; height: 290px;">
+                {% comment %}
+                <h5> {% if ua.address_type == "shipping_information" %} Shipping Address {% else %} Billing Address {% endif %}</h5>
+                {% endcomment %}
+                <ul class="list-unstyled">
+                  <li>{{ ua.name |default_if_none:""}}</li>
+                  <li>{{ ua.phone_no |default_if_none:""}}</li>
+                  <li>{{ ua.address_1 |default_if_none:""}}</li>
+                  <li>{{ ua.address_2 |default_if_none:""}}</li>
+                  <li>{{ ua.city |default_if_none:""}} {{ ua.state |default_if_none:""}} {{ ua.pincode |default_if_none:""}}</li>
+                  <li>{{ ua.country |default_if_none:""}}</li>
+                </ul>
+                <div class="row" style="margin-left: 22px;">
+                  <div class="col-md-6">
+                          <a class="d-link-normal" href="{% url 'your_address_delete' address_id=ua.id %}" onclick="return show_alert()"  style="margin-left: 0px;">
+                              <svg aria-hidden="true" focusable="false" data-prefix="far" data-icon="trash-alt" class="svg-inline--fa fa-trash-alt fa-w-14" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512" style="height: 15px;color: lightgray;"><path fill="currentColor" d="M268 416h24a12 12 0 0 0 12-12V188a12 12 0 0 0-12-12h-24a12 12 0 0 0-12 12v216a12 12 0 0 0 12 12zM432 80h-82.41l-34-56.7A48 48 0 0 0 274.41 0H173.59a48 48 0 0 0-41.16 23.3L98.41 80H16A16 16 0 0 0 0 96v16a16 16 0 0 0 16 16h16v336a48 48 0 0 0 48 48h288a48 48 0 0 0 48-48V128h16a16 16 0 0 0 16-16V96a16 16 0 0 0-16-16zM171.84 50.91A6 6 0 0 1 177 48h94a6 6 0 0 1 5.15 2.91L293.61 80H154.39zM368 464H80V128h288zm-212-48h24a12 12 0 0 0 12-12V188a12 12 0 0 0-12-12h-24a12 12 0 0 0-12 12v216a12 12 0 0 0 12 12z" ></path></svg> <span>   DELETE</span>
+                          </a>
+                  </div>
+                  <div class="col-md-6">
+                          <a class="d-link-normal" href="{% url 'your_address_update' address_id=ua.id %}" style="margin-left: 0px;">
+                           <i class="fa fa-edit " style="color: lightgray;" ></i> <span> EDIT</span>
+                          </a>
+                  </div>
+                </div>
+
+                <div class="row" style="margin-left: 70px;margin-top: 18px;">
+
+                  <a class="d-link-normal" href="{% url 'address_default_set' address_id=ua.id address_type=ua.address_type%}" onclick="return show_alert_def()">
+                    Set as Default
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+
+
+{% endif %}
+
+
         {% if new_address_form %}
         {% if messages %}
         <ul class="list-unstyled messages">

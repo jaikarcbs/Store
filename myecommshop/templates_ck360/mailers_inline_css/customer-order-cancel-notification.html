@@ -19,16 +19,16 @@
 
 <body style="margin: 0;font-family: Open Sans;font-weight: 400;color: #666666;">
 
-    <div class="container" style="max-width: 700px;margin: 0 auto;border: 1px solid #dddddd; margin-top: 30px;padding: 20px;">
+    <div class="container" style="max-width: 700px;margin: 0 auto;border: 1px solid #dddddd; margin-top: 30px;padding: 20px;font-size: 14px;">
        
         <section class="container" >
 
             <img src="cid:logo_png.png" class="img-fluid" style="width: 100px;">
-            
-            <p class="mt-4" style="font-size: 13px;"><b>Hi, {{username}}</b></p>
-            <div class="text-justify" style="font-size: 13px;">
+            <p class="mt-4" style="font-size: 16px;"><b>Hi, {{username}}</b></p>
+            <div class="text-justify" style="font-size: 14px;">
                 <p>Greetings from CloudKart360!!!</p>
-                <p>As per your request, the cancellation of your return for CloudKart360 <b>Order No. {{order_id}} </b>has been successfully processed.</p>
+
+                <p>As per your request, the cancellation of your {% if items %} part of an order {% else %} order {% endif %} for CloudKart360 <b>Order No. {{order_id}} </b>has been successfully processed.</p>
                 <p>The Cancellation details are as follows:</p>
                 {% if return_id %}
                 <p class="mb-0"><b>Return ID:</b>{{return_id}}</p>
@@ -49,6 +49,9 @@
                 <p class="mb-0"><b>MRP:</b>{{item.price}}</p>
                 <p class="mb-0"><b>Sub Total:</b>{{item.item_total|currency}}</p>
                 {% endfor %}
+                {% if order.shipping_charges %}
+                <p><b>Shipping Charges:</b>{{order.shipping_charges|currency}}</p>
+                {% endif %}
                 <p><b>Grand Total:</b>{{order.order_total|currency}}</p>
                 {% endwith %}
                 {% endfor %}

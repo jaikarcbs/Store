@@ -29,19 +29,19 @@
                 <tr id="wishlist" class="" onclick="show_hightlight(this)">
                     <td class="text-center"><i class="fa fa-heart-o"></td>
                     <td class="font_size_14 ">
-                        <a href="{% url 'wishlist' %}" class="no_decor">Whish List</a></td>
+                        <a href="{% url 'wishlist' %}" class="no_decor">Wish List</a></td>
                 </tr>
                 <tr id="address" class="" onclick="show_hightlight(this)">
                     <td class="text-center"><i class="fa fa-home"></i></td>
                     <td class="font_size_14 ">
-                        <a href="{% url 'your_addresses' %}" class="no_decor">Your Address</a></td>
+                        <a href="{% url 'your_addresses' %}" class="no_decor">Address</a></td>
                 </tr>
+                {% comment %}
                 <tr id="reward_points" class="" onclick="show_hightlight(this)">
                     <td class="text-center"><i class="fa fa-trophy"></i></td>
                     <td class="font_size_14 ">
                         <a href="{% url 'reward_points' %}" class="no_decor">Reward Points</a></td>
                 </tr>
-                {% comment %}
                 <tr>
                     <td class="text-center"><img src="{% static '/images/Tracking.svg'%}"></td>
                     <td class="font_size_14 ">
