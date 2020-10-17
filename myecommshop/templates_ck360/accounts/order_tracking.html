@@ -52,91 +52,122 @@ padding-bottom : 10px !important;
 {% endblock inline_css_style %}
 {% block content_body %}
 <div id="yourOrders" role="main">
-<div class="container-fluid mt-5 mb-5">
+<div class="container mt-5 mb-5">
   <div class="row">
-    <div class="col-md-3">
+    <div class="col-md-4">
       {% include 'your_account_menu.html'%}
     </div>
     {% if order_items %}
-    <div class="col-md-9">
-      
+    <div class="col-md-8">
+        <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-11 col-11">
+                            <div class="progress">
+                                <div class="progress-bar bg_green" style="width:{{bar_width}}%"></div>
+                            </div>
+                        </div>
+                        {% if show_last %}
+                        <div class="col-md-1  col-1 pl-0">
+                            <img src="{% static '/images/delivered_flag.svg'%}" class="delivery_flag">
+                        </div>
+                        {% endif %}
+
+                    </div>
+                    
+                    <div class="row font_size_14">
+                        <div class="col-md-3">
+                            <p class="mb-0">Submitted</p>
+                            <p class="text-muted">{{ord_date}}</p>
+                        </div>
+                        {% for trackerdata in trackerdata_list  %}
+                            <div class="col-md-3">
+                                <p class="mb-0">{{trackerdata.status|default_if_none:""}}</p>
+                                <p class="text-muted">{{trackerdata.date|default_if_none:""}}</p>
+                            </div>
+                        {% endfor %}
+
+                        {% if show_last %}
+                        {% if ord_exp_del_dt %}
+                            
+                            <div class="col-md-3 pull-right">
+                                <p class="mb-0">Delivered on {{ord_exp_del_dt}}</p>
+                            </div>
+                        {% endif %}
+                            
+                        {% endif %}
+                    </div>
+                   
             <div id="orderDetails" class="">
-              
-             
-             
-
-             
                 {% for oi in order_items %}
-
                 <div class="card no_border">
                   {% with order_return_item=oi.orderreturnitem_set.all|first %}
                 <div class="card-body">
                     <div class="row">
                   <div class="col-md-3">
-                                                            <a class="d-link-normal"
-                                                                href="{% url 'catalog_product' product_slug=oi.vendor_product.product.slug %}?vendor_slug={{ oi.order_item.vendor_product.vendor.slug }}">
-                                                                <img alt="{{ oi.order_item.title }}"
-                                                                aria-hidden="true"
-                                                                class="yo-critical-feature"
-                                                                title="{{ oi.order_item.title }}"
-                                                                width="90" height="68"
-                                                                src="{% if oi.order_item.vendor_product.product.image and oi.order_item.vendor_product.product.image_thumbnail %}{{ oi.order_item.vendor_product.product.image_thumbnail.url }}{% else %}/static/dist/images/{{ no_image_placeholder_path }}{% endif %}"
-                                                                onError="this.onerror=null;this.src='/static/dist/images/{{ no_image_placeholder_path }}';">
-                                                            </a>
-                                                        </div>
-                                                         <div class="col-md-3">
-                                                        <p class="mb-0"><strong>    <a class="d-link-normal"
-                                                                href="{% url 'catalog_product' product_slug=oi.vendor_product.product.slug %}?vendor_slug={{ oi.order_item.vendor_product.vendor.slug }}">
-                                                                {{ oi.title }}
-                                                            </a></strong></p>
-                                                        <p class="font_size_14 mb-0">
-                                                            
-                                                                Sold by: {{ oi.vendor_product.vendor.title }}
-                                                           </p>
-                                                       
-                                                        <p class="card-text mb-0"><strong><i class=""></i>
-                                                                       
-                                                                    {{ oi.item_total|currency }}
-                                                                </strong></p>
-                                                                 </div>
-                                                                
+                <a class="d-link-normal"
+                    href="{% url 'catalog_product' product_slug=oi.vendor_product.product.slug %}?vendor_slug={{ oi.order_item.vendor_product.vendor.slug }}">
+                    <img alt="{{ oi.order_item.title }}"
+                    aria-hidden="true"
+                    class="yo-critical-feature"
+                    title="{{ oi.order_item.title }}"
+                    width="90" height="68"
+                    src="{% if oi.vendor_product.product.image and oi.vendor_product.product.image_thumbnail %}{{ oi.vendor_product.product.image_thumbnail.url }}{% else %}/static/dist/images/{{ no_image_placeholder_path }}{% endif %}"
+                    onError="this.onerror=null;this.src='/static/dist/images/{{ no_image_placeholder_path }}';">
+                </a>
+            </div>
+             <div class="col-md-3">
+            <p class="mb-0"><strong>    <a class="d-link-normal"
+                    href="{% url 'catalog_product' product_slug=oi.vendor_product.product.slug %}?vendor_slug={{ oi.order_item.vendor_product.vendor.slug }}">
+                    {{ oi.title }}
+                </a></strong></p>
+            <p class="font_size_14 mb-0">
+                
+                    Sold by: {{ oi.vendor_product.vendor.title }}
+               </p>
+           
+            <p class="card-text mb-0"><strong><i class=""></i>
+                           
+                        {{ oi.item_total|currency }}
+                    </strong></p>
+                     </div>
+                    
 
-  </div>
-</div>
-    {% endwith %}
-  {% endfor %}
-    <hr>
-                    <div class="row font_size_14">
-                        <div class="col-md-3">
-                            <p class="mb-0 ml-2"><strong>Ordered On</strong></p>
-                            <p class="mb-0 ml-2">{{ order.order_date }}</p>
-                        </div>
-                        <div class="col-md-3">
-                            <p class="mb-0"><strong>Delivery expected</strong></p>
-                            <p class="mb-0">by {{ order.delivery_date }}</p>
-                        </div>
-                        <div class="col-md-3">
-                            <p class="mb-0"><strong>Shipping Address</strong></p>
-                            <p class="mb-0">{{ order.shipping_name }}</p>
-                            <p class="mb-0">{{ order.shipping_address_1 }}</p>
-                            {% if order.shipping_address_2 %}
-                            <p class="mb-0">{{ order.shipping_address_2 }}</p>
-                            {% endif  %}
-                            <p class="mb-0">{{ order.shipping_city_name }}, {{ order.shipping_county }}
-                                    - {{ order.shipping_zip }}</p>
-                                    <p class="mb-0">{{ order.shipping_country }}</p>
-                        </div>
-                        <div class="col-md-3  text-right">
-                            <p class="mb-0 mr-2">Order Total: <strong><i ></i>{{ order.order_total|currency }}</strong></p>
-                       </div>
-                    </div>
+            </div>
+            </div>
+            {% endwith %}
+            {% endfor %}
+            <hr>
+            <div class="row font_size_14">
+            <div class="col-md-3">
+            <p class="mb-0 ml-2"><strong>Ordered On</strong></p>
+            <p class="mb-0 ml-2">{{ order.order_date }}</p>
+            </div>
+            <div class="col-md-3">
+            <p class="mb-0"><strong>Delivery expected</strong></p>
+            <p class="mb-0">by {{ order.delivery_date }}</p>
+            </div>
+            <div class="col-md-3">
+            <p class="mb-0"><strong>Shipping Address</strong></p>
+            <p class="mb-0">{{ order.shipping_name }}</p>
+            <p class="mb-0">{{ order.shipping_address_1 }}</p>
+            {% if order.shipping_address_2 %}
+            <p class="mb-0">{{ order.shipping_address_2 }}</p>
+            {% endif  %}
+            <p class="mb-0">{{ order.shipping_city_name }}, {{ order.shipping_county }}
+            - {{ order.shipping_zip }}</p>
+            <p class="mb-0">{{ order.shipping_country }}</p>
+            </div>
+            <div class="col-md-3  text-right">
+            <p class="mb-0 mr-2">Order Total: <strong><i ></i>{{ order.order_total|currency }}</strong></p>
+            </div>
+            </div>
 
 </div>
 </div>
 </div>
 {% endif %}
 {% if not order_items %}
-  <div class="col-md-9">
+  <div class="col-md-8">
   
        {% comment %}
         {% if search %}
@@ -196,16 +227,16 @@ padding-bottom : 10px !important;
                         {% for oi in order.order_item_list %}
                             {% with order_return_item=oi.order_item.orderreturnitem_set.all|first %}
                         <div class="col-md-3">
-                                                            <a class="d-link-normal"
-                                                                href="{% url 'catalog_product' product_slug=oi.order_item.vendor_product.product.slug %}?vendor_slug={{ oi.order_item.vendor_product.vendor.slug }}">
-                                                                <img alt="{{ oi.order_item.title }}"
-                                                                aria-hidden="true"
-                                                                class="yo-critical-feature"
-                                                                title="{{ oi.order_item.title }}"
-                                                                width="90" height="68"
-                                                                src="{% if oi.order_item.vendor_product.product.image and oi.order_item.vendor_product.product.image_thumbnail %}{{ oi.order_item.vendor_product.product.image_thumbnail.url }}{% else %}/static/dist/images/{{ no_image_placeholder_path }}{% endif %}"
-                                                                onError="this.onerror=null;this.src='/static/dist/images/{{ no_image_placeholder_path }}';">
-                                                            </a>
+                                    <a class="d-link-normal"
+                                        href="{% url 'catalog_product' product_slug=oi.order_item.vendor_product.product.slug %}?vendor_slug={{ oi.order_item.vendor_product.vendor.slug }}">
+                                        <img alt="{{ oi.order_item.title }}"
+                                        aria-hidden="true"
+                                        class="yo-critical-feature"
+                                        title="{{ oi.order_item.title }}"
+                                        width="90" height="68"
+                                        src="{% if oi.order_item.vendor_product.product.image and oi.order_item.vendor_product.product.image_thumbnail %}{{ oi.order_item.vendor_product.product.image_thumbnail.url }}{% else %}/static/dist/images/{{ no_image_placeholder_path }}{% endif %}"
+                                        onError="this.onerror=null;this.src='/static/dist/images/{{ no_image_placeholder_path }}';">
+                                    </a>
                                                         </div>
                                                     
                                                     <div class="col-md-3">

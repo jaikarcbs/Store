@@ -303,10 +303,17 @@
                                                 <hr>
                                             </div>
                                             <div class="col-md-12" style="padding:5px;">
-                                                <div class="col-md-12 mr-3" style="padding:15px;"><input type="checkbox" id="ckbCheckAllvendors" name="vendors" value="all_vendors">All vendors</div>
+                                                <div class="col-md-12 mr-3 custom-control custom-checkbox" style="padding:15px;">
+                                                    <input type="checkbox" class="checkboxinput custom-control-input" id="ckbCheckAllvendors" name="vendors" value="all_vendors">
+                                                    <label for="ckbCheckAllvendors" class="custom-control-label">All vendors</label>
+                                                </div>
                                                 <div class="row" style=" padding-left:15px; ">
                                                     {% for vendor in vendors_list%}
-                                                    <div class="col-md-3"> <input type="checkbox" class="vendors" name="vendors" value="{{vendor.slug}}">{{vendor.title}}</div>
+                                                    <div class="col-md-3 custom-control custom-checkbox"><input type="checkbox" class="
+                                                    checkboxinput custom-control-input vendors" id="{{vendor.slug}}" name="vendors" value="
+                                                    {{vendor.slug}}">
+                                                    <label for="{{vendor.slug}}" class="custom-control-label">
+                                                    {{vendor.title}}</label></div>
                                                     {%endfor%}
                                                 </div>
                                             </div>

@@ -274,7 +274,7 @@ class CartItemSerializer(serializers.ModelSerializer):
             return obj.quantity * obj.vendor_product.price_incl_tax
     def get_save_amount(self, obj):
         if obj.vendor_product.discount_percent > 0:
-            return obj.vendor_product.price_incl_tax - obj.vendor_product.get_discounted_price_incl_tax()
+            return (obj.vendor_product.price_incl_tax - obj.vendor_product.get_discounted_price_incl_tax())*obj.quantity
 
 
     class Meta:

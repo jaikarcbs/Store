@@ -37,6 +37,7 @@ url(r'^password_reset/$',auth_views.PasswordResetView.as_view(form_class=EmailVa
     url(r'^order_info/$', views.order_info, {'template_name': 'registration/order_info.html'}, 'order_info'),
     url(r'^order_info_partial/$', views.order_info_partial, {'template_name': 'registration/order_info_partial.html'}, 'order_info_partial'),
     url(r'^order_return/(?P<order_id>[-\w]+)/$', views.order_return, {'template_name': 'registration/order_return_partial2.html'}, 'order_return'),
+    url(r'^order_return_new/(?P<order_id>[-\w]+)/$', views.order_return_new, {'template_name': 'registration/order_return_partial2.html'}, 'order_return_new'),
     # url(r'^return_detail/(?P<order_return_id>[-\w]+)/$', views.return_detail, {'template_name': 'registration/return_detail.html'}, 'return_detail'),
     url(r'^return_detail/(?P<order_return_id>[-\w]+)/$', views.return_detail, {'template_name': 'registration/return_detail_partial.html'}, 'return_detail_partial'),
     url(r'^register_success/', views.register_success, {}, 'register_success'),

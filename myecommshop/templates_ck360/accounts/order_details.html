@@ -339,7 +339,7 @@ list-style-type: none;
             <section class="breadcrumb-section breadcrumb-section-xs">
                   <div class="container-fluid breadcrumb-container no-bottom-margin">
                     <nav class="breadcrumb breadcrumb_ck360 ">
-                      <a href="{% url 'your_account' %}" class="breadcrumb-item">Your Account </a>
+                      <a href="{% url 'login_security' %}" class="breadcrumb-item">Your Account </a>
                       <a href="{% url 'your_orders' %}" class="breadcrumb-item">Your Orders </a>
                         <span class="breadcrumb-item active"> Order Details</span>
                     </nav>
@@ -572,6 +572,53 @@ list-style-type: none;
                 </div>
               </div>
             {% endif %}
+            {% if order.status == completed %}
+                          <div class="d-row">
+                            <div class="d-row text-center">
+                              <strong>Package was handed directly to the customer.</strong>
+                            </div>
+                            <br>
+                            <div class="d-row">
+                            </div>
+                          </div>
+                         
+                                        {% if avail_quantity %}
+                                          {% comment %}
+                                  {{avail_quantity}}{{oi.quantity}}
+                                {% endcomment %}
+                            <div class="d-row text-center mb-2">
+                                <span class="d-button d-button-normal d-spacing-mini d-button-base" id="returnOrReplace">
+                                   {% if not request.user.is_authenticated and not request.user.is_staff and not request.user.is_superuser %}
+                                  <div class="nav-item ml-2 clk_FormReq" id="login" style="padding-top:10px;">
+                                    <a href="{% url 'login' %}">
+                                    {# Return or replace items #}
+                                    Return items
+                                    </a>
+                                  </div>
+                                  {% else %}
+                                  <span class="d-button-inner">
+                                    <a id="Return-or-replace-items_1" href="" data-toggle="modal" data-target="#myModal2" data-url="{% url 'order_details_partial' order_id=order.id %}" class="d-button-text" role="button">
+                                      Return items
+                                    </a>
+                                  </span>
+                                  {% endif %}
+
+                                </span>
+                              </div>
+                              {% endif %}
+                              <div class="d-button-stack text-center mb-2">
+                              {% if order_return_item %}
+                                <span class="d-button d-button-normal d-spacing-mini d-button-base" id="cancelOrder__1">
+                                  <span class="d-button-inner">
+                                    <a id="Cancel_order_1__1" href="" class="d-button-text" data-toggle="modal" data-target="#myModal2" data-url="{% url 'order_return_details_partial' order_id=order.id %}" role="button" style="width:250px;">
+                                      View Return Status
+                                    </a>
+                                  </span>
+                                </span>
+                              {% endif %}
+                              
+                          </div>
+                        {% endif %}
             {% for oi in order_items %}
               {% with order_return_item=oi.orderreturnitem_set.all|first %}
               <div class="d-box shipment">
@@ -592,16 +639,7 @@ list-style-type: none;
                             {% endif %}
                           </span>
                         </div>
-                        {% if order.status == completed %}
-                          <div class="d-row">
-                            <div class="d-row text-center">
-                              <strong>Package was handed directly to the customer.</strong>
-                            </div>
-                            <br>
-                            <div class="d-row">
-                            </div>
-                          </div>
-                        {% endif %}
+                        
                       </div>
                       
                   </div>
@@ -702,45 +740,13 @@ list-style-type: none;
                         <div class="col-6 col-sm-6 text-right">
                           <div class="row">
                               <div class="col-md-6">
-                            <div class="d-button-stack">
-                              {% if order_return_item %}
-                                <span class="d-button d-button-normal d-spacing-mini d-button-base" id="cancelOrder__1">
-                                  <span class="d-button-inner">
-                                    <a id="Cancel_order_1__1" href="" class="d-button-text" data-toggle="modal" data-target="#myModal2" data-url="{% url 'order_return_details_partial' order_id=order.id %}" role="button" style="width:250px;">
-                                      View Return/Replace Status
-                                    </a>
-                                  </span>
-                                </span>
-                              {% endif %}
-                              {% if order.status == completed %}
-                                {% if avail_quantity %}
-                                  {% comment %}
-                                  {{avail_quantity}}{{oi.quantity}}
-                                {% endcomment %}
-                                <span class="d-button d-button-normal d-spacing-mini d-button-base" id="returnOrReplace">
-                                   {% if not request.user.is_authenticated and not request.user.is_staff and not request.user.is_superuser %}
-                                  <div class="nav-item ml-2 clk_FormReq" id="login" style="padding-top:10px;">
-                                    <a href="{% url 'login' %}">
-                                    Return or replace items
-                                    </a>
-                                  </div>
-                                  {% else %}
-                                  <span class="d-button-inner">
-                                    <a id="Return-or-replace-items_1" href="" data-toggle="modal" data-target="#myModal2" data-url="{% url 'order_details_partial' order_id=order.id %}" class="d-button-text" role="button">
-                                      Return or replace items
-                                    </a>
-                                  </span>
-                                  {% endif %}
-
-                                </span>
-                              {% endif %}
+                           
+                          </div>
+                            {% comment %}
                               {% if oi.can_return %}
                                 c
                               {% endif %}
                             {% endif %}
-                          </div>
-                          </div>
-                            {% comment %}
                             {% if order.status != completed and order.status != cancelled %}
                               <span class="d-button d-button-normal d-spacing-mini d-button-base" id="cancelOrder">
                                 <span class="d-button-inner">

@@ -91,7 +91,7 @@ from .forms import (ExampleFormSetHelper, OrderCancel2Form, OrderCancel3Form,Ord
                     OrderReturnItemForm, OrderReturnItemFormSet, RefundForm,
                     UserCreateForm, UsernameChangeForm,
                     UserPreferredVendorForm, UserProfileAddressForm,
-                    UserProfileForm, VendorAdminCreateForm)
+                    UserProfileForm, VendorAdminCreateForm,OrderReturn3Form)
 from .models import (CustomerCart, CustomerCartDesc, CustomerCartItem,
                      CustomerCategoryRewardPoint, CustomerSummary,
                      EmailSubscriber, RegisteredYearCode, UserAddress,
@@ -1210,57 +1210,72 @@ def return_order_transaction(order_return_dict, order_return_items, order, order
         if return_quantity and return_opt:
             order_return = OrderReturn.objects.create(
                 order=order, vendor_id=order.vendor_id, customer=request.user, comments=comments, reason=reason, status=OrderReturn.SUBMITTED,refund=refund)
-            if account_no:
-                refund_ins = Refund.objects.create(order_return=order_return,account_no=account_no,bank=bank,branch_name=branch_name,ifsc_code=ifsc_code)
+            if settings.ECOMM_COUNTRY == "UK":
+                refund_date = timezone.now()
+                payment_txnid = None
+                refund_amt = None
+                refund_response = None
+                refund_ins = Refund.objects.create(order_return=order_return,refund_date=refund_date,payment_txnid=payment_txnid,refund_amt=refund_amt,refund_response=refund_response)
                 order_return.refund = refund_ins
                 order_return.save()
-            if return_quantity:
-                if refund_opt == 'bank_transfer' and not account_no:
-                    msg = 'enter bank details.'
-                    raise OrderReturnException(msg)
-                if return_quantity > order_quantity:
-                    msg = 'return quantity cant be > order quantity.'
-                    raise OrderReturnException(msg)
-                error_return = False
-                if not return_opt:
-                    msg = 'enter return/repace option'
-                    raise OrderReturnException(msg)
-                if return_opt =='return' and not refund_opt:
-                    msg = 'enter payment option'
-                    raise OrderReturnException(msg)
-                if return_opt == 'return':
-                    returned_qty = ReturnProductStockRecord.objects.filter(
-                        order=order, vendor_product=item_dict.get('vendor_product', None)).aggregate(Sum('quantity'))
-                    # returned_qty = ReturnProductStockRecord.objects.filter(
-                    #     order=order, vendor_id=order.vendor_id, product=orderitem.product).aggregate(Sum('quantity'))
-                    # print returned_qty['quantity__sum']
+                if return_quantity:
+                    if return_quantity > order_quantity:
+                        msg = 'return quantity cant be > order quantity.'
+                        raise OrderReturnException(msg)
+                    error_return = False
+            else:
+                if account_no:
+                    refund_ins = Refund.objects.create(order_return=order_return,account_no=account_no,bank=bank,branch_name=branch_name,ifsc_code=ifsc_code)
+                    order_return.refund = refund_ins
+                    order_return.save()
+                if return_quantity:
+                    if refund_opt == 'bank_transfer' and not account_no:
+                        msg = 'enter bank details.'
+                        raise OrderReturnException(msg)
+                    if return_quantity > order_quantity:
+                        msg = 'return quantity cant be > order quantity.'
+                        raise OrderReturnException(msg)
+                    error_return = False
+                    if not return_opt:
+                        msg = 'enter return/repace option'
+                        raise OrderReturnException(msg)
+                    if return_opt =='return' and not refund_opt:
+                        msg = 'enter payment option'
+                        raise OrderReturnException(msg)
+            print(return_opt,'--------')
+            if return_opt == 'return':
+                returned_qty = ReturnProductStockRecord.objects.filter(
+                    order=order, vendor_product=item_dict.get('vendor_product', None)).aggregate(Sum('quantity'))
+                # returned_qty = ReturnProductStockRecord.objects.filter(
+                #     order=order, vendor_id=order.vendor_id, product=orderitem.product).aggregate(Sum('quantity'))
+                # print returned_qty['quantity__sum']
 
-                    # *********************************
-                    orderitem=None
-                    for oi in order_items:
-                        if oi.vendor_product == item_dict.get('vendor_product', None):
-                            orderitem = oi
-                    assert orderitem
-                    # *********************************
+                # *********************************
+                orderitem=None
+                for oi in order_items:
+                    if oi.vendor_product == item_dict.get('vendor_product', None):
+                        orderitem = oi
+                assert orderitem
+                # *********************************
 
-                    if returned_qty['quantity__sum'] is None or (returned_qty['quantity__sum'] + return_quantity) <= actual_order_quantity:
+                if returned_qty['quantity__sum'] is None or (returned_qty['quantity__sum'] + return_quantity) <= actual_order_quantity:
 
-                        stock_issue = ProductStockIssue.objects.filter(order_line=orderitem)
-                        order_return_item = OrderReturnItem.objects.create(
-                            order_return=order_return, order=order, order_line=orderitem, vendor_product=orderitem.vendor_product, stock_record=stock_issue.first().stock_record, quantity=return_quantity,return_opt=return_opt,refund_opt=refund_opt)
-
-                        ReturnProductStockRecord.objects.create(
-                            order_return=order_return, order_return_item=order_return_item, order=order, vendor_product=orderitem.vendor_product, quantity=return_quantity)
-                    else:
-                        raise OrderReturnException('Cant Return More than order quantity !')
-                else:
-                    orderitem=None
-                    for oi in order_items:
-                        if oi.vendor_product == item_dict.get('vendor_product', None):
-                            orderitem = oi
-                    assert orderitem
+                    stock_issue = ProductStockIssue.objects.filter(order_line=orderitem)
                     order_return_item = OrderReturnItem.objects.create(
-                            order_return=order_return, order=order, order_line=orderitem, vendor_product=orderitem.vendor_product, quantity=return_quantity,return_opt=return_opt,refund_opt=refund_opt)
+                        order_return=order_return, order=order, order_line=orderitem, vendor_product=orderitem.vendor_product, stock_record=stock_issue.first().stock_record, quantity=return_quantity,return_opt=return_opt,refund_opt=refund_opt)
+
+                    ReturnProductStockRecord.objects.create(
+                        order_return=order_return, order_return_item=order_return_item, order=order, vendor_product=orderitem.vendor_product, quantity=return_quantity)
+                else:
+                    raise OrderReturnException('Cant Return More than order quantity !')
+            else:
+                orderitem=None
+                for oi in order_items:
+                    if oi.vendor_product == item_dict.get('vendor_product', None):
+                        orderitem = oi
+                assert orderitem
+                order_return_item = OrderReturnItem.objects.create(
+                        order_return=order_return, order=order, order_line=orderitem, vendor_product=orderitem.vendor_product, quantity=return_quantity,return_opt=return_opt,refund_opt=refund_opt)
         else:
             pass
     if error_return:
@@ -2698,6 +2713,12 @@ def account_order_details(request, template_name="accounts/order_details.html"):
     return redirect('your_orders')
 
 
+@attr.s
+class TrackerData(object):
+    """docstring for TrackerData"""
+    date = attr.ib(default=None)
+    status = attr.ib(default=None)
+
 @login_required
 def order_tracking(request, template_name="accounts/order_tracking.html"):
     orders_qs = []
@@ -2720,7 +2741,8 @@ def order_tracking(request, template_name="accounts/order_tracking.html"):
     last_six_months_from_today = today + relativedelta(months=-6, hour=0, minute=0, second=0, microsecond=0)
     lst_six_months_till_prev_month = today + relativedelta(months=-6, day=1, hour=0, minute=0, second=0,
                                                            microsecond=0)
-
+   
+    
     if request.method == 'GET':
         order_items_sub_total = decimal.Decimal(0.00)
         shipping_amt = decimal.Decimal(0.00)
@@ -2742,6 +2764,58 @@ def order_tracking(request, template_name="accounts/order_tracking.html"):
             order = get_object_or_404(Order, pk=order_id)
 
         if order:
+
+            store_ord_status_track_dict = {
+                1:1,
+                2:35,
+                3:65,
+                4:35,
+                5:100,
+                6:1,
+            }
+
+            order_consigns_qs = order.order_consigns.all().select_related('status').order_by('status__disp_ord')
+            trackerdata_list = []
+            ord_date = order.order_date.strftime("%b %d %Y")
+            if order.del_api_enum == "self":
+                order_consigns_qs = order_consigns_qs.exclude(status__code=1)
+            for order_consign in order_consigns_qs:
+                trackerdata = TrackerData(
+                    date = order_consign.status_dt.strftime("%b %d %Y"),
+                    status = order_consign.status.title,
+                    )
+                trackerdata_list.append(trackerdata)
+                
+            show_last = False
+            ord_exp_del_dt =  order.delivery_date.strftime("%b %d") if order.delivery_date else None
+            if order.del_api_enum == "self":
+                bar_width = store_ord_status_track_dict.get(order.status)
+                rest_col = 4 - len(trackerdata_list)
+                rest_col_md = rest_col*3
+                if rest_col:
+                    for i in range(0, rest_col-1):
+                        trackerdata = TrackerData()
+                        trackerdata_list.append(trackerdata)
+
+                if not order.status in [4,6]:
+                    show_last = True
+                else:
+                    show_last = False
+            else:
+                bar_width = 1
+                rest_col = 3 - len(trackerdata_list)
+                rest_col_md = rest_col*3
+                if rest_col:
+                    for i in range(0, rest_col-1):
+                        trackerdata = TrackerData()
+                        trackerdata_list.append(trackerdata)
+
+                if not order.status in [4,6]:
+                    show_last = True
+                else:
+                    show_last = False
+
+
             order_items = order.order_items.all()
             order_items_list = list(order_items)
             avail_return_items_list = get_return_items_list(order_items_list)
@@ -3023,7 +3097,7 @@ def login_security(request, template_name="accounts/login_security.html"):
                 return redirect('login_security')
             else:
                 captcha_form = CaptchaForm()
-                for key, value in json.loads(email_form.errors.as_json()).iteritems():
+                for key, value in json.loads(email_form.errors.as_json()).items():
                     messages.add_message(request, messages.ERROR, value[0]['message'])
 
         is_mobile_exist = False
@@ -3123,7 +3197,7 @@ def login_security(request, template_name="accounts/login_security.html"):
                 messages.add_message(request, messages.SUCCESS, "You successfully changed your account! ")
                 return redirect('login_security')
             else:
-                for key, value in json.loads(doc_reg_no_form.errors.as_json()).iteritems():
+                for key, value in json.loads(doc_reg_no_form.errors.as_json()).items():
                     messages.add_message(request, messages.ERROR, value[0]['message'])
 
         if action == "CNEPP_DOCTOR_GST_CHANGE":
@@ -3139,7 +3213,7 @@ def login_security(request, template_name="accounts/login_security.html"):
                 messages.add_message(request, messages.SUCCESS, "You successfully changed your account! ")
                 return redirect('login_security')
             else:
-                for key, value in json.loads(doc_gst_form.errors.as_json()).iteritems():
+                for key, value in json.loads(doc_gst_form.errors.as_json()).items():
                     messages.add_message(request, messages.ERROR, value[0]['message'])
 
         if action == "CNEPP_PASSWORD_CHANGE":
@@ -3162,7 +3236,7 @@ def login_security(request, template_name="accounts/login_security.html"):
                 is_password = False
                 return redirect('login_security')
             else:
-                for key, value in json.loads(password_change_form.errors.as_json()).iteritems():
+                for key, value in json.loads(password_change_form.errors.as_json()).items():
                     messages.add_message(request, messages.ERROR, value[0]['message'])
 
     if is_name or is_email or is_mobile_phone or is_registration_no or is_gst or is_password:
@@ -3230,12 +3304,17 @@ def address_update(request, address_id, template_name="accounts/addresses_update
     user_profile = profile.retrieve(request)
     user = request.user
     user_addressess = UserAddress.objects.get(id=address_id)
+    print(user_addressess, user_addressess.address_type,"jjjjjjjjj")
     initial={'user' : user}
     if request.method == 'POST':
         new_address_form = UserProfileAddressForm(request.POST,instance=user_addressess)
         if new_address_form.is_valid():
             with transaction.atomic():
                 new_address_form.save()
+                auto_save_user_addressess = UserAddress.objects.get(id=address_id)
+                auto_save_user_addressess.address_type = 'shipping_information'
+                auto_save_user_addressess.save()
+
 
         return redirect('your_addresses')
     else:
@@ -3253,10 +3332,11 @@ def address_default_set(request, address_id,address_type):
     user_address = UserAddress.objects.get(id=address_id)
     user_address_already_set=None
     if address_type == 'shipping_information':
+
         try:
             user_address_already_set = UserAddress.objects.get(user_name__user__username=user,set_default_address=True,address_type='shipping_information')
         except UserAddress.DoesNotExist:
-            UserAddress.objects.filter(user_name__user__username=user,address_type='shipping_information').update(set_default_address=True)
+            UserAddress.objects.filter(id=address_id,address_type='shipping_information').update(set_default_address=True)
 
         if user_address_already_set:
             with transaction.atomic():
@@ -3377,6 +3457,9 @@ def addresses(request, template_name="accounts/addresses.html"):
                     user_address=new_address_form.save(commit=False)
                     user_address.user_name=user_profile
                     user_address.save()
+                    auto_save_data = UserAddress.objects.get(id=user_address.id)
+                    auto_save_data.address_type = "shipping_information"
+                    auto_save_data.save()
                     return redirect('your_addresses')
         
     else:
@@ -3780,7 +3863,7 @@ def send_order_cancel_notification(request,order_id,reason):
     try:
         logger.error("order notification to admin")
         send_mail_util('mailers_inline_css/order-cancel-notification.html', "Order Cancel Notification", email_list,
-                       request, {'order_id': order_id, 'username': user_name, 'reason' : reason, 'SITE_URL': SITE_URL})
+                       request, {'order_id': order_id,'data': data,'items':None, 'username': user_name, 'reason' : reason, 'SITE_URL': SITE_URL})
     except Exception as e:
         # log errors to log file
         logger.exception("error while sending order notification email to admins.")
@@ -4011,7 +4094,7 @@ def send_item_order_cancel_notification(request,order,order_item,reason):
     try:
         logger.error("order notification to admin")
         send_mail_util('mailers_inline_css/order-cancel-notification.html', "Order Cancel Notification", email_list,
-                       request, {'order_id': order_id, 'username': user_name, 'reason' : reason, 'SITE_URL': SITE_URL})
+                       request, {'order_id': order_id, 'username': user_name,'items':order_item, 'reason' : reason, 'SITE_URL': SITE_URL})
     except Exception as e:
         # log errors to log file
         logger.exception("error while sending order notification email to admins.")
@@ -4219,3 +4302,91 @@ def order_item_cancel_partial(request, order_id,item_id, template_name="accounts
         order_cancel_form = OrderCancelItemForm()
 
     return render(request, template_name, locals())
+
+
+
+
+
+
+@login_required
+def order_return_new(request, order_id, template_name="registration/order_return_partial2.html"):
+    order = get_object_or_404(Order.objects.select_related(), pk=order_id, user=request.user)
+    order_items = OrderItem.objects.select_related('vendor_product').select_related('vendor_product__product').filter(
+        order=order)
+
+    order_items_list = list(order_items)
+    avail_return_items_list = get_return_items_list(order_items_list)
+    initial = {'comments': '', 'refund_amount': '0.00'}
+
+    initial_return_items = []
+
+    order_returned_dict = collections.defaultdict(list)
+    order_return_items = OrderReturnItem.objects.filter(order=order)
+    for order_return_item in order_return_items:
+        order_returned_dict[order_return_item.order_line.id].append(order_return_item.quantity)
+
+    # todo - fetch already returned items and their quantities
+    for oi in order_items:
+        if oi.id in avail_return_items_list:
+            returned_quantity = 0
+            if oi.id in order_returned_dict.keys():
+                returned_quantity = sum(order_returned_dict[oi.id])
+            avail_quant = oi.quantity - returned_quantity
+            per_item_amt = oi.item_total / oi.quantity
+            avail_amount = round(avail_quant * per_item_amt, 2)
+            if avail_quant > 0:
+                initial_return_items.append(
+                    {'vendor_product': oi.vendor_product,
+                     'actual_order_quantity': oi.quantity,
+                     'quantity': avail_quant,
+                     'vendor_product_name': oi.vendor_product.product.title,
+                     'quantity_to_return': 0,
+                     'return_this_item': False,
+                     'item_total': avail_amount,
+                     'order_item_id': oi.id,
+                     'refund_amount': '0.00',
+                     })
+
+    if request.POST:
+        order_return_item_formset = OrderReturnItemFormSet(request.POST)
+        order_return_item_formset.extra = len(initial_return_items)
+        # if order_return_form.is_valid() and order_return_item_formset.is_valid():
+        order_return_form = OrderReturn3Form(request.POST)
+        if order_return_item_formset.is_valid() and order_return_form.is_valid():
+            try:
+                with transaction.atomic():
+                    order_return = return_order_transaction(order_return_form.cleaned_data,
+                                                            order_return_item_formset.cleaned_data, order, order_items,
+                                                            request)
+
+            except OrderReturnException as return_err:
+
+                # log
+                messages.add_message(request, messages.ERROR, return_err.message)
+                return render(request, "registration/order_return_partial2.html", locals())
+
+            except Exception as e:
+                # log
+                # print e
+                logger.exception("Error occured while returning order")
+                messages.add_message(request, messages.ERROR, "Error occured")
+                return render(request, "registration/order_return_partial2.html", locals())
+                # raise e
+
+            return HttpResponse("Order Return request has been  submitted.")
+        else:
+
+            print(order_return_form.errors)
+            print(order_return_item_formset.errors)
+
+            return render(request, "registration/order_return_partial2.html", locals())
+
+            # return HttpResponseRedirect(reverse('return_detail', kwargs={'order_return_id': order_return.id}))
+    else:
+        # refund_form = RefundForm()
+        order_return_form = OrderReturn3Form()
+        order_return_item_formset = OrderReturnItemFormSet(initial=initial_return_items,
+                                                           queryset=OrderReturnItem.objects.none())
+        order_return_item_formset.extra = len(initial_return_items)
+
+    return render(request, "registration/order_return_partial2.html", locals())

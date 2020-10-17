@@ -1,7 +1,7 @@
 from catalog.models import Vendor, VendorAdminUser
 from cart import cart2
 from executive.views import calculate_commission_for_executive
-from .models import Order, OrderItem , OrderItemTax,OrderPayment,ServiceCode, ConsignStatus,DelChoiceSvcCodeMap,SvcCodeDelSlotMap
+from .models import Order, OrderItem , OrderItemTax,OrderPayment,ServiceCode, ConsignStatus,DelChoiceSvcCodeMap,SvcCodeDelSlotMap, OrdCnsgnStatus
 from .forms import CheckoutForm,PayPalCheckoutForm
 from myecommshop import settings
 from django.urls import reverse
@@ -788,6 +788,7 @@ def create_order_2(request, form_dict, transaction_id, cart):
         # order.vendor_id = cart.vendor_id
         order.save()
 
+        OrdCnsgnStatus.objects.create(order=order,del_api_enum=order.del_api_enum,status=consignstatus,status_dt=order.order_date)
         if cart.coupon:
             CouponUser.objects.create(coupon=cart.coupon,
                                       user=request.user, redeemed_on=timezone.now(), order_id=order.id)
