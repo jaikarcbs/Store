@@ -13,9 +13,10 @@ import django_filters
 from django.db import models as django_models
 from django.forms import modelformset_factory,formset_factory
 from django.forms.models import inlineformset_factory
-from . forms import ProductForm,ProductFilterForm
+from . forms1 import ProductForm,ProductFilterForm
 from dashboard.forms import CsvImportForm
-from .forms import CategoryForm,TaxclassForm,AttributeoptionForm,BrandForm,HsnCodeForm, ShippingChargesSlabForm,SuperVendorShippingChargesGroupForm, CustomerDataForm, PurchaseItemForm
+from .forms1 import CategoryForm,TaxclassForm,AttributeoptionForm,BrandForm,HsnCodeForm, ShippingChargesSlabForm,SuperVendorShippingChargesGroupForm
+from .forms import  CustomerDataForm, PurchaseItemForm
 from myutils import import_csv as myutils
 from myutils.import_csv import import_zipcodes
 
@@ -25,7 +26,7 @@ from . import forms1
 from myecommshop.settings import USE_SHARED_CATALOG
 from .forms1 import ZipCodeForm 
 from catalog.models import Category, Taxclass, AttributeOption, HsnCode, Product, Brand,  ProductAttribute, ProductVariationAttribute, ProductCategories, IntraStateTax, InterStateTax,ShippingChargesSlab, VendorShippingChargesGroup, Picture,ZipCode,VendorAdminUser
-from checkout.models import DelApi, DelType, DelZone, DelSlot, DelChoice, DelApiParam, DelZonePostcode, ServiceCode,ConsignStatus,SvcCodeDelZoneMap,SvcCodeDelSlotMap, DelChoiceSvcCodeMap, VendorSvcCodeChrg,VendorDelApi,VendorDelApiParam,DelApiKeyName, Order,OrderItem,OrderItemTax, Invoice
+from checkout.models import DelApi, DelType, DelZone, DelSlot, DelChoice, DelApiParam, DelZonePostcode, ServiceCode,ConsignStatus,SvcCodeDelZoneMap,SvcCodeDelSlotMap, DelChoiceSvcCodeMap, VendorSvcCodeChrg,VendorDelApi,VendorDelApiParam,DelApiKeyName, Order,OrderItem,OrderItemTax, Invoice, OrderGenUser, StockUpdateUser
 from .forms1 import DelApiForm,DelTypForm, DelZoneForm,DelSlotForm, DelChoiceForm, DelApiParamForm, DelZonePostcodeForm,ConsignStatusForm,DelChoiceSvcCodeMapForm,SvcCodeDelZoneMapForm,SvcCodeDelSlotMapForm,ServiceCodeForm,VendorSvcCodeChrgForm,VendorDelApiForm,VendorDelApiParamForm,DelApiKeyNameForm,UserCreateForm2
 from accounts.models import UserProfile
 from django.contrib.auth.models import User
@@ -2316,6 +2317,7 @@ def purchase_create_order(request, vendor_slug, template_name="dashboard/purchas
                 order_obj.save()
                 order_obj.status=Order.SHIPPED
                 order_obj.save()
+                OrderGenUser.objects.create(order=order_obj, user=request.user)
             success_url = reverse('bill_view' ,kwargs={"vendor_slug":vendor_slug, "pk":order_obj.id})
             return HttpResponseRedirect(success_url)
                     # order_items.append(oi)
@@ -2401,3 +2403,34 @@ def bill_view(request, vendor_slug, pk, template_name= 'dashboard/bill_view.html
 
 
     return render(request, template_name, locals())
+
+
+def update_vp_stock(request, vendor_slug):
+    if request.is_ajax():
+        vp_id = request.POST.get('vp_id')
+        stock = request.POST.get('stock')
+        # print(vp_id, stock, "vp_id - stock")
+
+        try:
+            pss_instance = catalog_models.ProductStockSummary.objects.get(vendor_product_id=vp_id)
+            # print(pss_instance.quantity, "pss_instance.quantity")
+            old_qty = pss_instance.quantity
+            pss_instance.quantity =  old_qty + int(stock)
+            pss_instance.save()
+
+            StockUpdateUser.objects.create(old_quantity=old_qty,up_quantity=int(stock),productstocksummary=pss_instance, user=request.user)
+   
+            # print(pss_instance.quantity, "pss_instance.quantity later")
+            msg = "Stock for %s is updated with %s " %(pss_instance.vendor_product.product.title, stock)
+            data = {
+                'pass': 1,
+                'msg':msg,
+            }
+        except Exception as e:
+            msg = "Some Error Occured while updating the stock"
+            data = {
+                'pass': 0,
+                'msg':msg,
+            }
+        
+        return JsonResponse(data)

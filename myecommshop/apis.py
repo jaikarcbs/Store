@@ -30,12 +30,13 @@ from catalog.viewsets import (CityList, RetrieveBrandView,
                               vendor_list_by_city, vendor_menu,
                               vendor_menu_shop_by_brand,
                               vendor_menu_shop_by_cat, vendor_profile,
-                              wish_list,wishlist_detail,get_company_details,get_currency,category_list_by_vendor,brand_list_by_vendor)
+                              wish_list,wishlist_detail,get_company_details,get_currency,
+                              category_list_by_vendor,brand_list_by_vendor,service_zipcode_api)
 from checkout.viewsets import (RetrieveCouponView, RetrieveDeliveryOptionView,
                                RetrieveEntryTaxView, create_order,
                                get_checkout_info, get_delivery_options,
                                get_order, get_payment_methods,
-                               update_order_payment_status,get_payment_credential,get_vendor_payment_credential,paypal_order_create)
+                               update_order_payment_status,get_payment_credential,get_vendor_payment_credential,PaypalButton,paypal_order_create)
 from django.conf.urls import include, url
 from django.contrib import admin
 from facetednav.viewsets import (get_facetednav, search_products)
@@ -180,6 +181,9 @@ urlpatterns = [
     url(r'^pg_credential/(?P<pg_method>.*)/$', get_payment_credential, name='api-get_payment_credential'),
     url(r'^pg_vendor_credential/(?P<pg_method>.*)/(?P<vendor_id>.*)/$', get_vendor_payment_credential, name='api-get_vendor_payment_credential'),
     url(r'^paypal/order/$', paypal_order_create, name='api-create-paypal-order'),
+    url(r'^paypal/button/$', PaypalButton.as_view(), name='api-get_paypal_buttons'),
+
+    url(r'^service_zipcode_api/$', service_zipcode_api, name='service_zipcode-api'),
 
 
     # url(r'^realated_similar_product/(?P<pk>.*)/$', realated_similar_product, name='realated_similar_product'),

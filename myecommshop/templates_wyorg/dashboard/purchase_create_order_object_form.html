@@ -11,6 +11,12 @@
 {% endcomment %}
 {% endblock menu %}
 {% block content_body %}
+<style>
+    .ui-autocomplete {
+        z-index:2147483647 !important;
+    }
+
+</style>
 <!-- breadcrumb start -->
 <div class="container-fluid mt-5 mb-5">
 <section class="breadcrumb-section breadcrumb-section-xs">
@@ -23,7 +29,45 @@
 </section>
 <!-- breadcrumb end -->
 
+
+
 <div id="form_wrapper">
+    <div class="update_stock modal fade" id="update_stock" >
+      <div class="modal-dialog modal-md forgot_modal_pos">
+        <div class="modal-content forgot_modal_content">
+            <div class="modal-header border-0">
+                <h5 class="modal-title" id="exampleModalLongTitle">Update Stock</h5>
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+            </div>
+                
+        <form autocomplete="off" id="update_stock-form" name="reset-password-form"
+                                  action="{% url 'update_vp_stock' vendor_slug=vendor_slug%}" data-valid="0" method="post" role="form">
+                                {% csrf_token %}
+          <div class="modal-body">
+            <div class="errorlist"></div>
+              <div class="form-group form-input-div">
+                <input type="text" id="id_vp_name" name="vp_name"  class="form-control textbox_ecom form-control-sm" placeholder="Enter Product Name*" >
+                  <br>
+                <input type="number" id="id_vp_id" name="vp_id"  class="form-control textbox_ecom form-control-sm" readonly hidden>
+              </div>
+              <div class="form-group form-input-div">
+                <input type="number" id="id_stock" name="stock" class="form-control textbox_ecom form-control-sm" placeholder="Enter Stock*" min=0>
+              </div>
+          </div>
+          <div class="modal-footer border-0 pt-0">
+            <span class="loader up_stock-loader hidden">
+                <svg class="circular" viewBox="25 25 50 50">
+                  <circle stroke="#fff" class="path" cx="50" cy="50" r="10" fill="none" stroke-width="3" stroke-miterlimit="10"></circle>
+                </svg>
+              </span>
+            <button type="submit" class="btn btn_green border_radius btn-block">
+            Update</button>
+          </div>
+            </form>
+        </div>
+      </div>
+    </div>
+
     {{ajax_error}}
 <form action="." method="post" class="" role="form" id="edit_form">{% csrf_token %}
   <section class="signup-section">
@@ -104,9 +148,10 @@
     </table>
 <br>
 <div class="row pull-right p-2">
+    <input type="button" value="update stock" id="id_update_stock_btn" class="btn btn_outline_green pr-2" style="height:38px;"> &nbsp;&nbsp;
     <input type="button" value="Total" id="save" class="btn btn_outline_green pr-2" style="height:38px;"> &nbsp;&nbsp;{{form.grand_total|as_crispy_field }}
   
-  
+
 </div>
       </div>
 
@@ -215,40 +260,7 @@ jQuery(function() {
 
 
                         });
-                        // if(document.getElementById(qty_id)){
-                        //     var last_price = $('#'+item_total_id).val()
-                        // }else{
-                        //     var last_price = $('#'+new_item_total_id).val()
-                        //     // if (!qty){
-                        //     //     $('#'+new_qty_id).val(1)
-                        //     //     var qty = 1
-                        //     // }
-                        // }
-
-
-                        // var elem
-
-                        // $("[id$='-item_total']").each(function(el){
-                        //  console.log( el.value); // do something with the input here.
-                        // });
-
-
-
-                        // console.log(last_price,"last price")
-                        // var elements = $("input[id$='-item_total']")
-                        // for (i = 0; i < elements.length; i++) {
-                        //   // text += elements[i] + "<br>";
-                        //     var pr = elements[i].value
-                        //     if (pr){
-                        //         console.log(pr, "asfgdga", i)
-                                
-                        //     }
-                        // } 
-                        // let divs = document.getElementsById(id$='-vendor_product_name');
-                        // var elements = document.querySelectorAll('input[id$="-item_total"]');
-                        // console.log(elements)
-                        
-                        // for ele in elements:
+                
                 } ,
 
           
@@ -292,9 +304,7 @@ $('#form_wrapper').on('change', "input[id$='-quantity']",  function(){
     }else{
         $('#'+new_item_total_id).val(item_total); // display the selected text
     }
-    // var item_total = price * qty
-
-    
+   
 
 });
 
@@ -302,19 +312,100 @@ $('#save').on('click', function () {
     var grand_total = 0
     var elements = document.getElementsByClassName("item_total");
     for (var i = 0, len = elements.length; i < len; i++) {
-        // elements[i].style ...
-        console.log(elements[i].value)
+        // console.log(elements[i].value)
         grand_total += parseFloat(elements[i].value)
 
     }
      $('#id_grand_total').val(grand_total);
-    
-    // alert(grand_total)
-   
 });
 
+$('#id_update_stock_btn').on('click', function () {
+    // show modal update stock
+    $('#update_stock').modal('show');
+});
+
+$('#update_stock-form').on('submit', function(e) {
+    // submit update stock
+    e.preventDefault();
+    var vp_name = $('#id_vp_name');
+    var divFirst = $('#update_stock-form').find('div:first');
+    var data = $('#update_stock-form').serialize()
+    // console.log(data)
+      $.ajax({
+        type: "POST",
+        url: $('#update_stock-form').attr('action'),
+        data: data,
+        success: function(data) {
+          var pass = data.pass;
+          var msg = data.msg;
+          if (pass == 0){
+                var msgNote = document.getElementById("msg_note");
+                if (msgNote) {
+                  msgNote.remove(); 
+                }
+                if (!divFirst.find('span').hasClass('msg-error')) {
+                  vp_name.addClass('form-fld-error');
+                  divFirst.append("<span class='msg-error' id='msg_note'><span style='color:red'>"+msg  +"</span></span>");
+                }
+
+          }else{
+                var msgNote = document.getElementById("msg_note");
+                if (msgNote) {
+                  msgNote.remove(); 
+                }
+                if (!divFirst.find('span').hasClass('msg-success')) {
+                    vp_name.addClass('form-fld-error');
+                    divFirst.append("<span class='msg-success' id='msg_note'><span style='color:green'>"+msg+"</span></span>");
+                  }
+                
+              setTimeout(function() {
+                $('#update_stock').modal('hide');
+              }, 3000);
+
+          }
+
+        },
+      });
+  });
+
+
+$('#form_wrapper').on('keyup', "input[id='id_vp_name']", function() {
+    // modal vp type autocomplete
+    var value = $(this).val();
+
+    $.ajax({
+        url: "{% url 'ajax_autocomplete' %}",
+        data: {
+            'search': value,
+        },
+        dataType: 'json',
+        success: function(data) {
+            result_list = data.result_list;
+            $("input[id='id_vp_name']").autocomplete({
+                source: result_list,
+                minLength: 3,
+                select: function(event, ui) {
+                    $('#id_vp_name').val(ui.item.label); // display the selected text
+                    $('#id_vp_id').val(ui.item.id); // save selected id to hidden input
+                },
+
+            });
+       
+        }
+    });
+});
+
+$('.modal').on('hidden.bs.modal', function () {
+    // clear the form on modal hide
+    var msgNote = document.getElementById("msg_note");
+    if (msgNote) {
+        msgNote.remove(); 
+    }
+    $(this).find('form').trigger('reset');
+});
 
 </script>
+
 
 
 <script type="text/javascript" src="/static/dist/jquery.formset.js"></script>

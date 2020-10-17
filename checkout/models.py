@@ -1712,10 +1712,12 @@ class OrderReturn(TimeStampedModel):
     SUBMITTED = 1
     APPROVED = 2
     DECLINED = 3
+    PROCESSING = 4
     ORDER_RETURN_STATUSES = (
         (SUBMITTED, 'Submitted'),
         (APPROVED, 'Approved'),
-        (DECLINED, 'Declined'), )
+        (DECLINED, 'Declined'), 
+        (PROCESSING, 'Processing'), )
 
     vendor = models.ForeignKey(Vendor, on_delete=models.CASCADE)
 
@@ -1750,7 +1752,7 @@ class OrderReturn(TimeStampedModel):
         blank=True,
         null=True,
         on_delete=models.PROTECT)
-
+    
 
     class Meta:
         verbose_name = "Return"
@@ -1805,6 +1807,13 @@ class OrderReturnItem(TimeStampedModel):
         ('cust_credit', 'Customer Credit'), )
     refund_opt = models.CharField(
         choices=REFUND_OPTIONS, max_length=50, blank=True, null=True)
+    
+    item_returned = models.BooleanField(default=False)
+    request_item_return = models.BooleanField(default=False)
+    is_refunded = models.BooleanField(default=False)
+    refund_amt = models.DecimalField(max_digits=15, decimal_places=2, default=0)
+    capture_detail = models.TextField(blank=True, null=True)
+
 
     class Meta:
         verbose_name = "ReturnItem"
@@ -3354,3 +3363,16 @@ class DhlAuthToken(TimeStampedModel):
 # parcels
 
 
+class OrderGenUser(TimeStampedModel):
+    """docstring for OrderGenUser"""
+    order = models.ForeignKey(Order, related_name='+', on_delete=models.CASCADE)
+    user = models.ForeignKey(User, null=True, related_name='+', on_delete=models.SET_NULL)
+
+class StockUpdateUser(TimeStampedModel):
+    """docstring for StockUpdateUser"""
+    old_quantity = models.IntegerField(blank=True, null=True, default=0)
+    up_quantity = models.IntegerField(blank=True, null=True, default=0)
+    productstocksummary = models.ForeignKey(ProductStockSummary, related_name='+', on_delete=models.CASCADE)
+    user = models.ForeignKey(User, null=True, related_name='+', on_delete=models.SET_NULL)
+
+        
