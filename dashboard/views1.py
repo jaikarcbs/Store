@@ -13,9 +13,10 @@ import django_filters
 from django.db import models as django_models
 from django.forms import modelformset_factory,formset_factory
 from django.forms.models import inlineformset_factory
-from . forms import ProductForm,ProductFilterForm
+from . forms1 import ProductForm,ProductFilterForm
 from dashboard.forms import CsvImportForm
-from .forms import CategoryForm,TaxclassForm,AttributeoptionForm,BrandForm,HsnCodeForm, ShippingChargesSlabForm,SuperVendorShippingChargesGroupForm, CustomerDataForm, PurchaseItemForm
+from .forms1 import CategoryForm,TaxclassForm,AttributeoptionForm,BrandForm,HsnCodeForm, ShippingChargesSlabForm,SuperVendorShippingChargesGroupForm
+from .forms import  CustomerDataForm, PurchaseItemForm
 from myutils import import_csv as myutils
 from myutils.import_csv import import_zipcodes
 
