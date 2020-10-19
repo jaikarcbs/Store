@@ -2,6 +2,7 @@
 
 {% load crispy_forms_tags %}
 {% load catalog_tags %}
+{% load catalog_filters %}
 
 {% block content_body %}
 
@@ -38,7 +39,9 @@
                 <div class="col-md-6 title-d"><strong>Status:</strong> {{order_return.get_status_display}}</div>
                 <div class="col-md-6 title-d"><strong>Created:</strong> {{order_return.created}}</div>
                 <div class="col-md-6 title-d"style="padding-bottom:5px;"><strong>Comments :</strong> {{order_return.comments}}</div>
-                 <div class="col-md-6 title-d"style="padding-bottom:5px;"><strong>Total Return Amount :</strong> {{order_return.refund_amt_total}}</div>
+                 <div class="col-md-6 title-d"style="padding-bottom:5px;"><strong>Total Return Amount :</strong> {{order_return.refund_amt_total|currency}}</div> 
+
+                 <div class="col-md-6 title-d"style="padding-bottom:5px;"><strong>Shipping Charges :</strong> {{order_return.order.shipping_charges|default:"0.00"|currency}}</div>
 
             </div>
             <table class="table table-bordered mt-3">
@@ -61,8 +64,8 @@
                             {% else %}
                             <td> Replace Item </td>
                             {% endif %}
-                            <td> {{item.order_line.price}} </td>
-                            <td> {{item.refund_amt}} </td>
+                            <td> {{item.order_line.price|currency}} </td>
+                            <td> {{item.refund_amt|currency}} </td>
                             <td>
                         {% for imag in item.returned_items_images.all %}
                         <a href="{{ MEDIA_URL }}{{ imag.image}}">View</a>
@@ -100,17 +103,25 @@
             </table>
         </div>
         <div class="col-md-6">
-           
+           {% if not order_return.order.payment_is_platform_level %}
                     <form action="." method="post">
                         {% csrf_token %}
                         <div class="row">
                             <div class="col-md-12">{% crispy form %}</div>
 
+                            {% if order_return.status != PROCESSED %}
                            
                             <div class="col-md-12 text-center"style="padding-top:10px;"><input type="submit" value="Update" class="btn btn_orange">
                             </div>
+                            {% else %}
+                             <div class="col-md-12 text-center"style="padding-top:10px;">
+                            <p class="text-center"><strong>Amount Refunded to customer.</strong></p></div>
+                            {% endif %}
                         </div>
                     </form>
+                {% else %}
+                <p style="color:red;">Sorry! You are not able to process the return, The payment done at platform level.Contact admin for to process.</p>
+                {% endif %}
         </div>
     
     </div>

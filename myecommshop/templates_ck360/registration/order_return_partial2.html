@@ -454,8 +454,15 @@ $(document).ready(function(){
 });
 </script>
 <script type="text/javascript">
+$(document).ready(function() { 
+                $('input[type="checkbox"]').click(function() { 
+                    var inputValue = $(this).val(); 
+                    $(".order_items").toggle(); 
+                }); 
+            }); 
 
-
+// $('#form_wrapper').on('change', "checkbox[id$='-return_entire_order']",  function(){
+//     alert('assd')
 // $('#form_wrapper').on('change', "select[id$='-return_opt']",  function(){
 //     var selectedCountry = $(this).children("option:selected").val();
 //     var id_parts = this.id.split("-");

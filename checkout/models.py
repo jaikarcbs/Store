@@ -538,6 +538,7 @@ class Order(BaseOrderInfo):
     comments = models.TextField(blank=True, null=True)
     airway_bill_no = models.CharField(max_length=100, blank=True, null=True)
 
+    payment_is_platform_level = models.BooleanField(default=False)
     # payment gateway related attributes ***************************
     is_payment_done = models.BooleanField(default=False)
 
