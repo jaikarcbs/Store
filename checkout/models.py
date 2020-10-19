@@ -685,8 +685,8 @@ class Order(BaseOrderInfo):
 
     # paypal refund related ***
     paypal_refund_url = models.CharField(max_length=255, blank=True, null=True)
-    paypal_refund_total = models.DecimalField(
-        max_digits=9, decimal_places=2, default=0.0, blank=True)
+    paypal_refund_total = models.DecimalField(max_digits=9, decimal_places=2, default=0.0, blank=True)
+    old_return_total = models.DecimalField(max_digits=9, decimal_places=2, default=0.0, blank=True)
 
     # pg related fields ***
     NET_BANKING_PAYMENT = 'net_banking'
@@ -1712,12 +1712,16 @@ class OrderReturn(TimeStampedModel):
     SUBMITTED = 1
     APPROVED = 2
     DECLINED = 3
-    PROCESSING = 4
+    REQUEST_FOR_ITEM = 4
+    ITEM_COLLECTED = 5
+    PROCESSED = 6
     ORDER_RETURN_STATUSES = (
         (SUBMITTED, 'Submitted'),
         (APPROVED, 'Approved'),
         (DECLINED, 'Declined'), 
-        (PROCESSING, 'Processing'), )
+        (REQUEST_FOR_ITEM, 'Request For Item'),
+        (ITEM_COLLECTED, 'Item Collected'),
+        (PROCESSED, 'Processed'), )
 
     vendor = models.ForeignKey(Vendor, on_delete=models.CASCADE)
 
@@ -1752,8 +1756,9 @@ class OrderReturn(TimeStampedModel):
         blank=True,
         null=True,
         on_delete=models.PROTECT)
-    
 
+    refund_amt_total = models.DecimalField(max_digits=15, decimal_places=2, default=0)
+    
     class Meta:
         verbose_name = "Return"
         verbose_name_plural = "Returns"
@@ -1807,7 +1812,7 @@ class OrderReturnItem(TimeStampedModel):
         ('cust_credit', 'Customer Credit'), )
     refund_opt = models.CharField(
         choices=REFUND_OPTIONS, max_length=50, blank=True, null=True)
-    
+
     item_returned = models.BooleanField(default=False)
     request_item_return = models.BooleanField(default=False)
     is_refunded = models.BooleanField(default=False)
@@ -1822,6 +1827,20 @@ class OrderReturnItem(TimeStampedModel):
     def __str__(self):
         return "returning product-%s quantity-%s" % (
             self.vendor_product.product, self.quantity)
+
+
+def get_picture_upload_path(instance, filename):
+    return "orderreturnitem/images/%s" % (filename)
+
+
+class OrderReturnItemImage(models.Model):
+    order_return_item = models.ForeignKey(OrderReturnItem,related_name="returned_items_images",on_delete=models.CASCADE)
+    image = models.ImageField(max_length=1024,upload_to=get_picture_upload_path,null=True,blank=True)
+
+
+    def __str__(self):
+        return "returning order-%s order line -%s product-%s" % (self.order_return_item.order,self.order_return_item.order_line,
+            self.order_return_item.vendor_product.product)
 
 
 class ReturnProductStockRecord(TimeStampedModel):

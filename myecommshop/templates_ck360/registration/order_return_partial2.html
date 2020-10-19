@@ -1,58 +1,416 @@
+{% extends "landing_page_base2.html" %}
+{% load mathfilters %}
+{% load search_tags %}
 {% load crispy_forms_tags %}
+{% load catalog_tags %}
 {% load catalog_filters %}
+{% load static %}
+{% load cache %}
+{% block menu %}
+  {% comment %}
+  {% cache 86400 site_wide_menu %}
+{% endcache %}
+{% endcomment %}
+{% endblock menu %}
+{% block inline_css_style %}
+.shipment-top-row .actions {
+position: absolute;
+bottom: 0;
+right: 0;
+}
+.shipment-top-row {
+position: relative;
+min-height: 30px;
+}
+#orderDetails {
+margin: 0 auto;
+}
+/* Allow resizing for tablet */
+#orderDetails.dynamic-width {
+max-width: 920px;
+min-width: 500px;
+width: auto;
+}
+.displayAddressUL{
+margin: 0;
+}
+.displayAddressLI{
+list-style: none;
+color: #000;
+}
+.noPadding{
+padding : 0 !important;
+}
+.noBorder{
+border : 0 !important;
+}
+.shipmentTitle{
+background-color : #f3f3f3;
+padding-top : 10px !important;
+padding-bottom : 10px !important;
+}
+ul {
+list-style-type: none;
+}
+{% endblock inline_css_style %}
+{% block styles %}
+    {{ block.super }}
+    <link rel="stylesheet" type="text/css" href="{% static 'dist/rateit.css' %} ">
+
+<style type="text/css">
+.d-row {
+    width: 100%;
+}
+.d-row .d-span12 {
+    width: 99.948%
+}
+
+.d-icon-close {
+    opacity: .64;
+    width: 10px;
+    height: 9px;
+}
+.d-button-close:hover {
+    cursor: pointer;
+}
+
+/*.d-button-close:hover .d-icon-close {
+    opacity: .8;
+}
+*/
+.d-button-close:active {
+    background-color: #e9e9e9;
+}
+
+.d-button-close:focus {
+    background-color: transparent;
+    border-color: #e77600;
+    box-shadow: 0 0 3px 2px rgba(228, 121, 17, .5);
+    outline: 0;
+    padding: 8px;
+}
+.d-popover-inner .d-button-close, .popover-content .d-button-close {
+    position: static;
+    margin: -10px -14px 6px 6px;
+}
+.d-spacing-top-mini.d-button-stack, .d-spacing-top-mini.d-section {
+    padding-top: 6px;
+    margin-top: 0 !important
+}
+.d-spacing-top-mini {
+    margin-top: 6px !important;
+}
+
+#d-popover-lgtbox, .d-modal {
+    opacity: .75;
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 100%;
+    width: 100%;
+    background: #000;
+}
+.d-popover {
+    display: inline-block;
+    position: absolute;
+    visibility: hidden;
+    top: 0;
+    left: 0;
+    z-index: 1010;
+    padding: 8px;
+    max-width: 440px;
+}
+
+.d-popover-modal {
+    position: absolute;
+    min-width: 0;
+    max-width: 80%;
+    padding: 0;
+}
+
+.d-popover .d-popover-a11y-offscreen {
+    opacity: 0;
+    overflow: hidden !important;
+    display: block !important;
+    width: 1px !important;
+    height: 1px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    position: absolute !important;
+    left: 0 !important;
+}
+
+.d-popover .d-popover-start {
+    top: 1px !important;
+}
+
+.d-popover-wrapper {
+    overflow: hidden;
+    border: 1px solid rgba(0, 0, 0, .2);
+    height: 100%;
+    width: 100%;
+    border-radius: 4px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, .13);
+    background-color: #fff;
+}
+
+.d-popover-modal .d-popover-wrapper {
+    border: 1px solid rgba(0, 0, 0, .75);
+    box-shadow: 0 4px 6px rgba(0, 0, 0, .25);
+    height: 100%;
+}
+
+.d-popover-header {
+    position: relative;
+    text-align: left;
+    background: #f2f2f2;
+    background: -webkit-linear-gradient(to bottom, #474747, #010101);
+    background: linear-gradient(to bottom, #474747, #010101);
+    border-radius: 4px 4px 0 0;
+    border-bottom: 1px solid rgba(71, 71, 71, 0.75);
+    box-shadow: 0 1px 0 rgba(71, 71, 71, 0.5) inset, 0 -1px 0 rgba(1, 1, 1, 0.4) inset;
+    padding: 0 14px;
+    margin: 0;
+    z-index: 10;
+}
+
+.d-popover-header .d-popover-header-content {
+    min-height: 35px;
+    line-height: 16px;
+    padding: 10px 0 9px;
+    font-size: 13px;
+    font-weight: 700;
+    margin: 0 20px 0 0;
+    color: #fff;
+}
+
+.d-button-close {
+    display: block;
+    zoom: 1;
+    background-color: transparent;
+    border-radius: 3px;
+    border: 1px solid transparent;
+    float: right;
+    padding: 8px;
+    position: absolute;
+    top: 50%;
+    right: 5px;
+    margin: -13px 0 0;
+    line-height: 0;
+}
+
+.d-icon-close {
+    opacity: .64;
+    width: 10px;
+    height: 9px;
+}
+
+.d-popover-wrapper {
+    overflow: hidden;
+    border: 1px solid rgba(0, 0, 0, .2);
+    height: 100%;
+    width: 100%;
+    border-radius: 4px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, .13);
+    background-color: #fff;
+}
+
+.d-popover-inner {
+    background-color: #fff;
+    padding: 14px 18px;
+    text-align: left;
+    overflow-x: hidden;
+}
+
+.d-popover-loading-wrapper {
+    min-width: 120px;
+}
+
+.d-popover-modal .d-button-top-right {
+    position: static;
+    margin: 6px 6px 0 0;
+}
+
+.d-text-center .d-box, .d-text-center .d-box-group {
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.d-button-close:hover {
+    cursor: pointer;
+}
+
+.d-button-close:hover .d-icon-close {
+    opacity: .8;
+}
+
+.d-button-close:active {
+    background-color: #e9e9e9;
+}
+
+.d-button-close:focus {
+    background-color: transparent;
+    border-color: #e77600;
+    box-shadow: 0 0 3px 2px rgba(228, 121, 17, .5);
+    outline: 0;
+    padding: 8px;
+}
+
+
+.d-subheader:after, .d-subheader:before {
+    display: table;
+    content: "";
+    line-height: 0;
+    font-size: 0
+}
+
+.d-subheader:after {
+    clear: both
+}
+
+.d-subheader.d-breadcrumb ul li {
+    margin-right: .4235em;
+    float: left
+}
+
+.d-subheader.d-breadcrumb ul li.d-breadcrumb-divider {
+    color: #949494;
+    position: relative;
+    top: -1px
+}
+
+.d-color-base {
+    color: #111 !important;
+}
+
+.d-color-base-background {
+    background-color: #fff !important;
+}
+
+.d-color-tertiary {
+    color: #767676 !important;
+}
+
+.d-popover-loading {
+    min-width: 75px;
+    height: 75px;
+    border: 0;
+    background: rgba(0, 0, 0, 0) url("ajax-loader.gif") no-repeat 50% 50%;
+}
+
+.d-popover-preload {
+    display: none;
+}
+
+.d-popover-modal .d-popover-footer {
+    text-align: right;
+    background: #f9f9f9;
+    background: -webkit-linear-gradient(top, #f3f3f3, #fff);
+    background: linear-gradient(to bottom, #f3f3f3, #fff);
+    box-shadow: 0 1px 1px rgba(0, 0, 0, .05) inset;
+    border-top: 1px solid #ddd;
+    padding: 14px;
+    margin: 0;
+    border-radius: 0 0 4px 4px;
+}
+
+.reorder-modal-footer {
+    text-align: right;
+}
+
+.d-popover .d-button * {
+    box-sizing: border-box;
+}
+
+
+</style>
+{% endblock styles %}
+
+{% block content_body %}
+<div id="yourOrders" role="main">
+  <div class="d-section wishlist">
+    <div class="container-fluid d-spacing-medium d-col-padding" style="margin-top: 18px">
+      <div class="d-row">
+        <div id="orderDetails" class="">
+          <!-- <div class="d-section d-spacing-large d-spacing-top-small d-subheader d-breadcrumb"> -->
+              <!-- <ul class="d-unordered-list d-nostyle d-horizontal">
+                <li>  -->
+            <section class="breadcrumb-section breadcrumb-section-xs">
+                  <div class="container-fluid breadcrumb-container no-bottom-margin">
+                    <nav class="breadcrumb breadcrumb_ck360 ">
+                      <a href="{% url 'login_security' %}" class="breadcrumb-item">Your Account </a>
+                      <a href="{% url 'your_orders' %}" class="breadcrumb-item">Your Orders </a>
+                      <a href="{% url 'account_order_details' %}?orderId={{ order.id }}" class="breadcrumb-item">Order Details </a>
+                        <span class="breadcrumb-item active"> Order Return</span>
+                    </nav>
+                  </div>
+                </section>
+              </div><br/>
 
 <div id="test_div" style="padding-left: 15px;">
-
+    <h4>Return Form for Order# {{ order.id }} </h4>
+    <br>
     <div class="row">
-        <div class="col-md-12">
-
-                    <h4>Return Form for Order# {{ order.id }} </h4>
-
-        </div>
-
         <div class="col-md-3">
-            <p><strong>Ordered on : </strong>{{order.order_date}} </p>
+            <p><strong>Ordered on : <br></strong>{{order.order_date}} </p>
 
         </div>
 
         {% if order.avail_credit %}
         <div class="col-md-3">
-            <p><strong>Availed Credit Amount  :</strong> {{order.availed_credit_amount|currency}} </p>
+            <p><strong>Availed Credit Amount  :<br></strong> {{order.availed_credit_amount|currency}} </p>
         </div>
         {% endif %}
 
             {% if order.balance_payable_by_payment_method > 0 %}
             <div class="col-md-3">
 
-            <p><strong>Payment Method : </strong> {{order.get_payment_method_display}} </p>
+            <p><strong>Payment Method :<br> </strong> {{order.get_payment_method_display}} </p>
             </div>
             {% endif %}
 
         <div class="col-md-3">
-            <p><strong>Order Status : </strong> {{order.get_status_display}} </p>
+            <p><strong>Order Status : <br></strong> {{order.get_status_display}} </p>
 
         </div>
     </div>
 
     <div class="row">
-        <div class="col-md-4">
+        <div class="col-md-3">
         <p><strong>Sold by:</strong> {{order.vendor.title}}</p>
         </div>
 
-        <div class="col-md-4">
+        <div class="col-md-3">
             <p><strong>Order Value :</strong> {{order.order_total}} </p>
+        </div>
+        <div class="col-md-3">
             <p><strong>Shipping Charge : </strong>{{order.shipping_charges}} </p>
             {% if order.cash_on_delivery_charges %}
             <p><strong>Cash On Delivery Charge : </strong>{{order.cash_on_delivery_charges}} </p>
             {% endif %}
-        </div>
-        <div class="col-md-4">
         </div>
     </div>
 
 <div id="form_wrapper">
     {% include "registration/order_return_partial3.html" %}
 </div>
+
+</div></div></div></div></div>
+{% endblock content_body %}
+
+{% block scripts %}
+{{ block.super }}
+<script type="text/javascript" src="/static/dist/jquery.formset.js"></script>
+
+<script type="text/javascript">
+    $('.return_image_formset').formset({
+        addText: 'Add More',
+        deleteText: 'Remove',
+        prefix: 'attr'
+    });
+</script>
 
 
 <script>  
@@ -95,116 +453,68 @@ $(document).ready(function(){
     }
 });
 </script>
-  <script type="text/javascript">
-    $(function() {
-        function block_form() {
-            $("#loading").show();
-            $('textarea').attr('disabled', 'disabled');
-            $('input').attr('disabled', 'disabled');
-            $('button').attr('disabled', 'disabled');
-
-        }
-
-        function unblock_form() {
-            $('#loading').hide();
-            $('textarea').removeAttr('disabled');
-            $('input').removeAttr('disabled');
-            $('button').removeAttr('disabled');
-            $('.errorlist').remove();
-        }
-
-
-        // prepare Options Object
-        var options = {
-
-            beforeSubmit: function(arr, $form, options) {
-                // alert("asdf");
-                //    $( ".pwd_change_error" ).remove();
-                block_form();
-            },
-            success: function(responseText) {
-                unblock_form();
-                $('#test_div').html(responseText);
-                console.log(responseText,'aa')
-                // var order_id = '{{order.id}}'
-                // window.location.href = "{% url 'account_order_details' %}?orderId=" + order_id;
-
-
-            },
-
-            error: function(resp) {
-                unblock_form();
-            },
-        };
-        $('#order_return_form').ajaxForm(options);
-
-    });
-
-    </script>
-
 <script type="text/javascript">
 
 
-$('#form_wrapper').on('change', "select[id$='-return_opt']",  function(){
-    var selectedCountry = $(this).children("option:selected").val();
-    var id_parts = this.id.split("-");
-    var form_id = id_parts[1];
-    var sum = $('#id_return_amount_total').val()
-    if(sum){
-        sum = parseFloat(sum)
-    }else{
-        sum = 0.00
-    }
-    var order_item_ids = "id_form-"+form_id+"-order_item_id"
-    var order_item_id = $('#'+order_item_ids).val();
-    if (selectedCountry == 'return')
-    {
+// $('#form_wrapper').on('change', "select[id$='-return_opt']",  function(){
+//     var selectedCountry = $(this).children("option:selected").val();
+//     var id_parts = this.id.split("-");
+//     var form_id = id_parts[1];
+//     var sum = $('#id_return_amount_total').val()
+//     if(sum){
+//         sum = parseFloat(sum)
+//     }else{
+//         sum = 0.00
+//     }
+//     var order_item_ids = "id_form-"+form_id+"-order_item_id"
+//     var order_item_id = $('#'+order_item_ids).val();
+//     if (selectedCountry == 'return')
+//     {
 
-        var qnt1 = "id_form-"+form_id+"-quantity_to_return"
-        var quantity_to_return = $("#"+qnt1).val()
-        $.ajax({
-            url: "{% url 'order_return_amount' %}",
-            data: {
-              'quantity_to_return': quantity_to_return ,
-              'order_item_id': order_item_id ,
-            },
-            dataType: 'json',
-            success: function (data) {
-                refund_amount = data.refund_amount;
-                // console.log("id_form-"+form_id+"-refund_amt")
-                var refund_am = "id_form-"+form_id+"-refund_amt"
-                $('#'+refund_am).val(refund_amount); // save selected id to hidden input
-                sum += parseFloat(refund_amount);
-                // console.log(sum,'parseFloat')
-                $('#id_return_amount_total').val(sum); 
+//         var qnt1 = "id_form-"+form_id+"-quantity_to_return"
+//         var quantity_to_return = $("#"+qnt1).val()
+//         $.ajax({
+//             url: "{% url 'order_return_amount' %}",
+//             data: {
+//               'quantity_to_return': quantity_to_return ,
+//               'order_item_id': order_item_id ,
+//             },
+//             dataType: 'json',
+//             success: function (data) {
+//                 refund_amount = data.refund_amount;
+//                 // console.log("id_form-"+form_id+"-refund_amt")
+//                 var refund_am = "id_form-"+form_id+"-refund_amt"
+//                 $('#'+refund_am).val(refund_amount); // save selected id to hidden input
+//                 sum += parseFloat(refund_amount);
+//                 // console.log(sum,'parseFloat')
+//                 $('#id_return_amount_total').val(sum); 
                 
-            }
-        });
-    }
-    else
-    {
-        var quantity_to_return = 0
-        $.ajax({
-            url: "{% url 'order_return_amount' %}",
-            data: {
-              'quantity_to_return': quantity_to_return ,
-              'order_item_id': order_item_id ,
-            },
-            dataType: 'json',
-            success: function (data) {
-                refund_amount = data.refund_amount;
-                var refund_am = "id_form-"+form_id+"-refund_amt"
-                $('#'+refund_am).val(refund_amount); // save selected id to hidden input
+//             }
+//         });
+//     }
+//     else
+//     {
+//         var quantity_to_return = 0
+//         $.ajax({
+//             url: "{% url 'order_return_amount' %}",
+//             data: {
+//               'quantity_to_return': quantity_to_return ,
+//               'order_item_id': order_item_id ,
+//             },
+//             dataType: 'json',
+//             success: function (data) {
+//                 refund_amount = data.refund_amount;
+//                 var refund_am = "id_form-"+form_id+"-refund_amt"
+//                 $('#'+refund_am).val(refund_amount); // save selected id to hidden input
                 
-            }
-        });
-    }
-});
+//             }
+//         });
+//     }
+// });
 
 
 $('#form_wrapper').on('change', "input[id$='-quantity_to_return']",  function(){
     // alert('asdf')
-    var selectedCountry = $(this).children("option:selected").val();
     var id_parts = this.id.split("-");
     var form_id = id_parts[1];
     var sum = $('#id_return_amount_total').val()
@@ -215,47 +525,78 @@ $('#form_wrapper').on('change', "input[id$='-quantity_to_return']",  function(){
     }
     var order_item_ids = "id_form-"+form_id+"-order_item_id"
     var order_item_id = $('#'+order_item_ids).val();
-    if (selectedCountry == 'return')
-    {
+    
 
-        var qnt1 = "id_form-"+form_id+"-quantity_to_return"
-        var quantity_to_return = $("#"+qnt1).val()
-        $.ajax({
-            url: "{% url 'order_return_amount' %}",
-            data: {
-              'quantity_to_return': quantity_to_return ,
-              'order_item_id': order_item_id ,
-            },
-            dataType: 'json',
-            success: function (data) {
-                refund_amount = data.refund_amount;
-                var refund_am = "id_form-"+form_id+"-refund_amt"
-                $('#'+refund_am).val(refund_amount); // save selected id to hidden input
-                sum += parseFloat(refund_amount);
-                $('#id_return_amount_total').val(sum); 
-                
-            }
-        });
-    }
+    var qnt1 = "id_form-"+form_id+"-quantity_to_return"
+    var quantity_to_return = $("#"+qnt1).val()
+    $.ajax({
+        url: "{% url 'order_return_amount' %}",
+        data: {
+          'quantity_to_return': quantity_to_return ,
+          'order_item_id': order_item_id ,
+        },
+        dataType: 'json',
+        success: function (data) {
+            refund_amount = data.refund_amount;
+            var refund_am = "id_form-"+form_id+"-refund_amt"
+            $('#'+refund_am).val(refund_amount); // save selected id to hidden input
+            sum += parseFloat(refund_amount);
+            $('#id_return_amount_total').val(sum); 
+            
+        }
+    });
     
 });
 
 </script>
 <script type="text/javascript">
-$('#form_wrapper').on('click', "select[id$='-return_opt']",  function(){
-    var selectedCountry = $(this).children("option:selected").val();
-    if (selectedCountry)
-    {
-        var sum = 0;
-        $('.refund_amount').each(function(){
-            sum += parseFloat(this.value);
-            });
-        $('#id_return_amount_total').val(sum); 
-    }
+$('#form_wrapper').on('click', "input[id$='-images']",  function(){
+
+    var id_parts = this.id.split("-");
+    var form_id = id_parts[1];
+    // alert(form_id,'asdf')
+    var data = new FormData();
+ 
+    console.log(data,'')
+    // if(sum){
+    //     sum = parseFloat(sum)
+    // }else{
+    //     sum = 0.00
+    // }
+    // var order_item_ids = "id_form-"+form_id+"-order_item_id"
+    // var order_item_id = $('#'+order_item_ids).val();
+    
+
+    // var qnt1 = "id_form-"+form_id+"-quantity_to_return"
+    // var quantity_to_return = $("#"+qnt1).val()
+    // $.ajax({
+    //     url: "{% url 'order_return_amount' %}",
+    //     data: {
+    //       'quantity_to_return': quantity_to_return ,
+    //       'order_item_id': order_item_id ,
+    //     },
+    //     dataType: 'json',
+    //     success: function (data) {
+    //         refund_amount = data.refund_amount;
+    //         var refund_am = "id_form-"+form_id+"-refund_amt"
+    //         $('#'+refund_am).val(refund_amount); // save selected id to hidden input
+    //         sum += parseFloat(refund_amount);
+    //         $('#id_return_amount_total').val(sum); 
+            
+    //     }
+    // });
+
+        // var sum = 0;
+        // $('.refund_amt').each(function(){
+        //     sum += parseFloat(this.value);
+        //     console.log(sum,'aaaa')
+        //     });
+        // console.log(sum,'ssssss')
+        // $('#id_return_amount_total').val(sum); 
+
 
 });
 
 
 </script>
-
-</div>
+{% endblock scripts %}

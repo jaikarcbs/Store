@@ -649,6 +649,9 @@ class QueryForm(forms.ModelForm):
 
 
 class OrderReturnUpdateForm(forms.ModelForm):
+    # item_returned = forms.BooleanField(initial=False,required=False)
+    # request_item_return = forms.BooleanField(initial=False,required=False)
+    # refund_amt = forms.DecimalField(initial=0,min_value=0, required=False,)
     class Meta:
         model = OrderReturn
         fields = (
@@ -659,6 +662,8 @@ class OrderReturnUpdateForm(forms.ModelForm):
             'return_title',
             'return_comments',
             'status',
+            # 'request_item_return',
+            # 'item_returned',
         )
         widgets = {'return_comments': forms.Textarea()}
 
@@ -668,11 +673,31 @@ class OrderReturnUpdateForm(forms.ModelForm):
         self.helper.form_tag = False
 
         # self.fields['comments'].required = True
-        self.fields['return_title'].required = True
-        self.fields['return_title'].label = "Return/Replace Title"
         self.fields['return_comments'].required = True
-        self.fields['return_comments'].label = "Return/Replace Comment"
+        if settings.ECOMM_COUNTRY == "UK":
+            self.fields['return_title'].widget=forms.HiddenInput()
+            self.fields['return_title'].label = "Return Title"
+            self.fields['return_comments'].label = "Return Comment"
+        else:
+            self.fields['return_title'].required = True
+            self.fields['return_title'].label = "Return/Replace Title"
+            self.fields['return_comments'].label = "Return/Replace Comment"
+
         self.fields['status'].required = True
+
+    def clean(self):
+        cleaned_data = super(OrderReturnUpdateForm, self).clean()
+
+        status = cleaned_data.get('status')
+        # if settings.ECOMM_COUNTRY == "UK":
+        #     item_returned = cleaned_data.get('item_returned')
+        #     if status == OrderReturn.APPROVED and not item_returned:
+        #         # raise forms.ValidationError('Item returned field is required')
+        #         self.add_error('item_returned','Item returned field is required')
+
+        return cleaned_data
+
+
 from datetime import datetime
 class ShippingChargeReconUpdateForm(forms.ModelForm):
     paid_date = forms.DateField(widget=forms.TextInput(attrs={'type': 'date'}), required=True)

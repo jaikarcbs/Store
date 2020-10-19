@@ -1,6 +1,6 @@
 {% load crispy_forms_tags %}
 
-<form method="post" action="{% url 'order_return_new' order_id %}" id="order_return_form" style="padding: 15px;">
+<form method="post" action="{% url 'order_return_new' order_id %}" enctype="multipart/form-data" id="order_return_item_form" style="padding: 15px;">
     {% csrf_token %}
         <div>
 
@@ -41,21 +41,67 @@
                     {% endif %}
 
                         <div class="row"style="padding-top:10px;">
-                            <div class="col-md-4"><strong>Store Product</strong><br>{{form.vendor_product_name.value}}   {{form.vendor_product_name.as_hidden}} {{form.order_item_id.as_hidden}}</div>
+                            <div class="col-md-2"><strong>Store Product</strong><br>{{form.vendor_product_name.value}}   {{form.vendor_product_name.as_hidden}} {{form.order_item_id.as_hidden}}</div>
 
-                            <div class="col-md-2"> <strong>Item Total</strong><br>{{form.item_total.value}}  {{form.item_total.as_hidden}}  </div>
+                            <div class="col-md-1"> <strong>Item Total</strong><br>{{form.item_total.value}}  {{form.item_total.as_hidden}}  </div>
                             <div class="col-md-2"><strong>Ordered Quantity</strong><br>{{ form.vendor_product.as_hidden }}
                                             {{form.quantity.value}} {{form.quantity.as_hidden}} {{form.actual_order_quantity.value.as_hidden}}{{form.actual_order_quantity.as_hidden}}
                                         {{form.refund_amt}}</div>
                             <div class="col-md-2"> {{form.quantity_to_return|as_crispy_field}} <br><p style="color:red;">{{form.quantity_to_return.errors|striptags}}</p>
                                  </div>
-                            <div class="col-md-2"> {{form.return_opt|as_crispy_field}} <br><p style="color:red;">{{form.return_opt.errors|striptags}}</p></div>
+                            <div class="col-md-2"> 
+                                 {{form.image |as_crispy_field}} <br><p style="color:red;">{{form.image.errors|striptags}}
+                               
+                                {{form.return_opt.as_hidden}} <br><p style="color:red;">{{form.return_opt.errors|striptags}}</p>
+                               
+                            </div>
+                            <div class="col-md-3">
+                                 {{form.image1|as_crispy_field}} <br><p style="color:red;">{{form.image1.errors|striptags}}
+
+                                {% comment %}
+                                <form method="post" enctype="multipart/form-data" id="order_images">
+                                    <label for="images">Image</label>
+                                    <input type="file" name="images" multiple id="images">
+                                    
+                                </form>
+
+                                {{form.images}} <br><p style="color:red;">{{form.images.errors|striptags}}</p></div>
+                                
+                                {% endcomment %}
+                                
+                        </div>
+                        </div>
+                            <div class="row">
+                               
+                            {% comment %} 
+                            <div class="col-md-3">
+                                {{form.image1|as_crispy_field}} <br><p style="color:red;">{{form.images.errors|striptags}}
+                               
+                            </div>   
+                            <div class="col-md-3">
+                                {{form.image2|as_crispy_field}} <br><p style="color:red;">{{form.images.errors|striptags}}
+                               
+                            </div>    
+                            <div class="col-md-3">
+                                {{form.image3|as_crispy_field}} <br><p style="color:red;">{{form.images.errors|striptags}}
+                               
+                            </div>    
+                            <div class="col-md-3">
+                                {{form.image4|as_crispy_field}} <br><p style="color:red;">{{form.images.errors|striptags}}
+                            </div>    
+                            
+                            {% endcomment %} 
+                                
                             
                         </div>
+                        <hr>
                     {% endfor %}
                     <div class="row tot_refunt_amount">
+                        {% comment %}
                         <div class="col-md-12">Refund Amount:{{order_return_form.return_amount_total}}</div>
-                        <div class="col-md-12"> <input type="submit" value="Submit" class="btn btn_orange"></div> 
+                        {% endcomment %}
+                        <div class="col-md-12 text-center">
+                         <input type="submit" value="Submit" class="btn btn_orange"></div> 
                     </div>
 
                     </tbody>

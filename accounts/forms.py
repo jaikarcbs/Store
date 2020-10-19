@@ -1432,24 +1432,29 @@ RETURN_ITEM_OPTIONS = ((None, '-----------'),('return', 'Return Item'),)
 
 class OrderReturnItemForm(forms.ModelForm):
     vendor_product_name = forms.CharField(required=False)
-    quantity_to_return = forms.IntegerField(required=False)
+    quantity_to_return = forms.IntegerField(required=False,initial=0,min_value=0)
     # return_this_item = forms.BooleanField(required=False)
     item_total = forms.DecimalField(required=False)
     actual_order_quantity = forms.DecimalField(required=False)
     order_item_id = forms.DecimalField(required=False)
     refund_amount = forms.CharField(widget=forms.TextInput(attrs={'class': "refund_amount",'type': "hidden"}))
-
-
+    image = forms.ImageField(required=False)
+    image1 = forms.ImageField(required=False)
+    image2 = forms.ImageField(required=False)
+    image3 = forms.ImageField(required=False)
+    image4 = forms.ImageField(required=False)
+    images = forms.FileField(widget=forms.ClearableFileInput(attrs={'multiple': True}))
 
     def __init__(self, *args, **kwargs):
         super(OrderReturnItemForm, self).__init__(*args, **kwargs)
         self.fields['refund_amt'].widget=forms.HiddenInput()
+        self.fields['images'].required=False
         if settings.ECOMM_COUNTRY == "UK":
             self.fields['refund_opt'].widget=forms.HiddenInput()
-            # self.fields['refund_amount'].initial=
+            self.fields['refund_amount'].required=False
             self.fields['return_opt'] = forms.ChoiceField(choices=RETURN_ITEM_OPTIONS,required=False,)
-
-
+            self.fields['return_opt'].initial='return'
+       
 
     class Meta:
         model = OrderReturnItem
@@ -1460,6 +1465,12 @@ class OrderReturnItemForm(forms.ModelForm):
             'quantity',
             'refund_amount',
             'refund_amt',
+            'image',
+            'image1',
+            'image2',
+            'image3',
+            'image4',
+            'images',
 
             'quantity_to_return',
             # 'return_this_item',
@@ -1542,6 +1553,47 @@ class OrderReturnItemForm(forms.ModelForm):
 
 OrderReturnItemFormSet = modelformset_factory(OrderReturnItem, form=OrderReturnItemForm, extra=0)
 
+
+
+class OrderReturnItemForm1(forms.ModelForm):
+    vendor_product_name = forms.CharField(required=False)
+    quantity_to_return = forms.IntegerField(required=False,initial=0,min_value=0)
+    # return_this_item = forms.BooleanField(required=False)
+    item_total = forms.DecimalField(required=False)
+    actual_order_quantity = forms.DecimalField(required=False)
+    order_item_id = forms.DecimalField(required=False)
+    refund_amount = forms.CharField(widget=forms.TextInput(attrs={'class': "refund_amount",'type': "hidden"}))
+    
+    def __init__(self, *args, **kwargs):
+        super(OrderReturnItemForm1, self).__init__(*args, **kwargs)
+        self.fields['refund_amt'].widget=forms.HiddenInput()
+        # self.fields['images'].required=False
+        if settings.ECOMM_COUNTRY == "UK":
+            self.fields['refund_opt'].widget=forms.HiddenInput()
+            self.fields['refund_amount'].required=False
+            self.fields['quantity_to_return'].required=True
+            # self.fields['refund_amount'].initial=
+            self.fields['return_opt'] = forms.ChoiceField(choices=RETURN_ITEM_OPTIONS,required=False,)
+       
+
+    class Meta:
+        model = OrderReturnItem
+        fields = (
+            'vendor_product_name',
+            'vendor_product',
+            'actual_order_quantity',
+            'quantity',
+            'refund_amount',
+            'refund_amt',
+            'quantity_to_return',
+            # 'return_this_item',
+
+            'return_opt',
+            'refund_opt',
+            'order_item_id',
+
+        )
+        widgets = {'return_opt': forms.Select() }
 # class OrderReturnItemForm1(forms.ModelForm):
 #     vendor_product_name = forms.CharField(required=False)
 #     quantity_to_return = forms.IntegerField(required=False)
@@ -2271,9 +2323,9 @@ class UserProfileAddressForm(forms.ModelForm):
                         Div(Field('country', css_class='d-input-text'), css_class='d-row d-spacing-large'),
                         # Div(Field('address_type', css_class='d-input-text'), css_class='d-row d-spacing-large'),
                         Div(Field('name', css_class='d-input-text'), css_class='d-row d-spacing-large'),
-                        Div(Field('phone_no', css_class='d-input-text'), css_class='d-row d-spacing-large'),
+                        Div(Field('phone_no', css_class='d-input-text',maxlength='10',), css_class='d-row d-spacing-large'),
                         Div(Field('pincode', css_class='d-input-text', maxlength='8',
-                                  placeholder='8 digits [0-9] pincode'), css_class='d-row d-spacing-large'),
+                                  placeholder='Enter Postcode'), css_class='d-row d-spacing-large'),
                         Div(Field('address_1', css_class='d-input-text',
                                   placeholder='Flat / House No. / Floor / Building'), css_class='d-row d-spacing-large'),
                         Div(Field('address_2', css_class='d-input-text', placeholder='Colony / Street / Locality'),
@@ -2347,6 +2399,29 @@ class UserProfileAddressForm(forms.ModelForm):
     #         if state != pincode.state:
     #             self.add_error('pincode', 'Please enter a valid 6 digit pincode.')
     #     return self.cleaned_data
+    def clean_phone_no(self):
+        if settings.ECOMM_COUNTRY == "UK":
+            phone = self.cleaned_data['phone_no']
+            country_code = '+44'
+            country_name = 'GB'
+
+            if not phone.startswith(country_code):
+                phone_with_country_code = country_code + phone
+            else:
+                phone=phone
+            try:
+                z = phonenumbers.parse(phone, country_name)  # phone number must include country code (e.g India '+91')
+                if phonenumbers.is_possible_number(z) and phonenumbers.is_valid_number(z):
+                    return self.cleaned_data['phone_no']
+                else:
+                    # self.add_error('phone', 'This number is not valid!')
+                    raise forms.ValidationError('This number is not valid')
+            except NumberParseException as e:
+                raise forms.ValidationError('This number is not valid')
+                # self.add_error('phone', 'This number is not valid!')
+                
+        else:
+            return self.cleaned_data['phone_no']
 
     def clean_pincode(self):
         import requests

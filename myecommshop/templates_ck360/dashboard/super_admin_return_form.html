@@ -1,0 +1,119 @@
+{% extends "landing_page_base2.html" %}
+
+{% load crispy_forms_tags %}
+{% load catalog_tags %}
+
+{% block content_body %}
+
+
+<div class="container-fluid">
+
+<style>
+    .title-d {
+        padding-top: 5px;
+    }
+</style>
+    <div class="row mt-4">
+        <div class="col-md-12">
+
+                <h5>Order Return by customer - {{order_return.customer}}  for order #  {{order_return.order_id}}
+                <span class="pull-right"> <a href="{% url 'superadmin_dashboard_returns' %}"><font color="blue">Back to Dashboard</font></a> </span> </h5>
+                <hr>
+        </div>
+    </div>
+
+
+    <div class="row">
+        <div class="col-md-12">
+
+  {% include "messages.html" %}
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6">
+            <div class="row">
+                <div class="col-md-6"><strong>Customer :</strong> {{order_return.customer}}</div>
+                <div class="col-md-6 title-d"><strong>Order #:</strong> {{order_return.order_id}}</div>
+                <div class="col-md-6 title-d"><strong>Status:</strong> {{order_return.get_status_display}}</div>
+                <div class="col-md-6 title-d"><strong>Created:</strong> {{order_return.created}}</div>
+                <div class="col-md-6 title-d"style="padding-bottom:5px;"><strong>Comments :</strong> {{order_return.comments}}</div>
+                 <div class="col-md-6 title-d"style="padding-bottom:5px;"><strong>Total Return Amount :</strong> {{order_return.refund_amt_total}}</div>
+
+            </div>
+            <table class="table table-bordered mt-3">
+                <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th>Quantity Returned</th>
+                        <th>Return Option</th>
+                        <th>Price</th>
+                        <th>Refund Amount</th>
+                        <th>Images</th>
+                    </tr>
+                    <tbody>
+                        {% for item in order_return_items %}
+                        <tr>
+                            <td> {{item.vendor_product.product.title}} </td>
+                            <td> {{item.quantity}} </td>
+                            {% if item.return_opt == "return"  %}
+                            <td> Return Item </td>
+                            {% else %}
+                            <td> Replace Item </td>
+                            {% endif %}
+                            <td> {{item.order_line.price}} </td>
+                            <td> {{item.refund_amt}} </td>
+                            <td>
+                        {% for imag in item.returned_items_images.all %}
+                        <a href="{{ MEDIA_URL }}{{ imag.image}}">View</a>
+                         
+                        {% endfor %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </thead>
+            </table>
+            <h5>Order Details for order # {{order.id}}  ordered on {{order.order_date}} </h5>
+            <hr>
+            <table class="table table-bordered">
+                <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th>Quantity ordered</th>
+                        
+                    </tr>
+                    <tbody>
+                    {% for item in order_items %}
+
+                        <tr>
+                            <td> {{item.vendor_product.product.title}} </td>
+                            <td> {{item.quantity}} </td>
+                            
+                        </tr>
+                    {% endfor %} {% comment %}
+                        
+                    <tr><td colspan="2"class="text-right"><strong>Grand Total:</strong> RS.{{order.order_total}}</td></tr>
+                    {% endcomment %}
+                    </tbody>
+                </thead>
+            </table>
+        </div>
+        <div class="col-md-6">
+           
+                    <form action="." method="post">
+                        {% csrf_token %}
+                        <div class="row">
+                            <div class="col-md-12">{% crispy form %}</div>
+
+                           
+                            <div class="col-md-12 text-center"style="padding-top:10px;"><input type="submit" value="Update" class="btn btn_orange">
+                            </div>
+                        </div>
+                    </form>
+        </div>
+    
+    </div>
+</div>
+
+{% endblock content_body %}

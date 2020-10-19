@@ -13,11 +13,11 @@
         padding-top: 5px;
     }
 </style>
-    <div class="row">
+    <div class="row mt-4">
         <div class="col-md-12">
 
-                <h4>Order Return by customer - {{order_return.customer}}  for order #  {{order_return.order_id}}
-                <span class="pull-right"> <a href="{% url 'vendor_dashboard_returns' vendor_slug=vendor_slug %}"><font color="blue">Back to Dashboard</font></a> </span> </h4>
+                <h5>Order Return by customer - {{order_return.customer}}  for order #  {{order_return.order_id}}
+                <span class="pull-right"> <a href="{% url 'vendor_dashboard_returns' vendor_slug=vendor_slug %}"><font color="blue">Back to Dashboard</font></a> </span> </h5>
                 <hr>
         </div>
     </div>
@@ -38,15 +38,18 @@
                 <div class="col-md-6 title-d"><strong>Status:</strong> {{order_return.get_status_display}}</div>
                 <div class="col-md-6 title-d"><strong>Created:</strong> {{order_return.created}}</div>
                 <div class="col-md-6 title-d"style="padding-bottom:5px;"><strong>Comments :</strong> {{order_return.comments}}</div>
+                 <div class="col-md-6 title-d"style="padding-bottom:5px;"><strong>Total Return Amount :</strong> {{order_return.refund_amt_total}}</div>
 
             </div>
-            <table class="table table-bordered">
+            <table class="table table-bordered mt-3">
                 <thead>
                     <tr>
                         <th>Product</th>
-                        <th>Quantity Returned/Replaced</th>
+                        <th>Quantity Returned</th>
                         <th>Return Option</th>
                         <th>Price</th>
+                        <th>Refund Amount</th>
+                        <th>Images</th>
                     </tr>
                     <tbody>
                         {% for item in order_return_items %}
@@ -59,12 +62,19 @@
                             <td> Replace Item </td>
                             {% endif %}
                             <td> {{item.order_line.price}} </td>
+                            <td> {{item.refund_amt}} </td>
+                            <td>
+                        {% for imag in item.returned_items_images.all %}
+                        <a href="{{ MEDIA_URL }}{{ imag.image}}">View</a>
+                         
+                        {% endfor %}
+                            </td>
                         </tr>
                         {% endfor %}
                     </tbody>
                 </thead>
             </table>
-            <h4>Order Details for order # {{order.id}}  ordered on {{order.order_date}} </h4>
+            <h5>Order Details for order # {{order.id}}  ordered on {{order.order_date}} </h5>
             <hr>
             <table class="table table-bordered">
                 <thead>
@@ -90,44 +100,14 @@
             </table>
         </div>
         <div class="col-md-6">
-            {% if refund %}
-                <div class="row">
-                    <div class="col-md-3"><strong>Bank</strong></div>
-                    <div class="col-md-3"><strong>Account No</strong></div>
-                    <div class="col-md-3"><strong>IFSC</strong></div>
-                    <div class="col-md-3"><strong>Branch</strong></div>
-                </div>
-                {% for r in refund  %}  
-                    <div class="row">
-                        <div class="col-md-3"> {{r.bank}} </div>
-                        <div class="col-md-3"> {{r.account_no}} </div>
-                        <div class="col-md-3"> {{r.ifsc_code}} </div>
-                        <div class="col-md-3"> {{r.branch_name}} </div>
-                    </div>
-                {% endfor %}
-            {% endif %}
-            {% for r in refund  %}
-                {% if r.refund_date %}
-                <div class="container-fluid">
-                    <div class="row"style="padding-top:20px;">
-                        <div class="col-md-12 line_title"><strong>Payment Details</strong></div>
-                        <div class="col-md-12"><strong>Refund Date:</strong> {{r.refund_date}}</div>
-                        <div class="col-md-12"><strong>Payment Txnid:</strong> {{r.payment_txnid}}</div>
-                        <div class="col-md-12"><strong>Refund Amt:</strong> {{r.refund_amt}}</div>
-                    </div>
-                </div>
-                {% endif %}
-            {% endfor %}
+           
                     <form action="." method="post">
                         {% csrf_token %}
                         <div class="row">
                             <div class="col-md-12">{% crispy form %}</div>
-                {% if order_return.status == SUBMITTED_STATUS and refund  %}
-                                
-                                    <div class="col-md-12">{% crispy refund_admin_form %}</div>
-                {% endif %}
+
                            
-                            <div class="col-md-12 text-center"style="padding-top:10px;"><input type="submit" value="Update" class="btn btn-primary">
+                            <div class="col-md-12 text-center"style="padding-top:10px;"><input type="submit" value="Update" class="btn btn_orange">
                             </div>
                         </div>
                     </form>

@@ -12,7 +12,7 @@ from .models import Cash_On_Delivery_Charges, Order, OrderItem, ProductStockIssu
     InvoiceSetup, OrderItemTax, PaytmPaymentHistory, PayuMoneyPaymentHistory, CourierPartner, \
     TrackingOrWayBillNumber, Shipment, NonDeliveryReportData, FetchWayBills, \
     ShipmentCancelReason, CourierPartnerZipCode, CourierPartnerUser, OrderReturnPolicy, ShippingChargeReconciliation,VendorProductOrderReturnPolicy
-from .models import Invoice, OrderPickupRequest, OrderConversation, OrderReturnReason, OrderReturnItem, \
+from .models import Invoice, OrderPickupRequest, OrderConversation, OrderReturnReason, OrderReturnItem,OrderReturnItemImage, \
     OrderCancelReason, OrderCancel,OrderCancelItem, Refund,OrderPayment,PaymentGateway,PaymentGatewayParam,\
     SvcCodeDelZoneMap, DelChoiceSvcCodeMap, SvcCodeDelSlotMap, ServiceCode, DelApi, DelApiParam, VendorDelApi, DelApiKeyName, \
     VendorDelApiParam, DelType, DelChoice, DelZone, DelZonePostcode ,VendorSvcCodeChrg, DelSlot, ConsignStatus
@@ -1121,6 +1121,7 @@ admin.site.register(OrderCancel)
 admin.site.register(OrderCancelItem)
 admin.site.register(Refund)
 admin.site.register(OrderReturnItem)
+admin.site.register(OrderReturnItemImage)
 admin.site.register(OrderReturnPolicy)
 admin.site.register(ShippingChargeReconciliation)
 
