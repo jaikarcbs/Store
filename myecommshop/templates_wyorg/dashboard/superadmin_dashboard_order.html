@@ -396,11 +396,13 @@ text-align: center;
                                         <h5>Select Vendors</h5>
                                         <hr>
                                     </div>
-                                    <div class="col-md-12" style="padding-top:10px;padding-bottom:10px;"><input type="checkbox" id="ckbCheckAllVendors" name="all_vendors" /> All Vendors<br /></div>
+                                    <div class="col-md-12 custom-control custom-checkbox" style="padding-top:10px;padding-bottom:10px;"><input type="checkbox" class="checkboxinput custom-control-input" id="ckbCheckAllVendors" name="all_vendors" />
+                                    <label for="ckbCheckAllVendors" class="custom-control-label"> All Vendors<br /></label></div>
                                     <div class="row" style="padding-left:15px;">
                                         {% for vendor in vendors_list%}
-                                        <div class="col-md-3">
-                                            <input type="checkbox" name="vendors" class="vendors mr-1" value="{{vendor.slug}}">{{vendor.title}}
+                                        <div class="col-md-3 custom-control custom-checkbox">
+                                            <input type="checkbox" id="{{vendor.slug}}" name="vendors" class=" checkboxinput custom-control-input vendors mr-1" value="{{vendor.slug}}">
+                                            <label for="{{vendor.slug}}" class="custom-control-label">{{vendor.title}}</label>
                                         </div>
                                         {%endfor%}
                                     </div>
@@ -408,10 +410,14 @@ text-align: center;
                                         <h5>Select States</h5>
                                         <hr>
                                     </div>
-                                    <div class="col-md-12" class="col-md-12" style="padding-top:10px;padding-bottom:10px;"><input type="checkbox" id="ckbCheckAllStates" name="all_vendors" /> All States<br /></div>
+                                    <div class="col-md-12 custom-control 
+                                        custom-checkbox" style="padding-top:10px;padding-bottom:10px;"><input type="checkbox" id="ckbCheckAllStates" class="checkboxinput custom-control-input" name="all_vendors" />
+                                        <label for="ckbCheckAllStates" class="custom-control-label"> All States<br /></label>
+                                    </div>
                                     {% for state in states_list%}
-                                    <div class="col-md-3">
-                                        <input type="checkbox" name="states" class="states mr-1" value="{{state.iso_code}}">{{state.name}}
+                                    <div class="col-md-3 custom-control custom-checkbox">
+                                        <input type="checkbox" id="{{state.iso_code}}" name="states" class=" checkboxinput custom-control-input states mr-1" value="{{state.iso_code}}">
+                                        <label for="{{state.iso_code}}" class="custom-control-label">{{state.name}}</label>
                                     </div>
                                     {%endfor%}
                                     <div class="col-md-12" style="padding-top:20px;">
