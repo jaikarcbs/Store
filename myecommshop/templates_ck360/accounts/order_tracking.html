@@ -54,11 +54,39 @@ padding-bottom : 10px !important;
 .tracking_marker:before {
     position: absolute;
     margin-top: -18px;
-    margin-left: -10px;
+    /*margin-left: -10px;*/
 }
 
 .color_green{
     color: #17b739 !important;
+}
+.circle_left:before {
+    position: absolute;
+    background-color: #17b739;
+     border-top-right-radius: 7px; 
+    border-bottom-right-radius: 7px; 
+    border-top-left-radius: 7px;
+    border-bottom-left-radius: 7px;
+}
+
+.circle_right:before {
+    /*position: absolute;*/
+    background-color: #17b739;
+    border-top-right-radius: 7px; 
+    border-bottom-right-radius: 7px;
+     border-top-left-radius: 7px;  
+     border-bottom-left-radius: 7px; 
+    margin-left: 10px;
+
+}
+.circle_cancelled:after {
+    position: absolute;
+    background-color: #17b739;
+    border-top-right-radius: 7px; 
+    border-bottom-right-radius: 7px;
+    margin-left: 340px;
+    /* border-top-left-radius: 7px;  */
+    /* border-bottom-left-radius: 7px; */
 }
 </style>
 {% endblock inline_css_style %}
@@ -74,10 +102,43 @@ padding-bottom : 10px !important;
         <div class="card-body">
                     <div class="row">
                         <div class="col-md-11 col-11">
-                            <div class="progress">
-                                <div class="progress-bar bg_green" style="width:{{bar_width}}%"></div>
-                                <i class="fa fa-map-marker tracking_marker color_green" style="font-size:16px"></i>
+                               <div class="progress">
+                                <i class="fa fa-circle-o circle_left text-white" style="font-size:16px"></i>
+                                <div id="tracking_bar" class="progress-bar bg_green"
+                                    style="width:{{bar_width}}%; border-top-left-radius: 7px; border-bottom-left-radius: 7px;">
+                                </div>
+
+
+
+                                {% if show_cancelled %}
+                                    <i id="processing_stop" class="fa fa-circle-o circle_right text-white "
+                                    style="font-size:16px; margin-left: 30%; position: absolute;"></i>
+                                {% endif %}
+
+                                {% if show_processing %}
+                                    
+                                <i id="processing_stop" class="fa fa-circle-o circle_right text-white "
+                                    style="font-size:16px; margin-left: 30%; position: absolute;"></i>
+                                {% endif %}
+                                {% if show_shipped %}
+                                    
+                                <i id="shipped_stop" class="fa fa-circle-o circle_right text-white "
+                                    style="font-size:16px; margin-left: 57%; position: absolute;"></i>
+                                {% endif %}
+                                {% if show_completed %}
+                                    
+                                <i id="delivered_stop" class="fa fa-circle-o circle_right text-white "
+                                    style="font-size:16px; margin-left:93%; position: absolute;"></i>
+                                {% endif %}
+                                {% if not  show_cancelled and not show_processing and not show_shipped %}
+                                <i class="fa fa-map-marker tracking_marker color_green" style="font-size:16px;margin-left:-5px;"></i>
+                                {% elif show_completed %}
+                                <i class="fa fa-map-marker tracking_marker color_green" style="font-size:16px;margin-left:-6px;"></i>
+                                {% else %}
+                                <i class="fa fa-map-marker tracking_marker color_green" style="font-size:16px;margin-left:-10px;"></i>
+                                {% endif %}
                             </div>
+                             
                         </div>
                         {% if show_last %}
                         <div class="col-md-1  col-1 pl-0">
@@ -93,18 +154,29 @@ padding-bottom : 10px !important;
                             <p class="text-muted font_size_12">{{ord_date}}</p>
                         </div>
                         {% for trackerdata in trackerdata_list  %}
+                        {% if show_completed and trackerdata.status == "Delivered" %}
+                            
+                        {% else %}
                             <div class="col-md-3">
                                 <p class="mb-0 font_size_14">{{trackerdata.status|default_if_none:""}}</p>
                                 <p class="text-muted font_size_12">{{trackerdata.date|default_if_none:""}}</p>
                             </div>
+                        {% endif %}
                         {% endfor %}
 
                         {% if show_last %}
-                        {% if ord_exp_del_dt %}
-                            
-                            <div class="col-md-3 pull-right">
-                                <p class="mb-0 font_size_14">Delivered on {{ord_exp_del_dt}}</p>
+                        {% if show_completed %}
+                            <div class="col-md-3">
+                                <p class="mb-0 font_size_14 ml-5">Delivered</p>
+                                <p class="text-muted font_size_12 ml-5">{{trackerdata.date|default_if_none:""}}</p>
                             </div>
+                        {% else %}
+                            {% if ord_exp_del_dt %}
+                                
+                                <div class="col-md-3 pull-right">
+                                    <p class="mb-0 font_size_14">Delivered on {{ord_exp_del_dt}}</p>
+                                </div>
+                            {% endif %}
                         {% endif %}
                             
                         {% endif %}
@@ -528,5 +600,6 @@ console.log("error");
 });
 }
 });
+
 </script>
 {% endblock scripts %}
