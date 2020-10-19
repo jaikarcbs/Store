@@ -22,10 +22,13 @@
                         <a href="{% url 'your_orders' %}" class="no_decor">Order List</a>
                     </td>
                 </tr>
+                {% comment %}
+                    
                 <tr id="tracking" class="" onclick="show_hightlight(this)">
                     <td class="text-center"><i class="fa fa-map-signs" aria-hidden="true"></i></td>
                     <td class="font_size_14 "> <a href="{% url 'order_tracking' %}" class="no_decor">Tracking</a></td>
                 </tr>
+                {% endcomment %}
                 <tr id="wishlist" class="" onclick="show_hightlight(this)">
                     <td class="text-center"><i class="fa fa-heart-o"></td>
                     <td class="font_size_14 ">

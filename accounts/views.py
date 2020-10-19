@@ -2784,7 +2784,11 @@ def order_tracking(request, template_name="accounts/order_tracking.html"):
         shipped = Order.SHIPPED
         cancelled = Order.CANCELLED
         completed = Order.COMPLETED
-
+        show_submitted = True
+        show_cancelled = False
+        show_processing = False
+        show_shipped = False
+        show_completed = False
         order = None
         if 'orderId' in request.GET:
             order_id = request.GET.get('orderId')
@@ -2795,7 +2799,7 @@ def order_tracking(request, template_name="accounts/order_tracking.html"):
             store_ord_status_track_dict = {
                 1:1,
                 2:35,
-                3:65,
+                3:63,
                 4:35,
                 5:100,
                 6:1,
@@ -2807,11 +2811,23 @@ def order_tracking(request, template_name="accounts/order_tracking.html"):
             if order.del_api_enum == "self":
                 order_consigns_qs = order_consigns_qs.exclude(status__code=1)
             for order_consign in order_consigns_qs:
+                sts = order_consign.status.title
                 trackerdata = TrackerData(
                     date = order_consign.status_dt.strftime("%b %d %Y"),
-                    status = order_consign.status.title,
+                    status = sts,
                     )
                 trackerdata_list.append(trackerdata)
+                if sts == "Submitted":
+                    show_submitted = True
+                if sts == "Processing":
+                    show_processing = True
+                if sts == "Shipped":
+                    show_shipped = True
+                if sts == "Delivered":
+                    show_completed = True
+                if sts == "Cancelled":
+                    show_cancelled = True
+               
                 
             show_last = False
             ord_exp_del_dt =  order.delivery_date.strftime("%b %d") if order.delivery_date else None
@@ -2841,7 +2857,6 @@ def order_tracking(request, template_name="accounts/order_tracking.html"):
                     show_last = True
                 else:
                     show_last = False
-
 
             order_items = order.order_items.all()
             order_items_list = list(order_items)
