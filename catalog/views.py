@@ -2339,6 +2339,26 @@ def make_page_config(page_type_slug, vendor_slug=None, category_slug=None, brand
         config = None
     return config
 
+def get_user_pincode_vendors(request):
+    user_pref_pincode = None
+    serviceable_list = []
+    serviceable = []
+    if 'user_pref_pincode' in request.session:
+        user_pref_pincode = request.session['user_pref_pincode']
+
+    if request.user.is_authenticated and not (request.user.is_staff == True or request.user.is_superuser == True):
+        if user_pref_pincode:
+            serviceable = VendorZipCode.objects.filter(zipcode__zipcode=user_pref_pincode)
+    else:
+        if user_pref_pincode:
+           
+            serviceable = VendorZipCode.objects.filter(zipcode__zipcode=user_pref_pincode)
+    
+    for ven in serviceable:
+        serviceable_list.append(ven.vendor.id)
+
+    return serviceable_list
+
 
 def get_user_pref_postcode(request):
     user_pref_pincode = None
@@ -3451,33 +3471,35 @@ def search_products(request, template_name="search/search.html"):
         sorting_list = res_sorting_list
 
     page = check_and_convert_int(page)
-    # if settings.ECOMM_COUNTRY == "UK":
-    #     serviceable_list = get_user_pref_postcode(request)
-    #     kwargs.update({
-    #     "page": page,
-    #     "products_per_page": no_of_products,
-    #     "instock": availability_facet.get(instock).get('instock'),
-    #     "sort": sorting_list,
-    #     "min-price": min_price,
-    #     "max-price": max_price
-    #     })
-    #     if serviceable_list:
-    #         kwargs.update({
-    #             "vendors":serviceable_list,
-    #         })
-    # else:
-    kwargs.update({
-        "wishlist_list":wishlist_list,
-        
-        'v_stock_list1':v_stock_list1,
-        
+    if settings.ECOMM_COUNTRY == "IN":
+        serviceable_list = get_user_pincode_vendors(request)
+        kwargs.update({
+        "wishlist_list":wishlist_list,   
+        'v_stock_list1':v_stock_list1,    
         "page": page,
         "products_per_page": no_of_products,
         "instock": availability_facet.get(instock).get('instock'),
         "sort": sorting_list,
         "min-price": min_price,
         "max-price": max_price
-    })
+        })
+        if serviceable_list:
+            kwargs.update({
+                "vendors":serviceable_list,
+            })
+    else:
+        kwargs.update({
+            "wishlist_list":wishlist_list,
+            
+            'v_stock_list1':v_stock_list1,
+            
+            "page": page,
+            "products_per_page": no_of_products,
+            "instock": availability_facet.get(instock).get('instock'),
+            "sort": sorting_list,
+            "min-price": min_price,
+            "max-price": max_price
+        })
 
     data = search.get_products_solr(q, **kwargs)
 
@@ -3753,17 +3775,35 @@ def browse_category_landing(request, category_slug=None, template_name="catalog/
     catalog_rank_sort_order = catalog_ranking_sort_order()
     sorting_list = sort_facet.get(sort_order).get('sort')
     sorting_list.insert(0, catalog_rank_sort_order.get('cat'))
-
-    kwargs.update({
-        "categories": cat_children_ids,
-        'v_stock_list1':v_stock_list1,
-        "page": page,
-        "products_per_page": no_of_products,
-        "instock": availability_facet.get(instock).get('instock'),
-        "sort": sorting_list,
-        "min-price": min_price,
-        "max-price": max_price
-    })
+    if settings.ECOMM_COUNTRY == "IN":
+        serviceable_list = get_user_pincode_vendors(request)
+        kwargs.update({
+            "wishlist_list":wishlist_list,
+            "categories": cat_children_ids,
+            'v_stock_list1':v_stock_list1,
+            "page": page,
+            "products_per_page": no_of_products,
+            "instock": availability_facet.get(instock).get('instock'),
+            "sort": sorting_list,
+            "min-price": min_price,
+            "max-price": max_price
+        })
+        if serviceable_list:
+            kwargs.update({
+                "vendors":serviceable_list,
+            })
+    else:
+        kwargs.update({
+            "wishlist_list":wishlist_list,
+            "categories": cat_children_ids,
+            'v_stock_list1':v_stock_list1,
+            "page": page,
+            "products_per_page": no_of_products,
+            "instock": availability_facet.get(instock).get('instock'),
+            "sort": sorting_list,
+            "min-price": min_price,
+            "max-price": max_price
+        })
 
     data = search.get_products_solr("*:*", **kwargs)
 
@@ -3870,17 +3910,35 @@ def browse_brand_landing(request, brand_slug=None, template_name="catalog/browse
     catalog_rank_sort_order = catalog_ranking_sort_order()
     sorting_list = sort_facet.get(sort_order).get('sort')
     sorting_list.insert(0, catalog_rank_sort_order.get('brand'))
-
-    kwargs.update({
-        'v_stock_list1':v_stock_list1,
-        "brands": brands,
-        "page": page,
-        "products_per_page": no_of_products,
-        "instock": availability_facet.get(instock).get('instock'),
-        "sort": sorting_list,
-        "min-price": min_price,
-        "max-price": max_price
-    })
+    if settings.ECOMM_COUNTRY == "IN":
+        serviceable_list = get_user_pincode_vendors(request)
+        kwargs.update({
+            "wishlist_list":wishlist_list,
+            'v_stock_list1':v_stock_list1,
+            "brands": brands,
+            "page": page,
+            "products_per_page": no_of_products,
+            "instock": availability_facet.get(instock).get('instock'),
+            "sort": sorting_list,
+            "min-price": min_price,
+            "max-price": max_price
+        })
+        if serviceable_list:
+            kwargs.update({
+                "vendors":serviceable_list,
+            })
+    else:
+        kwargs.update({
+            "wishlist_list":wishlist_list,
+            'v_stock_list1':v_stock_list1,
+            "brands": brands,
+            "page": page,
+            "products_per_page": no_of_products,
+            "instock": availability_facet.get(instock).get('instock'),
+            "sort": sorting_list,
+            "min-price": min_price,
+            "max-price": max_price
+        })
 
     data = search.get_products_solr("*:*", **kwargs)
 
@@ -3913,6 +3971,11 @@ def browse_brand_landing(request, brand_slug=None, template_name="catalog/browse
     return render(request, template_name, locals())
 
 def browse_vendor_landing(request, vendor_slug=None, template_name="catalog/vendor2.html"):
+    v_stock_list1 = []
+    v_stocks = ProductStockSummary.objects.filter(quantity=0)
+    for stock in v_stocks:
+
+        v_stock_list1.append(stock.vendor_product.id)
     wishlist_list =[]
     wishlist_items = []
     if request.user.is_authenticated:
@@ -4009,6 +4072,8 @@ def browse_vendor_landing(request, vendor_slug=None, template_name="catalog/vend
     sorting_list.insert(0, catalog_rank_sort_order.get('vendor'))
 
     kwargs.update({
+        "wishlist_list":wishlist_list,
+        'v_stock_list1':v_stock_list1,
         "vendors": vendors,
         "page": page,
         "products_per_page": no_of_products,

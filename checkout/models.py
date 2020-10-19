@@ -3382,3 +3382,16 @@ class DhlAuthToken(TimeStampedModel):
 # parcels
 
 
+class OrderGenUser(TimeStampedModel):
+    """docstring for OrderGenUser"""
+    order = models.ForeignKey(Order, related_name='+', on_delete=models.CASCADE)
+    user = models.ForeignKey(User, null=True, related_name='+', on_delete=models.SET_NULL)
+
+class StockUpdateUser(TimeStampedModel):
+    """docstring for StockUpdateUser"""
+    old_quantity = models.IntegerField(blank=True, null=True, default=0)
+    up_quantity = models.IntegerField(blank=True, null=True, default=0)
+    productstocksummary = models.ForeignKey(ProductStockSummary, related_name='+', on_delete=models.CASCADE)
+    user = models.ForeignKey(User, null=True, related_name='+', on_delete=models.SET_NULL)
+
+        

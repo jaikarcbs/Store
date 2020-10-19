@@ -31,7 +31,7 @@ from checkout.models import (Invoice, InvoiceLineItem, InvoiceSetupException,
                              OrderEditDetail, OrderItem, OrderItemTax,
                              OrderPickupRequest, OrderReturn, OrderReturnItem,
                              ProductStockSummary, Refund,
-                             ShippingChargeReconciliation)
+                             ShippingChargeReconciliation,ConsignStatus, OrdCnsgnStatus)
 # from jsonview.decorators import json_view
 from crispy_forms.utils import render_crispy_form
 from customercredit.models import CustomerCredit
@@ -301,7 +301,7 @@ def pending_order_list(request, vendor_slug=None, template_name='dashboard/pendi
 # inv_doc_upload_by
 # courier_partner
 # cancel_reason
-    orders = Order.objects.filter(status__in=[order_status]).select_related('vendor').select_related('vendor_city').select_related('coupon')
+    orders = Order.objects.filter(status__in=[order_status], del_api_enum="self", on_store_purchase=False).select_related('vendor').select_related('vendor_city').select_related('coupon')
 
     for ords in orders:
         if request.user.is_staff == True and request.user.is_superuser == False and ords.visible_to_vendor==True:
@@ -311,18 +311,18 @@ def pending_order_list(request, vendor_slug=None, template_name='dashboard/pendi
             vendor_slug = vendor_admin.vendor.slug
 
             if settings.ECOMM_COUNTRY == "UK":
-                pending_orders = Order.objects.filter(status__in=[order_status], vendor__slug=vendor_slug).select_related('vendor')
+                pending_orders = Order.objects.filter(status__in=[order_status], vendor__slug=vendor_slug, del_api_enum="self", on_store_purchase=False).select_related('vendor')
             else:
-                pending_orders = Order.objects.filter(status__in=[order_status], vendor__slug=vendor_slug,visible_to_vendor=True).select_related('vendor')
+                pending_orders = Order.objects.filter(status__in=[order_status], vendor__slug=vendor_slug,visible_to_vendor=True, del_api_enum="self", on_store_purchase=False).select_related('vendor')
             # pending_orders = Order.objects.filter( status__in=[Order.SUBMITTED, Order.PROCESSED, Order.SHIPPED, Order.CANCELLED], vendor__slug=vendor_slug)
 
         if request.user.is_superuser == True:
             if vendor_slug :
                 pending_orders = Order.objects.filter(
-                    status__in=[order_status], vendor__slug=vendor_slug).select_related('vendor')
+                    status__in=[order_status], vendor__slug=vendor_slug, del_api_enum="self", on_store_purchase=False).select_related('vendor')
             else:
                 pending_orders = Order.objects.filter(
-                    status__in=[order_status]).select_related('vendor')
+                    status__in=[order_status], del_api_enum="self", on_store_purchase=False).select_related('vendor')
 
         # pending_orders = Order.objects.filter( status__in=[Order.SUBMITTED, Order.PROCESSED, Order.SHIPPED, Order.CANCELLED])
 
@@ -540,6 +540,20 @@ def update_order_status(request, vendor_slug, order_id, template_name='dashboard
                 with transaction.atomic():
 
                     order.save()
+                    # status_consign = status_consign_dict.get(order.status,None)
+                    # if status_consign:
+                    consign_status = None
+                    now_time = datetime.now()
+                    try:
+                        consign_status = ConsignStatus.objects.get(del_api_enum=order.del_api_enum, code=order.status)
+                    except Exception as e:
+                        raise e
+                        logger.exception(e)
+                    if consign_status:
+                        OrdCnsgnStatus.objects.create(order=order,del_api_enum=order.del_api_enum,status=consign_status,status_dt=now_time  )
+                        order.cnsgn_status = consign_status
+                        order.cnsgn_status_dt = now_time
+                        order.save()
                     update_order_status_form = OrderStatusUpdateForm(
                         instance=order)
                     # create invoice if status is "completed"
