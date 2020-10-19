@@ -585,6 +585,7 @@ list-style-type: none;
                                         {% if avail_quantity %}
                                           {% comment %}
                                   {{avail_quantity}}{{oi.quantity}}
+                                  <a id="Return-or-replace-items_1" href="" data-toggle="modal" data-target="#myModal2" data-url="{% url 'order_details_partial' order_id=order.id %}" class="d-button-text" role="button">
                                 {% endcomment %}
                             <div class="d-row text-center mb-2">
                                 <span class="d-button d-button-normal d-spacing-mini d-button-base" id="returnOrReplace">
@@ -597,7 +598,7 @@ list-style-type: none;
                                   </div>
                                   {% else %}
                                   <span class="d-button-inner">
-                                    <a id="Return-or-replace-items_1" href="" data-toggle="modal" data-target="#myModal2" data-url="{% url 'order_details_partial' order_id=order.id %}" class="d-button-text" role="button">
+                                    <a class=" pull-center" href="{% url 'order_return_new' order.id %}" >
                                       Return items
                                     </a>
                                   </span>
