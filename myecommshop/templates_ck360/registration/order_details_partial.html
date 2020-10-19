@@ -217,7 +217,7 @@
   Launch demo modal
 </button>
                     {% endcomment %}
-            <a class="btn btn_orange pull-center" href="#" id="order_return_btn">Return Order</a>
+            <a class="btn btn_orange pull-center" href="{% url 'order_return_new' order.id %}" >Return Order</a>
 
 
             <!-- Button trigger modal -->

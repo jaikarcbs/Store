@@ -1,0 +1,71 @@
+{% load catalog_tags %}
+{% load catalog_filters %}
+{% load static %}
+<!DOCTYPE html>
+<html>
+
+
+<head>
+    <title>Order Return</title>
+    <link href="https://fonts.googleapis.com/css?family=Open+Sans:300,400,600,700,800" rel="stylesheet" type="text/css">
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/font-awesome/4.5.0/css/font-awesome.min.css">
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <!-- Tell the browser to be responsive to screen width -->
+    <meta content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" name="viewport">
+    <meta http-equiv="Content-Type" content="text/html charset=UTF-8" />
+</head>
+
+<body style="margin: 0;font-weight: 400;">
+
+    <div class="container" style="max-width: 700px;margin: 0 auto;border: 1px solid #dddddd; margin-top: 30px;padding: 20px;font-size: 14px;">
+       
+        <section class="container" >
+
+            <img src="cid:logo_png.png" class="img-fluid" style="width: 100px;">
+            <p class="mt-4" ><b>Dear Customer,</b></p>
+            <div class="text-justify" style="font-size: 14px;">
+                <p>Greetings from CloudKart360!</p>
+                {% if status == 4 %}
+                    <p>We are writing to confirm that your return request for <b>Order No. {{order_id}} </b> has been accepted by the store and store requested to return the items</p>
+                    <p>{{comments}}</p>
+                    <p>The Item details are as follows:</p>
+                {% elif status == 2  %}
+                    <p>Your return request for CloudKart360 <b>Order No. {{order_id}} </b> has been accepted by the store </p>
+                    <p>{{comments}}</p>
+                    <p>The Return details are as follows:</p>
+                    <p><b>Return  Date:</b>{{today}}</p>
+                {% elif status == 5 %}
+                    <p>We are writing to confirm that your items returned to the store for <b>Order No. {{order_id}} </b></p>
+                    <p>{{comments}}</p>
+                    <p>The item details are as follows:</p>
+                {% elif status == 6  %}
+                     <p>We are writing to confirm that your refund for  {{refund_amt_total}} has been processed for CloudKart360 <b>Order No. {{order_id}} </b></p>
+                    <p>{{comments}}</p>
+                    <p>The Refund details are as follows:</p>
+                    <p><b>Refund  Date:</b>{{today}}</p>
+                {% elif status == 3 %}
+                    <p>Your return request for CloudKart360 <b>Order No. {{order_id}} </b> has been declined by the store </p>
+                    <p>{{comments}}</p>
+                    <p>The item details are as follows:</p>
+                {% endif %}
+              
+                {% if items %}
+                {% for item in items %}
+                <p class="mb-0"><b>{{item.order_line.vendor_product.product.title}}</b></p>
+                <p class="mb-0"><b>Qty.:</b>{{item.quantity}}</p>
+                <p class="mb-0"><b>Item Total:</b>{{item.refund_amt|default:"0.00"|currency}}</p>
+                {% endfor %}
+                <p class="mb-0"><b>Total Amout:</b>{{refund_amt_total|default:"0.00"|currency}}</p>
+                {% endif %}
+                <p>Thank you for shopping at CloudKart360</p>
+                <p class="mb-0" style="color: #f47920;"><b>Best Regards,</b></p>
+                <p style="color: #f47920;"><b>Team CloudKart360</b></p>
+            </div>
+        </section>
+    </div>
+
+</body>
+
+</html>

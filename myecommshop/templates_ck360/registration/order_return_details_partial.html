@@ -12,7 +12,6 @@
                     <th>Order #</th>
                     <th>Product</th>
                     <th>Quantity</th>
-                    <th>Return/Replace Item</th>
                     <th>Status</th>
                     </tr>
                     {% for r in order_return_items %}
@@ -20,12 +19,6 @@
                         <td>{{r.order_return.order}}</td>
                         <td>{{r.vendor_product.product}}</td>
                         <td>{{r.quantity}}</td>
-                        {% if r.return_opt == 'return' %}
-                           <td>Return Item</td>
-                        {% endif %}
-                        {% if r.return_opt == 'replace' %}
-                           <td>Replace Item</td>
-                        {% endif %}
                         {% if r.order_return.status == 1 %}
                            <td>Submitted</td>
                         {% endif %}
@@ -34,6 +27,15 @@
                         {% endif %}
                         {% if r.order_return.status == 3 %}
                            <td>Declined</td>
+                        {% endif %}
+                        {% if r.order_return.status == 4 %}
+                           <td>Store Requested For Item</td>
+                        {% endif %}
+                     {% if r.order_return.status == 5 %}
+                           <td>Item Collected</td>
+                        {% endif %}
+                        {% if r.order_return.status == 6 %}
+                           <td>Processed/Refunded</td>
                         {% endif %}
                     </tr>
                     {% endfor %}

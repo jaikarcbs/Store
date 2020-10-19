@@ -91,7 +91,7 @@ from .forms import (AirwayBillNoUpdateForm, AttributeoptionForm, BrandForm,
                     FreeShippingOrderValueForm,VendorDelOptForm,VendorPayOptForm,SuperAdminVendorPayOptForm,CollectionRequestForm)
 from .models import SuperAdminDashboardPref, VendorAdminDashboardPref
 from checkout.models import VendorDelOpt,VendorPayOpt,PaymentGateway, PaymentGatewayParam,CollectionRequest,VendorDelApiParam, DhlAuthToken
-
+from checkout.views import paypal_refund_amount
 from dashboard.forms import PaymentGatewayForm, PaymentGatewayParamForm, VendorPaymentGatewayForm
 from catalog.models import VendorOrderComm
 from myutils.decimal_utils import round_decimal
@@ -1687,6 +1687,12 @@ def vendor_dashboard_returns(request, vendor_slug=None, template_name='dashboard
 
         if summ.get('status') == OrderReturn.DECLINED:
             summ['status_name'] = 'DECLINED'
+        if summ.get('status') == OrderReturn.REQUEST_FOR_ITEM:
+                summ['status_name'] = 'Requested For Item'
+        if summ.get('status') == OrderReturn.ITEM_COLLECTED:
+                summ['status_name'] = 'Item Collected'
+        if summ.get('status') == OrderReturn.PROCESSED:
+                summ['status_name'] = 'Processed'
 
     returns = OrderReturn.objects.filter(vendor__slug=vendor_slug).select_related('user').values(
         'id', 'customer__username', 'order_id', 'status', 'comments', 'created', 'modified',)
@@ -2192,6 +2198,13 @@ def get_all_returns_summary():
         if summ.get('status') == OrderReturn.DECLINED:
             summ['status_name'] = 'DECLINED'
 
+        if summ.get('status') == OrderReturn.REQUEST_FOR_ITEM:
+            summ['status_name'] = 'Requested For Item'
+        if summ.get('status') == OrderReturn.ITEM_COLLECTED:
+            summ['status_name'] = 'Item Collected'
+        if summ.get('status') == OrderReturn.PROCESSED:
+            summ['status_name'] = 'Processed'
+
     return_summ_dict = collections.defaultdict(list)
 
     for q in return_summary:
@@ -2203,7 +2216,7 @@ def get_all_returns_summary():
 
 
 def get_all_returns():
-    returns = OrderReturn.objects.filter(vendor__status='approved').select_related('user').values('customer__username', 'order_id', 'status', 'comments',
+    returns = OrderReturn.objects.filter(vendor__status='approved').select_related('user').values('id','customer__username', 'order_id', 'status', 'comments',
                                                                                                   'created', 'modified', 'order__shipping_city_name', 'order__vendor__title').order_by('order__shipping_city_name', 'order__vendor__title')
 
     for r in returns:
@@ -2215,6 +2228,15 @@ def get_all_returns():
 
         if r.get('status') == OrderReturn.DECLINED:
             r['status_name'] = 'DECLINED'
+
+        if r.get('status') == OrderReturn.REQUEST_FOR_ITEM:
+            r['status_name'] = 'Requested For Item'
+            
+        if r.get('status') == OrderReturn.ITEM_COLLECTED:
+            r['status_name'] = 'Item Collected'
+            
+        if r.get('status') == OrderReturn.PROCESSED:
+            r['status_name'] = 'Processed'
 
     returns_dict = collections.defaultdict(list)
     for q in returns:
@@ -2387,11 +2409,67 @@ def add_query(request, vendor_slug, query_id, template_name='dashboard/query_for
     return render(request, template_name, locals())
 
 
+
+def send_item_order_return_notification(request,order,order_item,order_return_items,comments,status,refund_amt_total):
+    email_list = []
+    today = timezone.now().date()
+    order_id = order.id
+    data = []
+    data.append({'order': order, 'order_items': order_return_items})
+
+    vendor_admin = VendorAdminUser.objects.select_related().filter(vendor_id=order.vendor_id).first()
+    if EMAIL_SUPERADMIN_USER:
+
+        email_list = EMAIL_SUPERADMIN_USER.split(',')
+
+    if settings.ECOMM_COUNTRY == "UK":
+        if vendor_admin:
+            email_list.append(vendor_admin.user.email)
+    else:
+        if vendor_admin and order.visible_to_vendor==True:
+            email_list.append(vendor_admin.user.email)
+        else:
+            pass
+
+    user_name = ""
+    user_email = ""
+    if request.user.first_name:
+        user_name += request.user.first_name
+    if user_name and request.user.first_name:
+        user_name += " " + request.user.last_name
+
+    user_email = order.email
+    try:
+        logger.error("order return notification to customer")
+        send_mail_util('mailers_inline_css/customer-order-return-confirmation.html',
+                       "Order Return Notification for order# %s" % (order.id),
+                       [user_email],
+                       request, {'order_id': order_id,'data': data,'today':today,'refund_amt_total':refund_amt_total,'items':order_return_items,'status':status,'comments':comments, 'username': user_name, 'SITE_URL': SITE_URL}, email_list)
+    except Exception as e:
+        # log errrors to log file
+        logger.exception("error while sending order return notification email to customer.")
+        # raise e
+
+    try:
+        logger.error("order notification to admin")
+        send_mail_util('mailers_inline_css/order-return-notification.html', "Order Return Notification", email_list,
+                       request, {'order_id': order_id, 'username': user_name,'items':order_return_items,'status':status, 'comments' : comments, 'SITE_URL': SITE_URL})
+    except Exception as e:
+        # log errors to log file
+        logger.exception("error while sending order notification email to admins.")
+
+
+
 def edit_order_return(request, vendor_slug, return_id, template_name='dashboard/return_form.html'):
 
     allow_admin_users_only(request)
     SUBMITTED_STATUS = OrderReturn.SUBMITTED
     APPROVED=OrderReturn.APPROVED
+    DECLINED=OrderReturn.DECLINED
+    REQUEST_FOR_ITEM=OrderReturn.REQUEST_FOR_ITEM
+    ITEM_COLLECTED=OrderReturn.ITEM_COLLECTED
+    PROCESSED=OrderReturn.PROCESSED
+
     order_return = OrderReturn.objects.select_related(
         'customer').get(pk=return_id, vendor__slug=vendor_slug)
 
@@ -2415,37 +2493,81 @@ def edit_order_return(request, vendor_slug, return_id, template_name='dashboard/
         if form.is_valid():
             order_ret = form.save()
             form_status = form.cleaned_data.get("status")
-            if form_status == APPROVED:
+            # form_item_returned = form.cleaned_data.get("item_returned")
+            # form_request_item_return = form.cleaned_data.get("request_item_return")
+            form_return_comments= form.cleaned_data.get("return_comments")
+
+            if form_status == REQUEST_FOR_ITEM:
+                send_item_order_return_notification(request,order,order_items,order_return_items,form_return_comments,form_status,order_ret.refund_amt_total)
+            if form_status == ITEM_COLLECTED:
+                send_item_order_return_notification(request,order,order_items,order_return_items,form_return_comments,form_status,order_ret.refund_amt_total)
+            elif form_status == PROCESSED:
                 for r in order_return_items:
-                    if r.return_opt == 'return':
-                        refund_admin_form=RRefundAdminForm(request.POST)
-                        if refund_admin_form.is_valid():
-                            # comment=refund_admin_form.cleaned_data.get("comment")
-                            # return_title=refund_admin_form.cleaned_data.get("cancel_title")
-                            # order_return.return_comments=comment
-                            # order_return.return_title=return_title
-                            # order_return.save()
-                            # temp_dict={
-                            # "refund_date":refund_admin_form.cleaned_data.get("refund_date"),
-                            # "payment_txnid":refund_admin_form.cleaned_data.get("payment_txnid"),
-                            # "refund_amt":refund_admin_form.cleaned_data.get("refund_amt"),
-                            # }
-                            # temp_dict.update(order_return=order_ret)
-                            try:
-                                refund_c = Refund.objects.get(order_return=order_ret)
-                                messages.add_message(request, messages.SUCCESS,
-                                         'Transfered To Bank Account.')
-
-                            except Exception as e:
-                                pass
-                                # refund_c = Refund.objects.create(order_return=order_ret)
-
-                            refund_c.refund_date= refund_admin_form.cleaned_data.get("refund_date")
-                            refund_c.payment_txnid= refund_admin_form.cleaned_data.get("payment_txnid")
-                            refund_c.refund_amt= refund_admin_form.cleaned_data.get("refund_amt")
-                            refund_c.save()
+                    if settings.ECOMM_COUNTRY == "UK" :
+                        if r.return_opt == 'return':
+                            order_id = order.id
+                            refund_amt_total = order_ret.refund_amt_total
+                            # print(refund_amt_total,'refund_amt_total')
+                            refund = paypal_refund_amount(request,order_id,refund_amt_total)
+                            if refund and refund.status_code == 201:
+                                messages.add_message(request, messages.SUCCESS,'Amount Refunded Successfully.')
+                                print('amount:',refund_amt_total,' Order Item Retutn Amount Refunded Successfully')
+                                refund = refund.json()
+                                status = refund.get('status','')
+                                refund_id = refund.get('id','')
+                                link = refund.get('links',[])
+                                today = timezone.now()
+                                refund_ins = Refund.objects.create(order_return=order_ret,payment_txnid=refund_id,refund_amt=refund_amt_total,refund_response=refund,refund_date=today)
+                                order_ret.refund = refund_ins
+                                order_ret.save()
+                                r.is_refunded = True
+                                r.save()
+                                send_item_order_return_notification(request,order,order_items,order_return_items,form_return_comments,form_status,order_ret.refund_amt_total)
+                              
+                            else:
+                                messages.add_message(request, messages.ERROR,'Unable to refund at this time.Try again after some time.')
+                        
+                        else:
+                            pass
                     else:
                         pass
+
+            elif form_status == DECLINED:
+                send_item_order_return_notification(request,order,order_items,order_return_items,form_return_comments,form_status,order_ret.refund_amt_total)
+            
+            elif form_status == APPROVED:
+                if settings.ECOMM_COUNTRY =="UK":
+                    send_item_order_return_notification(request,order,order_items,order_return_items,form_return_comments,form_status,order_ret.refund_amt_total)
+                else:
+                    for r in order_return_items:
+                        if r.return_opt == 'return':
+                            refund_admin_form=RRefundAdminForm(request.POST)
+                            if refund_admin_form.is_valid():
+                                # comment=refund_admin_form.cleaned_data.get("comment")
+                                # return_title=refund_admin_form.cleaned_data.get("cancel_title")
+                                # order_return.return_comments=comment
+                                # order_return.return_title=return_title
+                                # order_return.save()
+                                # temp_dict={
+                                # "refund_date":refund_admin_form.cleaned_data.get("refund_date"),
+                                # "payment_txnid":refund_admin_form.cleaned_data.get("payment_txnid"),
+                                # "refund_amt":refund_admin_form.cleaned_data.get("refund_amt"),
+                                # }
+                                # temp_dict.update(order_return=order_ret)
+                                try:
+                                    refund_c = Refund.objects.get(order_return=order_ret)
+
+                                except Exception as e:
+                                    pass
+                                    # refund_c = Refund.objects.create(order_return=order_ret)
+
+                                messages.add_message(request, messages.SUCCESS,'Transfered To Bank Account.')
+                                refund_c.refund_date= refund_admin_form.cleaned_data.get("refund_date")
+                                refund_c.payment_txnid= refund_admin_form.cleaned_data.get("payment_txnid")
+                                refund_c.refund_amt= refund_admin_form.cleaned_data.get("refund_amt")
+                                refund_c.save()
+                        else:
+                            pass
 
 
                     # if order_return.refund_opt == 'cust_credit':
@@ -2457,16 +2579,150 @@ def edit_order_return(request, vendor_slug, return_id, template_name='dashboard/
                     #                  'Credited To Customer Account.')
 
 
-                messages.add_message(request, messages.SUCCESS,
-                                     'Data Updated Successfully.')
+                messages.add_message(request, messages.SUCCESS,'Status Updated Successfully.')
 
-
+        else:
+            print(form.errors)
     # if a GET (or any other method) we'll create a blank form
     else:
         form = OrderReturnUpdateForm(instance=order_return)
         refund_admin_form = RRefundAdminForm()
 
     return render(request, template_name, locals())
+
+
+
+def super_admin_edit_order_return(request, return_id, template_name='dashboard/super_admin_return_form.html'):
+
+    allow_admin_users_only(request)
+    SUBMITTED_STATUS = OrderReturn.SUBMITTED
+    APPROVED=OrderReturn.APPROVED
+    DECLINED=OrderReturn.DECLINED
+    REQUEST_FOR_ITEM=OrderReturn.REQUEST_FOR_ITEM
+    ITEM_COLLECTED=OrderReturn.ITEM_COLLECTED
+    PROCESSED=OrderReturn.PROCESSED
+
+    order_return = OrderReturn.objects.select_related(
+        'customer').get(pk=return_id )
+
+    order_return_items = OrderReturnItem.objects.filter(order_return=order_return).select_related(
+        'vendor_product').select_related('vendor_product__product')
+
+    order = Order.objects.get(pk=order_return.order_id)
+    order_items = OrderItem.objects.filter(order=order).select_related(
+        'vendor_product').select_related('vendor_product__product')
+
+    item_sum=0
+    for item in order_items:
+        item_sum+=item.discounted_price
+    refund = Refund.objects.filter(order_return__id=order_return.id)
+
+    # if this is a POST request we need to process the form data
+    if request.method == 'POST':
+        # create a form instance and populate it with data from the request:
+        form = OrderReturnUpdateForm(request.POST, instance=order_return)
+        # check whether it's valid:
+        if form.is_valid():
+            order_ret = form.save()
+            form_status = form.cleaned_data.get("status")
+            # form_item_returned = form.cleaned_data.get("item_returned")
+            # form_request_item_return = form.cleaned_data.get("request_item_return")
+            form_return_comments= form.cleaned_data.get("return_comments")
+
+            if form_status == REQUEST_FOR_ITEM:
+                send_item_order_return_notification(request,order,order_items,order_return_items,form_return_comments,form_status,order_ret.refund_amt_total)
+            if form_status == ITEM_COLLECTED:
+                send_item_order_return_notification(request,order,order_items,order_return_items,form_return_comments,form_status,order_ret.refund_amt_total)
+            elif form_status == PROCESSED:
+                for r in order_return_items:
+                    if settings.ECOMM_COUNTRY == "UK" :
+                        if r.return_opt == 'return':
+                            order_id = order.id
+                            refund_amt_total = order_ret.refund_amt_total
+                            # print(refund_amt_total,'refund_amt_total')
+                            refund = paypal_refund_amount(request,order_id,refund_amt_total)
+                            if refund and refund.status_code == 201:
+                                messages.add_message(request, messages.SUCCESS,'Amount Refunded Successfully.')
+                                print('amount:',refund_amt_total,' Order Item Retutn Amount Refunded Successfully')
+                                refund = refund.json()
+                                status = refund.get('status','')
+                                refund_id = refund.get('id','')
+                                link = refund.get('links',[])
+                                today = timezone.now()
+                                refund_ins = Refund.objects.create(order_return=order_ret,payment_txnid=refund_id,refund_amt=refund_amt_total,refund_response=refund,refund_date=today)
+                                order_ret.refund = refund_ins
+                                order_ret.save()
+                                r.is_refunded = True
+                                r.save()
+                                send_item_order_return_notification(request,order,order_items,order_return_items,form_return_comments,form_status,order_ret.refund_amt_total)
+                              
+                            else:
+                                messages.add_message(request, messages.ERROR,'Unable to refund at this time.Try again after some time.')
+                        
+                        else:
+                            pass
+                    else:
+                        pass
+
+            elif form_status == DECLINED:
+                send_item_order_return_notification(request,order,order_items,order_return_items,form_return_comments,form_status,order_ret.refund_amt_total)
+            
+            elif form_status == APPROVED:
+                if settings.ECOMM_COUNTRY =="UK":
+                    send_item_order_return_notification(request,order,order_items,order_return_items,form_return_comments,form_status,order_ret.refund_amt_total)
+                else:
+                    for r in order_return_items:
+                        if r.return_opt == 'return':
+                            refund_admin_form=RRefundAdminForm(request.POST)
+                            if refund_admin_form.is_valid():
+                                # comment=refund_admin_form.cleaned_data.get("comment")
+                                # return_title=refund_admin_form.cleaned_data.get("cancel_title")
+                                # order_return.return_comments=comment
+                                # order_return.return_title=return_title
+                                # order_return.save()
+                                # temp_dict={
+                                # "refund_date":refund_admin_form.cleaned_data.get("refund_date"),
+                                # "payment_txnid":refund_admin_form.cleaned_data.get("payment_txnid"),
+                                # "refund_amt":refund_admin_form.cleaned_data.get("refund_amt"),
+                                # }
+                                # temp_dict.update(order_return=order_ret)
+                                try:
+                                    refund_c = Refund.objects.get(order_return=order_ret)
+
+                                except Exception as e:
+                                    pass
+                                    # refund_c = Refund.objects.create(order_return=order_ret)
+
+                                messages.add_message(request, messages.SUCCESS,'Transfered To Bank Account.')
+                                refund_c.refund_date= refund_admin_form.cleaned_data.get("refund_date")
+                                refund_c.payment_txnid= refund_admin_form.cleaned_data.get("payment_txnid")
+                                refund_c.refund_amt= refund_admin_form.cleaned_data.get("refund_amt")
+                                refund_c.save()
+                        else:
+                            pass
+
+
+                    # if order_return.refund_opt == 'cust_credit':
+                    #     vendor=Vendor.objects.filter(slug=vendor_slug)
+                    #     cust=CustomerCredit.objects.create(status='2',customer=order.user,amount=item_sum,given_by_user=request.user)
+                    #     cust.vendors=vendor
+                    #     cust.save()
+                    #     messages.add_message(request, messages.SUCCESS,
+                    #                  'Credited To Customer Account.')
+
+
+                messages.add_message(request, messages.SUCCESS,'Status Updated Successfully.')
+
+        else:
+            print(form.errors)
+    # if a GET (or any other method) we'll create a blank form
+    else:
+        form = OrderReturnUpdateForm(instance=order_return)
+        refund_admin_form = RRefundAdminForm()
+
+    return render(request, template_name, locals())
+
+
 
 def edit_shipping_charges_reconciliation(request, shipping_id, template_name='dashboard/edit_shipping_charges_reconciliation.html'):
 

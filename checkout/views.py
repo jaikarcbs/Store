@@ -3542,7 +3542,7 @@ def validate_postcode(request):
 
 def paypal_refund_amount(request,order_id,amount=None,order_item=None):
 
-    order=get_object_or_404(Order.objects.select_related(), pk=order_id, user=request.user)
+    order=get_object_or_404(Order.objects.select_related(), pk=order_id)
 
     credentials= get_payment_gateway_credential(request,OrderPayment.PAYPAL)
     cid = credentials.get('client_id')
