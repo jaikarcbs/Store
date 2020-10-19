@@ -13,6 +13,8 @@
 {% endcomment %}
 {% endblock menu %}
 {% block inline_css_style %}
+<style type="text/css">
+    
 .shipment-top-row .actions {
 position: absolute;
 bottom: 0;
@@ -49,6 +51,16 @@ background-color : #f3f3f3;
 padding-top : 10px !important;
 padding-bottom : 10px !important;
 }
+.tracking_marker:before {
+    position: absolute;
+    margin-top: -18px;
+    margin-left: -10px;
+}
+
+.color_green{
+    color: #17b739 !important;
+}
+</style>
 {% endblock inline_css_style %}
 {% block content_body %}
 <div id="yourOrders" role="main">
@@ -64,6 +76,7 @@ padding-bottom : 10px !important;
                         <div class="col-md-11 col-11">
                             <div class="progress">
                                 <div class="progress-bar bg_green" style="width:{{bar_width}}%"></div>
+                                <i class="fa fa-map-marker tracking_marker color_green" style="font-size:16px"></i>
                             </div>
                         </div>
                         {% if show_last %}
@@ -74,15 +87,15 @@ padding-bottom : 10px !important;
 
                     </div>
                     
-                    <div class="row font_size_14">
+                    <div class="row ">
                         <div class="col-md-3">
-                            <p class="mb-0">Submitted</p>
-                            <p class="text-muted">{{ord_date}}</p>
+                            <p class="mb-0 font_size_14">Submitted</p>
+                            <p class="text-muted font_size_12">{{ord_date}}</p>
                         </div>
                         {% for trackerdata in trackerdata_list  %}
                             <div class="col-md-3">
-                                <p class="mb-0">{{trackerdata.status|default_if_none:""}}</p>
-                                <p class="text-muted">{{trackerdata.date|default_if_none:""}}</p>
+                                <p class="mb-0 font_size_14">{{trackerdata.status|default_if_none:""}}</p>
+                                <p class="text-muted font_size_12">{{trackerdata.date|default_if_none:""}}</p>
                             </div>
                         {% endfor %}
 
@@ -90,7 +103,7 @@ padding-bottom : 10px !important;
                         {% if ord_exp_del_dt %}
                             
                             <div class="col-md-3 pull-right">
-                                <p class="mb-0">Delivered on {{ord_exp_del_dt}}</p>
+                                <p class="mb-0 font_size_14">Delivered on {{ord_exp_del_dt}}</p>
                             </div>
                         {% endif %}
                             
