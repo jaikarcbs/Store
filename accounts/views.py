@@ -3331,7 +3331,7 @@ def address_update(request, address_id, template_name="accounts/addresses_update
     user_profile = profile.retrieve(request)
     user = request.user
     user_addressess = UserAddress.objects.get(id=address_id)
-    print(user_addressess, user_addressess.address_type,"jjjjjjjjj")
+    # print(user_addressess, user_addressess.address_type,"jjjjjjjjj")
     initial={'user' : user}
     if request.method == 'POST':
         new_address_form = UserProfileAddressForm(request.POST,instance=user_addressess)
@@ -3467,7 +3467,11 @@ def addresses(request, template_name="accounts/addresses.html"):
         new_address_form = UserProfileAddressForm(initial=initial)
 
     user_addressess_default = UserAddress.objects.filter(user_name__user__username=user,set_default_address=True)
-    user_addressess = UserAddress.objects.filter(user_name__user__username=user,set_default_address=False)
+    if settings.ECOMM_COUNTRY == "UK":
+        user_addressess = UserAddress.objects.filter(user_name__user__username=user,set_default_address=False,address_type="shipping_information")
+    else:
+        user_addressess = UserAddress.objects.filter(user_name__user__username=user,set_default_address=False)
+    
     if request.method == 'POST':
         if action == 'NEW_ADDRESS':
             new_address_form = UserProfileAddressForm(request.POST)

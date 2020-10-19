@@ -2323,7 +2323,7 @@ class UserProfileAddressForm(forms.ModelForm):
                         Div(Field('country', css_class='d-input-text'), css_class='d-row d-spacing-large'),
                         # Div(Field('address_type', css_class='d-input-text'), css_class='d-row d-spacing-large'),
                         Div(Field('name', css_class='d-input-text'), css_class='d-row d-spacing-large'),
-                        Div(Field('phone_no', css_class='d-input-text'), css_class='d-row d-spacing-large'),
+                        Div(Field('phone_no', css_class='d-input-text',maxlength='10',), css_class='d-row d-spacing-large'),
                         Div(Field('pincode', css_class='d-input-text', maxlength='8',
                                   placeholder='Enter Postcode'), css_class='d-row d-spacing-large'),
                         Div(Field('address_1', css_class='d-input-text',
@@ -2399,6 +2399,29 @@ class UserProfileAddressForm(forms.ModelForm):
     #         if state != pincode.state:
     #             self.add_error('pincode', 'Please enter a valid 6 digit pincode.')
     #     return self.cleaned_data
+    def clean_phone_no(self):
+        if settings.ECOMM_COUNTRY == "UK":
+            phone = self.cleaned_data['phone_no']
+            country_code = '+44'
+            country_name = 'GB'
+
+            if not phone.startswith(country_code):
+                phone_with_country_code = country_code + phone
+            else:
+                phone=phone
+            try:
+                z = phonenumbers.parse(phone, country_name)  # phone number must include country code (e.g India '+91')
+                if phonenumbers.is_possible_number(z) and phonenumbers.is_valid_number(z):
+                    return self.cleaned_data['phone_no']
+                else:
+                    # self.add_error('phone', 'This number is not valid!')
+                    raise forms.ValidationError('This number is not valid')
+            except NumberParseException as e:
+                raise forms.ValidationError('This number is not valid')
+                # self.add_error('phone', 'This number is not valid!')
+                
+        else:
+            return self.cleaned_data['phone_no']
 
     def clean_pincode(self):
         import requests
