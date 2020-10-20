@@ -2,6 +2,7 @@
 
 {% load crispy_forms_tags %}
 {% load catalog_tags %}
+{% load catalog_filters %}
 
 {% block content_body %}
 
@@ -13,11 +14,11 @@
         padding-top: 5px;
     }
 </style>
-    <div class="row">
+    <div class="row mt-4">
         <div class="col-md-12">
 
-                <h4>Order Return by customer - {{order_return.customer}}  for order #  {{order_return.order_id}}
-                <span class="pull-right"> <a href="{% url 'vendor_dashboard_returns' vendor_slug=vendor_slug %}"><font color="blue">Back to Dashboard</font></a> </span> </h4>
+                <h5>Order Return by customer - {{order_return.customer}}  for order #  {{order_return.order_id}}
+                <span class="pull-right"> <a href="{% url 'vendor_dashboard_returns' vendor_slug=vendor_slug %}"><font color="blue">Back to Dashboard</font></a> </span> </h5>
                 <hr>
         </div>
     </div>
@@ -38,33 +39,42 @@
                 <div class="col-md-6 title-d"><strong>Status:</strong> {{order_return.get_status_display}}</div>
                 <div class="col-md-6 title-d"><strong>Created:</strong> {{order_return.created}}</div>
                 <div class="col-md-6 title-d"style="padding-bottom:5px;"><strong>Comments :</strong> {{order_return.comments}}</div>
+                 <div class="col-md-6 title-d"style="padding-bottom:5px;"><strong>Total Return Amount :</strong> {{order_return.refund_amt_total|currency}}</div> 
+
+                 <div class="col-md-6 title-d"style="padding-bottom:5px;"><strong>Shipping Charges :</strong> {{order_return.order.shipping_charges|default:"0.00"|currency}}</div>
 
             </div>
-            <table class="table table-bordered">
+            <table class="table table-bordered mt-3">
                 <thead>
                     <tr>
                         <th>Product</th>
-                        <th>Quantity Returned/Replaced</th>
-                        <th>Return Option</th>
+                        <th>Return Quantity </th>
                         <th>Price</th>
+                        <th>Refund Amount</th>
+                        <th>Images</th>
                     </tr>
                     <tbody>
                         {% for item in order_return_items %}
                         <tr>
                             <td> {{item.vendor_product.product.title}} </td>
                             <td> {{item.quantity}} </td>
-                            {% if item.return_opt == "return"  %}
-                            <td> Return Item </td>
-                            {% else %}
-                            <td> Replace Item </td>
-                            {% endif %}
-                            <td> {{item.order_line.price}} </td>
+                           
+                            <td> {{item.order_line.price|currency}} </td>
+                            <td> {{item.refund_amt|currency}} </td>
+                            <td>
+                        {% for imag in item.returned_items_images.all %}
+                        <a href="{{ MEDIA_URL }}{{ imag.image}}">View</a>
+                         
+                        {% endfor %}
+                            </td>
                         </tr>
                         {% endfor %}
                     </tbody>
                 </thead>
             </table>
-            <h4>Order Details for order # {{order.id}}  ordered on {{order.order_date}} </h4>
+        </div>
+        <div class="col-md-6">
+            <h5>Order Details for order # {{order.id}}  ordered on {{order.order_date}} </h5>
             <hr>
             <table class="table table-bordered">
                 <thead>
@@ -89,48 +99,49 @@
                 </thead>
             </table>
         </div>
-        <div class="col-md-6">
-            {% if refund %}
-                <div class="row">
-                    <div class="col-md-3"><strong>Bank</strong></div>
-                    <div class="col-md-3"><strong>Account No</strong></div>
-                    <div class="col-md-3"><strong>IFSC</strong></div>
-                    <div class="col-md-3"><strong>Branch</strong></div>
-                </div>
-                {% for r in refund  %}  
-                    <div class="row">
-                        <div class="col-md-3"> {{r.bank}} </div>
-                        <div class="col-md-3"> {{r.account_no}} </div>
-                        <div class="col-md-3"> {{r.ifsc_code}} </div>
-                        <div class="col-md-3"> {{r.branch_name}} </div>
-                    </div>
-                {% endfor %}
-            {% endif %}
-            {% for r in refund  %}
-                {% if r.refund_date %}
-                <div class="container-fluid">
-                    <div class="row"style="padding-top:20px;">
-                        <div class="col-md-12 line_title"><strong>Payment Details</strong></div>
-                        <div class="col-md-12"><strong>Refund Date:</strong> {{r.refund_date}}</div>
-                        <div class="col-md-12"><strong>Payment Txnid:</strong> {{r.payment_txnid}}</div>
-                        <div class="col-md-12"><strong>Refund Amt:</strong> {{r.refund_amt}}</div>
-                    </div>
-                </div>
-                {% endif %}
-            {% endfor %}
+        <div class="col-md-12">
+           {% if not order_return.order.payment_is_platform_level %}
                     <form action="." method="post">
                         {% csrf_token %}
+                            {% if order_return.status != PROCESSED %}
                         <div class="row">
                             <div class="col-md-12">{% crispy form %}</div>
-                {% if order_return.status == SUBMITTED_STATUS and refund  %}
-                                
-                                    <div class="col-md-12">{% crispy refund_admin_form %}</div>
-                {% endif %}
-                           
-                            <div class="col-md-12 text-center"style="padding-top:10px;"><input type="submit" value="Update" class="btn btn-primary">
+                        </div>
+                            
+                            {{ order_return_item_formset.management_form }}
+
+
+
+                            {% for form in order_return_item_formset %}
+                        <div class="row">
+                            <div class="col-md-3"><strong>Store Product</strong><br>{{form.vendor_product_name.value}}   {{form.vendor_product_name.as_hidden}} {{form.order_item_id.as_hidden}}</div>
+                               <div class="col-md-3">
+                                 {{form.item_returned|as_crispy_field}} <br><p style="color:red;">{{form.item_returned.errors|striptags}}
+                                 </p></div>
+                        <div class="col-md-3">
+                                 {{form.request_item_return|as_crispy_field}} <br><p style="color:red;">{{form.request_item_return.errors|striptags}}
+                                 </p></div>
+                         </div>
+                         <hr>
+                            {% endfor %}
+                            <div class="col-md-12 text-center"style="padding-top:10px;"><input type="submit" value="Update" class="btn btn_orange">
                             </div>
                         </div>
+                            {% else %}
+                             <div class="col-md-12 text-center"style="padding-top:10px;">
+
+                                <div class="list-unstyled messages">
+                                        <div class="alert alert-success alert-dismissible">
+                                          <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                                          </button>
+                                            {{order_return.refund_amt_total|currency}} Amount has been  refunded to the customer.
+                                        </div>
+                                </div>
+                            {% endif %}
                     </form>
+                {% else %}
+                <p style="color:red;">Sorry! You are not able to process the return, The payment done at platform level.Contact admin for to process.</p>
+                {% endif %}
         </div>
     
     </div>

@@ -28,17 +28,17 @@
                  {% endcomment %}
             </ul>
        
+      <br>
     <div class="row">
-
       {% for summ in return_summary %}
-          <div class="col-md-4">
-            <div class="card card-info">
+          <div class="col-md-3 mt-3">
+            <div class="card card-info ">
               <div class="card-heading">
-                <h3 class="card-title text-center">{{summ.status_name}}</h3>
+                <h6 class="card-title text-center mt-3">{{summ.status_name}}</h6>
 
               <div class="card-body text-center">
-              </div>
               {{summ.order_count}}
+              </div>
               </div>
             </div>
           </div>
@@ -82,10 +82,19 @@
                   {% endif %}
                   {% if r.status == 3 %}
                     Declined
+                  {% endif %} 
+                  {% if r.status == 4 %}
+                    Requested For Item
+                  {% endif %} 
+                  {% if r.status == 5 %}
+                   Item Collected
+                  {% endif %}
+                   {% if r.status == 6 %}
+                   Processed/Refunded
                   {% endif %}
                   </td>
                   
-                  <td>{{r.comments}}</td>
+                  <td>{{r.comments|default:""}}</td>
                   <td>{{r.created}}</td>
                   <td>{{r.modified}}</td>
 
@@ -161,7 +170,9 @@
 
     $(document).ready(function() {
         $('#return_orders').DataTable({
-            "r": [[ 0, "desc" ]]
+            "order": [[ 5, "desc" ]],
+            "lengthMenu": [[10, 25, 50,100,500,1000, -1], [10, 25, 50,100,500,1000, "All"]]
+
         });
     });
 </script>

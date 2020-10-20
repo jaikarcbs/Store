@@ -41,6 +41,7 @@ urlpatterns = [
     url(r'^(?P<vendor_slug>[\w-]+)/query/(?P<query_id>[\d]+)/$', views.add_query, {}, 'admin_order_query_add'),
     url(r'^(?P<vendor_slug>[\w-]+)/return/(?P<return_id>[\d]+)/$', views.edit_order_return, {}, 'admin_order_return_edit'),
     url(r'^(?P<vendor_slug>[\w-]+)/cancel/(?P<cancel_id>[\d]+)/(?P<action>[\w-]+)/$', views.edit_order_cancel, {}, 'admin_order_cancel_edit'),
+    url(r'^superadmin_dashboard_return/(?P<return_id>[\d]+)/$', views.super_admin_edit_order_return, {}, 'super_admin_edit_order_return'),
 
 
     url(r'^(?P<vendor_slug>[\w-]+)/vendor_dashboard_order/$', views.vendor_dashboard_order, {}, 'vendor_dashboard_order'),

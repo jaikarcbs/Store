@@ -74,6 +74,7 @@ from .models import (AttributeOption, Brand, BrandRange, BrandRangeItem,
 from collections import Counter
 from search.search import get_more_like_this_products_solr
 from search import search
+from catalog.models import VendorZipCode
 
 # from myutils.preffered_vendors import get_preferred_vendors
 
@@ -5537,7 +5538,7 @@ def landing_page_category_catalog(request,pk):
         cat_children_ids.append(u'%s' % category.id)
         cat_children_slugs.append(category.slug)
 
-        cat_children_ids = []
+        # cat_children_ids = []
         sort_order = "popularrank"
         instock = "default"
         min_price = "1"
@@ -5996,3 +5997,101 @@ def get_currency(request):
         import traceback; traceback.print_exc();
         logger.exception("unexpected error!")
         raise e
+
+
+
+
+@api_view(['GET','POST'])
+def service_zipcode_api(request):
+    postcode = request.POST.get('user_pref_pincode', None)
+    vendor_slug = request.POST.get('vendor', None)
+    if settings.ECOMM_COUNTRY == "UK":
+        if request.method == 'POST':
+            import requests
+            data = {}
+            postdata = request.data
+            postcode = postdata.get('user_pref_pincode', None)
+            vendor_slug = postdata.get('vendor', None)
+            r = requests.get('https://api.postcodes.io/postcodes/%s/validate' % (postcode,),verify=False)
+            is_valid = r.json().get('result')
+            if not is_valid:
+                data['success'] = False
+                data['city'] = ""
+                request.session['city'] = ""
+
+                data['message'] = "Invalid postcode  %s" % postcode
+                return Response({'result' : data})
+
+            else:
+                postcodes_split = str(postcode).split(" ")
+                outcode = postcodes_split[0]   
+
+
+                if not vendor_slug:
+                    v_zp = Vendor.objects.filter(all_postcode=True).exists()
+                    if not v_zp:
+                        v_zp = VendorZipCode.objects.filter(outward_code=outcode,vendor__all_postcode=False)
+                else:
+                    v_zp = Vendor.objects.filter(slug=vendor_slug,all_postcode=True).exists()
+                    if not v_zp:
+                        v_zp = VendorZipCode.objects.filter(vendor__slug=vendor_slug, outward_code=outcode,vendor__all_postcode=False)
+                    
+                if not v_zp:
+                    request.session['user_pref_pincode'] = postcode
+                    data['success'] = False
+                    data['city'] = ""
+                    request.session['city'] = ""
+
+                    data['message'] = "Service to  postcode  %s is not available" % postcode
+                    return Response({'result' : data})
+                else:
+                    request.session['user_pref_pincode'] = postcode
+                    request.session['city'] = "Bengaluru"
+                    data['city'] = "Bengaluru"
+
+                    data['success'] = True
+                    data['message'] = "Service to  postcode  %s is available" % postcode
+                    return Response({'result' : data})
+        else:
+            if not vendor_slug:
+                v_zp = VendorZipCode.objects.filter(zipcode__zipcode=postcode)
+            else:
+                v_zp = VendorZipCode.objects.filter(vendor__slug=vendor_slug, zipcode__zipcode=postcode)
+            data = {}
+            if not v_zp:
+                if 'user_pref_pincode' in request.session.keys():
+                    del request.session['user_pref_pincode']
+                data['success'] = False
+                data['city'] = ""
+                request.session['city'] = ""
+                data['message'] = "Service to  pincode  %s is not available" % postcode
+                return Response({'result' : data})
+            else:
+                request.session['user_pref_pincode'] = postcode
+                request.session['city'] = "Bengaluru"
+                data['success'] = True
+                data['message'] = "Service to  pincode  %s is available" % postcode
+                return Response({'result' : data})
+
+
+    else:
+        if not vendor_slug:
+            v_zp = VendorZipCode.objects.filter(zipcode__zipcode=postcode)
+        else:
+            v_zp = VendorZipCode.objects.filter(vendor__slug=vendor_slug, zipcode__zipcode=postcode)
+        data = {}
+        if not v_zp:
+            if 'user_pref_pincode' in request.session.keys():
+                del request.session['user_pref_pincode']
+            data['success'] = False
+            data['city'] = ""
+            request.session['city'] = ""
+            data['message'] = "Service to  pincode  %s is not available" % postcode
+
+            return Response({'result' : data})
+        else:
+            request.session['user_pref_pincode'] = postcode
+            request.session['city'] = "Bengaluru"
+            data['success'] = True
+            data['message'] = "Service to  pincode  %s is available" % postcode
+            return Response({'result' : data})
