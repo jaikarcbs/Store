@@ -678,12 +678,54 @@ class OrderReturnUpdateForm(forms.ModelForm):
             self.fields['return_title'].widget=forms.HiddenInput()
             self.fields['return_title'].label = "Return Title"
             self.fields['return_comments'].label = "Return Comment"
+            self.helper = FormHelper()
+            self.helper.form_tag = False
+            self.helper.layout = Layout(
+                Div(
+                Div(Field('status'), css_class="col-md-6"),
+                Div(Field('return_comments'), css_class="col-md-6"),
+                css_class='row'
+            ), 
+             
+            )
         else:
             self.fields['return_title'].required = True
             self.fields['return_title'].label = "Return/Replace Title"
             self.fields['return_comments'].label = "Return/Replace Comment"
 
         self.fields['status'].required = True
+
+    def clean_status(self):
+
+        status = self.cleaned_data['status']
+        curr_status = self.instance.status
+
+        if status == curr_status:
+            raise forms.ValidationError("No Change in Status !")
+
+        order_status_dict = {}
+        order_status_dict[str(OrderReturn.SUBMITTED)] = (OrderReturn.APPROVED, OrderReturn.DECLINED)
+        order_status_dict[str(OrderReturn.APPROVED)] = (OrderReturn.REQUEST_FOR_ITEM, OrderReturn.ITEM_COLLECTED,)
+        order_status_dict[str(OrderReturn.DECLINED)] = ()
+        order_status_dict[str(OrderReturn.REQUEST_FOR_ITEM)] = (OrderReturn.ITEM_COLLECTED,)
+        order_status_dict[str(OrderReturn.ITEM_COLLECTED)] =(OrderReturn.PROCESSED,)
+        order_status_dict[str(OrderReturn.PROCESSED)] = ()
+
+        next_states = order_status_dict.get(str(curr_status), None)
+
+        if not next_states:
+            raise forms.ValidationError("Cant Change Order Return Status, since current status is a Final State !")
+
+        valid_next_state = False
+
+        for state in next_states:
+            if state == status:
+                valid_next_state = True
+
+        if not valid_next_state:
+            raise forms.ValidationError("This is an Invalid State at this point !")
+
+        return status
 
     def clean(self):
         cleaned_data = super(OrderReturnUpdateForm, self).clean()
@@ -696,6 +738,35 @@ class OrderReturnUpdateForm(forms.ModelForm):
         #         self.add_error('item_returned','Item returned field is required')
 
         return cleaned_data
+
+from django.forms.models import modelformset_factory
+
+class OrderReturnItemForm(forms.ModelForm):
+    vendor_product_name = forms.CharField(required=False)
+    quantity_to_return = forms.IntegerField(required=False,initial=0,min_value=0)
+    order_item_id = forms.DecimalField(required=False)
+  
+    # def __init__(self, *args, **kwargs):
+    #     super(OrderReturnItemForm, self).__init__(*args, **kwargs)
+  
+
+
+    class Meta:
+        model = OrderReturnItem
+        fields = (
+            'vendor_product_name',
+            'vendor_product',
+            # 'quantity',
+            # 'refund_amt',
+            'order_item_id',
+            'item_returned',
+            'request_item_return',
+
+        )
+
+
+OrderReturnItemUpdateFormSet = modelformset_factory(OrderReturnItem, form=OrderReturnItemForm, extra=1)
+
 
 
 from datetime import datetime

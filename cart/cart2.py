@@ -614,6 +614,23 @@ def get_free_shp_opt(shp_chrgs):
     # free_shipping = qs.first()
     # return 'free' if free_shipping and (cart_total >= free_shipping.free_shipping_ordervalue) else  'no'
 
+def get_free_shp_charges_by_order_date(vendor,tot_amt,shp_chrgs,order_date):
+    shipping_charges = shp_chrgs
+    # today = timezone.now()
+    ven_shp_val = VenFreeShpOrdVal.objects.filter(Q(end__gte=order_date) & Q(start__lte=order_date),vendor=vendor,active=True).first()
+   
+    free_shipping = FreeShippingOrderValue.objects.filter(Q(end__gte=order_date) & Q(start__lte=order_date),active=True).first()
+   
+    if ven_shp_val:
+        # for ven_shp in ven_shp_val:
+        if ven_shp_val and tot_amt >= ven_shp_val.ord_val:
+            shipping_charges=decimal.Decimal('0.00')
+    else:
+        # for free_shp in free_shipping:
+        if free_shipping and (tot_amt >= free_shipping.free_shipping_ordervalue):
+            shipping_charges=decimal.Decimal('0.00')
+
+    return shipping_charges
 
 
 def get_free_shp_charges(vendor,tot_amt,shp_chrgs):

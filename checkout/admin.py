@@ -596,7 +596,7 @@ class OrderAdmin(admin.ModelAdmin):
 
     )
 
-    readonly_fields = ('ship_doc_upload_by', 'inv_doc_upload_by', 'airway_bill_no_doc_upload_by',)
+    readonly_fields = ('transaction_id','ship_doc_upload_by', 'inv_doc_upload_by', 'airway_bill_no_doc_upload_by','paypal_auth_id','paypal_order_id','paypal_order_url','paypal_refund_url','payment_is_platform_level',)
 
     def get_readonly_fields(self, request, obj=None):
         skips = (u'id',

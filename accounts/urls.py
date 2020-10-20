@@ -15,7 +15,7 @@ from .views import (ajax_login, ajax_logout, ajax_mobile_validate,
 from django.contrib.auth import views as auth_views
 # urlpatterns = patterns('accounts.views',
 urlpatterns = [
-url(r'^password_reset/$',auth_views.PasswordResetView.as_view(form_class=EmailValidationOnForgotPassword), name='password_reset'),
+url(r'^password_reset/$',auth_views.PasswordResetView.as_view(form_class=EmailValidationOnForgotPassword), name='password_reset',),
     # url(r'^vendor/get/$', views.get_preferred_vendors),
     # url(r'^username_change/$', views.username_change, {'template_name': 'registration/username_change.html', }, 'username_change'),
 
