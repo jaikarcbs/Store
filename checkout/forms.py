@@ -2532,7 +2532,7 @@ class PaypalCheckoutEditAddressForm(forms.ModelForm):
             Div(
                 Div(
                     Div(Field('name', css_class='d-input-text'), css_class='d-row d-spacing-large'),
-                    Div(Field('phone_no', css_class='d-input-text'),maxlength='10', css_class='d-row d-spacing-large'),
+                    Div(Field('phone_no', css_class='d-input-text',maxlength='10',), css_class='d-row d-spacing-large'),
                     Div(Field('pincode', css_class='d-input-text', maxlength='8',
                               placeholder='Enter Postcode'), css_class='d-row d-spacing-large'),
                     Div(Field('address_1', css_class='d-input-text',
