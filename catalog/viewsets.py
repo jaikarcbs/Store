@@ -5538,7 +5538,7 @@ def landing_page_category_catalog(request,pk):
         cat_children_ids.append(u'%s' % category.id)
         cat_children_slugs.append(category.slug)
 
-        cat_children_ids = []
+        # cat_children_ids = []
         sort_order = "popularrank"
         instock = "default"
         min_price = "1"
