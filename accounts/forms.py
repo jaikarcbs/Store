@@ -1390,7 +1390,7 @@ class OrderReturn3Form(forms.ModelForm):
         super(OrderReturn3Form, self).__init__(*args, **kwargs)
         self.fields['reason'].required = True
         self.fields['comments'].required = False
-        self.fields['return_entire_order'].label='Return Entire Order'
+        self.fields['return_entire_order'].label='Return All Order Items'
         self.fields['return_amount_total'].widget.attrs['readonly'] = True
 
 

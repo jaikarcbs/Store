@@ -46,8 +46,7 @@
                 <thead>
                     <tr>
                         <th>Product</th>
-                        <th>Quantity Returned</th>
-                        <th>Return Option</th>
+                        <th>Return Quantity</th>
                         <th>Price</th>
                         <th>Refund Amount</th>
                         <th>Images</th>
@@ -57,11 +56,7 @@
                         <tr>
                             <td> {{item.vendor_product.product.title}} </td>
                             <td> {{item.quantity}} </td>
-                            {% if item.return_opt == "return"  %}
-                            <td> Return Item </td>
-                            {% else %}
-                            <td> Replace Item </td>
-                            {% endif %}
+                            
                             <td> {{item.order_line.price|currency}} </td>
                             <td> {{item.refund_amt|currency}} </td>
                             <td>
@@ -75,6 +70,8 @@
                     </tbody>
                 </thead>
             </table>
+        </div>
+        <div class="col-md-6">
             <h5>Order Details for order # {{order.id}}  ordered on {{order.order_date}} </h5>
             <hr>
             <table class="table table-bordered">
@@ -100,23 +97,45 @@
                 </thead>
             </table>
         </div>
-        <div class="col-md-6">
+        <div class="col-md-12">
             {% if  order_return.order.payment_is_platform_level %}
 
                     <form action="." method="post">
-                        {% csrf_token %}
+                         {% csrf_token %}
+                            {% if order_return.status != PROCESSED %}
                         <div class="row">
                             <div class="col-md-12">{% crispy form %}</div>
+                        </div>
+                            
+                            {{ order_return_item_formset.management_form }}
 
-                           {% if order_return.status != PROCESSED %}
-                           
+
+
+                            {% for form in order_return_item_formset %}
+                        <div class="row">
+                            <div class="col-md-3"><strong>Store Product</strong><br>{{form.vendor_product_name.value}}   {{form.vendor_product_name.as_hidden}} {{form.order_item_id.as_hidden}}</div>
+                               <div class="col-md-3">
+                                 {{form.item_returned|as_crispy_field}} <br><p style="color:red;">{{form.item_returned.errors|striptags}}
+                                 </p></div>
+                        <div class="col-md-3">
+                                 {{form.request_item_return|as_crispy_field}} <br><p style="color:red;">{{form.request_item_return.errors|striptags}}
+                                 </p></div>
+                         </div>
+                         <hr>
+                            {% endfor %}
                             <div class="col-md-12 text-center"style="padding-top:10px;"><input type="submit" value="Update" class="btn btn_orange">
                             </div>
+                        </div>
                             {% else %}
                              <div class="col-md-12 text-center"style="padding-top:10px;">
-                            <p class="text-center"><strong>Amount Refunded to customer.</strong></p></div>
+                                <div class="list-unstyled messages">
+                                        <div class="alert alert-success alert-dismissible">
+                                          <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                                          </button>
+                                            {{order_return.refund_amt_total|currency}} Amount has been  refunded to the customer.
+                                        </div>
+                                </div>
                             {% endif %}
-                        </div>
                     </form>
             {% else %}
                 <p style="color:red;">Sorry! You are not able to process the return, The payment is done at store level.Contact store admin for to process</p>

@@ -1720,9 +1720,9 @@ class OrderReturn(TimeStampedModel):
         (SUBMITTED, 'Submitted'),
         (APPROVED, 'Approved'),
         (DECLINED, 'Declined'), 
-        (REQUEST_FOR_ITEM, 'Request For Item'),
+        (REQUEST_FOR_ITEM, 'Request For return'),
         (ITEM_COLLECTED, 'Item Collected'),
-        (PROCESSED, 'Processed'), )
+        (PROCESSED, 'Process'), )
 
     vendor = models.ForeignKey(Vendor, on_delete=models.CASCADE)
 

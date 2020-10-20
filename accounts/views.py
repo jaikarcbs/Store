@@ -101,7 +101,7 @@ from catalog.models import Country
 from myutils.decimal_utils import round_decimal
 from checkout.views import paypal_refund_amount
 from cart import cart2
-from cart.cart2 import calc_shp_chargs,get_free_shp_charges
+from cart.cart2 import calc_shp_chargs,get_free_shp_charges,get_free_shp_charges_by_order_date
 
 # Get an instance of a logger
 logger = logging.getLogger(__name__)
@@ -4465,10 +4465,11 @@ def get_shipping_charges_after_return_item(request,order,item_ids,order_returned
         shipping_charges = delivery_data.sum_ship_charge
 
     shp_chrgs = get_free_shp_charges(vendor,total,shipping_charges)
+    # shp_chrgs = get_free_shp_charges_by_order_date(vendor,total,shipping_charges,order.order_date)
     # tup=calc_shp_chargs(vendor,total,total_weight_in_grams)
     shipping_charges = decimal.Decimal(shp_chrgs)
 
-    print(shipping_charges,total,'----------------------')
+    print(shipping_charges,total,'new_order_value')
     return shipping_charges,total
 
 
