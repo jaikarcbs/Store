@@ -687,6 +687,11 @@ def create_cart(request):
 
         serializer = CartItemSerializer(cart_items, many=True, context={'request': request, })
         cart_info = get_cart_info(cart_id,vendor_carts)
+        save_total = 0
+        for cart_item in cart_items:
+            if cart_item.vendor_product.discount_percent > 0:
+                save_total += (cart_item.vendor_product.price_incl_tax - cart_item.vendor_product.get_discounted_price_incl_tax())*cart_item.quantity
+        cart_info["total_save_amount"] = save_total
         cart_info["cart_items"] = serializer.data
         return Response(cart_info,status=cart_status)
     except Exception as e:
