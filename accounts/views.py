@@ -1746,6 +1746,22 @@ def ajax_signup(request, template_name='accounts/register.html'):
         # user_form =UserCreationForm()
         # print request.POST
         create_user_form = UserCreateForm(form_dict)
+        try:
+            User.objects.get(email=email)
+        except Exception as e:
+            # raise e
+            resp = {'message': "", 'type': "error"}
+            str_error = ""
+            messages = {}
+            # for fld, errors in create_user_form.errors.as_data().items():
+            #     if fld == "password2":
+            #         fld = "password"
+            #     for err in errors:
+            #         str_error += err.message
+            resp['email'] = "There is already a user registered with this emailid !"
+            status_code = status.HTTP_400_BAD_REQUEST
+            return HttpResponse(json.dumps(resp), status=status_code)
+            
         if user_pref_form.is_valid() and create_user_form.is_valid():
             city = user_pref_form.cleaned_data['city']
 
@@ -1773,6 +1789,8 @@ def ajax_signup(request, template_name='accounts/register.html'):
                 # user_form = UserCreationForm(form_dict)
                 # user_form.is_valid()
                 # print(user_form.errors)
+                
+
                 user = user_form.save(commit=False)
                 user.is_active = True
                 user.email = email
