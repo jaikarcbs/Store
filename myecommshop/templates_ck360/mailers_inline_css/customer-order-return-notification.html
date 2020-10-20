@@ -40,6 +40,9 @@
                 {% endfor %}
            
                 <p class="mb-0"><b>Total:</b>{{return.refund_amt_total|currency}}</p>
+                {% if return.order.shipping_charges %}
+                <p><b>Please Note:</b> The shipping charge will be deducted from the order return refund.</p>
+                {% endif %}
                 {% endfor %}
                 <p>Thank you for shopping at CloudKart360</p>
                 <p class="mb-0" style="color: #f47920;"><b>Best Regards,</b></p>

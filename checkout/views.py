@@ -226,7 +226,7 @@ def get_payment_gateway_credential(request,payment_method,vendor_id=None):
         key = param.key
         if key:
             param_key = key.replace(" ", "_")
-            payment_gateway_credential.update({param_key.lower():param.value,'env':param.payment_gateway.environment})
+            payment_gateway_credential.update({param_key.lower():param.value,'env':param.payment_gateway.environment,'is_platform':param.payment_gateway.is_platform})
 
     # print(payment_gateway_credential,'payment_gateway_credential')
     return payment_gateway_credential
@@ -3180,6 +3180,22 @@ import requests
 #         paypal_update = requests.patch(update_url, auth=(cid, secret), headers=headers,data=paypal_data)
 #         print(paypal_update.json())
 
+def get_checkout_vendors(request,orders):
+    is_single_vendor_checkout = False
+    current_vendor = None
+    vendors = []
+    for ordr in orders:
+        if ordr.vendor not in vendors:
+            vendors.append(ordr.vendor)
+
+    if len(vendors) == 1:
+        is_single_vendor_checkout = True
+        current_vendor = vendors[0].id
+    else:
+        is_single_vendor_checkout = False
+
+    return is_single_vendor_checkout, current_vendor
+
 # @login_required
 @csrf_exempt
 def paypal_payment_complete(request):
@@ -3204,10 +3220,17 @@ def paypal_payment_complete(request):
                 order = ordr
                 checkout_order_list.append({'order_number': order.id, 'message': '', 'transaction_id': transaction_id, 'order': order})
 
-            credentials= get_payment_gateway_credential(request,OrderPayment.PAYPAL)
+            credentials = {}
+            is_single_vendor_checkout,current_vendor=get_checkout_vendors(request,orders)
+            if is_single_vendor_checkout:
+                credentials= get_payment_gateway_credential(request,OrderPayment.PAYPAL,current_vendor)
+            else:
+                credentials= get_payment_gateway_credential(request,OrderPayment.PAYPAL)
+
             cid = credentials.get('client_id')
             secret = credentials.get('client_secret')
             currency = credentials.get('currency')
+            is_platform = credentials.get('is_platform')
             capture_amount= json.dumps({
                   "amount": {
                     "currency_code": currency,
@@ -3303,7 +3326,7 @@ def paypal_payment_complete(request):
                                         ord_payment = OrderPayment.objects.create(order=ordr,**payment_dict)
                                     
                                     if status == "COMPLETED":
-                                        update_orders = Order.objects.filter(transaction_id=transaction_id).update(status=Order.SUBMITTED,paypal_refund_url=refund_url)
+                                        update_orders = Order.objects.filter(transaction_id=transaction_id).update(status=Order.SUBMITTED,paypal_refund_url=refund_url,payment_is_platform_level=is_platform)
                                         if not order.used_buy_now_option:
                                             print("Payment is successful. Your order is placed. Now I can Empty the cart ")
                                             cart2.empty_cart(request)
@@ -3543,8 +3566,11 @@ def validate_postcode(request):
 def paypal_refund_amount(request,order_id,amount=None,order_item=None):
 
     order=get_object_or_404(Order.objects.select_related(), pk=order_id)
-
-    credentials= get_payment_gateway_credential(request,OrderPayment.PAYPAL)
+    if order.payment_is_platform_level:
+        credentials= get_payment_gateway_credential(request,OrderPayment.PAYPAL)
+    else:
+        credentials= get_payment_gateway_credential(request,OrderPayment.PAYPAL,order.vendor.id)
+    
     cid = credentials.get('client_id')
     secret = credentials.get('client_secret')
     currency = credentials.get('currency')

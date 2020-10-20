@@ -4472,6 +4472,76 @@ def get_shipping_charges_after_return_item(request,order,item_ids,order_returned
     return shipping_charges,total
 
 
+def return_entire_order_transaction(order_return_dict, order_return_items, order, order_items, request):
+    # error_return = True
+    comments = order_return_dict.get('comments')
+    reason = order_return_dict.get('reason')
+    account_no = order_return_dict.get('account_no')
+    bank = order_return_dict.get('bank')
+    branch_name = order_return_dict.get('branch_name')
+    ifsc_code = order_return_dict.get('ifsc_code')
+    return_amount_total = order_return_dict.get('return_amount_total')
+    refund_amt_total =decimal.Decimal(0.00)
+    # save order return ******************
+    order_return = OrderReturn.objects.create(order=order, vendor_id=order.vendor_id, customer=request.user, comments=comments, reason=reason, status=OrderReturn.SUBMITTED)
+
+    for item_dict in order_return_items:
+        return_quantity = item_dict.get('quantity_to_return', 0)
+        order_quantity = item_dict.get('quantity', 0)
+        item_total = item_dict.get('item_total', 0)
+        refund = item_dict.get('refund')
+        return_opt = item_dict.get('return_opt')
+        refund_opt = item_dict.get('refund_opt')
+        actual_order_quantity = item_dict.get('actual_order_quantity')
+         
+        if order_quantity and return_opt:
+            orderitem=None
+            for oi in order_items:
+                if oi.vendor_product == item_dict.get('vendor_product', None):
+                    orderitem = oi
+            assert orderitem
+            # refund_amt = item_dict.get('refund_amt')
+            refund_amt_total += item_total
+            returned_qty = ReturnProductStockRecord.objects.filter(
+                order=order, vendor_product=item_dict.get('vendor_product', None)).aggregate(Sum('quantity'))
+            # *********************************
+            if returned_qty['quantity__sum'] is None or (returned_qty['quantity__sum'] + order_quantity) <= actual_order_quantity:
+
+                stock_issue = ProductStockIssue.objects.filter(order_line=orderitem)
+                order_return_item = OrderReturnItem.objects.create(
+                    order_return=order_return, order=order, order_line=orderitem,refund_amt=item_total, vendor_product=orderitem.vendor_product, stock_record=stock_issue.first().stock_record, quantity=order_quantity,return_opt=return_opt,refund_opt=refund_opt)
+                order_return.refund =refund
+                order_return.refund_amt_total =refund_amt_total
+                order_return.save()
+
+                # if settings.ECOMM_COUNTRY == "UK":
+                #     files = []
+                #     files.append(item_dict.get('image',None))
+                #     files.append(item_dict.get('image1',None))
+                #     files.append(item_dict.get('image2',None))
+                #     files.append(item_dict.get('image3',None))
+                #     files.append(item_dict.get('image4',None))
+                #     if not files:
+                #         msg = 'Please add image for the item.'
+                #         raise OrderReturnException(msg)
+
+                #     for file in files:
+                #         if file:
+                #             OrderReturnItemImage.objects.create(order_return_item=order_return_item,image=file)
+               
+                ReturnProductStockRecord.objects.create(
+                    order_return=order_return, order_return_item=order_return_item, order=order, vendor_product=orderitem.vendor_product, quantity=order_quantity)
+            else:
+                raise OrderReturnException('Cant Return More than order quantity !')
+        else:
+            pass
+    # if error_return:
+    #     msg = 'enter the data for return/replace'
+    #     raise OrderReturnException(msg)
+
+    return order_return
+
+
 @login_required
 def order_return_new(request, order_id, template_name="registration/order_return_partial2.html"):
     order = get_object_or_404(Order.objects.select_related(), pk=order_id, user=request.user)
@@ -4521,41 +4591,47 @@ def order_return_new(request, order_id, template_name="registration/order_return
             try:
                 with transaction.atomic():
                     order_return_items = order_return_item_formset.cleaned_data
-
+                    order_return_form_data = order_return_form.cleaned_data
+                    return_entire_order = order_return_form_data.get('return_entire_order')
                     ship_charges = decimal.Decimal('0.00')
                     total = decimal.Decimal('0.00')
                     item_rtrn = False
-                    for item_dict in order_return_items:
-                        return_quantity = item_dict.get('quantity_to_return', 0)
-                        order_quantity = item_dict.get('quantity', 0)
-                        return_opt = item_dict.get('return_opt')
-                        for oi in order_items:
-                            if oi.vendor_product == item_dict.get('vendor_product', None) and oi not in item_ids:
-                                item_ids[oi].append(return_quantity)
-                
-                        if return_quantity:
-                            if return_quantity > order_quantity:
-                                msg = 'return quantity can not be more than order quantity.'
-                                raise OrderReturnException(msg)
-
-                    if not order.shipping_charges:
-                        shipping_charges,total=get_shipping_charges_after_return_item(request,order,item_ids,order_returned_dict) 
-                        ship_charges =shipping_charges
-
-                        if ship_charges and not total:
-                            item_rtrn = True
-                        elif not ship_charges and total:
-                            item_rtrn = True
+                    if return_entire_order:
+                        order_return = return_entire_order_transaction(order_return_form.cleaned_data,
+                                                                order_return_item_formset.cleaned_data, order, order_items,
+                                                                request)
                     else:
-                        item_rtrn = True
+                        for item_dict in order_return_items:
+                            return_quantity = item_dict.get('quantity_to_return', 0)
+                            order_quantity = item_dict.get('quantity', 0)
+                            return_opt = item_dict.get('return_opt')
+                            for oi in order_items:
+                                if oi.vendor_product == item_dict.get('vendor_product', None) and oi not in item_ids:
+                                    item_ids[oi].append(return_quantity)
+                    
+                            if return_quantity:
+                                if return_quantity > order_quantity:
+                                    msg = 'return quantity can not be more than order quantity.'
+                                    raise OrderReturnException(msg)
 
-                    if item_rtrn:
-                        order_return = return_order_transaction(order_return_form.cleaned_data,
-                                                            order_return_item_formset.cleaned_data, order, order_items,
-                                                            request)
-                    else:
-                        msg = 'Sorry! You are not eligble to return free shipped order items.You can return the entire order.'
-                        raise OrderReturnException(msg)
+                        if not order.shipping_charges:
+                            shipping_charges,total=get_shipping_charges_after_return_item(request,order,item_ids,order_returned_dict) 
+                            ship_charges =shipping_charges
+
+                            if ship_charges and not total:
+                                item_rtrn = True
+                            elif not ship_charges and total:
+                                item_rtrn = True
+                        else:
+                            item_rtrn = True
+
+                        if item_rtrn:
+                            order_return = return_order_transaction(order_return_form.cleaned_data,
+                                                                order_return_item_formset.cleaned_data, order, order_items,
+                                                                request)
+                        else:
+                            msg = 'Sorry! You are not eligble to return free shipped order items.You can return the entire order.'
+                            raise OrderReturnException(msg)
 
             except OrderReturnException as return_err:
 

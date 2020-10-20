@@ -25,7 +25,12 @@
                 {{  order_return_form.comments|as_crispy_field }}
                 </div>
             </div>
-
+            <div class="row">
+                <div class="col-md-4">
+                {{  order_return_form.return_entire_order|as_crispy_field }}
+            </div>
+            </div>
+            <hr>
             {{ order_return_item_formset.management_form }}
 
 
@@ -39,7 +44,7 @@
                         </div>
 
                     {% endif %}
-
+                    <div class="order_items">
                         <div class="row"style="padding-top:10px;">
                             <div class="col-md-2"><strong>Store Product</strong><br>{{form.vendor_product_name.value}}   {{form.vendor_product_name.as_hidden}} {{form.order_item_id.as_hidden}}</div>
 
@@ -78,6 +83,7 @@
                                 {{form.image1|as_crispy_field}} <br><p style="color:red;">{{form.images.errors|striptags}}
                                
                             </div>   
+                            {% endcomment %} 
                             <div class="col-md-3">
                                 {{form.image2|as_crispy_field}} <br><p style="color:red;">{{form.images.errors|striptags}}
                                
@@ -90,11 +96,11 @@
                                 {{form.image4|as_crispy_field}} <br><p style="color:red;">{{form.images.errors|striptags}}
                             </div>    
                             
-                            {% endcomment %} 
                                 
                             
                         </div>
                         <hr>
+                        </div>
                     {% endfor %}
                     <div class="row tot_refunt_amount">
                         {% comment %}

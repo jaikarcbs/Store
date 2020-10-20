@@ -1382,6 +1382,7 @@ class OrderReturn2Form(forms.ModelForm):
 
 class OrderReturn3Form(forms.ModelForm):
     return_amount_total = forms.DecimalField(required=False)
+    return_entire_order = forms.BooleanField(initial=False,required=False)
     def __init__(self, *args, **kwargs):
         # self.refund_opt=None
         # if 'refund_opt' in kwargs:
@@ -1389,6 +1390,7 @@ class OrderReturn3Form(forms.ModelForm):
         super(OrderReturn3Form, self).__init__(*args, **kwargs)
         self.fields['reason'].required = True
         self.fields['comments'].required = False
+        self.fields['return_entire_order'].label='Return Entire Order'
         self.fields['return_amount_total'].widget.attrs['readonly'] = True
 
 
@@ -1398,6 +1400,7 @@ class OrderReturn3Form(forms.ModelForm):
             'comments',
             'reason',
             'return_amount_total',
+            'return_entire_order',
             # 'vendor',
             # 'customer',
             # 'order',
@@ -1453,8 +1456,13 @@ class OrderReturnItemForm(forms.ModelForm):
             self.fields['refund_opt'].widget=forms.HiddenInput()
             self.fields['refund_amount'].required=False
             self.fields['return_opt'] = forms.ChoiceField(choices=RETURN_ITEM_OPTIONS,required=False,)
+            self.fields['image'].label='Image 1'
+            self.fields['image1'].label='Image 2'
+            self.fields['image2'].label='Image 3'
+            self.fields['image3'].label='Image 4'
+            self.fields['image4'].label='Image 5'
             self.fields['return_opt'].initial='return'
-       
+
 
     class Meta:
         model = OrderReturnItem

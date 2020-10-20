@@ -317,6 +317,7 @@ class OrderAdmin(admin.ModelAdmin):
         'paypal_order_url',
         'paypal_refund_url',
 
+        'payment_is_platform_level',
         'is_payment_done',
         'mihpayid',
         'payment_gateway_mode',
@@ -529,6 +530,7 @@ class OrderAdmin(admin.ModelAdmin):
                     'paypal_order_id',
                     'paypal_order_url',
                     'paypal_refund_url',
+                    'payment_is_platform_level',
                 )}),
 
         ('PayU Payment Gateway', {'fields': (
