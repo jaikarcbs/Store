@@ -5074,7 +5074,8 @@ class VendorProductDetailPageSerializer(serializers.ModelSerializer):
     variants = serializers.SerializerMethodField()
     price_excl_tax = serializers.SerializerMethodField()
     rating_details = serializers.SerializerMethodField()
-    related_similar_prods = serializers.SerializerMethodField()
+    related_prods = serializers.SerializerMethodField()
+    similar_prods = serializers.SerializerMethodField()
 
     def get_variants(self, obj):
 
@@ -5166,7 +5167,7 @@ class VendorProductDetailPageSerializer(serializers.ModelSerializer):
 
         return rating_details
 
-    def get_related_similar_prods(self, obj):
+    def get_related_prods(self, obj):
         vendor_product_data = VendorProduct.objects.get(product_id=obj.product.id)
         vpid = None
         products_type = "related"
@@ -5207,27 +5208,88 @@ class VendorProductDetailPageSerializer(serializers.ModelSerializer):
                 category = category_qs.first()
                 category_slug = category.slug
 
-            if products_type == 'similar':
-                if settings.ECOMM_COUNTRY == "UK":
-                    row_title = 'Products related to this category'
-                else:
-                    row_title = 'Products similar to this item'
 
+            print(category_qs)
+            # if products_type == 'related':
+            q = 'vendor_product_id:%s' % vendor_product.id
+            if settings.ECOMM_COUNTRY == "UK":
+                row_title = 'Products related to this item'
+                extra_kwargs['mlt_field_list'] = 'product_title,price,score'
+            else:
+                row_title = 'Products related to this item'
                 if category:
-                    q = 'product_categories_ids:%s' % category.id
-                    extra_kwargs['category'] = 'product_categories_ids:%s' % category.id
-                extra_kwargs['mlt_field_list'] = 'product_categories,price,score'
+                    extra_kwargs['category'] = '-product_categories_ids:%s' % category.id
+                extra_kwargs['mlt_field_list'] = 'product_title,product_categories,price,score'
 
-            elif products_type == 'related':
-                q = 'vendor_product_id:%s' % vendor_product.id
-                if settings.ECOMM_COUNTRY == "UK":
-                    row_title = 'Products related to this item'
-                    extra_kwargs['mlt_field_list'] = 'product_title,price,score'
-                else:
-                    row_title = 'Products related to this item'
-                    if category:
-                        extra_kwargs['category'] = '-product_categories_ids:%s' % category.id
-                    extra_kwargs['mlt_field_list'] = 'product_title,product_categories,price,score'
+                # q = 'vendor_product_id:%s' % vendor_product.id
+                # if settings.ECOMM_COUNTRY == "UK":
+                #     row_title = 'Products related to this item'
+                #     extra_kwargs['mlt_field_list'] = 'product_title,price,score'
+                # else:
+                #     row_title = 'Products related to this item'
+                #     if category:
+                #         extra_kwargs['category'] = '-product_categories_ids:%s' % category.id
+                #     extra_kwargs['mlt_field_list'] = 'product_title,product_categories,price,score'
+
+            data = search.get_more_like_this_products_solr(q, **extra_kwargs)
+
+            response = data.get('response')
+            if response:
+                products = build_products(request, cust_category, data)
+
+        return products
+
+    def get_similar_prods(self, obj):
+        vendor_product_data = VendorProduct.objects.get(product_id=obj.product.id)
+        vpid = None
+        products_type = "similar"
+        vendor_product = None
+        category = None
+        category_slug = None
+        vendor_slug = None
+        row_title = ''
+
+        products = []
+
+        extra_kwargs = {'products_type': products_type}
+
+        cust_category = None
+        # Customer category related discount
+        user = None
+        request = self.context.get("request")
+
+        if request.user.is_authenticated and not request.user.is_staff and not request.user.is_superuser:
+          cust = UserProfile.objects.select_related('customer_cat').get(user=request.user)
+          cust_category = cust.customer_cat
+          print(cust_category,"gggggg")
+
+        if request.method == 'GET':
+            vpid = vendor_product_data.id
+            products_type = request.GET.get('products')
+
+            vendor_product = get_object_or_404(VendorProduct, pk=vpid)
+
+            exclude_product_fq = '-vendor_product_id:%s' % vendor_product.id
+
+            extra_kwargs['exclude_product_fq'] = exclude_product_fq
+
+            category_qs = vendor_product.product.categories.all()
+
+            q = '*:*'
+            if category_qs.count() > 0:
+                category = category_qs.first()
+                category_slug = category.slug
+            print(category_qs)
+            # if products_type == 'similar':
+            if settings.ECOMM_COUNTRY == "UK":
+                row_title = 'Products related to this category'
+            else:
+                row_title = 'Products similar to this item'
+
+            if category:
+                q = 'product_categories_ids:%s' % category.id
+                extra_kwargs['category'] = 'product_categories_ids:%s' % category.id
+            extra_kwargs['mlt_field_list'] = 'product_categories,price,score'
 
             data = search.get_more_like_this_products_solr(q, **extra_kwargs)
 
@@ -5240,7 +5302,7 @@ class VendorProductDetailPageSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = VendorProduct
-        fields = ('id', 'vendor', 'product', 'price_excl_tax', 'price_incl_tax', 'discount_percent', 'sku', 'is_product_in_stock', 'discounted_price_incl_tax', 'review_summary', 'product_reviews', 'variants','rating_details','related_similar_prods',)
+        fields = ('id', 'vendor', 'product', 'price_excl_tax', 'price_incl_tax', 'discount_percent', 'sku', 'is_product_in_stock', 'discounted_price_incl_tax', 'review_summary', 'product_reviews', 'variants','rating_details','similar_prods','related_prods')
 
 
 
@@ -6009,7 +6071,7 @@ def service_zipcode_api(request):
         if request.method == 'POST':
             import requests
             data = {}
-            postdata = request.POST.copy()
+            postdata = request.data
             postcode = postdata.get('user_pref_pincode', None)
             vendor_slug = postdata.get('vendor', None)
             r = requests.get('https://api.postcodes.io/postcodes/%s/validate' % (postcode,),verify=False)
