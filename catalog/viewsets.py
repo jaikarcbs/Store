@@ -6009,7 +6009,7 @@ def service_zipcode_api(request):
         if request.method == 'POST':
             import requests
             data = {}
-            postdata = request.POST.copy()
+            postdata = request.data
             postcode = postdata.get('user_pref_pincode', None)
             vendor_slug = postdata.get('vendor', None)
             r = requests.get('https://api.postcodes.io/postcodes/%s/validate' % (postcode,),verify=False)
