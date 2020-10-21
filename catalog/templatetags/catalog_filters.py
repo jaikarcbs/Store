@@ -16,6 +16,7 @@ from django.utils.html import conditional_escape
 from django.utils.safestring import mark_safe
 
 register = template.Library()
+from myutils.decimal_utils import round_decimal
 
 
 # @register.filter(name='currency')
@@ -335,3 +336,11 @@ def check_product_stock(request,vp_id,qty):
         stock = None
     
     return locals()
+
+
+@register.filter
+def get_item_total_for_ord(ord_tot,ship_tot):
+    item_total = decimal.Decimal('0.00')
+    item_total = currency(round_decimal(ord_tot - ship_tot))
+
+    return item_total

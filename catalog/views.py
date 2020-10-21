@@ -622,7 +622,8 @@ def make_pagechunks(chunk_types, kwargs):
                 if vendor_id:
                     vendor = vendor_dict.get(vendor_id, None)
                     v_ins = Vendor.objects.get(id=vendor_id)
-                    pcb_image = v_ins.logo
+                    if not pcb_image:
+                        pcb_image = v_ins.logo
                 pci = PPageChunkItem(vendor_product=vp, product_brand=product_brand,pcb_image=pcb_image,vp_price=vp_price,vp_discounted_price=vp_discounted_price,vp_discount_percent=vp_discount_percent,product=product,product_vendor=product_vendor,category=cat, brand=brand, vendor=vendor, **it)
                 its.append(pci)
         pc = PPageChunk(items=its, **c)

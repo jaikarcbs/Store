@@ -42,21 +42,20 @@
           <div class="card-body">
 
                 {% for shipping_city_name, status_list in return_summ_list %}
-
+                    <br>
+                    <hr>
 
                       <h4 class="text-center">Return Status Summary for - {{shipping_city_name}}</h4>
-                      <hr>
                         <div class="row">
-                          <div class="col-md-12">
 
                             {% for s in status_list %}
-                            <div class="col-md-3">
+                            <div class="col-md-3 mt-2">
 
                                 <div class="card card-info">
                                   <div class="card-heading">
-                                    <h3 class="card-title text-center">{{s.status_name}}</h3>
+                                    <h6 class="card-title text-center mt-3">{{s.status_name}}</h6>
                                   </div>
-                                  <div class="card-body text-center">
+                                  <div class="card-body text-center ">
                                   {{s.order_count}}
                                   </div>
                                 </div>
@@ -64,7 +63,6 @@
 
                             {% endfor %}
 
-                          </div>
                         </div>
 
 
@@ -112,7 +110,8 @@
                                       <tr>
                                           <td>{{s.order__vendor__title}}</td>
                                           <td>{{s.customer__username}}</td>
-                                          <td>{{s.order_id}}</td>
+                                          <td><a href="{% url 'super_admin_edit_order_return' return_id=s.id %}">
+                                          {{s.order_id}}</a></td>
                                           <td>{{s.comments}}</td>
 
                                           <td> {{s.status_name}} </td>
@@ -153,7 +152,9 @@
 
     $(document).ready(function() {
         $('#return_orders').DataTable({
-            "s": [[ 0, "desc" ]]
+            "order": [[ 6, "desc" ]],
+            "lengthMenu": [[10, 25, 50,100,500,1000, -1], [10, 25, 50,100,500,1000, "All"]]
+
         });
     });
 </script>

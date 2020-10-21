@@ -68,6 +68,7 @@ api  = postcodes.Api(debug_http=True)
 from django.contrib.auth.models import User
 import urllib
 from django.contrib.auth import login
+from myutils.decimal_utils import round_decimal
 
 # from checkout.checkout2 import update_reward_points
 logger = logging.getLogger(__name__)
@@ -226,7 +227,7 @@ def get_payment_gateway_credential(request,payment_method,vendor_id=None):
         key = param.key
         if key:
             param_key = key.replace(" ", "_")
-            payment_gateway_credential.update({param_key.lower():param.value,'env':param.payment_gateway.environment})
+            payment_gateway_credential.update({param_key.lower():param.value,'env':param.payment_gateway.environment,'is_platform':param.payment_gateway.is_platform})
 
     # print(payment_gateway_credential,'payment_gateway_credential')
     return payment_gateway_credential
@@ -3000,16 +3001,19 @@ def paypal_confirmation(request,template_name='checkout/paypal_confirmation.html
     user_address_default = None
     ecomm_country = settings.ECOMM_COUNTRY
     grand_total = decimal.Decimal(0)
+    total_shipping_charges = decimal.Decimal('0.00')
+    order_sub_total = decimal.Decimal('0.00')
+    total_coupon_discount_amount = decimal.Decimal('0.00')
     initial_data_dict = {}
 
     if request.user.is_authenticated:
         user_profile = profile.retrieve(request)
         user = request.user
         user_address_default = UserAddress.objects.filter(
-            user_name__user__username=user)
+            user_name__user__username=user,set_default_address=True)
         if user_address_default:
             shipping_addr_qs = UserAddress.objects.filter(
-            user_name__user__username=user,address_type='shipping_information')
+            user_name__user__username=user,address_type='shipping_information',set_default_address=True)
 
             billimg_addr_qs = UserAddress.objects.filter(
             user_name__user__username=user,address_type='billing_information')
@@ -3028,9 +3032,13 @@ def paypal_confirmation(request,template_name='checkout/paypal_confirmation.html
         })
 
         grand_total +=order.order_total 
+        total_shipping_charges +=order.shipping_charges 
+        total_coupon_discount_amount +=order.coupon_discount_amount 
+        order_sub_total +=order.order_total 
         if order.shipping_zip:
             shipping_zip = order.shipping_zip
 
+    order_sub_total = round_decimal(order_sub_total - total_shipping_charges)
     if shipping_zip:
         zipcode = validate_address(request,shipping_zip,transaction_id)
         if False in zipcode:
@@ -3052,7 +3060,8 @@ def paypal_confirmation(request,template_name='checkout/paypal_confirmation.html
         address_form = PaypalAddressForm(initial=initial_data_dict,order=orders)
     
     template = loader.get_template('checkout/paypal_confirmation.html')
-    context = {'address_form':address_form,'transaction_id':transaction_id,'orders':orders,'ecomm_country':ecomm_country,'user_address_default':user_address_default,'is_servicable_postcode':is_servicable_postcode,'shipping_addresses':shipping_addr_qs,'grand_total':grand_total,'billing_addresses':billimg_addr_qs}
+    context = {'address_form':address_form,'transaction_id':transaction_id,'orders':orders,'ecomm_country':ecomm_country,'user_address_default':user_address_default,'is_servicable_postcode':is_servicable_postcode,'shipping_addresses':shipping_addr_qs,'grand_total':grand_total,
+    'order_sub_total':order_sub_total,'total_coupon_discount_amount':total_coupon_discount_amount,'total_shipping_charges':total_shipping_charges,'billing_addresses':billimg_addr_qs}
     response = template.render(context, request)
 
     return HttpResponse(response)
@@ -3180,6 +3189,22 @@ import requests
 #         paypal_update = requests.patch(update_url, auth=(cid, secret), headers=headers,data=paypal_data)
 #         print(paypal_update.json())
 
+def get_checkout_vendors(request,orders):
+    is_single_vendor_checkout = False
+    current_vendor = None
+    vendors = []
+    for ordr in orders:
+        if ordr.vendor not in vendors:
+            vendors.append(ordr.vendor)
+
+    if len(vendors) == 1:
+        is_single_vendor_checkout = True
+        current_vendor = vendors[0].id
+    else:
+        is_single_vendor_checkout = False
+
+    return is_single_vendor_checkout, current_vendor
+
 # @login_required
 @csrf_exempt
 def paypal_payment_complete(request):
@@ -3204,10 +3229,17 @@ def paypal_payment_complete(request):
                 order = ordr
                 checkout_order_list.append({'order_number': order.id, 'message': '', 'transaction_id': transaction_id, 'order': order})
 
-            credentials= get_payment_gateway_credential(request,OrderPayment.PAYPAL)
+            credentials = {}
+            is_single_vendor_checkout,current_vendor=get_checkout_vendors(request,orders)
+            if is_single_vendor_checkout:
+                credentials= get_payment_gateway_credential(request,OrderPayment.PAYPAL,current_vendor)
+            else:
+                credentials= get_payment_gateway_credential(request,OrderPayment.PAYPAL)
+
             cid = credentials.get('client_id')
             secret = credentials.get('client_secret')
             currency = credentials.get('currency')
+            is_platform = credentials.get('is_platform')
             capture_amount= json.dumps({
                   "amount": {
                     "currency_code": currency,
@@ -3303,7 +3335,7 @@ def paypal_payment_complete(request):
                                         ord_payment = OrderPayment.objects.create(order=ordr,**payment_dict)
                                     
                                     if status == "COMPLETED":
-                                        update_orders = Order.objects.filter(transaction_id=transaction_id).update(status=Order.SUBMITTED,paypal_refund_url=refund_url)
+                                        update_orders = Order.objects.filter(transaction_id=transaction_id).update(status=Order.SUBMITTED,paypal_refund_url=refund_url,payment_is_platform_level=is_platform)
                                         if not order.used_buy_now_option:
                                             print("Payment is successful. Your order is placed. Now I can Empty the cart ")
                                             cart2.empty_cart(request)
@@ -3542,9 +3574,12 @@ def validate_postcode(request):
 
 def paypal_refund_amount(request,order_id,amount=None,order_item=None):
 
-    order=get_object_or_404(Order.objects.select_related(), pk=order_id, user=request.user)
-
-    credentials= get_payment_gateway_credential(request,OrderPayment.PAYPAL)
+    order=get_object_or_404(Order.objects.select_related(), pk=order_id)
+    if order.payment_is_platform_level:
+        credentials= get_payment_gateway_credential(request,OrderPayment.PAYPAL)
+    else:
+        credentials= get_payment_gateway_credential(request,OrderPayment.PAYPAL,order.vendor.id)
+    
     cid = credentials.get('client_id')
     secret = credentials.get('client_secret')
     currency = credentials.get('currency')

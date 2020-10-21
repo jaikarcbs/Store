@@ -56,101 +56,22 @@
 {% endblock inline_css_style %}
 
 {% block content_body %}
-<div class="container-fluid mt-5 mb-5">
-    <div class="row">
-      
-    <div class="row col-md-8 mt-3">
-        {% if address_form %}
-        <div class="container-fluid d-section">
-            {% comment %}
-            <div class="d-section d-spacing-medium">
-                <div class="d-subheader d-breadcrumb d-spacing-small">
-                    <ul class="d-nostyle d-horizontal">
-                        <li>
-                            <span class="d-list-item">
-                                <a class="d-spacing-large d-link-normal" href="{% url 'your_account' %}">
-                                    <span> Your Account </span>
-                                </a>
-                            </span>
-                        </li>
-                        <li class="d-breadcrumb-divider">›</li>
-                        <li>
-                            <span class="d-list-item">
-                                <a class="d-spacing-large d-link-normal" href="">
-                                    <span> <a href="{% url 'your_addresses' %}">Your Addresses </a></span>
-                                </a>
-                            </span>
-                        </li>
-                        <li class="d-breadcrumb-divider">›</li>
-                        <li>
-                            <span class="d-list-item">
-                                <span class="d-color-state"> Edit Address </span>
-                            </span>
-                        </li>
-                    </ul>
-                </div>
-            </div>
-            {% endcomment %}
-            {% if messages %}
-            <div class="d-span12">
-                <ul class="messages list-unstyled" id="messages">
-                    {% for message in messages %}
-                    {% if message.tags == "info" or message.tags == "debug" %}
-                    <div class="d-box d-alert d-alert-info d-spacing-small">
-                        <div class="d-box-inner d-alert-container">
-                            <h4 class="d-alert-heading">{{ message }}</h4>
-                            <i class="d-icon d-icon-alert fa fa-info-circle" style="font-size: 22px; line-height: 1.1;"></i>
-                            <div class="d-alert-content"></div>
-                        </div>
-                    </div>
-                    {% endif %}
-                    {% if message.tags == "error" %}
-                    <div class="d-box d-alert d-alert-error d-spacing-small">
-                        <div class="d-box-inner d-alert-container">
-                            <h4 class="d-alert-heading">{{ message }}</h4>
-                            <i class="d-icon d-icon-alert fa fa-warning" style="font-size: 22px; line-height: 1.1; color: red"></i>
-                            <div class="d-alert-content"></div>
-                        </div>
-                    </div>
-                    {% endif %}
-                    {% if message.tags == "warning" %}
-                    <div class="d-box d-alert d-alert-warning d-spacing-small">
-                        <div class="d-box-inner d-alert-container">
-                            <h4 class="d-alert-heading">{{ message }}</h4>
-                            <i class="d-icon d-icon-alert fa fa-warning" style="font-size: 22px; line-height: 1.1"></i>
-                            <div class="d-alert-content"></div>
-                        </div>
-                    </div>
-                    {% endif %}
-                    {% if message.tags == "success" %}
-                    <div class="d-box d-alert d-alert-success d-spacing-small">
-                        <div class="d-box-inner d-alert-container">
-                            <h4 class="d-alert-heading">{{ message }}</h4>
-                            <i class="d-icon d-icon-alert fa fa-check" style="font-size: 22px; line-height: 1.1"></i>
-                            <div class="d-alert-content"></div>
-                        </div>
-                    </div>
-                    {% endif %}
-                    {% endfor %}
-                </ul>
-                <div id="message">
-                </div>
-            </div>
-            {% endif %}
-            <div class="container d-section">
-                <form method="post" action=".">
-                    {% csrf_token %}
-                    <input type="hidden" name="action" value="{{title}} Delivery Address">
+<div class="container mt-5 mb-5">
 
-                    <div class="d-row">
-                        {% crispy address_form %}
-                    </div>
-                    <input type="submit" class="btn btn_orange" value="{{title}} Delivery Address">
-                    <a href="{{cancel_url}}" class="btn btn_outline_orange">Cancel</a>
-                </form>
-            </div>
+  {% include "messages.html" %}
+
+    <form method="post" action=".">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="{{title}} Delivery Address">
+
+        <div class="row">
+        <div class="col-md-6">
+            {% crispy address_form %}
         </div>
-        {% endif %}
-    </div>
+        </div>
+        <input type="submit" class="btn btn_orange" value="{{title}} Delivery Address">
+        <a href="{{cancel_url}}" class="btn btn_outline_orange">Cancel</a>
+    </form>
 </div>
+
 {% endblock content_body %}

@@ -1,0 +1,56 @@
+{% load catalog_filters %}
+{% load catalog_tags %}
+{% load static %}
+<!DOCTYPE html>
+<html>
+
+
+<head>
+    <title>Order Return</title>
+    <link href="https://fonts.googleapis.com/css?family=Open+Sans:300,400,600,700,800" rel="stylesheet" type="text/css">
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/font-awesome/4.5.0/css/font-awesome.min.css">
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <!-- Tell the browser to be responsive to screen width -->
+    <meta content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" name="viewport">
+    <meta http-equiv="Content-Type" content="text/html charset=UTF-8" />
+</head>
+
+<body style="margin: 0;font-family: Open Sans;font-weight: 400;">
+
+    <div class="container" style="max-width: 700px;margin: 0 auto;border: 1px solid #dddddd; margin-top: 30px;padding: 20px;font-size: 14px;">
+       
+        <section class="container" >
+
+            <img src="cid:logo_png.png" class="img-fluid" style="width: 100px;">
+            <p class="mt-4" ><b>Dear Customer,</b></p>
+            <div class="text-justify" style="font-size: 14px;">
+                <p>Greetings from CloudKart360!!!</p>
+
+                <p>As per your request, the return  of your order for CloudKart360 <b>Order No. {{order_id}} </b>has been successfully {{status}}.</p>
+                <p>The Return details are as follows:</p>
+               {% for return in order_return %}
+                <p class="mb-0"><b>Return ID:</b>{{return.id}}</p>
+                <p><b>Return  Date:</b>{{today}}</p>
+                {% for item in return.returned_items.all %}
+                <p class="mb-0"><b>{{item.vendor_product.product.title}}</b></p>
+                <p class="mb-0"><b>Qty.:</b>{{item.quantity}}</p>
+                <p class="mb-0"><b>MRP:</b>{{item.refund_amt}}</p>
+                {% endfor %}
+           
+                <p class="mb-0"><b>Total:</b>{{return.refund_amt_total|currency}}</p>
+                {% if return.order.shipping_charges %}
+                <p><b>Please Note:</b> The shipping charge will be deducted from the order return refund.</p>
+                {% endif %}
+                {% endfor %}
+                <p>Thank you for shopping at CloudKart360</p>
+                <p class="mb-0" style="color: #f47920;"><b>Best Regards,</b></p>
+                <p style="color: #f47920;"><b>Team CloudKart360</b></p>
+            </div>
+        </section>
+    </div>
+
+</body>
+
+</html>
