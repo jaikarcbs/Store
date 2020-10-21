@@ -68,6 +68,7 @@ api  = postcodes.Api(debug_http=True)
 from django.contrib.auth.models import User
 import urllib
 from django.contrib.auth import login
+from myutils.decimal_utils import round_decimal
 
 # from checkout.checkout2 import update_reward_points
 logger = logging.getLogger(__name__)
@@ -3000,16 +3001,19 @@ def paypal_confirmation(request,template_name='checkout/paypal_confirmation.html
     user_address_default = None
     ecomm_country = settings.ECOMM_COUNTRY
     grand_total = decimal.Decimal(0)
+    total_shipping_charges = decimal.Decimal('0.00')
+    order_sub_total = decimal.Decimal('0.00')
+    total_coupon_discount_amount = decimal.Decimal('0.00')
     initial_data_dict = {}
 
     if request.user.is_authenticated:
         user_profile = profile.retrieve(request)
         user = request.user
         user_address_default = UserAddress.objects.filter(
-            user_name__user__username=user)
+            user_name__user__username=user,set_default_address=True)
         if user_address_default:
             shipping_addr_qs = UserAddress.objects.filter(
-            user_name__user__username=user,address_type='shipping_information')
+            user_name__user__username=user,address_type='shipping_information',set_default_address=True)
 
             billimg_addr_qs = UserAddress.objects.filter(
             user_name__user__username=user,address_type='billing_information')
@@ -3028,9 +3032,13 @@ def paypal_confirmation(request,template_name='checkout/paypal_confirmation.html
         })
 
         grand_total +=order.order_total 
+        total_shipping_charges +=order.shipping_charges 
+        total_coupon_discount_amount +=order.coupon_discount_amount 
+        order_sub_total +=order.order_total 
         if order.shipping_zip:
             shipping_zip = order.shipping_zip
 
+    order_sub_total = round_decimal(order_sub_total - total_shipping_charges)
     if shipping_zip:
         zipcode = validate_address(request,shipping_zip,transaction_id)
         if False in zipcode:
@@ -3052,7 +3060,8 @@ def paypal_confirmation(request,template_name='checkout/paypal_confirmation.html
         address_form = PaypalAddressForm(initial=initial_data_dict,order=orders)
     
     template = loader.get_template('checkout/paypal_confirmation.html')
-    context = {'address_form':address_form,'transaction_id':transaction_id,'orders':orders,'ecomm_country':ecomm_country,'user_address_default':user_address_default,'is_servicable_postcode':is_servicable_postcode,'shipping_addresses':shipping_addr_qs,'grand_total':grand_total,'billing_addresses':billimg_addr_qs}
+    context = {'address_form':address_form,'transaction_id':transaction_id,'orders':orders,'ecomm_country':ecomm_country,'user_address_default':user_address_default,'is_servicable_postcode':is_servicable_postcode,'shipping_addresses':shipping_addr_qs,'grand_total':grand_total,
+    'order_sub_total':order_sub_total,'total_coupon_discount_amount':total_coupon_discount_amount,'total_shipping_charges':total_shipping_charges,'billing_addresses':billimg_addr_qs}
     response = template.render(context, request)
 
     return HttpResponse(response)
