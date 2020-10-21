@@ -401,7 +401,8 @@ text-align: center;
                                     <div class="row" style="padding-left:15px;">
                                         {% for vendor in vendors_list%}
                                         <div class="col-md-3 custom-control custom-checkbox">
-                                            <input type="checkbox" id="{{vendor.slug}}" name="vendors" class=" checkboxinput custom-control-input vendors mr-1" value="{{vendor.slug}}">
+                                            <input type="checkbox" id="{{vendor.slug}}" name="vendors" 
+                                            class=" checkboxinput custom-control-input vendors mr-1" value="{{vendor.slug}}">
                                             <label for="{{vendor.slug}}" class="custom-control-label">{{vendor.title}}</label>
                                         </div>
                                         {%endfor%}

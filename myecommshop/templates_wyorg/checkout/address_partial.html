@@ -11,7 +11,7 @@
             <span>Form submit successfully.</span>
         </div>
         <div id="addr_form_ajax_error" style="display:none;">
-            <p>There were some errors in the information you entered. Please correct the errors.</p>
+            <p style="color: red">There were some errors in the information you entered. Please correct the errors.</p>
         </div>
         <div class="row mt-3">
             <div class="form-group col-md-4">
@@ -64,7 +64,7 @@
                 </div>
                 <div class="card-body font_size_14">
                     <p><strong> ADDRESS </strong></p>
-                    <p id="FullName" class="mb-0"><strong>{{ ua.name }} </strong></p>
+                    <p id="FullName" class="mb-0"><strong>{{ ua.name }}<div class="addr_id"style="display:None;">{{ua.id}}</div></strong></p>
                     <p id="PhoneNumber" class="mb-0">{{ ua.phone_no }} </p>
 
                     <p id="AddressLineOne" class="mb-0"> {{ ua.address_1 }} </p>
@@ -124,10 +124,10 @@
        <h5  style="color: black;">
             Billing Info
         </h5>
-        <div id="billing_address_div">
-            {% if user_address_default %}
-            {% for ua in user_address_default %}
-            {% if ua.address_type == 'billing_information' %}
+     <div id="billing_address_div">
+      {% if user_address_default %}
+        {% for ua in user_address_default %}
+          {% if ua.address_type == 'billing_information' %}
             <div class="card first-desktop-address-view">
                 <div class="card-header delivery_addr_header d-flex">
                     <span class="form-check">
@@ -167,9 +167,9 @@
                 {{address_form.billing_zip|as_crispy_field }}
                 {{address_form.billing_address_id.as_hidden }}
             </div>
-            {%endif%}
-            {% endfor %}
-            {%else%}
+          {% endif %}
+        {% endfor %}
+      {% else %}
             {{address_form.billing_name|as_crispy_field }}
             {{address_form.billing_phone_no|as_crispy_field }}
             {{address_form.billing_address_1|as_crispy_field }}
@@ -179,16 +179,16 @@
             {{address_form.billing_country|as_crispy_field }}
             {{address_form.billing_zip|as_crispy_field }}
             {{address_form.billing_address_id.as_hidden }}
-            {% endif %}
+      {% endif %}
         </div>
         {% if billing_addresses %}
-        <select name="cars" id="billing_address_list" class="custom-select mt-3">
-            <option selected>Change Billing Address</option>
-            {% for addr in billing_addresses %}
-            <option value="{{addr.id}}">{{addr.name}},{{addr.address_1}}</option>
-            {% endfor %}
-        </select>
-        <button class="btn btn_outline_green btn-block mt-3" id="new_address_billing">New Billing
+            <select id="billing_address_list" class="custom-select mt-3">
+                <option selected>Change Billing Address</option>
+                {% for addr in billing_addresses %}
+                    <option value="{{addr.id}}">{{addr.name}},{{addr.address_1}}</option>
+                {% endfor %}
+            </select>
+            <button class="btn btn_outline_green btn-block mt-3" id="new_address_billing">New Billing
             Address</button>
         {% endif %}
     </div>

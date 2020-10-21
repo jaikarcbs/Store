@@ -1,0 +1,8 @@
+{% load static %}
+{% load i18n %}
+
+{% if cart_item_count %}
+<p class="font_size_14 text-left mt-3" id="product_cart_count" ><strong style='color: green;font-size: 16px;'>{{cart_item_count}} in basket. </strong></p>
+{% else %}
+<p class="product_cart font_size_14 text-left" id="product_cart_count" > &nbsp; <p>
+{% endif %}
