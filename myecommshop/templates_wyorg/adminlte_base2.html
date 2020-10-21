@@ -1306,74 +1306,77 @@ function mycloseNav() {
 
     </script>
 
- <script type="text/javascript">
+<script type="text/javascript">
  // js/add_to_cart.js
     function block_form() {
-                $.loader({
-                    className: "blue-with-image",
-                    content: ''
-                });
-            }
-
-            function unblock_form() {
-                $.loader('close');
-            }
-
-        $('.add-prod-to-cart').on('submit', function (e) {
-                e.preventDefault();
-                $(".add_to_cart_error").remove();
-                block_form();
-
-                // prepare Options Object
-
-                var options = {
-                    url: "{% url 'add_to_cart_thumbnail' %}",
-
-                    success: function (responseText, statusText, xhr, myform) {
-                        // alert(responseText.messages);
-                        resp = $.parseJSON(responseText);
-                        jQuery.post("/cart/get/", {}, function (response) {
-                            $("a #cartCount").html(response.cart_item_count);
-                        });
-                        unblock_form();
-
-                        $.each(resp.messages, function (i, item) {
-                            //addMessage(item.message, item.extra_tags + " alert alert-success alert-dismissible ", true);
-                            console.log(item.extra_tags)
-                            if (item.extra_tags == 'info') {
-                                $().toastmessage('showSuccessToast', item.message);
-                            } else if (item.extra_tags == 'error') {
-                                $().toastmessage('showErrorToast', item.message);
-                            } else {
-                                $().toastmessage('showWarningToast', item.message);
-                            }
-
-                        });
-                    },
-
-                    error: function (resp) {
-                        unblock_form();
-
-                        // console.log(resp,'-9999999999');
-                        // alert(resp.responseText);
-                        // render errors in form fields
-                        var errors = JSON.parse(resp.responseText);
-                        for (error in errors) {
-                            if ($('#div_id_' + error).hasClass('has-error')) {
-                            } else {
-                                $("#form_ajax_error").show();
-
-                                var id = '#id_' + error;
-                                $(id).parent('div').append("<p class='add_to_cart_error' style='color:red'>" + errors[error] + "</p>");
-                            }
-                        }
-                        setTimeout(function () {
-                            $("#form_ajax_error").hide();
-                        }, 1000);
-                    }
-                };
-                $(this).ajaxSubmit(options);
+            $.loader({
+                className: "blue-with-image",
+                content: ''
             });
+        }
+
+    function unblock_form() {
+        $.loader('close');
+    }
+
+$('.add-prod-to-cart').on('submit', function (e) {
+        e.preventDefault();
+        $(".add_to_cart_error").remove();
+        block_form();
+
+        // prepare Options Object
+        var curr_obj = this
+
+        var options = {
+            url: "{% url 'add_to_cart_thumbnail' %}",
+
+            success: function (responseText, statusText, xhr, myform) {
+                // alert(responseText.messages);
+                resp = $.parseJSON(responseText);
+                jQuery.post("/cart/get/", {}, function (response) {
+                    $("a #cartCount").html(response.cart_item_count);
+                });
+                unblock_form();
+
+                $(curr_obj).find('#product_cart_count').html("<p class='font_size_14 mt-3' id='product_cart_count  ' ><strong style='color:green;font-size: 16px;'>"+resp.product_count+" in basket.  </strong></p>")
+
+                // $.each(resp.messages, function (i, item) {
+                //     //addMessage(item.message, item.extra_tags + " alert alert-success alert-dismissible ", true);
+                //     console.log(item.extra_tags)
+                //     if (item.extra_tags == 'info') {
+                //         $().toastmessage('showSuccessToast', item.message);
+                //     } else if (item.extra_tags == 'error') {
+                //         $().toastmessage('showErrorToast', item.message);
+                //     } else {
+                //         $().toastmessage('showWarningToast', item.message);
+                //     }
+
+                // });
+            },
+
+            error: function (resp) {
+                unblock_form();
+
+                // console.log(resp,'-9999999999');
+                // alert(resp.responseText);
+                // render errors in form fields
+                var errors = JSON.parse(resp.responseText);
+                for (error in errors) {
+                    if ($('#div_id_' + error).hasClass('has-error')) {
+                    } else {
+                        $("#form_ajax_error").show();
+
+                        var id = '#id_' + error;
+                        $(id).parent('div').append("<p class='add_to_cart_error' style='color:red'>" + errors[error] + "</p>");
+                    }
+                }
+                setTimeout(function () {
+                    $("#form_ajax_error").hide();
+                }, 1000);
+            }
+        };
+        $(this).ajaxSubmit(options);
+    });
 </script>
  <script src="/static/toastr/js/jquery.toastmessage.js"></script>
     <script type="text/javascript">

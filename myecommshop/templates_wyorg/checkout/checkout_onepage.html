@@ -21,7 +21,6 @@
 <style type="text/css">
     /* COMMON CSS */
 
-
 .color_green {
     color: #499142;
 }
@@ -61,9 +60,9 @@
 	<!-- breadcrumb end -->
 
     <!-- <div class="container-fluid pt-5 pb-5 bg-light"> -->
-        <div class="container mt-3 mb-5">
+        <!-- <div class="container mt-3 mb-5">
             <div class="row">
-            <div class="col-md-12">
+            <div class="col-md-12"> -->
 
 <form action="{% url 'checkout' %}?{{request.GET.urlencode}}" method="post" class="" role="form" id="checkout_form">{% csrf_token %}
     <section class="signup-section">
@@ -290,7 +289,7 @@
                                     </h5>
                                  </a>
                                 <div id="paytype_form_ajax_error" style="display:none;">
-                                    <p>There were some errors in the information you entered. Please correct the errors.</p>
+                                    <p style="color: red">There were some errors in the information you entered. Please correct the errors.</p>
                                 </div>
 
                             </div>
