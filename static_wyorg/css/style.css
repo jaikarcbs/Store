@@ -8129,6 +8129,12 @@ input[type='radio']:checked:after {
     color: #f00;
 }
 
+.add_to_basket_button{
+ position: absolute;
+    top: 320px;
+    /*left: 53px*/
+  }
+
 .thumb-img-fluid{
   display: block !important;
   margin-left: auto !important;

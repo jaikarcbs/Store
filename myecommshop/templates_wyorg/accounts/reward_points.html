@@ -52,8 +52,23 @@
   color: #111;
   font-size: 17px;
 }
+
+.font_size_12 {
+    font-size: 12px;
+}
+
+
+
 </style>
 {% endblock inline_css_style %}
+
+{% block head %}
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" type="text/css" href="//cdn.datatables.net/1.10.20/css/jquery.dataTables.min.css">
+    <script type="text/javascript" src="//cdn.datatables.net/1.10.20/js/jquery.dataTables.min.js"></script>
+{% endblock head %}
+
 {% block content_body %}
 
 <div class="container">
@@ -183,41 +198,51 @@
       {% endif %}
     </div>
   </div>
- <div class="container tab-pane ">
-          <h5><strong>Your Reward Points({% get_comp_name request %} Cash)</strong></h5>
+ <div class="container tab-pane">
+ <br>
+ <h5><strong>Your Reward Points({% get_comp_name request %} Cash)</strong></h5>
           <div class="row mt-5 mb-3">
-                            <div class="col-lg-3 col-md-6 form-group">
+                            <div class="col-md-3 col-sm-3">
                                 <div class="card reward_card">
+                                    <div class="card-header">
+                                        <strong class="color_brown">Earned</strong>
+                                    </div>
                                     <div class="card-body">
-                                        <p><strong>Earned</strong></p>
-                                        <p class="text-secondary font_20 mb-0">{{earned_reward_points|currency}}</p>
+                                        <p class="text-secondary font_20 mb-0"><i class="fa fa-inr"></i>{{earned_reward_points|default_if_none:""}}</p>
                                     </div>
                                 </div>
                             </div>
-                            <div class="col-lg-3 col-md-6 form-group">
+                            <div class="col-md-3 col-sm-3">
                                 <div class="card reward_card">
+                                    <div class="card-header">
+                                        <strong class="color_brown">Redeemed</strong>
+                                    </div>
                                     <div class="card-body">
-                                        <p><strong>Redeemed</strong></p>
-                                        <p class="text-secondary font_20 mb-0">{{redeemed_reward_points|currency}}</p>
+                                        <p class="text-secondary font_20 mb-0"><i class="fa fa-inr"></i>{{redeemed_reward_points|default_if_none:""}}</p>
                                     </div>
                                 </div>
                             </div>
-                            <div class="col-lg-3 col-md-6 form-group">
+                            <div class="col-md-3 col-sm-3">
                                 <div class="card reward_card">
+                                    <div class="card-header">
+                                        <strong class="color_brown">Available</strong>
+                                    </div>
                                     <div class="card-body">
-                                        <p><strong>Available</strong></p>
-                                        <p class="text-secondary font_20 mb-0">{{available_reward_points|currency}}</p>
+
+                                        <p class="text-secondary font_20 mb-0"><i class="fa fa-inr"></i>{{available_reward_points|default_if_none:""}}</p>
+
                                     </div>
                                 </div>
                             </div>
-                            <div class="col-lg-3 col-md-6 form-group">
+                            <div class="col-md-3 col-sm-3">
                                 <div class="card reward_card">
+                                    <div class="card-header">
+                                        <strong class="color_brown">Pending</strong>
+                                    </div>
                                     <div class="card-body">
-                                        <p><strong>Pending</strong></p>
-                                        <p class="text-secondary font_20 mb-0">{{pending_reward_points|currency}}</p>
+                                        <p class="text-secondary font_20 mb-0"><i class="fa fa-inr"></i>{{pending_reward_points|default_if_none:""}}</p>
                                         <p class="text-secondary font_size_12 mb-0 text-justify">Will get activated post
-                                            delivery of the
-                                            product.
+                                            delivery of the product.
                                         </p>
                                     </div>
                                 </div>
@@ -227,17 +252,17 @@
           
 
  
-        <div class="table-responsive mt-5">
-          <table id="pending_orders" class="table table-bordered  font border-0 shadow-sm_size_14">
-           <thea border-0d>
+        <div class="table-responsive card-body font_size_14 pl-0 pr-0 mt-5">
+          <table id="pending_orders" class="display">
+           <thead>
               <tr>
-                <th style="text-align:right">Order #</th>
-                <th>{{'order status'|capfirst}}</th>
-                <th>{{'order date'|capfirst}}</th>
-                <th class="text-right">{{'order total'|capfirst}}</th>
-                <th class="text-right">{{'earned reward points({% get_comp_name request %}Cash)'|capfirst}}</th>
-                <th class="text-right">{{'redeemed reward points({% get_comp_name request %}Cash)'|capfirst}}</th>
-                <th class="text-right">{{'pending reward points({% get_comp_name request %}Cash)'|capfirst}}</th>
+                <th>Order No.</th>
+                <th>Order Status</th>
+                <th>Order Date</th>
+                <th>Order Total</th>
+                <th>Earned Reward Points</th>
+                <th>Redeem Reward Points</th>
+                <th>Pending Reward Points</th>
               </tr>
             </thead>
             <tbody>
@@ -246,16 +271,16 @@
                 <td>{{reward.order_id}}</td>
                 <td>{{reward.order_status}}</td>
                 <td>{{reward.order_date}}</td>
-                <td class="text-right">{{reward.order_total|currency}}</td>
-                <td class="text-right">{{reward.earned_reward_point|currency}}</td>
-                <td class="text-right">{{reward.redeemed_reward_point|currency}}</td>
-                <td class="text-right">{{reward.pending_reward_points|currency}}</td>
+                <td>{{reward.order_total|currency}}</td>
+                <td>{{reward.earned_reward_point|currency}}</td>
+                <td>{{reward.redeemed_reward_point|currency}}</td>
+                <td>{{reward.pending_reward_points|currency}}</td>
               </tr>
               {% endfor %}
             </tbody>
           </table>
         </div>
-        <hr class="d-spacing-extra-large d-spacing-top-extra-large d-divider-normal">
+        <!-- <hr class="d-spacing-extra-large d-spacing-top-extra-large d-divider-normal"> -->
       </div>
     </div>
   </div>
@@ -265,3 +290,13 @@
   </div>
 </section>
 {% endblock content_body %}
+
+{% block scripts %}
+  {{ block.super }}
+  <script>
+      
+    $(document).ready(function () {
+          $('#pending_orders').DataTable();
+      });
+  </script>
+{% endblock scripts %}

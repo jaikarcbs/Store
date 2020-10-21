@@ -174,12 +174,17 @@
                     <div class="col-md-6 col-sm-6 col-6 pl-0 ml-1">
                         <input type="submit" class="btn btn_green btn-block font_size_12" value="+ADD" style="max-height: 30px">
                     </div>
+                    <div class="row text-left add_to_basket_button mb-3">
+                      <div class="col-sm-12 " >
+                      {% get_cart_product_count request i.vendor_product.product.slug i.vendor_product.vendor.id %}
+                      </div>
+                    </div>
                 </form>
             </div>
         <!-- </div> -->
       </div>
     </div>
-   {% endif %}
+   <!-- {% endif %} -->
   <!-- </div> -->
 <!-- </div> -->
 
