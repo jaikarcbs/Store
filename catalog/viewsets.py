@@ -5538,7 +5538,7 @@ def landing_page_brand_catalog(request,pk):
 
         kwargs.update({
             "brands": brands,
-            "products_per_page": no_of_products,
+            "products_per_page": 30,
             "instock": availability_facet.get(instock).get('instock'),
             "sort": sorting_list,
             "min-price": min_price,
