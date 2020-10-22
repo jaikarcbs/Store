@@ -32,7 +32,7 @@
                     <p>{{comments}}</p>
                     <p>The Item details are as follows:</p>
                 {% elif status == 2  %}
-                    <p>Your return request for CloudKart360 <b>Order No.#{{order_id}} </b> has been accepted by the store </p>
+                    <p>Your return request for <b>Order No.#{{order_id}} </b> has been accepted by the store </p>
                     <p>{{comments}}</p>
                     <p>The Return details are as follows:</p>
                     <p><b>Return  Date:</b>{{today}}</p>
@@ -41,12 +41,12 @@
                     <p>{{comments}}</p>
                     <p>The item details are as follows:</p>
                 {% elif status == 6  %}
-                     <p>We are writing to confirm that your refund for  {{refund_amt_total|currency}} has been processed for CloudKart360 <b>Order No.#{{order_id}} </b></p>
+                     <p>We are writing to confirm that your refund for  {{refund_amt_total|currency}} has been processed for <b>Order No.#{{order_id}} </b></p>
                     <p>{{comments}}</p>
                     <p>The Refund details are as follows:</p>
                     <p><b>Refund  Date:</b>{{today}}</p>
                 {% elif status == 3 %}
-                    <p>Your return request for CloudKart360 <b>Order No.#{{order_id}} </b> has been declined by the store </p>
+                    <p>Your return request for <b>Order No.#{{order_id}} </b> has been declined by the store </p>
                     <p>{{comments}}</p>
                     <p>The item details are as follows:</p>
                 {% endif %}
@@ -57,7 +57,7 @@
                 <p class="mb-0"><b>Qty.:</b>{{item.quantity}}</p>
                 <p class="mb-0"><b>Item Total:</b>{{item.refund_amt|default:"0.00"|currency}}</p>
                 {% endfor %}
-                <p class="mb-0"><b>Total Amout:</b>{{refund_amt_total|default:"0.00"|currency}}</p>
+                <p class="mb-0"><b>Total Amount:</b>{{refund_amt_total|default:"0.00"|currency}}</p>
                  {% for a in data %}
                     {% with a.order as order %}
                     {% if order.shipping_charges %}

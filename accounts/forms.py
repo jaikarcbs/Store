@@ -90,15 +90,15 @@ class AuthenticationForm(forms.Form):
         password = self.cleaned_data.get('password')
 
         if username is not None and password:
-            if settings.ECOMM_COUNTRY == "IN":
-                if '@' in username:
-                    user=User.objects.get(email=username)
-                    self.user_cache = authenticate(self.request, username=user, password=password)
-                    
-                else:
-                    self.user_cache = authenticate(self.request, username=username, password=password)
+            # if settings.ECOMM_COUNTRY == "IN":
+            if '@' in username:
+                user=User.objects.get(email=username)
+                self.user_cache = authenticate(self.request, username=user, password=password)
+                
             else:
                 self.user_cache = authenticate(self.request, username=username, password=password)
+            # else:
+            #     self.user_cache = authenticate(self.request, username=username, password=password)
                 
 
 
@@ -1784,6 +1784,9 @@ class UserEmailForm(forms.ModelForm):
         instance = super(UserEmailForm, self).save(commit=False)
 
         if commit:
+            if settings.ECOMM_COUNTRY == "UK":
+                self.instance.username = instance.email
+                    # user.save()
             instance.save()
             user_profile = UserProfile.objects.get(user=self.instance)
             user_profile.email = instance.email

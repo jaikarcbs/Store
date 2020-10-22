@@ -238,6 +238,15 @@ margin-left: 0;
               </div>
               <div class="d-section d-spacing-large">
                 <div class="d-row">
+                  <label for="id_password" class="d-form-label">Password:</label>
+                </div>
+                <div class="d-row">
+                  <input type="password" maxlength="1024" id="id_password" name="password"
+                  tabindex="1" class="d-input-text d-width-large" autocomplete="off"/>
+                </div>
+              </div>
+              <div class="d-section d-spacing-large">
+                <div class="d-row">
                   <label for="id_email" class="d-form-label">New e-mail:</label>
                 </div>
                 <div class="d-row d-spacing-large">
@@ -245,7 +254,7 @@ margin-left: 0;
                   tabindex="2" class="d-input-text d-width-large">
                 </div>
               </div>
-              <div class="d-section d-spacing-large">
+              <div class="d-section d-spacing-large mb-2">
                 <div class="d-row">
                   <label for="id_email_new_check" class="d-form-label">Re-enter new
                   e-mail:</label>
@@ -256,17 +265,8 @@ margin-left: 0;
                   tabindex="2" class="d-input-text d-width-large">
                 </div>
               </div>
-              <div class="d-section d-spacing-large">
-                <div class="d-row">
-                  <label for="id_password" class="d-form-label">Password:</label>
-                </div>
-                <div class="d-row">
-                  <input type="password" maxlength="1024" id="id_password" name="password"
-                  tabindex="1" class="d-input-text d-width-large" autocomplete="off"/>
-                </div>
-              </div>
               {{ captcha_form }}
-              <div class="d-section d-spacing-large">
+              <div class="d-section d-spacing-large mt-2">
                 <span class="d-button d-button-primary" id="d-autoid-0">
                   <span class="d-button-inner">
                     <input id="cnep_1B_submit_button" tabindex="5" class="d-button-input"

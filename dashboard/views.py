@@ -2447,10 +2447,10 @@ def send_item_order_return_notification(request,order,order_item,order_return_it
 
     user_name = ""
     user_email = ""
-    if request.user.first_name:
-        user_name += request.user.first_name
-    if user_name and request.user.first_name:
-        user_name += " " + request.user.last_name
+    if order.user and order.user.first_name:
+        user_name += order.user.first_name
+    if user_name and order.user.first_name:
+        user_name += " " + order.user.last_name
 
     user_email = order.email
     try:
@@ -2467,7 +2467,7 @@ def send_item_order_return_notification(request,order,order_item,order_return_it
     try:
         logger.error("order notification to admin")
         send_mail_util('mailers_inline_css/order-return-notification.html', "Order Return Notification", email_list,
-                       request, {'order_id': order_id, 'username': user_name,'items':order_return_items,'status':status, 'comments' : comments, 'SITE_URL': SITE_URL})
+                       request, {'order_id': order_id, 'username': user_name,'items':order_return_items,'status':status,'refund_amt_total':refund_amt_total, 'comments' : comments, 'SITE_URL': SITE_URL})
     except Exception as e:
         # log errors to log file
         logger.exception("error while sending order notification email to admins.")
@@ -2869,7 +2869,9 @@ def payable_detail(request, v_paid_id, template_name='dashboard/payable_details.
 
     allow_admin_users_only(request)
     payable_details = PayableToVendorDetail.objects.filter(payable_to_vendor__id=v_paid_id).select_related('payable_to_vendor').select_related('payable_to_vendor__vendor').select_related('item_line')
-    vendor = payable_details[0].payable_to_vendor.vendor
+    vendor = None
+    if payable_details:
+        vendor = payable_details[0].payable_to_vendor.vendor
     context={
         'vendor':vendor,
         'payable_details':payable_details,
