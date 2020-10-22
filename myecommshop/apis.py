@@ -9,7 +9,7 @@ from accounts.viewsets import (Edit_delete_user_address,
                                help_topic_list,new_user_profile_register,
                                user_list,new_order_cancel)
 from cart.viewsets import (create_cart,
-                           reset_password_request_token)
+                           reset_password_request_token, replace_cart_item)
 from catalog.viewsets import (CityList, RetrieveBrandView,
                               RetrieveCategoryView, RetrieveCityView,
                               RetrieveProductView, RetrieveStateProvinceView,
@@ -146,6 +146,8 @@ urlpatterns = [
     # url(r'^cart/(?P<cart_id>.*)/update/$', update_cart, name='api-user-cart-update'),
     # url(r'^cart/(?P<pk>.*)/$', delete_cartitem, name='api-cart-list'),
     url(r'^buy_now/$', buy_now, name='api-create-user-buy-now'),
+    url(r'^replace_cart_item/$', replace_cart_item, name='api-replace-cart-item-qty'),
+
     url(r'^helpcenter/$', help_center, name='help-center'),
     url(r'^order/(?P<pk>.*)/$', get_order, name='order-detail'),
     url(r'^company/$', get_company_details, name='api-get-company'),

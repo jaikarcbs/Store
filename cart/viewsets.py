@@ -923,3 +923,45 @@ class reset_password_request_token(GenericAPIView):
             return Response({'status': 'Ok','message':'We have sent a mail to the email address, Please check your mail.'})
         except User.DoesNotExist:
             return Response({'email': 'This email does not exist'}, status=status.HTTP_400_BAD_REQUEST)
+
+@api_view(['POST'])
+# @permission_classes((IsAuthenticated,))
+# @authentication_classes((TokenAuthentication,))
+def replace_cart_item(request):
+    """
+    /api/replace_cart_item/
+
+    input json:
+        {"quantity":4, "vendor_slug": "acme-ltd", "product_id":12 }
+
+    output json:
+       {
+            "message": "Successfully Updated the cart",
+            "cart_item": {
+                "name": "Zespri Kiwi - Sun Gold-acme ltd.",
+                "quantity": 4
+            }
+        }
+    """
+    vendor_slug = request.data.get("vendor_slug")
+    product_id = request.data.get("product_id")
+    quantity = request.data.get("quantity")
+    print(vendor_slug , product_id, quantity)
+    cart_info = {}
+    try:
+        cart_item = CartItem.objects.get(cart_id=cart2._cart_id(request), is_buy_now=False, vendor_product__vendor__slug=vendor_slug, vendor_product__product_id=product_id)
+        cart_item.quantity = quantity
+        cart_item.save()
+    except CartItem.DoesNotExist as e:
+        vendor_product = None
+        try:
+            vendor_product = VendorProduct.objects.get(vendor__slug=vendor_slug, product_id=product_id)
+        except Exception as e:
+            print(e)
+            raise e
+        cart_item = CartItem.objects.create(cart_id=cart2._cart_id(request), is_buy_now=False, vendor_product=vendor_product,quantity=quantity)
+    cart_info["message"] = "Successfully Updated the cart"
+    cart_info["cart_item"] = {"name":cart_item.vendor_product.get_title(), "quantity":cart_item.quantity}
+
+    return Response(cart_info, status=status.HTTP_201_CREATED)
+    
