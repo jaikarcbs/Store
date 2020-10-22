@@ -1922,7 +1922,7 @@ def get_checkout_info(request):
                 svc_del_choices = svc_del_choice_dict[del_opt.id]
                 for svc_del_choice in svc_del_choices:
                     choice_data = ObjDict()
-                    choice_data.id = svc_del_choice.del_choice.id
+                    choice_data.id = svc_del_choice.id
                     choice_data.name = svc_del_choice.del_choice.title
                     data.del_choices.append(choice_data)
             if del_opt.id in svc_del_slot_dict.keys():
@@ -1974,7 +1974,7 @@ def get_checkout_info(request):
                     slot_data.name = del_slot_choice.del_slot.title
                     data.del_slots.append(slot_data)
             choices.append(data)
-            
+
         state_qs = StateProvince.objects.all()
         state_list = [{"iso_code":state.iso_code,"name":state.name} for state in state_qs]
 
