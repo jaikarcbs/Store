@@ -924,6 +924,55 @@ class reset_password_request_token(GenericAPIView):
         except User.DoesNotExist:
             return Response({'email': 'This email does not exist'}, status=status.HTTP_400_BAD_REQUEST)
 
+@api_view(['POST'])
+# @permission_classes((IsAuthenticated,))
+# @authentication_classes((TokenAuthentication,))
+def replace_cart_item(request):
+    """
+    /api/replace_cart_item/
+
+    input json:
+        {"vendor_id":1,"product_slug":"neelam-mango","quantity":4}
+
+    output json:
+       {
+            "message": "Successfully Updated the cart",
+            "cart_item": {
+                "name": "Neelam Mango-acme ltd.",
+                "quantity": 4
+            }
+        }
+    """
+    vendor_id = request.data.get("vendor_id")
+    product_slug = request.data.get("product_slug")
+    quantity = request.data.get("quantity")
+    print(vendor_id , product_slug, quantity)
+    cart_info = {}
+    if settings.ECOMM_COUNTRY == "UK":
+        serviceable=get_servicable_vendors(request,vendor_id)
+        if not serviceable:
+            errors_dict = {}
+            e2 = "Product Is Not Serviceable To The Entered Postcode."
+            errors_dict['messages'] = e2
+            return Response(errors_dict)
+    try:
+        cart_item = CartItem.objects.get(cart_id=cart2._cart_id(request), is_buy_now=False, vendor_product__vendor_id=vendor_id, vendor_product__product__slug=product_slug)
+        cart_item.quantity = quantity
+        cart_item.save()
+    except CartItem.DoesNotExist as e:
+        vendor_product = None
+        try:
+            vendor_product = VendorProduct.objects.get(vendor_id=vendor_id, product__slug=product_slug)
+        except Exception as e:
+            print(e)
+            raise e
+        cart_item = CartItem.objects.create(cart_id=cart2._cart_id(request), is_buy_now=False, vendor_product=vendor_product,quantity=quantity)
+    cart_info["message"] = "Successfully Updated the cart"
+    cart_info["cart_item"] = {"name":cart_item.vendor_product.get_title(), "quantity":cart_item.quantity}
+
+    return Response(cart_info, status=status.HTTP_201_CREATED)
+    
+
 
 from catalog.views import get_servicable_vendors
 from django.conf import settings
@@ -938,7 +987,7 @@ class NewAddCartItemSerializer(serializers.Serializer):
         vendor_id = validated_data.get('vendor_id')
         product_slug = validated_data.get('product_slug')
         request = self.context.get('request')
-        print(validated_data,'validated_data')
+        # print(validated_data,'validated_data')
         cart_items = {}
         vendor_product=None
         try:
@@ -1003,6 +1052,7 @@ def add_to_cart_api(request):
             import traceback; traceback.print_exc();
             logger.exception("unexpected error!")
             raise e
+    
 
     elif request.method == "POST":
         serializer = NewAddCartItemSerializer(data=request.data,context={'request': request})
@@ -1019,4 +1069,5 @@ def add_to_cart_api(request):
             serializer.save()
             return Response(serializer.data, status=status.HTTP_201_CREATED)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
-    
+
+
