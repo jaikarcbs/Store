@@ -166,13 +166,22 @@ $(document).ready(function(){
                 //    $( ".pwd_change_error" ).remove();
                 block_form();
             },
-            success: function(responseText) {
+            success: function(data) {
                 unblock_form();
-                $('#test_div').html(responseText.messages);
+                // $('#test_div').html(data.message);
                  // window.location.reload(true);
-                var order_id = '{{order.id}}'
-                window.location.href = "{% url 'account_order_details' %}?orderId=" + order_id;
+                 console.log(data,'aaaaaaaaaa')
+                 var order_id = '{{order.id}}'
+                if(data.status == 1){
+                var product_slug = '{{order_item.vendor_product.product.slug}}'
+                var vendor_slug = '{{order.vendor.slug}}'
+                var url = "{% url 'catalog_product' 'product_slug' %}?vendor_slug=" + vendor_slug
+                url = url.replace('product_slug',product_slug)
+                location.href = url;
 
+                }else{
+                window.location.href = "{% url 'account_order_details' %}?orderId=" + order_id;
+                 }
             },
 
             error: function(resp) {

@@ -3,14 +3,14 @@
 {% block content_body %}
 <div class="container-fluid">
     <div class="row">
-        <div class="col-md-12">
+        <div class="col-md-12 mt-4">
             <div>
-                <h4>
+                <h6>
                     <font size="5px">Super admin Dashboard - Payable To Store</font>
                     <span class="pull-right"> <a href="{% url 'superadmin_dashboard_finance' %}">
                             <font color="blue">Back</font>
                         </a> </span>
-                </h4>
+                </h6>
                 <hr>
             </div>
         </div>
@@ -19,7 +19,7 @@
         <div class="col-md-12">
             <div class="panel panel-info">
                 <div class="panel-heading">
-                    <h3 class="panel-title text-center">Payable Details To Store -{{vendor}}</h3>
+                    <h5 class="panel-title text-center">Payable Details To Store -{{vendor|default:""}}</h5>
                 </div>
                 <div class="panel-body">
                     <div style="padding:10px;">

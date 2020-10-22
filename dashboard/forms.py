@@ -695,37 +695,37 @@ class OrderReturnUpdateForm(forms.ModelForm):
 
         self.fields['status'].required = True
 
-    def clean_status(self):
+    # def clean_status(self):
 
-        status = self.cleaned_data['status']
-        curr_status = self.instance.status
+    #     status = self.cleaned_data['status']
+    #     curr_status = self.instance.status
 
-        if status == curr_status:
-            raise forms.ValidationError("No Change in Status !")
+    #     if status == curr_status:
+    #         raise forms.ValidationError("No Change in Status !")
 
-        order_status_dict = {}
-        order_status_dict[str(OrderReturn.SUBMITTED)] = (OrderReturn.APPROVED, OrderReturn.DECLINED)
-        order_status_dict[str(OrderReturn.APPROVED)] = (OrderReturn.REQUEST_FOR_ITEM, OrderReturn.ITEM_COLLECTED,)
-        order_status_dict[str(OrderReturn.DECLINED)] = ()
-        order_status_dict[str(OrderReturn.REQUEST_FOR_ITEM)] = (OrderReturn.ITEM_COLLECTED,)
-        order_status_dict[str(OrderReturn.ITEM_COLLECTED)] =(OrderReturn.PROCESSED,)
-        order_status_dict[str(OrderReturn.PROCESSED)] = ()
+    #     order_status_dict = {}
+    #     order_status_dict[str(OrderReturn.SUBMITTED)] = (OrderReturn.APPROVED, OrderReturn.DECLINED)
+    #     order_status_dict[str(OrderReturn.APPROVED)] = (OrderReturn.REQUEST_FOR_ITEM, OrderReturn.ITEM_COLLECTED,)
+    #     order_status_dict[str(OrderReturn.DECLINED)] = ()
+    #     order_status_dict[str(OrderReturn.REQUEST_FOR_ITEM)] = (OrderReturn.ITEM_COLLECTED,)
+    #     order_status_dict[str(OrderReturn.ITEM_COLLECTED)] =(OrderReturn.PROCESSED,)
+    #     order_status_dict[str(OrderReturn.PROCESSED)] = ()
 
-        next_states = order_status_dict.get(str(curr_status), None)
+    #     next_states = order_status_dict.get(str(curr_status), None)
 
-        if not next_states:
-            raise forms.ValidationError("Cant Change Order Return Status, since current status is a Final State !")
+    #     if not next_states:
+    #         raise forms.ValidationError("Cant Change Order Return Status, since current status is a Final State !")
 
-        valid_next_state = False
+    #     valid_next_state = False
 
-        for state in next_states:
-            if state == status:
-                valid_next_state = True
+    #     for state in next_states:
+    #         if state == status:
+    #             valid_next_state = True
 
-        if not valid_next_state:
-            raise forms.ValidationError("This is an Invalid State at this point !")
+    #     if not valid_next_state:
+    #         raise forms.ValidationError("This is an Invalid State at this point !")
 
-        return status
+    #     return status
 
     def clean(self):
         cleaned_data = super(OrderReturnUpdateForm, self).clean()

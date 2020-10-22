@@ -130,15 +130,38 @@ a {
         <section class="confirmation-section" style="background-color: #f5f5f5;padding: 30px 15px 8px;border-bottom: 1px solid #dddddd;">
             <div>
                 <h5 class="no-margin" style="margin: 0;font-size: 14px;">Hi Admin,</h5>
-                <p style="margin-top: 20px;font-size: 14px;">Customer - {{username}} has request to return the following order items for order No #{{order_id}}.</p>
+                {% if status == 4 %}
+                    <p>Customer - {{username}} return request for <b>Order No.#{{order_id}} </b> has been accepted by the store and store requested to return the items</p>
+                {% elif status == 2  %}
+                    <p>Customer - {{username}} return request for <b>Order No.#{{order_id}} </b> has been accepted by the store </p>
+                {% elif status == 5 %}
+                    <p>Customer - {{username}} items are returned to the store for <b>Order No. {{order_id}} </b></p>
+                {% elif status == 6  %}
+                     <p>We are writing to confirm that Customer - {{username}} return refund for  {{refund_amt_total|currency}} has been processed for <b>Order No.#{{order_id}} </b></p>
+                {% elif status == 3 %}
+                    <p>Customer - {{username}} return request for <b>Order No.#{{order_id}} </b> has been declined by the store </p>
+                {% else %}
+                <p style="margin-top: 20px;font-size: 14px;">Customer - {{username}} has requested to return the following order items for order No #{{order_id}}.</p>
+                {% for return in order_return %}
+                <p class="mb-0"><b>Return ID:</b>{{return.id}}</p>
+                {% for item in return.returned_items.all %}
+                <p class="mb-0"><b>{{item.vendor_product.product.title}}</b></p>
+                <p class="mb-0"><b>Qty.:</b>{{item.quantity}}</p>
+                <p class="mb-0"><b>MRP:</b>{{item.refund_amt}}</p>
+                {% endfor %}
+                <p class="mb-0"><b>Total:</b>{{return.refund_amt_total|currency}}</p>
+                {% endfor %}
+                {% endif %}
                 <div class="color_orange">
-                <p style="margin-top: 20px;font-size: 14px;"><b>Order #{{order_id}}</b></p></div>
-                {% if items %} 
+                <p>The Item details are as follows:</p></div>
+                {% if items %}
                 {% for item in items %}
+                
                 <p class="mb-0"><b>{{item.order_line.vendor_product.product.title}}</b></p>
                 <p class="mb-0"><b>Qty.:</b>{{item.quantity}}</p>
-                <p class="mb-0"><b>Total:</b>{{item.refund_amt|currency}}</p>
+                <p class="mb-0"><b>Item Total:</b>{{item.refund_amt|default:"0.00"|currency}}</p>
                 {% endfor %}
+                <p class="mb-0"><b>Total Amount:</b>{{refund_amt_total|default:"0.00"|currency}}</p>
                 {% endif %}
                 {% if reason %}
                 <p style="margin-top: 20px;font-size: 14px;">Reason - {{reason}} </p>

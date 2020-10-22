@@ -36,7 +36,12 @@
             <div class="row">
                 <div class="col-md-6"><strong>Customer :</strong> {{order_return.customer}}</div>
                 <div class="col-md-6 title-d"><strong>Order #:</strong> {{order_return.order_id}}</div>
-                <div class="col-md-6 title-d"><strong>Status:</strong> {{order_return.get_status_display}}</div>
+                <div class="col-md-6 title-d"><strong>Status:</strong> 
+                {% if order_return.status == 6 %}
+                Processed/Refunded
+                {% else %}
+                {{ order_return.get_status_display }}
+                {% endif %}</div>
                 <div class="col-md-6 title-d"><strong>Created:</strong> {{order_return.created}}</div>
                 <div class="col-md-6 title-d"style="padding-bottom:5px;"><strong>Comments :</strong> {{order_return.comments}}</div>
                  <div class="col-md-6 title-d"style="padding-bottom:5px;"><strong>Total Return Amount :</strong> {{order_return.refund_amt_total|currency}}</div>
@@ -98,11 +103,11 @@
             </table>
         </div>
         <div class="col-md-12">
-            {% if  order_return.order.payment_is_platform_level %}
 
                     <form action="." method="post">
                          {% csrf_token %}
-                            {% if order_return.status != PROCESSED %}
+            {% if order_return.status != PROCESSED %}
+                {% if  order_return.order.payment_is_platform_level %}
                         <div class="row">
                             <div class="col-md-12">{% crispy form %}</div>
                         </div>
@@ -126,6 +131,9 @@
                             <div class="col-md-12 text-center"style="padding-top:10px;"><input type="submit" value="Update" class="btn btn_orange">
                             </div>
                         </div>
+                    {% else %}
+                        <p style="color:red;">Sorry! You are not able to process the return, The payment is done at store level.Contact store admin for to process</p>
+                        {% endif %}
                             {% else %}
                              <div class="col-md-12 text-center"style="padding-top:10px;">
                                 <div class="list-unstyled messages">
@@ -137,9 +145,6 @@
                                 </div>
                             {% endif %}
                     </form>
-            {% else %}
-                <p style="color:red;">Sorry! You are not able to process the return, The payment is done at store level.Contact store admin for to process</p>
-                {% endif %}
         </div>
     
     </div>

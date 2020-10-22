@@ -109,6 +109,7 @@ color:#474747;
             </div>
         </div>
     </div>
+
     <div class="container-fluid">
     <div class="card mt-3 mb-3">
     
@@ -116,7 +117,7 @@ color:#474747;
                 <strong>PAYMENT DETAILS</strong>
                 </div>
                 <div class="card-body">
-                    <div style="padding:10px;">
+                    <div >
                         <table class="table table-bordered" id="payable_list">
                             <thead>
                                 <tr>
@@ -132,8 +133,8 @@ color:#474747;
                                     <th>Action</th>
                                 </tr>
                             </thead>
-                            {% if payable_to_vendors %}
                             <tbody>
+                            {% if payable_to_vendors %}
                                 {% for pv in payable_to_vendors %}
                                 <tr>
                                     <td>{{pv.vendor}}</td>
@@ -149,10 +150,10 @@ color:#474747;
                                         {% else %}
                                         Completed
                                         {% endif %}</td>
-                                    <td style=" white-space: nowrap;">
-                                       <a href="{% url 'payable_detail' v_paid_id=pv.id %}"><font color="blue"class="btn btn-default">Payable Details</font></a> |
-                                       <a href="{% url 'update_venodr_paid_data' v_paid_id=pv.id %}">
-                                            <div class="btn btn-info">Update Payment Info</div>
+                                    <td>
+                                       <a class="btn btn-outline-success"  href="{% url 'payable_detail' v_paid_id=pv.id %}">Payable Details</a> |
+                                       <a  class="btn btn-outline-danger mt-1" href="{% url 'update_venodr_paid_data' v_paid_id=pv.id %}">
+                                          Update Payment Info
                                         </a></td>
                                 </tr>
                                 {% endfor %}
@@ -160,8 +161,8 @@ color:#474747;
                                 <tr>
                                     <td colspan="7">No orders placed in this range</td>
                                 </tr>
-                            </tbody>
                             {% endif %}
+                            </tbody>
                         </table>
                     </div>
                 </div>
@@ -169,6 +170,7 @@ color:#474747;
         </div>
     </div>
 </div>
+
 {% endblock content_body %}
 {% block scripts %}
 

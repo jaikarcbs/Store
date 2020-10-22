@@ -28,7 +28,7 @@
             <div class="text-justify" style="font-size: 14px;">
                 <p>Greetings from CloudKart360!!!</p>
 
-                <p>As per your request, the cancellation of your {% if items %} part of an order {% else %} order {% endif %} for CloudKart360 <b>Order No. {{order_id}} </b>has been successfully processed.</p>
+                <p>As per your request, the cancellation of {% if items %} a part of your order {% else %}your order {% endif %} for <b>Order No. {{order_id}} </b>has been successfully processed.</p>
                 <p>The Cancellation details are as follows:</p>
                 {% if return_id %}
                 <p class="mb-0"><b>Return ID:</b>{{return_id}}</p>

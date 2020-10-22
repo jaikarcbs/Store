@@ -923,3 +923,154 @@ class reset_password_request_token(GenericAPIView):
             return Response({'status': 'Ok','message':'We have sent a mail to the email address, Please check your mail.'})
         except User.DoesNotExist:
             return Response({'email': 'This email does not exist'}, status=status.HTTP_400_BAD_REQUEST)
+
+
+from catalog.views import get_servicable_vendors
+from django.conf import settings
+
+class AddCartItemSerializer(serializers.Serializer):
+    quantity = serializers.IntegerField(required=True)
+    vendor_id = serializers.IntegerField(required=True)
+    product_slug = serializers.CharField(required=True)
+
+
+def update_cart(request, product_slug, vendor_id, quantity):
+    postdata = request.POST.copy()
+    if vendor_id == 0:
+        raise Exception("error: invalid vendor id")
+
+    # check if vendor product exits *************************
+    vendor_product=None
+    try:
+        vendor_product = VendorProduct.objects.\
+            select_related('product').select_related('vendor').\
+            get(product__slug=product_slug, vendor_id=vendor_id, product__is_active=True, is_active=True)
+    except Exception as e:
+        raise e
+
+    # get products in cart **************
+    cart_products = get_cart_items(request)
+    # if cart_id:
+    #     cart_items= CartItem.objects.prefetch_related('vendor_product__vendor').select_related('vendor_product__product').filter(cart_id=cart_id)
+    # else:
+    # cart_products= CartItem.objects.prefetch_related('vendor_product__vendor').select_related('vendor_product__product').filter(cart_id=_cart_id(request))
+
+
+    # validate if enough stock exists for prod to add to cart***
+    qty_to_add = int(quantity)
+    for cart_item in cart_products:
+        if cart_item.vendor_product_id == vendor_product.id :
+            qty_to_add += cart_item.quantity
+
+    stock_qs=ProductStockSummary.objects.filter(vendor_product = vendor_product)
+    if stock_qs:
+        if stock_qs.first().quantity < qty_to_add:
+            raise NotEnoughProductStockWithVendorError(vendor_product.product, vendor_product.vendor)
+    # check to see if item is already in cart *************
+    # if present augument the qty
+    product_in_cart = False
+    for cart_item in cart_products:
+        if cart_item.vendor_product_id == vendor_product.id :
+            if quantity < cart_item.quantity:
+                cart_item.update_quantity(quantity)
+            else:
+                cart_item.augment_quantity(quantity)
+            product_in_cart = True
+
+    # else add the item to cart ***************************
+    if not product_in_cart:
+        # create and save a new cart item
+        ci = CartItem()
+        ci.vendor_product= vendor_product
+        ci.quantity = quantity
+        ci.cart_id = _cart_id(request)
+
+        if request.user.is_authenticated:
+            ci.user= request.user
+
+        ci.save()
+
+@api_view(['POST'])
+def add_to_cart_api(request):
+    ''' request_body
+    {"vendor_id":1,"product_slug":'product-1',"quantity":1}
+    '''
+    try:
+        serializer = AddCartItemSerializer(data=request.data,)
+        if serializer.is_valid(raise_exception=True):
+            vendor_id = request.data.get('vendor_id',None)
+            product_slug = request.data.get('product_slug',None)
+            quantity = request.data.get('quantity',None)
+            if settings.ECOMM_COUNTRY == "UK":
+                serviceable=get_servicable_vendors(request,vendor_id)
+                if not serviceable:
+                    errors_dict = {}
+                    e2 = "Product Is Not Serviceable To The Entered Postcode."
+                    errors_dict['messages'] = e2
+                    return Response(errors_dict)
+            update_cart(request, product_slug, vendor_id, quantity)
+            return Response(serializer.data, status=status.HTTP_201_CREATED)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+        # exist_items = []
+        # cart_id = None
+        # # if request.user.is_authenticated:
+        # #     exist_items=CartItem.objects.filter(user=user)
+        # # else:
+        # exist_items = cart2.get_cart_items(request, cart_id)
+        # if exist_items:
+        #     cart_id = exist_items.first().cart_id
+        # else:
+        #     cart_id = cart2._cart_id(request)
+
+        # if exist_items:
+        #     cart_id = exist_items.first().cart_id
+
+        # cart_items = cart2.get_cart_items(request, cart_id)
+        
+        # # add items to cart
+        # if items_to_add:
+        #     for vp_id in list(items_to_add):
+        #         item =item_dict.get(vp_id)
+        #         quantity = item.get('quantity')
+        #         vp = get_object_or_404(VendorProduct, id=vp_id)
+        #         add_cart = add_to_cart_from_api(request,vp,quantity)
+        #         # if request.user.is_authenticated:
+        #         #     CartItem.objects.create(user=user, cart_id=cart_id, vendor_product=vp,quantity=quantity)
+        #         # else:
+        #         #     CartItem.objects.create(cart_id=cart_id, vendor_product=vp,quantity=quantity)
+                
+        #         cart_status =status.HTTP_201_CREATED
+
+        # # upd items
+        # if items_to_upd:
+        #     for vp_id in list(items_to_upd):
+        #         new_item =item_dict.get(vp_id)
+        #         vendor_product = new_item.get('vendor_product')
+        #         quantity = new_item.get('quantity')
+        #         exist_item = exist_item_dict.get(vp_id)
+        #         exist_item.quantity = quantity
+        #         exist_item.save()
+        #         cart_status =status.HTTP_201_CREATED
+
+        # # print(cart_id,quantity)
+        # # remove items having quantity <= 0
+        # CartItem.objects.filter(quantity__lte=0, cart_id = cart_id).delete()
+        # # cart_items =CartItem.objects.filter(cart_id = cart_id)
+        # # cart_items = cart2.get_cart_items_by_cartid(cart_id)
+        # cart_items = cart2.get_cart_items(request, cart_id)
+
+        # vendor_carts = cart2.group_cart_by_vendor(cart_items, vendor_dict)
+            
+        # serializer = CartItemSerializer(cart_items, context={'request': request, })
+        # cart_info = get_cart_info(cart_id,vendor_carts)
+        # save_total = 0
+        # for cart_item in cart_items:
+        #     if cart_item.vendor_product.discount_percent > 0:
+        #         save_total += (cart_item.vendor_product.price_incl_tax - cart_item.vendor_product.get_discounted_price_incl_tax())*cart_item.quantity
+        # cart_info["total_save_amount"] = save_total
+        # cart_info["cart_items"] = serializer.data
+        # return Response(cart_info,status=cart_status)
+    except Exception as e:
+        import traceback; traceback.print_exc();
+        logger.exception("unexpected error!")
+        raise e

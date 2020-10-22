@@ -33,7 +33,7 @@
 
 {% block content_body %}
 
-<div class="container-fluid mt-5">
+<div class="container-fluid mt-5 mb-2">
     
             <h5>Store Dashboard  -  {{vendor_title}}</h5>
             <ul class="nav nav-tabs bg-light mt-3 mb-3">
@@ -55,14 +55,15 @@
                  {% comment %}
                  {% endcomment %}
             </ul>
+      <div class="row">
       {% for status,count in cancel_summary.items %}
-          <div class="col-md-4">
+          <div class="col-md-4 mt-2">
 
             <div class="card card-info">
               <div class="card-heading">
-                <h3 class="card-title text-center">
+                <h5 class="card-title text-center mt-2">
                   {{status}}
-                </h3>
+                </h5>
               </div>
               <div class="card-body text-center">
               {{count}}
@@ -71,6 +72,7 @@
           </div>
 
       {% endfor %}
+    </div>
     </div>
 
     <div class="container-fluid">
