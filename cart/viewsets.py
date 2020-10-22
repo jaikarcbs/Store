@@ -2,7 +2,7 @@ import decimal
 from django.shortcuts import get_object_or_404, redirect, render
 
 from catalog.models import (IntraStateTax, Product, ProductStockSummary,
-                            UsualShippingTime, Vendor, VendorProduct,Brand)
+                            UsualShippingTime, Vendor, VendorProduct,Brand,VendorZipCode)
 from catalog.templatetags import catalog_filters
 from coupon.models import Coupon, CouponUser
 from django.contrib.auth import authenticate, login
@@ -981,13 +981,27 @@ class NewAddCartItemSerializer(serializers.Serializer):
     quantity = serializers.IntegerField(required=True)
     vendor_id = serializers.IntegerField(required=True)
     product_slug = serializers.CharField(required=True)
+    postcode = serializers.CharField(required=True)
 
     def create(self, validated_data):
         quantity = validated_data.get('quantity')
         vendor_id = validated_data.get('vendor_id')
         product_slug = validated_data.get('product_slug')
+        postcode = validated_data.get('postcode')
         request = self.context.get('request')
         # print(validated_data,'validated_data')
+        if settings.ECOMM_COUNTRY == "UK":
+            serviceable = False
+            if Vendor.objects.filter(id=vendor_id,all_postcode=True).exists():
+                serviceable = True
+            else:
+                postcodes_split = str(postcode).split(" ")
+                outcode = postcodes_split[0]
+                serviceable= VendorZipCode.objects.filter(outward_code=outcode,vendor__id=vendor_id).exists()
+
+            if not serviceable:
+                raise serializers.ValidationError({"error":"Product Is Not Serviceable To The Entered Postcode."})
+
         cart_items = {}
         vendor_product=None
         try:
@@ -1008,19 +1022,18 @@ class NewAddCartItemSerializer(serializers.Serializer):
         stock_qs=ProductStockSummary.objects.filter(vendor_product = vendor_product)
         if stock_qs:
             if stock_qs.first().quantity < qty_to_add:
-                # no_stock = cart2.NotEnoughProductStockWithVendorError(vendor_product.product, vendor_product.vendor)
-                # print(no_stock)
                 raise serializers.ValidationError({"error":"Product does not have enough stock"})
 
-        # check to see if item is already in cart *************
-        # if present augument the qty
         product_in_cart = False
         for cart_item in cart_products:
             if cart_item.vendor_product_id == vendor_product.id :
-                if quantity < cart_item.quantity:
-                    cart_item.update_quantity(quantity)
+                if quantity == 0:
+                    cart_item.delete()
                 else:
-                    cart_item.augment_quantity(quantity)
+                    cart_item.update_quantity(quantity)
+                #     cart_item.update_quantity(quantity)
+                # else:
+                #     cart_item.augment_quantity(quantity)
                 product_in_cart = True
 
         # else add the item to cart ***************************
@@ -1043,7 +1056,11 @@ class NewAddCartItemSerializer(serializers.Serializer):
 def add_to_cart_api(request):
     ''' request_body
 
-    {"vendor_id":1,"product_slug":"product-1","quantity":1}
+    {"vendor_id":1,"product_slug":"product-1","quantity":1,"postcode":"ha2 9nh"}
+
+    or
+    
+    {"vendor_id":14,"product_slug":"apple-shimla-fresh-foods","quantity":1,"postcode":"ha2 9nh"}
     '''
     if request.method == "GET":
         try:
@@ -1067,7 +1084,7 @@ def add_to_cart_api(request):
         #         return Response(errors_dict)
         if serializer.is_valid(raise_exception=True):
             serializer.save()
-            return Response(serializer.data, status=status.HTTP_201_CREATED)
+            return Response({"quantity":serializer.data.get('quantity',0)}, status=status.HTTP_201_CREATED)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
 

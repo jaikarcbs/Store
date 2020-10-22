@@ -1858,7 +1858,7 @@ class NewUserAddressSerializer(serializers.ModelSerializer):
 
 @api_view(['GET', 'POST'])
 @permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication,))
+@authentication_classes((TokenAuthentication,BasicAuthentication,SessionAuthentication))
 def get_checkout_info(request):
     """input ---if coupon
     
@@ -1881,10 +1881,12 @@ def get_checkout_info(request):
    
     try:
         user = request.user
-        cart=CartItem.objects.filter(user=user)
+        # cart=CartItem.objects.filter(user=user)
+        cart_id = None
+        cart = cart2.get_cart_items(request, cart_id)
+
         # user_profile = UserProfile.objects.get(user=user)
         payment_methods = checkout.get_payment_methods()
-        cart_id = None
         if cart:
             cart_id = cart.first().cart_id
 
@@ -1908,8 +1910,8 @@ def get_checkout_info(request):
         for svc_del_choice in svc_del_choice_qs:
             svc_del_choice_dict[svc_del_choice.svc_code_id].append(svc_del_choice)
 
-        for opt in options:
-            del_options.append((opt.id, opt.title))
+        # for opt in options:
+        #     del_options.append((opt.id, opt.title))
 
         # options = checkout.get_delivery_options()
         for del_opt in del_options:
@@ -1986,7 +1988,10 @@ def get_checkout_info(request):
         vendor_carts = cart2.group_cart_by_vendor(cart_items, vendor_dict)
         
         if request.method == "GET":
-            user_addressess = UserAddress.objects.filter(user_name__user=user).order_by('-address_type')
+            if request.user.is_authenticated:
+                user_addressess = UserAddress.objects.filter(user_name__user=user).order_by('-address_type')
+            else:
+                user_addressess = []
             serializer_addr = UserAddressSerializer(user_addressess, many=True, context={'request': request, })
             # no credit *******
             avail_credit = False
@@ -2009,13 +2014,16 @@ def get_checkout_info(request):
                 cart_total += v_cart.total
                 coupon_discount += v_cart.coupon_discount_amount
                 shipping_charges += v_cart.shipping_charges
-            
-            user_profile = profile.retrieve(request)
-            user_profile = model_to_dict(user_profile)
 
-            cart_info["phone"] = user_profile['phone']
-            cart_info["email"] = user_profile['email']
-            cart_info['gst_no'] = user_profile['gst_no']
+            cart_info["phone"] = None
+            cart_info["email"] = None
+            cart_info['gst_no'] = None
+            if request.user.is_authenticated:
+                user_profile = profile.retrieve(request)
+                user_profile = model_to_dict(user_profile)
+                cart_info["phone"] = user_profile['phone']
+                cart_info["email"] = user_profile['email']
+                cart_info['gst_no'] = user_profile['gst_no']
             cart_info["cart_id"] = cart_id
             cart_info["total_tax"] = tax_amount
             cart_info['subtotal'] = subtotal
