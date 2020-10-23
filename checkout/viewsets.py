@@ -1499,11 +1499,16 @@ class ValidateOrderInfoSerializer(serializers.Serializer):
 
     delivery_option = serializers.IntegerField(required=False)
 
+    delivery_choice = serializers.IntegerField(required=False)
+
+    delivery_slot = serializers.IntegerField(required=False)
+
     shipping_state = serializers.CharField(required=False,allow_blank=True,allow_null=True)
 
     coupon_code = serializers.CharField(required=False)
 
     payment_method = serializers.CharField(required=True)
+
 
     # def __init__(self, arg):
     #     super(RetrieveShippingChargesSerializer, self).__init__()
@@ -1525,23 +1530,34 @@ class ValidateOrderInfoSerializer(serializers.Serializer):
 
         if value:
 
-            # standard delivery ***
-            if value == -1:
-                return value
+            try:
+                get_object_or_404(ServiceCode, pk=value)
+            except ServiceCode.DoesNotExist:
+                raise serializers.ValidationError(
+                    'This delivery option does not exist.')
 
-            #click and collect
-            elif value == -2:
-                return value
-            else:
+        return value
+
+    def validate_delivery_choice(self, value):
+
+        if value:
+
+            try:
+                get_object_or_404(DelChoiceSvcCodeMap, pk=value)
+            except DelChoiceSvcCodeMap.DoesNotExist:
+                raise serializers.ValidationError(
+                    'This delivery choice does not exist.')
+
+        return value
+
+    def validate_delivery_slot(self, value):
+
+        if value:
                 try:
-                    get_object_or_404(DeliveryOption, pk=value)
-                except DeliveryOption.DoesNotExist:
+                    get_object_or_404(SvcCodeDelSlotMap, pk=value)
+                except SvcCodeDelSlotMap.DoesNotExist:
                     raise serializers.ValidationError(
-                        'This delivery option does not exist.')
-                else:
-                    pass
-                finally:
-                    pass
+                        'This delivery slot does not exist.')
 
         return value
 
@@ -1568,33 +1584,47 @@ class ValidateOrderInfoSerializer(serializers.Serializer):
     #             pass
 
     # validate payment method *********
-
+  
     def create(self, validated_data):
-
         shipping_charges = decimal.Decimal(0)
 
         cart_id = validated_data.get('cart_id', None)
-        delivery_option = validated_data.get('delivery_option',  None)
-        if delivery_option == -1 or delivery_option == -2:
-            delivery_option = None
+        del_option = validated_data.get('delivery_option',  None)
+        del_choice = validated_data.get('delivery_choice',  None)
+        del_slot = validated_data.get('delivery_slot',  None)
+
+        delivery_option = None
+        delivery_args = {
+                    'svc_code_id':del_option,
+                    'del_choice_id':del_choice,
+                    'del_slot_id':del_slot,
+                }
+
+        # if delivery_option == -1 or delivery_option == -2:
+        # delivery_option = None
 
         coupon_code = validated_data.get('coupon_code',  None)
         shipping_state = validated_data.get('shipping_state',  None)
         payment_method = validated_data.get('payment_method',  None)
-
         # credit functionality is not supported in mobile app **********
         avail_credit = False
 
         if settings.ECOMM_COUNTRY == "UK":
             carts = cart2.get_carts_for_checkout(self.context.get('request', None), delivery_option_id=delivery_option,
                                              cart_id=cart_id, coupon_code=coupon_code, shipping_state=None, payment_method=payment_method,
-                                             avail_credit=avail_credit)
+                                             avail_credit=avail_credit, delivery_args=delivery_args)
         else:
             carts = cart2.get_carts_for_checkout(self.context.get('request', None), delivery_option_id=delivery_option,
                                                          cart_id=cart_id, coupon_code=coupon_code, shipping_state=shipping_state, payment_method=payment_method,
-                                                         avail_credit=avail_credit)
+                                                         avail_credit=avail_credit, delivery_args=delivery_args)
 
         data = {}
+        del_option
+        del_choice
+        del_slot
+        data['delivery_option_id']=del_option
+        data['delivery_choice_id']=del_choice
+        data['delivery_slot_id']=del_slot
         data['shipping_charges'] = str(carts.total_shipping_charges)
         # data['availed_credit_amount'] = str(carts.total_availed_credit_amount)
         data['cash_on_delivery_charges'] = str(
@@ -1612,7 +1642,15 @@ class ValidateOrderInfoSerializer(serializers.Serializer):
                 tax_amount += cart_item.get_tax_amount()
 
         data['tax_amount'] = str(tax_amount)
-
+        total_save_amount = 0
+        # print("came here")
+        cart_item_qs = carts.cart_items
+        for cart_item in cart_item_qs:
+            if cart_item.vendor_product.discount_percent > 0:
+                total_save_amount += (cart_item.vendor_product.price_incl_tax - cart_item.vendor_product.get_discounted_price_incl_tax())*cart_item.quantity
+        # return total_save_amount
+        data['total_save_amount'] = total_save_amount
+        # print(data)
         # tax_amount_splits = cart_item.get_tax_amount_split()
         # tmp = []
         # tmp_dict = {}
@@ -1972,8 +2010,8 @@ def get_checkout_info(request):
                     del_slot_choices.append((next_date_slot_id, next_date_slot))
                 for del_slot_choice in del_slot_choices:
                     slot_data = ObjDict()
-                    slot_data.id = del_slot_choice.del_slot.id
-                    slot_data.name = del_slot_choice.del_slot.title
+                    slot_data.id = del_slot_choice[0]
+                    slot_data.name = del_slot_choice[1]
                     data.del_slots.append(slot_data)
             choices.append(data)
 
