@@ -1283,7 +1283,9 @@ def return_order_transaction(order_return_dict, order_return_items, order, order
                         files.append(item_dict.get('image2',None))
                         files.append(item_dict.get('image3',None))
                         files.append(item_dict.get('image4',None))
-                        if not files:
+                        image =item_dict.get('image',None)
+                        image1 =item_dict.get('image1',None)
+                        if not image1 and not image:
                             msg = 'Please add image for the item.'
                             raise OrderReturnException(msg)
 

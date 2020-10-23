@@ -884,7 +884,7 @@ class VendorAdminCreateForm(forms.Form):
 class VendorCreationForm(forms.ModelForm):
     # username = UserField(max_length=30)
     # useremail = forms.EmailField(max_length=50)
-    # password = forms.CharField(widget=forms.PasswordInput())
+    phone_number = forms.CharField(max_length=10)
     # password_confirmation = forms.CharField(widget=forms.PasswordInput())
 
     # exclude = ('status',)
