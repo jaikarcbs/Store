@@ -1899,12 +1899,12 @@ class NewUserAddressSerializer(serializers.ModelSerializer):
 @authentication_classes((TokenAuthentication,BasicAuthentication,SessionAuthentication))
 def get_checkout_info(request):
     """input ---if coupon
-    
     {
     "shipping_state":"KA",
     "payment_method":"cod",
     "delivery_option":1,
-    "coupon_code":"YLKF0Q"
+    "coupon_code":"YLKF0Q",
+    "delivery_choice":2
      }
 
     if not coupon code---
@@ -1912,7 +1912,8 @@ def get_checkout_info(request):
     {
     "shipping_state":"KA",
     "payment_method":"cod",
-    "delivery_option":1
+    "delivery_option":1,
+    "delivery_choice":2
      }
 
     """
