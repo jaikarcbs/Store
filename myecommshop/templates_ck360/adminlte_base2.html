@@ -6,38 +6,14 @@
 {% load toastmessage %}
 {% load crispy_forms_tags %}
 {% load site_helper_tags %}
-<!-- post code availability modal -->
-<div class="d-popover-model modal font_size_14" id="delivery_modal">
-  <div class="modal-dialog modal-sm delivery_modal_pos">
-    <div class="modal-content delivery_modal_content">
-      <div class="border-0">
-        <button type="button" class="close" data-dismiss="modal" style="margin-right: 5px;margin-top: 5px;">&times;</button>
-      </div>
-      <form role="search" action="{% url 'service_zipcode' %}" method="post" method="post" id="post_code_form">
-          {% csrf_token %}
-      <div class="modal-body">
-        <p>To see delivery options for your location</p>
-        <div class="form-group">
-         
-          <input type="text" id="user_pref_pincode" name="user_pref_pincode" maxlength="10" class="form-control textbox_ecom form-control-sm" placeholder="Enter your Postcode" value="{{ request.session.user_pref_pincode }}">
-          <input type="hidden" name="vendor" value="{{ vendor_slug }}" />
-        </div>
-      </div>
-
-      <div class="modal-footer border-0 pt-0">
-        <!--<p class="mx-auto" id="city_name"><strong>{{request.session.city}}</strong></p>-->
-        <button type="submit" type="submit" value="Go" class="btn btn_orange btn-block" >DELIVER?</button>
-      </div>
-      </form>
-    </div>
-  </div>
-</div>
 
 <!DOCTYPE html>
 <html lang="{{ LANGUAGE_CODE }}">
 <head>
-    <link rel="icon" type="image/x-icon" href="{% static 'favicon.ico' %}"  >
+    <link rel="icon" type="image/x-icon" href="/static/favicon.ico"  />
     {% comment %}
+  <link rel=“shortcut icon” href=“/static/favicon.ico” type=“image/x-icon” />
+    <link rel="icon" type="image/x-icon" href="{% static 'favicon.ico' %}"  >
      <link rel='stylesheet' href='{% static "css/all.css" %}'
           integrity='sha384-lZN37f5QGtY3VHgisS14W3ExzMWZxybE1SJSEsQp9S+oqd12jhcu+A56Ebc1zFSJ' crossorigin='anonymous'>
     <link rel='stylesheet' href='https://use.fontawesome.com/releases/v5.7.0/css/all.css' integrity='sha384-lZN37f5QGtY3VHgisS14W3ExzMWZxybE1SJSEsQp9S+oqd12jhcu+A56Ebc1zFSJ' crossorigin='anonymous'>
@@ -367,6 +343,35 @@ function mycloseNav() {
     </div>
   </div>
 </div>
+
+<!-- post code availability modal start-->
+
+<div class="d-popover-model modal font_size_14" id="delivery_modal">
+  <div class="modal-dialog modal-sm delivery_modal_pos">
+    <div class="modal-content delivery_modal_content">
+      <div class="border-0">
+        <button type="button" class="close" data-dismiss="modal" style="margin-right: 5px;margin-top: 5px;">&times;</button>
+      </div>
+      <form role="search" action="{% url 'service_zipcode' %}" method="post" method="post" id="post_code_form">
+          {% csrf_token %}
+      <div class="modal-body">
+        <p>To see delivery options for your location</p>
+        <div class="form-group">
+         
+          <input type="text" id="user_pref_pincode" name="user_pref_pincode" maxlength="10" class="form-control textbox_ecom form-control-sm" placeholder="Enter your Postcode" value="{{ request.session.user_pref_pincode }}">
+          <input type="hidden" name="vendor" value="{{ vendor_slug }}" />
+        </div>
+      </div>
+
+      <div class="modal-footer border-0 pt-0">
+        <!--<p class="mx-auto" id="city_name"><strong>{{request.session.city}}</strong></p>-->
+        <button type="submit" type="submit" value="Go" class="btn btn_orange btn-block" >DELIVER?</button>
+      </div>
+      </form>
+    </div>
+  </div>
+</div>
+<!-- post code availability modal  end-->
 
 {% comment %}
  <div style="padding: 10px 10px 0 10px; position: fixed; top: 1rem; right: 1rem; z-index: 1;">
