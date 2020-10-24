@@ -6478,7 +6478,7 @@ def vendor_dashboard_stock_download_data(request,vendor_slug):
     response['Content-Disposition'] = 'attachment;filename="inventory.csv"'  
     product_qs = Product.objects.all() 
     writer = csv.writer(response) 
-    print(product_qs) 
+    # print(product_qs) 
     writer.writerow(['header_row','product','qty'])  
     for prod in product_qs:
         if not prod.is_base_product:
@@ -7887,6 +7887,32 @@ def delete_super_admin_dashboard_upload_image(request,pk):
     dl.delete()
     messages.error(request,"Successfully Deleted Picture")
     return HttpResponseRedirect(success_url)
+
+def vendor_dashboard_image_csvfile(request,vendor_slug):
+    vendor = get_object_or_404(Vendor, slug=vendor_slug)
+    vendor_slug, vendor_title, vendor_admin = get_vendor_slug_and_title(request, vendor_slug)
+    response = HttpResponse(content_type='text/csv')  
+    response['Content-Disposition'] = 'attachment;filename="image_slug-{}.csv"'.format(vendor_title)  
+    image_qs = Picture.objects.filter(vendor__slug=vendor_slug).order_by('title')
+    writer = csv.writer(response)  
+    writer.writerow(['Title','Slug',])  
+    for image in image_qs:
+        writer.writerow([image.title,image.slug,])  
+    return response
+
+def superadmin_dashboard_image_csvfile(request):
+    response = HttpResponse(content_type='text/csv')  
+    response['Content-Disposition'] = 'attachment;filename="image_slug.csv"'  
+    image_qs = Picture.objects.all().order_by('title')
+    writer = csv.writer(response)  
+    writer.writerow(['Title','Slug','Store'])  
+    for image in image_qs:
+        if image.vendor:
+            writer.writerow([image.title,image.slug,image.vendor.title])  
+        else:
+            writer.writerow([image.title,image.slug,''])  
+    return response
+
 
 
 from .forms import VendorShippingChargesGroupForm,ShippingChargesSlabForm,SuperVendorShippingChargesGroupForm
