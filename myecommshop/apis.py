@@ -8,7 +8,7 @@ from accounts.viewsets import (Edit_delete_user_address,
                                update_user_email,reward_points_api,
                                help_topic_list,new_user_profile_register,
                                user_list,new_order_cancel)
-from cart.viewsets import (create_cart,add_to_cart_api,
+from cart.viewsets import (create_cart,add_to_cart_api,get_cart_items,
                            reset_password_request_token, replace_cart_item)
 
 from catalog.viewsets import (CityList, RetrieveBrandView,
@@ -143,7 +143,8 @@ urlpatterns = [
 
     url(r'^cart/$', create_cart, name='api-create-user-cart'),
     url(r'^add/cart/$', add_to_cart_api, name='api-cart-user-cart'),
-    # url(r'^cart_list/$', get_cart_List, name='api-user-cart'),
+    url(r'^cart/(?P<cart_id>.*)/$', get_cart_items, name='api-user-cart-list'),
+    # url(r'^cart_list/(?P<cart_id>.*)/$', get_cart_list, name='api-user-cart'),
     # url(r'^cart/(?P<cart_id>.*)/apply_coupon/$', apply_coupon_to_cart, name='api-user-cart-apply-coupon'),
     # url(r'^cart/(?P<cart_id>.*)/update/$', update_cart, name='api-user-cart-update'),
     # url(r'^cart/(?P<pk>.*)/$', delete_cartitem, name='api-cart-list'),

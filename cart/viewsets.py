@@ -456,7 +456,7 @@ class AddCartItemSerializer(serializers.ModelSerializer):
 
 #         cart_info = get_cart_info(cart_id,vendor_carts)
 #         cart_info["cart_items"] = serializer.data
-#         return Response(cart_info)
+#         return Response(cart_info) 
 
 #     if request.method == 'POST':
 #         # get cartid
@@ -1088,3 +1088,27 @@ def add_to_cart_api(request):
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
 
+@api_view(["GET"])
+def get_cart_items(request,cart_id):
+    try:
+        if request.method == 'GET':
+            # cart_items = cart2.get_cart_items(request, cart_id)
+            vendor_qs = Vendor.objects.filter(status='approved')
+            vendor_dict = dict([(str(v.id), v) for v in vendor_qs])
+            cart_items = cart2.get_cart_items_by_cartid(cart_id)
+            serializer = CartItemSerializer(cart_items, many=True, context={'request': request, })
+            vendor_carts = cart2.group_cart_by_vendor(cart_items, vendor_dict)
+            cart_info = get_cart_info(cart_id,vendor_carts)
+            cart_info["cart_items"] = serializer.data
+            save_total = 0
+            for cart_item in cart_items:
+                if cart_item.vendor_product.discount_percent > 0:
+                    save_total += (cart_item.vendor_product.price_incl_tax - cart_item.vendor_product.get_discounted_price_incl_tax())*cart_item.quantity
+            cart_info["total_save_amount"] = save_total
+            cart_info["cart_count"] = len(cart_items)
+            cart_info["cart_items"] = serializer.data
+            return Response(cart_info,status=status.HTTP_200_OK)
+    except Exception as e:
+        import traceback; traceback.print_exc();
+        logger.exception("unexpected error!")
+        raise e
