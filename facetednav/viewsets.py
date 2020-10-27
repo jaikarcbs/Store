@@ -6,7 +6,7 @@ from rest_framework.decorators import api_view, authentication_classes, permissi
 from rest_framework.response import Response
 
 from django.shortcuts import get_object_or_404
-from rest_framework.pagination import PageNumberPagination
+from rest_framework.pagination import PageNumberPagination,LimitOffsetPagination
 from rest_framework.authentication import BasicAuthentication, TokenAuthentication, SessionAuthentication
 from rest_framework.permissions import IsAuthenticated
 from django.http import Http404
@@ -1254,9 +1254,9 @@ def search_products(request):
             "max-price": max_price,
             "for_api": 'all_products',
         })
-        print('asdf')
+        # print('asdf')
         data = search.get_products_solr(q, **kwargs)
-        print('asdf data')
+        # print('asdf data')
 
         response = data.get('response')
         products_found = response.get('numFound')
@@ -1272,7 +1272,8 @@ def search_products(request):
 
         products = build_products(request, cust_category, data)
 
-        paginator = PageNumberPagination()
+        # paginator = PageNumberPagination()
+        paginator = LimitOffsetPagination()
 
         # paginator.page_size = 10
         result_page = paginator.paginate_queryset(products, request)

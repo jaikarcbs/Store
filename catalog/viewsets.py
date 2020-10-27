@@ -53,7 +53,7 @@ from rest_framework.authentication import (BasicAuthentication,
 from rest_framework.authtoken.models import Token
 from rest_framework.decorators import (api_view, authentication_classes,
                                        permission_classes)
-from rest_framework.pagination import PageNumberPagination
+from rest_framework.pagination import PageNumberPagination,LimitOffsetPagination
 from rest_framework.permissions import IsAdminUser, IsAuthenticated
 from rest_framework.response import Response
 from search import search as search2
@@ -5548,7 +5548,7 @@ def landing_page_brand_catalog(request,pk):
         })
         data = search2.get_products_solr("*:*", **kwargs)
         products = build_products(request, cust_category, data)
-        paginator = PageNumberPagination()
+        paginator = LimitOffsetPagination()
 
         # paginator.page_size = 10
         result_page = paginator.paginate_queryset(products, request)
@@ -5639,7 +5639,8 @@ def landing_page_category_catalog(request,pk):
             show_paginator = True
 
         products = build_products(request, cust_category, data)
-        paginator = PageNumberPagination()
+        # paginator = PageNumberPagination()
+        paginator = LimitOffsetPagination()
 
         # paginator.page_size = 10
         result_page = paginator.paginate_queryset(products, request)
@@ -5743,7 +5744,8 @@ def landing_page_vendor_catalog(request,pk):
         response = data.get('response')
         products = build_products(request, cust_category, data)
 
-        paginator = PageNumberPagination()
+        # paginator = PageNumberPagination()
+        paginator = LimitOffsetPagination()
 
         # paginator.page_size = 10
 
@@ -5825,7 +5827,8 @@ def landing_page_catalog_new(request):
         response = data.get('response')
         products = build_products(request, cust_category, data)
 
-        paginator = PageNumberPagination()
+        # paginator = PageNumberPagination()
+        paginator = LimitOffsetPagination()
         # paginator.page_size = 100
         result_page = paginator.paginate_queryset(products, request)
 
