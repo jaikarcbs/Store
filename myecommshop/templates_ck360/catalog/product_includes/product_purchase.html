@@ -9,6 +9,7 @@
 {% load cache %}
 {% load toastmessage %}
 {% load site_helper_tags %}
+{% load widget_tweaks %}
 
 
 
@@ -25,7 +26,7 @@
                         <div class="input-group-prepend">
                             <span class="input-group-text ck_input_group_text font_size_12">Qty</span>
                         </div>
-                    <div class="qty-input">{{ form.quantity|add_class:"form-control" }}</div>
+                    <div class="qty-input">{{ form.quantity|attr:"type:number"|add_class:"form-control" }}</div>
                     </div>
 
                             {# <i class="d-icon d-icon-cart"></i>#}
