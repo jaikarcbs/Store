@@ -659,7 +659,7 @@ def create_order_2(request, form_dict, transaction_id, cart):
         svccodedelslotmap = None
         consignstatus = None
         # if settings.ECOMM_COUNTRY == "UK":
-        print(cart.svc_code_id,"cart.svc_code_id")
+        # print(cart.svc_code_id,"cart.svc_code_id")
         try:
             svc_code_instance = ServiceCode.objects.get(id=cart.svc_code_id)
         except Exception as e:

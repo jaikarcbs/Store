@@ -2467,6 +2467,8 @@ def get_shipping_charges(request):
 def get_cash_on_delivery_charges(request):
     postdata = request.POST.copy()
     delivery_option = postdata.get('delivery_option', None)
+    delivery_choice = postdata.get('delivery_choice', None)
+    delivery_slot = postdata.get('delivery_slot', None)
     shipping_state = postdata.get('shipping_state', None)
     payment_method = postdata.get('payment_method', None)
     avail_credit = postdata.get('avail_credit', None)
@@ -2498,10 +2500,15 @@ def get_cash_on_delivery_charges(request):
     #     avail_credit=False
 
     # print delivery_option
+    delivery_args = {
+                    'svc_code_id':delivery_option,
+                    'del_choice_id':delivery_choice,
+                    'del_slot_id':delivery_slot,
+                }
     carts = cart2.get_carts_for_checkout(request, shipping_state=shipping_state,
                                          delivery_option_id=delivery_option, avail_credit=avail_credit,
                                          payment_method=payment_method,
-                                         coupon_code=coupon_code, redeem_reward_points=redeem_reward_points)
+                                         coupon_code=coupon_code, redeem_reward_points=redeem_reward_points,delivery_args=delivery_args)
 
     # print carts.__dict__
 
