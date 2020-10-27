@@ -2809,3 +2809,371 @@ def paypal_order_create(request):
         logger.exception("Unable to Place Order")
 
     return HttpResponse(json.dumps(checkout_order_dict), content_type='application/json')
+
+
+
+class CheckoutInfoSerializer(serializers.Serializer):
+
+    email = serializers.EmailField(max_length=50, required=True)
+    phone = serializers.CharField(max_length=20, required=True)
+    gst_no = serializers.CharField(max_length=50, required=True)
+
+    def validate_email(self, value):
+        # print self.__dict__
+
+        # check for email format
+        if not value:
+            raise serializers.ValidationError('This field may not be blank.')
+
+        return value
+
+    # def clean_phone(self):
+    #     phone = self.cleaned_data['phone']
+    #     stripped_phone = strip_non_numbers(phone)
+    #     if len(stripped_phone) < 10:
+    #         raise forms.ValidationError('Enter a valid phone number with area code.(e.g 555-555-5555)')
+    #     return self.cleaned_data['phone']
+
+    def validate_phone(self, value):
+
+        # check for phone format
+        if not value:
+            raise serializers.ValidationError('This field may not be blank.')
+
+        stripped_phone = strip_non_numbers(value)
+        if len(stripped_phone) < 10:
+            raise serializers.ValidationError(
+                'Enter a valid phone number with area code.(e.g 555-555-5555)')
+
+        return value
+
+@api_view(['GET', 'POST'])
+@permission_classes((IsAuthenticated,))
+@authentication_classes((TokenAuthentication,BasicAuthentication,SessionAuthentication))
+def general_checkout_page(request):
+    '''
+    input json :
+    {
+    "phone": "9741883078",
+    "email": "ashu@gmail.com",
+    "gst_no": null,
+    "shipping_address":{
+            "id": 1,
+            "action":"edit",
+            "user_name": 1,
+            "address_type": "shipping_information",
+            "name": "asdea",
+            "phone_no": "9741883078",
+            "address_1": "asd",
+            "address_2": null,
+            "state": "KA",
+            "state_title": "Karnataka",
+            "city": "bengaluru",
+            "country": "india",
+            "pincode": "560029",
+            "set_default_address": true
+        },
+       
+    "billing_address":{
+            "id": 2,
+            "user_name": 1,
+            "address_type": "billing_information",
+            "name": "asdea",
+            "phone_no": "9741883078",
+            "address_1": "asd",
+            "address_2": "",
+            "state": "KA",
+            "state_title": "Karnataka",
+            "city": "bengaluru",
+            "country": "india",
+            "pincode": "560029",
+            "set_default_address": true
+        },    
+    "delivery_option":10,
+    "delivery_slot":24,
+    "payment_method":"cod"
+    }
+    '''
+    try:
+        user = request.user
+        # cart=CartItem.objects.filter(user=user)
+        cart_id = None
+        cart = cart2.get_cart_items(request, cart_id)
+
+        # user_profile = UserProfile.objects.get(user=user)
+        payment_methods = checkout.get_payment_methods()
+        print(cart,"asdsf")
+        if cart:
+            cart_id = cart.first().cart_id
+
+        payment_list = []
+        for payment in payment_methods:
+            data = ObjDict()
+            data.name = payment[1]
+            data.value = payment[0]
+            payment_list.append(data)
+        choices = []
+        del_options = ServiceCode.objects.all().order_by('disp_ord')
+        # del_options=[]
+        
+        svc_del_slot_dict = collections.defaultdict(list)
+        svc_del_slot_qs = SvcCodeDelSlotMap.objects.all()
+        for svc_del_slot in svc_del_slot_qs:
+            svc_del_slot_dict[svc_del_slot.svc_code_id].append(svc_del_slot)
+
+        svc_del_choice_dict = collections.defaultdict(list)
+        svc_del_choice_qs = DelChoiceSvcCodeMap.objects.all()
+        for svc_del_choice in svc_del_choice_qs:
+            svc_del_choice_dict[svc_del_choice.svc_code_id].append(svc_del_choice)
+
+        # for opt in options:
+        #     del_options.append((opt.id, opt.title))
+
+        # options = checkout.get_delivery_options()
+        for del_opt in del_options:
+            data = ObjDict()
+            data.id = del_opt.id
+            data.name = del_opt.title
+            data.del_choices = []
+            data.del_slots = []
+            if del_opt.id in svc_del_choice_dict.keys():
+                svc_del_choices = svc_del_choice_dict[del_opt.id]
+                for svc_del_choice in svc_del_choices:
+                    choice_data = ObjDict()
+                    choice_data.id = svc_del_choice.id
+                    choice_data.name = svc_del_choice.del_choice.title
+                    data.del_choices.append(choice_data)
+            if del_opt.id in svc_del_slot_dict.keys():
+                servicecode_instance = del_opt
+                svc_del_slots = svc_del_slot_dict[del_opt.id]
+                today_date = datetime.today()
+                current_time = today_date.time()
+                current_time_plus_two = today_date + timedelta(hours=2)
+                today_weekday = today_date.weekday()
+                if servicecode_instance.is_sat:
+                    if today_weekday == 5:
+                        next_date = today_date + timedelta(days=2)
+                    else:
+                        next_date = today_date + timedelta(days=1)
+
+                elif servicecode_instance.is_sunday:
+
+                    if today_weekday == 4:
+                        next_date = today_date + timedelta(days=2)
+                    else:
+                        next_date = today_date + timedelta(days=1)
+                else:
+                    if today_weekday == 4:
+                        next_date = today_date + timedelta(days=3)
+                    elif today_weekday == 5:
+                        next_date = today_date + timedelta(days=2)
+                    else:
+                        next_date = today_date + timedelta(days=1)
+                del_slots_options =[]
+                for svc_del_slot in svc_del_slots:
+                    if current_time_plus_two.time() < svc_del_slot.del_slot.from_time:
+                        del_slots_options.append(svc_del_slot)
+                del_slot_choices = []
+                for del_slot_opt in del_slots_options:
+                    curr_date_slot = "%s - %s" %(del_slot_opt.del_slot.title, str(today_date.date()))
+                    # 1 means today
+                    curr_date_slot_id = "1-%s" %(del_slot_opt.id)
+                    del_slot_choices.append((curr_date_slot_id, curr_date_slot))
+
+                for svc_del_slot in svc_del_slots:
+                    # 2 means tomorrow
+                    next_date_slot_id = "2-%s" %(svc_del_slot.id)
+
+                    next_date_slot = "%s - %s" %(svc_del_slot.del_slot.title, str(next_date.date()) )
+                    del_slot_choices.append((next_date_slot_id, next_date_slot))
+                for del_slot_choice in del_slot_choices:
+                    slot_data = ObjDict()
+                    slot_data.id = del_slot_choice[0]
+                    slot_data.name = del_slot_choice[1]
+                    data.del_slots.append(slot_data)
+            choices.append(data)
+
+        state_qs = StateProvince.objects.all()
+        state_list = [{"iso_code":state.iso_code,"name":state.name} for state in state_qs]
+
+        vendor_qs = Vendor.objects.filter(status='approved')
+        vendor_dict = {str(v.id): v for v in vendor_qs}
+        cart_items = cart2.get_cart_items_by_cartid(cart_id)
+        # cart_items= CartItem.objects.prefetch_related('vendor_product__vendor').select_related('vendor_product__product').filter(cart_id= cart_id)
+        serializer = CartItemSerializer(cart_items, many=True, context={'request': request, })
+        vendor_carts = cart2.group_cart_by_vendor(cart_items, vendor_dict)
+        
+        if request.method == "GET":
+            if request.user.is_authenticated:
+                user_addressess = UserAddress.objects.filter(user_name__user=user).order_by('-address_type')
+            else:
+                user_addressess = []
+            serializer_addr = UserAddressSerializer(user_addressess, many=True, context={'request': request, })
+            # no credit *******
+            avail_credit = False
+            carts = cart2.get_carts_for_checkout(request, delivery_option_id=None, cart_id=cart_id, coupon_code=None, shipping_state=None, payment_method=None, avail_credit=avail_credit)
+
+            tax_amount = decimal.Decimal(0)
+            for cart in carts.vendor_carts:
+                for cart_item in cart.cart_items:
+                    tax_amount += cart_item.get_tax_amount()
+
+            cart_info = {}
+
+            cart_total = decimal.Decimal(0)
+            coupon_discount = decimal.Decimal(0)
+            shipping_charges = decimal.Decimal(0)
+            subtotal = decimal.Decimal(0)
+
+            for v_cart in vendor_carts:
+                subtotal += v_cart.subtotal
+                cart_total += v_cart.total
+                coupon_discount += v_cart.coupon_discount_amount
+                shipping_charges += v_cart.shipping_charges
+
+            cart_info["phone"] = None
+            cart_info["email"] = None
+            cart_info['gst_no'] = None
+            if request.user.is_authenticated:
+                user_profile = profile.retrieve(request)
+                user_profile = model_to_dict(user_profile)
+                cart_info["phone"] = user_profile['phone']
+                cart_info["email"] = user_profile['email']
+                cart_info['gst_no'] = user_profile['gst_no']
+            cart_info["cart_id"] = cart_id
+            cart_info["total_tax"] = tax_amount
+            cart_info['subtotal'] = subtotal
+            cart_info['coupon_discount'] = coupon_discount
+            cart_info['shipping_charges'] = shipping_charges
+            cart_info['cart_total'] = cart_total
+            cart_info["address"] = serializer_addr.data
+            cart_info["cart_items"] = serializer.data
+            cart_info["state_qs"] = state_list
+            cart_info["payment_methods"] = payment_list
+            cart_info["delivery_options"] = choices
+
+            return Response(cart_info)
+        else:
+            data_dict = request.data.copy()
+            # print(data_dict, "data_dict")
+            '''
+            validate coupon
+            validate checkout info
+            validate address info - shipping/billing
+            edit address - shipping/billing
+            add address - shipping/billing
+            delivery options
+            payment option
+            '''
+            # assert False
+
+            checkout_info_dict = request.data.get('checkout_info', None)
+            # print(shipping_address_dict,"shipping_address_dict")
+            if checkout_info_dict:
+                checkout_info = CheckoutInfoSerializer(data=checkout_info_dict, context={'request': request, })
+                if checkout_info.is_valid():
+                    pass
+                else:
+                    return Response(shipping_address.errors, status=status.HTTP_400_BAD_REQUEST) 
+
+
+            shipping_address_dict = request.data.get('shipping_address', None)
+            if shipping_address_dict:
+                # if shipping_address.is_valid():
+                if 'action' in shipping_address_dict.keys():
+                    if shipping_address_dict.get("action", None) == "new":
+                        shipping_address_ser = UserAddressSerializer(data=shipping_address_dict, context={'request': request, })
+                        if shipping_address_ser.is_valid():
+                            shipping_address_ser.save()
+                            print(shipping_address_ser.data,"new")
+                        else:
+                            return Response(shipping_address_ser.errors, status=status.HTTP_400_BAD_REQUEST) 
+                        # create data
+                    if shipping_address_dict.get("action", None) == "edit":
+                        ship_id = shipping_address_dict.get("id")
+                        s_addr = UserAddress.objects.get(id=ship_id)
+                        shipping_address_ser = UserAddressSerializer(s_addr, data=shipping_address_dict)
+                        if shipping_address_ser.is_valid():
+                            shipping_address_ser.save()
+                        else:
+                            return Response(shipping_address_ser.errors, status=status.HTTP_400_BAD_REQUEST) 
+                            # print(shipping_address_ser.data,"edit")
+                        # u_addr = UserAddress.objects.get(id=ship_id)
+                        # print(u_addr.__dict__,"u_addr")
+                            # UserAddress.objects.filter(id=ship_id).update(shipping_address_dict)
+                        # update data
+
+            billing_address_dict = request.data.get('billing_address', None)
+            if billing_address_dict:
+                # if billing_address.is_valid():
+                if 'action' in billing_address_dict.keys():
+                    if billing_address_dict.get("action", None) == "new":
+                        billing_address_ser = UserAddressSerializer(data=billing_address_dict, context={'request': request, })
+                        if billing_address_ser.is_valid():
+                            billing_address_ser.save()
+                            print(billing_address_ser.data,"new")
+                        else:
+                            return Response(billing_address_ser.errors, status=status.HTTP_400_BAD_REQUEST) 
+                        # create data
+                    if billing_address_dict.get("action", None) == "edit":
+                        bill_id = billing_address_dict.get("id")
+                        b_addr = UserAddress.objects.get(id=bill_id)
+                        billing_address_ser = UserAddressSerializer(b_addr, data=billing_address_dict)
+                        if billing_address_ser.is_valid():
+                            billing_address_ser.save()
+                        else:
+                            return Response(billing_address_ser.errors, status=status.HTTP_400_BAD_REQUEST) 
+                            # print(billing_address_ser.data,"edit")
+                        # u_addr = UserAddress.objects.get(id=ship_id)
+                        # print(u_addr.__dict__,"u_addr")
+                            # UserAddress.objects.filter(id=ship_id).update(billing_address_dict)
+                        # update data
+
+                  
+
+            
+            data_dict.update({'cart_id': cart_id})
+            ord_data_dict = {'cart_id': cart_id, }
+
+            if "coupon_code" in data_dict.keys():
+                coupon_code = data_dict.get("coupon_code")
+                ord_data_dict.update({"coupon_code":coupon_code})
+
+            if "delivery_choice" in data_dict.keys():
+                delivery_choice = data_dict.get("delivery_choice")
+                ord_data_dict.update({"delivery_choice":delivery_choice})
+
+            if "delivery_slot" in data_dict.keys():
+                delivery_slot = data_dict.get("delivery_slot")
+                ord_data_dict.update({"delivery_slot":delivery_slot})
+
+            ord_data_dict.update({
+                "shipping_state":data_dict.get('shipping_state', None),
+                "payment_method":data_dict.get('payment_method', None),
+                "delivery_option":data_dict.get('delivery_option', None),
+                })
+            # print(ord_data_dict,"ord_data_dict")
+            coupon_code = request.data.get('coupon_code',None)
+            if coupon_code:
+                coupon_serializer = CouponSerializer(
+                    data={'coupon_code': coupon_code, }, user=user, request=request, vendor_carts=vendor_carts)
+                if coupon_serializer.is_valid(raise_exception=True):
+                    try:
+                        coupon = Coupon.objects.get(coupon_code=coupon_code)
+                        vendor_carts = cart2.group_cart_by_vendor(cart_items, vendor_dict, coupon)
+                    except Coupon.DoesNotExist:
+                        # print "coupon_code does not exist-%s" % coupon_code
+                        pass
+                else:
+                    return Response(coupon_serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+            serializer = ValidateOrderInfoSerializer(data=ord_data_dict, context={'request': request, })
+            if serializer.is_valid(raise_exception=True):
+                data = serializer.save()
+                return Response(data, status=status.HTTP_201_CREATED)
+            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+    except Exception as e:
+        import traceback
+        traceback.print_exc()
+        logger.exception("unexpected error!")
+        raise e

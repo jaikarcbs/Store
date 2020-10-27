@@ -37,7 +37,9 @@ from checkout.viewsets import (RetrieveCouponView, RetrieveDeliveryOptionView,
                                RetrieveEntryTaxView, create_order,
                                get_checkout_info, get_delivery_options,
                                get_order, get_payment_methods,
-                               update_order_payment_status,get_payment_credential,get_vendor_payment_credential,PaypalButton,paypal_order_create)
+                               update_order_payment_status,get_payment_credential,
+                               get_vendor_payment_credential,PaypalButton,paypal_order_create,
+                               general_checkout_page)
 from django.conf.urls import include, url
 from django.contrib import admin
 from facetednav.viewsets import (get_facetednav, search_products)
@@ -155,6 +157,8 @@ urlpatterns = [
     url(r'^company/$', get_company_details, name='api-get-company'),
 
     url(r'^checkout/$', get_checkout_info, name='api-get-checkout-info'),
+    url(r'^gen-checkout/$', general_checkout_page, name='api-gen-checkout-page'),
+
     # url(r'^checkout/validate_shipping_billing_info/$', validate_shipping_billing_info,name='api-validate-shipping-billing-info'),
     # url(r'^checkout/total/$', get_order_total, name='api-get-order-total'),
     url(r'^order/$', create_order, name='api-create-user-order'),
