@@ -4328,8 +4328,11 @@ def make_pagechunk_json(page_chunk):
         jitm.product = None
         if itm.product:
           jitm.product = itm.product.title
+          jitm.product_slug = itm.product.slug
+          # jitm.vendor = itm.product_vendor
         jitm.product_vendor = None
         if itm.product_vendor:
+          jitm.vendor_id = itm.product_vendor.id
           jitm.product_vendor = itm.product_vendor.title
         jitm.vp_price = itm.vp_price
         jitm.vp_discounted_price = itm.vp_discounted_price
@@ -5168,10 +5171,10 @@ class VendorProductDetailPageSerializer(serializers.ModelSerializer):
         return rating_details
 
     def get_related_prods(self, obj):
-        vendor_product_data = VendorProduct.objects.get(product_id=obj.product.id)
+        # vendor_product_data = VendorProduct.objects.get(product_id=obj.product.id)
         vpid = None
         products_type = "related"
-        vendor_product = None
+        # vendor_product = None
         category = None
         category_slug = None
         vendor_slug = None
@@ -5189,19 +5192,19 @@ class VendorProductDetailPageSerializer(serializers.ModelSerializer):
         if request.user.is_authenticated and not request.user.is_staff and not request.user.is_superuser:
           cust = UserProfile.objects.select_related('customer_cat').get(user=request.user)
           cust_category = cust.customer_cat
-          print(cust_category,"gggggg")
+          # print(cust_category,"gggggg")
 
         if request.method == 'GET':
-            vpid = vendor_product_data.id
+            # vpid = vendor_product_data.id
             products_type = request.GET.get('products')
 
-            vendor_product = get_object_or_404(VendorProduct, pk=vpid)
+            # vendor_product = get_object_or_404(VendorProduct, pk=vpid)
 
-            exclude_product_fq = '-vendor_product_id:%s' % vendor_product.id
+            exclude_product_fq = '-vendor_product_id:%s' % obj.id
 
             extra_kwargs['exclude_product_fq'] = exclude_product_fq
 
-            category_qs = vendor_product.product.categories.all()
+            category_qs = obj.product.categories.all()
 
             q = '*:*'
             if category_qs.count() > 0:
@@ -5209,9 +5212,9 @@ class VendorProductDetailPageSerializer(serializers.ModelSerializer):
                 category_slug = category.slug
 
 
-            print(category_qs)
+            # print(category_qs)
             # if products_type == 'related':
-            q = 'vendor_product_id:%s' % vendor_product.id
+            q = 'vendor_product_id:%s' % obj.id
             if settings.ECOMM_COUNTRY == "UK":
                 row_title = 'Products related to this item'
                 extra_kwargs['mlt_field_list'] = 'product_title,price,score'
@@ -5240,7 +5243,7 @@ class VendorProductDetailPageSerializer(serializers.ModelSerializer):
         return products
 
     def get_similar_prods(self, obj):
-        vendor_product_data = VendorProduct.objects.get(product_id=obj.product.id)
+        # vendor_product_data = VendorProduct.objects.get(product_id=obj.product.id)
         vpid = None
         products_type = "similar"
         vendor_product = None
@@ -5261,25 +5264,25 @@ class VendorProductDetailPageSerializer(serializers.ModelSerializer):
         if request.user.is_authenticated and not request.user.is_staff and not request.user.is_superuser:
           cust = UserProfile.objects.select_related('customer_cat').get(user=request.user)
           cust_category = cust.customer_cat
-          print(cust_category,"gggggg")
+          # print(cust_category,"gggggg")
 
         if request.method == 'GET':
-            vpid = vendor_product_data.id
+            # vpid = vendor_product_data.id
             products_type = request.GET.get('products')
 
-            vendor_product = get_object_or_404(VendorProduct, pk=vpid)
+            # vendor_product = get_object_or_404(VendorProduct, pk=vpid)
 
-            exclude_product_fq = '-vendor_product_id:%s' % vendor_product.id
+            exclude_product_fq = '-vendor_product_id:%s' % obj.id
 
             extra_kwargs['exclude_product_fq'] = exclude_product_fq
 
-            category_qs = vendor_product.product.categories.all()
+            category_qs = obj.product.categories.all()
 
             q = '*:*'
             if category_qs.count() > 0:
                 category = category_qs.first()
                 category_slug = category.slug
-            print(category_qs)
+            # print(category_qs)
             # if products_type == 'similar':
             if settings.ECOMM_COUNTRY == "UK":
                 row_title = 'Products related to this category'
