@@ -6070,8 +6070,8 @@ def get_currency(request):
 def service_zipcode_api(request):
     postcode = request.POST.get('user_pref_pincode', None)
     vendor_slug = request.POST.get('vendor', None)
-    if settings.ECOMM_COUNTRY == "UK":
-        if request.method == 'POST':
+    if request.method == 'POST':
+        if settings.ECOMM_COUNTRY == "UK":
             import requests
             data = {}
             postdata = request.data
@@ -6118,6 +6118,9 @@ def service_zipcode_api(request):
                     data['message'] = "Service to  postcode  %s is available" % postcode
                     return Response({'result' : data})
         else:
+            postdata = request.data
+            postcode = postdata.get('user_pref_pincode', None)
+            vendor_slug = postdata.get('vendor', None)
             if not vendor_slug:
                 v_zp = VendorZipCode.objects.filter(zipcode__zipcode=postcode)
             else:
@@ -6137,6 +6140,7 @@ def service_zipcode_api(request):
                 data['success'] = True
                 data['message'] = "Service to  pincode  %s is available" % postcode
                 return Response({'result' : data})
+
 
 
     else:
