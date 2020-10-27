@@ -1671,7 +1671,14 @@ def payment_method_validate(request):
             # can_avail_credit = self.get_cleaned_data_for_step('paytype')['can_avail_credit']
             payment_method = payment_method_form.cleaned_data['payment_method']
             delivery_option = payment_method_form.cleaned_data['delivery_option']
-
+            # print(delivery_option,"delivery_option")
+            delivery_choice = None
+            delivery_slot = None
+            delivery_args =  {
+                    'svc_code_id':delivery_option,
+                    'del_choice_id':delivery_choice,
+                    'del_slot_id':delivery_slot,
+                }
             avail_credit = False
             if "avail_credit" in payment_method_form.cleaned_data:
                 avail_credit = payment_method_form.cleaned_data['avail_credit']
@@ -1684,11 +1691,11 @@ def payment_method_validate(request):
                 
                 carts = cart2.get_carts_for_checkout(request, shipping_state=shipping_state.iso_code,
                                                 payment_method=payment_method,delivery_option_id=delivery_option,
-                                                 avail_credit=avail_credit, coupon_code=coupon_code, redeem_reward_points=redeem_reward_points)
+                                                 avail_credit=avail_credit, coupon_code=coupon_code, redeem_reward_points=redeem_reward_points, delivery_args=delivery_args)
             else:  
                 carts = cart2.get_carts_for_checkout(request, shipping_state=None,
                                                 payment_method=payment_method,delivery_option_id=delivery_option,
-                                                 avail_credit=avail_credit, coupon_code=coupon_code, redeem_reward_points=redeem_reward_points)
+                                                 avail_credit=avail_credit, coupon_code=coupon_code, redeem_reward_points=redeem_reward_points, delivery_args=delivery_args)
             
 
             address_dict = addr_form.cleaned_data

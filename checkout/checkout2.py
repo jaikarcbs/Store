@@ -63,10 +63,21 @@ def process_2(request, form_dict):
         avail_credit = form_dict['avail_credit']
     if 'redeem_reward_points' in form_dict:
         redeem_reward_points = form_dict['redeem_reward_points']
-
+    delivery_choice = None
+    delivery_slot = None
+    if 'delivery_choice' in form_dict:
+        delivery_choice = form_dict['delivery_choice']
+    if 'delivery_slot' in form_dict:
+        delivery_slot = form_dict['delivery_slot']
+    delivery_args = {
+                    'svc_code_id':delivery_option,
+                    'del_choice_id':delivery_choice,
+                    'del_slot_id':delivery_slot,
+                }
+    print(delivery_args)
     coupon_code = form_dict.get('coupon_code', '')
 
-    carts = cart2.get_carts_for_checkout(request, shipping_state=shipping_state, delivery_option_id=delivery_option, avail_credit=avail_credit, payment_method=payment_method, coupon_code=coupon_code, redeem_reward_points=redeem_reward_points)
+    carts = cart2.get_carts_for_checkout(request, shipping_state=shipping_state, delivery_option_id=delivery_option, avail_credit=avail_credit, payment_method=payment_method, coupon_code=coupon_code, redeem_reward_points=redeem_reward_points, delivery_args=delivery_args)
 
     # carts = cart2.get_carts_for_checkout(request)
     # print "carts:"
@@ -626,10 +637,10 @@ def create_order_2(request, form_dict, transaction_id, cart):
         # update delivery option
         # delivery_option = form_dict.get('delivery_option', None)
         if cart.delivery_option:
-            if settings.ECOMM_COUNTRY == "UK":
-                order.delivery_option = None
-            else:
-                order.delivery_option = cart.delivery_option
+            # if settings.ECOMM_COUNTRY == "UK":
+            order.delivery_option = None
+            # else:
+            #     order.delivery_option = cart.delivery_option
             order.delivery_option_percent = cart.delivery_option.percent
             order.delivery_option_title = cart.delivery_option.title
             order.delivery_option_charges = decimal.Decimal(0)
@@ -647,39 +658,40 @@ def create_order_2(request, form_dict, transaction_id, cart):
         delchoicesvccodemap = None
         svccodedelslotmap = None
         consignstatus = None
-        if settings.ECOMM_COUNTRY == "UK":
+        # if settings.ECOMM_COUNTRY == "UK":
+        print(cart.svc_code_id,"cart.svc_code_id")
+        try:
+            svc_code_instance = ServiceCode.objects.get(id=cart.svc_code_id)
+        except Exception as e:
+            raise Exception("service code is not defined")
+
+        delchoicesvccodemap = None
+        if cart.del_choice_id and str(cart.del_choice_id) not in ['-1','-2']:
             try:
-                svc_code_instance = ServiceCode.objects.get(id=cart.svc_code_id)
+                delchoicesvccodemap = DelChoiceSvcCodeMap.objects.get(id=cart.del_choice_id)
             except Exception as e:
-                raise Exception("service code is not defined")
+                raise Exception("Delivery Choice for this service code is not defined")
 
-            delchoicesvccodemap = None
-            if cart.del_choice_id and str(cart.del_choice_id) not in ['-1','-2']:
-                try:
-                    delchoicesvccodemap = DelChoiceSvcCodeMap.objects.get(id=cart.del_choice_id)
-                except Exception as e:
-                    raise Exception("Delivery Choice for this service code is not defined")
-
-            svccodedelslotmap = None
-            if cart.del_slot_id and str(cart.del_slot_id) not in ['-1','-2']:
-                try:
-                    svccodedelslotmap = SvcCodeDelSlotMap.objects.get(id=cart.del_slot_id)
-                except Exception as e:
-                    raise Exception("Delivery Slot for this service code is not defined")
-            
-
+        svccodedelslotmap = None
+        if cart.del_slot_id and str(cart.del_slot_id) not in ['-1','-2']:
             try:
-                consignstatus = ConsignStatus.objects.get(del_api_enum=svc_code_instance.del_api_enum, milestone_type="st")
+                svccodedelslotmap = SvcCodeDelSlotMap.objects.get(id=cart.del_slot_id)
             except Exception as e:
-                raise Exception("Consignment Status is not defined")
-            order.del_api_enum = svc_code_instance.del_api_enum
-            order.svc_code = svc_code_instance
-            order.del_choice_id = delchoicesvccodemap.del_choice_id if delchoicesvccodemap else None 
-            order.del_slot_id = svccodedelslotmap.del_slot_id if svccodedelslotmap else None
-            consign_status_instance  = consignstatus
-            order.cnsgn_status = consign_status_instance
-            order.cnsgn_status_dt = datetime.now()
-            order.delivery_option_title = svc_code_instance.title
+                raise Exception("Delivery Slot for this service code is not defined")
+        
+
+        try:
+            consignstatus = ConsignStatus.objects.get(del_api_enum=svc_code_instance.del_api_enum, milestone_type="st")
+        except Exception as e:
+            raise Exception("Consignment Status is not defined")
+        order.del_api_enum = svc_code_instance.del_api_enum
+        order.svc_code = svc_code_instance
+        order.del_choice_id = delchoicesvccodemap.del_choice_id if delchoicesvccodemap else None 
+        order.del_slot_id = svccodedelslotmap.del_slot_id if svccodedelslotmap else None
+        consign_status_instance  = consignstatus
+        order.cnsgn_status = consign_status_instance
+        order.cnsgn_status_dt = datetime.now()
+        order.delivery_option_title = svc_code_instance.title
         # update shipping city name, billing city name
         # shipping_city = form_dict.get('shipping_city_back', None)
         # if shipping_city:
