@@ -2217,14 +2217,37 @@ def deactivate_user(request, pk,vendor_slug):
     user.save()
     return HttpResponseRedirect(success_url)
 
+@attr.s
+class StoreOrder(object):
+    id = attr.ib()
+    phone = attr.ib()
+    order_date = attr.ib()
+    order_total = attr.ib()
+    name = attr.ib(default="")
+    staff_name = attr.ib(default="")
+
 
 def store_purchased_orders(request, vendor_slug, template_name= 'dashboard/store_purchased_orders.html'):
     # if not (request.user.is_authenticated and request.user.is_superuser == True):
     #     return render(request, '404.html')
     vendor = get_object_or_404(Vendor, slug=vendor_slug)
-
+    order_list = []
     allow_admin_users_only(request)
     store_orders =   Order.objects.filter(on_store_purchase=True)
+    for store_order in store_orders:
+        order_creator = store_order.order_creators.first()
+        order = StoreOrder(
+        id=store_order.id ,
+        name=store_order.shipping_name,
+        phone=store_order.phone,
+        order_date=store_order.order_date,
+        order_total=store_order.order_total,
+        staff_name=order_creator.staff_name if order_creator else "",
+            )
+        
+        order_list.append(order)
+
+
     vendor_title = vendor.title
     return render(request, template_name, locals())
 
@@ -2239,93 +2262,137 @@ def purchase_create_order(request, vendor_slug, template_name="dashboard/purchas
     if request.method == 'POST':
         form = CustomerDataForm(request.POST)
         item_formset = PurchaseItemFormset(request.POST, prefix='item')
-        if form.is_valid() and item_formset.is_valid():
-            item_formset_cleaned_data_list = []
-            with transaction.atomic():
-                order_obj = Order.objects.create(
-                    on_store_purchase=True,
-                    shipping_name=form.cleaned_data.get('name'),
-                    email=form.cleaned_data.get('email'),
-                    phone=form.cleaned_data.get('phone'),
-                    order_date=datetime.now(),
-                    delivery_date=datetime.now(),
-                    transaction_id="abcd",
-                    vendor=vendor,
-                    del_api_enum="self",
-                    shipping_address_1=vendor.addressline1,
-                    shipping_country=vendor.state.country.name,
-                    shipping_zip=vendor.zipcode,
-                    billing_name=form.cleaned_data.get('name'),
-                    billing_address_1=vendor.addressline1,
-                    billing_country=vendor.state.country.name,
-                    billing_zip=vendor.zipcode,
-                    ip_address = "not found",
-                    )
-                if request.META.get('REMOTE_ADDR') and request.META.get('REMOTE_ADDR') != '':
-                    order_obj.ip_address = request.META.get('REMOTE_ADDR')
-                o_total = 0
-                for item_form in item_formset:
-                    item_form_cleaned_data_dict = item_form.cleaned_data
-                    vp_id = item_form.cleaned_data.get('vendor_product_id')
-                    qty = item_form.cleaned_data.get('quantity')
-                    if vp_id:
-                        vp = catalog_models.VendorProduct.objects.select_related('product').get(id=vp_id)
-                        intra_state_taxes = catalog_models.IntraStateTax.objects.filter(product_id=vp.product_id) \
-                            .select_related('tax_class')
-                        tax_classes = []
-                        if intra_state_taxes:
-                            tax_classes = [t.tax_class for t in intra_state_taxes]
-                        vp.set_tax_classes(tax_classes)
-                        oi = OrderItem()
-                        oi.title = vp.product.title
-                        oi.quantity = qty
-                        oi.vendor_product = vp
-                        # create order item for each cart item
-                        oi.price_excl_tax = vp.get_price_excl_tax()
-                        oi.discount_percent = vp.get_discount_percent()
-                        oi.discounted_price = vp.get_discounted_price_excl_tax()
-                        oi.order = order_obj
+        if request.is_ajax():
+            if form.is_valid() and item_formset.is_valid():
 
-                        oi.tax_class = None
-                        oi.tax_class_title = None
-                        oi.tax_class_percent = decimal.Decimal(0)
-                        # oi.tax_class = vp.get_tax_class()
-                        # oi.tax_class_title = vp.get_tax_class_title()
-                        # oi.tax_class_percent = vp.get_tax_percent()
-                        oi.price = vp.get_price()
+                # valid_date_range =  validate_date_range(form.cleaned_data, None, fk_rel_model)
+                # if  valid_date_range:
+                initial_items =[]
+                for f in item_formset:
+                    # print(f.cleaned_data)
+                    data_dict = f.cleaned_data
+                    vp_id = data_dict.get('vendor_product_id')
+                    qty = data_dict.get('quantity')
+                    delete = data_dict.get('DELETE')
+                    if not delete:
+                        if not qty:
+                            qty = 1
+                        if vp_id:
+                            vp = catalog_models.VendorProduct.objects.select_related('product').get(id=vp_id)
 
-                        oi.tax_amount = vp.get_tax_amount()
-                        oi.item_total = vp.get_price()*qty
-                        o_total += vp.get_price()*qty
+                            tmp_dict = {
+                                "vendor_product_name":vp.get_title,
+                                "vendor_product_id":vp.id,
+                                "price":vp.get_price(),
+                                "quantity":qty,
+                                "item_total":vp.get_price()*qty,
+                            }
+                            initial_items.append(tmp_dict)
 
-                        oi.weight_in_grams = vp.product.get_weight_in_grams()
-                        oi.total_weight_in_grams = vp.product.get_weight_in_grams()*qty
-
-                        oi.universal_product_sku = vp.product.get_universal_product_sku()
-                        oi.vendor_sku = vp.get_vendor_sku()
-
-                        oi.hsn_code = vp.product.get_hsn_code()
-                        oi.hsn_code_title = vp.product.get_hsn_code().title if vp.product.get_hsn_code() else None
-
-                        oi.save()
-
-
-                        for tax_class, tax_amount in vp.get_tax_split(qty):
-
-                            OrderItemTax.objects.create(order_item = oi , tax_class = tax_class, tax_class_title = tax_class.get_tax_class_title() , tax_class_percent = tax_class.get_tax_percent() , tax_amount = tax_amount)
-                order_obj.order_total = o_total
-                order_obj.save()
-                order_obj.status=Order.SHIPPED
-                order_obj.save()
-                OrderGenUser.objects.create(order=order_obj, user=request.user)
-            success_url = reverse('bill_view' ,kwargs={"vendor_slug":vendor_slug, "pk":order_obj.id})
-            return HttpResponseRedirect(success_url)
-                    # order_items.append(oi)
+                item_formset = PurchaseItemFormset(initial=initial_items, prefix="item")
+                item_formset.extra = 1
+                context = { 'form':form , 'item_formset': item_formset, 'vendor_slug':vendor_slug }
+                tmpl_name = 'dashboard/purchase_create_order_partial_form.html'
+                # print("come successfully")
+                return render(request, tmpl_name, context)
+            else:
+                print("error")
+                context = { 'form':form , 'item_formset': item_formset, 'vendor_slug':vendor_slug }
+                tmpl_name = 'dashboard/purchase_create_order_partial_form.html'
+                # print("come successfully")
+                return render(request, tmpl_name, context)
 
 
         else:
-            print(form.errors)
-            print(item_formset.errors)
+
+            if form.is_valid() and item_formset.is_valid():
+                item_formset_cleaned_data_list = []
+                staff_name = form.cleaned_data.get('staff_name')
+                with transaction.atomic():
+                    order_obj = Order.objects.create(
+                        on_store_purchase=True,
+                        shipping_name=form.cleaned_data.get('name'),
+                        email=form.cleaned_data.get('email'),
+                        phone=form.cleaned_data.get('phone'),
+                        order_date=datetime.now(),
+                        delivery_date=datetime.now(),
+                        transaction_id="abcd",
+                        vendor=vendor,
+                        del_api_enum="self",
+                        shipping_address_1=vendor.addressline1,
+                        shipping_country=vendor.state.country.name,
+                        shipping_zip=vendor.zipcode,
+                        billing_name=form.cleaned_data.get('name'),
+                        billing_address_1=vendor.addressline1,
+                        billing_country=vendor.state.country.name,
+                        billing_zip=vendor.zipcode,
+                        ip_address = "not found",
+                        )
+                    if request.META.get('REMOTE_ADDR') and request.META.get('REMOTE_ADDR') != '':
+                        order_obj.ip_address = request.META.get('REMOTE_ADDR')
+                    o_total = 0
+                    for item_form in item_formset:
+                        item_form_cleaned_data_dict = item_form.cleaned_data
+                        vp_id = item_form.cleaned_data.get('vendor_product_id')
+                        qty = item_form.cleaned_data.get('quantity')
+                        if vp_id:
+                            vp = catalog_models.VendorProduct.objects.select_related('product').get(id=vp_id)
+                            intra_state_taxes = catalog_models.IntraStateTax.objects.filter(product_id=vp.product_id) \
+                                .select_related('tax_class')
+                            tax_classes = []
+                            if intra_state_taxes:
+                                tax_classes = [t.tax_class for t in intra_state_taxes]
+                            vp.set_tax_classes(tax_classes)
+                            oi = OrderItem()
+                            oi.title = vp.product.title
+                            oi.quantity = qty
+                            oi.vendor_product = vp
+                            # create order item for each cart item
+                            oi.price_excl_tax = vp.get_price_excl_tax()
+                            oi.discount_percent = vp.get_discount_percent()
+                            oi.discounted_price = vp.get_discounted_price_excl_tax()
+                            oi.order = order_obj
+
+                            oi.tax_class = None
+                            oi.tax_class_title = None
+                            oi.tax_class_percent = decimal.Decimal(0)
+                            # oi.tax_class = vp.get_tax_class()
+                            # oi.tax_class_title = vp.get_tax_class_title()
+                            # oi.tax_class_percent = vp.get_tax_percent()
+                            oi.price = vp.get_price()
+
+                            oi.tax_amount = vp.get_tax_amount()
+                            oi.item_total = vp.get_price()*qty
+                            o_total += vp.get_price()*qty
+
+                            oi.weight_in_grams = vp.product.get_weight_in_grams()
+                            oi.total_weight_in_grams = vp.product.get_weight_in_grams()*qty
+
+                            oi.universal_product_sku = vp.product.get_universal_product_sku()
+                            oi.vendor_sku = vp.get_vendor_sku()
+
+                            oi.hsn_code = vp.product.get_hsn_code()
+                            oi.hsn_code_title = vp.product.get_hsn_code().title if vp.product.get_hsn_code() else None
+
+                            oi.save()
+
+
+                            for tax_class, tax_amount in vp.get_tax_split(qty):
+
+                                OrderItemTax.objects.create(order_item = oi , tax_class = tax_class, tax_class_title = tax_class.get_tax_class_title() , tax_class_percent = tax_class.get_tax_percent() , tax_amount = tax_amount)
+                    order_obj.order_total = o_total
+                    order_obj.save()
+                    order_obj.status=Order.SHIPPED
+                    order_obj.save()
+                    OrderGenUser.objects.create(order=order_obj, user=request.user, staff_name=staff_name)
+                success_url = reverse('bill_view' ,kwargs={"vendor_slug":vendor_slug, "pk":order_obj.id})
+                return HttpResponseRedirect(success_url)
+                        # order_items.append(oi)
+
+
+            else:
+                print(form.errors)
+                print(item_formset.errors)
 
     else:
 

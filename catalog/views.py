@@ -2867,7 +2867,6 @@ def build_facet(request, search_url_full_path, data, show_extra_filters, categor
     num_found = response.get('numFound')
     facet_counts = data.get('facet_counts')
     stats = data.get('stats')
-
     if num_found > 0:
         facet_fields = facet_counts.get('facet_fields')
         vendor_facet = facet_fields.get('vendor_id', [])
@@ -2988,18 +2987,24 @@ def build_facet(request, search_url_full_path, data, show_extra_filters, categor
         discount_percent = stats_fields.get('discount_percent', {})
 
         if price.get('min') and price.get('max'):
-            price.update({'min': math.floor(price.get('min', 0.0))})
-            price.update({'max': math.ceil(price.get('max', 0.0))})
-            price.update({'sum': math.ceil(price.get('sum', 0.0))})
-            price.update({'mean': math.ceil(price.get('mean', 0.0))})
-            price.update({'stddev': math.ceil(price.get('stddev', 0.0))})
+            print(price.get('stddev', 0.0),'stddev')
+            price.update({'min': math.floor(decimal.Decimal(price.get('min', 0.0)))})
+            price.update({'max': math.ceil(decimal.Decimal(price.get('max', 0.0)))})
+            price.update({'sum': math.ceil(decimal.Decimal(price.get('sum', 0.0)))})
+            price.update({'mean': math.ceil(decimal.Decimal(price.get('mean', 0.0)))})
+            try:
+                price.update({'stddev': math.ceil(decimal.Decimal(price.get('stddev', 0.0)))})
+            except:
+                price.update({'stddev':0.0})
+
+            print(price.get('stddev', 0.0),'stddev after ceil')
 
         if discount_percent.get('min') and discount_percent.get('max'):
-            discount_percent.update({'min': math.floor(discount_percent.get('min', 0.0))})
-            discount_percent.update({'max': math.ceil(discount_percent.get('max', 0.0))})
-            discount_percent.update({'sum': math.ceil(discount_percent.get('sum', 0.0))})
-            discount_percent.update({'mean': math.ceil(discount_percent.get('mean', 0.0))})
-            discount_percent.update({'stddev': math.ceil(discount_percent.get('stddev', 0.0))})
+            discount_percent.update({'min': math.floor(decimal.Decimal(discount_percent.get('min', 0.0)))})
+            discount_percent.update({'max': math.ceil(decimal.Decimal(discount_percent.get('max', 0.0)))})
+            discount_percent.update({'sum': math.ceil(decimal.Decimal(discount_percent.get('sum', 0.0)))})
+            discount_percent.update({'mean': math.ceil(decimal.Decimal(discount_percent.get('mean', 0.0)))})
+            discount_percent.update({'stddev': math.ceil(decimal.Decimal(discount_percent.get('stddev', 0.0)))})
 
     return vendor_list, categories_list, brand_list, price, discount_percent
 
@@ -3472,6 +3477,7 @@ def search_products(request, template_name="search/search.html"):
         sorting_list = res_sorting_list
 
     page = check_and_convert_int(page)
+    # print(min_price,max_price,'min_price max_price')
     if settings.ECOMM_COUNTRY == "IN":
         serviceable_list = get_user_pincode_vendors(request)
         kwargs.update({

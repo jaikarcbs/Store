@@ -1205,7 +1205,7 @@ def get_user_address(request, address_type):
 
 @api_view(['GET','DELETE','PUT'])
 @permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication,))
+@authentication_classes((TokenAuthentication,BasicAuthentication,SessionAuthentication))
 def Edit_delete_user_address(request,pk):
     # for setting default
     # {

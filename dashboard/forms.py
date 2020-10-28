@@ -2612,6 +2612,7 @@ OrderItemEditFormset = forms.formset_factory(OrderItemEditForm, extra=0)
 
 
 class CustomerDataForm(forms.Form):
+    staff_name = forms.CharField(max_length=255, required=False)
     name = forms.CharField(max_length=255, required=False)
     phone = forms.CharField(max_length=20)
     email = forms.CharField(max_length=255, required=False)

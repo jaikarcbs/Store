@@ -1,0 +1,38 @@
+{% load crispy_forms_tags %}
+{% load catalog_filters %}
+{% load catalog_tags %}
+{{ajax_error}}
+{% if messages %}
+<div class="col-md-12">
+    <font style="color:red;">{{messages}}</font>
+</div>
+{% endif %}
+{{ item_formset.management_form }}
+{{ item_formset.non_form_errors.as_ul }}
+<table id="formset" class="form">
+    {% for form in item_formset.forms %}
+    {% if forloop.first %}
+    <thead>
+        <tr>
+            {% for field in form.visible_fields %}
+            <th>{{ field.label|capfirst }}</th>
+            {% endfor %}
+        </tr>
+    </thead>
+    {% endif %}
+    <tr class="{% cycle row1 row2 %} formset_row">
+        {% for field in form.visible_fields %}
+        <td>
+            {% if forloop.first %}
+            {% for hidden in form.hidden_fields %}
+            {{ hidden }}
+            {% endfor %}
+            {% endif %}
+            {{ field.errors.as_ul }}
+            {{ field|as_crispy_field }}
+        </td>
+        {% endfor %}
+    </tr>
+    {% endfor %}
+</table>
+<br>
