@@ -167,10 +167,10 @@
                                                     <td>Price({{cart_summary}} items)</td>
                                                     <td class="text-right"><strong>{{total_price|currency}}</strong></td>
                                                 </tr>
-                                                <tr class="cart_border_bottom">
+                                                <!-- <tr class="cart_border_bottom">
                                                     <td>Shipping Charges:</td>
                                                     <td class="text-right"></i><strong>{{shipping_charges|currency}}</strong></td>
-                                                </tr>
+                                                </tr> -->
                                                 {% if ecomm_country == "UK" %}
                                                     <tr>
                                                         <tbody>
@@ -182,14 +182,14 @@
                                                         </tbody>
                                                     </tr>
                                                 {% endif %}
-                                                <tr>
+                                                <!-- <tr>
                                                     <td>Total Price</td>
                                                     {% if ecomm_country == "UK" %}
                                                         <td class="text-right" id="cart_total">{{cart_total|currency}}</strong></td>
                                                     {% else %}
                                                         <td class="text-right"><strong>{{cart_total|currency}}</strong></td>
                                                     {% endif %}
-                                                </tr>
+                                                </tr> -->
                                                 <tr>
                                                     {% if request.user.is_authenticated and request.user.is_staff == False %}
 

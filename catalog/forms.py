@@ -78,13 +78,20 @@ class ProductReviewForm(forms.ModelForm):
 
             # ButtonHolder(
             #     Button('submit_review', 'Submit', ), Button('cancel_review','Cancel')
+          
             # )
+
+           
         )
+
+
 
     class Meta:
         model = ProductReview
         exclude = ('user', 'vendor_product', 'is_approved')
 
+        widgets = {'content': forms.Textarea(attrs={'rows':2}),
+            }
 class HomePageConfigForm(forms.Form):
     height = forms.CharField(max_length=50, required=False, initial=300)
     mobile_view_height = forms.CharField(max_length=50, required=False, initial=200)

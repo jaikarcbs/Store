@@ -4359,6 +4359,7 @@ def order_item_cancel_partial(request, order_id,item_id, template_name="accounts
 
     else:
         order_cancel_form = OrderCancelItemForm()
+        order_cancel_form_cod = OrderCancelItemForm()
 
     return render(request, template_name, locals())
 

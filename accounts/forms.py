@@ -1357,7 +1357,7 @@ class OrderReturn2Form(forms.ModelForm):
             # 'status',
         )
 
-        widgets = {'comments': forms.Textarea(), }
+        widgets = {'comments': forms.Textarea(attrs={'rows':4}), }
 
     def clean(self):
         cleaned_data = super(OrderReturn2Form, self).clean()
@@ -2226,7 +2226,7 @@ class OrderCancel3Form(forms.ModelForm):
             # 'status',
         )
 
-        widgets = {'reason': forms.Textarea(attrs={'rows':6}),
+        widgets = {'reason': forms.Textarea(attrs={'rows':2}),
          }
 
 class OrderCancel2Form(forms.ModelForm):
@@ -2261,7 +2261,7 @@ class OrderCancel2Form(forms.ModelForm):
          }
 
 class OrderCancelItemForm(forms.Form):
-    reason = forms.CharField(widget=forms.Textarea(),required=True)
+    reason = forms.CharField(widget=forms.Textarea(attrs={'rows':2}),required=True)
 
     def __init__(self, *args, **kwargs):
         super(OrderCancelItemForm, self).__init__(*args, **kwargs)
