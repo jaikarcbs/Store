@@ -2221,7 +2221,9 @@ def deactivate_user(request, pk,vendor_slug):
 class StoreOrder(object):
     id = attr.ib()
     phone = attr.ib()
+    order_date = attr.ib()
     order_total = attr.ib()
+    name = attr.ib(default="")
     staff_name = attr.ib(default="")
 
 
@@ -2236,7 +2238,9 @@ def store_purchased_orders(request, vendor_slug, template_name= 'dashboard/store
         order_creator = store_order.order_creators.first()
         order = StoreOrder(
         id=store_order.id ,
+        name=store_order.shipping_name,
         phone=store_order.phone,
+        order_date=store_order.order_date,
         order_total=store_order.order_total,
         staff_name=order_creator.staff_name if order_creator else "",
             )

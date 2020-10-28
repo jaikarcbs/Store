@@ -57,6 +57,8 @@
                    <thead>
                       <tr>
                           <th>Order #</th>
+                          <th>Order Date</th>
+                          <th>Customer Name</th>
                           <th>Customer Contact</th>
                           <th>Total</th>
                           <th>Created By</th>
@@ -68,6 +70,8 @@
                       {% for order in order_list %}
                       <tr>
                           <td>{{order.id}}</td>
+                          <td>{{order.order_date}}</td>
+                          <td>{{order.name}}</td>
                           <td>{{order.phone}}</td>
                           <td>{{order.order_total}}</td>
                           <td>{{order.staff_name}}</td>
