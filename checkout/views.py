@@ -1457,10 +1457,10 @@ def coupon_info_validate(request):
                 user_profile = model_to_dict(user_profile)
                 for useraddress in user_address_default:
                     user_address_dict = model_to_dict(useraddress)
+                    initial_data_dict['email'] = user_profile['email']
+                    initial_data_dict['phone'] = user_profile['phone']
+                    initial_data_dict['gst_no'] = user_profile['gst_no']
                     if user_address_dict['address_type'] == 'shipping_information':
-                        initial_data_dict['email'] = user_profile['email']
-                        initial_data_dict['phone'] = user_profile['phone']
-                        initial_data_dict['gst_no'] = user_profile['gst_no']
                         initial_data_dict['shipping_name'] = user_address_dict['name']
                         initial_data_dict['shipping_phone_no'] = user_address_dict['phone_no']
                         initial_data_dict['shipping_address_1'] = user_address_dict['address_1']
@@ -1671,7 +1671,14 @@ def payment_method_validate(request):
             # can_avail_credit = self.get_cleaned_data_for_step('paytype')['can_avail_credit']
             payment_method = payment_method_form.cleaned_data['payment_method']
             delivery_option = payment_method_form.cleaned_data['delivery_option']
-
+            # print(delivery_option,"delivery_option")
+            delivery_choice = None
+            delivery_slot = None
+            delivery_args =  {
+                    'svc_code_id':delivery_option,
+                    'del_choice_id':delivery_choice,
+                    'del_slot_id':delivery_slot,
+                }
             avail_credit = False
             if "avail_credit" in payment_method_form.cleaned_data:
                 avail_credit = payment_method_form.cleaned_data['avail_credit']
@@ -1684,11 +1691,11 @@ def payment_method_validate(request):
                 
                 carts = cart2.get_carts_for_checkout(request, shipping_state=shipping_state.iso_code,
                                                 payment_method=payment_method,delivery_option_id=delivery_option,
-                                                 avail_credit=avail_credit, coupon_code=coupon_code, redeem_reward_points=redeem_reward_points)
+                                                 avail_credit=avail_credit, coupon_code=coupon_code, redeem_reward_points=redeem_reward_points, delivery_args=delivery_args)
             else:  
                 carts = cart2.get_carts_for_checkout(request, shipping_state=None,
                                                 payment_method=payment_method,delivery_option_id=delivery_option,
-                                                 avail_credit=avail_credit, coupon_code=coupon_code, redeem_reward_points=redeem_reward_points)
+                                                 avail_credit=avail_credit, coupon_code=coupon_code, redeem_reward_points=redeem_reward_points, delivery_args=delivery_args)
             
 
             address_dict = addr_form.cleaned_data
@@ -2460,6 +2467,8 @@ def get_shipping_charges(request):
 def get_cash_on_delivery_charges(request):
     postdata = request.POST.copy()
     delivery_option = postdata.get('delivery_option', None)
+    delivery_choice = postdata.get('delivery_choice', None)
+    delivery_slot = postdata.get('delivery_slot', None)
     shipping_state = postdata.get('shipping_state', None)
     payment_method = postdata.get('payment_method', None)
     avail_credit = postdata.get('avail_credit', None)
@@ -2491,10 +2500,15 @@ def get_cash_on_delivery_charges(request):
     #     avail_credit=False
 
     # print delivery_option
+    delivery_args = {
+                    'svc_code_id':delivery_option,
+                    'del_choice_id':delivery_choice,
+                    'del_slot_id':delivery_slot,
+                }
     carts = cart2.get_carts_for_checkout(request, shipping_state=shipping_state,
                                          delivery_option_id=delivery_option, avail_credit=avail_credit,
                                          payment_method=payment_method,
-                                         coupon_code=coupon_code, redeem_reward_points=redeem_reward_points)
+                                         coupon_code=coupon_code, redeem_reward_points=redeem_reward_points,delivery_args=delivery_args)
 
     # print carts.__dict__
 
