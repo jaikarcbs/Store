@@ -2616,10 +2616,17 @@ class CustomerDataForm(forms.Form):
     name = forms.CharField(max_length=255, required=False)
     phone = forms.CharField(max_length=20)
     email = forms.CharField(max_length=255, required=False)
-    grand_total = forms.DecimalField(initial=0,min_value=0, required=False, label=False)
+    grand_total = forms.DecimalField(initial=0.0,min_value=0, required=False)
+    saved_amount = forms.DecimalField(initial=0.0,min_value=0, required=False)
+    payment_mode = forms.ChoiceField(choices=[("cash", "Cash"), ("card","Card")], required=False, initial='cash')
+    delivery_instructions = forms.CharField(max_length=255, required=False)
+
     def __init__(self, *args, **kwargs):
         super(CustomerDataForm, self).__init__(*args, **kwargs)
         self.fields['grand_total'].widget.attrs['readonly'] = True
+        self.fields['saved_amount'].widget.attrs['readonly'] = True
+        self.fields['payment_mode'].widget = forms.RadioSelect()
+        self.fields['delivery_instructions'].widget = forms.Textarea(attrs={'placeholder': 'Instructions here...', 'rows':3})
         # self.fields['grand_total'].widget.attrs['label'] = ''
         # self.fields['grand_total'].widget.attrs['class'] = 'col-md-2'
 
@@ -2629,6 +2636,7 @@ class PurchaseItemForm(forms.Form):
     price = forms.CharField(max_length=20, required=False)
     quantity = forms.IntegerField(required=False, initial=0,min_value=0)
     item_total = forms.DecimalField(required=False, initial=0,min_value=0)  # quantity*price
+    item_save = forms.DecimalField(required=False, initial=0.0,min_value=0)  # quantity*price
 
     def __init__(self, *args, **kwargs):
         super(PurchaseItemForm, self).__init__(*args, **kwargs)
@@ -2640,7 +2648,9 @@ class PurchaseItemForm(forms.Form):
         self.fields['price'].widget.attrs['readonly'] = True
         self.fields['item_total'].widget.attrs['readonly'] = True
         self.fields['vendor_product_id'].widget = forms.HiddenInput()
+        self.fields['item_save'].widget = forms.HiddenInput()
         self.fields['item_total'].widget.attrs['class'] = 'item_total'
+        self.fields['item_save'].widget.attrs['class'] = 'item_save'
 
 
 PurchaseItemFormset = forms.formset_factory(PurchaseItemForm, extra=0)

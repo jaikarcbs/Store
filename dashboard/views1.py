@@ -2279,13 +2279,14 @@ def purchase_create_order(request, vendor_slug, template_name="dashboard/purchas
                             qty = 1
                         if vp_id:
                             vp = catalog_models.VendorProduct.objects.select_related('product').get(id=vp_id)
-
+                            save_amt = (vp.price_incl_tax - vp.get_discounted_price_incl_tax())*qty
                             tmp_dict = {
                                 "vendor_product_name":vp.get_title,
                                 "vendor_product_id":vp.id,
                                 "price":vp.get_price(),
                                 "quantity":qty,
                                 "item_total":vp.get_price()*qty,
+                                "item_save":save_amt,
                             }
                             initial_items.append(tmp_dict)
 
@@ -2296,7 +2297,7 @@ def purchase_create_order(request, vendor_slug, template_name="dashboard/purchas
                 # print("come successfully")
                 return render(request, tmpl_name, context)
             else:
-                print("error")
+                print("error", form.errors, item_formset.errors)
                 context = { 'form':form , 'item_formset': item_formset, 'vendor_slug':vendor_slug }
                 tmpl_name = 'dashboard/purchase_create_order_partial_form.html'
                 # print("come successfully")

@@ -1,10 +1,14 @@
 {% load crispy_forms_tags %}
 {% load catalog_filters %}
-<div class="modal-header">
+<div class="modal-header border-0">
     
 
-                    <h4>Return Form for Order# {{ order.id }} </h4>
+                    <!-- <h4>Return Form for Order# {{ order.id }} </h4> -->
+                    <!-- <div class="col-md-3  font_size_14"> -->
+                        <p class="mb-0"><strong>RETURN FORM FOR ORDER : </strong></p>
+                        <p class="color_green"><strong>&nbsp;&nbsp;{{order.id}}</strong></p>
 
+                    <!-- </div> -->
         
         <a type="button" class="close" data-dismiss="modal" aria-label="Close">
           <span aria-hidden="true">&times;</span>
@@ -15,42 +19,46 @@
     <div class="row">
         
 
-        <div class="col-md-3">
-            <p><strong>Ordered on : </strong>{{order.order_date}} </p>
+        <div class="col-md-3  font_size_13">
+            <p class="mb-0"><strong>ORDERED ON</strong></p>
+             <p class="color_green"><strong>{{order.order_date}}</strong></p>
 
         </div>
 
         {% if order.avail_credit %}
-        <div class="col-md-3">
+        <div class="col-md-3 pull-center font_size_13">
             <p><strong>Availed Credit Amount  :</strong> {{order.availed_credit_amount|currency}} </p>
         </div>
         {% endif %}
 
             {% if order.balance_payable_by_payment_method > 0 %}
-            <div class="col-md-3">
+            <div class=" col-md-3 mx-auto font_size_13">
 
-            <p><strong>Payment Method : </strong> {{order.get_payment_method_display}} </p>
+            <p class="mb-0"><strong>PAYMENT METHOD</strong></p> 
+               <p class="color_green"><strong>{{order.get_payment_method_display}}</strong> 
+              </p>
             </div>
             {% endif %}
 
-        <div class="col-md-3">
-            <p><strong>Order Status : </strong> {{order.get_status_display}} </p>
+        <div class="col-md-3 font_size_13">
+            <p class="mb-0"><strong>ORDER STATUS </strong></p>
+            <p class="color_green"><strong>{{order.get_status_display}}</strong></p>
 
         </div>
     </div>
 
     <div class="row">
-        <div class="col-md-4">
-        <p><strong>Sold by:</strong> {{order.vendor.title}}</p>
+        <div class="col-md-4 mt-3 font_size_13">
+        <p><strong>SOLD BY:</strong> {{order.vendor.title}}</p>
         </div>
 
-        <div class="col-md-4">
-            <p><strong>Order Value :</strong> {{order.order_total}} </p>
-            <p><strong>Shipping Charge : </strong>{{order.shipping_charges}} </p>
-            <p><strong>Cash On Delivery Charge : </strong>{{order.cash_on_delivery_charges}} </p>
+        <div class="col-md-4 font_size_13 mt-3 ml-4">
+            <p><strong>ORDER VALUE :</strong><span class="pull-right">
+            {{order.order_total}}</span></p>
+            <p><strong>SHIPPING CHARGE : </strong><span class="pull-right">{{order.shipping_charges}}</span></p>
+            <p><strong>COD CHARGE : </strong><span class="pull-right">{{order.cash_on_delivery_charges}}</span></p>
         </div>
-        <div class="col-md-4">
-        </div>
+        
     </div>
 
 <div id="form_wrapper">
