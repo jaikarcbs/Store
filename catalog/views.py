@@ -2988,18 +2988,18 @@ def build_facet(request, search_url_full_path, data, show_extra_filters, categor
         discount_percent = stats_fields.get('discount_percent', {})
 
         if price.get('min') and price.get('max'):
-            price.update({'min': math.floor(price.get('min', 0.0))})
-            price.update({'max': math.ceil(price.get('max', 0.0))})
-            price.update({'sum': math.ceil(price.get('sum', 0.0))})
-            price.update({'mean': math.ceil(price.get('mean', 0.0))})
-            price.update({'stddev': math.ceil(price.get('stddev', 0.0))})
+            price.update({'min': math.floor(float(price.get('min', 0.0)))})
+            price.update({'max': math.ceil(float(price.get('max', 0.0)))})
+            price.update({'sum': math.ceil(float(price.get('sum', 0.0)))})
+            price.update({'mean': math.ceil(float(price.get('mean', 0.0)))})
+            price.update({'stddev': math.ceil(float(price.get('stddev', 0.0)))})
 
         if discount_percent.get('min') and discount_percent.get('max'):
-            discount_percent.update({'min': math.floor(discount_percent.get('min', 0.0))})
-            discount_percent.update({'max': math.ceil(discount_percent.get('max', 0.0))})
-            discount_percent.update({'sum': math.ceil(discount_percent.get('sum', 0.0))})
-            discount_percent.update({'mean': math.ceil(discount_percent.get('mean', 0.0))})
-            discount_percent.update({'stddev': math.ceil(discount_percent.get('stddev', 0.0))})
+            discount_percent.update({'min': math.floor(float(discount_percent.get('min', 0.0)))})
+            discount_percent.update({'max': math.ceil(float(discount_percent.get('max', 0.0)))})
+            discount_percent.update({'sum': math.ceil(float(discount_percent.get('sum', 0.0)))})
+            discount_percent.update({'mean': math.ceil(float(discount_percent.get('mean', 0.0)))})
+            discount_percent.update({'stddev': math.ceil(float(discount_percent.get('stddev', 0.0)))})
 
     return vendor_list, categories_list, brand_list, price, discount_percent
 

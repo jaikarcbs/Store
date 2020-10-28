@@ -216,7 +216,7 @@
                     
                <a class="card-text color_mattgreen limit_prod_name " title="{{ i.vendor_product.product_title }}"
                href="{% url 'catalog_product' product_slug=i.vendor_product.product.slug %}?vendor_slug={{ i.vendor_product.vendor.slug }} ">
-                    <p class="card-text color_mattgreen limit_prod_name font_size_14"><strong>{{i.vendor_product.product.title|truncatechars:20}}</strong>
+                    <p class="card-text color_mattgreen limit_prod_name font_size_14"><strong>{{i.vendor_product.product.title|truncatechars:25}}</strong>
                     </p></a>
                     
       <form method="post" action="." class="form-inline add-prod-to-cart">

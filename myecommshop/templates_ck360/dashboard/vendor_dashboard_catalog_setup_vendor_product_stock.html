@@ -97,18 +97,20 @@ table.dataTable tr th.select-checkbox.selected::after {
  
 
 <div class="container-fluid ">
-     <div class="row">
-        <div class="col-md-4">
-     <form action="." method="POST" id="csv_form" enctype="multipart/form-data">
-            {{ csv_form.as_p }}
-            {% csrf_token %}
+     <div class="row ">
+        <div class="col-md-4 mt-auto">
+       <form action="." method="POST" id="csv_form" enctype="multipart/form-data">
+              {{ csv_form.as_p }}
+              {% csrf_token %}
 
-                <input type="submit" class="btn btn_outline_orange btn-block active upload-btn" name="csv" value="Upload Stock Csv">
-        </form>
+                  <input type="submit" class="btn btn_outline_orange btn-block active upload-btn" name="csv" value="Upload Stock Csv">
+          </form>
       </div>
       <div class="col-md-4 mt-auto">
        <a href="{% url 'vendor_dashboard_vendor_stock_csvfile' vendor_slug=vendor_slug %}" class="btn btn_outline_orange btn-block active">Download Stock Template</a>
-     </div></div>
+     </div>
+   </div>
+   <br>
 
        <div class="card mt-3">
         
