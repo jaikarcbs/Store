@@ -1189,12 +1189,12 @@ class UserCreateForm2(forms.Form):
                 css_class = 'row'
             ),
             Div(
-                Div(Field('email'), css_class='col-md-6'),
+                Div(Field('password'), css_class='col-md-6'),
+                Div(Field('password_confirmation'), css_class='col-md-6'),
                 css_class = 'row'
             ),
             Div(
-                Div(Field('password'), css_class='col-md-6'),
-                Div(Field('password_confirmation'), css_class='col-md-6'),
+                Div(Field('email'), css_class='col-md-6'),
                 css_class = 'row'
             ),
         )      
