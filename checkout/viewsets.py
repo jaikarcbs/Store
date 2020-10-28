@@ -2493,6 +2493,16 @@ class PaypalButton(APIView):
         currency =credentials.get('currency',None)
         return Response({'credentials': credentials,'client_id':client_id,'currency':currency}, template_name='checkout/api_paypal_button.html')
 
+    def post(self, request, format=None):
+        pg_method = OrderPayment.PAYPAL
+        data=request.data
+        credentials= get_pg_credential(request,pg_method)
+        client_id =credentials.get('client_id',None)
+        currency =credentials.get('currency',None)
+        return Response({'credentials': credentials,'client_id':client_id,'currency':currency}, template_name='checkout/api_paypal_button.html')
+
+        # return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
 # import requests
 # @api_view(['POST'])
 # @permission_classes((IsAuthenticated,))
