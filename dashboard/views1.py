@@ -2217,14 +2217,37 @@ def deactivate_user(request, pk,vendor_slug):
     user.save()
     return HttpResponseRedirect(success_url)
 
+@attr.s
+class StoreOrder(object):
+    id = attr.ib()
+    phone = attr.ib()
+    order_date = attr.ib()
+    order_total = attr.ib()
+    name = attr.ib(default="")
+    staff_name = attr.ib(default="")
+
 
 def store_purchased_orders(request, vendor_slug, template_name= 'dashboard/store_purchased_orders.html'):
     # if not (request.user.is_authenticated and request.user.is_superuser == True):
     #     return render(request, '404.html')
     vendor = get_object_or_404(Vendor, slug=vendor_slug)
-
+    order_list = []
     allow_admin_users_only(request)
     store_orders =   Order.objects.filter(on_store_purchase=True)
+    for store_order in store_orders:
+        order_creator = store_order.order_creators.first()
+        order = StoreOrder(
+        id=store_order.id ,
+        name=store_order.shipping_name,
+        phone=store_order.phone,
+        order_date=store_order.order_date,
+        order_total=store_order.order_total,
+        staff_name=order_creator.staff_name if order_creator else "",
+            )
+        
+        order_list.append(order)
+
+
     vendor_title = vendor.title
     return render(request, template_name, locals())
 

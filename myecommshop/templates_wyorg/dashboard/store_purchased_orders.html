@@ -57,18 +57,24 @@
                    <thead>
                       <tr>
                           <th>Order #</th>
+                          <th>Order Date</th>
+                          <th>Customer Name</th>
                           <th>Customer Contact</th>
                           <th>Total</th>
-                         
+                          <th>Created By</th>
+                          
                           <th>Action</th>
                       </tr>
                   </thead>
                   <tbody>
-                      {% for order in store_orders %}
+                      {% for order in order_list %}
                       <tr>
                           <td>{{order.id}}</td>
+                          <td>{{order.order_date}}</td>
+                          <td>{{order.name}}</td>
                           <td>{{order.phone}}</td>
                           <td>{{order.order_total}}</td>
+                          <td>{{order.staff_name}}</td>
                         <td>
                             <a class="btn btn-outline-success" href="{% url 'bill_view' vendor_slug=vendor_slug pk=order.id %}"> Bill View</a>
                          {#  <a href="{% url 'bill_view' vendor_slug=vendor_slug pk=order.id %}" class="btn btn_green btn-block active">Bill View</a></td> #}
