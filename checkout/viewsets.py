@@ -2483,6 +2483,52 @@ def get_vendor_payment_credential(request,pg_method,vendor_id):
 class PaypalButton(APIView):
     """
     A view that returns a Paypal Button.
+    {
+    "purchase_units": [
+        {
+            "amount": {
+                "currency_code": "GBP",
+                "value": "435.80",
+                "breakdown": {
+                    "item_total": {
+                        "currency_code": "GBP",
+                        "value": "380.00"
+                    },
+                    "shipping": {
+                        "currency_code": "GBP",
+                        "value": "55.80"
+                    }
+                }
+            },
+            "items": [
+                {
+                    "name": "Fuzi Apple 1kg",
+                    "quantity": 1,
+                    "unit_amount": {
+                        "currency_code": "GBP",
+                        "value": "190.00"
+                    }
+                },
+                {
+                    "name": "Ancient Kerala Mango Pickle Nirapara",
+                    "quantity": 1,
+                    "unit_amount": {
+                        "currency_code": "GBP",
+                        "value": "95.00"
+                    }
+                },
+                {
+                    "name": "Apple - Shimla",
+                    "quantity": 1,
+                    "unit_amount": {
+                        "currency_code": "GBP",
+                        "value": "95.00"
+                    }
+                }
+            ]
+        }
+    ]
+}
     """
     renderer_classes = [TemplateHTMLRenderer]
 
@@ -2493,13 +2539,14 @@ class PaypalButton(APIView):
         currency =credentials.get('currency',None)
         return Response({'credentials': credentials,'client_id':client_id,'currency':currency}, template_name='checkout/api_paypal_button.html')
 
-    def post(self, request, format=None):
+    def post(self, request, format='application/json'):
         pg_method = OrderPayment.PAYPAL
         data=request.data
+        print(data,'aaaaaaaaaa')
         credentials= get_pg_credential(request,pg_method)
         client_id =credentials.get('client_id',None)
         currency =credentials.get('currency',None)
-        return Response({'credentials': credentials,'client_id':client_id,'currency':currency}, template_name='checkout/api_paypal_button.html')
+        return Response({'paypal_data':data,'credentials': credentials,'client_id':client_id,'currency':currency}, template_name='checkout/api_paypal_button.html')
 
         # return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
