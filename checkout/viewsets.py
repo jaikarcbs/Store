@@ -1650,6 +1650,8 @@ class ValidateOrderInfoSerializer(serializers.Serializer):
                 total_save_amount += (cart_item.vendor_product.price_incl_tax - cart_item.vendor_product.get_discounted_price_incl_tax())*cart_item.quantity
         # return total_save_amount
         data['total_save_amount'] = total_save_amount
+
+
         # print(data)
         # tax_amount_splits = cart_item.get_tax_amount_split()
         # tmp = []
@@ -3170,7 +3172,22 @@ def general_checkout_page(request):
             serializer = ValidateOrderInfoSerializer(data=ord_data_dict, context={'request': request, })
             if serializer.is_valid(raise_exception=True):
                 data = serializer.save()
-                return Response(data, status=status.HTTP_201_CREATED)
+                payment_method = data_dict.get('payment_method', None)
+                credentials = {}
+                if not payment_method == "cod":
+                    try:
+                        credentials= get_pg_credential(request,payment_method)
+                    except Exception as e:
+                        import traceback
+                        traceback.print_exc()
+                        logger.exception("unexpected error!")
+                        raise e
+                    # credentials = get_pg_credential(request,payment_method)
+                success_data = {
+                'data':data,
+                'pg_data':credentials
+                }
+                return Response(success_data, status=status.HTTP_201_CREATED)
             return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
     except Exception as e:
         import traceback
