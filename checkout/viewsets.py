@@ -2529,6 +2529,12 @@ class PaypalButton(APIView):
         }
     ]
 }
+-------
+{'delivery_option': '2', 
+'show_slot': False,
+ 'show_choice': False,
+  'delivery_type': '2',
+  'delivery_slot': ''}
     """
     renderer_classes = [TemplateHTMLRenderer]
 
@@ -2543,10 +2549,84 @@ class PaypalButton(APIView):
         pg_method = OrderPayment.PAYPAL
         data=request.data
         print(data,'aaaaaaaaaa')
+        delivery_type = -1
+        delivery_slot = -1
+        cart_id = data.get('cart_id')
+        coupon_code = data.get('coupon_code')
+        delivery_option = data.get('delivery_option')
+        delivery_choice = data.get('delivery_type')
+        # currency = settings.CURRENCY_SYMBOL
         credentials= get_pg_credential(request,pg_method)
         client_id =credentials.get('client_id',None)
         currency =credentials.get('currency',None)
-        return Response({'paypal_data':data,'credentials': credentials,'client_id':client_id,'currency':currency}, template_name='checkout/api_paypal_button.html')
+        cart_total = 0
+        shipping_charges = 0
+        item_total = 0
+        tax_total = 0
+        paypal_items = []
+        delivery_type = delivery_choice
+        delivery_slot_text = data.get('delivery_slot')
+        if delivery_slot_text:
+            del_slot_splits = delivery_slot_text.split("-")
+
+            delivery_slot = del_slot_splits[1] 
+            delivery_slot_date = del_slot_splits[0] 
+
+        delivery_args = {
+            'svc_code_id':delivery_option,
+            'del_choice_id':delivery_choice,
+            'del_slot_id':delivery_slot,
+        }
+        if not delivery_type:
+            delivery_type = -1
+
+        if not delivery_slot:
+            delivery_slot = -1
+
+        if cart_id:
+            carts = cart2.get_carts_for_checkout(request, shipping_state=None,
+                                            payment_method=None,delivery_option_id='-1',
+                                             avail_credit=None,cart_id=cart_id, coupon_code=coupon_code, redeem_reward_points=None, delivery_args=delivery_args)
+        else:
+            carts = cart2.get_carts_for_checkout(request, shipping_state=None,
+                                                                payment_method=None,delivery_option_id='-1',
+                                                                 avail_credit=None, coupon_code=coupon_code, redeem_reward_points=None, delivery_args=delivery_args)
+
+
+        for c in carts.vendor_carts:
+            cart_total += c.grand_total
+            shipping_charges += c.shipping_charges
+            for item in c.cart_items:
+                item_total +=item.get_item_total()
+                tax_total +=item.get_tax_amount()
+                # paypal_dict.paypal_items.append({'name':item.vendor_product.product.title,'tax':{'currency_code':paypal_currency, 'value':str(item.get_tax_amount_per_item())}, 'quantity':item.quantity, 'unit_amount':{'currency_code':paypal_currency, 'value':str(item.get_price())}})
+                paypal_items.append({'name':item.vendor_product.product.title, 'quantity':item.quantity, 'unit_amount':{'currency_code':currency, 'value':str(item.get_price())}})
+
+        cart_total = "{:.2f}".format(cart_total)
+        shipping_charges = "{:.2f}".format(shipping_charges)
+        total_amount ={
+            'currency_code': currency,
+            'value':str(cart_total),
+            'breakdown': {
+            'item_total': {'currency_code':currency, 'value':str(item_total)},
+            # 'tax_total': {'currency_code':currency, 'value':str(tax_total)},
+            'shipping': {'currency_code':currency, 'value':str(shipping_charges)}
+            }
+            }
+
+        purchase_units = {
+        'purchase_units': [{
+            'amount':total_amount,
+            'items':paypal_items
+            }]
+            # 'redirect_urls': {
+            # 'return_url': paypal_surl,
+            # 'cancel_url': paypal_curl
+            # }
+            }
+        paypal_data = json.dumps(purchase_units)
+        print(paypal_data)
+        return Response({'paypal_data':paypal_data,'credentials': credentials,'client_id':client_id,'currency':currency}, template_name='checkout/api_paypal_button.html')
 
         # return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
