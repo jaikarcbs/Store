@@ -193,9 +193,11 @@ urlpatterns = [
     
     url(r'^(?P<vendor_slug>[\w-]+)/catalog_setup/images/upload/$', views.vendor_dashboard_upload_image, {}, 'vendor_dashboard_upload_image'),
     url(r'^(?P<vendor_slug>[\w-]+)/catalog_setup/images/upload/(?P<pk>\d+)/delete/$', views.delete_vendor_dashboard_upload_image, {}, 'delete_vendor_dashboard_upload_image'),
+    url(r'^(?P<vendor_slug>[\w-]+)/catalog_setup/images/csv/download/$', views.vendor_dashboard_image_csvfile, {}, 'vendor_dashboard_image_csvfile'),
     
     url(r'^catalog_setup/images/upload/$', views.super_admin_dashboard_upload_image, {}, 'super_admin_dashboard_upload_image'),
     url(r'^catalog_setup/images/upload/(?P<pk>\d+)/delete/$', views.delete_super_admin_dashboard_upload_image, {}, 'delete_super_admin_dashboard_upload_image'),
+    url(r'^catalog_setup/images/csv/download/$', views.superadmin_dashboard_image_csvfile, {}, 'superadmin_dashboard_image_csvfile'),
     
     url(r'^(?P<vendor_slug>[\w-]+)/catalog_setup/shipping_charges_group/$', views.vendor_dashboard_catalog_setup_shipping_charges, {}, 'vendor_dashboard_catalog_setup_shipping_charges'),
     url(r'^(?P<vendor_slug>[\w-]+)/catalog_setup/shipping_charges_group/add/$', views.vendor_dashboard_catalog_setup_add_shipping_charges, {}, 'vendor_dashboard_catalog_setup_add_shipping_charges'),

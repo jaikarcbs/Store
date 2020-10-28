@@ -13,19 +13,16 @@
   
     <!-- Include the PayPal JavaScript SDK -->
  <script src="https://www.paypal.com/sdk/js?client-id={{client_id}}&currency={{currency}}&intent=authorize&commit=false" ></script>
+ {% autoescape off %}
+
     <script>
         // Render the PayPal button into #paypal-button-container
+        var paypal_data = {{ paypal_data }}
         paypal.Buttons({
 
             // Set up the transaction
             createOrder: function(data, actions) {
-                return actions.order.create({
-                    purchase_units: [{
-                        amount: {
-                            value: '0.01'
-                        }
-                    }]
-                });
+                return actions.order.create(paypal_data);
             },
 
             // Finalize the transaction
@@ -42,5 +39,7 @@
 
         }).render('#paypal-button-container');
     </script>
+{% endautoescape %}
+
 </body>
     

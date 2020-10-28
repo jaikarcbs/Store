@@ -54,6 +54,24 @@
 .d-ordered-list.d-nostyle li, .d-unordered-list.d-nostyle li, ol.d-nostyle li, ul.d-nostyle li {
     list-style: none;
 }
+
+
+@media only screen and (max-width: 768px) {
+  /* For mobile phones: */
+.responsive_search {
+    max-width: 10px;
+    margin-right: -50px;
+    margin-left: -22px;
+  }
+}
+@media only screen and (max-width: 768px) {
+  /* For mobile phones: */
+.responsive_button {
+    margin-left: 314px;
+  }
+}
+
+
 </style>
 <div class="container-fluid p-0 m-0">
         {% if request.user.is_staff == False and request.user.is_superuser == False %}
@@ -106,11 +124,11 @@
             </ul>
             {% else %}
             <ul class="navbar-nav cloudkart_navbars mt-2 ml-2">
-                <li class="nav-item">
+                <li class="nav-item responsive_search">
                     <form class="form-inline my-2 my-lg-0" id="search" action="{% url 'search_products' %}" method="GET">
-                        <input type="text" class="form-control form-control-lg product_searchbar_vendor font_size_13" name="q" id="id_q" maxlength="255" autocomplete="off" value="{{ q|default_if_none:"" }}"
+                        <input type="text" class="form-control form-control-lg product_searchbar_vendor font_size_13 responsive_search" name="q" id="id_q" maxlength="255" autocomplete="off" value="{{ q|default_if_none:"" }}"
                   placeholder="Search for products here...">
-                        <button class="fa fa-search product_search_vendor product font_size_12 pr-search-btn" type="submit"></button>
+                        <button class="fa fa-search product_search_vendor product font_size_12 pr-search-btn responsive_button" type="submit"></button>
                         <input type="hidden" name="di" />
                         <input type="hidden" name="new_search_request" value="yes" />
                     {% csrf_token %}
@@ -118,6 +136,25 @@
                     
                 </li>
             </ul>
+
+{% comment %}
+            <ul class="navbar-nav cloudkart_navbars mt-2 ml-2 d-sm-none  d-md-none ">
+                <li class="nav-item d-sm-none  d-md-none" style="margin-right: -44px;">
+                    <form class="form-inline my-2 my-lg-0" id="search" action="{% url 'search_products' %}" method="GET">
+                        <input type="text" class="form-control form-control-lg product_searchbar_vendor font_size_13" name="q" id="id_q" maxlength="255" autocomplete="off" value="{{ q|default_if_none:"" }}"
+                  placeholder="Search for products here..." style="max-width: 10px; margin-right: -50px;margin-left: -22px;">
+                        <button class="fa fa-search product_search_vendor product font_size_12 pr-search-btn" type="submit"  style="margin-left: 292px;"></button>
+                        <input type="hidden" name="di" />
+                        <input type="hidden" name="new_search_request" value="yes" />
+                    {% csrf_token %}
+                    </form>
+                    
+                </li>
+            </ul>
+
+{% endcomment %}
+
+
             <ul class="navbar-nav cloudkart_navbar mt-2 ml-2">
                 <li class="nav-item" style="list-style: none ">
                     <a href="#" class="nav-link delivery_link city-navbar font_size_14 ml-4">
@@ -128,27 +165,50 @@
                 </li>
             </ul>
             {% endif %}
-            <ul class="navbar-nav ml-auto font_size_14 d-flex justify-content-between">
+            <ul class="navbar-nav ml-auto font_size_14 d-flex justify-content-between ">
                 {% if request.user.is_authenticated %}
-                    <li class="nav-item ml-1 mt-2">
+                    <li class="nav-item ml-1 mt-2 d-none d-sm-block">
                         {% wish_list_box request %}
                        
                     </li>
                     {% else %}
-                    <li class="nav-item ml-1 mt-2">
+                    <li class="nav-item ml-1 mt-2 d-none d-sm-block">
                         <a href="{% url 'wishlist' %}" class="no_decor">
                             <img src="{% static '/images/favourite.svg' %}" class="wishlist_cart">
                              <span class="badge badge_orange" id="wishlist_count">0</span>
                         </a>
                     </li>
                     {% endif %}
-                <li class="nav-item ml-4 mt-2">
+                <li class="nav-item ml-4 mt-2 d-none d-sm-block">
                     {% cart_box request %}
                 </li>
-                <li class="nav-item ml-3">
+                <li class="nav-item ml-3 d-none d-sm-block">
                     {% include '_account_bar.html' %}
                 </li>
             </ul>
+
+            <ul class="navbar-nav font_size_14 d-flex flex-row justify-content-between d-sm-none  d-md-none">
+                {% if request.user.is_authenticated %}
+                    <li class="nav-item ml-1 mt-2 d-sm-none  d-md-none">
+                        {% wish_list_box request %}
+                       
+                    </li>
+                    {% else %}
+                    <li class="nav-item ml-1 mt-2 d-sm-none  d-md-none">
+                        <a href="{% url 'wishlist' %}" class="no_decor">
+                            <img src="{% static '/images/favourite.svg' %}" class="wishlist_cart">
+                             <span class="badge badge_orange" id="wishlist_count">0</span>
+                        </a>
+                    </li>
+                    {% endif %}
+                <li class="nav-item ml-4 mt-2 d-sm-none  d-md-none">
+                    {% cart_box request %}
+                </li>
+                <li class="nav-item ml-3 d-sm-none  d-md-none">
+                    {% include '_account_bar.html' %}
+                </li>
+            </ul>
+
         </div>
     </nav>
     {% else %}

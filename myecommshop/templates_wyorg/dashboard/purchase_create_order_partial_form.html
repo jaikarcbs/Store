@@ -1,0 +1,77 @@
+{% load crispy_forms_tags %}
+{% load catalog_filters %}
+{% load catalog_tags %}
+{{ajax_error}}
+{% if messages %}
+<div class="col-md-12">
+    <font style="color:red;">{{messages}}</font>
+</div>
+{% endif %}
+<div class="card">
+    <div class="card-header" role="tab" id="headingTwo">
+        <h5><strong>
+                Customer Details</strong>
+        </h5>
+    </div>
+    <div class="card-body">
+        <div id="loading" style="display:none;">
+            <span id="load_text">loading...</span>
+        </div>
+        <div id="form_ajax" style="display:none;">
+            <span>Form submit successfully.</span>
+        </div>
+        <div id="addr_form_ajax_error" style="display:none;">
+            <p>There were some errors in the information you entered. Please correct the errors.</p>
+        </div>
+        <div class="row">
+            <div class="col-md-4">
+                {{form.name|as_crispy_field }}
+            </div>
+            <div class="col-md-4">
+                {{form.email|as_crispy_field }}
+            </div>
+            <div class="col-md-4">
+                {{form.phone|as_crispy_field }}
+            </div>
+        </div>
+    </div>
+</div>
+<br>
+<div class="card ">
+    <div class="card-header" role="tab" id="headingTwo">
+        <h5><strong>
+                Items List
+            </strong></h5>
+    </div>
+    <div class="card-body">
+        {{ item_formset.management_form }}
+        {{ item_formset.non_form_errors.as_ul }}
+        <table id="formset" class="form">
+            {% for form in item_formset.forms %}
+            {% if forloop.first %}
+            <thead>
+                <tr>
+                    {% for field in form.visible_fields %}
+                    <th>{{ field.label|capfirst }}</th>
+                    {% endfor %}
+                </tr>
+            </thead>
+            {% endif %}
+            <tr class="{% cycle row1 row2 %} formset_row">
+                {% for field in form.visible_fields %}
+                <td>
+                    {% if forloop.first %}
+                    {% for hidden in form.hidden_fields %}
+                    {{ hidden }}
+                    {% endfor %}
+                    {% endif %}
+                    {{ field.errors.as_ul }}
+                    {{ field|as_crispy_field }}
+                </td>
+                {% endfor %}
+            </tr>
+            {% endfor %}
+        </table>
+        <br>
+    </div>
+</div>

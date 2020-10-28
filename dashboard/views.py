@@ -2447,10 +2447,10 @@ def send_item_order_return_notification(request,order,order_item,order_return_it
 
     user_name = ""
     user_email = ""
-    if request.user.first_name:
-        user_name += request.user.first_name
-    if user_name and request.user.first_name:
-        user_name += " " + request.user.last_name
+    if order.user and order.user.first_name:
+        user_name += order.user.first_name
+    if user_name and order.user.first_name:
+        user_name += " " + order.user.last_name
 
     user_email = order.email
     try:
@@ -2467,7 +2467,7 @@ def send_item_order_return_notification(request,order,order_item,order_return_it
     try:
         logger.error("order notification to admin")
         send_mail_util('mailers_inline_css/order-return-notification.html', "Order Return Notification", email_list,
-                       request, {'order_id': order_id, 'username': user_name,'items':order_return_items,'status':status, 'comments' : comments, 'SITE_URL': SITE_URL})
+                       request, {'order_id': order_id, 'username': user_name,'items':order_return_items,'status':status,'refund_amt_total':refund_amt_total, 'comments' : comments, 'SITE_URL': SITE_URL})
     except Exception as e:
         # log errors to log file
         logger.exception("error while sending order notification email to admins.")
@@ -2869,7 +2869,9 @@ def payable_detail(request, v_paid_id, template_name='dashboard/payable_details.
 
     allow_admin_users_only(request)
     payable_details = PayableToVendorDetail.objects.filter(payable_to_vendor__id=v_paid_id).select_related('payable_to_vendor').select_related('payable_to_vendor__vendor').select_related('item_line')
-    vendor = payable_details[0].payable_to_vendor.vendor
+    vendor = None
+    if payable_details:
+        vendor = payable_details[0].payable_to_vendor.vendor
     context={
         'vendor':vendor,
         'payable_details':payable_details,
@@ -6476,7 +6478,7 @@ def vendor_dashboard_stock_download_data(request,vendor_slug):
     response['Content-Disposition'] = 'attachment;filename="inventory.csv"'  
     product_qs = Product.objects.all() 
     writer = csv.writer(response) 
-    print(product_qs) 
+    # print(product_qs) 
     writer.writerow(['header_row','product','qty'])  
     for prod in product_qs:
         if not prod.is_base_product:
@@ -7885,6 +7887,32 @@ def delete_super_admin_dashboard_upload_image(request,pk):
     dl.delete()
     messages.error(request,"Successfully Deleted Picture")
     return HttpResponseRedirect(success_url)
+
+def vendor_dashboard_image_csvfile(request,vendor_slug):
+    vendor = get_object_or_404(Vendor, slug=vendor_slug)
+    vendor_slug, vendor_title, vendor_admin = get_vendor_slug_and_title(request, vendor_slug)
+    response = HttpResponse(content_type='text/csv')  
+    response['Content-Disposition'] = 'attachment;filename="image_slug-{}.csv"'.format(vendor_title)  
+    image_qs = Picture.objects.filter(vendor__slug=vendor_slug).order_by('title')
+    writer = csv.writer(response)  
+    writer.writerow(['Title','Slug',])  
+    for image in image_qs:
+        writer.writerow([image.title,image.slug,])  
+    return response
+
+def superadmin_dashboard_image_csvfile(request):
+    response = HttpResponse(content_type='text/csv')  
+    response['Content-Disposition'] = 'attachment;filename="image_slug.csv"'  
+    image_qs = Picture.objects.all().order_by('title')
+    writer = csv.writer(response)  
+    writer.writerow(['Title','Slug','Store'])  
+    for image in image_qs:
+        if image.vendor:
+            writer.writerow([image.title,image.slug,image.vendor.title])  
+        else:
+            writer.writerow([image.title,image.slug,''])  
+    return response
+
 
 
 from .forms import VendorShippingChargesGroupForm,ShippingChargesSlabForm,SuperVendorShippingChargesGroupForm

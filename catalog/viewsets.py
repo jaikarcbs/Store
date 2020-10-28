@@ -53,7 +53,7 @@ from rest_framework.authentication import (BasicAuthentication,
 from rest_framework.authtoken.models import Token
 from rest_framework.decorators import (api_view, authentication_classes,
                                        permission_classes)
-from rest_framework.pagination import PageNumberPagination
+from rest_framework.pagination import PageNumberPagination,LimitOffsetPagination
 from rest_framework.permissions import IsAdminUser, IsAuthenticated
 from rest_framework.response import Response
 from search import search as search2
@@ -4328,8 +4328,11 @@ def make_pagechunk_json(page_chunk):
         jitm.product = None
         if itm.product:
           jitm.product = itm.product.title
+          jitm.product_slug = itm.product.slug
+          # jitm.vendor = itm.product_vendor
         jitm.product_vendor = None
         if itm.product_vendor:
+          jitm.vendor_id = itm.product_vendor.id
           jitm.product_vendor = itm.product_vendor.title
         jitm.vp_price = itm.vp_price
         jitm.vp_discounted_price = itm.vp_discounted_price
@@ -5168,10 +5171,10 @@ class VendorProductDetailPageSerializer(serializers.ModelSerializer):
         return rating_details
 
     def get_related_prods(self, obj):
-        vendor_product_data = VendorProduct.objects.get(product_id=obj.product.id)
+        # vendor_product_data = VendorProduct.objects.get(product_id=obj.product.id)
         vpid = None
         products_type = "related"
-        vendor_product = None
+        # vendor_product = None
         category = None
         category_slug = None
         vendor_slug = None
@@ -5189,19 +5192,19 @@ class VendorProductDetailPageSerializer(serializers.ModelSerializer):
         if request.user.is_authenticated and not request.user.is_staff and not request.user.is_superuser:
           cust = UserProfile.objects.select_related('customer_cat').get(user=request.user)
           cust_category = cust.customer_cat
-          print(cust_category,"gggggg")
+          # print(cust_category,"gggggg")
 
         if request.method == 'GET':
-            vpid = vendor_product_data.id
+            # vpid = vendor_product_data.id
             products_type = request.GET.get('products')
 
-            vendor_product = get_object_or_404(VendorProduct, pk=vpid)
+            # vendor_product = get_object_or_404(VendorProduct, pk=vpid)
 
-            exclude_product_fq = '-vendor_product_id:%s' % vendor_product.id
+            exclude_product_fq = '-vendor_product_id:%s' % obj.id
 
             extra_kwargs['exclude_product_fq'] = exclude_product_fq
 
-            category_qs = vendor_product.product.categories.all()
+            category_qs = obj.product.categories.all()
 
             q = '*:*'
             if category_qs.count() > 0:
@@ -5209,9 +5212,9 @@ class VendorProductDetailPageSerializer(serializers.ModelSerializer):
                 category_slug = category.slug
 
 
-            print(category_qs)
+            # print(category_qs)
             # if products_type == 'related':
-            q = 'vendor_product_id:%s' % vendor_product.id
+            q = 'vendor_product_id:%s' % obj.id
             if settings.ECOMM_COUNTRY == "UK":
                 row_title = 'Products related to this item'
                 extra_kwargs['mlt_field_list'] = 'product_title,price,score'
@@ -5240,7 +5243,7 @@ class VendorProductDetailPageSerializer(serializers.ModelSerializer):
         return products
 
     def get_similar_prods(self, obj):
-        vendor_product_data = VendorProduct.objects.get(product_id=obj.product.id)
+        # vendor_product_data = VendorProduct.objects.get(product_id=obj.product.id)
         vpid = None
         products_type = "similar"
         vendor_product = None
@@ -5261,25 +5264,25 @@ class VendorProductDetailPageSerializer(serializers.ModelSerializer):
         if request.user.is_authenticated and not request.user.is_staff and not request.user.is_superuser:
           cust = UserProfile.objects.select_related('customer_cat').get(user=request.user)
           cust_category = cust.customer_cat
-          print(cust_category,"gggggg")
+          # print(cust_category,"gggggg")
 
         if request.method == 'GET':
-            vpid = vendor_product_data.id
+            # vpid = vendor_product_data.id
             products_type = request.GET.get('products')
 
-            vendor_product = get_object_or_404(VendorProduct, pk=vpid)
+            # vendor_product = get_object_or_404(VendorProduct, pk=vpid)
 
-            exclude_product_fq = '-vendor_product_id:%s' % vendor_product.id
+            exclude_product_fq = '-vendor_product_id:%s' % obj.id
 
             extra_kwargs['exclude_product_fq'] = exclude_product_fq
 
-            category_qs = vendor_product.product.categories.all()
+            category_qs = obj.product.categories.all()
 
             q = '*:*'
             if category_qs.count() > 0:
                 category = category_qs.first()
                 category_slug = category.slug
-            print(category_qs)
+            # print(category_qs)
             # if products_type == 'similar':
             if settings.ECOMM_COUNTRY == "UK":
                 row_title = 'Products related to this category'
@@ -5538,7 +5541,7 @@ def landing_page_brand_catalog(request,pk):
 
         kwargs.update({
             "brands": brands,
-            "products_per_page": no_of_products,
+            "products_per_page": 30,
             "instock": availability_facet.get(instock).get('instock'),
             "sort": sorting_list,
             "min-price": min_price,
@@ -5548,7 +5551,7 @@ def landing_page_brand_catalog(request,pk):
         })
         data = search2.get_products_solr("*:*", **kwargs)
         products = build_products(request, cust_category, data)
-        paginator = PageNumberPagination()
+        paginator = LimitOffsetPagination()
 
         # paginator.page_size = 10
         result_page = paginator.paginate_queryset(products, request)
@@ -5639,7 +5642,8 @@ def landing_page_category_catalog(request,pk):
             show_paginator = True
 
         products = build_products(request, cust_category, data)
-        paginator = PageNumberPagination()
+        # paginator = PageNumberPagination()
+        paginator = LimitOffsetPagination()
 
         # paginator.page_size = 10
         result_page = paginator.paginate_queryset(products, request)
@@ -5743,7 +5747,8 @@ def landing_page_vendor_catalog(request,pk):
         response = data.get('response')
         products = build_products(request, cust_category, data)
 
-        paginator = PageNumberPagination()
+        # paginator = PageNumberPagination()
+        paginator = LimitOffsetPagination()
 
         # paginator.page_size = 10
 
@@ -5825,7 +5830,8 @@ def landing_page_catalog_new(request):
         response = data.get('response')
         products = build_products(request, cust_category, data)
 
-        paginator = PageNumberPagination()
+        # paginator = PageNumberPagination()
+        paginator = LimitOffsetPagination()
         # paginator.page_size = 100
         result_page = paginator.paginate_queryset(products, request)
 
@@ -6067,8 +6073,8 @@ def get_currency(request):
 def service_zipcode_api(request):
     postcode = request.POST.get('user_pref_pincode', None)
     vendor_slug = request.POST.get('vendor', None)
-    if settings.ECOMM_COUNTRY == "UK":
-        if request.method == 'POST':
+    if request.method == 'POST':
+        if settings.ECOMM_COUNTRY == "UK":
             import requests
             data = {}
             postdata = request.data
@@ -6115,6 +6121,9 @@ def service_zipcode_api(request):
                     data['message'] = "Service to  postcode  %s is available" % postcode
                     return Response({'result' : data})
         else:
+            postdata = request.data
+            postcode = postdata.get('user_pref_pincode', None)
+            vendor_slug = postdata.get('vendor', None)
             if not vendor_slug:
                 v_zp = VendorZipCode.objects.filter(zipcode__zipcode=postcode)
             else:
@@ -6134,6 +6143,7 @@ def service_zipcode_api(request):
                 data['success'] = True
                 data['message'] = "Service to  pincode  %s is available" % postcode
                 return Response({'result' : data})
+
 
 
     else:

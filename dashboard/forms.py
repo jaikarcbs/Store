@@ -695,37 +695,37 @@ class OrderReturnUpdateForm(forms.ModelForm):
 
         self.fields['status'].required = True
 
-    def clean_status(self):
+    # def clean_status(self):
 
-        status = self.cleaned_data['status']
-        curr_status = self.instance.status
+    #     status = self.cleaned_data['status']
+    #     curr_status = self.instance.status
 
-        if status == curr_status:
-            raise forms.ValidationError("No Change in Status !")
+    #     if status == curr_status:
+    #         raise forms.ValidationError("No Change in Status !")
 
-        order_status_dict = {}
-        order_status_dict[str(OrderReturn.SUBMITTED)] = (OrderReturn.APPROVED, OrderReturn.DECLINED)
-        order_status_dict[str(OrderReturn.APPROVED)] = (OrderReturn.REQUEST_FOR_ITEM, OrderReturn.ITEM_COLLECTED,)
-        order_status_dict[str(OrderReturn.DECLINED)] = ()
-        order_status_dict[str(OrderReturn.REQUEST_FOR_ITEM)] = (OrderReturn.ITEM_COLLECTED,)
-        order_status_dict[str(OrderReturn.ITEM_COLLECTED)] =(OrderReturn.PROCESSED,)
-        order_status_dict[str(OrderReturn.PROCESSED)] = ()
+    #     order_status_dict = {}
+    #     order_status_dict[str(OrderReturn.SUBMITTED)] = (OrderReturn.APPROVED, OrderReturn.DECLINED)
+    #     order_status_dict[str(OrderReturn.APPROVED)] = (OrderReturn.REQUEST_FOR_ITEM, OrderReturn.ITEM_COLLECTED,)
+    #     order_status_dict[str(OrderReturn.DECLINED)] = ()
+    #     order_status_dict[str(OrderReturn.REQUEST_FOR_ITEM)] = (OrderReturn.ITEM_COLLECTED,)
+    #     order_status_dict[str(OrderReturn.ITEM_COLLECTED)] =(OrderReturn.PROCESSED,)
+    #     order_status_dict[str(OrderReturn.PROCESSED)] = ()
 
-        next_states = order_status_dict.get(str(curr_status), None)
+    #     next_states = order_status_dict.get(str(curr_status), None)
 
-        if not next_states:
-            raise forms.ValidationError("Cant Change Order Return Status, since current status is a Final State !")
+    #     if not next_states:
+    #         raise forms.ValidationError("Cant Change Order Return Status, since current status is a Final State !")
 
-        valid_next_state = False
+    #     valid_next_state = False
 
-        for state in next_states:
-            if state == status:
-                valid_next_state = True
+    #     for state in next_states:
+    #         if state == status:
+    #             valid_next_state = True
 
-        if not valid_next_state:
-            raise forms.ValidationError("This is an Invalid State at this point !")
+    #     if not valid_next_state:
+    #         raise forms.ValidationError("This is an Invalid State at this point !")
 
-        return status
+    #     return status
 
     def clean(self):
         cleaned_data = super(OrderReturnUpdateForm, self).clean()
@@ -2612,13 +2612,21 @@ OrderItemEditFormset = forms.formset_factory(OrderItemEditForm, extra=0)
 
 
 class CustomerDataForm(forms.Form):
+    staff_name = forms.CharField(max_length=255, required=False)
     name = forms.CharField(max_length=255, required=False)
     phone = forms.CharField(max_length=20)
     email = forms.CharField(max_length=255, required=False)
-    grand_total = forms.DecimalField(initial=0,min_value=0, required=False, label=False)
+    grand_total = forms.DecimalField(initial=0.0,min_value=0, required=False)
+    saved_amount = forms.DecimalField(initial=0.0,min_value=0, required=False)
+    payment_mode = forms.ChoiceField(choices=[("cash", "Cash"), ("card","Card")], required=False, initial='cash')
+    delivery_instructions = forms.CharField(max_length=255, required=False)
+
     def __init__(self, *args, **kwargs):
         super(CustomerDataForm, self).__init__(*args, **kwargs)
         self.fields['grand_total'].widget.attrs['readonly'] = True
+        self.fields['saved_amount'].widget.attrs['readonly'] = True
+        self.fields['payment_mode'].widget = forms.RadioSelect()
+        self.fields['delivery_instructions'].widget = forms.Textarea(attrs={'placeholder': 'Instructions here...', 'rows':3})
         # self.fields['grand_total'].widget.attrs['label'] = ''
         # self.fields['grand_total'].widget.attrs['class'] = 'col-md-2'
 
@@ -2628,6 +2636,7 @@ class PurchaseItemForm(forms.Form):
     price = forms.CharField(max_length=20, required=False)
     quantity = forms.IntegerField(required=False, initial=0,min_value=0)
     item_total = forms.DecimalField(required=False, initial=0,min_value=0)  # quantity*price
+    item_save = forms.DecimalField(required=False, initial=0.0,min_value=0)  # quantity*price
 
     def __init__(self, *args, **kwargs):
         super(PurchaseItemForm, self).__init__(*args, **kwargs)
@@ -2639,7 +2648,9 @@ class PurchaseItemForm(forms.Form):
         self.fields['price'].widget.attrs['readonly'] = True
         self.fields['item_total'].widget.attrs['readonly'] = True
         self.fields['vendor_product_id'].widget = forms.HiddenInput()
+        self.fields['item_save'].widget = forms.HiddenInput()
         self.fields['item_total'].widget.attrs['class'] = 'item_total'
+        self.fields['item_save'].widget.attrs['class'] = 'item_save'
 
 
 PurchaseItemFormset = forms.formset_factory(PurchaseItemForm, extra=0)

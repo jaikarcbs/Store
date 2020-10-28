@@ -88,6 +88,9 @@ table.dataTable tr th.select-checkbox.selected::after {
 </div>
 
 <div class="container-fluid">
+    <div class="col-md-4 ml-auto">
+   <a href="{% url 'vendor_dashboard_image_csvfile' vendor_slug=vendor_slug %}" class="btn btn_outline_orange btn-block active">Download All Image Slug</a>
+ </div>
   <div>
     <input id="fileupload" type="file" name="file" multiple>
     <!-- The global progress bar -->
@@ -97,6 +100,7 @@ table.dataTable tr th.select-checkbox.selected::after {
     <div class="bar" style="width: 0%;"></div>
     </div>
     <div id="files"></div>
+
 
   </div>
   <br>

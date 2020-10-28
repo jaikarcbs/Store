@@ -161,15 +161,20 @@ $(function() {
                 //    $( ".pwd_change_error" ).remove();
                 block_form();
             },
-            success: function(responseText) {
+            success: function(data) {
                 unblock_form();
-                $('#test_div').html(responseText.messages);
+                // $('#test_div').html(data.message);
                  // window.location.reload(true);
+                 if(data.status == 1){
+                var vendor_slug = '{{order.vendor.slug}}'
+                var url = "{% url 'vendor_catalog' 'vendor_slug' %}"
+                url = url.replace('vendor_slug',vendor_slug)
+                location.href = url;
+            } else{
                 var order_id = '{{order.id}}'
                 window.location.href = "{% url 'account_order_details' %}?orderId=" + order_id;
-
                 // window.location.href = "{% url 'account_order_details' %}?orderId=" + order.id;
-
+            }
             },
 
             error: function(resp) {

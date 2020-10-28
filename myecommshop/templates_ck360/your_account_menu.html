@@ -1,4 +1,6 @@
 {% load static %}
+{% load site_helper_tags %}
+
 <div class="card">
     <div class="card-body">
         <table class="table table-borderless" >
@@ -6,7 +8,7 @@
                 <tr class="mt-4 " >
                     <td class=""><img src="{% static '/images/avatar.png' %}" class="profile_pic"></td>
                     <td class="">
-                        <strong class="limit_prod_name d-prod-title "> {{request.user.username|truncatechars:28}} </strong>
+                        <strong class="limit_prod_name d-prod-title ">{{request.user|get_user_fname_lname:request.user.username|title|truncatechars:28}} </strong>
                         <p class="font_size_12 limit_prod_name d-prod-title text-muted mb-3">{{request.user.email|truncatechars:28}}</p>
                     </td>
                 </tr>

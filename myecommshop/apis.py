@@ -8,8 +8,9 @@ from accounts.viewsets import (Edit_delete_user_address,
                                update_user_email,reward_points_api,
                                help_topic_list,new_user_profile_register,
                                user_list,new_order_cancel)
-from cart.viewsets import (create_cart,
-                           reset_password_request_token)
+from cart.viewsets import (create_cart,add_to_cart_api,get_cart_items,
+                           reset_password_request_token, replace_cart_item)
+
 from catalog.viewsets import (CityList, RetrieveBrandView,
                               RetrieveCategoryView, RetrieveCityView,
                               RetrieveProductView, RetrieveStateProvinceView,
@@ -36,7 +37,9 @@ from checkout.viewsets import (RetrieveCouponView, RetrieveDeliveryOptionView,
                                RetrieveEntryTaxView, create_order,
                                get_checkout_info, get_delivery_options,
                                get_order, get_payment_methods,
-                               update_order_payment_status,get_payment_credential,get_vendor_payment_credential,PaypalButton,paypal_order_create)
+                               update_order_payment_status,get_payment_credential,
+                               get_vendor_payment_credential,PaypalButton,paypal_order_create,
+                               general_checkout_page)
 from django.conf.urls import include, url
 from django.contrib import admin
 from facetednav.viewsets import (get_facetednav, search_products)
@@ -141,16 +144,22 @@ urlpatterns = [
     url(r'^brand_list/(?P<vendor_slug>.*)/$', brand_list_by_vendor, name='brand_list_by_vendor'),
 
     url(r'^cart/$', create_cart, name='api-create-user-cart'),
-    # url(r'^cart_list/$', get_cart_List, name='api-user-cart'),
+    url(r'^add/cart/$', add_to_cart_api, name='api-cart-user-cart'),
+    url(r'^cart/(?P<cart_id>.*)/$', get_cart_items, name='api-user-cart-list'),
+    # url(r'^cart_list/(?P<cart_id>.*)/$', get_cart_list, name='api-user-cart'),
     # url(r'^cart/(?P<cart_id>.*)/apply_coupon/$', apply_coupon_to_cart, name='api-user-cart-apply-coupon'),
     # url(r'^cart/(?P<cart_id>.*)/update/$', update_cart, name='api-user-cart-update'),
     # url(r'^cart/(?P<pk>.*)/$', delete_cartitem, name='api-cart-list'),
     url(r'^buy_now/$', buy_now, name='api-create-user-buy-now'),
+    url(r'^replace_cart_item/$', replace_cart_item, name='api-replace-cart-item-qty'),
+
     url(r'^helpcenter/$', help_center, name='help-center'),
     url(r'^order/(?P<pk>.*)/$', get_order, name='order-detail'),
     url(r'^company/$', get_company_details, name='api-get-company'),
 
     url(r'^checkout/$', get_checkout_info, name='api-get-checkout-info'),
+    url(r'^gen-checkout/$', general_checkout_page, name='api-gen-checkout-page'),
+
     # url(r'^checkout/validate_shipping_billing_info/$', validate_shipping_billing_info,name='api-validate-shipping-billing-info'),
     # url(r'^checkout/total/$', get_order_total, name='api-get-order-total'),
     url(r'^order/$', create_order, name='api-create-user-order'),

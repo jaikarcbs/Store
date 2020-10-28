@@ -1007,21 +1007,21 @@ class VendorCartForCheckout(object):
         if self.svc_code_id and self.svc_code_id not in ["-1", "-2"]:
             svc_code_instance = ServiceCode.objects.get(id=self.svc_code_id)
             del_api_enum = svc_code_instance.del_api_enum
-        if settings.ECOMM_COUNTRY == "UK":# and vendor_del_api.del_api_enum != "self" :
-            delivery_data = get_delivery_data(delivery_args, self.vendor_id, del_api_enum, self.total_weight_in_grams)
-            # print(delivery_data, "delivery_data")
-            if delivery_data:
-                shipping_charges = delivery_data.sum_ship_charge
+        # if settings.ECOMM_COUNTRY == "UK":# and vendor_del_api.del_api_enum != "self" :
+        delivery_data = get_delivery_data(delivery_args, self.vendor_id, del_api_enum, self.total_weight_in_grams)
+        # print(delivery_data, "delivery_data")
+        if delivery_data:
+            shipping_charges = delivery_data.sum_ship_charge
 
-            shipping_charges = get_free_shp_charges(vendor,total_product_price,shipping_charges)
+        shipping_charges = get_free_shp_charges(vendor,total_product_price,shipping_charges)
                
-        else:
-            tup=calc_shp_chargs(vendor, total_product_price, total_weight_in_grams)
-            shipping_charges, shipping_charges_slab_from_gms, shipping_charges_slab_to_gms, shipping_charges_slab_from_price, shipping_charges_slab_to_price, shipping_charge_type = tup
+        # else:
+        #     tup=calc_shp_chargs(vendor, total_product_price, total_weight_in_grams)
+        #     shipping_charges, shipping_charges_slab_from_gms, shipping_charges_slab_to_gms, shipping_charges_slab_from_price, shipping_charges_slab_to_price, shipping_charge_type = tup
 
 
-            if self.delivery_option:
-                shipping_charges = round_decimal( shipping_charges + (shipping_charges * self.delivery_option.percent / decimal.Decimal(100)) )
+        #     if self.delivery_option:
+        #         shipping_charges = round_decimal( shipping_charges + (shipping_charges * self.delivery_option.percent / decimal.Decimal(100)) )
 
 
         self.shipping_charges = shipping_charges

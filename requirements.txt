@@ -55,6 +55,7 @@ django-templated-mail==1.1.1
 django-tinymce==2.8.0
 django-toast-messages==0.1
 django-webpack-loader==0.7.0
+django-widget-tweaks==1.4.8
 django-wkhtmltopdf==3.3.0
 django-xmlrpc==0.1.8
 djangorestframework==3.11.0

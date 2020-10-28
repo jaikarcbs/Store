@@ -1283,7 +1283,9 @@ def return_order_transaction(order_return_dict, order_return_items, order, order
                         files.append(item_dict.get('image2',None))
                         files.append(item_dict.get('image3',None))
                         files.append(item_dict.get('image4',None))
-                        if not files:
+                        image =item_dict.get('image',None)
+                        image1 =item_dict.get('image1',None)
+                        if not image1 and not image:
                             msg = 'Please add image for the item.'
                             raise OrderReturnException(msg)
 
@@ -1671,16 +1673,14 @@ def ajax_login(request, template_name='accounts/login.html'):
         if form.is_valid():
             username = form.cleaned_data['username']
             password = form.cleaned_data['password']
-            if settings.ECOMM_COUNTRY == "IN":
-                if '@' in username:
-                    user=User.objects.get(email=username)
-
-
-                    user = authenticate(username=user, password=password)
-                else:
-                    user = authenticate(username=username, password=password)
+            # if settings.ECOMM_COUNTRY == "IN":
+            if '@' in username:
+                user=User.objects.get(email=username)
+                user = authenticate(username=user, password=password)
             else:
-                user = authenticate(username=username, password=password)        
+                user = authenticate(username=username, password=password)
+            # else:
+            #     user = authenticate(username=username, password=password)        
 
                 
             if user.is_active:
@@ -3229,11 +3229,15 @@ def login_security(request, template_name="accounts/login_security.html"):
 
             success = user.check_password(password)
             if success:
-                user.username = mobile_phone
-                user.save()
+                if settings.ECOMM_COUNTRY != "UK":
+                    user.username = mobile_phone
+                    user.save()
                 user_profile.phone = mobile_phone
                 user_profile.save()
-                messages.add_message(request, messages.SUCCESS, "You successfully changed your account! ")
+                if settings.ECOMM_COUNTRY == "UK":
+                    messages.add_message(request, messages.SUCCESS, "You successfully changed your contact number! ")
+                else:
+                    messages.add_message(request, messages.SUCCESS, "You successfully changed your account! ")
                 return redirect('login_security')
             else:
                 otp_verified = True
@@ -3814,6 +3818,7 @@ def order_cancel_partial(request, order_id, template_name="registration/order_ca
                         refund.order_cancel=order_cancel
                         refund.save()
                         send_order_cancel_notification(request,order_id,reason)
+                        status = 1
                         message = "Order Cancel request has been submitted."
                         response.update({'message':messages.success(request,message)})
                     return HttpResponse(response)
@@ -3853,18 +3858,21 @@ def order_cancel_partial(request, order_id, template_name="registration/order_ca
                             order.save()
                             send_order_cancel_notification(request,order_id,reason)
                             deduct_reward_points(order)
+                            status = 1
                             message = messages.success(request,"Your order has been successfully cancelled.")
                     else:
+                        status = 0
                         message = messages.error(request,"Unable to process refund at this time.")
                 else:
                     order.status=4
                     order.save()
                     order_cancel = OrderCancel.objects.create(order=order,reason=reason,cancel_date=today)
+                    status = 1
                     message = messages.success(request,"Order Cancel request has been submitted.")
                     send_order_cancel_notification(request,order_id,reason)
                     deduct_reward_points(order)
-                response = {'message':message}
-                return HttpResponse(response)
+                response = {'message':message,'status':status}
+                return HttpResponse(json.dumps(response), content_type='application/json')
         else:
             print(order_cancel_form_cod.errors)
 
@@ -4338,22 +4346,28 @@ def order_item_cancel_partial(request, order_id,item_id, template_name="accounts
                         update_order(request,order,item_id,order_item,total,shipping_charges)
                         # print('you are going to cancel your order hence we deduct shipping charges')
                         send_item_order_cancel_notification(request,order,order_item,reason)
+                        status = 1
                         message = messages.success(request,"Your order has been successfully cancelled.")
                     elif refund and refund.status_code != 201:
+                        status = 0
                         message = messages.error(request,"Unable to process cancel at this time.")
                     elif shipping_charges:
+                        status = 0
                         message = messages.error(request,"Sorry.You are not able to cancel items of Free Delivery ")
                     else:
+                        status = 0
                         message = messages.error(request,"Unable to process cancel item at this time.")
                 else:
                     order_cancel = OrderCancelItem.objects.create(order=order,vendor_product=order_item.vendor_product,quantity=order_item.quantity,reason=reason,cancel_status=OrderCancel.CANCELLED,cancel_date=today)
                     order_items=OrderItem.objects.filter(id=item_id).delete()
+                    status = 1
                     message = messages.success(request,"Order Cancel request has been submitted.")
                     deduct_reward_points(order)
                     send_item_order_cancel_notification(request,order,order_item,reason)
-                response.update({'message':message})
+                
+                response.update({'message':message,'status':status})
 
-            return HttpResponse(response)
+            return HttpResponse(json.dumps(response), content_type='application/json')
         else:
             print(order_cancel_form.errors)
 
@@ -4370,7 +4384,7 @@ def send_item_order_return_notification(request,order,comments,reason,status,ord
     today = timezone.now().date()
     data = []
     order_id = order.id
-    print(order_return,'order_return')
+    # print(order_return,'order_return')
     # order_return_item = OrderReturnItem.objects.filter(order=order,order_return__status=1)
     # return_id = None
     # refund_amt = decimal.Decimal('0.00')
@@ -4415,7 +4429,7 @@ def send_item_order_return_notification(request,order,comments,reason,status,ord
     try:
         logger.error("order notification to admin")
         send_mail_util('mailers_inline_css/order-return-notification.html', "Order Return Notification", email_list,
-                       request, {'order_id': order_id, 'username': user_name, 'reason' : reason,'comments' : comments, 'SITE_URL': SITE_URL})
+                       request, {'order_id': order_id, 'username': user_name,'order_return': [order_return],'status':status, 'reason' : reason,'comments' : comments, 'SITE_URL': SITE_URL})
     except Exception as e:
         # log errors to log file
         logger.exception("error while sending order notification email to admins.")
