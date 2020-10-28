@@ -1262,22 +1262,23 @@ def Edit_delete_user_address(request,pk):
         # user_profile = UserProfile.objects.get(user=request.user)
         # request.data['user_name'] = user_profile.pk
         all_data = request.data
-        if settings.ECOMM_COUNTRY == 'UK':
-            serializer = NewUserAddressSerializer(user_addressess,data=request.data)
-            if all_data['set_default_address'] == True:
-                true_address = UserAddress.objects.exclude(id=all_data['id'])
-                for ua in true_address:
-                    set_default_address_false = UserAddress.objects.filter(id=ua.id,address_type=all_data['address_type']).update(set_default_address=False)
-        else:
-            serializer = UserAddressSerializer(user_addressess,data=request.data)
-            if all_data['set_default_address'] == True:
-                true_address = UserAddress.objects.exclude(id=all_data['id'])
-                for ua in true_address:
-                    set_default_address_false = UserAddress.objects.filter(id=ua.id,address_type=all_data['address_type']).update(set_default_address=False)
-        if serializer.is_valid(raise_exception=True):
-            serializer.save()
-            return Response(serializer.data, status=201)
-        return Response(serializer.errors, status=400)
+        if all_data:
+            if settings.ECOMM_COUNTRY == 'UK':
+                serializer = NewUserAddressSerializer(user_addressess,data=request.data)
+                if all_data['set_default_address'] == True:
+                    true_address = UserAddress.objects.exclude(id=all_data['id'])
+                    for ua in true_address:
+                        set_default_address_false = UserAddress.objects.filter(id=ua.id,address_type=all_data['address_type']).update(set_default_address=False)
+            else:
+                serializer = UserAddressSerializer(user_addressess,data=request.data)
+                if all_data['set_default_address'] == True:
+                    true_address = UserAddress.objects.exclude(id=all_data['id'])
+                    for ua in true_address:
+                        set_default_address_false = UserAddress.objects.filter(id=ua.id,address_type=all_data['address_type']).update(set_default_address=False)
+            if serializer.is_valid(raise_exception=True):
+                serializer.save()
+                return Response(serializer.data, status=201)
+            return Response(serializer.errors, status=400)
 
 class OrdercancelSerializer(serializers.Serializer):
     refund_opt = serializers.CharField(required=False)
