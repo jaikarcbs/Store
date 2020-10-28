@@ -3386,6 +3386,7 @@ class DhlAuthToken(TimeStampedModel):
 class OrderGenUser(TimeStampedModel):
     """docstring for OrderGenUser"""
     order = models.ForeignKey(Order, related_name='+', on_delete=models.CASCADE)
+    staff_name = models.CharField(max_length=128, blank=True, null=True)
     user = models.ForeignKey(User, null=True, related_name='+', on_delete=models.SET_NULL)
 
 class StockUpdateUser(TimeStampedModel):
