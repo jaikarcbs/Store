@@ -1457,10 +1457,10 @@ def coupon_info_validate(request):
                 user_profile = model_to_dict(user_profile)
                 for useraddress in user_address_default:
                     user_address_dict = model_to_dict(useraddress)
+                    initial_data_dict['email'] = user_profile['email']
+                    initial_data_dict['phone'] = user_profile['phone']
+                    initial_data_dict['gst_no'] = user_profile['gst_no']
                     if user_address_dict['address_type'] == 'shipping_information':
-                        initial_data_dict['email'] = user_profile['email']
-                        initial_data_dict['phone'] = user_profile['phone']
-                        initial_data_dict['gst_no'] = user_profile['gst_no']
                         initial_data_dict['shipping_name'] = user_address_dict['name']
                         initial_data_dict['shipping_phone_no'] = user_address_dict['phone_no']
                         initial_data_dict['shipping_address_1'] = user_address_dict['address_1']
