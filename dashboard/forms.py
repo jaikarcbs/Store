@@ -2612,31 +2612,41 @@ OrderItemEditFormset = forms.formset_factory(OrderItemEditForm, extra=0)
 
 
 class CustomerDataForm(forms.Form):
-    staff_name = forms.CharField(max_length=255, required=False)
+    staff_name = forms.CharField(max_length=255, required=True)
     name = forms.CharField(max_length=255, required=False)
     phone = forms.CharField(max_length=20)
     email = forms.CharField(max_length=255, required=False)
     grand_total = forms.DecimalField(initial=0.0,min_value=0, required=False)
     saved_amount = forms.DecimalField(initial=0.0,min_value=0, required=False)
-    payment_mode = forms.ChoiceField(choices=[("cash", "Cash"), ("card","Card")], required=False, initial='cash')
+    payment_mode = forms.ChoiceField(choices=[("cash", 'Cash'), ("card", 'Card'),("upi","UPI")], required=False, initial='cash')
     delivery_instructions = forms.CharField(max_length=255, required=False)
+    transaction_id = forms.CharField(max_length=255, required=False)
 
     def __init__(self, *args, **kwargs):
         super(CustomerDataForm, self).__init__(*args, **kwargs)
         self.fields['grand_total'].widget.attrs['readonly'] = True
         self.fields['saved_amount'].widget.attrs['readonly'] = True
         self.fields['payment_mode'].widget = forms.RadioSelect()
-        self.fields['delivery_instructions'].widget = forms.Textarea(attrs={'placeholder': 'Instructions here...', 'rows':3})
+        self.fields['delivery_instructions'].widget = forms.Textarea(attrs={'placeholder': 'Instructions here...', 'rows':2})
         # self.fields['grand_total'].widget.attrs['label'] = ''
         # self.fields['grand_total'].widget.attrs['class'] = 'col-md-2'
 
+    def clean_transaction_id(self):
+        payment_mode =self.cleaned_data.get('payment_mode')
+        transaction_id =self.cleaned_data.get('transaction_id')
+        if payment_mode and payment_mode in ["card", "upi"]:
+            if not transaction_id:
+                self._errors["transaction_id"] = self.error_class(["This field is required."])
+        return transaction_id
+
+       
 class PurchaseItemForm(forms.Form):
     vendor_product_name = forms.CharField(max_length=255, required=False)
     vendor_product_id = forms.CharField(max_length=20, required=False)
     price = forms.CharField(max_length=20, required=False)
     quantity = forms.IntegerField(required=False, initial=0,min_value=0)
-    item_total = forms.DecimalField(required=False, initial=0,min_value=0)  # quantity*price
-    item_save = forms.DecimalField(required=False, initial=0.0,min_value=0)  # quantity*price
+    item_total = forms.DecimalField(required=False, initial=0,min_value=0)  
+    item_save = forms.DecimalField(required=False, initial=0.0,min_value=0)  
 
     def __init__(self, *args, **kwargs):
         super(PurchaseItemForm, self).__init__(*args, **kwargs)

@@ -3383,11 +3383,14 @@ class DhlAuthToken(TimeStampedModel):
 # parcels
 
 
-class OrderGenUser(TimeStampedModel):
+class StoreOrder(TimeStampedModel):
     """docstring for OrderGenUser"""
     order = models.ForeignKey(Order, related_name='order_creators', on_delete=models.CASCADE)
     staff_name = models.CharField(max_length=128, blank=True, null=True)
     user = models.ForeignKey(User, null=True, related_name='+', on_delete=models.SET_NULL)
+    payment_modes = (("cash", 'Cash'), ("card", 'Card'),("upi","UPI"))
+    txn_id = models.CharField(max_length=255,blank=True, null=True)
+    payment_mode = models.CharField(choices=payment_modes, max_length=20, blank=True, null=True)
 
 class StockUpdateUser(TimeStampedModel):
     """docstring for StockUpdateUser"""

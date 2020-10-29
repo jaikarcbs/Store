@@ -119,7 +119,7 @@ color: green;
             <span class="breadcrumb-item active">Your Orders</span>
         </nav>
     </div>
-<div id="yourOrders" role="main">
+<div id="yourOrders" role="main" class="row">
  <section id="yourOrderContent">
     
   <div class="container mt-5 mb-5">
@@ -162,12 +162,16 @@ color: green;
             </ul>
         </div>
         <div class="col-md-9 col-sm-9 shadow">
+          <!-- <div class="tab-content pt-3 pb-5"> -->
+
             <h5><strong> My Orders </strong></h5>
-            
+                
+                    <div class="container">
+                        
 
                 {% if time_filter %}
                         <div class="row pr-3">
-                            <div class="col-md-3 col-sm-3 form-group ml-auto ">
+                            <div class="form-group ml-auto ">
                                 
                                 <span class="d-declarative" data-action="time-period-change" data-time-period-change="{}">
                                     <form action="{% url 'your_orders' %}" class="time-period-chooser d-spacing-none"
@@ -190,11 +194,30 @@ color: green;
                                 </span>
                             </div>
                         </div>
+
+                        <div class="row">
+                            <div class="col-md-12 col-xs-12 col-sm-12 d-column d-col-padding">
+                                <ul class="nav nav-tabs nav_pending_orders" role="tablist">
+                                    {% for filter in order_filters %}
+                                        <li role="nav-item" class="btn nav-link font_size_14 active">
+                                            <a {% if not order_filter == filter.filter %}
+                                            href="{% url 'your_orders' %}?orderFilter={{ filter.filter }}"{% endif %}>
+                                            {{ filter.text }}
+                                        </a>
+                                    </li>
+                                {% endfor %}
+                                <li role="nav-item" class="btn nav-link font_size_14"><a href="{% url 'your_orders_cencel' %}">Cancel Requests</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                    </div>
                     {% endif %}
                  {% for order in order_list %}
 
-                    <div class="card border-0 shadow-sm mb-3 font_size_14">
-                            <div class="row card-header border-0 lightgreen font_size_14">
+                    <div class="card border-0 shadow-sm mb-3 font_size_14 mt-3">
+                        <div class="card-header border-0 font_size_14 lightgreen">
+
+                            <div class="row pl-3 pr-3">
                                 <div class="col-md-3 col-xs-6 col-sm-6">
                                     Order No - <strong><span class="color_green">{{ order.order.id }}</span></strong>
                                 </div>
@@ -239,13 +262,14 @@ color: green;
                                 <strong><span class="color_green">{{ order.order.order_date }}</span></strong>
                             </p>
                         </div>
+                    </div>
 
                      <div class="card-body border-0">
                         <div class="row">
                         {% for oi in order.order_item_list %}
                          {% with order_return_item=oi.order_item.orderreturnitem_set.all|first %}
                             
-                            <div class="col-md-2 col-sm-2 absolute_center border-bottom">
+                            <div class="col-md-2 col-sm-2 absolute_center border-bottom" style="padding-top: 10px;padding-bottom: 10px">
 
                                 <a class="d-link-normal" href="{% url 'catalog_product' product_slug=oi.order_item.vendor_product.product.slug %}?vendor_slug={{ oi.order_item.vendor_product.vendor.slug }}">
                                  <img alt="{{ oi.order_item.title }}"
@@ -259,7 +283,7 @@ color: green;
                             </div>
 
                             <div class="col-md-3 col-sm-3 recent_matches_card
-                            border-bottom">
+                             border-bottom" style="padding-top: 10px;padding-bottom: 10px">
                                 <p class="card-text mb-0 color_green">
                                     <strong><a class="d-link-normal color_dark "
                                         href="{% url 'catalog_product' product_slug=oi.order_item.vendor_product.product.slug %}?vendor_slug={{ oi.order_item.vendor_product.vendor.slug }}">
@@ -271,7 +295,7 @@ color: green;
                                 <p class="card-text font_size_14 mb-0"><strong>{{ oi.order_item.quantity }} x {{ oi.order_item.price }} </strong>
                                 </p>
                             </div>
-                            <div class="col-md-4 col-sm-4 font_size_14 border-bottom">
+                            <div class="col-md-4 col-sm-4 font_size_14 border-bottom" style="padding-top: 10px;padding-bottom: 10px">
                                 <p class="mb-3">Delivery ETA:<strong>{{ order.order.delivery_date }}</strong></p>
                                 <p class="color_green"><strong>{{order.order.get_status_display}}</strong></p>
                                 
@@ -284,29 +308,11 @@ color: green;
                                     <strong> RATE & REVIEW </strong></a> -->
                             </div>
                             
-                                <div class="col-md-3 col-sm-3 border-bottom ">
-                                    {% if order.order.status == submitted or order.order.status == processed or  oi.order_items|length > 1%}
-                                    <span class="color_pink no_decor font_size_14"
-                                                id="cancelOrder__1">
-                                    <span >                                                                
-                                        <a id="Cancel_order_1__1"
-                                                href=""
-                                                class=" font_size_14 color_pink mt-3"
-                                                data-toggle="modal"
-                                                data-target="#myModal2"
-                                                data-url="{% url 'order_item_cancel_partial' order_id=order.order.id item_id=oi.order_item.id %}"
-                                                role="button"style="width:250px;"><strong>
-                                                CANCEL THIS ITEM</strong>
-                                            </a>
-                                        </span>
-                                        </span>
-                                    {% endif %}
-                                
-
-                                        <button id="Cancel_order_1__1" class="btn btn_green  border_radius btn-sm btn-block mt-3" data-toggle="modal" data-target="#myModal2" data-url="{% url "get_reorder_modal" %}?orderId={{ order.order.id }}&vpId={{ oi.order_item.vendor_product_id }}"> BUY AGAIN</button>
-                                        <button id="Return-or-replace-items_1" data-toggle="modal" data-target="#order_return_modal" data-url="{% url 'order_return' order_id=order.order.id %}" class="
-                                        btn btn_outline_green border_radius btn-sm btn-block">RETURN</button></a>
-                                </div>
+                            <div class="col-md-3 col-sm-3 border-bottom" style="padding-bottom: 10px">
+                                    <button id="Cancel_order_1__1" class="btn btn_green  border_radius btn-sm btn-block mt-3" data-toggle="modal" data-target="#myModal2" data-url="{% url "get_reorder_modal" %}?orderId={{ order.order.id }}&vpId={{ oi.order_item.vendor_product_id }}"> BUY AGAIN</button>
+                                    <button id="Return-or-replace-items_1" data-toggle="modal" data-target="#order_return_modal" data-url="{% url 'order_return' order_id=order.order.id %}" class="
+                                    btn btn_outline_green border_radius btn-sm btn-block">RETURN</button></a>
+                            </div>
 
                             {% endwith %}
                             {% endfor %}
@@ -314,7 +320,7 @@ color: green;
                         </div>
                     </div>
 
-                   <div class="card-footer border-0 font_size_14">
+                   <div class="card-footer border-0 font_size_14" style="height: 50px">
                         <div class="row pl-3 pr-3">
                             <p class="mb-0">
                             	<a href="{% url 'account_order_details' %}?orderId={{ order.order.id }}"
@@ -392,10 +398,7 @@ color: green;
                 </div>
             
             {% endfor %} 
-
-                <!-- </form> -->
-        
-        </div>
+            </div>
       <!-- </div> -->
      </div>
   </div>
