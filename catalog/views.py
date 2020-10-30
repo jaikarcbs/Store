@@ -2987,7 +2987,6 @@ def build_facet(request, search_url_full_path, data, show_extra_filters, categor
         discount_percent = stats_fields.get('discount_percent', {})
 
         if price.get('min') and price.get('max'):
-            print(price.get('stddev', 0.0),'stddev')
             price.update({'min': math.floor(decimal.Decimal(price.get('min', 0.0)))})
             price.update({'max': math.ceil(decimal.Decimal(price.get('max', 0.0)))})
             price.update({'sum': math.ceil(decimal.Decimal(price.get('sum', 0.0)))})
@@ -2997,7 +2996,7 @@ def build_facet(request, search_url_full_path, data, show_extra_filters, categor
             except:
                 price.update({'stddev':0.0})
 
-            print(price.get('stddev', 0.0),'stddev after ceil')
+            # print(price.get('stddev', 0.0),'stddev after ceil')
 
         if discount_percent.get('min') and discount_percent.get('max'):
             discount_percent.update({'min': math.floor(decimal.Decimal(discount_percent.get('min', 0.0)))})

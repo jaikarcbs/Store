@@ -357,6 +357,11 @@ class Vendor(TimeStampedModel, TitleSlugDescriptionModel):
 
     brands = models.ManyToManyField('Brand', related_name='vendor_major_brands', blank=True)
     all_postcode = models.BooleanField(default=False)
+    meta_keywords = models.CharField("Meta Keywords", max_length=1024,
+                                     help_text='Comma-delimited set of SEO keywords for keywords meta tag', blank=True,
+                                     null=True)
+    meta_description = models.CharField("Meta Description", max_length=1024,
+                                        help_text='Content for description meta tag', blank=True, null=True)
 
     def __str__(self):
         return self.title

@@ -1027,6 +1027,8 @@ class VendorCreationForm(forms.ModelForm):
             # 'tan',
             # 'cst',
             'gst_registration_no',
+            'meta_keywords',
+            'meta_description',
             'drug_license_number',
             'drug_license_date',
             'bank_account_name',

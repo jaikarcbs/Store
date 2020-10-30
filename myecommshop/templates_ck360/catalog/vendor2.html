@@ -11,6 +11,10 @@
 {% load markdown_filter %}
 {% load cache %}
 
+{% block meta_seo %}
+  <meta name="description" content="{{ vendor.meta_description }}">
+  <meta name="keywords" content="{{ vendor.meta_keywords }}">
+{% endblock meta_seo %}
 
 {% block head_title_base %}
     {% block head_title %}

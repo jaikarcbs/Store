@@ -431,6 +431,8 @@ class VendorAdmin(admin.ModelAdmin):
         'landing_page_banner',
         'signature_seal',
         'punch_line',
+        'meta_keywords',
+        'meta_description',
         'addressline1',
         'addressline2',
         'city',
