@@ -197,7 +197,7 @@ list-style-type: none;
                     {% endif %}
                     {% if order.can_redeem_reward_points %}
                     {% if order.redeem_reward_points %}
-                    <h5>Redeemed Reward Points({% get_comp_name request %} Cash)</h5>
+                    <h5>Redeemed Reward Points({{ comp_name }} Cash)</h5>
                     <p> {{order.redeem_reward_points}} </p>
                     {% endif %}
                     {% endif %}
@@ -292,9 +292,9 @@ list-style-type: none;
         <div class="col-lg-12 col-md-12 col-sm-12 col-12 paypal_summary_col font_size_14" style="margin-top: 20px; margin-bottom: 20px;">
             <div class="row">
                 <div class="col-lg-4 col-md-4 col-sm-4 col-12 ml-auto">
-                    <h5>Reward Points({% get_comp_name request %} Cash)</h5>
+                    <h5>Reward Points({{ comp_name }} Cash)</h5>
                     <ul>
-                        <li>Redeemed Reward Points({% get_comp_name request %} Cash): <span class="pull-right">{{order.redeemed_reward_points }}</span></li>
+                        <li>Redeemed Reward Points({{ comp_name }} Cash): <span class="pull-right">{{order.redeemed_reward_points }}</span></li>
                         <li>Balance Payable by payment method: <span class="pull-right">{{order.balance_payable_by_payment_method}}</span></li>
                     </ul>
                 </div>

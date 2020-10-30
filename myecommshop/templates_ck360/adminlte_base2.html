@@ -24,7 +24,7 @@
     {% block meta_seo %}
     {% endblock meta_seo %}
 
-    <title>{% block head_title_base %} {% get_comp_name request %}|
+    <title>{% block head_title_base %} {{comp_name}}|
         {% block head_title %}{% endblock %}{% if site_name %} {{ site_name }}.com{% endif %}{% endblock %}</title>
 
     {% block head %}
@@ -103,19 +103,19 @@
   {
     "@context": "https://schema.org",
     "@type": "Organization",
-    "name": "{% get_comp_name request %}",
-    "url": "{% get_comp_url request %}",
-    "logo": "{% get_comp_url request %}/static/dist/images/logo.png",
+    "name": "{{comp_name}}",
+    "url": "{{comp_url}}",
+    "logo": "{{comp_url}}/static/dist/images/logo.png",
     "sameAs": [
-      "http://www.facebook.com/{% get_comp_url request %}-dot-com/",
-      "https://twitter.com/{% get_comp_url request %}-dot-com/",
-      "http://instagram.com/{% get_comp_url request %}-dot-com/",
-      "https://in.pinterest.com/{% get_comp_url request %}-dot-com/"
+      "http://www.facebook.com/{{comp_url}}-dot-com/",
+      "https://twitter.com/{{comp_url}}-dot-com/",
+      "http://instagram.com/{{comp_url}}-dot-com/",
+      "https://in.pinterest.com/{{comp_url}}-dot-com/"
     ],
     "contactPoint": [{
       "@type": "ContactPoint",
       "telephone": [
-        "+91 1234567890",
+        "{{comp_contact}}",
 
       ],
       "contactType": "customer service"
@@ -157,15 +157,15 @@
 {
   "@context": "https://schema.org",
   "@type": "WebSite",
-  "url": "{% get_comp_url request %}",
+  "url": "{{comp_url}}",
   "potentialAction": [{
       "@type": "SearchAction",
-      "target": "{% get_comp_url request %}/search/?q={search_term_string}",
+      "target": "{{comp_url}}/search/?q={search_term_string}",
       "query-input": "required name=search_term_string"
     },
     {
       "@type": "SearchAction",
-      "target": "android-app://com.{% get_comp_url request %}.deal/{% get_comp_url request %}/api/landing_page/catalog/search/?q={search_term_string}",
+      "target": "android-app://com.{{comp_url}}.deal/{{comp_url}}/api/landing_page/catalog/search/?q={search_term_string}",
       "query-input": "required name=search_term_string"
     }
   ]

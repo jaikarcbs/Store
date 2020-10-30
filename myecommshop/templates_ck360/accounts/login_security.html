@@ -193,7 +193,7 @@ margin-left: 0;
       <div class="d-box">
         <div class="d-box-inner">
           <div class="d-row">
-            If you want to change the name associated with your {% get_comp_name request %}
+            If you want to change the name associated with your {{ comp_name }}
             so below. Be sure to click the <b>Save Changes</b> button when you are done.
           </div>
           <div class="d-section d-spacing-top-large">
@@ -221,7 +221,7 @@ margin-left: 0;
           <div class="d-section">
             <div class="d-row d-row-small-space">
               Use the form below to change the e-mail address for your 
-              {% get_comp_name request %} account. Use the new
+              {{ comp_name }} account. Use the new
               address next time you log in or place an order.
             </div>
             <form method="post" action="">
@@ -367,7 +367,7 @@ margin-left: 0;
       <div class="d-box">
         <div class="d-box-inner">
           <div class="d-row">
-            If you want to change the doctor registration number associated with your {% get_comp_name request %}
+            If you want to change the doctor registration number associated with your {{ comp_name }}
             customer account, you may do so below. Be sure to click the <b>Save Changes</b>
             button when you are done.
           </div>
@@ -394,7 +394,7 @@ margin-left: 0;
       <div class="d-box">
         <div class="d-box-inner">
           <div class="d-row">
-            If you want to change the VAT number associated with your {% get_comp_name request %}customer account,
+            If you want to change the VAT number associated with your {{ comp_name }}customer account,
             you may do so below. Be sure to click the <b>Save Changes</b> button when you are done.
           </div>
           <div class="d-section d-spacing-top-large">
@@ -421,7 +421,7 @@ margin-left: 0;
         <div class="d-box-inner">
           <div class="d-section">
             <div class="d-row d-row-small-space">Use the form below to change the password for your
-              {% get_comp_name request %} account
+              {{ comp_name }} account
             </div>
             <form method="post" action="">
               {% csrf_token %}
@@ -842,7 +842,7 @@ margin-left: 0;
 <div class="d-box-inner">
   <div class="d-row">
     If you want to change the name associated with your 
-    {% get_comp_name request %} customer account, you may do
+    {{ comp_name }} customer account, you may do
     so below. Be sure to click the <b>Save Changes</b> button when you are done.
   </div>
   <div class="d-section d-spacing-top-large">
@@ -872,7 +872,7 @@ margin-left: 0;
   <div class="d-section">
     <div class="d-row d-row-small-space">
       Use the form below to change the e-mail address for your 
-      {% get_comp_name request %} account. Use the new
+      {{ comp_name }} account. Use the new
       address next time you log in or place an order.
     </div>
     <form method="post" action="">
@@ -1024,7 +1024,7 @@ margin-left: 0;
 <div class="d-box-inner">
   <div class="d-row">
     If you want to change the doctor registration number associated with your 
-    {% get_comp_name request %}
+    {{ comp_name }}
     customer account, you may do so below. Be sure to click the <b>Save Changes</b>
     button when you are done.
   </div>
@@ -1054,7 +1054,7 @@ margin-left: 0;
 <div class="d-box-inner">
   <div class="d-row">
     If you want to change the GST number associated with your 
-    {% get_comp_name request %} customer account,
+    {{ comp_name }} customer account,
     you may do so below. Be sure to click the <b>Save Changes</b> button when you are done.
   </div>
   <div class="d-section d-spacing-top-large">
@@ -1083,7 +1083,7 @@ margin-left: 0;
 <div class="d-box-inner">
   <div class="d-section">
     <div class="d-row d-row-small-space">Use the form below to change the password for your
-      {% get_comp_name request %} account
+      {{ comp_name }} account
     </div>
     <form method="post" action="">
       {% csrf_token %}
