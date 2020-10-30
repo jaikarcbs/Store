@@ -66,14 +66,14 @@
 
                         {% else %}
                             <p> You might try placing the order again in a little while or <a
-                                    href="mailto:{% get_comp_email request %}"> contact support</a> if the problem persists. </p>
+                                    href="mailto:{{ comp_email }}"> contact support</a> if the problem persists. </p>
 
                         {% endif %}
                     {% endif %}
                     {% if rewarded %}
                         <p><strong style="color:blue;"> Congratulations..!! Your have earned <font size="4">
                             &nbsp; {{ rewarded|currency }} </font> &nbsp; 
-                            {% get_comp_name request %} cash. You can redeem (use for product
+                            {{ comp_name }} cash. You can redeem (use for product
                             purchase) after you receive the ordered product.</strong></p>
                     {% endif %}
                 </div>

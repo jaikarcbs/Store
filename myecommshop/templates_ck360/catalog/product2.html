@@ -119,6 +119,12 @@
 }
     }
 
+@media (min-width: 576px){
+.form-inline .form-control{
+    width: 86px !important;
+}
+}
+
 {% endblock inline_css_style %}
 
 {% block header %}
@@ -131,17 +137,17 @@
 {% endblock menu %}
 
 {% block head_title_base %}
-    {% block head_title %}{{ vendor_product.product.title }}:{% if categories %}{% for c in categories %} {{ c.name }}:{% endfor %}{% endif %}{% endblock %} {{ site_name|default_if_none:"{% get_comp_name request %}" }}
+    {% block head_title %}{{ vendor_product.product.title }}:{% if categories %}{% for c in categories %} {{ c.name }}:{% endfor %}{% endif %}{% endblock %} {{ site_name|default_if_none:"comp_name" }}
 {% endblock %}
 
 {% block meta_seo %}
-    <meta name="title" content="{{ vendor_product.product.title }}:{% if categories %}{% for c in categories %} {{ c.name }}:{% endfor %}{% endif %} {{ site_name|default_if_none:"{% get_comp_name request %}" }}">
-    <meta name="description" content="{{ vendor_product.product.title }}:{% if categories %}{% for c in categories %} {{ c.name }}:{% endfor %}{% endif %} {{ site_name|default_if_none:"{% get_comp_name request %}" }}">
-    <meta name="keywords" content="{{ vendor_product.product.title }},{% if categories %}{% for c in categories %} {{ c.name }},{% endfor %}{% endif %} {{ site_name|default_if_none:"{% get_comp_name request %}" }}">
+    <meta name="title" content="{{ vendor_product.product.title }}:{% if categories %}{% for c in categories %} {{ c.name }}:{% endfor %}{% endif %} {{ site_name|default_if_none:"comp_name" }}">
+    <meta name="description" content="{{ vendor_product.product.title }}:{% if categories %}{% for c in categories %} {{ c.name }}:{% endfor %}{% endif %} {{ site_name|default_if_none:"comp_name" }}">
+    <meta name="keywords" content="{{ vendor_product.product.title }},{% if categories %}{% for c in categories %} {{ c.name }},{% endfor %}{% endif %} {{ site_name|default_if_none:"comp_name" }}">
     <meta property="og:url" content="{{ request.get_host }}{{ request.path }}"/>
     <meta property="og:type" content="website"/>
-    <meta property="og:title" content="{{ vendor_product.product.title }}:{% if categories %}{% for c in categories %} {{ c.name }}:{% endfor %}{% endif %} {{ site_name|default_if_none:"{% get_comp_name request %}" }}"/>
-    <meta property="og:description" content="{{ vendor_product.product.title }}:{% if categories %}{% for c in categories %} {{ c.name }}:{% endfor %}{% endif %} {{ site_name|default_if_none:"{% get_comp_name request %}" }}"/>
+    <meta property="og:title" content="{{ vendor_product.product.title }}:{% if categories %}{% for c in categories %} {{ c.name }}:{% endfor %}{% endif %} {{ site_name|default_if_none:"comp_name" }}"/>
+    <meta property="og:description" content="{{ vendor_product.product.title }}:{% if categories %}{% for c in categories %} {{ c.name }}:{% endfor %}{% endif %} {{ site_name|default_if_none:"comp_name" }}"/>
     {% if vendor_product.product.image %}
     <meta property="og:image" content="{{ request.get_host }}{{ vendor_product.product.image.url }}"/>
     {% endif %}

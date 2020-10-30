@@ -26,7 +26,7 @@ from . import forms1
 from myecommshop.settings import USE_SHARED_CATALOG
 from .forms1 import ZipCodeForm 
 from catalog.models import Category, Taxclass, AttributeOption, HsnCode, Product, Brand,  ProductAttribute, ProductVariationAttribute, ProductCategories, IntraStateTax, InterStateTax,ShippingChargesSlab, VendorShippingChargesGroup, Picture,ZipCode,VendorAdminUser
-from checkout.models import DelApi, DelType, DelZone, DelSlot, DelChoice, DelApiParam, DelZonePostcode, ServiceCode,ConsignStatus,SvcCodeDelZoneMap,SvcCodeDelSlotMap, DelChoiceSvcCodeMap, VendorSvcCodeChrg,VendorDelApi,VendorDelApiParam,DelApiKeyName, Order,OrderItem,OrderItemTax, Invoice, OrderGenUser, StockUpdateUser
+from checkout.models import DelApi, DelType, DelZone, DelSlot, DelChoice, DelApiParam, DelZonePostcode, ServiceCode,ConsignStatus,SvcCodeDelZoneMap,SvcCodeDelSlotMap, DelChoiceSvcCodeMap, VendorSvcCodeChrg,VendorDelApi,VendorDelApiParam,DelApiKeyName, Order,OrderItem,OrderItemTax, Invoice, StoreOrder, StockUpdateUser
 from .forms1 import DelApiForm,DelTypForm, DelZoneForm,DelSlotForm, DelChoiceForm, DelApiParamForm, DelZonePostcodeForm,ConsignStatusForm,DelChoiceSvcCodeMapForm,SvcCodeDelZoneMapForm,SvcCodeDelSlotMapForm,ServiceCodeForm,VendorSvcCodeChrgForm,VendorDelApiForm,VendorDelApiParamForm,DelApiKeyNameForm,UserCreateForm2
 from accounts.models import UserProfile
 from django.contrib.auth.models import User
@@ -2218,7 +2218,7 @@ def deactivate_user(request, pk,vendor_slug):
     return HttpResponseRedirect(success_url)
 
 @attr.s
-class StoreOrder(object):
+class StoreOrderData(object):
     id = attr.ib()
     phone = attr.ib()
     order_date = attr.ib()
@@ -2236,7 +2236,7 @@ def store_purchased_orders(request, vendor_slug, template_name= 'dashboard/store
     store_orders =   Order.objects.filter(on_store_purchase=True)
     for store_order in store_orders:
         order_creator = store_order.order_creators.first()
-        order = StoreOrder(
+        order = StoreOrderData(
         id=store_order.id ,
         name=store_order.shipping_name,
         phone=store_order.phone,
@@ -2279,13 +2279,14 @@ def purchase_create_order(request, vendor_slug, template_name="dashboard/purchas
                             qty = 1
                         if vp_id:
                             vp = catalog_models.VendorProduct.objects.select_related('product').get(id=vp_id)
-
+                            save_amt = (vp.price_incl_tax - vp.get_discounted_price_incl_tax())*qty
                             tmp_dict = {
                                 "vendor_product_name":vp.get_title,
                                 "vendor_product_id":vp.id,
                                 "price":vp.get_price(),
                                 "quantity":qty,
                                 "item_total":vp.get_price()*qty,
+                                "item_save":save_amt,
                             }
                             initial_items.append(tmp_dict)
 
@@ -2296,7 +2297,7 @@ def purchase_create_order(request, vendor_slug, template_name="dashboard/purchas
                 # print("come successfully")
                 return render(request, tmpl_name, context)
             else:
-                print("error")
+                print("error", form.errors, item_formset.errors)
                 context = { 'form':form , 'item_formset': item_formset, 'vendor_slug':vendor_slug }
                 tmpl_name = 'dashboard/purchase_create_order_partial_form.html'
                 # print("come successfully")
@@ -2308,7 +2309,16 @@ def purchase_create_order(request, vendor_slug, template_name="dashboard/purchas
             if form.is_valid() and item_formset.is_valid():
                 item_formset_cleaned_data_list = []
                 staff_name = form.cleaned_data.get('staff_name')
+                grand_total = form.cleaned_data.get('grand_total')
+                delivery_instructions = form.cleaned_data.get('delivery_instructions')
+                transaction_id = form.cleaned_data.get('transaction_id')
+                payment_mode = form.cleaned_data.get('payment_mode')
+                staff_name = form.cleaned_data.get('staff_name')
+                if not grand_total:
+                    context = { 'form':form , 'item_formset': item_formset, 'vendor_slug':vendor_slug }
+                    return render(request, template_name, context)
                 with transaction.atomic():
+
                     order_obj = Order.objects.create(
                         on_store_purchase=True,
                         shipping_name=form.cleaned_data.get('name'),
@@ -2327,6 +2337,7 @@ def purchase_create_order(request, vendor_slug, template_name="dashboard/purchas
                         billing_country=vendor.state.country.name,
                         billing_zip=vendor.zipcode,
                         ip_address = "not found",
+                        delivery_instructions=delivery_instructions,
                         )
                     if request.META.get('REMOTE_ADDR') and request.META.get('REMOTE_ADDR') != '':
                         order_obj.ip_address = request.META.get('REMOTE_ADDR')
@@ -2384,7 +2395,7 @@ def purchase_create_order(request, vendor_slug, template_name="dashboard/purchas
                     order_obj.save()
                     order_obj.status=Order.SHIPPED
                     order_obj.save()
-                    OrderGenUser.objects.create(order=order_obj, user=request.user, staff_name=staff_name)
+                    StoreOrder.objects.create(order=order_obj, user=request.user, staff_name=staff_name, txn_id=transaction_id, payment_mode=payment_mode)
                 success_url = reverse('bill_view' ,kwargs={"vendor_slug":vendor_slug, "pk":order_obj.id})
                 return HttpResponseRedirect(success_url)
                         # order_items.append(oi)
