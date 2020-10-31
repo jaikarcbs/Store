@@ -355,7 +355,7 @@
                                             <br>
                                             <a href="{% url 'login_security' %}" class="no_decor">Myaccount</a></b></p>
                                         <p>Purchased on </p>
-                                        <p class="company-name">{% get_comp_name request %}.</p>
+                                        <p class="company-name">{{ comp_name }}.</p>
                                     </td>
                                 </tr>
                                 </tfoot>

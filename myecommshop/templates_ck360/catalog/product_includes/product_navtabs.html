@@ -44,9 +44,8 @@
         <div class="tab-content">
             <!-- description tab start -->
             <div role="tabpanel" class="tab-pane  active" id="description">
-                <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 desc-col">
-                    <div class="col-lg-8 col-md-8 col-sm-12 col-xs-12 prod-info">
-                        <h4>Product Information</h4>
+                <div class="col-lg-12 col-md-12 col-sm-12 col-12 desc-col">
+                        <h6 class="mt-3">Product Information</h6>
                         <p>
                             {% if vendor_product.product.description %}
                             {# {% markdown %} {# can omit "STYLE" to use the "default" style #}
@@ -54,14 +53,13 @@
                             {# {% endmarkdown %}#}
                             {% endif %}
                         </p>
-                    </div>
                 </div>
             </div>
             {% if vendor_product.product.technical_sheet_filepath %}
             <div role="tabpanel" class="tab-pane " id="technical_sheet">
                 <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 desc-col">
                     <div class="col-lg-8 col-md-8 col-sm-12 col-xs-12 prod-info">
-                        <h4>Technical Specs</h4>
+                        <h6>Technical Specs</h6>
                         <p><a href="{{ vendor_product.product.technical_sheet_filepath }}">Download
                                 Technical Specifications</a></p>
                     </div>
@@ -72,7 +70,7 @@
             <div role="tabpanel" class="tab-pane  " id="product_brochure">
                 <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 desc-col">
                     <div class="col-lg-8 col-md-8 col-sm-12 col-xs-12 prod-info">
-                        <h4>Brochure</h4>
+                        <h6>Brochure</h6>
                         <p><a href="{{ vendor_product.product.brochure_url }}">Download
                                 Brochure </a></p>
                     </div>
@@ -83,7 +81,7 @@
             <div role="tabpanel" class="tab-pane  " id="directions_to_use">
                 <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 desc-col">
                     <div class="col-lg-8 col-md-8 col-sm-12 col-xs-12 prod-info">
-                        <h4>Directions for use</h4>
+                        <h6>Directions for use</h6>
                         <p><a href="{{ vendor_product.product.directions_for_use_url }}">Download
                                 Directions for use </a></p>
                     </div>
@@ -103,7 +101,7 @@
                 <!-- user reviews start -->
                 <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 reviewer-col">
                     
-                        <h4>User Reviews</h4>
+                        <h6 class="mt-3">User Reviews</h6>
                     
                 </div>
                 <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 " id="reviews_div">
@@ -129,7 +127,7 @@
                 </div>
                 <!-- user reviews end -->
                 <!-- write a review col start -->
-                <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 write-review-col" id="write-review">
+                <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 write-review-col" id="write-review" style="list-style:none;">
                     
                         {% if request.user.is_authenticated %}
                         <div id="review_errors"></div>
@@ -141,11 +139,15 @@
                                 the errors.</p>
                         </div>
                         <form class="" action="/review/product/add/" method="POST" id="add_review_form">
+                            <div class="row">
+                            <div class="col-md-6 col-lg-6 col-sm-12 col-12">
                             <input name="vendor_slug" type="hidden" id="id_vendor_slug" value="{{ vendor_slug }}" />
                             <input name="slug" type="hidden" id="id_slug" value="{{ vendor_product.product.slug }}" /> {% crispy review_form %}
                             <button type="submit" id="submit_review" class="btn btn_outline_orange pull-right">
                                 Submit
                             </button>
+                        </div>
+                    </div>
                         </form>
                         {% else %}
                         <li class="clk_FormReq inline-block" id="login">

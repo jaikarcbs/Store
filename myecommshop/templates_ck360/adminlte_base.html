@@ -18,7 +18,7 @@
     {% block meta_seo %}
     {% endblock meta_seo %}
 
-    <title>{% block head_title_base %}{% get_comp_name request %}|
+    <title>{% block head_title_base %}{{ comp_name }}|
         {% block head_title %}{% endblock %}{% if site_name %} {{ site_name }}.com{% endif %}{% endblock %}</title>
 
     {% block head %}
@@ -145,14 +145,14 @@
     {
       "@context": "https://schema.org",
       "@type": "Organization",
-      "name": "{% get_comp_name request %}",
-      "url": "{% get_comp_url request %}",
-      "logo": "{% get_comp_url request %}/static/dist/images/logo.png",
+      "name": "{{ comp_name }}",
+      "url": "{{ comp_url }}",
+      "logo": "{{ comp_url }}/static/dist/images/logo.png",
       "sameAs": [
-        "http://www.facebook.com/{% get_comp_url request %}-dot-com/",
-        "https://twitter.com/{% get_comp_url request %}-dot-com/",
-        "http://instagram.com/{% get_comp_url request %}-dot-com/",
-        "https://in.pinterest.com/{% get_comp_url request %}-dot-com/"
+        "http://www.facebook.com/{{ comp_url }}-dot-com/",
+        "https://twitter.com/{{ comp_url }}-dot-com/",
+        "http://instagram.com/{{ comp_url }}-dot-com/",
+        "https://in.pinterest.com/{{ comp_url }}-dot-com/"
       ],
       "contactPoint": [
         { "@type": "ContactPoint",
@@ -331,16 +331,16 @@
 {
   "@context": "https://schema.org",
   "@type": "WebSite",
-  "url": "{% get_comp_url request %}",
+  "url": "{{ comp_url }}",
   "potentialAction": [
     {
       "@type": "SearchAction",
-      "target": "{% get_comp_url request %}/search/?q={search_term_string}",
+      "target": "{{ comp_url }}/search/?q={search_term_string}",
       "query-input": "required name=search_term_string"
     },
     {
       "@type": "SearchAction",
-      "target": "android-app://com.{% get_comp_url request %}.deal/{% get_comp_url request %}/api/landing_page/catalog/search/?q={search_term_string}",
+      "target": "android-app://com.{{ comp_url }}.deal/{{ comp_url }}/api/landing_page/catalog/search/?q={search_term_string}",
       "query-input": "required name=search_term_string"
     }
   ]
@@ -363,9 +363,9 @@
                                 <p class="font-13" style="margin-bottom: 5px;">Your Account</p>
                             </a>
                         {% endif %}
-                        {#                        <a href="https://play.google.com/store/apps/details?id=com.{% get_comp_url request %}.deal" target="_blank">#}
+                        {#                        <a href="https://play.google.com/store/apps/details?id=com.{{ comp_url }}.deal" target="_blank">#}
                         {#                        <a class="d-footer-link-text" href="{% url 'app_download' %}">#}
-                        {#                            <p class="font-13" style="margin-bottom: 5px;">{% get_comp_name request %} App Download</p>#}
+                        {#                            <p class="font-13" style="margin-bottom: 5px;">{{ comp_name }} App Download</p>#}
                         {#                        </a>#}
                         <a class="d-footer-link-text" href="{% url 'help_center' %}">
                             <p class="font-13" style="margin-bottom: 5px;">Help Center</p>
@@ -463,7 +463,7 @@
                 <div class="row">
                     <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 d-text-center">
                         <span class="no-margin copy-right" style="color: #878787">
-                            © 2020-{% now 'Y' %}, {% get_comp_name request %}. &nbsp;
+                            © 2020-{% now 'Y' %}, {{ comp_name }}. &nbsp;
                             <a href="{% url 'privacy_policy' %}" style="color: #fff">Privacy Policy &nbsp;</a>
                             <a href="{% url 'terms_and_conditions' %}" style="color: #fff">Terms and Conditions</a>
                         </span>
@@ -1301,7 +1301,7 @@ function mycloseNav() {
                 method: "POST",
                 data: {
                     "contextUri": "/",
-                    "marketPlaceId": "{% get_comp_name request %}"
+                    "marketPlaceId": "{{ comp_name }}"
                 }
             },
 

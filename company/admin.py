@@ -3,7 +3,8 @@ from django.contrib import admin
 
 from .models import CompanyProfile, JumbotronImage, Quote, SeoCategory, SeoCategoryItem
 from django import forms
-
+from catalog.models import Category,Brand
+from django.conf import settings
 
 class JumbotronImageInline(admin.TabularInline):
     model = JumbotronImage
@@ -60,16 +61,38 @@ class CompanyProfileAdmin(admin.ModelAdmin):
     # list_filter = ('created', 'modified')
 admin.site.register(CompanyProfile, CompanyProfileAdmin)
 
+class CategoryChoiceField(forms.ModelChoiceField):
+    def label_from_instance(self, obj):
+        if obj.vendor:
+            return "{} - {}".format(obj.name,obj.vendor)
+        else:
+            return "{}".format(obj.name)
+
+class BrandChoiceField(forms.ModelChoiceField):
+    def label_from_instance(self, obj):
+        if obj.vendor:
+            return "{} - {}".format(obj.title,obj.vendor)
+        else:
+            return "{}".format(obj.title)
 
 class SeoCategoryItemInline(admin.TabularInline):
     '''
     Tabular Inline View for SeoCategoryItem
     '''
+
     model = SeoCategoryItem
     # min_num = 3
     # max_num = 20
     # extra = 1
     # raw_id_fields = (,)
+    def formfield_for_foreignkey(self, db_field, request, **kwargs):
+        if settings.ECOMM_COUNTRY == "UK":
+            if db_field.name == 'category':
+                return CategoryChoiceField(queryset=Category.objects.all(),required=False)
+
+            if db_field.name == 'brand':
+                return BrandChoiceField(queryset=Brand.objects.all(),required=False)
+        return super().formfield_for_foreignkey(db_field, request, **kwargs)
 
 
 class SeoCategoryAdmin(admin.ModelAdmin):

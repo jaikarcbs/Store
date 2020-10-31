@@ -120,7 +120,7 @@
                 </div>
             </div>
             <div class="mt-0 mb-3">
-                <strong>Your Reward Points({% get_comp_name request %} Cash)</strong>
+                <strong>Your Reward Points({{ comp_name }} Cash)</strong>
             </div>
             <div class="row ">
                 <div class="col-md-4 mx-.25 my-.25">
@@ -200,11 +200,11 @@
                             <th>{{'order date'|capfirst}}</th>
                             <th style="text-align:right">{{'order total'|capfirst}}</th>
                             <th style="text-align:right">{{'earned reward points(
-                             {% get_comp_name request %} Cash)'|capfirst}}</th>
+                             {{ comp_name }} Cash)'|capfirst}}</th>
                             <th style="text-align:right">{{'redeemed reward points(
-                              {% get_comp_name request %} Cash)'|capfirst}}</th>
+                              {{ comp_name }} Cash)'|capfirst}}</th>
                             <th style="text-align:right">{{'pending reward points(
-                               {% get_comp_name request %} Cash)'|capfirst}}</th>
+                               {{ comp_name }} Cash)'|capfirst}}</th>
                         </tr>
                     </thead>
                     <tbody>
