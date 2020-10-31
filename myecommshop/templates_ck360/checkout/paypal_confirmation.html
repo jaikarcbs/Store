@@ -41,13 +41,13 @@ list-style-type: none;
 
         {% if request.user.is_authenticated %}
         <div class="row">
-        <div class="col-md-4">
+        <div class="col-lg-4 col-md-4 col-sm-12 col-12">
              <h6 style="color: black;">
                     Select A Delivery Address
                 </h6>
             </div>
-        <div class="col-md-4">
-                <a href="{% url 'checkout_address_add' transaction_id=transaction_id %}" class="float-right"  style="margin-bottom:-10px;">+ Add New Address</a>
+        <div class="col-lg-4 col-md-4 col-sm-12 col-12">
+                <a href="{% url 'checkout_address_add' transaction_id=transaction_id %}" class="float-right" >+ Add New Address</a>
         </div>
     </div>
         <div>
@@ -55,7 +55,7 @@ list-style-type: none;
         <div class="row">
             {% for ua in user_address_default %}
             {% if ua.address_type == 'shipping_information' %}
-            <div class="col-lg-4" id="shipping_address_div{{ua.id}}">
+            <div class="col-lg-4 col-md-6 col-sm-8 col-12" id="shipping_address_div{{ua.id}}">
                 <div class="card card-inverse  mb-2" >
                   <div class="card-block">
                     <div class="card-header   d-flex">
@@ -96,7 +96,7 @@ list-style-type: none;
         <hr>
         <div class="row">
 
-        <div class="col-lg-6 col-md-6 col-sm-6 col-6 ">
+        <div class="col-lg-6 col-md-8 col-sm-12 col-12 ">
       <div class="card card-inverse   mb-2">
       <div class="card-block">
         <div class="card-header delivery_addr_header d-flex">
@@ -121,13 +121,13 @@ list-style-type: none;
     </div>
     </div>
         </div>
-        <div class="col-lg-6 col-md-6 col-sm-6 col-6 ">
+        <div class="col-lg-6 col-md-6 col-sm-12 col-12 ">
         
         </div>
         </div>
         <div class="col-lg-12 col-md-12 col-sm-12 col-12 ">
             <div class="row ml-5">
-                <div class="col-lg-6 col-md-6 col-sm-6 col-12 font_size_14 ml-3">
+                <div class="col-lg-6 col-md-6 col-sm-12 col-12 font_size_14 ml-3">
                     <input type="checkbox" id="address">
                     <label class="font_size_14" for="address">Persist Address for Future Use.?</label>
                 </div>
@@ -139,7 +139,7 @@ list-style-type: none;
         {% if forloop.first %}
         <div class="col-lg-12 col-md-12 col-sm-12 col-12">
             <div class="row">
-                <div class="col-lg-4 col-md-4 col-sm-4 col-12 checkout-paypal_summary_col font_size_14">
+                <div class="col-lg-4 col-md-4 col-sm-6 col-12 checkout-paypal_summary_col font_size_14">
                     <h5>Shipping Address</h5>
                     <p>
                         {{order.shipping_name}}<br />
@@ -152,7 +152,7 @@ list-style-type: none;
                         <strong>Phone No:</strong>{{order.shipping_phone_no|default:""}}<br />
                     </p>
                 </div>
-                <div class="col-lg-4 col-md-4 col-sm-4 col-12 checkout-paypal_summary_col font_size_14">
+                <div class="col-lg-4 col-md-4 col-sm-6 col-12 checkout-paypal_summary_col font_size_14">
                     <h5>Billing Address</h5>
                     <p> {{order.billing_name}}<br />
                         {% if order.billing_address_1 %}
@@ -178,7 +178,7 @@ list-style-type: none;
                         {% endif %}
                     </p>
                 </div>
-                <div class="col-lg-4 col-md-4 col-sm-4 col-12 ml-auto font_size_14">
+                <div class="col-lg-4 col-md-4 col-sm-12 col-12 ml-auto font_size_14">
                     {% if order.payment_method %}
                     <h5>Payment Method</h5>
                     {% if order.payment_method == "paypal_checkout" %}
@@ -232,7 +232,7 @@ list-style-type: none;
         {% for item in order.order_items.all %}
         <div class="col-lg-12 col-md-12 col-sm-12 col-12 order-detail-col font_size_14">
             <div class="row">
-                <div class="col-lg-7 col-md-7 col-sm-7 col-12 left-col mb-3">
+                <div class="col-lg-3 col-md-3 col-sm-12 col-12 left-col mb-3">
                     <div class="pull-left product_img">
                         {% if item.vendor_product.product.image_thumbnail %}
                         <img class="img-fluid" src="{{ item.vendor_product.product.image_thumbnail.url}}">
@@ -240,37 +240,38 @@ list-style-type: none;
                         <img class="img-fluid" src="/static/dist/images/{{ no_image_placeholder_path }}">
                         {% endif %}
                     </div>
-                    <div class="desc-div">
-                        <h6>
-                            <a href="{% url 'catalog_product' product_slug=item.vendor_product.product.slug %}?vendor_slug={{item.vendor_product.vendor.slug}}">
-                                {{ item.vendor_product.product.title }}
-                            </a>
-                        </h6>
-                        <p>by <span> {{item.vendor_product.vendor.title}} </span></p>
-                        <label>Quantity: <span> {{ item.quantity }}</span></label>
-                        <p class="">Price: {% if item.price_excl_tax %}{{ item.price_excl_tax|currency }} {% endif %}</p>
-                        
-                        <br>
-                        {% get_servicable_order request order.id %}
+                </div>
+                <div class="col-lg-9 col-md-9 col-sm-12 col-12 mb-3">
+                <div class="row">
+                    <div class="col-lg-8 col-md-8 col-sm-12 col-12  mb-3">
+                        <div >
+                            <h6>
+                                <a href="{% url 'catalog_product' product_slug=item.vendor_product.product.slug %}?vendor_slug={{item.vendor_product.vendor.slug}}">
+                                    {{ item.vendor_product.product.title }}
+                                </a>
+                            </h6>
+                            <p>by <span> {{item.vendor_product.vendor.title}} </span></p>
+                            <label>Quantity: <span> {{ item.quantity }}</span></label>
+                            <p class="">Price: {% if item.price_excl_tax %}{{ item.price_excl_tax|currency }} {% endif %}</p>
+                        </div>
                     </div>
-                    <br>
-                    <br>
-                    <br>
+                    <div class="col-lg-4 col-md-4 mt-4 col-sm-4 col-12 ml-auto font_size_14">
+                        {% if item.discount_percent %}
+                        <p>Discount Percent: <span class="pull-right">{{ item.discount_percent }}%</span></p>
+                        <p>Discounted Price: <span class="pull-right">{{ item.discounted_price|currency }}</span></p>
+                        {% endif %}
+                        {% if item.tax_amount %}
+                        <h6>Tax:</h6>
+                        {% for tax in item.order_item_taxes.all %}
+                        <p> {{ tax.tax_class }} at {{ tax.tax_class_percent }}% <span class="pull-right">{{ tax.tax_amount|currency }}</span></p>
+                        {% endfor %}
+                        <h6>Total Tax amount: <span class="pull-right">{{ item.tax_amount|currency }}</span></h6>
+                        {% endif %}
+                        <p class="total-price"><strong> Total Price:</strong> <span class="pull-right"> {{ item.item_total|currency }}</span></p>
+                    </div>
                 </div>
-                <div class="col-lg-4 col-md-4 mt-4 col-sm-4 col-12 ml-auto font_size_14">
-                    {% if item.discount_percent %}
-                    <p>Discount Percent: <span class="pull-right">{{ item.discount_percent }}%</span></p>
-                    <p>Discounted Price: <span class="pull-right">{{ item.discounted_price|currency }}</span></p>
-                    {% endif %}
-                    {% if item.tax_amount %}
-                    <h6>Tax:</h6>
-                    {% for tax in item.order_item_taxes.all %}
-                    <p> {{ tax.tax_class }} at {{ tax.tax_class_percent }}% <span class="pull-right">{{ tax.tax_amount|currency }}</span></p>
-                    {% endfor %}
-                    <h6>Total Tax amount: <span class="pull-right">{{ item.tax_amount|currency }}</span></h6>
-                    {% endif %}
-                    <p class="total-price"><strong> Total Price:</strong> <span class="pull-right"> {{ item.item_total|currency }}</span></p>
-                </div>
+                    {% get_servicable_order request order.id %}
+            </div>
             </div>
         </div>
         <hr>

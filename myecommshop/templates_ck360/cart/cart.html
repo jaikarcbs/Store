@@ -53,6 +53,7 @@
       <!-- desktop cart -->
       <div class="table-responsive">
         <table class="table my_basket">
+          {% if cart_items %}
           <thead>
             <tr>
               <th class="color_orange">Item Description</th>
@@ -63,7 +64,6 @@
             </tr>
           </thead>
           <tbody>
-            {% if cart_items %}
                 {% for cart in vendor_carts %}
                 {% for item in cart.cart_items %}
                 <tr>
@@ -167,7 +167,7 @@
       {% else %}
          <tr>
               <td colspan="5" >
-                  <h4>Your cart is empty.</h4>
+                  <h4>No items in basket.</h4>
               
 
               <a href="{% url 'new_home' %}" class="btn btn_outline_orange "><strong> Continue Shopping</strong></a>
@@ -181,9 +181,9 @@
     </div>
   </div>
   <div class="col-md-4">
+      {% if cart_items %}
     <div class="card card_summary">
       <div class="card-body" >
-        {% if cart_items %}
         {% if cart_items %}
         <h5>Summary</h5>
         <table class="table mt-4 font_size_14">
@@ -260,10 +260,10 @@
         {% endif %}
       </div>
           
-        {% endif %}
       </div>
 
     </div>
+        {% endif %}
         
   </div>
       </div>
