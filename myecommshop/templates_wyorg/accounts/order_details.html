@@ -243,8 +243,9 @@ padding-bottom : 10px !important;
                           </span>
                           {% endif %}
                         <button class="btn btn_green border_radius btn-sm btn-block mt-3" id="Cancel_order_1__1" href="" data-toggle="modal" data-target="#myModal2" data-url="{% url 'get_reorder_modal' %}?orderId={{ order.id }}&vpId={{ oi.vendor_product_id }}" role="button" style="width:250px;"> BUY AGAIN </button>
-                        <button class="btn btn_outline_green border_radius btn-sm btn-block" data-toggle="modal"
-                            data-target="#buy_again_modal"> RETURN </button>
+                        <button id="Return-or-replace-items_1" data-toggle="modal" data-target="#myModal2" data-url="{% url 'order_return' order_id=order.id %}" class="
+                                    btn btn_outline_green border_radius btn-sm btn-block">RETURN</button>
+                        
                     <!-- {% if last_30_days_from_today < order.order_date %} 
 
                         <a href="{% url 'order_tracking' %}?orderId={{ order.id }}" class="d-button-text" role="button" id="d-autoid-3-announce">
@@ -343,7 +344,7 @@ padding-bottom : 10px !important;
   <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header border-0">
-        <button type="button" class="close" data-dismiss="modal">&times;</button>
+        <!-- <button type="button" class="close" data-dismiss="modal">&times;</button> -->
       </div>
       <div class="modal-body order-return-modal add-query">
         <div id="mymodal_body">
