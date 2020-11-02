@@ -4659,7 +4659,7 @@ def build_tree_api(request,root_cats, parent_child_dict, stock_dict, cat_slugs_l
             #it must have  child node
             if root_cat:
                 children=parent_child_dict.get(root_cat.id, [])
-                child_tree = build_tree(request,children, parent_child_dict, stock_dict, cat_slugs_list)
+                child_tree = build_tree_api(request,children, parent_child_dict, stock_dict, cat_slugs_list)
                 if child_tree:
                     p_cat = CategoryInfo2(request.build_absolute_uri(reverse('landing-page-category-catalog', args=[root_cat.id, ])), root_cat.id, [],
                                       root_cat.name, root_cat.slug, root_cat.description, root_cat.is_active, root_cat.show_in_main_menu, root_cat.menu_order,
@@ -4676,7 +4676,7 @@ def make_tree_api(request,cats, stock_dict, cat_slugs_list = []):
         parent_child_dict[c.parent_id].append(c)
     # identify root cats
     root_cats = [cat for cat in cats if not cat.parent ]
-    tree = build_tree(request,root_cats, parent_child_dict, stock_dict, cat_slugs_list)
+    tree = build_tree_api(request,root_cats, parent_child_dict, stock_dict, cat_slugs_list)
     return tree
 
 
@@ -4706,7 +4706,7 @@ def category_list_by_vendor(request,vendor_slug):
             else:
                 stock_dict[cat.id]=False
 
-        cats_tree = make_tree(request,all_categories_qs, stock_dict, category_slugs)
+        cats_tree = make_tree_api(request,all_categories_qs, stock_dict, category_slugs)
 
         cat_serializer = CategoryInfo2Serializer(cats_tree, context={'request': request, }, many=True)
         return Response({"vendor_slug":vendor_slug,"shop_by_categories": cat_serializer.data,})
