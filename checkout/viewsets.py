@@ -2539,8 +2539,6 @@ class PaypalButton(APIView):
 data = {
             "cart_id": "dyMRi*$k8(X0(4I1ss2JM@CGlzTWCg1wKVlLcI7T5oAE3I6ZCI",
             "delivery_option": "2",
-            "show_slot": False,
-            "show_choice": False,
             "delivery_type": "2",
             "delivery_slot": ""
         }
@@ -2556,8 +2554,6 @@ data = {
         data = {
             "cart_id": "dyMRi*$k8(X0(4I1ss2JM@CGlzTWCg1wKVlLcI7T5oAE3I6ZCI",
             "delivery_option": "2",
-            "show_slot": False,
-            "show_choice": False,
             "delivery_type": "2",
             "delivery_slot": ""
         }
