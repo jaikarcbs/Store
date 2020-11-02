@@ -8206,7 +8206,7 @@ def vendor_dashboard_mng_dhl_shipment(request, vendor_slug=None, template_name='
         print("order id is", order_id, order_dict.keys())
         order = order_dict.get(int(order_id))
         print(order,"is order")
-        collectrequests = CollectionRequest.objects.filter(vendor__slug=vendor_slug).order_by('collection_date')
+        collectrequests = CollectionRequest.objects.filter(vendor__slug=vendor_slug).order_by('-collection_date')
         collectrequest_instance  = collectrequests[0]
         print(collectrequest_instance.collection_date)
         #  date or what to fetch
@@ -8258,6 +8258,7 @@ def vendor_dashboard_mng_dhl_shipment(request, vendor_slug=None, template_name='
             exchange_on_delivery=False, 
             bookin=False, 
             in_box_return=False)
+        # collectioninfo = CollectionInfo(col_job_num="W449032391")
         collectioninfo = CollectionInfo(col_job_num=collection_job_number)
         domesticconsignment.set_collection_info(collectioninfo)
 
