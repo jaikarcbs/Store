@@ -137,6 +137,7 @@ text-align: center;
                       </div> 
                       {% else %}
                       {{order.get_consignment_number}}
+                       <input class="btn btn_orange col-md-8" id="{{order.id}}-print_label" type="buttom" value="print pdf">
                       {% endif %}
 
                      </td>
@@ -250,7 +251,8 @@ $(document).ready(function () {
              type : "POST", 
              data: $.param(data),
              success: function(data){
-              alert("success")
+              // alert("success")
+              window.location.reload(); 
              },
 
              failure: function(err) {

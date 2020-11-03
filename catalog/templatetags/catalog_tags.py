@@ -1028,7 +1028,7 @@ def get_servicable_order(request,order_id):
 
 @register.inclusion_tag("tags/category_list_yamm_site.html")
 def vendor_category_list3(request,vendor_slug):
-    print(vendor_slug,"ahassh")
+    # print(vendor_slug,"ahassh")
     # vendor_slug = None
     # if 'vendor' in request.path:
     #     print(request.path)

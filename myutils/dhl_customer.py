@@ -4,6 +4,7 @@ import json
 import pprint
 import requests
 from urllib.parse import urlencode
+from base64 import b64decode
 
 class DHLBase(object):
     @classmethod
@@ -158,16 +159,15 @@ class Recipient(DHLBase):
             return None
 
     def as_dict(self):
-        d = super(Delivery, self).as_dict()
+        d = super(Recipient, self).as_dict()
         d['recipientAddress']=self.get_recipient_address_as_dict()
         return d
 
 
 class InboxReturnDetail(DHLBase):
     """docstring for InboxReturnDetail"""
-    def __init__(self, return_account_number, return_customer_reference, label_format):
+    def __init__(self, return_account_number, return_customer_reference):
 
-        self.label_format = label_format
         self.return_account_number = return_account_number
         self.return_customer_reference = return_customer_reference
         # self.ref = ref
@@ -212,7 +212,7 @@ class Parcel(DHLBase):
 
 class DomesticConsignment(DHLBase):
 
-    def __init__(self, user_name, authentication_token, account_number, service_key, items, total_weight, customer_reference, alternative_reference, extended_cover_units, exchange_on_delivery, bookin, in_box_return):
+    def __init__(self, user_name, authentication_token, account_number, service_key, items, total_weight, customer_reference, alternative_reference, extended_cover_units, exchange_on_delivery, bookin, in_box_return, label_format):
         self.end_point = "https://services.qa.dhlparcel.co.uk"
         self.resource ="/gateway/DomesticConsignment/1.0/DomesticConsignment"
         self.user_name = user_name
@@ -237,6 +237,7 @@ class DomesticConsignment(DHLBase):
         self.inbox_return_detail = None
         self.parcels = []
         self.recipient = None
+        self.label_format = label_format
         
 
 
@@ -320,6 +321,27 @@ class DomesticConsignment(DHLBase):
         url = "{}{}".format(self.end_point, self.resource)
         r = requests.post(url, data=json.dumps(self.as_dict()), headers=headers, verify=False)
         return r
+
+    def get_pdf_file(self, base64_text):
+        # Define the Base64 string of the PDF file
+        b64 = base64_text 
+
+        # Decode the Base64 string, making sure that it contains only valid characters
+        bytes = b64decode(b64, validate=True)
+
+        # Perform a basic validation to make sure that the result is a valid PDF file
+        # Be aware! The magic number (file signature) is not 100% reliable solution to validate PDF files
+        # Moreover, if you get Base64 from an untrusted source, you must sanitize the PDF contents
+        if bytes[0:4] != b'%PDF':
+          raise ValueError('Missing the PDF file signature')
+
+        # Write the PDF contents to a local file
+        f = open('file.pdf', 'wb+', buffering=0)
+        f.write(bytes)
+        f.flush()
+        # f.close()
+        print(type(f))
+        return f
 
 
 
