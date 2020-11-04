@@ -65,7 +65,7 @@ text-align: right;
 }
 {% endblock inline_css_style %}
 {% block content_body %}
-<div class="container-fluid">
+<div class="container-fluid d-none d-lg-block d-xl-block d-md-none">
     <div id="yourOrders" role="main" class="row">
         <div class="container mt-5 mb-5">
             <div class="row">
@@ -141,7 +141,7 @@ text-align: right;
                                 {% with order_return_item=oi.order_item.orderreturnitem_set.all|first %}
                                 <div class="col-md-3 mb-2 mt-2">
                                     <a class="d-link-normal" href="{% url 'catalog_product' product_slug=oi.order_item.vendor_product.product.slug %}?vendor_slug={{ oi.order_item.vendor_product.vendor.slug }}">
-                                        <img alt="{{ oi.order_item.title }}" aria-hidden="true" class="yo-critical-feature" title="{{ oi.order_item.title }}" width="90" height="68" src="{% if oi.order_item.vendor_product.product.image and oi.order_item.vendor_product.product.image_thumbnail %}{{ oi.order_item.vendor_product.product.image_thumbnail.url }}{% else %}/static/dist/images/{{ no_image_placeholder_path }}{% endif %}" onError="this.onerror=null;this.src='/static/dist/images/{{ no_image_placeholder_path }}';">
+                                        <img alt="{{ oi.order_item.title }}" aria-hidden="true" class="yo-critical-feature img-fluid" title="{{ oi.order_item.title }}" width="90" height="68" src="{% if oi.order_item.vendor_product.product.image and oi.order_item.vendor_product.product.image_thumbnail %}{{ oi.order_item.vendor_product.product.image_thumbnail.url }}{% else %}/static/dist/images/{{ no_image_placeholder_path }}{% endif %}" onError="this.onerror=null;this.src='/static/dist/images/{{ no_image_placeholder_path }}';">
                                     </a>
                                 </div>
                                 <div class="col-md-3">
@@ -276,6 +276,458 @@ text-align: right;
     </div>
 </div>
 {% endcomment %}
+
+<!--  xs block -->
+
+<div class="container-fluid d-block d-sm-none">
+    <div id="yourOrders" role="main" class="row">
+        <div class="container mt-5 mb-5">
+            <div class="row">
+                <div class="col-md-4">
+                    {% include 'your_account_menu.html'%}
+                </div>
+                <div class="col-md-8 mt-5">
+                    <h5> Your Orders </h5>
+                    {% comment %}
+                    {% if search %}
+                    <div class="d-row d-spacing-extra-large d-col-padding">
+                        <label for="orderFilter" class="d-form-label  aok-inline-block d-text-normal">
+                            {{ found_orders_count }} orders matching "<span class="d-text-bold">{{ search_text }}</span>"
+                        </label>
+                    </div>
+                    {% for oi in orders_items %}
+                    <div class="d-fixed-left-grid d-spacing-double-large d-col-padding">
+                        <div class="d-fixed-left-grid-inner" style="padding-left:120px">
+                            <div class="d-text-center d-fixed-left-grid-col d-col-left" style="width:120px;margin-left:-120px;float:left;">
+                                <a class="d-link-normal" href="{% url 'catalog_product' product_slug=oi.vendor_product.product.slug %}?vendor_slug={{ oi.vendor_product.vendor.slug }}">
+                                    <img alt="{{ oi.title }}" aria-hidden="true" class="yo-critical-feature" title="{{ oi.title }}" width="90" height="68" src="{% if oi.vendor_product.product.image and oi.vendor_product.product.image_thumbnail %}{{ oi.vendor_product.product.image_thumbnail.url }}{% else %}/static/dist/images/{{ no_image_placeholder_path }}{% endif %}" onError="this.onerror=null;this.src='/static/dist/images/{{ no_image_placeholder_path }}';">
+                                </a>
+                            </div>
+                            <div class="d-fixed-left-grid-col d-col-right" style="padding-left:1.5%;float:left;">
+                                <div class="d-row d-spacing-base">
+                                    <a class="d-link-normal" href="{% url 'account_order_details' %}?orderId={{ oi.order_id }}">
+                                        Order details
+                                    </a>
+                                    <i class="d-icon d-icon-text-separator" role="img"></i>
+                                    Ordered on {{ oi.order.order_date }} ({{ oi.order.order_items.all|length }}
+                                    item)
+                                </div>
+                                <div class="d-row">
+                                    <a class="d-link-normal" href="{% url 'catalog_product' product_slug=oi.vendor_product.product.slug %}?vendor_slug={{ oi.vendor_product.vendor.slug }}">
+                                        {{ oi.title }}
+                                    </a>
+                                </div>
+                                <div class="d-row"><span class="d-size-small">{{ oi.vendor_product.product.brand }}</span></div>
+                                <div class="d-row">
+                                    <span class="d-size-small d-color-secondary">
+                                        Sold by: {{ oi.vendor_product.vendor.title }}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                    {% elif orders_qs|length %}
+                    {% endcomment %}
+                    {% for order in order_list %}
+                    <div class="card border-0">
+                        <div class="card-body">
+                          <div class="row">
+                            <div class="col">
+                            <p class="font_size_14">
+                                        ORDER # {{ order.order.id }}
+                                    </p>
+                            </div>
+                            <div class="col">
+                                <a role='button' href="{% url 'account_order_details' %}?orderId={{ order.order.id }}" class="text-dark font_size_14"><u>
+                                Order Details </u></a><br>
+                            </div>
+                            <!-- <div class="col-md-3">
+                            </div> -->
+                            <div class="col text-right">
+                                 <a href="{% url 'order_tracking' %}?orderId={{ order.order.id }}">
+                                <button class="btn btn_orange btn-block
+                                btn-sm font_size_14">Track</button></a>
+                            </div>
+                        </div>
+                            <div class="row">
+
+                                {% for oi in order.order_item_list %}
+                                {% with order_return_item=oi.order_item.orderreturnitem_set.all|first %}
+                                <div class="d-flex flex-row mb-2 border-bottom" style="padding-top: 10px;padding-bottom: 10px; width: 100%">
+                                  <span>
+                                    <a class="d-link-normal" href="{% url 'catalog_product' product_slug=oi.order_item.vendor_product.product.slug %}?vendor_slug={{ oi.order_item.vendor_product.vendor.slug }}">
+                                        <img alt="{{ oi.order_item.title }}" aria-hidden="true" class="yo-critical-feature img-fluid" title="{{ oi.order_item.title }}" width="90" height="68" src="{% if oi.order_item.vendor_product.product.image and oi.order_item.vendor_product.product.image_thumbnail %}{{ oi.order_item.vendor_product.product.image_thumbnail.url }}{% else %}/static/dist/images/{{ no_image_placeholder_path }}{% endif %}" onError="this.onerror=null;this.src='/static/dist/images/{{ no_image_placeholder_path }}';">
+                                    </a>
+                                </span>
+                                <span class="ml-5 mt-4">
+                                    <p class="mb-0"><strong> <a class="d-link-normal" href="{% url 'catalog_product' product_slug=oi.order_item.vendor_product.product.slug %}?vendor_slug={{ oi.order_item.vendor_product.vendor.slug }}">
+                                                {{ oi.order_item.title }}
+                                            </a></strong></p>
+                                    <p class="font_size_14 mb-0">
+                                        Sold by: {{ oi.order_item.vendor_product.vendor.title }}
+                                    </p>
+                                    <p class="card-text mb-0"><strong><i class=""></i>
+                                            £ {{ oi.order_item.item_total }}
+                                        </strong></p>
+                                    </span>
+                                </div>
+                                {# {% endif %}#}
+                                
+
+                                {% endwith %}
+                                {% endfor %}
+                            </div>
+
+                            <div class="row font_size_14 mt-2">
+                                <div class="col">
+                                    <p class="mb-0">Ordered On:</p>
+                                    <p class="mb-0">{{ order.order.order_date }}</p>
+                                </div>
+                                <div class="col">
+                                    <p class="mb-0">Delivery expected</p>
+                                    <p class="mb-0">by {{ order.order.delivery_date }}</p>
+                                </div>
+                                
+    
+                                
+                                <!-- <div class="col-md-3">
+                                    {% comment %}
+                                {% if order.order.status == submitted  and order.order.status != cancelled %}
+                                  {% if not request.user.is_authenticated and not request.user.is_staff and not request.user.is_superuser %}
+                                  <div class="nav-item ml-2 mt-2 clk_FormReq" id="login" style="padding-top:10px;">
+                                    <a role='button' href="{% url 'login' %}">
+                                    <u> Cancel Order </u>
+                                    </a>
+                                  </div>
+                                  {% else %}
+
+                                    <a role='button' class="text-dark font_size_14 mt-2" id="Cancel_order_1__1" href="" data-toggle="modal" data-target="#myModal2" data-url="{% url 'order_cancel_partial' order_id=order.order.id %}" role="button">
+                                        <u> Cancel Order </u></a>
+                                    {% endif %}
+                                    {% endif %}
+
+                                    {% endcomment %}
+                                   
+                                </div> -->
+
+                               
+
+
+                                <!-- <div class="col text-right">
+                                    <p class="mb-0">Order Total: <strong><i></i>£ {{ order.order.order_total }}</strong></p>
+                                </div> -->
+                            </div>
+                            <div class="row mt-3"> 
+                                 <div class="col text-left">
+                                    <p class="mb-0">Order Total: <strong><i></i>£ {{ order.order.order_total }}</strong></p>
+                                </div> 
+                            </div>
+                        </div>
+                    </div>
+                        <hr>
+
+                    {% endfor %}
+                </div>
+                {% comment %}
+                {% else %}
+                <div class="d-row d-spacing-double-large d-spacing-top-extra-large">
+                    <div class="d-section d-spacing-top-large d-text-center">
+                        {% if search %}
+                        <div class="d-row d-spacing-base">
+                            <span class="d-text-bold">No results found. Please try another search.</span>
+                        </div>
+                        <div class="d-row d-spacing-extra-large">
+                            You can search by product title, order number, department, address, or
+                            recipient.
+                        </div>
+                        {% elif order_filter == "open" %}
+                        Looking for an order? All of your orders have been dispatched.
+                        <a class="d-link-normal" href="{% url 'your_orders' %}?orderFilter=months-6">
+                            View all orders
+                        </a>
+                        {% elif order_filter == "cancelled" %}
+                        We aren't finding any cancelled orders (for orders placed in the last 6 months).
+                        <a class="d-link-normal" href="{% url 'your_orders' %}?orderFilter=months-6">
+                            View all orders
+                        </a>
+                        {% else %}
+                        You haven't placed any orders.
+                        <a class="d-link-normal" href="{% url 'new_home' %}">
+                            Continue shopping
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endif %}
+                {% endcomment %}
+            </div>
+        </div>
+    </div>
+</div>
+{% comment %}
+<div id="customer_helline" style="display: none">
+    <div class="d-section">
+        <div class="d-row">
+            <span>
+                To cancel this order contact us.
+            </span>
+        </div>
+        <div class="d-row">
+            {% if company_profile.phone_1 %}
+            <p class="font-13" style="margin-bottom: 5px;"><a href="tel:{{ company_profile.phone_1 }}">{{ company_profile.phone_1 }}</a>
+            </p>
+            {% endif %}
+            {% if company_profile.phone_2 %}
+            <p class="font-13" style="margin-bottom: 5px;"><a href="tel:{{ company_profile.phone_2 }}">{{ company_profile.phone_2 }}</a>
+            </p>
+            {% endif %}
+            {% if company_profile.email %}
+            <p class="font-13" style="margin-bottom: 5px;"><a href="mailto:{{ company_profile.email }}">{{ company_profile.email }}</a>
+            </p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endcomment %}
+
+<!-- Mobile view sm- block -->
+
+<div class="container-fluid mt-5 mb-5 d-none d-sm-block d-md-none">
+            <div class="row">
+                <div class="col-md-4">
+                    {% include 'your_account_menu.html'%}
+                </div>
+                <div class="col-md-8 mt-5">
+                    <h5> Your Orders </h5>
+                    {% for order in order_list %}
+                    <div class="card border-0">
+                        <div class="card-body">
+                          <div class="row">
+                            <div class="col">
+                            <p class="font_size_14">
+                                        ORDER # {{ order.order.id }}
+                                    </p>
+                            </div>
+                            <div class="col">
+                                <a role='button' href="{% url 'account_order_details' %}?orderId={{ order.order.id }}" class="text-dark font_size_14"><u>
+                                Order Details </u></a><br>
+                            </div>
+                            <!-- <div class="col-md-3">
+                            </div> -->
+                            <div class="col text-right">
+                                 <a href="{% url 'order_tracking' %}?orderId={{ order.order.id }}">
+                                <button class="btn btn_orange btn-block
+                                btn-sm font_size_14">Track</button></a>
+                            </div>
+                        </div>
+                            <div class="row">
+
+                                {% for oi in order.order_item_list %}
+                                {% with order_return_item=oi.order_item.orderreturnitem_set.all|first %}
+                                <div class="d-flex flex-row mb-2 border-bottom" style="padding-top: 10px;padding-bottom: 10px; width: 100%">
+                                  <span>
+                                    <a class="d-link-normal" href="{% url 'catalog_product' product_slug=oi.order_item.vendor_product.product.slug %}?vendor_slug={{ oi.order_item.vendor_product.vendor.slug }}">
+                                        <img alt="{{ oi.order_item.title }}" aria-hidden="true" class="yo-critical-feature img-fluid" title="{{ oi.order_item.title }}" width="90" height="68" src="{% if oi.order_item.vendor_product.product.image and oi.order_item.vendor_product.product.image_thumbnail %}{{ oi.order_item.vendor_product.product.image_thumbnail.url }}{% else %}/static/dist/images/{{ no_image_placeholder_path }}{% endif %}" onError="this.onerror=null;this.src='/static/dist/images/{{ no_image_placeholder_path }}';">
+                                    </a>
+                                </span>
+                                <span class="ml-5 mt-4">
+                                    <p class="mb-0"><strong> <a class="d-link-normal" href="{% url 'catalog_product' product_slug=oi.order_item.vendor_product.product.slug %}?vendor_slug={{ oi.order_item.vendor_product.vendor.slug }}">
+                                                {{ oi.order_item.title }}
+                                            </a></strong></p>
+                                    <p class="font_size_14 mb-0">
+                                        Sold by: {{ oi.order_item.vendor_product.vendor.title }}
+                                    </p>
+                                    <p class="card-text mb-0"><strong><i class=""></i>
+                                            £ {{ oi.order_item.item_total }}
+                                        </strong></p>
+                                    </span>
+                                </div>
+                                {# {% endif %}#}
+                                
+
+                                {% endwith %}
+                                {% endfor %}
+                            </div>
+
+                            <div class="row font_size_14 mt-2">
+                                <div class="col">
+                                    <p class="mb-0">Ordered On:</p>
+                                    <p class="mb-0">{{ order.order.order_date }}</p>
+                                </div>
+                                <div class="col">
+                                    <p class="mb-0">Delivery expected</p>
+                                    <p class="mb-0">by {{ order.order.delivery_date }}</p>
+                                </div>
+                                <div class="col text-right">
+                                    <p class="mb-0">Order Total: <strong><i></i>£ {{ order.order.order_total }}</strong></p>
+                                </div>
+                            </div>
+                            <!-- <div class="row mt-3"> 
+                                 <div class="col text-left">
+                                    <p class="mb-0">Order Total: <strong><i></i>£ {{ order.order.order_total }}</strong></p>
+                                </div> 
+                            </div> -->
+                        </div>
+                    </div>
+                        <hr>
+
+                    {% endfor %}
+                </div>
+                {% comment %}
+                {% else %}
+                <div class="d-row d-spacing-double-large d-spacing-top-extra-large">
+                    <div class="d-section d-spacing-top-large d-text-center">
+                        {% if search %}
+                        <div class="d-row d-spacing-base">
+                            <span class="d-text-bold">No results found. Please try another search.</span>
+                        </div>
+                        <div class="d-row d-spacing-extra-large">
+                            You can search by product title, order number, department, address, or
+                            recipient.
+                        </div>
+                        {% elif order_filter == "open" %}
+                        Looking for an order? All of your orders have been dispatched.
+                        <a class="d-link-normal" href="{% url 'your_orders' %}?orderFilter=months-6">
+                            View all orders
+                        </a>
+                        {% elif order_filter == "cancelled" %}
+                        We aren't finding any cancelled orders (for orders placed in the last 6 months).
+                        <a class="d-link-normal" href="{% url 'your_orders' %}?orderFilter=months-6">
+                            View all orders
+                        </a>
+                        {% else %}
+                        You haven't placed any orders.
+                        <a class="d-link-normal" href="{% url 'new_home' %}">
+                            Continue shopping
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endif %}
+                {% endcomment %}
+            </div>
+        </div>
+
+
+<!-- Mobile view md block -->
+
+<div class="container-fluid mt-5 mb-5 d-none d-md-block d-lg-none">
+            <div class="row">
+                <div class="col-md-4">
+                    {% include 'your_account_menu.html'%}
+                </div>
+                <div class="col-md-8 mt-5">
+                    <h5 class="ml-5"> Your Orders </h5>
+                    {% for order in order_list %}
+                    <!-- <div class="card border-0">
+                        <div class="card-body"> -->
+                          <div class="row ml-5">
+                            <div class="col-md-4">
+                            <p class="font_size_14">
+                                        ORDER # {{ order.order.id }}
+                                    </p>
+                            </div>
+                            <div class="col-md-4">
+                                <a role='button' href="{% url 'account_order_details' %}?orderId={{ order.order.id }}" class="text-dark font_size_14"><u>
+                                Order Details </u></a><br>
+                            </div>
+                            <!-- <div class="col-md-3">
+                            </div> -->
+                            <div class="col-md-4 text-right">
+                                 <a href="{% url 'order_tracking' %}?orderId={{ order.order.id }}">
+                                <button class="btn btn_orange btn-block
+                                btn-sm font_size_14">Track</button></a>
+                            </div>
+                        </div>
+                            <div class="row ml-5">
+
+                                {% for oi in order.order_item_list %}
+                                {% with order_return_item=oi.order_item.orderreturnitem_set.all|first %}
+                                <div class="d-flex flex-row mb-2 border-bottom" style="padding-top: 10px;padding-bottom: 10px; width: 100%">
+                                  <span>
+                                    <a class="d-link-normal" href="{% url 'catalog_product' product_slug=oi.order_item.vendor_product.product.slug %}?vendor_slug={{ oi.order_item.vendor_product.vendor.slug }}">
+                                        <img alt="{{ oi.order_item.title }}" aria-hidden="true" class="yo-critical-feature img-fluid" title="{{ oi.order_item.title }}" width="90" height="68" src="{% if oi.order_item.vendor_product.product.image and oi.order_item.vendor_product.product.image_thumbnail %}{{ oi.order_item.vendor_product.product.image_thumbnail.url }}{% else %}/static/dist/images/{{ no_image_placeholder_path }}{% endif %}" onError="this.onerror=null;this.src='/static/dist/images/{{ no_image_placeholder_path }}';">
+                                    </a>
+                                </span>
+                                <span class="ml-5 mt-4">
+                                    <p class="mb-0"><strong> <a class="d-link-normal" href="{% url 'catalog_product' product_slug=oi.order_item.vendor_product.product.slug %}?vendor_slug={{ oi.order_item.vendor_product.vendor.slug }}">
+                                                {{ oi.order_item.title }}
+                                            </a></strong></p>
+                                    <p class="font_size_14 mb-0">
+                                        Sold by: {{ oi.order_item.vendor_product.vendor.title }}
+                                    </p>
+                                    <p class="card-text mb-0"><strong><i class=""></i>
+                                            £ {{ oi.order_item.item_total }}
+                                        </strong></p>
+                                    </span>
+                                </div>
+                                {# {% endif %}#}
+                                
+
+                                {% endwith %}
+                                {% endfor %}
+                            </div>
+
+                            <div class="row font_size_14 mt-2 ml-5">
+                                <div class="col">
+                                    <p class="mb-0">Ordered On:</p>
+                                    <p class="mb-0">{{ order.order.order_date }}</p>
+                                </div>
+                                <div class="col">
+                                    <p class="mb-0">Delivery expected</p>
+                                    <p class="mb-0">by {{ order.order.delivery_date }}</p>
+                                </div>
+                                <div class="col text-right">
+                                    <p class="mb-0">Order Total: <strong><i></i>£ {{ order.order.order_total }}</strong></p>
+                                </div>
+                            </div>
+                            <!-- <div class="row mt-3"> 
+                                 <div class="col text-left">
+                                    <p class="mb-0">Order Total: <strong><i></i>£ {{ order.order.order_total }}</strong></p>
+                                </div> 
+                            </div> -->
+                        <!-- </div>
+                    </div> -->
+                        <hr>
+
+                    {% endfor %}
+                </div>
+                {% comment %}
+                {% else %}
+                <div class="d-row d-spacing-double-large d-spacing-top-extra-large">
+                    <div class="d-section d-spacing-top-large d-text-center">
+                        {% if search %}
+                        <div class="d-row d-spacing-base">
+                            <span class="d-text-bold">No results found. Please try another search.</span>
+                        </div>
+                        <div class="d-row d-spacing-extra-large">
+                            You can search by product title, order number, department, address, or
+                            recipient.
+                        </div>
+                        {% elif order_filter == "open" %}
+                        Looking for an order? All of your orders have been dispatched.
+                        <a class="d-link-normal" href="{% url 'your_orders' %}?orderFilter=months-6">
+                            View all orders
+                        </a>
+                        {% elif order_filter == "cancelled" %}
+                        We aren't finding any cancelled orders (for orders placed in the last 6 months).
+                        <a class="d-link-normal" href="{% url 'your_orders' %}?orderFilter=months-6">
+                            View all orders
+                        </a>
+                        {% else %}
+                        You haven't placed any orders.
+                        <a class="d-link-normal" href="{% url 'new_home' %}">
+                            Continue shopping
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endif %}
+                {% endcomment %}
+            </div>
+        </div>
+
 <style>
     .ui-widget-overlay {
 z-index: 1008;

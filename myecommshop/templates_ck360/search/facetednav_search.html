@@ -8,14 +8,38 @@
 
 <!-- products start -->
 <!-- filter start -->
+<style type="text/css">
+@media only screen and (min-width: 576px) and (max-width: 767px) {
+.top_margin {
+  margin-top: 10px !important;
+  }
+}
 
+@media only screen and (min-width: 768px) and (max-width: 1186px){
+    .relavance{
+        margin-left: 316px !important;
+    }
+}
+@media only screen and (min-width: 1187px){
+    .relavance_{
+        margin-left: 430px !important;
+    }
+}
+
+@media only screen and (min-width: 768px) and (max-width: 991px){
+    .relavancetop{
+        margin-top: -24px !important;
+    }
+}
+</style>
 <div class="container-fluid">
     <div class="row">
          <div class="col-md-3 ">
        {% include "search/left_facet_filters.html" %}
      
     </div>
-        <div class="col-lg-9 col-md-9 col-sm-9 col-xs-12 no-padding">
+      <div class="col-md-9 ">
+        <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 no-padding">
       <div style="padding: 10px 10px 0 10px;position: fixed; top: 1rem; right: 1rem; z-index: 1;">
               <ul class="messages list-unstyled" id="messages">
                   {% if messages %}
@@ -26,15 +50,15 @@
               </ul>
           </div>
             <div class="row">
-            <div class="col-lg-9 col-md-9 col-sm-8 col-xs-6">
-                <div class="filter-heading bold-font no-border" style="font-size: 16px;">
+            <div class="col-lg-3 col-md-4 col-sm-6 col-12">
+                <div class="filter-heading bold-font no-border top_margin" style="font-size: 16px;">
                     <i class="fa fa-tags"></i>&nbsp;
                     Products
                 </div>
             </div>
-            <div class="col-lg-2 col-md-3 col-sm-4 col-xs-6">
-                <ul class="list-unstyled">
-                    <div id="div_id_sort_order" class="form-group">
+            <div class="col-lg-3 col-md-4 col-sm-6 col-12 relavance relavance_ relavance__ relavancetop">
+                <ul class="list-unstyled top_margin">
+                    <div id="div_id_sort_order " class="form-group">
                         <div class="controls ">
                             <form method="GET" action="{% url 'search_products' %}" id="sort_form">
                                 {% for key, value in request.GET.items %}
@@ -56,7 +80,7 @@
             </div>
 
             <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 devider"></div>
-          <div class="col-md-12 ">
+          <div class="pr-0">
               <div class="row mt-3">
                 {% if q %}
                     <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 products-col">
@@ -64,11 +88,11 @@
                     </div>
                 {% endif %}
             </div>
-        <div class="row mt-3 pr-3">
+        <div class="row mt-3 ">
 
             {% if  products|length  == 1 %}
                     {% for p in products %}
-                    <div class="col-md-3 mb-2 pr-0">
+                    <div class="col-lg-3 col-md-4 col-sm-6 col-12 mb-2 pr-0">
                     {% include 'search/product_thumbnail.html' %}
                     </div>
                     {% empty %}
@@ -78,7 +102,7 @@
                 {% endfor %}
                 {% else %}
                 {% for p in products %}
-                    <div class="col-md-3 mb-2 pr-0">
+                    <div class="col-lg-3 col-md-4 col-sm-6 col-xs-12 mb-2 pr-0">
                     {% include 'search/product_thumbnail.html' %}
                     </div>
                     {% empty %}

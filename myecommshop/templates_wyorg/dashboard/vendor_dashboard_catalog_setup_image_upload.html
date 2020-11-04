@@ -62,8 +62,8 @@ table.dataTable tr th.select-checkbox.selected::after {
             </ul>
         {% if use_shared_catalog == False %}
           <a href="{% url 'vendor_dashboard_clone_catalog_data' vendor_slug=vendor_slug %}" id="clone_catalog"  class="btn btn_outline_green  active col-md-3">Clone Catalog</a>
-        {% endif %} 
           <a href="{% url 'vendor_dashboard_update_index' vendor_slug=vendor_slug %}" id="update_index"  class="btn btn_outline_green  active col-md-3">Update Index</a>
+        {% endif %} 
         <ul class="nav nav-tabs mt-2">
               <li class="nav-item" ><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_catalog_setup' vendor_slug=vendor_slug %}">Category</a></li>
               <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_catalog_setup_taxclass' vendor_slug=vendor_slug %}">Tax Class</a></li>
@@ -126,7 +126,10 @@ table.dataTable tr th.select-checkbox.selected::after {
                   {% endif %}
                 
                 <td>{{picture.slug}}</td>
-                <td> <a class="btn btn-outline-danger" href="{% url 'delete_vendor_dashboard_upload_image' vendor_slug=vendor_slug pk=picture.pk %}"> Delete</a></td>
+                <td>
+                {% if use_shared_catalog == False %} <a class="btn btn-outline-danger" href="{% url 'delete_vendor_dashboard_upload_image' vendor_slug=vendor_slug pk=picture.pk %}"> Delete</a>
+                  {% endif %}
+              </td>
                 </tr>
                {% endfor %}
               </tbody>
