@@ -2233,7 +2233,7 @@ def store_purchased_orders(request, vendor_slug, template_name= 'dashboard/store
     vendor = get_object_or_404(Vendor, slug=vendor_slug)
     order_list = []
     allow_admin_users_only(request)
-    store_orders =   Order.objects.filter(on_store_purchase=True)
+    store_orders =   Order.objects.filter(on_store_purchase=True, vendor__slug=vendor_slug)
     for store_order in store_orders:
         order_creator = store_order.order_creators.first()
         order = StoreOrderData(

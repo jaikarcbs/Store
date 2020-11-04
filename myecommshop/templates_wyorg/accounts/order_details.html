@@ -63,6 +63,14 @@ padding-bottom : 10px !important;
     background-color: #def2e1;
 
   }
+
+.color_brown {
+    color: #4b2614 !important;
+}
+
+.font_size_13 {
+    font-size: 13px;
+}
 </style>
 
 <div class="container">
@@ -74,11 +82,11 @@ padding-bottom : 10px !important;
   </nav>
 </div>
 
-<div id="yourOrders" role="main">
+<!-- <div id="yourOrders" role="main">
   <div class="d-section wishlist">
     <div class="container-fluid d-spacing-medium d-col-padding" style="margin-top: 18px">
       <div class="d-row">
-        <div id="orderDetails" class="">
+        <div id="orderDetails" class=""> -->
          
           {% comment %}
 
@@ -124,6 +132,7 @@ padding-bottom : 10px !important;
 
      <div class="container mt-5 mb-5">
         <h5><strong>Order Details</strong></h5>
+        <hr>
       
         <div class="card font_size_14 border-0 shadow">
             <div class="card-header border-0 lightgreen">
@@ -139,8 +148,8 @@ padding-bottom : 10px !important;
             <div class="card-body border-0">
                 <div class="row mb-3">
                     <div class="col-md-4">
-                         <strong class="color_brown"> SHIPPING ADDRESS </strong>
-                        <hr class="mt-1 mb-2">
+                         <strong class="font_13 color_brown"> SHIPPING ADDRESS </strong>
+                        <hr>
                         <p class="mb-0"><strong>{{ order.shipping_name }}</strong></p>
                        
                         <p class="mb-0">{{ order.shipping_address_1 }}</p>
@@ -149,13 +158,13 @@ padding-bottom : 10px !important;
                         <p class="mb-0">{{ order.shipping_country }}</p>
                     </div>
                     <div class="col-md-4">
-                        <strong class="color_brown"> PAYMENT METHOD </strong>
-                        <hr  class="mt-1 mb-2">
+                        <strong class="font_13 color_brown"> PAYMENT METHOD </strong>
+                        <hr>
                         <p>{{ payment_method }}</p>
                     </div>
                     <div class="col-md-4">
-                         <strong class="color_brown"> INVOICE </strong>
-                        <hr  class="mt-1 mb-2">
+                         <strong class="font_13 color_brown"> INVOICE </strong>
+                        <hr>
                         <p> Items Sub Total: <span class="pull-right"><i class="fa fa-inr"></i> {{ order_items_sub_total }}
                             </span></p>
                         <p> Shipping Charges: <span class="pull-right"> <i class="fa fa-inr"></i>{{ order.shipping_charges }} </span></p>
@@ -178,43 +187,13 @@ padding-bottom : 10px !important;
                                 </span></strong></p>
                     </div>
                 </div>
-                <div class=" text-center">
-<a href="{% url 'printable_order_summary' %}?orderId={{ order.id }}">
-                <button class="btn btn_green border_radius px-4 py-2" onclick="check_payment_mode()">
-                    Print Order Details
-                </button></a>
+                <div class="col-md-4 offset-md-4 text-center">
+<a href="{% url 'printable_order_summary' %}?orderId={{ order.id }}"
+                 class="btn btn_green border_radius btn-block" onclick="check_payment_mode()">
+                    PRINT ORDER DETAILS
+                </a>
                 </div>
-            </div>
-        </div>
-   
-
-
-         
-
-
-
-
-
-   
-
-<br>
-         
-          <div class="card font_size_14 border-0 shadow d-box-group od-shipments ">
-            {% if order.status != completed and order.status != cancelled %}
-            <div class="d-box shipment center card-header" style="
-    text-align: center;
-">
-              <div class="d-box-inner">
-                <span class="d-button d-button-normal d-spacing-mini d-button-base" id="cancelOrder">
-                  <span class="d-button-inner">
-                    <a id="Cancel_order_1__1" href="" class="d-button-text" data-toggle="modal" data-target="#myModal2" data-url="{% url 'order_cancel_partial' order_id=order.id %}" role="button" style="width:250px;"><button class="btn btn_outline_green border_radius px-4 py-2"> Cancel this order</button></a>
-                       
-                    
-                  </span>
-                </span>
-              </div>
-            </div>
-            {% endif %}
+                <hr>
             {% if shipments|length %}
             <div class="d-box d-first d-box-title">
               <div class="d-box-inner">
@@ -226,189 +205,68 @@ padding-bottom : 10px !important;
             {% endif %}
             {% for oi in order_items %}
             {% with order_return_item=oi.orderreturnitem_set.all|first %}
-            <div class="d-box shipment">
-              <div class="d-box-inner">
-                {% if order.status != submitted %}
-                <div class="row">
-                  <div class="col-md-7 col-xs-12">
-                    <div class="d-row">
-                      <span class="d-size-medium d-color-base d-text-bold">
-                        {% if order_return_item %}
-                        {% if order_return_item.order_return.status in order_return_status_headings %}
-                        {{ order_return_status_headings|get_item:order_return_item.order_return.status }}
-                        {% endif %}
-                        {% else %}
-                        {% if order.status in order_status_headings %}
-                        {{ order_status_headings|get_item:order.status }}
-                        {% endif %}
-                        {% endif %}
-                      </span>
-                    </div>
-                    {% if order.status == completed %}
-                    <div class="d-row">
-                      <div class="d-row">
-                        Package was handed directly to the customer.
-                      </div>
-                      <div class="d-row">
-                      </div>
-                    </div>
-                    {% endif %}
-                  </div>
-                  {% if last_30_days_from_today < order.order_date %} <div class="col-md-7 col-xs-12 actions">
-                    <div class="d-row">
-                      <div class="d-button-stack">
-                        <span class="d-declarative" data-action="set-shipment-info-cookies" data-set-shipment-info-cookies="{}">
-                          <span class="d-button d-button-base track-package-button" id="d-autoid-3">
-                            <span class="d-button-inner">
-                              <a href="{% url 'track_package_progress' %}" class="d-button-text" role="button" id="d-autoid-3-announce">
-                                Track package
-                              </a>
-                            </span>
-                          </span>
-                        </span>
-                      </div>
-                    </div>
-                </div>
-                {% endif %}
-              </div>
-              {% endif %}
-              <div class="d-fixed-right-grid d-spacing-top-medium">
-                <div class="d-fixed-right-grid-inner d-grid-vertical-align d-grid-top">
-                  <div class="col-12 d-fixed-right-grid-col d-col-left" style="padding-right:3.2%;float:left;">
-                    <div class="row">
-                      <div class="col-md-9 d-fixed-left-grid d-spacing-none py-3">
-                        <div class="d-fixed-left-grid-inner" style="padding-left:100px">
-                          <div class="d-text-center d-fixed-left-grid-col d-col-left" style="width:100px;margin-left:-100px;float:left;">
-                            <div class="item-view-left-col-inner">
-                              <a class="d-link-normal" href="{% url 'catalog_product' product_slug=oi.vendor_product.product.slug %}?vendor_slug={{ oi.vendor_product.vendor.slug }}">
+            <div class="row">
+                    <div class="col-md-2 col-sm-2 absolute_center border-bottom" style="padding-top: 10px;padding-bottom: 10px;">
+                        <a class="d-link-normal" href="{% url 'catalog_product' product_slug=oi.vendor_product.product.slug %}?vendor_slug={{ oi.vendor_product.vendor.slug }}">
                                 <img alt="{{ oi.title }}" src="{% if oi.vendor_product.product.image_thumbnail %}{{ oi.vendor_product.product.image_thumbnail.url }}{% else %}/static/dist/images/{{ no_image_placeholder_path }}{% endif %}" aria-hidden="true" class="card-img-top product_img  img-fluid text-dark thumb-img-fluid" title="{{ oi.title }}" style="max-height:100px;">
                               </a>
-                            </div>
-                          </div>
-                          <div class="d-fixed-left-grid-col d-col-right" style="padding-left:1.5%;float:left;">
-                            <div class="d-row">
-                              <a class="d-link-normal" href="{% url 'catalog_product' product_slug=oi.vendor_product.product.slug %}?vendor_slug={{ oi.vendor_product.vendor.slug }}">
+                    </div>
+                    <div class="col-md-3 col-sm-3 recent_matches_card border-bottom " style="padding-top: 10px;padding-bottom: 10px;">
+                        <p class="card-text mb-0 color_mattgreen"><strong> <a class="d-link-normal color_dark" href="{% url 'catalog_product' product_slug=oi.vendor_product.product.slug %}?vendor_slug={{ oi.vendor_product.vendor.slug }}">
                                 {{ oi.title }}
+                              </a> </strong>
+                        </p>
+                        <p class="card-text mb-0 font_size_14">
+                        {{ oi.weight_in_grams }}gm</p>
+                        <p class="card-text font_size_14 mb-0"><strong>{{ oi.quantity }} x {{ oi.price }}</strong>
+                        </p>
+                    </div>
+                    <div class="col-md-4 col-sm-4 font_size_14 border-bottom" style="padding-top: 10px;padding-bottom: 10px;">
+                        <p>Delivery ETA : <strong>{{ order.delivery_date }}</strong></p>
+                        <a id="Cancel_order_1__1" href="" class="d-button-text color_pink" data-toggle="modal" data-target="#myModal2" data-url="{% url 'order_product_review' vpId=oi.vendor_product_id %}" role="button" style="width:250px;float:left;"><strong>RATE & REVIEW</strong></a>
+                    </div>
+                    <div class="col-md-3 col-sm-3 border-bottom" style="padding-top: 10px;padding-bottom: 10px;">
+
+                        {% if order.status == submitted and order.status != cancelled  and order_items|length > 1 %}
+                          <span class="mt-3">
+                            {% if not request.user.is_authenticated and not request.user.is_staff and not request.user.is_superuser %}
+                            <div class="nav-item ml-2 clk_FormReq color_pink" id="login" style="padding-top:10px;">
+                              <a href="{% url 'login' %}">
+                              <strong>CANCEL THIS ITEM</strong>
                               </a>
                             </div>
-                            <div class="d-row">
-                              <span class="d-size-small d-color-secondary">
-                                Sold by: {{ oi.vendor_product.vendor.title }}
-                              </span>
-                            </div>
-                            <div class="d-row">
-                              <span class="d-size-small">
-                                <div class="d-row d-size-small">
-                                  {# Replacement may be possible through 14-Jan-2019#}
-                                </div>
-                              </span>
-                            </div>
-                            <div class="d-row">
-                              <span class="d-size-small d-color-price">
-                                <span style="text-decoration: inherit; white-space: nowrap;">
-                                  <span class="fa fa-inr currencyINR"></span>
-                                  <span class="currencyINRFallback" style="display:none">
-                                    Rs.
-                                  </span>
-                                  {{ oi.item_total }}
-                                </span>
-                              </span>
-                            </div>
-                            <div class="d-row">
-                              <span class="d-color-secondary d-text-bold">
-                              </span>
-                              <span class="d-color-secondary">
-                              </span>
-                            </div>
-                            {# {% if order.status == completed %}#}
-                            <div class="d-row">
-                              <div class="d-row d-spacing-top-mini">
-                                <a id="Cancel_order_1__1" href="" class="d-button-text" data-toggle="modal" data-target="#myModal2" data-url="{% url 'get_reorder_modal' %}?orderId={{ order.id }}&vpId={{ oi.vendor_product_id }}" role="button" style="width:250px;"><button class="btn btn_green border_radius px-4 py-2"> Buy it again</button></a>
-                                
-                              </div>
-                            </div>
-                            {# {% endif %}#}
-                          </div>
-                        </div>
-                      </div>
-                      {% if not cancelled_orders %}
-                      <div class="col-md-3 col-xs-12 col-sm-12 py-3" style="margin-right:-230px;float:left;padding-top:10px;">
-                        <div class="row">
-                          <div class="d-button-stack">
-                            {% if order_return_item %}
-                            <span class="d-button d-button-normal d-spacing-mini d-button-base" id="cancelOrder__1">
-                              <span class="d-button-inner">
-                                <a id="Cancel_order_1__1" href="" class="d-button-text" data-toggle="modal" data-target="#myModal2" data-url="{% url 'order_return_details_partial' order_id=order.id %}" role="button" style="width:250px;">
-                                  View Return/Replace Status
-                                </a>
-                              </span>
-                            </span>
-                            {% endif %}
-                            {% if order.status == completed %}
-                            {% if avail_quantity %}
-                            {% comment %}
-                            {{avail_quantity}}{{oi.quantity}}
-                            {% endcomment %}
-                            <span class="d-button d-button-normal d-spacing-mini d-button-base" id="returnOrReplace">
-                              <span class="d-button-inner">
-                                <a id="Return-or-replace-items_1" data-toggle="modal" data-target="#myModal2" data-url="{% url 'order_return' order_id=order.id %}" class="d-button-text" role="button"><button class="btn btn_outline_green border_radius px-4 py-2"> Return Or Replace Items</button></a>
-                              </span>
-                            </span>
-                            {% endif %}
-                            {% if oi.can_return %}
-                            c
-                            {% endif %}
+                            {% else %}
+                            <a id="Cancel_order_1__1" href="" class="d-button-text color_pink" data-toggle="modal" data-target="#myModal2" data-url="{% url 'order_item_cancel_partial' order_id=order.id item_id=oi.id %}" role="button" style="width:250px;"><strong>CANCEL THIS ITEM</strong>
+                            </a>
                             {% endif %}
 
-                            {% comment %}
-                            {% if order.status != completed and order.status != cancelled %}
-                            <span class="d-button d-button-normal d-spacing-mini d-button-base" id="cancelOrder">
-                              <span class="d-button-inner">
-                                <a id="Cancel_order_1__1" href="" class="d-button-text" data-toggle="modal" data-target="#myModal2" data-url="{% url 'order_cancel_partial' order_id=order.id %}" role="button" style="width:250px;">
-                                  Cancel this order
-                                </a>
-                              </span>
-                            </span>
-                            {% endif %}
-                            {% if last_30_days_from_today < order.order_date %} <span class="d-button d-button-normal d-spacing-mini d-button-base" id="cancelOrder">
-                              <span class="d-button-inner">
-                                <a id="Share-gift-receipt_1" href="" class="d-button-text" role="button">
-                                  Leave seller feedback
-                                </a>
-                              </span>
-                              </span>
-                              {% endif %}
-                              {% if last_15_days_from_today < order.order_date %} <span class="d-button d-button-normal d-spacing-mini d-button-base" id="cancelOrder">
-                                <span class="d-button-inner">
-                                  <a id="Share-gift-receipt_1" href="" class="d-button-text" role="button">
-                                    Leave delivery feedback
+                          </span>
+                          {% endif %}
+                        <button class="btn btn_green border_radius btn-sm btn-block mt-3" id="Cancel_order_1__1" href="" data-toggle="modal" data-target="#myModal2" data-url="{% url 'get_reorder_modal' %}?orderId={{ order.id }}&vpId={{ oi.vendor_product_id }}" role="button" style="width:250px;"> BUY AGAIN </button>
+                        <button id="Return-or-replace-items_1" data-toggle="modal" data-target="#myModal2" data-url="{% url 'order_return' order_id=order.id %}" class="
+                                    btn btn_outline_green border_radius btn-sm btn-block">RETURN</button>
+                        
+                    <!-- {% if last_30_days_from_today < order.order_date %} 
+
+                        <a href="{% url 'order_tracking' %}?orderId={{ order.id }}" class="d-button-text" role="button" id="d-autoid-3-announce">
+                                    Track Package
                                   </a>
-                                </span>
-                                </span>
-                                {% endif %}
-                                {% endcomment %}
-
-                                <span class="d-button d-button-normal d-spacing-mini d-button-base " id="cancelOrder">
-                                  <span class="d-button-inner">
-                                    <a id="Cancel_order_1__1" href="" class="d-button-text mt-3 ml-3" data-toggle="modal" data-target="#myModal2" data-url="{% url 'order_product_review' vpId=oi.vendor_product_id %}" role="button" style="width:250px;float:left;">
-                                      Write A Product Review
-                                    </a>
-                                  </span>
-                                </span>
-                          </div>
-                        </div>
-                      </div>
-                      {% endif %}
+                    {% endif %} -->
                     </div>
-                  </div>
-                </div>
-              </div>
             </div>
-          </div>
           {% endwith %}
           {% endfor %}
-        </div>
+        <!-- </div> -->
          </div>
+        {% if order.status != completed and order.status != cancelled %}
+         <div class="card-footer border-0 font_size_14">
+                <div class="row pl-3 pr-3 mb-0">
+                    <a id="Cancel_order_1__1" href="" class="d-button-text color_pink" data-toggle="modal" data-target="#myModal2" data-url="{% url 'order_cancel_partial' order_id=order.id %}" role="button" style="width:250px;"><strong>CANCEL ORDER</strong></a>
+                </div>
+          </div>
+        {% endif %}
+     </div>
+    </div>
 
         {% for order_return in order.orderreturn_set.all %}
         <div id="od-returns-panel" class="d-section d-spacing-top-base">
@@ -486,7 +344,7 @@ padding-bottom : 10px !important;
   <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header border-0">
-        <button type="button" class="close" data-dismiss="modal">&times;</button>
+        <!-- <button type="button" class="close" data-dismiss="modal">&times;</button> -->
       </div>
       <div class="modal-body order-return-modal add-query">
         <div id="mymodal_body">

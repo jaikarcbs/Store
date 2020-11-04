@@ -4,13 +4,13 @@
             {% for rcon in conf.items %}
                 {% if rcon.page_chunk.chunk_type == 'banner' or rcon.page_chunk.chunk_type == 'custom-banner' %}
                 {% if rcon.is_full_width %}
-                <div class="col-md-12 " >
+                <div class="col-md-12 col-sm-12 col-12 " >
                 {% else %}
                     <div class="{% if rcon.cols == '1-col' %} col-md-3 
-                        {% elif rcon.cols == '2-col'%}col-md-6 
-                        {% elif rcon.cols == '3-col'%}col-md-9 
+                        {% elif rcon.cols == '2-col'%}col-md-6  
+                        {% elif rcon.cols == '3-col'%}col-md-9
                         {% else %}col-md-12 
-                        {% endif %} ">
+                        {% endif %} col-sm-6 col-12">
                 {% endif %}
                         <div class="row">
                             <div class="{% if rcon.is_full_width %} container-fluid p-0 {% else %}container p-1 {% endif %} mt-2 ">
@@ -48,7 +48,7 @@
                                   {% elif rcon.cols == '2-col'%}col-md-6 
                                   {% elif rcon.cols == '3-col'%}col-md-9
                                   {% else %}col-md-12 
-                                  {% endif %}"style="min-height:{{rcon.height}}px;" >
+                                  {% endif %} col-12 "style="min-height:{{rcon.height}}px;" >
                                <div class="row p-0 m-0">
                                  {% if rcon.is_full_width %}
                                         <div class="container-fluid p-0 mt-2" >

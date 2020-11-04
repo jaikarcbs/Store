@@ -38,7 +38,7 @@ from checkout.viewsets import (RetrieveCouponView, RetrieveDeliveryOptionView,
                                get_checkout_info, get_delivery_options,
                                get_order, get_payment_methods,
                                update_order_payment_status,get_payment_credential,
-                               get_vendor_payment_credential,PaypalButton,paypal_order_create,
+                               get_vendor_payment_credential,PaypalButton,paypal_order_create,paypal_order_cancel,paypal_payment_capture,
                                general_checkout_page)
 from django.conf.urls import include, url
 from django.contrib import admin
@@ -189,8 +189,10 @@ urlpatterns = [
     url(r'^new_order_cancel/(?P<order_id>.*)/$', new_order_cancel, name='api-new_order_cancel'),
     url(r'^pg_credential/(?P<pg_method>.*)/$', get_payment_credential, name='api-get_payment_credential'),
     url(r'^pg_vendor_credential/(?P<pg_method>.*)/(?P<vendor_id>.*)/$', get_vendor_payment_credential, name='api-get_vendor_payment_credential'),
-    url(r'^paypal/order/$', paypal_order_create, name='api-create-paypal-order'),
     url(r'^paypal/button/$', PaypalButton.as_view(), name='api-get_paypal_buttons'),
+    url(r'^paypal/order/$', paypal_order_create, name='api-create-paypal-order'),
+    url(r'^paypal/order/cancel/$', paypal_order_cancel, name='api_paypal_order_cancel'),
+    url(r'^paypal/order/capture/$', paypal_payment_capture, name='api_paypal_payment_capture'),
 
     url(r'^service_zipcode_api/$', service_zipcode_api, name='service_zipcode-api'),
 

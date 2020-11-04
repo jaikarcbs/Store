@@ -829,7 +829,7 @@ class Order(BaseOrderInfo):
     def get_consignment_number(self):
         consignments = self.order_consign_number.all()
         if consignments:
-            return consignments[0]
+            return consignments[0].consignment_number
         else:
             return None
 

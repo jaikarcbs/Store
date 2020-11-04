@@ -101,7 +101,7 @@ from myutils import import_csv as myutils
 from . import forms
 from django.contrib.auth.models import User
 from django.db.models import ProtectedError
-
+from math import ceil
 import requests
 # Get an instance of a logger
 logger = logging.getLogger(__name__)
@@ -8186,6 +8186,13 @@ def vendor_dashboard_mng_shipment(request, vendor_slug=None, template_name='dash
 
 
 from checkout.models import Consignment, DelAddress, DelContactInfo, DelChoiceSvcCodeMap
+from django.core.files import File
+
+@attr.s
+class ConsignOrder(object):
+   order = attr.ib()
+   consign_num = attr.ib(default=None)
+        
 def vendor_dashboard_mng_dhl_shipment(request, vendor_slug=None, template_name='dashboard/vendor_dashboard_mng_dhl_shipment.html'):
 
     allow_admin_users_only(request)
@@ -8206,7 +8213,7 @@ def vendor_dashboard_mng_dhl_shipment(request, vendor_slug=None, template_name='
         print("order id is", order_id, order_dict.keys())
         order = order_dict.get(int(order_id))
         print(order,"is order")
-        collectrequests = CollectionRequest.objects.filter(vendor__slug=vendor_slug).order_by('collection_date')
+        collectrequests = CollectionRequest.objects.filter(vendor__slug=vendor_slug).order_by('-collection_date')
         collectrequest_instance  = collectrequests[0]
         print(collectrequest_instance.collection_date)
         #  date or what to fetch
@@ -8246,28 +8253,34 @@ def vendor_dashboard_mng_dhl_shipment(request, vendor_slug=None, template_name='
                 dhlauthtoken.account_no = account_no
                 dhlauthtoken.save()
         collection_job_number  = collectrequest_instance.collection_job_number
+        total_weight = int(ceil(order.get_total_weight())/1000)
         domesticconsignment = DomesticConsignment(user_name=vd_dict.get('username',None), 
             authentication_token=dhlauthtoken.auth_token, 
             account_number=dhlauthtoken.account_no, 
             service_key=service_key, 
             items=items_count, 
-            total_weight=order.get_total_weight(), 
+            total_weight=total_weight, 
+            # total_weight=int(ceil(order.get_total_weight())), 
             customer_reference=order.id, 
             alternative_reference="PO 45678", 
             extended_cover_units=1, 
             exchange_on_delivery=False, 
             bookin=False, 
-            in_box_return=False)
+            in_box_return=False,
+            label_format="PDF200dpi6x4"
+            )
+        # collectioninfo = CollectionInfo(col_job_num="W449032391")
         collectioninfo = CollectionInfo(col_job_num=collection_job_number)
         domesticconsignment.set_collection_info(collectioninfo)
 
         delivery = Delivery(local_contact_name=order.shipping_name, 
-              local_contact_number=order.phone, 
+              local_contact_number= "7541972757", 
+              # local_contact_number=order.phone, 
               contact_number_type="mobile", 
               local_contact_email=order.email, 
               special_instructions1="special instructions", 
               secure_location=None)
-        del_address = Address(address_type="doorstep", business_name=order.shipping_name, address1=order.shipping_address_1, address2=order.shipping_address_2, address3="", postal_town="", county=order.shipping_county, postcode=order.shipping_zip, country_code="GBR",service_point_id="")
+        del_address = Address(address_type="doorstep", business_name=order.shipping_name, address1=order.shipping_address_1, address2=order.shipping_address_2, address3="", postal_town=order.shipping_county, county=order.shipping_county, postcode=order.shipping_zip, country_code="GBR",service_point_id="")
 
         delivery.add_delivery_addresses(del_address)
 
@@ -8280,7 +8293,7 @@ def vendor_dashboard_mng_dhl_shipment(request, vendor_slug=None, template_name='
         recipient = Recipient(contact_name=order.billing_name, contact_email=order.email, contact_number=order.phone, pre_delivery_notification_type="email")
 
 
-        rec_address = Address(address_type="doorstep", business_name=order. billing_name, address1=order. billing_address_1, address2=order. billing_address_2, address3= "", postal_town="", county=order.billing_county, postcode=order.billing_zip, country_code="GBR")
+        rec_address = Address(address_type="residential", business_name=order.shipping_name, address1=order.shipping_address_1, address2=order.shipping_address_2, address3= "", postal_town=order.shipping_county, county=order.shipping_county, postcode=order.shipping_zip, country_code="GBR")
 
         recipient.set_recipient_address(rec_address)
 
@@ -8292,14 +8305,29 @@ def vendor_dashboard_mng_dhl_shipment(request, vendor_slug=None, template_name='
 
         #   domesticconsignment.set_inbox_return_detail(inboxreturndetail)
 
-
+        domesticconsignment.set_recipient(recipient)
         r3 = domesticconsignment.post(vd_dict.get('secret',None))
             
-        print(r3,"Consignment")
-        # consignment_number = r2.get()
-        # label_base64 = r2.get()
+        r3_dict = r3.json()
+        # print(r3_dict,"Consignment")
+        # assert False
+        identifiers = r3_dict.get("identifiers")
+        if identifiers:
+            for identifier in identifiers:
+                if identifier.get('identifierType') and identifier.get('identifierType') == 'consignmentNumber':
 
-        # Consignment.obects.create(collection_req=collectrequest_instance, consignment_number=consignment_number, service_key=service_key, order=order,label_base64=label_base64 )
+                    consignment_number = identifier.get('identifierValue')
+            # label_base64  = 
+            label_strs = r3_dict.get("labels")
+            for label_str in label_strs:
+                # print(len(label_str))
+                label_file = domesticconsignment.get_pdf_file(label_str)
+                # print(label_file.name, type(label_file), label_file.__dict__)
+            with transaction.atomic():
+                consignment_instance  = Consignment.objects.create(collection_req=collectrequest_instance, consignment_number=consignment_number, service_key=service_key, order=order , total_weight=total_weight)
+                consignment_instance.label_file = File(label_file)
+                consignment_instance.save()
+
 
     context.update({'order_list':order_qs, 'vendor_title':vendor.title})
     return render(request, template_name, context)

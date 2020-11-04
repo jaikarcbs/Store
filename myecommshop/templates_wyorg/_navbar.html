@@ -158,9 +158,13 @@
             </div>
         
             <hr class="mt-0">
+       
+         {% if not request.user.is_staff and not request.user.is_superuser %}
         <ul class="nav second_nav">
             {% category_list3 request %}
         </ul>
+        {% endif %}
+
       </nav>
     </div>
             <!-- <ul class="navbar-nav mr-auto" id="navcity">
