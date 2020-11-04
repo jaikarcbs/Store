@@ -7,7 +7,8 @@ from catalog.models import VendorProduct, Vendor, Brand
 from facetednav.models import CategorySummary, ProductAttributeSummary
 from myecommshop import settings
 from myecommshop.settings import DOMAIN_PREFIX
-
+import logging
+logger = logging.getLogger(__name__)
 
 # from xml.etree.ElementTree import Element, SubElement, Comment, tostring
 
@@ -244,6 +245,7 @@ def run():
       # print obj_xml
 
       try:
+          print('sitemap.xml')
           with open("sitemap.xml", "wb") as xml_writer:
               xml_writer.write(obj_xml)
       except IOError:
@@ -251,7 +253,8 @@ def run():
 
     except Exception as e:
       print(e)
-      raise e
+      # raise e
+      logger.exception("Error while generating sitemap.",e)
 
 # ----------------------------------------------------------------------
 # from python shell

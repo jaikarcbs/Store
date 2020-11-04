@@ -211,10 +211,13 @@ def send_mail_utill(template_name, subject, to_list, context_dict, bcc_list=None
 
 
 def sitemap_cron():
-    print('generating sitemap')
+    logger.exception("running sitemap cron job.")
+    print("running sitemap cron job.")
     try:
         from scripts import sitemap_gen
         sitemap_gen.run()
+        logger.exception("generated sitemap.")
+        print("generated sitemap.")
     except Exception as e:
         logger.exception("Error while generating sitemap.")
    
