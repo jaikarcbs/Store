@@ -4615,6 +4615,73 @@ def category_list(request):
         raise e
 
 
+
+# def build_tree(root_cats, parent_child_dict, stock_dict, cat_count_dict={}):
+#     tree = []
+#     print(cat_count_dict,"build tree")
+#     for root_cat in root_cats:
+#         product_count = Product.objects.filter(categories__id=root_cat.id).count()
+#         if root_cat.id not in parent_child_dict:
+#             # it is a leaf node
+#             if stock_dict.get(root_cat.id, None):
+#                 # print(root_cat.slug, stock_dict.get(root_cat.id, None))
+#                 prod_count = cat_count_dict.get(root_cat.id)
+#                 tree.append(CategoryInfo2(request.build_absolute_uri(reverse('landing-page-category-catalog', args=[root_cat.id, ])), root_cat.id, [],
+#                                   root_cat.name, root_cat.slug, root_cat.description, root_cat.is_active, root_cat.show_in_main_menu, root_cat.menu_order,
+#                                   root_cat.show_in_faceted_nav, root_cat.image))
+#         else:
+#             # it must have  child node
+#             children = parent_child_dict.get(root_cat.id, [])
+#             # has_stock = stock_dict.get(root_cat.id, None)
+
+#             child_tree = build_tree(children, parent_child_dict, stock_dict, cat_count_dict)
+#             print(child_tree,'sssssss')
+#             if child_tree:
+#                 prod_count = cat_count_dict.get(root_cat.id)
+#                 tree.append(CategoryInfo2(request.build_absolute_uri(reverse('landing-page-category-catalog', args=[root_cat.id, ])), root_cat.id, [],
+#                                   root_cat.name, root_cat.slug, root_cat.description, root_cat.is_active, root_cat.show_in_main_menu, root_cat.menu_order,
+#                                   root_cat.show_in_faceted_nav, root_cat.image))
+#     return tree
+
+
+def build_tree_api(request,root_cats, parent_child_dict, stock_dict, cat_slugs_list=[]):
+    tree=[]
+    for root_cat in root_cats:
+        if root_cat and root_cat.id not in parent_child_dict:
+            # it is a leaf node
+            if stock_dict.get(root_cat.id, None):
+                if root_cat.slug in cat_slugs_list:
+                # print(root_cat.slug, stock_dict.get(root_cat.id, None))
+                    tree.append(CategoryInfo2(request.build_absolute_uri(reverse('landing-page-category-catalog', args=[root_cat.id, ])), root_cat.id, [],
+                                  root_cat.name, root_cat.slug, root_cat.description, root_cat.is_active, root_cat.show_in_main_menu, root_cat.menu_order,
+                                  root_cat.show_in_faceted_nav, root_cat.image))
+        else:
+            #it must have  child node
+            if root_cat:
+                children=parent_child_dict.get(root_cat.id, [])
+                child_tree = build_tree_api(request,children, parent_child_dict, stock_dict, cat_slugs_list)
+                if child_tree:
+                    p_cat = CategoryInfo2(request.build_absolute_uri(reverse('landing-page-category-catalog', args=[root_cat.id, ])), root_cat.id, [],
+                                      root_cat.name, root_cat.slug, root_cat.description, root_cat.is_active, root_cat.show_in_main_menu, root_cat.menu_order,
+                                  root_cat.show_in_faceted_nav, root_cat.image)
+
+                    p_cat.children = child_tree
+                    tree.append(p_cat)
+    return tree
+
+def make_tree_api(request,cats, stock_dict, cat_slugs_list = []):
+    # dict of parent and child nodes
+    parent_child_dict = collections.defaultdict(list)
+    for c in cats:
+        parent_child_dict[c.parent_id].append(c)
+    # identify root cats
+    root_cats = [cat for cat in cats if not cat.parent ]
+    tree = build_tree_api(request,root_cats, parent_child_dict, stock_dict, cat_slugs_list)
+    return tree
+
+
+
+
 @api_view(['GET'])
 # @permission_classes((IsAuthenticated,))
 # @authentication_classes((TokenAuthentication,))
@@ -4622,15 +4689,26 @@ def category_list_by_vendor(request,vendor_slug):
     try:
         vendor_list,categories_list,brand_list=get_shopby_list_data(request)
         category_slugs = [cat.get('slug') for cat in categories_list]
-        cat_qs = Category.objects.filter(is_active=True, slug__in=category_slugs,vendor__slug=vendor_slug)
 
-        cat_and_desc = Category.objects.get_queryset_descendants(cat_qs, True)
+        # cat_qs = Category.objects.filter(is_active=True, slug__in=category_slugs,vendor__slug=vendor_slug)
 
-        cat_family = Category.objects.get_queryset_ancestors(cat_and_desc, True)
+        # cat_and_desc = Category.objects.get_queryset_descendants(cat_qs, True)
 
-        cat_hier = build_cat_hier(request, cat_family)
+        # cat_family = Category.objects.get_queryset_ancestors(cat_and_desc, True)
+        # print(cat_qs,'aaaaaaa')
+        # cat_hier = build_cat_hier(request, cat_qs)
 
-        cat_serializer = CategoryInfo2Serializer(cat_hier, context={'request': request, }, many=True)
+        all_categories_qs = Category.objects.filter(vendor__slug=vendor_slug,is_active=True).select_related('parent')
+        stock_dict = {}
+        for cat in all_categories_qs:
+            if cat.slug in category_slugs:
+                stock_dict[cat.id]=True
+            else:
+                stock_dict[cat.id]=False
+
+        cats_tree = make_tree_api(request,all_categories_qs, stock_dict, category_slugs)
+
+        cat_serializer = CategoryInfo2Serializer(cats_tree, context={'request': request, }, many=True)
         return Response({"vendor_slug":vendor_slug,"shop_by_categories": cat_serializer.data,})
 
         # return JsonResponse(categories_list,safe=False)

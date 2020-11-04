@@ -96,6 +96,7 @@
                                         <p>You can redeem the amount for your next purchase after you received the ordered product.</p>
                                     </div>
                                     {% endcomment %}
+                
                 <div class="card-body border-0">  
                   <div class="row mb-3">
                     <div class="col-md-4">
@@ -133,7 +134,7 @@
                     <div class="col-md-4">
                       <p class="font_13 color_brown"> <strong> INVOICE </strong></p>
                       <hr>
-                        <p> Items Sub Total: <span class="pull-right"><i class="fa fa-inr"></i> {{ order_items_total }}
+                        <p> Items Sub Total: <span class="pull-right"><i class="fa fa-inr"></i> {{ order.get_total_excl_tax }}
                             </span></p>
 
                       <p> Shipping Charges: <span class="pull-right"> <i class="fa fa-inr"></i> {{ order.shipping_charges }} </span></p>
@@ -145,6 +146,7 @@
                                 </span></strong></p>
                     </div>
                 </div>
+              
             </div>
             <div class="card-footer">
               <div class="row">

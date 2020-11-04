@@ -56,7 +56,7 @@
 }
 
 
-@media only screen and (max-width: 768px) {
+@media only screen and (max-width: 534px) {
   /* For mobile phones: */
 .responsive_search {
     max-width: 10px;
@@ -64,13 +64,80 @@
     margin-left: -22px;
   }
 }
-@media only screen and (max-width: 768px) {
+@media only screen and (max-width: 534px) {
   /* For mobile phones: */
 .responsive_button {
     margin-left: 314px;
   }
 }
 
+
+@media only screen and (min-width: 700px) and  (max-width: 791px) {
+  /* For mobile phones: */
+.in_791 {
+    width: 600px !important;
+}
+.bu_791{
+    margin-left: 565px;
+}
+}
+
+
+
+@media only screen and (min-width: 790px) and  (max-width: 980px) {
+  /* For mobile phones: */
+.in_791  {
+    width: 758px !important;
+ }
+.bu_791{
+    margin-left: 723px;
+}
+}
+
+
+/*_+--------------------*/
+@media only screen and (min-width: 929px) and  (max-width: 991px) {
+  /* For mobile phones: */
+.in_900 {
+    width: 900px !important;
+ }
+.bu_900{
+    margin-left: 865px;
+}
+}
+
+
+
+
+@media only screen and (min-width: 576px) and (max-width: 991px) {
+.visibility_class {
+    display: none !important;
+
+  }
+}
+
+@media only screen and (min-width: 575px) and (max-width: 991px) {
+  /* For mobile phones: */
+.visibility_in_rotateview {
+    visibility: visible;
+
+  }
+}
+
+@media only screen and (max-width: 575px) {
+  /* For mobile phones: */
+.hidden_class {
+   display: none;
+  }
+}
+
+@media only screen and (min-width: 992px) {
+  /* For mobile phones: */
+.hidden_class_2 {
+   display: none;
+
+  }
+}
 
 </style>
 <div class="container-fluid p-0 m-0">
@@ -80,6 +147,18 @@
         <a class="navbar-brand" href="{% url 'new_home' %}">
             <img src="{% static '/images/logo.svg' %}" class="comp_logo" alt="logo">
         </a>
+   <!-- added delivery pincode in navbar -->
+        <a href="#" class="nav-link delivery_link city-navbar font_size_14 d-sm-none  d-md-none  ">
+            <i class="fa fa-map-marker color_dark"></i>&nbsp;
+            <span class="mb-0">Deliver to</span><br>
+            <span class="mb-0 color_pink">{{ request.session.user_pref_pincode }}</span>
+        </a>
+        <a href="#" class="nav-link delivery_link city-navbar font_size_14 ml-4 visibility_in_rotateview hidden_class hidden_class_2">
+            <i class="fa fa-map-marker color_dark"></i>&nbsp;
+            <span class="mb-0">Deliver to</span><br>
+            <span class="mb-0 color_pink">{{ request.session.user_pref_pincode }}</span>
+        </a>
+
         <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
             <span class="navbar-toggler-icon"></span>
         </button>
@@ -116,7 +195,7 @@
             <ul class="navbar-nav cloudkart_navbar mt-2">
                 <li class="nav-item" style="list-style: none ">
                     <a href="#" class="nav-link delivery_link city-navbar font_size_14 ml-4">
-                        <i class="fa fa-map-marker"></i>&nbsp;
+                        <i class="fa fa-map-marker color_dark"></i>&nbsp;
                         <span class="mb-0">Deliver to</span><br>
                         <span class="mb-0 color_pink">{{ request.session.user_pref_pincode }}</span>
                     </a>
@@ -126,9 +205,9 @@
             <ul class="navbar-nav cloudkart_navbars mt-2 ml-2">
                 <li class="nav-item responsive_search">
                     <form class="form-inline my-2 my-lg-0" id="search" action="{% url 'search_products' %}" method="GET">
-                        <input type="text" class="form-control form-control-lg product_searchbar_vendor font_size_13 responsive_search" name="q" id="id_q" maxlength="255" autocomplete="off" value="{{ q|default_if_none:"" }}"
+                        <input type="text" class="form-control form-control-lg product_searchbar_vendor font_size_13 responsive_search in_791 in_900 " name="q" id="id_q" maxlength="255" autocomplete="off" value="{{ q|default_if_none:"" }}"
                   placeholder="Search for products here...">
-                        <button class="fa fa-search product_search_vendor product font_size_12 pr-search-btn responsive_button" type="submit"></button>
+                        <button class="fa fa-search product_search_vendor product font_size_12 pr-search-btn responsive_button bu_791 bu_900" type="submit"></button>
                         <input type="hidden" name="di" />
                         <input type="hidden" name="new_search_request" value="yes" />
                     {% csrf_token %}
@@ -155,17 +234,17 @@
 {% endcomment %}
 
 
-            <ul class="navbar-nav cloudkart_navbar mt-2 ml-2">
+            <ul class="navbar-nav cloudkart_navbar mt-2 ml-2 visibility_class hidden_class" >
                 <li class="nav-item" style="list-style: none ">
                     <a href="#" class="nav-link delivery_link city-navbar font_size_14 ml-4">
-                        <i class="fa fa-map-marker"></i>&nbsp;
+                        <i class="fa fa-map-marker color_dark"></i>&nbsp;
                         <span class="mb-0">Deliver to</span><br>
                         <span class="mb-0 color_pink">{{ request.session.user_pref_pincode }}</span>
                     </a>
                 </li>
             </ul>
             {% endif %}
-            <ul class="navbar-nav ml-auto font_size_14 d-flex justify-content-between ">
+            <ul class="navbar-nav ml-auto font_size_14 d-flex flex-row justify-content-between ">
                 {% if request.user.is_authenticated %}
                     <li class="nav-item ml-1 mt-2 d-none d-sm-block">
                         {% wish_list_box request %}
@@ -179,7 +258,7 @@
                         </a>
                     </li>
                     {% endif %}
-                <li class="nav-item ml-4 mt-2 d-none d-sm-block">
+                <li class="nav-item ml-4 mt-2 d-none d-sm-block ">
                     {% cart_box request %}
                 </li>
                 <li class="nav-item ml-3 d-none d-sm-block">
@@ -201,7 +280,7 @@
                         </a>
                     </li>
                     {% endif %}
-                <li class="nav-item ml-4 mt-2 d-sm-none  d-md-none">
+                <li class="nav-item ml-4 mt-2 d-sm-none  d-md-none ">
                     {% cart_box request %}
                 </li>
                 <li class="nav-item ml-3 d-sm-none  d-md-none">

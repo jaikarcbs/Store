@@ -10,7 +10,13 @@
 {% load markdown_deux_tags %}
 {% load markdown_filter %}
 {% load cache %}
-
+<style type="text/css">
+@media only screen and (max-width: 767px) {
+.margin_break_2 {
+  margin-top: 5px;
+    }
+}
+</style>    
 {% block meta_seo %}
   <meta name="description" content="{{ vendor.meta_description }}">
   <meta name="keywords" content="{{ vendor.meta_keywords }}">
@@ -78,16 +84,16 @@
 <section class="mt-2 mb-2" id="facetednav_whole">
     <div class="container-fluid">
         <div class="row">
-            <div class="col-md-3 ">
+            <div class="col-md-3 mb-2">
                 {% include 'search/left_facet_filters.html' %}
             </div>
-            <div class="col-md-9">
+            <div class="col-md-9 ">
            {% if page < 2 %} 
-                <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
+                <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 margin_break_2">
 
 
 
-                <div class="card text-left">
+                <div class="card text-left  ">
                     <div class="card-body">
                         <div class="d-flex">
                             <span class="col-md-3">
@@ -231,7 +237,7 @@
                     <!-- ranges -->
                     {% if rangeDisplays %}
                     {% for rangeDisplay in rangeDisplays %}
-                    <div class="box">
+                    <div class="box ">
                         <div class="box-header with-border">
                             <h3 class="box-title"><i class="fa fa-tag"></i> {{ rangeDisplay.range.title }}</h3>
                             <div class="box-tools pull-right">
@@ -270,10 +276,10 @@
             {% endif %}
         </div>
         {% endif %}
-        <div class="col-md-12 " id="facetednav_products">
+        <div class="col-lg-12 col-md-12 col-sm-12 col-12 " id="facetednav_products">
             <div class="row mt-3 pr-3">
                 {% for p in products %}
-                <div class="col-md-3 mb-2 pr-0">
+                <div class="col-lg-3 col-md-4 col-sm-6 col-12  mb-2 pr-0">
                 {% include 'search/product_thumbnail.html' %}
                 </div>
                 {% empty %}
