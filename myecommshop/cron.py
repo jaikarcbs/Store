@@ -121,7 +121,7 @@ def solr_dataimport_job():
 
 
 def pro_notify_to_vendor():
-    print('baal')
+    # print('baal')
 
     v_eml_without_null_value = [] 
     v_name = []
@@ -142,7 +142,7 @@ def pro_notify_to_vendor():
     for k in a: 
         if (k['vendor_product__threshold_qty'] != None):
             pr_id.append(k['vendor_product_id'])
-    print('basdfasdf') 
+    # print('basdfasdf') 
 
     vendor_id = Vendor.objects.all()
     for v_id in vendor_id:
@@ -207,3 +207,14 @@ def send_mail_utill(template_name, subject, to_list, context_dict, bcc_list=None
         # raise
         # print(e, 'errorrrrrrrr')
         logger.exception("Error sending mail.")
+
+
+
+def sitemap_cron():
+    print('generating sitemap')
+    try:
+        from scripts import sitemap_gen
+        sitemap_gen.run()
+    except Exception as e:
+        logger.exception("Error while generating sitemap.")
+   
