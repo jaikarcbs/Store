@@ -58,10 +58,10 @@ table.dataTable tr th.select-checkbox.selected::after {
         {% if use_shared_catalog == False %}
 
          <a href="{% url 'vendor_dashboard_clone_catalog_data' vendor_slug=vendor_slug %}" id="clone_catalog" class="btn btn_outline_green  active col-md-3">Clone Catalog</a>
-        {% endif %}
          
           <a href="{% url 'vendor_dashboard_update_index' vendor_slug=vendor_slug %}" id="update_index" class="btn btn_outline_green  active col-md-3">Update Index</a>
          
+        {% endif %}
         <ul class="nav nav-tabs mt-2">
               <li class="nav-item" ><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_catalog_setup' vendor_slug=vendor_slug %}">Category</a></li>
               <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'vendor_dashboard_catalog_setup_taxclass' vendor_slug=vendor_slug %}">Tax Class</a></li>
@@ -82,10 +82,12 @@ table.dataTable tr th.select-checkbox.selected::after {
  
 
 <div class="container-fluid">
- 
+    {% if use_shared_catalog == False %}
      <div class="col-md-4 mt-auto">
       <a style="background-color:darkorange; border:darkorange;" href="{% url 'vendor_dashboard_catalog_setup_add_shipping_charges' vendor_slug=vendor_slug %}" class="btn btn_green btn-block active">Add Shipping Charges Group</a>
-    </div></div>
+    </div>
+{% endif %}
+
       <br>
 
 
@@ -111,7 +113,11 @@ table.dataTable tr th.select-checkbox.selected::after {
                 <td>{{shipping.charges_apply_type|default_if_none:""}}</td>
                 <td>{{shipping.vendor}}</td>
                 <td>{{shipping.is_active}}</td>
-                <td><a class="btn btn-outline-success" href="{% url 'vendor_dashboard_catalog_setup_edit_shipping_charges' vendor_slug=vendor_slug pk=shipping.pk %}" > Edit</a> <a class="btn btn-outline-danger" href="{% url 'delete_vendor_dashboard_catalog_setup_shipping_charges' vendor_slug=vendor_slug pk=shipping.pk %}"> Delete</a></td>
+                <td>
+                  {% if use_shared_catalog == False %}
+                  <a class="btn btn-outline-success" href="{% url 'vendor_dashboard_catalog_setup_edit_shipping_charges' vendor_slug=vendor_slug pk=shipping.pk %}" > Edit</a> <a class="btn btn-outline-danger" href="{% url 'delete_vendor_dashboard_catalog_setup_shipping_charges' vendor_slug=vendor_slug pk=shipping.pk %}"> Delete</a>
+                  {% endif %}
+                </td>
                 </tr>
                {% endfor %}
               </tbody>
