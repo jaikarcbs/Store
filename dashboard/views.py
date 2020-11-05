@@ -8242,6 +8242,7 @@ def vendor_dashboard_mng_dhl_shipment(request, vendor_slug=None, template_name='
                 account_no = auth_dict.get('account_no',None)
                 dhlauthtoken.auth_token = auth_token
                 dhlauthtoken.account_no = account_no
+                dhlauthtoken.is_valid = True
                 dhlauthtoken.save()
 
 
@@ -8827,17 +8828,25 @@ def get_collection_job_number(request, col_req_obj,vd_dict):
         account_no = auth_dict.get('account_no',None)
         dhlauthtoken = DhlAuthToken.objects.create(vendor_id=vendor_id, auth_token=auth_token,account_no=account_no)
     if dhlauthtoken:
-        now = datetime.now(timezone.utc)
-        if now-timedelta(hours=24) <= dhlauthtoken.modified <= now:
-            print("ok")
-        else:
+        if not dhlauthtoken.is_valid:
             auth_dict = get_authtoken(request, vd_dict)
             auth_token = auth_dict.get('auth_token',None)
             account_no = auth_dict.get('account_no',None)
-            # dhlauthtoken = DhlAuthToken.objects.get(vendor_id=vendor_id)
             dhlauthtoken.auth_token = auth_token
             dhlauthtoken.account_no = account_no
+            dhlauthtoken.is_valid = True
             dhlauthtoken.save()
+        # now = datetime.now(timezone.utc)
+        # if now-timedelta(hours=24) <= dhlauthtoken.modified <= now:
+        #     print("ok")
+        # else:
+        #     auth_dict = get_authtoken(request, vd_dict)
+        #     auth_token = auth_dict.get('auth_token',None)
+        #     account_no = auth_dict.get('account_no',None)
+        #     # dhlauthtoken = DhlAuthToken.objects.get(vendor_id=vendor_id)
+        #     dhlauthtoken.auth_token = auth_token
+        #     dhlauthtoken.account_no = account_no
+        #     dhlauthtoken.save()
         
 
 
@@ -8879,10 +8888,11 @@ def get_collection_job_number(request, col_req_obj,vd_dict):
         dhlauthtoken = DhlAuthToken.objects.get(vendor_id=vendor_id)
         dhlauthtoken.auth_token = auth_token
         dhlauthtoken.account_no = account_no
+        dhlauthtoken.is_valid = True
         dhlauthtoken.save()
         collectrequest.authentication_token = auth_token
         collectrequest.account_number = account_no
-        print(collectrequest.__dict__)
+        # print(collectrequest.__dict__)
         
         r2 = collectrequest.post(secret)
         # print(r2.status_code,"asagasgg")
