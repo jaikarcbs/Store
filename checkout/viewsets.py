@@ -3056,7 +3056,7 @@ def general_checkout_page(request):
 
 
 from django.urls import reverse
-from rest_framework.status import HTTP_400_BAD_REQUEST,HTTP_201_CREATED,HTTP_200_OK
+from rest_framework.status import HTTP_400_BAD_REQUEST,HTTP_201_CREATED,HTTP_200_OK,HTTP_204_NO_CONTENT
 
 class PaypalButton(APIView):
     """
@@ -3521,8 +3521,8 @@ def paypal_payment_capture(request):
                     shipping_addr_qs = UserAddress.objects.filter(
                     user_name__user__username=user,address_type='shipping_information',set_default_address=True)
 
-                    billimg_addr_qs = UserAddress.objects.filter(
-                    user_name__user__username=user,address_type='billing_information')
+                    # billimg_addr_qs = UserAddress.objects.filter(
+                    # user_name__user__username=user,address_type='billing_information')
 
             for order in orders:
                 grand_total +=order.order_total 
@@ -3545,22 +3545,29 @@ def paypal_payment_capture(request):
             user_address_default = UserAddressSerializer(user_address_default, many=True, context={'request': request, })
 
             checkout_info = OrderSerializer(orders,many=True, context={'request': request, })
+            if orders:
+                res_status = HTTP_200_OK
+                response.update({
+                'payment_status':'authorize_completed',
+                'transaction_id':transaction_id,
+                'orders':checkout_info.data,
+                'ecomm_country':ecomm_country,
+                'default_address':user_address_default.data,
+                'is_servicable_postcode':is_servicable_postcode,
+                'shipping_addresses':serializer_addr.data,
+                'grand_total':grand_total,
+                'order_sub_total':order_sub_total,
+                'total_coupon_discount_amount':total_coupon_discount_amount,
+                'total_shipping_charges':total_shipping_charges,
+                # 'billing_addresses':billimg_addr_qs
+                })
+            else:
+                res_status = HTTP_400_BAD_REQUEST
+                response.update({
+                'payment_status':'There is no order to confirm.',
+                })
 
-            response.update({
-            'payment_status':'authorize_completed',
-            'transaction_id':transaction_id,
-            'orders':checkout_info.data,
-            'ecomm_country':ecomm_country,
-            'user_address_default':user_address_default.data,
-            'is_servicable_postcode':is_servicable_postcode,
-            'shipping_addresses':serializer_addr.data,
-            'grand_total':grand_total,
-            'order_sub_total':order_sub_total,
-            'total_coupon_discount_amount':total_coupon_discount_amount,
-            'total_shipping_charges':total_shipping_charges,
-            # 'billing_addresses':billimg_addr_qs
-            })
-        return Response(response)
+        return Response(response, status=res_status)
 
     elif request.method == 'POST':
         data = request.data
@@ -3656,7 +3663,7 @@ def paypal_payment_capture(request):
                                     'transaction_id':transaction_id,
                                     })
 
-                                print(status_code,'status_code')
+                                # print(status_code,'status_code')
                                 if status and status_code == 201:
                                     refund_url = None
                                     for link in capture.get('links',[]):
