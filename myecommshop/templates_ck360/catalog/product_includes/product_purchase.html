@@ -11,7 +11,68 @@
 {% load site_helper_tags %}
 {% load widget_tweaks %}
 
+<style type="text/css">
+.input-group {
+    position: relative;
+    display: -ms-flexbox;
+    display: flex;
+    -ms-flex-wrap: wrap;
+    flex-wrap: wrap;
+    -ms-flex-align: stretch;
+    align-items: stretch;
+    width: auto;
+}
 
+@media only screen and (min-width: 768px) and (max-width: 1202px){
+    .qty_visible{
+        visibility: visible;
+    }
+}
+
+@media (max-width: 767px){
+    .qty_hide{
+        display: none !important;
+    }
+}
+
+@media (min-width: 1203px){
+    .qty_hide_{
+        display: none !important;
+    }
+}
+
+
+
+
+@media only screen and (min-width: 768px) and (max-width: 1202px){
+    .qty_none_visible{
+        display: none;
+    }
+}
+
+
+
+@media only screen and (min-width: 768px) and (max-width: 800px){
+    .buynow_align{
+        margin-left: 20px !important;
+    }
+}
+
+@media only screen and (min-width: 768px) and (max-width: 1080px){
+    .add_to_cart_{
+        width: 116px !important;
+    }
+}
+
+
+
+
+@media only screen and (min-width: 768px) and (max-width: 1202px){
+    .qty_width{
+        width: 90px !important;
+    }
+}
+</style>
 
 {% if stocksummary and stocksummary.quantity > 0 %}
 <div >
@@ -22,15 +83,27 @@
                     {% csrf_token %} {{ form.product_slug }} {{ form.vendor_id }}
                     {# {{ form.quantity.as_hidden }}#}
 
-                     <div class="input-group ck_input_group">
+                    <!-- desktop view -->
+                     <div class="input-group ck_input_group qty_none_visible">
                         <div class="input-group-prepend">
                             <span class="input-group-text ck_input_group_text font_size_12">Qty</span>
                         </div>
-                    <div class="qty-input " style="width: 86px !important;">{{ form.quantity|attr:"type:number"|add_class:"form-control"|attr:"min:1"|attr:"class:form-number"}}</div>
+                    <div class="qty-input " style="width: 86px !important;">{{ form.quantity|attr:"type:number"|add_class:"form-control"|attr:"min:1"|attr:"class:form-number"|attr:"class:form-number_2"}}</div>
                     </div>
 
+
+
+                        <!-- mobile view -->
+                     <div class=" ck_input_group qty_visible qty_hide qty_hide_">
+                        <div class="input-group-prepend">
+                            <span class="input-group-text ck_input_group_text font_size_12" style="width: 90px !important;">Qty</span>
+                        </div>
+                    <div class="qty-input">{{ form.quantity|attr:"type:number"|add_class:"form-control"|attr:"min:1"|attr:"class:qty_width"}}</div>
+                    </div>
+
+
                             {# <i class="d-icon d-icon-cart"></i>#}
-                            <input class="btn btn_orange btn-block mt-3" type="submit" id =
+                            <input class="btn btn_orange btn-block mt-3 add_to_cart_" type="submit" id =
                             "add-prod-to-cart" value="Add to Cart">
                     <div class="basket_item text-center">
                     {% get_cart_product_count request vendor_product.product.slug vendor_product.vendor_id %}
@@ -38,7 +111,7 @@
                             
                 </form>
             </div>
-                    <div class="col-md-4 pr-0 mt-5">
+                    <div class="col-md-4 pr-0 ">
             
                     <form method="post" action="." class="form-inline buy_now">
                 {% csrf_token %} {{ vendor_product.product.slug.as_hidden }} {{ vendor_product.vendor_id.as_hidden }}
@@ -49,7 +122,7 @@
 
 
                                 
-                        <input class="btn btn-outline-secondary btn-block" id="buy_now_one" type="submit" value=" Buy Now">
+                        <input class="btn btn-outline-secondary btn-block buynow_align" id="buy_now_one" type="submit" value=" Buy Now">
             </form>
         </div>
         </div>

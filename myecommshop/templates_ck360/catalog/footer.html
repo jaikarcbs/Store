@@ -8,6 +8,13 @@
   }
 }
 
+
+@media only screen and (min-width: 768px) and (max-width: 991px){
+  .follow_us_{
+    max-width: 127% !important;
+  }
+}
+
 </style>
 <div class="container pt-5 pb-5 footer_">
   <div class="row font_size_14">
@@ -38,8 +45,8 @@
       <ul class="list_no_style">
         <li class="color_orange pt-1 pb-1">Download our app</li>
         <li>
-          <a href="#"> <img src="{% static '/images/appstore.svg' %}"></a>
-          <a href="#"> <img src="{% static '/images/playstore.svg' %}"></a>
+          <a href="#"> <img class="follow_us_" src="{% static '/images/appstore.svg' %}"></a>
+          <a href="#"> <img class="follow_us_" src="{% static '/images/playstore.svg' %}"></a>
         </li>
       </ul>
     </div>

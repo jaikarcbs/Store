@@ -125,6 +125,32 @@
 }
 }
 
+@media (max-width: 576px){
+
+  .main_img_center{
+    margin-left: -50px !important;
+  }
+}
+
+
+@media only screen and (min-width : 768px) and (max-width : 1202px) {
+  .form_number_2{
+  margin-left: 31px !important;
+}
+}
+
+@media only screen and (min-width: 768px) and (max-width : 1000px){
+  .main_image_fixed{
+  margin-left : -100px;
+}
+}
+
+
+@media only screen and (min-width: 768px) and (max-width : 859px){
+  .basket_item_{
+  margin-left : -16px;
+}
+}
 
 
 
@@ -231,7 +257,6 @@
 
 {% block content_header %}
 {% endblock content_header %}
-
 {% block content_body %}
 <!-- breadcrumb start -->
 <section class="breadcrumb-section breadcrumb-section-xs">
@@ -299,13 +324,13 @@
                   <div class="d-row d-spacing-none d-grid-vertical-align d-grid-center canvas ie7-width-96" style="opacity: 1;">
                     <div class="main-image">
                       {% if vendor_product.product.image %}
-                      <img class="show-img mb-2 img-fluid" src="{{ vendor_product.product.image.url }}" alt="{{ vendor_product.product.title }}" data-origin="{{ vendor_product.product.image.url }}" data-zoom-image="{{ vendor_product.product.image.url }}" style="max-height:500px;" />
+                      <img class="show-img mb-2 img-fluid main_img_center main_image_fixed" src="{{ vendor_product.product.image.url }}" alt="{{ vendor_product.product.title }}" data-origin="{{ vendor_product.product.image.url }}" data-zoom-image="{{ vendor_product.product.image.url }}" style="max-height:500px;" />
                       {% else %}
-                      <img class="show-img col-12" src="/static/dist/images/{{ no_image_placeholder_path }}" alt="{{ vendor_product.product.title }}" style="height:400px;width:auto" />
+                      <img class="show-img col-12 main_image_fixed" src="/static/dist/images/{{ no_image_placeholder_path }}" alt="{{ vendor_product.product.title }}" style="height:400px;width:auto" />
                       {% endif %}
                     </div>
                 </div>
-                <div class="d-flex d-vertical thumbnails">
+                <div class="d-flex d-vertical thumbnails" style="margin-left: -107px !important;">
                     {% if vendor_product.product.image %}
                   <div class="absolute_center border ml-2 ">
                     <a href="{{ vendor_product.product.image.url }}">
@@ -349,11 +374,10 @@
             {% if vendor_product.is_product_on_offer == True %}
             <div class="d-prod-off">ON OFFER</div>
             {% endif %}
-            <object>
-              <div class="d-flex mt-3">
+            <object class="row">
+              <div class="d-flex mt-3 col-12">
                 <a href="javascript:addToWishlist('{{ product_slug }}', '{{ vendor_id }}')" data-productslug="{{ product_slug }}" data-vendorid="{{ vendor_id }}" class="text-dark no_decor">
                             
-
                     {% if product_slug in wishlist_list %}
                         <i onclick="myFunction2(this)" class="fa fa-heart font_size_20 color_orange"></i>
               {% else %}
@@ -364,7 +388,9 @@
               {% endif %}
               {% endif %}
                  Add to Favourites</a>
-                <span class="ml-3"> Share It:
+               </div>
+               <div class="col-12">
+                <span class="ml-3" style="margin-left: 0px !important;"> Share It:
                   <a href="#/"><i class="fa fa-facebook-f ml-2"></i></a>
                   <a href="#/"><i class="fa fa-twitter ml-2"></i></a>
                   <a href="#/"><i class="fa fa-pinterest ml-2"></i></a>
@@ -374,20 +400,32 @@
         </object>
         {% else %}
 
-        <div class="col-6">
+
+
+
+
+          <!-- desktop view -->
+        <div class="d-none d-sm-block col-6">
           {% include "catalog/product_includes/product_attribs.html" %}
           <div hidden>
             {% include "catalog/product_includes/product_purchase.html" %}
         </div>
+        <div class="row">
+          <div class="col-12">
           <a href="javascript:addToWishlist('{{ product_slug }}', '{{ vendor_id }}')" data-productslug="{{ product_slug }}" data-vendorid="{{ vendor_id }}">
             <div class="d-fav-icon">
                 <a href="javascript:addToWishlist('{{ product_slug }}', '{{ vendor_id }}')" data-productslug="{{ product_slug }}" data-vendorid="{{ vendor_id }}" class="text-dark no_decor"><i class="fa fa-heart-o font_size_20"></i> Add to Favourites</a>
-          <span class="ml-3"> Share It:
+              </div>
+              </div>
+              <div class="col-12">
+          <span class=""> Share It:
           <a href="#/"><i class="fa fa-facebook-f ml-2"></i></a>
           <a href="#/"><i class="fa fa-twitter ml-2"></i></a>
           <a href="#/"><i class="fa fa-pinterest ml-2"></i></a>
           <a href="#/"><i class="fa fa-instagram ml-2"></i></a>
         </span>
+      </div>
+    </div>
         <div class="mt-3">
           <p style="color:red">Out of Stock</p>
           <button class="btn btn-warning" id ="notify" onclick="notify_drop()">
@@ -397,6 +435,41 @@
           </button>
           </div>
           </div>
+
+
+            <!-- mobile view -->
+        <div class="d-sm-none  d-md-none col-10">
+          {% include "catalog/product_includes/product_attribs.html" %}
+          <div hidden>
+            {% include "catalog/product_includes/product_purchase.html" %}
+        </div>
+        <div class="row">
+          <div class="col-12">
+          <a href="javascript:addToWishlist('{{ product_slug }}', '{{ vendor_id }}')" data-productslug="{{ product_slug }}" data-vendorid="{{ vendor_id }}">
+            <div class="d-fav-icon">
+                <a href="javascript:addToWishlist('{{ product_slug }}', '{{ vendor_id }}')" data-productslug="{{ product_slug }}" data-vendorid="{{ vendor_id }}" class="text-dark no_decor"><i class="fa fa-heart-o font_size_20"></i> Add to Favourites</a>
+              </div>
+              </div>
+              <div class="col-12">
+          <span class=""> Share It:
+          <a href="#/"><i class="fa fa-facebook-f ml-2"></i></a>
+          <a href="#/"><i class="fa fa-twitter ml-2"></i></a>
+          <a href="#/"><i class="fa fa-pinterest ml-2"></i></a>
+          <a href="#/"><i class="fa fa-instagram ml-2"></i></a>
+        </span>
+      </div>
+    </div>
+        <div class="mt-3">
+          <p style="color:red">Out of Stock</p>
+          <button class="btn btn-warning" id ="notify" onclick="notify_drop()">
+          <span class="d-button-text" aria-hidden="true">
+              Notify me
+                </span>
+          </button>
+          </div>
+          </div>
+
+
           {% endif %}
           {% endif %}
           <div class="col-lg-3 col-md-3 col-sm-12 col-xs-12 detail-col d-spacing-none">
@@ -508,7 +581,7 @@
 
  -->
       <!-- tabs start -->
-      <div class="container-fluid d-none d-sm-block">
+      <div class="container-fluid">
         {% include "catalog/product_includes/product_navtabs.html" %}
       </div>
       <!-- tabs end -->
@@ -815,7 +888,7 @@ $(function() {
                             $("a #cartCount").html(response.cart_item_count);
                         });
                         unblock_form();
-                        $(curr_obj).find('#product_cart_count').html("<p class='font_size_14 mt-3' id='product_cart_count  ' ><strong style='color:green;font-size: 16px;'>"+resp.basket_item_count+" in basket  </strong></p>")
+                        $(curr_obj).find('#product_cart_count').html("<p class='font_size_14 mt-3' id='product_cart_count  ' ><strong style='color:green;font-size: 16px;margin-left: -10px;'>"+resp.basket_item_count+" in basket  </strong></p>").addClass('basket_item_')
                         // $.each(resp.messages, function (i, item) {
                         //     //addMessage(item.message, item.extra_tags + " alert alert-success alert-dismissible ", true);
                         //     console.log(item.extra_tags)
