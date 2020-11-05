@@ -20,7 +20,7 @@
             {{ category.name|default_if_none:"" }}{% endif %} {{ comp_name }} at
         {% endif %}
     {% endblock %}
-    {{ site_name|default_if_none:"{{ comp_name }}" }}
+    {{ site_name|default_if_none:"Cloudkart360" }}
 {% endblock %}
 
 {% block styles %}

@@ -3619,3 +3619,17 @@ def paypal_refund_amount(request,order_id,amount=None,order_item=None):
 
     return refund_response
 
+
+
+def api_paypal_payment_response(request,template_name='checkout/api_payment_gateway_response.html'):
+    response ={}
+    data = request.GET
+    ord_status = data.get('status')
+    if ord_status == 'success':
+        response.update({"status":200,"message":'Authorization completed.'})
+    elif ord_status == 'error':
+        response.update({"status":400,"message":'Payment Has been cancelled.'})
+    else:
+        response.update({"status":400,"message":'Oops something happened! Try after sometime.'})
+
+    return render(request,template_name,locals())

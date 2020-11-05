@@ -1876,7 +1876,7 @@ class VendorProductForm(forms.ModelForm):
         self.vendor_slug = kwargs.pop('vendor_slug')
         super(VendorProductForm, self).__init__(*args, **kwargs)
         self.fields['product'].required = True
-        self.fields['product'].queryset = Product.objects.filter(vendor__slug=self.vendor_slug) 
+        self.fields['product'].queryset = Product.objects.all()#filter(vendor__slug=self.vendor_slug) 
         self.helper = FormHelper()
         self.helper.form_tag = False
         self.helper.disable_csrf = True

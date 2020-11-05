@@ -1,0 +1,21 @@
+   {% extends "landing_page_base2.html" %}
+{% block inline_css_style %}
+
+{% endblock inline_css_style %}
+
+
+{% block content_body %}
+	<div class="container-fluid mt-5">
+        <h5>Store Dashboard - {{vendor_title}}</h5> 
+        
+	    <h6 class="pull-center">Consignment Label for order # - {{order_id}}</h6>
+        		
+        	
+        
+            
+        <a class="btn btn_orange pull-right mb-3" href="{% url 'vendor_dashboard_mng_dhl_shipment' vendor_slug=vendor_slug  %}" > Back</a>
+
+<embed src="{% url 'label_pdf' vendor_slug=vendor_slug order_id=order_id %}" type="application/pdf" style="width:100%;height:90vh;" pageRotation="90">
+
+</div>
+{% endblock content_body %}
