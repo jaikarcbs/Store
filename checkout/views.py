@@ -3009,6 +3009,7 @@ def paypal_confirmation(request,template_name='checkout/paypal_confirmation.html
     orders = Order.objects.filter(transaction_id=transaction_id,status=Order.DRAFT)
     # vendors = []
     shipping_zip = None
+    shipping_phone_no = None
     shipping_addr_qs = None
     billimg_addr_qs = None
     is_servicable_postcode = False
@@ -3049,6 +3050,7 @@ def paypal_confirmation(request,template_name='checkout/paypal_confirmation.html
         total_shipping_charges +=order.shipping_charges 
         total_coupon_discount_amount +=order.coupon_discount_amount 
         order_sub_total +=order.order_total 
+        shipping_phone_no = order.shipping_phone_no
         if order.shipping_zip:
             shipping_zip = order.shipping_zip
 
@@ -3074,7 +3076,7 @@ def paypal_confirmation(request,template_name='checkout/paypal_confirmation.html
         address_form = PaypalAddressForm(initial=initial_data_dict,order=orders)
     
     template = loader.get_template('checkout/paypal_confirmation.html')
-    context = {'address_form':address_form,'transaction_id':transaction_id,'orders':orders,'ecomm_country':ecomm_country,'user_address_default':user_address_default,'is_servicable_postcode':is_servicable_postcode,'shipping_addresses':shipping_addr_qs,'grand_total':grand_total,
+    context = {'address_form':address_form,'transaction_id':transaction_id,'orders':orders,'shipping_phone_no':shipping_phone_no,'ecomm_country':ecomm_country,'user_address_default':user_address_default,'is_servicable_postcode':is_servicable_postcode,'shipping_addresses':shipping_addr_qs,'grand_total':grand_total,
     'order_sub_total':order_sub_total,'total_coupon_discount_amount':total_coupon_discount_amount,'total_shipping_charges':total_shipping_charges,'billing_addresses':billimg_addr_qs}
     response = template.render(context, request)
 
