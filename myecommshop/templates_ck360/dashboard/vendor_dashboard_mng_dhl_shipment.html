@@ -24,7 +24,7 @@ text-align: center;
 
 
 {% block content_body %}
-<div class="container-fluid mt-5">
+<div class="container-fluid">
     
             <h5>Store Dashboard - {{vendor_title}}</h5>
             
@@ -136,8 +136,10 @@ text-align: center;
                         </form>
                       </div> 
                       {% else %}
-                      {{order.get_consignment_number}}
-                       <input class="btn btn_orange col-md-8" id="{{order.id}}-print_label" type="buttom" value="print pdf">
+                      
+                      
+
+                      <a class="" style="color:orange" href="{% url 'label_pdf_view' vendor_slug=vendor_slug order_id=order.id%}">{{order.get_consignment_number}}</a>
                       {% endif %}
 
                      </td>

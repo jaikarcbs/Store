@@ -9047,5 +9047,19 @@ def add_dhl_consignment_request(request,vendor_slug,template_name='dashboard/dhl
     context = {'payment_qs':payment_qs,'form':form,'vendor_slug':vendor_slug,'title':"Add DHL Collection request"}
     return render(request, template_name,context )
 
+from django.shortcuts import render
+from django.http import FileResponse, Http404
+def label_pdf(request,vendor_slug, order_id):
+    order = Order.objects.get(id=order_id)
+    consgn_order_file = order.order_consign_number.last().label_file
 
+    try:
+        return FileResponse(open(consgn_order_file.path, 'rb'), content_type='application/pdf')
+    except FileNotFoundError:
+        raise Http404('not found')
 # 
+
+def label_pdf_view(request,vendor_slug, order_id,template_name='dashboard/label_pdf.html'):
+    vendor = Vendor.objects.get(slug=vendor_slug)
+    context={"vendor_slug":vendor_slug, "order_id":order_id, "vendor_title": vendor.title}
+    return render(request,template_name, context)
