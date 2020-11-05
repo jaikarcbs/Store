@@ -8197,9 +8197,6 @@ def vendor_dashboard_mng_dhl_shipment(request, vendor_slug=None, template_name='
 
     allow_admin_users_only(request)
 
-    # if not (request.user.is_authenticated and request.user.is_staff == True):
-    #     return render(request, '404.html')
-
     context = {'vendor_slug':vendor_slug,}
     vendor = Vendor.objects.get(slug=vendor_slug)
     order_qs=Order.objects.filter(vendor__slug = vendor_slug, del_api_enum="dhl_uk", status=Order.SUBMITTED)
@@ -8207,16 +8204,14 @@ def vendor_dashboard_mng_dhl_shipment(request, vendor_slug=None, template_name='
     for order in order_qs :
         order_dict[order.id] = order
     if request.method == "POST":
-        # if request.is_ajax():
         postdata = request.POST.copy()
         order_id = postdata.get('order_id', None)
-        print("order id is", order_id, order_dict.keys())
+        # print("order id is", order_id, order_dict.keys())
         order = order_dict.get(int(order_id))
-        print(order,"is order")
+        # print(order,"is order")
         collectrequests = CollectionRequest.objects.filter(vendor__slug=vendor_slug).order_by('-collection_date')
         collectrequest_instance  = collectrequests[0]
-        print(collectrequest_instance.collection_date)
-        #  date or what to fetch
+        # print(collectrequest_instance.collection_date)
 
         items_count = order.order_items.all().count()
         vendor_del_api_config_qs  = VendorDelApiParam.objects.filter(vendor_del_api__vendor_id=vendor.id)
@@ -8241,26 +8236,30 @@ def vendor_dashboard_mng_dhl_shipment(request, vendor_slug=None, template_name='
             account_no = auth_dict.get('account_no',None)
             dhlauthtoken = DhlAuthToken.objects.create(vendor_id=vendor.id, auth_token=auth_token,account_no=account_no)
         if dhlauthtoken:
-            now = datetime.now(timezone.utc)
-            if now-timedelta(hours=24) <= dhlauthtoken.modified <= now:
-                print("ok")
-            else:
+            if not dhlauthtoken.is_valid:
                 auth_dict = get_authtoken(request, vd_dict)
                 auth_token = auth_dict.get('auth_token',None)
                 account_no = auth_dict.get('account_no',None)
-                # dhlauthtoken = DhlAuthToken.objects.get(vendor_id=vendor_id)
                 dhlauthtoken.auth_token = auth_token
                 dhlauthtoken.account_no = account_no
                 dhlauthtoken.save()
+
+
+            # dhlauthtoken = DhlAuthToken.objects.get(vendor_id=vendor_id)
+            # now = datetime.now(timezone.utc)
+            # if now-timedelta(hours=24) <= dhlauthtoken.modified <= now:
+            #     print("ok")
+            # else:
+        # print(dhlauthtoken.auth_token)
         collection_job_number  = collectrequest_instance.collection_job_number
         total_weight = int(ceil(order.get_total_weight())/1000)
         domesticconsignment = DomesticConsignment(user_name=vd_dict.get('username',None), 
+            # authentication_token="dhlauthtoken.auth_token", 
             authentication_token=dhlauthtoken.auth_token, 
             account_number=dhlauthtoken.account_no, 
             service_key=service_key, 
             items=items_count, 
             total_weight=total_weight, 
-            # total_weight=int(ceil(order.get_total_weight())), 
             customer_reference=order.id, 
             alternative_reference="PO 45678", 
             extended_cover_units=1, 
@@ -8269,13 +8268,12 @@ def vendor_dashboard_mng_dhl_shipment(request, vendor_slug=None, template_name='
             in_box_return=False,
             label_format="PDF200dpi6x4"
             )
-        # collectioninfo = CollectionInfo(col_job_num="W449032391")
         collectioninfo = CollectionInfo(col_job_num=collection_job_number)
         domesticconsignment.set_collection_info(collectioninfo)
 
         delivery = Delivery(local_contact_name=order.shipping_name, 
-              local_contact_number= "7541972757", 
-              # local_contact_number=order.phone, 
+              # local_contact_number= "7541972757", 
+              local_contact_number=order.phone, 
               contact_number_type="mobile", 
               local_contact_email=order.email, 
               special_instructions1="special instructions", 
@@ -8307,26 +8305,29 @@ def vendor_dashboard_mng_dhl_shipment(request, vendor_slug=None, template_name='
 
         domesticconsignment.set_recipient(recipient)
         r3 = domesticconsignment.post(vd_dict.get('secret',None))
-            
-        r3_dict = r3.json()
-        # print(r3_dict,"Consignment")
-        # assert False
-        identifiers = r3_dict.get("identifiers")
-        if identifiers:
-            for identifier in identifiers:
-                if identifier.get('identifierType') and identifier.get('identifierType') == 'consignmentNumber':
+        # print(r3.__dict__,"assfsfg")
+        if r3.status_code == 401:
+            dhlauthtoken.is_valid =  False
+            dhlauthtoken.save()
+            print("invalid authtoken")
+        else:
+            r3_dict = r3.json()
+            identifiers = r3_dict.get("identifiers")
+            if identifiers:
+                for identifier in identifiers:
+                    if identifier.get('identifierType') and identifier.get('identifierType') == 'consignmentNumber':
 
-                    consignment_number = identifier.get('identifierValue')
-            # label_base64  = 
-            label_strs = r3_dict.get("labels")
-            for label_str in label_strs:
-                # print(len(label_str))
-                label_file = domesticconsignment.get_pdf_file(label_str)
-                # print(label_file.name, type(label_file), label_file.__dict__)
-            with transaction.atomic():
-                consignment_instance  = Consignment.objects.create(collection_req=collectrequest_instance, consignment_number=consignment_number, service_key=service_key, order=order , total_weight=total_weight)
-                consignment_instance.label_file = File(label_file)
-                consignment_instance.save()
+                        consignment_number = identifier.get('identifierValue')
+                # label_base64  = 
+                label_strs = r3_dict.get("labels")
+                for label_str in label_strs:
+                    # print(len(label_str))
+                    label_file = domesticconsignment.get_pdf_file(label_str)
+                    # print(label_file.name, type(label_file), label_file.__dict__)
+                with transaction.atomic():
+                    consignment_instance  = Consignment.objects.create(collection_req=collectrequest_instance, consignment_number=consignment_number, service_key=service_key, order=order , total_weight=total_weight)
+                    consignment_instance.label_file = File(label_file)
+                    consignment_instance.save()
 
 
     context.update({'order_list':order_qs, 'vendor_title':vendor.title})
