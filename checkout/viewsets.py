@@ -8,7 +8,7 @@ from accounts.models import UserAddress,UserProfile
 from cart import cart2
 from cart.models import CartItem
 from cart.viewsets import CartItemSerializer, CouponSerializer
-from catalog.models import DeliveryOption, EntryTax, StateProvince, Vendor
+from catalog.models import DeliveryOption, EntryTax, StateProvince, Vendor,VendorZipCode
 from catalog.templatetags import catalog_filters
 # from checkout.viewsets import strip_non_numbers
 from coupon.forms import CouponForm
@@ -281,6 +281,7 @@ class OrderSerializer(serializers.ModelSerializer):
 
     order_items = OrderItemSerializer(many=True)
     status_title = serializers.SerializerMethodField()
+    is_servicable_order = serializers.SerializerMethodField()
 
     # def create(self, validated_data):
     #   print validated_data
@@ -312,6 +313,22 @@ class OrderSerializer(serializers.ModelSerializer):
             status = "DRAFT"
 
         return status
+
+    def get_is_servicable_order(self,obj):
+        is_servicable_order = False
+        if settings.ECOMM_COUNTRY == "UK" and obj.shipping_zip and obj.vendor:
+            if obj.vendor.all_postcode:
+                is_servicable_order = True
+            else:
+                postcodes_split = str(obj.shipping_zip).split(" ")
+                outcode = postcodes_split[0]
+                serviceable= VendorZipCode.objects.filter(outward_code=outcode,vendor__id=obj.vendor.id)
+                if serviceable:
+                    is_servicable_order = True
+        else:
+            pass
+
+        return is_servicable_order
 
 
     class Meta:
@@ -414,6 +431,7 @@ class OrderSerializer(serializers.ModelSerializer):
             'paypal_refund_url',
 
             'order_items',
+            'is_servicable_order',
         )
 
         read_only_fields = (
@@ -1112,8 +1130,8 @@ response-
 
 
 @api_view(['GET'])
-@permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication,))
+# @permission_classes((IsAuthenticated,))
+# @authentication_classes((TokenAuthentication,))
 def get_order(request, pk):
     try:
         order = get_object_or_404(Order, pk=pk)
@@ -3056,7 +3074,7 @@ def general_checkout_page(request):
 
 
 from django.urls import reverse
-from rest_framework.status import HTTP_400_BAD_REQUEST,HTTP_201_CREATED,HTTP_200_OK
+from rest_framework.status import HTTP_400_BAD_REQUEST,HTTP_201_CREATED,HTTP_200_OK,HTTP_204_NO_CONTENT
 
 class PaypalButton(APIView):
     """
@@ -3123,7 +3141,7 @@ data = {
         site_url = settings.SITE_URL
         paypal_curl = site_url + reverse('api_paypal_payment_response')
         transaction_id =data.get('tx_id',None)
-        orders = Order.objects.filter(transaction_id=transaction_id)
+        orders = Order.objects.filter(transaction_id=transaction_id,status=Order.DRAFT)
 
         pg_method = OrderPayment.PAYPAL
         credentials = {}
@@ -3521,8 +3539,8 @@ def paypal_payment_capture(request):
                     shipping_addr_qs = UserAddress.objects.filter(
                     user_name__user__username=user,address_type='shipping_information',set_default_address=True)
 
-                    billimg_addr_qs = UserAddress.objects.filter(
-                    user_name__user__username=user,address_type='billing_information')
+                    # billimg_addr_qs = UserAddress.objects.filter(
+                    # user_name__user__username=user,address_type='billing_information')
 
             for order in orders:
                 grand_total +=order.order_total 
@@ -3545,22 +3563,29 @@ def paypal_payment_capture(request):
             user_address_default = UserAddressSerializer(user_address_default, many=True, context={'request': request, })
 
             checkout_info = OrderSerializer(orders,many=True, context={'request': request, })
+            if orders:
+                res_status = HTTP_200_OK
+                response.update({
+                'payment_status':'authorize_completed',
+                'transaction_id':transaction_id,
+                'orders':checkout_info.data,
+                'ecomm_country':ecomm_country,
+                'default_address':user_address_default.data,
+                'is_servicable_postcode':is_servicable_postcode,
+                'shipping_addresses':serializer_addr.data,
+                'grand_total':grand_total,
+                'order_sub_total':order_sub_total,
+                'total_coupon_discount_amount':total_coupon_discount_amount,
+                'total_shipping_charges':total_shipping_charges,
+                # 'billing_addresses':billimg_addr_qs
+                })
+            else:
+                res_status = HTTP_400_BAD_REQUEST
+                response.update({
+                'payment_status':'There is no order to confirm.',
+                })
 
-            response.update({
-            'payment_status':'authorize_completed',
-            'transaction_id':transaction_id,
-            'orders':checkout_info.data,
-            'ecomm_country':ecomm_country,
-            'user_address_default':user_address_default.data,
-            'is_servicable_postcode':is_servicable_postcode,
-            'shipping_addresses':serializer_addr.data,
-            'grand_total':grand_total,
-            'order_sub_total':order_sub_total,
-            'total_coupon_discount_amount':total_coupon_discount_amount,
-            'total_shipping_charges':total_shipping_charges,
-            # 'billing_addresses':billimg_addr_qs
-            })
-        return Response(response)
+        return Response(response, status=res_status)
 
     elif request.method == 'POST':
         data = request.data
@@ -3656,7 +3681,7 @@ def paypal_payment_capture(request):
                                     'transaction_id':transaction_id,
                                     })
 
-                                print(status_code,'status_code')
+                                # print(status_code,'status_code')
                                 if status and status_code == 201:
                                     refund_url = None
                                     for link in capture.get('links',[]):

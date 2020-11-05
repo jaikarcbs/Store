@@ -2560,7 +2560,7 @@ class PaymentGatewayParamForm(forms.ModelForm):
 class CollectionRequestForm(forms.ModelForm):
 
     def __init__(self,*args, **kwargs):
-        # self.vendor_slug = kwargs.pop('vendor_slug')
+        self.vendor_slug = kwargs.pop('vendor_slug')
         # self.instance = kwargs.pop('instance')
         super(CollectionRequestForm, self).__init__(*args, **kwargs)
         self.helper = FormHelper()
@@ -2594,6 +2594,31 @@ class CollectionRequestForm(forms.ModelForm):
             'latest_time',
             'special_instructions',
             )
+    def clean(self):
+        vendor_slug =self.vendor_slug
+        collection_date =self.cleaned_data.get('collection_date')
+        msg = 'Collection Request for {0} Already Exist'.format(collection_date)
+        # if self.instance.pk:
+        #     try:
+        #         env = CollectionRequest.objects.exclude(id=self.instance.pk).get(vendor__slug=vendor_slug,payment_method=payment_method,is_active=True)
+        #         raise forms.ValidationError(msg)
+        #     except PaymentGateway.MultipleObjectsReturned:
+        #             raise forms.ValidationError(msg)
+        #     except PaymentGateway.DoesNotExist:
+        #         pass
+
+        # else:
+
+        try:
+            env = CollectionRequest.objects.get(vendor__slug=vendor_slug,collection_date=collection_date)
+            raise forms.ValidationError(msg)
+        except CollectionRequest.MultipleObjectsReturned:
+            raise forms.ValidationError(msg)
+        except CollectionRequest.DoesNotExist:
+            pass
+            
+                
+        return self.cleaned_data
 
 
 

@@ -3627,7 +3627,7 @@ def api_paypal_payment_response(request,template_name='checkout/api_payment_gate
     ord_status = data.get('status')
     if ord_status == 'success':
         response.update({"status":200,"message":'Authorization completed.'})
-    elif ord_status == 'error':
+    elif ord_status == 'cancel':
         response.update({"status":400,"message":'Payment Has been cancelled.'})
     else:
         response.update({"status":400,"message":'Oops something happened! Try after sometime.'})
