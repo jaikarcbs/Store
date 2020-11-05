@@ -8254,6 +8254,8 @@ def vendor_dashboard_mng_dhl_shipment(request, vendor_slug=None, template_name='
         # print(dhlauthtoken.auth_token)
         collection_job_number  = collectrequest_instance.collection_job_number
         total_weight = int(ceil(order.get_total_weight())/1000)
+        if not total_weight:
+            total_weight = 1
         domesticconsignment = DomesticConsignment(user_name=vd_dict.get('username',None), 
             # authentication_token="dhlauthtoken.auth_token", 
             authentication_token=dhlauthtoken.auth_token, 
