@@ -8864,45 +8864,52 @@ def get_collection_job_number(request, col_req_obj,vd_dict):
         # print(type(e).__name__)
         # print(e,"r2 collect req")
         
-    print(r2,"ashshh")
     response = r2
+    print(r2.__dict__,"ashshh",response.status_code)
     # assert False
     # if r2:
-    if response:
-        print(response.status_code)
-        if response.status_code == 401:
-            # try:
-            auth_dict = get_authtoken(request, vd_dict)
-            auth_token = auth_dict.get('auth_token',None)
-            account_no = auth_dict.get('account_no',None)
-            dhlauthtoken = DhlAuthToken.objects.get(vendor_id=vendor_id)
-            dhlauthtoken.auth_token = auth_token
-            dhlauthtoken.account_no = account_no
-            dhlauthtoken.save()
-            collectrequest.authentication_token = auth_token
-            collectrequest.account_number = account_no
-            print(collectrequest.__dict__)
-            
-            r2 = collectrequest.post(secret)
-            print(r2.status_code,"asagasgg")
-            # except Exception as e:
-                # raise e
-                # print(e,"aasasasja")
-        elif response.status_code == 200:
-            print("collection req", r2.json())
-            collectionjobnumber = r2.json().get("collectionJobNumber")
-            booking_message = r2.json().get("bookingMessage")
-            print(collectionjobnumber)
-            return {
-                'collectionjobnumber':collectionjobnumber,
-                'booking_message':booking_message,
+    # if response:
+    print(response.status_code)
+    if response.status_code == 401:
+        # try:
+        auth_dict = get_authtoken(request, vd_dict)
+        auth_token = auth_dict.get('auth_token',None)
+        account_no = auth_dict.get('account_no',None)
+        dhlauthtoken = DhlAuthToken.objects.get(vendor_id=vendor_id)
+        dhlauthtoken.auth_token = auth_token
+        dhlauthtoken.account_no = account_no
+        dhlauthtoken.save()
+        collectrequest.authentication_token = auth_token
+        collectrequest.account_number = account_no
+        print(collectrequest.__dict__)
+        
+        r2 = collectrequest.post(secret)
+        # print(r2.status_code,"asagasgg")
+        # except Exception as e:
+            # raise e
+            # print(e,"aasasasja")
+    elif response.status_code == 200:
+        # print("collection req", r2.json())
+        collectionjobnumber = r2.json().get("collectionJobNumber")
+        booking_message = r2.json().get("bookingMessage")
+        # print(collectionjobnumber)
+        return {
+            'collectionjobnumber':collectionjobnumber,
+            'booking_message':booking_message,
 
-            }
-        else:
-            print(response.status_code,"hshsjha")
-            return {}
+        }
     else:
-        return {}
+        error_values = r2.json().get("Errors").values()
+        text_errors = []
+        for error in error_values:
+            text_errors.append(error)
+        print(text_errors)
+        # assert False
+        return {
+        'errors':text_errors
+        }
+    # else:
+    #     return {}
 
 
     # if dhlauthtoken:
@@ -8947,6 +8954,10 @@ def add_dhl_collection_request(request,vendor_slug,template_name='dashboard/dhl_
                 collect_dict = get_collection_job_number(request, obj, vd_dict)
                 collectionjobnumber = collect_dict.get('collectionjobnumber')
                 booking_message = collect_dict.get('booking_message')
+                if "errors" in collect_dict.keys():
+                    form = CollectionRequestForm(request.POST,instance=instance)
+                    context = {'payment_qs':payment_qs,'form':form,'vendor_slug':vendor_slug,'title':"Add DHL Collection request","msgs":collect_dict.get("errors")[0]}
+                    return render(request, template_name, context )
                 if collectionjobnumber:
                     obj.collection_job_number = collectionjobnumber
                     obj.booking_message = booking_message
@@ -9002,50 +9013,54 @@ def delete_dhl_collection_request(request,pk,vendor_slug):
     messages.error(request,"Successfully Deleted DHL Collection request ")
     return HttpResponseRedirect(success_url)
 
-def add_dhl_consignment_request(request,vendor_slug,template_name='dashboard/dhl_consignment_request_form.html'):
-    assert vendor_slug
+# def add_dhl_consignment_request(request,vendor_slug,template_name='dashboard/dhl_consignment_request_form.html'):
+#     assert vendor_slug
 
-    allow_admin_users_only(request)
-    vendor = get_object_or_404(Vendor, slug=vendor_slug)
-    vendor_slug, vendor_title, vendor_admin = get_vendor_slug_and_title(request, vendor_slug)
+#     allow_admin_users_only(request)
+#     vendor = get_object_or_404(Vendor, slug=vendor_slug)
+#     vendor_slug, vendor_title, vendor_admin = get_vendor_slug_and_title(request, vendor_slug)
 
-    success_url = reverse('dhl_consignment_request',kwargs={"vendor_slug":vendor_slug})
-    payment_qs = CollectionRequest.objects.filter(vendor=vendor)
-    instance = None
-    if request.method == 'POST':
-        form = CollectionRequestForm(request.POST,instance=instance)
-        if form.is_valid():
-            with transaction.atomic():
-                # payment_method = form.cleaned_data.get('payment_method')
-                obj = form.save(commit=False)
-                obj.vendor = vendor
-                # obj.save()
-                # form.save(commit=False)
+#     success_url = reverse('dhl_consignment_request',kwargs={"vendor_slug":vendor_slug})
+#     payment_qs = CollectionRequest.objects.filter(vendor=vendor)
+#     instance = None
+#     if request.method == 'POST':
+#         form = CollectionRequestForm(request.POST,instance=instance)
+#         if form.is_valid():
+#             with transaction.atomic():
+#                 # payment_method = form.cleaned_data.get('payment_method')
+#                 obj = form.save(commit=False)
+#                 obj.vendor = vendor
+#                 # obj.save()
+#                 # form.save(commit=False)
 
-                vendor_del_api_config_qs  = VendorDelApiParam.objects.filter(vendor_del_api__vendor_id=vendor.id)
-                vd_dict = {}
-                for vd in vendor_del_api_config_qs:
-                    vd_dict[vd.key.name] = vd.val
+#                 vendor_del_api_config_qs  = VendorDelApiParam.objects.filter(vendor_del_api__vendor_id=vendor.id)
+#                 vd_dict = {}
+#                 for vd in vendor_del_api_config_qs:
+#                     vd_dict[vd.key.name] = vd.val
               
-                collect_dict = get_collection_job_number(request, obj, vd_dict)
-                collectionjobnumber = collect_dict.get('collectionjobnumber')
-                booking_message = collect_dict.get('booking_message')
-                if collectionjobnumber:
-                    obj.collection_job_number = collectionjobnumber
-                    obj.booking_message = booking_message
-                    obj.save()
-                else:
-                    form = CollectionRequestForm(request.POST,instance=instance)
-                    context = {'payment_qs':payment_qs,'form':form,'vendor_slug':vendor_slug,'title':"Add DHL Collection request","msgs":['Can not create collection request! ',' Please try after some times']}
-                    return render(request, template_name,context )
+#                 collect_dict = get_collection_job_number(request, obj, vd_dict)
+#                 collectionjobnumber = collect_dict.get('collectionjobnumber')
+#                 booking_message = collect_dict.get('booking_message')
+#                 if "errors" in collect_dict.keys():
+#                     form = CollectionRequestForm(request.POST,instance=instance)
+#                     context = {'payment_qs':payment_qs,'form':form,'vendor_slug':vendor_slug,'title':"Add DHL Collection request","msgs":collect_dict.get("errors")[0]}
+#                     return render(request, template_name, context )
+#                 if collectionjobnumber:
+#                     obj.collection_job_number = collectionjobnumber
+#                     obj.booking_message = booking_message
+#                     obj.save()
+#                 else:
+#                     form = CollectionRequestForm(request.POST,instance=instance)
+#                     context = {'payment_qs':payment_qs,'form':form,'vendor_slug':vendor_slug,'title':"Add DHL Collection request","msgs":['Can not create collection request! ',' Please try after some times']}
+#                     return render(request, template_name,context )
 
 
-            return HttpResponseRedirect(success_url)
+#             return HttpResponseRedirect(success_url)
       
-    else:
-        form = CollectionRequestForm(instance=instance)
-    context = {'payment_qs':payment_qs,'form':form,'vendor_slug':vendor_slug,'title':"Add DHL Collection request"}
-    return render(request, template_name,context )
+#     else:
+#         form = CollectionRequestForm(instance=instance)
+#     context = {'payment_qs':payment_qs,'form':form,'vendor_slug':vendor_slug,'title':"Add DHL Collection request"}
+#     return render(request, template_name,context )
 
 from django.shortcuts import render
 from django.http import FileResponse, Http404
