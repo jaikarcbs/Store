@@ -10,8 +10,46 @@
 {% load toastmessage %}
 {% load site_helper_tags %}
 {% load static %}
+<style type="text/css">
+@media only screen and (min-width: 768px) and (max-width: 834px) {
+.responsive_qty {
+  padding: 2px !important;
+  }
+}
+@media only screen and (min-width: 992px) and (max-width: 1080px) {
+.responsive_qty_2 {
+  padding: 2px !important;
+  }
+}
+
+@media only screen and (min-width: 768px) and (max-width: 812px) {
+.add_to_cart_button {
+  /*margin-right: 6px !important;*/
+  font-size: 11.3px !important;
+  }
+}
+
+@media only screen and (min-width: 308px) and (max-width: 650px) {
+.card_height {
+  height: 465px !important;
+  }
+}
+@media only screen and (min-width: 652px) and (max-width: 767px) {
+.card_height_2 {
+  height: 500px !important;
+  }
+}
+
+@media only screen and (min-width: 576px) and (max-width: 680px) {
+.responsive_qty_3{
+  padding: 0px !important;
+  }
+}
+
+</style>
+
   <div class="d-prod-col">
-    <div class="card no_border product_card border-0">
+    <div class="card no_border product_card border-0 card_height card_height_2">
       <div class="text-center" style="position:relative;height:303px;">
          <a href="javascript:addToWishlist('{{ p.product_slug }}', '{{ p.vendor_id }}')" data-productslug="{{ p.product_slug }}" data-vendorid="{{ p.vendor_id }}" id="{{ p.product_slug }}" class="top-right bg_circular" onclick="toggle_favourite('{{ p.product_slug }}','{{ p.product_slug }}')">
                     {% if p.product_id in wishlist_list %}
@@ -40,7 +78,7 @@
         <p class="card-text mb-0 font_size_12">
           <a title="{{ p.vendor }}"  class="color_dark" href="{% url 'vendor_catalog' p.vendor_slug %}">
             {{ p.vendor|title }}</p>
-        <a class="card-text color_mattgreen limit_prod_name d-prod-title font_size_14" title="{{ p.product_title }}" href="{% url 'catalog_product' product_slug=p.product_slug %}?vendor_slug={{ p.vendor_slug }} "><strong style="color:black;">{{p.product_title|truncatechars:25}}</strong></a>
+        <a class="card-text color_mattgreen limit_prod_name d-prod-title font_size_14" title="{{ p.product_title }}" href="{% url 'catalog_product' product_slug=p.product_slug %}?vendor_slug={{ p.vendor_slug }} "><strong style="color:black;">{{p.product_title|truncatechars:18}}</strong></a>
         {% if not p.product_is_base_product %}
         <div class="p-1">
 
@@ -80,11 +118,11 @@
                 <div class="input-group-prepend">
                   <span class="input-group-text ck_input_group_text font_size_12">Qty</span>
                 </div>
-                <input type="number" class="form-control ck_form_control" id="cart_quantity" name="quantity" value="1" min="1" max="10">
+                <input type="number" class="form-control ck_form_control responsive_qty responsive_qty_2 responsive_qty_3" id="cart_quantity" name="quantity" value="1" min="1" max="10" style="padding-right: 0px !important;margin-left: -6px !important;">
               </div>
             </div>
             <div class="col-md-6 col-sm-6 col-6 pl-0">
-              <input class="btn btn-small btn_orange btn-block font_size_12" type="submit" value="Add to Cart">
+              <input class="btn btn-small btn_orange btn-block font_size_12 add_to_cart_button" type="submit" value="Add to Cart">
             </div>
           </div>
            <div class="row mb-2 ml-5">

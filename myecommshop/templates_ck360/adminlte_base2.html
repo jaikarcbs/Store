@@ -513,9 +513,18 @@ $(document).ready(function() {
     slidesToShow: 4,
     slidesToScroll: 4,
     responsive: [{
+        breakpoint: 1024,
+        settings: {
+          slidesToShow: 1,
+          slidesToScroll: 3,
+          infinite: true,
+          dots: false
+        }
+      },
+      {
         breakpoint: 992,
         settings: {
-          slidesToShow: 3,
+          slidesToShow: 1,
           slidesToScroll: 3,
           infinite: true,
           dots: false,
@@ -526,9 +535,17 @@ $(document).ready(function() {
         }
       },
       {
+        breakpoint: 800,
+        settings: {
+          slidesToShow: 1,
+          slidesToScroll: 2
+        }
+      },
+
+      {
         breakpoint: 600,
         settings: {
-          slidesToShow: 2,
+          slidesToShow: 1,
           slidesToScroll: 2,
           infinite: true,
           dots: false,
@@ -567,10 +584,19 @@ $(document).ready(function() {
     autoplay: true,
     autoplaySpeed: 2000,
     responsive: [{
+        breakpoint: 1024,
+        settings: {
+          slidesToShow: 1,
+          slidesToScroll: 1,
+          infinite: true,
+          dots: false
+        }
+      },
+      {
         breakpoint: 992,
         settings: {
-          slidesToShow: 3,
-          slidesToScroll: 3,
+          slidesToShow: 1,
+          slidesToScroll: 1,
           infinite: true,
           dots: false,
           speed: 300,
@@ -579,11 +605,12 @@ $(document).ready(function() {
           autoplaySpeed: 2000
         }
       },
+
     {
         breakpoint: 600,
         settings: {
-          slidesToShow: 2,
-          slidesToScroll: 2,
+          slidesToShow: 1,
+          slidesToScroll: 1,
           infinite: true,
           dots: false,
           speed: 300,
@@ -769,6 +796,7 @@ $(document).ready(function() {
   }
   $('.vendor-logos-slide').slick({
     // lazyLoad: 'ondemand',
+    dots: false,
     speed: 600,
     slidesToShow: 5,
     centerMode: false,
@@ -779,7 +807,7 @@ $(document).ready(function() {
           slidesToShow: 4,
           slidesToScroll: 3,
           infinite: true,
-          dots: true
+          dots: false
         }
       },
       {
@@ -827,7 +855,7 @@ $(document).ready(function() {
           slidesToShow: 4,
           slidesToScroll: 3,
           infinite: true,
-          dots: true
+          dots: false
         }
       },
       {
@@ -866,23 +894,23 @@ $(document).ready(function() {
     responsive: [{
         breakpoint: 1024,
         settings: {
-          slidesToShow: 4,
+          slidesToShow: 2,
           slidesToScroll: 3,
           infinite: true,
-          dots: true
+          dots: false
         }
       },
       {
         breakpoint: 800,
         settings: {
-          slidesToShow: 3,
+          slidesToShow:2,
           slidesToScroll: 2
         }
       },
       {
         breakpoint: 680,
         settings: {
-          slidesToShow: 2,
+          slidesToShow:2,
           slidesToScroll: 1
         }
       },
@@ -908,16 +936,25 @@ $(document).ready(function() {
     responsive: [{
         breakpoint: 1024,
         settings: {
-          slidesToShow: 4,
+          slidesToShow: 3,
           slidesToScroll: 3,
           infinite: true,
-          dots: true
+          dots: false
+        }
+      },
+      {
+        breakpoint: 1124,
+        settings: {
+          slidesToShow: 3,
+          slidesToScroll: 3,
+          infinite: true,
+          dots: false
         }
       },
       {
         breakpoint: 800,
         settings: {
-          slidesToShow: 3,
+          slidesToShow: 2,
           slidesToScroll: 2
         }
       },
@@ -952,13 +989,13 @@ $(document).ready(function() {
           slidesToShow: 4,
           slidesToScroll: 3,
           infinite: true,
-          dots: true
+          dots: false
         }
       },
       {
         breakpoint: 800,
         settings: {
-          slidesToShow: 3,
+          slidesToShow: 2,
           slidesToScroll: 2
         }
       },
