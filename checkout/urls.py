@@ -58,5 +58,6 @@ urlpatterns = [
     url(r'^address/(?P<address_id>[-\w]+)/(?P<transaction_id>[-\w]+)/update/$', views.checkout_address_update, {}, 'checkout_address_update'),
     url(r'^address/add/(?P<transaction_id>[-\w]+)/$', views.checkout_address_add, {}, 'checkout_address_add'),
     url(r'^order/(?P<order_id>[-\w]+)/delete/$', views.checkout_order_delete, {}, 'checkout_order_delete'),
+    url(r'^paypal/order/response/$', views.api_paypal_payment_response, {}, 'api_paypal_payment_response'),
 
 ]

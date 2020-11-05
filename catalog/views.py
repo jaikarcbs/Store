@@ -1353,7 +1353,7 @@ def get_servicable_vendors(request,vendor_id):
         if 'user_pref_pincode' in request.session:
             user_pref_pincode = request.session['user_pref_pincode']
             if user_pref_pincode:
-                print(Vendor.objects.filter(id=vendor_id,all_postcode=True).exists())
+                # print(Vendor.objects.filter(id=vendor_id,all_postcode=True).exists())
                 postcodes_split = str(user_pref_pincode).split(" ")
                 outcode = postcodes_split[0]
                 serviceable= VendorZipCode.objects.filter(outward_code=outcode,vendor__id=vendor_id)
@@ -5392,7 +5392,9 @@ def service_zipcode(request):
                     
                 # v_zp = VendorZipCode.objects.get(vendor__slug=str(vendor_slug),outward_code=outcode )
                 if not v_zp:
-                    request.session['user_pref_pincode'] = postcode
+                    # request.session['user_pref_pincode'] = postcode
+                    if 'user_pref_pincode' in request.session.keys():
+                        del request.session['user_pref_pincode']
                     data['success'] = False
                     data['city'] = ""
                     request.session['city'] = ""

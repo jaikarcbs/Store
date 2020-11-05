@@ -358,6 +358,9 @@ urlpatterns = [
     url(r'^(?P<vendor_slug>[\w-]+)/ajax/vp_stock/$', views1.update_vp_stock, name='update_vp_stock'),
 
     url(r'^(?P<vendor_slug>[\w-]+)/bill_view/(?P<pk>\d+)/$', views1.bill_view, {}, 'bill_view'),
+    url(r'^(?P<vendor_slug>[\w-]+)/label_view/(?P<order_id>[\d]+)/$', views.label_pdf, {}, 'label_pdf'),
+    url(r'^(?P<vendor_slug>[\w-]+)/label_pdf_view/(?P<order_id>[\d]+)/$', views.label_pdf_view, {}, 'label_pdf_view'),
+
 ]
 
 

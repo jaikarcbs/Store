@@ -20,32 +20,14 @@
  {% autoescape off %}
 <script >
 function api_order_payment_authorize(authorization,authorizationID,orderID) {
-    var delivery_option = {{ delivery_option }};
-    var delivery_type = {{ delivery_type }};
-    var delivery_slot = {{ delivery_slot }};
-    
     var data = JSON.stringify({
+            'transaction_id': "{{ transaction_id }}",
             'orderID': orderID,
             'authorizationID': authorizationID,
             'authorization': authorization,
-            'delivery_option': delivery_option,
-            'delivery_type': delivery_type,
-            'delivery_slot': delivery_slot
         })
 
-    if ('{{cart_id}}' != "None") {
-      data = JSON.stringify({
-        'orderID': orderID,
-        'authorizationID': authorizationID,
-        'authorization': authorization,
-        'delivery_option': delivery_option,
-        'delivery_type': delivery_type,
-        'delivery_slot': delivery_slot,
-        'cart_id': '{{cart_id}}',
-      })
-    }
-
-    fetch("{{site_url}}{% url 'api-create-paypal-order' %}", {
+    fetch("{{site_url}}{% url 'api-update-paypal-order' %}", {
                 method: 'POST',
                 headers: {
                   'Accept': 'application/json',
@@ -57,10 +39,10 @@ function api_order_payment_authorize(authorization,authorizationID,orderID) {
               }).then(function(data) {
                 console.log('order:', data);
                  if(data.status == 1){
-                   window.location.href = "{{site_url}}{% url 'api-create-paypal-order' %}?tx_id=" + data.transaction_id;
+                   window.location.href = "{{site_url}}{% url 'api_paypal_payment_response' %}?status=success";
                   }
                   else{
-                       window.location.href = "{{site_url}}{% url 'api_paypal_order_cancel' %}";
+                       window.location.href = "{{site_url}}{% url 'api_paypal_payment_response' %}?status=error";
                   }
               });
 
@@ -75,30 +57,17 @@ function api_order_payment_authorize(authorization,authorizationID,orderID) {
             createOrder: function(data, actions) {
                 return actions.order.create(paypal_data);
             },
-            // onCancel: function(data) {
-            //   // Show a cancel page, or return to cart
-            //   // console.log(data, "Transaction canceled by user")
-            // console.log('Posting request to GitHub API...');
-            // var opts = {
-            //     "status":"canceled",
-            //     "error":data,
-            // }
-            // fetch("{{site_url}}{% url 'api_paypal_order_cancel' %}", {
-            //         method: 'post',
-            //         body: JSON.stringify(opts)
-            //       }).then(function(response) {
-            //         return response.json();
-            //       }).then(function(data) {
-            //         console.log('Created Gist:', data);
-            //       });
+            onCancel: function(data) {
+              // Show a cancel page, or return to cart
+              // console.log(data, "Transaction canceled by user")
+              window.location.href = "{{site_url}}{% url 'api_paypal_payment_response' %}?status=cancel";
 
-            // },
-            // onError: function(err) {
-            //   // Show an error page here, when an error occurs
-            //   console.log(err)
-            //   // window.location.href = "{% url 'paypal_payment_gateway_failure' %}";
-
-            // },
+            },
+            onError: function(err) {
+              // Show an error page here, when an error occurs
+              // console.log(err)
+              window.location.href = "{{site_url}}{% url 'api_paypal_payment_response' %}?status=error";
+            },
             // Finalize the transaction
             onApprove: function(data, actions) {
                 // Authorize the transaction
@@ -109,7 +78,7 @@ function api_order_payment_authorize(authorization,authorizationID,orderID) {
                 
                 api_order_payment_authorize(authorization,authorizationID,data.orderID)
 
-                alert('Transaction completed by ' + authorization.payer.name.given_name + '!');
+               
                     
                 });
             }

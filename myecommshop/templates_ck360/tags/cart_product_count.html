@@ -7,6 +7,12 @@
   }
 }
 
+@media only screen and (min-width: 768px) and (max-width: 827px) {
+.basket_breaking_2 {
+  margin-left: -10px !important;
+  }
+}
+
 @media only screen and (min-width: 676px) and (max-width: 813px) {
 .basket_breaking {
   margin-top: 7px !important;
@@ -14,7 +20,7 @@
 }
 </style>
 {% if cart_item_count %}
-<p class="font_size_14 text-center mt-3 basket_breaking" id="product_cart_count" ><strong style='color: green;font-size: 16px;'>{{cart_item_count}} in basket </strong></p>
+<p class="font_size_14 text-center mt-3 basket_breaking basket_breaking_2" id="product_cart_count" ><strong style='color: green;font-size: 16px;'>{{cart_item_count}} in basket </strong></p>
 {% else %}
 <p class="product_cart font_size_14 text-center" id="product_cart_count" > &nbsp; <p>
 {% endif %}

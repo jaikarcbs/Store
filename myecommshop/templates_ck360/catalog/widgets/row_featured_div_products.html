@@ -9,9 +9,9 @@
             <h5 class="mt-5 pl-3">{{ row_title }}</h5>
             <span class="mt-5 {{ products_type }}PagingInfo"></span>
         </div>
-        <section class=" {{ products_type }}-slider">
+        <section class=" {{ products_type }}-slider col-lg-12 col-md-12 col-sm-12 col-12">
             {% for p in products %}
-            <div class="ml-2 ">
+            <div class="ml-2">
                 {% include 'search/prod_thumbnail2.html' %}
             </div>
             {% endfor %}
@@ -39,18 +39,41 @@
             arrows: true,
             dots: false,
             pauseOnHover: false,
-            responsive: [{
-                breakpoint: 768,
-                settings: {
-                    slidesToShow: 4
-                }
-            }, {
-                breakpoint: 520,
-                settings: {
-                    slidesToShow: 3
-                }
-            }]
+    responsive: [{
+        breakpoint: 1024,
+        settings: {
+          slidesToShow: 4,
+          slidesToScroll: 3,
+          infinite: true,
+          dots: false
+        }
+      },
+      {
+        breakpoint: 800,
+        settings: {
+          slidesToShow: 3,
+          slidesToScroll: 2
+        }
+      },
+      {
+        breakpoint: 680,
+        settings: {
+          slidesToShow: 2,
+          slidesToScroll: 1
+        }
+      },
+      {
+        breakpoint: 480,
+        settings: {
+          slidesToShow: 1,
+          slidesToScroll: 1
+        }
+      }
+      // You can unslick at a given breakpoint now by adding:
+      // settings: "unslick"
+      // instead of a settings object
+    ]
+  });
         });
-    });
     </script>
 {% endif %}
