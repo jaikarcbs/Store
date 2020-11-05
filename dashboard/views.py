@@ -8948,7 +8948,7 @@ def add_dhl_collection_request(request,vendor_slug,template_name='dashboard/dhl_
     payment_qs = CollectionRequest.objects.filter(vendor=vendor)
     instance = None
     if request.method == 'POST':
-        form = CollectionRequestForm(request.POST,instance=instance)
+        form = CollectionRequestForm(request.POST,instance=instance, vendor_slug=vendor_slug)
         if form.is_valid():
             with transaction.atomic():
                 # payment_method = form.cleaned_data.get('payment_method')
@@ -8966,15 +8966,16 @@ def add_dhl_collection_request(request,vendor_slug,template_name='dashboard/dhl_
                 collectionjobnumber = collect_dict.get('collectionjobnumber')
                 booking_message = collect_dict.get('booking_message')
                 if "errors" in collect_dict.keys():
-                    form = CollectionRequestForm(request.POST,instance=instance)
+                    form = CollectionRequestForm(request.POST,instance=instance, vendor_slug=vendor_slug)
                     context = {'payment_qs':payment_qs,'form':form,'vendor_slug':vendor_slug,'title':"Add DHL Collection request","msgs":collect_dict.get("errors")[0]}
                     return render(request, template_name, context )
                 if collectionjobnumber:
-                    obj.collection_job_number = collectionjobnumber
-                    obj.booking_message = booking_message
-                    obj.save()
+                    if obj.collection_job_number != collectionjobnumber:
+                        obj.collection_job_number = collectionjobnumber
+                        obj.booking_message = booking_message
+                        obj.save()
                 else:
-                    form = CollectionRequestForm(request.POST,instance=instance)
+                    form = CollectionRequestForm(request.POST,instance=instance, vendor_slug=vendor_slug)
                     context = {'payment_qs':payment_qs,'form':form,'vendor_slug':vendor_slug,'title':"Add DHL Collection request","msgs":['Can not create collection request! ',' Please try after some times']}
                     return render(request, template_name, context )
 
@@ -8982,7 +8983,7 @@ def add_dhl_collection_request(request,vendor_slug,template_name='dashboard/dhl_
             return HttpResponseRedirect(success_url)
       
     else:
-        form = CollectionRequestForm(instance=instance)
+        form = CollectionRequestForm(instance=instance, vendor_slug=vendor_slug)
     context = {'payment_qs':payment_qs,'form':form,'vendor_slug':vendor_slug,'title':"Add DHL Collection request"}
     return render(request, template_name,context )
 
@@ -8998,7 +8999,7 @@ def edit_dhl_collection_request(request,pk,vendor_slug,template_name='dashboard/
     instance = CollectionRequest.objects.get(pk=pk)
 
     if request.method == "POST":
-        form = CollectionRequestForm(request.POST, instance=instance)
+        form = CollectionRequestForm(request.POST, instance=instance, vendor_slug=vendor_slug)
         if form.is_valid():
             with transaction.atomic():
                 form.save()
@@ -9006,7 +9007,7 @@ def edit_dhl_collection_request(request,pk,vendor_slug,template_name='dashboard/
 
                 return HttpResponseRedirect(success_url)
     else:
-        form = CollectionRequestForm(instance=instance)
+        form = CollectionRequestForm(instance=instance, vendor_slug=vendor_slug)
     context = {'form':form,'vendor_slug':vendor_slug,'title':"Update DHL Collection request"}
     return render(request, template_name,context )
 
