@@ -8,7 +8,7 @@ from accounts.models import UserAddress,UserProfile
 from cart import cart2
 from cart.models import CartItem
 from cart.viewsets import CartItemSerializer, CouponSerializer
-from catalog.models import DeliveryOption, EntryTax, StateProvince, Vendor
+from catalog.models import DeliveryOption, EntryTax, StateProvince, Vendor,VendorZipCode
 from catalog.templatetags import catalog_filters
 # from checkout.viewsets import strip_non_numbers
 from coupon.forms import CouponForm
@@ -281,6 +281,7 @@ class OrderSerializer(serializers.ModelSerializer):
 
     order_items = OrderItemSerializer(many=True)
     status_title = serializers.SerializerMethodField()
+    is_servicable_order = serializers.SerializerMethodField()
 
     # def create(self, validated_data):
     #   print validated_data
@@ -312,6 +313,22 @@ class OrderSerializer(serializers.ModelSerializer):
             status = "DRAFT"
 
         return status
+
+    def get_is_servicable_order(self,obj):
+        is_servicable_order = False
+        if settings.ECOMM_COUNTRY == "UK" and obj.shipping_zip and obj.vendor:
+            if obj.vendor.all_postcode:
+                is_servicable_order = True
+            else:
+                postcodes_split = str(obj.shipping_zip).split(" ")
+                outcode = postcodes_split[0]
+                serviceable= VendorZipCode.objects.filter(outward_code=outcode,vendor__id=obj.vendor.id)
+                if serviceable:
+                    is_servicable_order = True
+        else:
+            pass
+
+        return is_servicable_order
 
 
     class Meta:
@@ -414,6 +431,7 @@ class OrderSerializer(serializers.ModelSerializer):
             'paypal_refund_url',
 
             'order_items',
+            'is_servicable_order',
         )
 
         read_only_fields = (
@@ -1112,8 +1130,8 @@ response-
 
 
 @api_view(['GET'])
-@permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication,))
+# @permission_classes((IsAuthenticated,))
+# @authentication_classes((TokenAuthentication,))
 def get_order(request, pk):
     try:
         order = get_object_or_404(Order, pk=pk)
@@ -3123,7 +3141,7 @@ data = {
         site_url = settings.SITE_URL
         paypal_curl = site_url + reverse('api_paypal_payment_response')
         transaction_id =data.get('tx_id',None)
-        orders = Order.objects.filter(transaction_id=transaction_id)
+        orders = Order.objects.filter(transaction_id=transaction_id,status=Order.DRAFT)
 
         pg_method = OrderPayment.PAYPAL
         credentials = {}
