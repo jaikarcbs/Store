@@ -46,9 +46,22 @@
   }
 }
 
+
+@media only screen and (min-width: 448px) and (max-width: 575px){
+    .mobile_v   {
+        max-width: 313px !important;
+        margin-left: 70px !important;
+    }
+}
+@media only screen and (min-width: 395px) and (max-width: 449px){
+    .mobile_v   {
+        max-width: 313px !important;
+        margin-left: 35px !important;
+    }
+}
 </style>
 
-  <div class="d-prod-col">
+  <div class="d-prod-col mobile_v">
     <div class="card no_border product_card border-0 card_height card_height_2">
       <div class="text-center" style="position:relative;height:303px;">
          <a href="javascript:addToWishlist('{{ p.product_slug }}', '{{ p.vendor_id }}')" data-productslug="{{ p.product_slug }}" data-vendorid="{{ p.vendor_id }}" id="{{ p.product_slug }}" class="top-right bg_circular" onclick="toggle_favourite('{{ p.product_slug }}','{{ p.product_slug }}')">
