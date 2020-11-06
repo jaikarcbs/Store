@@ -574,7 +574,7 @@ def build_facet_api(request, search_url_full_path, data, show_extra_filters, cat
             ordering = 'CASE %s END' % clauses
             categories_qs = Category.objects.filter(pk__in=product_categories_ids).extra(
                 select={'ordering': ordering}, order_by=('ordering',)).values(
-                'id', 'name', 'slug')
+                'id', 'name', 'slug','vendor')
 
             # Here's Django level
             # preserved = Case(*[When(pk=pk, then=pos) for pos, pk in enumerate(product_categories_ids)])
@@ -583,6 +583,10 @@ def build_facet_api(request, search_url_full_path, data, show_extra_filters, cat
 
             for cat in categories_qs:
                 cat["checked"] = False
+                if settings.ECOMM_COUNTRY == "UK":
+                    if cat.get('vendor'):
+                        vendor = Vendor.objects.get(id=cat.get('vendor'))
+                        cat["name"] = "%s-%s"%(cat.get('name'),vendor.title)
                 cid = u'%s' % cat.get("id")
                 if cid in categories:
                     cat["checked"] = True
@@ -610,12 +614,15 @@ def build_facet_api(request, search_url_full_path, data, show_extra_filters, cat
             ordering = 'CASE %s END' % clauses
             brand_qs = Brand.objects.filter(pk__in=product_brand_ids).extra(
                 select={'ordering': ordering}, order_by=('ordering',)).values(
-                'id', 'title', 'slug')
+                'id', 'title', 'slug','vendor')
 
             for br in brand_qs:
                 br["checked"] = False
                 if settings.ECOMM_COUNTRY == "UK":
                     bid = u'%s' % br.get("id")
+                    if br.get('vendor'):
+                        vendor = Vendor.objects.get(id=br.get('vendor'))
+                        br["title"] = "%s-%s"%(br.get('title'),vendor.title)
                 else:
                     bid = u'%s' % br.get("title")
                 if bid in brands:
