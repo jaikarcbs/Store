@@ -3742,7 +3742,8 @@ def paypal_payment_capture(request):
 
                                         checkout2.send_order_notification(request, checkout_order_list)
                                         # send_sms_response_for_orders(request, "success", orders)
-                                        response.update({'status':HTTP_201_CREATED,"message":"Your order has been successfully placed!"})
+                                        checkout_info = OrderSerializer(orders,many=True, context={'request': request, })
+                                        response.update({'status':HTTP_201_CREATED,"message":"Your order has been successfully placed!",'orders':checkout_info.data,})
                                         return Response(response,status=HTTP_201_CREATED)
 
                                 else:
