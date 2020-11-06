@@ -332,6 +332,7 @@ list-style-type: none;
                 </div>
             </div>
         </div>
+        {% if shipping_phone_no %}
         {% if is_servicable_postcode %}
         <div class="col-lg-12 col-md-12 col-sm-12 col-12 text-center" style="margin-bottom:30px;">
             <button type="submit" class="btn btn_orange mt-3 mb-3 " data-type='save' value="Confirm" id="confirmation_button">Confirm<span aria-hidden="true"></span>
@@ -339,6 +340,17 @@ list-style-type: none;
         </div>
         {% else %}
         <div class="col-lg-12 col-md-12 col-sm-12 col-12 text-center" style="margin-bottom:30px;">
+             {% if not shipping_phone_no %}
+            <p style="color:red;">please enter phone number for delivery address.</p>
+            {% endif %}
+
+             <button type="submit" class="btn btn_orange mt-3 mb-3" data-type='save' value="Confirm" id="confirmation_button" disabled>Confirm<span aria-hidden="true"></span>
+            </button>
+        </div>
+        {% endif %}
+        {% else %}
+        <div class="col-lg-12 col-md-12 col-sm-12 col-12 text-center" style="margin-bottom:30px;">
+            <p style="color:red;">please enter phone number for delivery address.</p>
              <button type="submit" class="btn btn_orange mt-3 mb-3" data-type='save' value="Confirm" id="confirmation_button" disabled>Confirm<span aria-hidden="true"></span>
             </button>
         </div>
