@@ -74,6 +74,21 @@ class OrderItemSerializer(serializers.ModelSerializer):
         view_name='taxclass-detail', read_only=True)
 
     order_item_taxes = OrderItemTaxSerializer(many=True)
+    product_image_url = serializers.SerializerMethodField()
+    product_slug = serializers.SerializerMethodField()
+
+
+    def get_product_image_url(self,obj):
+        if obj.vendor_product.product.image:
+            return obj.vendor_product.product.image.url
+        else:
+            return obj.vendor_product.product.image
+    
+    def get_product_slug(self,obj):
+       return obj.vendor_product.product.slug
+
+
+
 
     class Meta:
         model = OrderItem
@@ -83,6 +98,8 @@ class OrderItemSerializer(serializers.ModelSerializer):
             'modified',
             'title',
             'vendor_product',
+            'product_slug',
+            'product_image_url',
             'quantity',
             'price_excl_tax',
             'discount_percent',
@@ -348,6 +365,7 @@ class OrderSerializer(serializers.ModelSerializer):
             'shipping_state',
             'shipping_country',
             'shipping_zip',
+            'shipping_phone_no',
             'billing_name',
             'billing_address_1',
             'billing_address_2',
@@ -357,6 +375,7 @@ class OrderSerializer(serializers.ModelSerializer):
             'billing_state',
             'billing_country',
             'billing_zip',
+            'billing_phone_no',
             'order_date',
             'status',
             'status_title',
@@ -3521,6 +3540,7 @@ def paypal_payment_capture(request):
             shipping_zip = None
             shipping_addr_qs = None
             billimg_addr_qs = None
+            paypal_auth_id = None
             is_servicable_postcode = False
             user_address_default = None
             ecomm_country = settings.ECOMM_COUNTRY
@@ -3547,6 +3567,7 @@ def paypal_payment_capture(request):
                 total_shipping_charges +=order.shipping_charges 
                 total_coupon_discount_amount +=order.coupon_discount_amount 
                 order_sub_total +=order.order_total 
+                paypal_auth_id =order.paypal_auth_id 
                 if order.shipping_zip:
                     shipping_zip = order.shipping_zip
 
@@ -3566,7 +3587,7 @@ def paypal_payment_capture(request):
             if orders:
                 res_status = HTTP_200_OK
                 response.update({
-                'payment_status':'authorize_completed',
+                'payment_status':'awaiting_authorization',
                 'transaction_id':transaction_id,
                 'orders':checkout_info.data,
                 'ecomm_country':ecomm_country,
@@ -3579,6 +3600,10 @@ def paypal_payment_capture(request):
                 'total_shipping_charges':total_shipping_charges,
                 # 'billing_addresses':billimg_addr_qs
                 })
+                if paypal_auth_id:
+                    response.update({
+                    'payment_status':'authorize_completed',
+                    })
             else:
                 res_status = HTTP_400_BAD_REQUEST
                 response.update({
@@ -3757,3 +3782,102 @@ def paypal_payment_capture(request):
         # print(response)
         return Response(response,status=HTTP_400_BAD_REQUEST)
 
+
+from django.conf import settings
+import phonenumbers
+from checkout.forms import validate_address as validate_address_form
+from phonenumbers import NumberParseException
+
+class PaypalAddressSerializer(serializers.Serializer):
+    """docstring for PaypalAddressForm"""
+    transaction_id = serializers.CharField(max_length=255,required=True)
+    shipping_name = serializers.CharField(max_length=50,required=True)
+    shipping_address_1 = serializers.CharField(max_length=250,required=True)
+    shipping_address_2 = serializers.CharField(max_length=250,required=False)
+    shipping_city_name = serializers.CharField(max_length=50,required=False)
+    shipping_state_name = serializers.CharField(max_length=50,required=False)
+    shipping_county = serializers.CharField(max_length=50,required=False)
+    shipping_country = serializers.CharField(max_length=50,required=False)
+    shipping_zip = serializers.CharField(max_length=10,required=True)
+    shipping_phone_no = serializers.CharField(max_length=10,required=True)
+
+
+      
+    def validate_shipping_phone_no(self,value):
+        if settings.ECOMM_COUNTRY == "UK":
+            phone = value
+            country_code = '+44'
+            country_name = 'GB'
+
+            if not phone.startswith(country_code):
+                phone_with_country_code = country_code + phone
+            else:
+                phone=phone
+            try:
+                # if settings.ECOMM_COUNTRY == "UK":
+                z = phonenumbers.parse(phone, country_name)  # phone number must include country code (e.g India '+91')
+                # print(z,'zzzzzz')
+                # print(z.national_number,'djdjdj')
+                # print(phonenumbers.format_number(z, phonenumbers.PhoneNumberFormat.NATIONAL))
+                if phonenumbers.is_possible_number(z) and phonenumbers.is_valid_number(z):
+                    return value
+                else:
+                    # self.add_error('phone', 'This number is not valid!')
+                    raise serializers.ValidationError('This number is not valid')
+            except NumberParseException as e:
+                raise serializers.ValidationError('This number is not valid')
+                # self.add_error('phone', 'This number is not valid!')
+                
+        else:
+            return value
+
+
+    def validate(self,data):
+        # print(self,'called')
+        import requests
+        shipping_data = data.get('shipping_zip')
+        transaction_id = data.get('transaction_id')
+        # shipping_data = "SW1W ONY"
+        if settings.ECOMM_COUNTRY == 'UK':
+            if not shipping_data:
+                self.add_error('shipping_zip','This field is required')
+            r = requests.get('https://api.postcodes.io/postcodes/%s/validate' % (shipping_data,))
+            # print(r.json())
+            is_valid = r.json().get('result')
+            if not is_valid:
+                raise serializers.ValidationError("Invalid Postcode")
+            if is_valid:
+                zipcode = validate_address_form(shipping_data,transaction_id)
+
+                if False in zipcode:
+                    raise serializers.ValidationError("The Postcode You Have Entered Is Not Serviceable")
+
+        return data
+
+@api_view(['POST'])
+def paypal_order_address(request):
+    '''
+    {
+    "transaction_id": "9f845676-1ff8-11eb-b3eb-c1e0c55a061b",
+    "shipping_name": "mallu",
+    "shipping_phone_no": "7541972757",
+    "shipping_address_1": "asjasajks",
+    "shipping_address_2": "aks",
+    "shipping_city_name": "londan",
+    "shipping_county": "londan",
+    "shipping_country": "uk",
+    "shipping_zip": "ha2 9nh"
+}
+    '''
+
+    if request.method == "POST":
+        data = request.data
+        transaction_id = data.get('transaction_id')
+        
+        serializer = PaypalAddressSerializer(data=request.data)
+        if serializer.is_valid(raise_exception=True):
+            orders = Order.objects.filter(transaction_id=transaction_id).update(**request.data)
+            # serializer.save()
+            return Response({"message":"Address updated successfully."}, status=201)
+        return Response(serializer.errors, status=400)
+                
