@@ -46,7 +46,9 @@ table.dataTable tr th.select-checkbox.selected::after {
               <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'superadmin_dashboard_returns' %}">Returns</a></li>
               <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'superadmin_dashboard_catalog' %}">Catalog</a></li>
               <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'superadmin_dashboard_order_cancel' %}">Order Cancel</a></li>
+              {% comment %}
               <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'custom_cart_view' %}">Custom Cart</a></li>
+            {% endcomment %}
 
               <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'superadmin_dashboard_catalog_download' %}">Catalog Download</a></li>
               <li class="nav-item"><a class="nav-link tabs-1" href="{% url 'page_config' %}">Page Configs</a></li>

@@ -641,7 +641,7 @@ class Product(TimeStampedModel, TitleDescriptionModel):
     hsn_code = models.ForeignKey(HsnCode, related_name='+', blank=True, null=True, on_delete=models.PROTECT)
 
     reward_points = models.DecimalField(max_digits=9, decimal_places=2, default=0, blank=True, null=True)
-
+    bar_code = models.CharField(max_length=50,blank=True,null=True)
 
     def get_weight_in_grams(self):
         return self.weight_in_grams
