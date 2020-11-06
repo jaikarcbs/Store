@@ -8897,6 +8897,14 @@ def get_collection_job_number(request, col_req_obj,vd_dict):
         # print(collectrequest.__dict__)
         
         r2 = collectrequest.post(secret)
+        collectionjobnumber = r2.json().get("collectionJobNumber")
+        booking_message = r2.json().get("bookingMessage")
+        # print(collectionjobnumber)
+        return {
+            'collectionjobnumber':collectionjobnumber,
+            'booking_message':booking_message,
+
+        }
         # print(r2.status_code,"asagasgg")
         # except Exception as e:
             # raise e
