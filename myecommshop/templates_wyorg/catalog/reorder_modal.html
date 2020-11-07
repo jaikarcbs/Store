@@ -31,7 +31,7 @@
             
         </div>
         <div class="col-md-4 col-sm-4 card-body">
-            <p class="card-text mb-0"><strong><a class="d-link-normal"
+            <p class="card-text mb-0"><strong><a class="color_dark"
                 href="{% url 'catalog_product' product_slug=vendor_product.product.slug %}?vendor_slug={{ oi.vendor_product.vendor.slug }}">
                 {{ vendor_product.product.title }}
             </a></strong></p>
@@ -120,6 +120,9 @@ color: white;
 }
 .messages {
 margin-left: 0;
+}
+.color_dark {
+    color: #343a40 !important;
 }
 </style>
 
