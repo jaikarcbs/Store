@@ -1054,16 +1054,16 @@ def download_orders(request, vendor_slug, from_date, thru_date,order_s,order_det
     writer = csv.writer(response, encoding='utf-8')
 
     # orders_qs=Order.objects.filter(vendor__slug=vendor_slug)
-    if order_s == "all":
-        print('this all condition')
-        o_items = OrderItem.objects.filter(order__vendor__slug=vendor_slug, order__order_date__gte=from_date, order__order_date__lte=thru_date).select_related(
-        'order').select_related('order__vendor').select_related('vendor_product').select_related('vendor_product__product').select_related('order__user')
-    else:
-        print('this not all condition')
-        o_items = OrderItem.objects.filter(order__vendor__slug=vendor_slug, order__order_date__gte=from_date, order__order_date__lte=thru_date,order__status=order_s).select_related(
-        'order').select_related('order__vendor').select_related('vendor_product').select_related('vendor_product__product').select_related('order__user')
 
     if order_detailed:
+        if order_s == "all":
+            # print('this all condition')
+            o_items = OrderItem.objects.filter(order__vendor__slug=vendor_slug, order__order_date__gte=from_date, order__order_date__lte=thru_date).select_related(
+            'order').select_related('order__vendor').select_related('vendor_product').select_related('vendor_product__product').select_related('order__user')
+        else:
+            # print('this not all condition')
+            o_items = OrderItem.objects.filter(order__vendor__slug=vendor_slug, order__order_date__gte=from_date, order__order_date__lte=thru_date,order__status=order_s).select_related(
+            'order').select_related('order__vendor').select_related('vendor_product').select_related('vendor_product__product').select_related('order__user')
         writer.writerow([
 
             'Order Id',
@@ -1201,33 +1201,49 @@ def download_orders(request, vendor_slug, from_date, thru_date,order_s,order_det
                 item.vendor_sku,
             ])
     else:
+        if order_s == "all":
+        # print('this all condition')
+            o_items = Order.objects.filter(vendor__slug=vendor_slug, order_date__gte=from_date, order_date__lte=thru_date).select_related('user')
+        else:
+            # print('this not all condition')
+            o_items = Order.objects.filter(vendor__slug=vendor_slug, order_date__gte=from_date, order_date__lte=thru_date,status=order_s).select_related('user')
+
         writer.writerow([
 
             'Order Id',
+            'Order Date',
             'Status',
-            'User'
+            'User',
+            'Email',
             'Transaction Id',
             'Vendor Title',
             'Payment Method',
-            'Shipment Dispatch Document', 
-            'Item Total',
+            'Delivery Option Title',
+            'Delivery Option Percent',
+            'Delivery Option Charges',
+            'shipping Charges', 
+            'order Total',
 
         ])
 
-        for item in o_items:
+        for order in o_items:
 
             writer.writerow([
-                item.order_id,
-                item.order.get_status_display(),
-                item.order.user,
-                item.order.transaction_id,
-                item.order.vendor_title,
-                item.order.payment_method,
-                item.order.shipment_dispatch_document,
-                item.item_total,
+                order.id,
+                order.order_date,
+                order.get_status_display(),
+                order.user,
+                order.email,
+                order.transaction_id,
+                order.vendor_title,
+                order.payment_method,
+                order.delivery_option_title,
+                order.delivery_option_percent,
+                order.delivery_option_charges,
+                order.shipping_charges,
+                order.order_total,
 
             ])
-
 
 
     return response
@@ -3637,69 +3653,69 @@ def download_all_vendor_orders(request, from_date, thru_date, vendors_list, list
 
     writer = csv.writer(response, encoding='utf-8')
     # orders_qs=Order.objects.filter(vendor__slug=vendor_slug)
-    if order_s == "all":
-        print('this is all')
-        if from_date and thru_date:
-            d_from_date = from_date + relativedelta(hour=0, minute=0)
-            d_thru_date = thru_date + relativedelta(hour=23, minute=59)
-            if vendors_list and not list_of_states :
-                o_items = OrderItem.objects.filter(order__order_date__gte=d_from_date, order__order_date__lte=d_thru_date,order__vendor__slug__in=vendors_list).select_related('order').select_related(
-                'order__vendor').select_related('vendor_product').select_related('vendor_product__product').select_related('order__user')
-            if list_of_states and not vendors_list:
-                o_items = OrderItem.objects.filter(order__order_date__gte=d_from_date, order__order_date__lte=d_thru_date,order__shipping_state__iso_code__in=list_of_states).select_related('order').select_related(
-                'order__vendor').select_related('vendor_product').select_related('vendor_product__product').select_related('order__user')
-            if vendors_list and list_of_states:
-                o_items = OrderItem.objects.filter(order__order_date__gte=d_from_date, order__order_date__lte=d_thru_date,order__shipping_state__iso_code__in=list_of_states,order__vendor__slug__in=vendors_list).select_related('order').select_related(
-                'order__vendor').select_related('vendor_product').select_related('vendor_product__product').select_related('order__user')
-            if not vendors_list and not list_of_states:
-                o_items = OrderItem.objects.filter(order__order_date__gte=d_from_date, order__order_date__lte=d_thru_date).select_related('order').select_related(
-                'order__vendor').select_related('vendor_product').select_related('vendor_product__product').select_related('order__user')
-
-        if not from_date and not thru_date:
-            if vendors_list and list_of_states:
-                o_items = OrderItem.objects.filter(order__vendor__slug__in=vendors_list,order__shipping_state__iso_code__in=list_of_states).select_related('order').select_related(
-                    'order__vendor').select_related('vendor_product').select_related('vendor_product__product').select_related('order__user')
-            if vendors_list:
-                 o_items = OrderItem.objects.filter(order__vendor__slug__in=vendors_list).select_related('order').select_related(
-                    'order__vendor').select_related('vendor_product').select_related('vendor_product__product').select_related('order__user')
-            if list_of_states:
-                o_items = OrderItem.objects.filter(order__shipping_state__iso_code__in=list_of_states).select_related('order').select_related(
-                    'order__vendor').select_related('vendor_product').select_related('vendor_product__product').select_related('order__user')
-        if not from_date and not thru_date and not vendors_list and not list_of_states:
-            o_items = OrderItem.objects.all().select_related('order').select_related(
-                'order__vendor').select_related('vendor_product').select_related('vendor_product__product').select_related('order__user')
-    else:
-        if from_date and thru_date:
-            d_from_date = from_date + relativedelta(hour=0, minute=0)
-            d_thru_date = thru_date + relativedelta(hour=23, minute=59)
-            if vendors_list and not list_of_states :
-                o_items = OrderItem.objects.filter(order__order_date__gte=d_from_date, order__order_date__lte=d_thru_date,order__vendor__slug__in=vendors_list, order__status=order_s).select_related('order').select_related(
-                'order__vendor').select_related('vendor_product').select_related('vendor_product__product').select_related('order__user')
-            if list_of_states and not vendors_list:
-                o_items = OrderItem.objects.filter(order__order_date__gte=d_from_date, order__order_date__lte=d_thru_date,order__shipping_state__iso_code__in=list_of_states, order__status=order_s).select_related('order').select_related(
-                'order__vendor').select_related('vendor_product').select_related('vendor_product__product').select_related('order__user')
-            if vendors_list and list_of_states:
-                o_items = OrderItem.objects.filter(order__order_date__gte=d_from_date, order__order_date__lte=d_thru_date,order__shipping_state__iso_code__in=list_of_states,order__vendor__slug__in=vendors_list, order__status=order_s).select_related('order').select_related(
-                'order__vendor').select_related('vendor_product').select_related('vendor_product__product').select_related('order__user')
-            if not vendors_list and not list_of_states:
-                o_items = OrderItem.objects.filter(order__order_date__gte=d_from_date, order__order_date__lte=d_thru_date, order__status=order_s).select_related('order').select_related(
-                'order__vendor').select_related('vendor_product').select_related('vendor_product__product').select_related('order__user')
-
-        if not from_date and not thru_date:
-            if vendors_list and list_of_states:
-                o_items = OrderItem.objects.filter(order__vendor__slug__in=vendors_list,order__shipping_state__iso_code__in=list_of_states, order__status=order_s).select_related('order').select_related(
-                    'order__vendor').select_related('vendor_product').select_related('vendor_product__product').select_related('order__user')
-            if vendors_list:
-                 o_items = OrderItem.objects.filter(order__vendor__slug__in=vendors_list, order__status=order_s).select_related('order').select_related(
-                    'order__vendor').select_related('vendor_product').select_related('vendor_product__product').select_related('order__user')
-            if list_of_states:
-                o_items = OrderItem.objects.filter(order__shipping_state__iso_code__in=list_of_states, order__status=order_s).select_related('order').select_related(
-                    'order__vendor').select_related('vendor_product').select_related('vendor_product__product').select_related('order__user')
-        if not from_date and not thru_date and not vendors_list and not list_of_states:
-            o_items = OrderItem.objects.all().select_related('order').select_related(
-                'order__vendor').select_related('vendor_product').select_related('vendor_product__product').select_related('order__user')
 
     if order_detailed_admin:
+        if order_s == "all":
+            # print('this is all')
+            if from_date and thru_date:
+                d_from_date = from_date + relativedelta(hour=0, minute=0)
+                d_thru_date = thru_date + relativedelta(hour=23, minute=59)
+                if vendors_list and not list_of_states :
+                    o_items = OrderItem.objects.filter(order__order_date__gte=d_from_date, order__order_date__lte=d_thru_date,order__vendor__slug__in=vendors_list).select_related('order').select_related(
+                    'order__vendor').select_related('vendor_product').select_related('vendor_product__product').select_related('order__user')
+                if list_of_states and not vendors_list:
+                    o_items = OrderItem.objects.filter(order__order_date__gte=d_from_date, order__order_date__lte=d_thru_date,order__shipping_state__iso_code__in=list_of_states).select_related('order').select_related(
+                    'order__vendor').select_related('vendor_product').select_related('vendor_product__product').select_related('order__user')
+                if vendors_list and list_of_states:
+                    o_items = OrderItem.objects.filter(order__order_date__gte=d_from_date, order__order_date__lte=d_thru_date,order__shipping_state__iso_code__in=list_of_states,order__vendor__slug__in=vendors_list).select_related('order').select_related(
+                    'order__vendor').select_related('vendor_product').select_related('vendor_product__product').select_related('order__user')
+                if not vendors_list and not list_of_states:
+                    o_items = OrderItem.objects.filter(order__order_date__gte=d_from_date, order__order_date__lte=d_thru_date).select_related('order').select_related(
+                    'order__vendor').select_related('vendor_product').select_related('vendor_product__product').select_related('order__user')
+
+            if not from_date and not thru_date:
+                if vendors_list and list_of_states:
+                    o_items = OrderItem.objects.filter(order__vendor__slug__in=vendors_list,order__shipping_state__iso_code__in=list_of_states).select_related('order').select_related(
+                        'order__vendor').select_related('vendor_product').select_related('vendor_product__product').select_related('order__user')
+                if vendors_list:
+                     o_items = OrderItem.objects.filter(order__vendor__slug__in=vendors_list).select_related('order').select_related(
+                        'order__vendor').select_related('vendor_product').select_related('vendor_product__product').select_related('order__user')
+                if list_of_states:
+                    o_items = OrderItem.objects.filter(order__shipping_state__iso_code__in=list_of_states).select_related('order').select_related(
+                        'order__vendor').select_related('vendor_product').select_related('vendor_product__product').select_related('order__user')
+            if not from_date and not thru_date and not vendors_list and not list_of_states:
+                o_items = OrderItem.objects.all().select_related('order').select_related(
+                    'order__vendor').select_related('vendor_product').select_related('vendor_product__product').select_related('order__user')
+        else:
+            if from_date and thru_date:
+                d_from_date = from_date + relativedelta(hour=0, minute=0)
+                d_thru_date = thru_date + relativedelta(hour=23, minute=59)
+                if vendors_list and not list_of_states :
+                    o_items = OrderItem.objects.filter(order__order_date__gte=d_from_date, order__order_date__lte=d_thru_date,order__vendor__slug__in=vendors_list, order__status=order_s).select_related('order').select_related(
+                    'order__vendor').select_related('vendor_product').select_related('vendor_product__product').select_related('order__user')
+                if list_of_states and not vendors_list:
+                    o_items = OrderItem.objects.filter(order__order_date__gte=d_from_date, order__order_date__lte=d_thru_date,order__shipping_state__iso_code__in=list_of_states, order__status=order_s).select_related('order').select_related(
+                    'order__vendor').select_related('vendor_product').select_related('vendor_product__product').select_related('order__user')
+                if vendors_list and list_of_states:
+                    o_items = OrderItem.objects.filter(order__order_date__gte=d_from_date, order__order_date__lte=d_thru_date,order__shipping_state__iso_code__in=list_of_states,order__vendor__slug__in=vendors_list, order__status=order_s).select_related('order').select_related(
+                    'order__vendor').select_related('vendor_product').select_related('vendor_product__product').select_related('order__user')
+                if not vendors_list and not list_of_states:
+                    o_items = OrderItem.objects.filter(order__order_date__gte=d_from_date, order__order_date__lte=d_thru_date, order__status=order_s).select_related('order').select_related(
+                    'order__vendor').select_related('vendor_product').select_related('vendor_product__product').select_related('order__user')
+
+            if not from_date and not thru_date:
+                if vendors_list and list_of_states:
+                    o_items = OrderItem.objects.filter(order__vendor__slug__in=vendors_list,order__shipping_state__iso_code__in=list_of_states, order__status=order_s).select_related('order').select_related(
+                        'order__vendor').select_related('vendor_product').select_related('vendor_product__product').select_related('order__user')
+                if vendors_list:
+                     o_items = OrderItem.objects.filter(order__vendor__slug__in=vendors_list, order__status=order_s).select_related('order').select_related(
+                        'order__vendor').select_related('vendor_product').select_related('vendor_product__product').select_related('order__user')
+                if list_of_states:
+                    o_items = OrderItem.objects.filter(order__shipping_state__iso_code__in=list_of_states, order__status=order_s).select_related('order').select_related(
+                        'order__vendor').select_related('vendor_product').select_related('vendor_product__product').select_related('order__user')
+            if not from_date and not thru_date and not vendors_list and not list_of_states:
+                o_items = OrderItem.objects.all().select_related('order').select_related(
+                    'order__vendor').select_related('vendor_product').select_related('vendor_product__product').select_related('order__user')
         writer.writerow([
 
             'Order Id',
@@ -3835,36 +3851,86 @@ def download_all_vendor_orders(request, from_date, thru_date, vendors_list, list
                 item.vendor_sku,
             ])
     else:
+        if order_s == "all":
+            # print('this is all')
+            if from_date and thru_date:
+                d_from_date = from_date + relativedelta(hour=0, minute=0)
+                d_thru_date = thru_date + relativedelta(hour=23, minute=59)
+                if vendors_list and not list_of_states :
+                    o_items = Order.objects.filter(order_date__gte=d_from_date, order_date__lte=d_thru_date,vendor__slug__in=vendors_list).select_related('user')
+                if list_of_states and not vendors_list:
+                    o_items = Order.objects.filter(order_date__gte=d_from_date, order_date__lte=d_thru_date,shipping_state__iso_code__in=list_of_states).select_related('user')
+                if vendors_list and list_of_states:
+                    o_items = Order.objects.filter(order_date__gte=d_from_date, order_date__lte=d_thru_date,shipping_state__iso_code__in=list_of_states,vendor__slug__in=vendors_list).select_related('user')
+                if not vendors_list and not list_of_states:
+                    o_items = Order.objects.filter(order_date__gte=d_from_date, order_date__lte=d_thru_date).select_related('user')
+
+            if not from_date and not thru_date:
+                if vendors_list and list_of_states:
+                    o_items = Order.objects.filter(vendor__slug__in=vendors_list,shipping_state__iso_code__in=list_of_states).select_related('user')
+                if vendors_list:
+                     o_items = Order.objects.filter(vendor__slug__in=vendors_list).select_related('user')
+                if list_of_states:
+                    o_items = Order.objects.filter(shipping_state__iso_code__in=list_of_states).select_related('user')
+            if not from_date and not thru_date and not vendors_list and not list_of_states:
+                o_items = Order.objects.all().select_related('user')
+        else:
+            if from_date and thru_date:
+                d_from_date = from_date + relativedelta(hour=0, minute=0)
+                d_thru_date = thru_date + relativedelta(hour=23, minute=59)
+                if vendors_list and not list_of_states :
+                    o_items = Order.objects.filter(order_date__gte=d_from_date, order_date__lte=d_thru_date,vendor__slug__in=vendors_list, status=order_s).select_related('user')
+                if list_of_states and not vendors_list:
+                    o_items = Order.objects.filter(order_date__gte=d_from_date, order_date__lte=d_thru_date,shipping_state__iso_code__in=list_of_states, status=order_s).select_related('user')
+                if vendors_list and list_of_states:
+                    o_items = Order.objects.filter(order_date__gte=d_from_date, order_date__lte=d_thru_date,shipping_state__iso_code__in=list_of_states,vendor__slug__in=vendors_list, status=order_s).select_related('user')
+                if not vendors_list and not list_of_states:
+                    o_items = Order.objects.filter(order_date__gte=d_from_date, order_date__lte=d_thru_date, status=order_s).select_related('user')
+
+            if not from_date and not thru_date:
+                if vendors_list and list_of_states:
+                    o_items = Order.objects.filter(vendor__slug__in=vendors_list,shipping_state__iso_code__in=list_of_states, status=order_s).select_related('user')
+                if vendors_list:
+                     o_items = Order.objects.filter(vendor__slug__in=vendors_list, status=order_s).select_related('user')
+                if list_of_states:
+                    o_items = Order.objects.filter(shipping_state__iso_code__in=list_of_states, status=order_s).select_related('user')
+            if not from_date and not thru_date and not vendors_list and not list_of_states:
+                o_items = Order.objects.all().select_related('order__user')
+
         writer.writerow([
 
             'Order Id',
-
+            'Order Date',
             'Status',
-            'User'
+            'User',
+            'Email',
             'Transaction Id',
             'Vendor Title',
             'Payment Method',
-
-            'Shipment Dispatch Document', 
-
-            'Item Total',
+            'Delivery Option Title',
+            'Delivery Option Percent',
+            'Delivery Option Charges',
+            'shipping Charges', 
+            'order Total',
 
         ])
 
-        for item in o_items:
+        for order in o_items:
 
             writer.writerow([
-                item.order_id,
-
-                item.order.get_status_display(),
-                item.order.user,
-                item.order.transaction_id,
-                item.order.vendor_title,
-                item.order.payment_method,
-
-                item.order.shipment_dispatch_document,
-
-                item.item_total,
+                order.id,
+                order.order_date,
+                order.get_status_display(),
+                order.user,
+                order.email,
+                order.transaction_id,
+                order.vendor_title,
+                order.payment_method,
+                order.delivery_option_title,
+                order.delivery_option_percent,
+                order.delivery_option_charges,
+                order.shipping_charges,
+                order.order_total,
 
             ])
 
