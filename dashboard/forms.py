@@ -36,6 +36,34 @@ class DownloadOrdersForm(forms.Form):
 
         return self.cleaned_data
 
+
+class NewDownloadOrdersForm(forms.Form):
+    ORDER_STATUSES = (('all', 'All'),
+                    ('1', 'Submitted'),
+                    ('2', 'Processed'),
+                    ('3', 'Shipped'),
+                    ('4', 'Cancelled'),
+                    ('5', 'Completed'),
+                    )
+
+    from_date = forms.DateField(widget=forms.TextInput(attrs={'type': 'date'}), required=False)
+    thru_date = forms.DateField(widget=forms.TextInput(attrs={'type': 'date'}), required=False)
+    order_status = forms.ChoiceField(choices=ORDER_STATUSES, required=False)
+    detailed_orders = forms.BooleanField(initial=False,required=False)
+
+    def clean(self):
+        cleaned_data = super(NewDownloadOrdersForm, self).clean()
+
+        from_date = cleaned_data.get('from_date')
+        thru_date = cleaned_data.get('thru_date')
+
+        if from_date and thru_date:
+
+            if thru_date <= from_date:
+                raise forms.ValidationError("From date should be less than Thru date !")
+
+        return self.cleaned_data
+
 class OrderValueForm(forms.Form):
     ORDER_STATUSES = (('all', 'All'),
                     ('1', 'Submitted'),
