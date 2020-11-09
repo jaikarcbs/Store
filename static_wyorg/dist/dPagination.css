@@ -7,6 +7,8 @@ ul.d-pagination {
     overflow: hidden;
     padding: 0 5px 5px 0;
     margin: 0;
+
+
 }
 
 .d-pagination ul {
@@ -14,6 +16,9 @@ ul.d-pagination {
     padding: 0;
     width: 60%;
     margin: auto;
+
+
+
 }
 
 .d-pagination li {
@@ -21,7 +26,10 @@ ul.d-pagination {
     padding: 0;
     margin: 0;
     float: left;
+
 }
+
+
 
 span.ellipse.clickable {
     cursor: pointer;
@@ -105,12 +113,12 @@ span.ellipse.clickable {
 
 .light-theme a, .light-theme span {
     float: left;
-    color: #666;
+    color: #499142;
     font-size: 14px;
     line-height: 24px;
     font-weight: normal;
     text-align: center;
-    border: 1px solid #BBB;
+    border: 1px solid #499142;
     min-width: 14px;
     padding: 0 7px;
     margin: 0 5px 0 0;
@@ -131,9 +139,9 @@ span.ellipse.clickable {
 }
 
 .light-theme .current {
-    background: #666;
+    background: #499142;
     color: #FFF;
-    border-color: #444;
+    border-color: #499142;
     box-shadow: 0 1px 0 rgba(255, 255, 255, 1), 0 0 2px rgba(0, 0, 0, 0.3) inset;
     cursor: default;
 }
