@@ -2267,30 +2267,71 @@ def purchase_create_order(request, vendor_slug, template_name="dashboard/purchas
 
                 # valid_date_range =  validate_date_range(form.cleaned_data, None, fk_rel_model)
                 # if  valid_date_range:
-                initial_items =[]
+                initial_items = {}
                 for f in item_formset:
                     # print(f.cleaned_data)
                     data_dict = f.cleaned_data
                     vp_id = data_dict.get('vendor_product_id')
+                    bar_code = data_dict.get('bar_code')
                     qty = data_dict.get('quantity')
                     delete = data_dict.get('DELETE')
+
                     if not delete:
                         if not qty:
                             qty = 1
                         if vp_id:
                             vp = catalog_models.VendorProduct.objects.select_related('product').get(id=vp_id)
                             save_amt = (vp.price_incl_tax - vp.get_discounted_price_incl_tax())*qty
-                            tmp_dict = {
-                                "vendor_product_name":vp.get_title,
-                                "vendor_product_id":vp.id,
-                                "price":vp.get_price(),
-                                "quantity":qty,
-                                "item_total":vp.get_price()*qty,
-                                "item_save":save_amt,
-                            }
-                            initial_items.append(tmp_dict)
+                            print(vp.product.bar_code, vp_id)
+                            if vp.id in initial_items.keys():
+                                pre_tmp_dict = initial_items.get(vp.id)
+                                new_qty = pre_tmp_dict["quantity"]+qty
+                                pre_tmp_dict["quantity"] = new_qty 
+                                pre_tmp_dict["item_total"] = vp.get_price()*new_qty
+                                pre_tmp_dict["item_save"] = (vp.price_incl_tax - vp.get_discounted_price_incl_tax())*new_qty
+                                initial_items[vp.id] = pre_tmp_dict
+                            else:
 
-                item_formset = PurchaseItemFormset(initial=initial_items, prefix="item")
+                                tmp_dict = {
+                                    "bar_code":vp.product.bar_code,
+                                    "vendor_product_name":vp.get_title,
+                                    "vendor_product_id":vp.id,
+                                    "price":vp.price_incl_tax,
+                                    "disc_percent":vp.get_discount_percent(),
+                                    "quantity":qty,
+                                    "item_total":vp.get_price()*qty,
+                                    "item_save":save_amt,
+                                }
+                                initial_items[vp.id] = tmp_dict
+
+
+                        elif bar_code:
+                            vp = catalog_models.VendorProduct.objects.select_related('product').get(product__bar_code=bar_code, vendor__slug=vendor_slug)
+                            save_amt = (vp.price_incl_tax - vp.get_discounted_price_incl_tax())*qty
+                            print(vp.product.bar_code, vp_id)
+                            if vp.id in initial_items.keys():
+                                pre_tmp_dict = initial_items.get(vp.id)
+                                new_qty = pre_tmp_dict["quantity"]+qty
+                                pre_tmp_dict["quantity"] = new_qty 
+                                pre_tmp_dict["item_total"] = vp.get_price()*new_qty
+                                pre_tmp_dict["item_save"] = (vp.price_incl_tax - vp.get_discounted_price_incl_tax())*new_qty
+                                initial_items[vp.id] = pre_tmp_dict
+                            else:
+                                tmp_dict = {
+                                    "bar_code":vp.product.bar_code,
+                                    "vendor_product_name":vp.get_title,
+                                    "vendor_product_id":vp.id,
+                                    "price":vp.price_incl_tax,
+                                    "disc_percent":vp.get_discount_percent(),
+                                    "quantity":qty,
+                                    "item_total":vp.get_price()*qty,
+                                    "item_save":save_amt,
+                                }
+                                initial_items[vp.id] = tmp_dict
+                            # initial_items.append(tmp_dict)
+                # 098988310
+                init_items = list(initial_items.values())
+                item_formset = PurchaseItemFormset(initial=init_items, prefix="item")
                 item_formset.extra = 1
                 context = { 'form':form , 'item_formset': item_formset, 'vendor_slug':vendor_slug }
                 tmpl_name = 'dashboard/purchase_create_order_partial_form.html'
@@ -2308,7 +2349,7 @@ def purchase_create_order(request, vendor_slug, template_name="dashboard/purchas
 
             if form.is_valid() and item_formset.is_valid():
                 item_formset_cleaned_data_list = []
-                staff_name = form.cleaned_data.get('staff_name')
+                # staff_name = form.cleaned_data.get('staff_name')
                 grand_total = form.cleaned_data.get('grand_total')
                 delivery_instructions = form.cleaned_data.get('delivery_instructions')
                 transaction_id = form.cleaned_data.get('transaction_id')
@@ -2395,6 +2436,8 @@ def purchase_create_order(request, vendor_slug, template_name="dashboard/purchas
                     order_obj.save()
                     order_obj.status=Order.SHIPPED
                     order_obj.save()
+                    if not staff_name:
+                        staff_name = request.user.username
                     StoreOrder.objects.create(order=order_obj, user=request.user, staff_name=staff_name, txn_id=transaction_id, payment_mode=payment_mode)
                 success_url = reverse('bill_view' ,kwargs={"vendor_slug":vendor_slug, "pk":order_obj.id})
                 return HttpResponseRedirect(success_url)
@@ -2433,7 +2476,7 @@ def vp_autocomplete(request, vendor_slug):
         result_list = []
         for vp in vps:
             if stock_dict.get(vp.id, None):
-                result_list.append({"label": vp.get_title(), "id": vp.id})
+                result_list.append({"label": vp.get_title(), "id": vp.id, "bar_code": vp.product.bar_code})
         data = {
             'result_list': result_list,
         }
