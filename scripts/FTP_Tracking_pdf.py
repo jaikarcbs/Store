@@ -75,8 +75,8 @@
 
 # len((data.axes[1]))
 
-# data = data.iloc[0,0]
 # data_2 = data.iloc[1,0]
+# data = data.iloc[0,0]
 
 # data = re.sub(' (?! )', '', data)
 
