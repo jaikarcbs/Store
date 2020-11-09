@@ -36,7 +36,7 @@ from myecommshop.settings import NO_IMAGE_PLACEHOLDER_NAME_250x250, \
     DEFAULT_FALLBACK_CITY
 from catalog.views import set_filter_reset_url,get_sort_list,category_tree_left_facet,replace_url_path,replace_or_delete_query_param,build_list_values_to_url_multi_value_parameter,build_discount_percent_facet_api,build_availability_facet, \
 build_new_arrivals_facet_api,build_discount_percent_facet,build_new_arrivals_facet,build_review_rating_facet,build_facet,build_products,build_sort_facet,build_cod_facet,build_review_rating_facet_api, \
-build_price_range_facet,build_filter_reset_urls,check_and_convert_int,catalog_ranking_sort_order
+build_price_range_facet,build_price_range_facet_new,build_filter_reset_urls,check_and_convert_int,catalog_ranking_sort_order
 import logging
 logger = logging.getLogger(__name__)
 class UserSerializer(serializers.ModelSerializer):
@@ -665,7 +665,7 @@ def build_facet_api(request, search_url_full_path, data, show_extra_filters, cat
     return vendor_list, categories_list, brand_list, price, discount_percent
 
 
-def facetednav(search_url_full_path,sort_facet,categories_list, brand_list, vendor_list, discount_percent_facet, availability_facet, new_arrivals_facet,review_rating_facet,price_range_facet):
+def facetednav(search_url_full_path,sort_facet,categories_list, brand_list, vendor_list, discount_percent_facet, availability_facet, new_arrivals_facet,review_rating_facet,price_range_facet,price_range_facet_new):
     data = ObjDict()
     data.category=[]
     for cat in categories_list:
@@ -755,6 +755,7 @@ def facetednav(search_url_full_path,sort_facet,categories_list, brand_list, vend
         data.sort_facet.append(itm)
 
     data.price_range_facet =price_range_facet,
+    data.price_range_facet_new =price_range_facet_new,
     return data
 
 
@@ -1057,6 +1058,7 @@ def get_landing_page_facetednav(request,data,min_price,max_price):
     cod_facet = build_cod_facet()
     review_rating_facet = build_review_rating_facet()
     price_range_facet = build_price_range_facet(min_price, max_price)
+    price_range_facet_new = build_price_range_facet_new(min_price, max_price)
 
     reset_urls_dict = build_filter_reset_urls(search_url_full_path)
 
@@ -1064,7 +1066,7 @@ def get_landing_page_facetednav(request,data,min_price,max_price):
         request, search_url_full_path, data, show_extra_filters, [], [], [])
 
     # search_categories_tree = category_tree_left_facet([cat.get('id') for cat in categories_list])
-    facet_data= facetednav(search_url_full_path,sort_facet,categories_list, brand_list, vendor_list, discount_percent_facet, availability_facet, new_arrivals_facet,review_rating_facet,price_range_facet)
+    facet_data= facetednav(search_url_full_path,sort_facet,categories_list, brand_list, vendor_list, discount_percent_facet, availability_facet, new_arrivals_facet,review_rating_facet,price_range_facet,price_range_facet_new)
     return facet_data
 
 @api_view(['GET', 'POST'])
@@ -1125,6 +1127,7 @@ def search_products(request):
         cod_facet = build_cod_facet()
         review_rating_facet_api = build_review_rating_facet_api()
         price_range_facet = build_price_range_facet(min_price, max_price)
+        price_range_facet_new = build_price_range_facet_new(min_price, max_price)
 
         discount_percent_facet = build_discount_percent_facet()
         review_rating_facet = build_review_rating_facet()
@@ -1291,7 +1294,7 @@ def search_products(request):
         # paginator.page_size = 10
         result_page = paginator.paginate_queryset(products, request)
         # facetednav_data = get_landing_page_facetednav(request,data,min_price,max_price)
-        facetednav_data = facetednav(search_url_full_path,sort_facet,categories_list, brand_list, vendor_list, discount_percent_facet, availability_facet, new_arrivals_facet,review_rating_facet,price_range_facet)
+        facetednav_data = facetednav(search_url_full_path,sort_facet,categories_list, brand_list, vendor_list, discount_percent_facet, availability_facet, new_arrivals_facet,review_rating_facet,price_range_facet,price_range_facet_new)
         json_data = facetednav_data.dumps()
         vendor_slug = None
         if settings.ECOMM_COUNTRY == "UK":

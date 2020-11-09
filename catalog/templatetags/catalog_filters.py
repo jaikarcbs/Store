@@ -328,12 +328,16 @@ def get_brand_vendor_name(request,brand_slug):
 def check_product_stock(request,vp_id,qty):
     vendor_product = VendorProduct.objects.get(id=vp_id)
     balance_stock = None
-    try:
-        stock = ProductStockSummary.objects.get(vendor_product=vendor_product,quantity__gte=qty)
-    except:
-        stock_qty = ProductStockSummary.objects.get(vendor_product=vendor_product)
-        balance_stock = stock_qty.quantity
-        stock = None
+    stock = False
+    # try:
+        # stock = ProductStockSummary.objects.get(vendor_product=vendor_product,quantity__gte=qty)
+    stock_qs = vendor_product.stock_summary.all()
+    if stock_qs[0].quantity > 0:
+        stock = True
+    # except:
+    #     stock_qty = ProductStockSummary.objects.get(vendor_product=vendor_product)
+    #     balance_stock = stock_qty.quantity
+    #     stock = None
     
     return locals()
 

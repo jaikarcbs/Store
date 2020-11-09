@@ -272,6 +272,19 @@
         {% endif %}
         {% endwith %}
         <li class="filter_break">
+            {% for price_range in price_range_facet_new %}
+            
+            <div class=" font_size_14 ml-3">
+             <a class="d-link-normal s-navigation-item s-navigation-clear-link" href="{% url 'search_products' %}?min-price={{price_range.min_price}}&max-price={{price_range.max_price}}">
+                <input type="checkbox" id="{{price_range.min_price}}-{{price_range.max_price}}">
+                {% if price_range.min_price == 0 %}
+                  <label class="" for="{{price_range.min_price}}-{{price_range.max_price}}">Below £ {{price_range.max_price}}</label>
+                  {% else %}
+                <label class="" for="{{price_range.min_price}}-{{price_range.max_price}}">£{{price_range.min_price}} - £{{price_range.max_price}}</label>
+                  {% endif %}
+                 </a>
+            </div>
+            {% endfor %}
             <form method="get" action="{% url 'search_products' %}">
                 {% for key, value in request.GET.items %}
                 {% if key == 'min-price' or key == 'max-price' or key == 'page' %}
@@ -590,6 +603,19 @@
         {% endif %}
         {% endwith %}
         <li class="filter_break">
+        {% for price_range in price_range_facet_new %}
+            
+            <div class=" font_size_14 ml-3" >
+             <a class="d-link-normal s-navigation-item s-navigation-clear-link" href="{% url 'search_products' %}?min-price={{price_range.min_price}}&max-price={{price_range.max_price}}">
+                <input type="checkbox" id="{{price_range.min_price}}-{{price_range.max_price}}">
+                {% if price_range.min_price == 0 %}
+                  <label class="" for="{{price_range.min_price}}-{{price_range.max_price}}">Below £ {{price_range.max_price}}</label>
+                  {% else %}
+                <label class="" for="{{price_range.min_price}}-{{price_range.max_price}}">£{{price_range.min_price}} - £{{price_range.max_price}}</label>
+                  {% endif %}
+                 </a>
+            </div>
+            {% endfor %}
             <form method="get" action="{% url 'search_products' %}">
                 {% for key, value in request.GET.items %}
                 {% if key == 'min-price' or key == 'max-price' or key == 'page' %}
