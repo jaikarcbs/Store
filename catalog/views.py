@@ -3221,6 +3221,26 @@ def build_price_range_facet(min_price, max_price, checked=False):
     }
     return dict_facet
 
+
+def build_price_range_facet_new(min_price, max_price, checked=False):
+    # TODO need to implement dynamic range gaps based on max price
+    # dict_facet = {
+    #         'min-price': min_price,
+    #         'max-price': max_price,
+    #         'checked': checked
+    #     }
+    price_range = [(0,30),(31,60),(61,90),(91,120)]
+    dict_facet = []
+    for pric in price_range:
+        price_facet = {
+            'min_price': pric[0],
+            'max_price': pric[1],
+            'checked': checked
+        }
+        dict_facet.append(price_facet)
+
+    return dict_facet
+
 def build_filter_reset_urls(search_url_full_path):
     dict_facet = {
         'instock': {'url': url_delete(url=search_url_full_path, key='instock'), 'enabled': False},
@@ -3348,6 +3368,7 @@ def search_products(request, template_name="search/search.html"):
     cod_facet = build_cod_facet()
     review_rating_facet = build_review_rating_facet()
     price_range_facet = build_price_range_facet(min_price, max_price)
+    price_range_facet_new = build_price_range_facet_new(min_price, max_price)
 
     reset_urls_dict = build_filter_reset_urls(search_url_full_path)
 
@@ -3769,6 +3790,7 @@ def browse_category_landing(request, category_slug=None, template_name="catalog/
     cod_facet = build_cod_facet()
     review_rating_facet = build_review_rating_facet()
     price_range_facet = build_price_range_facet(min_price, max_price)
+    price_range_facet_new = build_price_range_facet_new(min_price, max_price)
 
     reset_urls_dict = build_filter_reset_urls(search_url_full_path)
 
@@ -3904,6 +3926,7 @@ def browse_brand_landing(request, brand_slug=None, template_name="catalog/browse
     cod_facet = build_cod_facet()
     review_rating_facet = build_review_rating_facet()
     price_range_facet = build_price_range_facet(min_price, max_price)
+    price_range_facet_new = build_price_range_facet_new(min_price, max_price)
 
     reset_urls_dict = build_filter_reset_urls(search_url_full_path)
 
@@ -4064,6 +4087,7 @@ def browse_vendor_landing(request, vendor_slug=None, template_name="catalog/vend
     cod_facet = build_cod_facet()
     review_rating_facet = build_review_rating_facet()
     price_range_facet = build_price_range_facet(min_price, max_price)
+    price_range_facet_new = build_price_range_facet_new(min_price, max_price)
 
     reset_urls_dict = build_filter_reset_urls(search_url_full_path)
 

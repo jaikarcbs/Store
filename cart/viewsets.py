@@ -266,16 +266,24 @@ class CartItemSerializer(serializers.ModelSerializer):
     vendor_product = CartItemVendorProductSerializer()
     line_count = serializers.SerializerMethodField()
     save_amount = serializers.SerializerMethodField()
+    is_product_in_stock = serializers.SerializerMethodField()
 
     def get_line_count(self, obj):
         if obj.vendor_product.discount_percent > 0:
             return obj.quantity * obj.vendor_product.get_discounted_price_incl_tax()
         else:
             return obj.quantity * obj.vendor_product.price_incl_tax
+
     def get_save_amount(self, obj):
         if obj.vendor_product.discount_percent > 0:
             return (obj.vendor_product.price_incl_tax - obj.vendor_product.get_discounted_price_incl_tax())*obj.quantity
+    
+    def get_is_product_in_stock(self, obj):
+        qs = obj.vendor_product.stock_summary.all()
+        if qs:
+            return qs[0].quantity > 0
 
+        return False
 
     class Meta:
         model = CartItem
@@ -286,7 +294,8 @@ class CartItemSerializer(serializers.ModelSerializer):
             'quantity',
             'vendor_product',
             'line_count',
-            'save_amount'
+            'save_amount',
+            'is_product_in_stock'
 
         )
 
@@ -553,7 +562,8 @@ def add_to_cart_from_api(request,vendor_product,quantity):
     stock_qs=ProductStockSummary.objects.filter(vendor_product = vendor_product)
     if stock_qs:
         if stock_qs.first().quantity < qty_to_add:
-            raise cart2.NotEnoughProductStockWithVendorError(vendor_product.product, vendor_product.vendor)
+            no_stock = cart2.NotEnoughProductStockWithVendorError(vendor_product.product, vendor_product.vendor)
+            return Response({"error":no_stock},status=status.HTTP_400_BAD_REQUEST)
     # check to see if item is already in cart *************
     # if present augument the qty
     product_in_cart = False

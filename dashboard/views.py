@@ -88,7 +88,7 @@ from .forms import (AirwayBillNoUpdateForm, AttributeoptionForm, BrandForm,
                     SuperAdminDaywiseFilterForm, SuperAdminMonthwiseFilterForm,
                     TaxclassForm, VendorAdminDaywiseFilterForm,
                     VendorAdminMonthwiseFilterForm,CsvImportForm,DeliveryOptionForm,VendorZipCodeForm,VenFreeShpOrdValForm,
-                    FreeShippingOrderValueForm,VendorDelOptForm,VendorPayOptForm,SuperAdminVendorPayOptForm,CollectionRequestForm)
+                    FreeShippingOrderValueForm,VendorDelOptForm,VendorPayOptForm,SuperAdminVendorPayOptForm,CollectionRequestForm, NewDownloadOrdersForm)
 from .models import SuperAdminDashboardPref, VendorAdminDashboardPref
 from checkout.models import VendorDelOpt,VendorPayOpt,PaymentGateway, PaymentGatewayParam,CollectionRequest,VendorDelApiParam, DhlAuthToken
 from checkout.views import paypal_refund_amount
@@ -1030,7 +1030,7 @@ def get_pending_orders(vendor_slug):
     return status_lst
 
 
-def download_orders(request, vendor_slug, from_date, thru_date):
+def download_orders(request, vendor_slug, from_date, thru_date,order_s,order_detailed):
     # print vendor_slug
 
     assert from_date
@@ -1055,145 +1055,196 @@ def download_orders(request, vendor_slug, from_date, thru_date):
 
     # orders_qs=Order.objects.filter(vendor__slug=vendor_slug)
 
-    o_items = OrderItem.objects.filter(order__vendor__slug=vendor_slug, order__order_date__gte=from_date, order__order_date__lte=thru_date).select_related(
-        'order').select_related('order__vendor').select_related('vendor_product').select_related('vendor_product__product').select_related('order__user')
+    if order_detailed:
+        if order_s == "all":
+            # print('this all condition')
+            o_items = OrderItem.objects.filter(order__vendor__slug=vendor_slug, order__order_date__gte=from_date, order__order_date__lte=thru_date).select_related(
+            'order').select_related('order__vendor').select_related('vendor_product').select_related('vendor_product__product').select_related('order__user')
+        else:
+            # print('this not all condition')
+            o_items = OrderItem.objects.filter(order__vendor__slug=vendor_slug, order__order_date__gte=from_date, order__order_date__lte=thru_date,order__status=order_s).select_related(
+            'order').select_related('order__vendor').select_related('vendor_product').select_related('vendor_product__product').select_related('order__user')
+        writer.writerow([
 
-    writer.writerow([
+            'Order Id',
 
-        'Order Id',
+            'Order Date',
+            'Status',
+            'Ip Address',
+            'User',
+            'Transaction Id',
+            'Vendor Title',
+            'Vendor Business Name',
+            'Vendor State Id',
+            'Payment Method',
+            'Delivery Instructions',
+            'Cash On Delivery Percent',
+            'Cash On Delivery Charges',
+            'Shipping Charges Slab From Gms',
+            'Shipping Charges Slab To Gms',
+            'Delivery Option Title',
+            'Delivery Option Percent',
+            'Delivery Option Charges',
+            'Avail Credit',
+            'Availed Credit Amount',
+            'Entry Tax Percent',
+            'Entry Tax Title',
+            'Entry Tax Amount',
+            'Balance Payable By Payment Method',
+            'Order Total',
+            'Comments',
+            'Airway Bill No',
+            'Is Payment Done',
+            'Mihpayid',
+            'Payment Gateway Mode',
+            'Payment Gateway Status',
+            'Payment Gateway Type',
+            'Bank Ref Num',
+            'Payu Money Id',
+            'Error Code',
+            'Error Message',
+            'Coupon Code',
+            'Coupon Discount Percent',
+            'Coupon Discount Amount',
+            'Coupon Discount Type',
+            'Coupon Applicable Total',
+            'Airway Bill No Document',
+            'Airway Bill No Doc Upload By',
+            'Shipment Dispatch Document',
+            'Ship Doc Upload By',
+            'Invoice Document',
+            'Inv Doc Upload By',
+            'Super User Comments',
 
-        'Order Date',
-        'Status',
-        'Ip Address',
-        'User',
-        'Transaction Id',
-        'Vendor Title',
-        'Vendor Business Name',
-        'Vendor State Id',
-        'Payment Method',
-        'Delivery Instructions',
-        'Cash On Delivery Percent',
-        'Cash On Delivery Charges',
-        'Shipping Charges Slab From Gms',
-        'Shipping Charges Slab To Gms',
-        'Delivery Option Title',
-        'Delivery Option Percent',
-        'Delivery Option Charges',
-        'Avail Credit',
-        'Availed Credit Amount',
-        'Entry Tax Percent',
-        'Entry Tax Title',
-        'Entry Tax Amount',
-        'Balance Payable By Payment Method',
-        'Order Total',
-        'Comments',
-        'Airway Bill No',
-        'Is Payment Done',
-        'Mihpayid',
-        'Payment Gateway Mode',
-        'Payment Gateway Status',
-        'Payment Gateway Type',
-        'Bank Ref Num',
-        'Payu Money Id',
-        'Error Code',
-        'Error Message',
-        'Coupon Code',
-        'Coupon Discount Percent',
-        'Coupon Discount Amount',
-        'Coupon Discount Type',
-        'Coupon Applicable Total',
-        'Airway Bill No Document',
-        'Airway Bill No Doc Upload By',
-        'Shipment Dispatch Document',
-        'Ship Doc Upload By',
-        'Invoice Document',
-        'Inv Doc Upload By',
-        'Super User Comments',
+            'Product',
+            'Quantity',
+            'Price Excl Tax',
+            'Discount Percent',
+            'Discounted Price',
+            'Tax Class Title',
+            'Tax Class Percent',
+            'Price',
+            'Weight In Grams',
+            'Total Weight In Grams',
+            'Tax Amount',
+            'Item Total',
+            'Universal Product Sku',
+            'Vendor Sku',
+        ])
 
-        'Product',
-        'Quantity',
-        'Price Excl Tax',
-        'Discount Percent',
-        'Discounted Price',
-        'Tax Class Title',
-        'Tax Class Percent',
-        'Price',
-        'Weight In Grams',
-        'Total Weight In Grams',
-        'Tax Amount',
-        'Item Total',
-        'Universal Product Sku',
-        'Vendor Sku',
-    ])
+        for item in o_items:
 
-    for item in o_items:
+            writer.writerow([
+                item.order_id,
+
+                item.order.order_date,
+                item.order.get_status_display(),
+                item.order.ip_address,
+                item.order.user,
+                item.order.transaction_id,
+                item.order.vendor_title,
+                item.order.vendor_exact_business_name,
+                item.order.vendor_state_id,
+                item.order.payment_method,
+                item.order.delivery_instructions,
+                item.order.cash_on_delivery_percent,
+                item.order.cash_on_delivery_charges,
+                item.order.shipping_charges_slab_from_gms,
+                item.order.shipping_charges_slab_to_gms,
+                item.order.delivery_option_title,
+                item.order.delivery_option_percent,
+                item.order.delivery_option_charges,
+                item.order.avail_credit,
+                item.order.availed_credit_amount,
+                item.order.entry_tax_percent,
+                item.order.entry_tax_title,
+                item.order.entry_tax_amount,
+                item.order.balance_payable_by_payment_method,
+                item.order.order_total,
+                item.order.comments,
+                item.order.airway_bill_no,
+                item.order.is_payment_done,
+                item.order.mihpayid,
+                item.order.payment_gateway_mode,
+                item.order.payment_gateway_status,
+                item.order.payment_gateway_type,
+                item.order.bank_ref_num,
+                item.order.payu_money_id,
+                item.order.error_code,
+                item.order.error_message,
+                item.order.coupon_code,
+                item.order.coupon_discount_percent,
+                item.order.coupon_discount_amount,
+                item.order.coupon_discount_type,
+                item.order.coupon_applicable_total,
+                item.order.airway_bill_no_document,
+                item.order.airway_bill_no_doc_upload_by,
+                item.order.shipment_dispatch_document,
+                item.order.ship_doc_upload_by,
+                item.order.invoice_document,
+                item.order.inv_doc_upload_by,
+                item.order.super_user_comments,
+
+                item.title,
+                item.quantity,
+                item.price_excl_tax,
+                item.discount_percent,
+                item.discounted_price,
+                item.tax_class_title,
+                item.tax_class_percent,
+                item.price,
+                item.weight_in_grams,
+                item.total_weight_in_grams,
+                item.tax_amount,
+                item.item_total,
+                item.universal_product_sku,
+                item.vendor_sku,
+            ])
+    else:
+        if order_s == "all":
+        # print('this all condition')
+            o_items = Order.objects.filter(vendor__slug=vendor_slug, order_date__gte=from_date, order_date__lte=thru_date).select_related('user')
+        else:
+            # print('this not all condition')
+            o_items = Order.objects.filter(vendor__slug=vendor_slug, order_date__gte=from_date, order_date__lte=thru_date,status=order_s).select_related('user')
 
         writer.writerow([
-            item.order_id,
 
-            item.order.order_date,
-            item.order.get_status_display(),
-            item.order.ip_address,
-            item.order.user,
-            item.order.transaction_id,
-            item.order.vendor_title,
-            item.order.vendor_exact_business_name,
-            item.order.vendor_state_id,
-            item.order.payment_method,
-            item.order.delivery_instructions,
-            item.order.cash_on_delivery_percent,
-            item.order.cash_on_delivery_charges,
-            item.order.shipping_charges_slab_from_gms,
-            item.order.shipping_charges_slab_to_gms,
-            item.order.delivery_option_title,
-            item.order.delivery_option_percent,
-            item.order.delivery_option_charges,
-            item.order.avail_credit,
-            item.order.availed_credit_amount,
-            item.order.entry_tax_percent,
-            item.order.entry_tax_title,
-            item.order.entry_tax_amount,
-            item.order.balance_payable_by_payment_method,
-            item.order.order_total,
-            item.order.comments,
-            item.order.airway_bill_no,
-            item.order.is_payment_done,
-            item.order.mihpayid,
-            item.order.payment_gateway_mode,
-            item.order.payment_gateway_status,
-            item.order.payment_gateway_type,
-            item.order.bank_ref_num,
-            item.order.payu_money_id,
-            item.order.error_code,
-            item.order.error_message,
-            item.order.coupon_code,
-            item.order.coupon_discount_percent,
-            item.order.coupon_discount_amount,
-            item.order.coupon_discount_type,
-            item.order.coupon_applicable_total,
-            item.order.airway_bill_no_document,
-            item.order.airway_bill_no_doc_upload_by,
-            item.order.shipment_dispatch_document,
-            item.order.ship_doc_upload_by,
-            item.order.invoice_document,
-            item.order.inv_doc_upload_by,
-            item.order.super_user_comments,
+            'Order Id',
+            'Order Date',
+            'Status',
+            'User',
+            'Email',
+            'Transaction Id',
+            'Vendor Title',
+            'Payment Method',
+            'Delivery Option Title',
+            'Delivery Option Percent',
+            'Delivery Option Charges',
+            'shipping Charges', 
+            'order Total',
 
-            item.title,
-            item.quantity,
-            item.price_excl_tax,
-            item.discount_percent,
-            item.discounted_price,
-            item.tax_class_title,
-            item.tax_class_percent,
-            item.price,
-            item.weight_in_grams,
-            item.total_weight_in_grams,
-            item.tax_amount,
-            item.item_total,
-            item.universal_product_sku,
-            item.vendor_sku,
         ])
+
+        for order in o_items:
+
+            writer.writerow([
+                order.id,
+                order.order_date,
+                order.get_status_display(),
+                order.user,
+                order.email,
+                order.transaction_id,
+                order.vendor_title,
+                order.payment_method,
+                order.delivery_option_title,
+                order.delivery_option_percent,
+                order.delivery_option_charges,
+                order.shipping_charges,
+                order.order_total,
+
+            ])
+
 
     return response
 
@@ -1287,6 +1338,7 @@ def vendor_dashboard_order(request, vendor_slug=None, template_name='dashboard/v
             f_date = daywise_form.cleaned_data.get('daywise_from_date')
             t_date = daywise_form.cleaned_data.get('daywise_thru_date')
 
+
             if not request.user.is_superuser:
                 user_pref = daywise_form.save(commit=False)
                 user_pref.vendor_admin = vendor_admin
@@ -1311,18 +1363,20 @@ def vendor_dashboard_order(request, vendor_slug=None, template_name='dashboard/v
     if request.method == 'POST' and request.POST.get('filter_type') == "download":
 
         # create a form instance and populate it with data from the request:
-        download_form = DownloadOrdersForm(request.POST)
+        download_form = NewDownloadOrdersForm(request.POST)
         # check whether it's valid:
         if download_form.is_valid():
             # process the data in download_form.cleaned_data as required
             # ...
             f_date = download_form.cleaned_data.get('from_date')
             t_date = download_form.cleaned_data.get('thru_date')
+            order_s = download_form.cleaned_data.get('order_status')
+            order_detailed = download_form.cleaned_data.get('detailed_orders')
 
             d_from_date = f_date + relativedelta(hour=0, minute=0)
             d_thru_date = t_date + relativedelta(hour=23, minute=59)
 
-            return download_orders(request, vendor_slug, d_from_date, d_thru_date)
+            return download_orders(request, vendor_slug, d_from_date, d_thru_date,order_s,order_detailed)
 
             # redirect to a new URL:
             # return HttpResponseRedirect('/thanks/')
@@ -1335,7 +1389,7 @@ def vendor_dashboard_order(request, vendor_slug=None, template_name='dashboard/v
     else:
         d_thru_date = timezone.now()
         d_from_date = timezone.now() + relativedelta(years=-1)
-        download_form = DownloadOrdersForm(
+        download_form = NewDownloadOrdersForm(
             initial={'thru_date':  d_thru_date.date(), 'from_date':  d_from_date.date()})
 
     # monthwise filter *********************************
@@ -2052,7 +2106,7 @@ def superadmin_dashboard_order(request, template_name='dashboard/superadmin_dash
     if request.method == 'POST' and request.POST.get('filter_type') == "orders_download":
 
         # create a form instance and populate it with data from the request:
-        download_form = DownloadOrdersForm(request.POST)
+        download_form = NewDownloadOrdersForm(request.POST)
         # order_value_form = OrderValueForm(request.POST)
         # check whether it's valid:
         if download_form.is_valid():
@@ -2061,11 +2115,14 @@ def superadmin_dashboard_order(request, template_name='dashboard/superadmin_dash
             vendors_list = request.POST.getlist('vendors')
             f_date = download_form.cleaned_data.get('from_date')
             t_date = download_form.cleaned_data.get('thru_date')
+            order_s = download_form.cleaned_data.get('order_status')
+            order_detailed_admin = download_form.cleaned_data.get('detailed_orders')
+
 
             # d_from_date = f_date + relativedelta(hour=0, minute=0)
             # d_thru_date = t_date + relativedelta(hour=23, minute=59)
 
-            return download_all_vendor_orders(request, f_date, t_date, vendors_list, list_of_states)
+            return download_all_vendor_orders(request, f_date, t_date, vendors_list, list_of_states,order_s, order_detailed_admin)
         else:
             # print daywise_form.errors
             pass
@@ -2074,7 +2131,7 @@ def superadmin_dashboard_order(request, template_name='dashboard/superadmin_dash
     else:
         d_thru_date = timezone.now()
         d_from_date = timezone.now() + relativedelta(years=-1)
-        download_form = DownloadOrdersForm()
+        download_form = NewDownloadOrdersForm()
         # order_value_form = OrderValueForm()
 
 
@@ -3574,7 +3631,7 @@ def download_all_filtered_catalog(request, radio_button, list_of_vendors):
 
     return response
 
-def download_all_vendor_orders(request, from_date, thru_date, vendors_list, list_of_states):
+def download_all_vendor_orders(request, from_date, thru_date, vendors_list, list_of_states,order_s, order_detailed_admin):
     # print vendor_slug
 
     # assert from_date
@@ -3596,171 +3653,287 @@ def download_all_vendor_orders(request, from_date, thru_date, vendors_list, list
 
     writer = csv.writer(response, encoding='utf-8')
     # orders_qs=Order.objects.filter(vendor__slug=vendor_slug)
-    if from_date and thru_date:
-        d_from_date = from_date + relativedelta(hour=0, minute=0)
-        d_thru_date = thru_date + relativedelta(hour=23, minute=59)
-        if vendors_list and not list_of_states :
-            o_items = OrderItem.objects.filter(order__order_date__gte=d_from_date, order__order_date__lte=d_thru_date,order__vendor__slug__in=vendors_list).select_related('order').select_related(
-            'order__vendor').select_related('vendor_product').select_related('vendor_product__product').select_related('order__user')
-        if list_of_states and not vendors_list:
-            o_items = OrderItem.objects.filter(order__order_date__gte=d_from_date, order__order_date__lte=d_thru_date,order__shipping_state__iso_code__in=list_of_states).select_related('order').select_related(
-            'order__vendor').select_related('vendor_product').select_related('vendor_product__product').select_related('order__user')
-        if vendors_list and list_of_states:
-            o_items = OrderItem.objects.filter(order__order_date__gte=d_from_date, order__order_date__lte=d_thru_date,order__shipping_state__iso_code__in=list_of_states,order__vendor__slug__in=vendors_list).select_related('order').select_related(
-            'order__vendor').select_related('vendor_product').select_related('vendor_product__product').select_related('order__user')
-        if not vendors_list and not list_of_states:
-            o_items = OrderItem.objects.filter(order__order_date__gte=d_from_date, order__order_date__lte=d_thru_date).select_related('order').select_related(
-            'order__vendor').select_related('vendor_product').select_related('vendor_product__product').select_related('order__user')
 
-    if not from_date and not thru_date:
-        if vendors_list and list_of_states:
-            o_items = OrderItem.objects.filter(order__vendor__slug__in=vendors_list,order__shipping_state__iso_code__in=list_of_states).select_related('order').select_related(
-                'order__vendor').select_related('vendor_product').select_related('vendor_product__product').select_related('order__user')
-        if vendors_list:
-             o_items = OrderItem.objects.filter(order__vendor__slug__in=vendors_list).select_related('order').select_related(
-                'order__vendor').select_related('vendor_product').select_related('vendor_product__product').select_related('order__user')
-        if list_of_states:
-            o_items = OrderItem.objects.filter(order__shipping_state__iso_code__in=list_of_states).select_related('order').select_related(
-                'order__vendor').select_related('vendor_product').select_related('vendor_product__product').select_related('order__user')
-    if not from_date and not thru_date and not vendors_list and not list_of_states:
-        o_items = OrderItem.objects.all().select_related('order').select_related(
-            'order__vendor').select_related('vendor_product').select_related('vendor_product__product').select_related('order__user')
+    if order_detailed_admin:
+        if order_s == "all":
+            # print('this is all')
+            if from_date and thru_date:
+                d_from_date = from_date + relativedelta(hour=0, minute=0)
+                d_thru_date = thru_date + relativedelta(hour=23, minute=59)
+                if vendors_list and not list_of_states :
+                    o_items = OrderItem.objects.filter(order__order_date__gte=d_from_date, order__order_date__lte=d_thru_date,order__vendor__slug__in=vendors_list).select_related('order').select_related(
+                    'order__vendor').select_related('vendor_product').select_related('vendor_product__product').select_related('order__user')
+                if list_of_states and not vendors_list:
+                    o_items = OrderItem.objects.filter(order__order_date__gte=d_from_date, order__order_date__lte=d_thru_date,order__shipping_state__iso_code__in=list_of_states).select_related('order').select_related(
+                    'order__vendor').select_related('vendor_product').select_related('vendor_product__product').select_related('order__user')
+                if vendors_list and list_of_states:
+                    o_items = OrderItem.objects.filter(order__order_date__gte=d_from_date, order__order_date__lte=d_thru_date,order__shipping_state__iso_code__in=list_of_states,order__vendor__slug__in=vendors_list).select_related('order').select_related(
+                    'order__vendor').select_related('vendor_product').select_related('vendor_product__product').select_related('order__user')
+                if not vendors_list and not list_of_states:
+                    o_items = OrderItem.objects.filter(order__order_date__gte=d_from_date, order__order_date__lte=d_thru_date).select_related('order').select_related(
+                    'order__vendor').select_related('vendor_product').select_related('vendor_product__product').select_related('order__user')
 
+            if not from_date and not thru_date:
+                if vendors_list and list_of_states:
+                    o_items = OrderItem.objects.filter(order__vendor__slug__in=vendors_list,order__shipping_state__iso_code__in=list_of_states).select_related('order').select_related(
+                        'order__vendor').select_related('vendor_product').select_related('vendor_product__product').select_related('order__user')
+                if vendors_list:
+                     o_items = OrderItem.objects.filter(order__vendor__slug__in=vendors_list).select_related('order').select_related(
+                        'order__vendor').select_related('vendor_product').select_related('vendor_product__product').select_related('order__user')
+                if list_of_states:
+                    o_items = OrderItem.objects.filter(order__shipping_state__iso_code__in=list_of_states).select_related('order').select_related(
+                        'order__vendor').select_related('vendor_product').select_related('vendor_product__product').select_related('order__user')
+            if not from_date and not thru_date and not vendors_list and not list_of_states:
+                o_items = OrderItem.objects.all().select_related('order').select_related(
+                    'order__vendor').select_related('vendor_product').select_related('vendor_product__product').select_related('order__user')
+        else:
+            if from_date and thru_date:
+                d_from_date = from_date + relativedelta(hour=0, minute=0)
+                d_thru_date = thru_date + relativedelta(hour=23, minute=59)
+                if vendors_list and not list_of_states :
+                    o_items = OrderItem.objects.filter(order__order_date__gte=d_from_date, order__order_date__lte=d_thru_date,order__vendor__slug__in=vendors_list, order__status=order_s).select_related('order').select_related(
+                    'order__vendor').select_related('vendor_product').select_related('vendor_product__product').select_related('order__user')
+                if list_of_states and not vendors_list:
+                    o_items = OrderItem.objects.filter(order__order_date__gte=d_from_date, order__order_date__lte=d_thru_date,order__shipping_state__iso_code__in=list_of_states, order__status=order_s).select_related('order').select_related(
+                    'order__vendor').select_related('vendor_product').select_related('vendor_product__product').select_related('order__user')
+                if vendors_list and list_of_states:
+                    o_items = OrderItem.objects.filter(order__order_date__gte=d_from_date, order__order_date__lte=d_thru_date,order__shipping_state__iso_code__in=list_of_states,order__vendor__slug__in=vendors_list, order__status=order_s).select_related('order').select_related(
+                    'order__vendor').select_related('vendor_product').select_related('vendor_product__product').select_related('order__user')
+                if not vendors_list and not list_of_states:
+                    o_items = OrderItem.objects.filter(order__order_date__gte=d_from_date, order__order_date__lte=d_thru_date, order__status=order_s).select_related('order').select_related(
+                    'order__vendor').select_related('vendor_product').select_related('vendor_product__product').select_related('order__user')
 
-    writer.writerow([
+            if not from_date and not thru_date:
+                if vendors_list and list_of_states:
+                    o_items = OrderItem.objects.filter(order__vendor__slug__in=vendors_list,order__shipping_state__iso_code__in=list_of_states, order__status=order_s).select_related('order').select_related(
+                        'order__vendor').select_related('vendor_product').select_related('vendor_product__product').select_related('order__user')
+                if vendors_list:
+                     o_items = OrderItem.objects.filter(order__vendor__slug__in=vendors_list, order__status=order_s).select_related('order').select_related(
+                        'order__vendor').select_related('vendor_product').select_related('vendor_product__product').select_related('order__user')
+                if list_of_states:
+                    o_items = OrderItem.objects.filter(order__shipping_state__iso_code__in=list_of_states, order__status=order_s).select_related('order').select_related(
+                        'order__vendor').select_related('vendor_product').select_related('vendor_product__product').select_related('order__user')
+            if not from_date and not thru_date and not vendors_list and not list_of_states:
+                o_items = OrderItem.objects.all().select_related('order').select_related(
+                    'order__vendor').select_related('vendor_product').select_related('vendor_product__product').select_related('order__user')
+        writer.writerow([
 
-        'Order Id',
+            'Order Id',
 
-        'Order Date',
-        'Status',
-        'Ip Address',
-        'User',
-        'Transaction Id',
-        'Vendor Title',
-        'Vendor State Id',
-        'Payment Method',
-        'Delivery Instructions',
-        'Cash On Delivery Percent',
-        'Cash On Delivery Charges',
-        'Shipping Charges Slab From Gms',
-        'Shipping Charges Slab To Gms',
-        'Delivery Option Title',
-        'Delivery Option Percent',
-        'Delivery Option Charges',
-        'Avail Credit',
-        'Availed Credit Amount',
-        'Entry Tax Percent',
-        'Entry Tax Title',
-        'Entry Tax Amount',
-        'Balance Payable By Payment Method',
-        'Order Total',
-        'Comments',
-        'Airway Bill No',
-        'Is Payment Done',
-        'Mihpayid',
-        'Payment Gateway Mode',
-        'Payment Gateway Status',
-        'Payment Gateway Type',
-        'Bank Ref Num',
-        'Payu Money Id',
-        'Error Code',
-        'Error Message',
-        'Coupon Code',
-        'Coupon Discount Percent',
-        'Coupon Discount Amount',
-        'Coupon Discount Type',
-        'Coupon Applicable Total',
-        'Airway Bill No Document',
-        'Airway Bill No Doc Upload By',
-        'Shipment Dispatch Document',
-        'Ship Doc Upload By',
-        'Invoice Document',
-        'Inv Doc Upload By',
-        'Super User Comments',
+            'Order Date',
+            'Status',
+            'Ip Address',
+            'User',
+            'Transaction Id',
+            'Vendor Title',
+            'Vendor State Id',
+            'Payment Method',
+            'Delivery Instructions',
+            'Cash On Delivery Percent',
+            'Cash On Delivery Charges',
+            'Shipping Charges Slab From Gms',
+            'Shipping Charges Slab To Gms',
+            'Delivery Option Title',
+            'Delivery Option Percent',
+            'Delivery Option Charges',
+            'Avail Credit',
+            'Availed Credit Amount',
+            'Entry Tax Percent',
+            'Entry Tax Title',
+            'Entry Tax Amount',
+            'Balance Payable By Payment Method',
+            'Order Total',
+            'Comments',
+            'Airway Bill No',
+            'Is Payment Done',
+            'Mihpayid',
+            'Payment Gateway Mode',
+            'Payment Gateway Status',
+            'Payment Gateway Type',
+            'Bank Ref Num',
+            'Payu Money Id',
+            'Error Code',
+            'Error Message',
+            'Coupon Code',
+            'Coupon Discount Percent',
+            'Coupon Discount Amount',
+            'Coupon Discount Type',
+            'Coupon Applicable Total',
+            'Airway Bill No Document',
+            'Airway Bill No Doc Upload By',
+            'Shipment Dispatch Document',
+            'Ship Doc Upload By',
+            'Invoice Document',
+            'Inv Doc Upload By',
+            'Super User Comments',
 
-        'Product',
-        'Quantity',
-        'Price Excl Tax',
-        'Discount Percent',
-        'Discounted Price',
-        'Tax Class Title',
-        'Tax Class Percent',
-        'Price',
-        'Weight In Grams',
-        'Total Weight In Grams',
-        'Tax Amount',
-        'Item Total',
-        'Universal Product Sku',
-        'Vendor Sku',
-    ])
+            'Product',
+            'Quantity',
+            'Price Excl Tax',
+            'Discount Percent',
+            'Discounted Price',
+            'Tax Class Title',
+            'Tax Class Percent',
+            'Price',
+            'Weight In Grams',
+            'Total Weight In Grams',
+            'Tax Amount',
+            'Item Total',
+            'Universal Product Sku',
+            'Vendor Sku',
+        ])
 
-    for item in o_items:
+        for item in o_items:
+
+            writer.writerow([
+                item.order_id,
+
+                item.order.order_date,
+                item.order.get_status_display(),
+                item.order.ip_address,
+                item.order.user,
+                item.order.transaction_id,
+                item.order.vendor_title,
+                item.order.vendor_state_id,
+                item.order.payment_method,
+                item.order.delivery_instructions,
+                item.order.cash_on_delivery_percent,
+                item.order.cash_on_delivery_charges,
+                item.order.shipping_charges_slab_from_gms,
+                item.order.shipping_charges_slab_to_gms,
+                item.order.delivery_option_title,
+                item.order.delivery_option_percent,
+                item.order.delivery_option_charges,
+                item.order.avail_credit,
+                item.order.availed_credit_amount,
+                item.order.entry_tax_percent,
+                item.order.entry_tax_title,
+                item.order.entry_tax_amount,
+                item.order.balance_payable_by_payment_method,
+                item.order.order_total,
+                item.order.comments,
+                item.order.airway_bill_no,
+                item.order.is_payment_done,
+                item.order.mihpayid,
+                item.order.payment_gateway_mode,
+                item.order.payment_gateway_status,
+                item.order.payment_gateway_type,
+                item.order.bank_ref_num,
+                item.order.payu_money_id,
+                item.order.error_code,
+                item.order.error_message,
+                item.order.coupon_code,
+                item.order.coupon_discount_percent,
+                item.order.coupon_discount_amount,
+                item.order.coupon_discount_type,
+                item.order.coupon_applicable_total,
+                item.order.airway_bill_no_document,
+                item.order.airway_bill_no_doc_upload_by,
+                item.order.shipment_dispatch_document,
+                item.order.ship_doc_upload_by,
+                item.order.invoice_document,
+                item.order.inv_doc_upload_by,
+                item.order.super_user_comments,
+
+                item.title,
+                item.quantity,
+                item.price_excl_tax,
+                item.discount_percent,
+                item.discounted_price,
+                item.tax_class_title,
+                item.tax_class_percent,
+                item.price,
+                item.weight_in_grams,
+                item.total_weight_in_grams,
+                item.tax_amount,
+                item.item_total,
+                item.universal_product_sku,
+                item.vendor_sku,
+            ])
+    else:
+        if order_s == "all":
+            # print('this is all')
+            if from_date and thru_date:
+                d_from_date = from_date + relativedelta(hour=0, minute=0)
+                d_thru_date = thru_date + relativedelta(hour=23, minute=59)
+                if vendors_list and not list_of_states :
+                    o_items = Order.objects.filter(order_date__gte=d_from_date, order_date__lte=d_thru_date,vendor__slug__in=vendors_list).select_related('user')
+                if list_of_states and not vendors_list:
+                    o_items = Order.objects.filter(order_date__gte=d_from_date, order_date__lte=d_thru_date,shipping_state__iso_code__in=list_of_states).select_related('user')
+                if vendors_list and list_of_states:
+                    o_items = Order.objects.filter(order_date__gte=d_from_date, order_date__lte=d_thru_date,shipping_state__iso_code__in=list_of_states,vendor__slug__in=vendors_list).select_related('user')
+                if not vendors_list and not list_of_states:
+                    o_items = Order.objects.filter(order_date__gte=d_from_date, order_date__lte=d_thru_date).select_related('user')
+
+            if not from_date and not thru_date:
+                if vendors_list and list_of_states:
+                    o_items = Order.objects.filter(vendor__slug__in=vendors_list,shipping_state__iso_code__in=list_of_states).select_related('user')
+                if vendors_list:
+                     o_items = Order.objects.filter(vendor__slug__in=vendors_list).select_related('user')
+                if list_of_states:
+                    o_items = Order.objects.filter(shipping_state__iso_code__in=list_of_states).select_related('user')
+            if not from_date and not thru_date and not vendors_list and not list_of_states:
+                o_items = Order.objects.all().select_related('user')
+        else:
+            if from_date and thru_date:
+                d_from_date = from_date + relativedelta(hour=0, minute=0)
+                d_thru_date = thru_date + relativedelta(hour=23, minute=59)
+                if vendors_list and not list_of_states :
+                    o_items = Order.objects.filter(order_date__gte=d_from_date, order_date__lte=d_thru_date,vendor__slug__in=vendors_list, status=order_s).select_related('user')
+                if list_of_states and not vendors_list:
+                    o_items = Order.objects.filter(order_date__gte=d_from_date, order_date__lte=d_thru_date,shipping_state__iso_code__in=list_of_states, status=order_s).select_related('user')
+                if vendors_list and list_of_states:
+                    o_items = Order.objects.filter(order_date__gte=d_from_date, order_date__lte=d_thru_date,shipping_state__iso_code__in=list_of_states,vendor__slug__in=vendors_list, status=order_s).select_related('user')
+                if not vendors_list and not list_of_states:
+                    o_items = Order.objects.filter(order_date__gte=d_from_date, order_date__lte=d_thru_date, status=order_s).select_related('user')
+
+            if not from_date and not thru_date:
+                if vendors_list and list_of_states:
+                    o_items = Order.objects.filter(vendor__slug__in=vendors_list,shipping_state__iso_code__in=list_of_states, status=order_s).select_related('user')
+                if vendors_list:
+                     o_items = Order.objects.filter(vendor__slug__in=vendors_list, status=order_s).select_related('user')
+                if list_of_states:
+                    o_items = Order.objects.filter(shipping_state__iso_code__in=list_of_states, status=order_s).select_related('user')
+            if not from_date and not thru_date and not vendors_list and not list_of_states:
+                o_items = Order.objects.all().select_related('order__user')
 
         writer.writerow([
-            item.order_id,
 
-            item.order.order_date,
-            item.order.get_status_display(),
-            item.order.ip_address,
-            item.order.user,
-            item.order.transaction_id,
-            item.order.vendor_title,
-            item.order.vendor_state_id,
-            item.order.payment_method,
-            item.order.delivery_instructions,
-            item.order.cash_on_delivery_percent,
-            item.order.cash_on_delivery_charges,
-            item.order.shipping_charges_slab_from_gms,
-            item.order.shipping_charges_slab_to_gms,
-            item.order.delivery_option_title,
-            item.order.delivery_option_percent,
-            item.order.delivery_option_charges,
-            item.order.avail_credit,
-            item.order.availed_credit_amount,
-            item.order.entry_tax_percent,
-            item.order.entry_tax_title,
-            item.order.entry_tax_amount,
-            item.order.balance_payable_by_payment_method,
-            item.order.order_total,
-            item.order.comments,
-            item.order.airway_bill_no,
-            item.order.is_payment_done,
-            item.order.mihpayid,
-            item.order.payment_gateway_mode,
-            item.order.payment_gateway_status,
-            item.order.payment_gateway_type,
-            item.order.bank_ref_num,
-            item.order.payu_money_id,
-            item.order.error_code,
-            item.order.error_message,
-            item.order.coupon_code,
-            item.order.coupon_discount_percent,
-            item.order.coupon_discount_amount,
-            item.order.coupon_discount_type,
-            item.order.coupon_applicable_total,
-            item.order.airway_bill_no_document,
-            item.order.airway_bill_no_doc_upload_by,
-            item.order.shipment_dispatch_document,
-            item.order.ship_doc_upload_by,
-            item.order.invoice_document,
-            item.order.inv_doc_upload_by,
-            item.order.super_user_comments,
+            'Order Id',
+            'Order Date',
+            'Status',
+            'User',
+            'Email',
+            'Transaction Id',
+            'Vendor Title',
+            'Payment Method',
+            'Delivery Option Title',
+            'Delivery Option Percent',
+            'Delivery Option Charges',
+            'shipping Charges', 
+            'order Total',
 
-            item.title,
-            item.quantity,
-            item.price_excl_tax,
-            item.discount_percent,
-            item.discounted_price,
-            item.tax_class_title,
-            item.tax_class_percent,
-            item.price,
-            item.weight_in_grams,
-            item.total_weight_in_grams,
-            item.tax_amount,
-            item.item_total,
-            item.universal_product_sku,
-            item.vendor_sku,
         ])
+
+        for order in o_items:
+
+            writer.writerow([
+                order.id,
+                order.order_date,
+                order.get_status_display(),
+                order.user,
+                order.email,
+                order.transaction_id,
+                order.vendor_title,
+                order.payment_method,
+                order.delivery_option_title,
+                order.delivery_option_percent,
+                order.delivery_option_charges,
+                order.shipping_charges,
+                order.order_total,
+
+            ])
+
 
     return response
 

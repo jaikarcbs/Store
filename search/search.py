@@ -1546,6 +1546,7 @@ def solr_query_parms_build(q, **kwargs):
         params = solr_default_params(for_api)
     else:
         params = solr_default_params(for_api)
+        
     params.update({
         "q": q,
         "defType": "edismax",
