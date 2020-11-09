@@ -2665,9 +2665,9 @@ OrderItemEditFormset = forms.formset_factory(OrderItemEditForm, extra=0)
 
 
 class CustomerDataForm(forms.Form):
-    staff_name = forms.CharField(max_length=255, required=True)
+    staff_name = forms.CharField(max_length=255, required=False)
     name = forms.CharField(max_length=255, required=False)
-    phone = forms.CharField(max_length=20)
+    phone = forms.CharField(max_length=20, required=False)
     email = forms.CharField(max_length=255, required=False)
     grand_total = forms.DecimalField(initial=0.0,min_value=0, required=False)
     saved_amount = forms.DecimalField(initial=0.0,min_value=0, required=False)
@@ -2680,7 +2680,12 @@ class CustomerDataForm(forms.Form):
         self.fields['grand_total'].widget.attrs['readonly'] = True
         self.fields['saved_amount'].widget.attrs['readonly'] = True
         self.fields['payment_mode'].widget = forms.RadioSelect()
-        self.fields['delivery_instructions'].widget = forms.Textarea(attrs={'placeholder': 'Instructions here...', 'rows':2})
+        self.fields['delivery_instructions'].widget = forms.Textarea(attrs={'placeholder': 'Enter Delivery Instructions', 'rows':2})
+        self.fields['name'].widget = forms.TextInput(attrs={'placeholder': 'Enter Customer name',})
+        self.fields['phone'].widget = forms.TextInput(attrs={'placeholder': 'Enter Customer Phone number',})
+        self.fields['email'].widget = forms.TextInput(attrs={'placeholder': 'Enter Customer email-id',})
+        self.fields['staff_name'].widget = forms.TextInput(attrs={'placeholder': 'Enter Staff name',})
+        self.fields['transaction_id'].widget = forms.TextInput(attrs={'placeholder': 'Enter Payment Transaction id',})
         # self.fields['grand_total'].widget.attrs['label'] = ''
         # self.fields['grand_total'].widget.attrs['class'] = 'col-md-2'
 
@@ -2694,12 +2699,15 @@ class CustomerDataForm(forms.Form):
 
        
 class PurchaseItemForm(forms.Form):
+    bar_code = forms.CharField(max_length=255, required=False)
     vendor_product_name = forms.CharField(max_length=255, required=False)
     vendor_product_id = forms.CharField(max_length=20, required=False)
     price = forms.CharField(max_length=20, required=False)
     quantity = forms.IntegerField(required=False, initial=0,min_value=0)
+    disc_percent = forms.DecimalField(required=False, initial=0.0,min_value=0)  
     item_total = forms.DecimalField(required=False, initial=0,min_value=0)  
     item_save = forms.DecimalField(required=False, initial=0.0,min_value=0)  
+    # disc_amount = forms.DecimalField(required=False, initial=0.0,min_value=0)  
 
     def __init__(self, *args, **kwargs):
         super(PurchaseItemForm, self).__init__(*args, **kwargs)
@@ -2707,8 +2715,16 @@ class PurchaseItemForm(forms.Form):
         self.helper.form_show_labels = False 
         self.helper.form_tag = False
         self.helper.disable_csrf = True
-       
+        self.fields['bar_code'].widget = forms.TextInput(attrs={'placeholder': 'Enter Barcode',})
+        self.fields['vendor_product_name'].widget = forms.TextInput(attrs={'placeholder': 'Enter Product name',})
+        self.fields['bar_code'].label = "Stock No."
+        self.fields['vendor_product_name'].label = "Item Name"
+        self.fields['price'].label = "Rate"
+        self.fields['quantity'].label = "Qty"
+        self.fields['disc_percent'].label = "Disc. %"
+        self.fields['item_total'].label = "Total with Disc"
         self.fields['price'].widget.attrs['readonly'] = True
+        self.fields['disc_percent'].widget.attrs['readonly'] = True
         self.fields['item_total'].widget.attrs['readonly'] = True
         self.fields['vendor_product_id'].widget = forms.HiddenInput()
         self.fields['item_save'].widget = forms.HiddenInput()

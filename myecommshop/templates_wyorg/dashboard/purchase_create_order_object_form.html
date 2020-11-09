@@ -61,30 +61,21 @@
             </div>
         </div>
     </div>
+    <div class="container-fluid">
+        
+    <input type="button" value="update stock" id="id_update_stock_btn" class="btn btn_outline_green mt-4 pull-right">
+    </div>
+    <br>
     <div id="form_wrapper">
         <form action="." method="post" class="" role="form" id="edit_form">{% csrf_token %}
             <section class="signup-section">
                 <div class="container-fluid mt-3">
-                    <div class="card">
-                        <div class="card-header" role="tab" id="headingTwo">
-                            <h5><strong>Store Board</strong></h5>
-                        </div>
-                        <div class="card-body">
-                            <div class="row">
-                                <div class="col-md-4">
-                                    {{form.staff_name|as_crispy_field }}
-                                </div>
-                                <div class="col-md-4"></div>
-                                <div class="col-md-4 mt-2 ">
-                                    <input type="button" value="update stock" id="id_update_stock_btn" class="btn btn_outline_green mt-4 pull-right">
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+
                     <br>
                     <div id="sub_form">
                         {% include "dashboard/purchase_create_order_partial_form.html" %}
                     </div>
+                    
                 </div>
             </section>
         </form>
@@ -163,8 +154,11 @@ $('#form_wrapper').on('change', "#edit_form", function(e){
                         var id_parts = this.id.split("-");
                         var form_id = id_parts[1];
                         console.log(form_id)
+                        console.log(ui.item)
+                        // var bar_code_id = "id_item-" + form_id + "-bar_code"
                         var vendor_product_name_id = "id_item-" + form_id + "-vendor_product_name"
                         var vendor_product_id_id = "id_item-" + form_id + "-vendor_product_id"
+                        // $('#' + bar_code_id).val(ui.item.bar_code); // display the selected text
                         $('#' + vendor_product_name_id).val(ui.item.label); // display the selected text
                         $('#' + vendor_product_id_id).val(ui.item.id); // save selected id to hidden input
                     },
