@@ -685,7 +685,7 @@ def facetednav(search_url_full_path,sort_facet,categories_list, brand_list, vend
         itm.url = brand.get("url")
         itm.title = brand.get("title")
         if settings.ECOMM_COUNTRY == "UK":
-            itmm.name_with_vendor = brand.get("name_vendor")
+            itm.name_with_vendor = brand.get("name_vendor")
         itm.checked = brand.get("checked")
         itm.slug = brand.get("slug")
         itm.id = brand.get("id")
