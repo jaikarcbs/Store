@@ -149,6 +149,8 @@
                       {% endif %}
                     <div class="col-md-3"> {{  download_form.from_date| as_crispy_field }} </div>
                     <div class="col-md-3"> {{  download_form.thru_date| as_crispy_field }} </div>
+                    <div class="col-md-3"> {{  download_form.order_status| as_crispy_field }} </div>
+                    <div class="col-md-3" style="margin-top: 40px !important;"> {{  download_form.detailed_orders| as_crispy_field }} </div>
                       </div>
                     <div class="col-md-12"style="padding-top:20px;">
                       <h5>Select Stores</h5>
@@ -163,10 +165,10 @@
                       {%endfor%}
                         </div>
                     <div class="col-md-12"style="padding-top:20px;">
-                      <h5>Select States</h5>
+                      <h5>Select County</h5>
                         <hr>
                     </div>
-                    <div class="col-md-12"class="col-md-12"style="padding-top:10px;padding-bottom:10px;"><input type="checkbox"id="ckbCheckAllStates" name="all_vendors"/> All States<br/></div>
+                    <div class="col-md-12"class="col-md-12"style="padding-top:10px;padding-bottom:10px;"><input type="checkbox"id="ckbCheckAllStates" name="all_vendors"/> All County<br/></div>
                       {% for state in states_list%}
                         <div class="col-md-3">
                             <input type="checkbox" name="states" class="states mr-1" value="{{state.iso_code}}">{{state.name}}

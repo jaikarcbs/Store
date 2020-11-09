@@ -209,8 +209,10 @@
                     </div>
                         <div class="row">
 
-                    <div class="col-md-3 ml-3"> {{  download_form.from_date| as_crispy_field }} </div>
+                    <div class="col-md-3 "> {{  download_form.from_date| as_crispy_field }} </div>
                     <div class="col-md-3"> {{  download_form.thru_date| as_crispy_field }} </div>
+                    <div class="col-md-3"> {{  download_form.order_status| as_crispy_field }} </div>
+                    <div class="col-md-3" style="margin-top: 40px !important;"> {{  download_form.detailed_orders| as_crispy_field }} </div>
                     <div class="col-md-3">
                         <input type="submit" value="Download"  class="btn btn_outline_orange" style="margin-top: 32px;" /></div>
                         <input type="hidden" name="filter_type" value="download" >

@@ -584,9 +584,10 @@ def build_facet_api(request, search_url_full_path, data, show_extra_filters, cat
             for cat in categories_qs:
                 cat["checked"] = False
                 if settings.ECOMM_COUNTRY == "UK":
+                    cat["name_vendor"] = None
                     if cat.get('vendor'):
                         vendor = Vendor.objects.get(id=cat.get('vendor'))
-                        cat["name"] = "%s-%s"%(cat.get('name'),vendor.title)
+                        cat["name_vendor"] = "%s-%s"%(cat.get('name'),vendor.title)
                 cid = u'%s' % cat.get("id")
                 if cid in categories:
                     cat["checked"] = True
@@ -619,10 +620,11 @@ def build_facet_api(request, search_url_full_path, data, show_extra_filters, cat
             for br in brand_qs:
                 br["checked"] = False
                 if settings.ECOMM_COUNTRY == "UK":
+                    br["name_vendor"] = None
                     bid = u'%s' % br.get("id")
                     if br.get('vendor'):
                         vendor = Vendor.objects.get(id=br.get('vendor'))
-                        br["title"] = "%s-%s"%(br.get('title'),vendor.title)
+                        br["name_vendor"] = "%s-%s"%(br.get('title'),vendor.title)
                 else:
                     bid = u'%s' % br.get("title")
                 if bid in brands:
@@ -672,6 +674,8 @@ def facetednav(search_url_full_path,sort_facet,categories_list, brand_list, vend
         itmm.checked = cat.get("checked")
         itmm.slug = cat.get("slug")
         itmm.name = cat.get("name")
+        if settings.ECOMM_COUNTRY == "UK":
+            itmm.name_with_vendor = cat.get("name_vendor")
         itmm.id = cat.get("id")
         data.category.append(itmm)
 
@@ -680,6 +684,8 @@ def facetednav(search_url_full_path,sort_facet,categories_list, brand_list, vend
         itm = ObjDict()
         itm.url = brand.get("url")
         itm.title = brand.get("title")
+        if settings.ECOMM_COUNTRY == "UK":
+            itmm.name_with_vendor = brand.get("name_vendor")
         itm.checked = brand.get("checked")
         itm.slug = brand.get("slug")
         itm.id = brand.get("id")
