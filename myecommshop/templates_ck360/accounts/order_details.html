@@ -429,6 +429,9 @@ list-style-type: none;
                                   </li>
                                   <li class="displayAddressLI displayAddressCountryName">
                                     {{ order.shipping_country|default:"" }}
+                                  </li> 
+                                  <li class="displayAddressLI displayAddressCountryName">
+                                    {{order.shipping_phone_no|default:""}}
                                   </li>
                                 </ul>
                               </div>
