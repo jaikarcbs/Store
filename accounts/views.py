@@ -826,7 +826,8 @@ def register_vendor(request, template_name="registration/register_vendor.html"):
             # transaction
             with transaction.atomic():
                 vendor = form.save(commit=False)
-                vendor.status = Vendor.VENDOR_STATUSES.requested
+                if settings.ECOMM_COUNTRY != "UK":
+                    vendor.status = Vendor.VENDOR_STATUSES.requested
                 vendor.save()
 
                 form.save_m2m()
