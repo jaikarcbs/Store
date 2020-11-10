@@ -3067,7 +3067,8 @@ def paypal_confirmation(request,template_name='checkout/paypal_confirmation.html
         if address_form.is_valid():
             with transaction.atomic():
                 shipping_address_id = address_form.cleaned_data.pop('shipping_address_id')
-                orders = Order.objects.filter(transaction_id=transaction_id).update(**address_form.cleaned_data)
+                phone_number = address_form.cleaned_data.get('shipping_phone_no')
+                orders = Order.objects.filter(transaction_id=transaction_id).update(phone=phone_number,**address_form.cleaned_data)
             base_url = reverse('paypal_confirmation')  
             query_string =  urllib.parse.urlencode({'transaction_id': transaction_id})  
             url = '{}?{}'.format(base_url, query_string)  
