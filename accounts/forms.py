@@ -906,8 +906,10 @@ class VendorCreationForm(forms.ModelForm):
             self.fields['state'].required = False
             self.fields['city_name'].required = False
             self.fields['county'].required = False
+            self.fields['status'].initial=Vendor.VENDOR_STATUSES.approved
 
-
+        else:
+            self.fields['status'].widget = forms.HiddenInput()
 
     # def __init__(self, *args, **kwargs):
     #     super(VendorCreationForm, self).__init__(*args, **kwargs)
@@ -1023,6 +1025,7 @@ class VendorCreationForm(forms.ModelForm):
             'contact_person_phone',
             'exact_business_name',
             'pan_number',
+            'status',
             # 'tin',
             # 'tan',
             # 'cst',

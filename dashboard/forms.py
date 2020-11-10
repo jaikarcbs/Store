@@ -1705,6 +1705,10 @@ class ProductForm(forms.ModelForm):
                 css_class='row'
             ), 
             Div(
+                Div(Field('bar_code'), css_class="col-md-6"),
+                css_class='row'
+            ),
+            Div(
                 Div(Field('manufacturer'), css_class="col-md-6"),
                 css_class='row'
             ),
@@ -1817,6 +1821,7 @@ class ProductForm(forms.ModelForm):
         fields =('title',
         'description',
     'manufacturer',
+    'bar_code',
     'brand_info',
     'sku',
     'is_active',

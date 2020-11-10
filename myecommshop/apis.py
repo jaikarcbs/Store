@@ -7,7 +7,8 @@ from accounts.viewsets import (Edit_delete_user_address,
                                ChangePasswordView,user_mobile_update,
                                update_user_email,reward_points_api,
                                help_topic_list,new_user_profile_register,
-                               user_list,new_order_cancel,order_return_ck)
+                               user_list,new_order_cancel,order_return_ck,order_item_cancel)
+
 from cart.viewsets import (create_cart,add_to_cart_api,get_cart_items,
                            reset_password_request_token, replace_cart_item)
 
@@ -187,6 +188,7 @@ urlpatterns = [
     url(r'^newuserprofile/register/$', new_user_profile_register, name='api-new-register'),
     url(r'^user_list/$',  user_list, name='user_list'),
     url(r'^new_order_cancel/(?P<order_id>.*)/$', new_order_cancel, name='api-new_order_cancel'),
+    url(r'^order_cancel_item/(?P<order_id>.*)/(?P<item_id>.*)/$', order_item_cancel, name='api-order_item_cancel'),
     url(r'^pg_credential/(?P<pg_method>.*)/$', get_payment_credential, name='api-get_payment_credential'),
     url(r'^pg_vendor_credential/(?P<pg_method>.*)/(?P<vendor_id>.*)/$', get_vendor_payment_credential, name='api-get_vendor_payment_credential'),
     url(r'^paypal/order/$', paypal_order_create, name='api-create-paypal-order'),
