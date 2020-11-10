@@ -21,131 +21,140 @@
                 <div id="vendor_form_ajax_error" style="display:none;">
                     <p>There were some errors in the information you entered. Please correct the errors.</p>
                 </div>
-                <h4>Franchise Details</h4>
+                <h5 class="mt-5 heading"><strong>Franchise Details</strong></h5>
+
+                <!-- <h4>Franchise Details</h4> -->
+             <div class="card border-0 shadow mb-5">
+                <div class="card-body">
+                <p><strong class="color_brown">FRANCHISE DETAILS</strong></p>
                 <div class="row">
-                    <div id="div_id_title" class="col-md-6 form-group mb-3 1">
+                    <div id="div_id_title" class="col-md-6 col-sm-6 form-group">
                         {{form.title|as_crispy_field}}
                     </div>
-                    <div id="div_id_description" class="col-md-6 form-group mb-3 2">
+                    <div id="div_id_description" class="col-md-6 col-sm-6 form-group">
                         {{form.description|as_crispy_field}}
                     </div>
                 </div>
                 <div class="row">
-                    <div id="div_id_exact_business_name" class="col-md-6 form-group mb-3 3">
+                    <div id="div_id_exact_business_name" class="col-md-6 col-sm-6 form-group">
                         {{form.exact_business_name|as_crispy_field}}
                     </div>
-                    <div id="div_id_company_type" class="col-md-6 form-group mb-3 4">
+                    <div id="div_id_company_type" class="col-md-6 col-sm-6 form-group">
                         {{form.company_type|as_crispy_field}}
                     </div>
                 </div>
                 <div class="row">
-                    <div id="div_id_year_established" class="col-md-6 form-group mb-3 5">
+                    <div id="div_id_year_established" class="col-md-6 col-sm-6 form-group">
                         {{form.year_established|as_crispy_field}}
                     </div>
-                    <div id="div_id_no_of_employees" class="col-md-6 form-group mb-3 6">
+                    <div id="div_id_no_of_employees" class="col-md-6 col-sm-6 form-group">
                         {{form.no_of_employees|as_crispy_field}}
                     </div>
                 </div>
                 <div class="row">
-                    <div id="div_id_logo" class="col-md-6 form-group mb-3 7">
-                        {{form.logo|as_crispy_field}}
+                    <div id="div_id_punch_line" class="col-md-6 col-sm-6">
+                        {{form.punch_line|as_crispy_field}}
+
                     </div>
-                    <div id="div_id_landing_page_banner" class="col-md-6 form-group mb-3 8">
-                        {{form.landing_page_banner|as_crispy_field}}
+                    <div id="div_id_pan_number" class="col-md-6 col-sm-6">
+                        {{form.pan_number|as_crispy_field}}
+
                     </div>
                 </div>
                 <div class=" row">
-                    <div id="div_id_signature_seal" class="col-md-6 form-group mb-3 9">
-                        {{form.signature_seal|as_crispy_field}}
-                    </div>
-                    <div id="div_id_punch_line" class="col-md-6 form-group mb-3 10">
-                        {{form.punch_line|as_crispy_field}}
-                    </div>
-                </div>
-                <div class="row">
-                    <div id="div_id_pan_number" class="col-md-6 form-group mb-3 11">
-                        {{form.pan_number|as_crispy_field}}
-                    </div>
-                    <div id="div_id_gst_registration_no" class="col-md-6 form-group mb-3 12">
+                    <div id="div_id_gst_registration_no" class="col-md-6 col-sm-6">
                         {{form.gst_registration_no|as_crispy_field}}
+
+                    </div>
+                    <div class="col-md-6 col-sm-6">
                     </div>
                 </div>
+                <hr class="mt-5 mb-5">
+                
                 <div class="row">
-                    <div id="div_id_bank_account_name" class="col-md-6 form-group mb-3 13">
+                    <div id="div_id_bank_account_name" class="col-md-6 col-sm-6">
                         {{form.bank_account_name|as_crispy_field}}
                     </div>
-                    <div id="div_id_bank_account_no" class="col-md-6 form-group mb-3 14">
+                    <div id="div_id_bank_account_no" class="col-md-6 col-sm-6">
                         {{form.bank_account_no|as_crispy_field}}
                     </div>
                 </div>
                 <div class="row">
-                    <div id="div_id_bank_ifsc_code" class="col-md-6 form-group mb-3 15">
+                    <div id="div_id_bank_ifsc_code" class="col-md-6 col-sm-6">
                         {{form.bank_ifsc_code|as_crispy_field}}
                     </div>
-                    <div id="div_id_addressline1" class="col-md-6 form-group mb-3 16">
-                        {{form.addressline1|as_crispy_field}}
-                    </div>
+                    
                 </div>
+
+                <hr class="mt-5 mb-5">
+
                 <div class="row">
-                    <div id="div_id_addressline2" class="col-md-6 form-group mb-3 17">
+                    <div id="div_id_addressline1" class="col-md-6 col-sm-6">
+                        {{form.addressline1|as_crispy_field}}
+                    </div> 
+                    <div id="div_id_addressline2" class="col-md-6 col-sm-6">
                         {{form.addressline2|as_crispy_field}}
                     </div>
-                    <div id="div_id_city" class="col-md-6 form-group mb-3 18">
+                    <!--  -->
+                </div>
+                <div class="row">
+                    <div id="div_id_city" class="col-md-6 col-sm-6">
                         {% if ecomm_country == "UK" %}
                         {{form.city_name|as_crispy_field}}
                         {% else %}
                         {{form.city|as_crispy_field}}
                         {% endif %}
                     </div>
-                </div>
-                <div class="row">
-                    <div id="div_id_state" class="col-md-6 form-group mb-3 19">
+                    <div id="div_id_state" class="col-md-6 col-sm-6">
                         {% if ecomm_country == "UK" %}
                         {{form.county|as_crispy_field}}
                         {% else %}
                         {{form.state|as_crispy_field}}
                         {% endif %}
                     </div>
+                    
+                </div>
+                <div class="row">
                     <div id="div_id_zipcode" class="col-md-6 form-group mb-3 20">
                         {{form.zipcode|as_crispy_field}}
                     </div>
-                </div>
-                <div class="row">
                     <div id="div_id_phone_number" class="col-md-6 form-group mb-3 21">
                         {{form.phone_number|as_crispy_field}}
                     </div>
+                    
+                </div>
+                <div class="row">
                     <div id="div_id_fax" class="col-md-6 form-group mb-3 22">
                         {{form.fax|as_crispy_field}}
                     </div>
-                </div>
-                <div class="row">
                     <div id="div_id_email" class="col-md-6 form-group mb-3 23">
                         {{form.email|as_crispy_field}}
                     </div>
+                    
+                </div>
+                <div class="row">
                     <div id="div_id_contact_person" class="col-md-6 form-group mb-3 24">
                         {{form.contact_person|as_crispy_field}}
                     </div>
-                </div>
-                <div class="row">
                     <div id="div_id_contact_person_phone" class="col-md-6 form-group mb-3 25">
                         {{form.contact_person_phone|as_crispy_field}}
                     </div>
+                    
+                </div>
+                <div class="row">
                     <div id="div_id_contact_person_email" class="col-md-6 form-group mb-3 26">
                         {{form.contact_person_email|as_crispy_field}}
                     </div>
-                </div>
-                <div class="row">
                     <div id="div_id_locations" class="col-md-6 form-group mb-3 27">
                         {{form.locations|as_crispy_field}}
                     </div>
-                    <div id="div_id_brands" class="col-md-6 form-group mb-3 28">
-                        {{form.brands|as_crispy_field}}
-                    </div>
+                   
                 </div>
                 <div class="row">
-                    <div class="col-md-6 form-group mb-3 29">
-                        {{form.do_you_sell_online|as_crispy_field}}
+                     <div id="div_id_brands" class="col-md-6 form-group mb-3 28">
+                        {{form.brands|as_crispy_field}}
                     </div>
+                    
                     <div id="div_id_no_of_outlets" class="col-md-6 form-group mb-3 30">
                         {{form.no_of_outlets|as_crispy_field}}
                     </div>
@@ -158,8 +167,29 @@
                         {{form.website|as_crispy_field}}
                     </div>
                 </div>
-                <h4>Franchise Admin Credentails</h4>
-                <div class="mt-3 mb-5">
+                <div class="row">
+                   <div class="col-md-6 form-group mb-3 33">
+                        {{form.do_you_sell_online|as_crispy_field}}
+                    </div> 
+                    <div id="div_id_logo" class="col-md-6 form-group mb-3 34">
+                        {{form.logo|as_crispy_field}}
+                        
+                    </div>
+                </div>
+                <div class="row">
+                    <div id="div_id_landing_page_banner" class="col-md-6 form-group mb-3 35">
+                        {{form.landing_page_banner|as_crispy_field}}
+                        
+                    </div>
+                    <div id="div_id_signature_seal" class="col-md-6 form-group mb-3 36">
+                        {{form.signature_seal|as_crispy_field}}
+
+                    </div>
+                </div>
+                <hr class="mt-5 mb-5">
+                <p><strong class="color_brown">FRANCHISE ADMIN DETAILS</strong></p>
+                <!-- <h4>Franchise Admin Credentails</h4> -->
+                <!-- <div class="mt-3 mb-5"> -->
                     <div class="row">
                         <div id="div_id_username" class="col-md-6 form-group mb-3">
                             {{vendoradmin_form.username|as_crispy_field}}
@@ -176,8 +206,10 @@
                             {{vendoradmin_form.password_confirmation|as_crispy_field}}
                         </div>
                     </div>
-                    <input type="submit" class="btn btn_green" value="Submit">
-                </div>
+                    <input type="submit" class="btn btn_green border_radius btn-block mt-5" value="Submit">
+                <!-- </div> -->
+            </div>
+        </div>
         </section>
     </div>
     {% comment %}
