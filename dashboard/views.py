@@ -6759,6 +6759,7 @@ def vendor_dashboard_product_download_csvfile(request,vendor_slug):
         'sku',
         'category',
         'title',
+        'bar_code',
         'description',
         'detail_description',
         'image_url',
