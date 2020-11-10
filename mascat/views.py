@@ -742,6 +742,7 @@ def super_admin_dashboard_product_download_csvfile(request):
         'sku',
         'category',
         'title',
+        'bar_code',
         'description',
         'detail_description',
         'image_url',
