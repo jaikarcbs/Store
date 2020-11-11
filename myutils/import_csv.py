@@ -396,6 +396,7 @@ def import_products(file,app):
             name = None
             category = None
             slug = None
+            bar_code = None
             manufacturer = None
             brand = None
             brand_info = None
@@ -537,6 +538,11 @@ def import_products(file,app):
 
                     if value:
                         meta_description = value
+
+                elif field == "bar_code":
+
+                    if value:
+                        bar_code = value
 
                 elif field == "meta_keywords":
                     if value:
@@ -841,6 +847,10 @@ def import_products(file,app):
                             if description:
                                 product.description = description
                                 update_fields.append('description')
+                            if bar_code:
+                                product.bar_code = bar_code
+                                update_fields.append('bar_code')
+
                             if detail_description:
                                 product.detail_description = detail_description
                                 update_fields.append('detail_description')
@@ -1056,7 +1066,7 @@ def import_products(file,app):
                             logger.error("Adding Product")
 
                             product = app.Product.objects.create(
-                                title=name, slug=slug, description=description, detail_description=detail_description,
+                                title=name, slug=slug, bar_code=bar_code, description=description, detail_description=detail_description,
                                 manufacturer=manufacturer, brand_info=brand_info,
                                 technical_sheet_filepath=technical_sheet_filepath, brochure_url=brochure_url,
                                 directions_for_use_url=directions_for_use_url, tax_class=tax_class,
@@ -3179,6 +3189,7 @@ def vendor_import_products(file,vendor):
             # product info
             name = None
             category = None
+            bar_code = None
             slug = None
             manufacturer = None
             brand = None
@@ -3307,6 +3318,11 @@ def vendor_import_products(file,vendor):
 
                     if value:
                         meta_description = value
+
+                elif field == "bar_code":
+
+                    if value:
+                        bar_code = value
 
                 elif field == "meta_keywords":
                     if value:
@@ -3614,6 +3630,9 @@ def vendor_import_products(file,vendor):
                             if description:
                                 product.description = description
                                 update_fields.append('description')
+                            if bar_code:
+                                product.bar_code = bar_code
+                                update_fields.append('bar_code')
                             if detail_description:
                                 product.detail_description = detail_description
                                 update_fields.append('detail_description')
@@ -3830,7 +3849,7 @@ def vendor_import_products(file,vendor):
                             logger.error("Adding Product")
 
                             product = Product.objects.create(
-                                title=name, slug=slug,vendor=vendor, description=description, detail_description=detail_description,
+                                title=name, slug=slug, bar_code=bar_code, vendor=vendor, description=description, detail_description=detail_description,
                                 manufacturer=manufacturer, brand_info=brand_info,
                                 technical_sheet_filepath=technical_sheet_filepath, brochure_url=brochure_url,
                                 directions_for_use_url=directions_for_use_url, tax_class=tax_class,

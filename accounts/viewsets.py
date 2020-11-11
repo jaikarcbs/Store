@@ -10,7 +10,7 @@ from catalog.models import City, Product, Vendor, VendorProduct,StateProvince
 from catalog.viewsets import CitySerializer, StateProvinceSerializer
 from checkout.models import (Order, OrderCancel, OrderItem, OrderReturn,
                              OrderReturnItem, OrderReturnPolicy, Refund,
-                             VendorProductOrderReturnPolicy)
+                             VendorProductOrderReturnPolicy,OrderReturnReason,OrderCancelItem)
 # from myutils.preffered_vendors import get_preferred_vendors
 from checkout.viewsets import UserAddressSerializer, NewUserAddressSerializer
 from customercredit.models import CreditReconciliationSummary, CustomerCredit
@@ -1341,7 +1341,7 @@ def order_cancel(request,order_id):
 
 @api_view(['POST'])
 @permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication))
+@authentication_classes((TokenAuthentication,))
 def order_return(request,order_id):
     # {"reason":"sdfdsfsd",
     # "refund_opt":"bank_transfer",
@@ -2090,7 +2090,7 @@ class UserListSerializer(serializers.HyperlinkedModelSerializer):
 
 @api_view(['GET'])
 @permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication, ))
+@authentication_classes((TokenAuthentication,))
 def user_list(request):
     """ for update phone_no., vat_number use user_profile_id and remain fields will update with user_id"""
 
@@ -2103,11 +2103,15 @@ def user_list(request):
     if request.method == 'GET':
 
         final_dict = {}
-        user_data1= {'user_id' : user_data.user.id, 'user_profile_id' : user_data.id, 'first_name' : user_data.user.first_name, 'last_name' : user_data.user.last_name, 
-        'email' : user_data.user.email, 'phone_no': user_data.phone, 'password' : user_data.user.password , 'vat_number' : user_data.gst_no}
+        user_data1= {'user_id' : user_data.user.id, 'user_profile_id' : user_data.id,'first_name' : user_data.user.first_name, 'last_name' : user_data.user.last_name, 
+        'email' : user_data.user.email, 'phone_no': user_data.phone, 'password' : user_data.user.password ,'shipping_zip' : user_data.shipping_zip,  'vat_number' : user_data.gst_no}
         final_dict.update({'data' : user_data1})
 
         return Response(final_dict)
+
+
+
+from checkout.views import paypal_refund_amount
 
 
 class NewOrdercancelSerializer(serializers.Serializer):
@@ -2129,30 +2133,42 @@ class NewOrdercancelSerializer(serializers.Serializer):
         # order=get_object_or_404(Order.objects.select_related(), pk=validated_data.get("order"), user=request.user)
         today = datetime.datetime.now()
         formatedDate = today.strftime("%Y-%m-%d")
-        order=(Order.objects.get(pk=validated_data.get("order"),user=request.user.id))
+        order=Order.objects.get(pk=validated_data.get("order"),user=request.user.id)
         order_cancel = {"order":order,
                         "reason":validated_data.get("reason"),
                         "cancel_date":formatedDate}
-        order_cancel = OrderCancel.objects.create(**order_cancel)
 
-        if validated_data.get("refund_opt") == "bank_transfer":
-            refund = {"order_cancel":order_cancel}
-            Refund.objects.create(**refund)
+        refund_amt = order.order_total
+        refund = paypal_refund_amount(request,order.id,refund_amt)
+
+        if refund and refund.status_code == 201:
+            print('Order Item Cancel Amount Refunded Successfully')
+            refund = refund.json()
+            status = refund.get('status','')
+            refund_id = refund.get('id','')
+            link = refund.get('links',[])
+            order_cancel = OrderCancel.objects.create(**order_cancel)
+            # order_cancel_item = OrderCancelItem.objects.create(order=order,vendor_product=order_item.vendor_product,quantity=order_item.quantity,reason=reason,cancel_status=OrderCancel.CANCELLED,cancel_date=today)
+            order_refund = Refund.objects.create(order_cancel=order_cancel,payment_txnid=refund_id,refund_amt=refund_amt,refund_response=refund,refund_date=today)
+
         return validated_data
-        
+
+
 @api_view(['POST'])
 @permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication,))
+@authentication_classes((TokenAuthentication,BasicAuthentication,SessionAuthentication))
 def new_order_cancel(request,order_id):
-
-# {
-# "reason": "asdfgh"
-# }
+    '''
+    {
+    "reason": "asdfgh"
+    }
+    '''
     # order=get_object_or_404(Order.objects.select_related(), pk=order_id, user=request.user)
     try:
-        order=(Order.objects.get(pk=order_id,user=request.user.id))
+        # ord_status = [Order.SUBMITTED,Order.PROCESSED]
+        order=Order.objects.get(pk=order_id,user=request.user.id)
     except Order.DoesNotExist:
-        return Response(status=status.HTTP_404_NOT_FOUND)
+        return Response({'error':'Order does not Exist'},status=status.HTTP_404_NOT_FOUND)
         
     today = datetime.datetime.now()
     formatedDate = today.strftime("%Y-%m-%d")
@@ -2167,6 +2183,184 @@ def new_order_cancel(request,order_id):
                 order.save()
                 serializer.save()
             send_order_cancel_notification(request,order.id,reason)
-            return Response(serializer.data, status=201)
+            response = {"order":order_id,'reason':reason,"cancel_date":formatedDate,'message':"Your order has been Successfully Cancelled.!"}
+            return Response(response, status=201)
         return Response(serializer.errors, status=400)
 
+
+
+
+
+from accounts.views import update_order,get_shipping_charges_after_cancel_item,send_item_order_cancel_notification
+from myutils.decimal_utils import round_decimal
+
+class NewOrderItemcancelSerializer(serializers.Serializer):
+    refund_opt = serializers.CharField(required=False)
+    order= serializers.CharField(required=True, allow_blank=True)
+    order_item= serializers.CharField(required=True, allow_blank=True)
+    reason= serializers.CharField(required=True, allow_blank=True)
+    cancel_date= serializers.CharField(required=True, allow_blank=True)
+    order_cancel = serializers.CharField(required=False, allow_blank=True)
+
+    def create(self, validated_data):
+        request = self.context.get('request')
+        # order=get_object_or_404(Order.objects.select_related(), pk=validated_data.get("order"), user=request.user)
+        today = datetime.datetime.now()
+        formatedDate = today.strftime("%Y-%m-%d")
+        order=Order.objects.get(pk=validated_data.get("order"),user=request.user.id)
+        order_item=OrderItem.objects.get(pk=validated_data.get("order_item"),order=order)
+        item_id = order_item.id
+        reason = validated_data.get("reason")
+        order_cancel = {"order":order,
+                        "reason":reason,
+                        "cancel_date":formatedDate}
+
+        # refund_amt = order.order_total
+        if settings.ECOMM_COUNTRY == "UK":
+            refund = None
+            vendor = order_item.vendor_product.vendor
+            refund_amt = order_item.item_total
+            old_order_value = order.order_total
+            shipping_charges,total=get_shipping_charges_after_cancel_item(request,vendor,order,order_item.id) 
+            new_order_value = round_decimal(total + shipping_charges)
+            if not order.shipping_charges:
+                if shipping_charges:
+                    print('shipping charges Applied,Unable to cancel')
+                else:
+                    refund = paypal_refund_amount(request,order.id,refund_amt)
+            else:
+                refund = paypal_refund_amount(request,order.id,refund_amt)
+            
+            if refund and refund.status_code == 201:
+                print('Order Item Cancel Amount Refunded Successfully')
+                refund = refund.json()
+                status = refund.get('status','')
+                refund_id = refund.get('id','')
+                link = refund.get('links',[])
+                order_cancel_item = OrderCancelItem.objects.create(order=order,vendor_product=order_item.vendor_product,quantity=order_item.quantity,reason=reason,cancel_status=OrderCancel.CANCELLED,cancel_date=today)
+                order_refund = Refund.objects.create(order_cancel_item=order_cancel_item,payment_txnid=refund_id,refund_amt=refund_amt,refund_response=refund,refund_date=today)
+                update_order(request,order,item_id,order_item,total,shipping_charges)
+                print('you are going to cancel your order hence we deduct shipping charges')
+                send_item_order_cancel_notification(request,order,order_item,reason)
+                # serializers.ValidationError("Your order has been successfully cancelled.")
+            elif refund and refund.status_code != 201:
+                raise serializers.ValidationError({"error":"Unable to process cancel at this time."})
+            elif shipping_charges:
+                raise serializers.ValidationError({"error":"Sorry.You are not able to cancel items of Free Delivery "})
+            else:
+                raise serializers.ValidationError({"error":"Unable to process cancel item at this time."})
+        else:
+            order_cancel = OrderCancelItem.objects.create(order=order,vendor_product=order_item.vendor_product,quantity=order_item.quantity,reason=reason,cancel_status=OrderCancel.CANCELLED,cancel_date=today)
+            order_items=OrderItem.objects.filter(id=item_id).delete()
+            # status = 1
+            # message = messages.success(request,"Order Cancel request has been submitted.")
+            # deduct_reward_points(order)
+            send_item_order_cancel_notification(request,order,order_item,reason)
+        
+        
+        return validated_data
+
+
+
+        
+
+
+@api_view(['POST'])
+@permission_classes((IsAuthenticated,))
+@authentication_classes((TokenAuthentication,BasicAuthentication,SessionAuthentication))
+def order_item_cancel(request,order_id,item_id):
+    '''
+    {
+    "reason": "testing cancel item api"
+    }
+    '''
+    try:
+        # ord_status = [Order.SUBMITTED,Order.PROCESSED]
+        order=Order.objects.get(pk=order_id,user=request.user.id)
+        # order_item=OrderItem.objects.get(pk=item_id,order=order).select_related('vendor_product')
+    except Order.DoesNotExist:
+        return Response({'error':'Order does not Exist'},status=status.HTTP_404_NOT_FOUND)
+    # except OrderItem.DoesNotExist:
+    #     return Response({'error':'Order does not Exist'},status=status.HTTP_404_NOT_FOUND)
+        
+    today = datetime.datetime.now()
+    formatedDate = today.strftime("%Y-%m-%d")
+    if request.method == 'POST':
+        data_dict = request.data.copy()
+        data_dict.update({'order': order_id,'order_item':item_id,"cancel_date":formatedDate})
+        reason = request.data.get("reason")
+        serializer = NewOrderItemcancelSerializer(data=[data_dict], many=True,  context={'request': request, })
+        if serializer.is_valid(raise_exception=True):
+            with transaction.atomic():
+                # order.status = 4
+                # order.save()
+                serializer.save()
+            # send_order_cancel_notification(request,order.id,reason)
+            response = {"order":order_id,"order_item":item_id,'reason':reason,"cancel_date":formatedDate,'message':"Your order item has been Successfully Cancelled.!"}
+            return Response(response, status=201)
+        return Response(serializer.errors, status=400)
+
+
+class Order_return_ck_Serializer(serializers.Serializer):
+    reason= serializers.CharField(required=True, allow_blank=True)
+    comments= serializers.CharField(required=True, allow_blank=True)
+    order =  serializers.CharField(required=True, allow_blank=True)
+
+
+    def create(self, validated_data):
+        request = self.context.get('request')
+        print(request.data)
+        reason = validated_data.get("reason")
+        order = validated_data.get("order")
+        con = OrderReturnReason.objects.get(id=reason)
+        order=get_object_or_404(Order.objects.select_related(), pk=order, user=request.user)
+        print(order,"order")
+        order_return = {
+                "order" : order,
+                "vendor_id" :order.vendor_id,
+                "reason":con,
+                "comments":validated_data.get("comments"),
+                "status" : OrderReturn.SUBMITTED,
+                "customer" : request.user,
+                }
+
+        order_return = OrderReturn.objects.create(**order_return)
+        return validated_data
+
+
+@api_view(['GET','POST'])
+@permission_classes((IsAuthenticated,))
+@authentication_classes((TokenAuthentication,))
+def order_return_ck(request,order_id):
+    """     {"reason":1,
+    "comments" : "asdfasdfas"} """
+
+
+    if request.method == 'GET':
+        return_reason = OrderReturnReason.objects.all()
+        r = {}
+        for res in return_reason:
+            r[res.id] = res.title
+        order=Order.objects.get(id=order_id, user=request.user)
+
+
+        today = datetime.datetime.now()
+        formatedDate = today.strftime("%Y-%m-%d")
+        final = {'return form for' : str(order), 'order date' : order.order_date, 'payment method' : order.payment_method, 'sold by' : order.vendor_title, 'order status' : order.status, 'ordert total' : order.order_total, 'shipping charges' : order.shipping_charges}
+        final["all reason"] = r
+        return Response(final)
+
+    if request.method == 'POST':
+        order=Order.objects.get(id=order_id, user=request.user)
+        data_dict = {}
+        reason = request.data.get("reason")
+        comments = request.data.get("comments")
+        data_dict.update({'reason': reason,"comments":comments, 'order' : order_id})
+        serializer = Order_return_ck_Serializer(data=[data_dict], many=True,  context={'request': request, })
+        if serializer.is_valid(raise_exception=True):
+            with transaction.atomic():
+                # OrderReturn.objects.create(order=order, vendor_id=order.vendor_id, customer=request.user, comments=comments, reason=con, status=OrderReturn.SUBMITTED)
+                serializer.save()
+            send_order_cancel_notification(request,order.id,reason)
+            return Response(serializer.data, status=201)
+        return Response(serializer.errors, status=400)

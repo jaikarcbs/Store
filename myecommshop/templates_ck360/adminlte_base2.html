@@ -35,7 +35,7 @@
     {% block meta_seo %}
     {% endblock meta_seo %}
 
-    <title>{% block head_title_base %} {{comp_name}}|
+    <title>{% block head_title_base %} {{comp_name|default:"Cloudkart360"}}|
         {% block head_title %}{% endblock %}{% if site_name %} {{ site_name }}.com{% endif %}{% endblock %}</title>
 
     {% block head %}
