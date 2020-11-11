@@ -665,7 +665,7 @@ def build_facet_api(request, search_url_full_path, data, show_extra_filters, cat
     return vendor_list, categories_list, brand_list, price, discount_percent
 
 
-def facetednav(search_url_full_path,sort_facet,categories_list, brand_list, vendor_list, discount_percent_facet, availability_facet, new_arrivals_facet,review_rating_facet,price_range_facet,price_range_facet_new):
+def facetednav(search_url_full_path,sort_facet,categories_list, brand_list, vendor_list, discount_percent_facet, availability_facet, new_arrivals_facet,review_rating_facet,price_range_facet,price_range_facet_new,show_extra_filters):
     data = ObjDict()
     data.category=[]
     for cat in categories_list:
@@ -691,60 +691,65 @@ def facetednav(search_url_full_path,sort_facet,categories_list, brand_list, vend
         itm.id = brand.get("id")
         data.brand.append(itm)
 
-    data.vendor = []
-    for vendor in vendor_list:
-        itm = ObjDict()
-        itm.url = vendor.get("url")
-        itm.title = vendor.get("title")
-        itm.checked = vendor.get("checked")
-        itm.slug = vendor.get("slug")
-        itm.id = vendor.get("id")
-        data.vendor.append(itm)
+    if show_extra_filters :
+        data.vendor = []
+        for vendor in vendor_list:
+            itm = ObjDict()
+            itm.url = vendor.get("url")
+            itm.title = vendor.get("title")
+            itm.checked = vendor.get("checked")
+            itm.slug = vendor.get("slug")
+            itm.id = vendor.get("id")
+            data.vendor.append(itm)
 
-    # data.prince = price,
-    # data.discount_percent = discount_percent,
+        # data.prince = price,
+        # data.discount_percent = discount_percent,
 
-    data.discount_percent_facet =[]
-    for key,discount in discount_percent_facet.items():
-        itm = ObjDict()
-        itm.url = {"key":'dcp',"value":key}
-        itm.text = discount.get("text")
-        itm.value = discount.get("value")
-        itm.discount_percent = discount.get("discount_percent")
-        itm.checked = discount.get("checked")
-        data.discount_percent_facet.append(itm)
+        data.discount_percent_facet =[]
+        for key,discount in discount_percent_facet.items():
+            itm = ObjDict()
+            itm.url = {"key":'dcp',"value":key}
+            itm.text = discount.get("text")
+            itm.value = discount.get("value")
+            itm.discount_percent = discount.get("discount_percent")
+            itm.checked = discount.get("checked")
+            data.discount_percent_facet.append(itm)
 
-    data.availability_facet =[]
-    for key,avail in availability_facet.items():
-        itm = ObjDict()
-        itm.url = {"key":'instock',"value":key}
-        itm.text = avail.get("text")
-        itm.instock = avail.get("instock")
-        itm.checked = avail.get("checked")
-        data.availability_facet.append(itm)
+        data.availability_facet =[]
+        for key,avail in availability_facet.items():
+            itm = ObjDict()
+            itm.url = {"key":'instock',"value":key}
+            itm.text = avail.get("text")
+            itm.instock = avail.get("instock")
+            itm.checked = avail.get("checked")
+            data.availability_facet.append(itm)
 
-    data.new_arrivals_facet = []
-    for key, new_ar in new_arrivals_facet.items():
-        itm = ObjDict()
-        itm.url = {"key":'ar',"value":key}
-        itm.text = new_ar.get("text")
-        itm.fq = new_ar.get("fq")
-        itm.sort = new_ar.get("sort")
-        itm.checked = new_ar.get("checked")
-        data.new_arrivals_facet.append(itm)
+        data.new_arrivals_facet = []
+        for key, new_ar in new_arrivals_facet.items():
+            itm = ObjDict()
+            itm.url = {"key":'ar',"value":key}
+            itm.text = new_ar.get("text")
+            itm.fq = new_ar.get("fq")
+            itm.sort = new_ar.get("sort")
+            itm.checked = new_ar.get("checked")
+            data.new_arrivals_facet.append(itm)
 
 
-    data.review_rating_facet = []
-    for key,rating in review_rating_facet.items():
-        itm = ObjDict()
-        itm.url = {"key":'rt',"value":key}
-        itm.text = rating.get("text")
-        itm.value = rating.get("value")
-        itm.width = rating.get("width")
-        itm.vp_rating = rating.get("vp_rating")
-        itm.checked = rating.get("checked")
-        data.review_rating_facet.append(itm)
+        data.review_rating_facet = []
+        for key,rating in review_rating_facet.items():
+            itm = ObjDict()
+            itm.url = {"key":'rt',"value":key}
+            itm.text = rating.get("text")
+            itm.value = rating.get("value")
+            itm.width = rating.get("width")
+            itm.vp_rating = rating.get("vp_rating")
+            itm.checked = rating.get("checked")
+            data.review_rating_facet.append(itm)
 
+
+        data.price_range_facet =price_range_facet,
+        data.price_range_facet_new =price_range_facet_new
+        
     data.sort_facet = []
     for key,sort in sort_facet.items():
         itm = ObjDict()
@@ -753,9 +758,6 @@ def facetednav(search_url_full_path,sort_facet,categories_list, brand_list, vend
         itm.sort = sort.get("sort")
         itm.checked = sort.get("checked")
         data.sort_facet.append(itm)
-
-    data.price_range_facet =price_range_facet,
-    data.price_range_facet_new =price_range_facet_new,
     return data
 
 
@@ -1066,7 +1068,7 @@ def get_landing_page_facetednav(request,data,min_price,max_price):
         request, search_url_full_path, data, show_extra_filters, [], [], [])
 
     # search_categories_tree = category_tree_left_facet([cat.get('id') for cat in categories_list])
-    facet_data= facetednav(search_url_full_path,sort_facet,categories_list, brand_list, vendor_list, discount_percent_facet, availability_facet, new_arrivals_facet,review_rating_facet,price_range_facet,price_range_facet_new)
+    facet_data= facetednav(search_url_full_path,sort_facet,categories_list, brand_list, vendor_list, discount_percent_facet, availability_facet, new_arrivals_facet,review_rating_facet,price_range_facet,price_range_facet_new,show_extra_filters)
     return facet_data
 
 @api_view(['GET', 'POST'])
@@ -1294,7 +1296,7 @@ def search_products(request):
         # paginator.page_size = 10
         result_page = paginator.paginate_queryset(products, request)
         # facetednav_data = get_landing_page_facetednav(request,data,min_price,max_price)
-        facetednav_data = facetednav(search_url_full_path,sort_facet,categories_list, brand_list, vendor_list, discount_percent_facet, availability_facet, new_arrivals_facet,review_rating_facet,price_range_facet,price_range_facet_new)
+        facetednav_data = facetednav(search_url_full_path,sort_facet,categories_list, brand_list, vendor_list, discount_percent_facet, availability_facet, new_arrivals_facet,review_rating_facet,price_range_facet,price_range_facet_new,show_extra_filters)
         json_data = facetednav_data.dumps()
         vendor_slug = None
         if settings.ECOMM_COUNTRY == "UK":
