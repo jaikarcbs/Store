@@ -27,11 +27,11 @@
 
             <p class="mt-4" ><b>Hi, {{username}}</b></p>
             <div class="text-justify" >
-                <p>We are delighted to welcome <b>{{ comp_name }}</b> to CloudKart360 family!!!</p>
+                <p>We are delighted to welcome to <b>{{ comp_name|default:"CloudKart360" }}</b>  family!!!</p>
                 <p>Thank you for on-boarding with CloudKart360. Your digital store will be running 365 days a year, 24/7 allowing your customers to show anywhere anytime. </p>
                 <p>To activate your account, click this link within
                 48 hours</p>
-                 <a href="{{SITE_URL}}/accounts/vendor_admin_confirm/{{activation_key}}/" style="text-decoration: none;color: #010101;font-size: 13px;">{{SITE_URL}}/accounts/vendor_admin_confirm/{{activation_key}}</a>
+                 <a href="{{SITE_URL}}/accounts/vendor_admin_confirm/{{activation_key}}/" style="text-decoration: none;font-size: 13px;">{{SITE_URL}}/accounts/vendor_admin_confirm/{{activation_key}}</a>
                 <p>You can access the store admin backend using the following credentials:</p>
                 <p class="mb-0"><b>Username:{{username}}</b></p>
                 <p><b>Password:{{password}}</b></p>

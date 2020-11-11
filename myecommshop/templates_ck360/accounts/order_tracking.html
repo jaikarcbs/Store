@@ -88,20 +88,214 @@ padding-bottom : 10px !important;
     /* border-top-left-radius: 7px;  */
     /* border-bottom-left-radius: 7px; */
 }
+
+body {
+    color: #000;
+    overflow-x: hidden;
+    height: 100%;
+    background-color: #2ecc71;
+    background-repeat: no-repeat
+}
+
+.card {
+    z-index: 0;
+    background-color: #ECEFF1;
+    /*padding-bottom: 20px;*/
+    margin-top: 90px;
+    margin-bottom: 90px;
+    border-radius: 10px
+}
+
+.top {
+    /*padding-top: 0px;*/
+    padding-left: 5% !important;
+    padding-right: 5% !important
+}
+
+#progressbar {
+    margin-bottom: 30px;
+    overflow: hidden;
+    /*color: #17b739;*/
+    padding-left: 0px;
+    margin-top: 30px
+}
+
+#progressbar li {
+    list-style-type: none;
+    font-size: 13px;
+    /*width: 10%;*/
+    float: left;
+    position: relative;
+    font-weight: 400
+}
+
+#progressbar .step0:before {
+    font-family: FontAwesome;
+    /*content: "";*/
+    content: "\f10c";
+    color: #fff
+}
+
+#progressbar li:before {
+    /*width: 26px;*/
+    height: 26px;
+    line-height: 48px;
+    /*display: block;*/
+    font-size: 15px;
+    background: #C5CAE9;
+    border-radius: 50%;
+    margin: auto;
+    /*padding: 0px*/
+}
+
+#progressbar li:after {
+    content: '';
+    width: 100%;
+    height: 16px;
+    background: #C5CAE9;
+    position: absolute;
+    left: 0;
+    top: 16px;
+    z-index: -1
+}
+
+#progressbar li:last-child:after {
+    border-top-right-radius: 10px;
+    border-bottom-right-radius: 10px;
+    /*position: absolute;*/
+    right: -40%
+}
+
+/*#progressbar li:nth-child(2):after,
+#progressbar li:nth-child(3):after,
+#progressbar li:nth-child(4):after {
+    left: -50%
+}*/
+#progressbar .li.active.step0:after {
+     border-top-right-radius: 10px;
+    border-bottom-right-radius: 10px;
+    position: absolute;
+    left: 40%
+}
+
+#progressbar li:first-child:after {
+    /*border-top-left-radius: 10px;*/
+    /*border-bottom-left-radius: 10px;*/
+    position: absolute;
+    left: 45%;
+}
+
+.first-li-child:after {
+    border-top-left-radius: 10px;
+    border-bottom-left-radius: 10px;
+    position: absolute;
+    left: 45%
+}
+
+
+#progressbar li:last-child:after {
+    border-top-right-radius: 10px;
+    border-bottom-right-radius: 10px;
+    left : -55%;
+}
+
+#progressbar li:first-child:after {
+    /*border-top-left-radius: 10px;*/
+    /*border-bottom-left-radius: 10px*/
+}
+
+#progressbar li.active:before,
+#progressbar li.active:after {
+    background: #17b739;
+}
+
+#progressbar li.active:before {
+    font-family: FontAwesome;
+    /*content: "\f00c"*/
+    content: "\f10c";
+    color: #fff
+}
+
+
+
 </style>
 {% endblock inline_css_style %}
 {% block content_body %}
+<div class="row">
+        <div class="col-md-2">
+            
+        </div>
+        <div class="col-md-10">
+            <ul id="progressbar" class="text-center">
+                {% if not del_api_enum == "self" %}
+                    <li class="active step0 first-li-child" style="width: {{width_c}}%;">
+                     <br><font class="font_size_12">Ordered</font><br>
+                    <font class="font_size_10 text-muted">{{ord_date}}</font>
+                </li>
+                {% endif %}
+                 
+                {% for trackerdata_l in trackerdata_list_2  %}
+                {% if  del_api_enum == "self" and  forloop.first%}
+                <li class="active step0 first-li-child" style="width: {{width_c}}%;">
+                     {% if latest_status_title == trackerdata_l.status %}
+                         <i class="fa fa-map-marker tracking_marker color_green" style="font-size:16px;margin-left:-13px; margin-bottom:13px;"></i>
+                     {% endif %}
+                     <br><font class="font_size_12">{{trackerdata_l.status}}</font><br>
+                    <font class="font_size_10 text-muted">{{trackerdata_l.date}}</font>
+                </li>
+                {% else %}
+                {% if forloop.last and delivered %}
+                    <li class="active step0" style="width: {{width_c}}%;">
+                     {% if latest_status_title == trackerdata_l.status %}
+                         <i class="fa fa-map-marker tracking_marker color_green" style="font-size:16px;margin-left:-13px; margin-bottom:13px;"></i>
+                     {% endif %}
+                     <img src="{% static '/images/delivered_flag.svg'%}" class="delivery_flag"><br><font class="font_size_12">{{trackerdata_l.status}}</font><br>
+                    <font class="font_size_10 text-muted">{{trackerdata_l.date}}</font>
+                    </li>
+                    {% else %}
+                    <li class="active step0" style="width: {{width_c}}%;">
+                     {% if latest_status_title == trackerdata_l.status %}
+                         <i class="fa fa-map-marker tracking_marker color_green" style="font-size:16px;margin-left:-13px; margin-bottom:13px;"></i>
+                     {% endif %}
+                    <br><font class="font_size_12">{{trackerdata_l.status}}</font><br>
+                    <font class="font_size_10 text-muted">{{trackerdata_l.date}}</font>
+                    </li>
+                {% endif %}
+                    
+                {% endif %}
+                
+                {% endfor %}
+                 
+                {% for rest in left_sts_list  %}
+                {% if forloop.last and rest == "Delivered" and not delivered %}
+                    <li class="step0" style="width:{{width_c}}%;"><img src="{% static '/images/delivered_flag.svg'%}" class="delivery_flag"><br><font class="font_size_12"></font>Delivery by&nbsp;{{ord_exp_del_dt}}<font class="font_size_10 text-muted"></font></li> 
+                {% else %}
+                   <li class="step0" style="width:{{width_c}}%;"><br><font class="font_size_12"></font>{{rest}}<font class="font_size_10 text-muted"></font></li> 
+
+                {% endif %}
+                {% endfor %}
+
+                
+            </ul>
+        </div>
+    </div>
 <div id="yourOrders" role="main">
-<div class="container mt-5 mb-5 d-none d-lg-block d-xl-block">
-  <div class="row">
-    <div class="col-md-4">
+<div class="container mb-5 d-none d-lg-block d-xl-block">
+        
+   
+    {% comment %}
+    {% endcomment %}
+  <div class="row" >
+    <div class="col-md-4" >
       {% include 'your_account_menu.html'%}
     </div>
     {% if order_items %}
-    <div class="col-md-8">
+    <div class="col-md-8" >
         <div class="card-body">
                     <div class="row">
                         <div class="col-md-11 col-11">
+                            {% comment %}
+                                
                                <div class="progress">
                                 <i class="fa fa-circle-o circle_left text-white" style="font-size:16px"></i>
                                 <div id="tracking_bar" class="progress-bar bg_green"
@@ -181,13 +375,14 @@ padding-bottom : 10px !important;
                             
                         {% endif %}
                     </div>
+                            {% endcomment %}
                    
-            <div id="orderDetails" class="">
+            <div id="orderDetails"  style="margin-top: 0px;">
                 {% for oi in order_items %}
                 <div class="card border-0">
                   {% with order_return_item=oi.orderreturnitem_set.all|first %}
-                <div class="card-body">
-                    <div class="row">
+                <div class="card-body" >
+                    <div class="row"  style="margin-top: 0px;">
                   <div class="col-md-3">
                 <a class="d-link-normal"
                     href="{% url 'catalog_product' product_slug=oi.vendor_product.product.slug %}?vendor_slug={{ oi.order_item.vendor_product.vendor.slug }}">
@@ -307,7 +502,7 @@ padding-bottom : 10px !important;
             {% elif orders_qs|length %}
             {% endcomment %}
                 {% for order in order_list %}
-                <div class="card border-0">
+                <div class="card border-0" >
                 <div class="card-body">
                     <div class="row">
                         {% for oi in order.order_item_list %}

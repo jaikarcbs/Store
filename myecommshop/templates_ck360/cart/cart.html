@@ -73,9 +73,9 @@
                   <td>
                     <div class="img-div">
                       {% if item.get_product.image_thumbnail %}
-                      <img style="width: 80%" class="img-responsive" src="{{ item.get_product.image_thumbnail.url }}">
+                      <img  class="img-fluid" src="{{ item.get_product.image_thumbnail.url }}">
                       {% else %}
-                      <img style="width: 80%" src="/static/images/{{ no_image_placeholder_path}}" />
+                      <img  src="/static/images/{{ no_image_placeholder_path}}" />
                       {% endif %}
                     </div>
                   </td>
@@ -185,6 +185,7 @@
   </div>
 
   <!-- xs block -->
+
   <div class="d-block d-sm-none border-top">
    {% if cart_items %}
     {% for cart in vendor_carts %}
@@ -334,7 +335,7 @@
                   <td>
                     <div class="img-div">
                       {% if item.get_product.image_thumbnail %}
-                      <img style="width: 80%" class="img-responsive" src="{{ item.get_product.image_thumbnail.url }}">
+                      <img  class="img-fluid" src="{{ item.get_product.image_thumbnail.url }}">
                       {% else %}
                       <img style="width: 80%" src="/static/images/{{ no_image_placeholder_path}}" />
                       {% endif %}
@@ -468,9 +469,9 @@
                   <td>
                     <div class="img-div">
                       {% if item.get_product.image_thumbnail %}
-                      <img style="width: 80%" class="img-responsive" src="{{ item.get_product.image_thumbnail.url }}">
+                      <img  class="img-fluid" src="{{ item.get_product.image_thumbnail.url }}">
                       {% else %}
-                      <img style="width: 80%" src="/static/images/{{ no_image_placeholder_path}}" />
+                      <img  src="/static/images/{{ no_image_placeholder_path}}" />
                       {% endif %}
                     </div>
                   </td>

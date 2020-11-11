@@ -172,10 +172,10 @@ table.column-1-2 {
                 <p>If you're not happy with the price of any items, simply return them to your driver for a full refund.</p>
 
                 <p class="mb-0"><strong>Changed your mind</strong></p>
-                <p>We'd like you to be happy with everything you purchase from {{a.company.title}} . Should you change your mind about your purchase, please return the product with your proof of purchase, within 30 days, and we'll happily offer a replacement or refund.
+                <p>We'd like you to be happy with everything you purchase from {{ comp_name|default:"Cloudkart360" }} . Should you change your mind about your purchase, please return the product with your proof of purchase, within 30 days, and we'll happily offer a replacement or refund.
                     There are some products for which we cannot accept change of mind, or may not offer you a full refund - full details can be found in our <a href="{{SITE_URL}}{% url 'help_center' %}" target="_blank">Returns Policy</a> . Our Returns Policy is in addition to and does not affect your legal rights, including
                     your right to return faulty products.</p>
-                <p>If you change your mind about any item in your order, simply hand it back to the driver at the time of delivery or member of staff when using Click+Collect. You may also return items to any {{a.company.title}}  store. We ask that perishable food items
+                <p>If you change your mind about any item in your order, simply hand it back to the driver at the time of delivery or member of staff when using Click+Collect. You may also return items to any {{ comp_name|default:"Cloudkart360" }}  store. We ask that perishable food items
                     are returned within their use by date. Please also let us have the tags, labels and any accessories.</p>
                 <p>Please note, that we may not provide you with a full refund if you have handled the goods beyond what is necessary to establish the nature, characteristics and functioning of the goods.</p>
 
@@ -185,11 +185,13 @@ table.column-1-2 {
                 <p>If you have any questions, please contact our customer helpline on 0800 323 4040 from a landline, or 0330 123 4040 from a mobile, 7am to 11pm Monday to Saturday and 10am to 6pm Sunday.</p>
 
                 <p class="mb-0" style="color: #003d80;"><strong>Kind Regards,</strong></p>
-                <p style="color: #003d80;"><strong>{% get_comp_name request%}</strong></p>
+                <p style="color: #003d80;"><strong>{{ comp_name|default:"Cloudkart360" }}</strong></p>
 
                 <hr class="mt-5">
-                <p>This is an email from {{a.company.title}}. Registered in {{a.company.country}}. Registered Office: {{a.company.address_1}}, {{a.company.address_2}}  {{a.company.city}}, {{a.company.zip}}. VAT Registration Number:{{a.company.vat_number|default:""}} .
+                {% if a.company %}
+                <p>This is an email from {{a.company.title|default:"Cloudkart360"}}. Registered in {{a.company.country}}. Registered Office: {{a.company.address_1}}, {{a.company.address_2}}  {{a.company.city}}, {{a.company.zip}}. VAT Registration Number:{{a.company.vat_number|default:""}} .
                 </p>
+                {% endif %}
 
                 <a href="{{SITE_URL}}{% url 'new_home' %}" target="_blank">Grocery Home page(Opens in a new window)</a> | <a href="{{SITE_URL}}{% url 'help_center' %}" target="_blank">Help(Opens in a new window)</a> | <a href="{{SITE_URL}}{% url 'help_center' %}" target="_blank">Contact us(Opens in a new
                     window)</a> | <a href="{{SITE_URL}}/privacy-policy/" target="_blank">Pricing policy(Opens in a new window)</a>
