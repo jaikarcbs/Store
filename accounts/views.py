@@ -2845,28 +2845,29 @@ def order_tracking(request, template_name="accounts/order_tracking.html"):
                     show_completed = True
                 if sts == "Cancelled":
                     show_cancelled = True
-               
             latest_status = order_consigns_qs.last()
-            latest_status_title = latest_status.status.title
-            latest_status_is_end = latest_status.status.milestone_type
-            show_last = False
+            if latest_status:
+                # pass
+                latest_status_title = latest_status.status.title
+                latest_status_is_end = latest_status.status.milestone_type
+                show_last = False
 
-            del_api_enum = order.del_api_enum
-            consign_statuses = ConsignStatus.objects.filter(del_api_enum=del_api_enum)
-            consign_statuses_count = 10
-            # consign_statuses_count = consign_statuses.count()
-            curr_status_count = len(trackerdata_list_2)
-            left_sts_count_range = []
-            if  latest_status_is_end != "end":
-                width_c = ceil(100/consign_statuses_count)
-                left_sts_count = consign_statuses_count - curr_status_count + 1
+                del_api_enum = order.del_api_enum
+                consign_statuses = ConsignStatus.objects.filter(del_api_enum=del_api_enum)
+                consign_statuses_count = 10
+                # consign_statuses_count = consign_statuses.count()
+                curr_status_count = len(trackerdata_list_2)
+                left_sts_count_range = []
+                if  latest_status_is_end != "end":
+                    width_c = ceil(100/consign_statuses_count)
+                    left_sts_count = consign_statuses_count - curr_status_count + 1
 
-                left_sts_count_range = range(left_sts_count)
+                    left_sts_count_range = range(left_sts_count)
 
-                print(left_sts_count_range, consign_statuses_count)
-            else:
-                width_c = ceil(60/curr_status_count)
-            print(width_c, len(trackerdata_list_2))
+                    print(left_sts_count_range, consign_statuses_count)
+                else:
+                    width_c = ceil(60/curr_status_count)
+                print(width_c, len(trackerdata_list_2))
 
             ord_exp_del_dt =  order.delivery_date.strftime("%b %d") if order.delivery_date else None
             if order.del_api_enum == "self":
