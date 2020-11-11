@@ -40,7 +40,7 @@ from checkout.models import (Invoice, InvoiceLineItem, Order, OrderCancel,
                              OrderItem, OrderReturn, OrderReturnItem,
                              OrderReturnPolicy, ProductStockIssue, Refund,
                              ReturnProductStockRecord, Shipment,
-                             VendorProductOrderReturnPolicy,OrderCancelItem,OrderReturnItemImage)
+                             VendorProductOrderReturnPolicy,OrderCancelItem,OrderReturnItemImage, ConsignStatus)
 
 
 from company.models import CompanyProfile
@@ -2753,7 +2753,7 @@ def account_order_details(request, template_name="accounts/order_details.html"):
 
     return redirect('your_orders')
 
-
+from math import ceil
 @attr.s
 class TrackerData(object):
     """docstring for TrackerData"""
@@ -2819,11 +2819,13 @@ def order_tracking(request, template_name="accounts/order_tracking.html"):
                 6:1,
             }
 
-            order_consigns_qs = order.order_consigns.all().select_related('status').order_by('status__disp_ord')
+            order_consigns_qs = order.order_consigns.all().select_related('status').order_by('status_dt')
             trackerdata_list = []
+            trackerdata_list_2 = []
             ord_date = order.order_date.strftime("%b %d %Y")
             if order.del_api_enum == "self":
                 order_consigns_qs = order_consigns_qs.exclude(status__code=1)
+            latest_status = None
             for order_consign in order_consigns_qs:
                 sts = order_consign.status.title
                 trackerdata = TrackerData(
@@ -2831,6 +2833,8 @@ def order_tracking(request, template_name="accounts/order_tracking.html"):
                     status = sts,
                     )
                 trackerdata_list.append(trackerdata)
+                trackerdata_list_2.append(trackerdata)
+
                 if sts == "Submitted":
                     show_submitted = True
                 if sts == "Processing":
@@ -2841,9 +2845,30 @@ def order_tracking(request, template_name="accounts/order_tracking.html"):
                     show_completed = True
                 if sts == "Cancelled":
                     show_cancelled = True
-               
-                
-            show_last = False
+            latest_status = order_consigns_qs.last()
+            if latest_status:
+                # pass
+                latest_status_title = latest_status.status.title
+                latest_status_is_end = latest_status.status.milestone_type
+                show_last = False
+
+                del_api_enum = order.del_api_enum
+                consign_statuses = ConsignStatus.objects.filter(del_api_enum=del_api_enum)
+                consign_statuses_count = 10
+                # consign_statuses_count = consign_statuses.count()
+                curr_status_count = len(trackerdata_list_2)
+                left_sts_count_range = []
+                if  latest_status_is_end != "end":
+                    width_c = ceil(100/consign_statuses_count)
+                    left_sts_count = consign_statuses_count - curr_status_count + 1
+
+                    left_sts_count_range = range(left_sts_count)
+
+                    print(left_sts_count_range, consign_statuses_count)
+                else:
+                    width_c = ceil(60/curr_status_count)
+                print(width_c, len(trackerdata_list_2))
+
             ord_exp_del_dt =  order.delivery_date.strftime("%b %d") if order.delivery_date else None
             if order.del_api_enum == "self":
                 bar_width = store_ord_status_track_dict.get(order.status)

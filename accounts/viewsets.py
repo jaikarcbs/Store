@@ -10,7 +10,7 @@ from catalog.models import City, Product, Vendor, VendorProduct,StateProvince
 from catalog.viewsets import CitySerializer, StateProvinceSerializer
 from checkout.models import (Order, OrderCancel, OrderItem, OrderReturn,
                              OrderReturnItem, OrderReturnPolicy, Refund,
-                             VendorProductOrderReturnPolicy,OrderCancelItem)
+                             VendorProductOrderReturnPolicy,OrderReturnReason,OrderCancelItem)
 # from myutils.preffered_vendors import get_preferred_vendors
 from checkout.viewsets import UserAddressSerializer, NewUserAddressSerializer
 from customercredit.models import CreditReconciliationSummary, CustomerCredit
@@ -1342,7 +1342,7 @@ def order_cancel(request,order_id):
 
 @api_view(['POST'])
 @permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication))
+@authentication_classes((TokenAuthentication,))
 def order_return(request,order_id):
     # {"reason":"sdfdsfsd",
     # "refund_opt":"bank_transfer",
@@ -2301,3 +2301,67 @@ def order_item_cancel(request,order_id,item_id):
             return Response(response, status=201)
         return Response(serializer.errors, status=400)
 
+
+class Order_return_ck_Serializer(serializers.Serializer):
+    reason= serializers.CharField(required=True, allow_blank=True)
+    comments= serializers.CharField(required=True, allow_blank=True)
+    order =  serializers.CharField(required=True, allow_blank=True)
+
+
+    def create(self, validated_data):
+        request = self.context.get('request')
+        print(request.data)
+        reason = validated_data.get("reason")
+        order = validated_data.get("order")
+        con = OrderReturnReason.objects.get(id=reason)
+        order=get_object_or_404(Order.objects.select_related(), pk=order, user=request.user)
+        print(order,"order")
+        order_return = {
+                "order" : order,
+                "vendor_id" :order.vendor_id,
+                "reason":con,
+                "comments":validated_data.get("comments"),
+                "status" : OrderReturn.SUBMITTED,
+                "customer" : request.user,
+                }
+
+        order_return = OrderReturn.objects.create(**order_return)
+        return validated_data
+
+
+@api_view(['GET','POST'])
+@permission_classes((IsAuthenticated,))
+@authentication_classes((TokenAuthentication,))
+def order_return_ck(request,order_id):
+    """     {"reason":1,
+    "comments" : "asdfasdfas"} """
+
+
+    if request.method == 'GET':
+        return_reason = OrderReturnReason.objects.all()
+        r = {}
+        for res in return_reason:
+            r[res.id] = res.title
+        order=Order.objects.get(id=order_id, user=request.user)
+
+
+        today = datetime.datetime.now()
+        formatedDate = today.strftime("%Y-%m-%d")
+        final = {'return form for' : str(order), 'order date' : order.order_date, 'payment method' : order.payment_method, 'sold by' : order.vendor_title, 'order status' : order.status, 'ordert total' : order.order_total, 'shipping charges' : order.shipping_charges}
+        final["all reason"] = r
+        return Response(final)
+
+    if request.method == 'POST':
+        order=Order.objects.get(id=order_id, user=request.user)
+        data_dict = {}
+        reason = request.data.get("reason")
+        comments = request.data.get("comments")
+        data_dict.update({'reason': reason,"comments":comments, 'order' : order_id})
+        serializer = Order_return_ck_Serializer(data=[data_dict], many=True,  context={'request': request, })
+        if serializer.is_valid(raise_exception=True):
+            with transaction.atomic():
+                # OrderReturn.objects.create(order=order, vendor_id=order.vendor_id, customer=request.user, comments=comments, reason=con, status=OrderReturn.SUBMITTED)
+                serializer.save()
+            send_order_cancel_notification(request,order.id,reason)
+            return Response(serializer.data, status=201)
+        return Response(serializer.errors, status=400)

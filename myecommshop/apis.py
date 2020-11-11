@@ -7,7 +7,8 @@ from accounts.viewsets import (Edit_delete_user_address,
                                ChangePasswordView,user_mobile_update,
                                update_user_email,reward_points_api,
                                help_topic_list,new_user_profile_register,
-                               user_list,new_order_cancel,order_item_cancel)
+                               user_list,new_order_cancel,order_return_ck,order_item_cancel)
+
 from cart.viewsets import (create_cart,add_to_cart_api,get_cart_items,
                            reset_password_request_token, replace_cart_item)
 
@@ -198,6 +199,9 @@ urlpatterns = [
 
     url(r'^service_zipcode_api/$', service_zipcode_api, name='service_zipcode-api'),
 
+
+
+    url(r'^order_return_ck/(?P<order_id>.*)/$', order_return_ck, name='order_return'),
 
     # url(r'^realated_similar_product/(?P<pk>.*)/$', realated_similar_product, name='realated_similar_product'),
 
