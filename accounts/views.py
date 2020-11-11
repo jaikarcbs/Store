@@ -2823,15 +2823,25 @@ def order_tracking(request, template_name="accounts/order_tracking.html"):
             trackerdata_list = []
             trackerdata_list_2 = []
             ord_date = order.order_date.strftime("%b %d %Y")
-            if order.del_api_enum == "self":
-                order_consigns_qs = order_consigns_qs.exclude(status__code=1)
+            del_api_enum = order.del_api_enum
+            delivered = False
+            if order.status == Order.COMPLETED:
+                delivered = True
+            # else:
+            #     del_status = "not delivered"
+
+
+            # if order.del_api_enum == "self":
+            #     order_consigns_qs = order_consigns_qs.exclude(status__code=1)
             latest_status = None
+            avail_sts_list = []
             for order_consign in order_consigns_qs:
                 sts = order_consign.status.title
                 trackerdata = TrackerData(
                     date = order_consign.status_dt.strftime("%b %d %Y"),
                     status = sts,
                     )
+                avail_sts_list.append(sts)
                 trackerdata_list.append(trackerdata)
                 trackerdata_list_2.append(trackerdata)
 
@@ -2853,49 +2863,52 @@ def order_tracking(request, template_name="accounts/order_tracking.html"):
                 show_last = False
 
                 del_api_enum = order.del_api_enum
-                consign_statuses = ConsignStatus.objects.filter(del_api_enum=del_api_enum)
-                consign_statuses_count = 10
-                # consign_statuses_count = consign_statuses.count()
+                consign_statuses = ConsignStatus.objects.filter(del_api_enum=del_api_enum).exclude(milestone_type="opt").order_by('disp_ord')
+                # consign_statuses_count = 10
+                consign_statuses_count = consign_statuses.count()
                 curr_status_count = len(trackerdata_list_2)
-                left_sts_count_range = []
+
+                left_sts_list = []
+                for consign_status in consign_statuses:
+                    if consign_status.title not in avail_sts_list:
+                        left_sts_list.append(consign_status.title)
+                # left_sts_count_range = []
                 if  latest_status_is_end != "end":
-                    width_c = ceil(100/consign_statuses_count)
-                    left_sts_count = consign_statuses_count - curr_status_count + 1
-
-                    left_sts_count_range = range(left_sts_count)
-
-                    print(left_sts_count_range, consign_statuses_count)
+                    width_c = ceil(75/consign_statuses_count)
+                    # left_sts_count = consign_statuses_count - curr_status_count + 1
+                    # left_sts_count_range = range(left_sts_count)
+                    # print(left_sts_count_range, consign_statuses_count)
                 else:
-                    width_c = ceil(60/curr_status_count)
-                print(width_c, len(trackerdata_list_2))
+                    width_c = ceil(75/curr_status_count)
+                # print(width_c, len(trackerdata_list_2))
 
             ord_exp_del_dt =  order.delivery_date.strftime("%b %d") if order.delivery_date else None
-            if order.del_api_enum == "self":
-                bar_width = store_ord_status_track_dict.get(order.status)
-                rest_col = 4 - len(trackerdata_list)
-                rest_col_md = rest_col*3
-                if rest_col:
-                    for i in range(0, rest_col-1):
-                        trackerdata = TrackerData()
-                        trackerdata_list.append(trackerdata)
+            # if order.del_api_enum == "self":
+            #     bar_width = store_ord_status_track_dict.get(order.status)
+            #     rest_col = 4 - len(trackerdata_list)
+            #     rest_col_md = rest_col*3
+            #     if rest_col:
+            #         for i in range(0, rest_col-1):
+            #             trackerdata = TrackerData()
+            #             trackerdata_list.append(trackerdata)
 
-                if not order.status in [4,6]:
-                    show_last = True
-                else:
-                    show_last = False
-            else:
-                bar_width = 1
-                rest_col = 3 - len(trackerdata_list)
-                rest_col_md = rest_col*3
-                if rest_col:
-                    for i in range(0, rest_col-1):
-                        trackerdata = TrackerData()
-                        trackerdata_list.append(trackerdata)
+            #     if not order.status in [4,6]:
+            #         show_last = True
+            #     else:
+            #         show_last = False
+            # else:
+            #     bar_width = 1
+            #     rest_col = 3 - len(trackerdata_list)
+            #     rest_col_md = rest_col*3
+            #     if rest_col:
+            #         for i in range(0, rest_col-1):
+            #             trackerdata = TrackerData()
+            #             trackerdata_list.append(trackerdata)
 
-                if not order.status in [4,6]:
-                    show_last = True
-                else:
-                    show_last = False
+            #     if not order.status in [4,6]:
+            #         show_last = True
+            #     else:
+            #         show_last = False
 
             order_items = order.order_items.all()
             order_items_list = list(order_items)
