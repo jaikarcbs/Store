@@ -204,7 +204,7 @@ class ConsignStatus(TimeStampedModel, TitleDescriptionModel):
     del_api_enum = models.CharField(choices=DEL_API_ENUM, max_length=50)
     disp_ord = models.PositiveSmallIntegerField(default=0)
     milestone_type = models.CharField(
-        choices=(('st', 'Start'), ('end', 'End')),
+        choices=(('st', 'Start'), ('end', 'End'), ('opt', 'Optional')),
         max_length=10,
         blank=True,
         null=True)

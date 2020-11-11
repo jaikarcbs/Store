@@ -450,6 +450,9 @@ class OrderSerializer(serializers.ModelSerializer):
             'paypal_refund_url',
 
             'order_items',
+            'delivery_date',
+            # 'invoice_document',
+
             'is_servicable_order',
         )
 
@@ -541,6 +544,10 @@ class OrderSerializer(serializers.ModelSerializer):
     def to_representation(self, instance):
         representation = super(OrderSerializer, self).to_representation(instance)
         representation['order_date'] = instance.order_date.strftime("%a %d %B %Y").upper()
+        if instance.delivery_date:
+            representation['delivery_date'] = instance.delivery_date.strftime("%a %d %B %Y").upper()
+        if instance.exp_del_dt:
+            representation['exp_del_dt'] = instance.exp_del_dt.strftime("%a %d %B %Y").upper()
         return representation
 
 

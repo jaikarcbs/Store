@@ -741,6 +741,7 @@ class Order_itemsSerializer(serializers.ModelSerializer):
     class Meta:
         model = OrderItem
         fields = (
+                'id',
                 'title',
                 'vendor_product',
                 'quantity',
