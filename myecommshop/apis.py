@@ -10,7 +10,7 @@ from accounts.viewsets import (Edit_delete_user_address,
                                user_list,new_order_cancel,order_return_ck,order_item_cancel)
 
 from cart.viewsets import (create_cart,add_to_cart_api,get_cart_items,
-                           reset_password_request_token, replace_cart_item)
+                           reset_password_request_token, replace_cart_item,move_to_wishlist)
 
 from catalog.viewsets import (CityList, RetrieveBrandView,
                               RetrieveCategoryView, RetrieveCityView,
@@ -202,6 +202,8 @@ urlpatterns = [
 
 
     url(r'^order_return_ck/(?P<order_id>.*)/$', order_return_ck, name='order_return'),
+    url(r'^move_to_wishlist/$', move_to_wishlist, name='api-move-to-wishlist'),
+
 
     # url(r'^realated_similar_product/(?P<pk>.*)/$', realated_similar_product, name='realated_similar_product'),
 
