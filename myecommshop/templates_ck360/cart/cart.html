@@ -195,7 +195,7 @@
           <p class="color_orange"><strong>Item Description</strong></p>
           <p>
             {% if item.get_product.image_thumbnail %}
-            <img style="width: 80%" class="img-responsive" src="{{ item.get_product.image_thumbnail.url }}">
+            <img  class="img-fluid" src="{{ item.get_product.image_thumbnail.url }}">
             {% else %}
             <img style="width: 80%" src="/static/images/{{ no_image_placeholder_path}}" />
             {% endif %}
