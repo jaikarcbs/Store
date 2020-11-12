@@ -1052,7 +1052,7 @@ def download_orders(request, vendor_slug, from_date, thru_date,order_s,order_det
     response['Content-Disposition'] = 'attachment; filename="%s"' % (filename)
 
     writer = csv.writer(response, encoding='utf-8')
-
+    o_items = []
     # orders_qs=Order.objects.filter(vendor__slug=vendor_slug)
 
     if order_detailed:
@@ -1220,8 +1220,6 @@ def download_orders(request, vendor_slug, from_date, thru_date,order_s,order_det
             'Vendor Title',
             'Payment Method',
             'Delivery Option Title',
-            'Delivery Option Percent',
-            'Delivery Option Charges',
             'shipping Charges', 
             'order Total',
 
@@ -1240,8 +1238,6 @@ def download_orders(request, vendor_slug, from_date, thru_date,order_s,order_det
                 order.vendor_title,
                 order.payment_method,
                 order.delivery_option_title,
-                order.delivery_option_percent,
-                order.delivery_option_charges,
                 order.shipping_charges,
                 order.order_total,
 
@@ -3654,6 +3650,7 @@ def download_all_vendor_orders(request, from_date, thru_date, vendors_list, list
     response['Content-Disposition'] = 'attachment; filename="%s"' % (filename)
 
     writer = csv.writer(response, encoding='utf-8')
+    o_items = []
     # orders_qs=Order.objects.filter(vendor__slug=vendor_slug)
 
     if order_detailed_admin:
@@ -3911,8 +3908,6 @@ def download_all_vendor_orders(request, from_date, thru_date, vendors_list, list
             'Vendor Title',
             'Payment Method',
             'Delivery Option Title',
-            'Delivery Option Percent',
-            'Delivery Option Charges',
             'shipping Charges', 
             'order Total',
 
@@ -3931,8 +3926,6 @@ def download_all_vendor_orders(request, from_date, thru_date, vendors_list, list
                 order.vendor_title,
                 order.payment_method,
                 order.delivery_option_title,
-                order.delivery_option_percent,
-                order.delivery_option_charges,
                 order.shipping_charges,
                 order.order_total,
 

@@ -53,7 +53,7 @@ import requests
 logger = logging.getLogger(__name__)
 
 # create order
-
+from accounts.views import get_order_item_return_avail_quantity
 
 class OrderItemTaxSerializer(serializers.ModelSerializer):
 
@@ -77,6 +77,8 @@ class OrderItemSerializer(serializers.ModelSerializer):
     product_image_url = serializers.SerializerMethodField()
     product_slug = serializers.SerializerMethodField()
     vendor_id = serializers.SerializerMethodField()
+    vendor_product_id = serializers.SerializerMethodField()
+    item_returned = serializers.SerializerMethodField()
 
 
     def get_product_image_url(self,obj):
@@ -91,6 +93,13 @@ class OrderItemSerializer(serializers.ModelSerializer):
     def get_vendor_id(self,obj):
        return obj.vendor_product.vendor.id
 
+    def get_vendor_product_id(self,obj):
+       return obj.vendor_product.id
+
+
+    def get_item_returned(self,obj):
+        remaining_qt, item_returned = get_order_item_return_avail_quantity(obj.order,obj)
+        return item_returned
 
 
 
@@ -102,6 +111,7 @@ class OrderItemSerializer(serializers.ModelSerializer):
             'modified',
             'title',
             'vendor_product',
+            'vendor_product_id',
             'product_slug',
             'vendor_id',
             'product_image_url',
@@ -122,6 +132,7 @@ class OrderItemSerializer(serializers.ModelSerializer):
             'vendor_sku',
 
             'order_item_taxes',
+            'item_returned',
         )
 
         read_only_fields = (

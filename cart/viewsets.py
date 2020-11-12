@@ -1183,26 +1183,27 @@ class Move_to_wishlist_serializer(serializers.Serializer):
             wishlist, created = Wishlist.objects.get_or_create(
                 customer=request.user)
 
-            if wishlist:
-                if created:
+        except Exception as e:
+            raise serializers.ValidationError({"error":"Oops something happened. Try after some time."})
+
+        if wishlist:
+            if created:
+                WishlistItem.objects.create(
+                    wishlist=wishlist, vendor_product=vendor_product)
+            else:
+                try:
+
+                    WishlistItem.objects.get(
+                        wishlist=wishlist, vendor_product=vendor_product)
+                    raise serializers.ValidationError({"error":'This Product already exists in your wishlist !'})
+
+                except  WishlistItem.DoesNotExist:
                     WishlistItem.objects.create(
                         wishlist=wishlist, vendor_product=vendor_product)
-                else:
-                    try:
 
-                        WishlistItem.objects.get(
-                            wishlist=wishlist, vendor_product=vendor_product)
-                        raise serializers.ValidationError({"error":'This Product already exists in your wishlist !'})
+                except WishlistItem.MultipleObjectsReturned:
+                    raise serializers.ValidationError({"error":'This Product already exists in your wishlist !'})
 
-                    except  WishlistItem.DoesNotExist:
-                        WishlistItem.objects.create(
-                            wishlist=wishlist, vendor_product=vendor_product)
-
-                    except WishlistItem.MultipleObjectsReturned:
-                        raise serializers.ValidationError({"error":'This Product already exists in your wishlist !'})
-
-        except Exception as e:
-            raise serializers.ValidationError({"error":e})
             # pass
 
         if cart_item:

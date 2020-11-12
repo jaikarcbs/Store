@@ -10,7 +10,7 @@ from catalog.models import City, Product, Vendor, VendorProduct,StateProvince
 from catalog.viewsets import CitySerializer, StateProvinceSerializer
 from checkout.models import (Order, OrderCancel, OrderItem, OrderReturn,
                              OrderReturnItem,ReturnProductStockRecord,ProductStockIssue, OrderReturnPolicy, Refund,
-                             VendorProductOrderReturnPolicy,OrderReturnReason,OrderCancelItem)
+                             VendorProductOrderReturnPolicy,OrderReturnReason,OrderCancelItem,OrderReturnItemImage)
 # from myutils.preffered_vendors import get_preferred_vendors
 from checkout.viewsets import UserAddressSerializer, NewUserAddressSerializer
 from customercredit.models import CreditReconciliationSummary, CustomerCredit
@@ -38,12 +38,13 @@ from rest_framework.decorators import (api_view, authentication_classes,
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
+from rest_framework.parsers import MultiPartParser, FormParser
 from support.models import Query
 from wishlist.models import Wishlist
 from objdict import ObjDict
 
 from .models import UserAddress, UserPreferredVendor, UserProfile
-from .views import send_order_cancel_notification,send_item_order_return_notification
+from .views import send_order_cancel_notification,send_item_order_return_notification,get_order_item_return_avail_quantity
 from rest_framework.generics import UpdateAPIView
 from django.utils.translation import gettext_lazy as _
 from django.conf import settings
@@ -631,11 +632,22 @@ def vendor_list_by_profile(request, pk):
 
 class OrderReturnItemSerializer(serializers.ModelSerializer):
 
+    ordered_quantity = serializers.SerializerMethodField()
+
+    def get_ordered_quantity(self,obj):
+        if obj.order_line:
+            return obj.order_line.quantity
+        else:
+            return None
+
+
     class Meta:
         model = OrderReturnItem
         fields = (
             'id',
             'vendor_product',
+            'order_line',
+            'ordered_quantity',
             'quantity',
 
         )
@@ -2310,16 +2322,18 @@ def order_item_cancel(request,order_id,item_id):
 class Order_return_ck_Serializer(serializers.Serializer):
     reason= serializers.CharField(required=True, allow_blank=True)
     comments= serializers.CharField(required=True, allow_blank=True)
-    order =  serializers.CharField(required=True, allow_blank=True)
+    order_id =  serializers.CharField(required=True, allow_blank=True)
 
 
     def create(self, validated_data):
         request = self.context.get('request')
+        order = self.context.get('order')
         # print(request.data)
         reason = validated_data.get("reason")
-        order = validated_data.get("order")
+        order_id = validated_data.get("order_id")
+        comments = validated_data.get("comments")
         con = OrderReturnReason.objects.get(id=reason)
-        order=get_object_or_404(Order.objects.select_related(), pk=order, user=request.user)
+        # order=get_object_or_404(Order.objects.select_related(), pk=order, user=request.user)
         # print(order,"order")
         order_return = {
                 "order" : order,
@@ -2331,6 +2345,9 @@ class Order_return_ck_Serializer(serializers.Serializer):
                 }
 
         order_return = OrderReturn.objects.create(**order_return)
+        order_return = OrderReturn.objects.filter(order=order)
+        send_item_order_return_notification(request,order,comments,reason,"Submitted",order_return)
+
         return validated_data
 
 
@@ -2338,8 +2355,10 @@ class Order_return_ck_Serializer(serializers.Serializer):
 @permission_classes((IsAuthenticated,))
 @authentication_classes((TokenAuthentication,BasicAuthentication,SessionAuthentication))
 def order_return_ck(request,order_id):
-    """     {"reason":1,
-    "comments" : "asdfasdfas"} """
+    """     {
+    "reason":1,
+    "comment" : "asdfasdfas"
+    } """
 
 
     try:
@@ -2376,15 +2395,15 @@ def order_return_ck(request,order_id):
         # order=Order.objects.get(id=order_id, user=request.user)
         data_dict = {}
         reason = request.data.get("reason")
-        comments = request.data.get("comments")
-        data_dict.update({'reason': reason,"comments":comments, 'order' : order_id})
-        serializer = Order_return_ck_Serializer(data=[data_dict], many=True,  context={'request': request, })
+        comments = request.data.get("comment")
+        data_dict.update({'reason': reason,"comments":comments, 'order_id' : order_id})
+        serializer = Order_return_ck_Serializer(data=[data_dict], many=True,  context={'request': request,'order':order })
         if serializer.is_valid(raise_exception=True):
             with transaction.atomic():
                 # OrderReturn.objects.create(order=order, vendor_id=order.vendor_id, customer=request.user, comments=comments, reason=con, status=OrderReturn.SUBMITTED)
                 serializer.save()
-            send_order_cancel_notification(request,order.id,reason)
-            return Response(serializer.data, status=201)
+            response = {"message":"Your order return request has been successfully submitted."}
+            return Response(response, status=201)
         return Response(serializer.errors, status=400)
 
 from django.db.models import F, Q, Sum
@@ -2446,7 +2465,7 @@ def get_shipping_charges_after_return_item(order,order_item,return_quantity,orde
     # tup=calc_shp_chargs(vendor,total,total_weight_in_grams)
     shipping_charges = decimal.Decimal(shp_chrgs)
 
-    # print(shipping_charges,total,'new_order_value')
+    # print(shipping_charges,total,'new_order_value',order.old_return_total)
     return shipping_charges,total
 
 
@@ -2466,7 +2485,8 @@ class NewOrderReturnItemSerializer(serializers.Serializer):
         order_id = validated_data.get("order")
         item_id = validated_data.get("order_item")
         return_quantity = validated_data.get("quantity_to_return")
-        comments = validated_data.get("comments"),
+        comments = validated_data.get("comments")
+        images = dict((request.data).lists()).get('image',None)
 
         try:
             con = OrderReturnReason.objects.get(id=reason)
@@ -2530,22 +2550,13 @@ class NewOrderReturnItemSerializer(serializers.Serializer):
                 order_return.save()
 
 
-                # if settings.ECOMM_COUNTRY == "UK":
-                #     files = []
-                #     files.append(item_dict.get('image',None))
-                #     files.append(item_dict.get('image1',None))
-                #     files.append(item_dict.get('image2',None))
-                #     files.append(item_dict.get('image3',None))
-                #     files.append(item_dict.get('image4',None))
-                #     image =item_dict.get('image',None)
-                #     image1 =item_dict.get('image1',None)
-                #     if not image1 and not image:
-                #         msg = 'Please add image for the item.'
-                #         raise OrderReturnException(msg)
+                if settings.ECOMM_COUNTRY == "UK":
+                    if not images:
+                        raise serializers.ValidationError({'error':'Please add images. !'})
 
-                #     for file in files:
-                #         if file:
-                #             OrderReturnItemImage.objects.create(order_return_item=order_return_item,image=file)
+                    for file in images:
+                        if file:
+                            OrderReturnItemImage.objects.create(order_return_item=order_return_item,image=file)
                
                 ReturnProductStockRecord.objects.create(
                     order_return=order_return, order_return_item=order_return_item, order=order, vendor_product=orderitem.vendor_product, quantity=return_quantity)
@@ -2560,68 +2571,183 @@ class NewOrderReturnItemSerializer(serializers.Serializer):
    
         
 
-@api_view(['GET','POST'])
-@permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication,BasicAuthentication,SessionAuthentication))
-def order_item_return_ck(request,order_id,item_id):
-    """     {
-    "reason":1,
-    "comments" : "asdfasdfas",
-    "quantity_to_return" : 1
-    } """
+# @api_view(['GET','POST'])
+# @permission_classes((IsAuthenticated,))
+# @authentication_classes((TokenAuthentication,BasicAuthentication,SessionAuthentication))
+# def order_item_return_ck(request,order_id,item_id):
+#     """     {
+#     "reason":1,
+#     "comments" : "asdfasdfas",
+#     "quantity_to_return" : 1
+#     } """
 
-    try:
-        # ord_status = [Order.SUBMITTED,Order.PROCESSED]
-        order=Order.objects.get(pk=order_id,user=request.user.id,status=Order.COMPLETED)
-        order_item=OrderItem.objects.get(pk=item_id,order=order)
-    except Order.DoesNotExist:
-        return Response({'error':'Order does not Exist'},status=status.HTTP_404_NOT_FOUND)
-    except OrderItem.DoesNotExist:
-        return Response({'error':'Order item does not Exist'},status=status.HTTP_404_NOT_FOUND)
+#     try:
+#         # ord_status = [Order.SUBMITTED,Order.PROCESSED]
+#         order=Order.objects.get(pk=order_id,user=request.user.id,status=Order.COMPLETED)
+#         order_item=OrderItem.objects.get(pk=item_id,order=order)
+#     except Order.DoesNotExist:
+#         return Response({'error':'Order does not Exist'},status=status.HTTP_404_NOT_FOUND)
+#     except OrderItem.DoesNotExist:
+#         return Response({'error':'Order item does not Exist'},status=status.HTTP_404_NOT_FOUND)
         
 
 
-    if request.method == 'GET':
+#     if request.method == 'GET':
+#         return_reason = OrderReturnReason.objects.all()
+#         r = [{res.id:res.title} for res in return_reason ]
+#         today = datetime.datetime.now()
+#         formatedDate = today.strftime("%Y-%m-%d")
+#         order_item = Order_itemsSerializer(order_item)
+
+#         order_return = OrderReturn.objects.filter(order=order)
+#         order_return_items = OrderReturnItem.objects.filter(order_return__in=order_return)
+#         order_return_serializer = OrderReturnSerializer(order_return,many=True)
+#         # order_return_item_serializer = OrderReturnItemSerializer(order_return_items,many=True)
+#         response = {'return_form_for' : str(order), 'order_date' : order.order_date, 'payment_method' : order.payment_method, 'sold_by' : order.vendor_title, 'order_status' : order.status, 'ordert_total' : order.order_total, 'shipping_charges' : order.shipping_charges,'order_item':order_item.data}
+#         response["return_reason"] = r
+#         response["order_return"] = order_return_serializer.data
+#         # response["order_return_items"] = r
+#         return Response(response)
+
+#     if request.method == 'POST':
+#         # order=Order.objects.get(id=order_id, user=request.user)
+#         data_dict = {}
+#         # returned_total = OrderItem.objects.exclude(
+#         #                 id=item_id).filter(order__id=order_id).aggregate(Sum('item_total'))
+#         # print(returned_total['item_total__sum'],'skkkkk')
+#         reason = request.data.get("reason")
+#         comments = request.data.get("comments")
+#         quantity_to_return = request.data.get("quantity_to_return")
+#         data_dict.update({'reason': reason,"comments":comments, 'order' : order_id,'order_item':item_id,'quantity_to_return':quantity_to_return})
+#         serializer = NewOrderReturnItemSerializer(data=[data_dict], many=True,  context={'request': request, })
+#         if serializer.is_valid(raise_exception=True):
+#             with transaction.atomic():
+#                 # OrderReturn.objects.create(order=order, vendor_id=order.vendor_id, customer=request.user, comments=comments, reason=con, status=OrderReturn.SUBMITTED)
+#                 serializer.save()
+#             # send_order_cancel_notification(request,order.id,reason)
+            # response = {"message":"Your order item return request has been successfully submitted."}
+            # return Response(response, status=201)
+#         return Response(serializer.errors, status=400)
+
+
+
+# def get_avail_quantity(order,order_item):
+#     available_quantity = 0
+#     order_items = OrderItem.objects.select_related('vendor_product').select_related('vendor_product__product').filter(
+#         order=order)
+
+#     order_items_list = list(order_items)
+#     avail_return_items_list = get_return_items_list(order_items_list)
+
+#     order_returned_dict = collections.defaultdict(list)
+#     order_return_items = OrderReturnItem.objects.filter(order=order)
+#     for order_return_item in order_return_items:
+#         order_returned_dict[order_return_item.order_line.id].append(order_return_item.quantity)
+
+#     # todo - fetch already returned items and their quantities
+#     for oi in order_items:
+#         if oi.id in avail_return_items_list:
+#             returned_quantity = 0
+#             if oi.id in order_returned_dict.keys():
+#                 returned_quantity = sum(order_returned_dict[oi.id])
+#             avail_quant = oi.quantity - returned_quantity
+#             per_item_amt = oi.item_total / oi.quantity
+#             avail_amount = round(avail_quant * per_item_amt, 2)
+#             if avail_quant > 0:
+#                 available_quantity = avail_quant
+                
+
+#     return available_quantity
+
+# def get_order_item_return_avail_quantity(order,order_item):
+#     remaining_qt = 0
+#     item_returned = False
+#     order_returned_dict = collections.defaultdict(list)
+#     order_return_items = OrderReturnItem.objects.filter(order=order)
+#     for order_return_item in order_return_items:
+#         order_returned_dict[order_return_item.order_line.id].append(order_return_item.quantity)
+
+#     if order_item.id in order_returned_dict.keys():
+#         returned_quantity = order_returned_dict.get(order_item.id)
+#         if int(sum(returned_quantity)) < order_item.quantity:
+#             remaining_qt =order_item.quantity - int(sum(returned_quantity))
+#         elif int(sum(returned_quantity)) == order_item.quantity:
+#             remaining_qt = 0
+#             item_returned = True
+#     else:
+#         remaining_qt =order_item.quantity
+
+#     return remaining_qt,item_returned
+
+
+class OrderReturnItemView(APIView):
+    parser_classes = (MultiPartParser, FormParser)
+    authentication_classes = [TokenAuthentication,SessionAuthentication, BasicAuthentication]
+    permission_classes = [IsAuthenticated, ]
+
+
+    def get(self, request, *args, **kwargs):
+        """     {
+        "reason":1,
+        "comments" : "asdfasdfas",
+        "quantity_to_return" : 1
+        } """
+        order_id = kwargs.get('order_id')
+        item_id = kwargs.get('item_id')
+        try:
+            # ord_status = [Order.SUBMITTED,Order.PROCESSED]
+            order=Order.objects.get(pk=order_id,user=request.user.id,status=Order.COMPLETED)
+            order_item=OrderItem.objects.get(pk=item_id,order=order)
+        except Order.DoesNotExist:
+            return Response({'error':'Order does not Exist'},status=status.HTTP_404_NOT_FOUND)
+        except OrderItem.DoesNotExist:
+            return Response({'error':'Order item does not Exist'},status=status.HTTP_404_NOT_FOUND)
+            
+        remaining_qt,item_returned = get_order_item_return_avail_quantity(order,order_item)
+
         return_reason = OrderReturnReason.objects.all()
         r = [{res.id:res.title} for res in return_reason ]
         today = datetime.datetime.now()
         formatedDate = today.strftime("%Y-%m-%d")
         order_item = Order_itemsSerializer(order_item)
-
         order_return = OrderReturn.objects.filter(order=order)
         order_return_items = OrderReturnItem.objects.filter(order_return__in=order_return)
         order_return_serializer = OrderReturnSerializer(order_return,many=True)
         # order_return_item_serializer = OrderReturnItemSerializer(order_return_items,many=True)
-        response = {'return_form_for' : str(order), 'order_date' : order.order_date, 'payment_method' : order.payment_method, 'sold_by' : order.vendor_title, 'order_status' : order.status, 'ordert_total' : order.order_total, 'shipping_charges' : order.shipping_charges,'order_item':order_item.data}
+        response = {'return_form_for' : str(order),
+                'remaining_qt':remaining_qt,
+                'item_returned':item_returned,
+                'order_date' : order.order_date, 
+                'payment_method' : order.payment_method,
+                'sold_by' : order.vendor_title,
+                'order_status' : order.status,
+                'ordert_total' : order.order_total,
+                'shipping_charges' : order.shipping_charges,
+                'order_item':order_item.data
+                }
         response["return_reason"] = r
         response["order_return"] = order_return_serializer.data
         # response["order_return_items"] = r
         return Response(response)
 
-    if request.method == 'POST':
-        # order=Order.objects.get(id=order_id, user=request.user)
+
+    def post(self, request, *args, **kwargs):
+      
+        order_id = kwargs.get('order_id')
+        item_id = kwargs.get('item_id')
+        # images = dict((request.data).lists())['image']
         data_dict = {}
-        # returned_total = OrderItem.objects.exclude(
-        #                 id=item_id).filter(order__id=order_id).aggregate(Sum('item_total'))
-        # print(returned_total['item_total__sum'],'skkkkk')
         reason = request.data.get("reason")
-        comments = request.data.get("comments")
+        comments = request.data.get("comment")
         quantity_to_return = request.data.get("quantity_to_return")
         data_dict.update({'reason': reason,"comments":comments, 'order' : order_id,'order_item':item_id,'quantity_to_return':quantity_to_return})
         serializer = NewOrderReturnItemSerializer(data=[data_dict], many=True,  context={'request': request, })
         if serializer.is_valid(raise_exception=True):
             with transaction.atomic():
-                # OrderReturn.objects.create(order=order, vendor_id=order.vendor_id, customer=request.user, comments=comments, reason=con, status=OrderReturn.SUBMITTED)
                 serializer.save()
-            # send_order_cancel_notification(request,order.id,reason)
             response = {"message":"Your order item return request has been successfully submitted."}
             return Response(response, status=201)
-        return Response(serializer.errors, status=400)
-
-
-
-
-
-
+        else:
+            return Response(serializer.errors, status=400)
 
 

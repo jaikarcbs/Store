@@ -46,8 +46,8 @@ class NewDownloadOrdersForm(forms.Form):
                     ('5', 'Completed'),
                     )
 
-    from_date = forms.DateField(widget=forms.TextInput(attrs={'type': 'date'}), required=False)
-    thru_date = forms.DateField(widget=forms.TextInput(attrs={'type': 'date'}), required=False)
+    from_date = forms.DateField(widget=forms.TextInput(attrs={'type': 'date'}), required=True)
+    thru_date = forms.DateField(widget=forms.TextInput(attrs={'type': 'date'}), required=True)
     order_status = forms.ChoiceField(choices=ORDER_STATUSES, required=False)
     detailed_orders = forms.BooleanField(initial=False,required=False)
 
