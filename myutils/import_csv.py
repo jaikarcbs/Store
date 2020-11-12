@@ -325,6 +325,7 @@ def import_products(file,app):
 
     prod_qs = app.Product.objects.all()
     prod_dict = dict([(prod.slug, prod) for prod in prod_qs])
+    prod_id_dic = dict([(prod.prod_id, prod) for prod in prod_qs])
 
     brand_qs = app.Brand.objects.all()
     brand_dict = dict([(brand.slug, brand) for brand in brand_qs])
@@ -443,6 +444,8 @@ def import_products(file,app):
 
             meta_keywords = None
             meta_description = None
+            prod_id = None
+            brand_abrv = None
 
             cats = []
 
@@ -801,6 +804,16 @@ def import_products(file,app):
                                 # raise e
                                 # not able to fetch image from url
 
+                elif field == "prod_id":
+                    if value:
+                        prod_id = value
+                    else:
+                        error_in_row = True
+                        record_error += "Please Enter Product Id ! ;"
+
+                elif field == "brand_abrv":
+                    brand_abrv = value
+
                 else:
 
                     attr_slug = None
@@ -830,7 +843,7 @@ def import_products(file,app):
                     # TODO:
                     # if product already exists update it
                     # else create it
-                    if slug in prod_dict:
+                    if slug in prod_dict or prod_id or prod_id_dict:
                         # update only image details as of now *********
                         # now update takes some other fields (description, detail_description, manufacturer, brand,
                         # technical_sheet_filepath, brochure_url, directions_for_use_url, tax_class, weight_in_grams,
@@ -1042,13 +1055,20 @@ def import_products(file,app):
                                 product.image4.save(
                                     "image4.jpg", File(img_temp4), save=True)
                                 # update_fields.append('image4')
+                            if prod_id:
+                                product.prod_id = prod_id
+                                update_fields.append('prod_id')
+                            if sku:
+                                product.brand_abrv = brand_abrv
+                                update_fields.append('brand_abrv')
+
 
                             if description or detail_description or manufacturer or brand or technical_sheet_filepath \
                                     or brochure_url or directions_for_use_url or tax_class or weight_in_grams\
                                     or is_base_product or cod_not_applicable or is_a_product_variant or base_product \
                                     or sku or hsn_code or meta_keywords or meta_description or brand_info \
                                     or category_updated or inter_state_taxes_updated or intra_state_taxes_updated \
-                                    or img_temp or img_temp2 or img_temp3 or img_temp4:
+                                    or img_temp or img_temp2 or img_temp3 or img_temp4 or prod_id or brand_abrv:
                                 product.save(update_fields=update_fields)
                                 objects_added_modified += 1
                     else:
@@ -1073,7 +1093,8 @@ def import_products(file,app):
                                 weight_in_grams=weight_in_grams, is_base_product=is_base_product,
                                 cod_not_applicable=cod_not_applicable, is_a_product_variant=is_a_product_variant,
                                 base_product=base_product, sku=sku, hsn_code=hsn_code, meta_keywords=meta_keywords,
-                                meta_description=meta_description,image1_slug=image_url_slug,image2_slug=image_url2_slug,image3_slug=image_url3_slug,image4_slug=image_url4_slug)
+                                meta_description=meta_description,image1_slug=image_url_slug,image2_slug=image_url2_slug,
+                                image3_slug=image_url3_slug,image4_slug=image_url4_slug,prod_id=prod_id,brand_abrv=brand_abrv)
 
 
                             for cat in cats:

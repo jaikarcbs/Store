@@ -398,6 +398,14 @@ class ProductForm(forms.ModelForm):
                 Div(Field('reward_points'), css_class="col-md-6"),
                 css_class='row'
             ),
+              Div(
+                Div(Field('prod_id'), css_class="col-md-6"),
+                css_class='row'
+            ),
+              Div(
+                Div(Field('brand_abrv'), css_class="col-md-6"),
+                css_class='row'
+            ),
         )
 
     class Meta:
@@ -434,12 +442,15 @@ class ProductForm(forms.ModelForm):
     'base_product',
     'hsn_code',
     'reward_points',
+    'prod_id',
+    'brand_abrv',
     )
 
     def clean(self):
         is_base_product = self.cleaned_data.get("is_base_product")
         is_a_product_variant = self.cleaned_data.get("is_a_product_variant")
         base_product = self.cleaned_data.get("base_product")
+        prod_id = self.cleaned_data.get("prod_id")
 
         # import pdb; pdb.set_trace()
         if is_base_product == True and is_a_product_variant==True:
@@ -453,6 +464,11 @@ class ProductForm(forms.ModelForm):
         if is_base_product == True and base_product:
             raise forms.ValidationError(
                 "Please de select base product. A base product cannot have a base product !" )
+        return self.cleaned_data
+
+        if not prod_id:
+            raise forms.ValidationError(
+                "This field Cannot Blank" )
         return self.cleaned_data
 
 
