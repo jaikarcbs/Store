@@ -1159,8 +1159,11 @@ class Move_to_wishlist_serializer(serializers.Serializer):
 
     def create(self, validated_data):
         cart_item_id = validated_data.get("cart_item_id")
-
-        cart_data = CartItem.objects.get(id=cart_item_id)
+        try:
+            cart_data = CartItem.objects.get(id=cart_item_id)
+        except  CartItem.DoesNotExist:
+            raise serializers.ValidationError({"error":'Cart item does not Exist.!'})
+            
         item_id = cart_data.id
         cart_id = cart_data.cart_id
         vendor_id = cart_data.vendor_product.vendor.id
@@ -1189,17 +1192,17 @@ class Move_to_wishlist_serializer(serializers.Serializer):
 
                         WishlistItem.objects.get(
                             wishlist=wishlist, vendor_product=vendor_product)
-                        raise serializers.ValidationError('This Product already exists in your wishlist !')
+                        raise serializers.ValidationError({"error":'This Product already exists in your wishlist !'})
 
                     except  WishlistItem.DoesNotExist:
                         WishlistItem.objects.create(
                             wishlist=wishlist, vendor_product=vendor_product)
 
                     except WishlistItem.MultipleObjectsReturned:
-                        raise serializers.ValidationError('This Product already exists in your wishlist !')
+                        raise serializers.ValidationError({"error":'This Product already exists in your wishlist !'})
 
         except Exception as e:
-            raise serializers.ValidationError(e)
+            raise serializers.ValidationError({"error":e})
             # pass
 
         if cart_item:
@@ -1209,7 +1212,7 @@ class Move_to_wishlist_serializer(serializers.Serializer):
 
 @api_view(["GET" , "POST"])
 @permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication,))
+@authentication_classes((TokenAuthentication,BasicAuthentication,SessionAuthentication))
 def move_to_wishlist(request):
     '''{
     "cart_item_id":1
