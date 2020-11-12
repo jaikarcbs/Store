@@ -1163,7 +1163,7 @@ class Move_to_wishlist_serializer(serializers.Serializer):
             cart_data = CartItem.objects.get(id=cart_item_id)
         except  CartItem.DoesNotExist:
             raise serializers.ValidationError({"error":'Cart item does not Exist.!'})
-            
+
         item_id = cart_data.id
         cart_id = cart_data.cart_id
         vendor_id = cart_data.vendor_product.vendor.id
@@ -1212,7 +1212,7 @@ class Move_to_wishlist_serializer(serializers.Serializer):
 
 @api_view(["GET" , "POST"])
 @permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication,BasicAuthentication,SessionAuthentication))
+@authentication_classes((TokenAuthentication,))
 def move_to_wishlist(request):
     '''{
     "cart_item_id":1
