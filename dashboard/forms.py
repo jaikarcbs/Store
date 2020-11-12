@@ -1971,6 +1971,14 @@ class VendorProductForm(forms.ModelForm):
                 Div(Field('visible_to_custom_cat'), css_class="col-md-6"),
                 css_class='row'
             ),
+            Div(
+                Div(Field('dealer_price'), css_class="col-md-6"),
+                css_class='row'
+            ),
+              Div(
+                Div(Field('cost_price'), css_class="col-md-6"),
+                css_class='row'
+            ),
 
         )
 
@@ -1991,6 +1999,8 @@ class VendorProductForm(forms.ModelForm):
     'home_cat_page_rank',
     'home_brand_page_rank',
     'visible_to_custom_cat',
+    'dealer_price',
+    'cost_price',
     )
 
     def clean(self):
