@@ -643,6 +643,10 @@ class Product(TimeStampedModel, TitleDescriptionModel):
     reward_points = models.DecimalField(max_digits=9, decimal_places=2, default=0, blank=True, null=True)
     bar_code = models.CharField(max_length=50,blank=True,null=True)
 
+    prod_id =  models.CharField(max_length=50,blank=True,null=True) # unique id might be bar code or something else
+    brand_abrv =  models.CharField(max_length=50,blank=True,null=True) # abbreviation of brand name
+
+
     def get_weight_in_grams(self):
         return self.weight_in_grams
 
@@ -959,6 +963,9 @@ class VendorProduct(TimeStampedModel):
 
     threshold_qty = models.PositiveSmallIntegerField(default=0,blank=True, null=True)
 
+    dealer_price = models.DecimalField(max_digits=9, decimal_places=2, default=0.0) # price from dealer
+    cost_price = models.DecimalField(max_digits=9, decimal_places=2, default=0.0) # price of cost
+    
     def get_product_attributes(self):
         return self.product.get_product_attributes()
 
