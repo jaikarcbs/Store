@@ -76,16 +76,20 @@ class OrderItemSerializer(serializers.ModelSerializer):
     order_item_taxes = OrderItemTaxSerializer(many=True)
     product_image_url = serializers.SerializerMethodField()
     product_slug = serializers.SerializerMethodField()
+    vendor_id = serializers.SerializerMethodField()
 
 
     def get_product_image_url(self,obj):
-        if obj.vendor_product.product.image:
+        if obj.vendor_product.product.image :
             return obj.vendor_product.product.image.url
         else:
-            return obj.vendor_product.product.image
+            return None
     
     def get_product_slug(self,obj):
        return obj.vendor_product.product.slug
+
+    def get_vendor_id(self,obj):
+       return obj.vendor_product.vendor.id
 
 
 
@@ -99,6 +103,7 @@ class OrderItemSerializer(serializers.ModelSerializer):
             'title',
             'vendor_product',
             'product_slug',
+            'vendor_id',
             'product_image_url',
             'quantity',
             'price_excl_tax',
