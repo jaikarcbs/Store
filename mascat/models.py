@@ -304,6 +304,8 @@ class Product(TimeStampedModel, TitleDescriptionModel):
 
     bar_code = models.CharField(max_length=50, blank=True, null=True)
     
+    prod_id =  models.CharField(max_length=50,blank=True,null=True) # unique id might be bar code or something else
+    brand_abrv =  models.CharField(max_length=50,blank=True,null=True) # abbreviation of brand name
     def get_weight_in_grams(self):
         return self.weight_in_grams
 

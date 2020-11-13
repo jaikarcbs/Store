@@ -1052,7 +1052,7 @@ def download_orders(request, vendor_slug, from_date, thru_date,order_s,order_det
     response['Content-Disposition'] = 'attachment; filename="%s"' % (filename)
 
     writer = csv.writer(response, encoding='utf-8')
-
+    o_items = []
     # orders_qs=Order.objects.filter(vendor__slug=vendor_slug)
 
     if order_detailed:
@@ -1220,8 +1220,6 @@ def download_orders(request, vendor_slug, from_date, thru_date,order_s,order_det
             'Vendor Title',
             'Payment Method',
             'Delivery Option Title',
-            'Delivery Option Percent',
-            'Delivery Option Charges',
             'shipping Charges', 
             'order Total',
 
@@ -1240,8 +1238,6 @@ def download_orders(request, vendor_slug, from_date, thru_date,order_s,order_det
                 order.vendor_title,
                 order.payment_method,
                 order.delivery_option_title,
-                order.delivery_option_percent,
-                order.delivery_option_charges,
                 order.shipping_charges,
                 order.order_total,
 
@@ -3654,6 +3650,7 @@ def download_all_vendor_orders(request, from_date, thru_date, vendors_list, list
     response['Content-Disposition'] = 'attachment; filename="%s"' % (filename)
 
     writer = csv.writer(response, encoding='utf-8')
+    o_items = []
     # orders_qs=Order.objects.filter(vendor__slug=vendor_slug)
 
     if order_detailed_admin:
@@ -3911,8 +3908,6 @@ def download_all_vendor_orders(request, from_date, thru_date, vendors_list, list
             'Vendor Title',
             'Payment Method',
             'Delivery Option Title',
-            'Delivery Option Percent',
-            'Delivery Option Charges',
             'shipping Charges', 
             'order Total',
 
@@ -3931,8 +3926,6 @@ def download_all_vendor_orders(request, from_date, thru_date, vendors_list, list
                 order.vendor_title,
                 order.payment_method,
                 order.delivery_option_title,
-                order.delivery_option_percent,
-                order.delivery_option_charges,
                 order.shipping_charges,
                 order.order_total,
 
@@ -7943,7 +7936,6 @@ import os
 import json
 
 def vendor_dashboard_upload_image(request,vendor_slug,template_name='dashboard/vendor_dashboard_catalog_setup_image_upload.html'):
-    
     use_shared_catalog = USE_SHARED_CATALOG
     assert vendor_slug
 
@@ -8025,9 +8017,46 @@ def super_admin_dashboard_upload_image(request,template_name='dashboard/super_ad
     if request.method == 'POST':
         response = {'files': []}
         # Loop through our files in the files list uploaded
+
+        if USE_SHARED_CATALOG == True:
+            # pass
+            prod_records = Product.objects.all()
+            prod_record_dict = {}
+            for prod_record in prod_records:
+                prod_record_dict[prod_record.prod_id] = prod_record
+
         with transaction.atomic():
+
             for image in request.FILES.getlist('file'):
+
+                if USE_SHARED_CATALOG == True:
+                    image_name_str = image.name
+                    image_name_parts = image_name_str.split(".")
+                    image_name_with_idx = image_name_parts[0]
+                    file_extension = image_name_parts[1]
+                    image_names = image_name_with_idx.split("_")
+                    image_name = image_names[0]
+                    image_idx = None
+                    if len(image_names)>1:
+                        image_idx = image_names[1]
+                    if image_name in prod_record_dict.keys():
+                        # print(image_name, file_extension,"name and extensions split", image_idx)
+                        product_rec = prod_record_dict.get(image_name)
+                        if product_rec:
+                            if not image_idx:
+                                product_rec.image = image
+                            else:
+                                if int(image_idx) == 1:
+                                    product_rec.image = image
+                                elif int(image_idx) == 2:
+                                    product_rec.image2 = image
+                                elif int(image_idx) == 3:
+                                    product_rec.image3 = image
+                                else:
+                                    product_rec.image4 = image
+                    product_rec.save()
                 # Create a new entry in our database
+
                 new_image = Picture(title=image.name)
                 # Save the image using the model's ImageField settings
                 # print image.name, image.file, image.size
@@ -8050,6 +8079,7 @@ def super_admin_dashboard_upload_image(request,template_name='dashboard/super_ad
                     # 'message':messages.success(request,message),
 
                 })
+
             # return render(request, template_name,locals() )
         return HttpResponse(json.dumps(response), content_type='application/json')
 

@@ -29,6 +29,9 @@ from . import cart2
 from .models import CartItem
 import logging
 logger = logging.getLogger(__name__)
+from wishlist.models import Wishlist, WishlistItem
+from django.contrib import messages
+from django.http import Http404
 
 # from myutils.preffered_vendors import get_preferred_vendors
 
@@ -1122,3 +1125,117 @@ def get_cart_items(request,cart_id):
         import traceback; traceback.print_exc();
         logger.exception("unexpected error!")
         raise e
+
+
+# move to wishlist
+def get_single_item(request, item_id, cust_cart_id=None):
+    item=None
+    if not cust_cart_id:
+        try:
+            item=CartItem.objects.\
+                select_related('vendor_product').\
+                select_related('vendor_product__product').\
+                select_related('vendor_product__vendor').get(id = item_id, cart_id= _cart_id(request))
+        except CartItem.DoesNotExist:
+            pass
+    else:
+        try:
+            item=CartItem.objects.\
+                select_related('vendor_product').\
+                select_related('vendor_product__product').\
+                select_related('vendor_product__vendor').get(id = item_id, cart_id= cust_cart_id)
+        except CartItem.DoesNotExist:
+            pass
+
+    return item
+
+
+
+
+class Move_to_wishlist_serializer(serializers.Serializer):
+    cart_item_id = serializers.IntegerField()
+    new_char = serializers.CharField(required=False, allow_blank=True)
+
+
+    def create(self, validated_data):
+        cart_item_id = validated_data.get("cart_item_id")
+        try:
+            cart_data = CartItem.objects.get(id=cart_item_id)
+        except  CartItem.DoesNotExist:
+            raise serializers.ValidationError({"error":'Cart item does not Exist.!'})
+
+        item_id = cart_data.id
+        cart_id = cart_data.cart_id
+        vendor_id = cart_data.vendor_product.vendor.id
+        vendor_product_slug = cart_data.vendor_product.product.slug
+
+
+
+        request = self.context.get('request')
+
+        if not cart_id:
+            cart_item = get_single_item(request, item_id)
+        else:
+            cart_item = get_single_item(request, item_id, cart_id)
+        try:
+            vendor_product = VendorProduct.objects.get(
+                product__slug=vendor_product_slug, vendor_id=vendor_id, product__is_active=True, is_active=True)
+            wishlist, created = Wishlist.objects.get_or_create(
+                customer=request.user)
+
+        except Exception as e:
+            raise serializers.ValidationError({"error":"Oops something happened. Try after some time."})
+
+        if wishlist:
+            if created:
+                WishlistItem.objects.create(
+                    wishlist=wishlist, vendor_product=vendor_product)
+            else:
+                try:
+
+                    WishlistItem.objects.get(
+                        wishlist=wishlist, vendor_product=vendor_product)
+                    raise serializers.ValidationError({"error":'This Product already exists in your wishlist !'})
+
+                except  WishlistItem.DoesNotExist:
+                    WishlistItem.objects.create(
+                        wishlist=wishlist, vendor_product=vendor_product)
+
+                except WishlistItem.MultipleObjectsReturned:
+                    raise serializers.ValidationError({"error":'This Product already exists in your wishlist !'})
+
+            # pass
+
+        if cart_item:
+            cart_item.delete()
+
+
+
+@api_view(["GET" , "POST"])
+@permission_classes((IsAuthenticated,))
+@authentication_classes((TokenAuthentication,))
+def move_to_wishlist(request):
+    '''{
+    "cart_item_id":1
+    }
+    '''
+    if request.method == "GET":
+        cart_data = {}
+        final = {}
+        data = CartItem.objects.filter(user=request.user)
+        for i in data:
+            cart_data[i.id] =  str(i.vendor_product.product)
+        final["all_product_in_cart"] = cart_data
+        return Response(final)
+
+    if request.method == "POST":
+        data=request.data
+        data.update({"new_char" : "asdfasdf"})
+        serializer = Move_to_wishlist_serializer(data=[data],many=True,  context={'request': request, })
+        if serializer.is_valid(raise_exception=True):
+            with transaction.atomic():
+                serializer.save()
+                response = {'message':"Product added to Wishlist.."}
+            return Response(response, status=201)
+        return Response(serializer.errors, status=400)
+
