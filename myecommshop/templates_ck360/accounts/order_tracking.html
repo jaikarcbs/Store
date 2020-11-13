@@ -636,7 +636,7 @@ body {
 
 
 <div id="yourOrders" role="main">
-<div class="container-fluid mt-2 mb-5 d-block d-sm-block d-md-none">
+<div class="container-fluid mt-2 mb-5 d-block d-sm-none">
   <div class="row">
     <div class="col-md-4">
       {% include 'your_account_menu.html'%}
@@ -885,9 +885,10 @@ body {
 </div>
 </div>
 </div>
+</div>
 
 <div id="yourOrders" role="main">
-<div class="container-fluid mt-2 mb-5 d-none d-sm-none d-md-none d-lg-none">
+<div class="container-fluid mt-2 mb-5 d-none d-sm-block d-md-none">
   <div class="row">
     <div class="col-sm-12">
       {% include 'your_account_menu.html'%}
@@ -1136,106 +1137,28 @@ body {
 </div>
 </div>
 </div>
-
+</div>
 
 <div id="yourOrders" role="main">
-<div class="container-fluid mt-5 mb-5 d-none d-md-block d-lg-none">
-  <div class="row">
-    <div class="col-md-4">
+<div class="container-fluid mt-2 mb-5 d-none d-md-block d-lg-none">
+   <div class="row" >
+    <div class="col-md-4" >
       {% include 'your_account_menu.html'%}
     </div>
     {% if order_items %}
-    <div class="col-md-8">
+    <div class="col-md-8" >
         <div class="card-body">
-                    <div class="row ml-5">
-                        <div class="col-md-11 col-11">
-                               <div class="progress">
-                                <i class="fa fa-circle-o circle_left text-white" style="font-size:16px"></i>
-                                <div id="tracking_bar" class="progress-bar bg_green"
-                                    style="width:{{bar_width}}%; border-top-left-radius: 7px; border-bottom-left-radius: 7px;">
-                                </div>
-
-
-
-                                {% if show_cancelled %}
-                                    <i id="processing_stop" class="fa fa-circle-o circle_right text-white "
-                                    style="font-size:16px; margin-left: 30%; position: absolute;"></i>
-                                {% endif %}
-
-                                {% if show_processing %}
-                                    
-                                <i id="processing_stop" class="fa fa-circle-o circle_right text-white "
-                                    style="font-size:16px; margin-left: 30%; position: absolute;"></i>
-                                {% endif %}
-                                {% if show_shipped %}
-                                    
-                                <i id="shipped_stop" class="fa fa-circle-o circle_right text-white "
-                                    style="font-size:16px; margin-left: 57%; position: absolute;"></i>
-                                {% endif %}
-                                {% if show_completed %}
-                                    
-                                <i id="delivered_stop" class="fa fa-circle-o circle_right text-white "
-                                    style="font-size:16px; margin-left:93%; position: absolute;"></i>
-                                {% endif %}
-                                {% if not  show_cancelled and not show_processing and not show_shipped %}
-                                <i class="fa fa-map-marker tracking_marker color_green" style="font-size:16px;margin-left:-5px;"></i>
-                                {% elif show_completed %}
-                                <i class="fa fa-map-marker tracking_marker color_green" style="font-size:16px;margin-left:-6px;"></i>
-                                {% else %}
-                                <i class="fa fa-map-marker tracking_marker color_green" style="font-size:16px;margin-left:-10px;"></i>
-                                {% endif %}
-                            </div>
-                             
-                        </div>
-                        {% if show_last %}
-                        <div class="col-md-1  col-1 pl-0">
-                            <img src="{% static '/images/delivered_flag.svg'%}" class="delivery_flag">
-                        </div>
-                        {% endif %}
-
-                    </div>
-                    
-                    <div class="row ml-5 border-bottom">
-                        <div class="col-md-3">
-                            <p class="mb-0 font_size_14">Ordered</p>
-                            <p class="text-muted font_size_12">{{ord_date}}</p>
-                        </div>
-                        {% for trackerdata in trackerdata_list  %}
-                        {% if show_completed and trackerdata.status == "Delivered" %}
-                            
-                        {% else %}
-                            <div class="col-md-3">
-                                <p class="mb-0 font_size_14">{{trackerdata.status|default_if_none:""}}</p>
-                                <p class="text-muted font_size_12">{{trackerdata.date|default_if_none:""}}</p>
-                            </div>
-                        {% endif %}
-                        {% endfor %}
-
-                        {% if show_last %}
-                        {% if show_completed %}
-                            <div class="col-md-3">
-                                <p class="mb-0 font_size_14 ml-5">Delivered</p>
-                                <p class="text-muted font_size_12 ml-5">{{trackerdata.date|default_if_none:""}}</p>
-                            </div>
-                        {% else %}
-                            {% if ord_exp_del_dt %}
-                                
-                                <div class="col-md-5">
-                                    <p class="mb-0 font_size_14">Delivered on {{ord_exp_del_dt}}</p>
-                                </div>
-                            {% endif %}
-                        {% endif %}
-                            
-                        {% endif %}
-                    </div>
-                    
-            <div id="orderDetails" class="ml-5">
+            <div class="row">
+                <div class="col-md-11 col-11">
+                 
+                   
+            <div id="orderDetails"  style="margin-top: 0px;">
                 {% for oi in order_items %}
                 <div class="card border-0">
                   {% with order_return_item=oi.orderreturnitem_set.all|first %}
-                <div class="card-body">
-                    <div class="row">
-                  <div class="col-md-4">
+        <div class="card-body">
+            <div class="row">
+            <div class="col-md-6">
                 <a class="d-link-normal"
                     href="{% url 'catalog_product' product_slug=oi.vendor_product.product.slug %}?vendor_slug={{ oi.order_item.vendor_product.vendor.slug }}">
                     <img alt="{{ oi.order_item.title }}"
@@ -1247,7 +1170,7 @@ body {
                     onError="this.onerror=null;this.src='/static/dist/images/{{ no_image_placeholder_path }}';">
                 </a>
             </div>
-             <div class="col-md-4">
+             <div class="col-md-6">
             <p class="mb-0"><strong>    <a class="d-link-normal"
                     href="{% url 'catalog_product' product_slug=oi.vendor_product.product.slug %}?vendor_slug={{ oi.order_item.vendor_product.vendor.slug }}">
                     {{ oi.title }}
@@ -1294,6 +1217,7 @@ body {
             </div>
             </div>
             <hr>
+
 </div>
 </div>
 </div>
@@ -1301,9 +1225,8 @@ body {
 {% if not order_items %}
   <div class="col-md-8">
   
-       
                 {% for order in order_list %}
-                <div class="card border-0">
+                <div class="card border-0" >
                 <div class="card-body">
                     <div class="row">
                         {% for oi in order.order_item_list %}
@@ -1380,13 +1303,60 @@ body {
                 </div>
             </div>
         
-            <hr>                
+                
             {% endfor %}
         </div>
         {% endif %}
 </div>
 </div>
 </div>
+
+<div class="modal fade order-return" id="myModal2" tabindex="-1" role="dialog" aria-labelledby="myModalLabel">
+<div class="modal-dialog modal-lg" role="document">
+<div class="modal-content">
+<div class="modal-header">
+<a type="button" class="close" data-dismiss="modal" aria-label="Close">
+<span aria-hidden="true">&times;</span>
+</a>
+</div>
+<div class="modal-body col-lg-12 col-md-12 col-sm-12 col-xs-12 order-return-modal add-query">
+<div id="mymodal_body">
+<h1></h1>
+</div>
+</div>
+<div class="modal-footer">
+</div>
+</div>
+</div>
+</div>
+<!-- add query modal end -->
+<!-- order return detail modal end -->
+<!-- order return detail modal start -->
+<!-- Modal -->
+<div class="modal fade order-return" id="order_return_modal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel">
+<div class="modal-dialog" role="document">
+<div class="modal-content">
+<div class="modal-header">
+<a type="button" class="close" data-dismiss="modal" aria-label="Close">
+<span aria-hidden="true">&times;</span>
+</a>
+</div>
+<div id="order_return_modal_body" class="modal-body order-return-modal add-query">
+</div>
+<div class="modal-footer">
+<button type="button" class="btn secondary-btn" data-dismiss="modal">Close</button>
+</div>
+</div>
+</div>
+</div>
+<!-- order return detail modal end -->
+</div>
+</div>
+</div>
+</div>
+
+
+
 
 
 {% endblock content_body %}
