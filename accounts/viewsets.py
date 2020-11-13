@@ -2328,13 +2328,17 @@ class Order_return_ck_Serializer(serializers.Serializer):
     def create(self, validated_data):
         request = self.context.get('request')
         order = self.context.get('order')
-        # print(request.data)
+        remaining_items = self.context.get('remaining_items',[])
+        is_order_returned = False
         reason = validated_data.get("reason")
         order_id = validated_data.get("order_id")
         comments = validated_data.get("comments")
         con = OrderReturnReason.objects.get(id=reason)
-        # order=get_object_or_404(Order.objects.select_related(), pk=order, user=request.user)
-        # print(order,"order")
+        refund_amt_total =decimal.Decimal(0.00)
+
+        if not remaining_items:
+            raise serializers.ValidationError({'error':'Oops something happened. Try again after some time!'})
+
         order_return = {
                 "order" : order,
                 "vendor_id" :order.vendor_id,
@@ -2345,15 +2349,90 @@ class Order_return_ck_Serializer(serializers.Serializer):
                 }
 
         order_return = OrderReturn.objects.create(**order_return)
-        order_return = OrderReturn.objects.filter(order=order)
-        send_item_order_return_notification(request,order,comments,reason,"Submitted",order_return)
+        for item_dict in remaining_items:
+            return_quantity = item_dict.get('quantity_to_return', 0)
+            order_quantity = item_dict.get('quantity', 0)
+            item_total = item_dict.get('item_total', 0)
+            item_id = item_dict.get('order_item_id')
+            refund = item_dict.get('refund')
+            # return_opt = item_dict.get('return_opt')
+            return_opt = 'return'
+            refund_opt = item_dict.get('refund_opt')
+            actual_order_quantity = item_dict.get('actual_order_quantity')
+             
+            orderitem=None
+            try:
+                orderitem=OrderItem.objects.get(pk=item_id,order=order)
+            except OrderItem.DoesNotExist:
+                raise serializers.ValidationError({'error':'Order item does not Exist'})
+            
+            refund_amt_total += decimal.Decimal(item_total)
 
+            returned_qty = ReturnProductStockRecord.objects.filter(
+                order=order, vendor_product=item_dict.get('vendor_product', None)).aggregate(Sum('quantity'))
+            # *********************************
+            if returned_qty['quantity__sum'] is None or (returned_qty['quantity__sum'] + order_quantity) <= actual_order_quantity:
+
+                stock_issue = ProductStockIssue.objects.filter(order_line=orderitem)
+                order_return_item = OrderReturnItem.objects.create(
+                    order_return=order_return, order=order, order_line=orderitem,refund_amt=item_total, vendor_product=orderitem.vendor_product, stock_record=stock_issue.first().stock_record, quantity=order_quantity,return_opt=return_opt,refund_opt=refund_opt)
+                order_return.refund =refund
+                order_return.refund_amt_total =refund_amt_total
+                order_return.save()
+
+                ReturnProductStockRecord.objects.create(
+                    order_return=order_return, order_return_item=order_return_item, order=order, vendor_product=orderitem.vendor_product, quantity=order_quantity)
+                
+                #update order to know this order return request submitted
+                is_order_returned = True
+            else:
+                raise serializers.ValidationError({'error':'Cant Return More than order quantity !'})
+        
+        if is_order_returned:
+            #update order to know this order return request submitted
+            order.is_order_returned = True
+            order.save()
+            # order_return = OrderReturn.objects.filter(order=order)
+            send_item_order_return_notification(request,order,comments,reason,"Submitted",order_return)
+        
         return validated_data
 
+from accounts.views import get_return_items_list
+
+def get_remaining_items(order,order_items):
+    initial_return_items = []
+    order_items_list = list(order_items)
+    avail_return_items_list = get_return_items_list(order_items_list)
+    order_returned_dict = collections.defaultdict(list)
+    order_return_items = OrderReturnItem.objects.filter(order=order)
+    for order_return_item in order_return_items:
+        order_returned_dict[order_return_item.order_line.id].append(order_return_item.quantity)
+
+    # todo - fetch already returned items and their quantities
+    for oi in order_items:
+        if oi.id in avail_return_items_list:
+            returned_quantity = 0
+            if oi.id in order_returned_dict.keys():
+                returned_quantity = sum(order_returned_dict[oi.id])
+            avail_quant = oi.quantity - returned_quantity
+            per_item_amt = oi.item_total / oi.quantity
+            avail_amount = round(avail_quant * per_item_amt, 2)
+            if avail_quant > 0:
+                initial_return_items.append(
+                    {
+                     'order_item_id': oi.id,
+                     'actual_order_quantity': oi.quantity,
+                     'vendor_product': oi.vendor_product.id,
+                     'vendor_product_name': oi.vendor_product.product.title,
+                     'quantity': avail_quant,
+                     'quantity_to_return': 0,
+                     'item_total': avail_amount,
+                     })
+    return initial_return_items
 
 @api_view(['GET','POST'])
 @permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication,BasicAuthentication,SessionAuthentication))
+@authentication_classes((TokenAuthentication,))
 def order_return_ck(request,order_id):
     """     {
     "reason":1,
@@ -2371,15 +2450,13 @@ def order_return_ck(request,order_id):
     if request.method == 'GET':
         return_reason = OrderReturnReason.objects.all()
         r = [{res.id:res.title} for res in return_reason ]
-        # r = {}
-        # for res in return_reason:
-        #     r[res.id] = res.title
-        # order=Order.objects.get(id=order_id, user=request.user)
-
-
+        
         today = datetime.datetime.now()
         formatedDate = today.strftime("%Y-%m-%d")
         # order_item = Order_itemsSerializer(order_item)
+        order_items = OrderItem.objects.select_related('vendor_product').select_related('vendor_product__product').filter(
+        order=order)
+        remaining_items = get_remaining_items(order,order_items)
 
         order_return = OrderReturn.objects.filter(order=order)
         order_return_serializer = OrderReturnSerializer(order_return,many=True)
@@ -2388,6 +2465,7 @@ def order_return_ck(request,order_id):
         response = {'return_form_for' : str(order), 'order_date' : order.order_date, 'payment_method' : order.payment_method, 'sold_by' : order.vendor_title, 'order_status' : order.status, 'ordert_total' : order.order_total, 'shipping_charges' : order.shipping_charges,}
         response["return_reason"] = r
         response["order_return"] = order_return_serializer.data
+        response["remaining_items"] = remaining_items
         return Response(response)
 
 
@@ -2396,8 +2474,9 @@ def order_return_ck(request,order_id):
         data_dict = {}
         reason = request.data.get("reason")
         comments = request.data.get("comment")
+        remaining_items = request.data.get("remaining_items")
         data_dict.update({'reason': reason,"comments":comments, 'order_id' : order_id})
-        serializer = Order_return_ck_Serializer(data=[data_dict], many=True,  context={'request': request,'order':order })
+        serializer = Order_return_ck_Serializer(data=[data_dict], many=True,  context={'request': request,'order':order,'remaining_items':remaining_items })
         if serializer.is_valid(raise_exception=True):
             with transaction.atomic():
                 # OrderReturn.objects.create(order=order, vendor_id=order.vendor_id, customer=request.user, comments=comments, reason=con, status=OrderReturn.SUBMITTED)

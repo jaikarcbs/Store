@@ -4455,7 +4455,7 @@ def send_item_order_return_notification(request,order,comments,reason,status,ord
 
     user_email = order.email
     try:
-        logger.error("order cancel notification to customer")
+        logger.error("order return notification to customer")
         send_mail_util('mailers_inline_css/customer-order-return-notification.html',
                        "Order Return Notification for order# %s" % (order.id),
                        [user_email],
@@ -4563,6 +4563,10 @@ def return_entire_order_transaction(order_return_dict, order_return_items, order
                 order_return.refund =refund
                 order_return.refund_amt_total =refund_amt_total
                 order_return.save()
+
+                #update order to know this order return request submitted
+                order.is_order_returned = True
+                order.save()
 
                 # if settings.ECOMM_COUNTRY == "UK":
                 #     files = []
