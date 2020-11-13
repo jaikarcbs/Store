@@ -142,7 +142,7 @@
                           {% csrf_token %}
                           <div class="input-group ck_input_group">
                             <div class="input-group-prepend">
-                              <span class="ck_input_group_text font_size_12">Qty</span>
+                              <span class="input-group-text ck_input_group_text font_size_12">Qty</span>
                             </div>
                             <input type="number" name="quantity" value="{{item.quantity}}" date_name="{{item.id}}" id="{{item.id}}-quantity" min="1" max="10" class="form-control ck_form_control">
                           </div>
@@ -231,7 +231,7 @@
                 <span >
                 <button type="submit" name="submit_cart" class="btn btn-default" value="Move to wishlist"><i class="fa fa-heart-o"> </i> Move to wishlist</button></span>
           </p>&nbsp;
-          <p class="font_size_14">
+          <p class="float-right font_size_14 ml-4">
           {% if cart_id %}
           <form method="post" action="{% url 'show_cart' %}?cart_id={{ cart_id|urlencode }}" class="form-inline">
             {% else %}
@@ -246,8 +246,9 @@
               <input type="hidden" name="cust_cart_id" value="" />
               {% endif %}
               <span>
-              <button type="submit" name="submit_cart" class="btn btn-default mt-3" value="Remove"><i class="fa fa-trash"></i> Remove</button></span>
+              <button type="submit" name="submit_cart" class=" btn btn-default mt-3" value="Remove" ><i class="fa fa-trash"></i> Remove</button></span>
           </p>
+
      </div>
      <div class="row">
       <div class="col"> 
@@ -258,10 +259,6 @@
       </div>
      </div>
      <div class="row">
-      <div class="col">
-        <p class="color_orange"><strong>Quantity :</strong></p>
-      </div>
-      <div class="col">
         {% if cart_id %}
         <form method="post" action="{% url 'show_cart' %}?cart_id={{ cart_id|urlencode }}" class="form-inline">
           {% else %}
@@ -270,6 +267,7 @@
             {% csrf_token %}
             <form method="post" action="{% url 'show_cart' %}?cart_id={{ cart_id|urlencode }}">
               {% csrf_token %}
+          <div class="col">
               <div class="input-group ck_input_group">
                 <div class="input-group-prepend">
                   <span class="input-group-text ck_input_group_text font_size_12">Qty</span>
@@ -285,14 +283,16 @@
               {% else %}
               <input type="hidden" name="cust_cart_id" value="" />
               {% endif %}
-              <button type="submit" name="submit_cart" class="btn btn_outline_orange btn-sm btn-block mt-3" data-type='save' value="Update" save-field="{{ item.id }}">Update<span aria-hidden="true"></span>
+          </div>
+          <div class="col">
+              <button type="submit" name="submit_cart" class="btn btn_outline_orange btn-md btn-block" data-type='save' value="Update" save-field="{{ item.id }}">Update<span aria-hidden="true"></span>
               </button>
+          </div>
             </form>
         <!-- </div> -->
       </form>
-      </div>
      </div>
-     <div class="row mt-2">
+     <div class="row mt-4">
       <div class="col">
         <p class="color_orange"><strong>Subtotal :</strong></p>
       </div>
@@ -404,7 +404,7 @@
                           {% csrf_token %}
                           <div class="input-group ck_input_group">
                             <div class="input-group-prepend">
-                              <span class="ck_input_group_text font_size_12">Qty</span>
+                              <span class="input-group-text ck_input_group_text font_size_12">Qty</span>
                             </div>
                             
 
@@ -538,7 +538,7 @@
                           {% csrf_token %}
                           <div class="input-group ck_input_group">
                             <div class="input-group-prepend">
-                              <span class="ck_input_group_text font_size_12">Qty</span>
+                              <span class="input-group-text ck_input_group_text font_size_12">Qty</span>
                             </div>
                             
 
@@ -592,7 +592,7 @@
         <table class="table mt-4 font_size_14">
           <tr>
             <tbody>
-              <td>Price({{cart_summary}} items)</td>
+              <td >Price({{cart_summary}} items)</td>
               <td class="text-right">{{total_price|currency}}</strong></td>
             </tbody>
           </tr>
