@@ -469,6 +469,7 @@ class OrderSerializer(serializers.ModelSerializer):
             'delivery_date',
             # 'invoice_document',
 
+            'is_order_returned',
             'is_servicable_order',
         )
 

@@ -688,6 +688,7 @@ class Order(BaseOrderInfo):
     paypal_refund_url = models.CharField(max_length=255, blank=True, null=True)
     paypal_refund_total = models.DecimalField(max_digits=9, decimal_places=2, default=0.0, blank=True)
     old_return_total = models.DecimalField(max_digits=9, decimal_places=2, default=0.0, blank=True)
+    is_order_returned = models.BooleanField(default=False)
 
     # pg related fields ***
     NET_BANKING_PAYMENT = 'net_banking'
