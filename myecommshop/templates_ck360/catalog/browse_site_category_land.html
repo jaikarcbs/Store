@@ -124,11 +124,11 @@
 <section style="margin-top: 10px;" id="facetednav_whole" class="container-fluid">
   <div class="row">
     <!-- VERTICAL NAVBAR -->
-    <div class="col-md-3 ">
+    <div class="col-xl-3 col-lg-3 col-md-3 mb-2 ">
       {% include "search/left_facet_filters.html" %}
     </div>
     <!-- MAIN PRODUCT SECTION -->
-    <div class="col-md-9 " id="facetednav_products">
+    <div class="col-xl-9 col-lg-9 col-md-9 " id="facetednav_products">
       <div style="padding: 10px 10px 0 10px;position: fixed; top: 1rem; right: 1rem; z-index: 1;">
               <ul class="messages list-unstyled" id="messages">
                   {% if messages %}
@@ -139,7 +139,7 @@
               </ul>
           </div>
 
-{% for cat_page_config in cat_page_config_list %}
+      {% for cat_page_config in cat_page_config_list %}
     
           {% for conf in cat_page_config.rows %}
           {% if conf.seq_no %}
@@ -222,20 +222,19 @@
           {% endfor %}
 
 {% endfor %}
-
-
-        <div class="row mt-3 pr-3">
-          {% for p in products %}
-          <div class="col-lg-3 col-md-4 col-sm-6 col-xs-12  mb-2 pr-0">
-          {% include "search/product_thumbnail.html" %}
-          </div>
-          {% empty %}
-          <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
-            <h4>No products were found matching those search terms</h4>
-          </div>
-          {% endfor %}
-        </div>
-
+  
+         
+           <div class="row mt-3 pr-3">
+                    {% for p in products %}
+                    <div class="col-xl-3 col-lg-4 col-md-6 col-sm-6 col-12  mb-2 pr-0">
+                    {% include "search/product_thumbnail.html" %}
+                    </div>
+                    {% empty %}
+                    <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
+                      <h4>No products were found matching those search terms</h4>
+                    </div>
+                    {% endfor %}
+                  </div>
         <div class="col-lg-12 col-md-12 col-sm-12 col-12 ">
             <div class="d-block d-sm-none d-lg-none d-xl-none d-md-none">
                 <div class="row">
