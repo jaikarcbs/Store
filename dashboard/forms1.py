@@ -277,6 +277,8 @@ class ProductForm(forms.ModelForm):
         super(ProductForm, self).__init__(*args, **kwargs)
         self.fields['title'].required = True
         self.helper = FormHelper()
+        self.fields['prod_id'].label = 'Product ID*'
+        self.fields['prod_id'].widget.attrs['placeholder'] = 'Enter Unique Product ID..'
         self.helper.form_tag = False
         self.helper.disable_csrf = True
         self.helper.layout = Layout(
@@ -451,6 +453,18 @@ class ProductForm(forms.ModelForm):
         is_a_product_variant = self.cleaned_data.get("is_a_product_variant")
         base_product = self.cleaned_data.get("base_product")
         prod_id = self.cleaned_data.get("prod_id")
+        if not prod_id:
+            self.add_error('prod_id', 'This field Cannot Blank !')
+            raise forms.ValidationError(
+                "Please fill all the mandatory fields !" )
+        if self.instance and self.instance.pk:
+            products_exists = Product.objects.filter(prod_id=prod_id).exclude(pk=self.instance.pk)
+        else:
+            products_exists = Product.objects.filter(prod_id=prod_id)
+        if products_exists:
+            self.add_error('prod_id', 'Product with this product id already exists !')
+            raise forms.ValidationError(
+                "Product with this product id already exists !" )
 
         # import pdb; pdb.set_trace()
         if is_base_product == True and is_a_product_variant==True:
@@ -464,11 +478,9 @@ class ProductForm(forms.ModelForm):
         if is_base_product == True and base_product:
             raise forms.ValidationError(
                 "Please de select base product. A base product cannot have a base product !" )
-        return self.cleaned_data
+        # return self.cleaned_data
 
-        if not prod_id:
-            raise forms.ValidationError(
-                "This field Cannot Blank" )
+        
         return self.cleaned_data
 
 
