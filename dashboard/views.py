@@ -6626,10 +6626,14 @@ def vendor_dashboard_price_download_data(request,vendor_slug):
     vp_qs = VendorProduct.objects.all().select_related('product')  
     writer = csv.writer(response)  
     print(vp_qs)
+
     writer.writerow(['header_row','product','price_incl_tax','discount_percent','threshold_qty'])  
     for vp in vp_qs:
         if not vp.product.is_base_product:
-            writer.writerow(['',vp.product.title,vp.price_incl_tax,vp.discount_percent,vp.threshold_qty])  
+            if settings.PRODUCT_UNIQUE == "PROD_ID":
+                writer.writerow(['',vp.product.prod_id,vp.price_incl_tax,vp.discount_percent,vp.threshold_qty])  
+            else:
+                writer.writerow(['',vp.product.title,vp.price_incl_tax,vp.discount_percent,vp.threshold_qty])  
     return response  
 
 def vendor_dashboard_price_download_csvfile(request,vendor_slug):
@@ -6640,7 +6644,10 @@ def vendor_dashboard_price_download_csvfile(request,vendor_slug):
     writer.writerow(['header_row','product','price_incl_tax','discount_percent','threshold_qty'])  
     for vp in vp_qs:
         if not vp.product.is_base_product:
-            writer.writerow(['',vp.product.title,vp.price_incl_tax,vp.discount_percent,vp.threshold_qty])  
+            if settings.PRODUCT_UNIQUE == "PROD_ID":
+                writer.writerow(['',vp.product.prod_id,vp.price_incl_tax,vp.discount_percent,vp.threshold_qty])  
+            else:
+                writer.writerow(['',vp.product.title,vp.price_incl_tax,vp.discount_percent,vp.threshold_qty])  
     return response  
 
 def vendor_dashboard_stock_download_data(request,vendor_slug):
@@ -6658,12 +6665,21 @@ def vendor_dashboard_stock_download_data(request,vendor_slug):
 def vendor_dashboard_stock_download_csvfile(request,vendor_slug):
     response = HttpResponse(content_type='text/csv')  
     response['Content-Disposition'] = 'attachment;filename="inventory.csv"'  
-    product_qs = Product.objects.filter(vendor__slug=vendor_slug).order_by('title')
-    writer = csv.writer(response)  
+    # product_qs = Product.objects.filter(vendor__slug=vendor_slug).order_by('title')
+    writer = csv.writer(response) 
+    low_stock_products_qs = ProductStockSummary.objects\
+        .select_related('vendor_product')\
+        .select_related('vendor_product__product')\
+        .select_related('vendor_product__vendor')\
+        .filter(vendor_product__vendor__slug=vendor_slug)
+
     writer.writerow(['header_row','product','qty'])  
-    for prod in product_qs:
-        if not prod.is_base_product:
-            writer.writerow(['',prod.title,''])  
+    for lsp in low_stock_products_qs:
+        if not lsp.vendor_product.product.is_base_product:
+            if settings.PRODUCT_UNIQUE == "PROD_ID":
+                writer.writerow(['',lsp.vendor_product.product.prod_id,lsp.quantity])
+            else:  
+                writer.writerow(['',lsp.vendor_product.product.title,lsp.quantity])  
     return response 
 
 def vendor_dashboard_category_download_csvfile(request,vendor_slug):
