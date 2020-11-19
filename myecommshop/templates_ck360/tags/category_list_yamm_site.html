@@ -744,7 +744,7 @@ li:hover>.main_sub_ul {
                         {% for child_n in node.children %}
                         <div id="{{child_n.cat.slug}}" class="tab-pane fade">
                             <ul class="nav flex-column tablist admin_dash_links font_size_14 " role="tablist">
-                                {% if sub_child.has_stock %}
+                                {% if child_n.has_stock %}
                                {% if forloop.first %} 
                                 <li> <div class="nav-link cursor_pointer" onMouseOver="this.style.background='#fed8b1'" onMouseOut="this.style.background='#FFFFFF'" style="margin-left: -220px; width: 205px !important; margin-top: 37px;" onclick='window.location.assign("{% url 'browse_site_category_catalog_land' category_slug=child_n.cat.slug %}")'>ALL {{child_n.cat.name}}</div></li>
                                 {% endif %}

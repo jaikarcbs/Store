@@ -71,13 +71,11 @@
                     <h4>Order Details for #{{ order.id }} </h4>
                     <p>Ordered on {{order.order_date}} </p>
 
-</div>
+                </div>
                     <!-- Nav tabs -->
                     <ul class="nav nav-tabs" >
                         <li class="nav-item">
-                            <a class="nav-link tabs-2
-
-" href="{% url 'admin_order_detail' vendor_slug=vendor_slug order_id=order_id %}" aria-controls="order_detail" >Order Detail</a>
+                            <a class="nav-link tabs-2" href="{% url 'admin_order_detail' vendor_slug=vendor_slug order_id=order_id %}" aria-controls="order_detail" >Order Detail</a>
                         </li>
                         <li class="nav-item">
                             <a class="nav-link tabs-1" href="{% url 'admin_order_pickup_request' vendor_slug=vendor_slug order_id=order_id %}" aria-controls="pickup_request" >Pickup Request</a>
@@ -108,10 +106,9 @@
 
                 </div>
         </div>
-
         <div class="row" id="placeholder_div">
 
-            <div class="col-md-12 mt-3">
+            <div class="col-md-12 mt-3 mb-2">
                 <a target="_blank" class="pull-right btn btn_orange" href="{% url 'admin_order_detail_print' vendor_slug=vendor_slug order_id=order_id %}">View Printable Version</a>
             </div>
 
@@ -129,11 +126,11 @@
 
                             {% if order.vendor_gst_registration_no %}
 
-                                VAT No. : {{order.vendor_gst_registration_no}} <br>
+                                VAT No. : {{order.vendor_gst_registration_no|default:""}} <br>
 
                             {% else %}
 
-                                VAT / TIN: {{order.vendor_tin}} <br>
+                                VAT / TIN: {{order.vendor_tin|default:""}} <br>
                                 {% comment %}
 
                                 TAN: {{order.vendor_tan}} <br>
@@ -154,26 +151,26 @@
                             <br/> {{order.shipping_address_1}}
                             <br/> {{order.shipping_address_2}}
                             <br/> {{order.shipping_city_name}}
-                            <br/> {{order.shipping_state}}
-                            <br/> {{order.shipping_country}}
+                            <br/> {{order.shipping_county}}
+                            <br/> {{order.shipping_country|default:""}}
                             <br/> {{order.shipping_zip}}
                             <br/>
                             <strong>Email: </strong>{{order.email}}
                             <br/>
                             <strong>Ph: </strong> {{order.phone}}
                             <br/>
-                            <strong>VAT No: </strong> {{order.gst_no}}
+                            <strong>VAT No: </strong> {{order.gst_no|default:""}}
                         </p>
                     </div>
                     <div class="col-md-4">
                         <strong>Billing Address</strong>
                         <p> {{order.billing_name}}
                             <br/> {{order.billing_address_1}}
-                            <br/> {{order.billing_address_2}}
-                            <br/> {{order.billing_city_name}}
-                            <br/> {{order.billing_state}}
-                            <br/> {{order.billing_country}}
-                            <br/> {{order.billing_zip}}
+                            <br/> {{order.billing_address_2|default:""}}
+                            <br/> {{order.billing_city_name|default:""}}
+                            <br/> {{order.billing_county|default:""}}
+                            <br/> {{order.billing_country|default:""}}
+                            <br/> {{order.billing_zip|default:""}}
                             <br/>
                         </p>
                     </div>
@@ -211,11 +208,11 @@
                             {% endif %}
 
 
-                           <p>{{'weight in grams'|capfirst}}: {{item.weight_in_grams}}</p>
-                            <p>{{'total weight in grams'|capfirst}}:{{item.total_weight_in_grams}}</p>
-                            <p>{{'universal product sku'|capfirst}}:{{item.universal_product_sku}}</p>
+                           <p>{{'weight in grams'|capfirst}}: {{item.weight_in_grams|default:""}}</p>
+                            <p>{{'total weight in grams'|capfirst}}:{{item.total_weight_in_grams|default:""}}</p>
+                            <p>{{'universal product sku'|capfirst}}:{{item.universal_product_sku|default:""}}</p>
 
-                            <p>{{'store sku'|capfirst}}:{{item.vendor_sku }}</p>
+                            <p>{{'store sku'|capfirst}}:{{item.vendor_sku|default:"" }}</p>
 
 
                         </div>
@@ -235,7 +232,7 @@
 
                         {% endfor %}
 
-                            <p>Total Tax Amount: <span class="pull-right">{{ item.tax_amount|currency }}</span></p>
+                            <p>Total Tax Amount: <span class="pull-right">{{ item.tax_amount|default:"0.00"|currency }}</span></p>
 
                         {% comment %}
                         {% if item.tax_class_percent %}
@@ -244,7 +241,7 @@
                             <p>Tax Amount: <span class="pull-right">{{ item.tax_amount|currency }}</span></p>
                         {% endif %}
                         {% endcomment %}
-                            <strong class="total-price">Total Price: <span class="pull-right"> {{ item.item_total|currency }}</span></strong>
+                            <strong class="total-price">Total Price: <span class="pull-right"> {{ item.item_total|currency|default:"" }}</span></strong>
                         </div>
                 </div></div>
                    <hr> </div>
@@ -255,7 +252,7 @@
                     <div class="col-lg-4 col-md-4">
                         <h6><strong> Order Summary</strong></h6>
                         <ul>
-                            <li>Shipping Charges: <span>{{ order.shipping_charges|currency }}</span></li>
+                            <li>Shipping Charges: <span>{{ order.shipping_charges|default:"0.00"|currency }}</span></li>
 
                             {% if order.coupon_code %}
                             <li>Coupon discount amount: <span>{{ order.coupon_discount_amount|currency }}</span></li>
@@ -282,13 +279,14 @@
 </div>
             <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 summary-col" style="margin-top: 20px;">
                 <p><b>For more info on  orders or returns , please visit 
-                {{ comp_url }}/myaccount</b></p>
-                <p>Purchased on {{ comp_name }}</p>
+                   <strong> <a href="{{site_url}}{% url 'login_security' %}" >Myaccount</a></strong></b></p>
+                <p>Purchased on {{ comp_name|default:"Cloudkart360" }}</p>
             </div>
             <!-- content end -->
         </div>
     </div>
 </section>
+
 {% endblock content_body %}
 
 
