@@ -94,15 +94,18 @@ table.dataTable tr th.select-checkbox.selected::after {
             {{ form.as_p }}
             {% csrf_token %}
 
-                <input type="submit" class="btn btn_outline_green btn-block active" value="Upload Vendor Price csv">
+                <input type="submit" class="btn btn_outline_green btn-block active" value="Upload Franchise Price csv">
         </form>
       </div>
-    <div class="col-md-3 mt-auto">
+    <div class="col-md-4 mt-auto">
      <a href="{% url 'vendor_dashboard_vendor_price_download_template' vendor_slug=vendor_slug %}" class="btn btn_outline_green btn-block active">Download Franchise Price Template</a>
    </div>
+   {% comment %}
+     
     <div class="col-md-3 mt-auto">
      <a href="{% url 'vendor_dashboard_vendor_price_download_data' vendor_slug=vendor_slug %}" class="btn btn_outline_green btn-block active">Download Franchise Price data</a>
    </div>
+   {% endcomment %}
      <div class="col-md-3 mt-auto">
       <a href="{% url 'vendor_dashboard_catalog_setup_add_vendor_product' vendor_slug=vendor_slug %}" class="btn btn_green btn-block active">Add Franchise Product</a>
     </div></div>

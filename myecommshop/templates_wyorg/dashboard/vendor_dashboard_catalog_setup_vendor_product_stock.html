@@ -124,9 +124,12 @@ table.dataTable tr th.select-checkbox.selected::after {
       <div class="col-md-3 mt-auto">
        <a href="{% url 'vendor_dashboard_vendor_stock_csvfile' vendor_slug=vendor_slug %}" class="btn btn_outline_green btn-block active">Download Stock Template</a>
      </div>
+     {% comment %}
+       
       <div class="col-md-3 mt-auto">
        <a href="{% url 'vendor_dashboard_stock_download_data' vendor_slug=vendor_slug %}" class="btn btn_outline_green btn-block active">Download Stock data</a>
      </div>
+     {% endcomment %}
 
    </div>
      
