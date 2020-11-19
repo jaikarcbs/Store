@@ -8070,7 +8070,7 @@ def super_admin_dashboard_upload_image(request,template_name='dashboard/super_ad
                                     product_rec.image3 = image
                                 else:
                                     product_rec.image4 = image
-                    product_rec.save()
+                        product_rec.save()
                 # Create a new entry in our database
 
                 new_image = Picture(title=image.name)
