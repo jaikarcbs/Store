@@ -2639,6 +2639,14 @@ def general_checkout_page(request):
         user = request.user
         # cart=CartItem.objects.filter(user=user)
         cart_id = None
+        try:
+            cart_item = CartItem.objects.get(user=user)
+            if cart_item:
+                cart_id = cart_item.cart_id
+        except Exception as e:
+            pass
+            # raise e
+        # print(cart_id,"afsdf")
         cart = cart2.get_cart_items(request, cart_id)
 
         # user_profile = UserProfile.objects.get(user=user)
