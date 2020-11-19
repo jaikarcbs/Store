@@ -37,19 +37,20 @@
         </ul>
 
     
+          <div class="row">
       {% for status,count in cancel_summary.items %}
-          
-            <div class="card">
+          <div class="col-md-3">
+            <div class="card mt-3">
               <div class="card-header font_size_14">
                 <strong>
                   {{status}}
                 </strong>
               </div>
-              <div class="card-body">
+              <div class="card-body mt-3">
               {{count}}
               </div>
             </div>
-          </div>
+            </div>
 
       {% endfor %}
     </div>
@@ -75,7 +76,11 @@
               {% for r in cancel_qs %}
               <tr>
                   <td>{{r.order.user}}</td>
+                  {% comment %}
                   <td><a href="{% url 'admin_order_cancel_edit' vendor_slug=r.order.vendor.slug cancel_id=r.order.id action='super_admin' %}"><font color="blue">order# {{r.order_id}}</font></a>
+                  {% endcomment %}
+                  <td>
+                  order# {{r.order_id}}
                   </td>
                   <td>
                     {{r.cancel_status}}

@@ -4386,7 +4386,7 @@ def order_item_cancel_partial(request, order_id,item_id, template_name="accounts
                         # print('you are going to cancel your order hence we deduct shipping charges')
                         send_item_order_cancel_notification(request,order,order_item,reason)
                         status = 1
-                        message = messages.success(request,"Your order has been successfully cancelled.")
+                        message = messages.success(request,"Your order item has been successfully cancelled.")
                     elif refund and refund.status_code != 201:
                         status = 0
                         message = messages.error(request,"Unable to process cancel at this time.")

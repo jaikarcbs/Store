@@ -52,17 +52,16 @@
                             <div class="col-md-2"><strong>Ordered Quantity</strong><br>{{ form.vendor_product.as_hidden }}
                                             {{form.quantity.value}} {{form.quantity.as_hidden}} {{form.actual_order_quantity.value.as_hidden}}{{form.actual_order_quantity.as_hidden}}
                                         {{form.refund_amt}}</div>
-                            <div class="col-md-2"> {{form.quantity_to_return|as_crispy_field}} <br><p style="color:red;">{{form.quantity_to_return.errors|striptags}}</p>
+                            <div class="col-md-2"> {{form.quantity_to_return|as_crispy_field}} <br>
                                  </div>
                             <div class="col-md-2"> 
-                                 {{form.image |as_crispy_field}} <br><p style="color:red;">{{form.image.errors|striptags}}
+                                 {{form.image |as_crispy_field}} 
                                
-                                {{form.return_opt.as_hidden}} <br><p style="color:red;">{{form.return_opt.errors|striptags}}</p>
+                                {{form.return_opt.as_hidden}} <br>
                                
                             </div>
                             <div class="col-md-3">
-                                 {{form.image1|as_crispy_field}} <br><p style="color:red;">{{form.image1.errors|striptags}}
-
+                                 {{form.image1|as_crispy_field}} 
                                 {% comment %}
                                 <form method="post" enctype="multipart/form-data" id="order_images">
                                     <label for="images">Image</label>

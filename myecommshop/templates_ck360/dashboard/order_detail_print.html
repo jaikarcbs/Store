@@ -177,7 +177,7 @@
                                 <tbody>
                                 <tr class="order-details-head-row">
                                     <td colspan="2">
-                                        <h4>Order Details for #{{ order.id }} </h4>
+                                        <h5>Order Details for #{{ order.id }} </h5>
                                         <p>Ordered on {{ order.order_date }} </p>
 
                                     </td>
@@ -194,11 +194,11 @@
 
                                             {% if order.vendor_gst_registration_no %}
 
-                                                VAT No. :  {{ order.vendor_gst_registration_no }} <br>
+                                                VAT No. :  {{ order.vendor_gst_registration_no|default:"" }} <br>
 
                                             {% else %}
 
-                                                VAT / TIN :  {{ order.vendor_tin }} <br>
+                                                VAT / TIN :  {{ order.vendor_tin|default:"" }} <br>
 
                                             {% endif %}
                                         </div>
@@ -206,50 +206,50 @@
                                     </td>
                                     <td colspan="2" align="right">
                                         <div style="padding: 2px">
-                                            <img src="{{ site_url }}/static/dist/images/logo_dark.png"
+                                            <img src="{{ site_url }}/static/images/logo.svg"
                                                  style="width: 100px; display: inline-block">
                                         </div>
                                     </td>
                                 </tr>
                                 <tr class="order-details-head-row">
                                     <td colspan="3">
-                                        <h4>Shipping Address</h4>
+                                        <h5>Shipping Address</h5>
                                         <p>
                                             {{ order.shipping_name }}
                                             <br/> {{ order.shipping_address_1 }}
                                             <br/> {{ order.shipping_address_2 }}
                                             <br/> {{ order.shipping_city_name }} - {{ order.shipping_zip }}
-                                            <br/> {{ order.shipping_state }}
+                                            <br/> {{ order.shipping_county }}
                                             <br/>
                                             Email: {{ order.email }}
                                             <br/> Ph: {{ order.phone }}
                                             {% if order.user.userprofile.gst_no %}
-                                                <br/> VAT Registration No. : {{ order.user.userprofile.gst_no }}
+                                                <br/> VAT Registration No. : {{ order.user.userprofile.gst_no|default:"" }}
                                             {% endif %}
                                             <br/>
                                         </p>
                                     </td>
                                     <td colspan="3">
-                                        <h4>Billing Address</h4>
+                                        <h5>Billing Address</h5>
                                         <p> {{ order.billing_name }}
                                             <br/> {{ order.billing_address_1 }}
-                                            <br/> {{ order.billing_address_2 }}
-                                            <br/> {{ order.billing_city_name }} - {{ order.billing_zip }}
-                                            <br/> {{ order.billing_state }}
+                                            <br/> {{ order.billing_address_2|default:"" }}
+                                            <br/> {{ order.billing_city_name|default:"" }}{% if order.billing_zip %} - {{ order.billing_zip|default:"" }} {% endif %}
+                                            <br/> {{ order.billing_state_name|default:"" }}
                                             <br/>
                                         </p>
                                     </td>
                                     <td colspan="2">
 
                                         {% if order.avail_credit %}
-                                            <h4>Availed Credit Amount</h4>
+                                            <h5>Availed Credit Amount</h5>
                                             <p> {{ order.availed_credit_amount|currency }} </p>
                                         {% endif %}
                                         {% if order.balance_payable_by_payment_method > 0 %}
-                                            <h4>Payment Method</h4>
+                                            <h5>Payment Method</h5>
                                             <p> {{ order.get_payment_method_display }} </p>
                                         {% endif %}
-                                        <h4>Order Status</h4>
+                                        <h5>Order Status</h5>
                                         <p> {{ order.get_status_display }} </p>
                                     </td>
                                 </tr>
@@ -295,18 +295,18 @@
                                         </td>
                                         <td>
                                             {% for oi_tax in item.order_item_taxes.all %}
-                                                {{ oi_tax.tax_amount|currency }}<br/>
+                                                {{ oi_tax.tax_amount|currency|default:""  }}<br/>
                                             {% endfor %}<br/>
-                                            {{ item.tax_amount|currency }}
+                                            {{ item.tax_amount|currency|default:"" }}
                                         </td>
-                                        <td>{{ item.item_total|currency }}</td>
+                                        <td>{{ item.item_total|currency|default:"" }}</td>
                                     </tr>
                                 {% endfor %}
                                 </tbody>
                                 <tfoot>
                                 <tr class="order-details-head-row">
                                     <td colspan="4" align="center">
-                                        <h4>Order Summary</h4>
+                                        <h5>Order Summary</h5>
                                     </td>
                                     <td colspan="3">
 
@@ -333,7 +333,7 @@
                                         <strong>Grand Total:</strong><br/>
                                     </td>
                                     <td colspan="1">
-                                        {{ order.shipping_charges|currency }}<br/>
+                                        {{ order.shipping_charges|default:"0.00"|currency  }}<br/>
                                         {% if order.coupon_code %}
                                             {{ order.coupon_discount_amount|currency }}<br/>
                                         {% endif %}
@@ -355,7 +355,7 @@
                                             <br>
                                             <a href="{% url 'login_security' %}" class="no_decor">Myaccount</a></b></p>
                                         <p>Purchased on </p>
-                                        <p class="company-name">{{ comp_name }}.</p>
+                                        <p class="company-name">{{ comp_name|default:"Cloudkart360" }}.</p>
                                     </td>
                                 </tr>
                                 </tfoot>

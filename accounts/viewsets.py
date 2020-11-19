@@ -633,12 +633,18 @@ def vendor_list_by_profile(request, pk):
 class OrderReturnItemSerializer(serializers.ModelSerializer):
 
     ordered_quantity = serializers.SerializerMethodField()
+    vendor_product_name = serializers.SerializerMethodField()
 
     def get_ordered_quantity(self,obj):
         if obj.order_line:
             return obj.order_line.quantity
         else:
             return None
+    def get_vendor_product_name(self,obj):
+            if obj.vendor_product:
+                return obj.vendor_product.product.title
+            else:
+                return None
 
 
     class Meta:
@@ -646,6 +652,7 @@ class OrderReturnItemSerializer(serializers.ModelSerializer):
         fields = (
             'id',
             'vendor_product',
+            'vendor_product_name',
             'order_line',
             'ordered_quantity',
             'quantity',
@@ -2432,11 +2439,12 @@ def get_remaining_items(order,order_items):
 
 @api_view(['GET','POST'])
 @permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication,))
+@authentication_classes((TokenAuthentication,BasicAuthentication,SessionAuthentication))
 def order_return_ck(request,order_id):
     """     {
     "reason":1,
-    "comment" : "asdfasdfas"
+    "comment" : "asdfasdfas",
+    "remaining_items":remaining_items
     } """
 
 
@@ -2449,7 +2457,7 @@ def order_return_ck(request,order_id):
 
     if request.method == 'GET':
         return_reason = OrderReturnReason.objects.all()
-        r = [{res.id:res.title} for res in return_reason ]
+        r = [{"name":res.title,"value":res.id} for res in return_reason ]
         
         today = datetime.datetime.now()
         formatedDate = today.strftime("%Y-%m-%d")
@@ -2647,116 +2655,7 @@ class NewOrderReturnItemSerializer(serializers.Serializer):
         
         return validated_data
 
-   
-        
 
-# @api_view(['GET','POST'])
-# @permission_classes((IsAuthenticated,))
-# @authentication_classes((TokenAuthentication,BasicAuthentication,SessionAuthentication))
-# def order_item_return_ck(request,order_id,item_id):
-#     """     {
-#     "reason":1,
-#     "comments" : "asdfasdfas",
-#     "quantity_to_return" : 1
-#     } """
-
-#     try:
-#         # ord_status = [Order.SUBMITTED,Order.PROCESSED]
-#         order=Order.objects.get(pk=order_id,user=request.user.id,status=Order.COMPLETED)
-#         order_item=OrderItem.objects.get(pk=item_id,order=order)
-#     except Order.DoesNotExist:
-#         return Response({'error':'Order does not Exist'},status=status.HTTP_404_NOT_FOUND)
-#     except OrderItem.DoesNotExist:
-#         return Response({'error':'Order item does not Exist'},status=status.HTTP_404_NOT_FOUND)
-        
-
-
-#     if request.method == 'GET':
-#         return_reason = OrderReturnReason.objects.all()
-#         r = [{res.id:res.title} for res in return_reason ]
-#         today = datetime.datetime.now()
-#         formatedDate = today.strftime("%Y-%m-%d")
-#         order_item = Order_itemsSerializer(order_item)
-
-#         order_return = OrderReturn.objects.filter(order=order)
-#         order_return_items = OrderReturnItem.objects.filter(order_return__in=order_return)
-#         order_return_serializer = OrderReturnSerializer(order_return,many=True)
-#         # order_return_item_serializer = OrderReturnItemSerializer(order_return_items,many=True)
-#         response = {'return_form_for' : str(order), 'order_date' : order.order_date, 'payment_method' : order.payment_method, 'sold_by' : order.vendor_title, 'order_status' : order.status, 'ordert_total' : order.order_total, 'shipping_charges' : order.shipping_charges,'order_item':order_item.data}
-#         response["return_reason"] = r
-#         response["order_return"] = order_return_serializer.data
-#         # response["order_return_items"] = r
-#         return Response(response)
-
-#     if request.method == 'POST':
-#         # order=Order.objects.get(id=order_id, user=request.user)
-#         data_dict = {}
-#         # returned_total = OrderItem.objects.exclude(
-#         #                 id=item_id).filter(order__id=order_id).aggregate(Sum('item_total'))
-#         # print(returned_total['item_total__sum'],'skkkkk')
-#         reason = request.data.get("reason")
-#         comments = request.data.get("comments")
-#         quantity_to_return = request.data.get("quantity_to_return")
-#         data_dict.update({'reason': reason,"comments":comments, 'order' : order_id,'order_item':item_id,'quantity_to_return':quantity_to_return})
-#         serializer = NewOrderReturnItemSerializer(data=[data_dict], many=True,  context={'request': request, })
-#         if serializer.is_valid(raise_exception=True):
-#             with transaction.atomic():
-#                 # OrderReturn.objects.create(order=order, vendor_id=order.vendor_id, customer=request.user, comments=comments, reason=con, status=OrderReturn.SUBMITTED)
-#                 serializer.save()
-#             # send_order_cancel_notification(request,order.id,reason)
-            # response = {"message":"Your order item return request has been successfully submitted."}
-            # return Response(response, status=201)
-#         return Response(serializer.errors, status=400)
-
-
-
-# def get_avail_quantity(order,order_item):
-#     available_quantity = 0
-#     order_items = OrderItem.objects.select_related('vendor_product').select_related('vendor_product__product').filter(
-#         order=order)
-
-#     order_items_list = list(order_items)
-#     avail_return_items_list = get_return_items_list(order_items_list)
-
-#     order_returned_dict = collections.defaultdict(list)
-#     order_return_items = OrderReturnItem.objects.filter(order=order)
-#     for order_return_item in order_return_items:
-#         order_returned_dict[order_return_item.order_line.id].append(order_return_item.quantity)
-
-#     # todo - fetch already returned items and their quantities
-#     for oi in order_items:
-#         if oi.id in avail_return_items_list:
-#             returned_quantity = 0
-#             if oi.id in order_returned_dict.keys():
-#                 returned_quantity = sum(order_returned_dict[oi.id])
-#             avail_quant = oi.quantity - returned_quantity
-#             per_item_amt = oi.item_total / oi.quantity
-#             avail_amount = round(avail_quant * per_item_amt, 2)
-#             if avail_quant > 0:
-#                 available_quantity = avail_quant
-                
-
-#     return available_quantity
-
-# def get_order_item_return_avail_quantity(order,order_item):
-#     remaining_qt = 0
-#     item_returned = False
-#     order_returned_dict = collections.defaultdict(list)
-#     order_return_items = OrderReturnItem.objects.filter(order=order)
-#     for order_return_item in order_return_items:
-#         order_returned_dict[order_return_item.order_line.id].append(order_return_item.quantity)
-
-#     if order_item.id in order_returned_dict.keys():
-#         returned_quantity = order_returned_dict.get(order_item.id)
-#         if int(sum(returned_quantity)) < order_item.quantity:
-#             remaining_qt =order_item.quantity - int(sum(returned_quantity))
-#         elif int(sum(returned_quantity)) == order_item.quantity:
-#             remaining_qt = 0
-#             item_returned = True
-#     else:
-#         remaining_qt =order_item.quantity
-
-#     return remaining_qt,item_returned
 
 
 class OrderReturnItemView(APIView):
@@ -2768,7 +2667,7 @@ class OrderReturnItemView(APIView):
     def get(self, request, *args, **kwargs):
         """     {
         "reason":1,
-        "comments" : "asdfasdfas",
+        "comment" : "asdfasdfas",
         "quantity_to_return" : 1
         } """
         order_id = kwargs.get('order_id')
@@ -2785,7 +2684,7 @@ class OrderReturnItemView(APIView):
         remaining_qt,item_returned = get_order_item_return_avail_quantity(order,order_item)
 
         return_reason = OrderReturnReason.objects.all()
-        r = [{res.id:res.title} for res in return_reason ]
+        r = [{"name":res.title,"value":res.id} for res in return_reason ]
         today = datetime.datetime.now()
         formatedDate = today.strftime("%Y-%m-%d")
         order_item = Order_itemsSerializer(order_item)
