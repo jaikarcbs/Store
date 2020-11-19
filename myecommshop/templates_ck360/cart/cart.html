@@ -79,11 +79,11 @@ form-inline .custom-select, .form-inline .input-group {
                 {% for item in cart.cart_items %}
                 <tr>
                   <td>
-                    <div class="img-div">
+                    <div class="img-div text-center">
                       {% if item.get_product.image_thumbnail %}
                       <img  class="img-fluid" src="{{ item.get_product.image_thumbnail.url }}">
                       {% else %}
-                      <img  src="/static/images/{{ no_image_placeholder_path}}" />
+                      <img  src="/static/images/{{ no_image_placeholder_path}}" / style="max-height: 200px;">
                       {% endif %}
                     </div>
                   </td>
@@ -201,11 +201,11 @@ form-inline .custom-select, .form-inline .input-group {
      <div class="row ml-1">
        <div class="img-div">
           <p class="color_orange"><strong>Item Description</strong></p>
-          <p>
+          <p class="text-center">
             {% if item.get_product.image_thumbnail %}
             <img  class="img-fluid" src="{{ item.get_product.image_thumbnail.url }}">
             {% else %}
-            <img style="width: 80%" src="/static/images/{{ no_image_placeholder_path}}" />
+            <img style="width: 80%" src="/static/images/{{ no_image_placeholder_path}}" / style="max-height: 200px;">
             {% endif %}
           </p>
           <p>
@@ -341,11 +341,11 @@ form-inline .custom-select, .form-inline .input-group {
                 {% for item in cart.cart_items %}
                 <tr>
                   <td>
-                    <div class="img-div">
+                    <div class="img-div text-center">
                       {% if item.get_product.image_thumbnail %}
                       <img  class="img-fluid" src="{{ item.get_product.image_thumbnail.url }}">
                       {% else %}
-                      <img style="width: 80%" src="/static/images/{{ no_image_placeholder_path}}" />
+                      <img style="width: 80%" src="/static/images/{{ no_image_placeholder_path}}" / style="max-height: 200px;">
                       {% endif %}
                     </div>
                   </td>
@@ -475,11 +475,11 @@ form-inline .custom-select, .form-inline .input-group {
                 {% for item in cart.cart_items %}
                 <tr>
                   <td>
-                    <div class="img-div">
+                    <div class="img-div text-center">
                       {% if item.get_product.image_thumbnail %}
-                      <img  class="img-fluid" src="{{ item.get_product.image_thumbnail.url }}">
+                      <img  class="img-fluid" src="{{ item.get_product.image_thumbnail.url }}" style="max-height: 200px;">
                       {% else %}
-                      <img  src="/static/images/{{ no_image_placeholder_path}}" />
+                      <img  src="/static/images/{{ no_image_placeholder_path}}" /  style="max-height: 200px;">
                       {% endif %}
                     </div>
                   </td>
