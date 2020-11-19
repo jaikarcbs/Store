@@ -1518,6 +1518,15 @@ def import_vendor_price(file, vendor):
                         if value:
                             threshold_qty = value
 
+
+                    elif field == "dealer_price":
+                        if value:
+                            dealer_price = value
+                            
+                    elif field == "cost_price":
+                        if value:
+                            cost_price = value
+
                     else:
                         # customer catergory pricing ***
                         
@@ -1554,13 +1563,17 @@ def import_vendor_price(file, vendor):
                                 vendor_product.price_excl_tax = decimal.Decimal(0)
                                 vendor_product.sku = sku
                                 vendor_product.threshold_qty = threshold_qty
+                                vendor_product.dealer_price = dealer_price
+                                vendor_product.cost_price = cost_price
                                 vendor_product.save()
                             else:
 
                                 vendor_product = VendorProduct.objects.create(vendor=vendor, product=product,
                                                                               discount_percent=discount_percent,
                                                                               price_excl_tax=price_excl_tax,
-                                                                              price_incl_tax=price_incl_tax, sku=sku,threshold_qty=threshold_qty)
+                                                                              price_incl_tax=price_incl_tax, sku=sku,
+                                                                              threshold_qty=threshold_qty, 
+                                                                              dealer_price=dealer_price,cost_price=cost_price)
                                 vp_slug = vendor_product.id
                         
                         # update cust cat pricing ***
