@@ -197,14 +197,14 @@ class CartDeliveryOptionForm(forms.Form):
                     del_slots_options.append(del_slot)
 
             for del_slot_opt in del_slots_options:
-                curr_date_slot = "%s - %s" %(del_slot_opt.del_slot.title, str(today_date.date()))
+                curr_date_slot = "%s , %s" %(del_slot_opt.del_slot.title, str(today_date.date()))
                 curr_date_slot_id = "1-%s" %(del_slot_opt.id)
                 del_slot_choices.append((curr_date_slot_id, curr_date_slot))
             for del_slot in delslots:
                 # print(next_date)
                 next_date_slot_id = "2-%s" %(del_slot.id)
 
-                next_date_slot = "%s - %s" %(del_slot.del_slot.title, str(next_date.date()) )
+                next_date_slot = "%s , %s" %(del_slot.del_slot.title, str(next_date.date()) )
                 del_slot_choices.append((next_date_slot_id, next_date_slot))
 
 
