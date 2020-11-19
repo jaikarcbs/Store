@@ -29,16 +29,6 @@
   }
 }
 
-@media only screen and (min-width: 308px) and (max-width: 650px) {
-.card_height {
-  height: 465px !important;
-  }
-}
-@media only screen and (min-width: 652px) and (max-width: 767px) {
-.card_height_2 {
-  height: 500px !important;
-  }
-}
 
 @media only screen and (min-width: 576px) and (max-width: 680px) {
 .responsive_qty_3{
@@ -47,91 +37,11 @@
 }
 
 
-@media only screen and (min-width: 537px) and (max-width: 575px){
-    .mobile_pro_favourite   {
-      right: 143px;
-    }
-    .mobile_vegetarian{
-      left : 140px ;
-    }
-}
-
-@media only screen and (min-width: 519px) and (max-width: 538px){
-    .mobile_pro_favourite   {
-      right: 145px;
-    }
-    .mobile_vegetarian{
-      left : 142px ;
-    }
-}
-
-@media only screen and (min-width: 469px) and (max-width: 518px){
-    .mobile_pro_favourite   {
-      right: 140px;
-    }
-    .mobile_vegetarian{
-      left : 138px ;
-    }
-}
-
-/*@media only screen and (min-width: 561px) and (max-width: px){
-    .mobile_pro_favourite   {
-      right: 140px;
-    }
-    .mobile_vegetarian{
-      left : 138px ;
-    }
-}
-*/
-
-
-@media only screen and (min-width: 450px) and (max-width: 470px){
-    .mobile_pro_favourite   {
-      right: 93px;
-    }
-    .mobile_vegetarian{
-      left : 92px ;
-    }
-}
-
-
-@media only screen and (min-width: 395px) and (max-width: 451px){
-    .mobile_pro_favourite   {
-      right: 81px;
-    }
-    .mobile_vegetarian{
-      left : 80px ;
-    }
-}
-
-@media only screen and (min-width: 335px) and (max-width: 394px){
-    .mobile_pro_favourite   {
-      right: 48px;
-    }
-    .mobile_vegetarian{
-      left : 45px ;
-    }
-}
-
-/*
-@media only screen and (min-width: 395px) and (max-width: 449px){
-    .mobile_v   {
-        max-width: 313px !important;
-        margin-left: 35px !important;
-
-
-        height : 180px;
-    }
-
-
-
-    card_height :   345px;
-}*/
 </style>
-
-  <div class="d-prod-col ">
+{% comment %}
+  <div class="d-block d-sm-none d-prod-col ">
     <div class="card no_border product_card border-0 card_height card_height_2 mobile_pro_height">
-      <div class="text-center mobile_height" style="position:relative;height:303px;">
+      <div class="text-center mobile_height" style="position:relative;height:200px;">
          <a href="javascript:addToWishlist('{{ p.product_slug }}', '{{ p.vendor_id }}')" data-productslug="{{ p.product_slug }}" data-vendorid="{{ p.vendor_id }}" id="{{ p.product_slug }}" class="top-right bg_circular mobile_pro_favourite" onclick="toggle_favourite('{{ p.product_slug }}','{{ p.product_slug }}')">
                     {% if p.product_id in wishlist_list %}
                         <i onclick="myFunction2(this)" class="fa fa-heart color_orange"></i>
@@ -152,7 +62,97 @@
             {% endif %}
 
         <a class="d-prod-title" title="{{ p.product_title }}" href="{% url 'catalog_product' product_slug=p.product_slug %}?vendor_slug={{ p.vendor_slug }} ">
-          <img class="card-img-top product_img  img-fluid" src="{%if p.image_thumbnail %}{{ MEDIA_URL }}{{ p.image_thumbnail }}{% else %}/static/dist/images/{{ no_image_placeholder_path }}{% endif %}" alt="Card image">
+          <img class="card-img-top product_img  img-fluid" src="{%if p.image_thumbnail %}{{ MEDIA_URL }}{{ p.image_thumbnail }}{% else %}/static/dist/images/{{ no_image_placeholder_path }}{% endif %}" alt="Card image" style="max-height: 200px;">
+        </a>
+      </div>
+      <div class="card-body pl-1 pr-1">
+        <p class="card-text mb-0 font_size_12">
+          <a title="{{ p.vendor }}"  class="color_dark" href="{% url 'vendor_catalog' p.vendor_slug %}">
+            {{ p.vendor|title }}</p>
+        <a class="card-text color_mattgreen limit_prod_name d-prod-title font_size_14" title="{{ p.product_title }}" href="{% url 'catalog_product' product_slug=p.product_slug %}?vendor_slug={{ p.vendor_slug }} "><strong style="color:black;">{{p.product_title|truncatechars:15}}</strong></a>
+        {% if not p.product_is_base_product %}
+        <div class="p-1">
+
+        {% for key,value in p.attributes.items %}
+
+        {% for keys,values in value.items %}
+         {{values}} &nbsp;
+        {% endfor %}
+        {% endfor %}
+        </div>
+        {% endif %}
+        <a class="card-text color_dark limit_prod_name d-prod-pricehlink" href="{% url 'catalog_product' product_slug=p.product_slug %}?vendor_slug={{ p.vendor_slug }}">
+          <div class="p-1  mb-2">
+            {% if p.discount_percent > 0 %}
+            <span class="d-prod-priceoff">
+              <strong>{{ p.discounted_price|currency }} </strong>
+            </span>
+            <span class="d-prod-mainprice">
+              <s>{{ p.price|currency }}</s>
+            </span>
+            {% else %}
+            <span class="d-prod-priceoff">
+              {{ p.price|currency }}
+            </span>
+            {% endif %}
+          </div>
+        </a>
+        <form method="post" action="." class="form-inline add-prod-to-cart">
+          {% csrf_token %}
+          {# {{ form.quantity.as_hidden }}#}
+          <input type="hidden" id="cart_product_slug" name="product" value="{{p.product_slug}}">
+          <input type="hidden" id="cart_vendor_id" name="vendor" value="{{p.vendor_id}}">
+         
+          <div class="row">
+            <div class="col-md-6 col-sm-6 col-6">
+              <div class="input-group input-group-sm ck_input_group">
+                <div class="input-group-prepend">
+                  <span class="input-group-text ck_input_group_text font_size_12">Qty</span>
+                </div>
+                <input type="number" class="form-control ck_form_control responsive_qty responsive_qty_2 responsive_qty_3" id="cart_quantity" name="quantity" value="1" min="1" max="10" style="padding-right: 0px !important;margin-left: -6px !important;">
+              </div>
+            </div>
+            <div class="col-md-6 col-sm-6 col-6 pl-0">
+              <input class="btn btn-small btn_orange btn-block font_size_12 add_to_cart_button" type="submit" value="Add to Cart">
+            </div>
+          </div>
+           <div class="row mb-2 ml-5">
+            <div class="basket_item text-center ml-3">
+            {% get_cart_product_count request p.product_slug p.vendor_id %}
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+  <div class="d-none d-sm-block d-md-block d-lg-block  d-prod-col ">
+{% endcomment %}
+
+
+  <div class="d-prod-col ">
+    <div class="card no_border product_card border-0 card_height card_height_2 mobile_pro_height">
+      <div class="text-center mobile_height" style="position:relative;height:260px;">
+         <a href="javascript:addToWishlist('{{ p.product_slug }}', '{{ p.vendor_id }}')" data-productslug="{{ p.product_slug }}" data-vendorid="{{ p.vendor_id }}" id="{{ p.product_slug }}" class="top-right bg_circular mobile_pro_favourite" onclick="toggle_favourite('{{ p.product_slug }}','{{ p.product_slug }}')">
+                    {% if p.product_id in wishlist_list %}
+                        <i onclick="myFunction2(this)" class="fa fa-heart color_orange"></i>
+              {% else %}
+          {% if request.user.is_authenticated or request.user.is_staff  or request.user.is_superuser %}
+                        <i  onclick="myFunction(this)" class="fa fa-heart-o color_orange"></i>
+                        {% else %}
+                        <i  class="fa fa-heart-o color_orange"></i>
+              {% endif %}
+              {% endif %}
+                </a>
+       
+        <img src="{% static 'images/veg_logo.svg' %}" class="bottom-left mobile_vegetarian">
+            {% if p.discount_percent > 0 %}
+                   <span class="badge badge_pink bottom-right">
+              {{ p.discount_percent|floatformat }}%
+            </span>
+            {% endif %}
+
+        <a class="d-prod-title" title="{{ p.product_title }}" href="{% url 'catalog_product' product_slug=p.product_slug %}?vendor_slug={{ p.vendor_slug }} ">
+          <img class="card-img-top product_img  img-fluid" src="{%if p.image_thumbnail %}{{ MEDIA_URL }}{{ p.image_thumbnail }}{% else %}/static/dist/images/{{ no_image_placeholder_path }}{% endif %}" alt="Card image" style="max-height: 200px;">
         </a>
       </div>
       <div class="card-body pl-1 pr-1">
@@ -161,6 +161,7 @@
             {{ p.vendor|title }}</p>
         <a class="card-text color_mattgreen limit_prod_name d-prod-title font_size_14" title="{{ p.product_title }}" href="{% url 'catalog_product' product_slug=p.product_slug %}?vendor_slug={{ p.vendor_slug }} "><strong style="color:black;">{{p.product_title|truncatechars:20}}</strong></a>
         {% if not p.product_is_base_product %}
+       
         <div class="p-1">
 
         {% for key,value in p.attributes.items %}
