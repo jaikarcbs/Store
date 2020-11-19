@@ -742,6 +742,8 @@ def super_admin_dashboard_product_download_csvfile(request):
         'sku',
         'category',
         'title',
+        'prod_id',
+        'brand_abrv',
         'bar_code',
         'description',
         'detail_description',
@@ -758,9 +760,7 @@ def super_admin_dashboard_product_download_csvfile(request):
         'is_base_product',
         'base_product',
         'intra_state_taxes',
-        'hsn_code',  
-        'prod_id',
-        'brand_abrv'])
+        'hsn_code'])
     # for prod in product_qs:
     #     writer.writerow([
     #     '',
