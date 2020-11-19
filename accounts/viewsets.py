@@ -633,12 +633,18 @@ def vendor_list_by_profile(request, pk):
 class OrderReturnItemSerializer(serializers.ModelSerializer):
 
     ordered_quantity = serializers.SerializerMethodField()
+    vendor_product_name = serializers.SerializerMethodField()
 
     def get_ordered_quantity(self,obj):
         if obj.order_line:
             return obj.order_line.quantity
         else:
             return None
+    def get_vendor_product_name(self,obj):
+            if obj.vendor_product:
+                return obj.vendor_product.product.title
+            else:
+                return None
 
 
     class Meta:
@@ -646,6 +652,7 @@ class OrderReturnItemSerializer(serializers.ModelSerializer):
         fields = (
             'id',
             'vendor_product',
+            'vendor_product_name',
             'order_line',
             'ordered_quantity',
             'quantity',
@@ -2432,7 +2439,7 @@ def get_remaining_items(order,order_items):
 
 @api_view(['GET','POST'])
 @permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication,))
+@authentication_classes((TokenAuthentication,BasicAuthentication,SessionAuthentication))
 def order_return_ck(request,order_id):
     """     {
     "reason":1,
@@ -2450,7 +2457,7 @@ def order_return_ck(request,order_id):
 
     if request.method == 'GET':
         return_reason = OrderReturnReason.objects.all()
-        r = [{res.id:res.title} for res in return_reason ]
+        r = [{"name":res.title,"value":res.id} for res in return_reason ]
         
         today = datetime.datetime.now()
         formatedDate = today.strftime("%Y-%m-%d")
@@ -2660,7 +2667,7 @@ class OrderReturnItemView(APIView):
     def get(self, request, *args, **kwargs):
         """     {
         "reason":1,
-        "comments" : "asdfasdfas",
+        "comment" : "asdfasdfas",
         "quantity_to_return" : 1
         } """
         order_id = kwargs.get('order_id')
@@ -2677,7 +2684,7 @@ class OrderReturnItemView(APIView):
         remaining_qt,item_returned = get_order_item_return_avail_quantity(order,order_item)
 
         return_reason = OrderReturnReason.objects.all()
-        r = [{res.id:res.title} for res in return_reason ]
+        r = [{"name":res.title,"value":res.id} for res in return_reason ]
         today = datetime.datetime.now()
         formatedDate = today.strftime("%Y-%m-%d")
         order_item = Order_itemsSerializer(order_item)

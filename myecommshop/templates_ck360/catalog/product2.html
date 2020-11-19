@@ -319,13 +319,18 @@ display : none;
     <div class="container-fluid">
       <div class="row">
         <div class="col-xs-12 col-sm-12 col-md-12 col-lg-12">
-            <ul class="messages list-unstyled" id="messages">
-                {% if messages %}
-                {% for message in messages %}
-                <li {% if message.tags %} class="{{ message.tags }}" {% endif %}>{{ message }}</li>
-                {% endfor %}
-                {% endif %}
-            </ul>
+              <div class="list-unstyled messages" id="messages">
+                  {% for message in messages %}
+                      {% get_bootstrap_alert_msg_css_name message.tags as alert_tag %}
+                      <div class="alert alert-{{ alert_tag }} alert-dismissible">
+                        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                          <span aria-hidden="true">&times;</span>
+                        </button>
+                          {{ message }}
+
+                      </div>
+                  {% endfor %}
+              </div>
         </div>
       </div>
     </div>
@@ -431,7 +436,7 @@ display : none;
               {% endif %}
                  Add to Favourites</a>
                </div>
-               <div class="col-12">
+               <div class="col-12  mt-3">
                 <span class="ml-3" style="margin-left: 0px !important;"> Share It:
                   <a href="#/"><i class="fa fa-facebook-f ml-2"></i></a>
                   <a href="#/"><i class="fa fa-twitter ml-2"></i></a>
@@ -578,9 +583,12 @@ display : none;
 
  -->
       <!-- tabs start -->
-      <div class="container-fluid">
+    
+
+      <div class="d-flex justify-content-start mt-3">
         {% include "catalog/product_includes/product_navtabs.html" %}
       </div>
+      
       <!-- tabs end -->
     </div>
 </div>
@@ -955,7 +963,7 @@ $(function() {
     <script type="text/javascript">
         // $().toastmessage('showSuccessToast', "Hello there! Message is shown.");
     </script>
-    {% include "toastmessages_fragment.html" %}
+
 <script type="text/javascript">
     $(document).ready(function () {
         {% if vendor_product %}

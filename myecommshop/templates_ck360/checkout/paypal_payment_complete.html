@@ -57,6 +57,7 @@
                             {% endif %}
                         {% endfor %}
                         </p>
+                        <p class="text-center"><a href="{% url 'new_home' %}"  class="btn btn_orange">Continue Shopping </a></p>
                     {% else %}
                         <p>There was a error while doing payment.</p>
                         <p> Error code - {{ error }}</p>

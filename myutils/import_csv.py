@@ -1177,10 +1177,12 @@ def import_inventory(file, vendor):
     else:
         prod_qs = Product.objects.all()
     prod_dict = dict([(prod.slug, prod) for prod in prod_qs])
+    prod_id_dict = dict([(prod.prod_id, prod) for prod in prod_qs])
 
     # build a dictionary of current vendors products by product slug
     vendor_prod_qs = VendorProduct.objects.select_related('product').filter(vendor__slug=vendor.slug)
     vendor_prod_dict = dict([(vendor_prod.product.slug, vendor_prod) for vendor_prod in vendor_prod_qs])
+    vendor_prod_id_dict = dict([(vendor_prod.product.prod_id, vendor_prod) for vendor_prod in vendor_prod_qs])
 
     # build vendor product vp_stock_dict *****
     stock_qs = ProductStockRecord.objects.filter(
@@ -1249,30 +1251,54 @@ def import_inventory(file, vendor):
                     # read category
                     if field == "product":
                         if value:
+                            if settings.PRODUCT_UNIQUE == "PROD_ID":
+                            # enter product id in product column
+                                prod_id = value
+                                print(prod_id)
+                                if prod_id in prod_id_dict:
+                                    try:
+                                        product = prod_id_dict[prod_id]
+                                    except:
+                                        product = prod_id_dict[prod_id]
 
-                            vendor_product = None
-                            product_slug = None
-                            product_slug = slugify(force_text(value))
+                                    if product.prod_id in vendor_prod_id_dict:
+                                        vendor_product = vendor_prod_id_dict[product.prod_id]
+                                    else:
+                                        pass
+                                        # vendor_product= VendorProduct.objects.create(vendor=vendor, product=product)
 
-                            slug_str = "%s %s " % (value,vendor.slug)
-                            p_slug = slugify(force_text(slug_str))
-
-                            if product_slug in prod_dict or p_slug in prod_dict:
-                                try:
-                                    product = prod_dict[p_slug]
-                                except:
-                                    product = prod_dict[product_slug]
-
-                                if product.slug in vendor_prod_dict:
-                                    vendor_product = vendor_prod_dict[product.slug]
                                 else:
-                                    vendor_product = VendorProduct.objects.create(vendor=vendor, product=product)
-                                    vendor_prod_dict[product.slug] = vendor_product
+                                    # we shd not be creating a product here
+                                    # product=Product.objects.create(slug=product_slug, name= value, vendor=vendor, description= value)
+                                    record_error += "product with product id -%s does not exist ! ;" % prod_id
+                                    error_in_row = True
+                                
                             else:
-                                # we shd not be creating a product here
-                                # product=Product.objects.create(slug=product_slug, name= value, vendor=vendor, description= value)
-                                record_error += "product -%s does not exist ! ;" % product_slug
-                                error_in_row = True
+                            # enter product title in product column
+
+                                vendor_product = None
+                                product_slug = None
+                                product_slug = slugify(force_text(value))
+
+                                slug_str = "%s %s " % (value,vendor.slug)
+                                p_slug = slugify(force_text(slug_str))
+
+                                if product_slug in prod_dict or p_slug in prod_dict:
+                                    try:
+                                        product = prod_dict[p_slug]
+                                    except:
+                                        product = prod_dict[product_slug]
+
+                                    if product.slug in vendor_prod_dict:
+                                        vendor_product = vendor_prod_dict[product.slug]
+                                    else:
+                                        vendor_product = VendorProduct.objects.create(vendor=vendor, product=product)
+                                        vendor_prod_dict[product.slug] = vendor_product
+                                else:
+                                    # we shd not be creating a product here
+                                    # product=Product.objects.create(slug=product_slug, name= value, vendor=vendor, description= value)
+                                    record_error += "product -%s does not exist ! ;" % product_slug
+                                    error_in_row = True
 
                     elif field == "qty":
                         if value:
@@ -1357,12 +1383,14 @@ def import_vendor_price(file, vendor):
         prod_qs = Product.objects.all()
 
     prod_dict = dict([(prod.slug, prod) for prod in prod_qs])
+    prod_id_dict = dict([(prod.prod_id, prod) for prod in prod_qs])
 
     # build a dictionary of current vendors products by product slug
     # pr = Product.objects.filter(vendor=vendor).delete()
     # raise Exception('delete')
     vendor_prod_qs = VendorProduct.objects.select_related('product').filter(vendor__slug=vendor.slug)
     vendor_prod_dict = dict([(vendor_prod.product.slug, vendor_prod) for vendor_prod in vendor_prod_qs])
+    vendor_prod_id_dict = dict([(vendor_prod.product.prod_id, vendor_prod) for vendor_prod in vendor_prod_qs])
 
     # customer category pricing ***
     cust_cats = CustomerCategory.objects.all()
@@ -1425,28 +1453,54 @@ def import_vendor_price(file, vendor):
 
                     # read product
                     if field == "product":
+                        # print(product)
                         if value:
-                            product_slug = None
-                            product_slug = slugify(force_text(value))
-                            slug_str = "%s %s " % (value,vendor.slug)
-                            p_slug = slugify(force_text(slug_str))
-                            if product_slug in prod_dict or p_slug in prod_dict:
-                                try:
-                                    product = prod_dict[p_slug]
-                                except:
-                                    product = prod_dict[product_slug]
+                            if settings.PRODUCT_UNIQUE == "PROD_ID":
+                            # enter product id in product column
+                                prod_id = value
+                                print(prod_id)
+                                if prod_id in prod_id_dict:
+                                    try:
+                                        product = prod_id_dict[prod_id]
+                                    except:
+                                        product = prod_id_dict[prod_id]
 
-                                if product.slug in vendor_prod_dict:
-                                    vendor_product = vendor_prod_dict[product.slug]
+                                    if product.prod_id in vendor_prod_id_dict:
+                                        vendor_product = vendor_prod_id_dict[product.prod_id]
+                                    else:
+                                        pass
+                                        # vendor_product= VendorProduct.objects.create(vendor=vendor, product=product)
+
                                 else:
-                                    pass
-                                    # vendor_product= VendorProduct.objects.create(vendor=vendor, product=product)
+                                    # we shd not be creating a product here
+                                    # product=Product.objects.create(slug=product_slug, name= value, vendor=vendor, description= value)
+                                    record_error += "product with product id -%s does not exist ! ;" % prod_id
+                                    error_in_row = True
 
                             else:
-                                # we shd not be creating a product here
-                                # product=Product.objects.create(slug=product_slug, name= value, vendor=vendor, description= value)
-                                record_error += "product -%s does not exist ! ;" % product_slug
-                                error_in_row = True
+                            # enter product title in product column
+
+                                product_slug = None
+                                product_slug = slugify(force_text(value))
+                                slug_str = "%s %s " % (value,vendor.slug)
+                                p_slug = slugify(force_text(slug_str))
+                                if product_slug in prod_dict or p_slug in prod_dict:
+                                    try:
+                                        product = prod_dict[p_slug]
+                                    except:
+                                        product = prod_dict[product_slug]
+
+                                    if product.slug in vendor_prod_dict:
+                                        vendor_product = vendor_prod_dict[product.slug]
+                                    else:
+                                        pass
+                                        # vendor_product= VendorProduct.objects.create(vendor=vendor, product=product)
+
+                                else:
+                                    # we shd not be creating a product here
+                                    # product=Product.objects.create(slug=product_slug, name= value, vendor=vendor, description= value)
+                                    record_error += "product -%s does not exist ! ;" % product_slug
+                                    error_in_row = True
 
                     elif field == "discount_percent":
                         if value:
@@ -1466,6 +1520,7 @@ def import_vendor_price(file, vendor):
 
                     else:
                         # customer catergory pricing ***
+                        
                         cust_cat_slug = cust_cat_dict.get(field, None)
                         if cust_cat_slug:
                             if value:
