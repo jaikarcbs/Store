@@ -171,7 +171,7 @@ list-style: none;
 .megamenu {
     position: absolute;
     width: 957px;
-    /*height: 747px !important;*/
+    height: 650px !important;
     height: auto;
     left: 0;
     right: 0;
@@ -631,11 +631,10 @@ li:hover>.main_sub_ul {
 
 
 
-{% comment %}
 <!-- submenu start -->
 <!-- Bootstrap files (jQuery first, then Popper.js, then Bootstrap JS) -->
-<div id="second_menubar" class=" d-none d-sm-block" >
-            <ul class="nav second_nav main_ul">
+<div id="second_menubar" class=" d-none d-sm-block hide_this_block" >
+            <ul class="nav second_nav main_ul hide_this_block">
                 <li class="nav-item dropdown megamenu-li main_li">
                     <a class="nav-link dropdown-toggle" href="#" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><span  class="color_dark"><b>Shop All</b></span></a>
                     <div class="dropdown-menu megamenu shadow"  aria-labelledby="dropdown01" style="margin-left: 10% !important;">
@@ -676,8 +675,10 @@ li:hover>.main_sub_ul {
                 </li>
             </ul>
         </div>
+{% comment %}
 
 {% endcomment %}
+{% comment %}
 
 <div id="second_menubar" class=" d-none d-sm-block hide_this_block ">
 <ul class="nav second_nav main_ul hide_this_block">
@@ -784,6 +785,7 @@ li:hover>.main_sub_ul {
     </li>
 </ul>
 </div>
+{% endcomment %}
 <li class="nav-item d-none d-sm-block hide_this_block ">
     <a class="nav-link" href="{% url 'vendor_shop_by_brand' vendor_slug=vendor_slug %}" class=" text-decoration-none mr-2"><span class="color_dark">Shop By Brand</span></a>
 </li>
@@ -795,6 +797,7 @@ li:hover>.main_sub_ul {
     <a class="nav-link" href="{% url 'custom_cart_opt1'%}" class=" text-decoration-none mr-2" role="button"><span class="color_dark">My Custom Cart</span></a>
 </li>
 {% endif %}
+
 
 <div class="d-flex justify-content-between visible_dropdown visible_dropdown_2">
   <div class="p-2"> <a class="nav-link" data-toggle="collapse" href="#collapsible_menu_01"><span class="color_dark dropdown-toggle"><b>SHOP ALL</b></span></a>
@@ -1119,7 +1122,6 @@ li:hover>.main_sub_ul {
         <!-- we will keep this LI open by default -->
     </ul>
 </div>
-{% endcomment %}
 
 <script type="text/javascript">
 function set_local_storage(menu_id, tab_id) {
@@ -1128,3 +1130,4 @@ function set_local_storage(menu_id, tab_id) {
     localStorage.setItem("tab", tab_id);
 }
 </script>
+{% endcomment %}
