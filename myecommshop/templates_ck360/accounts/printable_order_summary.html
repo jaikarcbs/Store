@@ -330,8 +330,8 @@
     </style>
 </head>
 <body>
-<img src="/static/dist/images/logo_dark.png"
-     width="91" height="26" border="0" align="center" style="display: block; margin-left: auto; margin-right: auto;">
+<img src="/static/images/logo.svg"
+     width="91"  border="0" align="center" style="display: block; margin-left: auto; margin-right: auto;">
 <br><br>
 <center>
     <b class="h1">
@@ -430,7 +430,7 @@
                                                                 <span class="tiny">
                                                                     by: {{ order.vendor_exact_business_name|default_if_none:order.vendor_title }} !!! (<a
                                                                         href="{% url 'vendor_catalog' vendor_slug=order.vendor.slug %}">vendor profile</a>)<br><br><br>
-                                                                    Product SKU: {{ oi.universal_product_sku }}
+                                                                    Product SKU: {{ oi.universal_product_sku|default:"" }}
                                                                 </span>
                                                             </td>
                                                             <td colspan="2" valign="top" align="right">

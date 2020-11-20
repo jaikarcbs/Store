@@ -2639,13 +2639,21 @@ def general_checkout_page(request):
         user = request.user
         # cart=CartItem.objects.filter(user=user)
         cart_id = None
+        try:
+            cart_items = CartItem.objects.filter(user=user)
+            if cart_items:
+                cart_id = cart_items.first().cart_id
+        except Exception as e:
+            pass
+            # raise e
+        # print(cart_id,"afsdf")
         cart = cart2.get_cart_items(request, cart_id)
 
         # user_profile = UserProfile.objects.get(user=user)
         payment_methods = checkout.get_payment_methods()
         # print(cart,"asdsf")
-        if cart:
-            cart_id = cart.first().cart_id
+        # if cart:
+        #     cart_id = cart.first().cart_id
 
         payment_list = []
         for payment in payment_methods:
