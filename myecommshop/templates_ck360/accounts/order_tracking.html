@@ -633,7 +633,7 @@ body {
 </div>
 </div>
 </div>
-
+</div>
 
 <div id="yourOrders" role="main">
 <div class="container-fluid mt-2 mb-5 d-block d-sm-none">
@@ -644,6 +644,8 @@ body {
     {% if order_items %}
     <div class="col-md-8">
         <div class="card-body">
+                   {% comment %}
+
                     <div class="row">
                         <div class="col-md-11 col-11">
                                <div class="progress">
@@ -726,6 +728,7 @@ body {
                         {% endif %}
                     </div>
                    <hr>
+                   {% endcomment %}
             <div id="orderDetails" class="">
                 {% for oi in order_items %}
                 <div class="card border-0">
@@ -886,6 +889,8 @@ body {
 </div>
 </div>
 </div>
+</div>
+</div>
 
 <div id="yourOrders" role="main">
 <div class="container-fluid mt-2 mb-5 d-none d-sm-block d-md-none">
@@ -896,6 +901,8 @@ body {
     {% if order_items %}
     <div class="col-sm-12">
         <div class="card-body">
+                   {% comment %}
+
                     <div class="row">
                         <div class="col-sm-11 col-11">
                                <div class="progress">
@@ -978,6 +985,8 @@ body {
                         {% endif %}
                     </div>
                    <hr>
+                   {% endcomment %}
+
             <div id="orderDetails" class="">
                 {% for oi in order_items %}
                 <div class="card border-0">
@@ -1134,6 +1143,8 @@ body {
             {% endfor %}
         </div>
         {% endif %}
+</div>
+</div>
 </div>
 </div>
 </div>
@@ -1354,8 +1365,7 @@ body {
 </div>
 </div>
 </div>
-
-
+</div>
 
 
 

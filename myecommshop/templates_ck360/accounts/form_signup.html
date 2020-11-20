@@ -212,4 +212,11 @@ function hide_password(input_id, show_pwd_id, hide_pwd_id) {
     document.getElementById(show_pwd_id).classList.remove('hidden');
     document.getElementById(hide_pwd_id).classList.add('hidden');
 }
+
+
+
+$('#register_modal').on('hidden.bs.modal', function () {
+    $(this).find('form').trigger('reset');
+    $(this).find('span.msg-error').remove()
+});
 </script>

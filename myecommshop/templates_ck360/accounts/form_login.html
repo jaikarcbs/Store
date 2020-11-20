@@ -190,6 +190,13 @@
       document.getElementById(show_pwd_id).classList.remove('hidden');
       document.getElementById(hide_pwd_id).classList.add('hidden');
   }
+
+
+$('#login_modal').on('hidden.bs.modal', function () {
+    $(this).find('form').trigger('reset');
+    $(this).find('span.msg-error').remove()
+});
+
   </script>
 
 
