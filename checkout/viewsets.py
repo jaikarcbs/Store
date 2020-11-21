@@ -2639,13 +2639,21 @@ def general_checkout_page(request):
         user = request.user
         # cart=CartItem.objects.filter(user=user)
         cart_id = None
-        cart = cart2.get_cart_items(request, cart_id)
+        try:
+            cart_items = CartItem.objects.filter(user=user)
+            if cart_items:
+                cart_id = cart_items.first().cart_id
+        except Exception as e:
+            pass
+            # raise e
+        # print(cart_id,"afsdf")
+        # cart = cart2.get_cart_items(request, cart_id)
 
         # user_profile = UserProfile.objects.get(user=user)
         payment_methods = checkout.get_payment_methods()
         # print(cart,"asdsf")
-        if cart:
-            cart_id = cart.first().cart_id
+        # if cart:
+        #     cart_id = cart.first().cart_id
 
         payment_list = []
         for payment in payment_methods:
@@ -3066,7 +3074,7 @@ def general_checkout_page(request):
                     # add hash to post params ***********
                     post_dict["hash"] = hex_dig
 
-                    # print post_dict
+                    print(post_dict,'djjjjjjjjjj')
 
                     template = loader.get_template('checkout/payment_gateway.html')
                     context = {'post_dict': post_dict.items(
@@ -3906,3 +3914,172 @@ def paypal_order_address(request):
             return Response({"message":"Address updated successfully."}, status=201)
         return Response(serializer.errors, status=400)
                 
+
+
+
+
+class PayuMoney(APIView):
+    renderer_classes = [TemplateHTMLRenderer]
+    template_name='checkout/payment_gateway.html'
+
+    
+    def get(self, request, *args, **kwargs):
+        print('assdsdsdsdsd')
+        data = request.GET
+        site_url = settings.SITE_URL
+        transaction_id =data.get('tx_id',None)
+        orders = Order.objects.filter(transaction_id=transaction_id)
+
+        # pg_method = OrderPayment.PAYPAL
+        # credentials = {}
+        # is_single_vendor_checkout,current_vendor=get_checkout_vendors(request,orders)
+        # if is_single_vendor_checkout:
+        #     credentials= get_payment_gateway_credential(request,pg_method,current_vendor)
+        # else:
+        #     credentials= get_payment_gateway_credential(request,pg_method)
+
+        # client_id =credentials.get('client_id',None)
+        # currency =credentials.get('currency',None)
+
+        order_data = None
+        order_total = 0
+        shipping_charges = 0
+        item_total = 0
+        tax_total = 0
+        for order in orders:
+            order_data = order
+            order_total += order.order_total
+            shipping_charges += order.shipping_charges
+            # for item in order.order_items.all():
+            #     item_total +=item.get_item_total()
+            #     tax_total +=item.get_tax_amount()
+
+        pay_method = OrderPayment.PAYUMONEY
+        payment_gateway_credential = get_payment_gateway_credential(request,pay_method)
+        environment = payment_gateway_credential.get('env')
+        if environment == "test":
+            salt = payment_gateway_credential.get('salt',None)
+            key = payment_gateway_credential.get('key',None)   
+            payment_gateway_url =  payment_gateway_credential.get('payment_gateway_url',None)
+        else:
+            salt = payment_gateway_credential.get('salt',None)
+            key = payment_gateway_credential.get('key',None)
+            payment_gateway_url =  payment_gateway_credential.get('payment_gateway_url',None)
+
+        success_url = payment_gateway_credential.get('success_url',None)
+        failure_url = payment_gateway_credential.get('failure_url',None)
+        cancel_url = payment_gateway_credential.get('cancel_url',None)
+
+        txnid = transaction_id
+        if not order_data:
+            raise serializers.ValidationError({"error":"Order Does not exist"})
+
+        amount = order_data.balance_payable_by_payment_method
+        # build product info****
+        productinfo = "products"
+
+        first_name = order_data.billing_name
+        phone = order_data.phone
+        email = order_data.email
+        gst_no = order_data.gst_no
+        address1 = order_data.billing_address_1
+        address2 = order_data.billing_address_2
+        city = order_data.billing_city_name
+        state = order_data.billing_state
+        country = order_data.billing_country
+        zipcode = order_data.billing_zip
+
+        # ('delivery_option', u'-1'),
+        # ('payment_method', u'credit_or_debit_card'),
+        # ('billing_name', u'k'),465
+        # ('availed_credit_amount', Decimal('0.00'), ),
+        # ('billing_address_same_as_shipping_address', False),
+        # ('billing_address_1', u'#8,2nd main,1st cross'),
+        # ('total', Decimal('388.00'), ),
+        # ('billing_country', u'India'),
+        # ('can_avail_credit', False),
+        # ('total_cash_on_delivery_charges', Decimal('0.00'), ),
+        # ('email', u'hemanthkumarc@gmail.com'),
+        # ('shipping_name', u'k'),
+        # ('shipping_charges', Decimal('0.00'), ),
+        # ('shipping_city', ),
+        # ('delivery_instructions', u''),
+        # ('phone', u'1234567890'),
+        # ('billing_address_2', u'balajinagar, s.g.palya,'),
+        # ('shipping_state', u'KA'),
+        # ('shipping_address_1', u'#8,2nd main,1st cross'),
+        # ('shipping_address_2', u'balajinagar, s.g.palya,'),
+        # ('billing_city', ),
+        # ('shipping_zip', u'560029'),
+        # ('balance_payable_by_payment_method', Decimal('388.00'), ),
+        # ('billing_zip', u'560029'),
+        # ('avail_credit', False),
+        # ('shipping_country', u'India'),
+        # ('billing_state', ),
+
+        # prepare post params *************
+        post_dict = {}
+
+        post_dict["txnid"] = txnid
+
+        post_dict["key"] = key
+        post_dict["udf1"] = request.user.username
+        # post_dict["udf2"] = request.session.get("user_pref_pincode")
+        post_dict["udf2"] = zipcode
+        post_dict["udf3"] = ""
+        post_dict["udf4"] = ""
+        post_dict["udf5"] = ""
+        post_dict["udf6"] = ""
+        post_dict["udf7"] = ""
+        post_dict["udf8"] = ""
+        post_dict["udf9"] = ""
+        post_dict["udf10"] = ""
+        post_dict["amount"] = amount
+
+        post_dict["productinfo"] = productinfo
+        post_dict["phone"] = phone
+        post_dict["firstname"] = first_name
+
+        post_dict["email"] = email
+
+        post_dict["address1"] = address1
+        post_dict["address2"] = address2
+        post_dict["city"] = city
+        post_dict["country"] = country
+        post_dict["state"] = state
+        post_dict["zipcode"] = zipcode
+
+        post_dict["surl"] = success_url
+        post_dict["furl"] = failure_url
+        post_dict["service_provider"] = "payu_paisa"
+
+        # hashing *********************
+        hash_dict = dict(post_dict)
+        hash_dict["key"] = key
+        hash_dict["salt"] = salt
+
+        # string_to_hash = HASH_SEQUENCE % hash_dict
+        hash_sequence = payment_gateway_credential.get('hash_sequence')
+        string_to_hash = hash_sequence % hash_dict
+        string_to_hash = string_to_hash.encode('utf-8')
+        # print HASH_SEQUENCE
+        # print hash_dict
+        # print(string_to_hash)
+
+        hash_object = hashlib.sha512(string_to_hash)
+        hex_dig = hash_object.hexdigest()
+        # print(hex_dig)
+
+        # add hash to post params ***********
+        post_dict["hash"] = hex_dig
+
+        # print post_dict
+
+        # template = loader.get_template('checkout/payment_gateway.html')
+        response_data={
+        'post_dict': post_dict.items(), 
+        'payment_gateway_url': payment_gateway_url
+        }
+        print(response_data,'response_data')
+
+        return Response(response_data)

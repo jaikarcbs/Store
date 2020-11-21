@@ -6641,13 +6641,13 @@ def vendor_dashboard_price_download_csvfile(request,vendor_slug):
     response['Content-Disposition'] = 'attachment;filename="vendor_price.csv"'  
     vp_qs = VendorProduct.objects.filter(vendor__slug=vendor_slug).select_related('product').order_by('product__title') 
     writer = csv.writer(response)  
-    writer.writerow(['header_row','product','price_incl_tax','discount_percent','threshold_qty'])  
+    writer.writerow(['header_row','product','price_incl_tax','discount_percent','threshold_qty', 'dealer_price', 'cost_price'])  
     for vp in vp_qs:
         if not vp.product.is_base_product:
             if settings.PRODUCT_UNIQUE == "PROD_ID":
-                writer.writerow(['',vp.product.prod_id,vp.price_incl_tax,vp.discount_percent,vp.threshold_qty])  
+                writer.writerow(['',vp.product.prod_id,vp.price_incl_tax,vp.discount_percent,vp.threshold_qty,vp.dealer_price,vp.cost_price])  
             else:
-                writer.writerow(['',vp.product.title,vp.price_incl_tax,vp.discount_percent,vp.threshold_qty])  
+                writer.writerow(['',vp.product.title,vp.price_incl_tax,vp.discount_percent,vp.threshold_qty,vp.dealer_price,vp.cost_price])  
     return response  
 
 def vendor_dashboard_stock_download_data(request,vendor_slug):
@@ -8070,7 +8070,7 @@ def super_admin_dashboard_upload_image(request,template_name='dashboard/super_ad
                                     product_rec.image3 = image
                                 else:
                                     product_rec.image4 = image
-                    product_rec.save()
+                        product_rec.save()
                 # Create a new entry in our database
 
                 new_image = Picture(title=image.name)
