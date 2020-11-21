@@ -343,7 +343,16 @@ display : none;
             <div class="" style="padding-left:100px">
                 <div class="d-text-center d-fixed-left-grid-col d-col-right" style="padding-left:1%;float:left;">
                   <div class="d-row d-spacing-none d-grid-vertical-align d-grid-center canvas ie7-width-96" style="opacity: 1;">
-                    <div class="main-image">
+                    <div class="main-image d-none d-sm-block d-md-block d-xl-block d-lg-block">
+                      {% if vendor_product.product.image %}
+                      <img class="show-img mb-2 img-fluid main_img_center main_image_fixed" src="{{ vendor_product.product.image.url }}" alt="{{ vendor_product.product.title }}" data-origin="{{ vendor_product.product.image.url }}" data-zoom-image="{{ vendor_product.product.image.url }}" style="max-height:500px;" />
+                      {% else %}
+                      <img class="show-img col-12 main_image_fixed" src="/static/dist/images/{{ no_image_placeholder_path }}" alt="{{ vendor_product.product.title }}" style="height:400px;width:auto" />
+                      {% endif %}
+                    </div>
+
+                    <div class="main-image d-block d-sm-none">
+
                       {% if vendor_product.product.image %}
                       <img class="show-img mb-2 img-fluid main_img_center main_image_fixed" src="{{ vendor_product.product.image.url }}" alt="{{ vendor_product.product.title }}" data-origin="{{ vendor_product.product.image.url }}" data-zoom-image="{{ vendor_product.product.image.url }}" style="max-height:500px;" />
                       {% else %}
