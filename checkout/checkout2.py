@@ -215,6 +215,18 @@ def process_order_api(request, form_dict):
         avail_credit = form_dict['avail_credit']
     if 'redeem_reward_points' in form_dict:
         redeem_reward_points = form_dict['redeem_reward_points']
+    delivery_choice = None
+    delivery_slot = None
+    if 'delivery_choice' in form_dict:
+        delivery_choice = form_dict['delivery_choice']
+    if 'delivery_slot' in form_dict:
+        delivery_slot = form_dict['delivery_slot']
+    delivery_args = {
+                    'svc_code_id':delivery_option,
+                    'del_choice_id':delivery_choice,
+                    'del_slot_id':delivery_slot,
+                }
+    print(delivery_args)
 
     coupon_code = form_dict.get('coupon_code', '')
 
@@ -224,7 +236,7 @@ def process_order_api(request, form_dict):
     try:
         carts = cart2.get_carts_for_checkout(request, shipping_state=shipping_state,
                                              delivery_option_id=delivery_option, avail_credit=avail_credit, payment_method=payment_method,
-                                             coupon_code=coupon_code, cart_id=cart_id, redeem_reward_points=redeem_reward_points)
+                                             coupon_code=coupon_code, cart_id=cart_id, redeem_reward_points=redeem_reward_points,delivery_args=delivery_args)
     except Exception as e:
         logger.exception("error while getting carts for checkout:")
 
@@ -247,18 +259,18 @@ def process_order_api(request, form_dict):
         try:
             order, order_items = create_order_2(request, form_dict, transaction_id, cart)
             # update_reward_points(request, order_items)
-            # print "order", order
+            print("order", order)
             # print "order_items", order_items
             checkout_order_list.append({'order_number': order.id, 'message': '', 'transaction_id': transaction_id, 'order': order, 'order_items': order_items, })
         except Exception as e:
             logger.exception("error while create order:")
-            pass
-            # print e
+        #     pass
+        #     # print e
 
-        else:
-            pass
-        finally:
-            pass
+        # else:
+        #     pass
+        # finally:
+        #     pass
 # print "checkout_order_list", checkout_order_list
 
     # need to uncomment later **************
@@ -271,12 +283,12 @@ def process_order_api(request, form_dict):
             profile.set_2(request, form_dict)
     except Exception as e:
         logger.exception("error while updating user profile with latest billing shipping info:")
-        pass
-        # print e
-    else:
-        pass
-    finally:
-        pass
+    #     pass
+    #     # print e
+    # else:
+    #     pass
+    # finally:
+    #     pass
 
     # send mail to user - can make this as async task
     # if checkout_order_list:

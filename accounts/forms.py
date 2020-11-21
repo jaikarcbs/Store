@@ -895,6 +895,7 @@ class VendorCreationForm(forms.ModelForm):
         self.fields['city'].required = True
 
         if ECOMM_COUNTRY=='UK':
+            self.fields['bank_ifsc_code'].label = "Bank Sort Code"
             self.fields['city_name'].label = "Town"
             self.fields['zipcode'].label = "Postcode"
             self.fields['pan_number'].label = "Vat Number"

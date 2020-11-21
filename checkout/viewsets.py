@@ -1993,12 +1993,19 @@ def get_checkout_info(request):
         user = request.user
         # cart=CartItem.objects.filter(user=user)
         cart_id = None
-        cart = cart2.get_cart_items(request, cart_id)
+        # cart = cart2.get_cart_items(request, cart_id)
+
+        try:
+            cart_items = CartItem.objects.filter(user=user)
+            if cart_items:
+                cart_id = cart_items.first().cart_id
+        except Exception as e:
+            return Response({"error":"Cart item does not exist."})
 
         # user_profile = UserProfile.objects.get(user=user)
         payment_methods = checkout.get_payment_methods()
-        if cart:
-            cart_id = cart.first().cart_id
+        # if cart:
+        #     cart_id = cart.first().cart_id
 
         payment_list = []
         for payment in payment_methods:
@@ -2644,7 +2651,9 @@ def general_checkout_page(request):
             if cart_items:
                 cart_id = cart_items.first().cart_id
         except Exception as e:
-            pass
+            return Response({"error":"Cart id does not exist."})
+
+            # pass
             # raise e
         # print(cart_id,"afsdf")
         # cart = cart2.get_cart_items(request, cart_id)
@@ -2945,7 +2954,8 @@ def general_checkout_page(request):
                 data_form_dict['gst_no']=data_dict.get('gst_no', None)
                
                 try:
-                    response = checkout2.process_2(request, data_form_dict)
+                    response = checkout2.process_order_api(request, data_form_dict)
+                    # print(response,'aaaaaaaa')
                 except checkout2.NotEnoughCreditError as e1:
                     logger.exception("error while processing order.")
                     checkout_errors.append(
@@ -2976,112 +2986,117 @@ def general_checkout_page(request):
                 payment_method = data_dict.get('payment_method', None)
                 credentials = {}
                 if not payment_method == "cod":
-                    pay_method = OrderPayment.PAYUMONEY
-                    payment_gateway_credential = get_payment_gateway_credential(request,pay_method)
-                    environment = payment_gateway_credential.get('env')
-                    if environment == "test":
-                    # if USE_TEST_PAYMENT_GATEWAY:
-                        # salt = TEST_MERCHANT_SALT
-                        # key = TEST_MERCHANT_KEY
-                        salt = payment_gateway_credential.get('salt',None)
-                        key = payment_gateway_credential.get('key',None)   
-                        # payment_gateway_url = PAYMENT_GATEWAY_TEST_URL
-                        payment_gateway_url =  payment_gateway_credential.get('payment_gateway_url',None)
-                    else:
-                        # salt = PROD_MERCHANT_SALT
-                        # key = PROD_MERCHANT_KEY
-                        salt = payment_gateway_credential.get('salt',None)
-                        key = payment_gateway_credential.get('key',None)
-                        # payment_gateway_url = PAYMENT_GATEWAY_PROD_URL
-                        payment_gateway_url =  payment_gateway_credential.get('payment_gateway_url',None)
+                    # pay_method = OrderPayment.PAYUMONEY
+                    # payment_gateway_credential = get_payment_gateway_credential(request,pay_method)
+                    # environment = payment_gateway_credential.get('env')
+                    # if environment == "test":
+                    # # if USE_TEST_PAYMENT_GATEWAY:
+                    #     # salt = TEST_MERCHANT_SALT
+                    #     # key = TEST_MERCHANT_KEY
+                    #     salt = payment_gateway_credential.get('salt',None)
+                    #     key = payment_gateway_credential.get('key',None)   
+                    #     # payment_gateway_url = PAYMENT_GATEWAY_TEST_URL
+                    #     payment_gateway_url =  payment_gateway_credential.get('payment_gateway_url',None)
+                    # else:
+                    #     # salt = PROD_MERCHANT_SALT
+                    #     # key = PROD_MERCHANT_KEY
+                    #     salt = payment_gateway_credential.get('salt',None)
+                    #     key = payment_gateway_credential.get('key',None)
+                    #     # payment_gateway_url = PAYMENT_GATEWAY_PROD_URL
+                    #     payment_gateway_url =  payment_gateway_credential.get('payment_gateway_url',None)
 
-                    # success_url = PAYMENT_GATEWAY_RETURN_SUCCESS_URL
-                    # failure_url = PAYMENT_GATEWAY_RETURN_FAILURE_URL
-                    # cancel_url = PAYMENT_GATEWAY_RETURN_CANCEL_URL
-                    success_url = payment_gateway_credential.get('success_url',None)
-                    failure_url = payment_gateway_credential.get('failure_url',None)
-                    cancel_url = payment_gateway_credential.get('cancel_url',None)
+                    # # success_url = PAYMENT_GATEWAY_RETURN_SUCCESS_URL
+                    # # failure_url = PAYMENT_GATEWAY_RETURN_FAILURE_URL
+                    # # cancel_url = PAYMENT_GATEWAY_RETURN_CANCEL_URL
+                    # success_url = payment_gateway_credential.get('success_url',None)
+                    # failure_url = payment_gateway_credential.get('failure_url',None)
+                    # cancel_url = payment_gateway_credential.get('cancel_url',None)
 
-                    txnid = transaction_id
-                    amount = data_dict.get("balance_payable_by_payment_method", None)
-                    # # build product info****
-                    productinfo = "products"
-                    phone = data_form_dict['phone']
-                    # data_form_dict['billing_phone_no']
-                    email = data_form_dict['email']
-                    gst_no = data_form_dict['gst_no']
+                    # txnid = transaction_id
+                    # amount = data_dict.get("balance_payable_by_payment_method", None)
+                    # # # build product info****
+                    # productinfo = "products"
+                    # phone = data_form_dict['phone']
+                    # # data_form_dict['billing_phone_no']
+                    # email = data_form_dict['email']
+                    # gst_no = data_form_dict['gst_no']
 
-                    first_name = data_form_dict['billing_name']
-                    address1 = data_form_dict['billing_address_1']
-                    address2 = data_form_dict['billing_address_2']
-                    zipcode = data_form_dict['billing_zip']
-                    state = data_form_dict['billing_state']
-                    country = data_form_dict['billing_country']
-                    city = data_form_dict['billing_city_name']
+                    # first_name = data_form_dict['billing_name']
+                    # address1 = data_form_dict['billing_address_1']
+                    # address2 = data_form_dict['billing_address_2']
+                    # zipcode = data_form_dict['billing_zip']
+                    # state = data_form_dict['billing_state']
+                    # country = data_form_dict['billing_country']
+                    # city = data_form_dict['billing_city_name']
 
 
-                    post_dict = {}
+                    # post_dict = {}
 
-                    post_dict["txnid"] = txnid
+                    # post_dict["txnid"] = txnid
 
-                    post_dict["key"] = key
-                    post_dict["udf1"] = request.user.username
-                    post_dict["udf2"] = request.session.get("user_pref_pincode")
-                    post_dict["udf3"] = ""
-                    post_dict["udf4"] = ""
-                    post_dict["udf5"] = ""
-                    post_dict["udf6"] = ""
-                    post_dict["udf7"] = ""
-                    post_dict["udf8"] = ""
-                    post_dict["udf9"] = ""
-                    post_dict["udf10"] = ""
-                    post_dict["amount"] = amount
+                    # post_dict["key"] = key
+                    # post_dict["udf1"] = request.user.username
+                    # post_dict["udf2"] = request.session.get("user_pref_pincode")
+                    # post_dict["udf3"] = ""
+                    # post_dict["udf4"] = ""
+                    # post_dict["udf5"] = ""
+                    # post_dict["udf6"] = ""
+                    # post_dict["udf7"] = ""
+                    # post_dict["udf8"] = ""
+                    # post_dict["udf9"] = ""
+                    # post_dict["udf10"] = ""
+                    # post_dict["amount"] = amount
 
-                    post_dict["productinfo"] = productinfo
-                    post_dict["phone"] = phone
-                    post_dict["firstname"] = first_name
+                    # post_dict["productinfo"] = productinfo
+                    # post_dict["phone"] = phone
+                    # post_dict["firstname"] = first_name
 
-                    post_dict["email"] = email
+                    # post_dict["email"] = email
 
-                    post_dict["address1"] = address1
-                    post_dict["address2"] = address2
-                    post_dict["city"] = city
-                    post_dict["country"] = country
-                    post_dict["state"] = state
-                    post_dict["zipcode"] = zipcode
+                    # post_dict["address1"] = address1
+                    # post_dict["address2"] = address2
+                    # post_dict["city"] = city
+                    # post_dict["country"] = country
+                    # post_dict["state"] = state
+                    # post_dict["zipcode"] = zipcode
 
-                    post_dict["surl"] = success_url
-                    post_dict["furl"] = failure_url
-                    post_dict["service_provider"] = "payu_paisa"
+                    # post_dict["surl"] = success_url
+                    # post_dict["furl"] = failure_url
+                    # post_dict["service_provider"] = "payu_paisa"
 
-                    # hashing *********************
-                    hash_dict = dict(post_dict)
-                    hash_dict["key"] = key
-                    hash_dict["salt"] = salt
+                    # # hashing *********************
+                    # hash_dict = dict(post_dict)
+                    # hash_dict["key"] = key
+                    # hash_dict["salt"] = salt
 
-                    # string_to_hash = HASH_SEQUENCE % hash_dict
-                    hash_sequence = payment_gateway_credential.get('hash_sequence')
-                    string_to_hash = hash_sequence % hash_dict
-                    string_to_hash = string_to_hash.encode('utf-8')
-                    # print HASH_SEQUENCE
-                    # print hash_dict
-                    # print(string_to_hash)
+                    # # string_to_hash = HASH_SEQUENCE % hash_dict
+                    # hash_sequence = payment_gateway_credential.get('hash_sequence')
+                    # string_to_hash = hash_sequence % hash_dict
+                    # string_to_hash = string_to_hash.encode('utf-8')
+                    # # print HASH_SEQUENCE
+                    # # print hash_dict
+                    # # print(string_to_hash)
 
-                    hash_object = hashlib.sha512(string_to_hash)
-                    hex_dig = hash_object.hexdigest()
-                    # print(hex_dig)
+                    # hash_object = hashlib.sha512(string_to_hash)
+                    # hex_dig = hash_object.hexdigest()
+                    # # print(hex_dig)
 
-                    # add hash to post params ***********
-                    post_dict["hash"] = hex_dig
+                    # # add hash to post params ***********
+                    # post_dict["hash"] = hex_dig
 
-                    print(post_dict,'djjjjjjjjjj')
+                    # print(post_dict,'djjjjjjjjjj')
 
-                    template = loader.get_template('checkout/payment_gateway.html')
-                    context = {'post_dict': post_dict.items(
-                    ), 'payment_gateway_url': payment_gateway_url}
-                    response = template.render(context, request)
+                    # template = loader.get_template('checkout/payment_gateway.html')
+                    # context = {'post_dict': post_dict.items(
+                    # ), 'payment_gateway_url': payment_gateway_url}
+                    # response = template.render(context, request)
                     # print response
-                    return HttpResponse(response)
+                    # return HttpResponse(response)
+                    response = {
+                    "message":"Order placed waiting for payment.",
+                    "transaction_id":transaction_id,
+                    }
+                    return Response(response)
 
 
                 else:
@@ -3108,12 +3123,21 @@ def general_checkout_page(request):
                         request.session['order_number'] = modified_response
                         receipt_url = reverse('checkout_receipt')
                         return HttpResponseRedirect(receipt_url)
+                        response_data = {
+                        "message":"Your order has been placed successfully!",
+                        "transaction_id":transaction_id
+                        }
+                        return Response(response_data,status=status.HTTP_201_CREATED)
                     else:
                         # error
                         checkout_errors.append("error while processing order.")
                         return Response(checkout_errors, status=status.HTTP_400_BAD_REQUEST)
 
-                return Response(success_data, status=status.HTTP_201_CREATED)
+                response_data = {
+                        "message":"Your order has been placed successfully!",
+                        "transaction_id":transaction_id
+                        }
+                return Response(response_data, status=status.HTTP_201_CREATED)
             return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
     except Exception as e:
         import traceback
@@ -3285,9 +3309,9 @@ def paypal_order_update(request):
         redeem_reward_points = None
         avail_credit = False
         userprofile_ins = None
-        if request.user.is_authenticated:
-            user = request.user
-            userprofile_ins = UserProfile.objects.get(user__username=user)
+        # if request.user.is_authenticated:
+        #     user = request.user
+        #     userprofile_ins = UserProfile.objects.get(user__username=user)
 
         data = request.data
         transaction_id = data.get('transaction_id', None)
@@ -3389,13 +3413,16 @@ def paypal_order_update(request):
                 payer.get('payer_id',None)
                 payer.get('email_address','')
 
-            if userprofile_ins:
+            try:
+                user = request.user
+                userprofile_ins = UserProfile.objects.get(user__username=user)
+
                 form_dict.update({
                 'email':userprofile_ins.email,
                 'phone':userprofile_ins.phone,
                 'shipping_phone_no':userprofile_ins.phone,
                 })
-            else:
+            except:
                 if payer_number:
                      form_dict.update({
                         'phone':payer_number,
@@ -3920,11 +3947,13 @@ def paypal_order_address(request):
 
 class PayuMoney(APIView):
     renderer_classes = [TemplateHTMLRenderer]
+    authentication_classes = [TokenAuthentication,SessionAuthentication, BasicAuthentication]
+    permission_classes = [IsAuthenticated, ]
+
     template_name='checkout/payment_gateway.html'
 
     
     def get(self, request, *args, **kwargs):
-        print('assdsdsdsdsd')
         data = request.GET
         site_url = settings.SITE_URL
         transaction_id =data.get('tx_id',None)
@@ -4080,6 +4109,6 @@ class PayuMoney(APIView):
         'post_dict': post_dict.items(), 
         'payment_gateway_url': payment_gateway_url
         }
-        print(response_data,'response_data')
+        # print(response_data,'response_data')
 
         return Response(response_data)
