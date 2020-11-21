@@ -22,7 +22,7 @@ from catalog.models import (AttributeOption, Category, Picture, Product,
                             ProductStockRecord, ProductStockSummary, Taxclass,
                             Vendor, VendorProduct, HsnCode, IntraStateTax, InterStateTax, ZipCode, City, StateProvince,
                             Country, VendorZipCode, District, NoCancellationPolicy, UsualShippingTime, WarrantyPolicy,
-                            Brand)
+                            Brand,Picture)
 from checkout.models import VendorProductOrderReturnPolicy
 from myecommshop.settings import DOMAIN_PREFIX
 from myutils.decimal_utils import round_decimal
@@ -30,6 +30,8 @@ from django.conf import settings
 from mascat import models as mascat_models
 from catalog import models as catalog_models
 import myutils.postcodes  as postcodes
+
+
 api  = postcodes.Api(debug_http=True)
 # import collections
 
@@ -322,6 +324,17 @@ def import_products(file,app):
 
     picture_qs = Picture.objects.all()
     picture_dict = dict([(pict.slug, pict) for pict in picture_qs])
+
+
+    pic_dict = {}
+    for i in picture_qs:
+        # print((i.title).split("."))
+        data = (i.title).split(".")
+        # print(data[0])
+        pic_dict[data[0]] = i.file
+        # data = picture.append(data[0])
+    # print(pic_dict.keys())
+
 
     prod_qs = app.Product.objects.all()
     prod_dict = dict([(prod.slug, prod) for prod in prod_qs])
@@ -803,10 +816,60 @@ def import_products(file,app):
                                 # pass
                                 # raise e
                                 # not able to fetch image from url
+                
+
 
                 elif field == "prod_id":
                     if value:
+                        # pic = Picture.objects.all()
+
+                        # picture = []
+                        # for i in pic:
+                        #     print((i.title).split("."))
+                        #     data = (i.title).split(".")
+                        #     print(data[0])
+                        #     data = picture.append(data[0])
+
+
+
+
                         prod_id = value
+                        # print(prod_id, "uuuuuuuu")
+                        # if str(prod_id) in picture:
+                        #     data = Picture.objects.get(title__startswith=prod_id) 
+                        #     pro = Product.objects.filter(prod_id=prod_id)
+                        #     pro.image = data.file
+                            
+                        #     pro.save()
+                        #     print('successfully saved image ')
+                        #     print(pro.image, pro.id, pro.prod_id)
+
+
+                                # if settimgs.PRODUCT_UNIQUE == "PROD_ID":
+                                #     prod_id = prod_id
+                                #     print(prod_id,"kkkkk")
+                                #     if str(prod_id) in pic_dict.keys():
+                                #         img_file = pic_dict.get(str(prod_id), None)
+                                #         product.image = img_file
+                                #     # elif "%s_1" %(prod_id) in pic_dict.keys():
+                                #     #     img_file = pic_dict.get("%s_1" %(prod_id), None)
+                                #     #     product.image = img_file
+                                #     elif "%s_2" %(prod_id) in pic_dict.keys():
+                                #         img_file = pic_dict.get("%s_2" %(prod_id), None)
+                                #         print(img_file,"iii")
+                                #         product.image2 = img_file
+                                #     elif "%s_3" %(prod_id) in pic_dict.keys():
+                                #         img_file = pic_dict.get("%s_3" %(prod_id), None)
+                                #         product.image3 = img_file
+                                #     elif "%s_4" %(prod_id) in pic_dict.keys():
+                                #         img_file = pic_dict.get("%s_4" %(prod_id), None)
+                                #         product.image4 = img_file
+                                #     else:
+                                #         pass
+                                #     product.save()
+
+
+
                     else:
                         error_in_row = True
                         record_error += "Please Enter Product Id ! ;"
@@ -843,7 +906,7 @@ def import_products(file,app):
                     # TODO:
                     # if product already exists update it
                     # else create it
-                    if slug in prod_dict or prod_id or prod_id_dict:
+                    if slug in prod_dict:
                         # update only image details as of now *********
                         # now update takes some other fields (description, detail_description, manufacturer, brand,
                         # technical_sheet_filepath, brochure_url, directions_for_use_url, tax_class, weight_in_grams,
@@ -1058,6 +1121,36 @@ def import_products(file,app):
                             if prod_id:
                                 product.prod_id = prod_id
                                 update_fields.append('prod_id')
+
+                                if settings.PRODUCT_UNIQUE == "PROD_ID":
+                                    prod_id = prod_id
+                                    # print(prod_id,"kkkkk")
+                                    if str(prod_id) in pic_dict.keys():
+                                        img_file = pic_dict.get(str(prod_id), None)
+                                        product.image = img_file
+                                    # elif "%s_1" %(prod_id) in pic_dict.keys():
+                                    #     img_file = pic_dict.get("%s_1" %(prod_id), None)
+                                    #     product.image = img_file
+                                    if "%s_2" %(prod_id) in pic_dict.keys():
+                                        # print('balaaaaa')
+                                        img_file = pic_dict.get("%s_2" %(prod_id), None)
+                                        # print(img_file,"iii")
+                                        product.image2 = img_file
+                                    if "%s_3" %(prod_id) in pic_dict.keys():
+                                        img_file = pic_dict.get("%s_3" %(prod_id), None)
+                                        product.image3 = img_file
+                                    if "%s_4" %(prod_id) in pic_dict.keys():
+                                        img_file = pic_dict.get("%s_4" %(prod_id), None)
+                                        product.image4 = img_file
+                                    else:
+                                        pass
+                                    product.save()
+
+
+
+
+
+
                             if sku:
                                 product.brand_abrv = brand_abrv
                                 update_fields.append('brand_abrv')
@@ -1072,6 +1165,10 @@ def import_products(file,app):
                                 product.save(update_fields=update_fields)
                                 objects_added_modified += 1
                     else:
+
+
+
+
                         with transaction.atomic():
                             # print slug
 
@@ -1095,6 +1192,29 @@ def import_products(file,app):
                                 base_product=base_product, sku=sku, hsn_code=hsn_code, meta_keywords=meta_keywords,
                                 meta_description=meta_description,image1_slug=image_url_slug,image2_slug=image_url2_slug,
                                 image3_slug=image_url3_slug,image4_slug=image_url4_slug,prod_id=prod_id,brand_abrv=brand_abrv)
+
+                            if settings.PRODUCT_UNIQUE == "PROD_ID":
+                                prod_id = product.prod_id
+                                if str(prod_id) in pic_dict.keys():
+                                    img_file = pic_dict.get(str(prod_id), None)
+                                    product.image = img_file
+                                # elif "%s_1" %(prod_id) in pic_dict.keys():
+                                #     img_file = pic_dict.get("%s_1" %(prod_id), None)
+                                #     product.image = img_file
+                                if "%s_2" %(prod_id) in pic_dict.keys():
+                                    img_file = pic_dict.get("%s_2" %(prod_id), None)
+                                    product.image2 = img_file
+                                if "%s_3" %(prod_id) in pic_dict.keys():
+                                    img_file = pic_dict.get("%s_3" %(prod_id), None)
+                                    product.image3 = img_file
+                                if "%s_4" %(prod_id) in pic_dict.keys():
+                                    img_file = pic_dict.get("%s_4" %(prod_id), None)
+                                    product.image4 = img_file
+                                else:
+                                    pass
+                                product.save()
+
+
 
 
                             for cat in cats:
@@ -1133,6 +1253,35 @@ def import_products(file,app):
                                
                                     product.attributes.add(prodattr, bulk=False)
                                     # product.productattribute_set.add(prodattr, bulk=False)
+                            # if field == "prod_id":
+                            #     if value:
+                            #         prod_id = value
+                            #         print(prod_id, "tttttt")
+                            #         pic = Picture.objects.all()
+
+                            #         picture = []
+                            #         for i in pic:
+                            #             print((i.title).split("."))
+                            #             data = (i.title).split(".")
+                            #             print(data[0])
+                            #             data = picture.append(data[0])
+
+
+
+
+                            #         prod_id = value
+                            #         print(prod_id, "uuuuuuuu")
+                            #         if str(prod_id) in picture:
+                            #             data = Picture.objects.get(title__startswith=prod_id) 
+                            #             pro = Product.objects.filter(prod_id=prod_id)
+                            #             pro.image = data.file
+                                        
+                            #             pro.save()
+                            #             print('successfully saved image ')
+                            #             print(pro.image, pro.id, pro.prod_id)
+
+
+
 
                             objects_added_modified += 1
 

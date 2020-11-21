@@ -252,13 +252,20 @@ text-shadow: rgb(176, 190, 217) 1px 1px, rgb(176, 190, 217) -1px -1px, rgb(176, 
                         Delivery Option </div>
                 </li>
                 <li class="nav-item">
+                    <div id="Payment_opt_link" class="nav-link cursor_pointer"
+                    data-toggle="tab" href="#Payment_opt" onclick="location.href ='{% url 'super_admin_dashboard_payment_option' %}'">Payment Option</div>
+                </li>
+                <li class="nav-item">
                     <div id="free_shipping_link" class="nav-link cursor_pointer" data-toggle="tab" href="#free_shipping" onclick="location.href='{% url 'super_admin_dashboard_free_shipping_ord_value'%}'">
                         Free
                         Shipping
                         Order Value
                     </div>
                 </li>
-
+                <li class="nav-item">
+                    <div id="payment_gate_link" class="nav-link cursor_pointer" data-toggle="tab" href="#payment_gate" onclick="location.href='{% url 'super_admin_catalog_setup_paymentgateway' %}'">Payment Gateway
+                    </div>
+                </li>
                 <li class="nav-item">
                     <div class="nav-link cursor_pointer" data-toggle="collapse" href="#collapsible_delivery_config">
                         Delivery Config </div>
