@@ -1258,6 +1258,7 @@ else{
         var search_form = $('form#search');
         var form_search = search_form.find('input[name=q]');
         var form_search_in = search_form.find('input[name=di]');
+        var form_search_vendor = search_form.find('input[name=vendor]');
         form_search_in.val("");
         var options = {
             url: "{{ site_url }}/autosuggest/",
@@ -1281,6 +1282,7 @@ else{
 
             preparePostData: function (data) {
                 data.q = $(form_search).val();
+                data.vendor_slug = $(form_search_vendor).val();
                 return data;
             },
 

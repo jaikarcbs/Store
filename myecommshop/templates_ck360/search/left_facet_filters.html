@@ -281,18 +281,23 @@
             {% for price_range in price_range_facet_new %}
             
             <span class="d-list-item">
-             <a class="d-link-normal s-navigation-item s-navigation-clear-link" href="{% url 'search_products' %}?min-price={{price_range.min_price}}&max-price={{price_range.max_price}}">
             <div class=" font_size_14 ml-3" >
-                <input type="checkbox" id="{{price_range.min_price}}-{{price_range.max_price}}">
+             <a data-routing="" class="d-link-normal color_dark s-navigation-item" rel="nofollow" tabindex="-1"  href="{% if vendor_slug %} {% url 'vendor_search_products' vendor_slug %}?exf&min-price={{price_range.min_price}}&max-price={{price_range.max_price}} {% else %} {% url 'search_products' %}?min-price={{price_range.min_price}}&max-price={{price_range.max_price}} {% endif %}">
+               
                 {% if price_range.min_price == 0 %}
-                  <label class="" for="{{price_range.min_price}}-{{price_range.max_price}}">Below £ {{price_range.max_price}}</label>
+                 Below £ {{price_range.max_price}}
                   {% else %}
-                <label class="" for="{{price_range.min_price}}-{{price_range.max_price}}">£{{price_range.min_price}} - £{{price_range.max_price}}</label>
+               £{{price_range.min_price}} - £{{price_range.max_price}}
                   {% endif %}
-            </div>
                  </a>
+            </div>
+             </span>
             {% endfor %}
-            <form method="get" action="{% url 'search_products' %}" class="">
+            {% if vendor_slug %}
+            <form method="GET" action="{% url 'vendor_search_products' vendor_slug %}">
+            {% else %}
+            <form method="GET" action="{% url 'search_products' %}">
+            {% endif %}
                 {% for key, value in request.GET.items %}
                 {% if key == 'min-price' or key == 'max-price' or key == 'page' %}
                 {% else %}
@@ -300,9 +305,9 @@
                 {% endif %}
                 {% endfor %}
                 <span class="d-color-base s-ref-small-padding-left s-ref-price-currency">£</span>
-                <input type="text" maxlength="9" id="id_min-price" placeholder=" Min" name="min-price" {% if price_range_facet.checked %} value="{{ price_range_facet|get_item:'min-price' }}" {% endif %} class="d-input-text d-spacing-top-mini s-ref-price-range s-ref-price-padding " style="width:55px;"> &nbsp;
+                <input type="number" min='0' step="any" required  maxlength="9" id="id_min-price" placeholder=" Min" name="min-price" {% if price_range_facet.checked %} value="{{ price_range_facet|get_item:'min-price' }}" {% endif %} class="d-input-text d-spacing-top-mini s-ref-price-range s-ref-price-padding " style="width:65px;"> &nbsp;
                 <span class="d-color-base s-ref-small-padding-left s-ref-price-currency">£</span>
-                <input type="text" maxlength="9" id="id_max-price" placeholder=" Max" name="max-price" {% if price_range_facet.checked %} value="{{ price_range_facet|get_item:'max-price' }}" {% endif %} class="d-input-text d-spacing-top-mini s-ref-price-range s-ref-price-padding " style="width:55px;">
+                <input type="number" min='0' step="any" required  maxlength="9" id="id_max-price" placeholder=" Max" name="max-price" {% if price_range_facet.checked %} value="{{ price_range_facet|get_item:'max-price' }}" {% endif %} class="d-input-text d-spacing-top-mini s-ref-price-range s-ref-price-padding " style="width:70px;">
                 <span class="d-button d-spacing-top-mini d-button-base s-small-margin-left">
                     <span class="d-button-inner">
                         <input class="d-button-input mt-2 ml-2" type="submit"  value="Go" >
@@ -613,18 +618,21 @@
              {% for price_range in price_range_facet_new %}
             
             <span class="d-list-item">
-             <a class="d-link-normal s-navigation-item s-navigation-clear-link" href="{% url 'search_products' %}?min-price={{price_range.min_price}}&max-price={{price_range.max_price}}">
             <div class=" font_size_14 ml-3" >
-                <input type="checkbox" id="{{price_range.min_price}}-{{price_range.max_price}}">
+             <a class="d-link-normal s-navigation-item s-navigation-clear-link" href="{% if vendor_slug %} {% url 'vendor_search_products' vendor_slug %}?min-price={{price_range.min_price}}&max-price={{price_range.max_price}} {% else %} {% url 'search_products' %}?min-price={{price_range.min_price}}&max-price={{price_range.max_price}} {% endif %}">
                 {% if price_range.min_price == 0 %}
-                  <label class="" for="{{price_range.min_price}}-{{price_range.max_price}}">Below £ {{price_range.max_price}}</label>
+                  Below £ {{price_range.max_price}}
                   {% else %}
-                <label class="" for="{{price_range.min_price}}-{{price_range.max_price}}">£{{price_range.min_price}} - £{{price_range.max_price}}</label>
+                £{{price_range.min_price}} - £{{price_range.max_price}}
                   {% endif %}
-            </div>
                  </a>
+            </div>
             {% endfor %}
-            <form method="get" action="{% url 'search_products' %}">
+              {% if vendor_slug %}
+                <form method="GET" action="{% url 'vendor_search_products' vendor_slug %}">
+                {% else %}
+                <form method="GET" action="{% url 'search_products' %}">
+                {% endif %}
                 {% for key, value in request.GET.items %}
                 {% if key == 'min-price' or key == 'max-price' or key == 'page' %}
                 {% else %}
@@ -632,9 +640,9 @@
                 {% endif %}
                 {% endfor %}
                 <span class="d-color-base s-ref-small-padding-left s-ref-price-currency">£</span>
-                <input type="text" maxlength="9" id="id_min-price" placeholder=" Min" name="min-price" {% if price_range_facet.checked %} value="{{ price_range_facet|get_item:'min-price' }}" {% endif %} class="d-input-text d-spacing-top-mini s-ref-price-range s-ref-price-padding" style="width:70px;"> &nbsp;
+                <input type="number"  min='0' step="any" required  maxlength="9" id="id_min-price" placeholder=" Min" name="min-price" {% if price_range_facet.checked %} value="{{ price_range_facet|get_item:'min-price' }}" {% endif %} class="d-input-text d-spacing-top-mini s-ref-price-range s-ref-price-padding" style="width:70px;"> &nbsp;
                 <span class="d-color-base s-ref-small-padding-left s-ref-price-currency">£</span>
-                <input type="text" maxlength="9" id="id_max-price" placeholder=" Max" name="max-price" {% if price_range_facet.checked %} value="{{ price_range_facet|get_item:'max-price' }}" {% endif %} class="d-input-text d-spacing-top-mini s-ref-price-range s-ref-price-padding" style="width:70px;">
+                <input type="number"  min='0' step="any" required  maxlength="9" id="id_max-price" placeholder=" Max" name="max-price" {% if price_range_facet.checked %} value="{{ price_range_facet|get_item:'max-price' }}" {% endif %} class="d-input-text d-spacing-top-mini s-ref-price-range s-ref-price-padding" style="width:70px;">
                 <span class="d-button d-spacing-top-mini d-button-base s-small-margin-left">
                     <span class="d-button-inner">
                         <input class="d-button-input mt-2 ml-2" type="submit"  value="Go" >

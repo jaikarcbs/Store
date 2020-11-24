@@ -235,6 +235,7 @@ urlpatterns = [
         'template_name': 'catalog/vendor2.html'}, 'vendor_catalog'),
 
     url(r'^search/$', views.search_products, {'template_name': 'search/search.html'}, 'search_products'),
+    url(r'^search/(?P<vendor_slug>[-\w]+)/$', views.vendor_page_search_products, {'template_name': 'search/search.html'}, 'vendor_search_products'),
     url(r'^autosuggest/$', views.autocomplete, name='autocomplete_solr'),
 
     url(r'^ajax/products_carousel/$', load_carousel_products,

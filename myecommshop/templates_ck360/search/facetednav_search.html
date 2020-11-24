@@ -60,7 +60,11 @@
                 <ul class="list-unstyled top_margin">
                     <div id="div_id_sort_order " class="form-group">
                         <div class="controls ">
+                            {% if vendor_slug %}
+                            <form method="GET" action="{% url 'vendor_search_products' vendor_slug %}" id="sort_form">
+                            {% else %}
                             <form method="GET" action="{% url 'search_products' %}" id="sort_form">
+                            {% endif %}
                                 {% for key, value in request.GET.items %}
                                     {% if key == 'sort_order' or key == 'page' %}
                                     {% else %}

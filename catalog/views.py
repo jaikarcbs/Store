@@ -2793,10 +2793,11 @@ from search.search import ck360_autosuggest_suggester
 def autocomplete(request):
     q = request.POST.get('q', '')
 
-    if settings.ECOMM_COUNTRY == "UK":
-        suggestions = ck360_autosuggest_suggester(request,q)
-    else:
-        suggestions = autosuggest_suggester(q)
+    # if settings.ECOMM_COUNTRY == "UK":
+    #     vendor_slug = request.POST.get('vendor_slug', '')
+    #     suggestions = ck360_autosuggest_suggester(request,q,vendor_slug)
+    # else:
+    suggestions = autosuggest_suggester(q)
     terms = autosuggest_terms(q)
 
     suggestions.extend(terms)
@@ -3324,7 +3325,10 @@ def search_products(request, template_name="search/search.html"):
     products_found = 0
     cust_category = None
     show_paginator = False
-    show_extra_filters = False
+    if settings.ECOMM_COUNTRY == "UK":
+        show_extra_filters = True
+    else:
+        show_extra_filters = False
     rating = None
     arrival = None
     query_dept = ''
@@ -3397,18 +3401,22 @@ def search_products(request, template_name="search/search.html"):
             availability_facet[instock]['checked'] = True
 
         if all(key in req_get_data for key in ('min-price', 'max-price')):
-            min_price = check_and_convert_int(req_get_data.get("min-price"))
-            max_price = check_and_convert_int(req_get_data.get("max-price"))
-
-            if min_price and min_price != '' and str(min_price).isdigit():
-                reset_urls_dict['prcrange']['enabled'] = True
+            if settings.ECOMM_COUNTRY == "UK":
+                min_price = req_get_data.get("min-price")
+                max_price = req_get_data.get("max-price")
             else:
-                min_price = '1'
+                min_price = check_and_convert_int(req_get_data.get("min-price"))
+                max_price = check_and_convert_int(req_get_data.get("max-price"))
 
-            if max_price and max_price != '' and str(max_price).isdigit():
-                reset_urls_dict['prcrange']['enabled'] = True
-            else:
-                max_price = '*'
+                if min_price and min_price != '' and str(min_price).isdigit():
+                    reset_urls_dict['prcrange']['enabled'] = True
+                else:
+                    min_price = '1'
+
+                if max_price and max_price != '' and str(max_price).isdigit():
+                    reset_urls_dict['prcrange']['enabled'] = True
+                else:
+                    max_price = '*'
 
             price_range_facet = build_price_range_facet(min_price, max_price, checked=True)
 
@@ -5458,3 +5466,269 @@ def service_zipcode(request):
             data['success'] = True
             data['message'] = "Service to  pincode  %s is available" % postcode
             return JsonResponse(data)
+
+
+
+def vendor_page_search_products(request,vendor_slug, template_name="search/search.html"):
+    wishlist_list =[]
+    wishlist_items = []
+    v_stock_list1 = []
+    vendor_list = []
+    try:
+        vendor = Vendor.objects.get(slug=vendor_slug)
+        vendor_list.append(vendor.id)
+    except:
+        pass
+    
+    v_stocks = ProductStockSummary.objects.filter(quantity=0)
+    for stock in v_stocks:
+
+        v_stock_list1.append(stock.vendor_product.id)
+        
+    # print(v_stock_list,"hhhhhhhhhhhhhhhh")
+    if request.user.is_authenticated:
+        wishlist_items = WishlistItem.objects.filter(wishlist__customer=request.user)
+        
+    for wish in wishlist_items:
+        wishlist_list.append(wish.vendor_product.product.id)
+    q = None
+    page = 1
+    no_of_products = settings.PRODUCTS_PER_PAGE
+    products_found = 0
+    cust_category = None
+    show_paginator = False
+    if settings.ECOMM_COUNTRY == "UK":
+        show_extra_filters = True
+    else:
+        show_extra_filters = False
+    rating = None
+    arrival = None
+    query_dept = ''
+    category = None
+    categories = []
+    brands = []
+    vendors = []
+    # preferred_vendors = get_pref_vendors(request)
+
+    search_categories_tree = None
+
+    search_url_full_path = request.get_full_path()
+    search_url_full_path = replace_or_delete_query_param(search_url_full_path, {'page': ''}, replace=False, delete=True)
+
+    # append if any other parameters required in url
+    search_url = reverse('vendor_search_products', kwargs={'vendor_slug':vendor_slug})
+    show_extra_filters_url = "&exf"
+    search_url_full_path = replace_or_delete_query_param(search_url_full_path, {'exf': ''}, replace=True, delete=False)
+
+    catalog_sort_order = None
+    sort_order = "relevancerank"
+    instock = "default"
+    min_price = "1"
+    max_price = "*"
+    kwargs = {}
+
+    # Customer category related discount
+    if request.user.is_authenticated and not request.user.is_staff and not request.user.is_superuser:
+        cust = UserProfile.objects.select_related('customer_cat').get(user=request.user)
+        cust_category = cust.customer_cat
+
+    req_get_data = {}
+
+    price_min = 0
+    # price_max = ceil_max(float(price.get('max')))
+
+    discount_percent_facet = build_discount_percent_facet()
+    availability_facet = build_availability_facet()
+    new_arrivals_facet = build_new_arrivals_facet()
+    sort_facet = build_sort_facet()
+    cod_facet = build_cod_facet()
+    review_rating_facet = build_review_rating_facet()
+    price_range_facet = build_price_range_facet(min_price, max_price)
+    price_range_facet_new = build_price_range_facet_new(min_price, max_price)
+
+    reset_urls_dict = build_filter_reset_urls(search_url_full_path)
+
+    catalog_rank_sort_order = catalog_ranking_sort_order()
+    sorting_list = []
+
+    if request.method == 'GET':
+        req_get_data = request.GET
+        q = req_get_data.get("q", "")
+        query_dept = req_get_data.get("di")
+        page = req_get_data.get("page", 1)
+        search_url += "?q=" + q
+
+        if query_dept:
+            kwargs.update({
+                "query_dept": query_dept
+            })
+
+        if 'sort_order' in req_get_data:
+            sort_order = req_get_data.get("sort_order")
+            sorting_list = sort_facet.get(sort_order).get('sort')
+
+        if 'instock' in req_get_data:
+            instock = req_get_data.get("instock")
+            set_filter_reset_url(req_get_data, reset_urls_dict, 'instock')
+            availability_facet[instock]['checked'] = True
+
+        if all(key in req_get_data for key in ('min-price', 'max-price')):
+            if settings.ECOMM_COUNTRY == "UK":
+                min_price = req_get_data.get("min-price")
+                max_price = req_get_data.get("max-price")
+            else:
+                min_price = check_and_convert_int(req_get_data.get("min-price"))
+                max_price = check_and_convert_int(req_get_data.get("max-price"))
+
+                if min_price and min_price != '' and str(min_price).isdigit():
+                    reset_urls_dict['prcrange']['enabled'] = True
+                else:
+                    min_price = '1'
+
+                if max_price and max_price != '' and str(max_price).isdigit():
+                    reset_urls_dict['prcrange']['enabled'] = True
+                else:
+                    max_price = '*'
+
+            price_range_facet = build_price_range_facet(min_price, max_price, checked=True)
+
+        if 'dcp' in req_get_data:
+            dcp = req_get_data.get("dcp")
+            set_filter_reset_url(req_get_data, reset_urls_dict, 'dcp')
+            discount_percent_facet[dcp]['checked'] = True
+
+            kwargs.update({
+                "discount": discount_percent_facet.get(dcp).get('fq')
+            })
+
+        if 'exf' in req_get_data:
+            show_extra_filters = True
+
+        if 'rt' in req_get_data:
+            rating = req_get_data.get('rt')
+            set_filter_reset_url(req_get_data, reset_urls_dict, 'rt')
+            review_rating_facet[rating]['checked'] = True
+
+            kwargs.update({
+                "rating": review_rating_facet.get(rating).get('fq')
+            })
+
+        if 'ar' in req_get_data:
+            arrival = req_get_data.get('ar')
+            set_filter_reset_url(req_get_data, reset_urls_dict, 'ar')
+            new_arrivals_facet[arrival]['checked'] = True
+
+            kwargs.update({
+                "arrival": new_arrivals_facet.get(arrival).get('fq'),
+                "sort": new_arrivals_facet.get(arrival).get('sort')
+            })
+
+        if 'ref_rfcid' in req_get_data:
+            cat = req_get_data.get('ref_rfcid')
+            set_filter_reset_url(req_get_data, reset_urls_dict, 'ref_rfcid')
+
+            if cat and cat != "":
+                try:
+                    category = Category.objects.get(id=cat)
+                except Category.DoesNotExist:
+                    pass
+                if category:
+                    cat_children_ids = []
+                    # cat_children_ids = [c.id for c in category.get_children()]
+
+                    ancestors_ids = [c.id for c in category.get_ancestors_qs()]
+
+                    for c in category.get_family():
+                        if c.id not in ancestors_ids:
+                            cat_children_ids.append(c.id)
+
+                    cat_children_ids.append(category.id)
+                    kwargs.update({
+                        "categories": cat_children_ids
+                    })
+
+        if 'ref_rfb' in req_get_data:
+            ref_brand = req_get_data.get('ref_rfb')
+            set_filter_reset_url(req_get_data, reset_urls_dict, 'ref_rfb')
+
+            if ref_brand and ref_brand != "":
+                brands = ref_brand.split('|')
+
+                kwargs.update({
+                    "brands": brands
+                })
+
+        if 'ref_rfven' in req_get_data:
+            ref_vendor = req_get_data.get('ref_rfven')
+            set_filter_reset_url(req_get_data, reset_urls_dict, 'ref_rfven')
+
+            if ref_vendor and ref_vendor != "":
+                vendors = ref_vendor.split('|')
+
+                kwargs.update({
+                    "vendors": vendors
+                })
+        if 'ref_ct_so_ord' in req_get_data:
+            catalog_sort_order = req_get_data.get('ref_ct_so_ord')
+
+    if catalog_sort_order and catalog_sort_order != '':
+        res_sorting_list = get_sort_list(sorting_list, catalog_sort_order, catalog_rank_sort_order, category, brands,
+                                         vendors)
+        sorting_list = res_sorting_list
+
+    page = check_and_convert_int(page)
+
+    if settings.ECOMM_COUNTRY == "IN":
+        serviceable_list = get_user_pincode_vendors(request)
+        kwargs.update({
+        "wishlist_list":wishlist_list,   
+        'v_stock_list1':v_stock_list1,    
+        "page": page,
+        "products_per_page": no_of_products,
+        "instock": availability_facet.get(instock).get('instock'),
+        "sort": sorting_list,
+        "min-price": min_price,
+        "max-price": max_price
+        })
+        if serviceable_list:
+            kwargs.update({
+                "vendors":serviceable_list,
+            })
+    else:
+        kwargs.update({
+            "vendors":vendor_list,
+            "wishlist_list":wishlist_list,
+            
+            'v_stock_list1':v_stock_list1,
+            
+            "page": page,
+            "products_per_page": no_of_products,
+            "instock": availability_facet.get(instock).get('instock'),
+            "sort": sorting_list,
+            "min-price": min_price,
+            "max-price": max_price
+        })
+
+    data = search.get_products_solr(q, **kwargs)
+
+    response = data.get('response')
+    products_found = response.get('numFound')
+
+    if products_found > no_of_products:
+        show_paginator = True
+
+    vendor_list, categories_list, brand_list, price, discount_percent = build_facet(
+        request, search_url_full_path, data, show_extra_filters, categories, brands, vendors)
+
+    if not category:
+        cat_count_dict = {}
+        for cat in categories_list:
+            cat_count_dict[cat.get('id')]=cat.get('product_count')
+        # print(cat_count_dict)
+        search_categories_tree = category_tree_left_facet([cat.get('id') for cat in categories_list], cat_count_dict)
+
+    products = build_products(request, cust_category, data)
+    
+    vendor_slug = vendor_slug
+    return render(request, template_name, locals())
+

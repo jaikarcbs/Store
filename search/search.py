@@ -688,7 +688,7 @@ def get_user_pref_postcode(request):
 
 
 
-def ck360_autosuggest_suggester(request,q):
+def ck360_autosuggest_suggester(request,q,vendor_slug=None):
     splited_q=_1prepare_words(q)
     q = listToString(splited_q)
     """
@@ -702,27 +702,36 @@ def ck360_autosuggest_suggester(request,q):
 
     suggestions_url = '/suggest'
     full_url = url + suggestions_url
-    serviceable_list = get_user_pref_postcode(request)
-    if serviceable_list:
-        # vendor_list = tuple(serviceable_list) 
-        vendor_list = (" ".join(map(str, serviceable_list))) 
-        filter_query = ['visible_to_custom_cat:false',
+    # serviceable_list = get_user_pref_postcode(request)
+    # if serviceable_list:
+    #     # vendor_list = tuple(serviceable_list) 
+    #     vendor_list = (" ".join(map(str, serviceable_list))) 
+    #     filter_query = ['visible_to_custom_cat:false',
+    #                 'product_is_active:true',
+    #                 'vp_is_active:true',
+    #                 'product_is_base_product:true',
+    #                 'vendor_id:'+(vendor_list),
+    #                 'price:[1 TO *]',
+    #                 'instock:true'
+    #                 ]
+    # else:
+    filter_query = ['visible_to_custom_cat:false',
                     'product_is_active:true',
                     'vp_is_active:true',
                     'product_is_base_product:true',
-                    'vendor_id:'+(vendor_list),
+                    'vendor_status:%s' % Vendor.VENDOR_STATUSES.approved,
                     'price:[1 TO *]',
                     'instock:true'
                     ]
-    else:
-        filter_query = ['visible_to_custom_cat:false',
-                        'product_is_active:true',
-                        'vp_is_active:true',
-                        'product_is_base_product:true',
-                        'vendor_status:%s' % Vendor.VENDOR_STATUSES.approved,
-                        'price:[1 TO *]',
-                        'instock:true'
-                        ]
+
+    if vendor_slug:
+        try:
+            vendors = Vendor.objects.get(slug=vendor_slug)
+            vendor_filter = ','.join(['exists(query(vendor_id:%s))' % vendors.id])
+            filter_query.append("(%s)" % vendor_filter)
+        except:
+            pass
+    
 
     
     params = {

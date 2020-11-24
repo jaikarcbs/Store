@@ -43,7 +43,7 @@ from checkout.viewsets import (RetrieveCouponView, RetrieveDeliveryOptionView,
                                general_checkout_page,PayuMoney)
 from django.conf.urls import include, url
 from django.contrib import admin
-from facetednav.viewsets import (get_facetednav, search_products)
+from facetednav.viewsets import (get_facetednav, search_products,vendor_search_products)
 from myutils.viewsets import (request_otp, request_resend_otp,
                               request_verify_otp)
 from rest_framework.authtoken.views import obtain_auth_token
@@ -178,6 +178,7 @@ urlpatterns = [
     url(r'^brand/(?P<pk>.*)/offers/$', landing_page_brand_rows, name='landing-page-brand-rows'),
 
     url(r'^search/$', search_products, name='api-search-products'),
+    url(r'^search/(?P<vendor_slug>.*)/$', vendor_search_products, name='api-vendor_search_products'),
     url(r'^currency/$', get_currency, name='api-currency-symbol'),
     url(r'^update_user/(?P<pk>.*)/$', update_user, name='update_user'),
     url(r'^changepasswordview/$',  ChangePasswordView.as_view(), name='ChangePasswordView'),

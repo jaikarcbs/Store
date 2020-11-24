@@ -173,10 +173,13 @@
             </ul>
             <ul class="navbar-nav cloudkart_navbars mt-2">
                 <li class="nav-item responsive_li">
-                    <form class="form-inline my-2 my-lg-0" id="search" action="{% url 'search_products' %}" method="GET">
+                    
+                    <form class="form-inline my-2 my-lg-0" id="search" action="{% url 'vendor_search_products' vendor_slug %}" method="GET">     
+                   
                         <input type="text" class="width_700_791 in_791 in_900 form-control form-control-lg product_searchbar font_size_13 responsive_search  " name="q" id="id_q" maxlength="255" autocomplete="off" value="{{ q|default_if_none:"" }}"
                   placeholder="Search for products here...">
                         <button class="fa fa-search product_search product font_size_12 pr-search-btn responsive_button bu_700_791 bu_791 bu_900" type="submit"></button>
+                        <input type="hidden" name="vendor" value="{{vendor_slug}}" />
                         <input type="hidden" name="di" />
                         <input type="hidden" name="new_search_request" value="yes" />
                     {% csrf_token %}
