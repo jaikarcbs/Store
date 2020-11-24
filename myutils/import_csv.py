@@ -871,8 +871,10 @@ def import_products(file,app):
 
 
                     else:
-                        error_in_row = True
-                        record_error += "Please Enter Product Id ! ;"
+                        if settimgs.PRODUCT_UNIQUE == "PROD_ID":
+                            error_in_row = True
+                            record_error += "Please Enter Product Id ! ;"
+                            
 
                 elif field == "brand_abrv":
                     brand_abrv = value
