@@ -39,7 +39,7 @@ from checkout.viewsets import (RetrieveCouponView, RetrieveDeliveryOptionView,
                                get_checkout_info, get_delivery_options,
                                get_order, get_payment_methods,
                                update_order_payment_status,get_payment_credential,
-                               get_vendor_payment_credential,PaypalButton,paypal_order_create,paypal_order_update,paypal_payment_capture,paypal_order_address,
+                               get_vendor_payment_credential,PaypalButton,paypal_order_create,paypal_order_update,paypal_payment_capture,paypal_order_address,delete_draft_orders,
                                general_checkout_page,PayuMoney)
 from django.conf.urls import include, url
 from django.contrib import admin
@@ -197,6 +197,7 @@ urlpatterns = [
     url(r'^paypal/order/update/$', paypal_order_update, name='api-update-paypal-order'),
     url(r'^paypal/order/confirm/$', paypal_payment_capture, name='api_paypal_payment_capture'),
     url(r'^paypal/address/$', paypal_order_address, name='api_paypal_order_address'),
+    url(r'^order/delete/$', delete_draft_orders, name='api_delete_draft_order'),
     url(r'^payment/payumoney/$', PayuMoney.as_view(), name='api-get_payumoney'),
 
     url(r'^service_zipcode_api/$', service_zipcode_api, name='service_zipcode-api'),

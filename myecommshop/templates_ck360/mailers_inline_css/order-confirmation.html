@@ -78,14 +78,14 @@ table.column-1-2 {
     {% with a.order as order %}
     <div class="container" style="max-width: 700px;margin: 0 auto;border: 1px solid #dddddd; margin-top: 30px;padding: 10px;">
             <img src="cid:logo_png.png" class="img-fluid" style="width: 100px;">
-            <h4 class="mt-3" style="color: #003d80"><strong>Your {% get_comp_name request%} grocery order confirmation</strong></h4>
+            <h4 class="mt-3" style="color: #003d80"><strong>Your {{comp_name|default:"Cloudkart360"}} grocery order confirmation</strong></h4>
             <hr>
             <p style="font-size: 15px;"><strong>Dear Mr {{username}},</strong></p>
             <table class="column-1-2" width="300" align="left" style="border-collapse: collapse;border-right:1px solid  #dddddd;" cellspacing="0" cellpadding="0" border="0">
                 <tbody>
                   <tr>
                     <td valign="top">
-                     <p style="color: #003d80"><strong>Thank you for shopping with {% get_comp_name request%}</strong></p>
+                     <p style="color: #003d80"><strong>Thank you for shopping with {{comp_name|default:"Cloudkart360"}}</strong></p>
                     <p class="mb-0" style="color: #003d80">Your grocery order number is: <strong>{{ order.id }}</strong></p>
                     <p class="mb-0" style="color: #003d80">We will be delivering on:</p>
                     <p style="font-size: 13px;"><strong>{{order.delivery_date}}</strong></p>

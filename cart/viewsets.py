@@ -566,7 +566,8 @@ def add_to_cart_from_api(request,vendor_product,quantity):
     if stock_qs:
         if stock_qs.first().quantity < qty_to_add:
             no_stock = cart2.NotEnoughProductStockWithVendorError(vendor_product.product, vendor_product.vendor)
-            return Response({"error":no_stock},status=status.HTTP_400_BAD_REQUEST)
+            # return Response({"error":no_stock},status=status.HTTP_400_BAD_REQUEST)
+            raise serializers.ValidationError({"error":no_stock})
     # check to see if item is already in cart *************
     # if present augument the qty
     product_in_cart = False
@@ -609,10 +610,11 @@ def create_cart(request):
         user = request.user
         exist_items = []
         cart_id = None
-        # if request.user.is_authenticated:
-        #     exist_items=CartItem.objects.filter(user=user)
-        # else:
-        exist_items = cart2.get_cart_items(request, cart_id)
+        if request.user.is_authenticated:
+            exist_items=CartItem.objects.filter(user=user)
+        else:
+            exist_items = cart2.get_cart_items(request, cart_id)
+
         if exist_items:
             cart_id = exist_items.first().cart_id
         else:
@@ -669,6 +671,13 @@ def create_cart(request):
                     vendor_product = new_item.get('vendor_product')
                     quantity = new_item.get('quantity')
                     exist_item = exist_item_dict.get(vp_id)
+
+                    stock_qs=ProductStockSummary.objects.filter(vendor_product = vendor_product)
+                    if stock_qs:
+                        if stock_qs.first().quantity < quantity:
+                            msg = "%s-%s - Product does not have enough stock" %(exist_item.vendor_product.product.title,exist_item.vendor_product.vendor.title)
+                            raise serializers.ValidationError({"error":msg})
+
                     exist_item.quantity = quantity
                     exist_item.save()
                     cart_status =status.HTTP_201_CREATED

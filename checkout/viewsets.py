@@ -4112,3 +4112,47 @@ class PayuMoney(APIView):
         # print(response_data,'response_data')
 
         return Response(response_data)
+
+
+
+@api_view(['GET','POST'])
+def delete_draft_orders(request):
+    '''
+    {
+    "transaction_id":"79fdf040-1b4f-11eb-a6ef-648099d77c42",
+    "is_save_address":false
+    }
+
+    '''
+    try:
+        if request.method == "GET":
+            transaction_id = request.GET.get('tx_id', None)
+            if transaction_id:
+                orders = Order.objects.filter(transaction_id=transaction_id,status=Order.DRAFT)
+                order_items = OrderItem.objects.filter(order=orders).select_related('vendor_product')
+
+                for order_item in order_items:
+                    try:
+                        issue_qs = ProductStockIssue.objects.filter(order_line=order_item).select_related('stock_record')
+                        if issue_qs:
+                            issue = issue_qs.first()
+                            affected_rows = ProductStockRecord.objects.filter(id=issue.stock_record.id).update(allocated_quantity=F('allocated_quantity') - order_item.quantity)
+                            issue.quantity = 0
+                            issue.save()
+                            affected_rows = ProductStockSummary.objects.filter(vendor_product=order_item.vendor_product).update(quantity=F('quantity') + order_item.quantity)
+                    except Exception as e:
+                        print("not able to add stock back",e)
+
+                orders.delete()
+
+            response_data={
+            'message':'successfully deleted order.',
+            'transaction_id': transaction_id
+            }
+
+            return Response(response_data)
+
+    except Exception as e:
+        import traceback; traceback.print_exc();
+        logger.exception("unexpected error!")
+        raise e
