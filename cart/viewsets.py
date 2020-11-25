@@ -593,7 +593,7 @@ def add_to_cart_from_api(request,vendor_product,quantity):
 
 @api_view(['GET','POST'])
 # @permission_classes((IsAuthenticated,))
-# @authentication_classes((TokenAuthentication,))
+# @authentication_classes((TokenAuthentication,BasicAuthentication,SessionAuthentication))
 def create_cart(request):
     """create_cart --- api
     input json-
@@ -1019,7 +1019,7 @@ class NewAddCartItemSerializer(serializers.Serializer):
             else:
                 postcodes_split = str(postcode).split(" ")
                 outcode = postcodes_split[0]
-                serviceable= VendorZipCode.objects.filter(outward_code=outcode,vendor__id=vendor_id).exists()
+                serviceable= VendorZipCode.objects.filter(outward_code__iexact=outcode,vendor__id=vendor_id).exists()
 
             if not serviceable:
                 raise serializers.ValidationError({"error":"Product Is Not Serviceable To The Entered Postcode."})

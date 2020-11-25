@@ -729,6 +729,7 @@ def ck360_autosuggest_suggester(request,q,vendor_slug=None):
             vendors = Vendor.objects.get(slug=vendor_slug)
             vendor_filter = ','.join(['exists(query(vendor_id:%s))' % vendors.id])
             filter_query.append("(%s)" % vendor_filter)
+            filter_query.append("vendor_id:%s" % vendors.id)
         except:
             pass
     
@@ -749,6 +750,11 @@ def ck360_autosuggest_suggester(request,q,vendor_slug=None):
         'fq': filter_query,
         'wt': 'json'
     }
+    if settings.ECOMM_COUNTRY=="UK":
+        params.update({
+        "qf": "product_title^4.3 product_categories^2.4 product_brand^1.4",
+        })
+    print(params,'params')
 
     headers = {'content-type': "application/json"}
 

@@ -3416,7 +3416,6 @@ def paypal_order_update(request):
             try:
                 user = request.user
                 userprofile_ins = UserProfile.objects.get(user__username=user)
-
                 form_dict.update({
                 'email':userprofile_ins.email,
                 'phone':userprofile_ins.phone,
@@ -3491,7 +3490,7 @@ def paypal_order_create(request):
         if request.user.is_authenticated:
             user = request.user
             userprofile_ins = UserProfile.objects.get(user__username=user)
-
+            print(userprofile_ins,'adssasas')
         # print(request.data)
         data = request.data
         used_buy_now_option = False
@@ -3792,7 +3791,18 @@ def paypal_payment_capture(request):
                                         ord_payment = OrderPayment.objects.create(order=ordr,**payment_dict)
                                     
                                     if status == "COMPLETED":
-                                        update_orders = Order.objects.filter(transaction_id=transaction_id).update(status=Order.SUBMITTED,paypal_refund_url=refund_url,payment_is_platform_level=is_platform)
+                                        # form_dict = {}
+                                        try:
+                                            user = request.user
+                                            userprofile_ins = UserProfile.objects.get(user__username=user)
+                                            # form_dict.update({
+                                            # 'email':userprofile_ins.email,
+                                            # # 'phone':userprofile_ins.phone,
+                                            # })
+                                            update_orders = Order.objects.filter(transaction_id=transaction_id).update(status=Order.SUBMITTED,paypal_refund_url=refund_url,payment_is_platform_level=is_platform,email=userprofile_ins.email)
+                                        except:
+                                            update_orders = Order.objects.filter(transaction_id=transaction_id).update(status=Order.SUBMITTED,paypal_refund_url=refund_url,payment_is_platform_level=is_platform)
+
                                         if not order.used_buy_now_option:
                                             print("Payment is successful. Your order is placed. Now I can Empty the cart ")
                                             cart2.empty_cart(request)

@@ -2360,7 +2360,7 @@ def validate_address(postcode,transaction_id):
         postcodes_split = str(postcode).split(" ")
         outcode = postcodes_split[0]
         for vendor in vendors:
-            postcode_qs = VendorZipCode.objects.filter(vendor__id=vendor,outward_code=outcode)
+            postcode_qs = VendorZipCode.objects.filter(vendor__id=vendor,outward_code__iexact=outcode)
             if postcode_qs:
                 zipcode.append(True)
             else:

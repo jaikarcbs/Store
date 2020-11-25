@@ -1356,7 +1356,7 @@ def get_servicable_vendors(request,vendor_id):
                 # print(Vendor.objects.filter(id=vendor_id,all_postcode=True).exists())
                 postcodes_split = str(user_pref_pincode).split(" ")
                 outcode = postcodes_split[0]
-                serviceable= VendorZipCode.objects.filter(outward_code=outcode,vendor__id=vendor_id)
+                serviceable= VendorZipCode.objects.filter(outward_code__iexact=outcode,vendor__id=vendor_id)
 
     return serviceable
 
@@ -5416,11 +5416,11 @@ def service_zipcode(request):
                 if not vendor_slug:
                     v_zp = Vendor.objects.filter(all_postcode=True).exists()
                     if not v_zp:
-                        v_zp = VendorZipCode.objects.filter(outward_code=outcode,vendor__all_postcode=False)
+                        v_zp = VendorZipCode.objects.filter(outward_code__iexact=outcode,vendor__all_postcode=False)
                 else:
                     v_zp = Vendor.objects.filter(slug=vendor_slug,all_postcode=True).exists()
                     if not v_zp:
-                        v_zp = VendorZipCode.objects.filter(vendor__slug=vendor_slug, outward_code=outcode,vendor__all_postcode=False)
+                        v_zp = VendorZipCode.objects.filter(vendor__slug=vendor_slug, outward_code__iexact=outcode,vendor__all_postcode=False)
                     
                 # v_zp = VendorZipCode.objects.get(vendor__slug=str(vendor_slug),outward_code=outcode )
                 if not v_zp:
