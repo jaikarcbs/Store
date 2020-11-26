@@ -110,7 +110,7 @@
                         {% if vendor_slug %}
                         <a href="{% url 'vendor_catalog' vendor_slug %}" class="btn btn_orange mt-3 ">Continue Shopping</a>
                         {% else %}
-                        <a href="{% url 'shop_by_brand' %}" class="btn btn_orange mt-3">Continue Shopping</a>
+                        <a href="{% url 'shop_by_vendor' %}" class="btn btn_orange mt-3">Continue Shopping</a>
                         {% endif %}
                     </div>
                 {% endfor %}
@@ -125,7 +125,7 @@
                         {% if vendor_slug %}
                         <a href="{% url 'vendor_catalog' vendor_slug %}" class="btn btn_orange mt-3">Continue Shopping</a>
                         {% else %}
-                        <a href="{% url 'shop_by_brand' %}" class="btn btn_orange mt-3">Continue Shopping</a>
+                        <a href="{% url 'shop_by_vendor' %}" class="btn btn_orange mt-3">Continue Shopping</a>
                         {% endif %}
                     </div>
                 {% endfor %}

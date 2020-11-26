@@ -5579,7 +5579,7 @@ def get_landing_page_facetednav(request,data,min_price,max_price):
         request, search_url_full_path, data, show_extra_filters, [], [], [])
 
     # search_categories_tree = category_tree_left_facet([cat.get('id') for cat in categories_list])
-    facet_data= facetednav(search_url_full_path,sort_facet,categories_list, brand_list, vendor_list, discount_percent_facet, availability_facet, new_arrivals_facet,review_rating_facet,price_range_facet,price_range_facet_new,show_extra_filters)
+    facet_data= facetednav(request,search_url_full_path,sort_facet,categories_list, brand_list, vendor_list, discount_percent_facet, availability_facet, new_arrivals_facet,review_rating_facet,price_range_facet,price_range_facet_new,show_extra_filters)
     return facet_data
 
 @api_view(['GET'])
@@ -5772,6 +5772,10 @@ class VendorInfoSerializer2(serializers.ModelSerializer):
                   "locations",)
 
 
+
+
+
+
 @api_view(['GET'])
 # @permission_classes((IsAuthenticated,))
 # @authentication_classes((TokenAuthentication,))
@@ -5840,6 +5844,7 @@ def landing_page_vendor_catalog(request,pk):
         # vendor_page_config = make_page_config('v-home-page', vendor.slug, None, None)
         # rows = landing_page_rows(request,vendor_page_config)
         # "rows":rows,
+        
         result = {
         "details":vendor_serializer.data,
         "products":result_page,

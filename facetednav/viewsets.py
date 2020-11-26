@@ -668,9 +668,36 @@ def build_facet_api(request, search_url_full_path, data, show_extra_filters, cat
     return vendor_list, categories_list, brand_list, price, discount_percent
 
 
-def facetednav(search_url_full_path,sort_facet,categories_list, brand_list, vendor_list, discount_percent_facet, availability_facet, new_arrivals_facet,review_rating_facet,price_range_facet,price_range_facet_new,show_extra_filters):
+from catalog.viewsets import make_tree_api,CategoryInfo2Serializer
+
+def faceted_cat_tree(request,categories_list):
+    cat_count_dict = {}
+    for cat in categories_list:
+        cat_count_dict[cat.get('id')]=cat.get('product_count')
+
+    category_slugs = [cat.get('slug') for cat in categories_list]
+    all_categories_qs = Category.objects.filter(is_active=True).select_related('parent')
+    stock_dict = {}
+    for cat in all_categories_qs:
+        if cat.slug in category_slugs:
+            stock_dict[cat.id]=True
+        else:
+            stock_dict[cat.id]=False
+
+    cats_tree = make_tree_api(request,all_categories_qs, stock_dict, category_slugs)
+
+    cat_serializer = CategoryInfo2Serializer(cats_tree, context={'request': request, }, many=True)
+
+    return cat_serializer
+
+
+def facetednav(request,search_url_full_path,sort_facet,categories_list, brand_list, vendor_list, discount_percent_facet, availability_facet, new_arrivals_facet,review_rating_facet,price_range_facet,price_range_facet_new,show_extra_filters):
     data = ObjDict()
     data.category=[]
+
+    category_tree = faceted_cat_tree(request,categories_list)
+    data.category_tree = category_tree.data
+
     for cat in categories_list:
         itmm = ObjDict()
         itmm.url = cat.get("url")
@@ -1073,7 +1100,7 @@ def get_landing_page_facetednav(request,data,min_price,max_price):
         request, search_url_full_path, data, show_extra_filters, [], [], [])
 
     # search_categories_tree = category_tree_left_facet([cat.get('id') for cat in categories_list])
-    facet_data= facetednav(search_url_full_path,sort_facet,categories_list, brand_list, vendor_list, discount_percent_facet, availability_facet, new_arrivals_facet,review_rating_facet,price_range_facet,price_range_facet_new,show_extra_filters)
+    facet_data= facetednav(request,search_url_full_path,sort_facet,categories_list, brand_list, vendor_list, discount_percent_facet, availability_facet, new_arrivals_facet,review_rating_facet,price_range_facet,price_range_facet_new,show_extra_filters)
     return facet_data
 
 @api_view(['GET', 'POST'])
@@ -1308,7 +1335,7 @@ def search_products(request):
         # paginator.page_size = 10
         result_page = paginator.paginate_queryset(products, request)
         # facetednav_data = get_landing_page_facetednav(request,data,min_price,max_price)
-        facetednav_data = facetednav(search_url_full_path,sort_facet,categories_list, brand_list, vendor_list, discount_percent_facet, availability_facet, new_arrivals_facet,review_rating_facet,price_range_facet,price_range_facet_new,show_extra_filters)
+        facetednav_data = facetednav(request,search_url_full_path,sort_facet,categories_list, brand_list, vendor_list, discount_percent_facet, availability_facet, new_arrivals_facet,review_rating_facet,price_range_facet,price_range_facet_new,show_extra_filters)
         json_data = facetednav_data.dumps()
         vendor_slug = None
         if settings.ECOMM_COUNTRY == "UK":
@@ -1578,7 +1605,7 @@ def vendor_search_products(request,vendor_slug):
         # paginator.page_size = 10
         result_page = paginator.paginate_queryset(products, request)
         # facetednav_data = get_landing_page_facetednav(request,data,min_price,max_price)
-        facetednav_data = facetednav(search_url_full_path,sort_facet,categories_list, brand_list, vendor_list, discount_percent_facet, availability_facet, new_arrivals_facet,review_rating_facet,price_range_facet,price_range_facet_new,show_extra_filters)
+        facetednav_data = facetednav(request,search_url_full_path,sort_facet,categories_list, brand_list, vendor_list, discount_percent_facet, availability_facet, new_arrivals_facet,review_rating_facet,price_range_facet,price_range_facet_new,show_extra_filters)
         json_data = facetednav_data.dumps()
 
         result = {

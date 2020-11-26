@@ -750,10 +750,7 @@ def ck360_autosuggest_suggester(request,q,vendor_slug=None):
         'fq': filter_query,
         'wt': 'json'
     }
-    if settings.ECOMM_COUNTRY=="UK":
-        params.update({
-        "qf": "product_title^4.3 product_categories^2.4 product_brand^1.4",
-        })
+ 
     print(params,'params')
 
     headers = {'content-type': "application/json"}
