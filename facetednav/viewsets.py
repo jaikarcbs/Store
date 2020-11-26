@@ -668,7 +668,31 @@ def build_facet_api(request, search_url_full_path, data, show_extra_filters, cat
     return vendor_list, categories_list, brand_list, price, discount_percent
 
 
-from catalog.viewsets import make_tree_api,CategoryInfo2Serializer
+from catalog.viewsets import make_tree_api,RecursiveField
+
+class CategoryTreeSerializer(serializers.Serializer):
+    """docstring for CategoryInfo2Serializer"""
+    url = serializers.SerializerMethodField()
+
+    def get_url(self,obj):
+        url = {
+        'key':'ref_rfcid',
+        'value':obj.id
+        }
+        return url
+
+    id = serializers.IntegerField()
+    name = serializers.CharField()
+    slug = serializers.CharField()
+    children = RecursiveField(many=True)
+    # description = serializers.CharField()
+    # is_active = serializers.BooleanField()
+    # show_in_main_menu = serializers.BooleanField()
+    # menu_order = serializers.IntegerField()
+    show_in_faceted_nav = serializers.BooleanField()
+    # image = serializers.CharField()
+    vendor_slug = serializers.CharField()
+    name_with_vendor = serializers.CharField()
 
 def faceted_cat_tree(request,categories_list):
     cat_count_dict = {}
@@ -686,7 +710,7 @@ def faceted_cat_tree(request,categories_list):
 
     cats_tree = make_tree_api(request,all_categories_qs, stock_dict, category_slugs)
 
-    cat_serializer = CategoryInfo2Serializer(cats_tree, context={'request': request, }, many=True)
+    cat_serializer = CategoryTreeSerializer(cats_tree, context={'request': request, }, many=True)
 
     return cat_serializer
 
@@ -696,19 +720,19 @@ def facetednav(request,search_url_full_path,sort_facet,categories_list, brand_li
     data.category=[]
 
     category_tree = faceted_cat_tree(request,categories_list)
-    data.category_tree = category_tree.data
+    data.category = category_tree.data
 
-    for cat in categories_list:
-        itmm = ObjDict()
-        itmm.url = cat.get("url")
-        itmm.checked = cat.get("checked")
-        itmm.slug = cat.get("slug")
-        itmm.name = cat.get("name")
-        if settings.ECOMM_COUNTRY == "UK":
-            itmm.name_with_vendor = cat.get("name_vendor")
-            itmm.vendor_slug = cat.get("vendor_slug")
-        itmm.id = cat.get("id")
-        data.category.append(itmm)
+    # for cat in categories_list:
+    #     itmm = ObjDict()
+    #     itmm.url = cat.get("url")
+    #     itmm.checked = cat.get("checked")
+    #     itmm.slug = cat.get("slug")
+    #     itmm.name = cat.get("name")
+    #     if settings.ECOMM_COUNTRY == "UK":
+    #         itmm.name_with_vendor = cat.get("name_vendor")
+    #         itmm.vendor_slug = cat.get("vendor_slug")
+    #     itmm.id = cat.get("id")
+    #     data.category.append(itmm)
 
     data.brand = []
     for brand in brand_list:

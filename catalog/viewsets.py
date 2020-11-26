@@ -1235,7 +1235,7 @@ class CategoryInfo2(object):
     """docstring for CategoryInfo2"""
 
     def __init__(self, url, cat_id, children, name, slug, description, is_active, show_in_main_menu, menu_order,
-                 show_in_faceted_nav, image):
+                 show_in_faceted_nav, image,vendor_slug=None,name_with_vendor=None):
         super(CategoryInfo2, self).__init__()
         self.url = url
         self.id = cat_id
@@ -1248,6 +1248,8 @@ class CategoryInfo2(object):
         self.menu_order = menu_order
         self.show_in_faceted_nav = show_in_faceted_nav
         self.image = image
+        self.vendor_slug = vendor_slug
+        self.name_with_vendor = name_with_vendor
 
 class RecursiveField(serializers.Serializer):
 
@@ -4652,18 +4654,28 @@ def build_tree_api(request,root_cats, parent_child_dict, stock_dict, cat_slugs_l
             if stock_dict.get(root_cat.id, None):
                 if root_cat.slug in cat_slugs_list:
                 # print(root_cat.slug, stock_dict.get(root_cat.id, None))
+                    vendor_slug =None
+                    name_with_vendor =None
+                    if root_cat.vendor:
+                      vendor_slug = root_cat.vendor.slug
+                      name_with_vendor ="%s-%s"%(root_cat.name,root_cat.vendor.title)
                     tree.append(CategoryInfo2(request.build_absolute_uri(reverse('landing-page-category-catalog', args=[root_cat.id, ])), root_cat.id, [],
                                   root_cat.name, root_cat.slug, root_cat.description, root_cat.is_active, root_cat.show_in_main_menu, root_cat.menu_order,
-                                  root_cat.show_in_faceted_nav, root_cat.image))
+                                  root_cat.show_in_faceted_nav, root_cat.image,vendor_slug,name_with_vendor))
         else:
             #it must have  child node
             if root_cat:
                 children=parent_child_dict.get(root_cat.id, [])
                 child_tree = build_tree_api(request,children, parent_child_dict, stock_dict, cat_slugs_list)
                 if child_tree:
+                    vendor_slug =None
+                    name_with_vendor =None
+                    if root_cat.vendor:
+                      vendor_slug = root_cat.vendor.slug
+                      name_with_vendor ="%s-%s"%(root_cat.name,root_cat.vendor.title)
                     p_cat = CategoryInfo2(request.build_absolute_uri(reverse('landing-page-category-catalog', args=[root_cat.id, ])), root_cat.id, [],
                                       root_cat.name, root_cat.slug, root_cat.description, root_cat.is_active, root_cat.show_in_main_menu, root_cat.menu_order,
-                                  root_cat.show_in_faceted_nav, root_cat.image)
+                                  root_cat.show_in_faceted_nav, root_cat.image,vendor_slug,name_with_vendor)
 
                     p_cat.children = child_tree
                     tree.append(p_cat)
