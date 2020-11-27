@@ -33,7 +33,7 @@ from catalog.viewsets import (CityList, RetrieveBrandView,
                               vendor_menu_shop_by_brand,
                               vendor_menu_shop_by_cat, vendor_profile,
                               wish_list,wishlist_detail,get_company_details,get_currency,
-                              category_list_by_vendor,brand_list_by_vendor,service_zipcode_api)
+                              category_list_by_vendor,brand_list_by_vendor,service_zipcode_api,get_flatpages_data)
 from checkout.viewsets import (RetrieveCouponView, RetrieveDeliveryOptionView,
                                RetrieveEntryTaxView, create_order,
                                get_checkout_info, get_delivery_options,
@@ -201,6 +201,7 @@ urlpatterns = [
     url(r'^payment/payumoney/$', PayuMoney.as_view(), name='api-get_payumoney'),
 
     url(r'^service_zipcode_api/$', service_zipcode_api, name='service_zipcode-api'),
+    url(r'^flatpages/$', get_flatpages_data, name='flatpages-api'),
 
 
 

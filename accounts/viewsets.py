@@ -2715,11 +2715,13 @@ class OrderReturnItemView(APIView):
         item_id = kwargs.get('item_id')
         # images = dict((request.data).lists())['image']
         data_dict = {}
+        # print(request.data,'request.data')
         reason = request.data.get("reason")
         comments = request.data.get("comment")
         quantity_to_return = request.data.get("quantity_to_return")
         data_dict.update({'reason': reason,"comments":comments, 'order' : order_id,'order_item':item_id,'quantity_to_return':quantity_to_return})
-        serializer = NewOrderReturnItemSerializer(data=[data_dict], many=True,  context={'request': request, })
+        print(data_dict,'data_dict')
+        serializer = NewOrderReturnItemSerializer(data=data_dict,  context={'request': request, })
         if serializer.is_valid(raise_exception=True):
             with transaction.atomic():
                 serializer.save()

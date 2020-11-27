@@ -6263,3 +6263,34 @@ def service_zipcode_api(request):
             data['success'] = True
             data['message'] = "Service to  pincode  %s is available" % postcode
             return Response({'result' : data})
+
+
+from django.contrib.flatpages.models import FlatPage 
+import re
+
+def cleanhtml(raw_html):
+    cleanr = re.compile('<.*?>|&([a-z0-9]+|#[0-9]{1,6}|#x[0-9a-f]{1,6});')
+    cleantext = re.sub(cleanr, '', raw_html)
+    return cleantext
+
+class FlatPageSerializer(serializers.ModelSerializer):
+    content_str = serializers.SerializerMethodField()
+
+    def get_content_str(self,obj):
+        content = cleanhtml(obj.content)
+        return content
+
+    class Meta:
+        model = FlatPage
+        fields = ('url','title','content','content_str')
+
+@api_view(['GET'])
+def get_flatpages_data(request):
+    try:
+        flat_pages = FlatPage.objects.all()
+        flatpages_data = FlatPageSerializer(flat_pages,many=True)
+        return Response({"flatpages":flatpages_data.data})
+    except Exception as e:
+        import traceback; traceback.print_exc();
+        logger.exception("unexpected error!")
+        raise e

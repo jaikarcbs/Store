@@ -719,7 +719,6 @@ def ck360_autosuggest_suggester(request,q,vendor_slug=None):
                     'product_is_active:true',
                     'vp_is_active:true',
                     'product_is_base_product:true',
-                    'vendor_status:%s' % Vendor.VENDOR_STATUSES.approved,
                     'price:[1 TO *]',
                     'instock:true'
                     ]
@@ -727,10 +726,11 @@ def ck360_autosuggest_suggester(request,q,vendor_slug=None):
     if vendor_slug:
         try:
             vendors = Vendor.objects.get(slug=vendor_slug)
-            vendor_filter = ','.join(['exists(query(vendor_id:%s))' % vendors.id])
-            filter_query.append("(%s)" % vendor_filter)
+            # vendor_filter = ','.join(['exists(query(vendor_id:%s))' % vendors.id])
+            # filter_query.append("(%s)" % vendor_filter)
             filter_query.append("vendor_id:%s" % vendors.id)
         except:
+                    # 'vendor_status:%s' % Vendor.VENDOR_STATUSES.approved,
             pass
     
 
@@ -738,6 +738,8 @@ def ck360_autosuggest_suggester(request,q,vendor_slug=None):
     params = {
         'suggest.q': q,
         'suggest': 'true',
+        "spellcheck.collate":'true',
+        "spellcheck.collateExtendedResults":'false',
         'suggest.buildOnStartup': 'true',
         'suggest.count': 6,
 
@@ -750,7 +752,19 @@ def ck360_autosuggest_suggester(request,q,vendor_slug=None):
         'fq': filter_query,
         'wt': 'json'
     }
- 
+    if vendor_slug:
+        try:
+            vendors = Vendor.objects.get(slug=vendor_slug)
+            params.update({
+            'suggest.cfq':"true"
+            })
+            # vendor_filter = ','.join(['exists(query(vendor_id:%s))' % vendors.id])
+            # filter_query.append("(%s)" % vendor_filter)
+            # filter_query.append("vendor_id:%s" % vendors.id)
+        except:
+                    # 'vendor_status:%s' % Vendor.VENDOR_STATUSES.approved,
+            pass
+    
     print(params,'params')
 
     headers = {'content-type': "application/json"}
