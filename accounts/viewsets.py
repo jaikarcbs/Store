@@ -1766,8 +1766,8 @@ class HelpTopicSerializer(serializers.ModelSerializer):
         fields = ('category', 'view_or_read', 'popular_topic', 'question', 'answer')
 
 @api_view(['GET'])
-@permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication,))
+# @permission_classes((IsAuthenticated,))
+# @authentication_classes((TokenAuthentication,))
 def help_topic_list(request):
 
     try:
@@ -2567,6 +2567,7 @@ class NewOrderReturnItemSerializer(serializers.Serializer):
 
 
     def create(self, validated_data):
+        print(validated_data,'validated_data')
         request = self.context.get('request')
         reason = validated_data.get("reason")
         order_id = validated_data.get("order")
@@ -2722,9 +2723,9 @@ class OrderReturnItemView(APIView):
         data_dict.update({'reason': reason,"comments":comments, 'order' : order_id,'order_item':item_id,'quantity_to_return':quantity_to_return})
         print(data_dict,'data_dict')
         serializer = NewOrderReturnItemSerializer(data=data_dict,  context={'request': request, })
-        if serializer.is_valid(raise_exception=True):
-            with transaction.atomic():
-                serializer.save()
+        if serializer.is_valid():
+            # with transaction.atomic():
+            #     serializer.save()
             response = {"message":"Your order item return request has been successfully submitted."}
             return Response(response, status=201)
         else:

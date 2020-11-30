@@ -1648,8 +1648,13 @@ def about_us(request):
 def terms_and_conditions(request):
     return render(request, 'registration/terms_and_conditions.html'  )
 
+
+from support.models import HelpCategory
 def faq(request):
-    return render(request, 'registration/faq.html'  )
+    faqs = HelpCategory.objects.filter(category__icontains='faqs')
+    # print(faqs,'adasasa')
+    context = {'faqs':faqs}
+    return render(request,'registration/faq.html',context )
 
 def privacy_policy(request):
     return render(request, 'registration/privacy_policy.html'  )

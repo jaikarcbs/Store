@@ -2793,11 +2793,11 @@ from search.search import ck360_autosuggest_suggester
 def autocomplete(request):
     q = request.POST.get('q', '')
 
-    # if settings.ECOMM_COUNTRY == "UK":
-    #     vendor_slug = request.POST.get('vendor_slug', '')
-    #     suggestions = ck360_autosuggest_suggester(request,q,vendor_slug)
-    # else:
-    suggestions = autosuggest_suggester(q)
+    if settings.ECOMM_COUNTRY == "UK":
+        vendor_slug = request.POST.get('vendor_slug', '')
+        suggestions = ck360_autosuggest_suggester(q,vendor_slug)
+    else:
+        suggestions = autosuggest_suggester(q)
     terms = autosuggest_terms(q)
 
     suggestions.extend(terms)

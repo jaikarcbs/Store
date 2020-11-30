@@ -969,6 +969,7 @@
             <str name="dictionaryImpl">DocumentDictionaryFactory</str>
             <str name="field">product_title</str>
             <str name="payloadField">product_categories</str>
+            <str name="contextField">vendor_id</str>
             <str name="suggestAnalyzerFieldType">text_en_splitting</str>
             <str name="exactMatchFirst">true</str>
             <str name="preserveSep">false</str>
@@ -985,7 +986,7 @@
             <str name="dictionaryImpl">DocumentDictionaryFactory</str>
             <str name="field">product_title</str>
             <str name="payloadField">product_categories</str>
-            <str name="contextField">product_categories</str>
+            <str name="contextField">vendor_id</str>
             <str name="suggestAnalyzerFieldType">text_en_splitting</str>
             <str name="buildOnCommit">true</str>
             <str name="minPrefixChars">4</str>
