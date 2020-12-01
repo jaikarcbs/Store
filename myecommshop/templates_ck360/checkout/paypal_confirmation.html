@@ -243,7 +243,7 @@ list-style-type: none;
                 </div>
                 <div class="col-lg-9 col-md-9 col-sm-12 col-12 mb-3">
                 <div class="row">
-                    <div class="col-lg-8 col-md-8 col-sm-12 col-12  mb-3">
+                    <div class="col-lg-8 col-md-8 col-sm-12 col-12 ">
                         <div >
                             <h6>
                                 <a href="{% url 'catalog_product' product_slug=item.vendor_product.product.slug %}?vendor_slug={{item.vendor_product.vendor.slug}}">
@@ -255,7 +255,7 @@ list-style-type: none;
                             <p class="">Price: {% if item.price_excl_tax %}{{ item.price_excl_tax|currency }} {% endif %}</p>
                         </div>
                     </div>
-                    <div class="col-lg-4 col-md-4 mt-4 col-sm-4 col-12 ml-auto font_size_14">
+                    <div class="col-lg-4 col-md-4 col-sm-4 col-12 ml-auto font_size_14">
                         {% if item.discount_percent %}
                         <p>Discount Percent: <span class="pull-right">{{ item.discount_percent }}%</span></p>
                         <p>Discounted Price: <span class="pull-right">{{ item.discounted_price|currency }}</span></p>
@@ -265,7 +265,7 @@ list-style-type: none;
                         {% for tax in item.order_item_taxes.all %}
                         <p> {{ tax.tax_class }} at {{ tax.tax_class_percent }}% <span class="pull-right">{{ tax.tax_amount|currency }}</span></p>
                         {% endfor %}
-                        <h6>Total Tax amount: <span class="pull-right">{{ item.tax_amount|currency }}</span></h6>
+                        <p>Total Tax amount: <span class="pull-right">{{ item.tax_amount|currency }}</span></p>
                         {% endif %}
                         <p class="total-price"><strong> Total Price:</strong> <span class="pull-right"> {{ item.item_total|currency }}</span></p>
                     </div>

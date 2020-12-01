@@ -5504,9 +5504,57 @@ def auto_complete(request):
         q = '*:*'
         params = {
             "q": '*:*',
-            'fl': 'product_title,vendor_product_id',
+            'fl': 'product_title,vendor_product_id,vendor_slug',
             "rows": "100000",
         }
+        response = requests.get(full_url, params=params,
+                                headers=headers, auth=(SOLR_USER, SOLR_PASS))
+        data = json.loads(response.content)
+        suggest = data.get('response', None)
+        suggest1 = suggest.get('docs', None)
+        # suggest2 = []
+        # for i in suggest1:
+        #     # for j in i.get('product_title', None):
+        #     suggest2.append(
+        #         {'product': i.get('product_title'), 'vendor_product_id': i.get('vendor_product_id')})
+
+        the_data = json.dumps({
+            'suggestions': suggest1
+        })
+
+        return HttpResponse(the_data, content_type='application/json')
+    except Exception as e:
+        import traceback; traceback.print_exc();
+        logger.exception("unexpected error!")
+        raise e
+
+
+@api_view(['GET'])
+# @permission_classes((IsAuthenticated,))
+# @authentication_classes((TokenAuthentication,))
+def vendor_auto_complete(request,vendor_slug):
+    try:
+        
+        vendor = Vendor.objects.get(slug=vendor_slug)
+
+        filter_query = []
+        vendor_filter = ','.join(['exists(query(vendor_id:%s))' % vendor.id])
+        filter_query.append("(%s)" % vendor_filter)
+
+        url_dict = HAYSTACK_CONNECTIONS.get('default')
+        url = url_dict.get('URL')
+        path_url = '/select'
+        full_url = url + path_url
+        headers = {'content-type': "application/json"}
+        q = '*:*'
+        params = {
+            "q": '*:*',
+            'fl': 'product_title,vendor_product_id,vendor_slug',
+            'fq': filter_query,
+            "rows": "100000",
+        }
+
+
         response = requests.get(full_url, params=params,
                                 headers=headers, auth=(SOLR_USER, SOLR_PASS))
         data = json.loads(response.content)

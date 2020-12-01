@@ -724,6 +724,7 @@ def ck360_autosuggest_suggester(q,vendor_slug=None):
                     'instock:true'
                     ]
 
+
     
     params = {
         'suggest.q': q,
@@ -740,7 +741,7 @@ def ck360_autosuggest_suggester(q,vendor_slug=None):
         'fq': filter_query,
         'wt': 'json'
     }
-
+    
     try:
         vendors = Vendor.objects.get(slug=vendor_slug)
         params.update({

@@ -509,7 +509,7 @@ margin-left: 0;
         </div>
       </form>
       <div class="row">
-       <div class="col-7">
+       <div class="col-12">
         <form class="" id="email_form" method="get" action="">
           {% csrf_token %}
           <input type="hidden" name="action" value="CNEPP_EMAIL">
@@ -524,15 +524,15 @@ margin-left: 0;
           </div>
         </form>
       </div>
-      <div class="col-5">
+      <div class="col-12">
         <form  class="" id="mobile_phone_form" method="get" action="">
           {% csrf_token %}
           <div class="row" >
             <input type="hidden" name="action" value="CNEPP_MOBILE_PHONE">
-            <div class="col-9 form-group">
+            <div class="col-10 form-group">
               <input type="text" class="form-control textbox_ecom" placeholder="Phone Number" value="{{ user_profile.phone }}" required>
             </div>
-            <div class="col-3 form-group">
+            <div class="col-2 form-group">
               <a href="javascript:$('#mobile_phone_form').submit();" type="submit" id="auth-cnepp-edit-name-button" class="" >
               <i class="fa fa-edit font_size_12 color_orange"></i></a>
             </div>

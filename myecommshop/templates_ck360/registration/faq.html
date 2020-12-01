@@ -19,62 +19,24 @@
 <section class="breadcrumb-section">
     <nav class="breadcrumb breadcrumb_ck360 font_size_12">
     <a href="{% url 'new_home' %}" class="breadcrumb-item">Home </a>
-    <span class="breadcrumb-item active">Faq's</span>
+    <span class="breadcrumb-item active">FAQ's</span>
   </nav>
 </section>
-
+<hr>
 <section class="">
     <div class="container">
         <div class="row">
-            <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 ">
+            <div class="col-lg-12 col-md-12 col-sm-12 col-12" style="font-size:16px;">
                 {% for faq in faqs %}
-                <p>{{faq.category}}asas</p>
-
                 {% for topic in faq.tracks.all %}
-                <p>{{topic.question}}</p>
-                <p>{{topic.answer}}</p>
+                <p class="" style="font-size:18px;"><strong>{{topic.question}}</strong></p>
+                <p class="ml-2 color_dark" >{{topic.answer}}</p>
                 {% endfor %}
                 {% endfor %}
-                <h4> What all payment methods are accepted? </h4>
-                <p>
-                    We accept following four types of payments methods:</p>
-                <ol>
-                    <li>
-                        <p>
-                            COD (Cash On Delivery) : Goods will be dispatched to your place, where you can pay the cash at your doorstep and collect the goods.
-                        </p>
-                        <p>
-                            You place the order - select COD as payment method - goods reach to you - pay and collect the goods
-                        </p>
-                    </li>
-                    <li>
-                        <p>
-                            Netbanking: You pay online from your bank account.
-                        </p>
-                        <p>
-                            You place the order - select netbanking as payment method - directed to highly secure payment page - pay from bank account - receive goods
-                        </p>
-                    </li>
-                    <li>
-                        <p>
-                            Credit/Debit Cards: You pay from your debit/credit card
-                        </p>
-                        <p>
-                            You place the order - select debit/credit cart as payment method - directed to highly secure payment page - Pay from the card - receive goods
-                        </p>
-                    </li>
-                    <li>
-                        <p>
-                            Bank transfer: You transfer the amount from your bank account to {{ comp_name }} bank account.
-                        </p>
-                        <p>
-                            You place the order - select bank transfer as payment method - call and confirm that you are paying through bank transfer - Make a transfer - Send the transaction receipt - We check receipt of the same - Goods dispatched - receive the goods.
-                        </p>
-                    </li>
-                </ol>
-            </div>
-        </div>
+                
     </div>
+</div>
+</div>
 </section>
 <!-- breadcrumb end -->
 {% endblock content_body %}

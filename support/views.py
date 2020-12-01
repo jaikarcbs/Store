@@ -17,6 +17,7 @@ from catalog.models import VendorAdminUser
 
 import threading
 
+from myecommshop import settings
 from myecommshop.settings import EMAIL_SUPERADMIN_USER, SITE_URL
 from company.models import CompanyProfile
 # import the logging library
@@ -308,7 +309,7 @@ def help_topics(request, template_name="support/help_centre.html"):
         view = None
 
     roots = HelpCategory.objects.add_related_count(HelpCategory.objects.root_nodes(), HelpTopic, 'category',
-                                                   'question_counts', cumulative=True).order_by('pk')
+                                                   'question_counts', cumulative=True).exclude(category__iexact=settings.FAQ_CATEGORY).order_by('pk')
     topic_tree = []
     topic_tree = get_tree(roots)
     recommended_topics = HelpTopic.objects.all().filter(popular_topic=True)
@@ -320,7 +321,7 @@ def get_tree(roots):
     children = []
     for node in roots:
         child = HelpCategory.objects.add_related_count(node.get_children(), HelpTopic, 'category',
-                                                       'question_counts')
+                                                       'question_counts').exclude(category__iexact=settings.FAQ_CATEGORY)
         # question_list = node.topic_set.all()
         question_list = HelpTopic.objects.all().filter(category=node)
         child_tree = get_tree(child)

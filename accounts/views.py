@@ -1651,7 +1651,7 @@ def terms_and_conditions(request):
 
 from support.models import HelpCategory
 def faq(request):
-    faqs = HelpCategory.objects.filter(category__icontains='faqs')
+    faqs = HelpCategory.objects.filter(category__iexact=settings.FAQ_CATEGORY)
     # print(faqs,'adasasa')
     context = {'faqs':faqs}
     return render(request,'registration/faq.html',context )
