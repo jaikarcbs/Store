@@ -92,6 +92,7 @@ padding-bottom : 10px !important;
 body {
     color: #000;
     height: 100%;
+    overflow-x: hidden;
     background-color: #2ecc71;
     background-repeat: no-repeat
 }
@@ -126,19 +127,44 @@ body {
     position: relative;
     font-weight: 400
 }
+
 @media only screen and (max-width: 600px) {
+    .order_tracking{
+      overflow-x: scroll !important;
+
+        }
     #progressbar {
-  width: 100%;
-  overflow: scroll !important;
-  white-space: nowrap;
+      width: 100%;
+      overflow-x: scroll !important;
+      white-space: nowrap !important;
+
+        }
+    
+    #progressbar li {
+        width: 35% !important;
+        display: inline-block !important;
+        float: none !important;
 
     }
-    
-  #progressbar li {
-    width: 23% !important;
-    display: inline-block;
-  white-space: normal;
+    .mobile_breaking{
+        position: relative !important;
+        bottom: 20px !important;
+        right: 5px !important;
+        margin-left: -5px !important;
+    }
+    .left_margin{
+        margin-left: -5px !important;
+
+    }
 }
+
+@media only screen and (max-width: 350px) {
+    #progressbar li {
+        width: 40% !important;
+        display: inline-block !important;
+        float: none !important;
+
+    }
 }
 
 #progressbar .step0:before {
@@ -236,14 +262,14 @@ body {
 </style>
 {% endblock inline_css_style %}
 {% block content_body %}
-<div class="row">
+<div class="row order_tracking">
         <div class="col-md-2">
             
         </div>
-        <div class="col-md-10 ">
+        <div class="col-md-10 col-12">
             <ul id="progressbar" class="text-center">
                 {% if not del_api_enum == "self" %}
-                    <li class="active step0 first-li-child" style="width: {{width_c}}%;">
+                <li class="active step0 first-li-child" style="width: {{width_c}}%;">
                      <br><font class="font_size_12">Ordered</font><br>
                     <font class="font_size_10 text-muted">{{ord_date}}</font>
                 </li>
@@ -260,7 +286,7 @@ body {
                 </li>
                 {% else %}
                 {% if forloop.last and delivered %}
-                    <li class="active step0" style="width: {{width_c}}%;">
+                    <li class="active step0 left_margin" style="width: {{width_c}}%;">
                      {% if latest_status_title == trackerdata_l.status %}
                          <i class="fa fa-map-marker tracking_marker color_green" style="font-size:16px;margin-left:-13px; margin-bottom:13px;"></i>
                      {% endif %}
@@ -268,7 +294,7 @@ body {
                     <font class="font_size_10 text-muted">{{trackerdata_l.date}}</font>
                     </li>
                     {% else %}
-                    <li class="active step0" style="width: {{width_c}}%;">
+                    <li class="active step0 left_margin" style="width: {{width_c}}%;">
                      {% if latest_status_title == trackerdata_l.status %}
                          <i class="fa fa-map-marker tracking_marker color_green" style="font-size:16px;margin-left:-13px; margin-bottom:13px;"></i>
                      {% endif %}
@@ -283,9 +309,9 @@ body {
                  
                 {% for rest in left_sts_list  %}
                 {% if forloop.last and rest == "Delivered" and not delivered %}
-                    <li class="step0" style="width:{{width_c}}%;"><img src="{% static '/images/delivered_flag.svg'%}" class="delivery_flag"><br><font class="font_size_12"></font>Delivery by&nbsp;{{ord_exp_del_dt}}<font class="font_size_10 text-muted"></font></li> 
+                    <li class="step0 mobile_breaking" style="width:{{width_c}}%;"><img src="{% static '/images/delivered_flag.svg'%}" class="delivery_flag "><br><font class="font_size_12"></font>Delivery by&nbsp;{{ord_exp_del_dt}}<font class="font_size_10 text-muted"></font></li> 
                 {% else %}
-                   <li class="step0" style="width:{{width_c}}%;"><br><font class="font_size_12"></font>{{rest}}<font class="font_size_10 text-muted"></font></li> 
+                   <li class="step0 mobile_breaking" style="width:{{width_c}}%;"><br><font class="font_size_12"></font>{{rest}}<font class="font_size_10 text-muted "></font></li> 
 
                 {% endif %}
                 {% endfor %}

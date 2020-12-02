@@ -28,7 +28,7 @@
         <div class="row">
             <div class="col-lg-12 col-md-12 col-sm-12 col-12" style="font-size:16px;">
                 {% for faq in faqs %}
-                {% for topic in faq.tracks.all %}
+                {% for topic in faq.tracks.all|dictsort:"id" %}
                 <p class="" style="font-size:18px;"><strong>{{topic.question}}</strong></p>
                 <p class="ml-2 color_dark" >{{topic.answer}}</p>
                 {% endfor %}
