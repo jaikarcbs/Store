@@ -1765,6 +1765,9 @@ class HelpTopicSerializer(serializers.ModelSerializer):
         model = HelpTopic
         fields = ('category', 'view_or_read', 'popular_topic', 'question', 'answer')
 
+from catalog.viewsets import CompanyProfileSerializer
+from company.models import CompanyProfile
+
 @api_view(['GET'])
 # @permission_classes((IsAuthenticated,))
 # @authentication_classes((TokenAuthentication,))
@@ -1772,7 +1775,29 @@ def help_topic_list(request):
 
     try:
         if request.method == 'GET':
-            help_topic = HelpTopic.objects.all()
+            help_topic = HelpTopic.objects.exclude(category__category=settings.FAQ_CATEGORY)
+            serializer = HelpTopicSerializer(help_topic, many=True)
+            company_qs = CompanyProfile.objects.all().first()
+            cmp_serializer = CompanyProfileSerializer(company_qs)
+            response = {
+            'help_topic':serializer.data,
+            'company':cmp_serializer.data
+            }
+            return Response(response)
+    except Exception as e:
+            import traceback; traceback.print_exc();
+            logger.exception("unexpected error!")
+            raise e
+
+
+@api_view(['GET'])
+# @permission_classes((IsAuthenticated,))
+# @authentication_classes((TokenAuthentication,))
+def faqs_list(request):
+
+    try:
+        if request.method == 'GET':
+            help_topic = HelpTopic.objects.filter(category__category=settings.FAQ_CATEGORY)
             serializer = HelpTopicSerializer(help_topic, many=True)
             return Response(serializer.data)
     except Exception as e:

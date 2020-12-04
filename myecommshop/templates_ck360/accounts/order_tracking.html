@@ -137,6 +137,7 @@ body {
       width: 100%;
       overflow-x: scroll !important;
       white-space: nowrap !important;
+      margin-left: -25px !important;
 
         }
     
@@ -263,7 +264,7 @@ body {
 {% endblock inline_css_style %}
 {% block content_body %}
 <div class="row order_tracking">
-        <div class="col-md-2">
+        <div class="col-md-2 col-0">
             
         </div>
         <div class="col-md-10 col-12">
@@ -680,7 +681,7 @@ body {
       {% include 'your_account_menu.html'%}
     </div>
     {% if order_items %}
-    <div class="col-md-8">
+    <div class="col-md-8" style="margin-top:-155px;">
         <div class="card-body">
                    {% comment %}
 

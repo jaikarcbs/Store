@@ -141,9 +141,9 @@
                         <img src="{% static '/images/avatar.png' %}" class="profile_pic mt-4">
                     </span>
                     <span class="ml-3 mt-4">
-                        <strong class="limit_prod_name d-prod-title mb-0">{{request.user|get_user_fname_lname:request.user.username|title|truncatechars:28}} </strong>
+                        <strong class="limit_prod_name d-prod-title mb-0">{{request.user|get_user_fname_lname:request.user.username|title|truncatechars:50}} </strong>
                         <p class="font_size_12 limit_prod_name d-prod-title text-muted mb-0">
-                        {{request.user.email|truncatechars:28}}</p>
+                        {{request.user.email|truncatechars:50}}</p>
                     </span>
                  </td>
                 </tr>
@@ -234,8 +234,8 @@
                 <tr class="mt-4 " >
                     <td class=""><img src="{% static '/images/avatar.png' %}" class="profile_pic"></td>
                     <td class="">
-                        <strong class="limit_prod_name d-prod-title ">{{request.user|get_user_fname_lname:request.user.username|title|truncatechars:28}} </strong>
-                        <p class="font_size_12 limit_prod_name d-prod-title text-muted mb-3">{{request.user.email|truncatechars:28}}</p>
+                        <strong class="limit_prod_name d-prod-title ">{{request.user|get_user_fname_lname:request.user.username|title|truncatechars:20}} </strong>
+                        <p class="font_size_12 limit_prod_name d-prod-title text-muted mb-3">{{request.user.email|truncatechars:25}}</p>
                     </td>
                 </tr>
                 <tr id="profile_info" class="profile_info"  onclick="show_hightlight(this)" style="margin-top:10px;">
