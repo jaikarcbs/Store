@@ -79,6 +79,8 @@ class OrderItemSerializer(serializers.ModelSerializer):
     vendor_id = serializers.SerializerMethodField()
     vendor_product_id = serializers.SerializerMethodField()
     item_returned = serializers.SerializerMethodField()
+    vendor_title = serializers.SerializerMethodField()
+    vendor_slug = serializers.SerializerMethodField()
 
 
     def get_product_image_url(self,obj):
@@ -89,6 +91,12 @@ class OrderItemSerializer(serializers.ModelSerializer):
     
     def get_product_slug(self,obj):
        return obj.vendor_product.product.slug
+  
+    def get_vendor_title(self,obj):
+       return obj.vendor_product.vendor.title
+    
+    def get_vendor_slug(self,obj):
+       return obj.vendor_product.vendor.slug
 
     def get_vendor_id(self,obj):
        return obj.vendor_product.vendor.id
@@ -114,6 +122,8 @@ class OrderItemSerializer(serializers.ModelSerializer):
             'vendor_product_id',
             'product_slug',
             'vendor_id',
+            'vendor_title',
+            'vendor_slug',
             'product_image_url',
             'quantity',
             'price_excl_tax',
