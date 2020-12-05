@@ -44,7 +44,7 @@ table.dataTable tr th.select-checkbox.selected::after {
 <script src="https://cdn.datatables.net/select/1.3.1/css/select.dataTables.min.css"></script>
 
 <div class="container-fluid mt-5">
-  <h5>Franchise Dashboard  -  {{vendor_title}}</h5>
+  <h5>Franchisee Dashboard  -  {{vendor_title}}</h5>
   <div class="row mt-5 pr-3">
         <div class="col-md-3 col-sm-3">
             <ul class="nav flex-column tablist admin_dash_links font_size_14 bg-light" role="tablist">
@@ -96,13 +96,13 @@ table.dataTable tr th.select-checkbox.selected::after {
                           <a id="products_link" class="nav-link active" data-toggle="tab" href="#products" onclick="location.href='{% url 'vendor_dashboard_catalog_setup_product' vendor_slug=vendor_slug %}'">&nbsp;&nbsp; Products</a>
                       </li>
                       <li class="nav-item">
-                          <a id="ven_products_link" class="nav-link" data-toggle="tab" href="#ven_products" onclick="location.href='{% url 'vendor_dashboard_catalog_setup_vendor_product' vendor_slug=vendor_slug %}'">&nbsp;&nbsp; Franchise Products</a>
+                          <a id="ven_products_link" class="nav-link" data-toggle="tab" href="#ven_products" onclick="location.href='{% url 'vendor_dashboard_catalog_setup_vendor_product' vendor_slug=vendor_slug %}'">&nbsp;&nbsp; Franchisee Products</a>
                       </li>
                       <li class="nav-item">
-                          <a id="ven_productstock_link" class="nav-link" data-toggle="tab" href="#ven_productstock" onclick="location.href='{% url 'vendor_dashboard_catalog_setup_vendor_product_stock' vendor_slug=vendor_slug %}'">&nbsp;&nbsp; Franchise Products Stock</a>
+                          <a id="ven_productstock_link" class="nav-link" data-toggle="tab" href="#ven_productstock" onclick="location.href='{% url 'vendor_dashboard_catalog_setup_vendor_product_stock' vendor_slug=vendor_slug %}'">&nbsp;&nbsp; Franchisee Products Stock</a>
                       </li>
                       <li class="nav-item">
-                          <a id="ven_zipcode_link" class="nav-link" data-toggle="tab" href="#ven_zipcode" onclick="location.href='{% url 'vendor_dashboard_zipcodes' vendor_slug=vendor_slug %}'">&nbsp;&nbsp; Franchise Zipcode</a>
+                          <a id="ven_zipcode_link" class="nav-link" data-toggle="tab" href="#ven_zipcode" onclick="location.href='{% url 'vendor_dashboard_zipcodes' vendor_slug=vendor_slug %}'">&nbsp;&nbsp; Franchisee Zipcode</a>
                       </li>
                       
                       <li class="nav-item">

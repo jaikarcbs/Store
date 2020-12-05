@@ -32,7 +32,7 @@ text-shadow: rgb(176, 190, 217) 1px 1px, rgb(176, 190, 217) -1px -1px, rgb(176, 
             <ul class="nav flex-column tablist admin_dash_links font_size_14 bg-light" role="tablist">
                 <li class="nav-item">
                     <div id="vendor_summary_link" class="nav-link  cursor_pointer" data-toggle="tab" href="#vendor_summary" onclick="location.href='{% url 'superadmin_dashboard_vendors' %}'">
-                        Franchise Summary</div>
+                        Franchisee Summary</div>
                 </li>
                 <li class="nav-item">
                     <div id="order_summary_link" class="nav-link cursor_pointer" data-toggle="tab" href="#order_summary" onclick="location.href='{% url 'superadmin_dashboard_order' %}'">
@@ -93,7 +93,7 @@ text-shadow: rgb(176, 190, 217) 1px 1px, rgb(176, 190, 217) -1px -1px, rgb(176, 
                             </li>
                             <li class="nav-item">
                                 <a id="vendor_brand_config_link" class="nav-link" data-toggle="tab" href="#page_configs" onclick="location.href='{% url 'landing_page_config_list' page_type_slug='v-brand-home-page'%}'">&nbsp;&nbsp;
-                                    Franchise Brand
+                                    Franchisee Brand
                                     Page Config </a>
                             </li>
                             <li class="nav-item">
@@ -109,7 +109,7 @@ text-shadow: rgb(176, 190, 217) 1px 1px, rgb(176, 190, 217) -1px -1px, rgb(176, 
                             <li class="nav-item">
                                 <a id="shop_by_vendor_config_link" class="nav-link" data-toggle="tab" href="#page_configs" onclick="location.href='{% url 'special_landing_page_config_list' page_type_slug='shop-by-vendor'%}'">&nbsp;&nbsp;
                                     Shop By
-                                    Franchise Banner Config </a>
+                                    Franchisee Banner Config </a>
                             </li>
                             <li class="nav-item">
                                 <a id="order_thank_u_config" class="nav-link" data-toggle="tab" href="#page_configs" onclick="location.href='{% url 'special_landing_page_config_list' page_type_slug='order-thank-you-banner'%}'">&nbsp;&nbsp;
@@ -126,7 +126,7 @@ text-shadow: rgb(176, 190, 217) 1px 1px, rgb(176, 190, 217) -1px -1px, rgb(176, 
                         <ul class="nav flex-column ml-3">
                             <li class="nav-item">
                                 <a id="finance_vendor_payable" class="nav-link " data-toggle="tab" href="#vendor_payable" onclick="location.href='{% url 'superadmin_dashboard_finance'%}'">&nbsp;&nbsp;
-                                    Payable to Franchise </a>
+                                    Payable to Franchisee </a>
                             </li>
                             <li class="nav-item">
                                 <a id="finance_shipping_charges" class="nav-link " data-toggle="tab" href="#shipping_charges" onclick="location.href='{% url 'shipping_charges_reconciliation'%}'">&nbsp;&nbsp;
