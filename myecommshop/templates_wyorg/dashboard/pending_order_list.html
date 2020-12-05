@@ -183,7 +183,7 @@
                                         {% if vendor_slug %}
                                         <a href="{% url 'visile_to_vendor_slug' order_id=order.id vendor_slug=order.vendor.slug  %}" class="btn btn_green border_radius" ><font color="#6798C4"></font>Visible To Vendor</a>
                                        {% else %}
-                                       <a href="{% url 'visile_to_vendor' order_id=order.id  %}" class="btn btn_green border_radius" ><font color="#6798C4"></font>Visible To Franchise</a>
+                                       <a href="{% url 'visile_to_vendor' order_id=order.id  %}" class="btn btn_green border_radius" ><font color="#6798C4"></font>Visible To Franchisee</a>
 
                                          {%endif%}
                                          {%endif%}
