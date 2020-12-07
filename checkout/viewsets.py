@@ -3087,6 +3087,17 @@ data = {
         site_url = settings.SITE_URL
         paypal_curl = site_url + reverse('api_paypal_payment_response')
         transaction_id =data.get('tx_id',None)
+        token = request.GET.get('auth')
+        if token:
+            user = None
+            try:
+                user = User.objects.get(auth_token=token)
+            except User.DoesNotExist as e:
+                logger.exception("user does not exists")
+                raise serializers.ValidationError({'error':'user does not exist.'})
+                
+            login(request, user, backend='django.contrib.auth.backends.ModelBackend')
+
         orders = Order.objects.filter(transaction_id=transaction_id,status=Order.DRAFT)
 
         pg_method = OrderPayment.PAYPAL
@@ -3824,12 +3835,19 @@ def paypal_order_address(request):
                 
 
 
+from django.contrib.auth import authenticate, login
 
+# def user_auth(request):
+#     token = request.GET.get('token')
+#     user = authenticate(token=token)
+#     login(request, user)
+
+#     return redirect('index')
 
 class PayuMoney(APIView):
     renderer_classes = [TemplateHTMLRenderer]
-    authentication_classes = [TokenAuthentication,SessionAuthentication, BasicAuthentication]
-    permission_classes = [IsAuthenticated, ]
+    # authentication_classes = [TokenAuthentication,]
+    # permission_classes = [IsAuthenticated, ]
 
     template_name='checkout/payment_gateway.html'
 
@@ -3838,6 +3856,16 @@ class PayuMoney(APIView):
         data = request.GET
         site_url = settings.SITE_URL
         transaction_id =data.get('tx_id',None)
+        token = request.GET.get('auth')
+        user = None
+        try:
+            user = User.objects.get(auth_token=token)
+        except User.DoesNotExist as e:
+            logger.exception("user does not exists")
+            raise serializers.ValidationError({'error':'user does not exist.'})
+
+        login(request, user, backend='django.contrib.auth.backends.ModelBackend')
+      
         orders = Order.objects.filter(transaction_id=transaction_id)
 
         # pg_method = OrderPayment.PAYPAL
