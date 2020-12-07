@@ -378,6 +378,8 @@ class MyPDF(PDFTemplateView):
     template_name = 'invoice.html'
     cmd_options = {
         'margin-top': 3,
+        'quiet': None, 
+        'enable-local-file-access': True
     }
 
     def get_filename(self):

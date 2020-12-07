@@ -160,7 +160,7 @@
 
                 {% else %}
 
-                    VAT / TIN Number:  {{ invoice.vendor_tin }} <br>
+                    VAT / TIN Number:  {{ invoice.vendor_tin|default:"" }} <br>
                     {% comment %}
 
                                                                     TAN:  {{order.vendor_tan}} <br>
@@ -204,7 +204,7 @@
                     {% if invoice.gst_no %}
                         <br/>
                         <strong>VAT Registration No. : </strong>
-                        {{ invoice.user.userprofile.gst_no }}
+                        {{ invoice.user.userprofile.gst_no|default:'' }}
                         <br/>
                     {% endif %}
                 </p>
@@ -355,12 +355,12 @@
                      <br>
                 <a href="{% url 'login_security' %}" class="no_decor">Myaccount</a></b></p>
                 <p>Purchased on </p>
-                <p class="company-name">{{ comp_name }}.</p>
+                <p class="company-name">{{ comp_name|default:"Cloudkart360" }}.</p>
             </td>
             <td colspan="2" align="center" style="vertical-align: middle">
                 <p style="margin: 0!important;">Ordered Through</p>
                 <div style="padding: 2px; width: 75px">
-                    <img src="{{ site_url }}/static/dist/images/logo_dark.png"
+                    <img src="{{ site_url }}/static/images/logo.svg"
                          style="width: 100%;">
                 </div>
             </td>
