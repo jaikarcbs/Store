@@ -723,8 +723,12 @@ def download_invoice(request, vendor_slug, order_id, template_name='dashboard/do
         if form.is_valid():
             invoice_number = form.cleaned_data.get('invoice_number')
             invoice = form.save(commit=False)
-            invoice = Invoice.create_from_order(order, request.user,invoice_number)
-            messages.add_message(request, messages.SUCCESS, 'Invoice -%s generated successfully !' % invoice.invoice_number)
+            try:
+                invoice = Invoice.create_from_order(order, request.user,invoice_number)
+                messages.add_message(request, messages.SUCCESS, 'Invoice -%s generated successfully !' % invoice.invoice_number)
+            except Exception as e:
+                logger.exception('Unable to generate invoice.',e)
+                messages.add_message(request, messages.ERROR, 'Unable generate invoice. %s' %e)
 
     else:
         form =InvoiceForm()
