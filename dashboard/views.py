@@ -9201,8 +9201,14 @@ def add_dhl_collection_request(request,vendor_slug,template_name='dashboard/dhl_
                 vd_dict = {}
                 for vd in vendor_del_api_config_qs:
                     vd_dict[vd.key.name] = vd.val
-              
-                collect_dict = get_collection_job_number(request, obj, vd_dict)
+                
+                collect_dict = {}
+                try:
+                    collect_dict = get_collection_job_number(request, obj, vd_dict)
+                except Exception as e:
+                    logger.exception('Unable to add collection request. %s'%e)
+                    messages.error(request,"Unable to add collect request. %s" %e)
+
                 collectionjobnumber = collect_dict.get('collectionjobnumber')
                 booking_message = collect_dict.get('booking_message')
                 if "errors" in collect_dict.keys():
