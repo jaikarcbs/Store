@@ -30,7 +30,7 @@
         </div>
         {% elif i.banner_type == 'link_to_product' %}
         <div class="carousel-item active ">
-            <a href="{% url  'catalog_product' product_slug=i.vendor_product.product.slug %}?vendor_slug={{i.vendor_product.vendor.slug }}">
+            <a href="{% if i.vendor_product %}{% url  'catalog_product' product_slug=i.vendor_product.product.slug %}?vendor_slug={{i.vendor_product.vendor.slug }}{% endif %}">
                 <img class="img-fluid mx-auto d-block" src="{% get_media_prefix %}{{ i.image }}" alt="banner_01"  height="{{homepage_config.height}}px;">
             </a>
         </div>
@@ -64,7 +64,7 @@
         </div>
         {% elif i.banner_type == 'link_to_product' %}
         <div class="carousel-item ">
-            <a href="{% url  'catalog_product' product_slug=i.vendor_product.product.slug %}?vendor_slug={{i.vendor_product.vendor.slug }}">
+            <a href="{% if i.vendor_product %} {% url  'catalog_product' product_slug=i.vendor_product.product.slug %}?vendor_slug={{i.vendor_product.vendor.slug }} {% endif %}">
                 <img class="img-fluid mx-auto d-block" src="{% get_media_prefix %}{{ i.image }}" alt="banner_01"  height="{{homepage_config.height}}px;">
             </a>
         </div>
