@@ -1143,7 +1143,7 @@ class Invoice(TimeStampedModel):
         max_length=100, blank=True, null=True)
     vendor_state = models.CharField(max_length=50, blank=True, null=True)
     vendor_city = models.CharField(max_length=50, blank=True, null=True)
-    vendor_zipcode = models.CharField(max_length=6, blank=True, null=True)
+    vendor_zipcode = models.CharField(max_length=20, blank=True, null=True)
 
     vendor_gst_registration_no = models.CharField(
         verbose_name='GST Registration No.',
@@ -1230,7 +1230,7 @@ class Invoice(TimeStampedModel):
     vendor_title = models.CharField(max_length=255, blank=True, null=True)
     vendor_exact_business_name = models.CharField(
         max_length=255, blank=True, null=True)
-    vendor_state_id = models.CharField(max_length=2, blank=True, null=True)
+    vendor_state_id = models.CharField(max_length=5, blank=True, null=True)
 
     payment_method = models.CharField(
         choices=Order.PAYMENT_METHODS, max_length=50, blank=True, null=True)
