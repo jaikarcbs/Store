@@ -1130,7 +1130,7 @@ class Invoice(TimeStampedModel):
     # --------------------
     # http://www.highprogrammer.com/alan/numbers/soundex.html
 
-    invoice_number = models.CharField(max_length=50, blank=True, null=True)
+    invoice_number = models.CharField(max_length=250, blank=True, null=True)
 
     vendor_tin = models.CharField(
         verbose_name='VAT / TIN', max_length=50, blank=True, null=True)
@@ -1143,7 +1143,7 @@ class Invoice(TimeStampedModel):
         max_length=100, blank=True, null=True)
     vendor_state = models.CharField(max_length=50, blank=True, null=True)
     vendor_city = models.CharField(max_length=50, blank=True, null=True)
-    vendor_zipcode = models.CharField(max_length=6, blank=True, null=True)
+    vendor_zipcode = models.CharField(max_length=20, blank=True, null=True)
 
     vendor_gst_registration_no = models.CharField(
         verbose_name='GST Registration No.',
@@ -1230,7 +1230,7 @@ class Invoice(TimeStampedModel):
     vendor_title = models.CharField(max_length=255, blank=True, null=True)
     vendor_exact_business_name = models.CharField(
         max_length=255, blank=True, null=True)
-    vendor_state_id = models.CharField(max_length=2, blank=True, null=True)
+    vendor_state_id = models.CharField(max_length=5, blank=True, null=True)
 
     payment_method = models.CharField(
         choices=Order.PAYMENT_METHODS, max_length=50, blank=True, null=True)
@@ -1401,6 +1401,7 @@ class Invoice(TimeStampedModel):
         # print user_profile.__dict__
         inv_no = "%(invoice_number)s" % \
             {'invoice_number': invoice_number, }
+        # print(inv_no,'inv_no')
         # inv_no = "%(invdate)s-%(shipping_state)s-%(city_soundex_code)s-%(registered_year_code)s%(nth_customer_in_city)s-%(vendor_id)s-%(curr_invoice_number)s" % \
         #          {'invdate': order.order_date.strftime('%Y%m%d'),
         #           'shipping_state': user_profile.shipping_state_id,

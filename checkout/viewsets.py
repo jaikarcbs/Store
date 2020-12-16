@@ -626,7 +626,8 @@ class CreateOrderSerializer(serializers.Serializer):
     # coupon = serializers.HyperlinkedRelatedField(view_name='coupon-detail' , read_only=True)
 
     email = serializers.EmailField(max_length=50, required=True)
-    phone = serializers.CharField(max_length=20, required=True)
+    phone = serializers.CharField(max_length=10, required=True)
+    gst_no = serializers.CharField(max_length=50, required=False,allow_null=True,allow_blank=True)
 
     # shipping information
     shipping_name = serializers.CharField(max_length=50, required=True)
@@ -661,6 +662,17 @@ class CreateOrderSerializer(serializers.Serializer):
         max_length=1024, required=True, allow_blank=True)
     delivery_option = serializers.ChoiceField(
         choices=get_delivery_options(), required=True, allow_blank=True)
+
+    # delivery_option =serializers.PrimaryKeyRelatedField(queryset=StateProvince.objects.all(),
+    #                                                    required=True)
+    # delivery_choice =serializers.PrimaryKeyRelatedField(queryset=StateProvince.objects.all(),
+    #                                                    required=True)
+    # delivery_slot =serializers.PrimaryKeyRelatedField(queryset=StateProvince.objects.all(),
+    #                                                    required=True)
+
+    delivery_option =serializers.IntegerField(required=True,)
+    delivery_choice =serializers.CharField(required=False,allow_blank=True,allow_null=True)
+    delivery_slot =serializers.CharField(required=False,allow_null=True,allow_blank=True)
 
     payment_method = serializers.ChoiceField(
         choices=Order.PAYMENT_METHODS, required=True, allow_blank=True)
@@ -769,16 +781,15 @@ class CreateOrderSerializer(serializers.Serializer):
         checkout_errors = []
         form_dict = {}
         form_dict.update(validated_data)
-# print form_dict
 
         # ***************************************************************
         # update delivery option to None if standard delivery*****
-        opt = None
-        if 'delivery_option' in form_dict:
-            opt = form_dict.get('delivery_option', None)
-            if opt and str(opt) == '-1':
-                form_dict['delivery_option'] = None
-# print "delivery_option", form_dict.get('delivery_option')
+        # opt = None
+        # if 'delivery_option' in form_dict:
+        #     opt = form_dict.get('delivery_option', None)
+        #     if opt and str(opt) == '-1':
+        #         form_dict['delivery_option'] = None
+
         # ***************************************
 
         # back up state and city and put stateisocode and cityid in its place *
@@ -792,14 +803,12 @@ class CreateOrderSerializer(serializers.Serializer):
             if isinstance(state_province, StateProvince):
                 form_dict["shipping_state"] = state_province.iso_code
                 form_dict["shipping_state_back"] = state_province
-# print "form_dict", form_dict
 
         order_placed = False
 
         try:
             response = checkout2.process_order_api(request, form_dict)
             order_placed = True
-# print response
         except checkout2.NotEnoughCreditError as e1:
             logger.exception("error while processing order.")
             checkout_errors.append(
@@ -821,9 +830,6 @@ class CreateOrderSerializer(serializers.Serializer):
             pass
         finally:
             pass
-# print "response", response
-
-        # checkout_errors.append("testing")
 
         # raise Exception("testing")
 
@@ -831,170 +837,6 @@ class CreateOrderSerializer(serializers.Serializer):
         CartItem.objects.filter(cart_id=cart_id).delete()
         return OrderResponse(response=response, order_placed=order_placed, errors=checkout_errors)
 
-        # order_items = validated_data.pop('order_items')
-        # order =Order(**validated_data)
-        # # order.save()
-
-        # for item in order_items:
-        #     o_item=OrderItem(**item )
-        #     o_item.order = order
-        #     # o_item.save()
-
-        # return order
-
-    # class Meta:
-    #     model = Order
-    #     fields = (
-    #         # u'id',
-    #         # 'created',
-    #         # 'modified',
-    #         'email',
-    #         'phone',
-
-    #         'shipping_name',
-    #         'shipping_address_1',
-    #         'shipping_address_2',
-    #         # 'shipping_city',
-    #         'shipping_city_name',
-    #         # 'shipping_state_name',
-    #         'shipping_state',
-    #         'shipping_country',
-    #         'shipping_zip',
-
-    #         'billing_name',
-    #         'billing_address_1',
-    #         'billing_address_2',
-    #         # 'billing_city',
-    #         'billing_city_name',
-    #         # 'billing_state_name',
-    #         'billing_state',
-    #         'billing_country',
-    #         'billing_zip',
-
-    #         # 'order_date',
-    #         # 'status',
-    #         # 'ip_address',
-    #         # 'user',
-    #         # 'transaction_id',
-    #         # 'vendor',
-    #         # 'vendor_title',
-    #         # 'vendor_state_id',
-    #         'payment_method',
-    #         'delivery_instructions',
-    #         'cash_on_delivery_percent',
-    #         'cash_on_delivery_charges',
-    #         'shipping_charges_slab_from_gms',
-    #         'shipping_charges_slab_to_gms',
-    #         'shipping_charges',
-    #         'delivery_option',
-    #         # 'delivery_option_title',
-    #         # 'delivery_option_percent',
-    #         # 'delivery_option_charges',
-    #         'avail_credit',
-    #         'availed_credit_amount',
-    #         'entry_tax',
-    #         # 'entry_tax_title',
-    #         # 'entry_tax_percent',
-    #         # 'entry_tax_amount',
-    #         'balance_payable_by_payment_method',
-    #         'order_total',
-    #         # 'comments',
-    #         # 'airway_bill_no',
-
-    #         # 'is_payment_done',
-    #         # 'mihpayid',
-    #         # 'payment_gateway_mode',
-    #         # 'payment_gateway_status',
-    #         # 'payment_gateway_type',
-    #         # 'bank_ref_num',
-    #         # 'payu_money_id',
-    #         # 'error_code',
-    #         # 'error_message',
-
-    #         'coupon_code',
-    #         # 'coupon',
-    #         # 'coupon_discount_percent',
-    #         # 'coupon_discount_amount',
-    #         # 'coupon_discount_type',
-    #         # 'coupon_applicable_total',
-
-    #         # 'order_items',
-
-    #         'cart_id',
-    #         )
-
-      #   read_only_fields = (
-      #       u'id',
-      #       'created',
-      #       'modified',
-      #       # 'email',
-      #       # 'phone',
-      #       # 'shipping_name',
-      #       # 'shipping_address_1',
-      #       # 'shipping_address_2',
-      #       # 'shipping_city',
-      #       # 'shipping_city_name',
-      #       # 'shipping_state_name',
-      #       # 'shipping_state',
-      #       # 'shipping_country',
-      #       # 'shipping_zip',
-      #       # 'billing_name',
-      #       # 'billing_address_1',
-      #       # 'billing_address_2',
-      #       # 'billing_city',
-      #       # 'billing_city_name',
-      #       # 'billing_state_name',
-      #       # 'billing_state',
-      #       # 'billing_country',
-      #       # 'billing_zip',
-      #       # 'order_date',
-      #       'status',
-      #       'ip_address',
-      #       'user',
-      #       'transaction_id',
-      #       # 'vendor',
-      #       'vendor_title',
-      #       'vendor_state_id',
-      #       # 'payment_method',
-      #       # 'delivery_instructions',
-      #       'cash_on_delivery_percent',
-      #       'cash_on_delivery_charges',
-      #       'shipping_charges_slab_from_gms',
-      #       'shipping_charges_slab_to_gms',
-      #       'shipping_charges',
-      #       # 'delivery_option',
-      #       'delivery_option_title',
-      #       'delivery_option_percent',
-      #       'delivery_option_charges',
-      #       # 'avail_credit',
-      #       # 'availed_credit_amount',
-      #       # 'entry_tax',
-      #       'entry_tax_title',
-      #       'entry_tax_percent',
-      #       'entry_tax_amount',
-      #       'balance_payable_by_payment_method',
-      #       'order_total',
-      #       # 'comments',
-      #       # 'airway_bill_no',
-
-      #       # 'is_payment_done',
-      #       # 'mihpayid',
-      #       # 'payment_gateway_mode',
-      #       # 'payment_gateway_status',
-      #       # 'payment_gateway_type',
-      #       # 'bank_ref_num',
-      #       # 'payu_money_id',
-      #       # 'error_code',
-      #       # 'error_message',
-
-        # # 'coupon_code',
-        # 'coupon',
-        # 'coupon_discount_percent',
-        # 'coupon_discount_amount',
-        # 'coupon_discount_type',
-        # 'coupon_applicable_total',
-
-      #     )
 
 
 @api_view(['POST'])
@@ -1012,18 +854,20 @@ Content-Type: application/json
 Cache-Control: no-cache
 Postman-Token: dbe754be-7282-e3a2-2479-ab09e1db3580
 
-{  "email": "hemanthkumarc@gmail.com",
+{  
+"email": "mallu@gmail.com",
   "phone": "1234567890",
+  "gst_no": null,
   "shipping_name": "k",
   "shipping_address_1": "#8,2nd main,1st cross",
-  "shipping_address_2": "balajinagar, s.g.palya,",
+  "shipping_address_2": "jayanagar, asasd,",
   "shipping_city_name": "bangalore",
   "shipping_state": "KA",
   "shipping_country": "India",
   "shipping_zip": "560029",
   "billing_name": "k",
   "billing_address_1": "#8,2nd main,1st cross",
-  "billing_address_2": "balajinagar, s.g.palya,",
+  "billing_address_2": "jayanagar, jayanagarasd,",
   "billing_city_name": "bangalore",
   "billing_state": "KA",
   "billing_country": "India",
@@ -1042,6 +886,11 @@ Postman-Token: dbe754be-7282-e3a2-2479-ab09e1db3580
 "avail_credit": false,
 
 "coupon_code" : "",
+"delivery_option":10,
+"delivery_slot":24,
+"payment_method":"net_banking",
+"avail_credit":"False", 
+"redeem_reward_points":"False",
 
 "cart_id": "LO)@RJx@szI)SBfRokyNV4dlbKgLItL^NXPu38s3PT$!XLE(T)"
 
@@ -1146,37 +995,48 @@ response-
     ]
 }
     """
+  
+    serializer = CreateOrderSerializer(data=request.data, context={'request': request, })
 
-    # remove cart
+    try:
+        instance = None
+        if serializer.is_valid(raise_exception=True):
+            with transaction.atomic():
+                instance = serializer.save()
 
-    #
-    serializer = CreateOrderSerializer(
-        data=request.data, context={'request': request, })
+            orders = []
+            payment_method = None
+            transaction_id = None
+            for o in instance.get_response():
 
-    instance = None
-    # print serializer.instance
-    if serializer.is_valid(raise_exception=True):
-        with transaction.atomic():
-            instance = serializer.save()
-            # print(instance, "sdjhfhhdgshgfhgsd")
-# print "instance", instance.get_response()
+                order = get_object_or_404(Order, pk=o.get('order_number', ''))
 
-        # raise Exception("testing")
+                serializer = OrderSerializer(order, context={'request': request, })
+                payment_method = order.payment_method
+                transaction_id = order.transaction_id
+                if order.payment_method == 'cod':
+                    send_sms_response_for_orders(request, "success", [order])
 
-        orders = []
-        for o in instance.get_response():
 
-            order = get_object_or_404(Order, pk=o.get('order_number', ''))
 
-            serializer = OrderSerializer(order, context={'request': request, })
-            if order.payment_method == 'cod':
-                send_sms_response_for_orders(request, "success", [order])
+                orders.append({'order': serializer.data, })
 
-            orders.append({'order': serializer.data, })
+            message = None
+            is_payment_done = False
+            if payment_method == 'cod':
+                checkout2.send_order_notification(request, instance.get_response())
+                message = "Thank you! Your Order has been placed successfully."
+                is_payment_done = True
+            else:
+                message = "Thank you! Your Order has been placed successfully. Waiting For payment"
+                is_payment_done = False
 
-        return Response({'orders': orders, 'errors': instance.errors, 'order_placed': instance.order_placed}, status=status.HTTP_201_CREATED)
-    else:
-        pass
+            return Response({'orders': orders,'is_payment_done':is_payment_done,'payment_method':payment_method,'message':message,'transaction_id':transaction_id, 'errors': instance.errors, 'order_placed': instance.order_placed}, status=status.HTTP_201_CREATED)
+    except Exception as e:
+        import traceback
+        traceback.print_exc()
+        logger.exception("unexpected error!")
+        raise e
         # print serializer.errors
 
     return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
@@ -1582,7 +1442,8 @@ class ValidateOrderInfoSerializer(serializers.Serializer):
 
     delivery_slot = serializers.IntegerField(required=False)
 
-    shipping_state = serializers.CharField(required=False,allow_blank=True,allow_null=True)
+    shipping_state = serializers.CharField(required=True)
+    # shipping_address = serializers.CharField(required=False,allow_blank=True,allow_null=True)
 
     coupon_code = serializers.CharField(required=False)
 
@@ -2167,7 +2028,7 @@ def get_checkout_info(request):
 
         if request.method =="POST":
             data_dict = request.data.copy()
-            data_dict.update({'cart_id': cart_id})
+            # data_dict.update({'cart_id': cart_id})
             coupon_code = request.data.get('coupon_code',None)
             if coupon_code:
                 coupon_serializer = CouponSerializer(
@@ -2835,57 +2696,57 @@ def general_checkout_page(request):
                     return Response(shipping_address.errors, status=status.HTTP_400_BAD_REQUEST) 
 
 
-            shipping_address_dict = request.data.get('shipping_address', None)
-            if shipping_address_dict:
-                # if shipping_address.is_valid():
-                if 'action' in shipping_address_dict.keys():
-                    if shipping_address_dict.get("action", None) == "new":
-                        shipping_address_ser = UserAddressSerializer(data=shipping_address_dict, context={'request': request, })
-                        if shipping_address_ser.is_valid():
-                            shipping_address_ser.save()
-                            print(shipping_address_ser.data,"new")
-                        else:
-                            return Response(shipping_address_ser.errors, status=status.HTTP_400_BAD_REQUEST) 
-                        # create data
-                    if shipping_address_dict.get("action", None) == "edit":
-                        ship_id = shipping_address_dict.get("id")
-                        s_addr = UserAddress.objects.get(id=ship_id)
-                        shipping_address_ser = UserAddressSerializer(s_addr, data=shipping_address_dict)
-                        if shipping_address_ser.is_valid():
-                            shipping_address_ser.save()
-                        else:
-                            return Response(shipping_address_ser.errors, status=status.HTTP_400_BAD_REQUEST) 
-                            # print(shipping_address_ser.data,"edit")
-                        # u_addr = UserAddress.objects.get(id=ship_id)
-                        # print(u_addr.__dict__,"u_addr")
-                            # UserAddress.objects.filter(id=ship_id).update(shipping_address_dict)
-                        # update data
+            # shipping_address_dict = request.data.get('shipping_address', None)
+            # if shipping_address_dict:
+            #     # if shipping_address.is_valid():
+            #     if 'action' in shipping_address_dict.keys():
+            #         if shipping_address_dict.get("action", None) == "new":
+            #             shipping_address_ser = UserAddressSerializer(data=shipping_address_dict, context={'request': request, })
+            #             if shipping_address_ser.is_valid():
+            #                 shipping_address_ser.save()
+            #                 print(shipping_address_ser.data,"new")
+            #             else:
+            #                 return Response(shipping_address_ser.errors, status=status.HTTP_400_BAD_REQUEST) 
+            #             # create data
+            #         if shipping_address_dict.get("action", None) == "edit":
+            #             ship_id = shipping_address_dict.get("id")
+            #             s_addr = UserAddress.objects.get(id=ship_id)
+            #             shipping_address_ser = UserAddressSerializer(s_addr, data=shipping_address_dict)
+            #             if shipping_address_ser.is_valid():
+            #                 shipping_address_ser.save()
+            #             else:
+            #                 return Response(shipping_address_ser.errors, status=status.HTTP_400_BAD_REQUEST) 
+            #                 # print(shipping_address_ser.data,"edit")
+            #             # u_addr = UserAddress.objects.get(id=ship_id)
+            #             # print(u_addr.__dict__,"u_addr")
+            #                 # UserAddress.objects.filter(id=ship_id).update(shipping_address_dict)
+            #             # update data
 
-            billing_address_dict = request.data.get('billing_address', None)
-            if billing_address_dict:
-                # if billing_address.is_valid():
-                if 'action' in billing_address_dict.keys():
-                    if billing_address_dict.get("action", None) == "new":
-                        billing_address_ser = UserAddressSerializer(data=billing_address_dict, context={'request': request, })
-                        if billing_address_ser.is_valid():
-                            billing_address_ser.save()
-                            print(billing_address_ser.data,"new")
-                        else:
-                            return Response(billing_address_ser.errors, status=status.HTTP_400_BAD_REQUEST) 
-                        # create data
-                    if billing_address_dict.get("action", None) == "edit":
-                        bill_id = billing_address_dict.get("id")
-                        b_addr = UserAddress.objects.get(id=bill_id)
-                        billing_address_ser = UserAddressSerializer(b_addr, data=billing_address_dict)
-                        if billing_address_ser.is_valid():
-                            billing_address_ser.save()
-                        else:
-                            return Response(billing_address_ser.errors, status=status.HTTP_400_BAD_REQUEST) 
-                            # print(billing_address_ser.data,"edit")
-                        # u_addr = UserAddress.objects.get(id=ship_id)
-                        # print(u_addr.__dict__,"u_addr")
-                            # UserAddress.objects.filter(id=ship_id).update(billing_address_dict)
-                        # update data
+            # billing_address_dict = request.data.get('billing_address', None)
+            # if billing_address_dict:
+            #     # if billing_address.is_valid():
+            #     if 'action' in billing_address_dict.keys():
+            #         if billing_address_dict.get("action", None) == "new":
+            #             billing_address_ser = UserAddressSerializer(data=billing_address_dict, context={'request': request, })
+            #             if billing_address_ser.is_valid():
+            #                 billing_address_ser.save()
+            #                 print(billing_address_ser.data,"new")
+            #             else:
+            #                 return Response(billing_address_ser.errors, status=status.HTTP_400_BAD_REQUEST) 
+            #             # create data
+            #         if billing_address_dict.get("action", None) == "edit":
+            #             bill_id = billing_address_dict.get("id")
+            #             b_addr = UserAddress.objects.get(id=bill_id)
+            #             billing_address_ser = UserAddressSerializer(b_addr, data=billing_address_dict)
+            #             if billing_address_ser.is_valid():
+            #                 billing_address_ser.save()
+            #             else:
+            #                 return Response(billing_address_ser.errors, status=status.HTTP_400_BAD_REQUEST) 
+            #                 # print(billing_address_ser.data,"edit")
+            #             # u_addr = UserAddress.objects.get(id=ship_id)
+            #             # print(u_addr.__dict__,"u_addr")
+            #                 # UserAddress.objects.filter(id=ship_id).update(billing_address_dict)
+            #             # update data
 
                   
 
@@ -3226,6 +3087,17 @@ data = {
         site_url = settings.SITE_URL
         paypal_curl = site_url + reverse('api_paypal_payment_response')
         transaction_id =data.get('tx_id',None)
+        token = request.GET.get('auth')
+        if token:
+            user = None
+            try:
+                user = User.objects.get(auth_token=token)
+            except User.DoesNotExist as e:
+                logger.exception("user does not exists")
+                raise serializers.ValidationError({'error':'user does not exist.'})
+                
+            login(request, user, backend='django.contrib.auth.backends.ModelBackend')
+
         orders = Order.objects.filter(transaction_id=transaction_id,status=Order.DRAFT)
 
         pg_method = OrderPayment.PAYPAL
@@ -3963,12 +3835,19 @@ def paypal_order_address(request):
                 
 
 
+from django.contrib.auth import authenticate, login
 
+# def user_auth(request):
+#     token = request.GET.get('token')
+#     user = authenticate(token=token)
+#     login(request, user)
+
+#     return redirect('index')
 
 class PayuMoney(APIView):
     renderer_classes = [TemplateHTMLRenderer]
-    authentication_classes = [TokenAuthentication,SessionAuthentication, BasicAuthentication]
-    permission_classes = [IsAuthenticated, ]
+    # authentication_classes = [TokenAuthentication,]
+    # permission_classes = [IsAuthenticated, ]
 
     template_name='checkout/payment_gateway.html'
 
@@ -3977,6 +3856,16 @@ class PayuMoney(APIView):
         data = request.GET
         site_url = settings.SITE_URL
         transaction_id =data.get('tx_id',None)
+        token = request.GET.get('auth')
+        user = None
+        try:
+            user = User.objects.get(auth_token=token)
+        except User.DoesNotExist as e:
+            logger.exception("user does not exists")
+            raise serializers.ValidationError({'error':'user does not exist.'})
+
+        login(request, user, backend='django.contrib.auth.backends.ModelBackend')
+      
         orders = Order.objects.filter(transaction_id=transaction_id)
 
         # pg_method = OrderPayment.PAYPAL

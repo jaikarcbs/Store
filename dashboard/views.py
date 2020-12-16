@@ -378,6 +378,8 @@ class MyPDF(PDFTemplateView):
     template_name = 'invoice.html'
     cmd_options = {
         'margin-top': 3,
+        'quiet': None, 
+        'enable-local-file-access': True
     }
 
     def get_filename(self):
@@ -721,8 +723,12 @@ def download_invoice(request, vendor_slug, order_id, template_name='dashboard/do
         if form.is_valid():
             invoice_number = form.cleaned_data.get('invoice_number')
             invoice = form.save(commit=False)
-            invoice = Invoice.create_from_order(order, request.user,invoice_number)
-            messages.add_message(request, messages.SUCCESS, 'Invoice -%s generated successfully !' % invoice.invoice_number)
+            try:
+                invoice = Invoice.create_from_order(order, request.user,invoice_number)
+                messages.add_message(request, messages.SUCCESS, 'Invoice -%s generated successfully !' % invoice.invoice_number)
+            except Exception as e:
+                logger.exception('Unable to generate invoice.',e)
+                messages.add_message(request, messages.ERROR, 'Unable generate invoice. %s' %e)
 
     else:
         form =InvoiceForm()
@@ -9195,8 +9201,14 @@ def add_dhl_collection_request(request,vendor_slug,template_name='dashboard/dhl_
                 vd_dict = {}
                 for vd in vendor_del_api_config_qs:
                     vd_dict[vd.key.name] = vd.val
-              
-                collect_dict = get_collection_job_number(request, obj, vd_dict)
+                
+                collect_dict = {}
+                try:
+                    collect_dict = get_collection_job_number(request, obj, vd_dict)
+                except Exception as e:
+                    logger.exception('Unable to add collection request. %s'%e)
+                    messages.error(request,"Unable to add collect request. %s" %e)
+
                 collectionjobnumber = collect_dict.get('collectionjobnumber')
                 booking_message = collect_dict.get('booking_message')
                 if "errors" in collect_dict.keys():

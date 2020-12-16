@@ -1,5 +1,6 @@
 {% load catalog_filters %}
 {% load static %}
+{% if i.vendor_product %}
     <div class="list_product_card">
             <div class="row" style="margin:2px;">
                 <div class="col-md-3 absolute_center">
@@ -90,3 +91,5 @@
                   </div>
         </form>
        </div></div>
+
+{% endif %}
