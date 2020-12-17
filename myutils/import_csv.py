@@ -923,6 +923,11 @@ def import_products(file,app):
                         if product:
                             update_fields = []
 
+                            if name:
+                                print(name)
+                                product.title = name
+                                update_fields.append('title')
+
                             if description:
                                 product.description = description
                                 update_fields.append('description')
