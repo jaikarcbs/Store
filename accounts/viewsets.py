@@ -1180,7 +1180,7 @@ def get_userprofile_address(request):
 
 @api_view(['GET', 'POST'])
 @permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication,))
+@authentication_classes((TokenAuthentication,BasicAuthentication,SessionAuthentication))
 def get_user_address(request, address_type):
     """
     List all code snippets, or create a new snippet.
@@ -1232,29 +1232,29 @@ def get_user_address(request, address_type):
 @permission_classes((IsAuthenticated,))
 @authentication_classes((TokenAuthentication,BasicAuthentication,SessionAuthentication))
 def Edit_delete_user_address(request,pk):
-    # for setting default
-    # {
-    #     "id": 11,
-    #     "address_type": "shipping_information",
-    #     "phone_no": "9916177378",
-    #     "state": "KA",
-    #     "set_default_address": True
-    # }
-
-    # for edit user address
-    # {
-    #     "id": 11,
-    #     "address_type": "shipping_information",
-    #     "name": "venkyd",
-    #     "phone_no": "9916177378",
-    #     "address_1": "fdgdg",
-    #     "address_2": null,
-    #     "state": "KA",
-    #     "city": "bangalore",
-    #     "country": "India",
-    #     "pincode": "560029",
-    #     "set_default_address": false
-    # },
+    """for setting default
+                {
+                    "id": 11,
+                    "address_type": "shipping_information",
+                    "phone_no": "9916177378",
+                    "state": "KA",
+                    "set_default_address": True
+                }
+            
+                for edit user address
+                {
+                    "id": 11,
+                    "address_type": "shipping_information",
+                    "name": "venkyd",
+                    "phone_no": "9916177378",
+                    "address_1": "fdgdg",
+                    "address_2": null,
+                    "state": "KA",
+                    "city": "bangalore",
+                    "country": "India",
+                    "pincode": "560029",
+                    "set_default_address": false
+                },"""
 
     user_addressess = None
     try:
@@ -1291,13 +1291,14 @@ def Edit_delete_user_address(request,pk):
             if settings.ECOMM_COUNTRY == 'UK':
                 serializer = NewUserAddressSerializer(user_addressess,data=request.data)
                 if all_data['set_default_address'] == True:
-                    true_address = UserAddress.objects.exclude(id=all_data['id'])
+                    true_address = UserAddress.objects.exclude(id=pk)
+                    print('aaaaaaaaaaaaaaaasssssss',true_address)
                     for ua in true_address:
                         set_default_address_false = UserAddress.objects.filter(id=ua.id,address_type=all_data['address_type']).update(set_default_address=False)
             else:
                 serializer = UserAddressSerializer(user_addressess,data=request.data)
                 if all_data['set_default_address'] == True:
-                    true_address = UserAddress.objects.exclude(id=all_data['id'])
+                    true_address = UserAddress.objects.exclude(id=pk)
                     for ua in true_address:
                         set_default_address_false = UserAddress.objects.filter(id=ua.id,address_type=all_data['address_type']).update(set_default_address=False)
             if serializer.is_valid(raise_exception=True):
