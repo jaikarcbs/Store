@@ -1292,7 +1292,6 @@ def Edit_delete_user_address(request,pk):
                 serializer = NewUserAddressSerializer(user_addressess,data=request.data)
                 if all_data['set_default_address'] == True:
                     true_address = UserAddress.objects.exclude(id=pk)
-                    print('aaaaaaaaaaaaaaaasssssss',true_address)
                     for ua in true_address:
                         set_default_address_false = UserAddress.objects.filter(id=ua.id,address_type=all_data['address_type']).update(set_default_address=False)
             else:
@@ -2750,8 +2749,8 @@ class OrderReturnItemView(APIView):
         print(data_dict,'data_dict')
         serializer = NewOrderReturnItemSerializer(data=data_dict,  context={'request': request, })
         if serializer.is_valid():
-            # with transaction.atomic():
-            #     serializer.save()
+            with transaction.atomic():
+                serializer.save()
             response = {"message":"Your order item return request has been successfully submitted."}
             return Response(response, status=201)
         else:
