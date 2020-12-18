@@ -13,7 +13,7 @@
                 <div style="background-image: url('{{ MEDIA_URL }}{{ i.image }}');height:{{homepage_config.mobile_view_height}}px;"></div>
             </a>
     {% elif i.banner_type == 'link_to_product' %}
-        <a href="{% url  'catalog_product' product_slug=i.vendor_product.product.slug %}?vendor_slug={{i.vendor_product.vendor.slug }}">
+        <a href="{% if i.vendor_product %}{% url  'catalog_product' product_slug=i.vendor_product.product.slug %}?vendor_slug={{i.vendor_product.vendor.slug }}{% endif %}">
            <div style="background-image: url('{{ MEDIA_URL }}{{ i.image }}');height:{{homepage_config.mobile_view_height}}px;"></div> 
         </a>
     {% else %}

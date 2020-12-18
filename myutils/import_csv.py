@@ -24,7 +24,7 @@ from catalog.models import (AttributeOption, Category, Picture, Product,
                             Country, VendorZipCode, District, NoCancellationPolicy, UsualShippingTime, WarrantyPolicy,
                             Brand,Picture)
 from checkout.models import VendorProductOrderReturnPolicy
-from myecommshop.settings import DOMAIN_PREFIX
+from myecommshop.settings import DOMAIN_PREFIX, PRODUCT_UNIQUE
 from myutils.decimal_utils import round_decimal
 from django.conf import settings
 from mascat import models as mascat_models
@@ -338,7 +338,7 @@ def import_products(file,app):
 
     prod_qs = app.Product.objects.all()
     prod_dict = dict([(prod.slug, prod) for prod in prod_qs])
-    prod_id_dic = dict([(prod.prod_id, prod) for prod in prod_qs])
+    prod_id_dict = dict([(prod.prod_id, prod) for prod in prod_qs])
 
     brand_qs = app.Brand.objects.all()
     brand_dict = dict([(brand.slug, brand) for brand in brand_qs])
@@ -908,13 +908,278 @@ def import_products(file,app):
                     # TODO:
                     # if product already exists update it
                     # else create it
-                    if slug in prod_dict:
+                    if PRODUCT_UNIQUE == "PROD_ID" and prod_id in prod_id_dict:
+                         # update only image details as of now *********
+                        # now update takes some other fields (description, detail_description, manufacturer, brand,
+                        # technical_sheet_filepath, brochure_url, directions_for_use_url, tax_class, weight_in_grams,
+                        # is_base_product, is_a_product_variant, base_product, sku, hsn_code, meta_keywords,
+                        # meta_description, and categories, intra_state_taxes, inter_state_taxes)
+                        logger.error("updating Product with PROD_ID")
+                        print("updating Product with PROD_ID")
+                        category_updated = False
+                        inter_state_taxes_updated = False
+                        intra_state_taxes_updated = False
+                        product = prod_id_dict[prod_id]
+                        if product:
+                            update_fields = []
+
+                            if name:
+                                print(name)
+                                product.title = name
+                                update_fields.append('title')
+
+                            if description:
+                                product.description = description
+                                update_fields.append('description')
+                            if bar_code:
+                                product.bar_code = bar_code
+                                update_fields.append('bar_code')
+
+                            if detail_description:
+                                product.detail_description = detail_description
+                                update_fields.append('detail_description')
+                            if manufacturer:
+                                product.manufacturer = manufacturer
+                                update_fields.append('manufacturer')
+                            if brand_info:
+                                product.brand_info = brand_info
+                                update_fields.append('brand_info')
+                            if brand:
+                                product.brand = brand
+                                update_fields.append('brand')
+                            if technical_sheet_filepath:
+                                product.technical_sheet_filepath = technical_sheet_filepath
+                                update_fields.append('technical_sheet_filepath')
+                            if brochure_url:
+                                product.brochure_url = brochure_url
+                                update_fields.append('brochure_url')
+                            if directions_for_use_url:
+                                product.directions_for_use_url = directions_for_use_url
+                                update_fields.append('directions_for_use_url')
+                            if tax_class:
+                                product.tax_class = tax_class
+                                update_fields.append('tax_class')
+                            if weight_in_grams:
+                                product.weight_in_grams = weight_in_grams
+                                update_fields.append('weight_in_grams')
+                            if is_base_product:
+                                product.is_base_product = is_base_product
+                                update_fields.append('is_base_product')
+                            if cod_not_applicable:
+                                product.cod_not_applicable = cod_not_applicable
+                                update_fields.append('cod_not_applicable')
+                            else:
+                                product.cod_not_applicable = cod_not_applicable
+                                update_fields.append('cod_not_applicable')
+                            if is_a_product_variant:
+                                product.is_a_product_variant = is_a_product_variant
+                                update_fields.append('is_a_product_variant')
+                            if base_product:
+                                product.base_product = base_product
+                                update_fields.append('base_product')
+                            if sku:
+                                product.sku = sku
+                                update_fields.append('sku')
+                            if hsn_code:
+                                product.hsn_code = hsn_code
+                                update_fields.append('hsn_code')
+                            if meta_keywords:
+                                product.meta_keywords = meta_keywords
+                                update_fields.append('meta_keywords')
+                            if meta_description:
+                                product.meta_description = meta_description
+                                update_fields.append('meta_description')
+                            if image_url_slug:
+                                product.image1_slug = image_url_slug
+                                update_fields.append('image1_slug')
+                            if image_url2_slug:
+                                product.image2_slug = image_url2_slug
+                                update_fields.append('image2_slug')
+                            if image_url3_slug:
+                                product.image3_slug = image_url3_slug
+                                update_fields.append('image3_slug')
+                            if image_url4_slug:
+                                product.image4_slug = image_url4_slug
+                                update_fields.append('image4_slug')
+
+                            if cats:
+                                ecats = []
+                                nonecats = []
+                                objs = app.ProductCategories.objects.filter(product=product).filter(Q(category__in=cats))
+                                for c in cats:
+                                    if objs:
+                                        if objs.filter(category=c).exists():
+                                            ecats.append(c)
+                                        else:
+                                            nonecats.append(c)
+                                    else:
+                                        nonecats.append(c)
+                                # print "Existing cats : ", ecats
+
+                                notexistcats =app.ProductCategories.objects.filter(product=product).filter(
+                                    ~Q(category__in=cats))
+                                if notexistcats:
+                                    # print "Not-Exist in cats : ", notexistcats
+                                    notexistcats.delete()
+                                    category_updated = True
+                                for c in nonecats:
+                                    # print "Non-Exist Category : ", c
+                                    app.ProductCategories.objects.create(product=product, category=c)
+                                    category_updated = True
+
+                            if intra_state_taxes:
+                                etaxes = []
+                                nonetaxes = []
+                                objs = app.IntraStateTax.objects.filter(product=product).filter(
+                                    Q(tax_class__in=intra_state_taxes))
+                                for t in intra_state_taxes:
+                                    if objs:
+                                        if objs.filter(tax_class=t).exists():
+                                            etaxes.append(t)
+                                        else:
+                                            nonetaxes.append(t)
+                                    else:
+                                        nonetaxes.append(t)
+                                # print "Existing taxes : ", etaxes
+
+                                notexisttaxes = app.IntraStateTax.objects.filter(product=product).filter(
+                                    ~Q(tax_class__in=intra_state_taxes))
+                                if notexisttaxes:
+                                    # print "Not-Exist in taxes : ", notexisttaxes
+                                    notexisttaxes.delete()
+                                    intra_state_taxes_updated = True
+                                for t in nonetaxes:
+                                    # print "Non-Exist Category : ", t
+                                    app.IntraStateTax.objects.create(product=product, tax_class=t)
+                                    intra_state_taxes_updated = True
+
+                            if inter_state_taxes:
+                                etaxes = []
+                                nonetaxes = []
+                                objs = app.InterStateTax.objects.filter(product=product).filter(
+                                    Q(tax_class__in=inter_state_taxes))
+                                for t in inter_state_taxes:
+                                    if objs:
+                                        if objs.filter(tax_class=t).exists():
+                                            etaxes.append(t)
+                                        else:
+                                            nonetaxes.append(t)
+                                    else:
+                                        nonetaxes.append(t)
+                                # print "Existing taxes : ", etaxes
+
+                                notexisttaxes = app.InterStateTax.objects.filter(product=product).filter(
+                                    ~Q(tax_class__in=inter_state_taxes))
+                                if notexisttaxes:
+                                    # print "Not-Exist in taxes : ", notexisttaxes
+                                    notexisttaxes.delete()
+                                    inter_state_taxes_updated = True
+                                for t in nonetaxes:
+                                    # print "Non-Exist Category : ", t
+                                    app.InterStateTax.objects.create(product=product, tax_class=t)
+                                    inter_state_taxes_updated = True
+
+                            if len(product_attr_list) > 0:
+                                eattr = []
+                                noneattr = []
+                                notexistattrs = None
+                                for c in product_attr_list:
+                                    objs = app.ProductAttribute.objects.filter(product=product,attribute=c.get('attr'))
+                                    if objs:
+                                        if objs.filter(attribute=c.get('attr')).exists():
+                                            objs.update(value=c.get('value'))
+                                            eattr.append(c)
+                                        else:
+                                            noneattr.append(c)
+                                    else:
+                                        noneattr.append(c)
+                                # print "Existing product_attributes : ", eattr
+
+                                    notexistattrs =app.ProductAttribute.objects.filter(product=product).filter(
+                                        ~Q(attribute=c.get('attr')))
+                                if notexistattrs:
+                                    # print "Not-Exist in product_attr_list : ", notexistattrs
+                                    notexistattrs.delete()
+                                    attribute_updated = True
+                                # print(noneattr,'noneattr')
+                                for c in noneattr:
+                                    # print "Non-Exist attribute : ", c
+                                    app.ProductAttribute.objects.create(product=product, attribute=c.get('attr'),value=c.get('value'))
+                                    attribute_updated = True
+
+                            if image_url and img_temp:
+                                product.image.save(
+                                    "image.jpg", File(img_temp), save=True)
+                                # update_fields.append('image')
+
+                            if image_url2 and img_temp2:
+                                product.image2.save(
+                                    "image2.jpg", File(img_temp2), save=True)
+                                # update_fields.append('image2')
+
+                            if image_url3 and img_temp3:
+                                product.image3.save(
+                                    "image3.jpg", File(img_temp3), save=True)
+                                # update_fields.append('image3')
+
+                            if image_url4 and img_temp4:
+                                product.image4.save(
+                                    "image4.jpg", File(img_temp4), save=True)
+                                # update_fields.append('image4')
+                            if prod_id:
+                                product.prod_id = prod_id
+                                update_fields.append('prod_id')
+
+                                if settings.PRODUCT_UNIQUE == "PROD_ID":
+                                    prod_id = prod_id
+                                    # print(prod_id,"kkkkk")
+                                    if str(prod_id) in pic_dict.keys():
+                                        img_file = pic_dict.get(str(prod_id), None)
+                                        product.image = img_file
+                                    # elif "%s_1" %(prod_id) in pic_dict.keys():
+                                    #     img_file = pic_dict.get("%s_1" %(prod_id), None)
+                                    #     product.image = img_file
+                                    if "%s_2" %(prod_id) in pic_dict.keys():
+                                        # print('balaaaaa')
+                                        img_file = pic_dict.get("%s_2" %(prod_id), None)
+                                        # print(img_file,"iii")
+                                        product.image2 = img_file
+                                    if "%s_3" %(prod_id) in pic_dict.keys():
+                                        img_file = pic_dict.get("%s_3" %(prod_id), None)
+                                        product.image3 = img_file
+                                    if "%s_4" %(prod_id) in pic_dict.keys():
+                                        img_file = pic_dict.get("%s_4" %(prod_id), None)
+                                        product.image4 = img_file
+                                    else:
+                                        pass
+                                    product.save()
+
+
+
+
+
+
+                            if sku:
+                                product.brand_abrv = brand_abrv
+                                update_fields.append('brand_abrv')
+
+
+                            if description or detail_description or manufacturer or brand or technical_sheet_filepath \
+                                    or brochure_url or directions_for_use_url or tax_class or weight_in_grams\
+                                    or is_base_product or cod_not_applicable or is_a_product_variant or base_product \
+                                    or sku or hsn_code or meta_keywords or meta_description or brand_info \
+                                    or category_updated or inter_state_taxes_updated or intra_state_taxes_updated \
+                                    or img_temp or img_temp2 or img_temp3 or img_temp4 or prod_id or brand_abrv:
+                                product.save(update_fields=update_fields)
+                                objects_added_modified += 1
+
+                    elif PRODUCT_UNIQUE == "PRODUCT" and slug in prod_dict:
                         # update only image details as of now *********
                         # now update takes some other fields (description, detail_description, manufacturer, brand,
                         # technical_sheet_filepath, brochure_url, directions_for_use_url, tax_class, weight_in_grams,
                         # is_base_product, is_a_product_variant, base_product, sku, hsn_code, meta_keywords,
                         # meta_description, and categories, intra_state_taxes, inter_state_taxes)
-                        logger.error("updating Product")
+                        logger.error("updating Product with PRODUCT TITLE")
                         category_updated = False
                         inter_state_taxes_updated = False
                         intra_state_taxes_updated = False
