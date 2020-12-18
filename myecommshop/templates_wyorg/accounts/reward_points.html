@@ -57,7 +57,9 @@
     font-size: 12px;
 }
 
-
+.profile_links tr td a {
+    color: inherit;
+}
 
 </style>
 {% endblock inline_css_style %}
@@ -74,7 +76,7 @@
 <div class="container">
   <nav class="breadcrumb breadcrumb_ecom font_size_14">
   <a class="breadcrumb-item" href="{% url 'new_home' %}"><img src="/static/dist/images/icon_home.svg"></a>
-  <a class="breadcrumb-item" href="{% url 'your_account' %}"><span>Your Account</span> </a>
+  <a class="breadcrumb-item" href="{% url 'login_security' %}"><span>Your Account</span> </a>
   <span class="breadcrumb-item active">Reward Points({% get_comp_name request %} Cash)</span>
   </nav>
 </div>
@@ -103,9 +105,9 @@
   </div>
 
 
-<div class="container mt-5 mb-5">
+<div class="container-fluid mt-5 mb-5">
         <div class="row">
-             <div class="col-md-3 col-sm-3">
+             <div class="col-md-3 col-sm-3 d-none d-xl-block d-lg-block d-md-block">
                 <ul class="nav flex-column profile_links tablist bg-light" role="tablist">
                     <li class="nav-item">
                         <a id="profile_my_info" class="nav-link font_size_14"  href="{% url 'login_security' %}"><img
@@ -141,7 +143,80 @@
                     </li>
                 </ul>
             </div>
-            <div class="col-md-9 col-sm-9 shadow">
+            <div class="col-md-3 col-sm-3 d-block d-sm-none">
+                <ul class="nav flex-column profile_links tablist bg-light" role="tablist">
+                    <li class="nav-item">
+                        <a id="profile_my_info" class="nav-link font_size_14"  href="{% url 'login_security' %}"><img
+                                src="/static/dist/images/icon_user.svg">&nbsp;&nbsp;
+                            PROFILE</a>
+                    </li>
+                    <li class="nav-item">
+                        <a id="profile_my_address" class="nav-link font_size_14" href="{% url 'your_addresses' %}">
+                            <img src="/static/dist/images/icon_address.svg">&nbsp;&nbsp; ADDRESS
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a id="profile_my_orders" class="nav-link font_size_14"  href="{% url 'your_orders' %}">
+                            <img class="profile_icon" src="/static/dist/images/icon_orders.svg">&nbsp;&nbsp; ORDERS
+                        </a>
+                    </li> 
+                    <li class="nav-item">
+                        <a id="profile_cards_n_subs" class="nav-link font_size_14 " 
+                            href="{% url 'wishlist' %}" >
+                            <img src="/static/dist/images/icon_wishlist.svg">&nbsp;&nbsp; WISHLIST
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a id="profile_cards_n_subs" class="nav-link font_size_14 active" 
+                            href="{% url 'reward_points' %}" >
+                            <img src="/static/dist/images/icon_wallet.svg">&nbsp;&nbsp; REWARD POINTS
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a id="profile_follow" class="nav-link font_size_14"  href="{% url 'help_center' %}">
+                            <img src="/static/dist/images/icon_support.svg">&nbsp;&nbsp; SUPPORT
+                        </a>
+                    </li>
+                </ul>
+            </div>
+            <div class="col-sm-12 d-none d-sm-block d-md-none">
+              <div class="container-fluid ">
+               <table class="table table-borderless">
+                <tbody class="profile_links">
+                  <tr class="nav-item d-flex justify-content-between">
+                    <td class="text-center border-0">
+                      <p class="mb-0"><img src="/static/dist/images/icon_user.svg"></p>
+                      <p class=""><a id="profile_my_info" class="nav-link font_size_14"  href="{% url 'login_security' %}">PROFILE</a></p>
+                    </td>
+                    <td class="text-center border-0">
+                      <p class="mb-0"><img src="/static/dist/images/icon_address.svg"></p>
+                      <p class=""><a id="profile_my_address" class="nav-link font_size_14" href="{% url 'your_addresses' %}">ADDRESS
+                      </a></p>
+                    </td>
+                    <td class="text-center border-0">
+                      <p class="mb-0"><img class="profile_icon" src="/static/dist/images/icon_orders.svg"></p>
+                      <p><a id="profile_my_orders" class="nav-link font_size_14"  href="{% url 'your_orders' %}">ORDERS</a></p>
+                    </td>
+                  </tr>
+                  <tr class="nav-item d-flex justify-content-between">
+                    <td class="text-center border-0">
+                      <p class="mb-0"><img src="/static/dist/images/icon_wishlist.svg"></p>
+                      <p><a id="profile_wishlist" class="nav-link font_size_14" href="{% url 'wishlist' %}">WISHLIST</a></p>
+                    </td>
+                    <td class="text-center border-0">
+                      <p class="mb-0"><img src="/static/dist/images/icon_wallet.svg"></p>
+                      <p><a id="profile_cards_n_subs" class="nav-link font_size_14 active" href="{% url 'reward_points' %}" >REWARD POINT</a></p>
+                    </td>
+                    <td class="text-center border-0">
+                      <p class="mb-0"><img src="/static/dist/images/icon_support.svg"></p>
+                      <p><a id="profile_follow" class="nav-link font_size_14"  href="{% url 'help_center' %}">SUPPORT</a></p>
+                    </td>
+                  </tr>
+                </tbody>
+               </table>
+             </div>
+            </div>
+            <div class="col-md-9 col-sm-9 shadow d-none d-xl-block d-lg-block d-md-block">
 
   <div class="container-fluid d-spacing-medium d-col-padding" style="margin-top: 18px">
     <div class="d-row">
@@ -283,6 +358,297 @@
         <!-- <hr class="d-spacing-extra-large d-spacing-top-extra-large d-divider-normal"> -->
       </div>
     </div>
+    <!-- xs block -->
+             <div class="col-md-9 col-sm-9 shadow d-block d-sm-none">
+
+  <div class="container-fluid d-spacing-medium d-col-padding" style="margin-top: 18px">
+    <div class="d-row">
+      {% if messages %}
+      <div class="d-span12">
+        <ul class="messages list-unstyled" id="messages">
+          {% for message in messages %}
+          {% if message.tags == "info" or message.tags == "debug" %}
+          <div class="d-box d-alert d-alert-info d-spacing-small">
+            <div class="d-box-inner d-alert-container">
+              <h4 class="d-alert-heading">{{ message }}</h4>
+              <i class="d-icon d-icon-alert fa fa-info-circle" style="font-size: 22px; line-height: 1.1;"></i>
+              <div class="d-alert-content"></div>
+            </div>
+          </div>
+          {% endif %}
+          {% if message.tags == "error" %}
+          <div class="d-box d-alert d-alert-error d-spacing-small">
+            <div class="d-box-inner d-alert-container">
+              <h4 class="d-alert-heading">{{ message }}</h4>
+              <i class="d-icon d-icon-alert fa fa-warning" style="font-size: 22px; line-height: 1.1; color: red"></i>
+              <div class="d-alert-content"></div>
+            </div>
+          </div>
+          {% endif %}
+          {% if message.tags == "warning" %}
+          <div class="d-box d-alert d-alert-warning d-spacing-small">
+            <div class="d-box-inner d-alert-container">
+              <h4 class="d-alert-heading">{{ message }}</h4>
+              <i class="d-icon d-icon-alert fa fa-warning" style="font-size: 22px; line-height: 1.1"></i>
+              <div class="d-alert-content"></div>
+            </div>
+          </div>
+          {% endif %}
+          {% if message.tags == "success" %}
+          <div class="d-box d-alert d-alert-success d-spacing-small">
+            <div class="d-box-inner d-alert-container">
+              <h4 class="d-alert-heading">{{ message }}</h4>
+              <i class="d-icon d-icon-alert fa fa-check" style="font-size: 22px; line-height: 1.1"></i>
+              <div class="d-alert-content"></div>
+            </div>
+          </div>
+          {% endif %}
+          {% endfor %}
+        </ul>
+        <div id="message">
+        </div>
+      </div>
+      {% else %}
+      <div class="d-span12">
+        <ul class="messages list-unstyled" id="messages">
+        </ul>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+ <div class="container-fluid tab-pane">
+ <br>
+ <h5><strong>Your Reward Points({% get_comp_name request %} Cash)</strong></h5>
+          <div class="row mt-5 mb-3">
+                            <div class="col-5 col-sm-3">
+                                <div class="card reward_card">
+                                    <div class="card-header">
+                                        <strong class="color_brown">Earned</strong>
+                                    </div>
+                                    <div class="card-body">
+                                        <p class="text-secondary font_20 mb-0"><i class="fa fa-inr"></i>{{earned_reward_points|default_if_none:""}}</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-7 col-sm-3">
+                                <div class="card reward_card">
+                                    <div class="card-header">
+                                        <strong class="color_brown">Redeemed</strong>
+                                    </div>
+                                    <div class="card-body">
+                                        <p class="text-secondary font_20 mb-0"><i class="fa fa-inr"></i>{{redeemed_reward_points|default_if_none:""}}</p>
+                                    </div>
+                                </div>
+                            </div>
+                          </div>
+                          <div class="row mt-5 mb-3">
+                            <div class="col-5 col-sm-3">
+                                <div class="card reward_card">
+                                    <div class="card-header">
+                                        <strong class="color_brown">Available</strong>
+                                    </div>
+                                    <div class="card-body">
+
+                                        <p class="text-secondary font_20 mb-0"><i class="fa fa-inr"></i>{{available_reward_points|default_if_none:""}}</p>
+
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-7 col-sm-3">
+                                <div class="card reward_card">
+                                    <div class="card-header">
+                                        <strong class="color_brown">Pending</strong>
+                                    </div>
+                                    <div class="card-body">
+                                        <p class="text-secondary font_20 mb-0"><i class="fa fa-inr"></i>{{pending_reward_points|default_if_none:""}}</p>
+                                        <p class="text-secondary font_size_12 mb-0 text-justify">Will get activated post
+                                            delivery of the product.
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+          
+
+ 
+        <div class="table-responsive card-body font_size_14 pl-0 pr-0 mt-5">
+          <table id="pending_orders1" class="display">
+           <thead>
+              <tr>
+                <th>Order No.</th>
+                <th>Order Status</th>
+                <th>Order Date</th>
+                <th>Order Total</th>
+                <th>Earned Reward Points</th>
+                <th>Redeem Reward Points</th>
+                <th>Pending Reward Points</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for reward in rewards_list %}
+              <tr>
+                <td>{{reward.order_id}}</td>
+                <td>{{reward.order_status}}</td>
+                <td>{{reward.order_date}}</td>
+                <td>{{reward.order_total|currency}}</td>
+                <td>{{reward.earned_reward_point|currency}}</td>
+                <td>{{reward.redeemed_reward_point|currency}}</td>
+                <td>{{reward.pending_reward_points|currency}}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        <!-- <hr class="d-spacing-extra-large d-spacing-top-extra-large d-divider-normal"> -->
+      </div>
+    </div>
+    <!-- sm block -->
+
+      <div class="col-sm-12 shadow d-none d-sm-block d-md-none">
+
+  <div class="container-fluid d-spacing-medium d-col-padding" style="margin-top: 18px">
+    <div class="d-row">
+      {% if messages %}
+      <div class="d-span12">
+        <ul class="messages list-unstyled" id="messages">
+          {% for message in messages %}
+          {% if message.tags == "info" or message.tags == "debug" %}
+          <div class="d-box d-alert d-alert-info d-spacing-small">
+            <div class="d-box-inner d-alert-container">
+              <h4 class="d-alert-heading">{{ message }}</h4>
+              <i class="d-icon d-icon-alert fa fa-info-circle" style="font-size: 22px; line-height: 1.1;"></i>
+              <div class="d-alert-content"></div>
+            </div>
+          </div>
+          {% endif %}
+          {% if message.tags == "error" %}
+          <div class="d-box d-alert d-alert-error d-spacing-small">
+            <div class="d-box-inner d-alert-container">
+              <h4 class="d-alert-heading">{{ message }}</h4>
+              <i class="d-icon d-icon-alert fa fa-warning" style="font-size: 22px; line-height: 1.1; color: red"></i>
+              <div class="d-alert-content"></div>
+            </div>
+          </div>
+          {% endif %}
+          {% if message.tags == "warning" %}
+          <div class="d-box d-alert d-alert-warning d-spacing-small">
+            <div class="d-box-inner d-alert-container">
+              <h4 class="d-alert-heading">{{ message }}</h4>
+              <i class="d-icon d-icon-alert fa fa-warning" style="font-size: 22px; line-height: 1.1"></i>
+              <div class="d-alert-content"></div>
+            </div>
+          </div>
+          {% endif %}
+          {% if message.tags == "success" %}
+          <div class="d-box d-alert d-alert-success d-spacing-small">
+            <div class="d-box-inner d-alert-container">
+              <h4 class="d-alert-heading">{{ message }}</h4>
+              <i class="d-icon d-icon-alert fa fa-check" style="font-size: 22px; line-height: 1.1"></i>
+              <div class="d-alert-content"></div>
+            </div>
+          </div>
+          {% endif %}
+          {% endfor %}
+        </ul>
+        <div id="message">
+        </div>
+      </div>
+      {% else %}
+      <div class="d-span12">
+        <ul class="messages list-unstyled" id="messages">
+        </ul>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+ <div class="container-fluid tab-pane">
+ <br>
+ <h5><strong>Your Reward Points({% get_comp_name request %} Cash)</strong></h5>
+          <div class="row mt-5 mb-3">
+                            <div class="col-sm-6 col-sm-3">
+                                <div class="card reward_card">
+                                    <div class="card-header">
+                                        <strong class="color_brown">Earned</strong>
+                                    </div>
+                                    <div class="card-body">
+                                        <p class="text-secondary font_20 mb-0"><i class="fa fa-inr"></i>{{earned_reward_points|default_if_none:""}}</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-sm-6 col-sm-3">
+                                <div class="card reward_card">
+                                    <div class="card-header">
+                                        <strong class="color_brown">Redeemed</strong>
+                                    </div>
+                                    <div class="card-body">
+                                        <p class="text-secondary font_20 mb-0"><i class="fa fa-inr"></i>{{redeemed_reward_points|default_if_none:""}}</p>
+                                    </div>
+                                </div>
+                            </div>
+                          </div>
+                          <div class="row mt-5 mb-3">
+                            <div class="col-sm-6 col-sm-3">
+                                <div class="card reward_card">
+                                    <div class="card-header">
+                                        <strong class="color_brown">Available</strong>
+                                    </div>
+                                    <div class="card-body">
+
+                                        <p class="text-secondary font_20 mb-0"><i class="fa fa-inr"></i>{{available_reward_points|default_if_none:""}}</p>
+
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-sm-6 col-sm-3">
+                                <div class="card reward_card">
+                                    <div class="card-header">
+                                        <strong class="color_brown">Pending</strong>
+                                    </div>
+                                    <div class="card-body">
+                                        <p class="text-secondary font_20 mb-0"><i class="fa fa-inr"></i>{{pending_reward_points|default_if_none:""}}</p>
+                                        <p class="text-secondary font_size_12 mb-0 text-justify">Will get activated post
+                                            delivery of the product.
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+          
+
+ 
+        <div class="table-responsive card-body font_size_14 pl-0 pr-0 mt-5">
+          <table id="pending_orders2" class="display">
+           <thead>
+              <tr>
+                <th>Order No.</th>
+                <th>Order Status</th>
+                <th>Order Date</th>
+                <th>Order Total</th>
+                <th>Earned Reward Points</th>
+                <th>Redeem Reward Points</th>
+                <th>Pending Reward Points</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for reward in rewards_list %}
+              <tr>
+                <td>{{reward.order_id}}</td>
+                <td>{{reward.order_status}}</td>
+                <td>{{reward.order_date}}</td>
+                <td>{{reward.order_total|currency}}</td>
+                <td>{{reward.earned_reward_point|currency}}</td>
+                <td>{{reward.redeemed_reward_point|currency}}</td>
+                <td>{{reward.pending_reward_points|currency}}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        <!-- <hr class="d-spacing-extra-large d-spacing-top-extra-large d-divider-normal"> -->
+      </div>
+    </div>
   </div>
   </div>
   </div>
@@ -297,6 +663,18 @@
       
     $(document).ready(function () {
           $('#pending_orders').DataTable();
+      });
+  </script>
+  <script>
+      
+    $(document).ready(function () {
+          $('#pending_orders1').DataTable();
+      });
+  </script>
+  <script>
+      
+    $(document).ready(function () {
+          $('#pending_orders2').DataTable();
       });
   </script>
 {% endblock scripts %}
