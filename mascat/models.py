@@ -28,7 +28,7 @@ from model_utils.fields import StatusField
 from model_utils.models import TimeFramedModel
 from mptt.fields import TreeForeignKey, TreeManyToManyField
 from mptt.models import MPTTModel
-from myecommshop.settings import SITE_URL
+from myecommshop.settings import SITE_URL, PRODUCT_UNIQUE
 from myutils.decimal_utils import round_decimal
 from io import StringIO
 from catalog.models import Vendor
@@ -412,6 +412,11 @@ class Product(TimeStampedModel, TitleDescriptionModel):
         if self.id:
             force_update = True
 
+        if PRODUCT_UNIQUE == "PROD_ID":
+            # print(self.id)
+            slug_str = "%s %s" %(self.title, self.id)
+
+            self.slug = slugify(force_text(slug_str))
         # print "save called"
         # Force an UPDATE SQL query if we're editing the image to avoid
         # integrity exception
