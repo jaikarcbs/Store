@@ -2684,7 +2684,7 @@ def general_checkout_page(request):
             return Response(cart_info)
         else:
             data_dict = request.data.copy()
-
+            cart_id = data_dict.get('cart_id')
 
             checkout_info_dict = request.data.get('checkout_info', None)
             # print(shipping_address_dict,"shipping_address_dict")
