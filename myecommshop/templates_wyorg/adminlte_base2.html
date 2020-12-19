@@ -2,7 +2,10 @@
 {% load search_tags %}
 {% load catalog_tags %}
 {% load catalog_filters %}
+{% comment %}
+    
 {% load toastmessage %}
+{% endcomment %}
 {% load static %}
 {% load crispy_forms_tags %}
 {% load site_helper_tags %}
@@ -492,8 +495,10 @@
         </span>
     </div>
 </div>
+                {% comment %}
  <div style="padding: 10px 10px 0 10px; position: fixed; top: 1rem; right: 1rem; z-index: 1;">
             <ul class="messages list-unstyled" id="messages">
+                    
                 {% if messages %}
                 {% for message in messages %}
                 <li {% if message.tags %} class="{{ message.tags }}" {% endif %}>{{ message }}</li>
@@ -501,6 +506,7 @@
                 {% endif %}
             </ul>
         </div>
+                {% endcomment %}
   <!-- </section> -->
   <!-- <section class="main-footer-section">
     <div class="container-fluid">
@@ -618,8 +624,10 @@
 
 <script type="text/javascript" src="/static/dist/vendor.min.js"></script>
 <script src="/static/dist/jquery-ui.min.js"></script>
-
+{% comment %}
+    
  <script src="/static/toastr/js/jquery.toastmessage.js"></script>
+{% endcomment %}
  <script type="text/javascript" src="/static/dist/scripts.js"></script>
  <script src='/static/rateit-js-master/scripts/jquery.rateit.min.js' type="text/javascript"
                 language="javascript"></script>
@@ -1378,11 +1386,15 @@ $('.add-prod-to-cart').on('submit', function (e) {
         $(this).ajaxSubmit(options);
     });
 </script>
+{% comment %}
+    
  <script src="/static/toastr/js/jquery.toastmessage.js"></script>
     <script type="text/javascript">
         // $().toastmessage('showSuccessToast', "Hello there! Message is shown.");
     </script>
+
     {% include "toastmessages_fragment.html" %}
+{% endcomment %}
 
 
     <script>

@@ -25,7 +25,7 @@
 <div class="container">  
  <nav class="breadcrumb breadcrumb_ecom font_size_14">
     <a class="breadcrumb-item" href="{% url 'new_home' %}"><img src="/static/dist/images/icon_home.svg"></a>
-    <a class="breadcrumb-item" href="{% url 'your_account' %}"><span>Your Account</span></a>
+    <!-- <a class="breadcrumb-item" href="{% url 'login_security' %}"><span>Your Account</span></a> -->
     {% if not default %}
     <a class="breadcrumb-item"  href="{% url 'login_security' %}"><span>Login &amp; Security</span></a>
       {% endif %}
@@ -1414,10 +1414,10 @@
         </div>
         <div class="modal-footer border-0 pb-4">
              <div class="row">       
-       <div class="col-md-5">
+       <div class="col-sm-5">
         <input id="cnep_1C_submit_button" tabindex="3" class="btn btn_green btn-block border_radius " type="submit" value="Save Changes"></div>
 <div class="col-md-1 d-block d-sm-none"> &nbsp;</div>
-        <div class="col-md-5">
+        <div class="col-sm-5">
         <a href=" {% url 'login_security' %}">
         <input  tabindex="3" class="btn btn-warning btn-block border_radius " value="Cancel"></a>
       </div>
@@ -1488,10 +1488,10 @@
            </div>
            <div class="modal-footer border-0 pb-4">
             <div class="row">       
-       <div class="col-md-5">
+       <div class="col-sm-5">
         <input id="cnep_1B_submit_button" tabindex="5" class="btn btn_green btn-block border_radius " type="submit" value="Save Changes"></div>
 <div class="col-md-1 d-block d-sm-none"> &nbsp;</div>
-        <div class="col-md-5">
+        <div class="col-sm-5">
         <a href=" {% url 'login_security' %}">
         <input  tabindex="3" class="btn btn-warning btn-block border_radius " value="Cancel"></a>
       </div>
@@ -1544,10 +1544,10 @@
                     <br>
                    <div class="modal-footer border-0 pb-4">
                            <div class="row">       
-       <div class="col-md-5">
+       <div class="col-sm-5">
         <input id="auth-continue" tabindex="2" class="btn btn_green btn-block border_radius " type="submit" value="Continue" aria-labelledby="d-autoid-1-announce"></div>
 <div class="col-md-1 d-block d-sm-none"> &nbsp;</div>
-        <div class="col-md-5">
+        <div class="col-sm-5">
         <a href=" {% url 'login_security' %}">
         <input  tabindex="3" class="btn btn-warning btn-block border_radius " value="Cancel"></a>
       </div>
@@ -1615,10 +1615,10 @@
             </div>
              <div class="modal-footer border-0 pb-4">
               <div class="row">       
-       <div class="col-md-5">
+       <div class="col-sm-5">
         <input id="cnep_1F_submit_button" tabindex="3" class="btn btn_green btn-block border_radius " type="submit" value="Save Changes" ></div>
 <div class="col-md-1 d-block d-sm-none"> &nbsp;</div>
-        <div class="col-md-5">
+        <div class="col-sm-5">
         <a href=" {% url 'login_security' %}">
         <input  tabindex="3" class="btn btn-warning btn-block border_radius " value="Cancel"></a>
       </div>
@@ -1678,10 +1678,10 @@
             <br>
             <div class="modal-footer border-0 pb-4">
               <div class="row">       
-       <div class="col-md-5">
+       <div class="col-sm-5">
         <input id="cnep_1D_submit_button" tabindex="5" class="btn btn_green btn-block border_radius " type="submit" value="Save Changes" aria-labelledby="d-autoid-0-announce" ></div>
 <div class="col-md-1 d-block d-sm-none"> &nbsp;</div>
-        <div class="col-md-5">
+        <div class="col-sm-5">
         <a href=" {% url 'login_security' %}">
         <input  tabindex="3" class="btn btn-warning btn-block border_radius " value="Cancel"></a>
       </div>
