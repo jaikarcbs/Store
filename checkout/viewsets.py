@@ -2753,6 +2753,7 @@ def general_checkout_page(request):
             
             data_dict.update({'cart_id': cart_id})
             ord_data_dict = {'cart_id': cart_id, }
+            ord_data_dict.update({'cart_id': cart_id})
 
             if "coupon_code" in data_dict.keys():
                 coupon_code = data_dict.get("coupon_code")
