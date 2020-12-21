@@ -75,6 +75,8 @@ from collections import Counter
 from search.search import get_more_like_this_products_solr
 from search import search
 from catalog.models import VendorZipCode
+from checkout.models import Order
+from checkout.viewsets import OrderSerializer
 
 # from myutils.preffered_vendors import get_preferred_vendors
 
@@ -4350,6 +4352,10 @@ def make_pagechunk_json(page_chunk):
 # @authentication_classes((TokenAuthentication,))
 def orderthankingyou(request):
     try:
+        transaction_id = request.GET.get('tx_id')
+        # order = Order.objects.filter(transaction_id=transaction_id,status=Order.COMPLETED)
+        order = Order.objects.filter(transaction_id=transaction_id,status=Order.SUBMITTED)
+        serializer = OrderSerializer(order,many=True, context={'request': request, })
         order_thank_you_obj = make_order_thank_you()
         data = ObjDict()
         data.thank_page_chunck = []
@@ -4362,8 +4368,11 @@ def orderthankingyou(request):
             data.thank_page_chunck.append(itmm)
 
         json_data = data.dumps()
-
-        return Response(json.loads(json_data))
+        response = {
+        'orderthank':json.loads(json_data),
+        'order':serializer.data
+        }
+        return Response(response)
     except Exception as e:
         import traceback; traceback.print_exc();
         logger.exception("unexpected error!")

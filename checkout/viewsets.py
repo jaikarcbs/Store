@@ -2684,7 +2684,7 @@ def general_checkout_page(request):
             return Response(cart_info)
         else:
             data_dict = request.data.copy()
-
+            cart_id = data_dict.get('cart_id')
 
             checkout_info_dict = request.data.get('checkout_info', None)
             # print(shipping_address_dict,"shipping_address_dict")
@@ -2751,8 +2751,9 @@ def general_checkout_page(request):
                   
 
             
-            data_dict.update({'cart_id': cart_id})
+            # data_dict.update({'cart_id': cart_id})
             ord_data_dict = {'cart_id': cart_id, }
+            # ord_data_dict.update({'cart_id': cart_id})
 
             if "coupon_code" in data_dict.keys():
                 coupon_code = data_dict.get("coupon_code")
@@ -2991,9 +2992,9 @@ def general_checkout_page(request):
                             modified_response.append(
                                 {'order_number': result['order_number'], })
 
-                        request.session['order_number'] = modified_response
-                        receipt_url = reverse('checkout_receipt')
-                        return HttpResponseRedirect(receipt_url)
+                        # request.session['order_number'] = modified_response
+                        # receipt_url = reverse('checkout_receipt')
+                        # return HttpResponseRedirect(receipt_url)
                         response_data = {
                         "message":"Your order has been placed successfully!",
                         "transaction_id":transaction_id
