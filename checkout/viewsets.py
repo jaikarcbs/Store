@@ -325,6 +325,7 @@ class OrderSerializer(serializers.ModelSerializer):
     order_items = OrderItemSerializer(many=True)
     status_title = serializers.SerializerMethodField()
     is_servicable_order = serializers.SerializerMethodField()
+    payment_method_title = serializers.SerializerMethodField()
 
     # def create(self, validated_data):
     #   print validated_data
@@ -356,6 +357,15 @@ class OrderSerializer(serializers.ModelSerializer):
             status = "DRAFT"
 
         return status
+
+    def get_payment_method_title(self,obj):
+        payment_method_title = None
+        payment_method = Order.PAYMENT_METHODS
+        for payment in payment_method:
+            if obj.payment_method == payment[0]:
+                payment_method_title = payment[1]
+
+        return payment_method_title
 
     def get_is_servicable_order(self,obj):
         is_servicable_order = False
@@ -423,6 +433,7 @@ class OrderSerializer(serializers.ModelSerializer):
             'vendor_gst_registration_no',
 
             'payment_method',
+            'payment_method_title',
             'delivery_instructions',
             'cash_on_delivery_percent',
             'cash_on_delivery_charges',
