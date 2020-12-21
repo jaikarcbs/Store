@@ -13,6 +13,8 @@
 {% block styles %}
 {{ block.super }}
 <link rel="stylesheet" href="/static/toastr/css/jquery.toastmessage.css">
+<link rel="stylesheet" href="/static/dist/image-zoom.css">
+
 {% endblock styles %}
 {% block inline_css_style %}
 .flex-container {
@@ -97,6 +99,19 @@ width: 100%;
 cursor: pointer;
 width: 60px;
 height: 60px;
+}
+
+@media (max-width: 576px){
+
+  .main_img_center{
+    margin-left: -50px !important;
+  }
+}
+
+@media only screen and (min-width: 768px) and (max-width : 1000px){
+  .main_image_fixed{
+  margin-left : -100px;
+}
 }
 {% endblock inline_css_style %}
 {% block menu %}
@@ -252,11 +267,18 @@ height: 60px;
                     {% else %}
                         <span class="badge badge_pink top-left" style="margin-left:20px;">{{ vendor_product.discount_percent|floatformat }}% off</span>
                     {% endif %}
-                        <div class="main-image">
+                        <div class="main-image d-none d-sm-none d-md-block d-xl-block d-lg-block">
                             {% if vendor_product.product.image %}
-                            <img class="show-img col-12 mb-2 img-fluid" src="{{ vendor_product.product.image.url }}" alt="{{ vendor_product.product.title }}" data-origin="{{ vendor_product.product.image.url }}" data-zoom-image="{{ vendor_product.product.image.url }}" style="max-height:500px;" />
+                            <img class="show-img col-12 mb-2 img-fluid main_img_center main_image_fixed" src="{{ vendor_product.product.image.url }}" alt="{{ vendor_product.product.title }}" data-origin="{{ vendor_product.product.image.url }}" data-zoom-image="{{ vendor_product.product.image.url }}" style="max-height:500px;" />
                             {% else %}
-                            <img class="show-img col-12 img-fluid" src="/static/dist/images/{{ no_image_placeholder_path }}" alt="{{ vendor_product.product.title }}" style="max-height:500px;"/>
+                            <img class="show-img col-12 img-fluid main_img_center main_image_fixed" src="/static/dist/images/{{ no_image_placeholder_path }}" alt="{{ vendor_product.product.title }}" style="max-height:500px;"/>
+                            {% endif %}
+                        </div>
+                        <div class="main-image d-block d-sm-block d-md-none">
+                            {% if vendor_product.product.image %}
+                            <img id="image_zoom" class="show-img col-12 mb-2 img-fluid main_img_center main_image_fixed" src="{{ vendor_product.product.image.url }}" alt="{{ vendor_product.product.title }}" data-origin="{{ vendor_product.product.image.url }}" data-zoom-image="{{ vendor_product.product.image.url }}" style="max-height:500px;" />
+                            {% else %}
+                            <img class="show-img col-12 img-fluid main_img_center main_image_fixed" src="/static/dist/images/{{ no_image_placeholder_path }}" alt="{{ vendor_product.product.title }}" style="max-height:500px;"/>
                             {% endif %}
                         </div>
                     </div>
@@ -690,8 +712,18 @@ function myFunction2(x) {
 
 }
 </script>
+    <script src="/static/dist/image-zoom.min.js" type="text/javascript"></script>
     <script src="/static/dist/jquery.imgzoom.js" type="text/javascript"></script>
     <script type="text/javascript">
+        // for mobile view
+    $(function(){
+      $('#image_zoom').imageZoom(
+        {
+          zoom: 200
+        });
+    });
+
+    // end mobile view zoom
         $(function () {
             $('.main-image').imgZoom();
             $(document).ready(function () {
