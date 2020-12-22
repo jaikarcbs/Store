@@ -1712,7 +1712,19 @@ class UserAddressSerializer(serializers.ModelSerializer):
         return value
 
     def create(self, validated_data):
-        useraddress = UserAddress.objects.create(**validated_data)
+        set_default_address = validated_data.get('set_default_address')
+        user_name = validated_data.get('user_name')
+        address_type = validated_data.get('address_type')
+        if set_default_address:
+            useraddress_update = UserAddress.objects.filter(
+                    user_name=user_name, set_default_address=True, address_type=address_type).update(set_default_address=False)
+                
+            # validated_data['set_default_address'] = set_default_address
+            # print(validated_data,'kddddddddd--------------')
+            useraddress = UserAddress.objects.create(**validated_data)
+        else:
+            useraddress = UserAddress.objects.create(**validated_data)
+
         return useraddress
 
     def update(self, instance, validated_data):
@@ -1818,8 +1830,22 @@ class NewUserAddressSerializer(serializers.ModelSerializer):
         return value
 
     def create(self, validated_data):
-        useraddress = UserAddress.objects.create(**validated_data)
+        # print(validated_data,'kddddddddd')
+        set_default_address = validated_data.get('set_default_address')
+        user_name = validated_data.get('user_name')
+        address_type = validated_data.get('address_type')
+        if set_default_address:
+            useraddress_update = UserAddress.objects.filter(
+                    user_name=user_name, set_default_address=True, address_type=address_type).update(set_default_address=False)
+                
+            # validated_data['set_default_address'] = set_default_address
+            # address = UserAddress.objects.filter(id=instance.id).update(**validated_data)
+            useraddress = UserAddress.objects.create(**validated_data)
+        else:
+            useraddress = UserAddress.objects.create(**validated_data)
+            
         return useraddress
+       
 
     def update(self, instance, validated_data):
         set_default_address = validated_data.get('set_default_address')
