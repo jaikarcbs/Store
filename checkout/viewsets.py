@@ -613,11 +613,33 @@ class OrderResponse(object):
     def __init__(self, response, errors, order_placed):
         super(OrderResponse, self).__init__()
         self.response = response
+        # self.transaction_id = transaction_id
         self.errors = errors
         self.order_placed = order_placed
 
     def get_response(self):
-        return self.response
+        return self.response 
+    
+    def get_response_order(self):
+        order = None
+        for resp in self.response:
+            order = resp.get('order')
+
+        return order 
+
+    def get_tx_id(self):
+        transaction_id = None
+        for resp in self.response:
+            transaction_id = resp.get('transaction_id')
+
+        return transaction_id 
+
+    def get_payment_method(self):
+        payment_method = None
+        for resp in self.response:
+            payment_method = resp.get('payment_method')
+
+        return payment_method
 
 
 class CreateOrderSerializer(serializers.Serializer):
@@ -1016,8 +1038,8 @@ response-
                 instance = serializer.save()
 
             orders = []
-            payment_method = None
-            transaction_id = None
+            payment_method = instance.get_payment_method()
+            transaction_id = instance.get_tx_id()
             for o in instance.get_response():
 
                 order = get_object_or_404(Order, pk=o.get('order_number', ''))
@@ -1025,16 +1047,13 @@ response-
                 serializer = OrderSerializer(order, context={'request': request, })
                 payment_method = order.payment_method
                 transaction_id = order.transaction_id
-                if order.payment_method == 'cod':
-                    send_sms_response_for_orders(request, "success", [order])
-
-
-
+                # if order.payment_method == 'cod':
                 orders.append({'order': serializer.data, })
 
             message = None
             is_payment_done = False
             if payment_method == 'cod':
+                send_sms_response_for_orders(request, "success", [instance.get_response_order()])
                 checkout2.send_order_notification(request, instance.get_response())
                 message = "Thank you! Your Order has been placed successfully."
                 is_payment_done = True
