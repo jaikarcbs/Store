@@ -42,10 +42,10 @@
     <a data-pin-do="buttonPin" data-width="20" data-height="20" href="https://www.pinterest.com/pin/create/button/?url=
                                        {{ request.get_host }}{{ request.path }}&media=
                                        {{ request.get_host }}{{ vendor_product.product.image.url }}&description={{ vendor_product.product.title }}:
-                                       {% if categories %}{% for c in categories %} {{ c.name }}:{% endfor %}{% endif %}{{ site_name|default_if_none:"{{comp_name|default:'Wayanad Organics'}}" }}" style="width: 20px; height: 20px; background-size: 20px 20px" data-pin-shape="round"></a>
+                                       {% if categories %}{% for c in categories %} {{ c.name }}:{% endfor %}{% endif %}{{comp_name|default:'Wayanad Organics'}}" style="width: 20px; height: 20px; background-size: 20px 20px" data-pin-shape="round"></a>
     {% else %}
     <a data-pin-do="buttonPin" data-width="20" data-height="20" href="https://www.pinterest.com/pin/create/button/?url=
                                        {{ request.get_host }}{{ request.path }}&description={{ vendor_product.product.title }}:
-                                       {% if categories %}{% for c in categories %} {{ c.name }}:{% endfor %}{% endif %}{{ site_name|default_if_none:"{{comp_name|default:'Wayanad Organics'}}" }}" style="width: 20px; height: 20px; background-size: 20px 20px" data-pin-shape="round"></a>
+                                       {% if categories %}{% for c in categories %} {{ c.name }}:{% endfor %}{% endif %}{{comp_name|default:'Wayanad Organics'}}" style="width: 20px; height: 20px; background-size: 20px 20px" data-pin-shape="round"></a>
     {% endif %}
 </div>

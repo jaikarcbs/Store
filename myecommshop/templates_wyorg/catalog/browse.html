@@ -20,7 +20,7 @@
             {{ category.name|default_if_none:"" }}{% endif %} Example Store at
         {% endif %}
     {% endblock %}
-    {{ site_name|default_if_none:"{{comp_name|default:'Wayanad Organics'}}" }}
+    {{comp_name|default:'Wayanad Organics'}}
 {% endblock %}
 
 {% block styles %}
