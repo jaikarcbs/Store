@@ -319,9 +319,9 @@
         <tr>
             <td colspan="8">
                 <p><b>For more info on orders or returns , please visit
-                {% get_comp_url request %}/myaccount</b></p>
-                <p>Purchased on {% get_comp_name request %}</p>
-                <p class="company-name">{% get_comp_name request %}</p>
+                {{comp_url|default:""}}/myaccount</b></p>
+                <p>Purchased on {{comp_name|default:"Wayanad Organics"}}</p>
+                <p class="company-name">{{comp_name|default:"Wayanad Organics"}}</p>
             </td>
         </tr>
         </tfoot>

@@ -26,7 +26,7 @@
     {% block meta_seo %}
     {% endblock meta_seo %}
 
-    <title>{% block head_title_base %}{% get_comp_name request %}|
+    <title>{% block head_title_base %}{{comp_name|default:"Wayanad Organics"}}|
         {% block head_title %}{% endblock %}{% if site_name %} {{ site_name }}.com{% endif %}{% endblock %}</title>
 
     {% block head %}
@@ -164,14 +164,14 @@
     {
       "@context": "https://schema.org",
       "@type": "Organization",
-      "name": "{% get_comp_name request %}",
-      "url": "{% get_comp_url request %}",
-      "logo": "{% get_comp_url request %}/static/dist/images/logo.png",
+      "name": "{{comp_name|default:"Wayanad Organics"}}",
+      "url": "{{comp_url|default:""}}",
+      "logo": "{{comp_url|default:""}}/static/dist/images/logo.png",
       "sameAs": [
-        "http://www.facebook.com/{% get_comp_url request %}-dot-com/",
-        "https://twitter.com/{% get_comp_url request %}-dot-com/",
-        "http://instagram.com/{% get_comp_url request %}-dot-com/",
-        "https://in.pinterest.com/{% get_comp_url request %}-dot-com/"
+        "http://www.facebook.com/{{comp_url|default:""}}-dot-com/",
+        "https://twitter.com/{{comp_url|default:""}}-dot-com/",
+        "http://instagram.com/{{comp_url|default:""}}-dot-com/",
+        "https://in.pinterest.com/{{comp_url|default:""}}-dot-com/"
       ],
       "contactPoint": [
         { "@type": "ContactPoint",
@@ -363,16 +363,16 @@
 {
   "@context": "https://schema.org",
   "@type": "WebSite",
-  "url": "{% get_comp_url request %}",
+  "url": "{{comp_url|default:""}}",
   "potentialAction": [
     {
       "@type": "SearchAction",
-      "target": "{% get_comp_url request %}/search/?q={search_term_string}",
+      "target": "{{comp_url|default:""}}/search/?q={search_term_string}",
       "query-input": "required name=search_term_string"
     },
     {
       "@type": "SearchAction",
-      "target": "android-app://com.{% get_comp_url request %}.deal/{% get_comp_url request %}/api/landing_page/catalog/search/?q={search_term_string}",
+      "target": "android-app://com.{{comp_url|default:""}}.deal/{{comp_url|default:""}}/api/landing_page/catalog/search/?q={search_term_string}",
       "query-input": "required name=search_term_string"
     }
   ]
@@ -491,7 +491,7 @@
         <img src="/static/dist/images/logo_paypal.svg">
         <img src="/static/dist/images/logo_american_express.svg"> -->
         <span class="color_light font_size_14">
-            © 2019-2021 {% get_comp_url request %} All rights reserved
+            © 2019-2021 {{comp_url|default:""}} All rights reserved
         </span>
     </div>
 </div>
