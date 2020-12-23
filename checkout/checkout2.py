@@ -261,7 +261,7 @@ def process_order_api(request, form_dict):
             # update_reward_points(request, order_items)
             print("order", order)
             # print "order_items", order_items
-            checkout_order_list.append({'order_number': order.id, 'message': '', 'transaction_id': transaction_id, 'order': order, 'order_items': order_items, })
+            checkout_order_list.append({'order_number': order.id,'payment_method':order.payment_method,'message': '', 'transaction_id': transaction_id, 'order': order, 'order_items': order_items, })
         except Exception as e:
             logger.exception("error while create order:")
         #     pass
