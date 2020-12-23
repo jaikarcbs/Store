@@ -22,6 +22,7 @@ urlpatterns = [
     url(r'^payment_method_validate/$', views.payment_method_validate, {}, 'payment_method_validate'),
     url(r'^coupon_info_validate/$', views.coupon_info_validate, {}, 'coupon_info_validate'),
     url(r'^shipping_billing/new/$', views.shipping_billing_addr_new, {}, 'shipping_billing_addr_new'),
+    url(r'^ship_to_service_point/$', views.ship_to_service_point, {}, 'ship_to_service_point'),
     url(r'^shipping_billing/change/$', views.shipping_billing_addr_change, {}, 'shipping_billing_addr_change'),
 
     url(r'^2/$', views.show_checkout_wizard, {}, 'checkout2'),
