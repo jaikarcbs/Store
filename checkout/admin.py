@@ -15,7 +15,7 @@ from .models import Cash_On_Delivery_Charges, Order, OrderItem, ProductStockIssu
 from .models import Invoice, OrderPickupRequest, OrderConversation, OrderReturnReason, OrderReturnItem,OrderReturnItemImage, \
     OrderCancelReason, OrderCancel,OrderCancelItem, Refund,OrderPayment,PaymentGateway,PaymentGatewayParam,\
     SvcCodeDelZoneMap, DelChoiceSvcCodeMap, SvcCodeDelSlotMap, ServiceCode, DelApi, DelApiParam, VendorDelApi, DelApiKeyName, \
-    VendorDelApiParam, DelType, DelChoice, DelZone, DelZonePostcode ,VendorSvcCodeChrg, DelSlot, ConsignStatus
+    VendorDelApiParam, DelType, DelChoice, DelZone, DelZonePostcode ,VendorSvcCodeChrg, DelSlot, ConsignStatus, ServPointZipCode, ServPoint
 
 
 class CashOnDeliveryChargesAdminForm(NonSuperUserSavePermissionDeniedAdminMixin, forms.ModelForm):
@@ -1470,3 +1470,44 @@ class ConsignStatusAdmin(admin.ModelAdmin):
     search_fields = ('title', 'del_api_enum')
     
 admin.site.register(ConsignStatus,ConsignStatusAdmin)
+
+
+
+class ServPointZipCodeInline(admin.TabularInline):
+
+    model = ServPointZipCode
+    extra = 1
+    list_display = (
+        u'id',
+        'created',
+        'modified',
+        'serv_point',
+        'zipcode',
+        
+    )
+    list_filter = ('serv_point','zipcode',)
+
+class ServPointAdmin(admin.ModelAdmin):
+
+    model = ServPoint
+    list_display = (
+        u'id',
+        'created',
+        'modified',
+        'title',
+        'description',
+        'phone_no',
+        'address_1',
+        'address_2',
+        'state',
+        'city',
+        'county',
+        'country',
+        'pincode',
+        'city_name',
+    )
+    list_filter = ('title',)
+    search_fields = ('title', 'pincode')
+    inlines = [ServPointZipCodeInline, ]
+    
+admin.site.register(ServPoint,ServPointAdmin)
