@@ -130,7 +130,7 @@ a {
                 <h5 class="no-margin" style="margin: 0;font-size: 14px;">Hi Franchisee Admin,</h5>
                 <p style="margin-top: 20px;font-size: 14px;">Customer - {{username}} has submitted a query for order <b>#{{order_id}}</b>.</p>
                 <p style="margin-top: 20px;font-size: 14px;">Regards,
-                    <br> The {% get_comp_name request %} Team</p>
+                    <br> The {{comp_name|default:"Wayanad Organics"}} Team</p>
             </div>
         </section>
         <section class="footer" style="text-align: center;font-size: 13px;font-weight: 700;">

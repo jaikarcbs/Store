@@ -100,7 +100,7 @@ table.dataTable tr th.select-checkbox.selected::after {
                 <tr>
                 <td>{{shipping.charges_apply_type|default_if_none:""}}</td>
                 <td>{{shipping.vendor|default:""}}</td>
-                <td>{{shipping.is_active|yesno:"Enabled,Desabled"}}</td>
+                <td>{{shipping.is_active|yesno:"Enabled,Disabled"}}</td>
                 <td><a class="btn btn-outline-success" href="{% url 'super_admin_catalog_setup_edit_shipping_charges' pk=shipping.pk %}" > Edit</a> <a class="btn btn-outline-danger" href="{% url 'delete_super_admin_catalog_setup_shipping_charges' pk=shipping.pk %}"> Delete</a></td>
                 </tr>
                {% endfor %}

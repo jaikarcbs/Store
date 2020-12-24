@@ -129,7 +129,7 @@ a {
                 <h5 class="no-margin">Hi {{username}},</h5>
                 <p>You have submitted a query for order <b>#{{order_id}}</b>.</p>
                 <p>Regards,
-                    <br> The {% get_comp_name request %} Team</p>
+                    <br> The {{comp_name|default:"Wayanad Organics"}} Team</p>
             </div>
 
              <div class="pull-center">

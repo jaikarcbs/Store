@@ -338,8 +338,8 @@
                                     </tr>
                                     <tr>
                                         <td colspan="8">
-                                            <p><b>For more info on orders or returns , please visit{% get_comp_url request %}/myaccount</b></p>
-                                            <p>Purchased on {% get_comp_name request %}</p>
+                                            <p><b>For more info on orders or returns , please visit{{comp_url|default:""}}/myaccount</b></p>
+                                            <p>Purchased on {{comp_name|default:"Wayanad Organics"}}</p>
                                             <p class="company-name">Example Store.</p>
                                         </td>
                                     </tr>

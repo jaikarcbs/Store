@@ -58,7 +58,7 @@ from .forms import get_payment_methods,PaypalAddressForm,PaypalCheckoutEditAddre
 
 from .models import (Cash_On_Delivery_Charges, NoStockError, Order, OrderItem,
                      PaytmPaymentHistory, PayuMoneyPaymentHistory,
-                     ProductStockIssue, UserRewardPoint,VendorPayOpt,OrderPayment,PaymentGateway,PaymentGatewayParam)
+                     ProductStockIssue, UserRewardPoint,VendorPayOpt,OrderPayment,PaymentGateway,PaymentGatewayParam, ServPoint)
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, redirect
 from myutils.shipstation import ShipStation, ShipStationWeight, ShipStationOrder,ShipStationItem, ShipStationAddress
@@ -1416,6 +1416,7 @@ def shipping_billing_addr_new(request):
     ecomm_country=ECOMM_COUNTRY
     if request.method == 'POST':
         address_type=request.GET.get('action')
+        
         if address_type == 'shipping_address':
             address_form = CheckoutAddressForm()
             template = loader.get_template(
@@ -1430,6 +1431,41 @@ def shipping_billing_addr_new(request):
             context = {'address_form': address_form, 'ecomm_country':ecomm_country}
             response = template.render(context, request)
             return HttpResponse(response)
+
+def ship_to_service_point(request):
+    ecomm_country=ECOMM_COUNTRY
+    if request.method == 'POST':
+        # address_type=request.GET.get('action')
+        # if address_type == "serve_point":
+        serve_point_id=request.GET.get('serve_point_id')
+        if serve_point_id:
+            # pass
+            servpoint_instance = ServPoint.objects.get(id=serve_point_id)
+            # shipping_addr_qs = UserAddress.objects.get(id=user_addr_id)
+            shipping_addr_dict = model_to_dict(servpoint_instance)
+            initial_shipping_data_dict = {}
+            initial_shipping_data_dict['shipping_name'] = shipping_addr_dict['title']
+            initial_shipping_data_dict['shipping_phone_no'] = shipping_addr_dict['phone_no']
+            initial_shipping_data_dict['shipping_address_1'] = shipping_addr_dict['address_1']
+            initial_shipping_data_dict['shipping_address_2'] = shipping_addr_dict['address_2']
+            initial_shipping_data_dict['shipping_city_name'] = shipping_addr_dict['city']
+            initial_shipping_data_dict['shipping_state'] = shipping_addr_dict['state']
+            initial_shipping_data_dict['shipping_county'] = shipping_addr_dict['county']
+            initial_shipping_data_dict['shipping_country'] = shipping_addr_dict['country']
+            initial_shipping_data_dict['shipping_zip'] = shipping_addr_dict['pincode']
+            initial_shipping_data_dict['billing_address_same_as_shipping_address'] = False
+
+            # initial_shipping_data_dict['shipping_address_id'] = shipping_addr_dict['serve_point_id']
+           
+            address_form = CheckoutAddressForm(initial=initial_shipping_data_dict)
+        else:
+            address_form = CheckoutAddressForm()
+
+        template = loader.get_template(
+            'checkout/shipping_partial.html')
+        context = {'address_form': address_form,'ecomm_country': ecomm_country, }
+        response = template.render(context, request)
+        return HttpResponse(response)
 
 def coupon_info_validate(request):
     if not request.is_ajax():
