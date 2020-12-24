@@ -17,13 +17,16 @@ from django_extensions.db.models import TimeStampedModel, TitleDescriptionModel,
 from myecommshop import apps_models
 from myecommshop.request_for_model import current_request
 from myutils.decimal_utils import round_decimal
+from django.conf import settings
 
 # tomm., if we are supporting a new del api, it needs to get into this list ***
-DEL_API_ENUM = (('dhl_uk', 'DHL Parcel UK'), ('self', 'Self Delivery'))
+if settings.ECOMM_COUNTRY == "UK":
+    DEL_API_ENUM = (('dhl_uk', 'DHL Parcel UK'), ('self', 'Self Delivery'))
+else:
+    DEL_API_ENUM = (('dunzo', 'Dunzo'), ('self', 'Self Delivery'))
 
 # tomm., if we are supporting a new payment gateway api, it needs to get into this list ***
 PG_API_ENUM = (('payumoney', 'Pay U Money'), ('paypal', 'Paypal'))
-
 
 class OrderCancelReason(TitleDescriptionModel):
     """predefined cancel reassons setup by platform
