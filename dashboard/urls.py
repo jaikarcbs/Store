@@ -361,6 +361,11 @@ urlpatterns = [
     url(r'^(?P<vendor_slug>[\w-]+)/label_view/(?P<order_id>[\d]+)/$', views.label_pdf, {}, 'label_pdf'),
     url(r'^(?P<vendor_slug>[\w-]+)/label_pdf_view/(?P<order_id>[\d]+)/$', views.label_pdf_view, {}, 'label_pdf_view'),
 
+
+    url(r'^super_admin_dashboard_franchisee_approval/$', views.superadmin_dashboard_franchisee_approval, {}, 'super_admin_franchisee_approval'),
+
+    url(r'^super_admin_dashboard_franchisee_approval/(?P<pk>\d+)/$', views.edit_franchisee, {}, 'super_admin_edit_franchisee'),
+    
 ]
 
 

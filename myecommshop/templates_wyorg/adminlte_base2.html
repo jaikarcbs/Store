@@ -432,7 +432,7 @@
                     <li class="pt-1 pb-1"> <a href="{% url 'about_us' %}">About
                                 Us</a></li>
                     {% if not request.user.is_staff %}
-                    <li class="pt-1 pb-1"> <a href="{% url 'your_account' %}">Your account</a>
+                    <li class="pt-1 pb-1"> <a href="{% url 'login_security' %}">Your account</a>
                     </li>
                     {% endif %}
                     <li class="pt-1 pb-1"> <a href="{% url 'help_center' %}">Help center</a></li>

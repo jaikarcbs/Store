@@ -1,0 +1,112 @@
+{% extends "landing_page_base2.html" %}
+{% load crispy_forms_tags %}
+{% block inline_css_style %}
+/* set the CSS */
+.toolTip {
+position: absolute;
+min-width: 80px;
+border: 1px solid grey;
+padding: 14px;
+margin-left:10px;
+text-align: center;
+border-radius:5px;
+color:#474747;
+}
+
+{% endblock inline_css_style %}
+{% block content_body %}
+<div class="container-fluid mt-3" >
+  
+            <h5>Super admin Dashboard - Catalog Setup</h5>
+ 
+	  {% include "messages.html" %}
+      <h4 class="text-center">{{title}}</h4>
+      <hr>
+  <form method="post" action="" enctype="multipart/form-data" >
+  			{% csrf_token %}
+           <div class="container mb-5">
+      			{% crispy form %}
+
+      			<br/>
+      			<h4>Admin User</h4>
+    			<hr>
+				{{ slab_formset.management_form }}
+				   {{ slab_formset.non_form_errors.as_ul }}
+				    <table id="formset" class="form">
+				    {% for form in slab_formset.forms %}
+				      {% if forloop.first %}
+				      <thead><tr>
+				        {% for field in form.visible_fields %}
+				        <th>{{ field.label|capfirst }}</th>
+				        {% endfor %}
+				      </tr></thead>
+				      {% endif %}
+				      <tr class="{% cycle row1 row2 %} formset_row">
+				      {% for field in form.visible_fields %}
+				        <td>
+				        {# Include the hidden fields in the form #}
+				        {% if forloop.first %}
+				          {% for hidden in form.hidden_fields %}
+				          {{ hidden }}
+				          {% endfor %}
+				        {% endif %}
+				          {{ field.errors.as_ul }}
+				          {{ field|as_crispy_field  }}
+				        </td>
+				      {% endfor %}
+				      </tr>
+				    {% endfor %}
+				    </table>
+				      <hr>
+           		<!-- {{form.title|as_crispy_field}}<br/>
+           		{{form.company_type|as_crispy_field}}<br/>
+           		{{form.year_established|as_crispy_field}}<br/>
+           		{{form.no_of_employees|as_crispy_field}}<br/>
+           		{{form.logo|as_crispy_field}}<br/>
+           		{{form.landing_page_banner|as_crispy_field}}<br/>
+           		{{form.signature_seal|as_crispy_field}}<br/>
+           		{{form.punch_line|as_crispy_field}}<br/>
+           		{{form.addressline1|as_crispy_field}}<br/>
+           		{{form.addressline2|as_crispy_field}}<br/>
+           		{{form.state|as_crispy_field}}<br/>
+           		{{form.city|as_crispy_field}}<br/>
+           		{{form.city_name|as_crispy_field}}<br/>
+           		{{form.county|as_crispy_field}}<br/>
+           		{{form.zipcode|as_crispy_field}}<br/>
+           		{{form.phone_number|as_crispy_field}}<br/>
+           		{{form.fax|as_crispy_field}}<br/>
+           		{{form.email|as_crispy_field}}<br/>
+           		{{form.contact_person|as_crispy_field}}<br/>
+           		{{form.contact_person_email|as_crispy_field}}<br/>
+           		{{form.contact_person_phone|as_crispy_field}}<br/>
+           		{{form.exact_business_name|as_crispy_field}}<br/>
+           		{{form.pan_number|as_crispy_field}}<br/>
+           		{{form.tin|as_crispy_field}}<br/>
+           		{{form.cst|as_crispy_field}}<br/>
+           		{{form.gst_registration_no|as_crispy_field}}<br/>
+           		{{form.drug_license_number|as_crispy_field}}<br/>
+           		{{form.drug_license_date|as_crispy_field}}<br/>
+           		{{form.bank_account_name|as_crispy_field}}<br/>
+           		{{form.bank_account_no|as_crispy_field}}<br/>
+           		{{form.bank_ifsc_code|as_crispy_field}}<br/>
+           		{{form.do_you_sell_online|as_crispy_field}}<br/>
+           		{{form.no_of_outlets|as_crispy_field}}<br/>
+           		{{form.product_categories_interested_in|as_crispy_field}}<br/>
+           		{{form.website|as_crispy_field}}<br/>
+           		{{form.status|as_crispy_field}}<br/>
+           		{{form.locations|as_crispy_field}}<br/>
+           		{{form.brands|as_crispy_field}}<br/>
+           		{{form.all_postcode|as_crispy_field}}<br/>
+           		{{form.meta_keywords|as_crispy_field}}<br/>
+           		{{form.meta_description|as_crispy_field}}<br/> -->
+
+           		<br/>
+		  <div style="margin-left: 40%;">
+			<input type="submit"value="Save" class="btn btn_green">
+				<a href="{% url 'super_admin_franchisee_approval' %}" class="btn btn-secondary" style="width: 97px;">Cancel</a>
+		  </div>
+
+           </div>
+  </form>
+</div>
+{% endblock content_body %}
