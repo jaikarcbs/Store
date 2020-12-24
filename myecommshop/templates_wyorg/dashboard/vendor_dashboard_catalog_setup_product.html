@@ -200,8 +200,8 @@ table.dataTable tr th.select-checkbox.selected::after {
                           {% for product in filter_qs.qs %}
                           <tr>
                           <td>{{product.title}}</td>
-                          <td>{{product.brand_info}}</td>
-                          <td>{{product.vendor}}</td>
+                          <td>{{product.brand_info|default:""}}</td>
+                          <td>{{product.vendor|default:""}}</td>
                           <td>{{product.tax_class|default_if_none:""}}</td>
                           <td>{% if product.image_thumbnail %}
                             <img class="img-fluid" src="{{product.image_thumbnail.url}}" style="max-height:60px">

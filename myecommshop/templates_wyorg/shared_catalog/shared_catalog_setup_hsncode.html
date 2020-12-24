@@ -318,7 +318,7 @@ text-shadow: rgb(176, 190, 217) 1px 1px, rgb(176, 190, 217) -1px -1px, rgb(176, 
                 {% include "messages.html" %}
                 <div class="row">
                     <div class="col-md-3">
-                        <form action="." method="POST" enctype="multipart/form-data">
+                        <form action="." method="POST" enctype="multipart/form-data" id="csv_form">
                             {{ form.as_p }}
                             {% csrf_token %}
                             <input type="submit" class="btn btn_outline_green border_radius btn-block active" value="Upload HsnCode csv">
@@ -357,8 +357,8 @@ text-shadow: rgb(176, 190, 217) 1px 1px, rgb(176, 190, 217) -1px -1px, rgb(176, 
                                         {% for hsncode in hsncode_qs %}
                                         <tr>
                                             <td>{{hsncode.title}}</td>
-                                            <td>{{hsncode.description}}</td>
-                                            <td>{{hsncode.chapter}}</td>
+                                            <td>{{hsncode.description|default:""}}</td>
+                                            <td>{{hsncode.chapter|default:""}}</td>
                                             <td><a class="btn btn-outline-success" href="{% url 'shared_catalog_setup_edit_hsncode' pk=hsncode.pk %}"> Edit</a> <a class="btn btn-outline-danger" href="{% url 'shared_catalog_setup_delete_hsncode' pk=hsncode.pk  %}"> Delete</a></td>
                                         </tr>
                                         {% endfor %}
@@ -428,6 +428,37 @@ $(function() {
         $.loader('close');
 
     }
+
+
+    $('#csv_form').submit(function(e) {
+        block_form();
+        e.preventDefault();
+        var data = new FormData(this);
+        // console.log(data)
+        $.ajax({
+            enctype: 'multipart/form-data',
+            processData: false,
+            url: '',
+            type: 'POST',
+            dataType: 'html',
+            data: data,
+            async: true,
+            cache: false,
+            processData: false,
+            contentType: false,
+            success: function(data) {
+                // console.log(data,'wwwwwwwww')
+                unblock_form()
+                window.location.href = "{% url 'shared_catalog_setup_hsncode' %}";
+                // $('#messages').html(data.messages);
+
+            },
+            failure: function() {
+                unblock_form()
+
+            },
+        });
+    });
 
 
     $('#update_index').click(function(e) {
