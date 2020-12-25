@@ -10,7 +10,7 @@ from checkout.models import Order,OrderPayment, OrderConversation,VendorDelOpt,V
         OrderPickupRequest,ShippingChargeReconciliation, OrderReturn,Refund, OrderReturnItem, \
         OrderEdit, OrderCancel, Invoice
 from .models import SuperAdminDashboardPref, VendorAdminDashboardPref
-from catalog.models import Vendor,Category,ProductAttribute,ProductVariationAttribute,ProductCategories,IntraStateTax,InterStateTax,DeliveryOption,VenFreeShpOrdVal,VendorShippingChargesGroup,ShippingChargesSlab,VendorZipCode,FreeShippingOrderValue,VendorProduct,Taxclass,AttributeOption,Brand,HsnCode, ProductStockSummary, StateProvince, Country, District, Product, City, PayableToVendor
+from catalog.models import Vendor,VendorAdminUser,Category,ProductAttribute,ProductVariationAttribute,ProductCategories,IntraStateTax,InterStateTax,DeliveryOption,VenFreeShpOrdVal,VendorShippingChargesGroup,ShippingChargesSlab,VendorZipCode,FreeShippingOrderValue,VendorProduct,Taxclass,AttributeOption,Brand,HsnCode, ProductStockSummary, StateProvince, Country, District, Product, City, PayableToVendor
 from accounts.models import UserProfile
 from checkout.forms import get_delivery_options,get_payment_methods
 from checkout.models import PaymentGateway, PaymentGatewayParam, CollectionRequest
@@ -2748,3 +2748,303 @@ class PurchaseItemForm(forms.Form):
 
 
 PurchaseItemFormset = forms.formset_factory(PurchaseItemForm, extra=0)
+
+class VendorAdminUserForm(forms.ModelForm):
+    """docstring for Vendor"""
+    # username = UserField(max_length=30)
+    # useremail = forms.EmailField(max_length=50)
+    password = forms.CharField(widget=forms.PasswordInput())
+    password_confirmation = forms.CharField(widget=forms.PasswordInput())
+
+    class Meta:
+        model = User
+        fields = ("username", "email","password","password_confirmation")
+    def __init__(self, *args, **kwargs):
+        super(VendorAdminUserForm, self).__init__(*args, **kwargs)
+        self.helper = FormHelper()
+        self.helper.form_show_labels = False 
+        self.helper.form_tag = False
+        self.helper.disable_csrf = True
+        self.helper.layout = Layout(
+
+            Fieldset('',
+                     'username',
+                     'email',
+                     'password',
+                     'password_confirmation'),
+            # ButtonHolder(
+            #     Submit('submit', 'Submit', )
+            # )
+        ) 
+        
+
+class FranchiseForm(forms.ModelForm):
+    """docstring for ClassName"""
+    def __init__(self, *args, **kwargs):
+        super(FranchiseForm, self).__init__(*args, **kwargs)
+        self.fields['title'].required = True
+        self.fields['company_type'].required = True
+        self.fields['addressline1'].required = True
+
+        self.helper = FormHelper()
+        self.helper.form_tag = False
+        self.helper.disable_csrf = True
+        self.helper.layout = Layout(
+            Div(
+                Div(Field('title'), css_class="col-md-6"),
+
+                css_class='row'
+            ),
+            
+            Div(
+                Div(Field('company_type'), css_class="col-md-6"),
+
+                css_class='row'
+            ),
+            Div(
+                Div(Field('year_established'), css_class="col-md-6"),
+
+                css_class='row'
+            ),
+            Div(
+                Div(Field('no_of_employees'), css_class="col-md-6"),
+
+                css_class='row'
+            ),
+            Div(
+                Div(Field('logo'), css_class="col-md-6"),
+
+                css_class='row'
+            ),
+            Div(
+                Div(Field('landing_page_banner'), css_class="col-md-6"),
+
+                css_class='row'
+            ),
+            Div(
+                Div(Field('signature_seal'), css_class="col-md-6"),
+
+                css_class='row'
+            ),
+            Div(
+                Div(Field('punch_line'), css_class="col-md-6"),
+
+                css_class='row'
+            ),
+            Div(
+                Div(Field('addressline1'), css_class="col-md-6"),
+
+                css_class='row'
+            ),
+           
+            Div(
+                Div(Field('addressline2'), css_class="col-md-6"),
+
+                css_class='row'
+            ),
+            Div(
+                Div(Field('state'), css_class="col-md-6"),
+
+                css_class='row'
+            ),
+            Div(
+                Div(Field('city'), css_class="col-md-6"),
+
+                css_class='row'
+            ),
+            Div(
+                Div(Field('city_name'), css_class="col-md-6"),
+
+                css_class='row'
+            ),
+            Div(
+                Div(Field('county'), css_class="col-md-6"),
+
+                css_class='row'
+            ),
+            Div(
+                Div(Field('zipcode'), css_class="col-md-6"),
+
+                css_class='row'
+            ),
+            Div(
+                Div(Field('phone_number'), css_class="col-md-6"),
+
+                css_class='row'
+            ),
+            Div(
+                Div(Field('fax'), css_class="col-md-6"),
+
+                css_class='row'
+            ),
+            Div(
+                Div(Field('email'), css_class="col-md-6"),
+
+                css_class='row'
+            ),
+            Div(
+                Div(Field('contact_person'), css_class="col-md-6"),
+
+                css_class='row'
+            ),
+            Div(
+                Div(Field('contact_person_email'), css_class="col-md-6"),
+
+                css_class='row'
+            ),
+            Div(
+                Div(Field('contact_person_phone'), css_class="col-md-6"),
+
+                css_class='row'
+            ),
+            Div(
+                Div(Field('exact_business_name'), css_class="col-md-6"),
+
+                css_class='row'
+            ),
+            Div(
+                Div(Field('pan_number'), css_class="col-md-6"),
+
+                css_class='row'
+            ),
+            Div(
+                Div(Field('tin'), css_class="col-md-6"),
+
+                css_class='row'
+            ),
+            Div(
+                Div(Field('cst'), css_class="col-md-6"),
+
+                css_class='row'
+            ),
+            Div(
+                Div(Field('gst_registration_no'), css_class="col-md-6"),
+
+                css_class='row'
+            ),
+            Div(
+                Div(Field('drug_license_number'), css_class="col-md-6"),
+
+                css_class='row'
+            ),
+            Div(
+                Div(Field('drug_license_date'), css_class="col-md-6"),
+
+                css_class='row'
+            ),
+            Div(
+                Div(Field('bank_account_name'), css_class="col-md-6"),
+
+                css_class='row'
+            ),
+            Div(
+                Div(Field('bank_account_no'), css_class="col-md-6"),
+
+                css_class='row'
+            ),
+            Div(
+                Div(Field('bank_ifsc_code'), css_class="col-md-6"),
+
+                css_class='row'
+            ),
+            Div(
+                Div(Field('do_you_sell_online'), css_class="col-md-6"),
+
+                css_class='row'
+            ),
+            Div(
+                Div(Field('no_of_outlets'), css_class="col-md-6"),
+
+                css_class='row'
+            ),
+            Div(
+                Div(Field('product_categories_interested_in'), css_class="col-md-6"),
+
+                css_class='row'
+            ),
+            Div(
+                Div(Field('website'), css_class="col-md-6"),
+
+                css_class='row'
+            ),
+            Div(
+                Div(Field('status'), css_class="col-md-6"),
+
+                css_class='row'
+            ),
+            Div(
+                Div(Field('locations'), css_class="col-md-6"),
+
+                css_class='row'
+            ),
+            Div(
+                Div(Field('brands'), css_class="col-md-6"),
+
+                css_class='row'
+            ),
+            Div(
+                Div(Field('all_postcode'), css_class="col-md-6"),
+
+                css_class='row'
+            ),
+            Div(
+                Div(Field('meta_keywords'), css_class="col-md-6"),
+
+                css_class='row'
+            ),
+            Div(
+                Div(Field('meta_description'), css_class="col-md-6"),
+
+                css_class='row'
+            ),
+
+
+        )
+    
+    class Meta:
+        model = Vendor
+        fields =('title',
+        'company_type',
+        'year_established',
+        'no_of_employees',
+        'logo',
+        'landing_page_banner',
+        'signature_seal',
+        'punch_line',
+        'addressline1',
+        'addressline2',
+        'state',
+        'city',
+        'city_name',
+        'county',
+        'zipcode',
+        'phone_number',
+        'fax',
+        'email',
+        'contact_person',
+        'contact_person_email',
+        'contact_person_phone',
+        'exact_business_name',
+        'pan_number',
+        'tin',
+        'cst',
+        'gst_registration_no',
+        'drug_license_number',
+        'drug_license_date',
+        'bank_account_name',
+        'bank_account_no',
+        'bank_ifsc_code',
+        'do_you_sell_online',
+        'no_of_outlets',
+        'product_categories_interested_in',
+        'website',
+        'status',
+        'locations',
+        'brands',
+        'all_postcode',
+        'meta_keywords',
+        'meta_description'
+        )    
+    
+
+
