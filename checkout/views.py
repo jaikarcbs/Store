@@ -1437,13 +1437,15 @@ def ship_to_service_point(request):
     if request.method == 'POST':
         # address_type=request.GET.get('action')
         # if address_type == "serve_point":
+        user = request.user
+        userprofile_ins = UserProfile.objects.get(user__username=user)
         serve_point_id=request.GET.get('serve_point_id')
         if serve_point_id:
             # pass
             servpoint_instance = ServPoint.objects.get(id=serve_point_id)
-            # shipping_addr_qs = UserAddress.objects.get(id=user_addr_id)
             shipping_addr_dict = model_to_dict(servpoint_instance)
             initial_shipping_data_dict = {}
+            shipping_addr_instance = UserAddress.objects.get(user_name=userprofile_ins, address_type="shipping_information", name=shipping_addr_dict['title'])
             initial_shipping_data_dict['shipping_name'] = shipping_addr_dict['title']
             initial_shipping_data_dict['shipping_phone_no'] = shipping_addr_dict['phone_no']
             initial_shipping_data_dict['shipping_address_1'] = shipping_addr_dict['address_1']
@@ -1454,12 +1456,14 @@ def ship_to_service_point(request):
             initial_shipping_data_dict['shipping_country'] = shipping_addr_dict['country']
             initial_shipping_data_dict['shipping_zip'] = shipping_addr_dict['pincode']
             initial_shipping_data_dict['billing_address_same_as_shipping_address'] = False
-
-            # initial_shipping_data_dict['shipping_address_id'] = shipping_addr_dict['serve_point_id']
+            # UserAddress.objects.get(userprofile_insro)
+            if shipping_addr_instance:
+                initial_shipping_data_dict['shipping_address_id'] = shipping_addr_instance.id
            
             address_form = CheckoutAddressForm(initial=initial_shipping_data_dict)
-        else:
-            address_form = CheckoutAddressForm()
+        # else:
+            # shipping_addr_instance = UserAddress.objects.get(username=userprofile_ins, address_type="shipping_information", set_default_address=True)
+            # address_form = CheckoutAddressForm()
 
         template = loader.get_template(
             'checkout/shipping_partial.html')
@@ -1735,6 +1739,7 @@ def payment_method_validate(request):
             
 
             address_dict = addr_form.cleaned_data
+            # print(address_dict,"address_dict")
             paytype_dict = payment_method_form.cleaned_data
 
             checkout_dict = {}
@@ -1759,7 +1764,7 @@ def payment_method_validate(request):
                 for error in payment_method_form.errors:
                     e = payment_method_form.errors[error]
                     errors_dict[error] = str(striptags(e))
-
+            print(addr_form.errors, payment_method_form.errors)
             return HttpResponseBadRequest(json.dumps(errors_dict))
 
     else:
@@ -1957,6 +1962,8 @@ def show_onepage_checkout(request,  template_name="checkout/checkout_onepage.htm
         form_dict = {}
         if addr_form.is_valid() and payment_method_form.is_valid():
 
+            ship_to_serv_point = addr_form.cleaned_data['ship_to_serv_point']
+            ship_serv_point = addr_form.cleaned_data['ship_serv_point']
             shipping_address_id = addr_form.cleaned_data['shipping_address_id']
             shipping_name = addr_form.cleaned_data['shipping_name']
             shipping_address_1 = addr_form.cleaned_data['shipping_address_1']
@@ -2025,6 +2032,7 @@ def show_onepage_checkout(request,  template_name="checkout/checkout_onepage.htm
             # form_dict.update(del_opt_form.cleaned_data)
 
         else:
+            print(addr_form.errors, payment_method_form.errors)
             return render(request, 'checkout/error.html', locals())
 
         coupon_code = request.POST.get('coupon_code', '')
@@ -2078,9 +2086,12 @@ def show_onepage_checkout(request,  template_name="checkout/checkout_onepage.htm
             if opt and opt == '-1' or opt == '-2' :
                 form_dict['delivery_option'] = None
         # ***************************************
+        if form_dict.get("ship_serv_point"):
+            form_dict["ship_serv_point"]= form_dict.get("ship_serv_point").id
 
         checkout_form = CheckoutForm(form_dict)
         if not checkout_form.is_valid():
+            print(checkout_form.errors)
             return render(request, 'checkout/error.html', locals())
 
         response = None
@@ -2100,6 +2111,7 @@ def show_onepage_checkout(request,  template_name="checkout/checkout_onepage.htm
             return render(request, 'checkout/error.html', locals())
 
         except Exception as e3:
+            print("e", e3)
             logger.exception("error while processing order.")
             return render(request, 'checkout/error.html', locals())
         else:
