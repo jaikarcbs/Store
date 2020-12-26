@@ -104,9 +104,9 @@ max-height: 200px;
                         {{ p.product_title|truncatechars:15 }}</a></strong>
             
 
-            <p class="card-text font_size_12 text-muted mb-1">seller
+            <p class="card-text font_size_12 text-muted mb-1">Brand
                 <a title="{{ p.vendor }}" href="{% url 'vendor_catalog' p.vendor_slug %}" class="text-dark">
-                    {{ p.vendor|title }}
+                    {{ p.product_brand|title }}
                 </a>
             </p>
            

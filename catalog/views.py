@@ -3111,7 +3111,7 @@ def build_products(request, cust_category, data):
                     calculate_discounted_price(doc, discount_percent)
 
             products.append(doc)
-            # print(products,"products")
+            print(products,"products")
 
     return products
 

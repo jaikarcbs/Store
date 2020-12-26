@@ -2169,15 +2169,15 @@ def ajax_mobile_validate(request):
             if "phone" in data and data["phone"] is not None:
                 # commented for testing, need to uncomment *********
                 #
-                # send_otp = SendOTP()
-                # if "email" in data and data["email"] is not None:
-                #     try:
-                #         validate_email(data["email"])
-                #         resp = send_otp.send(mobile=data["phone"], email=data["email"])
-                #     except ValidationError:
-                #         resp = send_otp.send(mobile=data["phone"])
-                # else:
-                #     resp = send_otp.send(mobile=data["phone"])
+                send_otp = SendOTP()
+                if "email" in data and data["email"] is not None:
+                    try:
+                        validate_email(data["email"])
+                        resp = send_otp.send(mobile=data["phone"], email=data["email"])
+                    except ValidationError:
+                        resp = send_otp.send(mobile=data["phone"])
+                else:
+                    resp = send_otp.send(mobile=data["phone"])
 
                 resp = {'message': "", 'type': "success"}
                 if resp.get('type', '') == 'success':
@@ -2195,8 +2195,8 @@ def ajax_mobile_validate(request):
                     otp = data["otp"]
                     if len(otp) == int(settings.MSG91_OTP_LENGTH):
                         # commented for testing, need to uncomment *********
-                        # send_otp = SendOTP()
-                        # resp = send_otp.verify(mobile=data["phone"], otp=otp)
+                        send_otp = SendOTP()
+                        resp = send_otp.verify(mobile=data["phone"], otp=otp)
                         resp = {'message': "", 'type': "success"}
                         if resp.get('type', '') == 'success':
                             status_code = status.HTTP_200_OK
