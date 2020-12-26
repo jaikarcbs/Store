@@ -14,6 +14,7 @@
             
             <hr class="mt-1 mb-2">
             <div class="ml-1 font_size_14">
+            
             <p>
                 <strong>{{address_dict.shipping_name}} </strong>
             </p>
@@ -63,6 +64,13 @@
             </p>
         </div>
         <div class="col-md-4 font_size_14">
+
+            <strong class=" color_brown"> Ship To Service Point </strong>
+            <hr class="mt-1 mb-2">
+            
+            <p>{{address_dict.ship_to_serv_point|yesno:"Yes,No"}}</p>
+          
+           <div class="mt-4">
             {% if paytype_dict.payment_method %}
              <strong class="color_brown"> Payment Method </strong>
             <hr class="mt-1 mb-2">
@@ -85,6 +93,8 @@
             <p>Paypal Credit / Debit Card</p>
             {% endif %}
             {% endif %}
+            </div>
+
             {% for cart in carts.vendor_carts %}
             {% if forloop.first %}
             <div class="mt-4">
@@ -95,58 +105,18 @@
             {% elif paytype_dict.delivery_option == '-2' %}
             <p> Click and Collect</p>
             {% else %}
-            <p>{{cart.delivery_option_title}}</p>
+            <p>{{cart.delivery_option_title|default:"Pickup from Store"}}</p>
             {% comment %}
             <p>Delivery Parcent: <span>{{cart.delivery_option_percent|currency}}</span></p>
             {% endcomment %}
             {% endif %}
-        </div></div>
+            </div>
+
+            
+        </div>
         {% endif %}
         {% endfor %}
 </div>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 

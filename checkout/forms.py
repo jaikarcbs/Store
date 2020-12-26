@@ -168,6 +168,8 @@ class CheckoutForm(forms.ModelForm):
             'email',
             'phone',
             'gst_no',
+            'ship_to_serv_point',
+            'ship_serv_point',
             'shipping_name',
             'shipping_phone_no',
             'shipping_address_1',
@@ -368,7 +370,7 @@ class CheckoutAddressForm(forms.ModelForm):
     billing_address_id = forms.CharField(max_length=20,required=False)
     shipping_phone_no = forms.CharField(max_length=20,required=True)
     billing_phone_no = forms.CharField(max_length=20,required=False)
-    # serv_point_list = forms.ChoiceField(choices=[], label='')
+    # ship_serv_point = forms.ChoiceField(choices=[], label='')
     def __init__(self, *args, **kwargs):
         super(CheckoutAddressForm, self).__init__(*args, **kwargs)
         # self.fields['delivery_option'] = forms.ChoiceField(choices=get_delivery_options(),
@@ -376,7 +378,7 @@ class CheckoutAddressForm(forms.ModelForm):
         # # select standard shipping
         # self.fields['delivery_option'].initial = -1
 
-        self.fields['serv_point_list'] = forms.ChoiceField(choices=[(None,"-----------------")]+[(serv.id, serv.title) for serv in ServPoint.objects.filter(is_active=True)])
+        # self.fields['ship_serv_point'] = forms.ChoiceField(choices=[(None,"-----------------")]+[(serv.id, serv.title) for serv in ServPoint.objects.filter(is_active=True)])
 
 
         
@@ -460,10 +462,10 @@ class CheckoutAddressForm(forms.ModelForm):
             self.fields['billing_country'].required = False
             self.fields['billing_zip'].required = False
             self.fields['coupon_code'].required = False
-            self.fields['serv_point_list'].required = False
+            self.fields['ship_serv_point'].required = False
 
             self.fields['ship_to_serv_point'].label = "Ship to Service Point"
-            self.fields['serv_point_list'].label = "Service Points"
+            self.fields['ship_serv_point'].label = "Service Point"
             self.helper = FormHelper()
             self.helper.form_tag = False
             self.helper.layout = Layout(
@@ -517,6 +519,7 @@ class CheckoutAddressForm(forms.ModelForm):
             'phone',
             'gst_no',
             'ship_to_serv_point',
+            'ship_serv_point',
             'shipping_name',
             'shipping_address_1',
             'shipping_address_2',

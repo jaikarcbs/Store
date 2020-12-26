@@ -737,6 +737,7 @@ class Order(BaseOrderInfo):
 
     # boolean variable for service point shippinh
     ship_to_serv_point = models.BooleanField(default=False)
+    ship_serv_point = models.ForeignKey("ServPoint", related_name='+', on_delete=models.CASCADE, blank=True, null=True)
 
 
     def save(self, *args, **kwargs):
