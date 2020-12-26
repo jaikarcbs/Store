@@ -30,7 +30,7 @@
               {% endif %}
                     </div>
                 </a>
-                {% p.discount_percent > 0%}
+                {% if  p.discount_percent > 0%}
             <span class="badge badge_pink top-left" style="margin-left:5px;">{{ p.discount_percent|floatformat }}% off</span>
             {% endif %}
             <a href="{% url 'catalog_product' product_slug=p.product_slug %}?vendor_slug={{ p.vendor_slug }}">
