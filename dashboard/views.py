@@ -88,9 +88,9 @@ from .forms import (AirwayBillNoUpdateForm, AttributeoptionForm, BrandForm,
                     SuperAdminDaywiseFilterForm, SuperAdminMonthwiseFilterForm,
                     TaxclassForm, VendorAdminDaywiseFilterForm,
                     VendorAdminMonthwiseFilterForm,CsvImportForm,DeliveryOptionForm,VendorZipCodeForm,VenFreeShpOrdValForm,
-                    FreeShippingOrderValueForm,VendorDelOptForm,VendorPayOptForm,SuperAdminVendorPayOptForm,CollectionRequestForm, NewDownloadOrdersForm,FranchiseForm)
+                    FreeShippingOrderValueForm,VendorDelOptForm,VendorPayOptForm,SuperAdminVendorPayOptForm,CollectionRequestForm, NewDownloadOrdersForm,FranchiseForm,ServicePointParamForm)
 from .models import SuperAdminDashboardPref, VendorAdminDashboardPref
-from checkout.models import VendorDelOpt,VendorPayOpt,PaymentGateway, PaymentGatewayParam,CollectionRequest,VendorDelApiParam, DhlAuthToken
+from checkout.models import VendorDelOpt,VendorPayOpt,PaymentGateway, PaymentGatewayParam,CollectionRequest,VendorDelApiParam, DhlAuthToken,ServPointZipCode,ServPoint
 from checkout.views import paypal_refund_amount
 from dashboard.forms import PaymentGatewayForm, PaymentGatewayParamForm, VendorPaymentGatewayForm,VendorAdminUserForm
 from catalog.models import VendorOrderComm
@@ -9394,3 +9394,12 @@ def edit_franchisee(request,pk,template_name='dashboard/super_admin_franchisee_f
     context = {'form':form,'slab_formset':vendor_admin_formset,'title':"Update Franchisee"}
     return render(request, template_name,context )
 
+
+def super_admin_dashboard_servpoint(request, template_name='dashboard/super_admin_dashboard_servpoint.html'):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+
+    serv = ServPoint.objects.all()
+    return render(request, template_name, locals())
+
+ServePointParamFormset = modelformset_factory(ServPointZipCode,form=ServicePointParamForm,can_delete=True, extra=1)

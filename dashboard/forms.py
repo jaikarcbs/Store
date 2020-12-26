@@ -13,7 +13,7 @@ from .models import SuperAdminDashboardPref, VendorAdminDashboardPref
 from catalog.models import Vendor,VendorAdminUser,Category,ProductAttribute,ProductVariationAttribute,ProductCategories,IntraStateTax,InterStateTax,DeliveryOption,VenFreeShpOrdVal,VendorShippingChargesGroup,ShippingChargesSlab,VendorZipCode,FreeShippingOrderValue,VendorProduct,Taxclass,AttributeOption,Brand,HsnCode, ProductStockSummary, StateProvince, Country, District, Product, City, PayableToVendor
 from accounts.models import UserProfile
 from checkout.forms import get_delivery_options,get_payment_methods
-from checkout.models import PaymentGateway, PaymentGatewayParam, CollectionRequest
+from checkout.models import PaymentGateway, PaymentGatewayParam, CollectionRequest,ServPointZipCode,ServPoint
 from django.conf import settings
 from django.core.validators import MinValueValidator
 
@@ -3048,3 +3048,25 @@ class FranchiseForm(forms.ModelForm):
     
 
 
+class ServicePointParamForm(forms.ModelForm):
+    def __init__(self,*args, **kwargs):
+        super(ServicePointParamForm, self).__init__(*args, **kwargs)
+        self.helper = FormHelper()
+        self.helper.form_tag = False
+        self.helper.disable_csrf = True
+        self.helper.form_show_labels = False
+
+        self.helper,layout(
+            Div(
+                Div(Field('serv_point'), css_class='col-md-6')
+            ),
+            Div(
+                Div(Field('zipcode'), css_class='col-md-6')
+            ),
+
+        )
+
+    class Meta:
+        model = ServPointZipCode
+        fields = ('serv_point',
+                  'zipcode',)
