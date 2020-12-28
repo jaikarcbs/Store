@@ -1052,6 +1052,8 @@ response-
 
             message = None
             is_payment_done = False
+            print(payment_method,'payment_method')
+            print(transaction_id,'transaction_id')
             if payment_method == 'cod':
                 send_sms_response_for_orders(request, "success", [instance.get_response_order()])
                 checkout2.send_order_notification(request, instance.get_response())
