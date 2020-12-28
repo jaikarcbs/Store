@@ -45,12 +45,15 @@
         <h5  style="color: black;">
             Shipping Info
         </h5>
+        {% if show_serv_point %}
+            
         <div class="form-group mt-3 ml-2">
         
             {{address_form.ship_to_serv_point|as_crispy_field }}
         
             {{address_form.ship_serv_point|as_crispy_field }}</strong>
         </div>
+        {% endif %}
         {% comment %}
         {% endcomment %}
         <div id="shipping_address_div">

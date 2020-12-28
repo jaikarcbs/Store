@@ -1946,6 +1946,13 @@ def payumoney_handler(request,transaction_id,form_dict):
 def show_onepage_checkout(request,  template_name="checkout/checkout_onepage.html"):
     if not request.user.is_authenticated:
         raise Exception("you need to be logged in to checkout !")
+
+    serv_points  = ServPoint.objects.all()
+    if serv_points:
+        show_serv_point = True
+    else:
+        show_serv_point = False
+
     coupon_code = request.GET.get('coupon_code', '')
     cart_id = request.GET.get('cart_id', '')
     user = request.user
