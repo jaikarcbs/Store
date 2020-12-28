@@ -3414,10 +3414,27 @@ def resent_otp(request):
         data = request.GET
         if "phone" in data and data["phone"] is not None:
             if "retrytype" in data and data["retrytype"] is not None:
-                send_otp = SendOTP()
-                resp = send_otp.resend(mobile=data["phone"], retrytype=data["retrytype"])
-                # resp = {'message': "386c72726777323731383237", 'type': "success"}
-                return HttpResponse(json.dumps(resp), status=status.HTTP_200_OK)
+                if ECOMM_COUNTRY == "IN":
+                    otp = randint(100000, 999999)
+                    mobile = data["phone"]
+                    SendMessage().send(mobile, otp)
+
+                    try:
+                        mobileotp = MobileOTP.objects.get(phone=mobile)
+                        mobileotp.otp = otp
+                        mobileotp.save()
+                    except MobileOTP.DoesNotExist:
+                        MobileOTP.objects.create(otp=otp,phone=mobile)
+
+                    status_code = status.HTTP_200_OK
+                    return HttpResponse(json.dumps({"type":"success","message":"otp sent successfully"}), status=status_code)
+                else:
+
+                    status_code = status.HTTP_200_OK
+                    send_otp = SendOTP()
+                    resp = send_otp.resend(mobile=data["phone"], retrytype=data["retrytype"])
+                    # resp = {'message': "386c72726777323731383237", 'type': "success"}
+                    return HttpResponse(json.dumps(resp), status=status.HTTP_200_OK)
 
     return HttpResponseBadRequest(status=status.HTTP_400_BAD_REQUEST)
 
@@ -3781,6 +3798,21 @@ def ajax_reset_password(request, template_name='accounts/reset_password.html'):
 
                 if req_type == 'otp_req':
                     if "phone" in data and data["phone"] is not None:
+                        otp = randint(100000, 999999)
+                        mobile = data["phone"]
+                        SendMessage().send(mobile, otp)
+
+                        try:
+                            mobileotp = MobileOTP.objects.get(phone=mobile)
+                            mobileotp.otp = otp
+                            mobileotp.save()
+                        except MobileOTP.DoesNotExist:
+                            MobileOTP.objects.create(otp=otp,phone=mobile)
+
+                        status_code = status.HTTP_200_OK
+                        return HttpResponse(json.dumps({"type":"success","message":"otp sent successfully"}), status=status_code)
+
+                        # old msg91 code------------------------
                         # send_otp = SendOTP()
                         # if "email" in data and data["email"] is not None:
                         #     try:
@@ -3792,13 +3824,13 @@ def ajax_reset_password(request, template_name='accounts/reset_password.html'):
                         #     resp = send_otp.send(mobile=data["phone"])
 
                         # resp = {'message': "386c72726777323731383237", 'type': "success"}
-                        resp = {'message': "", 'type': "success"}
-                        if resp.get('type', '') == 'success':
-                            status_code = status.HTTP_200_OK
-                        else:
-                            resp['message'] = 'Something went wrong please try again.'
-                            status_code = status.HTTP_400_BAD_REQUEST
-                        return HttpResponse(json.dumps(resp), status=status_code)
+                        # resp = {'message': "", 'type': "success"}
+                        # if resp.get('type', '') == 'success':
+                        #     status_code = status.HTTP_200_OK
+                        # else:
+                        #     resp['message'] = 'Something went wrong please try again.'
+                        #     status_code = status.HTTP_400_BAD_REQUEST
+                        # return HttpResponse(json.dumps(resp), status=status_code)
                     else:
                         return HttpResponseBadRequest(json.dumps({"phone": "This field required."}),
                                                       status=status.HTTP_400_BAD_REQUEST)
@@ -3806,21 +3838,29 @@ def ajax_reset_password(request, template_name='accounts/reset_password.html'):
                 if req_type == 'otp_verify':
                     if "phone" in data and data["phone"] is not None:
                         if "otp" in data and data["otp"] is not None:
+                            mobile = data["phone"]
                             otp = data["otp"]
-                            if len(otp) == int(settings.MSG91_OTP_LENGTH):
+                            if len(otp) != 6:
+                                errors_dict["otp"] = "Enter 6 digit valid otp."
+
+                            else:
 
                                 form_data = {
-                                    'new_password1': data.get('password'),
-                                    'new_password2': data.get('password')
-                                }
+                                        'new_password1': data.get('password'),
+                                        'new_password2': data.get('password')
+                                    }
 
                                 reset_password_form = SetPasswordForm(user, data=form_data)
 
                                 if reset_password_form.is_valid():
-                                    # send_otp = SendOTP()
-                                    # resp = send_otp.verify(mobile=data["phone"], otp=otp)
                                     resp = {'message': "", 'type': "success"}
-                                    if resp.get('type', '') == 'success':
+                                    mobileotp = None
+                                    try:
+                                        mobileotp = MobileOTP.objects.get(phone=mobile)
+                                    except MobileOTP.DoesNotExist:
+                                        resp['otp'] = '! Please check OTP entered is correct.'
+                                        status_code = status.HTTP_400_BAD_REQUEST
+                                    if mobileotp and str(mobileotp.otp) == str(otp):
                                         status_code = status.HTTP_200_OK
                                         reset_password_form.save(commit=True)
                                         user = authenticate(username=phone, password=data.get('password'))
@@ -3832,17 +3872,49 @@ def ajax_reset_password(request, template_name='accounts/reset_password.html'):
                                         else:
                                             resp['url'] = '/'
                                     else:
-                                        status_code = status.HTTP_400_BAD_REQUEST
                                         resp['otp'] = '! Please check OTP entered is correct.'
-                                        resp['message'] = str(resp.get('message', '')).replace('_', ' ').capitalize()
-                                    return HttpResponse(json.dumps(resp), status=status_code)
-                                else:
-                                    status_code = status.HTTP_400_BAD_REQUEST
+                                        status_code = status.HTTP_400_BAD_REQUEST
+                                return HttpResponse(json.dumps(resp), status=status_code)
 
-                                    for key, value in json.loads(reset_password_form.errors.as_json()).items():
-                                        errors_dict["password"] = errors_dict.get("password", "") + str(value[0]['message'])
-                            else:
-                                errors_dict["otp"] = "Enter" + settings.MSG91_OTP_LENGTH + " digit valid otp."
+                            # old msg91 code------------------------
+
+                            # otp = data["otp"]
+                            # if len(otp) == int(settings.MSG91_OTP_LENGTH):
+
+                                # form_data = {
+                                #     'new_password1': data.get('password'),
+                                #     'new_password2': data.get('password')
+                                # }
+
+                                # reset_password_form = SetPasswordForm(user, data=form_data)
+
+                                # if reset_password_form.is_valid():
+                                #     # send_otp = SendOTP()
+                                #     # resp = send_otp.verify(mobile=data["phone"], otp=otp)
+                                #     resp = {'message': "", 'type': "success"}
+                                #     if resp.get('type', '') == 'success':
+                                #         status_code = status.HTTP_200_OK
+                                #         reset_password_form.save(commit=True)
+                                #         user = authenticate(username=phone, password=data.get('password'))
+                                #         if user.is_active:
+                                #             login(request, user)
+
+                                #         if request.POST.get('next'):
+                                #             resp['url'] = request.POST.get('next', '/')
+                                #         else:
+                                #             resp['url'] = '/'
+                                #     else:
+                                #         status_code = status.HTTP_400_BAD_REQUEST
+                                #         resp['otp'] = '! Please check OTP entered is correct.'
+                                #         resp['message'] = str(resp.get('message', '')).replace('_', ' ').capitalize()
+                                #     return HttpResponse(json.dumps(resp), status=status_code)
+                                # else:
+                                #     status_code = status.HTTP_400_BAD_REQUEST
+
+                                #     for key, value in json.loads(reset_password_form.errors.as_json()).items():
+                            #             errors_dict["password"] = errors_dict.get("password", "") + str(value[0]['message'])
+                            # else:
+                            #     errors_dict["otp"] = "Enter" + settings.MSG91_OTP_LENGTH + " digit valid otp."
                         else:
                             errors_dict["otp"] = "This field required."
                     else:
