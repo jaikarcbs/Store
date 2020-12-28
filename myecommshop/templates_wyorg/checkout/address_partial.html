@@ -45,7 +45,21 @@
         <h5  style="color: black;">
             Shipping Info
         </h5>
+        {% if show_serv_point %}
+            
+        <div class="form-group mt-3 ml-2">
+        
+            {{address_form.ship_to_serv_point|as_crispy_field }}
+        
+            {{address_form.ship_serv_point|as_crispy_field }}</strong>
+        </div>
+        {% endif %}
+        {% comment %}
+        {% endcomment %}
         <div id="shipping_address_div">
+                
+            
+            
             {% if user_address_default %}
             {% for ua in user_address_default %}
             {% if ua.address_type == 'shipping_information' %}
@@ -75,8 +89,6 @@
                     <p id="Country" class="mb-0"><strong>{{ ua.country }}</strong></p>
                     <!-- <p id="PhoneNumber" class="mb-0">{{ ua.phone_no }} </p> -->
                     <p id="GST No" class="mb-0">GST No - {{ user_profile.gst_no|default_if_none:"" }} </p>
-                    
-
                 </div>
             </div>
             <div style="display:None">
@@ -114,7 +126,7 @@
         </select>
         <button type="submit" class="btn btn_outline_green btn-block mt-3" id="new_address_shipping"> New Shipping Address</button>
         {% endif %}
-        <div class="form-group mt-3 ml-3">
+        <div class="form-group mt-3 ml-2">
             <div class="">
                 {{address_form.billing_address_same_as_shipping_address|as_crispy_field }}
             </div>
@@ -194,41 +206,6 @@
     </div>
 </div>
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 <script type="text/javascript">
 $(document).ready(function() {
     $("#blg_address_fldset").hide();
@@ -237,6 +214,25 @@ $(document).ready(function() {
             $("#blg_address_fldset").hide();
         } else {
             $("#blg_address_fldset").show();
+        }
+    });
+
+    $("#div_id_ship_serv_point").hide();
+    $("#id_ship_to_serv_point").click(function() {
+        if ($(this).is(":checked")) {
+            $("#div_id_ship_serv_point").show();
+            $("#shipping_address_div").hide();
+            $("#shipping_address_list").hide();
+            $("#new_address_shipping").hide();
+            $("#blg_address_fldset").show();
+            $("#id_billing_address_same_as_shipping_address").prop('checked', false).removeAttr('checked');
+
+
+        } else {
+            $("#div_id_ship_serv_point").hide();
+            $("#shipping_address_div").show();
+            $("#shipping_address_list").show();
+            $("#new_address_shipping").show();
         }
     });
 });
@@ -448,5 +444,50 @@ $(function() {
         };
         $('#checkout_form').ajaxSubmit(options);
     });
+
+   $('#id_ship_serv_point').on('change', function(e) {
+        var serve_point_id = $("#id_ship_serv_point").val();
+        if (serve_point_id){
+            // $("#id_billing_address_same_as_shipping_address").prop('checked', false).removeAttr('checked');
+            e.preventDefault();
+            block_form();
+            $(".address_info_error").remove();
+            var options = {
+                url: "{% url 'ship_to_service_point' %}?{{ request.GET.urlencode }}&serve_point_id=" + serve_point_id,
+                success: function(responseText) {
+                    console.log(responseText)
+                    unblock_form();
+                    $('#shipping_address_div').html(responseText);
+                    $('#collapseTwo').collapse('show');
+                },
+                error: function(resp) {
+                    unblock_form();
+                    $("#addr_form_ajax_error").show();
+                    // render errors in form fields
+                    var errors = JSON.parse(resp.responseText);
+                    for (error in errors) {
+                        if ($('#div_id_' + error).hasClass('has-error')) {
+                            //
+                        } else {
+                            var id = '#id_' + error;
+                            $(id).parent('div').append("<p class='address_info_error' style='color:red'>" + errors[error] + "</p>");
+                        }
+                    }
+                    setTimeout(function() {
+                        $("#addr_form_ajax_error").hide();
+                    }, 5000);
+                },
+            };
+            $('#checkout_form').ajaxSubmit(options);
+
+
+        }
+
+        
+
+    });
+
+   
+
 });
 </script>

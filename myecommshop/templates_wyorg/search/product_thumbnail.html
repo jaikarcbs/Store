@@ -79,8 +79,10 @@ max-height: 200px;
 
 
 
-            
+          {% if p.discount_percent > 0 %} 
             <span class="badge badge_pink top-left" style="margin-left:5px;">{{ p.discount_percent|floatformat }}% off</span>
+          {% endif %}
+
             <a href="{% url 'catalog_product' product_slug=p.product_slug %}?vendor_slug={{ p.vendor_slug }}">
                 <!-- <img class=" hhh product_img  img-fluid text-dark" alt="{{ p.product_title }}"  src="{%if p.image_thumbnail %}{{ MEDIA_URL }}{{ p.image_thumbnail }}{% else %}/static/dist/images/{{ no_image_placeholder_path }}{% endif %}" /> -->
 
@@ -101,13 +103,13 @@ max-height: 200px;
             <strong class="card-text color_mattgreen limit_prod_name mb-1"><a class="card-title text-dark" title="{{ p.product_title }}" href="{% url 'catalog_product' product_slug=p.product_slug %}?vendor_slug={{ p.vendor_slug }} ">
                         {{ p.product_title|truncatechars:15 }}</a></strong>
             
-
-            <p class="card-text font_size_12 text-muted mb-1">seller
+          {% if p.product_brand %}
+            <p class="card-text font_size_12 text-muted mb-1">By
                 <a title="{{ p.vendor }}" href="{% url 'vendor_catalog' p.vendor_slug %}" class="text-dark">
-                    {{ p.vendor|title }}
+                    {{ p.product_brand|title }}
                 </a>
             </p>
-           
+           {% endif %}
             <div class="col-md-12 pl-0">
               
             {% for key,value in p.attributes.items %}
@@ -194,9 +196,9 @@ max-height: 200px;
         {{ p.product_title }}</a>
 
       <div class="">
-        <span class="">seller
+        <span class="">By
           <a title="{{ p.vendor }}" href="{% url 'vendor_catalog' p.vendor_slug %}">
-            {{ p.vendor|title }}
+            {{ p.product.brand_info.title|title }}
           </a>
         </span>
       </div>
@@ -299,14 +301,15 @@ max-height: 200px;
       </a>
       <a class="d-prod-title" title="{{ p.product_title }}" href="{% url 'catalog_product' product_slug=p.product_slug %}?vendor_slug={{ p.vendor_slug }} ">
         {{ p.product_title }}</a>
-
+  {% if p.product.brand_info.title %}
       <div class="">
-        <span class="">seller
+        <span class="">By
           <a title="{{ p.vendor }}" href="{% url 'vendor_catalog' p.vendor_slug %}">
-            {{ p.vendor|title }}
+            {{ p.product.brand_info.title|title }}
           </a>
         </span>
       </div>
+      {% endif %}
       {% if not p.product_is_base_product %}
           {% if p.vp_rating > 0 %}
               <div class="d-rating-div">

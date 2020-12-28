@@ -61,7 +61,7 @@
                     {% if error == "E000" %}
 
                     {% else %}
-                        <p> You might try placing the order again in a little while or <a href="mailto:{% get_comp_email request %}">
+                        <p> You might try placing the order again in a little while or <a href="mailto:{{comp_email|default:"example@test.com"}}">
                             contact support</a> if the problem persists. </p>
                     {% endif %}
                     {% endcomment %}

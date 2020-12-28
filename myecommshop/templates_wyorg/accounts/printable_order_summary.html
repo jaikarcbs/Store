@@ -87,7 +87,7 @@
                   <div class="col-md-4">
                         <p class="font_size_13 color_brown"><strong> ADDRESS </strong></p>
                         <hr>
-                        <p class="mb-0"><strong>{% get_comp_name request %}</strong></p>
+                        <p class="mb-0"><strong>{{comp_name|default:"Wayanad Organics"}}</strong></p>
                         {% if company_profile.phone_1 %}
                           <p class="mb-0"><strong>{{ company_profile.phone_1 }}</strong></p>
                         {% endif %}

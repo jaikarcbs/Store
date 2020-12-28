@@ -88,11 +88,11 @@ from .forms import (AirwayBillNoUpdateForm, AttributeoptionForm, BrandForm,
                     SuperAdminDaywiseFilterForm, SuperAdminMonthwiseFilterForm,
                     TaxclassForm, VendorAdminDaywiseFilterForm,
                     VendorAdminMonthwiseFilterForm,CsvImportForm,DeliveryOptionForm,VendorZipCodeForm,VenFreeShpOrdValForm,
-                    FreeShippingOrderValueForm,VendorDelOptForm,VendorPayOptForm,SuperAdminVendorPayOptForm,CollectionRequestForm, NewDownloadOrdersForm)
+                    FreeShippingOrderValueForm,VendorDelOptForm,VendorPayOptForm,SuperAdminVendorPayOptForm,CollectionRequestForm, NewDownloadOrdersForm,FranchiseForm,ServicePointParamForm)
 from .models import SuperAdminDashboardPref, VendorAdminDashboardPref
-from checkout.models import VendorDelOpt,VendorPayOpt,PaymentGateway, PaymentGatewayParam,CollectionRequest,VendorDelApiParam, DhlAuthToken
+from checkout.models import VendorDelOpt,VendorPayOpt,PaymentGateway, PaymentGatewayParam,CollectionRequest,VendorDelApiParam, DhlAuthToken,ServPointZipCode,ServPoint
 from checkout.views import paypal_refund_amount
-from dashboard.forms import PaymentGatewayForm, PaymentGatewayParamForm, VendorPaymentGatewayForm
+from dashboard.forms import PaymentGatewayForm, PaymentGatewayParamForm, VendorPaymentGatewayForm,VendorAdminUserForm
 from catalog.models import VendorOrderComm
 from myutils.decimal_utils import round_decimal
 from mascat import models as mascat_models
@@ -9336,3 +9336,70 @@ def label_pdf_view(request,vendor_slug, order_id,template_name='dashboard/label_
     vendor = Vendor.objects.get(slug=vendor_slug)
     context={"vendor_slug":vendor_slug, "order_id":order_id, "vendor_title": vendor.title}
     return render(request,template_name, context)
+
+def superadmin_dashboard_franchisee_approval(request, template_name='dashboard/super_admin_franchisee_approval.html'):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+
+    vendor_qs = Vendor.objects.all()
+    return render(request, template_name, locals())
+
+VendoruserFormset = modelformset_factory(User,form=VendorAdminUserForm,can_delete=True, extra=1)
+
+def edit_franchisee(request,pk,template_name='dashboard/super_admin_franchisee_form.html'):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+
+    success_url = reverse('super_admin_franchisee_approval')
+    instance = Vendor.objects.get(pk=pk)
+    vendor = instance
+    vendor_admin_qs = VendorAdminUser.objects.filter(vendor=instance)
+
+    if request.method == "POST":
+        form = FranchiseForm(request.POST,request.FILES, instance=instance)
+        vendor_admin_formset =VendoruserFormset(request.POST,prefix='param')
+
+        if form.is_valid() and vendor_admin_formset.is_valid():
+            with transaction.atomic():
+                # pay_method = form.cleaned_data.pop('del_api_enum')
+                # py = DelApi.objects.filter(id=pk).update(del_api_enum=pay_method,**form.cleaned_data)
+
+                for v_form in vendor_admin_formset:
+                    if v_form.cleaned_data.get('id'):
+                        if not v_form.cleaned_data.get('DELETE'):
+                            v_up_dict= v_form.cleaned_data.copy()
+                            v_up_dict['id']=v_form.cleaned_data.get('id').id
+                            key=v_form.cleaned_data.get('key')
+                            v_up_dict.pop('DELETE')
+                            if key:
+                                User.objects.filter(id=v_form.cleaned_data.get('id').id).update(**v_up_dict)
+                        else:
+                            User.objects.filter(id=v_form.cleaned_data.get('id').id).delete()
+                    else:
+                        key=v_form.cleaned_data.get('key')
+                        if key:
+                            v_insta=v_form.save(commit=False)
+                            v_insta.vendor=instance
+                            v_insta.save()  
+                form.save()  
+                # form.save_m2m()
+            return HttpResponseRedirect(success_url)
+        else:
+            print(form.errors)
+            print(vendor_admin_formset.errors)
+    else:
+        form = FranchiseForm(instance=instance)
+        vendor_admin_formset =VendoruserFormset(prefix='param',queryset=vendor_admin_qs)
+
+    context = {'form':form,'slab_formset':vendor_admin_formset,'title':"Update Franchisee"}
+    return render(request, template_name,context )
+
+
+def super_admin_dashboard_servpoint(request, template_name='dashboard/super_admin_dashboard_servpoint.html'):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+
+    serv = ServPoint.objects.all()
+    return render(request, template_name, locals())
+
+ServePointParamFormset = modelformset_factory(ServPointZipCode,form=ServicePointParamForm,can_delete=True, extra=1)

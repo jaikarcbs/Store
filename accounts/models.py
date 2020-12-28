@@ -417,4 +417,14 @@ class SmsConfigParam(TimeStampedModel):
     def __str__(self):
         return "%s-%s" % (self.sms_config,self.key)
 
-   
+
+class MobileOTP(TimeStampedModel):
+    """
+    Description: Model Description
+    """
+    phone = models.CharField(max_length=20)
+    otp = models.IntegerField(max_length=6)
+    
+    class Meta:
+        verbose_name = "MobileOTP"
+        verbose_name_plural = "MobileOTP"

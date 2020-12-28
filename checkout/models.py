@@ -13,17 +13,20 @@ from django.core.exceptions import ObjectDoesNotExist
 from django.db import models
 from django.db.models import F
 from django.utils.safestring import mark_safe
-from django_extensions.db.models import TimeStampedModel, TitleDescriptionModel
+from django_extensions.db.models import TimeStampedModel, TitleDescriptionModel, TitleSlugDescriptionModel
 from myecommshop import apps_models
 from myecommshop.request_for_model import current_request
 from myutils.decimal_utils import round_decimal
+from django.conf import settings
 
 # tomm., if we are supporting a new del api, it needs to get into this list ***
-DEL_API_ENUM = (('dhl_uk', 'DHL Parcel UK'), ('self', 'Self Delivery'))
+if settings.ECOMM_COUNTRY == "UK":
+    DEL_API_ENUM = (('dhl_uk', 'DHL Parcel UK'), ('self', 'Self Delivery'))
+else:
+    DEL_API_ENUM = (('dunzo', 'Dunzo'), ('self', 'Self Delivery'))
 
 # tomm., if we are supporting a new payment gateway api, it needs to get into this list ***
 PG_API_ENUM = (('payumoney', 'Pay U Money'), ('paypal', 'Paypal'))
-
 
 class OrderCancelReason(TitleDescriptionModel):
     """predefined cancel reassons setup by platform
@@ -731,6 +734,10 @@ class Order(BaseOrderInfo):
 
     # boolean variable for on store purchase order
     on_store_purchase = models.BooleanField(default=False)
+
+    # boolean variable for service point shippinh
+    ship_to_serv_point = models.BooleanField(default=False)
+    ship_serv_point = models.ForeignKey("ServPoint", related_name='+', on_delete=models.CASCADE, blank=True, null=True)
 
 
     def save(self, *args, **kwargs):
@@ -3403,3 +3410,68 @@ class StockUpdateUser(TimeStampedModel):
     user = models.ForeignKey(User, null=True, related_name='+', on_delete=models.SET_NULL)
 
         
+"""
+there are service points which covers some pincodes from there user can
+pickup or they can use dunzo from there. it might be virtual shop or 
+some other shop from where one can take and go
+"""
+class ServPoint(TitleSlugDescriptionModel,TimeStampedModel):
+    """
+    Description: Model Description
+    """
+    phone_no = models.CharField(max_length=20)
+    address_1 = models.CharField(max_length=255, blank=True, null=True)
+    address_2 = models.CharField(max_length=255, blank=True, null=True)
+    state = models.ForeignKey(StateProvince, related_name='+', max_length=3, to_field="iso_code", blank=True, null=True, on_delete=models.PROTECT)
+    city = models.CharField(max_length=255, blank=True, null=True, verbose_name='City')
+    county = models.CharField(max_length=100, blank=True, null=True)
+    country = models.CharField(max_length=50, blank=True, null=True)
+    pincode = models.CharField(max_length=10, blank=True, null=True)
+    city_name = models.CharField(max_length=100, blank=True, null=True)
+    is_active = models.BooleanField(default=False)
+
+
+    class Meta:
+        verbose_name = "Service Point"
+        verbose_name_plural = "Service Points"
+
+    def __str__(self):
+        return self.title
+
+
+class ServPointZipCode(TimeStampedModel):
+    """
+    Description: Model Description
+    one service point can have serve multiple zipcode
+    """
+    serv_point = models.ForeignKey(ServPoint, related_name='servpoint_pincodes', on_delete=models.CASCADE, blank=True, null=True)
+    zipcode = models.ForeignKey(ZipCode, related_name='+', blank=True, null=True, on_delete=models.CASCADE)
+
+    class Meta:
+        verbose_name = "Service Point ZipCode"
+        verbose_name_plural = "Service Point ZipCodes"
+
+    
+
+
+class CustomerServPoint(TimeStampedModel):
+    """
+    Description: Model Description
+    one user will connected to one or multiple service points
+    """
+    servpoint_zipcode = models.ForeignKey(ServPointZipCode, related_name='customer_servpoints', on_delete=models.CASCADE, blank=True, null=True)
+    user = models.ForeignKey(User, related_name='+', on_delete=models.CASCADE, null=True, blank=True)
+
+    class Meta:
+        verbose_name = "Customer Service Point"
+        verbose_name_plural = "Customer Service Points"
+
+
+# have masters screen for above two screens and customer will select the screen while checkout
+# service availabilty also can include ServPointZipCode
+# manage service point deliveries
+
+
+
+
+

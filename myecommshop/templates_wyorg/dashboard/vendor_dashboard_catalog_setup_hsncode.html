@@ -196,8 +196,8 @@ table.dataTable tr th.select-checkbox.selected::after {
                         {% for hsncode in hsncode_qs %}
                         <tr>
                         <td>{{hsncode.title}}</td>
-                        <td>{{hsncode.description}}</td>
-                        <td>{{hsncode.chapter}}</td>
+                        <td>{{hsncode.description|default:""}}</td>
+                        <td>{{hsncode.chapter|default:""}}</td>
                         <td>
                           {% if use_shared_catalog == False %}
                           <a class="btn btn-outline-success" href="{% url 'vendor_dashboard_catalog_setup_edit_hsncode' vendor_slug=vendor_slug pk=hsncode.pk %}" > Edit</a> <a class="btn btn-outline-danger" href="{% url 'vendor_dashboard_catalog_setup_delete_hsncode' vendor_slug=vendor_slug pk=hsncode.pk  %}"> Delete</a>
