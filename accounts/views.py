@@ -73,7 +73,7 @@ from django.utils import timezone
 from django.utils.http import urlencode
 from formtools.wizard.views import SessionWizardView
 from myecommshop.settings import (EMAIL_HOST_USER, EMAIL_SUPERADMIN_USER,
-                                  SITE_URL, ECOMM_COUNTRY)
+                                  SITE_URL, ECOMM_COUNTRY, SITE_NAME)
 from myutils.forms import CaptchaForm
 from myutils.mail_utils import send_mail_util
 from myutils.msg91 import SendMessage, SendOTP
@@ -1871,7 +1871,7 @@ def ajax_signup(request, template_name='accounts/register.html'):
                     try:
                         mobiles = form_dict['phone']
 
-                        message = "Thank you for choosing Example-Store. We look forward to serve you."
+                        message = "Thank you for choosing %s We look forward to serve you." %SITE_NAME
                         SendMessage().send(mobiles, message)
                     except Exception as e:
                         logger.exception("error while sending account confirmation message to customer")
@@ -2170,7 +2170,9 @@ def ajax_mobile_validate(request):
                 # commented for testing, need to uncomment *********
                 otp = randint(100000, 999999)
                 mobile = data["phone"]
-                SendMessage().send(mobile, otp)
+                otp_message = "Dear Customer, %s is your OTP(One Time Password) to authenticate your mobile number to %s . Please Do not share it with anyone." %(otp, SITE_NAME)
+
+                SendMessage().send(mobile, otp_message)
 
                 try:
                     mobileotp = MobileOTP.objects.get(phone=mobile)
@@ -2254,7 +2256,9 @@ def ajax_mobile_validate(request):
             if "phone" in data and data["phone"] is not None:
                 otp = randint(100000, 999999)
                 mobile = data["phone"]
-                SendMessage().send(mobile, otp)
+                otp_message = "Dear Customer, %s is your OTP(One Time Password) to authenticate your mobile number to %s . Please Do not share it with anyone." %(otp, SITE_NAME)
+
+                SendMessage().send(mobile, otp_message)
                 try:
                     mobileotp = MobileOTP.objects.get(phone=mobile)
                     mobileotp.otp = otp
@@ -3417,7 +3421,9 @@ def resent_otp(request):
                 if ECOMM_COUNTRY == "IN":
                     otp = randint(100000, 999999)
                     mobile = data["phone"]
-                    SendMessage().send(mobile, otp)
+                    otp_message = "Dear Customer, %s is your OTP(One Time Password) to authenticate your mobile number to %s . Please Do not share it with anyone." %(otp, SITE_NAME)
+
+                    SendMessage().send(mobile, otp_message)
 
                     try:
                         mobileotp = MobileOTP.objects.get(phone=mobile)
@@ -3800,7 +3806,8 @@ def ajax_reset_password(request, template_name='accounts/reset_password.html'):
                     if "phone" in data and data["phone"] is not None:
                         otp = randint(100000, 999999)
                         mobile = data["phone"]
-                        SendMessage().send(mobile, otp)
+                        otp_message = "Dear Customer, %s is your OTP(One Time Password) to authenticate your mobile number to %s . Please Do not share it with anyone." %(otp, SITE_NAME)
+                        SendMessage().send(mobile, otp_message)
 
                         try:
                             mobileotp = MobileOTP.objects.get(phone=mobile)
