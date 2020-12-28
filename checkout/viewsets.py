@@ -844,20 +844,23 @@ class CreateOrderSerializer(serializers.Serializer):
             order_placed = True
         except checkout2.NotEnoughCreditError as e1:
             logger.exception("error while processing order.")
-            checkout_errors.append(
-                "Unable to place order. you do not have sufficient credit.")
+            msg = "Unable to place order. %s."%(e1)
+            checkout_errors.append(msg)
+            raise serializers.ValidationError({'error':msg})
             # return render(request, 'checkout/error.html', locals())
 
         except NoStockError as e2:
             logger.exception("error while processing order.")
-            checkout_errors.append(
-                "Unable to place order. Product -%s does not have sufficient stock." % (e2,))
+            msg = "Unable to place order. Product -%s does not have sufficient stock." % (e2,)
+            checkout_errors.append(msg)
+            raise serializers.ValidationError({'error':msg})
             # return render(request, 'checkout/error.html', locals())
 
         except Exception as e3:
             logger.exception("error while processing order.")
-            checkout_errors.append(
-                "Unexpected Error Occured. Unable to place order. ")
+            msg = "Unexpected Error Occured. Unable to place order. %s."%(e3)
+            checkout_errors.append(msg)
+            raise serializers.ValidationError({'error':msg})
             # return render(request, 'checkout/error.html', locals())
         else:
             pass
@@ -1052,6 +1055,8 @@ response-
 
             message = None
             is_payment_done = False
+            print(payment_method,'payment_method')
+            print(transaction_id,'transaction_id')
             if payment_method == 'cod':
                 send_sms_response_for_orders(request, "success", [instance.get_response_order()])
                 checkout2.send_order_notification(request, instance.get_response())

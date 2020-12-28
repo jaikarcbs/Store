@@ -348,6 +348,7 @@ text-shadow: rgb(176, 190, 217) 1px 1px, rgb(176, 190, 217) -1px -1px, rgb(176, 
                             <tr>
                                 <th>Name</th>
                                 <th>Parent</th>
+                                <th>Image</th>
                                 <th>Active</th>
                                 <th>Actions</th>
                             </tr>
@@ -357,6 +358,11 @@ text-shadow: rgb(176, 190, 217) 1px 1px, rgb(176, 190, 217) -1px -1px, rgb(176, 
                             <tr>
                                 <td>{{category.name}}</td>
                                 <td>{{category.parent|default_if_none:""}}</td>
+                                <td>{% if category.image %}
+                                                <img class="img-fluid" src="{{category.image.url}}" style="max-height:60px">
+                                                {% else %}
+                                                <img class="img-fluid" src="{{category.image}}" style="max-height:60px">
+                                                {% endif %}</td>
                                 <td>{{category.is_active|yesno:"Yes,No"}}</td>
                                 <td><a class="btn btn_outline_green" href="{% url 'shared_catalog_setup_edit_category' pk=category.pk %}"> Edit</a> <a class="btn btn-outline-danger" href="{% url 'shared_catalog_setup_delete_category' pk=category.pk  %}"> Delete</a></td>
                             </tr>
