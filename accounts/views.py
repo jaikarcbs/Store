@@ -1871,7 +1871,7 @@ def ajax_signup(request, template_name='accounts/register.html'):
                     try:
                         mobiles = form_dict['phone']
 
-                        message = "Thank you for choosing %s We look forward to serve you." %SITE_NAME
+                        message = "Thank you for choosing %s. We look forward to serve you." %SITE_NAME
                         SendMessage().send(mobiles, message)
                     except Exception as e:
                         logger.exception("error while sending account confirmation message to customer")
