@@ -95,14 +95,14 @@ from .forms import (ExampleFormSetHelper, OrderCancel2Form, OrderCancel3Form,Ord
 from .models import (CustomerCart, CustomerCartDesc, CustomerCartItem,
                      CustomerCategoryRewardPoint, CustomerSummary,
                      EmailSubscriber, RegisteredYearCode, UserAddress,
-                     UserPreferredVendor, UserProfile)
+                     UserPreferredVendor, UserProfile, MobileOTP)
 from catalog.models import Country
 
 from myutils.decimal_utils import round_decimal
 from checkout.views import paypal_refund_amount
 from cart import cart2
 from cart.cart2 import calc_shp_chargs,get_free_shp_charges,get_free_shp_charges_by_order_date
-
+from random import randint
 # Get an instance of a logger
 logger = logging.getLogger(__name__)
 
@@ -2168,45 +2168,81 @@ def ajax_mobile_validate(request):
         if req_type == 'otp_req':
             if "phone" in data and data["phone"] is not None:
                 # commented for testing, need to uncomment *********
-                #
-                send_otp = SendOTP()
-                if "email" in data and data["email"] is not None:
-                    try:
-                        validate_email(data["email"])
-                        resp = send_otp.send(mobile=data["phone"], email=data["email"])
-                    except ValidationError:
-                        resp = send_otp.send(mobile=data["phone"])
-                else:
-                    resp = send_otp.send(mobile=data["phone"])
+                otp = randint(100000, 999999)
+                mobile = data["phone"]
+                SendMessage().send(mobile, otp)
 
-                resp = {'message': "", 'type': "success"}
-                if resp.get('type', '') == 'success':
-                    status_code = status.HTTP_200_OK
-                else:
-                    resp['message'] = 'Something went wrong please try again.'
-                    status_code = status.HTTP_400_BAD_REQUEST
-                return HttpResponse(json.dumps(resp), status=status_code)
+                try:
+                    mobileotp = MobileOTP.objects.get(phone=mobile)
+                    mobileotp.otp = otp
+                    mobileotp.save()
+                except MobileOTP.DoesNotExist:
+                    MobileOTP.objects.create(otp=otp,phone=mobile)
+                    
+                status_code = status.HTTP_200_OK
+
+
+                # old msg91 code------------------------
+
+                # send_otp = SendOTP()
+                # if "email" in data and data["email"] is not None:
+                #     try:
+                #         validate_email(data["email"])
+                #         resp = send_otp.send(mobile=data["phone"], email=data["email"])
+                #     except ValidationError:
+                #         resp = send_otp.send(mobile=data["phone"])
+                # else:
+                #     resp = send_otp.send(mobile=data["phone"])
+
+                # resp = {'message': "", 'type': "success"}
+                # if resp.get('type', '') == 'success':
+                    # status_code = status.HTTP_200_OK
+                # else:
+                #     resp['message'] = 'Something went wrong please try again.'
+                #     status_code = status.HTTP_400_BAD_REQUEST
+                return HttpResponse(json.dumps({"type":"success","message":"otp sent successfully"}), status=status_code)
             else:
                 return HttpResponseBadRequest(json.dumps({"phone": "This field required."}),
                                               status=status.HTTP_400_BAD_REQUEST)
         if req_type == 'otp_verify':
             if "phone" in data and data["phone"] is not None:
+                mobile = data["phone"]
                 if "otp" in data and data["otp"] is not None:
                     otp = data["otp"]
-                    if len(otp) == int(settings.MSG91_OTP_LENGTH):
-                        # commented for testing, need to uncomment *********
-                        send_otp = SendOTP()
-                        resp = send_otp.verify(mobile=data["phone"], otp=otp)
-                        resp = {'message': "", 'type': "success"}
-                        if resp.get('type', '') == 'success':
-                            status_code = status.HTTP_200_OK
-                        else:
-                            status_code = status.HTTP_400_BAD_REQUEST
-                            resp['otp'] = '! Please check OTP entered is correct.'
-                            resp['message'] = str(resp.get('message', '')).replace('_', ' ').capitalize()
-                        return HttpResponse(json.dumps(resp), status=status_code)
+                    if len(otp) != 6:
+                        errors["otp"] = "Enter 6 digit valid otp."
+
                     else:
-                        errors["otp"] = "Enter " + settings.MSG91_OTP_LENGTH + " digit valid otp."
+                        resp = {'message': "", 'type': "success"}
+                        mobileotp = None
+                        try:
+                            mobileotp = MobileOTP.objects.get(phone=mobile)
+                        except MobileOTP.DoesNotExist:
+                            resp['otp'] = '! Please check OTP entered is correct.'
+                            status_code = status.HTTP_400_BAD_REQUEST
+                        if mobileotp and str(mobileotp.otp) == str(otp):
+                            status_code = status.HTTP_200_OK
+
+                        else:
+                            resp['otp'] = '! Please check OTP entered is correct.'
+                            status_code = status.HTTP_400_BAD_REQUEST
+                        return HttpResponse(json.dumps(resp), status=status_code)
+
+                    # old msg91 code------------------------
+                    # if len(otp) == int(settings.MSG91_OTP_LENGTH):
+                    #     # commented for testing, need to uncomment *********
+                    #     send_otp = SendOTP()
+                    #     resp = send_otp.verify(mobile=data["phone"], otp=otp)
+                    #     resp = {'message': "", 'type': "success"}
+                    #     if resp.get('type', '') == 'success':
+                    #         status_code = status.HTTP_200_OK
+                    #     else:
+                    #         status_code = status.HTTP_400_BAD_REQUEST
+                    #         resp['otp'] = '! Please check OTP entered is correct.'
+                    #         resp['message'] = str(resp.get('message', '')).replace('_', ' ').capitalize()
+                    #     return HttpResponse(json.dumps(resp), status=status_code)
+                    # else:
+                    #     errors["otp"] = "Enter " + settings.MSG91_OTP_LENGTH + " digit valid otp."
                 else:
                     errors["otp"] = "This field required."
             else:
@@ -2216,13 +2252,28 @@ def ajax_mobile_validate(request):
         if req_type == 'otp_resend':
             errors = {}
             if "phone" in data and data["phone"] is not None:
-                if "retrytype" in data and data["retrytype"] is not None:
-                    send_otp = SendOTP()
-                    resp = send_otp.resend(mobile=data["phone"], retrytype=data["retrytype"])
-                    # resp = {'message': "386c72726777323731383237", 'type': "success"}
-                    return HttpResponse(json.dumps(resp), status=status.HTTP_200_OK)
-                else:
-                    errors["retrytype"] = "This field required."
+                otp = randint(100000, 999999)
+                mobile = data["phone"]
+                SendMessage().send(mobile, otp)
+                try:
+                    mobileotp = MobileOTP.objects.get(phone=mobile)
+                    mobileotp.otp = otp
+                    mobileotp.save()
+                except MobileOTP.DoesNotExist:
+                    MobileOTP.objects.create(otp=otp,phone=mobile)
+                    
+                status_code = status.HTTP_200_OK
+                return HttpResponse(json.dumps({"type":"success","message":"otp sent successfully"}), status=status_code)
+
+                # old msg91 code------------------------
+                # if "retrytype" in data and data["retrytype"] is not None:
+                #     send_otp = SendOTP()
+                #     resp = send_otp.resend(mobile=data["phone"], retrytype=data["retrytype"])
+                #     # resp = {'message': "386c72726777323731383237", 'type': "success"}
+                #     return HttpResponse(json.dumps(resp), status=status.HTTP_200_OK)
+                # else:
+                #     errors["retrytype"] = "This field required."
+
             else:
                 errors["phone"] = "This field required."
             return HttpResponseBadRequest(json.dumps(errors), status=status.HTTP_400_BAD_REQUEST)

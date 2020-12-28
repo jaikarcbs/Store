@@ -28,7 +28,11 @@
                         </div>
                         <div class="form-group form-input-div d-none">
                             <input type="number" id="id_otp" name="otp" class="form-control textbox_ecom form-control-sm" placeholder="Enter OTP*" required>
+                            <a id="reg_resend_otp" href="#" class="resend pull-right font_size_12 color_green mt-2 mb-2" data-retry=0>Resend OTP?</a>
+                            {% comment %}
+                              
                             <a id="reg_resend_otp" href="#" class="pull-right font_size_12 color_green mt-2 mb-2" onclick="show_voicecall('reg_resend_otp','reg_voice_call')">Resend OTP?</a>
+                            {% endcomment %}
                             <a id="reg_voice_call" href="#" class="pull-right font_size_12 color_green mt-2 mb-2 hidden">Voice
                                 Call</a>
                         </div>
