@@ -2580,26 +2580,38 @@ def get_shipping_charges_after_return_item(order,order_item,return_quantity,orde
     # print(shipping_charges,total,'new_order_value',order.old_return_total)
     return shipping_charges,total
 
+class OrderReturnItemImageSerializer(serializers.ModelSerializer):
+    """docstring for OrderReturnItemImage"""
+    class Meta:
+        model = OrderReturnItemImage
+        fields = ('image',)
 
 
-class NewOrderReturnItemSerializer(serializers.Serializer):
+
+class NewOrderReturnItemSerializer(serializers.ModelSerializer):
     """docstring for NewOrderReturnItemSerializer"""
-    order =  serializers.CharField(required=True, allow_blank=True)
-    order_item =  serializers.CharField(required=False, allow_blank=True)
+    # order =  serializers.CharField(required=True, allow_blank=True)
+    # order_item =  serializers.CharField(required=False, allow_blank=True)
     quantity_to_return= serializers.IntegerField(required=False)
     reason= serializers.CharField(required=True, allow_blank=True)
-    comments= serializers.CharField(required=False, allow_blank=True)
+    comment= serializers.CharField(required=False, allow_blank=True)
+    images = OrderReturnItemImageSerializer(many=True)
 
+    class Meta:
+        model = OrderReturnItem
+        fields = ('order','order_line','quantity_to_return','reason','comment','images')
 
     def create(self, validated_data):
-        print(validated_data,'validated_data')
+        print(validated_data,'validated_data-----------')
         request = self.context.get('request')
         reason = validated_data.get("reason")
         order_id = validated_data.get("order")
-        item_id = validated_data.get("order_item")
+        item_id = validated_data.get("order_line")
         return_quantity = validated_data.get("quantity_to_return")
-        comments = validated_data.get("comments")
-        images = dict((request.data).lists()).get('image',None)
+        comment = validated_data.get("comment")
+        images = validated_data.get("images")
+
+        # images = dict((request.data).lists()).get('image',None)
 
         try:
             con = OrderReturnReason.objects.get(id=reason)
@@ -2620,7 +2632,7 @@ class NewOrderReturnItemSerializer(serializers.Serializer):
                 "order" : order,
                 "vendor_id" :order.vendor_id,
                 "reason":con,
-                "comments":validated_data.get("comments"),
+                "comment":validated_data.get("comment"),
                 "status" : OrderReturn.SUBMITTED,
                 "customer" : request.user,
                 }
@@ -2668,14 +2680,15 @@ class NewOrderReturnItemSerializer(serializers.Serializer):
                         raise serializers.ValidationError({'error':'Please add images. !'})
 
                     for file in images:
-                        if file:
-                            OrderReturnItemImage.objects.create(order_return_item=order_return_item,image=file)
+                        img = file.get('image')
+                        if img:
+                            OrderReturnItemImage.objects.create(order_return_item=order_return_item,image=img)
                
                 ReturnProductStockRecord.objects.create(
                     order_return=order_return, order_return_item=order_return_item, order=order, vendor_product=orderitem.vendor_product, quantity=return_quantity)
                 order.old_return_total = new_order_value
                 order.save()
-                send_item_order_return_notification(request,order,comments,reason,"Submitted",order_return)
+                send_item_order_return_notification(request,order,comment,reason,"Submitted",order_return)
             else:
                 raise serializers.ValidationError({'error':'Cant Return More than order quantity !'})
         
@@ -2740,20 +2753,26 @@ class OrderReturnItemView(APIView):
         order_id = kwargs.get('order_id')
         item_id = kwargs.get('item_id')
         # images = dict((request.data).lists())['image']
-        data_dict = {}
-        # print(request.data,'request.data')
-        reason = request.data.get("reason")
-        comments = request.data.get("comment")
-        quantity_to_return = request.data.get("quantity_to_return")
-        data_dict.update({'reason': reason,"comments":comments, 'order' : order_id,'order_item':item_id,'quantity_to_return':quantity_to_return})
-        print(data_dict,'data_dict')
-        serializer = NewOrderReturnItemSerializer(data=data_dict,  context={'request': request, })
-        if serializer.is_valid():
-            with transaction.atomic():
-                serializer.save()
+        data_dict = []
+        print(request.data,'request.data')
+        # reason = request.data.get("reason")
+        # comments = request.data.get("comment")
+        # comments = request.data.get("comment")
+        # images = request.data.get("images")
+        # quantity_to_return = request.data.get("quantity_to_return")
+        # # images_list = [img for img in images] 
+        # data_dict = ([{'reason': reason,'images':img,"comments":comments, 'order' : order_id,'order_line':item_id,'quantity_to_return':quantity_to_return} for img in images])
+        # print(data_dict,'data_dict')
+        serializer = NewOrderReturnItemSerializer(data=request.data, context={'request': request, })
+        # print(serializer,'=================')
+        if serializer.is_valid(raise_exception=True):
+            # print(serializer.is_valid())
+            # print(serializer.errors)
+            # print(serializer.data,'dddddddddd')
+            # # with transaction.atomic():
+            serializer.save()
             response = {"message":"Your order item return request has been successfully submitted."}
             return Response(response, status=201)
-        else:
-            return Response(serializer.errors, status=400)
+        return Response(serializer.errors, status=400)
 
 
