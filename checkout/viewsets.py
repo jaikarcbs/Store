@@ -858,7 +858,7 @@ class CreateOrderSerializer(serializers.Serializer):
 
         except Exception as e3:
             logger.exception("error while processing order.")
-            msg = "Unexpected Error Occured. Unable to place order. %s."%(e1)
+            msg = "Unexpected Error Occured. Unable to place order. %s."%(e3)
             checkout_errors.append(msg)
             raise serializers.ValidationError({'error':msg})
             # return render(request, 'checkout/error.html', locals())

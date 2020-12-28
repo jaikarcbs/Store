@@ -240,7 +240,7 @@ def process_order_api(request, form_dict):
     except Exception as e:
         logger.exception("error while getting carts for checkout:")
 
-        pass
+        # pass
         # print e
     else:
         pass
