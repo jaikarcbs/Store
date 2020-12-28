@@ -264,6 +264,7 @@ def process_order_api(request, form_dict):
             checkout_order_list.append({'order_number': order.id,'payment_method':order.payment_method,'message': '', 'transaction_id': transaction_id, 'order': order, 'order_items': order_items, })
         except Exception as e:
             logger.exception("error while create order:")
+            raise Exception(e)
         #     pass
         #     # print e
 
@@ -283,6 +284,7 @@ def process_order_api(request, form_dict):
             profile.set_2(request, form_dict)
     except Exception as e:
         logger.exception("error while updating user profile with latest billing shipping info:")
+        raise Exception(e)
     #     pass
     #     # print e
     # else:
