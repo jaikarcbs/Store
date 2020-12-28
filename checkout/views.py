@@ -1456,6 +1456,7 @@ def ship_to_service_point(request):
             initial_shipping_data_dict['shipping_zip'] = shipping_addr_dict['pincode']
             initial_shipping_data_dict['billing_address_same_as_shipping_address'] = False
             # UserAddress.objects.get(userprofile_insro)
+            shipping_addr_instance = None
             try:
                 # pass
                 shipping_addr_instance = UserAddress.objects.get(user_name=userprofile_ins, address_type="shipping_information", name=shipping_addr_dict['title'])
