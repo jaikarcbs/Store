@@ -1,7 +1,7 @@
 from catalog.models import Vendor, VendorAdminUser
 from cart import cart2
 from executive.views import calculate_commission_for_executive
-from .models import Order, OrderItem , OrderItemTax,OrderPayment,ServiceCode, ConsignStatus,DelChoiceSvcCodeMap,SvcCodeDelSlotMap, OrdCnsgnStatus
+from .models import Order, OrderItem,NoStockError , OrderItemTax,OrderPayment,ServiceCode, ConsignStatus,DelChoiceSvcCodeMap,SvcCodeDelSlotMap, OrdCnsgnStatus
 from .forms import CheckoutForm,PayPalCheckoutForm
 from myecommshop import settings
 from django.urls import reverse
@@ -259,9 +259,14 @@ def process_order_api(request, form_dict):
         try:
             order, order_items = create_order_2(request, form_dict, transaction_id, cart)
             # update_reward_points(request, order_items)
-            print("order", order)
+            # print("order", order)
             # print "order_items", order_items
             checkout_order_list.append({'order_number': order.id,'payment_method':order.payment_method,'message': '', 'transaction_id': transaction_id, 'order': order, 'order_items': order_items, })
+        except NoStockError as e2:
+            msg = "Unable to place order. Product -%s does not have sufficient stock." % (e2,)
+            logger.exception("error while processing order.%s"%(e2))
+            # checkout_errors.append(msg)
+            raise NoStockError(e2)
         except Exception as e:
             logger.exception("error while create order:")
             raise Exception(e)
