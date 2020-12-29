@@ -97,9 +97,12 @@
                                                     </form>
                                                     
                                                     <span class="ml-3 mt-1">x{{ item.get_price}} </span>
+                                                    {% if item.get_discount_percent %}
                                                     <strike class="text-muted ml-3 mt-1">
                                                     <strong>{{ item.get_price_incl_tax|currency }}</strong>
                                                     </strike>
+                                                        
+                                                    {% endif %}
                                                 </div>
                                             </div>
                                             <div class="col-md-4 col-sm-4 col-4 card-body text-right">
