@@ -23,7 +23,7 @@ from django.http import Http404
 from django.shortcuts import get_object_or_404, render_to_response
 from django.template import RequestContext
 from myecommshop.settings import (EMAIL_HOST_USER, EMAIL_SUPERADMIN_USER,
-                                  SITE_URL,ECOMM_COUNTRY)
+                                  SITE_URL,ECOMM_COUNTRY, SITE_NAME)
 from myutils.mail_utils import send_mail_util
 from myutils.msg91 import SendMessage
 from myutils.rest_utils import DefaultsMixin
@@ -477,7 +477,7 @@ def user_profile_register(request):
             try:
                 mobiles = user_profile.phone
 
-                message = "Thank you for choosing Example-Store. We look forward to serve you."
+                message = "Thank you for choosing %s. We look forward to serve you." %SITE_NAME
                 SendMessage().send(mobiles, message)
             except Exception as e:
                 logger.exception("error while sending account confirmation message to customer")
