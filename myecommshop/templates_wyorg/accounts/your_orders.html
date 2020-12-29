@@ -301,14 +301,19 @@ color: green;
 
                                 <div class="col-md-3 col-xs-6 col-sm-6 mx-auto">
                                       <span class="mb-0">
-                                        <strong>{% if order.order.status == shipped %}
-                                                SHIPPED TO:
-                                        
-                                        
+                                        <strong>
+                                            {% comment %}
+                                                
+                                            {% if order.order.status == shipped %}
+                                                DELIVERED TO :
                                         {% elif order.order.status == completed %}
-                                                SHIPPED TO: 
+                                            {% endcomment %}
+                                        
+                                        
+                                        {% if order.order.status == completed %}
+                                                DELIVERED TO : 
                                         {% else %}
-                                                SHIP TO:
+                                                DELIVER TO :
                                         {% endif %}</strong>
                                       </span>
                                         <span class="d-color-secondary">
@@ -389,11 +394,7 @@ color: green;
 
                                 
                                     <button id="Cancel_order_1__1" class="btn btn_green  border_radius btn-sm btn-block mt-3" data-toggle="modal" data-target="#myModal2" data-url="{% url "get_reorder_modal" %}?orderId={{ order.order.id }}&vpId={{ oi.order_item.vendor_product_id }}"> BUY AGAIN</button>
-                                {% if order.order.status == completed %}
-
-                                    <button id="Return-or-replace-items_1" data-toggle="modal" data-target="#order_return_modal" data-url="{% url 'order_return' order_id=order.order.id %}" class="
-                                    btn btn_outline_green border_radius btn-sm btn-block">RETURN</button></a>
-                                {% endif %}
+                                
                             </div>
 
                             {% endwith %}
@@ -468,7 +469,11 @@ color: green;
                                         <strong>CANCEL ORDER </strong></a>
                                     {% endif %}
                                     {% endif %}
-                                
+                                {% if order.order.status == completed %}
+
+                                    <button id="Return-or-replace-items_1" data-toggle="modal" data-target="#order_return_modal" data-url="{% url 'order_return' order_id=order.order.id %}" class="
+                                    btn btn_outline_green border_radius btn-sm btn-block">RETURN</button></a>
+                                {% endif %}
                                 </div>
                             </p>
                             <p class="mb-0 ml-auto"><span>TOTAL: </span>
@@ -493,7 +498,7 @@ color: green;
 <div class="modal-dialog ">
 <div class="modal-content">
 <div class="modal-header border-0">
-    <button type="button" class="close" data-dismiss="modal">&times;</button>
+    
 </div>
 <div class="modal-body order-return-modal add-query">
 <div id="mymodal_body">
@@ -587,14 +592,19 @@ aria-labelledby="myModalLabel">
 
                                 <!-- <div class="col-12"> -->
                                       <p class="mb-0">
-                                        <strong>{% if order.order.status == shipped %}
-                                                SHIPPED TO:
-                                        
-                                        
+                                        <strong>
+                                            {% comment %}
+                                                
+                                            {% if order.order.status == shipped %}
+                                                DELIVERED TO :
                                         {% elif order.order.status == completed %}
-                                                SHIPPED TO: 
+                                            {% endcomment %}
+                                        {% if order.order.status == completed %}
+                                        
+                                        
+                                                DELIVERED TO : 
                                         {% else %}
-                                                SHIP TO:
+                                                DELIVER TO :
                                         {% endif %}</strong>
                                       </span>
                                         <span class="d-color-secondary">
@@ -741,7 +751,7 @@ aria-labelledby="myModalLabel">
                         </p>
                         {% endif %}</span>&nbsp;|
                             <div class="col-3">
-                                {% if order.order.status == submitted  and order.order.status != cancelled %}
+                                {% if order.order.status == submitted  and order.order.status != cancelled and order.order.status != shipped%}
                                   {% if not request.user.is_authenticated and not request.user.is_staff and not request.user.is_superuser %}
                                   <div class="nav-item ml-2 mt-2 clk_FormReq color_pink" id="login" style="padding-top:10px;">
                                     <a role='button' href="{% url 'login' %}">
@@ -837,14 +847,19 @@ aria-labelledby="myModalLabel">
 
                                 <div class="col-sm-3 mx-auto">
                                       <span class="mb-0">
-                                        <strong>{% if order.order.status == shipped %}
-                                                SHIPPED TO:
-                                        
-                                        
+                                        <strong>
+                                            {% comment %}
+                                                
+                                            {% if order.order.status == shipped %}
+                                                DELIVERED TO :
                                         {% elif order.order.status == completed %}
-                                                SHIPPED TO: 
+                                            {% endcomment %}
+                                        {% if order.order.status == completed %}
+                                        
+                                        
+                                                DELIVERED TO : 
                                         {% else %}
-                                                SHIP TO:
+                                                DELIVER TO :
                                         {% endif %}</strong>
                                       </span>
                                         <span class="d-color-secondary">
