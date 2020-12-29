@@ -1213,9 +1213,9 @@ def return_order_transaction(order_return_dict, order_return_items, order, order
         actual_order_quantity = item_dict.get('actual_order_quantity')
          
         if return_quantity and return_opt:
-            refund_amt = item_dict.get('refund_amt')
+            refund_amt = item_dict.get('refund_amount')
             print(refund_amt,'asadd')
-            refund_amt_total += refund_amt
+            refund_amt_total += decimal.Decimal(refund_amt)
             print(refund_amt_total,'return_amount_total')
             if settings.ECOMM_COUNTRY == "UK":
                 # old_order_value = round_decimal(order.order_total - refund_amt_total)
@@ -1422,31 +1422,34 @@ def order_return(request, order_id, template_name="registration/order_return_par
             for i in refund_opt:
                 refund_opt = i.get("refund_opt")
             order_return_form = OrderReturn2Form(request.POST, refund_opt=refund_opt)
-        if order_return_form.is_valid():
-            try:
-                with transaction.atomic():
-                    order_return = return_order_transaction(order_return_form.cleaned_data,
-                                                            order_return_item_formset.cleaned_data, order, order_items,
-                                                            request)
+            if order_return_form.is_valid():
+                try:
+                    with transaction.atomic():
+                        order_return = return_order_transaction(order_return_form.cleaned_data,
+                                                                order_return_item_formset.cleaned_data, order, order_items,
+                                                                request)
 
-            except OrderReturnException as return_err:
+                except OrderReturnException as return_err:
 
-                # log
-                messages.add_message(request, messages.ERROR, return_err.message)
+                    # log
+                    messages.add_message(request, messages.ERROR, return_err.message)
+                    return render(request, "registration/order_return_partial2.html", locals())
+
+                except Exception as e:
+                    # log
+                    # print e
+                    logger.exception("Error occured while returning order")
+                    messages.add_message(request, messages.ERROR, "Error occured")
+                    return render(request, "registration/order_return_partial2.html", locals())
+                    # raise e
+
+                return HttpResponse("Order Return request has been  submitted.")
+            else:
+
+                print(order_return_form.errors)
                 return render(request, "registration/order_return_partial2.html", locals())
-
-            except Exception as e:
-                # log
-                # print e
-                logger.exception("Error occured while returning order")
-                messages.add_message(request, messages.ERROR, "Error occured")
-                return render(request, "registration/order_return_partial2.html", locals())
-                # raise e
-
-            return HttpResponse("Order Return request has been  submitted.")
         else:
 
-            print(order_return_form.errors)
             print(order_return_item_formset.errors)
 
             return render(request, "registration/order_return_partial2.html", locals())

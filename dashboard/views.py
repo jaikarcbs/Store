@@ -92,7 +92,7 @@ from .forms import (AirwayBillNoUpdateForm, AttributeoptionForm, BrandForm,
 from .models import SuperAdminDashboardPref, VendorAdminDashboardPref
 from checkout.models import VendorDelOpt,VendorPayOpt,PaymentGateway, PaymentGatewayParam,CollectionRequest,VendorDelApiParam, DhlAuthToken,ServPointZipCode,ServPoint
 from checkout.views import paypal_refund_amount
-from dashboard.forms import PaymentGatewayForm, PaymentGatewayParamForm, VendorPaymentGatewayForm,VendorAdminUserForm
+from dashboard.forms import PaymentGatewayForm, PaymentGatewayParamForm, VendorPaymentGatewayForm,VendorAdminUserForm,ServicePointForm
 from catalog.models import VendorOrderComm
 from myutils.decimal_utils import round_decimal
 from mascat import models as mascat_models
@@ -9403,3 +9403,32 @@ def super_admin_dashboard_servpoint(request, template_name='dashboard/super_admi
     return render(request, template_name, locals())
 
 ServePointParamFormset = modelformset_factory(ServPointZipCode,form=ServicePointParamForm,can_delete=True, extra=1)
+
+def add_servicepoint(request,template_name='dashboard/super_admin_dashboard_servicepoint_form.html'):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+            return render(request, '404.html')
+
+    success_url = reverse('servicepoint_list')
+    service_qs = ServPoint.objects.all()
+
+    if request.method == 'POST':
+        form = ServicePointForm(request.POST)
+        servpoint_formset = ServePointParamFormset(request.POST,prefix='servpoint')
+
+        if form.is_valid() and servpoint_formset.is_valid():
+             with transaction.atomic():
+                service = form.save(commit=False)
+                service.save()
+                for svc_point in servpoint_formset:
+                    svc = svc_point.cleaned_data
+                    if svc:
+                        servpoint = svc_point.save(commit=False)
+                        servpoint.serv_point = service
+                        servpoint.save()
+
+             return HttpResponseRedirect(success_url)
+    else:
+        form = ServicePointForm()
+        servpoint_formset = ServePointParamFormset(prefix='servpoint',queryset=ServPointZipCode.objects.none())
+    context = {'service_qs':service_qs,'form':form,'service_formset':servpoint_formset,'title':"Add Serviece Code"}
+    return render(request, template_name,context )

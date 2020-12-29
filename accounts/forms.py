@@ -1458,6 +1458,7 @@ class OrderReturnItemForm(forms.ModelForm):
         super(OrderReturnItemForm, self).__init__(*args, **kwargs)
         self.fields['refund_amt'].widget=forms.HiddenInput()
         self.fields['images'].required=False
+        self.fields['refund_amt'].required=False
         if settings.ECOMM_COUNTRY == "UK":
             self.fields['refund_opt'].widget=forms.HiddenInput()
             self.fields['refund_amount'].required=False

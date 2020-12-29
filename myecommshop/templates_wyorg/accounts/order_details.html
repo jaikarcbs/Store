@@ -129,7 +129,7 @@ padding-bottom : 10px !important;
           </div>
           {% endcomment %}
         
-
+      {% include "messages.html" %}
      <div class="container mt-5 mb-5">
         <h5><strong>Order Details</strong></h5>
         <hr>
@@ -243,9 +243,7 @@ padding-bottom : 10px !important;
                           </span>
                           {% endif %}
                         <button class="btn btn_green border_radius btn-sm btn-block mt-3" id="Cancel_order_1__1" href="" data-toggle="modal" data-target="#myModal2" data-url="{% url 'get_reorder_modal' %}?orderId={{ order.id }}&vpId={{ oi.vendor_product_id }}" role="button" style="width:250px;"> BUY AGAIN </button>
-                        <button id="Return-or-replace-items_1" data-toggle="modal" data-target="#myModal2" data-url="{% url 'order_return' order_id=order.id %}" class="
-                                    btn btn_outline_green border_radius btn-sm btn-block">RETURN</button>
-                        
+                     
                     <!-- {% if last_30_days_from_today < order.order_date %} 
 
                         <a href="{% url 'order_tracking' %}?orderId={{ order.id }}" class="d-button-text" role="button" id="d-autoid-3-announce">
@@ -258,12 +256,25 @@ padding-bottom : 10px !important;
           {% endfor %}
         <!-- </div> -->
          </div>
-        {% if order.status != completed and order.status != cancelled %}
+        {% if order.status != completed and order.status != cancelled and order.status != shipped %}
          <div class="card-footer border-0 font_size_14">
                 <div class="row pl-3 pr-3 mb-0">
                     <a id="Cancel_order_1__1" href="" class="d-button-text color_pink" data-toggle="modal" data-target="#myModal2" data-url="{% url 'order_cancel_partial' order_id=order.id %}" role="button" style="width:250px;"><strong>CANCEL ORDER</strong></a>
                 </div>
           </div>
+        {% endif %}
+         {% if order.status == completed %}
+         <div class="card-footer border-0 font_size_14">
+                <div class="row pl-3 pr-3 mb-0 pull-center">
+                    <div class="col-md-5 text-center">
+                    </div>
+                    <div class="col-md-3 text-center">
+                    
+                        <a id="Return-or-replace-items_1" data-toggle="modal" data-target="#myModal2" data-url="{% url 'order_return' order_id=order.id %}" class="
+                                    btn btn_outline_green border_radius btn-sm btn-block">RETURN</a>
+                    </div>
+                </div>
+        </div>
         {% endif %}
      </div>
     </div>
@@ -308,8 +319,8 @@ padding-bottom : 10px !important;
 </div>
 </div>
 <div class="modal" id="cancel_order_modal">
-        <div class="modal-dialog">
-            <div class="modal-content">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content col-lg-12 col-md-12 col-sm-12 col-xs-12">
                 <div class="modal-header border-0">
                     <button type="button" class="close ml-auto" data-dismiss="modal">&times;</button>
                 </div>
@@ -341,8 +352,8 @@ padding-bottom : 10px !important;
     </div>
 
 <div class="modal fade order-return" id="myModal2" tabindex="-1" role="dialog" aria-labelledby="myModalLabel">
-  <div class="modal-dialog">
-    <div class="modal-content">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content col-lg-12 col-md-12 col-sm-12 col-xs-12">
       <div class="modal-header border-0">
         <!-- <button type="button" class="close" data-dismiss="modal">&times;</button> -->
       </div>
@@ -360,8 +371,8 @@ padding-bottom : 10px !important;
 <!-- order return detail modal start -->
 <!-- Modal -->
 <div class="modal fade order-return" id="order_return_modal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel">
-  <div class="modal-dialog" role="document">
-    <div class="modal-content">
+  <div class="modal-dialog " role="document">
+    <div class="modal-content ">
       <div class="modal-header">
         <a type="button" class="close" data-dismiss="modal" aria-label="Close">
           <span aria-hidden="true">&times;</span>
