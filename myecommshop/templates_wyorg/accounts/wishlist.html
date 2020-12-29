@@ -279,13 +279,18 @@
                                                 {% endif %}
                                                 </span>
                                             </div>
+                                        {% if  p.product.brand_info.title %}
                                             <div class="d-row no-margin">
-                                                <span class="d-prod-vendorname">seller
-                                                    <a title="{{ p.vendor.title }}" class="color_dark" href="{% url 'vendor_catalog' p.vendor.slug %}">
-                                                        {{ p.vendor.title|title }}
+                                                <span class="d-prod-vendorname">By
+                                                    <a title="{{ p.product.brand_info.title }}" class="color_dark" href="{% url 'vendor_catalog' p.vendor.slug %}">
+                                                        {{ p.product.brand_info.title|title }}
+
+
+
                                                     </a>
                                                 </span>
                                             </div>
+                                            {% endif %}
                                             <a class="card-text color_dark limit_prod_name d-prod-pricehlink" href="{% url 'catalog_product' product_slug=p.product.slug %}?vendor_slug={{ p.vendor.slug }}">
                                                 <div class="p-1  mb-2">
                                                     {% if p.get_discount_percent > 0 %}

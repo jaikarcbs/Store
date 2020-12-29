@@ -57,9 +57,18 @@
             {#                </span>#}
             {#            </div>#}
             <div class="d-row no-margin">
+                {% comment %}
+                    
                 <span class="d-prod-vendorname">seller
                     <a title="{{ p.vendor.title }}" href="{% url 'vendor_catalog' p.vendor.slug %}">
                     {{ p.vendor.title|title }}
+                    </a>
+                </span>
+
+                {% endcomment %}
+                <span class="d-prod-vendorname">by
+                    <a title="{{ p.brand_info.title }}" href="{% url 'browse_site_brand_catalog_land' p.brand_info.slug %}">
+                    {{ p.brand_info.title|title }}
                     </a>
                 </span>
             </div>

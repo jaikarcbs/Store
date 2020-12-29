@@ -13,7 +13,7 @@ from executive.models import (BannerItem, CommissionAgainstOrder,
                               CommissionSlab, Executive,
                               ExecutiveCollectedOffer, ExecutiveCustomer,
                               OfferBanner, Payment, PaymentLine, Resource)
-from myecommshop.settings import EMAIL_SUPERADMIN_USER, SITE_URL
+from myecommshop.settings import EMAIL_SUPERADMIN_USER, SITE_URL, SITE_NAME
 from myutils.mail_utils import send_mail_util
 from myutils.msg91 import SendMessage
 from myutils.rest_utils import DefaultsMixin
@@ -223,7 +223,7 @@ def executive_register(request):
             try:
                 mobiles = executive.phone
 
-                message = "Thank you for choosing Example-Store. We look forward to serve you."
+                message = "Thank you for choosing %s. We look forward to serve you." %SITE_NAME
                 SendMessage().send(mobiles, message)
             except Exception as e:
                 logger.exception("error while sending account confirmation message to executive")

@@ -262,11 +262,11 @@ height: 60px;
             <div class="" style="padding-left:40px">
                 <div class="d-text-center d-fixed-left-grid-col d-col-right" style="padding-left:1%;float:left;">
                     <div class="d-row d-spacing-none d-grid-vertical-align d-grid-center canvas ie7-width-96" style="opacity: 1;">
+                        {% comment %}
                     {% if vendor_product.discount_percent > 0 %}
                         <span class="badge badge_pink top-left" style="margin-left:20px;">{{ vendor_product.discount_percent|floatformat }}% off</span>
-                    {% else %}
-                        <span class="badge badge_pink top-left" style="margin-left:20px;">{{ vendor_product.discount_percent|floatformat }}% off</span>
                     {% endif %}
+                        {% endcomment %}
                         <div class="main-image d-none d-sm-none d-md-block d-xl-block d-lg-block">
                             {% if vendor_product.product.image %}
                             <img class="show-img col-12 mb-2 img-fluid main_img_center main_image_fixed" src="{{ vendor_product.product.image.url }}" alt="{{ vendor_product.product.title }}" data-origin="{{ vendor_product.product.image.url }}" data-zoom-image="{{ vendor_product.product.image.url }}" style="max-height:500px;" />
@@ -287,8 +287,6 @@ height: 60px;
                         <div class="absolute_center border ml-2 ">
                     {% if vendor_product.discount_percent > 0 %}
                         <span class="badge badge_pink top-left" style="margin-left:20px;">{{ vendor_product.discount_percent|floatformat }}% off</span>
-                    {% else %}
-                        <span class="badge badge_pink top-left" style="margin-left:20px;">{{ vendor_product.discount_percent|floatformat }}% off</span>
                     {% endif %}
                             <a href="{{ vendor_product.product.image.url }}">
                                 <img src="{{ vendor_product.product.image.url }}" class="" alt="{{ vendor_product.product.title }}" data-origin="{{ vendor_product.product.image.url }}" data-zoom-image="{{ vendor_product.product.image.url }}" style="max-height:60px;"/>
@@ -298,8 +296,6 @@ height: 60px;
                             {% if vendor_product.product.image2 %}
                         <div class="absolute_center border  ml-2">
                     {% if vendor_product.discount_percent > 0 %}
-                        <span class="badge badge_pink top-left" style="margin-left:20px;">{{ vendor_product.discount_percent|floatformat }}% off</span>
-                    {% else %}
                         <span class="badge badge_pink top-left" style="margin-left:20px;">{{ vendor_product.discount_percent|floatformat }}% off</span>
                     {% endif %}
                             <a href="{{ vendor_product.product.image2.url }}">
@@ -311,8 +307,6 @@ height: 60px;
                         <div class="absolute_center border  ml-2">
                     {% if vendor_product.discount_percent > 0 %}
                         <span class="badge badge_pink top-left" style="margin-left:20px;">{{ vendor_product.discount_percent|floatformat }}% off</span>
-                    {% else %}
-                        <span class="badge badge_pink top-left" style="margin-left:20px;">{{ vendor_product.discount_percent|floatformat }}% off</span>
                     {% endif %}
                             <a href="{{ vendor_product.product.image3.url }}">
                                 <img src="{{ vendor_product.product.image3.url }}" class="" alt="{{ vendor_product.product.title }}" data-origin="{{ vendor_product.product.image3.url }}" data-zoom-image="{{ vendor_product.product.image3.url }}" style="max-height:60px;"/>
@@ -322,8 +316,6 @@ height: 60px;
                             {% if vendor_product.product.image4 %}
                         <div class="absolute_center border  ml-2">
                     {% if vendor_product.discount_percent > 0 %}
-                        <span class="badge badge_pink top-left" style="margin-left:20px;">{{ vendor_product.discount_percent|floatformat }}% off</span>
-                    {% else %}
                         <span class="badge badge_pink top-left" style="margin-left:20px;">{{ vendor_product.discount_percent|floatformat }}% off</span>
                     {% endif %}
                             <a href="{{ vendor_product.product.image4.url }}">

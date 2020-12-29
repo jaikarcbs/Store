@@ -36,11 +36,19 @@
 
      <nav class="breadcrumb breadcrumb_ecom font_size_12 mt-3">
         <a class="breadcrumb-item" href="{% url 'new_home' %}"><img src="/static/dist/images/icon_home.svg"></a>
+        {% comment %}
         {% if request.user.is_superuser %}
-        <a  class="breadcrumb-item" href="{% url 'superadmin_dashboard_order' %}">Order Summary</a>
           {% else %}
- <a  class="breadcrumb-item" href="{% url 'vendor_dashboard_order' vendor_slug=vendor_slug %}">Order Summary</a>{%endif%}
+         {%endif%}
+        {% endcomment %}
 
+
+        
+         {% if vendor_slug %}
+         <a  class="breadcrumb-item" href="{% url 'vendor_dashboard_order' vendor_slug=vendor_slug %}">Order Summary</a>
+        {% else %}         
+        <a  class="breadcrumb-item" href="{% url 'superadmin_dashboard_order' %}">Order Summary</a>
+        {% endif %}
         <span class="breadcrumb-item active">Pending Orders</span>
     </nav>
            

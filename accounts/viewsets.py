@@ -23,7 +23,7 @@ from django.http import Http404
 from django.shortcuts import get_object_or_404, render_to_response
 from django.template import RequestContext
 from myecommshop.settings import (EMAIL_HOST_USER, EMAIL_SUPERADMIN_USER,
-                                  SITE_URL,ECOMM_COUNTRY)
+                                  SITE_URL,ECOMM_COUNTRY, SITE_NAME)
 from myutils.mail_utils import send_mail_util
 from myutils.msg91 import SendMessage
 from myutils.rest_utils import DefaultsMixin
@@ -49,6 +49,11 @@ from rest_framework.generics import UpdateAPIView
 from django.utils.translation import gettext_lazy as _
 from django.conf import settings
 import myutils.postcodes  as postcodes
+
+from drf_extra_fields.fields import Base64ImageField
+from django.core.files.base import ContentFile
+import base64
+
 api  = postcodes.Api(debug_http=True)
 
 # Get an instance of a logger
@@ -477,7 +482,7 @@ def user_profile_register(request):
             try:
                 mobiles = user_profile.phone
 
-                message = "Thank you for choosing Example-Store. We look forward to serve you."
+                message = "Thank you for choosing %s. We look forward to serve you." %SITE_NAME
                 SendMessage().send(mobiles, message)
             except Exception as e:
                 logger.exception("error while sending account confirmation message to customer")
@@ -2580,6 +2585,15 @@ def get_shipping_charges_after_return_item(order,order_item,return_quantity,orde
     # print(shipping_charges,total,'new_order_value',order.old_return_total)
     return shipping_charges,total
 
+class OrderReturnItemImageSerializer(serializers.ModelSerializer):
+    """docstring for OrderReturnItemImage"""
+    class Meta:
+        model = OrderReturnItemImage
+        fields = ('image',)
+
+
+
+
 
 
 class NewOrderReturnItemSerializer(serializers.Serializer):
@@ -2588,22 +2602,37 @@ class NewOrderReturnItemSerializer(serializers.Serializer):
     order_item =  serializers.CharField(required=False, allow_blank=True)
     quantity_to_return= serializers.IntegerField(required=False)
     reason= serializers.CharField(required=True, allow_blank=True)
-    comments= serializers.CharField(required=False, allow_blank=True)
+    comment= serializers.CharField(required=False, allow_blank=True)
+    # images = ImageSerializer(many=True)
+    image1 = Base64ImageField(max_length=None, use_url=True,)
+    image2 = Base64ImageField(max_length=None, use_url=True,)
+    image3 = Base64ImageField(max_length=None, use_url=True,required=False)
+    image4 = Base64ImageField(max_length=None, use_url=True,required=False)
+    image5 = Base64ImageField(max_length=None, use_url=True,required=False)
 
+    # class Meta:
+    #     model = OrderReturnItem
+    #     fields = ('order','order_line','image1','image2','image3','image4','image5','quantity_to_return','reason','comment',)
 
     def create(self, validated_data):
-        print(validated_data,'validated_data')
+        # print(validated_data,'validated_data-----------')
         request = self.context.get('request')
         reason = validated_data.get("reason")
         order_id = validated_data.get("order")
         item_id = validated_data.get("order_item")
         return_quantity = validated_data.get("quantity_to_return")
-        comments = validated_data.get("comments")
-        images = dict((request.data).lists()).get('image',None)
+        comment = validated_data.get("comment")
+        image1 = validated_data.get("image1")
+        image2 = validated_data.get("image2")
+        image3 = validated_data.get("image3")
+        image4 = validated_data.get("image4")
+        image5 = validated_data.get("image5")
+        images = [image1,image2,image3,image4,image5]
 
+      
         try:
             con = OrderReturnReason.objects.get(id=reason)
-            order=Order.objects.get(pk=order_id,user=request.user.id,status=Order.COMPLETED)
+            order=Order.objects.get(pk=order_id,user=request.user,status=Order.COMPLETED)
             orderitem=OrderItem.objects.get(pk=item_id,order=order)
         except Order.DoesNotExist:
             raise serializers.ValidationError({'error':'Order does not Exist'})
@@ -2620,7 +2649,7 @@ class NewOrderReturnItemSerializer(serializers.Serializer):
                 "order" : order,
                 "vendor_id" :order.vendor_id,
                 "reason":con,
-                "comments":validated_data.get("comments"),
+                "comments":validated_data.get("comment"),
                 "status" : OrderReturn.SUBMITTED,
                 "customer" : request.user,
                 }
@@ -2663,19 +2692,20 @@ class NewOrderReturnItemSerializer(serializers.Serializer):
                 order_return.save()
 
 
-                if settings.ECOMM_COUNTRY == "UK":
-                    if not images:
-                        raise serializers.ValidationError({'error':'Please add images. !'})
+                # if settings.ECOMM_COUNTRY == "UK":
+                if not images:
+                    raise serializers.ValidationError({'error':'Please add images. !'})
 
-                    for file in images:
-                        if file:
-                            OrderReturnItemImage.objects.create(order_return_item=order_return_item,image=file)
+                for img in images:
+                    # img = file.get('image')
+                    if img:
+                        OrderReturnItemImage.objects.create(order_return_item=order_return_item,image=img)
                
                 ReturnProductStockRecord.objects.create(
                     order_return=order_return, order_return_item=order_return_item, order=order, vendor_product=orderitem.vendor_product, quantity=return_quantity)
                 order.old_return_total = new_order_value
                 order.save()
-                send_item_order_return_notification(request,order,comments,reason,"Submitted",order_return)
+                send_item_order_return_notification(request,order,comment,reason,"Submitted",order_return)
             else:
                 raise serializers.ValidationError({'error':'Cant Return More than order quantity !'})
         
@@ -2739,21 +2769,17 @@ class OrderReturnItemView(APIView):
       
         order_id = kwargs.get('order_id')
         item_id = kwargs.get('item_id')
-        # images = dict((request.data).lists())['image']
-        data_dict = {}
-        # print(request.data,'request.data')
-        reason = request.data.get("reason")
-        comments = request.data.get("comment")
-        quantity_to_return = request.data.get("quantity_to_return")
-        data_dict.update({'reason': reason,"comments":comments, 'order' : order_id,'order_item':item_id,'quantity_to_return':quantity_to_return})
-        print(data_dict,'data_dict')
-        serializer = NewOrderReturnItemSerializer(data=data_dict,  context={'request': request, })
-        if serializer.is_valid():
-            with transaction.atomic():
-                serializer.save()
+        postdata = request.data.copy()
+        postdata['order'] = order_id
+        postdata['order_item'] = item_id
+        # print(postdata,'postdata')
+        serializer = NewOrderReturnItemSerializer(data=postdata, context={'request': request, })
+        # print(serializer,'=================')
+        if serializer.is_valid(raise_exception=True):
+            # # with transaction.atomic():
+            serializer.save()
             response = {"message":"Your order item return request has been successfully submitted."}
             return Response(response, status=201)
-        else:
-            return Response(serializer.errors, status=400)
+        return Response(serializer.errors, status=400)
 
 

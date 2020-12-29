@@ -167,7 +167,62 @@
 
   <div  class="container-fluid "><br>
   {% if messages %}
-  {% include 'tags/message.html' %}
+<div class="d-span12">
+    <ul class="messages list-unstyled" id="messages">
+        {% for message in messages %}
+            {% if message.tags == "info" or message.tags == "debug" %}
+                <div class="d-box d-alert alert alert-info d-spacing-small">
+                    <div class="d-box-inner d-alert-container">
+                        <h4 class="d-alert-heading"> <i class="d-icon d-icon-alert fa fa-info-circle"
+                           style="font-size: 22px; line-height: 1.1;"></i>{{ message }}</h4>
+                      <button type="button" class="close" data-dismiss="alert" aria-label="Close" style="margin-top: -30px;">
+                        <span aria-hidden="true">&times;</span>
+                        <div class="d-alert-content"></div>
+                    </div>
+                </div>
+            {% endif %}
+            {% if message.tags == "error" %}
+                <div class="d-box d-alert alert alert-danger d-spacing-small">
+                    <div class="d-box-inner d-alert-container">
+                        <h4 class="d-alert-heading"><i class="d-icon d-icon-alert fa fa-warning"
+                           style="font-size: 22px; line-height: 1.1; color: red"></i> {{ message }}</h4>
+                        
+                      <button type="button" class="close" data-dismiss="alert" aria-label="Close" style="margin-top: -30px;">
+                        <span aria-hidden="true">&times;</span>
+                        <div class="d-alert-content"></div>
+                    </div>
+                </div>
+            {% endif %}
+            {% if message.tags == "warning" %}
+                <div class="d-box d-alert alert alert-warning d-spacing-small">
+                    <div class="d-box-inner d-alert-container">
+                        <h4 class="d-alert-heading"><i class="d-icon d-icon-alert fa fa-warning"
+                           style="font-size: 22px; line-height: 1.1"></i>{{ message }}</h4>
+                        
+                      <button type="button" class="close" data-dismiss="alert" aria-label="Close" style="margin-top: -30px;">
+                        <span aria-hidden="true">&times;</span>
+                        <div class="d-alert-content"></div>
+                    </div>
+                </div>
+            {% endif %}
+            {% if message.tags == "success" %}
+                <div class="d-box d-alert alert alert-success d-spacing-small">
+                    <div class="d-box-inner d-alert-container">
+                        <h4 class="d-alert-heading">
+                          <i class="d-icon d-icon-alert fa fa-check"
+                           style="font-size: 22px; line-height: 1.1">
+                           </i> &nbsp;{{ message }}</h4>
+                     <button type="button" class="close" data-dismiss="alert" aria-label="Close" style="margin-top: -30px;">
+                        <span aria-hidden="true">&times;</span>
+                        <div class="d-alert-content"></div>
+                    </div>
+                </div>
+            {% endif %}
+        {% endfor %}
+    </ul>
+    <div id="message">
+    </div>
+</div>
   {% endif %}
   {% comment %}
     
@@ -332,7 +387,62 @@
       </li>
     </ol>
     {% if messages %}
-    {% include 'tags/message.html' %}
+    <div class="d-span12">
+    <ul class="messages list-unstyled" id="messages">
+        {% for message in messages %}
+            {% if message.tags == "info" or message.tags == "debug" %}
+                <div class="d-box d-alert alert alert-info d-spacing-small">
+                    <div class="d-box-inner d-alert-container">
+                        <h4 class="d-alert-heading"> <i class="d-icon d-icon-alert fa fa-info-circle"
+                           style="font-size: 22px; line-height: 1.1;"></i>{{ message }}</h4>
+                      <button type="button" class="close" data-dismiss="alert" aria-label="Close" style="margin-top: -30px;">
+                        <span aria-hidden="true">&times;</span>
+                        <div class="d-alert-content"></div>
+                    </div>
+                </div>
+            {% endif %}
+            {% if message.tags == "error" %}
+                <div class="d-box d-alert alert alert-danger d-spacing-small">
+                    <div class="d-box-inner d-alert-container">
+                        <h4 class="d-alert-heading"><i class="d-icon d-icon-alert fa fa-warning"
+                           style="font-size: 22px; line-height: 1.1; color: red"></i> {{ message }}</h4>
+                        
+                      <button type="button" class="close" data-dismiss="alert" aria-label="Close" style="margin-top: -30px;">
+                        <span aria-hidden="true">&times;</span>
+                        <div class="d-alert-content"></div>
+                    </div>
+                </div>
+            {% endif %}
+            {% if message.tags == "warning" %}
+                <div class="d-box d-alert alert alert-warning d-spacing-small">
+                    <div class="d-box-inner d-alert-container">
+                        <h4 class="d-alert-heading"><i class="d-icon d-icon-alert fa fa-warning"
+                           style="font-size: 22px; line-height: 1.1"></i>{{ message }}</h4>
+                        
+                      <button type="button" class="close" data-dismiss="alert" aria-label="Close" style="margin-top: -30px;">
+                        <span aria-hidden="true">&times;</span>
+                        <div class="d-alert-content"></div>
+                    </div>
+                </div>
+            {% endif %}
+            {% if message.tags == "success" %}
+                <div class="d-box d-alert alert alert-success d-spacing-small">
+                    <div class="d-box-inner d-alert-container">
+                        <h4 class="d-alert-heading">
+                          <i class="d-icon d-icon-alert fa fa-check"
+                           style="font-size: 22px; line-height: 1.1">
+                           </i> &nbsp;{{ message }}</h4>
+                     <button type="button" class="close" data-dismiss="alert" aria-label="Close" style="margin-top: -30px;">
+                        <span aria-hidden="true">&times;</span>
+                        <div class="d-alert-content"></div>
+                    </div>
+                </div>
+            {% endif %}
+        {% endfor %}
+    </ul>
+    <div id="message">
+    </div>
+</div>
     {% endif %}
     <h1 style="margin-bottom:10px !important">{{ nav_link_root_name }}</h1>
     {% if default %}
@@ -889,7 +999,62 @@
 
   <div  class="container-fluid "><br>
   {% if messages %}
-  {% include 'tags/message.html' %}
+  <div class="d-span12">
+    <ul class="messages list-unstyled" id="messages">
+        {% for message in messages %}
+            {% if message.tags == "info" or message.tags == "debug" %}
+                <div class="d-box d-alert alert alert-info d-spacing-small">
+                    <div class="d-box-inner d-alert-container">
+                        <h4 class="d-alert-heading"> <i class="d-icon d-icon-alert fa fa-info-circle"
+                           style="font-size: 22px; line-height: 1.1;"></i>{{ message }}</h4>
+                      <button type="button" class="close" data-dismiss="alert" aria-label="Close" style="margin-top: -30px;">
+                        <span aria-hidden="true">&times;</span>
+                        <div class="d-alert-content"></div>
+                    </div>
+                </div>
+            {% endif %}
+            {% if message.tags == "error" %}
+                <div class="d-box d-alert alert alert-danger d-spacing-small">
+                    <div class="d-box-inner d-alert-container">
+                        <h4 class="d-alert-heading"><i class="d-icon d-icon-alert fa fa-warning"
+                           style="font-size: 22px; line-height: 1.1; color: red"></i> {{ message }}</h4>
+                        
+                      <button type="button" class="close" data-dismiss="alert" aria-label="Close" style="margin-top: -30px;">
+                        <span aria-hidden="true">&times;</span>
+                        <div class="d-alert-content"></div>
+                    </div>
+                </div>
+            {% endif %}
+            {% if message.tags == "warning" %}
+                <div class="d-box d-alert alert alert-warning d-spacing-small">
+                    <div class="d-box-inner d-alert-container">
+                        <h4 class="d-alert-heading"><i class="d-icon d-icon-alert fa fa-warning"
+                           style="font-size: 22px; line-height: 1.1"></i>{{ message }}</h4>
+                        
+                      <button type="button" class="close" data-dismiss="alert" aria-label="Close" style="margin-top: -30px;">
+                        <span aria-hidden="true">&times;</span>
+                        <div class="d-alert-content"></div>
+                    </div>
+                </div>
+            {% endif %}
+            {% if message.tags == "success" %}
+                <div class="d-box d-alert alert alert-success d-spacing-small">
+                    <div class="d-box-inner d-alert-container">
+                        <h4 class="d-alert-heading">
+                          <i class="d-icon d-icon-alert fa fa-check"
+                           style="font-size: 22px; line-height: 1.1">
+                           </i> &nbsp;{{ message }}</h4>
+                     <button type="button" class="close" data-dismiss="alert" aria-label="Close" style="margin-top: -30px;">
+                        <span aria-hidden="true">&times;</span>
+                        <div class="d-alert-content"></div>
+                    </div>
+                </div>
+            {% endif %}
+        {% endfor %}
+    </ul>
+    <div id="message">
+    </div>
+</div>
   {% endif %}
   {% comment %}
     
@@ -1298,7 +1463,62 @@
 
   <div  class="container-fluid "><br>
   {% if messages %}
-  {% include 'tags/message.html' %}
+  <div class="d-span12">
+    <ul class="messages list-unstyled" id="messages">
+        {% for message in messages %}
+            {% if message.tags == "info" or message.tags == "debug" %}
+                <div class="d-box d-alert alert alert-info d-spacing-small">
+                    <div class="d-box-inner d-alert-container">
+                        <h4 class="d-alert-heading"> <i class="d-icon d-icon-alert fa fa-info-circle"
+                           style="font-size: 22px; line-height: 1.1;"></i>{{ message }}</h4>
+                      <button type="button" class="close" data-dismiss="alert" aria-label="Close" style="margin-top: -30px;">
+                        <span aria-hidden="true">&times;</span>
+                        <div class="d-alert-content"></div>
+                    </div>
+                </div>
+            {% endif %}
+            {% if message.tags == "error" %}
+                <div class="d-box d-alert alert alert-danger d-spacing-small">
+                    <div class="d-box-inner d-alert-container">
+                        <h4 class="d-alert-heading"><i class="d-icon d-icon-alert fa fa-warning"
+                           style="font-size: 22px; line-height: 1.1; color: red"></i> {{ message }}</h4>
+                        
+                      <button type="button" class="close" data-dismiss="alert" aria-label="Close" style="margin-top: -30px;">
+                        <span aria-hidden="true">&times;</span>
+                        <div class="d-alert-content"></div>
+                    </div>
+                </div>
+            {% endif %}
+            {% if message.tags == "warning" %}
+                <div class="d-box d-alert alert alert-warning d-spacing-small">
+                    <div class="d-box-inner d-alert-container">
+                        <h4 class="d-alert-heading"><i class="d-icon d-icon-alert fa fa-warning"
+                           style="font-size: 22px; line-height: 1.1"></i>{{ message }}</h4>
+                        
+                      <button type="button" class="close" data-dismiss="alert" aria-label="Close" style="margin-top: -30px;">
+                        <span aria-hidden="true">&times;</span>
+                        <div class="d-alert-content"></div>
+                    </div>
+                </div>
+            {% endif %}
+            {% if message.tags == "success" %}
+                <div class="d-box d-alert alert alert-success d-spacing-small">
+                    <div class="d-box-inner d-alert-container">
+                        <h4 class="d-alert-heading">
+                          <i class="d-icon d-icon-alert fa fa-check"
+                           style="font-size: 22px; line-height: 1.1">
+                           </i> &nbsp;{{ message }}</h4>
+                     <button type="button" class="close" data-dismiss="alert" aria-label="Close" style="margin-top: -30px;">
+                        <span aria-hidden="true">&times;</span>
+                        <div class="d-alert-content"></div>
+                    </div>
+                </div>
+            {% endif %}
+        {% endfor %}
+    </ul>
+    <div id="message">
+    </div>
+</div>
   {% endif %}
   {% comment %}
     
@@ -1728,4 +1948,15 @@ $('.captcha').click(function() {
 }); { % endif % }
 </script>
 {% endcomment %}
+<script type="text/javascript">
+  
+
+
+$(document).ready(function() {
+    // show the alert
+    setTimeout(function() {
+        $(".alert").alert('close');
+    }, 2000);
+});
+</script>
 {% endblock scripts %}

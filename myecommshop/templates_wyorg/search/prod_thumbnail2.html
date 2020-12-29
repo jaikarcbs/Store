@@ -30,7 +30,9 @@
               {% endif %}
                     </div>
                 </a>
+                {% if  p.discount_percent > 0%}
             <span class="badge badge_pink top-left" style="margin-left:5px;">{{ p.discount_percent|floatformat }}% off</span>
+            {% endif %}
             <a href="{% url 'catalog_product' product_slug=p.product_slug %}?vendor_slug={{ p.vendor_slug }}">
                 <img class="card-img-top product_img  img-fluid text-dark thumb-img-fluid" alt="{{ p.product_title }}"  src="{%if p.image_thumbnail %}{{ MEDIA_URL }}{{ p.image_thumbnail }}{% else %}/static/dist/images/{{ no_image_placeholder_path }}{% endif %}" style="max-height:190px;"/>
                 {% if p.instock == False %}
@@ -42,13 +44,15 @@
         <div class="card-body">
             <strong class="card-text color_mattgreen limit_prod_name mb-1"><a class="card-title text-dark" title="{{ p.product_title }}" href="{% url 'catalog_product' product_slug=p.product_slug %}?vendor_slug={{ p.vendor_slug }} ">
                         {{ p.product_title|truncatechars:20 }}</a></strong>
-            
-
-            <p class="card-text font_size_12 text-muted mb-1">seller
+            {% if p.product_brand %}
+            <p class="card-text font_size_12 text-muted mb-1">By
                 <a title="{{ p.vendor }}" href="{% url 'vendor_catalog' p.vendor_slug %}" class="text-dark">
-                    {{ p.vendor|title }}
+                    <!-- {{ p.vendor|title }} -->
+                    {{ p.product_brand }}
                 </a>
             </p>
+            {% endif %}
+
            
             <div class="col-md-12 pl-0">
               
