@@ -3055,18 +3055,192 @@ class ServicePointParamForm(forms.ModelForm):
         self.helper.form_tag = False
         self.helper.disable_csrf = True
         self.helper.form_show_labels = False
-
-        self.helper,layout(
+        self.helper.layout = Layout(
             Div(
-                Div(Field('serv_point'), css_class='col-md-6')
+
+                Div('serv_point', css_class="col-md-6"),
+
+                css_class='row'
             ),
             Div(
-                Div(Field('zipcode'), css_class='col-md-6')
+
+                Div('zipcode', css_class="col-md-6"),
+
+                css_class='row'
             ),
 
         )
+        # self.helper.layout(
+        #     Div(
+        #         Div(Field('serv_point'), css_class='col-md-6')
+        #     ),
+        #     Div(
+        #         Div(Field('zipcode'), css_class='col-md-6')
+        #     ),
+
+        # )
 
     class Meta:
         model = ServPointZipCode
         fields = ('serv_point',
                   'zipcode',)
+
+class ServicePointForm(forms.ModelForm):
+    """docstring for ServiceCodeForm"""
+    def __init__(self, *args,**kwargs):
+        super(ServicePointForm, self).__init__(*args, **kwargs)
+        self.helper = FormHelper()
+        self.helper.form_tag = False
+        self.helper.disable_csrf = True
+        self.helper.layout = Layout(
+            Div(
+                Div('title', css_class="col-md-6"),
+
+                css_class='row'
+            ),
+            Div(
+                Div('phone_no', css_class="col-md-6"),
+
+                css_class='row'
+            ),
+            Div(
+                Div('address_1', css_class="col-md-6"),
+
+                css_class='row'
+            ),
+            Div(
+                Div('address_2', css_class="col-md-6"),
+
+                css_class='row'
+            ),
+            Div(
+                Div('state', css_class="col-md-6"),
+
+                css_class='row'
+            ),
+            Div(
+                Div('city', css_class="col-md-6"),
+
+                css_class='row'
+            ),
+            Div(
+                Div('county', css_class="col-md-6"),
+
+                css_class='row'
+            ),
+            Div(
+                Div('country', css_class="col-md-6"),
+
+                css_class='row'
+            ),
+            Div(
+                Div('pincode', css_class="col-md-6"),
+
+                css_class='row'
+            ),
+            Div(
+                Div('city_name', css_class="col-md-6"),
+
+                css_class='row'
+            ),
+            Div(
+                Div('is_active', css_class="col-md-6"),
+
+                css_class='row'
+            ), 
+        )
+
+        # self.helper.layout(
+        #     Div(
+        #         Div(Field('title'), css_class='col-md-6'),
+                
+        #         css_class='row'
+
+        #     ),
+        #     Div(
+        #         Div(Field('phone_no'), css_class='col-md-6'),
+                
+        #         css_class='row'
+
+        #     ),
+        #     Div(
+        #         Div(Field('address_1'), css_class='col-md-6'),
+                
+        #         css_class='row'
+
+        #     ),
+        #     Div(
+        #         Div(Field('address_2'), css_class='col-md-6'),
+        #         css_class='row'
+
+        #     ),
+        #     Div(
+        #         Div(Field('state'), css_class='col-md-6'),
+                
+        #         css_class='row'
+
+        #     ),
+        #     Div(
+        #         Div(Field('city'), css_class='col-md-6'),
+                
+        #         css_class='row'
+
+        #     ),
+        #     Div(
+        #         Div(Field('county'), css_class='col-md-6'),
+                
+        #         css_class='row'
+
+        #     ),
+        #     Div(
+        #         Div(Field('country'), css_class='col-md-6'),
+                
+        #         css_class='row'
+
+        #     ),
+        #     Div(
+        #         Div(Field('pincode'), css_class='col-md-6'),
+                
+        #         css_class='row'
+
+        #     ),
+        #     Div(
+        #         Div(Field('city_name'), css_class='col-md-6'),
+                
+        #         css_class='row'
+
+        #     ),
+        #     Div(
+        #         Div(Field('is_active'), css_class="col-md-6"),
+                
+        #         css_class='row'
+        #     ),
+
+        # )
+
+    class Meta:
+        model= ServPoint
+        fields = ( 'title','phone_no','address_1','address_2','state','city','county','country','pincode','city_name','is_active')
+    
+    def clean(self):
+        title =self.cleaned_data.get('title')
+        msg = '%s Already Exist' % (title)
+        if title:
+            if self.instance.pk:
+                try:
+                    consign = ServPoint.objects.exclude(id=self.instance.pk).get(title=title)
+                    if consign:
+                        raise forms.ValidationError(msg)
+                except ServPoint.MultipleObjectsReturned:
+                    raise forms.ValidationError(msg)
+                except ServPoint.DoesNotExist:
+                    pass
+            else:
+                consign = ServPoint.objects.filter(title=title)
+                if consign:
+                    raise forms.ValidationError(msg)
+        return self.cleaned_data
+
+
+
+

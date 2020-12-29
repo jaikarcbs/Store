@@ -365,6 +365,11 @@ urlpatterns = [
     url(r'^super_admin_dashboard_franchisee_approval/$', views.superadmin_dashboard_franchisee_approval, {}, 'super_admin_franchisee_approval'),
 
     url(r'^super_admin_dashboard_franchisee_approval/(?P<pk>\d+)/$', views.edit_franchisee, {}, 'super_admin_edit_franchisee'),
+
+
+    url(r'^super_admin_dashboard_servpoint/$', views.super_admin_dashboard_servpoint, {}, 'servicepoint_list'),
+    url(r'^super_admin_dashboard_servpoint/add/$', views.add_servicepoint, {}, 'add_servicepoint'),
+
     
 ]
 

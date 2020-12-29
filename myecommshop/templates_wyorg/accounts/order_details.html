@@ -129,7 +129,7 @@ padding-bottom : 10px !important;
           </div>
           {% endcomment %}
         
-
+      {% include "messages.html" %}
      <div class="container mt-5 mb-5">
         <h5><strong>Order Details</strong></h5>
         <hr>
@@ -243,9 +243,11 @@ padding-bottom : 10px !important;
                           </span>
                           {% endif %}
                         <button class="btn btn_green border_radius btn-sm btn-block mt-3" id="Cancel_order_1__1" href="" data-toggle="modal" data-target="#myModal2" data-url="{% url 'get_reorder_modal' %}?orderId={{ order.id }}&vpId={{ oi.vendor_product_id }}" role="button" style="width:250px;"> BUY AGAIN </button>
+                      {% if order.status == completed %}
+
                         <button id="Return-or-replace-items_1" data-toggle="modal" data-target="#myModal2" data-url="{% url 'order_return' order_id=order.id %}" class="
                                     btn btn_outline_green border_radius btn-sm btn-block">RETURN</button>
-                        
+                      {% endif %}
                     <!-- {% if last_30_days_from_today < order.order_date %} 
 
                         <a href="{% url 'order_tracking' %}?orderId={{ order.id }}" class="d-button-text" role="button" id="d-autoid-3-announce">
