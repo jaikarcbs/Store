@@ -1948,4 +1948,15 @@ $('.captcha').click(function() {
 }); { % endif % }
 </script>
 {% endcomment %}
+<script type="text/javascript">
+  
+
+
+$(document).ready(function() {
+    // show the alert
+    setTimeout(function() {
+        $(".alert").alert('close');
+    }, 2000);
+});
+</script>
 {% endblock scripts %}
