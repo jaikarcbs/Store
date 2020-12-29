@@ -154,8 +154,8 @@ if settings.ECOMM_COUNTRY == 'UK':
     admin.site.site_title = "CloudKart360 site administration"
     admin.site.index_title = "CloudKart360 site administration"
 else:
-    admin.site.site_header = "example-store site administration"
-    admin.site.site_title = "example-store site administration"
-    admin.site.index_title = "example-store site administration"
+    admin.site.site_header = "%s Site Administration" %settings.SITE_NAME
+    admin.site.site_title = "%s Site Administration" %settings.SITE_NAME
+    admin.site.index_title = "%s Site Administration" %settings.SITE_NAME
 
 admin.site.index_template = "admin/custom_index.html"

@@ -1445,7 +1445,6 @@ def ship_to_service_point(request):
             servpoint_instance = ServPoint.objects.get(id=serve_point_id)
             shipping_addr_dict = model_to_dict(servpoint_instance)
             initial_shipping_data_dict = {}
-            shipping_addr_instance = UserAddress.objects.get(user_name=userprofile_ins, address_type="shipping_information", name=shipping_addr_dict['title'])
             initial_shipping_data_dict['shipping_name'] = shipping_addr_dict['title']
             initial_shipping_data_dict['shipping_phone_no'] = shipping_addr_dict['phone_no']
             initial_shipping_data_dict['shipping_address_1'] = shipping_addr_dict['address_1']
@@ -1457,6 +1456,12 @@ def ship_to_service_point(request):
             initial_shipping_data_dict['shipping_zip'] = shipping_addr_dict['pincode']
             initial_shipping_data_dict['billing_address_same_as_shipping_address'] = False
             # UserAddress.objects.get(userprofile_insro)
+            shipping_addr_instance = None
+            try:
+                # pass
+                shipping_addr_instance = UserAddress.objects.get(user_name=userprofile_ins, address_type="shipping_information", name=shipping_addr_dict['title'])
+            except Exception as e:
+                pass
             if shipping_addr_instance:
                 initial_shipping_data_dict['shipping_address_id'] = shipping_addr_instance.id
            

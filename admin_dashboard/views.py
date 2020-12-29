@@ -43,7 +43,7 @@ from django.utils import timezone
 from django.utils.encoding import smart_str
 from django.views.decorators.csrf import csrf_exempt
 from myecommshop import settings
-from myecommshop.settings import SITE_URL
+from myecommshop.settings import SITE_URL, SITE_NAME
 from myutils.decimal_utils import round_decimal
 from myutils.msg91 import send_sms_response_for_shipment_status
 from myutils.xmltojson import xml_to_json
@@ -1560,7 +1560,7 @@ def download_order_shipment_manifest(request, pk):
                           default_if_none(order.vendor_city.name, "") + default_if_none(order.vendor.state.name, "") +
                           " - " + order.vendor_zipcode + " Ph : " + default_if_none(order.vendor.phone_number, "")
                           + ", " + default_if_none(order.vendor.contact_person_phone, "")),
-                smart_str("example-store"),
+                smart_str(SITE_NAME),
                 smart_str(order.user.username),
                 smart_str(order.shipping_name + " " + order.shipping_address_1 + " " +
                           default_if_none(order.shipping_address_2, "") + " " +
