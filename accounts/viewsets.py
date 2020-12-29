@@ -49,6 +49,11 @@ from rest_framework.generics import UpdateAPIView
 from django.utils.translation import gettext_lazy as _
 from django.conf import settings
 import myutils.postcodes  as postcodes
+
+from drf_extra_fields.fields import Base64ImageField
+from django.core.files.base import ContentFile
+import base64
+
 api  = postcodes.Api(debug_http=True)
 
 # Get an instance of a logger
@@ -2588,34 +2593,46 @@ class OrderReturnItemImageSerializer(serializers.ModelSerializer):
 
 
 
-class NewOrderReturnItemSerializer(serializers.ModelSerializer):
+
+
+
+class NewOrderReturnItemSerializer(serializers.Serializer):
     """docstring for NewOrderReturnItemSerializer"""
-    # order =  serializers.CharField(required=True, allow_blank=True)
-    # order_item =  serializers.CharField(required=False, allow_blank=True)
+    order =  serializers.CharField(required=True, allow_blank=True)
+    order_item =  serializers.CharField(required=False, allow_blank=True)
     quantity_to_return= serializers.IntegerField(required=False)
     reason= serializers.CharField(required=True, allow_blank=True)
     comment= serializers.CharField(required=False, allow_blank=True)
-    images = OrderReturnItemImageSerializer(many=True)
+    # images = ImageSerializer(many=True)
+    image1 = Base64ImageField(max_length=None, use_url=True,)
+    image2 = Base64ImageField(max_length=None, use_url=True,)
+    image3 = Base64ImageField(max_length=None, use_url=True,required=False)
+    image4 = Base64ImageField(max_length=None, use_url=True,required=False)
+    image5 = Base64ImageField(max_length=None, use_url=True,required=False)
 
-    class Meta:
-        model = OrderReturnItem
-        fields = ('order','order_line','quantity_to_return','reason','comment','images')
+    # class Meta:
+    #     model = OrderReturnItem
+    #     fields = ('order','order_line','image1','image2','image3','image4','image5','quantity_to_return','reason','comment',)
 
     def create(self, validated_data):
-        print(validated_data,'validated_data-----------')
+        # print(validated_data,'validated_data-----------')
         request = self.context.get('request')
         reason = validated_data.get("reason")
         order_id = validated_data.get("order")
-        item_id = validated_data.get("order_line")
+        item_id = validated_data.get("order_item")
         return_quantity = validated_data.get("quantity_to_return")
         comment = validated_data.get("comment")
-        images = validated_data.get("images")
+        image1 = validated_data.get("image1")
+        image2 = validated_data.get("image2")
+        image3 = validated_data.get("image3")
+        image4 = validated_data.get("image4")
+        image5 = validated_data.get("image5")
+        images = [image1,image2,image3,image4,image5]
 
-        # images = dict((request.data).lists()).get('image',None)
-
+      
         try:
             con = OrderReturnReason.objects.get(id=reason)
-            order=Order.objects.get(pk=order_id,user=request.user.id,status=Order.COMPLETED)
+            order=Order.objects.get(pk=order_id,user=request.user,status=Order.COMPLETED)
             orderitem=OrderItem.objects.get(pk=item_id,order=order)
         except Order.DoesNotExist:
             raise serializers.ValidationError({'error':'Order does not Exist'})
@@ -2632,7 +2649,7 @@ class NewOrderReturnItemSerializer(serializers.ModelSerializer):
                 "order" : order,
                 "vendor_id" :order.vendor_id,
                 "reason":con,
-                "comment":validated_data.get("comment"),
+                "comments":validated_data.get("comment"),
                 "status" : OrderReturn.SUBMITTED,
                 "customer" : request.user,
                 }
@@ -2675,14 +2692,14 @@ class NewOrderReturnItemSerializer(serializers.ModelSerializer):
                 order_return.save()
 
 
-                if settings.ECOMM_COUNTRY == "UK":
-                    if not images:
-                        raise serializers.ValidationError({'error':'Please add images. !'})
+                # if settings.ECOMM_COUNTRY == "UK":
+                if not images:
+                    raise serializers.ValidationError({'error':'Please add images. !'})
 
-                    for file in images:
-                        img = file.get('image')
-                        if img:
-                            OrderReturnItemImage.objects.create(order_return_item=order_return_item,image=img)
+                for img in images:
+                    # img = file.get('image')
+                    if img:
+                        OrderReturnItemImage.objects.create(order_return_item=order_return_item,image=img)
                
                 ReturnProductStockRecord.objects.create(
                     order_return=order_return, order_return_item=order_return_item, order=order, vendor_product=orderitem.vendor_product, quantity=return_quantity)
@@ -2752,23 +2769,13 @@ class OrderReturnItemView(APIView):
       
         order_id = kwargs.get('order_id')
         item_id = kwargs.get('item_id')
-        # images = dict((request.data).lists())['image']
-        data_dict = []
-        print(request.data,'request.data')
-        # reason = request.data.get("reason")
-        # comments = request.data.get("comment")
-        # comments = request.data.get("comment")
-        # images = request.data.get("images")
-        # quantity_to_return = request.data.get("quantity_to_return")
-        # # images_list = [img for img in images] 
-        # data_dict = ([{'reason': reason,'images':img,"comments":comments, 'order' : order_id,'order_line':item_id,'quantity_to_return':quantity_to_return} for img in images])
-        # print(data_dict,'data_dict')
-        serializer = NewOrderReturnItemSerializer(data=request.data, context={'request': request, })
+        postdata = request.data.copy()
+        postdata['order'] = order_id
+        postdata['order_item'] = item_id
+        # print(postdata,'postdata')
+        serializer = NewOrderReturnItemSerializer(data=postdata, context={'request': request, })
         # print(serializer,'=================')
         if serializer.is_valid(raise_exception=True):
-            # print(serializer.is_valid())
-            # print(serializer.errors)
-            # print(serializer.data,'dddddddddd')
             # # with transaction.atomic():
             serializer.save()
             response = {"message":"Your order item return request has been successfully submitted."}
