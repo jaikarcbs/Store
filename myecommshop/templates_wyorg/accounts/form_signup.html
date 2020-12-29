@@ -136,6 +136,7 @@
     var index = parent_fieldset.index();
     var re_email = new RegExp(/^(("[\w-\s]+")|([\w-]+(?:\.[\w-]+)*)|("[\w-\s]+")([\w-]+(?:\.[\w-]+)*))(@((?:[\w-]+\.)*\w[\w-]{0,66})\.([a-z]{2,6}(?:\.[a-z]{2})?)$)|(@\[?((25[0-5]\.|2[0-4][0-9]\.|1[0-9]{2}\.|[0-9]{1,2}\.))((25[0-5]|2[0-4][0-9]|1[0-9]{2}|[0-9]{1,2})\.){2}(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[0-9]{1,2})\]?$)/i);
     var re_pass = new RegExp(/^[A-Za-z0-9_\-+.@]{6,50}$/);
+    var eight_pass = /^\d{9}$/;
     var re_phone = /[6789][0-9]{9}/;
     var re_pincode = /[1-9][0-9]{5}/;
     var elShippingZip = $('#id_shipping_zip');
@@ -149,7 +150,14 @@
       if (!re_phone.test(elPhone.val())) {
         if (!elPhone.parents('.form-input-div').find('span').hasClass('msg-error')) {
           elPhone.addClass('form-fld-error');
-          elPhone.parents('.form-input-div').append("<span class='msg-error'>Please enter valid Mobile Number</span>");
+          elPhone.parents('.form-input-div').append("<span class='msg-error'>Please enter valid Mobile Number atleast one alphabet should be there and</span>");
+        }
+        error = true;
+      }
+      if ($.isNumeric(elPass1.val())) {
+        if (!elPass1.parents('.form-input-div').find('span').hasClass('msg-error')) {
+          elPass1.addClass('form-fld-error');
+          elPass1.parents('.form-input-div').append("<span class='msg-error'>This password is entirely numeric</span>");
         }
         error = true;
       }
@@ -406,5 +414,18 @@
       document.getElementById(show_pwd_id).classList.remove('hidden');
       document.getElementById(hide_pwd_id).classList.add('hidden');
   }
+
+
+
+
+$("input[name=password]").keypress(function(e){
+if (e.which > 50) { 
+if (!elPass1.parents('.form-input-div').find('span').hasClass('msg-error')) {
+  elPass1.addClass('form-fld-error');
+  elPass1.parents('.form-input-div').append("<span class='msg-error'>Please enter less than 50</span>");
+}
+error = true;
+}
+});
 </script>
 
