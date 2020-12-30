@@ -1601,10 +1601,10 @@ def solr_query_parms_build(q, **kwargs):
         filter_query.append("(%s)" % categories_filter)
 
     if brands and len(brands) > 0:
-        if settings.ECOMM_COUNTRY == "UK":
-            brands_filter = ','.join(['exists(query(product_brand_id:%s))' % b for b in brands])
-        else:
-            brands_filter = ','.join(['exists(query(product_brand:%s))' % b for b in brands])
+        # if settings.ECOMM_COUNTRY == "UK":
+        brands_filter = ','.join(['exists(query(product_brand_id:%s))' % b for b in brands])
+        # else:
+        #     brands_filter = ','.join(['exists(query(product_brand:%s))' % b for b in brands])
         filter_query.append("(%s)" % brands_filter)
 
     if vendors and len(vendors) > 0:
