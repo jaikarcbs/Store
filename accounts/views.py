@@ -3846,6 +3846,7 @@ def ajax_reset_password(request, template_name='accounts/reset_password.html'):
                                                       status=status.HTTP_400_BAD_REQUEST)
 
                 if req_type == 'otp_verify':
+                    # print("otp is verify")
                     if "phone" in data and data["phone"] is not None:
                         if "otp" in data and data["otp"] is not None:
                             mobile = data["phone"]
@@ -3863,6 +3864,8 @@ def ajax_reset_password(request, template_name='accounts/reset_password.html'):
                                 reset_password_form = SetPasswordForm(user, data=form_data)
 
                                 if reset_password_form.is_valid():
+                                    # print("reset_password_form.is_valid()")
+
                                     resp = {'message': "", 'type': "success"}
                                     mobileotp = None
                                     try:
@@ -3872,8 +3875,9 @@ def ajax_reset_password(request, template_name='accounts/reset_password.html'):
                                         status_code = status.HTTP_400_BAD_REQUEST
                                     if mobileotp and str(mobileotp.otp) == str(otp):
                                         status_code = status.HTTP_200_OK
-                                        reset_password_form.save(commit=True)
+                                        reset_password_form.save()
                                         user = authenticate(username=phone, password=data.get('password'))
+                                        # print(reset_password_form)
                                         if user.is_active:
                                             login(request, user)
 
@@ -3884,6 +3888,8 @@ def ajax_reset_password(request, template_name='accounts/reset_password.html'):
                                     else:
                                         resp['otp'] = '! Please check OTP entered is correct.'
                                         status_code = status.HTTP_400_BAD_REQUEST
+                                # print(status_code, re)
+
                                 return HttpResponse(json.dumps(resp), status=status_code)
 
                             # old msg91 code------------------------

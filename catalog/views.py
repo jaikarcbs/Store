@@ -2960,19 +2960,19 @@ def build_facet(request, search_url_full_path, data, show_extra_filters, categor
 
             for br in brand_qs:
                 br["checked"] = False
-                if settings.ECOMM_COUNTRY == "UK":
-                    bid = u'%s' % br.get("id")
-                else:
-                    bid = u'%s' % br.get("title")
+                # if settings.ECOMM_COUNTRY == "UK":
+                bid = u'%s' % br.get("id")
+                # else:
+                    # bid = u'%s' % br.get("title")
                 if bid in brands:
                     br["checked"] = True
 
                 br["product_count"] = Product.objects.filter(brand_info__id=br.get('id')).count()
 
-                if settings.ECOMM_COUNTRY == "UK":
-                    url_param = build_list_values_to_url_multi_value_parameter(brands, br, 'id')
-                else:
-                    url_param = build_list_values_to_url_multi_value_parameter(brands, br, 'title')
+                url_param = build_list_values_to_url_multi_value_parameter(brands, br, 'id')
+                # if settings.ECOMM_COUNTRY == "UK":
+                # else:
+                    # url_param = build_list_values_to_url_multi_value_parameter(brands, br, 'title')
                 if url_param != '':
                     br['url'] = replace_or_delete_query_param(search_url_full_path, {'ref_rfb': url_param, 'exf': ''})
                 else:
@@ -2980,6 +2980,7 @@ def build_facet(request, search_url_full_path, data, show_extra_filters, categor
                 brand_list.append(br)
 
             brand_list.sort(key=lambda x: x['checked'], reverse=True)
+            # print(brand_list,'---------')
 
     if num_found > 0:
         stats_fields = stats.get('stats_fields', {})
@@ -3401,22 +3402,22 @@ def search_products(request, template_name="search/search.html"):
             availability_facet[instock]['checked'] = True
 
         if all(key in req_get_data for key in ('min-price', 'max-price')):
-            if settings.ECOMM_COUNTRY == "UK":
-                min_price = req_get_data.get("min-price")
-                max_price = req_get_data.get("max-price")
-            else:
-                min_price = check_and_convert_int(req_get_data.get("min-price"))
-                max_price = check_and_convert_int(req_get_data.get("max-price"))
+            # if settings.ECOMM_COUNTRY == "UK":
+            min_price = req_get_data.get("min-price")
+            max_price = req_get_data.get("max-price")
+            # else:
+            #     min_price = check_and_convert_int(req_get_data.get("min-price"))
+            #     max_price = check_and_convert_int(req_get_data.get("max-price"))
 
-                if min_price and min_price != '' and str(min_price).isdigit():
-                    reset_urls_dict['prcrange']['enabled'] = True
-                else:
-                    min_price = '1'
+                # if min_price and min_price != '' and str(min_price).isdigit():
+                #     reset_urls_dict['prcrange']['enabled'] = True
+                # else:
+                #     min_price = '1'
 
-                if max_price and max_price != '' and str(max_price).isdigit():
-                    reset_urls_dict['prcrange']['enabled'] = True
-                else:
-                    max_price = '*'
+                # if max_price and max_price != '' and str(max_price).isdigit():
+                #     reset_urls_dict['prcrange']['enabled'] = True
+                # else:
+                #     max_price = '*'
 
             price_range_facet = build_price_range_facet(min_price, max_price, checked=True)
 
@@ -3893,20 +3894,20 @@ def browse_brand_landing(request, brand_slug=None, template_name="catalog/browse
     no_image_placeholder_path = NO_IMAGE_PLACEHOLDER_NAME_200x100
 
     brand = get_object_or_404(Brand, slug=brand_slug)
-    if settings.ECOMM_COUNTRY == "UK":
-        brands.append(u'%s' % brand.id)
-    else:
-        brands.append(u'%s' % brand.title)
+    # if settings.ECOMM_COUNTRY == "UK":
+    # else:
+    #     brands.append(u'%s' % brand.title)
+    brands.append(u'%s' % brand.id)
 
     search_url_full_path = replace_url_path(request.get_full_path(), reverse('search_products'))
     search_url_full_path = replace_or_delete_query_param(
         search_url_full_path, {'exf': '', 'ref_ct_so_ord': 'brd_rnk_srt'}, replace=True, delete=False)
-    if settings.ECOMM_COUNTRY == "UK":
-        search_url_full_path = replace_or_delete_query_param(search_url_full_path, {'ref_rfb': brand.id},
+    # if settings.ECOMM_COUNTRY == "UK":
+    search_url_full_path = replace_or_delete_query_param(search_url_full_path, {'ref_rfb': brand.id},
                                                          replace=True, delete=False)
-    else:
-        search_url_full_path = replace_or_delete_query_param(search_url_full_path, {'ref_rfb': brand.title},
-                                                         replace=True, delete=False)
+    # else:
+    #     search_url_full_path = replace_or_delete_query_param(search_url_full_path, {'ref_rfb': brand.title},
+                                                         # replace=True, delete=False)
     search_url_full_path = replace_or_delete_query_param(search_url_full_path, {'page': ''}, replace=False, delete=True)
 
     show_extra_filters_url = "&exf"

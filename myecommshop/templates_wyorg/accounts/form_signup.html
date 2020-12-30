@@ -136,6 +136,7 @@
     var index = parent_fieldset.index();
     var re_email = new RegExp(/^(("[\w-\s]+")|([\w-]+(?:\.[\w-]+)*)|("[\w-\s]+")([\w-]+(?:\.[\w-]+)*))(@((?:[\w-]+\.)*\w[\w-]{0,66})\.([a-z]{2,6}(?:\.[a-z]{2})?)$)|(@\[?((25[0-5]\.|2[0-4][0-9]\.|1[0-9]{2}\.|[0-9]{1,2}\.))((25[0-5]|2[0-4][0-9]|1[0-9]{2}|[0-9]{1,2})\.){2}(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[0-9]{1,2})\]?$)/i);
     var re_pass = new RegExp(/^[A-Za-z0-9_\-+.@]{6,50}$/);
+    var eight_pass = /^\d{9}$/;
     var re_phone = /[6789][0-9]{9}/;
     var re_pincode = /[1-9][0-9]{5}/;
     var elShippingZip = $('#id_shipping_zip');
@@ -149,10 +150,24 @@
       if (!re_phone.test(elPhone.val())) {
         if (!elPhone.parents('.form-input-div').find('span').hasClass('msg-error')) {
           elPhone.addClass('form-fld-error');
-          elPhone.parents('.form-input-div').append("<span class='msg-error'>Please enter valid Mobile Number</span>");
+          elPhone.parents('.form-input-div').append("<span class='msg-error'>Please enter valid Mobile Number atleast one alphabet should be there and</span>");
         }
         error = true;
       }
+      // if ($.isNumeric(elPass1.val())) {
+      //   if (!elPass1.parents('.form-input-div').find('span').hasClass('msg-error')) {
+      //     elPass1.addClass('form-fld-error');
+      //     elPass1.parents('.form-input-div').append("<span class='msg-error'>This password is entirely numeric</span>");
+      //   }
+      //   error = true;
+      // }
+      // if (elPass1.val().includes("12345678")){
+      //   if (!elPass1.parents('.form-input-div').find('span').hasClass('msg-error')) {
+      //     elPass1.addClass('form-fld-error');
+      //     elPass1.parents('.form-input-div').append("<span class='msg-error'>This password is too common</span>");
+      //   }
+      //   error = true;
+      // }
       if (elBtn.attr('data-valid') === '1') {
         if (!/[0-9]/.test(elOTP.val()) && !(elOTP.val().length > 3 && elOTP.val().length < 10)) {
           if (!elOTP.parents('.form-input-div').find('span').hasClass('msg-error')) {
@@ -406,5 +421,136 @@
       document.getElementById(show_pwd_id).classList.remove('hidden');
       document.getElementById(hide_pwd_id).classList.add('hidden');
   }
+
+
+
+
+// $("input[name=password]").keypress(function(e){
+// if (e.which > 50) { 
+// if (!elPass1.parents('.form-input-div').find('span').hasClass('msg-error')) {
+//   elPass1.addClass('form-fld-error');
+//   elPass1.parents('.form-input-div').append("<span class='msg-error'>Please enter less than 50</span>");
+// }
+// error = true;
+// }
+// });
+
+var password = $('#id_password');
+var phone = $('#id_phone');
+// 
+$(password).keyup(function(){
+    if (password.hasClass('form-fld-error')) {
+            password.removeClass('form-fld-error');
+            password.siblings('.msg-error').remove();
+          }
+
+    if ($.trim(password.val()) === "") {
+        if (!(password).parents('.form-input-div').find('span').hasClass('msg-error')) {
+              (password).addClass('form-fld-error');
+              (password).parents('.form-input-div').append("<span class='msg-error'>Please enter the password</span>");
+        } 
+      }
+
+    if ((password.val()).length < 9){
+      if (!(password).parents('.form-input-div').find('span').hasClass('msg-error')) {
+              (password).addClass('form-fld-error');
+              (password).parents('.form-input-div').append("<span class='msg-error'>This password is too weak</span>");
+      }
+    }
+    if ($.isNumeric(password.val())) {
+            if (!(password).parents('.form-input-div').find('span').hasClass('msg-error')) {
+              (password).addClass('form-fld-error');
+              (password).parents('.form-input-div').append("<span class='msg-error'>This password is entirely numeric</span>");
+            }
+            
+          }  
+
+    if (password.val().includes("12345678")){
+      if (!(password).parents('.form-input-div').find('span').hasClass('msg-error')) {
+              (password).addClass('form-fld-error');
+              (password).parents('.form-input-div').append("<span class='msg-error'>This password is too common</span>");
+            }
+
+    }
+
+     if (password.val().includes(phone.val().toString())){
+      if (!(password).parents('.form-input-div').find('span').hasClass('msg-error')) {
+              (password).addClass('form-fld-error');
+              (password).parents('.form-input-div').append("<span class='msg-error'>This password is similar to phone</span>");
+            }
+
+    }
+
+    var re_pass = new RegExp(/^[A-Za-z0-9_\-+.@]{9,50}$/);
+    if (!re_pass.test(password.val())) {
+        if (!(password).parents('.form-input-div').find('span').hasClass('msg-error')) {
+              (password).addClass('form-fld-error');
+              (password).parents('.form-input-div').append("<span class='msg-error'>Letters, numbers, and _ - + . @ only please</span>");
+            }
+
+    }
+
+});
+
+
+
+// var password = $('#id_password');
+// $(document).ready(function(){
+//   $(password).keyup(function(){
+//     if (password.hasClass('form-fld-error')) {
+//             password.removeClass('form-fld-error');
+//             password.siblings('.msg-error').remove();
+//           }
+
+//     if (password.val().includes("12345678")){
+//       if (!(password).parents('.form-input-div').find('span').hasClass('msg-error')) {
+//               (password).addClass('form-fld-error');
+//               (password).parents('.form-input-div').append("<span class='msg-error'>This password is entirely numeric</span>");
+//             }
+
+//     }
+//     if ((password.val()).length < 9){
+//       if (!(password).parents('.form-input-div').find('span').hasClass('msg-error')) {
+//               (password).addClass('form-fld-error');
+//               (password).parents('.form-input-div').append("<span class='msg-error'>This password is too weak</span>");
+//       }
+//     }
+
+
+
+//     if ($.trim(password.val()) === "") {
+//         password.parents('.form-input-div').append("<span class='msg-error'>Please enter the password</span>");
+//       }
+//      var re_pass = new RegExp(/^[A-Za-z0-9_\-+.@]{9,50}$/);
+//     if (!re_pass.test(password.val())) {
+//       password.parents('.form-input-div').append("<span class='msg-error'>Letters, numbers, and _ - + . @ only please </span>");
+//     }
+
+//     password.addClass('form-fld-error');
+//     error = true;
+
+
+
+
+//     // if ((password.val()).length > 9){
+//     //     if ($.isNumeric(password.val())) {
+//     //         if (!(password).parents('.form-input-div').find('span').hasClass('msg-error')) {
+//     //           (password).addClass('form-fld-error');
+//     //           (password).parents('.form-input-div').append("<span class='msg-error'>This password is entirely numeric</span>");
+//     //         }
+//     //         error = true;
+//     //       }    
+//     // }
+//     // if ((password.val()) === "123456789") {
+//     //  if (!(password).parents('.form-input-div').find('span').hasClass('msg-error')) {
+//     //           (password).addClass('form-fld-error');
+//     //           (password).parents('.form-input-div').append("<span class='msg-error'>password is too common</span>");
+//     //         }
+//     //         error = true;
+//     // }
+
+//     });
+
+// });
 </script>
 
