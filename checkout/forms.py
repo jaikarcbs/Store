@@ -48,7 +48,7 @@ def get_payment_methods():
     if settings.ECOMM_COUNTRY == "UK":
         choices = Order.PAYMENT_METHODS[2:]
     else:
-        choices = Order.PAYMENT_METHODS[:3]
+        choices = Order.PAYMENT_METHODS[2:3]
 
     return choices
 

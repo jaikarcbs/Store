@@ -161,6 +161,13 @@
         }
         error = true;
       }
+      if (elPass1.val().includes("12345678")){
+        if (!elPass1.parents('.form-input-div').find('span').hasClass('msg-error')) {
+          elPass1.addClass('form-fld-error');
+          elPass1.parents('.form-input-div').append("<span class='msg-error'>This password is too common</span>");
+        }
+        error = true;
+      }
       if (elBtn.attr('data-valid') === '1') {
         if (!/[0-9]/.test(elOTP.val()) && !(elOTP.val().length > 3 && elOTP.val().length < 10)) {
           if (!elOTP.parents('.form-input-div').find('span').hasClass('msg-error')) {

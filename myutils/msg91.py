@@ -127,10 +127,10 @@ def send_sms_response_for_orders(request, response, orders):
                     else:
                         prd_name = str(order_items.first().title)
 
-                    message = "Hi %s!, Thank you for your order of \"%s\" with example-store." \
+                    message = "Hi %s!, Thank you for your order of \"%s\" with %s." \
                               " We are processing it and will update the tracking details." \
-                              " Thanks for choosing example-store." \
-                              % (username, prd_name)
+                              " Thanks for choosing %s." \
+                              % (username, prd_name,settings.SITE_NAME , settings.SITE_NAME)
 
                 elif len(order_items) == 2:
                     if len(str(order_items.first().title)) > 26:
@@ -142,10 +142,10 @@ def send_sms_response_for_orders(request, response, orders):
                     else:
                         prd_name2 = str(order_items.last().title)
 
-                    message = "Hi %s!, Thank you for your order of \"%s\" and \"%s\" with example-store." \
+                    message = "Hi %s!, Thank you for your order of \"%s\" and \"%s\" with %s." \
                               " We are processing it and will update the tracking details." \
-                              " Thanks for choosing example-store." \
-                              % (username, prd_name1, prd_name2)
+                              " Thanks for choosing %s." \
+                              % (username, prd_name1, prd_name2, settings.SITE_NAME, settings.SITE_NAME)
 
                 elif len(order_items) > 2:
                     if len(str(order_items.first().title)) > 26:
@@ -157,10 +157,10 @@ def send_sms_response_for_orders(request, response, orders):
                     else:
                         prd_name2 = str(order_items[1].title)
 
-                    message = "Hi %s!, Thank you for your order of \"%s\" and \"%s\" and others with example-store." \
+                    message = "Hi %s!, Thank you for your order of \"%s\" and \"%s\" and others with %s." \
                               " We are processing it and will update the tracking details." \
-                              " Thanks for choosing example-store." \
-                              % (username, prd_name1, prd_name2)
+                              " Thanks for choosing %s." \
+                              % (username, prd_name1, prd_name2, settings.SITE_NAME,settings.SITE_NAME)
 
             elif response == 'failure':
                 message = "Hi %s!, we regret to inform you that the we have not received the amount." \
