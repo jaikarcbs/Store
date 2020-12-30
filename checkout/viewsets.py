@@ -36,7 +36,7 @@ from rest_framework.views import APIView
 
 from . import checkout2
 from .models import (Cash_On_Delivery_Charges, NoStockError, Order, OrderItem,OrderPayment, 
-                     OrderItemTax, PayuMoneyPaymentHistory, ServiceCode, DelChoiceSvcCodeMap, SvcCodeDelSlotMap)
+                     OrderItemTax, PayuMoneyPaymentHistory, ServiceCode, DelChoiceSvcCodeMap, SvcCodeDelSlotMap,ServPoint)
 
 from objdict import ObjDict
 from accounts import profile
@@ -1892,15 +1892,19 @@ class NewUserAddressSerializer(serializers.ModelSerializer):
 
 
 
-
+class ServPointSerializer(serializers.ModelSerializer):
+    """docstring for ServPointSerializer"""
+    class Meta:
+        model = ServPoint
+        fields = '__all__'
 
 
 
 
 @api_view(['GET', 'POST'])
-@permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication,BasicAuthentication,SessionAuthentication))
-def get_checkout_info(request):
+# @permission_classes((IsAuthenticated,))
+# @authentication_classes((TokenAuthentication,BasicAuthentication,SessionAuthentication))
+def get_checkout_info(request,cart_id):
     """input ---if coupon
     {
     "shipping_state":"KA",
@@ -1923,14 +1927,10 @@ def get_checkout_info(request):
    
     try:
         user = request.user
-        # cart=CartItem.objects.filter(user=user)
-        cart_id = None
-        # cart = cart2.get_cart_items(request, cart_id)
-
+       
         try:
-            cart_items = CartItem.objects.filter(user=user)
-            if cart_items:
-                cart_id = cart_items.first().cart_id
+            cart_items = CartItem.objects.filter(cart_id=cart_id)
+           
         except Exception as e:
             return Response({"error":"Cart item does not exist."})
 
@@ -1947,6 +1947,9 @@ def get_checkout_info(request):
             payment_list.append(data)
         choices = []
         del_options = ServiceCode.objects.all().order_by('disp_ord')
+
+        serv_point = ServPoint.objects.filter(is_active=True)
+        serv_point_list = ServPointSerializer(serv_point,many=True)
         # del_options=[]
         
         svc_del_slot_dict = collections.defaultdict(list)
@@ -2084,12 +2087,13 @@ def get_checkout_info(request):
             cart_info["state_qs"] = state_list
             cart_info["payment_methods"] = payment_list
             cart_info["delivery_options"] = choices
+            cart_info["serv_point_list"] = serv_point_list.data
 
             return Response(cart_info)
 
         if request.method =="POST":
             data_dict = request.data.copy()
-            # data_dict.update({'cart_id': cart_id})
+            data_dict.update({'cart_id': cart_id})
             coupon_code = request.data.get('coupon_code',None)
             if coupon_code:
                 coupon_serializer = CouponSerializer(

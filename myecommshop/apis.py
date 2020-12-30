@@ -159,7 +159,7 @@ urlpatterns = [
     url(r'^order/(?P<pk>.*)/$', get_order, name='order-detail'),
     url(r'^company/$', get_company_details, name='api-get-company'),
 
-    url(r'^checkout/$', get_checkout_info, name='api-get-checkout-info'),
+    url(r'^checkout/(?P<cart_id>.*)/$', get_checkout_info, name='api-get-checkout-info'),
     url(r'^gen-checkout/$', general_checkout_page, name='api-gen-checkout-page'),
 
     # url(r'^checkout/validate_shipping_billing_info/$', validate_shipping_billing_info,name='api-validate-shipping-billing-info'),
