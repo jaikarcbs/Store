@@ -154,20 +154,20 @@
         }
         error = true;
       }
-      if ($.isNumeric(elPass1.val())) {
-        if (!elPass1.parents('.form-input-div').find('span').hasClass('msg-error')) {
-          elPass1.addClass('form-fld-error');
-          elPass1.parents('.form-input-div').append("<span class='msg-error'>This password is entirely numeric</span>");
-        }
-        error = true;
-      }
-      if (elPass1.val().includes("12345678")){
-        if (!elPass1.parents('.form-input-div').find('span').hasClass('msg-error')) {
-          elPass1.addClass('form-fld-error');
-          elPass1.parents('.form-input-div').append("<span class='msg-error'>This password is too common</span>");
-        }
-        error = true;
-      }
+      // if ($.isNumeric(elPass1.val())) {
+      //   if (!elPass1.parents('.form-input-div').find('span').hasClass('msg-error')) {
+      //     elPass1.addClass('form-fld-error');
+      //     elPass1.parents('.form-input-div').append("<span class='msg-error'>This password is entirely numeric</span>");
+      //   }
+      //   error = true;
+      // }
+      // if (elPass1.val().includes("12345678")){
+      //   if (!elPass1.parents('.form-input-div').find('span').hasClass('msg-error')) {
+      //     elPass1.addClass('form-fld-error');
+      //     elPass1.parents('.form-input-div').append("<span class='msg-error'>This password is too common</span>");
+      //   }
+      //   error = true;
+      // }
       if (elBtn.attr('data-valid') === '1') {
         if (!/[0-9]/.test(elOTP.val()) && !(elOTP.val().length > 3 && elOTP.val().length < 10)) {
           if (!elOTP.parents('.form-input-div').find('span').hasClass('msg-error')) {
@@ -425,14 +425,43 @@
 
 
 
-$("input[name=password]").keypress(function(e){
-if (e.which > 50) { 
-if (!elPass1.parents('.form-input-div').find('span').hasClass('msg-error')) {
-  elPass1.addClass('form-fld-error');
-  elPass1.parents('.form-input-div').append("<span class='msg-error'>Please enter less than 50</span>");
-}
-error = true;
-}
+// $("input[name=password]").keypress(function(e){
+// if (e.which > 50) { 
+// if (!elPass1.parents('.form-input-div').find('span').hasClass('msg-error')) {
+//   elPass1.addClass('form-fld-error');
+//   elPass1.parents('.form-input-div').append("<span class='msg-error'>Please enter less than 50</span>");
+// }
+// error = true;
+// }
+// });
+
+
+
+
+
+
+var password = $('#id_password');
+$(document).ready(function(){
+  $(password).keyup(function(){
+    if ((password.val()).length > 9){
+        if ($.isNumeric(password.val())) {
+            if (!(password).parents('.form-input-div').find('span').hasClass('msg-error')) {
+              (password).addClass('form-fld-error');
+              (password).parents('.form-input-div').append("<span class='msg-error'>This password is entirely numeric</span>");
+            }
+            error = true;
+          }    
+    }
+    if ((password.val()) === "123456789") {
+     if (!(password).parents('.form-input-div').find('span').hasClass('msg-error')) {
+              (password).addClass('form-fld-error');
+              (password).parents('.form-input-div').append("<span class='msg-error'>password is too common</span>");
+            }
+            error = true;
+    }
+
+    });
+
 });
 </script>
 
