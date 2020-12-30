@@ -62,6 +62,16 @@ class SendMessage:
             logger.exception(e)
 
 
+    def send_otp(self, number):
+        pass
+
+    def resend_otp(self, number):
+        pass
+
+    def verify_otp(self, number):
+        pass
+
+
 
     # def send(self, mobiles, message):
     #     try:
@@ -412,3 +422,5 @@ class SendOTP:
             logger.exception(e.message)
 
         return self.data
+
+
