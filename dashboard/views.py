@@ -9430,7 +9430,7 @@ def add_servicepoint(request,template_name='dashboard/super_admin_dashboard_serv
     else:
         form = ServicePointForm()
         servpoint_formset = ServePointParamFormset(prefix='servpoint',queryset=ServPointZipCode.objects.none())
-    context = {'service_qs':service_qs,'form':form,'service_formset':servpoint_formset,'title':"Add Serviece Code"}
+    context = {'service_qs':service_qs,'form':form,'service_formset':servpoint_formset,'title':"Add Serviece Point"}
     return render(request, template_name,context )
 
 def edit_servicepoint(request,pk,template_name='dashboard/super_admin_dashboard_servicepoint_form.html'):
@@ -9472,7 +9472,7 @@ def edit_servicepoint(request,pk,template_name='dashboard/super_admin_dashboard_
         form = ServicePointForm(instance=instance)
         servpoint_formset =ServePointParamFormset(prefix='servpoint', queryset=serv_insance)
 
-    context = {'instance':instance,'form':form,'service_formset':servpoint_formset,'title':"Update Service Code"}
+    context = {'instance':instance,'form':form,'service_formset':servpoint_formset,'title':"Update Service Point"}
     return render(request, template_name,context )
 
 def delete_servicepoint(request, pk,vendor_slug=None):

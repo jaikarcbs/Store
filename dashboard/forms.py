@@ -3058,12 +3058,6 @@ class ServicePointParamForm(forms.ModelForm):
         self.helper.layout = Layout(
             Div(
 
-                Div('serv_point', css_class="col-md-6"),
-
-                css_class='row'
-            ),
-            Div(
-
                 Div('zipcode', css_class="col-md-6"),
 
                 css_class='row'
@@ -3082,8 +3076,7 @@ class ServicePointParamForm(forms.ModelForm):
 
     class Meta:
         model = ServPointZipCode
-        fields = ('serv_point',
-                  'zipcode',)
+        fields = ('zipcode',)
 
 class ServicePointForm(forms.ModelForm):
     """docstring for ServiceCodeForm"""
@@ -3092,63 +3085,119 @@ class ServicePointForm(forms.ModelForm):
         self.helper = FormHelper()
         self.helper.form_tag = False
         self.helper.disable_csrf = True
-        self.helper.layout = Layout(
-            Div(
-                Div('title', css_class="col-md-6"),
+        if settings.ECOMM_COUNTRY == "UK":
+            self.helper.layout = Layout(
+                Div(
+                    Div('title', css_class="col-md-6"),
 
-                css_class='row'
-            ),
-            Div(
-                Div('phone_no', css_class="col-md-6"),
+                    css_class='row'
+                ),
+                Div(
+                    Div('phone_no', css_class="col-md-6"),
 
-                css_class='row'
-            ),
-            Div(
-                Div('address_1', css_class="col-md-6"),
+                    css_class='row'
+                ),
+                Div(
+                    Div('address_1', css_class="col-md-6"),
 
-                css_class='row'
-            ),
-            Div(
-                Div('address_2', css_class="col-md-6"),
+                    css_class='row'
+                ),
+                Div(
+                    Div('address_2', css_class="col-md-6"),
 
-                css_class='row'
-            ),
-            Div(
-                Div('state', css_class="col-md-6"),
+                    css_class='row'
+                ),
+                Div(
+                    Div('state', css_class="col-md-6"),
 
-                css_class='row'
-            ),
-            Div(
-                Div('city', css_class="col-md-6"),
+                    css_class='row'
+                ),
+                Div(
+                    Div('city', css_class="col-md-6"),
 
-                css_class='row'
-            ),
-            Div(
-                Div('county', css_class="col-md-6"),
+                    css_class='row'
+                ),
+                Div(
+                    Div('county', css_class="col-md-6"),
 
-                css_class='row'
-            ),
-            Div(
-                Div('country', css_class="col-md-6"),
+                    css_class='row'
+                ),
+                Div(
+                    Div('country', css_class="col-md-6"),
 
-                css_class='row'
-            ),
-            Div(
-                Div('pincode', css_class="col-md-6"),
+                    css_class='row'
+                ),
+                Div(
+                    Div('pincode', css_class="col-md-6"),
 
-                css_class='row'
-            ),
-            Div(
-                Div('city_name', css_class="col-md-6"),
+                    css_class='row'
+                ),
+                Div(
+                    Div('city_name', css_class="col-md-6"),
 
-                css_class='row'
-            ),
-            Div(
-                Div('is_active', css_class="col-md-6"),
+                    css_class='row'
+                ),
+                Div(
+                    Div('is_active', css_class="col-md-6"),
 
-                css_class='row'
-            ), 
-        )
+                    css_class='row'
+                ), 
+            )
+        else:
+
+
+            self.helper.layout = Layout(
+                Div(
+                    Div('title', css_class="col-md-6"),
+
+                    css_class='row'
+                ),
+                Div(
+                    Div('phone_no', css_class="col-md-6"),
+
+                    css_class='row'
+                ),
+                Div(
+                    Div('address_1', css_class="col-md-6"),
+
+                    css_class='row'
+                ),
+                Div(
+                    Div('address_2', css_class="col-md-6"),
+
+                    css_class='row'
+                ),
+                Div(
+                    Div('state', css_class="col-md-6"),
+
+                    css_class='row'
+                ),
+                Div(
+                    Div('city', css_class="col-md-6"),
+
+                    css_class='row'
+                ),
+                Div(
+                    Div('country', css_class="col-md-6"),
+
+                    css_class='row'
+                ),
+                Div(
+                    Div('pincode', css_class="col-md-6"),
+
+                    css_class='row'
+                ),
+                Div(
+                    Div('city_name', css_class="col-md-6"),
+
+                    css_class='row'
+                ),
+                Div(
+                    Div('is_active', css_class="col-md-6"),
+
+                    css_class='row'
+                ), 
+            )
 
         # self.helper.layout(
         #     Div(

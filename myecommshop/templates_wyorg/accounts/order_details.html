@@ -264,18 +264,42 @@ padding-bottom : 10px !important;
           </div>
         {% endif %}
          {% if order.status == completed %}
-         <div class="card-footer border-0 font_size_14">
+           {% if avail_quantity %}
+            <div class="card-footer border-0 font_size_14">
                 <div class="row pl-3 pr-3 mb-0 pull-center">
-                    <div class="col-md-5 text-center">
-                    </div>
-                    <div class="col-md-3 text-center">
                     
+                  {% if not request.user.is_authenticated and not request.user.is_staff and not request.user.is_superuser %}
+                    <div class="nav-item ml-2 clk_FormReq color_pink" id="login" style="padding-top:10px;">
+                              <a href="{% url 'login' %}">
+                              <strong>RETURN</strong>
+                              </a>
+                    </div>
+                  {% else %}
+                    <div class="col-md-5 pull-center">
+                        <!-- <strong>Package was handed directly to the customer.</strong> -->
                         <a id="Return-or-replace-items_1" data-toggle="modal" data-target="#myModal2" data-url="{% url 'order_return' order_id=order.id %}" class="
                                     btn btn_outline_green border_radius btn-sm btn-block">RETURN</a>
                     </div>
+                  {% endif %}
                 </div>
         </div>
         {% endif %}
+        {% if order_return_item %}
+          {% if not request.user.is_authenticated and not request.user.is_staff and not request.user.is_superuser %}
+          <div class="nav-item ml-2 clk_FormReq" id="login" style="padding-top:10px;">
+            <a href="{% url 'login' %}">
+            {# Return or replace items #}
+           View Return Status
+            </a>
+          </div>
+         {% else %}
+        <div class="col-md-3 pull-center">
+          <a id="Cancel_order_1__1" href="" class="
+          btn btn_outline_green border_radius btn-sm btn-block" data-toggle="modal" data-target="#myModal2" data-url="{% url 'order_return_details_partial' order_id=order.id %}" role="button" style="width:250px;">View Return Status</a>
+        </div>
+          {% endif %}
+        {% endif %}
+      {% endif %}
      </div>
     </div>
 
