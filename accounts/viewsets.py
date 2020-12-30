@@ -2262,8 +2262,15 @@ class NewOrderItemcancelSerializer(serializers.Serializer):
         # order=get_object_or_404(Order.objects.select_related(), pk=validated_data.get("order"), user=request.user)
         today = datetime.datetime.now()
         formatedDate = today.strftime("%Y-%m-%d")
-        order=Order.objects.get(pk=validated_data.get("order"),user=request.user.id)
-        order_item=OrderItem.objects.get(pk=validated_data.get("order_item"),order=order)
+        try:
+            order=Order.objects.get(pk=validated_data.get("order"),user=request.user.id)
+            order_item=OrderItem.objects.get(pk=validated_data.get("order_item"),order=order)
+        except Order.DoesNotExist:
+            raise serializers.ValidationError({'error':'Order does not Exist'})
+        except OrderItem.DoesNotExist:
+            raise serializers.ValidationError({'error':'Order Item does not Exist'})
+      
+        vendor = order_item.vendor_product.vendor
         item_id = order_item.id
         reason = validated_data.get("reason")
         order_cancel = {"order":order,
@@ -2273,7 +2280,6 @@ class NewOrderItemcancelSerializer(serializers.Serializer):
         # refund_amt = order.order_total
         if settings.ECOMM_COUNTRY == "UK":
             refund = None
-            vendor = order_item.vendor_product.vendor
             refund_amt = order_item.item_total
             old_order_value = order.order_total
             shipping_charges,total=get_shipping_charges_after_cancel_item(request,vendor,order,order_item.id) 
@@ -2305,8 +2311,11 @@ class NewOrderItemcancelSerializer(serializers.Serializer):
             else:
                 raise serializers.ValidationError({"error":"Unable to process cancel item at this time."})
         else:
-            order_cancel = OrderCancelItem.objects.create(order=order,vendor_product=order_item.vendor_product,quantity=order_item.quantity,reason=reason,cancel_status=OrderCancel.CANCELLED,cancel_date=today)
-            order_items=OrderItem.objects.filter(id=item_id).delete()
+            order_cancel = OrderCancelItem.objects.create(order=order,vendor_product=order_item.vendor_product,quantity=order_item.quantity,reason=reason,cancel_status=OrderCancel.INITIATED,cancel_date=today)
+            shipping_charges,total=get_shipping_charges_after_cancel_item(request,vendor,order,order_item.id) 
+
+            update_order(request,order,item_id,order_item,total,shipping_charges)
+            # order_items=OrderItem.objects.filter(id=item_id).delete()
             # status = 1
             # message = messages.success(request,"Order Cancel request has been submitted.")
             # deduct_reward_points(order)
