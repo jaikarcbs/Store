@@ -470,9 +470,10 @@ color: green;
                                     {% endif %}
                                     {% endif %}
                                 {% if order.order.status == completed %}
-
+                                {% if avail_quantity %}
                                     <button id="Return-or-replace-items_1" data-toggle="modal" data-target="#order_return_modal" data-url="{% url 'order_return' order_id=order.order.id %}" class="
                                     btn btn_outline_green border_radius btn-sm btn-block">RETURN</button></a>
+                                {% endif %}
                                 {% endif %}
                                 </div>
                             </p>
