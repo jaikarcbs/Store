@@ -369,6 +369,8 @@ urlpatterns = [
 
     url(r'^super_admin_dashboard_servpoint/$', views.super_admin_dashboard_servpoint, {}, 'servicepoint_list'),
     url(r'^super_admin_dashboard_servpoint/add/$', views.add_servicepoint, {}, 'add_servicepoint'),
+    url(r'^super_admin_dashboard_servpoint/(?P<pk>\d+)/update/$', views.edit_servicepoint, {}, 'edit_servicepoint'),
+    url(r'^super_admin_dashboard_servpoint/(?P<pk>\d+)/delete/$', views.delete_servicepoint, {}, 'delete_servicepoint'),
 
     
 ]

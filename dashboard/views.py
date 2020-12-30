@@ -9432,3 +9432,56 @@ def add_servicepoint(request,template_name='dashboard/super_admin_dashboard_serv
         servpoint_formset = ServePointParamFormset(prefix='servpoint',queryset=ServPointZipCode.objects.none())
     context = {'service_qs':service_qs,'form':form,'service_formset':servpoint_formset,'title':"Add Serviece Code"}
     return render(request, template_name,context )
+
+def edit_servicepoint(request,pk,template_name='dashboard/super_admin_dashboard_servicepoint_form.html'):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+
+    success_url = reverse('servicepoint_list')
+    instance = ServPoint.objects.get(pk=pk)
+
+    serv_insance = ServPointZipCode.objects.filter(serv_point=instance)
+
+    if request.method == 'POST':
+        form = ServicePointForm(request.POST, instance=instance)
+        servpoint_formset =ServePointParamFormset(request.POST,prefix='servpoint')
+
+        if form.is_valid() and servpoint_formset.is_valid():
+            with transaction.atomic():
+                service = form.save(commit=False)
+                service.save()
+                for svc_point in servpoint_formset:
+                    svc = svc_point.cleaned_data
+                    if svc.get('id'):
+                        if not svc.get('DELETE'):                        
+                            svr_up_dict= svc.copy()
+                            svr_up_dict['id']=svc.get('id').id
+                            svr_up_dict.pop('DELETE')
+                            ServPointZipCode.objects.filter(id=svc.get('id').id).update(**svr_up_dict)
+                        else:
+                            ServPointZipCode.objects.filter(id=svc.get('id').id).delete()
+                    else:
+                        if svc.get('code'):
+                            servpoint = svc_point.save(commit=False)
+                            servpoint.serv_point = service
+                            servpoint.save()
+
+            return HttpResponseRedirect(success_url)
+
+    else:
+        form = ServicePointForm(instance=instance)
+        servpoint_formset =ServePointParamFormset(prefix='servpoint', queryset=serv_insance)
+
+    context = {'instance':instance,'form':form,'service_formset':servpoint_formset,'title':"Update Service Code"}
+    return render(request, template_name,context )
+
+def delete_servicepoint(request, pk,vendor_slug=None):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+
+    else:
+        success_url = reverse('servicepoint_list')
+        service = ServPoint.objects.get(pk=pk)
+        service.delete()
+        messages.error(request,"Successfully Deleted Service Point ")
+        return HttpResponseRedirect(success_url)

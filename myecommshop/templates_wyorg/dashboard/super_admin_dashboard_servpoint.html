@@ -345,10 +345,13 @@ text-shadow: rgb(176, 190, 217) 1px 1px, rgb(176, 190, 217) -1px -1px, rgb(176, 
                                       {% for s in serv %}
                                       <tr>
                                         <td>{{s.title}}</td>
-                                        <td>{{s.address_1}},{{s.address_2}}</td>
+                                        <td>{{s.address_1}}</td>
                                         <td>{{s.pincode}}</td>
                                         <td>{{s.phone_no}}</td>
-                                        <td></td>
+                                        <td>
+                                            <a class="btn btn-outline-success" href="{% url 'edit_servicepoint' pk=s.pk %}"> Edit</a> 
+                                            <a class="btn btn-outline-danger" href="{% url 'delete_servicepoint' pk=s.pk  %}"> Delete</a>
+                                        </td>
                                       </tr>
                                       {% endfor %}
                                   </tbody>
