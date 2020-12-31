@@ -40,7 +40,11 @@ def get_delivery_options(ship_to_serv_point=False):
         if ship_to_serv_point:
             options = ServiceCode.objects.filter(del_api_enum="self").order_by('disp_ord')
         else:
+            # if dunzo available
             options = ServiceCode.objects.filter(del_api_enum="dunzo").order_by('disp_ord')
+            # if not available
+            if not options:
+                options = ServiceCode.objects.all().order_by('disp_ord')
 
     else:
         options = ServiceCode.objects.all().order_by('disp_ord')
