@@ -43,7 +43,7 @@ def request_otp(request):
             try:
                 user = User.objects.get(username=mobile)
                 if user:
-                    return Response({"error":"User with this mobile number already Exist."})
+                    return Response({"error":"User with this mobile number already Exist."}, status=status.HTTP_400_BAD_REQUEST)
             except User.DoesNotExist:
                 pass
 
