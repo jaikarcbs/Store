@@ -5664,10 +5664,10 @@ def landing_page_brand_catalog(request,pk):
         no_image_placeholder_path = NO_IMAGE_PLACEHOLDER_NAME_200x100
 
         brand = get_object_or_404(Brand, id=pk)
-        if settings.ECOMM_COUNTRY == "UK":
-            brands.append(u'%s' % brand.id)
-        else:
-            brands.append(u'%s' % brand.title)
+        brands.append(u'%s' % brand.id)
+        # if settings.ECOMM_COUNTRY == "UK":
+        # else:
+        #     brands.append(u'%s' % brand.title)
 
         sort_order = "popularrank"
         instock = "default"
