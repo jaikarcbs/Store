@@ -62,10 +62,19 @@ def _generate_cart_id():
 
 # return all items from the current user's cart
 def get_cart_items(request,cart_id=None):
-    if cart_id:
-        cart_items= CartItem.objects.prefetch_related('vendor_product__vendor').select_related('vendor_product__product').filter(cart_id=cart_id)
+
+    if settings.ECOMM_COUNTRY == "UK":
+        if cart_id:
+            cart_items= CartItem.objects.prefetch_related('vendor_product__vendor').select_related('vendor_product__product').filter(cart_id=cart_id)
+        else:
+            cart_items= CartItem.objects.prefetch_related('vendor_product__vendor').select_related('vendor_product__product').filter(cart_id=_cart_id(request))
     else:
-        cart_items= CartItem.objects.prefetch_related('vendor_product__vendor').select_related('vendor_product__product').filter(cart_id=_cart_id(request))
+        if cart_id:
+            cart_items= CartItem.objects.prefetch_related('vendor_product__vendor').select_related('vendor_product__product').filter(cart_id=cart_id)
+        elif request.user.is_authenticated and not (request.user.is_superuser) and not (request.user.is_staff):
+            cart_items= CartItem.objects.prefetch_related('vendor_product__vendor').select_related('vendor_product__product').filter(user=request.user)
+        else:
+            cart_items= CartItem.objects.prefetch_related('vendor_product__vendor').select_related('vendor_product__product').filter(cart_id=_cart_id(request))
 
     # update cust category *****
     if request.user.is_authenticated and not (request.user.is_superuser) and not (request.user.is_staff):

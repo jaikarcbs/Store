@@ -14,6 +14,11 @@ logger = logging.getLogger(__name__)
 
 @api_view(['POST'])
 def request_otp(request):
+    """
+    {
+    "mobile":9090989098
+    }
+    """
     data = request.POST
     if "mobile" in data and data["mobile"] is not None:
 
@@ -51,6 +56,12 @@ def request_otp(request):
 
 @api_view(['POST'])
 def request_resend_otp(request):
+    """
+    {
+    "mobile":9090989098,
+    "retrytype":"text"
+    }
+    """
     data = request.POST
     errors = {}
     if "mobile" in data and data["mobile"] is not None:
@@ -84,6 +95,12 @@ def request_resend_otp(request):
 
 @api_view(['POST'])
 def request_verify_otp(request):
+    """
+    {
+    "mobile":9090989098,
+    "otp":123456
+    }
+    """
     data = request.POST
     errors = {}
     if "mobile" in data and data["mobile"] is not None:

@@ -4931,8 +4931,10 @@ def wish_list(request):
             json_data = json.dumps(data)
             return Response(json.loads(json_data))
         except Wishlist.DoesNotExist:
-            msg = {'error':"Wishlist DoesNotExist"}
-            return Response(msg,status=status.HTTP_404_NOT_FOUND)
+            return Response({},status=status.HTTP_200_OK)
+            # pass
+            # msg = {'error':"Wishlist DoesNotExist"}
+            # return Response(msg,status=status.HTTP_404_NOT_FOUND)
         
         except Exception as e:
             import traceback; traceback.print_exc();
