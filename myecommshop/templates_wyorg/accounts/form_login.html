@@ -345,18 +345,18 @@
             divFirst.append("<span class='msg-error' >User Details is not correct</span>");
             $("#id_username").val("")
             $("#id_password").val("")
-            var pass = $("#id_password").val()
-            if (pass == "" || pass == null){
-                setTimeout(
-                  function() 
-                  {
-                  $(".msg-error").text("")
-                    //do something special
-                  }, 5000);
-                location.reload();
+            // var pass = $("#id_password").val()
+            // if (pass == "" || pass == null){
+            //     setTimeout(
+            //       function() 
+            //       {
+            //       $(".msg-error").text("")
+            //         //do something special
+            //       }, 5000);
+            //     location.reload();
 
-              // divFirst.append("<span class='msg-error' >""</span>");
-            }
+            //   // divFirst.append("<span class='msg-error' >""</span>");
+            // }
           }
           $('.loader.signin-loader').addClass('d-none');
         },
