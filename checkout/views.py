@@ -1571,7 +1571,7 @@ def address_info_validate(request):
 
 
         if addr_form.is_valid() :
-
+            ship_to_serv_point = addr_form.cleaned_data['ship_to_serv_point']
             shipping_state = addr_form.cleaned_data['shipping_state']
             # delivery_option = addr_form.cleaned_data['delivery_option']
             if ECOMM_COUNTRY != "UK":
@@ -1605,7 +1605,7 @@ def address_info_validate(request):
             else:
                 initial.update({'shipping_state': None,})
            
-            payment_method_form = CheckoutPaymentForm(initial=initial)
+            payment_method_form = CheckoutPaymentForm(initial=initial, ship_to_serv_point=ship_to_serv_point)
 
             template = loader.get_template(
                 'checkout/payment_method_partial.html')
@@ -1682,10 +1682,11 @@ def payment_method_validate(request):
 
     if request.method == 'POST':
         addr_form = CheckoutAddressForm(request.POST)
+        ship_to_serv_point = request.POST.get("ship_to_serv_point", False)
         # print("request.post in 1236,1237,1238")
         # del_opt_form = CheckoutShippingChargesForm(request.POST)
 
-        payment_method_form = CheckoutPaymentForm(request.POST)
+        payment_method_form = CheckoutPaymentForm(request.POST, ship_to_serv_point=ship_to_serv_point)
 
         coupon_code = request.POST.get('coupon_code', '')
         coupon_code = coupon_code.strip()
@@ -2482,7 +2483,7 @@ def show_checkout_wizard(request):
 def get_shipping_charges(request):
     postdata = request.POST.copy()
     delivery_option = postdata.get('delivery_option', None)
-    # print delivery_option
+    print ("delivery_option is ", delivery_option)
     carts = cart2.get_carts_for_checkout(
         request, delivery_option_id=delivery_option)
 
@@ -2524,8 +2525,32 @@ def get_shipping_charges(request):
 # return HttpResponse(response, content_type="application/json;
 # charset=utf-8")
 
+@attr.s
+class ShipAddr(object):
+    """docstring for ShipAddr"""
+    shipping_address_1 = attr.ib()
+    shipping_city_name = attr.ib()
+    shipping_state = attr.ib()
+    shipping_country = attr.ib()
+    shipping_zip = attr.ib()
+    shipping_address_id = attr.ib(default=None)
+    shipping_address_2 = attr.ib(default=None)
+    
+
 def get_cash_on_delivery_charges(request):
     postdata = request.POST.copy()
+
+    shipaddr = ShipAddr(
+        shipping_address_1 = postdata.get('shipping_address_1', None),
+        shipping_city_name = postdata.get('shipping_city_name', None),
+        shipping_state = postdata.get('shipping_state', None),
+        shipping_country = postdata.get('shipping_country', None),
+        shipping_zip = postdata.get('shipping_zip', None),
+        shipping_address_id = postdata.get('shipping_address_id', None),
+        shipping_address_2 = postdata.get('shipping_address_2', None),
+        )
+
+
     delivery_option = postdata.get('delivery_option', None)
     delivery_choice = postdata.get('delivery_choice', None)
     delivery_slot = postdata.get('delivery_slot', None)
@@ -2564,6 +2589,8 @@ def get_cash_on_delivery_charges(request):
                     'svc_code_id':delivery_option,
                     'del_choice_id':delivery_choice,
                     'del_slot_id':delivery_slot,
+                    'shipaddr_data':shipaddr
+
                 }
     carts = cart2.get_carts_for_checkout(request, shipping_state=shipping_state,
                                          delivery_option_id=delivery_option, avail_credit=avail_credit,
@@ -2581,6 +2608,7 @@ def get_cash_on_delivery_charges(request):
     data['cash_on_delivery_charges'] = str(
         carts.total_cash_on_delivery_charges)
 
+    data['del_charge'] = str(carts.total_shipping_charges)
     data['total'] = str(carts.total)
     data['success'] = True
     response = simplejson.dumps(data)

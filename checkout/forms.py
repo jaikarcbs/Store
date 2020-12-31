@@ -30,14 +30,21 @@ def strip_non_numbers(data):
     non_numbers = re.compile('\D')
     return non_numbers.sub('', data)
 
-def get_delivery_options():
-    options = ServiceCode.objects.all().order_by('disp_ord')
+def get_delivery_options(ship_to_serv_point=False):
     choices=[]
     # if settings.ALLOW_CLICK_AND_COLLECT:
     #     choices = [(-1, 'Standard Delivery'),(-2, 'Click and Collect'),]
     # else:
     #     choices = [(-1, 'Standard Delivery'),]
+    if settings.ECOMM_COUNTRY != "UK":
+        if ship_to_serv_point:
+            options = ServiceCode.objects.filter(del_api_enum="self").order_by('disp_ord')
+        else:
+            options = ServiceCode.objects.filter(del_api_enum="dunzo").order_by('disp_ord')
 
+    else:
+        options = ServiceCode.objects.all().order_by('disp_ord')
+    # print(options)
     for opt in options:
         choices.append((opt.id, opt.title))
     return choices
@@ -725,6 +732,7 @@ class CheckoutPaymentForm(forms.Form):
                                                            # widget=forms.RadioSelect())
         
     total = forms.DecimalField(max_digits=9, decimal_places=2)
+    del_charge = forms.DecimalField(max_digits=9, decimal_places=2, required=False)
     # total_incl_cod_charges = forms.DecimalField(max_digits=9, decimal_places=2)
 
     total_cash_on_delivery_charges = forms.DecimalField(max_digits=9, decimal_places=2, required=False)
@@ -848,10 +856,12 @@ class CheckoutPaymentForm(forms.Form):
     #                     'availed_credit_amount'] = total_eligible_credit_amount
 
     def __init__(self, *args, **kwargs):
+        self.ship_to_serv_point = False
+        if 'ship_to_serv_point' in kwargs:
+            self.ship_to_serv_point = kwargs.pop('ship_to_serv_point')
         super(CheckoutPaymentForm, self).__init__(*args, **kwargs)
 
-
-        self.fields['delivery_option'] = forms.ChoiceField(choices=get_delivery_options(),
+        self.fields['delivery_option'] = forms.ChoiceField(choices=get_delivery_options(self.ship_to_serv_point),
                                                            widget=forms.RadioSelect(),initial='-1', required = True,)
         # select standard shipping
         self.fields['delivery_option'].initial = -1
@@ -903,10 +913,12 @@ class CheckoutPaymentForm(forms.Form):
         # self.fields['total_eligible_credit_amount'].widget.attrs['readonly'] = True
         # self.fields['total_eligible_credit_amount_incl_cod_charges'].widget.attrs[
         #     'readonly'] = True
+        self.fields['del_charge'].widget.attrs['readonly'] = True
         self.fields['availed_credit_amount'].widget.attrs['readonly'] = True
         self.fields['redeemed_reward_points'].widget.attrs['readonly'] = True
         self.fields['redeem_reward_points'].label='Redeem Reward Points'
         self.fields['redeemed_reward_points'].label='Reward Points'
+        self.fields['del_charge'].label='Delivery Charges'
 
         self.fields['delivery_option'].initial = -1
         self.fields['total_cash_on_delivery_charges'].widget.attrs['readonly'] = True
