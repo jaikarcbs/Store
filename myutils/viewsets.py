@@ -1,4 +1,5 @@
 import logging
+from django.contrib.auth.models import User
 
 from django.core.exceptions import ValidationError
 from django.core.validators import validate_email
@@ -39,6 +40,13 @@ def request_otp(request):
         if not mobile:
             return Response({"mobile": "This field required."}, status=status.HTTP_400_BAD_REQUEST)
         if mobile:
+            try:
+                user = User.objects.get(username=mobile)
+                if user:
+                    return Response({"error":"User with this mobile number already Exist."})
+            except User.DoesNotExist:
+                pass
+
             status_code, otp = SendMessage().send_otp(mobile)
             try:
                 mobileotp = MobileOTP.objects.get(phone=mobile)
