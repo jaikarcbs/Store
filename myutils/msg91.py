@@ -8,6 +8,8 @@ from checkout.models import OrderItem, Shipment
 from myecommshop import settings
 from accounts.models import SmsConfig
 logger = logging.getLogger(__name__)
+from rest_framework import status
+from random import randint
 
 def get_sms_params():
     sms_param_dict = {}
@@ -60,16 +62,28 @@ class SendMessage:
             return r
         except Exception as e:
             logger.exception(e)
+            # return e
 
 
     def send_otp(self, number):
-        pass
+        otp = randint(100000, 999999)
+        mobile = number
+        otp_message = "Dear Customer, %s is your OTP(One Time Password) to authenticate your mobile number to %s . Please Do not share it with anyone." %(otp, settings.SITE_NAME)
+        
+        try:
+            r = self.send(mobile, otp_message)
+            status_code = status.HTTP_200_OK
+        except Exception as e:
+            status_code = status.HTTP_400_BAD_REQUEST
+            
+        return status_code, otp
+            
 
-    def resend_otp(self, number):
-        pass
+    # def resend_otp(self, number):
+    #     pass
 
-    def verify_otp(self, number):
-        pass
+    # def verify_otp(self, number):
+    #     pass
 
 
 
