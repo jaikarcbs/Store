@@ -387,7 +387,9 @@ class UserAddress(TimeStampedModel):
     pincode = models.CharField(max_length=10, blank=True, null=True)
     city_name = models.CharField(max_length=100, blank=True, null=True)
     set_default_address = models.BooleanField(default=False)
-
+    
+    lat = models.DecimalField( max_digits=15, decimal_places=11,default=0)
+    lng = models.DecimalField( max_digits=15, decimal_places=11,default=0)
 
 class SmsConfig(TimeStampedModel):
     """docstring for SmsConfig"""
