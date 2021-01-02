@@ -6,7 +6,7 @@
         <div class="card-body">
             <div class="col-md-3">
             {{form.delivery_option|as_crispy_field}}
-            {{form.total|as_crispy_field}}
+            {{form.del_charge|as_crispy_field}}
             {% if form.can_avail_credit.value == True %}
             
                 {{form.avail_credit|as_crispy_field}}
@@ -21,6 +21,7 @@
             {% if form.cod_applicable.value == True %}
                 {{form.total_cash_on_delivery_charges|as_crispy_field}}
             {% endif %}
+            {{form.total|as_crispy_field}}
             {{form.balance_payable_by_payment_method|as_crispy_field}}
         </div></div>
     </div>
@@ -422,6 +423,7 @@ $('input[name="delivery_option"]:radio').change(function() {
                 // $('#collapseFour').collapse('show');
 
                 $('#id_total').val(response.total)
+                $('#id_del_charge').val(response.del_charge)
                 $('#id_total_cash_on_delivery_charges').val(response.cash_on_delivery_charges)
                 $('#id_availed_credit_amount').val(response.availed_credit_amount);
                 $('#id_redeemed_reward_points').val(response.redeemed_reward_points);
