@@ -205,6 +205,8 @@
         },
         error: function(xhr, data, error) {
           removeError();
+          $("#id_username").val("")
+          $("#id_password").val("")
           if (!divFirst.find('span').hasClass('msg-error')) {
             elUserName.addClass('form-fld-error');
             divFirst.append("<span class='msg-error' >User Details is not correct</span>");

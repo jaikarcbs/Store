@@ -629,7 +629,8 @@ def build_facet_api(request, search_url_full_path, data, show_extra_filters, cat
                         br["vendor_slug"] = vendor.slug
 
                 else:
-                    bid = u'%s' % br.get("title")
+                    bid = u'%s' % br.get("id")
+                    # bid = u'%s' % br.get("title")
                 if bid in brands:
                     br["checked"] = True
 

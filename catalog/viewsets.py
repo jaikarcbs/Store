@@ -4931,8 +4931,10 @@ def wish_list(request):
             json_data = json.dumps(data)
             return Response(json.loads(json_data))
         except Wishlist.DoesNotExist:
-            msg = {'error':"Wishlist DoesNotExist"}
-            return Response(msg,status=status.HTTP_404_NOT_FOUND)
+            return Response({},status=status.HTTP_200_OK)
+            # pass
+            # msg = {'error':"Wishlist DoesNotExist"}
+            # return Response(msg,status=status.HTTP_404_NOT_FOUND)
         
         except Exception as e:
             import traceback; traceback.print_exc();
@@ -5664,10 +5666,10 @@ def landing_page_brand_catalog(request,pk):
         no_image_placeholder_path = NO_IMAGE_PLACEHOLDER_NAME_200x100
 
         brand = get_object_or_404(Brand, id=pk)
-        if settings.ECOMM_COUNTRY == "UK":
-            brands.append(u'%s' % brand.id)
-        else:
-            brands.append(u'%s' % brand.title)
+        brands.append(u'%s' % brand.id)
+        # if settings.ECOMM_COUNTRY == "UK":
+        # else:
+        #     brands.append(u'%s' % brand.title)
 
         sort_order = "popularrank"
         instock = "default"
