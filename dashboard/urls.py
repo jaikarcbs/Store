@@ -372,7 +372,7 @@ urlpatterns = [
     url(r'^super_admin_dashboard_servpoint/(?P<pk>\d+)/update/$', views.edit_servicepoint, {}, 'edit_servicepoint'),
     url(r'^super_admin_dashboard_servpoint/(?P<pk>\d+)/delete/$', views.delete_servicepoint, {}, 'delete_servicepoint'),
 
-    
+    url(r'^assign_dunzo/$', views.assign_to_dunzo, {'template_name': 'dashboard/assign_to_dunzo_form.html'}, 'assign_dunzo_all'),
 ]
 
 

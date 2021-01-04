@@ -3290,6 +3290,64 @@ class ServicePointForm(forms.ModelForm):
                     raise forms.ValidationError(msg)
         return self.cleaned_data
 
+class AsgnDunzoForm(forms.Form):
+    Reference_ID = forms.CharField(max_length=255, required=True)
+    Ord_list = Order.objects.filter(status=Order.SUBMITTED,del_api_enum = "dunzo")
+    order_list=[(ord.id,ord.shipping_name)for ord in Ord_list]
+    Orders_List = forms.MultipleChoiceField(choices=order_list, widget=forms.SelectMultiple, required=False)
+    Optimised_Route = forms.BooleanField(initial=False, required=True)
+    Schedule_Time = forms.TimeField(required=True)
+
+
+    CASH_ON_DELIVERY = 1
+    DUNZO = 2
+    Payment_Method = forms.ChoiceField(choices=(
+        (CASH_ON_DELIVERY,'Cash On Delivery'),
+         (DUNZO,'Dunzo credit'),), required=True)
+
+
+    """docstring for AsgnDunzo"""
+    def __init__(self, *args, **kwargs):
+        super(AsgnDunzoForm, self).__init__(*args, **kwargs)
+        self.helper = FormHelper()
+        self.helper.form_tag = False
+        self.helper.layout = Layout(
+            Div(
+
+                Div('Reference_ID', css_class="col-md-6"),
+
+                css_class='row'
+            ),
+            Div(
+
+                Div('Orders_List', css_class="col-md-6"),
+
+                css_class='row'
+            ),
+            Div(
+
+                Div('Optimised_Route', css_class="col-md-6"),
+
+                css_class='row'
+            ),
+            Div(
+
+                Div('Schedule_Time', css_class="col-md-6"),
+
+                css_class='row'
+            ),
+            Div(
+
+                Div('Payment_Method', css_class="col-md-6"),
+
+                css_class='row'
+            ),
+            
+
+
+        )
+
+        
 
 
 

@@ -92,7 +92,7 @@ from .forms import (AirwayBillNoUpdateForm, AttributeoptionForm, BrandForm,
 from .models import SuperAdminDashboardPref, VendorAdminDashboardPref
 from checkout.models import VendorDelOpt,VendorPayOpt,PaymentGateway, PaymentGatewayParam,CollectionRequest,VendorDelApiParam, DhlAuthToken,ServPointZipCode,ServPoint
 from checkout.views import paypal_refund_amount
-from dashboard.forms import PaymentGatewayForm, PaymentGatewayParamForm, VendorPaymentGatewayForm,VendorAdminUserForm,ServicePointForm
+from dashboard.forms import PaymentGatewayForm, PaymentGatewayParamForm, VendorPaymentGatewayForm,VendorAdminUserForm,ServicePointForm,AsgnDunzoForm
 from catalog.models import VendorOrderComm
 from myutils.decimal_utils import round_decimal
 from mascat import models as mascat_models
@@ -9485,3 +9485,26 @@ def delete_servicepoint(request, pk,vendor_slug=None):
         service.delete()
         messages.error(request,"Successfully Deleted Service Point ")
         return HttpResponseRedirect(success_url)
+
+def assign_to_dunzo(request, template_name='dashboard/assign_to_dunzo_form.html'):
+    if not (request.user.is_authenticated and request.user.is_superuser == True):
+        return render(request, '404.html')
+
+    success_url = reverse('pending_order_list_all')
+    form = AsgnDunzoForm()
+    if request.method == "POST":
+        form = AsgnDunzoForm(request.POST)
+
+        if form.is_valid():
+            return HttpResponseRedirect(success_url)
+
+
+    context = {'form':form,'title':"Dunzo Task"}
+    return render(request, template_name,context )
+
+
+
+
+
+
+
