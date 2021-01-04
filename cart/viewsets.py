@@ -689,7 +689,7 @@ def create_cart(request):
             # cart_items = cart2.get_cart_items_by_cartid(cart_id)
             cart_items = cart2.get_cart_items(request, cart_id)
 
-            vendor_carts = cart2.group_cart_by_vendor(cart_items, vendor_dict)
+            # vendor_carts = cart2.group_cart_by_vendor(cart_items, vendor_dict)
             if coupon_code:
                 if request.user.is_authenticated:
                     coupon_serializer = CouponSerializer(data={'coupon_code': coupon_code, }, user=user, request=request, vendor_carts=vendor_carts)
@@ -707,10 +707,19 @@ def create_cart(request):
                 else:
                     return Response(coupon_serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
-        serializer = CartItemSerializer(cart_items, many=True, context={'request': request, })
+        
+        cart_items_resp = None
+        if request.user.is_authenticated:
+            cart_items_resp=CartItem.objects.filter(user=user)
+        else:
+            cart_items_resp = cart2.get_cart_items(request, cart_id)
+
+        serializer = CartItemSerializer(cart_items_resp, many=True, context={'request': request, })
+        
+        vendor_carts = cart2.group_cart_by_vendor(cart_items_resp, vendor_dict)
         cart_info = get_cart_info(cart_id,vendor_carts)
         save_total = 0
-        for cart_item in cart_items:
+        for cart_item in cart_items_resp:
             if cart_item.vendor_product.discount_percent > 0:
                 save_total += (cart_item.vendor_product.price_incl_tax - cart_item.vendor_product.get_discounted_price_incl_tax())*cart_item.quantity
         cart_info["total_save_amount"] = save_total

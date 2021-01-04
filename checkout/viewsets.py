@@ -36,7 +36,7 @@ from rest_framework.views import APIView
 
 from . import checkout2
 from .models import (Cash_On_Delivery_Charges, NoStockError, Order, OrderItem,OrderPayment, 
-                     OrderItemTax, PayuMoneyPaymentHistory, ServiceCode, DelChoiceSvcCodeMap, SvcCodeDelSlotMap)
+                     OrderItemTax, PayuMoneyPaymentHistory, ServiceCode, DelChoiceSvcCodeMap, SvcCodeDelSlotMap,ServPoint)
 
 from objdict import ObjDict
 from accounts import profile
@@ -729,6 +729,8 @@ class CreateOrderSerializer(serializers.Serializer):
         max_length=255, allow_blank=True, required=True)
 
     cart_id = serializers.CharField(max_length=255, required=True)
+    serv_point = serializers.PrimaryKeyRelatedField(queryset=ServPoint.objects.filter(is_active=True),
+                                                       required=False)
     # order_items = OrderItemSerializer2(many=True)
 
     def __init__(self, *args, **kwargs):
@@ -837,6 +839,44 @@ class CreateOrderSerializer(serializers.Serializer):
                 form_dict["shipping_state"] = state_province.iso_code
                 form_dict["shipping_state_back"] = state_province
 
+        # if 'serv_point' in form_dict:
+        #     serv_id = form_dict.get('serv_point',None)
+        #     if serv_id:
+        #         try:
+        #             form_dict['']
+        #             form_dict['']
+        #             form_dict['']
+        #             form_dict['']
+        #             form_dict['']
+        #             form_dict['']
+        #             user = request.user
+        #             userprofile_ins = UserProfile.objects.get(user__username=user)
+        #             servpoint_instance = ServPoint.objects.get(id=serv_id)
+        #             shipping_addr_dict = model_to_dict(servpoint_instance)
+        #             initial_shipping_data_dict = {}
+        #             initial_shipping_data_dict['shipping_name'] = shipping_addr_dict['title']
+        #             initial_shipping_data_dict['shipping_phone_no'] = shipping_addr_dict['phone_no']
+        #             initial_shipping_data_dict['shipping_address_1'] = shipping_addr_dict['address_1']
+        #             initial_shipping_data_dict['shipping_address_2'] = shipping_addr_dict['address_2']
+        #             initial_shipping_data_dict['shipping_city_name'] = shipping_addr_dict['city']
+        #             initial_shipping_data_dict['shipping_state'] = shipping_addr_dict['state']
+        #             initial_shipping_data_dict['shipping_county'] = shipping_addr_dict['county']
+        #             initial_shipping_data_dict['shipping_country'] = shipping_addr_dict['country']
+        #             initial_shipping_data_dict['shipping_zip'] = shipping_addr_dict['pincode']
+        #             initial_shipping_data_dict['billing_address_same_as_shipping_address'] = False
+        #             # UserAddress.objects.get(userprofile_insro)
+        #             shipping_addr_instance = None
+        #             try:
+        #                 # pass
+        #                 shipping_addr_instance = UserAddress.objects.get(user_name=userprofile_ins, address_type="shipping_information", name=shipping_addr_dict['title'])
+        #             except Exception as e:
+        #                 pass
+        #             if shipping_addr_instance:
+        #                 initial_shipping_data_dict['shipping_address_id'] = shipping_addr_instance.id
+     
+        #         except ServPoint.DoesNotExist:
+        #             raise serializers.ValidationError({'error':"ServPoint Does Not Exist"})
+        
         order_placed = False
 
         try:
@@ -1892,15 +1932,19 @@ class NewUserAddressSerializer(serializers.ModelSerializer):
 
 
 
-
+class ServPointSerializer(serializers.ModelSerializer):
+    """docstring for ServPointSerializer"""
+    class Meta:
+        model = ServPoint
+        fields = '__all__'
 
 
 
 
 @api_view(['GET', 'POST'])
-@permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication,BasicAuthentication,SessionAuthentication))
-def get_checkout_info(request):
+# @permission_classes((IsAuthenticated,))
+# @authentication_classes((TokenAuthentication,BasicAuthentication,SessionAuthentication))
+def get_checkout_info(request,cart_id):
     """input ---if coupon
     {
     "shipping_state":"KA",
@@ -1923,14 +1967,10 @@ def get_checkout_info(request):
    
     try:
         user = request.user
-        # cart=CartItem.objects.filter(user=user)
-        cart_id = None
-        # cart = cart2.get_cart_items(request, cart_id)
-
+       
         try:
-            cart_items = CartItem.objects.filter(user=user)
-            if cart_items:
-                cart_id = cart_items.first().cart_id
+            cart_items = CartItem.objects.filter(cart_id=cart_id)
+           
         except Exception as e:
             return Response({"error":"Cart item does not exist."})
 
@@ -1947,6 +1987,9 @@ def get_checkout_info(request):
             payment_list.append(data)
         choices = []
         del_options = ServiceCode.objects.all().order_by('disp_ord')
+
+        serv_point = ServPoint.objects.filter(is_active=True)
+        serv_point_list = ServPointSerializer(serv_point,many=True)
         # del_options=[]
         
         svc_del_slot_dict = collections.defaultdict(list)
@@ -2084,12 +2127,13 @@ def get_checkout_info(request):
             cart_info["state_qs"] = state_list
             cart_info["payment_methods"] = payment_list
             cart_info["delivery_options"] = choices
+            cart_info["serv_point_list"] = serv_point_list.data
 
             return Response(cart_info)
 
         if request.method =="POST":
             data_dict = request.data.copy()
-            # data_dict.update({'cart_id': cart_id})
+            data_dict.update({'cart_id': cart_id})
             coupon_code = request.data.get('coupon_code',None)
             if coupon_code:
                 coupon_serializer = CouponSerializer(

@@ -2171,11 +2171,12 @@ def ajax_mobile_validate(request):
         if req_type == 'otp_req':
             if "phone" in data and data["phone"] is not None:
                 # commented for testing, need to uncomment *********
-                otp = randint(100000, 999999)
+                # otp = randint(100000, 999999)
                 mobile = data["phone"]
-                otp_message = "Dear Customer, %s is your OTP(One Time Password) to authenticate your mobile number to %s . Please Do not share it with anyone." %(otp, SITE_NAME)
+                # otp_message = "Dear Customer, %s is your OTP(One Time Password) to authenticate your mobile number to %s . Please Do not share it with anyone." %(otp, SITE_NAME)
 
-                SendMessage().send(mobile, otp_message)
+                status_code, otp = SendMessage().send_otp(mobile)
+                # SendMessage().send(mobile, otp_message)
 
                 try:
                     mobileotp = MobileOTP.objects.get(phone=mobile)
@@ -2184,7 +2185,15 @@ def ajax_mobile_validate(request):
                 except MobileOTP.DoesNotExist:
                     MobileOTP.objects.create(otp=otp,phone=mobile)
                     
-                status_code = status.HTTP_200_OK
+                # status_code = status.HTTP_200_OK
+                resp = {}
+                if status_code == status.HTTP_200_OK:
+                    resp["type"] = "success"
+                    resp["message"] = "OTP sent successfully."
+                else:
+                    resp["message"] = 'Something went wrong please try again.'
+                    resp["type"] = "error"
+                # print(status_code)
 
 
                 # old msg91 code------------------------
@@ -2205,7 +2214,7 @@ def ajax_mobile_validate(request):
                 # else:
                 #     resp['message'] = 'Something went wrong please try again.'
                 #     status_code = status.HTTP_400_BAD_REQUEST
-                return HttpResponse(json.dumps({"type":"success","message":"otp sent successfully"}), status=status_code)
+                return HttpResponse(json.dumps(resp), status=status_code)
             else:
                 return HttpResponseBadRequest(json.dumps({"phone": "This field required."}),
                                               status=status.HTTP_400_BAD_REQUEST)
@@ -2257,20 +2266,32 @@ def ajax_mobile_validate(request):
         if req_type == 'otp_resend':
             errors = {}
             if "phone" in data and data["phone"] is not None:
-                otp = randint(100000, 999999)
                 mobile = data["phone"]
-                otp_message = "Dear Customer, %s is your OTP(One Time Password) to authenticate your mobile number to %s . Please Do not share it with anyone." %(otp, SITE_NAME)
+                status_code, otp = SendMessage().send_otp(mobile)
+                
+                # otp = randint(100000, 999999)
+                # mobile = data["phone"]
+                # otp_message = "Dear Customer, %s is your OTP(One Time Password) to authenticate your mobile number to %s . Please Do not share it with anyone." %(otp, SITE_NAME)
 
-                SendMessage().send(mobile, otp_message)
+                # SendMessage().send(mobile, otp_message)
+
                 try:
                     mobileotp = MobileOTP.objects.get(phone=mobile)
                     mobileotp.otp = otp
                     mobileotp.save()
                 except MobileOTP.DoesNotExist:
                     MobileOTP.objects.create(otp=otp,phone=mobile)
-                    
-                status_code = status.HTTP_200_OK
-                return HttpResponse(json.dumps({"type":"success","message":"otp sent successfully"}), status=status_code)
+                
+                resp = {}
+                if status_code == status.HTTP_200_OK:
+                    resp["type"] = "success"
+                    resp["message"] = "OTP sent successfully."
+                else:
+                    resp["message"] = 'Something went wrong please try again.'
+                    resp["type"] = "error"  
+                # status_code = status.HTTP_200_OK
+                
+                return HttpResponse(json.dumps(resp), status=status_code)
 
                 # old msg91 code------------------------
                 # if "retrytype" in data and data["retrytype"] is not None:
@@ -3846,6 +3867,7 @@ def ajax_reset_password(request, template_name='accounts/reset_password.html'):
                                                       status=status.HTTP_400_BAD_REQUEST)
 
                 if req_type == 'otp_verify':
+                    # print("otp is verify")
                     if "phone" in data and data["phone"] is not None:
                         if "otp" in data and data["otp"] is not None:
                             mobile = data["phone"]
@@ -3863,6 +3885,8 @@ def ajax_reset_password(request, template_name='accounts/reset_password.html'):
                                 reset_password_form = SetPasswordForm(user, data=form_data)
 
                                 if reset_password_form.is_valid():
+                                    # print("reset_password_form.is_valid()")
+
                                     resp = {'message': "", 'type': "success"}
                                     mobileotp = None
                                     try:
@@ -3872,8 +3896,9 @@ def ajax_reset_password(request, template_name='accounts/reset_password.html'):
                                         status_code = status.HTTP_400_BAD_REQUEST
                                     if mobileotp and str(mobileotp.otp) == str(otp):
                                         status_code = status.HTTP_200_OK
-                                        reset_password_form.save(commit=True)
+                                        reset_password_form.save()
                                         user = authenticate(username=phone, password=data.get('password'))
+                                        # print(reset_password_form)
                                         if user.is_active:
                                             login(request, user)
 
@@ -3884,6 +3909,8 @@ def ajax_reset_password(request, template_name='accounts/reset_password.html'):
                                     else:
                                         resp['otp'] = '! Please check OTP entered is correct.'
                                         status_code = status.HTTP_400_BAD_REQUEST
+                                # print(status_code, re)
+
                                 return HttpResponse(json.dumps(resp), status=status_code)
 
                             # old msg91 code------------------------

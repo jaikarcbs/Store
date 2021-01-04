@@ -8,7 +8,7 @@ from catalog.models import (DeliveryOption, EntryTax, FreeShippingOrderValue,Ven
                             Product, ProductStockSummary, ShippingChargesSlab,
                             Taxclass, Vendor, VendorProduct,
                             VendorShippingChargesGroup)
-from checkout.models import Cash_On_Delivery_Charges, OrderItem, VendorDelApi
+from checkout.models import Cash_On_Delivery_Charges, OrderItem, VendorDelApi, DelApiParam
 from coupon.models import Coupon
 from customercredit.models import CreditReconciliationSummary, CustomerCredit
 from customercredit.views import get_available_credit_for_order
@@ -62,10 +62,19 @@ def _generate_cart_id():
 
 # return all items from the current user's cart
 def get_cart_items(request,cart_id=None):
-    if cart_id:
-        cart_items= CartItem.objects.prefetch_related('vendor_product__vendor').select_related('vendor_product__product').filter(cart_id=cart_id)
+
+    if settings.ECOMM_COUNTRY == "UK":
+        if cart_id:
+            cart_items= CartItem.objects.prefetch_related('vendor_product__vendor').select_related('vendor_product__product').filter(cart_id=cart_id)
+        else:
+            cart_items= CartItem.objects.prefetch_related('vendor_product__vendor').select_related('vendor_product__product').filter(cart_id=_cart_id(request))
     else:
-        cart_items= CartItem.objects.prefetch_related('vendor_product__vendor').select_related('vendor_product__product').filter(cart_id=_cart_id(request))
+        if cart_id:
+            cart_items= CartItem.objects.prefetch_related('vendor_product__vendor').select_related('vendor_product__product').filter(cart_id=cart_id)
+        elif request.user.is_authenticated and not (request.user.is_superuser) and not (request.user.is_staff):
+            cart_items= CartItem.objects.prefetch_related('vendor_product__vendor').select_related('vendor_product__product').filter(user=request.user)
+        else:
+            cart_items= CartItem.objects.prefetch_related('vendor_product__vendor').select_related('vendor_product__product').filter(cart_id=_cart_id(request))
 
     # update cust category *****
     if request.user.is_authenticated and not (request.user.is_superuser) and not (request.user.is_staff):
@@ -990,6 +999,8 @@ class VendorCartForCheckout(object):
         self.svc_code_id = delivery_args.get("svc_code_id")
         self.del_choice_id = delivery_args.get("del_choice_id")
         self.del_slot_id = delivery_args.get("del_slot_id")
+
+        
         # for c_item in self.cart_items:
         #     c_item.del_choice_id = self.del_choice_id
         #     c_item.del_slot_id = self.del_slot_id
@@ -1004,14 +1015,24 @@ class VendorCartForCheckout(object):
         #     raise Exception("delivery api for vendor Does not defined ")
         # if self.svc_code_id and self.svc_code_id not in ['-1', '-2']:
         del_api_enum = None
+        svc_code_instance = None
         if self.svc_code_id and self.svc_code_id not in ["-1", "-2"]:
             svc_code_instance = ServiceCode.objects.get(id=self.svc_code_id)
             del_api_enum = svc_code_instance.del_api_enum
         # if settings.ECOMM_COUNTRY == "UK":# and vendor_del_api.del_api_enum != "self" :
         delivery_data = get_delivery_data(delivery_args, self.vendor_id, del_api_enum, self.total_weight_in_grams)
         # print(delivery_data, "delivery_data")
+
+
         if delivery_data:
             shipping_charges = delivery_data.sum_ship_charge
+
+        if svc_code_instance and svc_code_instance.del_api_enum == "dunzo":
+            if 'shipaddr_data' in delivery_args.keys():
+                shipping_charges = get_dunzo_charges(self.vendor_id, delivery_args.get("shipaddr_data",None))
+
+            # shipping_charges = get_dunzo_charges(store_address_id, ship_address_id)
+
 
         shipping_charges = get_free_shp_charges(vendor,total_product_price,shipping_charges)
                
@@ -1311,6 +1332,7 @@ class CartsForCheckout(object):
         self.cod_applicable = cod_applicable
         self.shipping_option = shipping_option
         self.delivery_args = delivery_args
+        
 
         # print("self.delivery_args", self.delivery_args)
         # if available_reward_points > 0 :
@@ -1423,6 +1445,7 @@ def get_carts_for_checkout(request, shipping_state=None, delivery_option_id=None
         vendorwise_wallet_balance_dict  = get_available_credit_for_order(request.user)
         available_reward_points = get_customer_available_reward_point(request.user)
     # fetch delivery option
+
     delivery_option=None
     # if delivery_option_id and delivery_option_id !='-1' and delivery_option_id !='-2':
     #     # if settings.ECOMM_COUNTRY != "UK":
@@ -1582,6 +1605,7 @@ def get_delivery_data(delivery_args, vendor_id, del_api_enum, total_weight_in_gr
     svc_code_id = delivery_args.get('svc_code_id')
     del_choice_id = delivery_args.get('del_choice_id')
     del_slot_id = delivery_args.get('del_slot_id')
+
     if svc_code_id and svc_code_id not in ["-1", "-2"]:
         pass
     else:
@@ -1600,14 +1624,14 @@ def get_delivery_data(delivery_args, vendor_id, del_api_enum, total_weight_in_gr
     try:
         vendorsvccodechrg_instance = VendorSvcCodeChrg.objects.select_related('svc_code').get(svc_code_id=svc_code_id, vendor_id=vendor_id)
     except VendorSvcCodeChrg.DoesNotExist:
-        print("vendor service code is not defined")
+        # print("vendor service code is not defined")
         try:
             svc_code_instance = ServiceCode.objects.get(id=svc_code_id)
         except ServiceCode.DoesNotExist:
             # raise e
+            print("service code is not defined")
             raise Exception("service code is not defined")
             
-            print("service code is not defined")
         # raise e
     if vendorsvccodechrg_instance:
         svc_code_instance = vendorsvccodechrg_instance.svc_code
@@ -1655,3 +1679,33 @@ def get_delivery_data(delivery_args, vendor_id, del_api_enum, total_weight_in_gr
         vnd_svc_add_chrgs_per_kg = vendor_add_chrg_per_kg,
         )
     return deliverydata
+
+
+def get_dunzo_charges(vendor_id, shipaddr_data):
+    # get lat and lng for both store and ship addresses
+    # call api for quote
+    # shipaddr_data = None
+    # if 'shipaddr_data' in delivery_args.keys():
+    #     shipaddr_data = delivery_args.get('shipaddr_data')
+    #     pass
+    dunzo_credentials = get_dunzo_credentials()
+    print(dunzo_credentials,'shipaddr_data', vendor_id, shipaddr_data)
+
+    '''
+    curl -H 'client-id: id' \
+        -H 'Authorization: Token' \
+        -H 'Accept-Language: en_US' \
+        -H 'Content-Type: application/json' \
+        'https://<dunzo_host>/api/v1/quote?pickup_lat=12.9468154&
+        pickup_lng=77.6472151&drop_lat=12.9468354&drop_lng=77.6474151&
+        category_id=pickup_drop&delivery_type=SCHEDULED&schedule_time=
+        1597212508
+    '''
+    return 25
+
+def get_dunzo_credentials():
+    delapiparam_qs = DelApiParam.objects.filter(del_api__del_api_enum="dunzo")
+    dunzo_creds_dict = {}
+    for del_api_param in delapiparam_qs:
+        dunzo_creds_dict[del_api_param.key]= del_api_param.val
+    return dunzo_creds_dict

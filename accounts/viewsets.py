@@ -1185,7 +1185,7 @@ def get_userprofile_address(request):
 
 @api_view(['GET', 'POST'])
 @permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication,BasicAuthentication,SessionAuthentication))
+@authentication_classes((TokenAuthentication,))
 def get_user_address(request, address_type):
     """
     List all code snippets, or create a new snippet.
@@ -1235,7 +1235,7 @@ def get_user_address(request, address_type):
 
 @api_view(['GET','DELETE','PUT'])
 @permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication,BasicAuthentication,SessionAuthentication))
+@authentication_classes((TokenAuthentication,))
 def Edit_delete_user_address(request,pk):
     """for setting default
                 {
@@ -1316,15 +1316,16 @@ class OrdercancelSerializer(serializers.Serializer):
     reason= serializers.CharField(required=True, allow_blank=True)
     cancel_date= serializers.CharField(required=True, allow_blank=True)
 
-    order_cancel = serializers.CharField(required=False, allow_blank=True)
-    account_no = serializers.CharField(required=False, allow_blank=True)
-    bank = serializers.CharField(required=False, allow_blank=True)
-    branch_name = serializers.CharField(required=False, allow_blank=True)
-    ifsc_code = serializers.CharField(required=False, allow_blank=True)
+    # order_cancel = serializers.CharField(required=False, allow_blank=True)
+    # account_no = serializers.CharField(required=False, allow_blank=True)
+    # bank = serializers.CharField(required=False, allow_blank=True)
+    # branch_name = serializers.CharField(required=False, allow_blank=True)
+    # ifsc_code = serializers.CharField(required=False, allow_blank=True)
 
     def create(self, validated_data):
         request = self.context.get('request')
         order=get_object_or_404(Order.objects.select_related(), pk=validated_data.get("order"), user=request.user)
+        
         order_cancel = {"order":order,
                 "refund_opt":validated_data.get("refund_opt"),
                 "reason":validated_data.get("reason"),
@@ -1344,18 +1345,22 @@ class OrdercancelSerializer(serializers.Serializer):
 @permission_classes((IsAuthenticated,))
 @authentication_classes((TokenAuthentication,))
 def order_cancel(request,order_id):
-    # {"reason":"sdfdsfsd",
-    # "refund_opt":"bank_transfer",
-    # "account_no":"45345435",
-    # "bank":"sbi",
-    # "branch_name":"kolar",
-    # "ifsc_code":"sbi43534534"}
-    order=get_object_or_404(Order.objects.select_related(), pk=order_id, user=request.user)
+    '''{
+    "reason":"sdfdsfsd",
+        }
+    '''
+    try:
+        # ord_status = [Order.SUBMITTED,Order.PROCESSED]
+        order=Order.objects.get(pk=order_id,user=request.user.id)
+    except Order.DoesNotExist:
+        return Response({'error':'Order does not Exist'},status=status.HTTP_404_NOT_FOUND)
+        
+    # order=get_object_or_404(Order.objects.select_related(), pk=order_id, user=request.user)
     today = datetime.datetime.now()
     formatedDate = today.strftime("%Y-%m-%d")
     if request.method == 'POST':
         data_dict = request.data.copy()
-        data_dict.update({'order': order_id,"cancel_date":formatedDate})
+        data_dict.update({'order': order_id,"cancel_date":formatedDate,'refund_opt':'bank_transfer'})
         # print(data_dict, "mmmmmmmmmmmmm")
 
         reason = request.data.get("reason")
@@ -1366,7 +1371,8 @@ def order_cancel(request,order_id):
                 order.save()
                 serializer.save()
             send_order_cancel_notification(request,order.id,reason)
-            return Response(serializer.data, status=201)
+            response={"order":order_id,"message":"'Your order cancel request has been successfully submitted.!"}
+            return Response(response, status=201)
         return Response(serializer.errors, status=400)
 
 @api_view(['POST'])
@@ -1536,7 +1542,7 @@ class ChangePasswordSerializer(serializers.Serializer):
     def validate(self, data):
         if data['new_password1'] != data['new_password2']:
             raise serializers.ValidationError({'new_password2': _("The two password fields didn't match.")})
-        password_validation.validate_password(data['new_password1'], self.context['request'].user)
+        validators.validate_password(data['new_password1'], self.context['request'].user)
         return data
 
     def save(self, **kwargs):
@@ -2211,7 +2217,7 @@ class NewOrdercancelSerializer(serializers.Serializer):
 
 @api_view(['POST'])
 @permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication,BasicAuthentication,SessionAuthentication))
+@authentication_classes((TokenAuthentication,))
 def new_order_cancel(request,order_id):
     '''
     {
@@ -2262,8 +2268,15 @@ class NewOrderItemcancelSerializer(serializers.Serializer):
         # order=get_object_or_404(Order.objects.select_related(), pk=validated_data.get("order"), user=request.user)
         today = datetime.datetime.now()
         formatedDate = today.strftime("%Y-%m-%d")
-        order=Order.objects.get(pk=validated_data.get("order"),user=request.user.id)
-        order_item=OrderItem.objects.get(pk=validated_data.get("order_item"),order=order)
+        try:
+            order=Order.objects.get(pk=validated_data.get("order"),user=request.user.id)
+            order_item=OrderItem.objects.get(pk=validated_data.get("order_item"),order=order)
+        except Order.DoesNotExist:
+            raise serializers.ValidationError({'error':'Order does not Exist'})
+        except OrderItem.DoesNotExist:
+            raise serializers.ValidationError({'error':'Order Item does not Exist'})
+      
+        vendor = order_item.vendor_product.vendor
         item_id = order_item.id
         reason = validated_data.get("reason")
         order_cancel = {"order":order,
@@ -2273,7 +2286,6 @@ class NewOrderItemcancelSerializer(serializers.Serializer):
         # refund_amt = order.order_total
         if settings.ECOMM_COUNTRY == "UK":
             refund = None
-            vendor = order_item.vendor_product.vendor
             refund_amt = order_item.item_total
             old_order_value = order.order_total
             shipping_charges,total=get_shipping_charges_after_cancel_item(request,vendor,order,order_item.id) 
@@ -2305,8 +2317,11 @@ class NewOrderItemcancelSerializer(serializers.Serializer):
             else:
                 raise serializers.ValidationError({"error":"Unable to process cancel item at this time."})
         else:
-            order_cancel = OrderCancelItem.objects.create(order=order,vendor_product=order_item.vendor_product,quantity=order_item.quantity,reason=reason,cancel_status=OrderCancel.CANCELLED,cancel_date=today)
-            order_items=OrderItem.objects.filter(id=item_id).delete()
+            order_cancel = OrderCancelItem.objects.create(order=order,vendor_product=order_item.vendor_product,quantity=order_item.quantity,reason=reason,cancel_status=OrderCancel.INITIATED,cancel_date=today)
+            shipping_charges,total=get_shipping_charges_after_cancel_item(request,vendor,order,order_item.id) 
+            print(total,shipping_charges,'33333333333')
+            update_order(request,order,item_id,order_item,total,shipping_charges)
+            # order_items=OrderItem.objects.filter(id=item_id).delete()
             # status = 1
             # message = messages.success(request,"Order Cancel request has been submitted.")
             # deduct_reward_points(order)
@@ -2322,7 +2337,7 @@ class NewOrderItemcancelSerializer(serializers.Serializer):
 
 @api_view(['POST'])
 @permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication,BasicAuthentication,SessionAuthentication))
+@authentication_classes((TokenAuthentication,))
 def order_item_cancel(request,order_id,item_id):
     '''
     {
@@ -2469,7 +2484,7 @@ def get_remaining_items(order,order_items):
 
 @api_view(['GET','POST'])
 @permission_classes((IsAuthenticated,))
-@authentication_classes((TokenAuthentication,BasicAuthentication,SessionAuthentication))
+@authentication_classes((TokenAuthentication,))
 def order_return_ck(request,order_id):
     """     {
     "reason":1,

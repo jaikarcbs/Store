@@ -363,6 +363,9 @@ class Vendor(TimeStampedModel, TitleSlugDescriptionModel):
     meta_description = models.CharField("Meta Description", max_length=1024,
                                         help_text='Content for description meta tag', blank=True, null=True)
 
+    lat = models.DecimalField( max_digits=15, decimal_places=11,default=0)
+    lng = models.DecimalField( max_digits=15, decimal_places=11,default=0)
+
     def __str__(self):
         return self.title
 
