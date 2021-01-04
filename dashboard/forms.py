@@ -3295,8 +3295,8 @@ class AsgnDunzoForm(forms.Form):
     Ord_list = Order.objects.filter(status=Order.SUBMITTED,del_api_enum = "dunzo")
     order_list=[(ord.id,ord.shipping_name)for ord in Ord_list]
     Orders_List = forms.MultipleChoiceField(choices=order_list, widget=forms.SelectMultiple, required=False)
-    Optimised_Route = forms.BooleanField(initial=False, required=True)
-    Schedule_Time = forms.TimeField(required=True)
+    Optimised_Route = forms.BooleanField(initial=False, required=False)
+    Schedule_Time = forms.IntegerField(required=True)
 
 
     CASH_ON_DELIVERY = 1
