@@ -5520,7 +5520,7 @@ def auto_complete(request):
         }
         response = requests.get(full_url, params=params,
                                 headers=headers, auth=(SOLR_USER, SOLR_PASS))
-        data = json.loads(response.content)
+        data = json.loads(response.content.decode('utf-8'))
         suggest = data.get('response', None)
         suggest1 = suggest.get('docs', None)
         # suggest2 = []

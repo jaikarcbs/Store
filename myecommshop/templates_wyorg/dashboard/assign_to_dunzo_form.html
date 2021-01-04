@@ -1,0 +1,46 @@
+{% extends "landing_page_base2.html" %}
+{% load crispy_forms_tags %}
+{% load static %}
+{% block inline_css_style %}
+/* set the CSS */
+.toolTip {
+position: absolute;
+min-width: 80px;
+border: 1px solid grey;
+padding: 14px;
+margin-left:10px;
+text-align: center;
+border-radius:5px;
+color:#474747;
+}
+
+.form-check {
+    display: none !important;
+  }
+.delete-row {
+    position: relative;
+    bottom: 20px;
+    left: 2px;
+
+}
+
+{% endblock inline_css_style %}
+{% block content_body %}
+
+<div class="container mt-3 mb-5">
+
+	{% include "messages.html" %}
+
+      <h4 class="text-center">{{title}}</h4>
+      <hr>
+	<form method="post" action="" enctype="multipart/form-data" >
+	    {% csrf_token %}
+	  <div class="container">
+	  	{% crispy form %}
+	  </div>
+	  <br>
+	   <input type="submit"value="Save" class="btn btn_green">
+	   <a href="{% url 'pending_order_list_all' %}" class="btn btn-secondary" style="width: 97px;">Cancel</a>
+	</form>
+</div>
+{% endblock content_body%}
