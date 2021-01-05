@@ -6,6 +6,7 @@ import decimal
 import hashlib
 import itertools
 import json
+import requests
 # import the logging library
 import logging
 import operator
@@ -804,7 +805,7 @@ def send_vendor_account_confirmation(request, username, activation_key, email, v
         logger.exception("error while sending vendor-registration-mail-to-superadmin")
 
 
-
+ 
 def register_vendor(request, template_name="registration/register_vendor.html"):
     #company_profile = CompanyProfile.objects.first()
     if ECOMM_COUNTRY == "UK" and not (request.user.is_authenticated and request.user.is_superuser == True):
@@ -814,6 +815,7 @@ def register_vendor(request, template_name="registration/register_vendor.html"):
     vendor=None
     user=None
     ecomm_country = ECOMM_COUNTRY
+    # vendor_list = Vendor.objects.filter(user_id = request.user.id).order_by('created')
     if request.method == 'POST':
         postdata = request.POST.copy()
         form = VendorCreationForm(request.POST, request.FILES)
@@ -824,11 +826,28 @@ def register_vendor(request, template_name="registration/register_vendor.html"):
         activation_key=None
         if form.is_valid() and vendoradmin_form.is_valid():
             # transaction
+            addressline = postdata.get('addressline1','')
+            city = postdata.get('city','')
+            state = postdata.get('state','')
+            zipcode = postdata.get('zipcode','')
+            address = "%s, %s, %s, %s" % (addressline, city, state,zipcode)
+            google_geocode_key = 'AIzaSyCOdA11AH_-XrwQRTgCOnBOyMlx6ECVxPM'
+            api_response = requests.get('https://maps.googleapis.com/maps/api/geocode/json?address={0}&key={1}'.format(address, google_geocode_key))
+            api_response_dict = api_response.json()
+            # print(api_response_dict)
+            lat = api_response_dict['results'][0]['geometry']['location']['lat']
+            lng = api_response_dict['results'][0]['geometry']['location']['lng']
+
             with transaction.atomic():
                 vendor = form.save(commit=False)
+                
+                vendor.lat = lat
+                vendor.lng = lng
+                print(vendor.lat)
+                print(vendor.lng)
                 if settings.ECOMM_COUNTRY != "UK":
                     vendor.status = Vendor.VENDOR_STATUSES.requested
-                vendor.save()
+                form.save()
 
                 form.save_m2m()
 

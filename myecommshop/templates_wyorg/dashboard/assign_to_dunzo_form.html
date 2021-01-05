@@ -27,7 +27,7 @@ color:#474747;
 {% endblock inline_css_style %}
 {% block content_body %}
 
-<div class="container mt-3 mb-5">
+<div class="container-fluid mt-3 mb-5">
 
 	{% include "messages.html" %}
 
@@ -35,7 +35,7 @@ color:#474747;
       <hr>
 	<form method="post" action="" enctype="multipart/form-data" >
 	    {% csrf_token %}
-	  <div class="container">
+	  <div class="container-fluid">
 	  	{% crispy form %}
 	  </div>
 	  <br>
