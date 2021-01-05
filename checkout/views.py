@@ -1720,10 +1720,20 @@ def payment_method_validate(request):
             # print(delivery_option,"delivery_option")
             delivery_choice = None
             delivery_slot = None
+            shipaddr = checkout2.ShipAddr(
+                shipping_address_1 = addr_form.cleaned_data.get('shipping_address_1', None),
+                shipping_city_name = addr_form.cleaned_data.get('shipping_city_name', None),
+                shipping_state = addr_form.cleaned_data.get('shipping_state', None),
+                shipping_country = addr_form.cleaned_data.get('shipping_country', None),
+                shipping_zip = addr_form.cleaned_data.get('shipping_zip', None),
+                shipping_address_id = addr_form.cleaned_data.get('shipping_address_id', None),
+                shipping_address_2 = addr_form.cleaned_data.get('shipping_address_2', None),
+                )
             delivery_args =  {
                     'svc_code_id':delivery_option,
                     'del_choice_id':delivery_choice,
                     'del_slot_id':delivery_slot,
+                    'shipaddr_data':shipaddr
                 }
             avail_credit = False
             if "avail_credit" in payment_method_form.cleaned_data:
@@ -2525,22 +2535,13 @@ def get_shipping_charges(request):
 # return HttpResponse(response, content_type="application/json;
 # charset=utf-8")
 
-@attr.s
-class ShipAddr(object):
-    """docstring for ShipAddr"""
-    shipping_address_1 = attr.ib()
-    shipping_city_name = attr.ib()
-    shipping_state = attr.ib()
-    shipping_country = attr.ib()
-    shipping_zip = attr.ib()
-    shipping_address_id = attr.ib(default=None)
-    shipping_address_2 = attr.ib(default=None)
+
     
 
 def get_cash_on_delivery_charges(request):
     postdata = request.POST.copy()
 
-    shipaddr = ShipAddr(
+    shipaddr = checkout2.ShipAddr(
         shipping_address_1 = postdata.get('shipping_address_1', None),
         shipping_city_name = postdata.get('shipping_city_name', None),
         shipping_state = postdata.get('shipping_state', None),
