@@ -27,6 +27,20 @@ from company.models import CompanyProfile
 logger = logging.getLogger(__name__)
 import urllib
 from datetime import datetime
+import attr
+
+@attr.s
+class ShipAddr(object):
+    """docstring for ShipAddr"""
+    shipping_address_1 = attr.ib()
+    shipping_city_name = attr.ib()
+    shipping_state = attr.ib()
+    shipping_country = attr.ib()
+    shipping_zip = attr.ib()
+    shipping_address_id = attr.ib(default=None)
+    shipping_address_2 = attr.ib(default=None)
+
+
 class NotEnoughCreditError(Exception):
     pass
 
@@ -69,10 +83,21 @@ def process_2(request, form_dict):
         delivery_choice = form_dict['delivery_choice']
     if 'delivery_slot' in form_dict:
         delivery_slot = form_dict['delivery_slot']
+
+    shipaddr = ShipAddr(
+        shipping_address_1 = postdata.get('shipping_address_1', None),
+        shipping_city_name = postdata.get('shipping_city_name', None),
+        shipping_state = postdata.get('shipping_state', None),
+        shipping_country = postdata.get('shipping_country', None),
+        shipping_zip = postdata.get('shipping_zip', None),
+        shipping_address_id = postdata.get('shipping_address_id', None),
+        shipping_address_2 = postdata.get('shipping_address_2', None),
+        )
     delivery_args = {
                     'svc_code_id':delivery_option,
                     'del_choice_id':delivery_choice,
                     'del_slot_id':delivery_slot,
+                    'shipaddr_data':shipaddr
                 }
     print(delivery_args)
     coupon_code = form_dict.get('coupon_code', '')

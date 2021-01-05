@@ -3291,17 +3291,16 @@ class ServicePointForm(forms.ModelForm):
         return self.cleaned_data
 
 class AsgnDunzoForm(forms.Form):
-    Reference_ID = forms.CharField(max_length=255, required=True)
-    Ord_list = Order.objects.filter(status=Order.SUBMITTED,del_api_enum = "dunzo")
-    order_list=[(ord.id,ord.shipping_name)for ord in Ord_list]
-    Orders_List = forms.MultipleChoiceField(choices=order_list, widget=forms.SelectMultiple, required=False)
-    Optimised_Route = forms.BooleanField(initial=False, required=False)
-    Schedule_Time = forms.IntegerField(required=True)
-
+    reference_id = forms.CharField(max_length=255, required=True)
+    order_qs = Order.objects.filter(status=1,del_api_enum = "dunzo")
+    order_list=[(ord.id,"%s-%s" %(ord.id, ord.shipping_name))for ord in order_qs]
+    orders_list = forms.MultipleChoiceField(choices=order_list, widget=forms.SelectMultiple, required=False)
+    optimised_route = forms.BooleanField(initial=False, required=True)
+    schedule_time = forms.IntegerField(required=True)
 
     CASH_ON_DELIVERY = 1
     DUNZO = 2
-    Payment_Method = forms.ChoiceField(choices=(
+    payment_method = forms.ChoiceField(choices=(
         (CASH_ON_DELIVERY,'Cash On Delivery'),
          (DUNZO,'Dunzo credit'),), required=True)
 
@@ -3310,35 +3309,41 @@ class AsgnDunzoForm(forms.Form):
     def __init__(self, *args, **kwargs):
         super(AsgnDunzoForm, self).__init__(*args, **kwargs)
         self.helper = FormHelper()
+        self.fields['reference_id'].label = "Reference ID"
+        self.fields['orders_list'].label = "Orders List"
+        self.fields['optimised_route'].label = "Optimised Route"
+        self.fields['schedule_time'].label = "Schedule Time"
+        self.fields['payment_method'].label = "Payment Method"
+        self.fields['schedule_time'].widget.attrs['placeholder'] = 'Enter timestamp in seconds'
         self.helper.form_tag = False
         self.helper.layout = Layout(
             Div(
 
-                Div('Reference_ID', css_class="col-md-6"),
+                Div('reference_id', css_class="col-md-6"),
 
                 css_class='row'
             ),
             Div(
 
-                Div('Orders_List', css_class="col-md-6"),
+                Div('orders_list', css_class="col-md-6"),
 
                 css_class='row'
             ),
             Div(
 
-                Div('Optimised_Route', css_class="col-md-6"),
+                Div('optimised_route', css_class="col-md-6"),
 
                 css_class='row'
             ),
             Div(
 
-                Div('Schedule_Time', css_class="col-md-6"),
+                Div('schedule_time', css_class="col-md-6"),
 
                 css_class='row'
             ),
             Div(
 
-                Div('Payment_Method', css_class="col-md-6"),
+                Div('payment_method', css_class="col-md-6"),
 
                 css_class='row'
             ),
