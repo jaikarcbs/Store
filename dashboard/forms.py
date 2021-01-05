@@ -3298,7 +3298,6 @@ class AsgnDunzoForm(forms.Form):
     optimised_route = forms.BooleanField(initial=False, required=True)
     schedule_time = forms.IntegerField(required=True)
 
-
     CASH_ON_DELIVERY = 1
     DUNZO = 2
     payment_method = forms.ChoiceField(choices=(
