@@ -154,11 +154,13 @@ table.dataTable tr th.select-checkbox.selected::after {
 
               {% include "messages.html" %}
                
-
+                  {% comment %}
+                    
                   <form action="" method="get">
                       {% crispy filter_qs.form %}
                       <input type="submit" value="Search" class="btn btn_outline_green active " />
                     </form>
+                  {% endcomment %}
                      <div class="row mt-4">
                       {% if use_shared_catalog == False %}
                       <div class="col-md-4">
