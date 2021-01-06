@@ -666,6 +666,7 @@ class PackageAdminForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super(PackageAdminForm, self).__init__(*args, **kwargs)
         self.fields['prod_ids'] = AutoCompleteSelectMultipleField('brand_products', required=True, help_text=None)
+        self.fields['prod_ids'].label = 'Products'
         obj = kwargs.get('instance')
         if obj:
             initial = [int(i) for i in obj.prod_ids.split(',')]
