@@ -26,7 +26,7 @@ from accounts.forms import (CustomerCartDescForm, CustomerCartItemFormSet,
                             UserProfileBillingAddressForm,
                             UserProfileDoctorGSTForm,
                             UserProfileDoctorRegistrationNumberForm,
-                            UserProfileShippingAddressForm, VendorCreationForm)
+                            UserProfileShippingAddressForm, VendorCreationForm,ProductSubscribe)
 # import the logging library
 from cart.models import CartItem
 from catalog.forms import ProductReviewForm
@@ -96,7 +96,7 @@ from .models import (CustomerCart, CustomerCartDesc, CustomerCartItem,
                      CustomerCategoryRewardPoint, CustomerSummary,
                      EmailSubscriber, RegisteredYearCode, UserAddress,
                      UserPreferredVendor, UserProfile, MobileOTP)
-from catalog.models import Country
+from catalog.models import Country,Product
 
 from myutils.decimal_utils import round_decimal
 from checkout.views import paypal_refund_amount
@@ -4915,3 +4915,38 @@ def get_order_item_return_avail_quantity(order,order_item):
         remaining_qt =order_item.quantity
 
     return remaining_qt,item_returned
+
+
+
+
+
+def productsubscribe(request, template_name='accounts/productsubscribe.html'):
+    # product = request.get('product')
+    # qty = request.get('qty')
+    # frequency = request.get('frequency')
+    # ondate = request.get('ondate')
+    # startdate = request.get('startdate')
+    # enddate = request.get('enddate')
+    # weekdays = request.get('weekdays')
+
+    # print(product)
+
+    # return render(request, template_name, local())
+    product = Product.objects.all()
+    product = product[:5]
+    if not (request.user.is_authenticated):
+        return render(request, '404.html')
+
+    success_url = reverse('login_security')
+    form = ProductSubscribe()
+    if request.method == "POST":
+        form = ProductSubscribe(request.POST)
+
+        if form.is_valid():
+            return HttpResponseRedirect(success_url)
+
+
+    context = {'form':form,'product' : product,'title':"Product Subscribe"}
+    return render(request, template_name,context )
+
+
