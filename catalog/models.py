@@ -3117,6 +3117,9 @@ class Package(TitleSlugDescriptionModel, TimeStampedModel):
         prod_ids_list = list(prod_ids_string.split(",")) 
         return prod_ids_list 
 
+    def __str__(self):
+        return self.title
+
 
 class Subscription(TimeStampedModel):
     """
