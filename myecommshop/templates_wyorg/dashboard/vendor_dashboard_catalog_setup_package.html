@@ -159,16 +159,22 @@ table.dataTable tr th.select-checkbox.selected::after {
                         <table class="table table-bordered" id="courier_list" class="display" cellspacing="0" width="100%">
                           <thead>
                             <th>Title</th>
+                            <th>Active</th>
                             <th>Discout Percent</th>
-                            <th>Prod Ids</th>
+                            <th>Products</th>
                             <th>Action</th>
                           </thead>
                           <tbody>
                             {% for pack in pack_qs %}
                               <tr>
                                  <td>{{ pack.title }}</td> 
+                                 <td>{{ pack.is_active|yesno }}</td> 
                                  <td>{{ pack.discount_percent}}</td>
-                                 <td>{{ pack.prod_ids }}</td>
+                                 <td> 
+                                  {% for p in pack.get_product_names %}
+                                   {{p}}<br>
+                                 {% endfor %}
+                                 </td>
                                  <td>
                                    <a class="btn btn-outline-success" href="{% url 'vendor_dashboard_packages_edit' vendor_slug=vendor_slug pk=pack.pk %}" > Edit</a>
                                    <a class="btn btn-outline-danger" href="{% url 'vendor_dashboard_packages_delete' vendor_slug=vendor_slug pk=pack.pk  %}"> Delete</a>
