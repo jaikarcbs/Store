@@ -672,10 +672,33 @@ class PackageAdminForm(forms.ModelForm):
             initial = [int(i) for i in obj.prod_ids.split(',')]
             self.initial['prod_ids'] = initial
 
+        self.helper = FormHelper()
+        self.helper.form_tag = False
+        self.helper.layout = Layout(
+            Div(
+                Div('title', css_class="col-md-6"),
+                css_class='row'
+            ),
+            Div(
+                Div('description', css_class="col-md-6"),
+                css_class='row'
+            ),
+            Div(
+                Div('discount_percent', css_class="col-md-6"),
+                css_class='row'
+            ),
+            Div(
+                Div('is_active', css_class="col-md-6"),
+                css_class='row'
+            ),
+            Div(
+                Div('prod_ids', css_class="col-md-6"),
+                css_class='row'
+            ),
+        )
     class Meta:
         model = Package
-      
-        fields = ('title','prod_ids','discount_percent','is_active',)
+        fields = ('title','description', 'prod_ids','discount_percent','is_active',)
 
     def clean_prod_ids(self):
         return ','.join(self.cleaned_data.get('prod_ids'))
