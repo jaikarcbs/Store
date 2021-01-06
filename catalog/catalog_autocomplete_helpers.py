@@ -288,3 +288,28 @@ class VendorLookup(LookupChannel):
 # category
 # vendor_product
 # product
+@register('brand_products')
+class VPLookup(LookupChannel):
+    model = VendorProduct
+
+    def get_query(self, q, request):
+        # return self.model.objects.filter(user__username__icontains=q).select_related('user')
+        if not request.user.is_authenticated:
+            return VendorProduct.objects.none()
+        qs = self.model.objects.filter(product__is_active=True, is_active=True, vendor__status='approved').select_related('product')
+
+        if request.user.is_superuser:
+            # return qs
+            pass
+        elif request.user.is_staff:
+            vendor_admin_user = VendorAdminUser.objects.get(user=self.request.user)
+            qs = qs.filter(vendor_id=vendor_admin_user.vendor_id)
+
+        if q:
+            qs = qs.filter(product__title__icontains=q)
+
+        return qs[:20]
+
+    def format_item_display(self, item):
+        return "%s-%s" %(item.product.title, item.product.brand_info)
+        

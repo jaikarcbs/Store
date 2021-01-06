@@ -29,7 +29,7 @@ from model_utils.fields import StatusField
 from model_utils.models import TimeFramedModel
 from mptt.fields import TreeForeignKey, TreeManyToManyField
 from mptt.models import MPTTModel
-from myecommshop.settings import SITE_URL, PRODUCT_UNIQUE
+from myecommshop.settings import SITE_URL, PRODUCT_UNIQUE, ECOMM_COUNTRY
 from myutils.decimal_utils import round_decimal
 from simple_history.models import HistoricalRecords
 
@@ -984,10 +984,18 @@ class VendorProduct(TimeStampedModel):
 
     def __str__(self):
         # return "%s" % (self.id)
-        return "%s-%s" % (self.product, self.vendor)
+        if ECOMM_COUNTRY == "UK":
+            return "%s-%s" % (self.product, self.vendor)
+        else:
+            return "%s-%s" % (self.product, self.product.brand_info)
+        # return "%s-%s" % (self.product, self.vendor)
 
     def get_title(self):
-        return "%s-%s" % (self.product, self.vendor)
+        if ECOMM_COUNTRY == "UK":
+            return "%s-%s" % (self.product, self.vendor)
+        else:
+            return "%s-%s" % (self.product, self.product.brand_info)
+            
 
     # def get_discounted_price(self):
     #     discounted_price = self.price_excl_tax

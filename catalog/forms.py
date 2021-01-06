@@ -21,6 +21,8 @@ from cart.cart2 import NotEnoughProductStockWithVendorError
 from datetime import datetime
 from django_starfield import Stars
 from django.contrib.auth.models import User
+from .models import Package
+from ajax_select.fields import  AutoCompleteSelectMultipleField
 # from datetimepicker.widgets import DateTimePicker
 
 
@@ -657,6 +659,22 @@ class GmcCustomlabelForm(forms.ModelForm):
         if self.cleaned_data['price_range_end'] and not self.cleaned_data['price_range_start'] :
             raise forms.ValidationError('Please provide the Price Start Range')
        
-    
 
 
+class PackageAdminForm(forms.ModelForm):
+
+    def __init__(self, *args, **kwargs):
+        super(PackageAdminForm, self).__init__(*args, **kwargs)
+        self.fields['prod_ids'] = AutoCompleteSelectMultipleField('brand_products', required=True, help_text=None)
+        obj = kwargs.get('instance')
+        if obj:
+            initial = [int(i) for i in obj.prod_ids.split(',')]
+            self.initial['prod_ids'] = initial
+
+    class Meta:
+        model = Package
+      
+        fields = ('title','prod_ids','discount_percent','is_active',)
+
+    def clean_prod_ids(self):
+        return ','.join(self.cleaned_data.get('prod_ids'))
