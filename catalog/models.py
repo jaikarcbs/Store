@@ -3090,3 +3090,21 @@ class BackInStkNotify(TimeStampedModel):
     class Meta:
         verbose_name = "BackInStkNotify"
         verbose_name_plural = "BackInStkNotifys"
+
+class Package(TitleSlugDescriptionModel, TimeStampedModel):
+    """
+    Description: Model Description
+    """
+    prod_ids = models.TextField(blank=True,null=True) # comma seperated product ids
+    discount_percent = models.DecimalField(max_digits=5, decimal_places=2, default=0.0)
+    is_active = models.BooleanField(default=True)
+
+    class Meta:
+        verbose_name = "Package"
+        verbose_name_plural = "Packages"
+
+    def get_prod_ids(self):
+        # convert to list from string and read each value and assign to a list and send
+        prod_ids_string = self.prod_ids
+        prod_ids_list = list(prod_ids_string.split(",")) 
+        return prod_ids_list 
