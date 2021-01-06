@@ -28,18 +28,7 @@ logger = logging.getLogger(__name__)
 import urllib
 from datetime import datetime
 import attr
-
-@attr.s
-class ShipAddr(object):
-    """docstring for ShipAddr"""
-    shipping_address_1 = attr.ib()
-    shipping_city_name = attr.ib()
-    shipping_state = attr.ib()
-    shipping_country = attr.ib()
-    shipping_zip = attr.ib()
-    shipping_address_id = attr.ib(default=None)
-    shipping_address_2 = attr.ib(default=None)
-
+from myutils.geo_code import ShipAddr
 
 class NotEnoughCreditError(Exception):
     pass
