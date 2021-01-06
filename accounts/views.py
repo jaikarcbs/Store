@@ -804,7 +804,7 @@ def send_vendor_account_confirmation(request, username, activation_key, email, v
     except Exception as e:
         logger.exception("error while sending vendor-registration-mail-to-superadmin")
 
-
+from myutils.geo_code import ShipAddr, get_address_lat_lng
  
 def register_vendor(request, template_name="registration/register_vendor.html"):
     #company_profile = CompanyProfile.objects.first()
@@ -826,25 +826,25 @@ def register_vendor(request, template_name="registration/register_vendor.html"):
         activation_key=None
         if form.is_valid() and vendoradmin_form.is_valid():
             # transaction
-            addressline = postdata.get('addressline1','')
-            city = postdata.get('city','')
-            state = postdata.get('state','')
-            zipcode = postdata.get('zipcode','')
-            address = "%s, %s, %s, %s" % (addressline, city, state,zipcode)
-            google_geocode_key = 'AIzaSyCOdA11AH_-XrwQRTgCOnBOyMlx6ECVxPM'
-            api_response = requests.get('https://maps.googleapis.com/maps/api/geocode/json?address={0}&key={1}'.format(address, google_geocode_key))
-            api_response_dict = api_response.json()
-            # print(api_response_dict)
-            lat = api_response_dict['results'][0]['geometry']['location']['lat']
-            lng = api_response_dict['results'][0]['geometry']['location']['lng']
+
+            shipaddr = ShipAddr(
+                shipping_address_1 = postdata.get('addressline1', None),
+                shipping_city_name = postdata.get('city', None),
+                shipping_state = postdata.get('state', None),
+                shipping_country = postdata.get('shipping_country', None),
+                shipping_zip = postdata.get('zipcode', None),
+                
+                )
+
+            vendor_addr_lat, vendor_addr_lng = get_address_lat_lng(shipaddr)
 
             with transaction.atomic():
                 vendor = form.save(commit=False)
                 
-                vendor.lat = lat
-                vendor.lng = lng
-                print(vendor.lat)
-                print(vendor.lng)
+                vendor.lat = vendor_addr_lat
+                vendor.lng = vendor_addr_lng
+                # print(vendor.lat)
+                # print(vendor.lng)
                 if settings.ECOMM_COUNTRY != "UK":
                     vendor.status = Vendor.VENDOR_STATUSES.requested
                 form.save()
