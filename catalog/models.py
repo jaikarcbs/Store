@@ -3108,3 +3108,47 @@ class Package(TitleSlugDescriptionModel, TimeStampedModel):
         prod_ids_string = self.prod_ids
         prod_ids_list = list(prod_ids_string.split(",")) 
         return prod_ids_list 
+
+
+class Subscription(TimeStampedModel):
+    """
+    Description: Model Description
+    subscription can be deactivated if notified before 24 hours.
+    based on user get all his subscribed items and its frquency.
+    can delete each record
+   
+    """
+    DAILY = 'daily'
+    WEEKLY = 'weekly'
+    CUSTOM_DAY = 'custom_day'
+    FORTNIGHTLY = 'fortnightly'
+    MONTHLY = 'monthly'
+    FREQ_CHOICES = (
+        (DAILY, 'Daily'),
+        (WEEKLY, 'Weekly'),
+        (CUSTOM_DAY, 'Custom weekdays'),
+        (FORTNIGHTLY, 'Fortnightly'),
+        (MONTHLY, 'Monthly'),
+        )
+
+    user = models.ForeignKey(User,related_name='+', on_delete=models.CASCADE, blank=True,null=True)
+    package =  models.ForeignKey(Package, related_name='subscribed_packages',on_delete=models.CASCADE, blank=True, null=True)
+    quantity = models.IntegerField(default=0,blank=True, null=True)
+    active = models.BooleanField(default=False)#-- present in subscription list or not skip for next
+
+    frequency = models.CharField(choices=FREQ_CHOICES, max_length=12)
+    on_date = models.DateField(blank=True, null=True)
+    week_days = models.CharField(max_length=255,blank=True, null=True) #"su, mo, tu, we, th, fr,sa" a string field for weekly or multiple-weekdays
+    time_st = models.TimeField(blank=True, null=True)
+    time_end = models.TimeField(blank=True, null=True)
+    
+    def get_weekdays(self):
+        # convert to list from string and read each value and assign to a list and send
+        weekdays_string = self.week_days
+        weekdays_list = list(weekdays_string.split(",")) 
+        return weekdays_list 
+
+    class Meta:
+        verbose_name = "Subscription"
+        verbose_name_plural = "Subscriptions"
+    
