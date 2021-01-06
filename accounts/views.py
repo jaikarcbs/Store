@@ -6,6 +6,7 @@ import decimal
 import hashlib
 import itertools
 import json
+import requests
 # import the logging library
 import logging
 import operator
@@ -803,8 +804,8 @@ def send_vendor_account_confirmation(request, username, activation_key, email, v
     except Exception as e:
         logger.exception("error while sending vendor-registration-mail-to-superadmin")
 
-
-
+from myutils.geo_code import ShipAddr, get_address_lat_lng
+ 
 def register_vendor(request, template_name="registration/register_vendor.html"):
     #company_profile = CompanyProfile.objects.first()
     if ECOMM_COUNTRY == "UK" and not (request.user.is_authenticated and request.user.is_superuser == True):
@@ -814,6 +815,7 @@ def register_vendor(request, template_name="registration/register_vendor.html"):
     vendor=None
     user=None
     ecomm_country = ECOMM_COUNTRY
+    # vendor_list = Vendor.objects.filter(user_id = request.user.id).order_by('created')
     if request.method == 'POST':
         postdata = request.POST.copy()
         form = VendorCreationForm(request.POST, request.FILES)
@@ -824,11 +826,28 @@ def register_vendor(request, template_name="registration/register_vendor.html"):
         activation_key=None
         if form.is_valid() and vendoradmin_form.is_valid():
             # transaction
+
+            shipaddr = ShipAddr(
+                shipping_address_1 = postdata.get('addressline1', None),
+                shipping_city_name = postdata.get('city', None),
+                shipping_state = postdata.get('state', None),
+                shipping_country = postdata.get('shipping_country', None),
+                shipping_zip = postdata.get('zipcode', None),
+                
+                )
+
+            vendor_addr_lat, vendor_addr_lng = get_address_lat_lng(shipaddr)
+
             with transaction.atomic():
                 vendor = form.save(commit=False)
+                
+                vendor.lat = vendor_addr_lat
+                vendor.lng = vendor_addr_lng
+                # print(vendor.lat)
+                # print(vendor.lng)
                 if settings.ECOMM_COUNTRY != "UK":
                     vendor.status = Vendor.VENDOR_STATUSES.requested
-                vendor.save()
+                form.save()
 
                 form.save_m2m()
 

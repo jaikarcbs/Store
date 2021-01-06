@@ -564,12 +564,20 @@ $(function() {
     $('#payment_method_submit').on('click', function() {
 
     	block_form();
-        $(".pay_type_error").remove();
+
+        var del_error = document.getElementById("del_error").innerHTML
+
+        if  (del_error){
+
+            unblock_form();
+
+        }else{
+            $(".pay_type_error").remove();
         // prepare Options Object
-        var options = {
+            var options = {
             url: "{% url 'payment_method_validate' %}?{{ request.GET.urlencode }}",
             success: function(responseText) {
-            	unblock_form();
+                unblock_form();
                 $('#confirmation_div').html(responseText);
 
                 $('#collapseFour').collapse('hide');
@@ -588,17 +596,17 @@ $(function() {
                         //
                     } else {
 
-	                    // handle radio  button
+                        // handle radio  button
                         var id ;
                         if (error === "payment_method") {
 
-	                        id= '#div_id_' + error;
-	                        $(id).append("<p class='pay_type_error' style='color:red'>" + errors[error] + "</p>");
+                            id= '#div_id_' + error;
+                            $(id).append("<p class='pay_type_error' style='color:red'>" + errors[error] + "</p>");
 
                         } else {
 
-	                        id = '#id_' + error;
-	                        $(id).parent('div').append("<p class='shp_charges_error' style='color:red'>" + errors[error] + "</p>");
+                            id = '#id_' + error;
+                            $(id).parent('div').append("<p class='shp_charges_error' style='color:red'>" + errors[error] + "</p>");
                         }
 
                     }
@@ -610,6 +618,9 @@ $(function() {
         };
 
         $('#checkout_form').ajaxSubmit(options);
+        }
+
+        
 
     });
 

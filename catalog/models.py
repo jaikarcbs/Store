@@ -29,7 +29,7 @@ from model_utils.fields import StatusField
 from model_utils.models import TimeFramedModel
 from mptt.fields import TreeForeignKey, TreeManyToManyField
 from mptt.models import MPTTModel
-from myecommshop.settings import SITE_URL, PRODUCT_UNIQUE
+from myecommshop.settings import SITE_URL, PRODUCT_UNIQUE, ECOMM_COUNTRY
 from myutils.decimal_utils import round_decimal
 from simple_history.models import HistoricalRecords
 
@@ -984,10 +984,18 @@ class VendorProduct(TimeStampedModel):
 
     def __str__(self):
         # return "%s" % (self.id)
-        return "%s-%s" % (self.product, self.vendor)
+        if ECOMM_COUNTRY == "UK":
+            return "%s-%s" % (self.product, self.vendor)
+        else:
+            return "%s-%s" % (self.product, self.product.brand_info)
+        # return "%s-%s" % (self.product, self.vendor)
 
     def get_title(self):
-        return "%s-%s" % (self.product, self.vendor)
+        if ECOMM_COUNTRY == "UK":
+            return "%s-%s" % (self.product, self.vendor)
+        else:
+            return "%s-%s" % (self.product, self.product.brand_info)
+            
 
     # def get_discounted_price(self):
     #     discounted_price = self.price_excl_tax
@@ -3090,3 +3098,65 @@ class BackInStkNotify(TimeStampedModel):
     class Meta:
         verbose_name = "BackInStkNotify"
         verbose_name_plural = "BackInStkNotifys"
+
+class Package(TitleSlugDescriptionModel, TimeStampedModel):
+    """
+    Description: Model Description
+    """
+    prod_ids = models.TextField(blank=True,null=True) # comma seperated product ids
+    discount_percent = models.DecimalField(max_digits=5, decimal_places=2, default=0.0)
+    is_active = models.BooleanField(default=True)
+
+    class Meta:
+        verbose_name = "Package"
+        verbose_name_plural = "Packages"
+
+    def get_prod_ids(self):
+        # convert to list from string and read each value and assign to a list and send
+        prod_ids_string = self.prod_ids
+        prod_ids_list = list(prod_ids_string.split(",")) 
+        return prod_ids_list 
+
+
+class Subscription(TimeStampedModel):
+    """
+    Description: Model Description
+    subscription can be deactivated if notified before 24 hours.
+    based on user get all his subscribed items and its frquency.
+    can delete each record
+   
+    """
+    DAILY = 'daily'
+    WEEKLY = 'weekly'
+    CUSTOM_DAY = 'custom_day'
+    FORTNIGHTLY = 'fortnightly'
+    MONTHLY = 'monthly'
+    FREQ_CHOICES = (
+        (DAILY, 'Daily'),
+        (WEEKLY, 'Weekly'),
+        (CUSTOM_DAY, 'Custom weekdays'),
+        (FORTNIGHTLY, 'Fortnightly'),
+        (MONTHLY, 'Monthly'),
+        )
+
+    user = models.ForeignKey(User,related_name='+', on_delete=models.CASCADE, blank=True,null=True)
+    package =  models.ForeignKey(Package, related_name='subscribed_packages',on_delete=models.CASCADE, blank=True, null=True)
+    quantity = models.IntegerField(default=0,blank=True, null=True)
+    active = models.BooleanField(default=False)#-- present in subscription list or not skip for next
+
+    frequency = models.CharField(choices=FREQ_CHOICES, max_length=12)
+    on_date = models.DateField(blank=True, null=True)
+    week_days = models.CharField(max_length=255,blank=True, null=True) #"su, mo, tu, we, th, fr,sa" a string field for weekly or multiple-weekdays
+    time_st = models.TimeField(blank=True, null=True)
+    time_end = models.TimeField(blank=True, null=True)
+    
+    def get_weekdays(self):
+        # convert to list from string and read each value and assign to a list and send
+        weekdays_string = self.week_days
+        weekdays_list = list(weekdays_string.split(",")) 
+        return weekdays_list 
+
+    class Meta:
+        verbose_name = "Subscription"
+        verbose_name_plural = "Subscriptions"
+    

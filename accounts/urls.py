@@ -25,6 +25,7 @@ url(r'^password_reset/$',auth_views.PasswordResetView.as_view(form_class=EmailVa
 
     # url(r'^register/$', views.register, {     'template_name': 'registration/register.html',  }, 'register'),
     url(r'^register_vendor/$', views.register_vendor, {'template_name': 'registration/register_vendor.html', }, 'register_vendor'),
+
     url(r'^register_vendor_success/$', views.register_vendor_success, {'template_name': 'registration/register_vendor_success.html', }, 'register_vendor_success'),
 
     # deprecated this link and old my account
