@@ -3117,6 +3117,17 @@ class Package(TitleSlugDescriptionModel, TimeStampedModel):
         prod_ids_list = list(prod_ids_string.split(",")) 
         return prod_ids_list 
 
+    def get_product_names(self):
+        prod_ids_list = self.get_prod_ids()
+        products_list = []
+        vps = VendorProduct.objects.filter(id__in =  prod_ids_list).select_related('product').select_related('product__brand_info')
+        for v in vps:
+            products_list.append("%s by %s" %(v.product.title, v.product.brand_info.title))
+        return products_list
+
+    def __str__(self):
+        return self.title
+
 
 class Subscription(TimeStampedModel):
     """

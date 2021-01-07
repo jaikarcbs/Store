@@ -373,6 +373,13 @@ urlpatterns = [
     url(r'^super_admin_dashboard_servpoint/(?P<pk>\d+)/delete/$', views.delete_servicepoint, {}, 'delete_servicepoint'),
 
     url(r'^assign_dunzo/$', views.assign_to_dunzo, {'template_name': 'dashboard/assign_to_dunzo_form.html'}, 'assign_dunzo_all'),
+
+    url(r'^(?P<vendor_slug>[\w-]+)/catalog_setup/package/$', views.vendor_dashboard_catalog_setup_package, {}, 'vendor_dashboard_catalog_setup_package'),
+    url(r'^(?P<vendor_slug>[\w-]+)/catalog_setup/package/add/$', views.add_vendor_package, {}, 'vendor_dashboard_packages_add'),
+    url(r'^(?P<vendor_slug>[\w-]+)/catalog_setup/package/(?P<pk>\d+)/$', views.edit_vendor_package, {}, 'vendor_dashboard_packages_edit'),
+    url(r'^(?P<vendor_slug>[\w-]+)/catalog_setup/package/(?P<pk>\d+)/delete/$', views.delete_vendor_package, {}, 'vendor_dashboard_packages_delete'),
+
+
 ]
 
 
