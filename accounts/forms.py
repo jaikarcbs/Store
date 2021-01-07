@@ -2478,21 +2478,29 @@ class ContactForm(forms.Form):
 
 
 class ProductSubscribe(forms.Form):
+
+    DAILY = 'daily'
+    WEEKLY = 'weekly'
+    CUSTOM_DAY = 'custom_day'
+    FORTNIGHTLY = 'fortnightly'
+    MONTHLY = 'monthly'
+
     FREQUENCY = (
-        ("Daily","Daily"),
-        ("Multiple_Days","Multiple Days"),
-        ("Monthly","Monthly"),
-        ("Week_Days","Week Days"),
-        ("Custom","Custom")
+        (DAILY,"Daily"),
+        (WEEKLY ,"Weekly"),
+        (CUSTOM_DAY ,"Custom weeksdays"),
+        (MONTHLY ,"Monthly"),
+        (FORTNIGHTLY ,"Fortnightly"),
+        # (Multiple_Days ,"Multiple Days"),
         )
     WEEKS = (
-        ("Sunday","Sunday"),
-        ("Monday","Monday"),
-        ("Tuesday","Tuesday"),
-        ("Wednesday","Wednesday"),
-        ("Thursday","Thursday"),
-        ("Friday","Friday"),
-        ("Saturday","Saturday")
+        ("Sun" ,"Sunday"),
+        ("Mon" ,"Monday"),
+        ("Tue" ,"Tuesday"),
+        ("Wed" ,"Wednesday"),
+        ("Thu" ,"Thursday"),
+        ("Fri" ,"Friday"),
+        ("Sat" ,"Saturday")
         )
     product = forms.ModelChoiceField(queryset=Product.objects.all())
     qty = forms.IntegerField(min_value=0,max_value=12, required=False)

@@ -33,7 +33,7 @@ from cart.models import CartItem
 from catalog.forms import ProductReviewForm
 from catalog.models import (City, IntraStateTax, ProductReview,
                             ProductReviewSummary, StateProvince, Vendor,
-                            VendorAdminUser, VendorProduct, ZipCode,ProductStockRecord,ProductStockSummary)
+                            VendorAdminUser, VendorProduct, ZipCode,ProductStockRecord,ProductStockSummary,Package,Subscription)
 from catalog.views import get_product_reward_points
 from checkout import checkout2
 from checkout.checkout2 import deduct_reward_points
@@ -4940,32 +4940,41 @@ def get_order_item_return_avail_quantity(order,order_item):
 
 
 def productsubscribe(request, template_name='accounts/productsubscribe.html'):
-    # product = request.get('product')
-    # qty = request.get('qty')
-    # frequency = request.get('frequency')
-    # ondate = request.get('ondate')
-    # startdate = request.get('startdate')
-    # enddate = request.get('enddate')
-    # weekdays = request.get('weekdays')
 
-    # print(product)
-
-    # return render(request, template_name, local())
-    product = Product.objects.all()
-    product = product[:5]
+    package = Package.objects.all()
     if not (request.user.is_authenticated):
         return render(request, '404.html')
 
-    success_url = reverse('login_security')
+    success_url = reverse('productsubscribe')
     form = ProductSubscribe()
     if request.method == "POST":
+        user_ = request.user
+        pack = request.POST.get('pck')
+        frequency = request.POST.get('frq')
+        qty = request.POST.get('qty')
+        ondate = request.POST.get('on_date')
+        week = request.POST.get('week')
+        startdate = request.POST.get('start_time')
+        enddate = request.POST.get('end_time')
+        # print(pack,frequency, qty, ondate, week, startdate, enddate,"jjjjjjjjjjjjjjjjjjjjjj")
+        data = Package.objects.get(title=pack)
+        if pack and frequency and qty and ondate and week and startdate and enddate:
+            save_data = Subscription.objects.get_or_create(user = user_ ,package =data ,quantity = qty,frequency =frequency ,
+                        on_date =ondate ,week_days = week,time_st = startdate ,time_end=enddate)
+
+            print(save_data)
+        else:
+            print('some value is missing so i can not save please fix it...')
+
+
+
+
         form = ProductSubscribe(request.POST)
 
         if form.is_valid():
             return HttpResponseRedirect(success_url)
 
 
-    context = {'form':form,'product' : product,'title':"Product Subscribe"}
+    context = {'form':form,'package' : package,'title':"Product Subscribe"}
     return render(request, template_name,context )
-
 
